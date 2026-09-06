@@ -1,0 +1,3 @@
+# See https://git-scm.com/docs/gitattributes
+db/schema.rb linguist-generated
+vendor/* linguist-vendored
