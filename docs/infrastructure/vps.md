@@ -1,36 +1,100 @@
 # Primeiro deploy e VPS nova
 
-Procedimento reproduzível de servidor. Sem produto, sem YAML do CI.
-
-IDs, tokens e o IP **desta** conta: `local/README.md` (fora do git). Contrato Kamal: [deploy.md](./deploy.md). CD: [../engineering/cicd.md](../engineering/cicd.md).
+Procedimento reproduzível. Sem produto. IDs e tokens **desta** conta: `local/` (fora do git). Contrato Kamal: [deploy.md](./deploy.md). Variáveis: [secrets.md](./secrets.md). CD: [../engineering/cicd.md](../engineering/cicd.md).
 
 Destino do v1: **uma** VM Ampere (arm64), Ubuntu, Docker. Sem segundo host web, sem load balancer Oracle, sem Redis/Postgres.
 
-## Primeiro servidor
+## Ordem (não pular)
 
-1. VM com IP público e SSH (`ubuntu` na imagem Ubuntu da Oracle).
-2. Rede da nuvem: 22, 80, 443. **No SO:** iptables 80/443 persistente (na Ubuntu Oracle a Security List sozinha não basta). Não ligar UFW por cima do iptables.
-3. Origin Certificate Cloudflare para o apex e `*.dominio`. SSL **Full**, depois **Full (strict)**. Nunca Flexible.
-4. DNS: A no apex (proxied) + A `*` (proxied) + `www` CNAME. Não apagar MX/SPF nem registros mais específicos (`pages`, túneis).
-5. Preencher `config/deploy.yml`: IP, `builder.arch: arm64`, volume `/rails/storage`, proxy com origin cert e `forward_headers`, **sem** `host:` único.
-6. Secrets no GitHub (tabela em [cicd.md](../engineering/cicd.md)).
-7. Primeiro `kamal deploy` (ou `workflow_dispatch`). Conferir `https://<apex>/up` 200.
-8. Só então deixar o CD automático no push em `main`.
+1. IP público + SSH com chave (ainda sem HTTP).
+2. Firewall **no SO** (80/443 antes do REJECT). Conferir que UFW está inativo.
+3. Origin Certificate no painel Cloudflare (apex + `*.dominio`). SSL **Full**. Nunca Flexible.
+4. `bin/kamal setup` (instala Docker, sobe kamal-proxy com o cert, volume).
+5. DNS apex + `*` + `www` **proxied**, só com 443 de fato aberto na origem.
+6. `https://<apex>/up` → 200. Aí SSL **Full (strict)**.
+7. CD: só `workflow_dispatch` até esse `/up`. Depois, push em `main`.
 
-Rails produção: `config.hosts` no apex e nos subdomínios; `assume_ssl` + `force_ssl`; `/up` fora do host authorization.
+## Primeiro SSH
+
+Usuário da imagem Ubuntu Oracle: `ubuntu`. Chave: `~/.ssh/id_ed25519_projeto_api` (`local/ssh-key.sh`).
+
+```bash
+set -a && source local/env && set +a
+ssh -i ~/.ssh/id_ed25519_projeto_api ubuntu@"$ORIGIN_IP"
+```
+
+`~/.ssh/config` (opcional, o IP não vai para o git):
+
+```
+Host projeto-api-vps
+  HostName <ORIGIN_IP>
+  User ubuntu
+  IdentityFile ~/.ssh/id_ed25519_projeto_api
+  IdentitiesOnly yes
+```
+
+Nesta imagem: `PasswordAuthentication no`, `PubkeyAuthentication yes`. Não ligar senha. Não mudar a porta 22 (security list da VCN).
+
+## Firewall no SO
+
+Na Ubuntu da Oracle a Security List **não basta**: iptables tem REJECT depois do 22. HTTP/HTTPS precisam de regra **antes** desse REJECT. Script: [`ops/vm-firewall.sh`](../../ops/vm-firewall.sh).
+
+```bash
+scp -i ~/.ssh/id_ed25519_projeto_api ops/vm-firewall.sh ubuntu@"$ORIGIN_IP":
+ssh -i ~/.ssh/id_ed25519_projeto_api ubuntu@"$ORIGIN_IP" 'bash ~/vm-firewall.sh'
+```
+
+Conferir: regras 80 e 443 **acima** da linha `REJECT`. Não habilitar UFW.
+
+Nada escuta 80/443 até o kamal-proxy. Da sua máquina, `nc` deve recusar a conexão (refused), não expirar (timeout).
+
+## Origin cert
+
+Painel Cloudflare → SSL/TLS → Origin Server → Create. 15 anos, RSA, hostnames: apex e `*.dominio`.
+
+O token de DNS **não** emite Origin CA. Guardar PEM em `local/certs/origin.pem` e `local/certs/origin-key.pem` (gitignored). Nomes que o Kamal lê: [secrets.md](./secrets.md).
+
+SSL do zone: **Full** até o proxy servir esse cert; **Full (strict)** só depois de `/up` 200 em HTTPS.
+
+## DNS
+
+`bash local/cloudflare-dns.sh app` com `ORIGIN_IP` definido. Cria A no apex e em `*` (proxied) e CNAME `www`. **Não** apaga MX, SPF, `pages` nem `raspberry`.
+
+Não apontar o apex sem 443 na origem (kamal-proxy no ar). Sem isso o laranja Cloudflare devolve 521/526.
+
+## Kamal
+
+Preencher `config/deploy.yml`: IP, `ssh.user: ubuntu`, GHCR, `builder.arch: arm64`, `builder.remote` na própria VM, volume, proxy com origin cert, `forward_headers: true`, `hosts` = apex + `*.apex` (nunca um hostname só).
+
+Primeira vez, da WSL (Docker local não precisa — o build é remote arm64):
+
+```bash
+set -a && source local/env && set +a
+bin/kamal setup
+curl -sfI "https://$APP_HOST/up"
+```
+
+`setup` instala Docker na VM se faltar. Deploys seguintes: `bin/kamal deploy` ou o workflow CD.
+
+Rails: `APP_HOST` no env do container; `assume_ssl` + `force_ssl`; `/up` fora do redirect e do host authorization.
 
 ## VPS nova (migração)
 
-1. Provisionar a VM (mesmo shape/arch se possível).
-2. SSH + firewall 80/443 no SO.
-3. Apontar DNS para o IP novo (TTL baixo ajuda).
-4. Trocar `servers.web` no `deploy.yml`.
-5. Deploy. Volume Docker **começa vazio** — restaurar backup do `storage/` se for a mesma produção.
-6. Conferir `/up` e um host tenant antes de desligar a VM antiga.
+1. Provisionar (mesmo arch). Não rode `oci-bootstrap.sh` de novo se a VCN já existe — só launch.
+2. SSH + [`ops/vm-firewall.sh`](../../ops/vm-firewall.sh).
+3. Trocar IP em `config/deploy.yml` (`servers.web` e `builder.remote`) e `ORIGIN_IP` em `local/env`.
+4. Deploy. Volume Docker **começa vazio** — restaurar backup de `storage/` se for a mesma produção.
+5. DNS para o IP novo (TTL baixo ajuda).
+6. `/up` e um host tenant antes de desligar a VM antiga.
+
+Shape desta conta: Ampere A1 Flex, até 2 OCPU / 12 GB. Região: `sa-saopaulo-1` (um AD). Scripts de launch: `local/oci-launch-instance.sh` (IDs no `local/env`).
 
 ## Não fazer
 
-- Deploy contra IP de exemplo no `deploy.yml`
+- Deploy contra IP de exemplo
 - Let's Encrypt wildcard no kamal-proxy
+- `host:` único no proxy (precisa ser apex **e** `*.apex`)
+- UFW por cima do iptables desta Ubuntu
 - Dois Pumas compartilhando SQLite
 - Cortar DNS HTTPS no apex sem 443 na origem
+- Commit de `local/`, `master.key`, PEMs, tokens

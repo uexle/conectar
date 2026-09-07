@@ -2,7 +2,7 @@
 
 - Status: aceita
 - Data: 2026-09-05
-- Atualizado: 2026-09-06 (branches develop / deploy / main)
+- Atualizado: 2026-09-07 (hosts apex + wildcard no Kamal; secrets em docs/infrastructure/secrets.md)
 
 ## Contexto
 
@@ -16,11 +16,11 @@ O processo certo precisa existir desde o primeiro PR: testes automáticos, anál
 - Imagem publicada em **GHCR** (`ghcr.io/<user>/<app>`).
 - Repositório GitHub **privado** no início.
 - Persistência: volume Docker montado em `/rails/storage` (plano de controle, SQLite por tenant, Solid, blobs Active Storage).
-- TLS: Cloudflare no laranja (proxy) + **Origin Certificate** no kamal-proxy (`forward_headers: true`). SSL no painel: Full, depois Full (strict). Sem Let's Encrypt wildcard no proxy. Sem `host:` único no Kamal (portal + `admin` + slugs).
-- Build da imagem: **`builder.arch: arm64`** (Oracle Ampere).
+- TLS: Cloudflare no laranja (proxy) + **Origin Certificate** no kamal-proxy (`forward_headers: true`). SSL no painel: Full, depois Full (strict). Sem Let's Encrypt wildcard no proxy. `hosts` no Kamal = apex + `*.apex` (nunca um hostname só: portal + `admin` + slugs).
+- Build da imagem: **`builder.arch: arm64`** (Oracle Ampere), de preferência `builder.remote` na própria VM.
 - Deploy de “app vazia” é válido: healthcheck em `/up`, página raiz mínima, sem dados de produto.
 
-A implementação dos workflows é a primeira task de engenharia. Direção operacional: [../engineering/cicd.md](../engineering/cicd.md), [../infrastructure/vps.md](../infrastructure/vps.md). IDs desta conta: pasta `local/` (fora do git).
+A implementação dos workflows é a primeira task de engenharia. Direção operacional: [../engineering/cicd.md](../engineering/cicd.md), [../infrastructure/vps.md](../infrastructure/vps.md), [../infrastructure/secrets.md](../infrastructure/secrets.md). IDs desta conta: pasta `local/` (fora do git).
 
 ## Consequências
 

@@ -31,6 +31,7 @@ Rascunho acadêmico e IDs desta conta Oracle/Cloudflare: pasta `local/` na máqu
 | [overview.md](./infrastructure/overview.md) | Componentes de produção |
 | [persistence.md](./infrastructure/persistence.md) | SQLite e volume |
 | [deploy.md](./infrastructure/deploy.md) | Contrato do Kamal (`deploy.yml`) |
+| [secrets.md](./infrastructure/secrets.md) | O que vai em `local/`, GitHub e `.kamal/secrets` |
 | [vps.md](./infrastructure/vps.md) | Primeiro servidor e VPS nova |
 
 Quando uma decisão de produto mudar: ADR + spec funcional, se o comportamento mudar.

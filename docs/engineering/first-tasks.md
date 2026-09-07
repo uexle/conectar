@@ -5,9 +5,10 @@ Ordem intencional. Não pular a 1. Visão: [roadmap.md](./roadmap.md). PRs para 
 ## Task 1 — Engenharia
 
 - CI verde em PR para `develop`
-- `config/deploy.yml`: volume `storage/`, GHCR, `builder.arch: arm64`, origin cert
+- VPS: [../infrastructure/vps.md](../infrastructure/vps.md) — SSH, iptables 80/443, origin cert, `bin/kamal setup`, DNS, `/up` 200
+- `config/deploy.yml`: volume `storage/`, GHCR, `builder.arch: arm64` + remote na VM, origin cert, `hosts` apex + wildcard
 - Workflow de deploy: `workflow_dispatch` até `/up` 200; depois push em `main`
-- Secrets: [cicd.md](./cicd.md); valores em `local/`
+- Secrets: [../infrastructure/secrets.md](../infrastructure/secrets.md); valores em `local/`
 - Branch protection em `develop` (PR + `test`/`lint`)
 
 Critério: máquina nova segue [development-environment.md](./development-environment.md) + `bin/setup` e sobe `bin/dev`.
