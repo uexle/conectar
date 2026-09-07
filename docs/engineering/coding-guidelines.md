@@ -23,7 +23,7 @@ Respeitar [../product/domains.md](../product/domains.md). Se um namespace precis
 
 ## Front
 
-- ERB + daisyUI a partir de [../design/foundations.md](../design/foundations.md). Stimulus para o mínimo. Sem Figma.
+- ERB + daisyUI a partir de [../design/foundations.md](../design/foundations.md) (marca) e [../design/ui.md](../design/ui.md) (casca). Stimulus para o mínimo. Sem Figma.
 - Turbo Frame para listas e formulários que substituem um pedaço da página.
 - Acessibilidade básica dos componentes daisyUI (labels, botões reais).
 

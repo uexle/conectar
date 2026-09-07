@@ -7,7 +7,7 @@ Ler por assunto. Não misturar produto com git, nem onboarding com deploy.
 | [product/](./product/) | O que a plataforma faz |
 | [architecture/](./architecture/) | Como as partes se encaixam (hosts, isolamento, API) |
 | [decisions/](./decisions/) | Por que (ADRs) |
-| [design/foundations.md](./design/foundations.md) | Tokens e marca. Manual: [design/preview.html](./design/preview.html) |
+| [design/foundations.md](./design/foundations.md) | Só marca. Casca: [design/ui.md](./design/ui.md). Manual: [design/preview.html](./design/preview.html) |
 | [engineering/](./engineering/) | Como desenvolver: git, máquina, CI, código, roadmap |
 | [infrastructure/](./infrastructure/) | Persistência, Kamal, VPS |
 

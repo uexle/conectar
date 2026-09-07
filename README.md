@@ -23,7 +23,7 @@ Testes: `bin/rails test`
 | O quê | Onde |
 | --- | --- |
 | Produto, arquitetura, ADRs | [docs/](./docs/README.md) |
-| Tokens visuais e marca | [docs/design/foundations.md](./docs/design/foundations.md) · [manual](./docs/design/preview.html) |
+| Marca e casca | [marca](./docs/design/foundations.md) · [casca](./docs/design/ui.md) · [manual](./docs/design/preview.html) |
 | Roadmap | [docs/engineering/roadmap.md](./docs/engineering/roadmap.md) |
 | Branches, commits, PRs | [docs/engineering/git-workflow.md](./docs/engineering/git-workflow.md) |
 | Máquina nova (SO, rbenv, WSL) | [docs/engineering/development-environment.md](./docs/engineering/development-environment.md) |

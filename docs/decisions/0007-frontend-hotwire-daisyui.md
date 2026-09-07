@@ -15,7 +15,7 @@ A UI é HTML no monolito, não um SPA. daisyUI foi pedido. Este WSL não tem Nod
 - daisyUI **sem Node** no repo (ESM standalone). Plano B: `package.json` mínimo e nvm no WSL.
 - Sem webpack, esbuild, React ou Vue.
 - **I18n desde o primeiro layout:** locales `en` e `pt-BR`. `config.i18n.default_locale = :en`, `available_locales` os dois, YAML em `config/locales` (`en.yml` e `pt-BR.yml`). Toda string de tela via `t(...)`. Identifiers, rotas, código e chaves JSON da API em inglês.
-- Tokens visuais e marca em [../design/foundations.md](../design/foundations.md) e no manual [../design/preview.html](../design/preview.html): Graphite + Mustard, accent azul-violeta, UI Outfit, wordmark Baloo 2, favo de três hexágonos, raio 8, tema light/dark do sistema. Sem Figma.
+- Marca (identidade só) em [../design/foundations.md](../design/foundations.md). Casca, tokens e componentes em [../design/ui.md](../design/ui.md). Espécime [../design/preview.html](../design/preview.html). Sem Figma.
 
 Layouts por host: portal (landing, cadastro, minhas orgs); admin da plataforma; app do tenant (lista de projetos); app de um projeto.
 
