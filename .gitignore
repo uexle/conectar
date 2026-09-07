@@ -1,0 +1,39 @@
+# See https://help.github.com/articles/ignoring-files
+
+# Operador (Oracle, Cloudflare, rascunho acadêmico, scripts de VPS)
+/local/
+
+# Bundler
+/.bundle
+
+# Env files
+/.env*
+
+# Logs e tmp
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# SQLite e uploads locais
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+
+# Assets compilados
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
+# Segredos
+/config/master.key
+*.pem
+
+# Editor
+/.ruby-lsp/
+/.idea/

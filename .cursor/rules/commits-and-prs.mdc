@@ -1,0 +1,24 @@
+---
+description: Conventional Commits e títulos de PR no imperativo
+alwaysApply: true
+---
+
+# Commits e PRs
+
+Commits seguem [Conventional Commits](https://www.conventionalcommits.org/): `tipo: descrição` em inglês, imperativo, sem ponto final.
+
+Tipos: `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`, `style`. Escopo opcional: `fix(ci): add schema.rb for test prepare`.
+
+```
+# ruim
+Bootstrap Rails 8 app with product spec
+Fix CI by committing schema.rb and bump GitHub Actions.
+
+# bom
+chore: bootstrap Rails 8 application on Ruby 4.0
+fix(ci): add schema.rb so tests can prepare the database
+```
+
+PRs: título claro começando com verbo (`Add`, `Fix`, `Update`, `Remove`, `Document`). Não usar o título cru do Dependabot se mergearmos à mão; Dependabot pode ficar `chore(deps): bump …`.
+
+Um assunto por PR. Não misturar produto com CI.
