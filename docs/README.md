@@ -22,7 +22,6 @@ Rascunho acadêmico e IDs desta conta Oracle/Cloudflare: pasta `local/` na máqu
 | [coding-guidelines.md](./engineering/coding-guidelines.md) | Estilo de código Rails |
 | [cicd.md](./engineering/cicd.md) | GitHub Actions e workflow de deploy |
 | [first-tasks.md](./engineering/first-tasks.md) | Fatias depois do esqueleto |
-| [bootstrap.md](./engineering/bootstrap.md) | Só se for **regerar** o `rails new` |
 
 ## Infrastructure
 

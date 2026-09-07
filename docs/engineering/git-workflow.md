@@ -1,26 +1,30 @@
 # Git: branches, commits e PRs
 
-Desenvolvimento **sempre** entra em `develop` primeiro. Não misturar este arquivo com produto nem com o YAML do CI.
+Desenvolvimento **sempre** entra em `develop` primeiro. No GitHub a branch padrão é `develop`.
 
 ## Branches
 
 | Branch | Papel |
 | --- | --- |
 | `develop` | Integração. Toda PR de trabalho aponta para cá. |
-| `deploy` | Staging do que vai a produção. Recebe merge de `develop` quando for organizar um release. |
-| `main` | Produção. Recebe merge de `deploy`. **Push em `main` dispara o deploy** (quando o CD estiver ligado). |
+| `deploy` | Staging do release. Merge de `develop` quando for organizar o que vai a produção. |
+| `main` | Produção. Só recebe merge de `deploy` **via PR**. Push em `main` dispara o deploy (quando o CD estiver ligado). |
+
+**Proibido:** `git push` para `main` (direto ou `--force`). O GitHub rejeita. Merge só pela PR `deploy` → `main`.
+
+Hook local opcional: `.githooks/pre-push` (`git config core.hooksPath .githooks`).
 
 Não commitar direto em `main` nem em `deploy`.
 
 ## Fluxo
 
-1. Atualize `develop` e crie a branch (`feat/…`, `fix/…`, `chore/…`).
-2. Abra PR **para `develop`**. Título em inglês, começando com verbo (`Add`, `Fix`, `Update`, `Remove`).
+1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
+2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`).
 3. CI verde → merge.
 4. Release: PR `develop` → `deploy`.
-5. Produção: PR `deploy` → `main` → deploy automático.
+5. Produção: PR `deploy` → `main`.
 
-Dependabot: prefixo `chore(deps):`; o título da PR pode ficar no formato do Dependabot.
+Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot.
 
 ## Commits
 
@@ -28,4 +32,4 @@ Dependabot: prefixo `chore(deps):`; o título da PR pode ficar no formato do Dep
 
 Tipos: `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`, `style`. Escopo opcional: `fix(ci): restore schema.rb for test prepare`.
 
-Um assunto por commit e por PR (git separado de produto, produto separado de infra).
+Um assunto por commit e por PR.

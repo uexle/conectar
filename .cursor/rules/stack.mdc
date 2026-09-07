@@ -1,0 +1,15 @@
+---
+description: Stack Rails 8 + SQLite — o que não adicionar no v1
+alwaysApply: true
+---
+
+# Stack
+
+Fonte: ADR 0002, 0007, 0008, 0010.
+
+- Rails 8.1, Ruby em `.ruby-version`, SQLite, Hotwire, Tailwind, Minitest, Solid Queue in-Puma, Kamal, Active Storage.
+- **Não** Postgres, MySQL, Redis, Sidekiq, RSpec, FactoryBot, Webpack, esbuild, Devise, jbuilder, Action Mailbox/Text.
+- **Não** Node no v1 (daisyUI standalone). Se precisar, ADR primeiro.
+- **Não** segundo host web (SQLite não compartilha disco). Sem Kubernetes, sem LB Oracle.
+- TLS: Cloudflare + origin cert. Sem Let's Encrypt wildcard. Sem `host:` único no Kamal.
+- UI locale `en` + I18n desde o início.

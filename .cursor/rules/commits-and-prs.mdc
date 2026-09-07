@@ -7,7 +7,8 @@ alwaysApply: true
 
 Fonte: `docs/engineering/git-workflow.md`.
 
-- PRs de trabalho → **`develop`**. `deploy` organiza o release. `main` é produção; push dispara o deploy.
+- PRs de trabalho → **`develop`**. Release: `develop` → `deploy`. Produção: `deploy` → `main`.
+- **Nunca** `git push` (nem `--force`) para `main`. Só PR.
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, `refactor:`), inglês, imperativo.
 - Título da PR começa com verbo (`Add`, `Fix`, `Update`, `Remove`).
 - Um assunto por PR.

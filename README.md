@@ -7,7 +7,6 @@ SaaS Rails 8 (Hotwire + SQLite por organização). Repositório privado.
 ```bash
 git clone git@github.com:uexle/projeto-api.git
 cd projeto-api
-git checkout develop
 rbenv local "$(cat .ruby-version)"
 # copie config/master.key de um cofre; não está no git
 bin/setup --skip-server
