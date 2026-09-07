@@ -4,7 +4,7 @@ O que o arquivo de deploy precisa garantir. Servidor: [vps.md](./vps.md). Secret
 
 ## Contrato
 
-- Um host web. `ssh.user: ubuntu` (imagem Ubuntu Oracle).
+- Um host web. `ssh.user: deploy` (grupo `docker`, sem sudo). `ubuntu` só no bootstrap da VM.
 - Imagem `ghcr.io/uexle/projeto-api`. Password: `KAMAL_REGISTRY_PASSWORD`.
 - Volume `projeto_api_storage:/rails/storage` (SQLite + blobs). Sem isso cada deploy apaga dados.
 - `builder.arch: arm64` e `builder.remote` na própria VM Ampere (o runner do GitHub é amd64).
@@ -29,7 +29,7 @@ Antes do primeiro `bin/kamal setup`:
 
 1. SSH + firewall 80/443 no SO.
 2. PEMs em `local/certs/` (e nos secrets do GitHub, se for usar o workflow).
-3. IP real em `servers.web` e em `builder.remote`.
+3. IP real em `servers.web` e em `builder.remote` (`ssh://deploy@IP`).
 4. DNS só depois do proxy escutar 443.
 
 Garantir: `GET /up` → 200; imagem sem SQLite de dados nem blobs.

@@ -16,24 +16,31 @@ Destino do v1: **uma** VM Ampere (arm64), Ubuntu, Docker. Sem segundo host web, 
 
 ## Primeiro SSH
 
-Usuário da imagem Ubuntu Oracle: `ubuntu`. Chave: `~/.ssh/id_ed25519_projeto_api` (`local/ssh-key.sh`).
+A imagem Oracle traz `ubuntu` (sudoer, **não** é root). Serve só para bootstrap: firewall, criar o usuário de deploy. Kamal, CD e o dia a dia usam **`deploy`**.
+
+Chave: `~/.ssh/id_ed25519_projeto_api` (`local/ssh-key.sh`).
 
 ```bash
 set -a && source local/env && set +a
+# bootstrap (sudo): só o necessário
 ssh -i ~/.ssh/id_ed25519_projeto_api ubuntu@"$ORIGIN_IP"
+# deploys:
+ssh -i ~/.ssh/id_ed25519_projeto_api deploy@"$ORIGIN_IP"
 ```
 
-`~/.ssh/config` (opcional, o IP não vai para o git):
+`~/.ssh/config` (o IP não vai para o git):
 
 ```
 Host projeto-api-vps
   HostName <ORIGIN_IP>
-  User ubuntu
+  User deploy
   IdentityFile ~/.ssh/id_ed25519_projeto_api
   IdentitiesOnly yes
 ```
 
-Nesta imagem: `PasswordAuthentication no`, `PubkeyAuthentication yes`. Não ligar senha. Não mudar a porta 22 (security list da VCN).
+Na VM nova, como `ubuntu`: `bash ops/create-deploy-user.sh` (cópia via scp). O script cria `deploy`, copia a chave de `ubuntu`, coloca no grupo `docker`, **sem senha e sem sudo**.
+
+Nesta imagem: `PasswordAuthentication no`, `PubkeyAuthentication yes`. Não ligar senha. Não mudar a porta 22 (security list da VCN). Root não é o usuário de deploy.
 
 ## Firewall no SO
 
@@ -64,7 +71,7 @@ Não apontar o apex sem 443 na origem (kamal-proxy no ar). Sem isso o laranja Cl
 
 ## Kamal
 
-Preencher `config/deploy.yml`: IP, `ssh.user: ubuntu`, GHCR, `builder.arch: arm64`, `builder.remote` na própria VM, volume, proxy com origin cert, `forward_headers: true`, `hosts` = apex + `*.apex` (nunca um hostname só).
+Preencher `config/deploy.yml`: IP, `ssh.user: deploy`, GHCR, `builder.arch: arm64`, `builder.remote` `ssh://deploy@IP`, volume, proxy com origin cert, `forward_headers: true`, `hosts` = apex + `*.apex` (nunca um hostname só).
 
 Primeira vez, da WSL (Docker local não precisa — o build é remote arm64):
 

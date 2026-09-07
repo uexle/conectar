@@ -23,7 +23,7 @@ Primeiro deploy: `bin/kamal setup` **na WSL**, não no Actions — instala Docke
 | Secret | Uso |
 | --- | --- |
 | `RAILS_MASTER_KEY` | credentials de produção (`config/master.key`) |
-| `SSH_PRIVATE_KEY` | chave privada `id_ed25519_projeto_api` |
+| `SSH_PRIVATE_KEY` | chave privada `id_ed25519_projeto_api` (entra como **`deploy`**) |
 | `CERTIFICATE_PEM` | Origin Certificate (bloco PEM) |
 | `PRIVATE_KEY_PEM` | chave do origin cert (bloco PEM) |
 

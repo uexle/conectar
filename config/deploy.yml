@@ -45,7 +45,7 @@ asset_path: /rails/public/assets
 
 builder:
   arch: arm64
-  remote: ssh://ubuntu@147.15.126.87
+  remote: ssh://deploy@147.15.126.87
 
 ssh:
-  user: ubuntu
+  user: deploy

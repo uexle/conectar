@@ -48,7 +48,7 @@ Env **claro** no `deploy.yml` (não é secret): `APP_HOST`, `SOLID_QUEUE_IN_PUMA
 
 ## GitHub (repositório)
 
-Ver tabela em [../engineering/cicd.md](../engineering/cicd.md). Colar PEMs com as linhas `BEGIN`/`END`. `SSH_PRIVATE_KEY` = conteúdo de `~/.ssh/id_ed25519_projeto_api` (a **privada**).
+Ver tabela em [../engineering/cicd.md](../engineering/cicd.md). Colar PEMs com as linhas `BEGIN`/`END`. `SSH_PRIVATE_KEY` = conteúdo de `~/.ssh/id_ed25519_projeto_api` (a **privada**). O Kamal usa essa chave como usuário **`deploy`**.
 
 ## Máquina nova do operador
 
