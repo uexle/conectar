@@ -2,11 +2,11 @@
 
 - Status: aceita
 - Data: 2026-09-05
-- Atualizado: 2026-09-05 (locale `en` + I18n)
+- Atualizado: 2026-09-07 (tokens Graphite/Mustard, accent violeta, Outfit, marca CoNectar + Baloo 2, tema do sistema, locales pt-BR e en)
 
 ## Contexto
 
-A UI é HTML no monolito, não um SPA. daisyUI foi pedido. Este WSL não tem Node nativo; o `npm` do Windows não deve ser usado. A interface preferida é inglês, com tradução possível depois.
+A UI é HTML no monolito, não um SPA. daisyUI foi pedido. Este WSL não tem Node nativo; o `npm` do Windows não deve ser usado. As telas saem em **português (pt-BR)** e **inglês (en)** desde o primeiro layout.
 
 ## Decisão
 
@@ -14,7 +14,8 @@ A UI é HTML no monolito, não um SPA. daisyUI foi pedido. Este WSL não tem Nod
 - Tailwind v4 (`tailwindcss-rails`) + daisyUI 5 como plugin.
 - daisyUI **sem Node** no repo (ESM standalone). Plano B: `package.json` mínimo e nvm no WSL.
 - Sem webpack, esbuild, React ou Vue.
-- **I18n desde o primeiro layout:** `config.i18n.default_locale = :en`, YAML em `config/locales`, toda string de tela via `t(...)`. Identifiers, rotas e código em inglês. Um locale extra (`pt-BR`) pode ser adicionado sem redesenhar views.
+- **I18n desde o primeiro layout:** locales `en` e `pt-BR`. `config.i18n.default_locale = :en`, `available_locales` os dois, YAML em `config/locales` (`en.yml` e `pt-BR.yml`). Toda string de tela via `t(...)`. Identifiers, rotas, código e chaves JSON da API em inglês.
+- Marca (identidade só) em [../design/foundations.md](../design/foundations.md). Casca, tokens e componentes em [../design/ui.md](../design/ui.md). Espécime [../design/preview.html](../design/preview.html). Sem Figma.
 
 Layouts por host: portal (landing, cadastro, minhas orgs); admin da plataforma; app do tenant (lista de projetos); app de um projeto.
 

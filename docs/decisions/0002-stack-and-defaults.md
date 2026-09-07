@@ -2,7 +2,7 @@
 
 - Status: aceita
 - Data: 2026-09-05
-- Atualizado: 2026-09-06 (Ruby 4.0)
+- Atualizado: 2026-09-07 (Ruby 4.0; locales en e pt-BR)
 
 ## Contexto
 
@@ -18,7 +18,7 @@ Incluir desde o `rails new`:
 - Hotwire e importmap
 - Tailwind via `tailwindcss-rails`
 - **Active Storage** (disco local em `storage/`) — atributos de arquivo e anexos futuros
-- **I18n** padrão do Rails (`en` default)
+- I18n Rails; locales `en` e `pt-BR` (`en` default; ver ADR 0007)
 - Solid Cache, Queue e Cable
 - Kamal, Docker, Thruster
 - Minitest (incluindo system tests)

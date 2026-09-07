@@ -26,7 +26,7 @@ Regras:
 | [0004](./0004-modular-monolith.md) | Monolito modular sem Packwerk/engines no dia 1 |
 | [0005](./0005-authentication-and-authorization.md) | Sessão, API e RBAC |
 | [0006](./0006-generated-rest-api.md) | API REST gerada |
-| [0007](./0007-frontend-hotwire-daisyui.md) | Hotwire, daisyUI e I18n |
+| [0007](./0007-frontend-hotwire-daisyui.md) | Hotwire, daisyUI, I18n e tokens visuais |
 | [0008](./0008-background-jobs.md) | Solid Queue; Redis só se necessário |
 | [0009](./0009-testing.md) | Minitest |
 | [0010](./0010-cicd-and-deploy.md) | GitHub Actions e Kamal |

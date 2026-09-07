@@ -19,7 +19,7 @@ Sem a 1, não misturar produto com “ainda não há CI”.
 
 | # | Fatia | Resultado visível |
 | --- | --- | --- |
-| 2 | Casca + I18n | Três layouts (portal / admin / tenant); UI em inglês |
+| 2 | Casca + I18n | Marca em `docs/design/foundations.md`, casca em `docs/design/ui.md` + três layouts; UI em `en` e `pt-BR` |
 | 3 | Portal | Cadastro, sessão `PlatformUser`, cookie só no apex; `admin.` só staff |
 | 4 | Organização + tenant | Slug → SQLite próprio; owner clonado; login em `{slug}.lvh.me` |
 | 5 | Projeto | `identifier` no path; flags JWT/Basic |

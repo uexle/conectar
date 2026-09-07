@@ -2,7 +2,7 @@
 
 Atores: **visitante**, **PlatformUser** (portal), **staff** (`admin.app.com`), **TenantUser** (produto; em especial o grupo `owners`).
 
-Locale das telas: **inglês**, com I18n. Identifiers e rotas em inglês.
+Locale das telas: **pt-BR** e **en** ([ADR 0007](../decisions/0007-frontend-hotwire-daisyui.md)). Identifiers e rotas em inglês.
 
 Normativo de hosts e identidade: [ADR 0013](../decisions/0013-portal-admin-tenant-identity.md), [../architecture/identity-and-hosts.md](../architecture/identity-and-hosts.md).
 
