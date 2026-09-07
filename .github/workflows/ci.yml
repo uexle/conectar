@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ main ]
+    branches: [ develop, deploy, main ]
 
 jobs:
   scan_ruby:

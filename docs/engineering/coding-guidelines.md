@@ -33,11 +33,6 @@ Respeitar [../product/domains.md](../product/domains.md). Se um namespace precis
 - Fixtures pequenas por domínio.
 - System test só nos fluxos da banca, não em cada flash.
 
-## Commits e PRs
-
-- Commits: [Conventional Commits](https://www.conventionalcommits.org/) — `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, `refactor:`. Inglês, imperativo.
-- PRs: título começando com verbo (`Add`, `Fix`, `Update`, `Remove`). Um assunto por PR.
-
 ## Fontes
 
 Quando houver dúvida de “como o Rails faria”, abrir o guia oficial antes de copiar um artigo. Lista no [ADR 0011](../decisions/0011-tooling-and-sources.md).

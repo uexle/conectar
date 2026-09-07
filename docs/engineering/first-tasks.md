@@ -1,21 +1,16 @@
 # Primeiras tasks (esqueleto Rails já existe)
 
-Ordem intencional. Não pular a 1. Visão geral: [roadmap.md](./roadmap.md).
+Ordem intencional. Não pular a 1. Visão: [roadmap.md](./roadmap.md). PRs para `develop`: [git-workflow.md](./git-workflow.md).
 
-## Task 1 — Engenharia: clone-and-go + CI/CD
+## Task 1 — Engenharia
 
-Entregáveis:
+- CI verde em PR para `develop`
+- `config/deploy.yml`: volume `storage/`, GHCR, `builder.arch: arm64`, origin cert
+- Workflow de deploy: `workflow_dispatch` até `/up` 200; depois push em `main`
+- Secrets: [cicd.md](./cicd.md); valores em `local/`
+- Branch protection em `develop` (PR + `test`/`lint`)
 
-- `bin/setup` idempotente (bundle, db:prepare, avisos de master.key)
-- README do repositório apontando para `docs/` e para como rodar
-- `.vscode/extensions.json` (Ruby LSP, Herb, Tailwind)
-- CI GitHub Actions verde no PR de amostra
-- `config/deploy.yml` com volume de `storage/`, imagem GHCR, `builder.arch: arm64`, origin cert (não Let's Encrypt wildcard)
-- Workflow de deploy em `workflow_dispatch` (auto em `main` só com `/up` 200 no apex)
-- Lista de secrets no README da app (sem valores); preenchimento e IP: `local/README.md` (fora do git)
-- Branch protection mínima
-
-Critério: um desenvolvedor em máquina nova segue [development-environment.md](./development-environment.md) + `bin/setup` e sobe `bin/dev`. Um PR de mudança trivial (texto) passa no CI.
+Critério: máquina nova segue [development-environment.md](./development-environment.md) + `bin/setup` e sobe `bin/dev`.
 
 ## Task 2 — Casca visual e I18n
 
@@ -50,6 +45,4 @@ Critério: um desenvolvedor em máquina nova segue [development-environment.md](
 
 ## Task 6+ — Schema, arquivos, registros, API, RBAC
 
-Seguir as fatias em [../product/functional-spec.md](../product/functional-spec.md). OpenAPI só se ainda for barato. API: JWT e Basic por projeto ([ADR 0014](../decisions/0014-generated-api-authentication.md)). Sem webhooks.
-
-Cada fatia: teste primeiro ou junto, PR pequeno, sem misturar infra com produto.
+Seguir [../product/functional-spec.md](../product/functional-spec.md). API: [ADR 0014](../decisions/0014-generated-api-authentication.md). Sem webhooks.

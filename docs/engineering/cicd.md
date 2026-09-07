@@ -1,81 +1,32 @@
-# CI/CD — direcionamento
+# CI e CD
 
-Implementar na **primeira task** depois do `rails new` e do remoto GitHub. Este arquivo diz o que construir, não o YAML final. IP, zona DNS, OCIDs e certificados: `local/README.md` (fora do git).
+O que o GitHub Actions e o Kamal devem fazer. Branches: [git-workflow.md](./git-workflow.md). Servidor: [../infrastructure/vps.md](../infrastructure/vps.md). Contrato da imagem: [../infrastructure/deploy.md](../infrastructure/deploy.md).
 
-## Princípios
+## CI
 
-- Nenhum merge em `main` sem CI verde.
-- CI não depende de Postgres nem Redis.
-- Deploy é um passo separado, só com CI verde e secrets presentes.
-- Repositório GitHub **privado** no início (`projeto-api`).
-- Dá para desenvolver semanas só com CI, sem VPS. O deploy é o segundo marco, não o primeiro commit.
+Workflow: `.github/workflows/ci.yml`. SQLite no runner; sem Postgres/Redis.
 
-## CI (GitHub Actions)
+Jobs: Brakeman, bundler-audit, importmap audit, RuboCop, `bin/rails test`, `test:system`.
 
-O `rails new` gera `.github/workflows/ci.yml`. Ajustar, não substituir por um workflow de blog com Postgres.
+Gatilhos: `pull_request` e `push` em `develop`, `deploy` e `main`. Ruby via `.ruby-version`.
 
-Jobs esperados:
+## CD
 
-1. **scan** — Brakeman + bundler-audit (já costuma vir separado)
-2. **lint** — RuboCop omakase
-3. **test** — `bin/rails db:test:prepare` e `bin/rails test`
-4. **system** (quando houver login) — `bin/rails test:system` com Chrome no runner
+Workflow separado (ainda a criar na task de engenharia). **Push em `main` dispara o deploy** quando o CD estiver ligado.
 
-Gatilhos: `pull_request` e `push` para `main`.
+Até `/up` 200 no apex: só `workflow_dispatch`. Depois: `on: push` em `main`. Build **linux/arm64**, login GHCR, `bin/kamal deploy`.
 
-Ruby: `ruby/setup-ruby` com `bundler-cache: true` e a versão de `.ruby-version`.
-
-Não instalar serviços de banco. SQLite é arquivo local no runner.
-
-Quando as views estáveis existirem, um job opcional `herb analyze app/views` pode falhar o PR em ERB inválido.
-
-## CD (Kamal)
-
-Novo workflow, por exemplo `.github/workflows/deploy.yml`:
-
-- Começar só com `workflow_dispatch` (não deployar sem VPS / sem `/up` 200 no apex).
-- Depois do healthcheck estável: `on: push` em `main`.
-- `needs: ci` se unificar; senão o deploy assume que `main` só avança verde (branch protection)
-- checkout, setup Ruby, setup SSH, `docker/setup-buildx` **linux/arm64**, login GHCR, `bin/kamal deploy`
-
-Secrets do repositório:
+## Secrets (repositório GitHub)
 
 | Secret | Uso |
 | --- | --- |
 | `RAILS_MASTER_KEY` | credentials de produção |
-| `SSH_PRIVATE_KEY` | acesso ao VPS |
-| `KAMAL_REGISTRY_PASSWORD` | em GHCR, o `GITHUB_TOKEN` com `packages: write` |
-| origin cert / key | nomes que o `deploy.yml` esperar (Cloudflare Origin CA) |
+| `SSH_PRIVATE_KEY` | SSH da VPS |
+| `KAMAL_REGISTRY_PASSWORD` | GHCR (`GITHUB_TOKEN` com `packages: write`) |
+| origin cert / key | nomes que `config/deploy.yml` esperar |
 
-Variáveis: IP do servidor em `config/deploy.yml` (não precisa ser secret se for IP público).
+Valores e IP desta conta: pasta `local/` (fora do git).
 
-`deploy.yml` deve declarar:
+## Proteção
 
-- volume persistente para `storage/`
-- `builder.arch: arm64`
-- proxy SSL com origin cert, `forward_headers: true`, **sem** `host:` único
-
-Sem o volume o SaaS multi-SQLite não sobrevive a um deploy.
-
-## Proteção de branch
-
-No GitHub, em `main`: exigir PR, exigir status check `test` (e lint). Você configura isso na UI na primeira task.
-
-## O que o desenvolvedor faz no dia a dia
-
-1. Branch a partir de `main`
-2. PR
-3. CI corre
-4. Merge
-5. (quando CD estiver ligado) Kamal publica
-
-## App vazia em produção
-
-Deploy válido na primeira vez:
-
-- `/up` 200 no apex e em `admin.`
-- página raiz Rails ou um layout daisyUI “em breve”
-- HTTPS via Cloudflare (Full / Full strict)
-- volume vazio, nenhum projeto
-
-Isso demonstra o processo, não o produto.
+Em `develop` (e depois `main`): PR obrigatório, checks `test` e `lint`. Configurar na UI do GitHub.

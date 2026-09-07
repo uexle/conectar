@@ -1,74 +1,50 @@
-# Ambiente de desenvolvimento (e troca de máquina)
+# Máquina nova
 
-Objetivo: clonar o repositório e trabalhar. Os scripts (`bin/setup`, talvez `bin/bootstrap-os`) serão escritos na **primeira task** de engenharia. Até lá, use este guia manualmente.
+Como deixar um Linux ou WSL2 Ubuntu pronto para clonar e desenvolver. Sem VPS, sem Kamal.
 
-## O que a máquina precisa
+Ruby: a versão em `.ruby-version` (hoje **4.0.6**). Sem Postgres, Redis ou Node (plano atual, ADR 0007).
 
-- Linux ou WSL2 Ubuntu 24.04 (esta referência)
-- Git
-- rbenv + Ruby **4.0.6** (a versão em `.ruby-version`)
-- gcc, make, libssl-dev, libyaml-dev, zlib1g-dev, libsqlite3-dev, sqlite3
-- Docker (só para testar a imagem ou para Kamal)
-- Cursor/VS Code com Ruby LSP e Herb no WSL
-- Chrome/Chromium para system tests
-
-Não precisa: Postgres, Redis, rbenv plugin ruby-build já deve existir para instalar a versão, Node (plano atual).
-
-## Instalação em uma máquina nova (manual)
+## Pacotes
 
 ```bash
-# sistema
 sudo apt-get update
 sudo apt-get install -y git curl build-essential libssl-dev libyaml-dev \
   zlib1g-dev libffi-dev libsqlite3-dev sqlite3
+```
 
-# rbenv + ruby-build (se ainda não existirem)
+Chromium só quando for rodar `bin/rails test:system`.
+
+## rbenv
+
+```bash
 git clone https://github.com/rbenv/rbenv.git ~/.rbenv
 git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
 echo 'export PATH="$HOME/.rbenv/bin:$PATH"' >> ~/.bashrc
 echo 'eval "$(rbenv init - bash)"' >> ~/.bashrc
 exec bash
 
-cd /caminho/do/clone
-rbenv install "$(cat .ruby-version)"
+rbenv install "$(cat .ruby-version)"   # na pasta do clone
 rbenv local "$(cat .ruby-version)"
-
-# projeto
-gem install bundler
-bin/setup          # quando existir; senão: bundle install && bin/rails db:prepare
-bin/dev
 ```
 
-## WSL2 — cuidados
+## Clone e app
 
-- Abra o projeto na distro Linux. Evite editar os mesmos arquivos pelo Windows Explorer (`/mnt/c`) — SQLite e watchers sofrem.
-- Não use o Node/npm instalado no Windows (`/mnt/c/Program Files/nodejs`).
-- Docker: integração da distro no Docker Desktop, ou Docker Engine nativo no WSL.
-- Hosts em dev (`lvh.me` resolve para 127.0.0.1):
-  - `http://lvh.me:3000` — portal
-  - `http://admin.lvh.me:3000` — staff (slug reservado)
-  - `http://acme.lvh.me:3000` — tenant
-  Configurar `config.hosts` e o resolvedor para aceitar `lvh.me`, ignorar apex/`www`/`admin`.
-- `bin/dev` precisa do Foreman ou gem equivalente que o Rails já coloca; se `bin/dev` faltar, `gem install foreman` no user.
+Passos curtos: [README.md](../../README.md). `config/master.key` não está no git — copiar de um cofre. Sem a chave de produção, `bin/rails credentials:edit` gera outra; **não** use essa em produção.
 
-## Variáveis e credenciais locais
+`storage/` é local; não commitar SQLite nem uploads.
 
-- `config/master.key` **não** vai para o git. Na máquina nova: copiar de um cofre pessoal ou `EDITOR=nano bin/rails credentials:edit`.
-- Arquivos em `storage/` são locais; não commitar.
+## WSL2
 
-## Editor
+- Abrir o projeto na distro Linux, não misturar com `/mnt/c`.
+- Ignorar Node/npm do Windows.
+- Docker: integração WSL no Docker Desktop, ou Engine nativo. Só precisa para imagem/Kamal, não para `bin/dev`.
+- Hosts depois da casca de produto: `lvh.me`, `admin.lvh.me`, `{slug}.lvh.me` (porta 3000).
 
-Workspace recommendations (criar na primeira task, `.vscode/extensions.json`):
+## Editor (WSL)
 
-- `Shopify.ruby-lsp`
-- extensão Herb LSP
-- Tailwind CSS IntelliSense
+Extensões no lado Linux: Ruby LSP (`Shopify.ruby-lsp`), Herb, Tailwind. O workspace já sugere em `.vscode/extensions.json`. Ruby LSP via bundle do projeto.
 
-Ruby LSP deve usar o bundle do projeto (`bundle exec ruby-lsp`), não uma gem global divergente.
-
-Herb: diagnostics em `*.html.erb`. `bundle exec herb analyze app/views` quando a gem estiver no Gemfile.
-
-## Verificação rápida
+## Conferir
 
 ```bash
 ruby -v
