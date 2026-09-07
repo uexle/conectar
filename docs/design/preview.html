@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoNectar — manual da marca</title>
+  <link rel="icon" href="./brand/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="./brand/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="./brand/favicon-light.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, html[data-theme="light"] {
+      --base-100: #f4f3ef; --base-200: #e9e8e3; --base-300: #d3d3ce; --base-content: #202120;
+      --primary: #333533; --primary-content: #f4f3ef;
+      --secondary: #e1a947; --secondary-content: #202120;
+      --neutral: #333533; --neutral-content: #f4f3ef;
+      --accent: #5344f0; --accent-content: #f4f3ef;
+      --link: #5344f0;
+      --error: #c53d34; --success: #1c7342; --info: #6b6553;
+      --error-soft: #efbcb7; --success-soft: #a8d9b7; --accent-soft: #c0bbef;
+      --muted: #5a5b5a;
+    }
+    html[data-theme="dark"] {
+      --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
+      --primary: #e9e8e3; --primary-content: #202120;
+      --secondary: #e1a947; --secondary-content: #202120;
+      --neutral: #202120; --neutral-content: #f4f3ef;
+      --accent: #5344f0; --accent-content: #f4f3ef;
+      --link: #f4f3ef;
+      --error: #e86b64; --success: #4cba72; --info: #6b6553;
+      --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
+      --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
+      --accent-soft: color-mix(in srgb, #5344f0 20%, #0e0f0e);
+      --muted: #d3d3ce;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
+        --primary: #e9e8e3; --primary-content: #202120;
+        --secondary: #e1a947; --secondary-content: #202120;
+        --neutral: #202120; --neutral-content: #f4f3ef;
+        --accent: #5344f0; --accent-content: #f4f3ef;
+        --link: #f4f3ef;
+        --error: #e86b64; --success: #4cba72; --info: #6b6553;
+        --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
+        --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
+        --accent-soft: color-mix(in srgb, #5344f0 20%, #0e0f0e);
+        --muted: #d3d3ce;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--base-100); color: var(--base-content); font: 16px/1.5 Outfit, sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+
+    .page { max-width: 1040px; margin: 0 auto; padding: 56px 32px 120px; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 8px; }
+    .kicker { margin: 0 0 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .lede { margin: 0; color: var(--muted); max-width: 62ch; }
+    section { padding-top: 72px; }
+    h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .section-lede { margin: 0 0 32px; color: var(--muted); max-width: 62ch; }
+    .block { margin-top: 40px; }
+    .block:first-child { margin-top: 0; }
+    .label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+    .cap { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bar button {
+      font: 500 13px Outfit, sans-serif; padding: 8px 14px; border-radius: 8px;
+      border: 1px solid var(--base-300); background: var(--base-200); color: var(--base-content);
+    }
+    .bar button[aria-pressed="true"] { background: var(--primary); color: var(--primary-content); border-color: transparent; }
+
+    .grid { display: grid; gap: 24px; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 800px) {
+      .page { padding: 40px 20px 96px; }
+      .hero { flex-direction: column; }
+      .g2, .g3 { grid-template-columns: 1fr; }
+      .stage { grid-template-columns: 1fr; }
+      .side { width: auto; }
+    }
+
+    .comb { width: 28px; height: 52px; display: block; flex: none; overflow: visible; }
+    .comb.sm { width: 14px; height: 26px; }
+    .lockup { display: flex; align-items: center; gap: 12px; }
+    .side .lockup { gap: 8px; }
+    .wm { font-family: "Baloo 2", Outfit, sans-serif; font-weight: 700; font-size: 32px; letter-spacing: -0.02em; line-height: 1; }
+    .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; gap: 12px; }
+    .way-paper { background: #f4f3ef; color: #202120; box-shadow: inset 0 0 0 1px #d3d3ce; }
+    .way-paper .comb { color: #e1a947; }
+    .way-ink { background: #202120; color: #f4f3ef; }
+    .way-ink .comb { color: #5344f0; }
+    .way-mustard { background: #e1a947; color: #202120; }
+    .way-mustard .comb { color: #202120; }
+    .way-accent { background: #5344f0; color: #f4f3ef; }
+    .way-accent .comb { color: #f4f3ef; }
+    .marks { display: flex; flex-wrap: wrap; gap: 24px; }
+    .marks figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .marks figure .pad { background: #f4f3ef; padding: 20px 24px; border-radius: 8px; }
+    .fav { width: 64px; height: 64px; display: block; }
+
+    .swatch-card { min-width: 0; }
+    .swatch-card .fill { height: 88px; border-radius: 8px; }
+    .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 700; }
+    .swatch-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .swatch-card code { font-size: 12px; }
+
+    .type-row { display: grid; gap: 16px; }
+    .type-row p { margin: 0; }
+    .type-ui { font-size: 22px; letter-spacing: -0.02em; }
+    .type-meta { font-size: 13px; color: var(--muted); }
+
+    .dont { margin: 0; padding-left: 1.2em; color: var(--muted); }
+    .dont li { margin: 8px 0; }
+
+    .frame { border: 1px solid var(--base-300); border-radius: 8px; overflow: hidden; background: var(--base-100); }
+    .portal-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 14px 20px; border-bottom: 1px solid var(--base-300); background: var(--base-100);
+    }
+    .portal-top nav { display: flex; align-items: center; gap: 8px; }
+    .portal-body { padding: 32px 20px; background: var(--base-200); }
+    .portal-body .card { max-width: 720px; margin: 0 auto; background: var(--base-100); border-radius: 8px; padding: 24px; }
+
+    .stage { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 420px; }
+    .side { background: var(--neutral); color: var(--neutral-content); padding: 20px 16px; font-size: 13px; width: 200px; }
+    .side a.item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px;
+      color: inherit; font-weight: 400; opacity: 0.75; text-decoration: none;
+    }
+    .side a.item.on { opacity: 1; font-weight: 600; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
+    .main-fluid { background: var(--base-200); min-width: 0; display: flex; flex-direction: column; }
+    .top {
+      background: var(--base-200); padding: 12px 20px; font-size: 13px; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--base-300);
+    }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; background: var(--base-100); min-height: 280px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .scroll { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { text-align: left; padding: 10px 12px; white-space: nowrap; }
+    .table th { font-weight: 600; color: var(--muted); }
+    .zebra tbody tr:nth-child(even) { background: color-mix(in srgb, var(--base-content) 4.5%, var(--base-100)); }
+    .zebra tbody tr:hover { background: color-mix(in srgb, var(--base-content) 9%, var(--base-100)); }
+    .actions { display: flex; gap: 4px; }
+    .actions button {
+      width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit;
+      display: grid; place-items: center;
+    }
+    .actions button:hover { background: var(--base-200); }
+    .empty { display: flex; align-items: center; gap: 10px; padding: 20px 0 0; color: var(--muted); font-size: 13px; }
+    .empty .ico { color: var(--accent); }
+
+    .ico { width: 20px; height: 20px; flex: none; display: block; color: inherit; }
+    .btn .ico, .top .ico { width: 18px; height: 18px; }
+    .actions .ico { width: 16px; height: 16px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border: 0; border-radius: 8px; font: 600 14px Outfit, sans-serif;
+    }
+    .btn-p { background: var(--primary); color: var(--primary-content); }
+    .btn-p:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-s { background: var(--secondary); color: var(--secondary-content); }
+    .btn-s:hover:not(:disabled) { background: #c49238; }
+    .btn-ghost { background: transparent; color: var(--base-content); }
+    .btn-ghost:hover:not(:disabled) { background: var(--base-200); }
+    .btn-icon {
+      width: 36px; height: 36px; padding: 0;
+      background: var(--base-100); color: var(--base-content);
+      box-shadow: inset 0 0 0 1px var(--base-300);
+    }
+    .btn-icon:hover:not(:disabled) { background: var(--base-200); }
+
+    a.link {
+      color: var(--link); font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.2em;
+    }
+    a.link .ico-ext { width: 0.8em; height: 0.8em; flex: none; }
+
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .chip-a { background: var(--accent); color: var(--accent-content); }
+    .chip-g { background: var(--base-300); color: var(--base-content); }
+    .chip-soft { background: var(--accent-soft); color: var(--link); }
+    .chip-m-acc { background: var(--accent-soft); color: var(--link); }
+    .chip-m { font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 6px; border-radius: 8px; background: var(--base-300); }
+    .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .live i { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); display: inline-block; }
+
+    .panel { background: var(--base-200); border: 1px solid var(--base-300); border-radius: 8px; padding: 28px; }
+    .fields { display: grid; gap: 20px; max-width: 480px; }
+    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .field .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .field .err { margin: 6px 0 0; font-size: 12px; color: var(--error); }
+    .control {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--base-300); background: var(--base-100);
+    }
+    textarea.control { min-height: 96px; resize: vertical; }
+    .control[aria-invalid="true"] { border-color: var(--error); }
+    .row-inline { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; position: relative; }
+    .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .switch .track {
+      width: 40px; height: 22px; border-radius: 99px; background: var(--base-300);
+      position: relative; flex: none; transition: background 0.15s;
+    }
+    .switch .track::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 99px; background: #fff; transition: left 0.15s;
+    }
+    .switch input:checked + .track { background: var(--accent); }
+    .switch input:checked + .track::after { left: 21px; }
+    .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--base-300); }
+    .tabs button {
+      padding: 8px 0; border: 0; background: none; color: var(--muted); font: 500 13px Outfit, sans-serif;
+      box-shadow: inset 0 -2px 0 transparent;
+    }
+    .tabs button[aria-selected="true"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+
+    .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; font-size: 13px; }
+    .banner .ico { margin-top: 1px; flex: none; }
+    .banner-acc { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--base-300)); }
+    .banner-acc .ico { color: var(--accent); }
+    .banner-err { background: var(--error-soft); border: 1px solid color-mix(in srgb, var(--error) 55%, var(--base-300)); }
+    .banner-err .ico { color: var(--error); }
+    .banner-ok { background: var(--success-soft); border: 1px solid color-mix(in srgb, var(--success) 55%, var(--base-300)); }
+    .banner-ok .ico { color: var(--success); }
+
+    .meter { height: 8px; border-radius: 8px; background: var(--base-300); overflow: hidden; }
+    .meter span { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 8px; }
+
+    .hi-strip { display: flex; flex-wrap: wrap; gap: 20px 16px; }
+    .hi-strip span { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); width: 64px; text-align: center; }
+    .hi-strip .ico { width: 24px; height: 24px; color: var(--base-content); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="hi-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.6903 19.4567C13.5 18.9973 13.5 18.4149 13.5 17.25C13.5 16.0851 13.5 15.5027 13.6903 15.0433C13.944 14.4307 14.4307 13.944 15.0433 13.6903C15.5027 13.5 16.0851 13.5 17.25 13.5C18.4149 13.5 18.9973 13.5 19.4567 13.6903C20.0693 13.944 20.556 14.4307 20.8097 15.0433C21 15.5027 21 16.0851 21 17.25C21 18.4149 21 18.9973 20.8097 19.4567C20.556 20.0693 20.0693 20.556 19.4567 20.8097C18.9973 21 18.4149 21 17.25 21C16.0851 21 15.5027 21 15.0433 20.8097C14.4307 20.556 13.944 20.0693 13.6903 19.4567Z"/>
+    <path d="M13.6903 8.95671C13.5 8.49728 13.5 7.91485 13.5 6.75C13.5 5.58515 13.5 5.00272 13.6903 4.54329C13.944 3.93072 14.4307 3.44404 15.0433 3.1903C15.5027 3 16.0851 3 17.25 3C18.4149 3 18.9973 3 19.4567 3.1903C20.0693 3.44404 20.556 3.93072 20.8097 4.54329C21 5.00272 21 5.58515 21 6.75C21 7.91485 21 8.49728 20.8097 8.95671C20.556 9.56928 20.0693 10.056 19.4567 10.3097C18.9973 10.5 18.4149 10.5 17.25 10.5C16.0851 10.5 15.5027 10.5 15.0433 10.3097C14.4307 10.056 13.944 9.56928 13.6903 8.95671Z"/>
+    <path d="M3.1903 19.4567C3 18.9973 3 18.4149 3 17.25C3 16.0851 3 15.5027 3.1903 15.0433C3.44404 14.4307 3.93072 13.944 4.54329 13.6903C5.00272 13.5 5.58515 13.5 6.75 13.5C7.91485 13.5 8.49728 13.5 8.95671 13.6903C9.56928 13.944 10.056 14.4307 10.3097 15.0433C10.5 15.5027 10.5 16.0851 10.5 17.25C10.5 18.4149 10.5 18.9973 10.3097 19.4567C10.056 20.0693 9.56928 20.556 8.95671 20.8097C8.49728 21 7.91485 21 6.75 21C5.58515 21 5.00272 21 4.54329 20.8097C3.93072 20.556 3.44404 20.0693 3.1903 19.4567Z"/>
+    <path d="M3.1903 8.95671C3 8.49728 3 7.91485 3 6.75C3 5.58515 3 5.00272 3.1903 4.54329C3.44404 3.93072 3.93072 3.44404 4.54329 3.1903C5.00272 3 5.58515 3 6.75 3C7.91485 3 8.49728 3 8.95671 3.1903C9.56928 3.44404 10.056 3.93072 10.3097 4.54329C10.5 5.00272 10.5 5.58515 10.5 6.75C10.5 7.91485 10.5 8.49728 10.3097 8.95671C10.056 9.56928 9.56928 10.056 8.95671 10.3097C8.49728 10.5 7.91485 10.5 6.75 10.5C5.58515 10.5 5.00272 10.5 4.54329 10.3097C3.93072 10.056 3.44404 9.56928 3.1903 8.95671Z"/>
+  </symbol>
+  <symbol id="hi-api" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z"/>
+    <path d="M6 13.5L7.5 9L9.375 13.5M6 13.5L5.5 15M6 13.5H9.375M9.375 13.5L10 15"/>
+    <path d="M12.5 12V9.7C12.5 9.51387 12.5 9.42081 12.5245 9.34549C12.5739 9.19327 12.6933 9.07393 12.8455 9.02447C12.9208 9 13.0139 9 13.2 9H14.5C15.3284 9 16 9.67157 16 10.5C16 11.3284 15.3284 12 14.5 12H12.5ZM12.5 12V15"/>
+    <path d="M18.5 9V15"/>
+  </symbol>
+  <symbol id="hi-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 8L18.8398 9.85008C19.6133 10.6279 20 11.0168 20 11.5C20 11.9832 19.6133 12.3721 18.8398 13.1499L17 15"/>
+    <path d="M7 8L5.16019 9.85008C4.38673 10.6279 4 11.0168 4 11.5C4 11.9832 4.38673 12.3721 5.16019 13.1499L7 15"/>
+    <path d="M14.5 4L9.5 20"/>
+  </symbol>
+  <symbol id="hi-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15.5 14.5C18.8137 14.5 21.5 11.8137 21.5 8.5C21.5 5.18629 18.8137 2.5 15.5 2.5C12.1863 2.5 9.5 5.18629 9.5 8.5C9.5 9.38041 9.68962 10.2165 10.0303 10.9697L2.5 18.5V21.5H5.5V19.5H7.5V17.5H9.5L13.0303 13.9697C13.7835 14.3104 14.6196 14.5 15.5 14.5Z"/>
+    <path d="M17.5 6.5L16.5 7.5"/>
+  </symbol>
+  <symbol id="hi-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18.5 7C18.5 9.20914 16.7091 11 14.5 11C12.2909 11 10.5 9.20914 10.5 7C10.5 4.79086 12.2909 3 14.5 3C16.7091 3 18.5 4.79086 18.5 7Z"/>
+    <path d="M8 11C6.34315 11 5 9.65685 5 8C5 6.34315 6.34315 5 8 5"/>
+    <path d="M14.5 14C9.8125 14 7 16.5 7 19C7 20.1046 7.83947 21 8.875 21H20.125C21.1605 21 22 20.1046 22 19C22 16.5 19.1875 14 14.5 14Z"/>
+    <path d="M4 19.9992H3.5C2.67157 19.9992 2 19.2317 2 18.2849C2 16.673 3.27307 15.0612 5.5 14.3613"/>
+  </symbol>
+  <symbol id="hi-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 17L21 21"/>
+    <path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"/>
+  </symbol>
+  <symbol id="hi-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.85746 12.5061C6.36901 10.6456 4.59564 8.59915 3.62734 7.44867C3.3276 7.09253 3.22938 6.8319 3.17033 6.3728C2.96811 4.8008 2.86701 4.0148 3.32795 3.5074C3.7889 3 4.60404 3 6.23433 3H17.7657C19.396 3 20.2111 3 20.672 3.5074C21.133 4.0148 21.0319 4.8008 20.8297 6.37281C20.7706 6.83191 20.6724 7.09254 20.3726 7.44867C19.403 8.60062 17.6261 10.6507 15.1326 12.5135C14.907 12.6821 14.7583 12.9567 14.7307 13.2614C14.4837 15.992 14.2559 17.4876 14.1141 18.2442C13.8853 19.4657 12.1532 20.2006 11.226 20.8563C10.6741 21.2466 10.0043 20.782 9.93278 20.1778C9.79643 19.0261 9.53961 16.6864 9.25927 13.2614C9.23409 12.9539 9.08486 12.6761 8.85746 12.5061Z"/>
+  </symbol>
+  <symbol id="hi-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.001 5.00003V19.002"/>
+    <path d="M19.002 12.002L4.99998 12.002"/>
+  </symbol>
+  <symbol id="hi-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z"/>
+    <path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5"/>
+  </symbol>
+  <symbol id="hi-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z"/>
+  </symbol>
+  <symbol id="hi-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.62814 12.6736H8.16918C6.68545 12.6736 5.94358 12.6736 5.62736 12.1844C5.31114 11.6953 5.61244 11.0138 6.21504 9.65083L8.02668 5.55323C8.57457 4.314 8.84852 3.69438 9.37997 3.34719C9.91142 3 10.5859 3 11.935 3H14.0244C15.6632 3 16.4826 3 16.7916 3.53535C17.1007 4.0707 16.6942 4.78588 15.8811 6.21623L14.8092 8.10188C14.405 8.81295 14.2029 9.16849 14.2057 9.45952C14.2094 9.83775 14.4105 10.1862 14.7354 10.377C14.9854 10.5239 15.3927 10.5239 16.2074 10.5239C17.2373 10.5239 17.7523 10.5239 18.0205 10.7022C18.3689 10.9338 18.5513 11.3482 18.4874 11.7632C18.4382 12.0826 18.0918 12.4656 17.399 13.2317L11.8639 19.3523C10.7767 20.5545 10.2331 21.1556 9.86807 20.9654C9.50303 20.7751 9.67833 19.9822 10.0289 18.3962L10.7157 15.2896C10.9826 14.082 11.1161 13.4782 10.7951 13.0759C10.4741 12.6736 9.85877 12.6736 8.62814 12.6736Z"/>
+  </symbol>
+  <symbol id="hi-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 19V7.54902C2 6.10516 2 5.38322 2.24332 4.81647C2.5467 4.10985 3.10985 3.5467 3.81647 3.24332C4.38322 3 5.09805 3 6.54902 3H7.04311C7.64819 3 8.22075 3.27394 8.60041 3.74509L10.4175 6M10.4175 6H16C17.4001 6 18.1002 6 18.635 6.27248C19.1054 6.51217 19.4878 6.89462 19.7275 7.36502C20 7.8998 20 8.59987 20 10V11M10.4175 6H7"/>
+    <path d="M3.15802 15.5144L3.45643 14.7717C4.19029 12.9449 4.55723 12.0316 5.3224 11.5158C6.08757 11 7.07557 11 9.05157 11H17.1119C19.8004 11 21.1446 11 21.7422 11.8787C22.3397 12.7575 21.8405 14.0002 20.842 16.4856L20.5436 17.2283C19.8097 19.0551 19.4428 19.9684 18.6776 20.4842C17.9124 21 16.9244 21 14.9484 21H6.88812C4.19961 21 2.85535 21 2.25782 20.1213C1.66029 19.2425 2.15953 17.9998 3.15802 15.5144Z"/>
+  </symbol>
+  <symbol id="hi-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z"/>
+    <path d="M3 12H21"/>
+    <path d="M11 7.5L17 7.5"/>
+    <path d="M7.125 7.5H7M7.25 7.5C7.25 7.63807 7.13807 7.75 7 7.75C6.86193 7.75 6.75 7.63807 6.75 7.5C6.75 7.36193 6.86193 7.25 7 7.25C7.13807 7.25 7.25 7.36193 7.25 7.5Z"/>
+    <path d="M11 16.5L17 16.5"/>
+    <path d="M7.125 16.5H7M7.25 16.5C7.25 16.6381 7.13807 16.75 7 16.75C6.86193 16.75 6.75 16.6381 6.75 16.5C6.75 16.3619 6.86193 16.25 7 16.25C7.13807 16.25 7.25 16.3619 7.25 16.5Z"/>
+  </symbol>
+  <symbol id="hi-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 14L8.5 17.5L19 6.5"/>
+  </symbol>
+  <symbol id="hi-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z"/>
+    <path d="M12 9V13"/>
+    <path d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"/>
+  </symbol>
+  <symbol id="hi-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 21H10C6.70017 21 5.05025 21 4.02513 19.9749C3 18.9497 3 17.2998 3 14V3"/>
+    <path d="M13 10L13 21"/>
+    <path d="M18 13L18 21"/>
+    <path d="M8 13L8 20"/>
+    <path d="M21 7.98693C19.16 7.98693 17.1922 8.24252 15.8771 6.49346C14.3798 4.50218 11.6202 4.50218 10.1229 6.49346C8.80782 8.24252 6.84003 7.98693 5 7.98693H3"/>
+  </symbol>
+  <symbol id="hi-hook" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.062 13C3.83229 13.6824 3 14.994 3 16.5C3 18.7091 4.79086 20.5 7 20.5C9.20914 20.5 11 18.7091 11 16.5H17"/>
+    <path d="M12 7.5L15.0571 13.0027C15.6323 12.6825 16.2949 12.5 17 12.5C19.2091 12.5 21 14.2909 21 16.5C21 18.7091 19.2091 20.5 17 20.5C16.0541 20.5 15.1848 20.1716 14.5 19.6227"/>
+    <path d="M12 8.5C12.5523 8.5 13 8.05228 13 7.5C13 6.94772 12.5523 6.5 12 6.5M12 8.5C11.4477 8.5 11 8.05228 11 7.5C11 6.94772 11.4477 6.5 12 6.5M12 8.5V6.5"/>
+    <path d="M7 17.5C7.55228 17.5 8 17.0523 8 16.5C8 15.9477 7.55228 15.5 7 15.5M7 17.5C6.44772 17.5 6 17.0523 6 16.5C6 15.9477 6.44772 15.5 7 15.5M7 17.5V15.5"/>
+    <path d="M17 17.5C17.5523 17.5 18 17.0523 18 16.5C18 15.9477 17.5523 15.5 17 15.5M17 17.5C16.4477 17.5 16 17.0523 16 16.5C16 15.9477 16.4477 15.5 17 15.5M17 17.5V15.5"/>
+    <path d="M16 7.5C16 5.29086 14.2091 3.5 12 3.5C9.79086 3.5 8 5.29086 8 7.5C8 9.004 8.83007 10.3141 10.0571 10.9973L7 16.5"/>
+  </symbol>
+  <symbol id="hi-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 18.5011L18.349 7.93407C17.8603 4.80601 15.166 2.5 12 2.5C8.83398 2.5 6.13971 4.80601 5.65098 7.93407L4 18.5011"/>
+    <path d="M20 18.5C20 16.8431 16.4183 15.5 12 15.5C7.58172 15.5 4 16.8431 4 18.5C4 20.1569 7.58172 21.5 12 21.5C16.4183 21.5 20 20.1569 20 18.5Z"/>
+    <path d="M13 18.5H11"/>
+  </symbol>
+  <symbol id="hi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 6.65032C9 6.65032 15.9383 6.10759 16.9154 7.08463C17.8924 8.06167 17.3496 15 17.3496 15M16.5 7.5L6.5 17.5"/>
+  </symbol>
+
+  <symbol id="hi-comb" viewBox="6.4 1.4 11.2 21.2" fill="currentColor">
+    <path d="M9.690 1.977 A0.920 0.920 0 0 1 10.610 1.977 L13.050 3.386 A0.920 0.920 0 0 1 13.510 4.182 L13.510 7.000 A0.920 0.920 0 0 1 13.050 7.797 L10.610 9.206 A0.920 0.920 0 0 1 9.690 9.206 L7.250 7.797 A0.920 0.920 0 0 1 6.790 7.000 L6.790 4.182 A0.920 0.920 0 0 1 7.250 3.386 Z"/>
+    <path d="M9.690 14.794 A0.920 0.920 0 0 1 10.610 14.794 L13.050 16.203 A0.920 0.920 0 0 1 13.510 17.000 L13.510 19.818 A0.920 0.920 0 0 1 13.050 20.614 L10.610 22.023 A0.920 0.920 0 0 1 9.690 22.023 L7.250 20.614 A0.920 0.920 0 0 1 6.790 19.818 L6.790 17.000 A0.920 0.920 0 0 1 7.250 16.203 Z"/>
+    <path d="M13.390 8.386 A0.920 0.920 0 0 1 14.310 8.386 L16.750 9.794 A0.920 0.920 0 0 1 17.210 10.591 L17.210 13.409 A0.920 0.920 0 0 1 16.750 14.206 L14.310 15.614 A0.920 0.920 0 0 1 13.390 15.614 L10.950 14.206 A0.920 0.920 0 0 1 10.490 13.409 L10.490 10.591 A0.920 0.920 0 0 1 10.950 9.794 Z"/>
+  </symbol>
+</svg>
+
+<div class="page">
+  <header class="hero">
+    <div>
+      <p class="kicker">Manual da marca</p>
+      <div class="lockup">
+        <svg class="comb" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+        <span class="wm">CoNectar</span>
+      </div>
+    </div>
+    <div class="bar" role="group" aria-label="Tema">
+      <button type="button" data-theme-set="system" aria-pressed="true">Sistema</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Claro</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Escuro</button>
+    </div>
+  </header>
+  <p class="lede" style="margin-top:24px">Favo de três hexágonos, ponta para cima, sem rotação. Wordmark CoNectar em Baloo 2, sem espaço. Interface em Outfit. Tema claro e escuro segue o sistema.</p>
+
+  <section id="identidade">
+    <h2>Identidade</h2>
+    <p class="section-lede">Lockup = favo + nome. O favo sozinho é o favicon. Proporção ao lado da letra: 28×52 px (wordmark 32 px).</p>
+
+    <div class="block">
+      <p class="label">Lockup</p>
+      <div class="grid g2">
+        <div>
+          <div class="way way-paper">
+            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+            <span class="wm">CoNectar</span>
+          </div>
+          <p class="cap">Paper — favo Mustard, letra Ink. Uso principal.</p>
+        </div>
+        <div>
+          <div class="way way-ink">
+            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+            <span class="wm">CoNectar</span>
+          </div>
+          <p class="cap">Ink / Night — favo Accent, letra Paper.</p>
+        </div>
+        <div>
+          <div class="way way-mustard">
+            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+            <span class="wm">CoNectar</span>
+          </div>
+          <p class="cap">Campo Mustard — favo e letra Ink.</p>
+        </div>
+        <div>
+          <div class="way way-accent">
+            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+            <span class="wm">CoNectar</span>
+          </div>
+          <p class="cap">Campo Accent — favo e letra Paper.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="label">Símbolo</p>
+      <div class="marks">
+        <figure>
+          <div class="pad"><svg class="comb" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
+          <figcaption>Mustard</figcaption>
+        </figure>
+        <figure>
+          <div class="pad"><svg class="comb" style="color:#5344f0" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
+          <figcaption>Accent</figcaption>
+        </figure>
+        <figure>
+          <div class="pad"><svg class="comb" style="color:#333533" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
+          <figcaption>Graphite</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="label">Favicon</p>
+      <div class="marks">
+        <figure>
+          <img class="fav" src="./brand/favicon-light.svg" alt="Favicon claro">
+          <figcaption>Claro — Mustard, favo Ink</figcaption>
+        </figure>
+        <figure>
+          <img class="fav" src="./brand/favicon-dark.svg" alt="Favicon escuro">
+          <figcaption>Escuro — Accent, favo Paper</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="label">Não usar</p>
+      <ul class="dont">
+        <li>Espaço no nome (Co Nectar)</li>
+        <li>Girar ou espelhar o favo</li>
+        <li>Accent como botão de ação</li>
+        <li>Outro set de ícones além do Hugeicons free</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cor">
+    <h2>Cor</h2>
+    <p class="section-lede">Graphite e Mustard são marca. Accent é o complementar RYB (~10% da tela: foco, toggle, estado). Neutros carregam a superfície.</p>
+    <div class="grid g3">
+      <article class="swatch-card">
+        <div class="fill" style="background:#333533"></div>
+        <h3>Graphite</h3>
+        <p><code>#333533</code> · primary, sidebar no claro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#e1a947"></div>
+        <h3>Mustard</h3>
+        <p><code>#e1a947</code> · secondary, CTA</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#5344f0"></div>
+        <h3>Accent</h3>
+        <p><code>#5344f0</code> · interação e estado</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#202120"></div>
+        <h3>Ink</h3>
+        <p><code>#202120</code> · texto no claro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#f4f3ef;box-shadow:inset 0 0 0 1px #d3d3ce"></div>
+        <h3>Paper</h3>
+        <p><code>#f4f3ef</code> · fundo no claro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#0e0f0e;box-shadow:inset 0 0 0 1px #333533"></div>
+        <h3>Night</h3>
+        <p><code>#0e0f0e</code> · fundo no escuro</p>
+      </article>
+    </div>
+    <div class="block">
+      <div class="grid g3">
+        <article class="swatch-card">
+          <div class="fill" style="background:#c49238;height:48px"></div>
+          <h3>Mustard-deep</h3>
+          <p><code>#c49238</code> · hover do secondary</p>
+        </article>
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--error);height:48px"></div>
+          <h3>Error</h3>
+          <p><code>#c53d34</code> claro · <code>#e86b64</code> escuro</p>
+        </article>
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--success);height:48px"></div>
+          <h3>Success</h3>
+          <p><code>#1c7342</code> claro · <code>#4cba72</code> escuro</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tipo">
+    <h2>Tipo</h2>
+    <p class="section-lede">Outfit 400 / 500 / 700 na interface. Baloo 2 700 só no wordmark.</p>
+    <div class="type-row">
+      <p class="type-ui" style="font-weight:400">Outfit Regular — Endpoints, keys, schema</p>
+      <p class="type-meta">400 · texto e campos</p>
+      <p class="type-ui" style="font-weight:500">Outfit Medium — Organizations</p>
+      <p class="type-meta">500 · navegação e labels</p>
+      <p class="type-ui" style="font-weight:700">Outfit Bold — Publish</p>
+      <p class="type-meta">700 · títulos e links</p>
+      <p class="wm" style="margin-top:8px">CoNectar</p>
+      <p class="type-meta">Baloo 2 700 · marca</p>
+    </div>
+  </section>
+
+  <section id="casca">
+    <h2>Casca</h2>
+    <p class="section-lede">Portal: barra no topo. Tenant e admin: sidebar 200 px (Graphite no claro, Ink no escuro), fundo do main fluido, miolo <code>max-w-7xl</code>.</p>
+
+    <div class="block">
+      <p class="label">Portal</p>
+      <div class="frame">
+        <header class="portal-top">
+          <div class="lockup">
+            <svg class="comb sm" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+            <span class="wm" style="font-size:16px">CoNectar</span>
+          </div>
+          <nav>
+            <button class="btn btn-ghost" type="button">Organizations</button>
+            <button class="btn btn-ghost" type="button">Sign out</button>
+          </nav>
+        </header>
+        <div class="portal-body">
+          <div class="card">
+            <p class="label" style="margin-bottom:8px">Organizations</p>
+            <p class="lede">acme · owner</p>
+            <div class="btn-row" style="margin-top:20px">
+              <button class="btn btn-s" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-add"/></svg> New organization</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="label">Tenant</p>
+      <div class="frame">
+        <div class="stage">
+          <nav class="side" aria-label="Projeto">
+            <div class="lockup" style="margin:0 0 16px;color:inherit">
+              <svg class="comb sm" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
+              <span class="wm" style="font-size:16px;color:inherit">CoNectar</span>
+            </div>
+            <a class="item on" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-folder"/></svg> Endpoints</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-key"/></svg> Keys</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-db"/></svg> Schema</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-hook"/></svg> Webhooks</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-users"/></svg> Users</a>
+          </nav>
+          <div class="main-fluid">
+            <div class="top">
+              <span>Endpoints</span>
+              <div class="top-actions">
+                <button class="btn btn-icon" type="button" aria-label="Notifications"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-bell"/></svg></button>
+                <button class="btn btn-s" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-add"/></svg> New</button>
+              </div>
+            </div>
+            <div class="inner">
+              <div class="meta">
+                <span>Invoices · v1</span>
+                <a class="link" href="#casca">API docs<svg class="ico-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
+              </div>
+              <div class="scroll">
+                <table class="table zebra">
+                  <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Status</th><th>24h</th><th></th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="chip-m chip-m-acc">GET</span></td>
+                      <td>/invoices</td>
+                      <td>JWT</td>
+                      <td><span class="chip chip-a">live</span></td>
+                      <td>12.4k</td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" aria-label="Copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-copy"/></svg></button>
+                          <button type="button" aria-label="Play"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-play"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="chip-m">POST</span></td>
+                      <td>/invoices</td>
+                      <td>JWT</td>
+                      <td><span class="chip chip-a">live</span></td>
+                      <td>3.1k</td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" aria-label="Copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-copy"/></svg></button>
+                          <button type="button" aria-label="Play"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-play"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="chip-m chip-m-acc">GET</span></td>
+                      <td>/customers/:id</td>
+                      <td>Basic</td>
+                      <td><span class="chip chip-g">draft</span></td>
+                      <td>—</td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" aria-label="Copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-copy"/></svg></button>
+                          <button type="button" aria-label="Play"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-play"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="empty"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-zap"/></svg> No requests in the last 24 hours.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="componentes">
+    <h2>Componentes</h2>
+    <p class="section-lede">Controles reais. Primary Graphite, secondary Mustard, ghost para Cancel. Foco e switch no Accent. Raio 8 px.</p>
+
+    <form class="panel" action="#" method="post">
+      <div class="fields">
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input class="control" id="f-name" name="name" type="text" value="Invoices" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input class="control" id="f-email" name="email" type="email" value="owner@acme.test" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-pass">Password</label>
+          <input class="control" id="f-pass" name="password" type="password" value="password" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="f-auth">Auth</label>
+          <select class="control" id="f-auth" name="auth">
+            <option selected>JWT</option>
+            <option>Basic</option>
+            <option>JWT and Basic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-notes">Description</label>
+          <textarea class="control" id="f-notes" name="notes">Published schema for invoices.</textarea>
+        </div>
+        <div class="field">
+          <label for="f-file">Schema file</label>
+          <input class="control" id="f-file" name="file" type="file">
+        </div>
+        <div class="field">
+          <span class="lbl">Slug</span>
+          <input class="control" id="f-slug" name="slug" type="text" value="acme!" aria-invalid="true" autocomplete="off">
+          <p class="err">Use lowercase letters, numbers, 3–32 characters.</p>
+        </div>
+        <div class="field">
+          <span class="lbl">Disabled</span>
+          <input class="control" type="text" value="acme" disabled>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Escolha</p>
+        <div class="row-inline">
+          <label class="check"><input type="checkbox" name="jwt" checked> JWT</label>
+          <label class="check"><input type="checkbox" name="basic"> Basic</label>
+        </div>
+        <div class="row-inline" style="margin-top:16px">
+          <label class="check"><input type="radio" name="status" value="live" checked> Live</label>
+          <label class="check"><input type="radio" name="status" value="draft"> Draft</label>
+        </div>
+        <div class="row-inline" style="margin-top:16px">
+          <label class="switch">
+            <input type="checkbox" name="webhooks" checked>
+            <span class="track"></span>
+            Webhooks
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="docs">
+            <span class="track"></span>
+            Public docs
+          </label>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Abas</p>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true">Overview</button>
+          <button type="button" role="tab" aria-selected="false">Schema</button>
+          <button type="button" role="tab" aria-selected="false">Keys</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Estado</p>
+        <div class="chips">
+          <span class="chip chip-a">live</span>
+          <span class="chip chip-soft">JWT</span>
+          <span class="chip-m chip-m-acc">GET</span>
+          <span class="chip-m">POST</span>
+          <span class="live"><i></i> API healthy</span>
+        </div>
+        <div class="meter" style="margin-top:16px" aria-hidden="true"><span></span></div>
+        <div class="grid" style="gap:12px;margin-top:16px">
+          <div class="banner banner-acc" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-bell"/></svg> Schema published. Endpoints are live.</div>
+          <div class="banner banner-ok" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-tick"/></svg> Organization created.</div>
+          <div class="banner banner-err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-alert"/></svg> Slug is already taken.</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Ações</p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-p" type="submit">Save</button>
+          <button class="btn btn-s" type="button">Publish</button>
+          <button class="btn btn-p" type="button" disabled>Save</button>
+          <button class="btn btn-icon" type="button" aria-label="Search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-search"/></svg></button>
+          <button class="btn btn-icon" type="button" aria-label="Filter"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-filter"/></svg></button>
+        </div>
+        <p class="cap">Links:
+          <a class="link" href="#componentes">Open schema<svg class="ico-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
+          ·
+          <a class="link" href="#componentes">API docs<svg class="ico-ext" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
+        </p>
+      </div>
+    </form>
+  </section>
+
+  <section id="icones">
+    <h2>Ícones</h2>
+    <p class="section-lede">Hugeicons stroke rounded, pacote free (MIT). Traço 1.5. Sem Pro (solid, bulk, duotone).</p>
+    <div class="hi-strip" aria-hidden="true">
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-dash"/></svg> dashboard</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-folder"/></svg> folder</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-api"/></svg> api</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-code"/></svg> code</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-key"/></svg> key</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-db"/></svg> db</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-hook"/></svg> webhook</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-users"/></svg> users</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-search"/></svg> search</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-filter"/></svg> filter</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-bell"/></svg> bell</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-copy"/></svg> copy</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-play"/></svg> play</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-zap"/></svg> zap</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-chart"/></svg> chart</span>
+      <span><svg class="ico" viewBox="0 0 24 24"><use href="#hi-alert"/></svg> alert</span>
+    </div>
+  </section>
+</div>
+  <script>
+    const buttons = document.querySelectorAll("[data-theme-set]");
+    function setTheme(mode) {
+      if (mode === "system") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", mode);
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode)));
+    }
+    buttons.forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+
+    document.querySelectorAll("form").forEach((form) => {
+      form.addEventListener("submit", (event) => event.preventDefault());
+    });
+
+    document.querySelectorAll('[role="tablist"]').forEach((list) => {
+      list.querySelectorAll('[role="tab"]').forEach((tab) => {
+        tab.addEventListener("click", () => {
+          list.querySelectorAll('[role="tab"]').forEach((other) => other.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+        });
+      });
+    });
+  </script>
+</body>
+</html>

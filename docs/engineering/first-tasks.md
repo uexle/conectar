@@ -14,8 +14,9 @@ Critério: máquina nova segue [development-environment.md](./development-enviro
 
 ## Task 2 — Casca visual e I18n
 
-- daisyUI no CSS de entrada (ADR 0007)
-- `default_locale = :en` e strings via `t()`
+- Tokens em [../design/foundations.md](../design/foundations.md)
+- daisyUI no CSS de entrada, tema light/dark do sistema (ADR 0007)
+- `default_locale = :en`, `available_locales` `en` e `pt-BR`, strings via `t()`
 - layouts por host: portal, admin, tenant (podem ser stubs)
 - página raiz do apex decente; `admin` e um slug de exemplo não caem no mesmo layout
 

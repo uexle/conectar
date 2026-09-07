@@ -9,9 +9,9 @@ Fonte: `docs/engineering/coding-guidelines.md`. RuboCop omakase formata.
 
 - Sem “service object” para cada ação. Form object só se o controller ficar opaco.
 - `ActiveRecord` no domínio dono da tabela. Sem repositório genérico.
-- UI em inglês via `t()`. JSON da API: `render json:` + erro comum. Sem jbuilder.
+- UI via `t()` (`en` e `pt-BR`). JSON da API: `render json:` + erro comum. Sem jbuilder.
 - Job só para trabalho lento (ex.: provisionar SQLite). Não logar `password_digest`.
 - Autorização no servidor. Strong parameters. Sem `unscoped` em request sem teste.
 - Segredos: credentials/env, nunca em docs.
-- Front: ERB + daisyUI + Stimulus mínimo. System test só nos fluxos da banca.
+- Front: ERB + daisyUI a partir de `docs/design/foundations.md`. Outfit. Sem Figma. System test só nos fluxos da banca.
 - Na dúvida, guia Rails oficial (ADR 0011), não blog.
