@@ -37,7 +37,7 @@ Passos curtos: [README.md](../../README.md). `config/master.key` não está no g
 
 - Abrir o projeto na distro Linux, não misturar com `/mnt/c`.
 - Ignorar Node/npm do Windows.
-- Docker: integração WSL no Docker Desktop, ou Engine nativo. Só precisa para imagem/Kamal, não para `bin/dev`.
+- Docker: integração WSL no Docker Desktop, ou Engine nativo. `bin/dev` não precisa. **`bin/kamal deploy` precisa** (registry local `localhost:5555` + buildx).
 - Hosts depois da casca de produto: `lvh.me`, `admin.lvh.me`, `{slug}.lvh.me` (porta 3000).
 
 ## Editor (WSL)

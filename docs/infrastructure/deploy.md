@@ -25,9 +25,19 @@ proxy:
 
 Kamal 2 recusa SSL sem `host`/`hosts`. A lista é o apex **e** o wildcard — não um hostname único (isso quebraria `admin` e os slugs).
 
-### Por que não GHCR no v1
+### Registry (v1)
 
-Build e runtime são **o mesmo** Ampere. Mandar a imagem ao GHCR só para puxar de volta exige `docker login` **na VPS**. O Kamal 2.12 faz `docker login -u … -p …`; o Docker 29 recusa (`denied` no GHCR) e o escape da senha no SSH ainda altera o token. O registry local é o recurso oficial do Kamal para esse caso: **não há login**. GHCR volta a fazer sentido se houver um segundo builder ou promoção de imagem entre ambientes.
+Um VPS, um operador. O Kamal (desde 2.8) e o `deploy.yml` gerado pelo Rails usam `localhost:5555`: registry **só em loopback**, túnel SSH para a VM, **sem senha**. Não é improvisação.
+
+GHCR é o hábito de times com vários servidores ou vários deploys a partir do mesmo digest. Aqui o build já é na origem; publicar no GitHub só para puxar de volta:
+
+- exige `docker login` na VPS;
+- o Kamal 2.12 faz `docker login -u … -p …` (token visível em `ps` — pior, não melhor);
+- o Docker 29 recusa esse `-p` no GHCR.
+
+Não usar shim de `docker` na VPS. Não rebaixar o Docker. GHCR volta com segundo host ou quando o Kamal autenticar por stdin.
+
+A máquina que dispara o deploy (WSL ou runner do Actions) precisa de Docker. O CD no GitHub é o procedimento repetível; o laptop é o primeiro `setup`.
 
 Antes do primeiro `bin/kamal setup`:
 
