@@ -71,7 +71,7 @@ Não apontar o apex sem 443 na origem (kamal-proxy no ar). Sem isso o laranja Cl
 
 ## Kamal
 
-Preencher `config/deploy.yml`: IP, `ssh.user: deploy`, GHCR, `builder.arch: arm64`, `builder.remote` `ssh://deploy@IP`, volume, proxy com origin cert, `forward_headers: true`, `hosts` = apex + `*.apex` (nunca um hostname só).
+Preencher `config/deploy.yml`: IP, `ssh.user: deploy`, registry `localhost:5555`, `builder.arch: arm64`, `builder.remote` `ssh://deploy@IP`, volume, proxy com origin cert, `forward_headers: true`, `hosts` = apex + `*.apex` (nunca um hostname só).
 
 Primeira vez, da WSL (Docker local não precisa — o build é remote arm64):
 

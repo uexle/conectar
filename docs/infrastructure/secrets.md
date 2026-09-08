@@ -10,7 +10,7 @@ Três camadas. Valores desta conta só em `local/` e no GitHub. O git guarda **n
 | `local/certs/origin.pem` + `origin-key.pem` | Origin Certificate | não (`*.pem`) |
 | `config/master.key` | Chave das credentials Rails | não |
 | `.kamal/secrets` | Como **carregar** os secrets (ENV ou arquivo) | sim |
-| `config/deploy.yml` | IP público, GHCR, env claro (`APP_HOST`, Solid Queue, concurrency) | sim |
+| `config/deploy.yml` | IP público, registry local, env claro (`APP_HOST`, Solid Queue, concurrency) | sim |
 | GitHub Actions secrets | Cópia para o CD | UI do GitHub |
 | GitHub Actions variables | opcional; não precisa se o YAML já tem `APP_HOST` | — |
 
@@ -40,7 +40,6 @@ Token Cloudflare: permissão de edit da zona, não “global”. Rodar se vazar.
 | Secret | Local | GitHub Actions |
 | --- | --- | --- |
 | `RAILS_MASTER_KEY` | `config/master.key` | `RAILS_MASTER_KEY` |
-| `KAMAL_REGISTRY_PASSWORD` | `gh auth token` (write packages) | `GITHUB_TOKEN` do job |
 | `CERTIFICATE_PEM` | `local/certs/origin.pem` | `CERTIFICATE_PEM` (PEM inteiro) |
 | `PRIVATE_KEY_PEM` | `local/certs/origin-key.pem` | `PRIVATE_KEY_PEM` |
 

@@ -19,10 +19,10 @@ proxy:
   forward_headers: true
 
 registry:
-  server: ghcr.io
-  username: uexle
-  password:
-    - KAMAL_REGISTRY_PASSWORD
+  # Um VPS, build já é remote nela. GHCR exigiria `docker login -p` na VM;
+  # Docker 29 + o escape do Kamal 2.12 recusam esse login (denied).
+  # Registry local é o caminho oficial do Kamal para este caso: sem senha, túnel SSH.
+  server: localhost:5555
 
 env:
   secret:
