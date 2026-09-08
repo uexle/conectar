@@ -11,7 +11,7 @@ Ler por assunto. Não misturar produto com git, nem onboarding com deploy.
 | [engineering/](./engineering/) | Como desenvolver: git, máquina, CI, código, roadmap |
 | [infrastructure/](./infrastructure/) | Persistência, Kamal, VPS |
 
-Rascunho acadêmico e IDs desta conta Oracle/Cloudflare: pasta `local/` na máquina do operador (fora do git).
+Deploy: [engineering/cicd.md](./engineering/cicd.md). VPS nova: [infrastructure/vps.md](./infrastructure/vps.md).
 
 ## Engineering
 
@@ -31,6 +31,6 @@ Rascunho acadêmico e IDs desta conta Oracle/Cloudflare: pasta `local/` na máqu
 | [overview.md](./infrastructure/overview.md) | Componentes de produção |
 | [persistence.md](./infrastructure/persistence.md) | SQLite e volume |
 | [deploy.md](./infrastructure/deploy.md) | Contrato do Kamal (`deploy.yml`) |
-| [vps.md](./infrastructure/vps.md) | Primeiro servidor e VPS nova |
+| [vps.md](./infrastructure/vps.md) | VM nova e máquina nova do operador |
 
 Quando uma decisão de produto mudar: ADR + spec funcional, se o comportamento mudar.
