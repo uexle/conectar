@@ -27,10 +27,12 @@ jobs:
       KAMAL_SSH_USER: ${{ vars.KAMAL_SSH_USER || 'deploy' }}
       WEB_CONCURRENCY: ${{ vars.WEB_CONCURRENCY || '2' }}
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
       - name: Wait for CI
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
           echo "Waiting for CI on $GITHUB_SHA"
           for _ in $(seq 1 90); do
@@ -49,9 +51,6 @@ jobs:
           done
           echo "Timed out waiting for CI" >&2
           exit 1
-
-      - name: Checkout code
-        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
