@@ -8,9 +8,11 @@ Git: [git-workflow.md](./git-workflow.md). Kamal: [../infrastructure/deploy.md](
 
 ## CD
 
-`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`. Environment `production`.
+`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Espera o workflow **CI** verde nesse SHA (até ~15 min), timeout total 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
 
 O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
+
+Push em `main` **não** cria GitHub Release. Sobe o container com o SHA do git. Release (tag, notas, `gh release`) é outro passo, se um dia existir.
 
 `.env.example` lista os nomes. `.pem.example` mostra o formato PEM. Nenhum dos dois é valor de produção.
 
@@ -49,4 +51,6 @@ IP novo: atualizar `vars.KAMAL_HOST` (e o `.env` local). Sem PR só por causa do
 
 ## Proteção
 
-Em `develop` e `main`: PR obrigatória, checks `test` e `lint`. Sem push direto em `main`.
+O job de CD só corre se `github.ref` for `main` (`workflow_dispatch` noutra branch é ignorado). `concurrency` não cancela um deploy a meio.
+
+Required reviewers / wait timer / “deployment branches” na environment são regra de plano pago em repo privado. Neste repo (um operador) também **não** fariam sentido: quem dispara o job não pode aprovar o próprio pending deploy, e o GitHub **não** deixa o autor aprovar a própria PR. A trava útil é PR + CI verde, não self-review.
