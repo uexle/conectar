@@ -17,7 +17,7 @@ Há dois caminhos de acesso ([ADR 0013](../decisions/0013-portal-admin-tenant-id
 
 No ambiente do tenant o usuário define projetos, entidades/atributos/relações, publica o modelo e imediatamente:
 
-- lista, cria, edita e exclui registros na interface web (inglês + I18n);
+- lista, cria, edita e exclui registros na interface web (pt-BR e en);
 - faz o mesmo pela API REST (JWT e/ou HTTP Basic, credenciais do TenantUser);
 - restringe ações via usuários, grupos e papéis (permissão aditiva, negada por padrão);
 - anexa arquivos quando o modelo tiver esse atributo (blob no storage).

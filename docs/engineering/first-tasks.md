@@ -5,17 +5,19 @@ Ordem intencional. Não pular a 1. Visão: [roadmap.md](./roadmap.md). PRs para 
 ## Task 1 — Engenharia
 
 - CI verde em PR para `develop`
-- `config/deploy.yml`: volume `storage/`, GHCR, `builder.arch: arm64`, origin cert
-- Workflow de deploy: `workflow_dispatch` até `/up` 200; depois push em `main`
-- Secrets: [cicd.md](./cicd.md); valores em `local/`
+- VPS: [../infrastructure/vps.md](../infrastructure/vps.md) — SSH, iptables 80/443, origin cert, `bin/kamal setup`, DNS, `/up` 200
+- `config/deploy.yml`: volume `storage/`, registry local, `builder.arch: arm64` + remote na VM, origin cert, `hosts` apex + wildcard
+- Workflow de deploy: [cicd.md](./cicd.md) (`workflow_dispatch` e push em `main`)
+- Env e secrets: environment `production` no GitHub; [`.env.example`](../../.env.example) só lista os nomes
 - Branch protection em `develop` (PR + `test`/`lint`)
 
 Critério: máquina nova segue [development-environment.md](./development-environment.md) + `bin/setup` e sobe `bin/dev`.
 
 ## Task 2 — Casca visual e I18n
 
-- daisyUI no CSS de entrada (ADR 0007)
-- `default_locale = :en` e strings via `t()`
+- Marca (só identidade) em [../design/foundations.md](../design/foundations.md); casca e componentes em [../design/ui.md](../design/ui.md)
+- daisyUI no CSS de entrada, tema light/dark do sistema (ADR 0007)
+- `default_locale = :en`, `available_locales` `en` e `pt-BR`, strings via `t()`
 - layouts por host: portal, admin, tenant (podem ser stubs)
 - página raiz do apex decente; `admin` e um slug de exemplo não caem no mesmo layout
 

@@ -1,36 +1,21 @@
-# Primeiro deploy e VPS nova
+# VPS
 
-Procedimento reproduzível de servidor. Sem produto, sem YAML do CI.
+Primeiro servidor ou migração. Contrato: [deploy.md](./deploy.md). Scripts: [script/README.md](../../script/README.md). CD: [../engineering/cicd.md](../engineering/cicd.md).
 
-IDs, tokens e o IP **desta** conta: `local/README.md` (fora do git). Contrato Kamal: [deploy.md](./deploy.md). CD: [../engineering/cicd.md](../engineering/cicd.md).
+Uma VM Ampere (arm64), Ubuntu, Docker. Sem segundo host web, sem LB.
 
-Destino do v1: **uma** VM Ampere (arm64), Ubuntu, Docker. Sem segundo host web, sem load balancer Oracle, sem Redis/Postgres.
+## Ordem (VM nova)
 
-## Primeiro servidor
+1. Provisionar **arm64** (mesmo arch da imagem). Security list 22/80/443. Nesta Ubuntu Oracle o iptables do SO ainda rejeita 80/443 — rode `script/vm-firewall.sh` como `ubuntu`. Não habilitar UFW.
+2. Chave: `ssh-keygen -t ed25519 -C projeto-api-deploy`. Pública no `ubuntu` da VM. `~/.ssh/config`: `User deploy`, `HostName` = `KAMAL_HOST`.
+3. Origin CA no painel Cloudflare (apex + `*.dominio`) → `config/certs/origin.pem` e `origin-key.pem` (modelos `*.pem.example`). SSL **Full** até `/up` 200; depois **Full (strict)**. Nunca Flexible. Token de DNS não emite Origin CA.
+4. Atualizar `vars.KAMAL_HOST` (environment `production`) e o `.env` local. Sem copiar `.env.example`.
+5. `bin/kamal setup` (Docker na VM) e `script/create-deploy-user.sh` se `deploy` ainda não existir.
+6. DNS no painel: A `@` e A `*` proxied para `KAMAL_HOST`; CNAME `www` → apex. **Depois** do kamal-proxy em 443. Não mexer em MX, SPF, `pages` nem túneis já existentes.
+7. `https://$APP_HOST/up` → 200. Volume Docker **começa vazio** — restaurar backup de `storage/` se for a mesma produção. Só então desligar a VM antiga.
 
-1. VM com IP público e SSH (`ubuntu` na imagem Ubuntu da Oracle).
-2. Rede da nuvem: 22, 80, 443. **No SO:** iptables 80/443 persistente (na Ubuntu Oracle a Security List sozinha não basta). Não ligar UFW por cima do iptables.
-3. Origin Certificate Cloudflare para o apex e `*.dominio`. SSL **Full**, depois **Full (strict)**. Nunca Flexible.
-4. DNS: A no apex (proxied) + A `*` (proxied) + `www` CNAME. Não apagar MX/SPF nem registros mais específicos (`pages`, túneis).
-5. Preencher `config/deploy.yml`: IP, `builder.arch: arm64`, volume `/rails/storage`, proxy com origin cert e `forward_headers`, **sem** `host:` único.
-6. Secrets no GitHub (tabela em [cicd.md](../engineering/cicd.md)).
-7. Primeiro `kamal deploy` (ou `workflow_dispatch`). Conferir `https://<apex>/up` 200.
-8. Só então deixar o CD automático no push em `main`.
+`ubuntu` = bootstrap (sudo). `deploy` = Kamal e CD (sem sudo).
 
-Rails produção: `config.hosts` no apex e nos subdomínios; `assume_ssl` + `force_ssl`; `/up` fora do host authorization.
+## Máquina nova do operador
 
-## VPS nova (migração)
-
-1. Provisionar a VM (mesmo shape/arch se possível).
-2. SSH + firewall 80/443 no SO.
-3. Apontar DNS para o IP novo (TTL baixo ajuda).
-4. Trocar `servers.web` no `deploy.yml`.
-5. Deploy. Volume Docker **começa vazio** — restaurar backup do `storage/` se for a mesma produção.
-6. Conferir `/up` e um host tenant antes de desligar a VM antiga.
-
-## Não fazer
-
-- Deploy contra IP de exemplo no `deploy.yml`
-- Let's Encrypt wildcard no kamal-proxy
-- Dois Pumas compartilhando SQLite
-- Cortar DNS HTTPS no apex sem 443 na origem
+Ruby (`.ruby-version`), Docker, `.env` / `config/master.key` / PEMs com os valores da environment `production`, chave SSH que o user `deploy` aceita. O CD no GitHub não precisa desta máquina se Variables e Secrets estiverem certos.
