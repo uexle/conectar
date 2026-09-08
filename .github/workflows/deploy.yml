@@ -36,9 +36,17 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H 147.15.126.87 >> ~/.ssh/known_hosts
 
-      - name: Deploy
+      - name: Materialize Kamal secret files
         env:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           CERTIFICATE_PEM: ${{ secrets.CERTIFICATE_PEM }}
           PRIVATE_KEY_PEM: ${{ secrets.PRIVATE_KEY_PEM }}
+        run: |
+          umask 077
+          printf '%s' "$RAILS_MASTER_KEY" > config/master.key
+          mkdir -p local/certs
+          printf '%s' "$CERTIFICATE_PEM" > local/certs/origin.pem
+          printf '%s' "$PRIVATE_KEY_PEM" > local/certs/origin-key.pem
+
+      - name: Deploy
         run: bin/kamal deploy

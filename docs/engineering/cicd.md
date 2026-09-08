@@ -16,7 +16,7 @@ Workflow: `.github/workflows/deploy.yml`. **Push em `main` dispara o deploy** qu
 
 Até `https://<apex>/up` 200: só `workflow_dispatch` (o `on.push` fica comentado). Build **linux/arm64** no remote da VPS, registry local, `bin/kamal deploy`.
 
-Primeiro deploy: `bin/kamal setup` **na WSL**, não no Actions — instala Docker na VM. Os seguintes podem ser o workflow.
+Primeiro deploy: `bin/kamal setup` **na WSL**, não no Actions — instala Docker na VM. Os seguintes podem ser o workflow. O job grava `config/master.key` e `local/certs/*.pem` a partir dos secrets; o Kamal só faz `$(cat …)` (dotenv não aceita `${VAR:-default}`).
 
 ## Secrets (repositório GitHub)
 

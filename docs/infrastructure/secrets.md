@@ -37,11 +37,13 @@ Token Cloudflare: permissão de edit da zona, não “global”. Rodar se vazar.
 
 ## Kamal (`.kamal/secrets`)
 
+O dotenv do Kamal **não** entende `${VAR:-default}`. Use só `$(cat arquivo)` (como o template do Kamal). No Actions, gravar os mesmos arquivos a partir dos secrets **antes** de `bin/kamal deploy`.
+
 | Secret | Local | GitHub Actions |
 | --- | --- | --- |
-| `RAILS_MASTER_KEY` | `config/master.key` | `RAILS_MASTER_KEY` |
-| `CERTIFICATE_PEM` | `local/certs/origin.pem` | `CERTIFICATE_PEM` (PEM inteiro) |
-| `PRIVATE_KEY_PEM` | `local/certs/origin-key.pem` | `PRIVATE_KEY_PEM` |
+| `RAILS_MASTER_KEY` | `config/master.key` | secret → `config/master.key` no runner |
+| `CERTIFICATE_PEM` | `local/certs/origin.pem` | secret → `local/certs/origin.pem` |
+| `PRIVATE_KEY_PEM` | `local/certs/origin-key.pem` | secret → `local/certs/origin-key.pem` |
 
 Env **claro** no `deploy.yml` (não é secret): `APP_HOST`, `SOLID_QUEUE_IN_PUMA`, `WEB_CONCURRENCY`.
 
