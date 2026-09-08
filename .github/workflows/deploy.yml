@@ -11,10 +11,14 @@ concurrency:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: ci
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -27,28 +31,6 @@ jobs:
       KAMAL_SSH_USER: ${{ vars.KAMAL_SSH_USER || 'deploy' }}
       WEB_CONCURRENCY: ${{ vars.WEB_CONCURRENCY || '2' }}
     steps:
-      - name: Wait for CI
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "Waiting for CI on $GITHUB_SHA"
-          for _ in $(seq 1 90); do
-            json="$(gh run list --workflow=CI --commit "$GITHUB_SHA" --json status,conclusion --limit 1)"
-            status="$(printf '%s' "$json" | jq -r '.[0].status // "missing"')"
-            conclusion="$(printf '%s' "$json" | jq -r '.[0].conclusion // "none"')"
-            echo "ci status=$status conclusion=$conclusion"
-            if [ "$status" = "completed" ] && [ "$conclusion" = "success" ]; then
-              exit 0
-            fi
-            if [ "$status" = "completed" ]; then
-              echo "CI failed ($conclusion)" >&2
-              exit 1
-            fi
-            sleep 10
-          done
-          echo "Timed out waiting for CI" >&2
-          exit 1
-
       - name: Checkout code
         uses: actions/checkout@v7
 
