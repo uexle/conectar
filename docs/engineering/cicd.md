@@ -1,34 +1,39 @@
 # CI e CD
 
-O que o GitHub Actions e o Kamal devem fazer. Branches: [git-workflow.md](./git-workflow.md). Servidor: [../infrastructure/vps.md](../infrastructure/vps.md). Contrato da imagem: [../infrastructure/deploy.md](../infrastructure/deploy.md). Nomes dos secrets: [../infrastructure/secrets.md](../infrastructure/secrets.md).
+Git: [git-workflow.md](./git-workflow.md). Kamal: [../infrastructure/deploy.md](../infrastructure/deploy.md). VPS: [../infrastructure/vps.md](../infrastructure/vps.md).
 
 ## CI
 
-Workflow: `.github/workflows/ci.yml`. SQLite no runner; sem Postgres/Redis.
-
-Jobs: Brakeman, bundler-audit, importmap audit, RuboCop, `bin/rails test`, `test:system`.
-
-Gatilhos: `pull_request` e `push` em `develop`, `deploy` e `main`. Ruby via `.ruby-version`.
+`.github/workflows/ci.yml` — PR e push em `develop`, `deploy`, `main`. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop, `bin/rails test`, `test:system`.
 
 ## CD
 
-Workflow: `.github/workflows/deploy.yml`. **Push em `main` dispara o deploy** quando o CD estiver ligado.
+`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`. Environment `production`. `cp .env.example .env`, grava `config/master.key` e `config/certs/*.pem` a partir dos secrets, `bin/kamal deploy`, `curl` em `/up`.
 
-Até `https://<apex>/up` 200: só `workflow_dispatch` (o `on.push` fica comentado). Build **linux/arm64** no remote da VPS, registry local, `bin/kamal deploy`.
+O job precisa de Docker no runner (ubuntu-latest já tem). Build arm64 é remoto na VPS.
 
-Primeiro deploy: `bin/kamal setup` **na WSL**, não no Actions — instala Docker na VM. Os seguintes podem ser o workflow. O job grava `config/master.key` e `local/certs/*.pem` a partir dos secrets; o Kamal só faz `$(cat …)` (dotenv não aceita `${VAR:-default}`).
+No clone (ou no runner), criar o que não está no git:
 
-## Secrets (repositório GitHub)
-
-| Secret | Uso |
+| Arquivo | Modelo |
 | --- | --- |
-| `RAILS_MASTER_KEY` | credentials de produção (`config/master.key`) |
-| `SSH_PRIVATE_KEY` | chave privada `id_ed25519_projeto_api` (entra como **`deploy`**) |
-| `CERTIFICATE_PEM` | Origin Certificate (bloco PEM) |
-| `PRIVATE_KEY_PEM` | chave do origin cert (bloco PEM) |
+| `.env` | `.env.example` |
+| `config/master.key` | cofre / secret `RAILS_MASTER_KEY` (32 hex) |
+| `config/certs/origin.pem` | `config/certs/origin.pem.example` |
+| `config/certs/origin-key.pem` | `config/certs/origin-key.pem.example` |
 
-Valores e IP desta conta: pasta `local/` (fora do git).
+`.kamal/secrets` só faz `$(cat …)` nesses caminhos.
+
+## Secrets (environment `production`)
+
+| Secret | Arquivo local |
+| --- | --- |
+| `RAILS_MASTER_KEY` | `config/master.key` |
+| `SSH_PRIVATE_KEY` | chave privada do user `deploy` |
+| `CERTIFICATE_PEM` | `config/certs/origin.pem` |
+| `PRIVATE_KEY_PEM` | `config/certs/origin-key.pem` |
+
+IP e domínio **não** são secret: estão em `.env.example`. Host/IP novo = PR nesse arquivo (e o mesmo `.env` na WSL).
 
 ## Proteção
 
-Em `develop` (e depois `main`): PR obrigatório, checks `test` e `lint`. Configurar na UI do GitHub. Sem push direto em `main`.
+Em `develop` e `main`: PR obrigatória, checks `test` e `lint`. Sem push direto em `main`.

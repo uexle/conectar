@@ -18,6 +18,8 @@ bin/dev
 
 Testes: `bin/rails test`
 
+Produção (não vai no git): `cp .env.example .env`, `config/master.key`, PEMs em `config/certs/` (`*.pem.example`). CD: [docs/engineering/cicd.md](./docs/engineering/cicd.md).
+
 ## Índice
 
 | O quê | Onde |
@@ -28,4 +30,4 @@ Testes: `bin/rails test`
 | Branches, commits, PRs | [docs/engineering/git-workflow.md](./docs/engineering/git-workflow.md) |
 | Máquina nova (SO, rbenv, WSL) | [docs/engineering/development-environment.md](./docs/engineering/development-environment.md) |
 | CI e Kamal | [docs/engineering/cicd.md](./docs/engineering/cicd.md) |
-| Primeiro deploy e VPS nova | [docs/infrastructure/vps.md](./docs/infrastructure/vps.md) · [variáveis](./docs/infrastructure/secrets.md) |
+| Primeiro deploy e VPS nova | [docs/infrastructure/vps.md](./docs/infrastructure/vps.md) · [`.env.example`](./.env.example) |

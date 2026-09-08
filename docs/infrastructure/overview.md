@@ -8,4 +8,4 @@ Um único serviço web (container Rails) atrás do kamal-proxy. Sem cluster, sem
 - **TLS:** Cloudflare (proxy) + Origin Certificate no kamal-proxy; Full (strict) depois do cert na origem
 - **Imagens:** registry local do Kamal (`localhost:5555` no operador; túnel até a VM)
 
-Kamal: [deploy.md](./deploy.md). Servidor: [vps.md](./vps.md). Variáveis: [secrets.md](./secrets.md). Decisão: [ADR 0010](../decisions/0010-cicd-and-deploy.md).
+Kamal: [deploy.md](./deploy.md). Servidor: [vps.md](./vps.md). Env: [`.env.example`](../../.env.example). CD: [../engineering/cicd.md](../engineering/cicd.md). Decisão: [ADR 0010](../decisions/0010-cicd-and-deploy.md).

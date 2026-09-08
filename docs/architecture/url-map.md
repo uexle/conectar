@@ -2,7 +2,7 @@
 
 Organização no host (`{slug}`); projeto pelo **identifier** no path. Hosts: [identity-and-hosts.md](./identity-and-hosts.md).
 
-Na spec, `app.com` é o placeholder dos três hosts. O apex real e o GitHub Pages (`pages.` no mesmo zone) ficam no roteiro do operador (`local/`), fora do git. Slugs `pages` e `raspberry` são reservados.
+Na spec, `app.com` é o placeholder dos três hosts. Apex e DNS de produção: [`.env.example`](../../.env.example) e [../infrastructure/vps.md](../infrastructure/vps.md). Slugs `pages` e `raspberry` são reservados.
 
 ## Portal — `app.com` (apex; `www` redireciona)
 

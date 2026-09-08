@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rodar NA VM Ubuntu (Oracle). Abre 80/443 no iptables *antes* do REJECT final e persiste.
-# A Security List da VCN não basta nesta imagem. Não ligar UFW por cima.
+# Na VM, como ubuntu (sudo). Abre 80/443 no iptables *antes* do REJECT da
+# imagem Oracle e persiste. A Security List da VCN não basta. Não ligar UFW.
 set -euo pipefail
 
 insert_before_reject() {

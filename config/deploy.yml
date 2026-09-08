@@ -1,11 +1,13 @@
+<% require "dotenv"; Dotenv.load(".env") -%>
 # Name of your application. Used to uniquely configure containers.
 service: projeto_api
 
 image: uexle/projeto-api
 
+# Host e domínio: .env (veja .env.example). Secrets: .kamal/secrets.
 servers:
   web:
-    - 147.15.126.87
+    - <%= ENV.fetch("KAMAL_HOST") %>
 
 # Cloudflare (proxy) + Origin Certificate. Sem host único: portal, admin e slugs.
 # Sem Let's Encrypt wildcard. Ver docs/infrastructure/deploy.md.
@@ -14,14 +16,13 @@ proxy:
     certificate_pem: CERTIFICATE_PEM
     private_key_pem: PRIVATE_KEY_PEM
   hosts:
-    - uexle.me
-    - "*.uexle.me"
+    - <%= ENV.fetch("APP_HOST") %>
+    - "*.<%= ENV.fetch("APP_HOST") %>"
   forward_headers: true
 
 registry:
-  # Um VPS, build já é remote nela. GHCR exigiria `docker login -p` na VM;
-  # Docker 29 + o escape do Kamal 2.12 recusam esse login (denied).
-  # Registry local é o caminho oficial do Kamal para este caso: sem senha, túnel SSH.
+  # Um VPS: registry em loopback na máquina que dispara o deploy, túnel SSH.
+  # GHCR no v1 exigiria docker login -p na VM (Docker 29 recusa).
   server: localhost:5555
 
 env:
@@ -29,8 +30,8 @@ env:
     - RAILS_MASTER_KEY
   clear:
     SOLID_QUEUE_IN_PUMA: true
-    WEB_CONCURRENCY: 2
-    APP_HOST: uexle.me
+    WEB_CONCURRENCY: <%= ENV.fetch("WEB_CONCURRENCY") %>
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
@@ -45,7 +46,7 @@ asset_path: /rails/public/assets
 
 builder:
   arch: arm64
-  remote: ssh://deploy@147.15.126.87
+  remote: ssh://<%= ENV.fetch("KAMAL_SSH_USER") %>@<%= ENV.fetch("KAMAL_HOST") %>
 
 ssh:
-  user: deploy
+  user: <%= ENV.fetch("KAMAL_SSH_USER") %>

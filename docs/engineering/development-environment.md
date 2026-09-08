@@ -31,7 +31,7 @@ rbenv local "$(cat .ruby-version)"
 
 Passos curtos: [README.md](../../README.md). `config/master.key` não está no git — copiar de um cofre. Sem a chave de produção, `bin/rails credentials:edit` gera outra; **não** use essa em produção.
 
-`storage/` é local; não commitar SQLite nem uploads.
+`storage/` é local; não commitar SQLite nem uploads. Deploy: `cp .env.example .env` e os PEMs em `config/certs/` — [cicd.md](./cicd.md).
 
 ## WSL2
 
