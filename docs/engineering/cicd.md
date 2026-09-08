@@ -8,7 +8,7 @@ Git: [git-workflow.md](./git-workflow.md). Kamal: [../infrastructure/deploy.md](
 
 ## CD
 
-`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Espera o workflow **CI** verde nesse SHA (até ~15 min), timeout total 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
+`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Espera o workflow **CI** verde nesse SHA (até ~15 min; `GH_REPO` porque o passo corre antes do checkout), timeout total 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
 
 O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
 
