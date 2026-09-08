@@ -18,7 +18,7 @@ bin/dev
 
 Testes: `bin/rails test`
 
-Produção (não vai no git): `cp .env.example .env`, `config/master.key`, PEMs em `config/certs/` (`*.pem.example`). CD: [docs/engineering/cicd.md](./docs/engineering/cicd.md).
+Produção (não vai no git): `.env`, `config/master.key` e PEMs em `config/certs/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. CD: [docs/engineering/cicd.md](./docs/engineering/cicd.md).
 
 ## Índice
 

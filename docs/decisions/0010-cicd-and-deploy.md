@@ -12,7 +12,7 @@ O processo certo precisa existir desde o primeiro PR: testes automáticos, anál
 
 - **CI (todo PR e todo push em `develop`, `deploy` e `main`):** GitHub Actions no workflow gerado, ajustado para SQLite (sem serviço Postgres). Passos: setup Ruby, testes, RuboCop, Brakeman, bundler-audit. System tests entram quando o fluxo de login existir.
 - **Git:** PRs de desenvolvimento em `develop`; `deploy` organiza o release; `main` é produção. Detalhe em [../engineering/git-workflow.md](../engineering/git-workflow.md).
-- **CD:** workflow separado. Push em **`main`** e `workflow_dispatch`. Env não secreto em `.env.example`. Secrets na environment `production`: SSH da VPS, `RAILS_MASTER_KEY`, origin cert Cloudflare.
+- **CD:** workflow separado. Push em **`main`** e `workflow_dispatch`. `.env` no runner sai das Variables da environment `production`; Secrets: SSH, `RAILS_MASTER_KEY`, origin cert. `.env.example` é só o contrato dos nomes.
 - Imagem no **registry local** do Kamal (`localhost:5555` na máquina que dispara o deploy; túnel SSH `127.0.0.1` ↔ VM). É o modo documentado do Kamal para **um** servidor e o default do `rails new`. Sem conta nem token de registry. GHCR/ECR entram se houver segundo host, time compartilhando digest, ou promoção de imagem entre ambientes.
 - Repositório GitHub **privado** no início.
 - Persistência: volume Docker montado em `/rails/storage` (plano de controle, SQLite por tenant, Solid, blobs Active Storage).

@@ -8,7 +8,7 @@ Ordem intencional. Não pular a 1. Visão: [roadmap.md](./roadmap.md). PRs para 
 - VPS: [../infrastructure/vps.md](../infrastructure/vps.md) — SSH, iptables 80/443, origin cert, `bin/kamal setup`, DNS, `/up` 200
 - `config/deploy.yml`: volume `storage/`, registry local, `builder.arch: arm64` + remote na VM, origin cert, `hosts` apex + wildcard
 - Workflow de deploy: [cicd.md](./cicd.md) (`workflow_dispatch` e push em `main`)
-- Env e secrets: [`.env.example`](../../.env.example) + environment `production` no GitHub
+- Env e secrets: environment `production` no GitHub; [`.env.example`](../../.env.example) só lista os nomes
 - Branch protection em `develop` (PR + `test`/`lint`)
 
 Critério: máquina nova segue [development-environment.md](./development-environment.md) + `bin/setup` e sobe `bin/dev`.

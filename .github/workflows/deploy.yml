@@ -16,6 +16,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: production
+    env:
+      KAMAL_HOST: ${{ vars.KAMAL_HOST }}
+      APP_HOST: ${{ vars.APP_HOST }}
+      KAMAL_SSH_USER: ${{ vars.KAMAL_SSH_USER || 'deploy' }}
+      WEB_CONCURRENCY: ${{ vars.WEB_CONCURRENCY || '2' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -25,10 +30,13 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Load deploy env
+      - name: Write Kamal env from GitHub Variables
         run: |
-          cp .env.example .env
-          grep -vE '^\s*(#|$)' .env >> "$GITHUB_ENV"
+          test -n "$KAMAL_HOST" || { echo "Set vars.KAMAL_HOST on environment production" >&2; exit 1; }
+          test -n "$APP_HOST" || { echo "Set vars.APP_HOST on environment production" >&2; exit 1; }
+          umask 077
+          printf 'KAMAL_HOST=%s\nAPP_HOST=%s\nKAMAL_SSH_USER=%s\nWEB_CONCURRENCY=%s\n' \
+            "$KAMAL_HOST" "$APP_HOST" "$KAMAL_SSH_USER" "$WEB_CONCURRENCY" > .env
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.9.1

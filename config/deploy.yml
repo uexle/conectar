@@ -4,7 +4,7 @@ service: projeto_api
 
 image: uexle/projeto-api
 
-# Host e domínio: .env (veja .env.example). Secrets: .kamal/secrets.
+# Host e domínio: .env na WSL; no CD, Variables da environment production.
 servers:
   web:
     - <%= ENV.fetch("KAMAL_HOST") %>

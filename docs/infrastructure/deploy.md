@@ -1,6 +1,6 @@
 # Kamal (`config/deploy.yml`)
 
-Valores não secretos: [`.env.example`](../../.env.example) → `.env`. Secrets: [cicd.md](../engineering/cicd.md). VPS nova: [vps.md](./vps.md).
+Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos nomes: [`.env.example`](../../.env.example). VPS nova: [vps.md](./vps.md).
 
 ## Contrato
 
@@ -13,6 +13,6 @@ Valores não secretos: [`.env.example`](../../.env.example) → `.env`. Secrets:
 
 A máquina que dispara o Kamal (WSL ou runner) precisa de Docker. O primeiro `bin/kamal setup` é na WSL (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
 
-No clone, criar o que o git não traz (veja `.env.example` e `config/certs/*.pem.example`). Garantir `GET /up` → 200.
+No clone, criar `.env`, `config/master.key` e `config/certs/*.pem` com os valores da environment `production` — os `*.example` só documentam nomes e formato. Garantir `GET /up` → 200.
 
 Não no v1: vários hosts web, accessory Redis/Postgres, Kubernetes, LB Oracle, Let's Encrypt wildcard, GHCR.

@@ -11,7 +11,7 @@ Ler por assunto. Não misturar produto com git, nem onboarding com deploy.
 | [engineering/](./engineering/) | Como desenvolver: git, máquina, CI, código, roadmap |
 | [infrastructure/](./infrastructure/) | Persistência, Kamal, VPS |
 
-Deploy: [`.env.example`](../.env.example) (copiar para `.env`) e [engineering/cicd.md](./engineering/cicd.md). VPS nova: [infrastructure/vps.md](./infrastructure/vps.md).
+Deploy: [engineering/cicd.md](./engineering/cicd.md). VPS nova: [infrastructure/vps.md](./infrastructure/vps.md).
 
 ## Engineering
 
