@@ -1,0 +1,94 @@
+name: CD
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://${{ vars.APP_HOST }}
+    env:
+      KAMAL_HOST: ${{ vars.KAMAL_HOST }}
+      APP_HOST: ${{ vars.APP_HOST }}
+      KAMAL_SSH_USER: ${{ vars.KAMAL_SSH_USER || 'deploy' }}
+      WEB_CONCURRENCY: ${{ vars.WEB_CONCURRENCY || '2' }}
+    steps:
+      - name: Wait for CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Waiting for CI on $GITHUB_SHA"
+          for _ in $(seq 1 90); do
+            json="$(gh run list --workflow=CI --commit "$GITHUB_SHA" --json status,conclusion --limit 1)"
+            status="$(printf '%s' "$json" | jq -r '.[0].status // "missing"')"
+            conclusion="$(printf '%s' "$json" | jq -r '.[0].conclusion // "none"')"
+            echo "ci status=$status conclusion=$conclusion"
+            if [ "$status" = "completed" ] && [ "$conclusion" = "success" ]; then
+              exit 0
+            fi
+            if [ "$status" = "completed" ]; then
+              echo "CI failed ($conclusion)" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for CI" >&2
+          exit 1
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Write Kamal env from GitHub Variables
+        run: |
+          test -n "$KAMAL_HOST" || { echo "Set vars.KAMAL_HOST on environment production" >&2; exit 1; }
+          test -n "$APP_HOST" || { echo "Set vars.APP_HOST on environment production" >&2; exit 1; }
+          umask 077
+          printf 'KAMAL_HOST=%s\nAPP_HOST=%s\nKAMAL_SSH_USER=%s\nWEB_CONCURRENCY=%s\n' \
+            "$KAMAL_HOST" "$APP_HOST" "$KAMAL_SSH_USER" "$WEB_CONCURRENCY" > .env
+
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Trust the VPS host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$KAMAL_HOST" >> ~/.ssh/known_hosts
+
+      - name: Materialize secret files
+        env:
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+          CERTIFICATE_PEM: ${{ secrets.CERTIFICATE_PEM }}
+          PRIVATE_KEY_PEM: ${{ secrets.PRIVATE_KEY_PEM }}
+        run: |
+          umask 077
+          printf '%s' "$RAILS_MASTER_KEY" > config/master.key
+          mkdir -p config/certs
+          printf '%s' "$CERTIFICATE_PEM" > config/certs/origin.pem
+          printf '%s' "$PRIVATE_KEY_PEM" > config/certs/origin-key.pem
+
+      - name: Deploy
+        run: bin/kamal deploy
+
+      - name: Check /up
+        run: curl -sfI --max-time 30 "https://$APP_HOST/up"

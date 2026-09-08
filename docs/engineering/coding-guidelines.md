@@ -8,7 +8,7 @@ Aplicar depois que a app existir. Não é um styleguide completo: RuboCop omakas
 - `ActiveRecord` no domínio dono da tabela. Sem repositórios genéricos.
 - JSON na API: `render json:` + objeto de erro comum. Sem jbuilder.
 - Jobs para trabalho lento (provisionar SQLite do tenant, publicar schema). Não para o request de login. Provisionamento não loga `password_digest`.
-- Strings de UI via I18n (`en`).
+- Strings de UI via I18n (`en` e `pt-BR`).
 
 ## Bordas
 
@@ -23,7 +23,7 @@ Respeitar [../product/domains.md](../product/domains.md). Se um namespace precis
 
 ## Front
 
-- ERB + componentes daisyUI. Stimulus para o mínimo.
+- ERB + daisyUI a partir de [../design/foundations.md](../design/foundations.md) (marca) e [../design/ui.md](../design/ui.md) (casca). Stimulus para o mínimo. Sem Figma.
 - Turbo Frame para listas e formulários que substituem um pedaço da página.
 - Acessibilidade básica dos componentes daisyUI (labels, botões reais).
 
@@ -32,11 +32,6 @@ Respeitar [../product/domains.md](../product/domains.md). Se um namespace precis
 - Feliz e infeliz: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado, JWT expirado, Basic inválido, esquema de API desligado no projeto.
 - Fixtures pequenas por domínio.
 - System test só nos fluxos da banca, não em cada flash.
-
-## Commits e PRs
-
-- Commits: [Conventional Commits](https://www.conventionalcommits.org/) — `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, `refactor:`. Inglês, imperativo.
-- PRs: título começando com verbo (`Add`, `Fix`, `Update`, `Remove`). Um assunto por PR.
 
 ## Fontes
 

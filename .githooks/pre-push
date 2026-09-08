@@ -1,0 +1,11 @@
+#!/bin/sh
+# Bloqueia push direto para main. Ativar: git config core.hooksPath .githooks
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+  refs/heads/main)
+    echo "Push direto para main é proibido. Abra uma PR de deploy para main." >&2
+    exit 1
+    ;;
+  esac
+done
+exit 0

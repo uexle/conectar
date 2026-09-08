@@ -1,0 +1,13 @@
+---
+description: Estilo visual CoNectar — sempre aplicar marca e casca da plataforma
+alwaysApply: true
+---
+
+# Visual
+
+Toda tela, layout, ERB ou token segue o estilo da plataforma. Não inventar cor, tipo, raio, ícone ou chrome.
+
+- Marca (só identidade): `docs/design/foundations.md` — **CoNectar** sem espaço, favo sem rotação, Baloo 2 só no wordmark, Outfit na UI, Graphite + Mustard + Accent. Foundations **não** define componente.
+- Casca: `docs/design/ui.md` — portal = top bar; tenant/admin = sidebar 200 px + top bar; raio 8; tema do sistema; daisyUI; Hugeicons free stroke.
+- Mustard = CTA secondary. Accent = interação/estado, **nunca** botão de ação.
+- Espécime: `docs/design/preview.html`. Sem Figma, sem outro set de ícones.

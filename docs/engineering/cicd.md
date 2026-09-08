@@ -1,81 +1,56 @@
-# CI/CD — direcionamento
+# CI e CD
 
-Implementar na **primeira task** depois do `rails new` e do remoto GitHub. Este arquivo diz o que construir, não o YAML final. IP, zona DNS, OCIDs e certificados: `local/README.md` (fora do git).
+Git: [git-workflow.md](./git-workflow.md). Kamal: [../infrastructure/deploy.md](../infrastructure/deploy.md). VPS: [../infrastructure/vps.md](../infrastructure/vps.md).
 
-## Princípios
+## CI
 
-- Nenhum merge em `main` sem CI verde.
-- CI não depende de Postgres nem Redis.
-- Deploy é um passo separado, só com CI verde e secrets presentes.
-- Repositório GitHub **privado** no início (`projeto-api`).
-- Dá para desenvolver semanas só com CI, sem VPS. O deploy é o segundo marco, não o primeiro commit.
+`.github/workflows/ci.yml` — PR e push em `develop`, `deploy`, `main`. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop, `bin/rails test`, `test:system`.
 
-## CI (GitHub Actions)
+## CD
 
-O `rails new` gera `.github/workflows/ci.yml`. Ajustar, não substituir por um workflow de blog com Postgres.
+`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Espera o workflow **CI** verde nesse SHA (até ~15 min), timeout total 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
 
-Jobs esperados:
+O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
 
-1. **scan** — Brakeman + bundler-audit (já costuma vir separado)
-2. **lint** — RuboCop omakase
-3. **test** — `bin/rails db:test:prepare` e `bin/rails test`
-4. **system** (quando houver login) — `bin/rails test:system` com Chrome no runner
+Push em `main` **não** cria GitHub Release. Sobe o container com o SHA do git. Release (tag, notas, `gh release`) é outro passo, se um dia existir.
 
-Gatilhos: `pull_request` e `push` para `main`.
+`.env.example` lista os nomes. `.pem.example` mostra o formato PEM. Nenhum dos dois é valor de produção.
 
-Ruby: `ruby/setup-ruby` com `bundler-cache: true` e a versão de `.ruby-version`.
+Na WSL, criar os gitignored com os **mesmos valores** da environment (cofre / GitHub), não com o conteúdo do example.
 
-Não instalar serviços de banco. SQLite é arquivo local no runner.
-
-Quando as views estáveis existirem, um job opcional `herb analyze app/views` pode falhar o PR em ERB inválido.
-
-## CD (Kamal)
-
-Novo workflow, por exemplo `.github/workflows/deploy.yml`:
-
-- Começar só com `workflow_dispatch` (não deployar sem VPS / sem `/up` 200 no apex).
-- Depois do healthcheck estável: `on: push` em `main`.
-- `needs: ci` se unificar; senão o deploy assume que `main` só avança verde (branch protection)
-- checkout, setup Ruby, setup SSH, `docker/setup-buildx` **linux/arm64**, login GHCR, `bin/kamal deploy`
-
-Secrets do repositório:
-
-| Secret | Uso |
+| Arquivo | Valor vem de |
 | --- | --- |
-| `RAILS_MASTER_KEY` | credentials de produção |
-| `SSH_PRIVATE_KEY` | acesso ao VPS |
-| `KAMAL_REGISTRY_PASSWORD` | em GHCR, o `GITHUB_TOKEN` com `packages: write` |
-| origin cert / key | nomes que o `deploy.yml` esperar (Cloudflare Origin CA) |
+| `.env` | Variables (`KAMAL_HOST`, `APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`) |
+| `config/master.key` | Secret `RAILS_MASTER_KEY` |
+| `config/certs/origin.pem` | Secret `CERTIFICATE_PEM` |
+| `config/certs/origin-key.pem` | Secret `PRIVATE_KEY_PEM` |
 
-Variáveis: IP do servidor em `config/deploy.yml` (não precisa ser secret se for IP público).
+`.kamal/secrets` só faz `$(cat …)` nesses caminhos.
 
-`deploy.yml` deve declarar:
+## Environment `production`
 
-- volume persistente para `storage/`
-- `builder.arch: arm64`
-- proxy SSL com origin cert, `forward_headers: true`, **sem** `host:` único
+**Variables** (não são segredo — IP e domínio públicos):
 
-Sem o volume o SaaS multi-SQLite não sobrevive a um deploy.
+| Variable | Uso |
+| --- | --- |
+| `KAMAL_HOST` | IPv4 da VPS |
+| `APP_HOST` | apex |
+| `KAMAL_SSH_USER` | opcional, default `deploy` |
+| `WEB_CONCURRENCY` | opcional, default `2` |
 
-## Proteção de branch
+**Secrets:**
 
-No GitHub, em `main`: exigir PR, exigir status check `test` (e lint). Você configura isso na UI na primeira task.
+| Secret | Arquivo no runner / na WSL |
+| --- | --- |
+| `RAILS_MASTER_KEY` | `config/master.key` |
+| `SSH_PRIVATE_KEY` | chave do user `deploy` (só no agent) |
+| `CERTIFICATE_PEM` | `config/certs/origin.pem` |
+| `PRIVATE_KEY_PEM` | `config/certs/origin-key.pem` |
 
-## O que o desenvolvedor faz no dia a dia
+IP novo: atualizar `vars.KAMAL_HOST` (e o `.env` local). Sem PR só por causa do IP.
 
-1. Branch a partir de `main`
-2. PR
-3. CI corre
-4. Merge
-5. (quando CD estiver ligado) Kamal publica
+## Proteção
 
-## App vazia em produção
+O job de CD só corre se `github.ref` for `main` (`workflow_dispatch` noutra branch é ignorado). `concurrency` não cancela um deploy a meio.
 
-Deploy válido na primeira vez:
-
-- `/up` 200 no apex e em `admin.`
-- página raiz Rails ou um layout daisyUI “em breve”
-- HTTPS via Cloudflare (Full / Full strict)
-- volume vazio, nenhum projeto
-
-Isso demonstra o processo, não o produto.
+Required reviewers / wait timer / “deployment branches” na environment são regra de plano pago em repo privado. Neste repo (um operador) também **não** fariam sentido: quem dispara o job não pode aprovar o próprio pending deploy, e o GitHub **não** deixa o autor aprovar a própria PR. A trava útil é PR + CI verde, não self-review.
