@@ -8,6 +8,8 @@
 
 ## Check
 
+<!-- Already done before merge: test, command, flow. Not work left for after merge. -->
+
 - [ ]
 
 ## Notes
