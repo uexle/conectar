@@ -19,7 +19,7 @@ Não commitar direto em `main` nem em `deploy`.
 ## Fluxo
 
 1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
-2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels na criação (`gh pr create --label`). Corpo no template.
+2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels e assignee (autor) na criação (`gh pr create --label … --assignee @me`). Corpo no template.
 3. CI verde → merge.
 4. Release: PR `develop` → `deploy`.
 5. Produção: PR `deploy` → `main`.
@@ -28,7 +28,7 @@ Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot.
 
 ## Labels
 
-Toda PR precisa de pelo menos uma label de tipo **antes de existir no GitHub**. Não criar e “labelar depois”. Combinar quando o assunto for misto (`bug` + `documentation`).
+Toda PR precisa de pelo menos uma label de tipo **e** o autor como assignee **antes de existir no GitHub**. Não criar e “labelar ou atribuir depois”. Combinar labels quando o assunto for misto (`bug` + `documentation`).
 
 | Assunto | Label |
 | --- | --- |
@@ -46,16 +46,16 @@ Não usar em PR de trabalho: `duplicate`, `invalid`, `wontfix`, `question`, `hel
 
 ## Corpo da PR
 
-Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md). Preencher na criação (`gh pr create --body`). Sem corpo vazio e sem outro formato. Dependabot pode ficar com o corpo que o bot gera.
+Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md). Preencher na criação (`gh pr create --body --assignee @me`). Sem corpo vazio e sem outro formato. Dependabot pode ficar com o corpo que o bot gera.
 
 | Secção | Para avaliar | Como preencher |
 | --- | --- | --- |
 | **Why** | Se a mudança deve existir | 1–2 frases: problema ou decisão. Sem lista de arquivos. |
 | **What** | Se o alcance cabe nesta PR | 2–4 bullets do efeito visível. Um assunto. |
-| **Check** | Se dá para aceitar | Checklist do que o revisor ou o CI precisa ver passar. |
+| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. |
 | **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
 
-Título em inglês. Corpo em português, curto. PRs de release usam o mesmo molde, mais curto (Why = o lote; Check = CI verde + `/up` se for `main`).
+Título em inglês. Corpo em português, curto. PRs de release usam o mesmo molde, mais curto (Why = o lote; Check = o que já passou: CI nesta PR, `/up` se o lote for para `main` e isso já tiver sido conferido no `deploy`).
 
 ## Commits
 
