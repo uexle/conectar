@@ -19,12 +19,30 @@ Não commitar direto em `main` nem em `deploy`.
 ## Fluxo
 
 1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
-2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`).
+2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels na criação (`gh pr create --label`).
 3. CI verde → merge.
 4. Release: PR `develop` → `deploy`.
 5. Produção: PR `deploy` → `main`.
 
-Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot.
+Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot. O bot já aplica `dependencies` e, se couber, `ruby` / `github_actions`.
+
+## Labels
+
+Toda PR precisa de pelo menos uma label de tipo **antes de existir no GitHub**. Não criar e “labelar depois”. Combinar quando o assunto for misto (`bug` + `documentation`).
+
+| Assunto | Label |
+| --- | --- |
+| Feature / produto novo | `enhancement` |
+| Correção | `bug` |
+| Só documentação | `documentation` |
+| Dependências | `dependencies` |
+| GitHub Actions / workflows | `github_actions` |
+| Gem / código Ruby (PRs de bump) | `ruby` |
+| Acessibilidade | `accessibility` |
+
+Não usar em PR de trabalho: `duplicate`, `invalid`, `wontfix`, `question`, `help wanted`, `good first issue` — são de triagem de issue.
+
+`refactor`, `test` e `chore` (fora de deps) usam a label do efeito visível (`enhancement`, `bug`, `documentation` ou `github_actions`). PRs de release (`develop` → `deploy`, `deploy` → `main`) também levam label (`enhancement` se for o lote de produto; `bug` se o lote for só correção).
 
 ## Commits
 

@@ -1,5 +1,5 @@
 ---
-description: Branches, Conventional Commits e títulos de PR
+description: Branches, Conventional Commits, títulos e labels de PR
 alwaysApply: true
 ---
 
@@ -12,3 +12,4 @@ Fonte: `docs/engineering/git-workflow.md`.
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, `refactor:`), inglês, imperativo.
 - Título da PR começa com verbo (`Add`, `Fix`, `Update`, `Remove`).
 - Um assunto por PR.
+- Toda PR leva labels no GitHub **na criação** (`gh pr create --label`). Sem PR sem label. Tipos e combinação: `docs/engineering/git-workflow.md`.
