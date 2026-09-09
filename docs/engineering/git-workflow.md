@@ -19,7 +19,7 @@ Não commitar direto em `main` nem em `deploy`.
 ## Fluxo
 
 1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
-2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels na criação (`gh pr create --label`).
+2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels na criação (`gh pr create --label`). Corpo no template.
 3. CI verde → merge.
 4. Release: PR `develop` → `deploy`.
 5. Produção: PR `deploy` → `main`.
@@ -43,6 +43,19 @@ Toda PR precisa de pelo menos uma label de tipo **antes de existir no GitHub**. 
 Não usar em PR de trabalho: `duplicate`, `invalid`, `wontfix`, `question`, `help wanted`, `good first issue` — são de triagem de issue.
 
 `refactor`, `test` e `chore` (fora de deps) usam a label do efeito visível (`enhancement`, `bug`, `documentation` ou `github_actions`). PRs de release (`develop` → `deploy`, `deploy` → `main`) também levam label (`enhancement` se for o lote de produto; `bug` se o lote for só correção).
+
+## Corpo da PR
+
+Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md). Preencher na criação (`gh pr create --body`). Sem corpo vazio e sem outro formato. Dependabot pode ficar com o corpo que o bot gera.
+
+| Secção | Para avaliar | Como preencher |
+| --- | --- | --- |
+| **Why** | Se a mudança deve existir | 1–2 frases: problema ou decisão. Sem lista de arquivos. |
+| **What** | Se o alcance cabe nesta PR | 2–4 bullets do efeito visível. Um assunto. |
+| **Check** | Se dá para aceitar | Checklist do que o revisor ou o CI precisa ver passar. |
+| **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
+
+Título em inglês. Corpo em português, curto. PRs de release usam o mesmo molde, mais curto (Why = o lote; Check = CI verde + `/up` se for `main`).
 
 ## Commits
 
