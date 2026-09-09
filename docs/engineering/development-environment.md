@@ -42,13 +42,22 @@ Passos curtos: [README.md](../../README.md). `config/master.key` não está no g
 
 ## Editor (WSL)
 
-Extensões no lado Linux: Ruby LSP (`Shopify.ruby-lsp`), Herb, Tailwind. O workspace já sugere em `.vscode/extensions.json`. Ruby LSP via bundle do projeto.
+Extensões no lado Linux (workspace em `.vscode/extensions.json`):
+
+- Ruby LSP (`Shopify.ruby-lsp`) — gem `ruby-lsp` no grupo `:development`. O add-on Rails entra sozinho.
+- Herb LSP (`marcoroth.herb-lsp`) — HTML+ERB. Configuração do projeto em [`.herb.yml`](../../.herb.yml). Sem Node: o LSP vai na extensão; o CLI é `bin/herb analyze` (mesmo comando do job `lint` no CI).
+- Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`) — classes daisyUI/Tailwind em ERB.
+
+O formatter do Herb no editor segue `.herb.yml` (experimental). O CI **não** formata: só `bin/herb analyze`. Linter e correção no save estão ligados.
+
+Conferir ERB: `bin/herb analyze`
 
 ## Conferir
 
 ```bash
 ruby -v
 bundle exec rails -v
+bin/herb analyze
 bin/rails test
 curl -sf http://localhost:3000/up
 ```

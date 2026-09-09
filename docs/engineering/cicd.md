@@ -4,7 +4,7 @@ Git: [git-workflow.md](./git-workflow.md). Kamal: [../infrastructure/deploy.md](
 
 ## CI
 
-`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop, `bin/rails test`, `test:system`.
+`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test`, `test:system`.
 
 ## CD
 

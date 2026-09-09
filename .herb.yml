@@ -1,0 +1,23 @@
+# Shared by the Herb LSP, linter, and `bundle exec herb analyze`.
+# https://herb-tools.dev/configuration
+#
+# Formatter is experimental. CI still only runs `bin/herb analyze` (parse/compile).
+
+version: 0.10.3
+
+framework: actionview
+template_engine: erubi
+
+files:
+  exclude:
+    - "public/**/*"
+    - "docs/**/*"
+    - "vendor/**/*"
+
+linter:
+  enabled: true
+
+formatter:
+  enabled: true
+  indentWidth: 2
+  maxLineLength: 80

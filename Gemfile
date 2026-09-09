@@ -54,11 +54,18 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # HTML+ERB parser/CLI (`bin/herb analyze` in CI). Editor LSP is the
+  # Cursor/VS Code extension, not this gem. No Node. [ADR 0011]
+  gem "herb", require: false
 end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Language server for Ruby. The Rails add-on is installed automatically.
+  gem "ruby-lsp", require: false
 end
 
 group :test do

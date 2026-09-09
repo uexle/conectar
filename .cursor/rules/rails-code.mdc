@@ -13,5 +13,5 @@ Fonte: `docs/engineering/coding-guidelines.md`. RuboCop omakase formata.
 - Job só para trabalho lento (ex.: provisionar SQLite). Não logar `password_digest`.
 - Autorização no servidor. Strong parameters. Sem `unscoped` em request sem teste.
 - Segredos: credentials/env, nunca em docs.
-- Front: ERB + daisyUI a partir de `docs/design/foundations.md` (marca) e `docs/design/ui.md` (casca). Outfit. Sem Figma. System test só nos fluxos da banca.
+- Front: ERB + daisyUI a partir de `docs/design/foundations.md` (marca) e `docs/design/ui.md` (casca). Outfit. Sem Figma. HTML+ERB via Herb. System test só nos fluxos da banca.
 - Na dúvida, guia Rails oficial (ADR 0011), não blog.
