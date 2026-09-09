@@ -1,0 +1,15 @@
+{
+  "[erb]": {
+    "editor.defaultFormatter": "marcoroth.herb-lsp"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "marcoroth.herb-lsp"
+  },
+  "languageServerHerb.linter.enabled": true,
+  "languageServerHerb.linter.fixOnSave": true,
+  "languageServerHerb.formatter.enabled": false,
+  "tailwindCSS.includeLanguages": {
+    "erb": "html",
+    "html": "html"
+  }
+}

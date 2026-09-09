@@ -66,6 +66,9 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+      - name: Analyze HTML+ERB templates
+        run: bin/herb analyze
+
   test:
     runs-on: ubuntu-latest
 

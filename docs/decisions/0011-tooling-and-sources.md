@@ -12,10 +12,10 @@ O desenvolvimento será em Cursor/VS Code no WSL2. Ruby LSP e Herb foram pedidos
 ### Editor
 
 - **Ruby LSP** (Shopify) para Ruby: hover, go to definition, format via RuboCop do projeto.
-- **Herb** para HTML+ERB: language server + `herb analyze` no CI quando o volume de views justificar (não bloqueia o bootstrap).
+- **Herb** para HTML+ERB: extensão `marcoroth.herb-lsp` + gem `herb` (`bin/herb analyze`). Sem Node no app. `.herb.yml` no repositório. CI: passo no job `lint` (`bin/herb analyze`), não um job à parte. Sem formatter no CI.
 - Extensões Cursor/VS Code: Ruby LSP, Herb LSP, Tailwind CSS IntelliSense (classes daisyUI/Tailwind).
 
-`ruby-lsp` e `ruby-lsp-rails` ficam no grupo `:development` do Gemfile (o gerador Rails já puxa o essencial; completar na primeira task se faltar).
+`ruby-lsp` fica no grupo `:development` do Gemfile. O add-on Rails (`ruby-lsp-rails`) é instalado automaticamente pelo Ruby LSP; não precisa estar no bundle. `herb` fica em `:development, :test` para o passo de CI.
 
 ### Fontes que valem como referência
 
@@ -47,5 +47,5 @@ Não usar como fonte primária: tutoriais de SPA + Rails API-only, gems abandona
 
 ## Consequências
 
-- O editor e o CI falam a mesma língua (RuboCop omakase).
-- Herb no CI pode falhar em ERB gerado; introduzir o job quando as views estáveis existirem.
+- O editor e o CI falam a mesma língua (RuboCop omakase; Herb analyze no mesmo job `lint`).
+- `herb analyze` cobre parse/compile, não o linter JS do editor. ERB gerado que quebrar o parser: excluir em `.herb.yml`.
