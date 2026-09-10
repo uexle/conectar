@@ -134,6 +134,17 @@
     .dont li { margin: 8px 0; }
 
     .frame { border: 1px solid var(--base-300); border-radius: 8px; overflow: hidden; background: var(--base-100); }
+    .casca-intro { max-width: 1040px; margin: 0 auto; padding: 72px 32px 0; }
+    #casca { padding-top: 0; }
+    .casca-full { margin-top: 24px; }
+    .casca-full > .label { max-width: 1040px; margin: 0 auto 12px; padding: 0 32px; }
+    .frame-screen {
+      border-radius: 0; border-left: 0; border-right: 0;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .frame-screen .portal-body { flex: 1; }
+    .frame-screen .stage { min-height: 100vh; flex: 1; }
+    .frame-screen .main-fluid { min-height: 100%; }
     .portal-top {
       display: flex; justify-content: space-between; align-items: center; gap: 16px;
       padding: 14px 20px; border-bottom: 1px solid var(--base-300); background: var(--base-100);
@@ -509,17 +520,21 @@
       <p class="type-meta">Cal Sans · só na logo</p>
     </div>
   </section>
+</div>
 
-  <section id="casca">
+<section id="casca">
+  <div class="casca-intro">
     <h2>Casca</h2>
     <p class="section-lede">Portal: barra no topo. Tenant e admin: sidebar 200 px (Graphite no claro, Ink no escuro). No claro, lockup da sidebar = <code>full-logo-dark-monotone</code>. Fundo do main fluido, miolo <code>max-w-7xl</code>.</p>
+  </div>
 
-    <div class="block">
+    <div class="casca-full">
       <p class="label">Portal</p>
-      <div class="frame">
+      <div class="frame frame-screen">
         <header class="portal-top">
           <div class="lockup">
-            <img class="logo-full" src="./brand/full-logo-light.svg" alt="conectar" style="height:22px">
+            <img class="logo-full logo-on-light" src="./brand/full-logo-light.svg" alt="conectar" style="height:22px">
+            <img class="logo-full logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="height:22px">
           </div>
           <nav>
             <button class="btn btn-ghost" type="button">Organizations</button>
@@ -538,9 +553,9 @@
       </div>
     </div>
 
-    <div class="block">
+    <div class="casca-full">
       <p class="label">Tenant</p>
-      <div class="frame">
+      <div class="frame frame-screen">
         <div class="stage">
           <nav class="side" aria-label="Projeto">
             <div class="lockup" style="margin:0 0 16px">
@@ -618,8 +633,9 @@
         </div>
       </div>
     </div>
-  </section>
+</section>
 
+<div class="page">
   <section id="componentes">
     <h2>Componentes</h2>
     <p class="section-lede">Controles reais. Ação na cor do tema (Accent no claro, Mustard no escuro). Ghost para Cancel. Foco e switch na mesma cor. Raio 8 px.</p>
