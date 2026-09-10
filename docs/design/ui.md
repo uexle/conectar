@@ -1,8 +1,8 @@
 # UI
 
-Casca CoNectar — chrome, tokens, ações, alerta, tabela, ícones. Marca e paleta: [foundations.md](./foundations.md). Espécime: [preview.html](./preview.html). Sem Figma.
+Casca conectar — chrome, tokens, ações, alerta, tabela, ícones. Marca e paleta: [foundations.md](./foundations.md). Espécime: [preview.html](./preview.html). Sem Figma.
 
-daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. 60-30-10 na tela: neutros no volume, Mustard no destaque, Accent ~10%.
+daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. Neutros no volume; um cromático por tema (~10%): Accent no claro, Mustard no escuro.
 
 ## Chrome
 
@@ -13,20 +13,22 @@ daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e e
 | Sidebar | Graphite no light, Ink no dark |
 | Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |
 | Densidade | Comfortable (padding 16, `text-base`) |
-| Raio | 8 px field e box |
+| Raio | 8 px padrão (field, box, botão, alerta). Objeto pequeno: 4 px ou pílula. Badge e chip: pílula |
 | Tema | Light e dark via `prefers-color-scheme` |
+
+Lockup no chrome: SVG de [foundations.md](./foundations.md). Top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
 
 ## Tokens daisyUI
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `primary` | Graphite | Paper-2 |
+| `primary` | Accent | Mustard |
 | `primary-content` | Paper | Ink |
-| `secondary` | Mustard | Mustard |
-| `secondary-content` | Ink | Ink |
+| `secondary` | Accent | Mustard |
+| `secondary-content` | Paper | Ink |
 | `neutral` | Graphite (sidebar) | Ink |
-| `accent` | Accent | Accent |
-| `accent-content` | Paper | Paper |
+| `accent` | Accent | Mustard |
+| `accent-content` | Paper | Ink |
 | `base-100` | Paper | Night |
 | `base-200` | Paper-2 | Ink |
 | `base-300` | Paper-3 | Graphite |
@@ -34,27 +36,31 @@ daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e e
 | `warning` | Mustard | Mustard |
 | `error` | `#c53d34` | `#e86b64` |
 | `success` | `#1c7342` | `#4cba72` |
+| `info` | `#5a5b5a` | `#abaca7` |
 
-Hover do secondary: Mustard-deep `#c49238`. Informativo (copy, não token daisyUI): `#6b6553`.
+`primary`, `secondary` e `accent` são a **mesma** cor do tema. Sem par principal/secundário. Warning, error, success e info são status, não o cromático da marca. Info é neutro: muted no claro, Graphite misturado em Paper-3 no escuro.
+
+Hover: escurecimento padrão (`filter: brightness(0.9)`). Sem cor de hover própria.
 
 ## Ações
 
-- Primary: Graphite no light, Paper-2 no dark. Sóbrio.
-- Secondary: Mustard, texto Ink. CTA.
+- Primary: cor do tema (Accent no claro, Mustard no escuro).
+- Secondary: a mesma cor. Não há segundo cromático.
 - Terciário: ghost (Cancel, Back).
-- Accent **não** é botão de ação.
 
-## Accent e links
+## Cor do tema, interação e links
 
-Accent = interação (foco, toggle) e estado (chip `live`, GET, ponto de saúde). ~10% da tela.
+A cor do tema = botões, foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% da tela. Claro: Accent. Escuro: Mustard. Sem Mustard no claro, sem Accent no escuro.
 
-Alerta no claro: Error `#efbcb7`, Success `#a8d9b7`, status Accent `#c0bbef`. Sem barra lateral de cor cheia.
+Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success `#a8d9b7`, Info Paper-2 `#e9e8e3`. No escuro, lavagem 18% sobre Night. Sem barra lateral de cor cheia. Sem cromático do tema no alerta.
 
-**Link:** sem underline, `font-weight: 700`, Hugeicons `arrow-up-right-01` depois do texto. Light: Accent. Dark: Paper — o violeta não lê em Night.
+**Link:** sem underline, `font-weight: 500`, Hugeicons `arrow-up-right-01` depois do texto. Light: Accent. Dark: Mustard.
+
+Tipo na casca: 400 no texto, campos e navegação; 500 em títulos, links, botões e chips. 700 só quando o layout indicar. Sem 600.
 
 ## Tabela
 
-Zebra leve + hover leve.
+Zebra leve + hover = o mesmo escurecimento padrão.
 
 ## Ícones
 
@@ -64,4 +70,4 @@ No ERB: `<%= icon "home-01" %>`.
 
 ## Favicon na app
 
-Cópia em `public/`: `/icon.svg` (tema do sistema), `/icon-light.svg`, `/icon-dark.svg`, `/icon.png`, `/icon-dark.png`, `/apple-touch-icon.png`. Origem em [foundations.md](./foundations.md).
+Cópia em `public/`: `/icon.svg` (tema do sistema), `/icon-light.svg`, `/icon-dark.svg`, `/icon.png`, `/icon-dark.png`, `/apple-touch-icon.png`. Origem: marcas reduzidas em [foundations.md](./foundations.md), sem fundo.

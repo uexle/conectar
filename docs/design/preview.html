@@ -3,50 +3,55 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CoNectar — manual da marca</title>
-  <link rel="icon" href="./brand/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
-  <link rel="icon" href="./brand/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" href="./brand/favicon-light.svg" type="image/svg+xml" />
+  <title>conectar — manual da marca</title>
+  <link rel="icon" href="./brand/logo-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="./brand/logo-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="./brand/logo-light.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root, html[data-theme="light"] {
       --base-100: #f4f3ef; --base-200: #e9e8e3; --base-300: #d3d3ce; --base-content: #202120;
-      --primary: #333533; --primary-content: #f4f3ef;
-      --secondary: #e1a947; --secondary-content: #202120;
+      --brand: #5344f0; --brand-content: #f4f3ef;
+      --primary: #5344f0; --primary-content: #f4f3ef;
+      --secondary: #5344f0; --secondary-content: #f4f3ef;
       --neutral: #333533; --neutral-content: #f4f3ef;
       --accent: #5344f0; --accent-content: #f4f3ef;
       --link: #5344f0;
-      --error: #c53d34; --success: #1c7342; --info: #6b6553;
-      --error-soft: #efbcb7; --success-soft: #a8d9b7; --accent-soft: #c0bbef;
+      --error: #c53d34; --success: #1c7342; --info: #5a5b5a;
+      --error-soft: #efbcb7; --success-soft: #a8d9b7; --info-soft: #e9e8e3; --accent-soft: #c0bbef;
       --muted: #5a5b5a;
     }
     html[data-theme="dark"] {
       --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
-      --primary: #e9e8e3; --primary-content: #202120;
+      --brand: #e1a947; --brand-content: #202120;
+      --primary: #e1a947; --primary-content: #202120;
       --secondary: #e1a947; --secondary-content: #202120;
       --neutral: #202120; --neutral-content: #f4f3ef;
-      --accent: #5344f0; --accent-content: #f4f3ef;
-      --link: #f4f3ef;
-      --error: #e86b64; --success: #4cba72; --info: #6b6553;
+      --accent: #e1a947; --accent-content: #202120;
+      --link: #e1a947;
+      --error: #e86b64; --success: #4cba72; --info: #abaca7;
       --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
       --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
-      --accent-soft: color-mix(in srgb, #5344f0 20%, #0e0f0e);
+      --info-soft: color-mix(in srgb, #abaca7 18%, #0e0f0e);
+      --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
       --muted: #d3d3ce;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
-        --primary: #e9e8e3; --primary-content: #202120;
+        --brand: #e1a947; --brand-content: #202120;
+        --primary: #e1a947; --primary-content: #202120;
         --secondary: #e1a947; --secondary-content: #202120;
         --neutral: #202120; --neutral-content: #f4f3ef;
-        --accent: #5344f0; --accent-content: #f4f3ef;
-        --link: #f4f3ef;
-        --error: #e86b64; --success: #4cba72; --info: #6b6553;
+        --accent: #e1a947; --accent-content: #202120;
+        --link: #e1a947;
+        --error: #e86b64; --success: #4cba72; --info: #abaca7;
         --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
         --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
-        --accent-soft: color-mix(in srgb, #5344f0 20%, #0e0f0e);
+        --info-soft: color-mix(in srgb, #abaca7 18%, #0e0f0e);
+        --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
         --muted: #d3d3ce;
       }
     }
@@ -61,14 +66,14 @@
 
     .page { max-width: 1040px; margin: 0 auto; padding: 56px 32px 120px; }
     .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 8px; }
-    .kicker { margin: 0 0 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .kicker { margin: 0 0 16px; font-size: 13px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
     .lede { margin: 0; color: var(--muted); max-width: 62ch; }
     section { padding-top: 72px; }
-    h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+    h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; }
     .section-lede { margin: 0 0 32px; color: var(--muted); max-width: 62ch; }
     .block { margin-top: 40px; }
     .block:first-child { margin-top: 0; }
-    .label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+    .label { font-size: 12px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
     .cap { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 
     .bar { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -76,7 +81,7 @@
       font: 500 13px Outfit, sans-serif; padding: 8px 14px; border-radius: 8px;
       border: 1px solid var(--base-300); background: var(--base-200); color: var(--base-content);
     }
-    .bar button[aria-pressed="true"] { background: var(--primary); color: var(--primary-content); border-color: transparent; }
+    .bar button[aria-pressed="true"] { background: var(--neutral); color: var(--neutral-content); border-color: transparent; }
 
     .grid { display: grid; gap: 24px; }
     .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -89,30 +94,39 @@
       .side { width: auto; }
     }
 
-    .comb { width: 28px; height: 52px; display: block; flex: none; overflow: visible; }
-    .comb.sm { width: 14px; height: 26px; }
     .lockup { display: flex; align-items: center; gap: 12px; }
     .side .lockup { gap: 8px; }
-    .wm { font-family: "Baloo 2", Outfit, sans-serif; font-weight: 700; font-size: 32px; letter-spacing: -0.02em; line-height: 1; }
-    .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; gap: 12px; }
-    .way-paper { background: #f4f3ef; color: #202120; box-shadow: inset 0 0 0 1px #d3d3ce; }
-    .way-paper .comb { color: #e1a947; }
-    .way-ink { background: #202120; color: #f4f3ef; }
-    .way-ink .comb { color: #5344f0; }
-    .way-mustard { background: #e1a947; color: #202120; }
-    .way-mustard .comb { color: #202120; }
-    .way-accent { background: #5344f0; color: #f4f3ef; }
-    .way-accent .comb { color: #f4f3ef; }
+    .logo-full { height: 48px; width: auto; display: block; }
+    .logo-full-lg { height: 64px; }
+    .logo-chrome { height: 28px; }
+    .logo-mark { width: 64px; height: 64px; display: block; }
+    img.logo-on-light { display: block; }
+    img.logo-on-dark { display: none; }
+    img.logo-on-dark-bg-light { display: block; }
+    img.logo-on-dark-bg-dark { display: none; }
+    .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; }
+    .way-paper { background: #f4f3ef; box-shadow: inset 0 0 0 1px #d3d3ce; }
+    .way-ink { background: #202120; }
+    .way img { max-width: 100%; height: auto; }
     .marks { display: flex; flex-wrap: wrap; gap: 24px; }
     .marks figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .marks figure .pad { background: #f4f3ef; padding: 20px 24px; border-radius: 8px; }
-    .fav { width: 64px; height: 64px; display: block; }
 
     .swatch-card { min-width: 0; }
     .swatch-card .fill { height: 88px; border-radius: 8px; }
-    .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 700; }
+    .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 500; }
     .swatch-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .swatch-card code { font-size: 12px; }
+
+    html[data-theme="dark"] img.logo-on-light { display: none; }
+    html[data-theme="dark"] img.logo-on-dark { display: block; }
+    html[data-theme="dark"] img.logo-on-dark-bg-light { display: none; }
+    html[data-theme="dark"] img.logo-on-dark-bg-dark { display: block; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) img.logo-on-light { display: none; }
+      :root:not([data-theme="light"]) img.logo-on-dark { display: block; }
+      :root:not([data-theme="light"]) img.logo-on-dark-bg-light { display: none; }
+      :root:not([data-theme="light"]) img.logo-on-dark-bg-dark { display: block; }
+    }
 
     .type-row { display: grid; gap: 16px; }
     .type-row p { margin: 0; }
@@ -123,6 +137,17 @@
     .dont li { margin: 8px 0; }
 
     .frame { border: 1px solid var(--base-300); border-radius: 8px; overflow: hidden; background: var(--base-100); }
+    .casca-intro { max-width: 1040px; margin: 0 auto; padding: 72px 32px 0; }
+    #casca { padding-top: 0; }
+    .casca-full { margin-top: 24px; }
+    .casca-full > .label { max-width: 1040px; margin: 0 auto 12px; padding: 0 32px; }
+    .frame-screen {
+      border-radius: 0; border-left: 0; border-right: 0;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .frame-screen .portal-body { flex: 1; }
+    .frame-screen .stage { min-height: 100vh; flex: 1; }
+    .frame-screen .main-fluid { min-height: 100%; }
     .portal-top {
       display: flex; justify-content: space-between; align-items: center; gap: 16px;
       padding: 14px 20px; border-bottom: 1px solid var(--base-300); background: var(--base-100);
@@ -137,7 +162,7 @@
       display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px;
       color: inherit; font-weight: 400; opacity: 0.75; text-decoration: none;
     }
-    .side a.item.on { opacity: 1; font-weight: 600; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
+    .side a.item.on { opacity: 1; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
     .main-fluid { background: var(--base-200); min-width: 0; display: flex; flex-direction: column; }
     .top {
       background: var(--base-200); padding: 12px 20px; font-size: 13px; font-weight: 500;
@@ -150,15 +175,13 @@
     .scroll { overflow-x: auto; }
     .table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .table th, .table td { text-align: left; padding: 10px 12px; white-space: nowrap; }
-    .table th { font-weight: 600; color: var(--muted); }
+    .table th { font-weight: 400; color: var(--muted); }
     .zebra tbody tr:nth-child(even) { background: color-mix(in srgb, var(--base-content) 4.5%, var(--base-100)); }
-    .zebra tbody tr:hover { background: color-mix(in srgb, var(--base-content) 9%, var(--base-100)); }
     .actions { display: flex; gap: 4px; }
     .actions button {
-      width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit;
+      width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: inherit;
       display: grid; place-items: center;
     }
-    .actions button:hover { background: var(--base-200); }
     .empty { display: flex; align-items: center; gap: 10px; padding: 20px 0 0; color: var(--muted); font-size: 13px; }
     .empty .ico { color: var(--accent); }
 
@@ -168,39 +191,45 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; border: 0; border-radius: 8px; font: 600 14px Outfit, sans-serif;
+      padding: 8px 14px; border: 0; border-radius: 8px; font: 500 14px Outfit, sans-serif;
     }
     .btn-p { background: var(--primary); color: var(--primary-content); }
-    .btn-p:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-s { background: var(--secondary); color: var(--secondary-content); }
-    .btn-s:hover:not(:disabled) { background: #c49238; }
     .btn-ghost { background: transparent; color: var(--base-content); }
-    .btn-ghost:hover:not(:disabled) { background: var(--base-200); }
     .btn-icon {
       width: 36px; height: 36px; padding: 0;
       background: var(--base-100); color: var(--base-content);
       box-shadow: inset 0 0 0 1px var(--base-300);
     }
-    .btn-icon:hover:not(:disabled) { background: var(--base-200); }
+    .btn:hover:not(:disabled),
+    .bar button:hover,
+    .actions button:hover,
+    .side a.item:hover,
+    a.link:hover {
+      filter: brightness(0.9);
+    }
+    .zebra tbody tr:hover {
+      background: color-mix(in srgb, #000 10%, var(--base-100));
+    }
 
     a.link {
-      color: var(--link); font-weight: 700; text-decoration: none;
+      color: var(--link); font-weight: 500; text-decoration: none;
       display: inline-flex; align-items: center; gap: 0.2em;
     }
     a.link .ico-ext { width: 0.8em; height: 0.8em; flex: none; }
 
-    .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
     .chip-a { background: var(--accent); color: var(--accent-content); }
     .chip-g { background: var(--base-300); color: var(--base-content); }
     .chip-soft { background: var(--accent-soft); color: var(--link); }
     .chip-m-acc { background: var(--accent-soft); color: var(--link); }
-    .chip-m { font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 6px; border-radius: 8px; background: var(--base-300); }
+    .chip-m { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 999px; background: var(--base-300); }
     .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
     .live i { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); display: inline-block; }
 
     .panel { background: var(--base-200); border: 1px solid var(--base-300); border-radius: 8px; padding: 28px; }
     .fields { display: grid; gap: 20px; max-width: 480px; }
-    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 400; margin-bottom: 6px; }
     .field .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
     .field .err { margin: 6px 0 0; font-size: 12px; color: var(--error); }
     .control {
@@ -229,22 +258,22 @@
 
     .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--base-300); }
     .tabs button {
-      padding: 8px 0; border: 0; background: none; color: var(--muted); font: 500 13px Outfit, sans-serif;
+      padding: 8px 0; border: 0; background: none; color: var(--muted); font: 400 13px Outfit, sans-serif;
       box-shadow: inset 0 -2px 0 transparent;
     }
-    .tabs button[aria-selected="true"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .tabs button[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 
     .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; font-size: 13px; }
     .banner .ico { margin-top: 1px; flex: none; }
-    .banner-acc { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--base-300)); }
-    .banner-acc .ico { color: var(--accent); }
+    .banner-info { background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 55%, var(--base-300)); }
+    .banner-info .ico { color: var(--info); }
     .banner-err { background: var(--error-soft); border: 1px solid color-mix(in srgb, var(--error) 55%, var(--base-300)); }
     .banner-err .ico { color: var(--error); }
     .banner-ok { background: var(--success-soft); border: 1px solid color-mix(in srgb, var(--success) 55%, var(--base-300)); }
     .banner-ok .ico { color: var(--success); }
 
-    .meter { height: 8px; border-radius: 8px; background: var(--base-300); overflow: hidden; }
-    .meter span { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 8px; }
+    .meter { height: 8px; border-radius: 999px; background: var(--base-300); overflow: hidden; }
+    .meter span { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 999px; }
 
     .hi-strip { display: flex; flex-wrap: wrap; gap: 20px 16px; }
     .hi-strip span { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); width: 64px; text-align: center; }
@@ -347,11 +376,6 @@
     <path d="M9 6.65032C9 6.65032 15.9383 6.10759 16.9154 7.08463C17.8924 8.06167 17.3496 15 17.3496 15M16.5 7.5L6.5 17.5"/>
   </symbol>
 
-  <symbol id="hi-comb" viewBox="6.4 1.4 11.2 21.2" fill="currentColor">
-    <path d="M9.690 1.977 A0.920 0.920 0 0 1 10.610 1.977 L13.050 3.386 A0.920 0.920 0 0 1 13.510 4.182 L13.510 7.000 A0.920 0.920 0 0 1 13.050 7.797 L10.610 9.206 A0.920 0.920 0 0 1 9.690 9.206 L7.250 7.797 A0.920 0.920 0 0 1 6.790 7.000 L6.790 4.182 A0.920 0.920 0 0 1 7.250 3.386 Z"/>
-    <path d="M9.690 14.794 A0.920 0.920 0 0 1 10.610 14.794 L13.050 16.203 A0.920 0.920 0 0 1 13.510 17.000 L13.510 19.818 A0.920 0.920 0 0 1 13.050 20.614 L10.610 22.023 A0.920 0.920 0 0 1 9.690 22.023 L7.250 20.614 A0.920 0.920 0 0 1 6.790 19.818 L6.790 17.000 A0.920 0.920 0 0 1 7.250 16.203 Z"/>
-    <path d="M13.390 8.386 A0.920 0.920 0 0 1 14.310 8.386 L16.750 9.794 A0.920 0.920 0 0 1 17.210 10.591 L17.210 13.409 A0.920 0.920 0 0 1 16.750 14.206 L14.310 15.614 A0.920 0.920 0 0 1 13.390 15.614 L10.950 14.206 A0.920 0.920 0 0 1 10.490 13.409 L10.490 10.591 A0.920 0.920 0 0 1 10.950 9.794 Z"/>
-  </symbol>
 </svg>
 
 <div class="page">
@@ -359,8 +383,8 @@
     <div>
       <p class="kicker">Manual da marca</p>
       <div class="lockup">
-        <svg class="comb" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-        <span class="wm">CoNectar</span>
+        <img class="logo-full logo-full-lg logo-on-light" src="./brand/full-logo-light.svg" alt="conectar">
+        <img class="logo-full logo-full-lg logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar">
       </div>
     </div>
     <div class="bar" role="group" aria-label="Tema">
@@ -369,74 +393,50 @@
       <button type="button" data-theme-set="dark" aria-pressed="false">Escuro</button>
     </div>
   </header>
-  <p class="lede" style="margin-top:24px">Favo de três hexágonos, ponta para cima, sem rotação. Wordmark CoNectar em Baloo 2, sem espaço. Interface em Outfit. Tema claro e escuro segue o sistema.</p>
+  <p class="lede" style="margin-top:24px">Três cubos isométricos, sem fundo. Wordmark conectar em Cal Sans, só na logo. Interface em Outfit. Tema claro e escuro segue o sistema.</p>
 
   <section id="identidade">
     <h2>Identidade</h2>
-    <p class="section-lede">Lockup = favo + nome. O favo sozinho é o favicon. Proporção ao lado da letra: 28×52 px (wordmark 32 px).</p>
+    <p class="section-lede">Cinco SVG. Lockup = símbolo + nome. Marca reduzida = só o símbolo, sempre sem fundo.</p>
 
     <div class="block">
       <p class="label">Lockup</p>
       <div class="grid g2">
         <div>
           <div class="way way-paper">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
+            <img class="logo-full" src="./brand/full-logo-light.svg" alt="conectar em superfície clara">
           </div>
-          <p class="cap">Paper — favo Mustard, letra Ink. Uso principal.</p>
+          <p class="cap">Claro — <code>full-logo-light.svg</code></p>
         </div>
         <div>
           <div class="way way-ink">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
+            <img class="logo-full" src="./brand/full-logo-dark.svg" alt="conectar em superfície escura">
           </div>
-          <p class="cap">Ink / Night — favo Accent, letra Paper.</p>
+          <p class="cap">Tema escuro — <code>full-logo-dark.svg</code></p>
         </div>
         <div>
-          <div class="way way-mustard">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
+          <div class="way way-ink">
+            <img class="logo-full" src="./brand/full-logo-dark-monotone.svg" alt="conectar monocromática em superfície escura">
           </div>
-          <p class="cap">Campo Mustard — favo e letra Ink.</p>
-        </div>
-        <div>
-          <div class="way way-accent">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
-          </div>
-          <p class="cap">Campo Accent — favo e letra Paper.</p>
+          <p class="cap">Tema claro, fundo escuro (sidebar) — <code>full-logo-dark-monotone.svg</code></p>
         </div>
       </div>
     </div>
 
     <div class="block">
-      <p class="label">Símbolo</p>
+      <p class="label">Marca reduzida</p>
       <div class="marks">
         <figure>
-          <div class="pad"><svg class="comb" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
-          <figcaption>Mustard</figcaption>
+          <div class="way way-paper" style="padding:16px">
+            <img class="logo-mark" src="./brand/logo-light.svg" alt="símbolo conectar claro">
+          </div>
+          <figcaption>Claro — <code>logo-light.svg</code></figcaption>
         </figure>
         <figure>
-          <div class="pad"><svg class="comb" style="color:#5344f0" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
-          <figcaption>Accent</figcaption>
-        </figure>
-        <figure>
-          <div class="pad"><svg class="comb" style="color:#333533" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
-          <figcaption>Graphite</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="block">
-      <p class="label">Favicon</p>
-      <div class="marks">
-        <figure>
-          <img class="fav" src="./brand/favicon-light.svg" alt="Favicon claro">
-          <figcaption>Claro — Mustard, favo Ink</figcaption>
-        </figure>
-        <figure>
-          <img class="fav" src="./brand/favicon-dark.svg" alt="Favicon escuro">
-          <figcaption>Escuro — Accent, favo Paper</figcaption>
+          <div class="way way-ink" style="padding:16px">
+            <img class="logo-mark" src="./brand/logo-dark.svg" alt="símbolo conectar escuro">
+          </div>
+          <figcaption>Escuro — <code>logo-dark.svg</code></figcaption>
         </figure>
       </div>
     </div>
@@ -444,9 +444,14 @@
     <div class="block">
       <p class="label">Não usar</p>
       <ul class="dont">
-        <li>Espaço no nome (Co Nectar)</li>
-        <li>Girar ou espelhar o favo</li>
-        <li>Accent como botão de ação</li>
+        <li>Maiúscula ou espaço no nome (Conectar, Co Nectar, CoNectar)</li>
+        <li>Cal Sans na interface — só na logo</li>
+        <li>Fundo atrás da marca reduzida</li>
+        <li>Girar ou espelhar o símbolo</li>
+        <li>Outra colorway além dos cinco SVG</li>
+        <li>Mustard no tema claro ou Accent no tema escuro</li>
+        <li>Os dois cromáticos na mesma tela</li>
+        <li><code>full-logo-dark</code> (Mustard) em fundo escuro no tema claro — usar o monotone</li>
         <li>Outro set de ícones além do Hugeicons free</li>
       </ul>
     </div>
@@ -454,22 +459,22 @@
 
   <section id="cor">
     <h2>Cor</h2>
-    <p class="section-lede">Graphite e Mustard são marca. Accent é o complementar RYB (~10% da tela: foco, toggle, estado). Neutros carregam a superfície.</p>
+    <p class="section-lede">Neutros no volume. Um cromático por tema — Accent no claro, Mustard no escuro — em botões, foco e estado (~10%). Hover: escurecimento padrão (<code>brightness(0.9)</code>).</p>
     <div class="grid g3">
       <article class="swatch-card">
         <div class="fill" style="background:#333533"></div>
         <h3>Graphite</h3>
-        <p><code>#333533</code> · primary, sidebar no claro</p>
+        <p><code>#333533</code> · sidebar no claro, chrome</p>
       </article>
       <article class="swatch-card">
         <div class="fill" style="background:#e1a947"></div>
         <h3>Mustard</h3>
-        <p><code>#e1a947</code> · secondary, CTA</p>
+        <p><code>#e1a947</code> · tema escuro (botões, foco, estado)</p>
       </article>
       <article class="swatch-card">
         <div class="fill" style="background:#5344f0"></div>
         <h3>Accent</h3>
-        <p><code>#5344f0</code> · interação e estado</p>
+        <p><code>#5344f0</code> · tema claro (botões, foco, estado)</p>
       </article>
       <article class="swatch-card">
         <div class="fill" style="background:#202120"></div>
@@ -490,11 +495,6 @@
     <div class="block">
       <div class="grid g3">
         <article class="swatch-card">
-          <div class="fill" style="background:#c49238;height:48px"></div>
-          <h3>Mustard-deep</h3>
-          <p><code>#c49238</code> · hover do secondary</p>
-        </article>
-        <article class="swatch-card">
           <div class="fill" style="background:var(--error);height:48px"></div>
           <h3>Error</h3>
           <p><code>#c53d34</code> claro · <code>#e86b64</code> escuro</p>
@@ -504,36 +504,45 @@
           <h3>Success</h3>
           <p><code>#1c7342</code> claro · <code>#4cba72</code> escuro</p>
         </article>
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--info);height:48px"></div>
+          <h3>Info</h3>
+          <p><code>#5a5b5a</code> claro · <code>#abaca7</code> escuro</p>
+        </article>
       </div>
     </div>
   </section>
 
   <section id="tipo">
     <h2>Tipo</h2>
-    <p class="section-lede">Outfit 400 / 500 / 700 na interface. Baloo 2 700 só no wordmark.</p>
+    <p class="section-lede">Outfit na interface, pesos menores por padrão. Cal Sans só na logo (já em path nos SVG). Não carregar Cal Sans na UI.</p>
     <div class="type-row">
       <p class="type-ui" style="font-weight:400">Outfit Regular — Endpoints, keys, schema</p>
-      <p class="type-meta">400 · texto e campos</p>
+      <p class="type-meta">400 · texto, campos e navegação</p>
       <p class="type-ui" style="font-weight:500">Outfit Medium — Organizations</p>
-      <p class="type-meta">500 · navegação e labels</p>
+      <p class="type-meta">500 · títulos, links, botões e chips</p>
       <p class="type-ui" style="font-weight:700">Outfit Bold — Publish</p>
-      <p class="type-meta">700 · títulos e links</p>
-      <p class="wm" style="margin-top:8px">CoNectar</p>
-      <p class="type-meta">Baloo 2 700 · marca</p>
+      <p class="type-meta">700 · só quando o layout indicar</p>
+      <img class="logo-full logo-on-light" src="./brand/full-logo-light.svg" alt="conectar" style="margin-top:8px">
+      <img class="logo-full logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="margin-top:8px">
+      <p class="type-meta">Cal Sans · só na logo</p>
     </div>
   </section>
+</div>
 
-  <section id="casca">
+<section id="casca">
+  <div class="casca-intro">
     <h2>Casca</h2>
-    <p class="section-lede">Portal: barra no topo. Tenant e admin: sidebar 200 px (Graphite no claro, Ink no escuro), fundo do main fluido, miolo <code>max-w-7xl</code>.</p>
+    <p class="section-lede">Portal: barra no topo. Tenant e admin: sidebar 200 px (Graphite no claro, Ink no escuro). No claro, lockup da sidebar = <code>full-logo-dark-monotone</code>. Fundo do main fluido, miolo <code>max-w-7xl</code>.</p>
+  </div>
 
-    <div class="block">
+    <div class="casca-full">
       <p class="label">Portal</p>
-      <div class="frame">
+      <div class="frame frame-screen">
         <header class="portal-top">
           <div class="lockup">
-            <svg class="comb sm" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm" style="font-size:16px">CoNectar</span>
+            <img class="logo-full logo-chrome logo-on-light" src="./brand/full-logo-light.svg" alt="conectar">
+            <img class="logo-full logo-chrome logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar">
           </div>
           <nav>
             <button class="btn btn-ghost" type="button">Organizations</button>
@@ -552,14 +561,14 @@
       </div>
     </div>
 
-    <div class="block">
+    <div class="casca-full">
       <p class="label">Tenant</p>
-      <div class="frame">
+      <div class="frame frame-screen">
         <div class="stage">
           <nav class="side" aria-label="Projeto">
-            <div class="lockup" style="margin:0 0 16px;color:inherit">
-              <svg class="comb sm" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-              <span class="wm" style="font-size:16px;color:inherit">CoNectar</span>
+            <div class="lockup" style="margin:0 0 16px">
+              <img class="logo-full logo-chrome logo-on-dark-bg-light" src="./brand/full-logo-dark-monotone.svg" alt="conectar">
+              <img class="logo-full logo-chrome logo-on-dark-bg-dark" src="./brand/full-logo-dark.svg" alt="conectar">
             </div>
             <a class="item on" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-folder"/></svg> Endpoints</a>
             <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-key"/></svg> Keys</a>
@@ -632,11 +641,12 @@
         </div>
       </div>
     </div>
-  </section>
+</section>
 
+<div class="page">
   <section id="componentes">
     <h2>Componentes</h2>
-    <p class="section-lede">Controles reais. Primary Graphite, secondary Mustard, ghost para Cancel. Foco e switch no Accent. Raio 8 px.</p>
+    <p class="section-lede">Controles reais. Ação na cor do tema (Accent no claro, Mustard no escuro). Ghost para Cancel. Foco e switch na mesma cor. Raio 8 px; chip e badge em pílula.</p>
 
     <form class="panel" action="#" method="post">
       <div class="fields">
@@ -723,7 +733,7 @@
         </div>
         <div class="meter" style="margin-top:16px" aria-hidden="true"><span></span></div>
         <div class="grid" style="gap:12px;margin-top:16px">
-          <div class="banner banner-acc" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-bell"/></svg> Schema published. Endpoints are live.</div>
+          <div class="banner banner-info" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-bell"/></svg> Schema published. Endpoints are live.</div>
           <div class="banner banner-ok" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-tick"/></svg> Organization created.</div>
           <div class="banner banner-err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-alert"/></svg> Slug is already taken.</div>
         </div>

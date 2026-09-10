@@ -2,7 +2,8 @@
 
 - Status: aceita
 - Data: 2026-09-05
-- Atualizado: 2026-09-07 (tokens Graphite/Mustard, accent violeta, Outfit, marca CoNectar + Baloo 2, tema do sistema, locales pt-BR e en)
+- Atualizado: 2026-09-10 (marca conectar; um cromático por tema: Accent no claro, Mustard no escuro; Cal Sans só na logo; hover = escurecimento padrão)
+- Atualizado: 2026-09-07 (tokens Graphite/Mustard, accent violeta, Outfit, tema do sistema, locales pt-BR e en)
 
 ## Contexto
 
