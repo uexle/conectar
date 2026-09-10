@@ -32,18 +32,18 @@ As duas marcas reduzidas entram **sempre sem fundo** — só o que está no SVG.
 
 ## Paleta
 
-Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mustard é o amarelo-laranja abaixado; Accent é o azul-violeta complementar. Neutros carregam a superfície: Paper/Graphite no volume, Mustard no destaque, Accent no complemento. Os dois cromáticos nunca em blocos iguais a saturação cheia.
+Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mustard é o amarelo-laranja abaixado; Accent é o azul-violeta complementar. **Um cromático por tema**, o contrário da superfície (como na logo): Accent no claro, Mustard no escuro. Neutros (Paper, Graphite, Ink, Night) carregam o volume. Os dois cromáticos não convivem na mesma tela.
 
-**Graphite** e **Mustard** são marca. **Accent** não é cor de ação.
+Uso na casca (botões, foco, estado): [ui.md](./ui.md).
 
 | | Nome | Hex | Papel na identidade |
 | --- | --- | --- | --- |
-| marca | Graphite | `#333533` | primário sóbrio |
-| marca | Mustard | `#e1a947` | cromático da marca |
-| marca | Accent | `#5344f0` | complementar |
-| derivado | Ink | `#202120` | texto no claro; campo sobre Mustard |
+| marca | Graphite | `#333533` | neutro de chrome (sidebar no claro) |
+| marca | Mustard | `#e1a947` | cromático do tema escuro |
+| marca | Accent | `#5344f0` | cromático do tema claro |
+| derivado | Ink | `#202120` | texto no claro; conteúdo sobre Mustard |
 | derivado | Night | `#0e0f0e` | fundo no escuro |
-| derivado | Paper | `#f4f3ef` | fundo no claro; texto no escuro |
+| derivado | Paper | `#f4f3ef` | fundo no claro; conteúdo sobre Accent |
 | derivado | Paper-2 | `#e9e8e3` | um passo abaixo do Paper |
 | derivado | Paper-3 | `#d3d3ce` | linha / divisória no claro |
 

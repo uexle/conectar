@@ -13,8 +13,9 @@
   <style>
     :root, html[data-theme="light"] {
       --base-100: #f4f3ef; --base-200: #e9e8e3; --base-300: #d3d3ce; --base-content: #202120;
-      --primary: #333533; --primary-content: #f4f3ef;
-      --secondary: #e1a947; --secondary-content: #202120;
+      --brand: #5344f0; --brand-content: #f4f3ef;
+      --primary: #5344f0; --primary-content: #f4f3ef;
+      --secondary: #5344f0; --secondary-content: #f4f3ef;
       --neutral: #333533; --neutral-content: #f4f3ef;
       --accent: #5344f0; --accent-content: #f4f3ef;
       --link: #5344f0;
@@ -24,29 +25,31 @@
     }
     html[data-theme="dark"] {
       --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
-      --primary: #e9e8e3; --primary-content: #202120;
+      --brand: #e1a947; --brand-content: #202120;
+      --primary: #e1a947; --primary-content: #202120;
       --secondary: #e1a947; --secondary-content: #202120;
       --neutral: #202120; --neutral-content: #f4f3ef;
-      --accent: #5344f0; --accent-content: #f4f3ef;
-      --link: #f4f3ef;
+      --accent: #e1a947; --accent-content: #202120;
+      --link: #e1a947;
       --error: #e86b64; --success: #4cba72; --info: #6b6553;
       --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
       --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
-      --accent-soft: color-mix(in srgb, #5344f0 20%, #0e0f0e);
+      --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
       --muted: #d3d3ce;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
-        --primary: #e9e8e3; --primary-content: #202120;
+        --brand: #e1a947; --brand-content: #202120;
+        --primary: #e1a947; --primary-content: #202120;
         --secondary: #e1a947; --secondary-content: #202120;
         --neutral: #202120; --neutral-content: #f4f3ef;
-        --accent: #5344f0; --accent-content: #f4f3ef;
-        --link: #f4f3ef;
+        --accent: #e1a947; --accent-content: #202120;
+        --link: #e1a947;
         --error: #e86b64; --success: #4cba72; --info: #6b6553;
         --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
         --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
-        --accent-soft: color-mix(in srgb, #5344f0 20%, #0e0f0e);
+        --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
         --muted: #d3d3ce;
       }
     }
@@ -76,7 +79,7 @@
       font: 500 13px Outfit, sans-serif; padding: 8px 14px; border-radius: 8px;
       border: 1px solid var(--base-300); background: var(--base-200); color: var(--base-content);
     }
-    .bar button[aria-pressed="true"] { background: var(--primary); color: var(--primary-content); border-color: transparent; }
+    .bar button[aria-pressed="true"] { background: var(--neutral); color: var(--neutral-content); border-color: transparent; }
 
     .grid { display: grid; gap: 24px; }
     .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -426,7 +429,8 @@
         <li>Fundo atrás da marca reduzida</li>
         <li>Girar ou espelhar o símbolo</li>
         <li>Outra colorway além dos cinco SVG</li>
-        <li>Accent como botão de ação</li>
+        <li>Mustard no tema claro ou Accent no tema escuro</li>
+        <li>Os dois cromáticos na mesma tela</li>
         <li>Outro set de ícones além do Hugeicons free</li>
       </ul>
     </div>
@@ -434,22 +438,22 @@
 
   <section id="cor">
     <h2>Cor</h2>
-    <p class="section-lede">Graphite e Mustard são marca. Accent é o complementar RYB (~10% da tela: foco, toggle, estado). Neutros carregam a superfície. Hover em controlos: escurecimento padrão (<code>brightness(0.9)</code>), sem cor própria.</p>
+    <p class="section-lede">Neutros no volume. Um cromático por tema — Accent no claro, Mustard no escuro — em botões, foco e estado (~10%). Hover: escurecimento padrão (<code>brightness(0.9)</code>).</p>
     <div class="grid g3">
       <article class="swatch-card">
         <div class="fill" style="background:#333533"></div>
         <h3>Graphite</h3>
-        <p><code>#333533</code> · primary, sidebar no claro</p>
+        <p><code>#333533</code> · sidebar no claro, chrome</p>
       </article>
       <article class="swatch-card">
         <div class="fill" style="background:#e1a947"></div>
         <h3>Mustard</h3>
-        <p><code>#e1a947</code> · secondary, CTA</p>
+        <p><code>#e1a947</code> · tema escuro (botões, foco, estado)</p>
       </article>
       <article class="swatch-card">
         <div class="fill" style="background:#5344f0"></div>
         <h3>Accent</h3>
-        <p><code>#5344f0</code> · interação e estado</p>
+        <p><code>#5344f0</code> · tema claro (botões, foco, estado)</p>
       </article>
       <article class="swatch-card">
         <div class="fill" style="background:#202120"></div>
@@ -610,7 +614,7 @@
 
   <section id="componentes">
     <h2>Componentes</h2>
-    <p class="section-lede">Controles reais. Primary Graphite, secondary Mustard, ghost para Cancel. Foco e switch no Accent. Raio 8 px.</p>
+    <p class="section-lede">Controles reais. Ação na cor do tema (Accent no claro, Mustard no escuro). Ghost para Cancel. Foco e switch na mesma cor. Raio 8 px.</p>
 
     <form class="panel" action="#" method="post">
       <div class="fields">

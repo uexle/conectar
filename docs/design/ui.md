@@ -2,7 +2,7 @@
 
 Casca conectar — chrome, tokens, ações, alerta, tabela, ícones. Marca e paleta: [foundations.md](./foundations.md). Espécime: [preview.html](./preview.html). Sem Figma.
 
-daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. 60-30-10 na tela: neutros no volume, Mustard no destaque, Accent ~10%.
+daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. Neutros no volume; um cromático por tema (~10%): Accent no claro, Mustard no escuro.
 
 ## Chrome
 
@@ -22,13 +22,13 @@ Lockup no chrome: SVG de [foundations.md](./foundations.md). Top bar clara → `
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `primary` | Graphite | Paper-2 |
+| `primary` | Accent | Mustard |
 | `primary-content` | Paper | Ink |
-| `secondary` | Mustard | Mustard |
-| `secondary-content` | Ink | Ink |
+| `secondary` | Accent | Mustard |
+| `secondary-content` | Paper | Ink |
 | `neutral` | Graphite (sidebar) | Ink |
-| `accent` | Accent | Accent |
-| `accent-content` | Paper | Paper |
+| `accent` | Accent | Mustard |
+| `accent-content` | Paper | Ink |
 | `base-100` | Paper | Night |
 | `base-200` | Paper-2 | Ink |
 | `base-300` | Paper-3 | Graphite |
@@ -37,22 +37,23 @@ Lockup no chrome: SVG de [foundations.md](./foundations.md). Top bar clara → `
 | `error` | `#c53d34` | `#e86b64` |
 | `success` | `#1c7342` | `#4cba72` |
 
+`primary`, `secondary` e `accent` são a **mesma** cor do tema. Sem par principal/secundário. Warning, error e success são status, não o cromático da marca.
+
 Hover: escurecimento padrão (`filter: brightness(0.9)`). Sem cor de hover própria. Informativo (copy, não token daisyUI): `#6b6553`.
 
 ## Ações
 
-- Primary: Graphite no light, Paper-2 no dark. Sóbrio.
-- Secondary: Mustard, texto Ink. CTA.
+- Primary: cor do tema (Accent no claro, Mustard no escuro).
+- Secondary: a mesma cor. Não há segundo cromático.
 - Terciário: ghost (Cancel, Back).
-- Accent **não** é botão de ação.
 
-## Accent e links
+## Cor do tema, interação e links
 
-Accent = interação (foco, toggle) e estado (chip `live`, GET, ponto de saúde). ~10% da tela.
+A cor do tema = botões, foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% da tela. Claro: Accent. Escuro: Mustard. Sem Mustard no claro, sem Accent no escuro.
 
-Alerta no claro: Error `#efbcb7`, Success `#a8d9b7`, status Accent `#c0bbef`. Sem barra lateral de cor cheia.
+Alerta no claro: Error `#efbcb7`, Success `#a8d9b7`, status na cor do tema (Accent-soft `#c0bbef`). Sem barra lateral de cor cheia.
 
-**Link:** sem underline, `font-weight: 700`, Hugeicons `arrow-up-right-01` depois do texto. Light: Accent. Dark: Paper — o violeta não lê em Night.
+**Link:** sem underline, `font-weight: 700`, Hugeicons `arrow-up-right-01` depois do texto. Light: Accent. Dark: Mustard.
 
 ## Tabela
 
