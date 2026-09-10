@@ -16,7 +16,7 @@ daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e e
 | Raio | 8 px field e box |
 | Tema | Light e dark via `prefers-color-scheme` |
 
-Lockup no chrome: SVG de [foundations.md](./foundations.md). Top bar clara → `full-logo-light`. Sidebar escura → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
+Lockup no chrome: SVG de [foundations.md](./foundations.md). Top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
 
 ## Tokens daisyUI
 

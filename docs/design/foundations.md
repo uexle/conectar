@@ -17,8 +17,8 @@ Só estas. Não inventar colorway, campo atrás do símbolo nem outro lockup.
 | Arquivo | Uso |
 | --- | --- |
 | [`brand/full-logo-light.svg`](./brand/full-logo-light.svg) | Lockup em superfície clara |
-| [`brand/full-logo-dark.svg`](./brand/full-logo-dark.svg) | Lockup em superfície escura |
-| [`brand/full-logo-dark-monotone.svg`](./brand/full-logo-dark-monotone.svg) | Lockup em superfície escura, um só tom |
+| [`brand/full-logo-dark.svg`](./brand/full-logo-dark.svg) | Lockup em superfície escura no **tema escuro** |
+| [`brand/full-logo-dark-monotone.svg`](./brand/full-logo-dark-monotone.svg) | Lockup em superfície escura no **tema claro** (sidebar Graphite, qualquer fundo escuro) |
 | [`brand/logo-light.svg`](./brand/logo-light.svg) | Marca reduzida em claro |
 | [`brand/logo-dark.svg`](./brand/logo-dark.svg) | Marca reduzida em escuro |
 

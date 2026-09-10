@@ -99,6 +99,8 @@
     .logo-mark { width: 64px; height: 64px; display: block; }
     img.logo-on-light { display: block; }
     img.logo-on-dark { display: none; }
+    img.logo-on-dark-bg-light { display: block; }
+    img.logo-on-dark-bg-dark { display: none; }
     .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; }
     .way-paper { background: #f4f3ef; box-shadow: inset 0 0 0 1px #d3d3ce; }
     .way-ink { background: #202120; }
@@ -114,9 +116,13 @@
 
     html[data-theme="dark"] img.logo-on-light { display: none; }
     html[data-theme="dark"] img.logo-on-dark { display: block; }
+    html[data-theme="dark"] img.logo-on-dark-bg-light { display: none; }
+    html[data-theme="dark"] img.logo-on-dark-bg-dark { display: block; }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) img.logo-on-light { display: none; }
       :root:not([data-theme="light"]) img.logo-on-dark { display: block; }
+      :root:not([data-theme="light"]) img.logo-on-dark-bg-light { display: none; }
+      :root:not([data-theme="light"]) img.logo-on-dark-bg-dark { display: block; }
     }
 
     .type-row { display: grid; gap: 16px; }
@@ -392,13 +398,13 @@
           <div class="way way-ink">
             <img class="logo-full" src="./brand/full-logo-dark.svg" alt="conectar em superfície escura">
           </div>
-          <p class="cap">Escuro — <code>full-logo-dark.svg</code></p>
+          <p class="cap">Tema escuro — <code>full-logo-dark.svg</code></p>
         </div>
         <div>
           <div class="way way-ink">
             <img class="logo-full" src="./brand/full-logo-dark-monotone.svg" alt="conectar monocromática em superfície escura">
           </div>
-          <p class="cap">Escuro, um só tom — <code>full-logo-dark-monotone.svg</code></p>
+          <p class="cap">Tema claro, fundo escuro (sidebar) — <code>full-logo-dark-monotone.svg</code></p>
         </div>
       </div>
     </div>
@@ -431,6 +437,7 @@
         <li>Outra colorway além dos cinco SVG</li>
         <li>Mustard no tema claro ou Accent no tema escuro</li>
         <li>Os dois cromáticos na mesma tela</li>
+        <li><code>full-logo-dark</code> (Mustard) em fundo escuro no tema claro — usar o monotone</li>
         <li>Outro set de ícones além do Hugeicons free</li>
       </ul>
     </div>
@@ -505,7 +512,7 @@
 
   <section id="casca">
     <h2>Casca</h2>
-    <p class="section-lede">Portal: barra no topo. Tenant e admin: sidebar 200 px (Graphite no claro, Ink no escuro), fundo do main fluido, miolo <code>max-w-7xl</code>.</p>
+    <p class="section-lede">Portal: barra no topo. Tenant e admin: sidebar 200 px (Graphite no claro, Ink no escuro). No claro, lockup da sidebar = <code>full-logo-dark-monotone</code>. Fundo do main fluido, miolo <code>max-w-7xl</code>.</p>
 
     <div class="block">
       <p class="label">Portal</p>
@@ -537,7 +544,8 @@
         <div class="stage">
           <nav class="side" aria-label="Projeto">
             <div class="lockup" style="margin:0 0 16px">
-              <img class="logo-full" src="./brand/full-logo-dark.svg" alt="conectar" style="height:22px">
+              <img class="logo-full logo-on-dark-bg-light" src="./brand/full-logo-dark-monotone.svg" alt="conectar" style="height:22px">
+              <img class="logo-full logo-on-dark-bg-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="height:22px">
             </div>
             <a class="item on" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-folder"/></svg> Endpoints</a>
             <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-key"/></svg> Keys</a>
