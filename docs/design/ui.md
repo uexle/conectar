@@ -1,6 +1,6 @@
 # UI
 
-Casca CoNectar — chrome, tokens, ações, alerta, tabela, ícones. Marca e paleta: [foundations.md](./foundations.md). Espécime: [preview.html](./preview.html). Sem Figma.
+Casca conectar — chrome, tokens, ações, alerta, tabela, ícones. Marca e paleta: [foundations.md](./foundations.md). Espécime: [preview.html](./preview.html). Sem Figma.
 
 daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. 60-30-10 na tela: neutros no volume, Mustard no destaque, Accent ~10%.
 
@@ -15,6 +15,8 @@ daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e e
 | Densidade | Comfortable (padding 16, `text-base`) |
 | Raio | 8 px field e box |
 | Tema | Light e dark via `prefers-color-scheme` |
+
+Lockup no chrome: SVG de [foundations.md](./foundations.md). Top bar clara → `full-logo-light`. Sidebar escura → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
 
 ## Tokens daisyUI
 
@@ -35,7 +37,7 @@ daisyUI 5 no tema da paleta. Outfit via `--font-sans` (Google/Bunny). Escala e e
 | `error` | `#c53d34` | `#e86b64` |
 | `success` | `#1c7342` | `#4cba72` |
 
-Hover do secondary: Mustard-deep `#c49238`. Informativo (copy, não token daisyUI): `#6b6553`.
+Hover: escurecimento padrão (`filter: brightness(0.9)`). Sem cor de hover própria. Informativo (copy, não token daisyUI): `#6b6553`.
 
 ## Ações
 
@@ -54,7 +56,7 @@ Alerta no claro: Error `#efbcb7`, Success `#a8d9b7`, status Accent `#c0bbef`. Se
 
 ## Tabela
 
-Zebra leve + hover leve.
+Zebra leve + hover = o mesmo escurecimento padrão.
 
 ## Ícones
 
@@ -64,4 +66,4 @@ No ERB: `<%= icon "home-01" %>`.
 
 ## Favicon na app
 
-Cópia em `public/`: `/icon.svg` (tema do sistema), `/icon-light.svg`, `/icon-dark.svg`, `/icon.png`, `/icon-dark.png`, `/apple-touch-icon.png`. Origem em [foundations.md](./foundations.md).
+Cópia em `public/`: `/icon.svg` (tema do sistema), `/icon-light.svg`, `/icon-dark.svg`, `/icon.png`, `/icon-dark.png`, `/apple-touch-icon.png`. Origem: marcas reduzidas em [foundations.md](./foundations.md), sem fundo.

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CoNectar — manual da marca</title>
-  <link rel="icon" href="./brand/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
-  <link rel="icon" href="./brand/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" href="./brand/favicon-light.svg" type="image/svg+xml" />
+  <title>conectar — manual da marca</title>
+  <link rel="icon" href="./brand/logo-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="./brand/logo-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="./brand/logo-light.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root, html[data-theme="light"] {
       --base-100: #f4f3ef; --base-200: #e9e8e3; --base-300: #d3d3ce; --base-content: #202120;
@@ -89,30 +89,32 @@
       .side { width: auto; }
     }
 
-    .comb { width: 28px; height: 52px; display: block; flex: none; overflow: visible; }
-    .comb.sm { width: 14px; height: 26px; }
     .lockup { display: flex; align-items: center; gap: 12px; }
     .side .lockup { gap: 8px; }
-    .wm { font-family: "Baloo 2", Outfit, sans-serif; font-weight: 700; font-size: 32px; letter-spacing: -0.02em; line-height: 1; }
-    .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; gap: 12px; }
-    .way-paper { background: #f4f3ef; color: #202120; box-shadow: inset 0 0 0 1px #d3d3ce; }
-    .way-paper .comb { color: #e1a947; }
-    .way-ink { background: #202120; color: #f4f3ef; }
-    .way-ink .comb { color: #5344f0; }
-    .way-mustard { background: #e1a947; color: #202120; }
-    .way-mustard .comb { color: #202120; }
-    .way-accent { background: #5344f0; color: #f4f3ef; }
-    .way-accent .comb { color: #f4f3ef; }
+    .logo-full { height: 40px; width: auto; display: block; }
+    .logo-full-lg { height: 56px; }
+    .logo-mark { width: 64px; height: 64px; display: block; }
+    img.logo-on-light { display: block; }
+    img.logo-on-dark { display: none; }
+    .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; }
+    .way-paper { background: #f4f3ef; box-shadow: inset 0 0 0 1px #d3d3ce; }
+    .way-ink { background: #202120; }
+    .way img { max-width: 100%; height: auto; }
     .marks { display: flex; flex-wrap: wrap; gap: 24px; }
     .marks figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .marks figure .pad { background: #f4f3ef; padding: 20px 24px; border-radius: 8px; }
-    .fav { width: 64px; height: 64px; display: block; }
 
     .swatch-card { min-width: 0; }
     .swatch-card .fill { height: 88px; border-radius: 8px; }
     .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 700; }
     .swatch-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .swatch-card code { font-size: 12px; }
+
+    html[data-theme="dark"] img.logo-on-light { display: none; }
+    html[data-theme="dark"] img.logo-on-dark { display: block; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) img.logo-on-light { display: none; }
+      :root:not([data-theme="light"]) img.logo-on-dark { display: block; }
+    }
 
     .type-row { display: grid; gap: 16px; }
     .type-row p { margin: 0; }
@@ -152,13 +154,11 @@
     .table th, .table td { text-align: left; padding: 10px 12px; white-space: nowrap; }
     .table th { font-weight: 600; color: var(--muted); }
     .zebra tbody tr:nth-child(even) { background: color-mix(in srgb, var(--base-content) 4.5%, var(--base-100)); }
-    .zebra tbody tr:hover { background: color-mix(in srgb, var(--base-content) 9%, var(--base-100)); }
     .actions { display: flex; gap: 4px; }
     .actions button {
       width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit;
       display: grid; place-items: center;
     }
-    .actions button:hover { background: var(--base-200); }
     .empty { display: flex; align-items: center; gap: 10px; padding: 20px 0 0; color: var(--muted); font-size: 13px; }
     .empty .ico { color: var(--accent); }
 
@@ -171,17 +171,23 @@
       padding: 8px 14px; border: 0; border-radius: 8px; font: 600 14px Outfit, sans-serif;
     }
     .btn-p { background: var(--primary); color: var(--primary-content); }
-    .btn-p:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-s { background: var(--secondary); color: var(--secondary-content); }
-    .btn-s:hover:not(:disabled) { background: #c49238; }
     .btn-ghost { background: transparent; color: var(--base-content); }
-    .btn-ghost:hover:not(:disabled) { background: var(--base-200); }
     .btn-icon {
       width: 36px; height: 36px; padding: 0;
       background: var(--base-100); color: var(--base-content);
       box-shadow: inset 0 0 0 1px var(--base-300);
     }
-    .btn-icon:hover:not(:disabled) { background: var(--base-200); }
+    .btn:hover:not(:disabled),
+    .bar button:hover,
+    .actions button:hover,
+    .side a.item:hover,
+    a.link:hover {
+      filter: brightness(0.9);
+    }
+    .zebra tbody tr:hover {
+      background: color-mix(in srgb, #000 10%, var(--base-100));
+    }
 
     a.link {
       color: var(--link); font-weight: 700; text-decoration: none;
@@ -347,11 +353,6 @@
     <path d="M9 6.65032C9 6.65032 15.9383 6.10759 16.9154 7.08463C17.8924 8.06167 17.3496 15 17.3496 15M16.5 7.5L6.5 17.5"/>
   </symbol>
 
-  <symbol id="hi-comb" viewBox="6.4 1.4 11.2 21.2" fill="currentColor">
-    <path d="M9.690 1.977 A0.920 0.920 0 0 1 10.610 1.977 L13.050 3.386 A0.920 0.920 0 0 1 13.510 4.182 L13.510 7.000 A0.920 0.920 0 0 1 13.050 7.797 L10.610 9.206 A0.920 0.920 0 0 1 9.690 9.206 L7.250 7.797 A0.920 0.920 0 0 1 6.790 7.000 L6.790 4.182 A0.920 0.920 0 0 1 7.250 3.386 Z"/>
-    <path d="M9.690 14.794 A0.920 0.920 0 0 1 10.610 14.794 L13.050 16.203 A0.920 0.920 0 0 1 13.510 17.000 L13.510 19.818 A0.920 0.920 0 0 1 13.050 20.614 L10.610 22.023 A0.920 0.920 0 0 1 9.690 22.023 L7.250 20.614 A0.920 0.920 0 0 1 6.790 19.818 L6.790 17.000 A0.920 0.920 0 0 1 7.250 16.203 Z"/>
-    <path d="M13.390 8.386 A0.920 0.920 0 0 1 14.310 8.386 L16.750 9.794 A0.920 0.920 0 0 1 17.210 10.591 L17.210 13.409 A0.920 0.920 0 0 1 16.750 14.206 L14.310 15.614 A0.920 0.920 0 0 1 13.390 15.614 L10.950 14.206 A0.920 0.920 0 0 1 10.490 13.409 L10.490 10.591 A0.920 0.920 0 0 1 10.950 9.794 Z"/>
-  </symbol>
 </svg>
 
 <div class="page">
@@ -359,8 +360,8 @@
     <div>
       <p class="kicker">Manual da marca</p>
       <div class="lockup">
-        <svg class="comb" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-        <span class="wm">CoNectar</span>
+        <img class="logo-full logo-full-lg logo-on-light" src="./brand/full-logo-light.svg" alt="conectar">
+        <img class="logo-full logo-full-lg logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar">
       </div>
     </div>
     <div class="bar" role="group" aria-label="Tema">
@@ -369,74 +370,50 @@
       <button type="button" data-theme-set="dark" aria-pressed="false">Escuro</button>
     </div>
   </header>
-  <p class="lede" style="margin-top:24px">Favo de três hexágonos, ponta para cima, sem rotação. Wordmark CoNectar em Baloo 2, sem espaço. Interface em Outfit. Tema claro e escuro segue o sistema.</p>
+  <p class="lede" style="margin-top:24px">Três cubos isométricos, sem fundo. Wordmark conectar em Cal Sans, só na logo. Interface em Outfit. Tema claro e escuro segue o sistema.</p>
 
   <section id="identidade">
     <h2>Identidade</h2>
-    <p class="section-lede">Lockup = favo + nome. O favo sozinho é o favicon. Proporção ao lado da letra: 28×52 px (wordmark 32 px).</p>
+    <p class="section-lede">Cinco SVG. Lockup = símbolo + nome. Marca reduzida = só o símbolo, sempre sem fundo.</p>
 
     <div class="block">
       <p class="label">Lockup</p>
       <div class="grid g2">
         <div>
           <div class="way way-paper">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
+            <img class="logo-full" src="./brand/full-logo-light.svg" alt="conectar em superfície clara">
           </div>
-          <p class="cap">Paper — favo Mustard, letra Ink. Uso principal.</p>
+          <p class="cap">Claro — <code>full-logo-light.svg</code></p>
         </div>
         <div>
           <div class="way way-ink">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
+            <img class="logo-full" src="./brand/full-logo-dark.svg" alt="conectar em superfície escura">
           </div>
-          <p class="cap">Ink / Night — favo Accent, letra Paper.</p>
+          <p class="cap">Escuro — <code>full-logo-dark.svg</code></p>
         </div>
         <div>
-          <div class="way way-mustard">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
+          <div class="way way-ink">
+            <img class="logo-full" src="./brand/full-logo-dark-monotone.svg" alt="conectar monocromática em superfície escura">
           </div>
-          <p class="cap">Campo Mustard — favo e letra Ink.</p>
-        </div>
-        <div>
-          <div class="way way-accent">
-            <svg class="comb" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm">CoNectar</span>
-          </div>
-          <p class="cap">Campo Accent — favo e letra Paper.</p>
+          <p class="cap">Escuro, um só tom — <code>full-logo-dark-monotone.svg</code></p>
         </div>
       </div>
     </div>
 
     <div class="block">
-      <p class="label">Símbolo</p>
+      <p class="label">Marca reduzida</p>
       <div class="marks">
         <figure>
-          <div class="pad"><svg class="comb" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
-          <figcaption>Mustard</figcaption>
+          <div class="way way-paper" style="padding:16px">
+            <img class="logo-mark" src="./brand/logo-light.svg" alt="símbolo conectar claro">
+          </div>
+          <figcaption>Claro — <code>logo-light.svg</code></figcaption>
         </figure>
         <figure>
-          <div class="pad"><svg class="comb" style="color:#5344f0" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
-          <figcaption>Accent</figcaption>
-        </figure>
-        <figure>
-          <div class="pad"><svg class="comb" style="color:#333533" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg></div>
-          <figcaption>Graphite</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="block">
-      <p class="label">Favicon</p>
-      <div class="marks">
-        <figure>
-          <img class="fav" src="./brand/favicon-light.svg" alt="Favicon claro">
-          <figcaption>Claro — Mustard, favo Ink</figcaption>
-        </figure>
-        <figure>
-          <img class="fav" src="./brand/favicon-dark.svg" alt="Favicon escuro">
-          <figcaption>Escuro — Accent, favo Paper</figcaption>
+          <div class="way way-ink" style="padding:16px">
+            <img class="logo-mark" src="./brand/logo-dark.svg" alt="símbolo conectar escuro">
+          </div>
+          <figcaption>Escuro — <code>logo-dark.svg</code></figcaption>
         </figure>
       </div>
     </div>
@@ -444,8 +421,11 @@
     <div class="block">
       <p class="label">Não usar</p>
       <ul class="dont">
-        <li>Espaço no nome (Co Nectar)</li>
-        <li>Girar ou espelhar o favo</li>
+        <li>Maiúscula ou espaço no nome (Conectar, Co Nectar, CoNectar)</li>
+        <li>Cal Sans na interface — só na logo</li>
+        <li>Fundo atrás da marca reduzida</li>
+        <li>Girar ou espelhar o símbolo</li>
+        <li>Outra colorway além dos cinco SVG</li>
         <li>Accent como botão de ação</li>
         <li>Outro set de ícones além do Hugeicons free</li>
       </ul>
@@ -454,7 +434,7 @@
 
   <section id="cor">
     <h2>Cor</h2>
-    <p class="section-lede">Graphite e Mustard são marca. Accent é o complementar RYB (~10% da tela: foco, toggle, estado). Neutros carregam a superfície.</p>
+    <p class="section-lede">Graphite e Mustard são marca. Accent é o complementar RYB (~10% da tela: foco, toggle, estado). Neutros carregam a superfície. Hover em controlos: escurecimento padrão (<code>brightness(0.9)</code>), sem cor própria.</p>
     <div class="grid g3">
       <article class="swatch-card">
         <div class="fill" style="background:#333533"></div>
@@ -488,12 +468,7 @@
       </article>
     </div>
     <div class="block">
-      <div class="grid g3">
-        <article class="swatch-card">
-          <div class="fill" style="background:#c49238;height:48px"></div>
-          <h3>Mustard-deep</h3>
-          <p><code>#c49238</code> · hover do secondary</p>
-        </article>
+      <div class="grid g2">
         <article class="swatch-card">
           <div class="fill" style="background:var(--error);height:48px"></div>
           <h3>Error</h3>
@@ -510,7 +485,7 @@
 
   <section id="tipo">
     <h2>Tipo</h2>
-    <p class="section-lede">Outfit 400 / 500 / 700 na interface. Baloo 2 700 só no wordmark.</p>
+    <p class="section-lede">Outfit 400 / 500 / 700 na interface. Cal Sans só na logo (já em path nos SVG). Não carregar Cal Sans na UI.</p>
     <div class="type-row">
       <p class="type-ui" style="font-weight:400">Outfit Regular — Endpoints, keys, schema</p>
       <p class="type-meta">400 · texto e campos</p>
@@ -518,8 +493,9 @@
       <p class="type-meta">500 · navegação e labels</p>
       <p class="type-ui" style="font-weight:700">Outfit Bold — Publish</p>
       <p class="type-meta">700 · títulos e links</p>
-      <p class="wm" style="margin-top:8px">CoNectar</p>
-      <p class="type-meta">Baloo 2 700 · marca</p>
+      <img class="logo-full logo-on-light" src="./brand/full-logo-light.svg" alt="conectar" style="margin-top:8px">
+      <img class="logo-full logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="margin-top:8px">
+      <p class="type-meta">Cal Sans · só na logo</p>
     </div>
   </section>
 
@@ -532,8 +508,7 @@
       <div class="frame">
         <header class="portal-top">
           <div class="lockup">
-            <svg class="comb sm" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-            <span class="wm" style="font-size:16px">CoNectar</span>
+            <img class="logo-full" src="./brand/full-logo-light.svg" alt="conectar" style="height:22px">
           </div>
           <nav>
             <button class="btn btn-ghost" type="button">Organizations</button>
@@ -557,9 +532,8 @@
       <div class="frame">
         <div class="stage">
           <nav class="side" aria-label="Projeto">
-            <div class="lockup" style="margin:0 0 16px;color:inherit">
-              <svg class="comb sm" style="color:#e1a947" viewBox="0 0 11.2 21.2" aria-hidden="true"><use href="#hi-comb"/></svg>
-              <span class="wm" style="font-size:16px;color:inherit">CoNectar</span>
+            <div class="lockup" style="margin:0 0 16px">
+              <img class="logo-full" src="./brand/full-logo-dark.svg" alt="conectar" style="height:22px">
             </div>
             <a class="item on" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-folder"/></svg> Endpoints</a>
             <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-key"/></svg> Keys</a>

@@ -1,20 +1,34 @@
 # Foundations
 
-Identidade **CoNectar**. Só marca: nome, símbolo, tipo, paleta, colorways. Sem chrome, token daisyUI, botão, alerta ou ícone de interface — isso vive em [ui.md](./ui.md). Manual: [preview.html](./preview.html). Sem Figma.
+Identidade **conectar**. Só marca: nome, símbolo, tipo, paleta, variantes de logo. Sem chrome, token daisyUI, botão, alerta ou ícone de interface — isso vive em [ui.md](./ui.md). Manual: [preview.html](./preview.html). Sem Figma.
 
 ## Nome
 
-**CoNectar** — N medial, sem espaço.
+**conectar** — tudo minúsculo, uma palavra.
 
 ## Símbolo
 
-Favo de três hexágonos ponta-para-cima, cantos redondos, preenchidos, sem traço, **sem rotação** — [`brand/comb.svg`](./brand/comb.svg). Identidade principal = favo + nome. Favo sozinho = marca reduzida (favicon).
+Três cubos isométricos (favo), faces preenchidas, sem traço, **sem rotação**, **sem fundo**. Identidade principal = lockup (símbolo + wordmark). Marca reduzida = só o símbolo.
+
+## Variantes
+
+Só estas. Não inventar colorway, campo atrás do símbolo nem outro lockup.
+
+| Arquivo | Uso |
+| --- | --- |
+| [`brand/full-logo-light.svg`](./brand/full-logo-light.svg) | Lockup em superfície clara |
+| [`brand/full-logo-dark.svg`](./brand/full-logo-dark.svg) | Lockup em superfície escura |
+| [`brand/full-logo-dark-monotone.svg`](./brand/full-logo-dark-monotone.svg) | Lockup em superfície escura, um só tom |
+| [`brand/logo-light.svg`](./brand/logo-light.svg) | Marca reduzida em claro |
+| [`brand/logo-dark.svg`](./brand/logo-dark.svg) | Marca reduzida em escuro |
+
+As duas marcas reduzidas entram **sempre sem fundo** — só o que está no SVG. Favicon, app icon e chrome compacto usam estas duas, nunca um quadrado de cor atrás.
 
 ## Wordmark e tipo
 
-- Wordmark: **Baloo 2** 700 (Google, OFL). Não é Outfit.
+- Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
 - Interface: **Outfit** 400 / 500 / 700.
-- Lockup: favo 28×52 px ao lado da wordmark 32 px.
+- Não reconstruir o nome em HTML/CSS. Usar o SVG.
 
 ## Paleta
 
@@ -35,17 +49,6 @@ Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mus
 
 Mustard não é texto sobre Paper. Texto sobre Mustard = Ink. Texto sobre Accent = Paper.
 
-## Colorways
-
-| Superfície | Favo | Letra |
-| --- | --- | --- |
-| Paper | Mustard | Ink |
-| fundo escuro (Ink/Night) | Accent | Paper |
-| campo Mustard | Ink | Ink |
-| campo Accent | Paper | Paper |
-
-No campo cheio da mesma cor do favo, o símbolo inverte (Ink ou Paper) para não sumir.
-
 ## Favicon
 
-Quadrado de cor única + favo. Claro: campo Mustard, favo Ink. Escuro: campo Accent, favo Paper. Fonte: [`brand/favicon-light.svg`](./brand/favicon-light.svg), [`brand/favicon-dark.svg`](./brand/favicon-dark.svg).
+As marcas reduzidas, sem campo. Claro: [`brand/logo-light.svg`](./brand/logo-light.svg). Escuro: [`brand/logo-dark.svg`](./brand/logo-dark.svg).
