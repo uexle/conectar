@@ -27,7 +27,7 @@ As duas marcas reduzidas entram **sempre sem fundo** — só o que está no SVG.
 ## Wordmark e tipo
 
 - Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
-- Interface: **Outfit** 400 / 500 / 700.
+- Interface: **Outfit**. Pesos menores por padrão: **400** no texto, campos e navegação; **500** em títulos, links, botões e chips; **700** só quando o layout indicar explicitamente.
 - Não reconstruir o nome em HTML/CSS. Usar o SVG.
 
 ## Paleta

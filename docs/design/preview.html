@@ -19,8 +19,8 @@
       --neutral: #333533; --neutral-content: #f4f3ef;
       --accent: #5344f0; --accent-content: #f4f3ef;
       --link: #5344f0;
-      --error: #c53d34; --success: #1c7342; --info: #6b6553;
-      --error-soft: #efbcb7; --success-soft: #a8d9b7; --accent-soft: #c0bbef;
+      --error: #c53d34; --success: #1c7342; --info: #5a5b5a;
+      --error-soft: #efbcb7; --success-soft: #a8d9b7; --info-soft: #e9e8e3; --accent-soft: #c0bbef;
       --muted: #5a5b5a;
     }
     html[data-theme="dark"] {
@@ -31,9 +31,10 @@
       --neutral: #202120; --neutral-content: #f4f3ef;
       --accent: #e1a947; --accent-content: #202120;
       --link: #e1a947;
-      --error: #e86b64; --success: #4cba72; --info: #6b6553;
+      --error: #e86b64; --success: #4cba72; --info: #abaca7;
       --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
       --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
+      --info-soft: color-mix(in srgb, #abaca7 18%, #0e0f0e);
       --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
       --muted: #d3d3ce;
     }
@@ -46,9 +47,10 @@
         --neutral: #202120; --neutral-content: #f4f3ef;
         --accent: #e1a947; --accent-content: #202120;
         --link: #e1a947;
-        --error: #e86b64; --success: #4cba72; --info: #6b6553;
+        --error: #e86b64; --success: #4cba72; --info: #abaca7;
         --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
         --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
+        --info-soft: color-mix(in srgb, #abaca7 18%, #0e0f0e);
         --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
         --muted: #d3d3ce;
       }
@@ -64,14 +66,14 @@
 
     .page { max-width: 1040px; margin: 0 auto; padding: 56px 32px 120px; }
     .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 8px; }
-    .kicker { margin: 0 0 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .kicker { margin: 0 0 16px; font-size: 13px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
     .lede { margin: 0; color: var(--muted); max-width: 62ch; }
     section { padding-top: 72px; }
-    h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+    h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; }
     .section-lede { margin: 0 0 32px; color: var(--muted); max-width: 62ch; }
     .block { margin-top: 40px; }
     .block:first-child { margin-top: 0; }
-    .label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+    .label { font-size: 12px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
     .cap { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 
     .bar { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -94,8 +96,9 @@
 
     .lockup { display: flex; align-items: center; gap: 12px; }
     .side .lockup { gap: 8px; }
-    .logo-full { height: 40px; width: auto; display: block; }
-    .logo-full-lg { height: 56px; }
+    .logo-full { height: 48px; width: auto; display: block; }
+    .logo-full-lg { height: 64px; }
+    .logo-chrome { height: 28px; }
     .logo-mark { width: 64px; height: 64px; display: block; }
     img.logo-on-light { display: block; }
     img.logo-on-dark { display: none; }
@@ -110,7 +113,7 @@
 
     .swatch-card { min-width: 0; }
     .swatch-card .fill { height: 88px; border-radius: 8px; }
-    .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 700; }
+    .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 500; }
     .swatch-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .swatch-card code { font-size: 12px; }
 
@@ -159,7 +162,7 @@
       display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px;
       color: inherit; font-weight: 400; opacity: 0.75; text-decoration: none;
     }
-    .side a.item.on { opacity: 1; font-weight: 600; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
+    .side a.item.on { opacity: 1; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
     .main-fluid { background: var(--base-200); min-width: 0; display: flex; flex-direction: column; }
     .top {
       background: var(--base-200); padding: 12px 20px; font-size: 13px; font-weight: 500;
@@ -172,11 +175,11 @@
     .scroll { overflow-x: auto; }
     .table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .table th, .table td { text-align: left; padding: 10px 12px; white-space: nowrap; }
-    .table th { font-weight: 600; color: var(--muted); }
+    .table th { font-weight: 400; color: var(--muted); }
     .zebra tbody tr:nth-child(even) { background: color-mix(in srgb, var(--base-content) 4.5%, var(--base-100)); }
     .actions { display: flex; gap: 4px; }
     .actions button {
-      width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit;
+      width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: inherit;
       display: grid; place-items: center;
     }
     .empty { display: flex; align-items: center; gap: 10px; padding: 20px 0 0; color: var(--muted); font-size: 13px; }
@@ -188,7 +191,7 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; border: 0; border-radius: 8px; font: 600 14px Outfit, sans-serif;
+      padding: 8px 14px; border: 0; border-radius: 8px; font: 500 14px Outfit, sans-serif;
     }
     .btn-p { background: var(--primary); color: var(--primary-content); }
     .btn-s { background: var(--secondary); color: var(--secondary-content); }
@@ -210,23 +213,23 @@
     }
 
     a.link {
-      color: var(--link); font-weight: 700; text-decoration: none;
+      color: var(--link); font-weight: 500; text-decoration: none;
       display: inline-flex; align-items: center; gap: 0.2em;
     }
     a.link .ico-ext { width: 0.8em; height: 0.8em; flex: none; }
 
-    .chip { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
     .chip-a { background: var(--accent); color: var(--accent-content); }
     .chip-g { background: var(--base-300); color: var(--base-content); }
     .chip-soft { background: var(--accent-soft); color: var(--link); }
     .chip-m-acc { background: var(--accent-soft); color: var(--link); }
-    .chip-m { font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 6px; border-radius: 8px; background: var(--base-300); }
+    .chip-m { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 999px; background: var(--base-300); }
     .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
     .live i { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); display: inline-block; }
 
     .panel { background: var(--base-200); border: 1px solid var(--base-300); border-radius: 8px; padding: 28px; }
     .fields { display: grid; gap: 20px; max-width: 480px; }
-    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 400; margin-bottom: 6px; }
     .field .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
     .field .err { margin: 6px 0 0; font-size: 12px; color: var(--error); }
     .control {
@@ -255,22 +258,22 @@
 
     .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--base-300); }
     .tabs button {
-      padding: 8px 0; border: 0; background: none; color: var(--muted); font: 500 13px Outfit, sans-serif;
+      padding: 8px 0; border: 0; background: none; color: var(--muted); font: 400 13px Outfit, sans-serif;
       box-shadow: inset 0 -2px 0 transparent;
     }
-    .tabs button[aria-selected="true"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+    .tabs button[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 
     .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; font-size: 13px; }
     .banner .ico { margin-top: 1px; flex: none; }
-    .banner-acc { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--base-300)); }
-    .banner-acc .ico { color: var(--accent); }
+    .banner-info { background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 55%, var(--base-300)); }
+    .banner-info .ico { color: var(--info); }
     .banner-err { background: var(--error-soft); border: 1px solid color-mix(in srgb, var(--error) 55%, var(--base-300)); }
     .banner-err .ico { color: var(--error); }
     .banner-ok { background: var(--success-soft); border: 1px solid color-mix(in srgb, var(--success) 55%, var(--base-300)); }
     .banner-ok .ico { color: var(--success); }
 
-    .meter { height: 8px; border-radius: 8px; background: var(--base-300); overflow: hidden; }
-    .meter span { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 8px; }
+    .meter { height: 8px; border-radius: 999px; background: var(--base-300); overflow: hidden; }
+    .meter span { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 999px; }
 
     .hi-strip { display: flex; flex-wrap: wrap; gap: 20px 16px; }
     .hi-strip span { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); width: 64px; text-align: center; }
@@ -490,7 +493,7 @@
       </article>
     </div>
     <div class="block">
-      <div class="grid g2">
+      <div class="grid g3">
         <article class="swatch-card">
           <div class="fill" style="background:var(--error);height:48px"></div>
           <h3>Error</h3>
@@ -501,20 +504,25 @@
           <h3>Success</h3>
           <p><code>#1c7342</code> claro · <code>#4cba72</code> escuro</p>
         </article>
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--info);height:48px"></div>
+          <h3>Info</h3>
+          <p><code>#5a5b5a</code> claro · <code>#abaca7</code> escuro</p>
+        </article>
       </div>
     </div>
   </section>
 
   <section id="tipo">
     <h2>Tipo</h2>
-    <p class="section-lede">Outfit 400 / 500 / 700 na interface. Cal Sans só na logo (já em path nos SVG). Não carregar Cal Sans na UI.</p>
+    <p class="section-lede">Outfit na interface, pesos menores por padrão. Cal Sans só na logo (já em path nos SVG). Não carregar Cal Sans na UI.</p>
     <div class="type-row">
       <p class="type-ui" style="font-weight:400">Outfit Regular — Endpoints, keys, schema</p>
-      <p class="type-meta">400 · texto e campos</p>
+      <p class="type-meta">400 · texto, campos e navegação</p>
       <p class="type-ui" style="font-weight:500">Outfit Medium — Organizations</p>
-      <p class="type-meta">500 · navegação e labels</p>
+      <p class="type-meta">500 · títulos, links, botões e chips</p>
       <p class="type-ui" style="font-weight:700">Outfit Bold — Publish</p>
-      <p class="type-meta">700 · títulos e links</p>
+      <p class="type-meta">700 · só quando o layout indicar</p>
       <img class="logo-full logo-on-light" src="./brand/full-logo-light.svg" alt="conectar" style="margin-top:8px">
       <img class="logo-full logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="margin-top:8px">
       <p class="type-meta">Cal Sans · só na logo</p>
@@ -533,8 +541,8 @@
       <div class="frame frame-screen">
         <header class="portal-top">
           <div class="lockup">
-            <img class="logo-full logo-on-light" src="./brand/full-logo-light.svg" alt="conectar" style="height:22px">
-            <img class="logo-full logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="height:22px">
+            <img class="logo-full logo-chrome logo-on-light" src="./brand/full-logo-light.svg" alt="conectar">
+            <img class="logo-full logo-chrome logo-on-dark" src="./brand/full-logo-dark.svg" alt="conectar">
           </div>
           <nav>
             <button class="btn btn-ghost" type="button">Organizations</button>
@@ -559,8 +567,8 @@
         <div class="stage">
           <nav class="side" aria-label="Projeto">
             <div class="lockup" style="margin:0 0 16px">
-              <img class="logo-full logo-on-dark-bg-light" src="./brand/full-logo-dark-monotone.svg" alt="conectar" style="height:22px">
-              <img class="logo-full logo-on-dark-bg-dark" src="./brand/full-logo-dark.svg" alt="conectar" style="height:22px">
+              <img class="logo-full logo-chrome logo-on-dark-bg-light" src="./brand/full-logo-dark-monotone.svg" alt="conectar">
+              <img class="logo-full logo-chrome logo-on-dark-bg-dark" src="./brand/full-logo-dark.svg" alt="conectar">
             </div>
             <a class="item on" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-folder"/></svg> Endpoints</a>
             <a class="item" href="#casca"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-key"/></svg> Keys</a>
@@ -638,7 +646,7 @@
 <div class="page">
   <section id="componentes">
     <h2>Componentes</h2>
-    <p class="section-lede">Controles reais. Ação na cor do tema (Accent no claro, Mustard no escuro). Ghost para Cancel. Foco e switch na mesma cor. Raio 8 px.</p>
+    <p class="section-lede">Controles reais. Ação na cor do tema (Accent no claro, Mustard no escuro). Ghost para Cancel. Foco e switch na mesma cor. Raio 8 px; chip e badge em pílula.</p>
 
     <form class="panel" action="#" method="post">
       <div class="fields">
@@ -725,7 +733,7 @@
         </div>
         <div class="meter" style="margin-top:16px" aria-hidden="true"><span></span></div>
         <div class="grid" style="gap:12px;margin-top:16px">
-          <div class="banner banner-acc" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-bell"/></svg> Schema published. Endpoints are live.</div>
+          <div class="banner banner-info" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-bell"/></svg> Schema published. Endpoints are live.</div>
           <div class="banner banner-ok" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-tick"/></svg> Organization created.</div>
           <div class="banner banner-err" role="alert"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#hi-alert"/></svg> Slug is already taken.</div>
         </div>
