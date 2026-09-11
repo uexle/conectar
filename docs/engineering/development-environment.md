@@ -38,7 +38,7 @@ Passos curtos: [README.md](../../README.md). `config/master.key` não está no g
 - Abrir o projeto na distro Linux, não misturar com `/mnt/c`.
 - Ignorar Node/npm do Windows.
 - Docker: integração WSL no Docker Desktop, ou Engine nativo. `bin/dev` não precisa. **`bin/kamal deploy` precisa** (registry local `localhost:5555` + buildx).
-- Hosts depois da casca de produto: `lvh.me`, `admin.lvh.me`, `{slug}.lvh.me` (porta 3000).
+- Hosts: `conectar.localhost`, `admin.conectar.localhost`, `{slug}.conectar.localhost` (porta 3000). Ver [Hosts locais](#hosts-locais).
 
 ## Editor (WSL)
 
@@ -51,6 +51,14 @@ Extensões no lado Linux (workspace em `.vscode/extensions.json`):
 O formatter do Herb no editor segue `.herb.yml` (experimental). O CI **não** formata: só `bin/herb analyze`. Linter e correção no save estão ligados.
 
 Conferir ERB: `bin/herb analyze`
+
+## Hosts locais
+
+Apex de desenvolvimento: **`conectar.localhost`** ([ADR 0016](../decisions/0016-development-apex-conectar-localhost.md)). HTTP, porta 3000. Sem TLS, sem DNS.
+
+Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. No WSL, o browser do Windows usa o encaminhamento de `localhost` para a distro.
+
+`curl`, Safari e o resolver do Linux em geral **não** resolvem `admin.conectar.localhost`. Health check: `http://localhost:3000/up`. Se precisar do nome no `curl`: linha em `/etc/hosts` por host, ou `--resolve`.
 
 ## Conferir
 

@@ -39,7 +39,7 @@ Se JWT estiver desligado no projeto, `POST /api/tokens` para usar **essa** API r
 - Dois autenticadores na borda de `GeneratedApi`; `Access` só vê TenantUser já resolvido.
 - Testes: JWT válido / expirado / tenant errado; Basic certo/errado; esquema desligado no projeto; PlatformUser recusado; cookie HTML recusado em `/api`.
 - Logs sem header `Authorization` e sem senha.
-- Cliente Basic em `http://*.lvh.me` no desenvolvimento é aceitável; produção não.
+- Cliente Basic em `http://*.conectar.localhost` no desenvolvimento é aceitável; produção não.
 - Revogação imediata de JWT não existe no v1 (esperar o `exp` ou girar `secret_key_base`, que derruba todos).
 
 ## Fontes

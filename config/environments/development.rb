@@ -37,8 +37,13 @@ Rails.application.configure do
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  # Set conectar.localhost to be used by links generated in mailer templates.
+  config.action_mailer.default_url_options = { host: "conectar.localhost", port: 3000 }
+  config.action_controller.default_url_options = { host: "conectar.localhost", port: 3000 }
+
+  # Default `.localhost` only allows one label; admin.conectar.localhost needs this.
+  config.hosts << "conectar.localhost"
+  config.hosts << ".conectar.localhost"
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log

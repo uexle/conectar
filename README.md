@@ -13,7 +13,9 @@ bin/setup --skip-server
 bin/dev
 ```
 
-- App: http://localhost:3000
+- Portal: http://conectar.localhost:3000
+- Admin: http://admin.conectar.localhost:3000
+- Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
 
 Testes: `bin/rails test`

@@ -35,3 +35,4 @@ Regras:
 | [0013](./0013-portal-admin-tenant-identity.md) | Portal, admin, tenant e identidades separadas |
 | [0014](./0014-generated-api-authentication.md) | API gerada: JWT e HTTP Basic por projeto |
 | [0015](./0015-no-outbound-webhooks.md) | Sem webhooks de saída |
+| [0016](./0016-development-apex-conectar-localhost.md) | Apex de desenvolvimento: `conectar.localhost` |
