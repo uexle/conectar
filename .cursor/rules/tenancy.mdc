@@ -13,3 +13,4 @@ Fontes: ADR 0013, `docs/architecture/identity-and-hosts.md`, `docs/product/domai
 - Slugs reservados nunca viram tenant: `www`, `admin`, `app`, `api`, `pages`, `raspberry`, e o restante da lista no ADR 0013.
 - Apex e `admin` não ativam middleware tenanted. `Platform` não lê tabelas de negócio do tenant.
 - API gerada só no host do tenant: JWT e/ou Basic do TenantUser, por projeto. Sem cookie, sem PlatformUser, sem webhooks.
+- Dev: `conectar.localhost` / `admin.conectar.localhost` / `{slug}.conectar.localhost` ([ADR 0016](docs/decisions/0016-development-apex-conectar-localhost.md)). Spec: `app.com`. Produção: `$APP_HOST`.

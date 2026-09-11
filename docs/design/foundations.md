@@ -52,3 +52,5 @@ Mustard não é texto sobre Paper. Texto sobre Mustard = Ink. Texto sobre Accent
 ## Favicon
 
 As marcas reduzidas, sem campo. Claro: [`brand/logo-light.svg`](./brand/logo-light.svg). Escuro: [`brand/logo-dark.svg`](./brand/logo-dark.svg).
+
+Na app o favicon da aba é só [`public/icon.svg`](../../public/icon.svg) (`fill` via `prefers-color-scheme`). Cópias estáticas: [`icon-light.svg`](../../public/icon-light.svg) / [`icon-dark.svg`](../../public/icon-dark.svg), PNG 512 e `apple-touch-icon.png`. Layout: [`_favicons.html.erb`](../../app/views/layouts/_favicons.html.erb). Lockup: [`app/assets/images/brand/`](../../app/assets/images/brand/).

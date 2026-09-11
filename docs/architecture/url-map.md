@@ -2,7 +2,7 @@
 
 Organização no host (`{slug}`); projeto pelo **identifier** no path. Hosts: [identity-and-hosts.md](./identity-and-hosts.md).
 
-Na spec, `app.com` é o placeholder dos três hosts. Apex e DNS de produção: [../infrastructure/vps.md](../infrastructure/vps.md). Slugs `pages` e `raspberry` são reservados.
+Na spec, `app.com` é o placeholder dos três hosts (produção: `$APP_HOST`). Dev: `conectar.localhost` ([ADR 0016](../decisions/0016-development-apex-conectar-localhost.md)). Apex e DNS de produção: [../infrastructure/vps.md](../infrastructure/vps.md). Slugs `pages` e `raspberry` são reservados.
 
 ## Portal — `app.com` (apex; `www` redireciona)
 
@@ -53,8 +53,8 @@ Não resolve tenant; não serve o produto.
 
 ## Dev
 
-`lvh.me` ([../engineering/development-environment.md](../engineering/development-environment.md)):
+`conectar.localhost` ([../engineering/development-environment.md](../engineering/development-environment.md), [ADR 0016](../decisions/0016-development-apex-conectar-localhost.md)):
 
-- `http://lvh.me:3000` — portal
-- `http://admin.lvh.me:3000` — admin
-- `http://acme.lvh.me:3000` — tenant de exemplo
+- `http://conectar.localhost:3000` — portal
+- `http://admin.conectar.localhost:3000` — admin
+- `http://acme.conectar.localhost:3000` — tenant de exemplo
