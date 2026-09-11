@@ -81,3 +81,7 @@ Cópia em `public/`, origem = marcas reduzidas em [foundations.md](./foundations
 | `/apple-touch-icon.png` | iOS; marca reduzida clara, sem campo |
 
 O layout aponta só para `/icon.svg` (CSS `prefers-color-scheme` muda o `fill`). PNG e `icon-light`/`icon-dark` ficam em `public/` para PWA e iOS; **não** entram como `rel="icon"` — o Chrome escolhe o PNG 512 e ignora o tema. [`_favicons.html.erb`](../../app/views/layouts/_favicons.html.erb). Chrome da UI (lockup): `app/assets/images/brand/`. Não servir o favicon com quadrado de cor atrás.
+
+## Erros não tratados
+
+Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`full-logo-light` / `full-logo-dark`) + código HTTP grande + título + subtítulo + **Voltar** (primary) e **Início** (ghost com `arrow-up-right-01`). Os dois botões têm a mesma caixa (36 px). Início = `/` no host atual (portal, admin ou tenant). Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.

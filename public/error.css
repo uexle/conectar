@@ -1,0 +1,139 @@
+:root {
+  --base-100: #f4f3ef;
+  --base-content: #202120;
+  --primary: #5344f0;
+  --primary-content: #f4f3ef;
+  --muted: #5a5b5a;
+  --stack-gap: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --base-100: #0e0f0e;
+    --base-content: #f4f3ef;
+    --primary: #e1a947;
+    --primary-content: #202120;
+    --muted: #d3d3ce;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+* { margin: 0; }
+
+html {
+  color-scheme: light dark;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+  background: var(--base-100);
+  color: var(--base-content);
+  font: 400 16px/1.5 Outfit, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: min(100%, 36rem);
+  container-type: inline-size;
+}
+
+main > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.logo {
+  height: 48px;
+  width: auto;
+  display: block;
+  margin-bottom: var(--stack-gap);
+}
+
+.code {
+  font-size: clamp(5rem, 18vw, 8rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: var(--base-content);
+}
+
+h1 {
+  margin-top: 20px;
+  font-size: clamp(1.125rem, 5.5cqi, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lede {
+  margin-top: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 16rem);
+  margin-top: var(--stack-gap);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  font: 500 14px Outfit, ui-sans-serif, system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-p {
+  background: var(--primary);
+  color: var(--primary-content);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--base-content);
+}
+
+.btn-ghost .ico-ext {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.btn:hover {
+  filter: brightness(0.9);
+}
+
+.btn:focus {
+  outline: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+html[lang="pt-BR"] .copy-en { display: none; }
+html:not([lang="pt-BR"]) .copy-pt { display: none; }
