@@ -13,5 +13,5 @@ Toda tela, layout, ERB ou token segue o estilo da plataforma. Não inventar cor,
 - Alerta: Error, Success, Info (neutro Graphite, par claro/escuro). Sem cromático do tema no alerta.
 - Fundo escuro no tema claro (sidebar): `full-logo-dark-monotone`. Fundo escuro no tema escuro: `full-logo-dark`.
 - Hover = escurecimento padrão (`brightness(0.9)`). Sem cor de hover própria.
-- Marca reduzida (`logo-light` / `logo-dark`) sempre sem fundo.
+- Marca reduzida (`logo-light` / `logo-dark`) sempre sem fundo. Favicon na app: `app/views/layouts/_favicons.html.erb` e `public/icon*.svg` (tema do sistema). Lockup na UI: `app/assets/images/brand/` (cópia de `docs/design/brand/`).
 - Espécime: `docs/design/preview.html`. Sem Figma, sem outro set de ícones.

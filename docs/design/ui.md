@@ -70,4 +70,14 @@ No ERB: `<%= icon "home-01" %>`.
 
 ## Favicon na app
 
-Cópia em `public/`: `/icon.svg` (tema do sistema), `/icon-light.svg`, `/icon-dark.svg`, `/icon.png`, `/icon-dark.png`, `/apple-touch-icon.png`. Origem: marcas reduzidas em [foundations.md](./foundations.md), sem fundo.
+Cópia em `public/`, origem = marcas reduzidas em [foundations.md](./foundations.md), **sem fundo** (sem `bKGD` nos PNG):
+
+| Arquivo | Uso |
+| --- | --- |
+| `/icon.svg` | Aba: um desenho, `fill` via `prefers-color-scheme` (claro por omissão, Mustard no escuro) |
+| `/icon-light.svg` / `/icon-dark.svg` | Marcas reduzidas **estáticas** (cópias da brand) |
+| `/icon.png` | Raster claro 512 (o PNG não tem media query; é o par de `icon-light.svg`) |
+| `/icon-dark.png` | Raster escuro 512 (par de `icon-dark.svg`) |
+| `/apple-touch-icon.png` | iOS; marca reduzida clara, sem campo |
+
+O layout aponta só para `/icon.svg` (CSS `prefers-color-scheme` muda o `fill`). PNG e `icon-light`/`icon-dark` ficam em `public/` para PWA e iOS; **não** entram como `rel="icon"` — o Chrome escolhe o PNG 512 e ignora o tema. [`_favicons.html.erb`](../../app/views/layouts/_favicons.html.erb). Chrome da UI (lockup): `app/assets/images/brand/`. Não servir o favicon com quadrado de cor atrás.
