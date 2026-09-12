@@ -44,7 +44,7 @@ bin/dev
 - Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
 
-Testes: `bin/rails test`. Conferir ERB: `bin/herb analyze`. Push: o hook corre `bin/rubocop`; se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
+Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
 
 ### WSL2
 
