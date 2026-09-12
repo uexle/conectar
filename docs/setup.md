@@ -35,6 +35,7 @@ cd projeto-api
 rbenv local "$(cat .ruby-version)"
 # copie config/master.key de um cofre
 bin/setup --skip-server
+# bin/setup liga git config core.hooksPath .githooks (RuboCop no push)
 bin/dev
 ```
 
@@ -43,7 +44,7 @@ bin/dev
 - Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
 
-Testes: `bin/rails test`. Conferir ERB: `bin/herb analyze`.
+Testes: `bin/rails test`. Conferir ERB: `bin/herb analyze`. Push: o hook corre `bin/rubocop`; se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
 
 ### WSL2
 
