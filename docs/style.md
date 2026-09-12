@@ -1,0 +1,127 @@
+# Estilo
+
+Identidade **conectar** e casca da plataforma. Espécime: [preview.html](./preview.html). Sem Figma.
+
+Fonte única dos SVG: [`public/brand/`](../public/brand/). Não copiar para `docs/` nem para `app/assets`. Na UI e nas páginas estáticas, apontar para `/brand/…`.
+
+## Nome e símbolo
+
+**conectar** — tudo minúsculo, uma palavra.
+
+Três cubos isométricos (favo), faces preenchidas, sem traço, **sem rotação**, **sem fundo**. Identidade principal = lockup (símbolo + wordmark). Marca reduzida = só o símbolo.
+
+Não inventar colorway, campo atrás do símbolo nem outro lockup. Não reconstruir o nome em HTML/CSS — usar o SVG.
+
+| Arquivo | Uso |
+| --- | --- |
+| [`/brand/full-logo-light.svg`](../public/brand/full-logo-light.svg) | Lockup em superfície clara |
+| [`/brand/full-logo-dark.svg`](../public/brand/full-logo-dark.svg) | Lockup em superfície escura no **tema escuro** |
+| [`/brand/full-logo-dark-monotone.svg`](../public/brand/full-logo-dark-monotone.svg) | Lockup em superfície escura no **tema claro** (sidebar Graphite, qualquer fundo escuro) |
+| [`/brand/logo-light.svg`](../public/brand/logo-light.svg) | Marca reduzida em claro |
+| [`/brand/logo-dark.svg`](../public/brand/logo-dark.svg) | Marca reduzida em escuro |
+
+As duas marcas reduzidas entram **sempre sem fundo**. Favicon, app icon e chrome compacto usam estas duas, nunca um quadrado de cor atrás.
+
+## Tipo
+
+- Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
+- Interface: **Outfit**. **400** no texto, campos e navegação; **500** em títulos, links, botões e chips; **700** só quando o layout indicar. Sem 600. Outfit via `--font-sans` (Google/Bunny).
+
+## Paleta
+
+Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mustard é o amarelo-laranja abaixado; Accent é o azul-violeta complementar. **Um cromático por tema**, o contrário da superfície (como na logo): Accent no claro, Mustard no escuro. Neutros (Paper, Graphite, Ink, Night) carregam o volume. Os dois cromáticos não convivem na mesma tela.
+
+| | Nome | Hex | Papel |
+| --- | --- | --- | --- |
+| marca | Graphite | `#333533` | neutro de chrome (sidebar no claro) |
+| marca | Mustard | `#e1a947` | cromático do tema escuro |
+| marca | Accent | `#5344f0` | cromático do tema claro |
+| derivado | Ink | `#202120` | texto no claro; conteúdo sobre Mustard |
+| derivado | Night | `#0e0f0e` | fundo no escuro |
+| derivado | Paper | `#f4f3ef` | fundo no claro; conteúdo sobre Accent |
+| derivado | Paper-2 | `#e9e8e3` | um passo abaixo do Paper |
+| derivado | Paper-3 | `#d3d3ce` | linha / divisória no claro |
+
+Mustard não é texto sobre Paper. Texto sobre Mustard = Ink. Texto sobre Accent = Paper.
+
+## Chrome
+
+daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. Neutros no volume; um cromático por tema (~10%): Accent no claro, Mustard no escuro.
+
+| | |
+| --- | --- |
+| Portal | Top bar |
+| Tenant e admin | Sidebar 200 px + top bar |
+| Sidebar | Graphite no light, Ink no dark |
+| Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |
+| Densidade | Comfortable (padding 16, `text-base`) |
+| Raio | 8 px padrão (field, box, botão, alerta). Objeto pequeno: 4 px ou pílula. Badge e chip: pílula |
+| Tema | Light e dark via `prefers-color-scheme` |
+
+Lockup no chrome: top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
+
+## Tokens daisyUI
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `primary` | Accent | Mustard |
+| `primary-content` | Paper | Ink |
+| `secondary` | Accent | Mustard |
+| `secondary-content` | Paper | Ink |
+| `neutral` | Graphite (sidebar) | Ink |
+| `accent` | Accent | Mustard |
+| `accent-content` | Paper | Ink |
+| `base-100` | Paper | Night |
+| `base-200` | Paper-2 | Ink |
+| `base-300` | Paper-3 | Graphite |
+| `base-content` | Ink | Paper |
+| `warning` | Mustard | Mustard |
+| `error` | `#c53d34` | `#e86b64` |
+| `success` | `#1c7342` | `#4cba72` |
+| `info` | `#5a5b5a` | `#abaca7` |
+
+`primary`, `secondary` e `accent` são a **mesma** cor do tema. Sem par principal/secundário. Warning, error, success e info são status, não o cromático da marca. Info é neutro: muted no claro, Graphite misturado em Paper-3 no escuro.
+
+Hover: escurecimento padrão (`filter: brightness(0.9)`). Sem cor de hover própria.
+
+## Ações, cor do tema, alerta, links
+
+- Primary: cor do tema (Accent no claro, Mustard no escuro).
+- Secondary: a mesma cor. Não há segundo cromático.
+- Terciário: ghost (Cancel, Back).
+
+A cor do tema = botões, foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% da tela. Sem Mustard no claro, sem Accent no escuro.
+
+Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success `#a8d9b7`, Info Paper-2 `#e9e8e3`. No escuro, lavagem 18% sobre Night. Sem barra lateral de cor cheia. Sem cromático do tema no alerta.
+
+**Link:** sem underline, `font-weight: 500`, Hugeicons `arrow-up-right-01` depois do texto. Light: Accent. Dark: Mustard.
+
+Tabela: zebra leve + hover = o mesmo escurecimento padrão.
+
+## Ícones
+
+[Hugeicons](https://hugeicons.com/) stroke rounded, pacote **free** (MIT). Gem `rails_icons --library=hugeicons`. Traço 1.5. Sem Pro (solid, bulk, duotone). Sem misturar outro set. Sem Node.
+
+No ERB: `<%= icon "home-01" %>`.
+
+## Favicon
+
+Marcas reduzidas, sem campo. Na app a aba usa só [`/icon.svg`](../public/icon.svg) (`fill` via `prefers-color-scheme`: claro por omissão, Mustard no escuro). Layout: [`_favicons.html.erb`](../app/views/layouts/_favicons.html.erb).
+
+| Arquivo | Uso |
+| --- | --- |
+| `/icon.svg` | Aba: um desenho, `fill` via `prefers-color-scheme` |
+| `/brand/logo-light.svg` / `/brand/logo-dark.svg` | Marcas reduzidas estáticas (fonte da marca) |
+| `/icon.png` | Raster claro 512 (o PNG não tem media query) |
+| `/icon-dark.png` | Raster escuro 512 |
+| `/apple-touch-icon.png` | iOS; marca reduzida clara, sem campo |
+
+PNG e apple-touch ficam em `public/` para PWA e iOS; **não** entram como `rel="icon"` — o Chrome escolhe o PNG 512 e ignora o tema. Não servir o favicon com quadrado de cor atrás.
+
+## Erros não tratados
+
+Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`) + código HTTP grande + título + subtítulo + **Voltar** (primary) e **Início** (ghost com `arrow-up-right-01`). Os dois botões têm a mesma caixa (36 px). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
+
+## Front no monolito
+
+Turbo / Stimulus só onde HTML não chega. daisyUI **sem Node** no repo (ESM standalone). Sem webpack, esbuild, React ou Vue. Strings de tela via `t(...)` (`en` e `pt-BR`). Identifiers, rotas e chaves JSON em inglês.

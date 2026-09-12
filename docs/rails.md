@@ -1,0 +1,677 @@
+# Ruby e Rails
+
+Como escrever código neste repositório. Stack, hosts, RBAC e API: [engineering.md](./engineering.md). Marca e casca: [style.md](./style.md). Git, CI e Kamal: [infra.md](./infra.md).
+
+RuboCop omakase formata. Sem regras extras em `.rubocop.yml`. Sem `frozen_string_literal`. Aspas duplas (omakase). Na dúvida, o [guia Rails](https://guides.rubyonrails.org/) — não blog, não “service objects everywhere”.
+
+O app **já existe**. Não seguir o `rails new` de um template genérico. Não copiar RSpec, Devise, FactoryBot, Redis ou GHCR “porque o exemplo usava”.
+
+## Princípio
+
+Código mais simples que resolve o problema. Custo de runtime baixo. Sem feature especulativa. Sem abstração para uso único. Sem teto rígido de linhas: extrair concern ou classe quando aparecer **segunda responsabilidade**. Três linhas parecidas valem mais que um framework interno. Gem só quando o problema não cabe em ~20 linhas de Ruby.
+
+Uma classe ou módulo por arquivo. Nome CamelCase. Comentário só no “porquê” não óbvio — nunca no “o quê”. Código morto apaga; não comenta.
+
+## O que não entra no código
+
+| Em vez de | Aqui |
+| --- | --- |
+| Devise | gerador `authentication` **duas vezes** (ou concern + duas tabelas): `PlatformUser` e `TenantUser` |
+| `User` / `Current.user` único | duas identidades, dois schemas, cookie **host-only** |
+| Pundit / CanCanCan | domínio `Access` (grupos, papéis, permissão aditiva) |
+| jbuilder | `render json:` + erro comum |
+| Sidekiq / Redis | Solid Queue / Cache / Cable (Queue in-Puma) |
+| RSpec / FactoryBot | Minitest + fixtures |
+| Webpack / esbuild | Importmap + Propshaft |
+| `whenever` | `config/recurring.yml` |
+| `app/services/` por ação | modelo rico + fachada entre **domínios** |
+| UUID como PK “porque a URL expõe id” | PK inteira; na URL, `identifier` de projeto/modelo |
+| índice `algorithm: :concurrently` | SQLite; índice normal na mesma migration da coluna |
+
+Sem Packwerk, engines, Action Mailbox/Text no v1. Sem HTML gerado no JavaScript.
+
+## Ruby
+
+### Conditionals
+
+1–2 `return`/`next` no início se o resto é o caso feliz. Daí para baixo, `if/else` linear. Sem pilha de guards. Não atribuir dentro do `if`.
+
+```ruby
+# GOOD: um guard, depois o caso feliz
+def publish
+  return if published?
+
+  transaction do
+    update!(published_at: Time.current)
+  end
+end
+
+# BAD: guards empilhados
+def publish
+  return unless persisted?
+  return if draft?
+  return if published_at.present?
+  update!(published_at: Time.current)
+end
+
+# BAD
+if user = TenantUser.find_by(email: email)
+end
+
+# GOOD
+user = TenantUser.find_by(email: email)
+return unless user
+```
+
+### Ordem no arquivo
+
+Métodos de classe (`self.xxx`) primeiro, depois instância pública, depois `private`. Métodos private na ordem em que são chamados — o leitor segue de cima para baixo.
+
+```ruby
+class Invoice
+  def self.open
+    where(closed_at: nil)
+  end
+
+  def finalize
+    charge_card
+    send_receipt
+  end
+
+  private
+  def charge_card
+    # ...
+  end
+
+  def send_receipt
+    ReceiptMailer.with(invoice: self).deliver_later
+  end
+end
+```
+
+### `private`
+
+Não indentar os métodos sob `private`. Sem linha em branco entre `private` e o primeiro método. Exceção: módulo que só tem métodos private — `private` no topo, com linha em branco depois, e sem indentar.
+
+### Endless methods
+
+`def foo = ...` só em one-liner óbvio (`*_params`, `delegate` curto). Fora isso, `def`/`end`.
+
+### Bang
+
+`!` só em método que tem par sem bang (`save`/`save!`, `create`/`create!`, `update`/`update!`). Não colocar `!` só para “parecer destrutivo”. Ruby já tem métodos destrutivos sem bang (`push`, `delete`, `replace`).
+
+### Blocos e enumerables
+
+- `.each` quando não precisa do retorno. `.map` só quando o resultado é usado.
+- Preferir `.find`, `.select`, `.reject`, `.any?`, `.all?`, `.none?` a loop na mão.
+- `.find_each` para lotes de record.
+
+```ruby
+# BAD: map jogado fora
+users.map { |u| u.notify }
+
+# GOOD
+users.each { |u| u.notify }
+
+# BAD: loop
+emails = []
+users.each { |u| emails << u.email if u.active? }
+
+# GOOD
+emails = users.select(&:active?).map(&:email)
+```
+
+### Value objects
+
+`Data.define(:a, :b)` (ou `Struct.new`) para holder imutável sem comportamento. Virar classe quando precisar de validação, default ou métodos.
+
+## Controllers
+
+Controllers preparam variáveis, chamam um método de modelo/domínio e respondem. Lógica de negócio no modelo. Form object só se o controller ficar opaco.
+
+### REST
+
+URLs já mapeadas em [engineering.md](./engineering.md) (`/login`, `/signup`, `/password`, `/api/tokens`, CRUD por identifier). Não “corrigir” isso para um nested resource de tutorial.
+
+Estado **novo** que ainda não está no mapa (publicar modelo, arquivar projeto): nested resource REST, não `member { post :publish }`.
+
+```ruby
+# BAD
+resources :models do
+  member { post :publish }
+end
+
+# GOOD
+resources :models do
+  resource :publication, only: [ :create ]
+end
+```
+
+`GeneratedApi` é **um** controlador genérico. Sem arquivo Ruby por modelo do usuário. Sem cookie, sem layout. Status: [engineering.md](./engineering.md). `head :no_content` no DELETE 204.
+
+### Thin controller
+
+```ruby
+# BAD
+def create
+  @org = Organization.new(organization_params)
+  @org.created_by = Current.user
+  if @org.save
+    ProvisionTenantJob.perform_later(@org)
+    redirect_to @org
+  else
+    render :new
+  end
+end
+
+# GOOD
+def create
+  @org = Organizations.register(platform_user: current_platform_user, **organization_params)
+  if @org.persisted?
+    redirect_to @org
+  else
+    render :new, status: :unprocessable_entity
+  end
+end
+
+private
+def organization_params = params.expect(organization: [ :slug, :name ])
+```
+
+### Strong params
+
+HTML: `params.expect` (Rails 8). Levanta erro se o shape não bater; mais estrito que `permit`. Método private `<recurso>_params`.
+
+API gerada: a lista vem do **schema publicado**, não de um permit estático eterno.
+
+```ruby
+# BAD
+def update = @post.update(params[:post])
+
+# GOOD
+def update
+  if @post.update(post_params)
+    redirect_to @post
+  else
+    render :edit, status: :unprocessable_entity
+  end
+end
+
+private
+def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
+```
+
+### Before actions e concerns
+
+`before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
+
+Auth do gerador Rails: `allow_unauthenticated_access` por ação pública da **aquela** superfície.
+
+`Current` é por superfície: sessão do portal **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
+
+### Respostas
+
+- Sem corpo: `head :forbidden`, `head :no_content`.
+- Form HTML que falhou: `render :new, status: :unprocessable_entity` (Turbo re-renderiza no lugar). Não `render :new` sem status.
+- API: `render json:` + objeto de erro comum. Sem jbuilder.
+
+## Models
+
+Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/`; específico do model em `app/models/<model>/` (`User::Authentication`). Includes em ordem alfabética. Um concern, uma responsabilidade.
+
+Corpo do model: includes → associações → callbacks → scopes → `delegate` → validações → métodos públicos → private.
+
+```ruby
+class TenantUser < ApplicationRecord
+  include Authenticatable
+
+  has_many :memberships, dependent: :destroy
+  has_many :groups, through: :memberships
+
+  normalizes :email, with: -> { _1.strip.downcase }
+
+  validates :email, presence: true, uniqueness: true
+end
+
+# app/models/tenant_user/authenticatable.rb
+module TenantUser::Authenticatable
+  extend ActiveSupport::Concern
+
+  included do
+    has_secure_password
+    generates_token_for :password_reset, expires_in: 15.minutes
+  end
+end
+```
+
+### ActiveRecord moderno
+
+- `has_secure_password`.
+- `normalizes :email, with: -> { _1.strip.downcase }`.
+- `generates_token_for :password_reset, expires_in: 15.minutes` no reset **daquela** superfície.
+- Sem `encrypts` para 2FA (fora do v1).
+- Enum com `prefix: true` se o nome colidir:
+
+```ruby
+# BAD: enum status: { draft: 0, published: 1 }  → #draft? colide
+# GOOD
+enum :status, { draft: 0, published: 1 }, prefix: true
+# Model.status_draft, record.status_published?
+```
+
+### Defaults, delegate, validações
+
+- `belongs_to :creator, default: -> { current_tenant_user }` só quando o default for da **superfície certa**.
+- `delegate :name, :email, to: :user, prefix: true` para não repetir getter.
+- Validar o que o banco não garante: regra de negócio, formato, presence, uniqueness (com índice único). Validator próprio se a regra se repetir entre models.
+
+## ActiveRecord e queries
+
+### Associações
+
+- `inverse_of` em associação bidirecional que você percorre nos dois sentidos (evita N+1 em memória).
+- `touch: true` no `belongs_to` só se o cache key do pai tiver de invalidar.
+- `counter_cache: true` só se a tela mostrar a contagem com frequência.
+- `dependent: :destroy` / `:delete_all` / `:nullify` — escolher. Sem órfão.
+
+```ruby
+class Post < ApplicationRecord
+  belongs_to :author, class_name: "TenantUser", inverse_of: :posts
+end
+
+class TenantUser < ApplicationRecord
+  has_many :posts, inverse_of: :author, dependent: :destroy
+end
+```
+
+### N+1
+
+- `includes(:assoc)` quando toca a associação em cada record.
+- `preload(:assoc)` quando não precisa dela no WHERE.
+- `eager_load(:assoc)` quando precisa (LEFT OUTER JOIN).
+- Development e test: `strict_loading` no modo `:n_plus_one_only`.
+
+```ruby
+# BAD
+Post.recent.each { |p| puts p.author.name }
+
+# GOOD
+Post.recent.includes(:author).each { |p| puts p.author.name }
+```
+
+Query de negócio do tenant exige `current_tenant`. **Nunca** `Model.unscoped` em request web/API sem justificativa e teste. Isolamento é o arquivo SQLite + identifier + `Access`.
+
+### Idiomas de query
+
+```ruby
+@user.posts.present?              # carrega tudo
+@user.posts.exists?               # SELECT 1 LIMIT 1
+
+User.left_joins(:sub).where(subscriptions: { id: nil })
+User.where.missing(:subscription)
+
+User.active.map(&:email)          # objetos AR inteiros
+User.active.pluck(:email)         # Array<String>
+
+relation.size                     # se já carregou
+relation.count                    # SELECT COUNT(*)
+```
+
+- `.find_each` em lote (default 1_000).
+- `insert_all` / `upsert_all` / `update_all` pulam callbacks e validações — só quando esse trade-off for consciente.
+
+### Scopes
+
+Sempre devolvem relation (encadeiam). Nome por intenção: `recent`, não `ordered_by_created_at_desc`. Agrupar: ordenação → estado → preload → parametrizado.
+
+```ruby
+scope :recent, -> { order(created_at: :desc, id: :desc) }
+scope :open,   -> { where.missing(:closure) }
+scope :with_authors, -> { preload(:author) }
+scope :sorted_by, ->(attribute) {
+  case attribute.to_s
+  when "recent"  then recent
+  when "popular" then order(votes_count: :desc)
+  else recent
+  end
+}
+```
+
+### Transactions
+
+Writes relacionados: `transaction do ... end`. Não enfileirar job nem chamar HTTP de dentro da transaction.
+
+## Callbacks e jobs
+
+### Callbacks
+
+- Depois do commit (job, e-mail, Turbo Stream): `after_*_commit`. `after_create` enfileirando job corre dentro da transaction — o worker lê antes do commit.
+- Dentro da transaction (default, derivado): `before_save` / `after_save`.
+- Lambda se o corpo cabe numa linha no call site. Método nomeado se for mais que isso.
+
+```ruby
+# BAD: job dentro da transaction
+after_create -> { ProvisionTenantJob.perform_later(self) }
+
+# GOOD
+after_create_commit -> { provision_later }
+before_create -> { self.slug ||= generate_slug }
+after_update_commit :broadcast_if_needed
+```
+
+### Jobs
+
+Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o domínio. Sem lógica de negócio no job.
+
+Quando o trabalho tem dono no modelo: `<verb>_later` enfileira, `<verb>_now` faz o trabalho. O `perform` é uma linha.
+
+```ruby
+class Organization < ApplicationRecord
+  after_create_commit -> { provision_later }
+
+  def provision_later = ProvisionTenantJob.perform_later(self)
+  def provision_now   = Organizations::Provision.call(self)
+end
+
+class ProvisionTenantJob < ApplicationJob
+  def perform(organization) = organization.provision_now
+end
+```
+
+Organizar por namespace se o volume pedir: `app/jobs/organization/provision_job.rb` → `Organization::ProvisionJob`.
+
+Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Falha no meio não deixa org sem SQLite (status + retry).
+
+`retry_on` / `discard_on` no **primeiro job de produto**, com o erro real:
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  retry_on Net::OpenTimeout, Net::ReadTimeout, wait: :polynomially_longer, attempts: 5
+  discard_on ActiveJob::DeserializationError
+  discard_on ActiveRecord::RecordNotFound
+end
+```
+
+Não descomentar o stub do gerador “por precaução”. O resto sobe para o Solid Queue registrar a falha.
+
+Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenever`.
+
+## Hotwire e views
+
+### Turbo Frames
+
+`turbo_frame_tag` para o pedaço que substitui. `loading: "lazy"` se o conteúdo for caro ou abaixo da dobra. `target: "_top"` para sair do frame. Não estilizar o `<turbo-frame>` — estilizar o conteúdo.
+
+```erb
+<%= turbo_frame_tag dom_id(@project, :records), loading: "lazy",
+                    src: project_records_path(@project) do %>
+  <p><%= t(".loading") %></p>
+<% end %>
+```
+
+### Turbo Streams
+
+Até uma tela pedir colaboração ao vivo: Stream na **resposta do request**. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` não entram no v1 (colaboração simultânea está fora). Se um dia entrar: escopo no tenant corrente, nunca num `Current.user` global.
+
+### HTML só no servidor
+
+JS não monta markup. Se precisar de HTML novo no cliente, buscar partial renderizado.
+
+```javascript
+// BAD: XSS, fura helper Rails
+this.listTarget.insertAdjacentHTML("beforeend", `<div>${body}</div>`)
+
+// GOOD
+const response = await fetch("/comments", {
+  method: "POST",
+  headers: { "Accept": "text/html", "X-CSRF-Token": this.csrfToken },
+  body: new URLSearchParams({ "comment[body]": body })
+})
+this.listTarget.insertAdjacentHTML("beforeend", await response.text())
+```
+
+### Stimulus
+
+Um controller por arquivo, nome pela função: `clipboard_controller.js`. No topo: `static targets`, `static values`, `static outlets`, `static classes`. Estado interno em campo privado (`#timer`). Métodos em três blocos: Lifecycle, Actions, Private.
+
+```javascript
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = [ "form", "status" ]
+  static values  = { delay: { type: Number, default: 1000 } }
+  #timer = null
+
+  // Lifecycle
+  connect()    { this.element.addEventListener("input", this.#schedule) }
+  disconnect() { clearTimeout(this.#timer) }
+
+  // Actions
+  save() {
+    this.formTarget.requestSubmit()
+    this.statusTarget.textContent = "Saved"
+  }
+
+  // Private
+  #schedule = () => {
+    clearTimeout(this.#timer)
+    this.#timer = setTimeout(() => this.save(), this.delayValue)
+  }
+}
+```
+
+Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
+
+### Partials e DOM
+
+Collection render usa `to_partial_path` e cacheia melhor.
+
+```erb
+<%# BAD %>
+<% @posts.each do |post| %>
+  <article><h2><%= post.title %></h2></article>
+<% end %>
+
+<%# GOOD %>
+<%= render @posts %>
+
+<%# BAD %>                    <%# GOOD %>
+<div id="post-<%= @post.id %>">
+<%= tag.div id: dom_id(@post) do %>
+```
+
+`dom_id` / `dom_class` batem com o que `broadcast_*` emitiria.
+
+### Tag helpers e I18n
+
+- `tag.div`, `tag.p`, `tag.a` em vez de HTML concatenado.
+- `link_to` navega; `button_to` muda estado (POST/PATCH/DELETE).
+- Texto de tela: `t(".key")` (`en` e `pt-BR`). Lookup preguiçoso resolve pelo path da view. Identifiers, rotas e chaves JSON em inglês.
+- `number_to_currency`, `number_with_delimiter`, `time_ago_in_words` — não formatar na mão.
+- Sem `<script>` no ERB. Comportamento via `data-controller` / `data-action`.
+
+### HTML safety
+
+```erb
+<%= comment.body.html_safe %>
+<%# BAD: XSS %>
+
+<%= comment.body %>
+<%# GOOD: escape padrão %>
+
+<%= sanitize(comment.rich_body, tags: %w[p a em strong], attributes: %w[href]) %>
+```
+
+Nunca `.html_safe` em input do usuário.
+
+## Erros
+
+Nunca `rescue => e` — pega `SystemExit`. Classe específica. `rescue StandardError => e` só no topo de job. Se pegou: loga com contexto ou relança. Não `nil` silencioso. `Rails.error.report(exception, context: { ... })` para observabilidade.
+
+```ruby
+# BAD
+begin; external_api.fetch; rescue => e; nil; end
+
+# GOOD
+begin
+  external_api.fetch
+rescue ExternalAPI::TimeoutError => e
+  Rails.logger.warn "API timeout: #{e.message}"
+  retry_with_backoff
+rescue ExternalAPI::ClientError => e
+  Rails.error.report(e, context: { endpoint: external_api.endpoint })
+end
+```
+
+`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([style.md](./style.md)). API: JSON, sem diálogo nativo do browser.
+
+```ruby
+class ApplicationController < ActionController::Base
+  rescue_from ActiveRecord::RecordNotFound, with: :not_found
+end
+```
+
+## Performance e cache
+
+- Fragment: `<% cache @post do %>`. Expira em `@post.updated_at`. Collection: `<%= render partial: "post", collection: @posts, cached: true %>`.
+- `Rails.cache.fetch(key, expires_in: 1.hour) { ... }`. Solid Cache é o store — sem Redis.
+- Índice em toda FK e em coluna que você filtra ou ordena. Composto quando a query usa várias juntas. Na mesma migration da coluna.
+- `pluck` para uma ou duas colunas; `select` para subset como record. `size` se a relation já carregou; `count` se não.
+
+Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` só quando a tela precisar.
+
+## Segurança no código
+
+- CSRF ligado. Sem desligar `protect_from_forgery`.
+- Cookie de sessão **sem** `Domain=.apex`. `httponly`, `same_site: :lax`, `secure` em produção.
+
+```ruby
+cookies.signed.permanent[:session_token] = {
+  value: session.signed_id,
+  httponly: true,
+  same_site: :lax,
+  secure: Rails.env.production?
+}
+```
+
+- Segredos: credentials ou env ([infra.md](./infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
+- `allow_browser versions: :modern` já está em `ApplicationController`.
+- CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap, sem `unsafe-inline` de script. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
+
+## Organização de pastas
+
+```
+app/
+  controllers/concerns/
+  models/concerns/           # transversal
+  models/<model>/            # Model::Authenticatable
+  javascript/controllers/    # Stimulus
+  jobs/
+  mailers/ helpers/ views/
+config/
+  initializers/              # um assunto por arquivo; sem initializer “deus” (>50 linhas)
+  deploy.yml                 # Kamal — ver infra.md
+  recurring.yml
+test/controllers/ models/ system/ fixtures/
+```
+
+Namespaces do monolito (`Platform`, `Organizations`, `Access`, …): [engineering.md](./engineering.md). `ActiveRecord` no domínio dono da tabela. Um domínio não lê tabela do outro por atalho; passa por método com nome de caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
+
+Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
+
+## Testes
+
+Minitest. Fixtures. `parallelize` já está no `test_helper`. Sem cobertura percentual. Sem VCR até existir HTTP de saída (não há no v1).
+
+```yaml
+# test/fixtures/tenant_users.yml
+alice:
+  email: alice@example.com
+  password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
+```
+
+### Assertions
+
+- `assert_difference -> { Post.count }, +1`.
+- `assert_enqueued_with` para jobs.
+- `assert_changes` para atributo.
+- `assert_no_difference` / `assert_no_changes` quando nada deve acontecer.
+
+```ruby
+test "publish enqueues schema job" do
+  model = models(:draft)
+
+  assert_enqueued_with(job: PublishSchemaJob, args: [ model ]) do
+    assert_changes -> { model.reload.published_at }, from: nil do
+      model.publish
+    end
+  end
+end
+```
+
+### System tests
+
+Capybara em `test/system/`. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. Só fluxos da banca ([engineering.md](./engineering.md)). Não cada flash.
+
+```ruby
+class ProjectsTest < ApplicationSystemTestCase
+  test "creating a project" do
+    sign_in tenant_users(:alice)
+    visit root_url(host: "acme.conectar.localhost")
+    click_on "New project"
+    fill_in "Identifier", with: "shop"
+    click_on "Create"
+    assert_text "shop"
+  end
+end
+```
+
+Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`, JWT/Basic, job vazando tenant). Lista em [engineering.md](./engineering.md).
+
+Não testar o Rails (callback dispara, validação roda, rota existe). Não testar getter trivial. Não testar private, SQL específico, nem variável de instância.
+
+## Migrations
+
+- `change` quando for reversível. `up`/`down` só em dado irreversível.
+- PK inteira. `t.references ..., foreign_key: true`. `null: false` / `default:` quando a regra for “sempre tem”. `t.timestamps` (cache key e ordem).
+- Índice na mesma migration da coluna que você filtra/ordena.
+- Catálogo do tenant: só evolução **aditiva** ([engineering.md](./engineering.md)). Um host SQLite: não copiar `disable_ddl_transaction!` / `algorithm: :concurrently` de Postgres.
+
+```ruby
+class AddStatusToProjects < ActiveRecord::Migration[8.0]
+  def change
+    add_column :projects, :status, :integer, default: 0, null: false
+    add_index  :projects, :status
+  end
+end
+```
+
+Coluna nova: add com default, deploy, backfill se precisar. Remover coluna: parar de usar no código (deploy), depois dropar (deploy).
+
+## Tooling local
+
+- `bin/dev` — Puma + `tailwindcss:watch`. Solid Queue no Puma só com `SOLID_QUEUE_IN_PUMA`.
+- `bin/rubocop`, `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit`, `bin/herb analyze`, `bin/rails test`.
+- A trava de merge é o workflow em [infra.md](./infra.md) (inclui Herb e `test:system`). `bin/ci` é o runner Rails gerado; não é a lista do GitHub.
+
+Herb: LSP no editor; CI só `bin/herb analyze` (sem formatter).
+
+## Manutenção
+
+- Não misturar refactor com feature.
+- Uma gem nova = decisão em [engineering.md](./engineering.md).
+- Código morto apaga. Git lembra.
+- Não alterar `.github/workflows` nem `config/deploy.yml` sem ser o assunto da mudança.
+- `bundle outdated` de vez em quando. Um major bump por PR. Ler o changelog.
+
+### Antes de encerrar uma mudança de código
+
+- RuboCop (omakase) no que tocou
+- Testes da área; system test só se o fluxo da banca mudou
+- Sem N+1 novo (log de development / strict loading)
+- Strong params / schema publicado em todo create/update
+- Sem `.html_safe` em input do usuário
+- Callbacks async em `*_commit`
+- Migration reversível; índice se filtrou/ordenou coluna nova
+- Sem segredo hardcoded
