@@ -1,11 +1,40 @@
 #!/bin/sh
-# Bloqueia push direto para main. Ativar: git config core.hooksPath .githooks
-while read -r local_ref local_sha remote_ref remote_sha; do
+# Bloqueia push direto para main. Recusa o push se o job lint local falhar
+# (o mesmo que .github/workflows/ci.yml → lint: RuboCop + Herb).
+# Ativar: git config core.hooksPath .githooks  (bin/setup faz isso)
+
+if [ -d "$HOME/.rbenv/shims" ]; then
+  export PATH="$HOME/.rbenv/shims:$HOME/.rbenv/bin:$PATH"
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+
+run_lint=0
+while read -r _local_ref local_sha remote_ref _remote_sha; do
   case "$remote_ref" in
   refs/heads/main)
     echo "Push direto para main é proibido. Abra uma PR de deploy para main." >&2
     exit 1
     ;;
   esac
+  if [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+    run_lint=1
+  fi
 done
+
+if [ "$run_lint" -eq 1 ]; then
+  echo "pre-push: bin/rubocop" >&2
+  if ! bin/rubocop; then
+    echo "RuboCop falhou. Corrija antes do push." >&2
+    exit 1
+  fi
+
+  echo "pre-push: bin/herb analyze" >&2
+  if ! bin/herb analyze; then
+    echo "Herb analyze falhou. Corrija o ERB antes do push." >&2
+    exit 1
+  fi
+fi
+
 exit 0

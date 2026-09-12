@@ -1,0 +1,107 @@
+# Setup
+
+Primeira vez na máquina de desenvolvimento e primeira vez em produção. Depois disso, o [README](../README.md) basta para subir o app; git e CD: [infra.md](./infra.md).
+
+Ruby: a versão em `.ruby-version`. Sem Postgres, Redis ou Node. `config/master.key` não está no git — copiar de um cofre. Sem a chave de produção, `bin/rails credentials:edit` gera outra; **não** use essa em produção. `storage/` é local; não commitar SQLite nem uploads.
+
+Segredos só em credentials ou env; nunca neste arquivo nem no README.
+
+## Máquina nova (local)
+
+Linux ou WSL2 Ubuntu. Sem VPS, sem Kamal.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl build-essential libssl-dev libyaml-dev \
+  zlib1g-dev libffi-dev libsqlite3-dev sqlite3
+```
+
+Chromium só quando for rodar `bin/rails test:system`.
+
+```bash
+git clone https://github.com/rbenv/rbenv.git ~/.rbenv
+git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+echo 'export PATH="$HOME/.rbenv/bin:$PATH"' >> ~/.bashrc
+echo 'eval "$(rbenv init - bash)"' >> ~/.bashrc
+exec bash
+
+rbenv install "$(cat .ruby-version)"   # na pasta do clone
+rbenv local "$(cat .ruby-version)"
+```
+
+```bash
+git clone git@github.com:uexle/projeto-api.git
+cd projeto-api
+rbenv local "$(cat .ruby-version)"
+# copie config/master.key de um cofre
+bin/setup --skip-server
+# bin/setup liga git config core.hooksPath .githooks (RuboCop no push)
+bin/dev
+```
+
+- Portal: http://conectar.localhost:3000
+- Admin: http://admin.conectar.localhost:3000
+- Tenant de exemplo: http://acme.conectar.localhost:3000
+- Health: http://localhost:3000/up
+
+Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
+
+### WSL2
+
+- Abrir o projeto na distro Linux, não misturar com `/mnt/c`.
+- Ignorar Node/npm do Windows.
+- Docker: integração WSL no Docker Desktop, ou Engine nativo. `bin/dev` não precisa. **`bin/kamal deploy` precisa** (registry local `localhost:5555` + buildx).
+
+Extensões no lado Linux (workspace em `.vscode/extensions.json`): Ruby LSP (`Shopify.ruby-lsp`), Herb LSP (`marcoroth.herb-lsp`), Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`). O formatter do Herb no editor segue `.herb.yml` (experimental). O CI **não** formata: só `bin/herb analyze`. Linter e correção no save estão ligados.
+
+### Hosts locais
+
+Apex: **`conectar.localhost`**. HTTP, porta 3000. Sem TLS, sem DNS. Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. No WSL, o browser do Windows usa o encaminhamento de `localhost` para a distro.
+
+`curl`, Safari e o resolver do Linux em geral **não** resolvem `admin.conectar.localhost`. Health: `http://localhost:3000/up`. Se precisar do nome no `curl`: linha em `/etc/hosts` por host, ou `--resolve`.
+
+```bash
+ruby -v
+bundle exec rails -v
+bin/herb analyze
+bin/rails test
+curl -sf http://localhost:3000/up
+```
+
+## Primeira vez em produção
+
+Uma VM Ampere (arm64), Ubuntu, Docker. Sem segundo host web, sem LB. `ubuntu` = bootstrap (sudo). `deploy` = Kamal e CD (sem sudo).
+
+Produção (não vai no git): `.env`, `config/master.key` e PEMs em `config/certs/` com os valores da environment `production`. Os `*.example` só listam nomes/formato.
+
+### Ordem (VM nova)
+
+1. Provisionar **arm64** (mesmo arch da imagem). Security list 22/80/443. Nesta Ubuntu Oracle o iptables do SO ainda rejeita 80/443 — rode `script/vm-firewall.sh` como `ubuntu`. Não habilitar UFW.
+2. Chave: `ssh-keygen -t ed25519 -C projeto-api-deploy`. Pública no `ubuntu` da VM. `~/.ssh/config`: `User deploy`, `HostName` = `KAMAL_HOST`.
+3. Origin CA no painel Cloudflare (apex + `*.dominio`) → `config/certs/origin.pem` e `origin-key.pem` (modelos `*.pem.example`). SSL **Full** até `/up` 200; depois **Full (strict)**. Nunca Flexible. Token de DNS não emite Origin CA.
+4. Atualizar `vars.KAMAL_HOST` (environment `production`) e o `.env` local. Sem copiar `.env.example`.
+5. `bin/kamal setup` (Docker na VM) e `script/create-deploy-user.sh` se `deploy` ainda não existir.
+6. DNS no painel: A `@` e A `*` proxied para `KAMAL_HOST`; CNAME `www` → apex. **Depois** do kamal-proxy em 443. Não mexer em MX, SPF, `pages` nem túneis já existentes.
+7. `https://$APP_HOST/up` → 200. Volume Docker **começa vazio** — restaurar backup de `storage/` se for a mesma produção. Só então desligar a VM antiga.
+
+### Scripts na VM
+
+Rodam **na VM**, como `ubuntu` (sudo). Copiar com `scp` e executar por SSH. Não leem `.env`.
+
+| Script | Quando |
+| --- | --- |
+| `script/vm-firewall.sh` | VM nova. iptables desta Ubuntu Oracle rejeita 80/443 depois do SSH; este script insere ACCEPT **antes** do REJECT e persiste. Não habilitar UFW. |
+| `script/create-deploy-user.sh` | VM nova, **depois** do Docker (ou depois do primeiro `bin/kamal setup`, que instala Docker). Cria `deploy` no grupo `docker`, chave igual à de `ubuntu`, sem sudo. Kamal e o CD entram só como `deploy`. |
+
+```bash
+# na máquina do operador, com .env carregado
+set -a && source .env && set +a
+scp script/vm-firewall.sh script/create-deploy-user.sh ubuntu@"$KAMAL_HOST":
+ssh ubuntu@"$KAMAL_HOST" 'bash ~/vm-firewall.sh && bash ~/create-deploy-user.sh'
+```
+
+Chave SSH da VM: `ssh-keygen -t ed25519 -C projeto-api-deploy`. Pública em `ubuntu` (cloud-init) e, se girar a chave, também em `/home/deploy/.ssh/authorized_keys`.
+
+### Máquina do operador (depois da primeira)
+
+Ruby (`.ruby-version`), Docker, `.env` / `config/master.key` / PEMs com os valores da environment `production`, chave SSH que o user `deploy` aceita. O CD no GitHub não precisa desta máquina se Variables e Secrets estiverem certos.

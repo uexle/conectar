@@ -1,0 +1,162 @@
+# Infra
+
+Git, CI, Kamal, persistência e contrato de produção. Primeira vez na máquina ou na VPS: [setup.md](./setup.md). Plataforma e features: [engineering.md](./engineering.md).
+
+Um único serviço web (container Rails) atrás do kamal-proxy. Sem cluster, sem Postgres gerenciado, sem Redis no v1.
+
+- **App:** Puma, Solid Queue in-process
+- **Disco:** volume SQLite (plano de controle + um arquivo por tenant) e blobs Active Storage
+- **DNS:** apex (portal) + wildcard `*.dominio` (tenants e `admin`)
+- **TLS:** Cloudflare (proxy) + Origin Certificate no kamal-proxy; Full (strict) depois do cert na origem
+- **Imagens:** registry local do Kamal (`localhost:5555` no operador; túnel até a VM)
+
+Não no v1: vários hosts web, accessory Redis/Postgres, Kubernetes, LB Oracle, Let's Encrypt wildcard, GHCR. SQLite não compartilha disco entre VMs.
+
+## Git
+
+Desenvolvimento **sempre** entra em `develop` primeiro. No GitHub a branch padrão é `develop`.
+
+| Branch | Papel |
+| --- | --- |
+| `develop` | Integração. Toda PR de trabalho aponta para cá. |
+| `deploy` | Staging do release. Merge de `develop` quando for organizar o que vai a produção. |
+| `main` | Produção. Só recebe merge de `deploy` **via PR**. Push em `main` dispara o deploy (quando o CD estiver ligado). |
+
+**Proibido:** `git push` para `main` (direto ou `--force`). O GitHub rejeita. Merge só pela PR `deploy` → `main`. Não commitar direto em `main` nem em `deploy`.
+
+Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o mesmo que o job `lint` do CI: `bin/rubocop` e `bin/herb analyze`. `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
+
+Merge em `develop`, `deploy` e `main` só com PR e com os jobs do CI verdes (`scan_ruby`, `scan_js`, `lint`, `test`, `system-test`). O GitHub recusa merge se algum falhar. Ruleset **Require green CI**.
+
+Fluxo:
+
+1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
+2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels e assignee (autor) na criação (`gh pr create --label … --assignee @me`). Corpo no template.
+3. CI verde → merge.
+4. Release: PR `develop` → `deploy`.
+5. Produção: PR `deploy` → `main`.
+
+Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot. O bot já aplica `dependencies` e, se couber, `ruby` / `github_actions`.
+
+### Labels
+
+Toda PR precisa de pelo menos uma label de tipo **e** o autor como assignee **antes de existir no GitHub**. Não criar e “labelar ou atribuir depois”. Combinar quando o assunto for misto (`bug` + `documentation`).
+
+| Assunto | Label |
+| --- | --- |
+| Feature / produto novo | `enhancement` |
+| Correção | `bug` |
+| Só documentação | `documentation` |
+| Dependências | `dependencies` |
+| GitHub Actions / workflows | `github_actions` |
+| Gem / código Ruby (PRs de bump) | `ruby` |
+| Acessibilidade | `accessibility` |
+
+Não usar em PR de trabalho: `duplicate`, `invalid`, `wontfix`, `question`, `help wanted`, `good first issue` — são de triagem de issue.
+
+`refactor`, `test` e `chore` (fora de deps) usam a label do efeito visível (`enhancement`, `bug`, `documentation` ou `github_actions`). PRs de release (`develop` → `deploy`, `deploy` → `main`) também levam label (`enhancement` se for o lote de produto; `bug` se o lote for só correção).
+
+### Corpo da PR
+
+Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md). Preencher na criação. Sem corpo vazio e sem outro formato. Dependabot pode ficar com o corpo que o bot gera.
+
+| Secção | Para avaliar | Como preencher |
+| --- | --- | --- |
+| **Why** | Se a mudança deve existir | 1–2 frases: problema ou decisão. Sem lista de arquivos. |
+| **What** | Se o alcance cabe nesta PR | 2–4 bullets do efeito visível. Um assunto. |
+| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. |
+| **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
+
+Título em inglês. Corpo em português, curto. PRs de release usam o mesmo molde, mais curto (Why = o lote; Check = o que já passou: CI nesta PR, `/up` se o lote for para `main` e isso já tiver sido conferido no `deploy`).
+
+### Commits
+
+[Conventional Commits](https://www.conventionalcommits.org/), inglês, imperativo, sem ponto final.
+
+Tipos: `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`, `style`. Escopo opcional: `fix(ci): restore schema.rb for test prepare`.
+
+Um assunto por commit e por PR. Repositório GitHub **privado** no início.
+
+## CI e CD
+
+### CI
+
+`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test`, `test:system`.
+
+### CD
+
+`.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Job `ci` (`uses` o workflow CI) e job `deploy` com `needs: ci`. Timeout 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
+
+O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
+
+Push em `main` **não** cria GitHub Release. Sobe o container com o SHA do git. Release (tag, notas, `gh release`) é outro passo, se um dia existir.
+
+`.env.example` lista os nomes. `.pem.example` mostra o formato PEM. Nenhum dos dois é valor de produção.
+
+Na WSL, criar os gitignored com os **mesmos valores** da environment (cofre / GitHub), não com o conteúdo do example.
+
+| Arquivo | Valor vem de |
+| --- | --- |
+| `.env` | Variables (`KAMAL_HOST`, `APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`) |
+| `config/master.key` | Secret `RAILS_MASTER_KEY` |
+| `config/certs/origin.pem` | Secret `CERTIFICATE_PEM` |
+| `config/certs/origin-key.pem` | Secret `PRIVATE_KEY_PEM` |
+
+`.kamal/secrets` só faz `$(cat …)` nesses caminhos.
+
+### Environment `production`
+
+**Variables** (não são segredo — IP e domínio públicos):
+
+| Variable | Uso |
+| --- | --- |
+| `KAMAL_HOST` | IPv4 da VPS |
+| `APP_HOST` | apex |
+| `KAMAL_SSH_USER` | opcional, default `deploy` |
+| `WEB_CONCURRENCY` | opcional, default `2` |
+
+**Secrets:**
+
+| Secret | Arquivo no runner / na WSL |
+| --- | --- |
+| `RAILS_MASTER_KEY` | `config/master.key` |
+| `SSH_PRIVATE_KEY` | chave do user `deploy` (só no agent) |
+| `CERTIFICATE_PEM` | `config/certs/origin.pem` |
+| `PRIVATE_KEY_PEM` | `config/certs/origin-key.pem` |
+
+IP novo: atualizar `vars.KAMAL_HOST` (e o `.env` local). Sem PR só por causa do IP.
+
+O job de CD só corre se `github.ref` for `main` (`workflow_dispatch` noutra branch é ignorado). Required reviewers / wait timer / “deployment branches” na environment são regra de plano pago em repo privado. Neste repo (um operador) também **não** fariam sentido: quem dispara o job não pode aprovar o próprio pending deploy, e o GitHub **não** deixa o autor aprovar a própria PR. A trava útil é PR + CI verde, não self-review.
+
+Fonte da imagem é o git (rebuild). Não há catálogo de tags no GitHub; o CD no Actions é o caminho repetível, não o laptop. Registry local também não serve a dois hosts web — aí sim GHCR/Harbor.
+
+## Kamal (`config/deploy.yml`)
+
+Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos nomes: [`.env.example`](../.env.example).
+
+- Um host web. SSH `KAMAL_SSH_USER` (grupo `docker`, sem sudo). `ubuntu` só no bootstrap.
+- Registry **local** `localhost:5555` (loopback na máquina que dispara o deploy + túnel SSH). Sem GHCR no v1: o Kamal 2.12 faz `docker login -p` e o Docker 29 recusa.
+- Volume `projeto_api_storage:/rails/storage`. Sem isso cada deploy apaga dados.
+- `builder.arch: arm64` e `builder.remote` na própria VM (o runner do Actions é amd64).
+- Proxy: origin cert, `forward_headers: true`, `hosts` = apex + `*.apex`. Sem Let's Encrypt. Sem um hostname só.
+- Env claro (`APP_HOST`, `SOLID_QUEUE_IN_PUMA`, `WEB_CONCURRENCY`) e secret `RAILS_MASTER_KEY` vêm de `.env` + `.kamal/secrets`.
+
+A máquina que dispara o Kamal (WSL ou runner) precisa de Docker. O primeiro `bin/kamal setup` é na WSL (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
+
+Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em `/up`, página raiz mínima.
+
+## Persistência
+
+| Papel | Tecnologia | Tenanted |
+| --- | --- | --- |
+| Plano de controle | SQLite (schema próprio: PlatformUser, orgs, billing futuro) | não |
+| Dados de cada organização | SQLite (schema próprio: TenantUser, projetos, catálogo, registros) | sim |
+| Solid Queue / Cache / Cable | SQLite | não (app) |
+
+WAL e o tuning de produção que o Rails 8 gera devem permanecer. Active Storage em disco, no mesmo volume que os SQLite. O banco só guarda a referência.
+
+`storage/` fora da imagem Docker. Sem isso, cada deploy apaga tenants, o plano de controle e os blobs.
+
+Backup: snapshot do volume. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve PlatformUsers nem o registry. Restore do plano de controle não reescreve TenantUsers nem senhas do produto.
+
+Um arquivo por organização escala em número de clientes e em carga moderada por cliente. Não é analytics pesado nem vários hosts web compartilhando o mesmo SQLite.

@@ -1,0 +1,8 @@
+---
+description: Seguir o estilo conectar
+alwaysApply: true
+---
+
+# Estilo
+
+Seguir [docs/style.md](docs/style.md) e o espécime [docs/preview.html](docs/preview.html). Logos só em `public/brand/`. Não inventar cor, tipo, raio, ícone ou chrome.
