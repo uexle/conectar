@@ -50,7 +50,7 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 
 | | |
 | --- | --- |
-| Portal | Top bar |
+| Portal (público e `/dashboard`) | Top bar |
 | Tenant e admin | Sidebar 200 px + top bar |
 | Sidebar | Graphite no light, Ink no dark |
 | Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |

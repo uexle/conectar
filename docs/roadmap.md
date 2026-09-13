@@ -1,48 +1,48 @@
 # Roadmap
 
-Plataforma utilizável de ponta a ponta antes de polimento. Cada fatia: testes e PR em `develop` ([infra.md](./infra.md)). Comportamento: [engineering.md](./engineering.md). Servidor: [setup.md](./setup.md) — paralelo ao código; não bloqueia `conectar.localhost`.
+Plataforma utilizável de ponta a ponta antes de polimento. Comportamento: [engineering.md](./engineering.md). Cada checkpoint: testes e PR em `develop` ([infra.md](./infra.md)). VPS: [setup.md](./setup.md) — paralelo; não bloqueia `conectar.localhost`.
 
-## Agora (base)
+Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). Não pule ordem.
 
-| # | Fatia | Para quê |
+## Estado
+
+| # | Checkpoint | Estado |
 | --- | --- | --- |
-| 0 | Esqueleto Rails + git | App sobe, `/up` 200, spec em `docs/` |
-| 1 | Engenharia | CI verde, Kamal preparado, CD no push em `main` quando houver `/up` |
+| 0 | Esqueleto Rails + git | feito |
+| 1 | CI + Kamal no repositório | feito |
+| 2 | Casca + I18n | pendente |
+| 3 | Portal (conta + dashboard) | pendente |
+| 4 | Organização + tenant | pendente |
+| 5 | Projeto | pendente |
+| 6 | Modelagem | pendente |
+| 7 | CRUD web | pendente |
+| 8 | API gerada | pendente |
+| 9 | RBAC além do owner | pendente |
 
-Sem a 1, não misturar produto com “ainda não há CI”.
+**Próximo:** 2.
 
-## Depois (produto, nesta ordem)
+Ordem: núcleo (0–1) → casca (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
 
-| # | Fatia | Resultado visível |
-| --- | --- | --- |
-| 2 | Casca + I18n | [style.md](./style.md) + três layouts; UI em `en` e `pt-BR` |
-| 3 | Portal | Cadastro, sessão `PlatformUser`, cookie só no apex; `admin.` só staff |
-| 4 | Organização + tenant | Slug → SQLite próprio; owner clonado; login em `{slug}.conectar.localhost` |
-| 5 | Projeto | `identifier` no path; flags JWT/Basic |
-| 6 | Modelagem | Rascunho + publicação **aditiva**; atributo arquivo |
-| 7 | CRUD web | Lista/criar/editar/apagar no Hotwire |
-| 8 | API gerada | JWT e/ou Basic, TenantUser, sem cookie |
-| 9 | RBAC além do owner | Grupos e papéis por projeto (v1 pode começar owner-only até aqui) |
+Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, SSO, N:N, API keys, host `dashboard.`.
 
-OpenAPI só se ainda for barato depois da API. Cobrança, webhooks, SSO, N:N: fora.
+## Entregáveis
 
-## Prioridade (próximo PR)
+**0 — Esqueleto.** App sobe, `/up` 200, spec em `docs/`.
 
-1. Isolamento e identidade (3–4) antes de CRUD bonito.
-2. Um projeto + um modelo publicados + um registro na UI **antes** de RBAC rico ou API.
-3. API no mesmo contrato da UI, não um produto paralelo.
-4. Nada de segundo VPS, Postgres ou Redis no v1.
+**1 — Engenharia.** Workflows CI/CD e `config/deploy.yml` no git (volume `storage/`, apex + wildcard, arm64). VPS segue [setup.md](./setup.md) em paralelo.
 
-## Critérios por fatia
+**2 — Casca.** [style.md](./style.md): daisyUI, favicons, tema do sistema. `en` + `pt-BR` via `t()`. Três layouts (portal com top bar, admin e tenant com sidebar). Raiz do apex decente; `admin.` e um slug não caem no mesmo layout.
 
-**1 — Engenharia.** CI verde em PR para `develop`. VPS: SSH, iptables 80/443, origin cert, `bin/kamal setup`, DNS, `/up` 200 ([setup.md](./setup.md)). `config/deploy.yml`: volume `storage/`, registry local, `builder.arch: arm64` + remote na VM, origin cert, `hosts` apex + wildcard. Workflow de deploy em [infra.md](./infra.md). Env e secrets na environment `production`. Branch protection em `develop` (PR + `test`/`lint`). Máquina nova segue [setup.md](./setup.md) + `bin/setup` e sobe `bin/dev`.
+**3 — Portal.** `PlatformUser` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard` e `/dashboard/account`. Seed `users`/`admins` (`Authorization`). `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
-**2 — Casca e I18n.** Marca e casca em [style.md](./style.md). Favicon e marcas em `public/brand/` e `_favicons.html.erb` — tema do sistema. Não trocar o símbolo. daisyUI no CSS de entrada. `default_locale = :en`, `available_locales` `en` e `pt-BR`, strings via `t()`. Layouts por host (podem ser stubs) em `conectar.localhost` / `admin.conectar.localhost` / `{slug}.conectar.localhost`. Página raiz do apex decente; `admin` e um slug de exemplo não caem no mesmo layout.
+**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + `Access::Seed` (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login TenantUser no `{slug}`. Org A não lê B.
 
-**3 — Identidade do portal.** Autenticação untenanted (`PlatformUser`) em `conectar.localhost` / apex. Cadastro, login, logout, reset de senha **do portal**. Cookie host-only (teste: cookie do apex rejeitado num subdomínio). Staff: flag/papel; host `admin.conectar.localhost` exige staff (UI pode ser placeholder).
+**5 — Projeto.** `identifier` no path (não id). Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 
-**4 — Organização, tenant e clone do owner.** Gem `activerecord-tenanted`. `database.yml` untenanted + primary tenanted. Lista de slugs reservados; `admin` não chama `create_tenant`. Criar organização = registry + `create_tenant` + seed `owners`/`owner` + TenantUser com digest copiado. Login TenantUser em `{slug}.conectar.localhost`. Testes: org A não lê o SQLite de B; PlatformUser não autentica o tenant; senha alterada no portal não altera o tenant.
+**6 — Modelagem.** Rascunho + publicar só aditivo. Unique/required; N:1 e 1:1; flag de dono; arquivo (Active Storage). Sem tabela/UI/API antes de publicar. N:N fora. Teto 30 modelos.
 
-**5 — Projeto no banco do tenant.** `identifier` string (único no tenant). Flags de API JWT/Basic (padrão: os dois). Tenant owner já tem acesso; criador que não é owner ganha owner do projeto. Dois projetos na mesma org, identifiers distintos. URL usa identifier, não id numérico.
+**7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
-**6+ — Schema, arquivos, registros, API, RBAC.** Seguir [engineering.md](./engineering.md). Sem webhooks.
+**8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem PlatformUser, sem API keys.
+
+**9 — RBAC.** `/access`: grupos, papéis, convite e criação. Permissão `(projeto × recurso × ação × escopo)`. `own`/`all`. `members` mínimo. Mesmo `Checker` na UI e na API. Sem UI de papéis no plano de controle.
