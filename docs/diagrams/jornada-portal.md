@@ -1,0 +1,21 @@
+# Jornada do portal
+
+Fonte: [engineering.md](../engineering.md). Um PlatformUser, um ambiente, no v1.
+
+```mermaid
+flowchart TD
+  LP["Landing /"] --> CTA{"Sessão no apex?"}
+  CTA -->|não| Auth["/login ou /signup<br/>nome, sobrenome, e-mail, senha"]
+  Auth --> Dash["/dashboard"]
+  CTA -->|sim| Dash
+  Dash --> Acc["/dashboard/account<br/>locale en | pt-BR"]
+  Dash --> Plan["Plano livre — só informativo no v1"]
+  Dash --> Env{"Já tem organização?"}
+  Env -->|não| Create["Nome de exibição + slug"]
+  Create --> Job["Provisionar"]
+  Job --> Ready["status ready — link abre {slug} em nova aba"]
+  Env -->|pending / failed| Job
+  Env -->|ready| Ready
+```
+
+Fora deste fluxo: pricing, docs, checkout, segundo ambiente, host `dashboard.`.

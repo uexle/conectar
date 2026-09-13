@@ -28,6 +28,7 @@ Produção (não vai no git): `.env`, `config/master.key` e PEMs em `config/cert
 | --- | --- |
 | Setup (local e produção) | [docs/setup.md](./docs/setup.md) |
 | Engenharia (plataforma, features, arquitetura) | [docs/engineering.md](./docs/engineering.md) |
+| Diagramas (jornadas e invariantes) | [docs/diagrams/](./docs/diagrams/) |
 | Estilo (marca e casca) | [docs/style.md](./docs/style.md) · [manual](./docs/preview.html) |
 | Infra (git, CI, Kamal, persistência) | [docs/infra.md](./docs/infra.md) |
 | Roadmap | [docs/roadmap.md](./docs/roadmap.md) |

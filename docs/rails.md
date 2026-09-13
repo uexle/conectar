@@ -18,13 +18,13 @@ Uma classe ou módulo por arquivo. Nome CamelCase. Comentário só no “porquê
 | --- | --- |
 | Devise | gerador `authentication` **duas vezes** (ou concern + duas tabelas): `PlatformUser` e `TenantUser` |
 | `User` / `Current.user` único | duas identidades, dois schemas, cookie **host-only** |
-| Pundit / CanCanCan | domínio `Access` (grupos, papéis, permissão aditiva) |
+| Pundit / CanCanCan | `Authorization` (grafo + `Checker`) + catálogo em `Platform` / `Access` |
 | jbuilder | `render json:` + erro comum |
 | Sidekiq / Redis | Solid Queue / Cache / Cable (Queue in-Puma) |
 | RSpec / FactoryBot | Minitest + fixtures |
 | Webpack / esbuild | Importmap + Propshaft |
 | `whenever` | `config/recurring.yml` |
-| `app/services/` por ação | modelo rico + fachada entre **domínios** |
+| `app/services/` por ação | modelo rico + fachada entre **módulos** |
 | UUID como PK “porque a URL expõe id” | PK inteira; na URL, `identifier` de projeto/modelo |
 | índice `algorithm: :concurrently` | SQLite; índice normal na mesma migration da coluna |
 
@@ -132,7 +132,7 @@ Controllers preparam variáveis, chamam um método de modelo/domínio e responde
 
 ### REST
 
-URLs já mapeadas em [engineering.md](./engineering.md) (`/login`, `/signup`, `/password`, `/api/tokens`, CRUD por identifier). Não “corrigir” isso para um nested resource de tutorial.
+URLs já mapeadas em [engineering.md](./engineering.md) (`/login`, `/signup`, `/password`, `/dashboard`, `/access`, `/api/tokens`, CRUD por identifier). Não “corrigir” isso para um nested resource de tutorial.
 
 Estado **novo** que ainda não está no mapa (publicar modelo, arquivar projeto): nested resource REST, não `member { post :publish }`.
 
@@ -169,7 +169,7 @@ end
 def create
   @org = Organizations.register(platform_user: current_platform_user, **organization_params)
   if @org.persisted?
-    redirect_to @org
+    redirect_to dashboard_path
   else
     render :new, status: :unprocessable_entity
   end
@@ -362,7 +362,7 @@ after_update_commit :broadcast_if_needed
 
 ### Jobs
 
-Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o domínio. Sem lógica de negócio no job.
+Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o módulo. Sem lógica de negócio no job.
 
 Quando o trabalho tem dono no modelo: `<verb>_later` enfileira, `<verb>_now` faz o trabalho. O `perform` é uma linha.
 
@@ -576,7 +576,7 @@ config/
 test/controllers/ models/ system/ fixtures/
 ```
 
-Namespaces do monolito (`Platform`, `Organizations`, `Access`, …): [engineering.md](./engineering.md). `ActiveRecord` no domínio dono da tabela. Um domínio não lê tabela do outro por atalho; passa por método com nome de caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
+Núcleo e addons (`Web`, `Authorization`, `Platform`, `Access`, …): [engineering.md](./engineering.md). `ActiveRecord` no módulo dono da tabela. `Platform::Group` e `Access::Group` incluem o grafo; classes **não** cruzam conexão. Um módulo não lê tabela do outro; passa por caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
 
 Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
 
@@ -627,7 +627,7 @@ class ProjectsTest < ApplicationSystemTestCase
 end
 ```
 
-Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`, JWT/Basic, job vazando tenant). Lista em [engineering.md](./engineering.md).
+Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`/`dashboard`, JWT/Basic, segundo ambiente no mesmo PlatformUser, job vazando tenant). Lista em [engineering.md](./engineering.md).
 
 Não testar o Rails (callback dispara, validação roda, rota existe). Não testar getter trivial. Não testar private, SQL específico, nem variável de instância.
 
