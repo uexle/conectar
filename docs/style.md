@@ -94,15 +94,17 @@ A cor do tema = botões, foco, toggle e estado (chip `live`, GET, ponto de saúd
 
 Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success `#a8d9b7`, Info Paper-2 `#e9e8e3`. No escuro, lavagem 18% sobre Night. Sem barra lateral de cor cheia. Sem cromático do tema no alerta.
 
-**Link:** sem underline, `font-weight: 500`, Hugeicons `arrow-up-right-01` depois do texto. Light: Accent. Dark: Mustard.
+**Link:** sem underline, `font-weight: 500`, Phosphor `arrow-up-right` (regular) depois do texto. Light: Accent. Dark: Mustard.
 
 Tabela: zebra leve + hover = o mesmo escurecimento padrão.
 
 ## Ícones
 
-[Hugeicons](https://hugeicons.com/) stroke rounded, pacote **free** (MIT). Gem `rails_icons --library=hugeicons`. Traço 1.5. Sem Pro (solid, bulk, duotone). Sem misturar outro set. Sem Node.
+[Phosphor](https://phosphoricons.com/) **regular** (MIT). Gem `rails_icons --library=phosphor`. Variante padrão: `regular`. Sem misturar outro set. Sem Node.
 
-No ERB: `<%= icon "home-01" %>`.
+No ERB: `<%= icon "house" %>`.
+
+No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../app/assets/svg/icons/phosphor/regular/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/raw/regular), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
 
 ## Favicon
 
@@ -120,7 +122,7 @@ PNG e apple-touch ficam em `public/` para PWA e iOS; **não** entram como `rel="
 
 ## Erros não tratados
 
-Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`) + código HTTP grande + título + subtítulo + **Voltar** (primary) e **Início** (ghost com `arrow-up-right-01`). Os dois botões têm a mesma caixa (36 px). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
+Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`) + código HTTP grande + título + subtítulo + **Voltar** (primary) e **Início** (ghost com Phosphor `arrow-up-right`). Os dois botões têm a mesma caixa (36 px). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
 
 ## Front no monolito
 
