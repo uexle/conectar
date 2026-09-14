@@ -10,7 +10,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). N�
 | --- | --- | --- |
 | 0 | Esqueleto Rails + git | feito |
 | 1 | CI + Kamal no repositório | feito |
-| 2 | Casca + I18n | pendente |
+| 2 | Dependências de UI + I18n + home | pendente |
 | 3 | Portal (conta + dashboard) | pendente |
 | 4 | Organização + tenant | pendente |
 | 5 | Projeto | pendente |
@@ -21,7 +21,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). N�
 
 **Próximo:** 2.
 
-Ordem: núcleo (0–1) → casca (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
+Ordem: núcleo (0–1) → base visual e home (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
 
 Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, SSO, N:N, API keys, host `dashboard.`.
 
@@ -31,11 +31,11 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **1 — Engenharia.** Workflows CI/CD e `config/deploy.yml` no git (volume `storage/`, apex + wildcard, arm64). VPS segue [setup.md](./setup.md) em paralelo.
 
-**2 — Casca.** [style.md](./style.md): daisyUI, favicons, tema do sistema. `en` + `pt-BR` via `t()`. Três layouts (portal com top bar, admin e tenant com sidebar). Raiz do apex decente; `admin.` e um slug não caem no mesmo layout.
+**2 — Dependências de UI + I18n + home.** [style.md](./style.md): daisyUI no tema da paleta, Outfit, Hugeicons, tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
 
-**3 — Portal.** `PlatformUser` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard` e `/dashboard/account`. Seed `users`/`admins` (`Authorization`). `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
+**3 — Portal.** `PlatformUser` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard` e `/dashboard/account`. Layout do portal (top bar) e casca do `admin.`. Seed `users`/`admins` (`Authorization`). `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
-**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + `Access::Seed` (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login TenantUser no `{slug}`. Org A não lê B.
+**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + `Access::Seed` (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login TenantUser no `{slug}`, com o layout do tenant (sidebar 200 px + top bar). Org A não lê B.
 
 **5 — Projeto.** `identifier` no path (não id). Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 
