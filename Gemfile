@@ -18,7 +18,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "tailwindcss-rails"
-# Inline SVG icons; Hugeicons stroke rounded free [https://github.com/Rails-Designer/rails_icons]
+# Inline SVG icons; Phosphor regular [https://github.com/Rails-Designer/rails_icons]
 gem "rails_icons"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]

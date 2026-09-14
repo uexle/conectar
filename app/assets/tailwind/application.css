@@ -87,14 +87,3 @@
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
 }
-
-@layer base {
-  /* Hugeicons ships #141B34 hardcoded; icons follow the text color instead. */
-  svg[data-slot="icon"] [stroke] {
-    stroke: currentColor;
-  }
-
-  svg[data-slot="icon"] [fill]:not([fill="none"]) {
-    fill: currentColor;
-  }
-}
