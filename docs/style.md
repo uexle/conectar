@@ -104,6 +104,10 @@ Tabela: zebra leve + hover = o mesmo escurecimento padrão.
 
 No ERB: `<%= icon "home-01" %>`.
 
+No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/hugeicons/`](../app/assets/svg/icons/hugeicons/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`hugeicons-static`](https://github.com/hugeicons/hugeicons-static/tree/main/icons), ou correr `bin/rails generate rails_icons:sync --libraries=hugeicons` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
+
+O pacote free traz o traço fixo em `#141B34`. O `data-slot="icon"` no `<svg>` é o que faz o ícone seguir a cor do texto ([`application.css`](../app/assets/tailwind/application.css)).
+
 ## Favicon
 
 Marcas reduzidas, sem campo. Na app a aba usa só [`/icon.svg`](../public/icon.svg) (`fill` via `prefers-color-scheme`: claro por omissão, Mustard no escuro). Layout: [`_favicons.html.erb`](../app/views/layouts/_favicons.html.erb).
