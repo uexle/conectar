@@ -1,3 +1,17 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
-en: {}
+en:
+  home:
+    navbar:
+      modeling: Modeling
+      api: API
+      dashboard: Dashboard
+    show:
+      headline: Model your data, publish the API
+      lede: conectar gives each organization its own database and turns the models you publish into a REST API.
+      modeling:
+        title: Modeling
+        body: Define projects, entities and relations in the browser. Publishing creates the table in the organization database.
+      api:
+        title: Generated API
+        body: Every published model gets REST CRUD on the organization host, authenticated as a user of that organization.

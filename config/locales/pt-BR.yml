@@ -1,2 +1,16 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
-pt-BR: {}
+pt-BR:
+  home:
+    navbar:
+      modeling: Modelagem
+      api: API
+      dashboard: Dashboard
+    show:
+      headline: Modele seus dados, publique a API
+      lede: A conectar dá a cada organização um banco próprio e transforma os modelos que você publica em uma API REST.
+      modeling:
+        title: Modelagem
+        body: Defina projetos, entidades e relações no navegador. Publicar cria a tabela no banco da organização.
+      api:
+        title: API gerada
+        body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
