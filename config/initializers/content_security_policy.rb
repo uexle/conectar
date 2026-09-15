@@ -13,14 +13,13 @@ Rails.application.configure do
     policy.img_src     :self, :data
     policy.object_src  :none
     policy.script_src  :self
-    connect_src = [ :self ]
-    style_src = [ :self, "https://fonts.bunny.net", "https://fonts.googleapis.com" ]
     if herb_dev
-      connect_src.push("ws://localhost:8592", "ws://127.0.0.1:8592")
-      style_src.push(:unsafe_inline)
+      policy.style_src :self, "https://fonts.bunny.net", "https://fonts.googleapis.com", :unsafe_inline
+      policy.connect_src :self, "ws://localhost:8592", "ws://127.0.0.1:8592"
+    else
+      policy.style_src :self, "https://fonts.bunny.net", "https://fonts.googleapis.com"
+      policy.connect_src :self
     end
-    policy.connect_src(*connect_src)
-    policy.style_src(*style_src)
     policy.base_uri :self
     policy.frame_ancestors :none
   end
