@@ -652,6 +652,7 @@ Coluna nova: add com default, deploy, backfill se precisar. Remover coluna: para
 ## Tooling local
 
 - `bin/dev` — Puma + `tailwindcss:watch`. Solid Queue no Puma só com `SOLID_QUEUE_IN_PUMA`.
+- `bin/dev-herb` — o mesmo, mais `bin/herb dev`.
 - `bin/rubocop`, `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit`, `bin/herb analyze`, `bin/rails test`.
 - A trava de merge é o workflow em [infra.md](./infra.md) (inclui Herb e `test:system`). `bin/ci` é o runner Rails gerado; não é a lista do GitHub.
 

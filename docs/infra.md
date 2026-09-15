@@ -93,7 +93,7 @@ Push em `main` **não** cria GitHub Release. Sobe o container com o SHA do git. 
 
 `.env.example` lista os nomes. `.pem.example` mostra o formato PEM. Nenhum dos dois é valor de produção.
 
-Na WSL, criar os gitignored com os **mesmos valores** da environment (cofre / GitHub), não com o conteúdo do example.
+Na máquina do operador, criar os gitignored com os **mesmos valores** da environment (cofre / GitHub), não com o conteúdo do example.
 
 | Arquivo | Valor vem de |
 | --- | --- |
@@ -117,7 +117,7 @@ Na WSL, criar os gitignored com os **mesmos valores** da environment (cofre / Gi
 
 **Secrets:**
 
-| Secret | Arquivo no runner / na WSL |
+| Secret | Arquivo no runner / na máquina do operador |
 | --- | --- |
 | `RAILS_MASTER_KEY` | `config/master.key` |
 | `SSH_PRIVATE_KEY` | chave do user `deploy` (só no agent) |
@@ -141,7 +141,7 @@ Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos 
 - Proxy: origin cert, `forward_headers: true`, `hosts` = apex + `*.apex`. Sem Let's Encrypt. Sem um hostname só.
 - Env claro (`APP_HOST`, `SOLID_QUEUE_IN_PUMA`, `WEB_CONCURRENCY`) e secret `RAILS_MASTER_KEY` vêm de `.env` + `.kamal/secrets`.
 
-A máquina que dispara o Kamal (WSL ou runner) precisa de Docker. O primeiro `bin/kamal setup` é na WSL (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
+A máquina que dispara o Kamal (operador ou runner) precisa de Docker. O primeiro `bin/kamal setup` é nessa máquina (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
 
 Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em `/up`, página raiz mínima.
 

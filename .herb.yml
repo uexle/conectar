@@ -3,7 +3,7 @@
 #
 # Formatter is experimental. CI still only runs `bin/herb analyze` (parse/compile).
 
-version: 0.10.3
+version: 0.10.4
 
 framework: actionview
 template_engine: erubi

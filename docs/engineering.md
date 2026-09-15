@@ -207,7 +207,7 @@ Apex de desenvolvimento: **`conectar.localhost`**. HTTP, porta 3000. Sem TLS, se
 | Admin | `admin.$APP_HOST` | `http://admin.conectar.localhost:3000` |
 | Tenant | `{slug}.$APP_HOST` | `http://{slug}.conectar.localhost:3000` |
 
-`config.hosts` em development inclui `conectar.localhost` e `.conectar.localhost` (o padrão Rails `.localhost` só cobre **um** rótulo). Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. `curl`/Safari/resolver do Linux em geral não; health: `http://localhost:3000/up`.
+`config.hosts` em development inclui `conectar.localhost` e `.conectar.localhost` (o padrão Rails `.localhost` só cobre **um** rótulo). Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. `curl` e o resolver do sistema em geral não — linhas no arquivo de hosts da máquina. Health: `http://localhost:3000/up`.
 
 ## Módulos
 
@@ -544,4 +544,4 @@ Quando houver dúvida de “como o Rails faria”, o guia oficial — não blog,
 - OWASP [ASVS](https://owasp.org/www-project-application-security-verification-standard/) e [API Security Top 10](https://owasp.org/API-Security/)
 - [RFC 7617 — HTTP Basic](https://datatracker.ietf.org/doc/html/rfc7617), [RFC 7519 — JWT](https://datatracker.ietf.org/doc/html/rfc7519)
 
-Editor: Ruby LSP (Shopify), Herb (`bin/herb analyze`; `.herb.yml`; sem formatter no CI), Tailwind CSS IntelliSense. `ruby-lsp` no grupo `:development`; `herb` em `:development, :test`.
+Editor: Ruby LSP (Shopify), Herb (`bin/herb analyze`; `.herb.yml`; sem formatter no CI), Tailwind CSS IntelliSense. `ruby-lsp` no grupo `:development`; `herb` em `:development, :test`; `reactionview` em `:development` (`bin/dev-herb`).

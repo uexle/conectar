@@ -66,6 +66,9 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 
+  # Herb Dev Server (bin/dev-herb).
+  gem "reactionview"
+
   # Language server for Ruby. The Rails add-on is installed automatically.
   gem "ruby-lsp", require: false
 end

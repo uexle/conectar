@@ -8,7 +8,7 @@ Segredos só em credentials ou env; nunca neste arquivo nem no README.
 
 ## Máquina nova (local)
 
-Linux ou WSL2 Ubuntu. Sem VPS, sem Kamal.
+Linux. Sem VPS, sem Kamal.
 
 ```bash
 sudo apt-get update
@@ -46,19 +46,19 @@ bin/dev
 
 Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
 
-### WSL2
-
-- Abrir o projeto na distro Linux, não misturar com `/mnt/c`.
-- Ignorar Node/npm do Windows.
-- Docker: integração WSL no Docker Desktop, ou Engine nativo. `bin/dev` não precisa. **`bin/kamal deploy` precisa** (registry local `localhost:5555` + buildx).
-
-Extensões no lado Linux (workspace em `.vscode/extensions.json`): Ruby LSP (`Shopify.ruby-lsp`), Herb LSP (`marcoroth.herb-lsp`), Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`). O formatter do Herb no editor segue `.herb.yml` (experimental). O CI **não** formata: só `bin/herb analyze`. Linter e correção no save estão ligados.
+Extensões (`.vscode/extensions.json`): Ruby LSP (`Shopify.ruby-lsp`), Herb LSP (`marcoroth.herb-lsp`), Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`). Formatter Herb no editor (experimental); CI só `bin/herb analyze`. Dev Server: `bin/dev-herb`.
 
 ### Hosts locais
 
-Apex: **`conectar.localhost`**. HTTP, porta 3000. Sem TLS, sem DNS. Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. No WSL, o browser do Windows usa o encaminhamento de `localhost` para a distro.
+Apex: **`conectar.localhost`**. HTTP, porta 3000. Sem TLS, sem DNS. Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. Se o resolver da máquina não resolver:
 
-`curl`, Safari e o resolver do Linux em geral **não** resolvem `admin.conectar.localhost`. Health: `http://localhost:3000/up`. Se precisar do nome no `curl`: linha em `/etc/hosts` por host, ou `--resolve`.
+```
+127.0.0.1 conectar.localhost
+127.0.0.1 admin.conectar.localhost
+127.0.0.1 acme.conectar.localhost
+```
+
+Health: `http://localhost:3000/up`.
 
 ```bash
 ruby -v
