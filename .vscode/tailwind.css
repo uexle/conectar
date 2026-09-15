@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Editor-only. Rails still builds from app/assets/tailwind/application.css. */
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --color-base-100: #f4f3ef;
+  --color-base-200: #e9e8e3;
+  --color-base-300: #d3d3ce;
+  --color-base-content: #202120;
+
+  --color-primary: #5344f0;
+  --color-primary-content: #f4f3ef;
+  --color-secondary: #5344f0;
+  --color-secondary-content: #f4f3ef;
+  --color-accent: #5344f0;
+  --color-accent-content: #f4f3ef;
+  --color-neutral: #333533;
+  --color-neutral-content: #f4f3ef;
+
+  --color-info: #5a5b5a;
+  --color-info-content: #f4f3ef;
+  --color-success: #1c7342;
+  --color-success-content: #f4f3ef;
+  --color-warning: #e1a947;
+  --color-warning-content: #202120;
+  --color-error: #c53d34;
+  --color-error-content: #f4f3ef;
+
+  --radius-selector: 9999px;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+}

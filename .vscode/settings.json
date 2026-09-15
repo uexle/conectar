@@ -8,8 +8,13 @@
   "languageServerHerb.linter.enabled": true,
   "languageServerHerb.linter.fixOnSave": true,
   "languageServerHerb.formatter.enabled": false,
+  "tailwindCSS.experimental.configFile": ".vscode/tailwind.css",
   "tailwindCSS.includeLanguages": {
     "erb": "html",
-    "html": "html"
-  }
+    "eruby": "html",
+    "html.erb": "html"
+  },
+  "tailwindCSS.experimental.classRegex": [
+    "\\bclass:\\s*[\"']([^\"']*)[\"']"
+  ]
 }
