@@ -1,33 +1,36 @@
 <header class="sticky top-0 z-10 bg-base-100">
-  <div class="navbar mx-auto max-w-7xl min-h-12 px-6">
-    <div class="navbar-start">
-      <%= link_to root_path, class: "inline-flex items-center" do %>
+  <div class="mx-auto flex h-14 max-w-7xl items-center px-6">
+    <div class="flex flex-1 items-center justify-start">
+      <%= link_to root_path, class: "inline-flex shrink-0 items-center" do %>
         <picture>
           <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
-          <img src="/brand/full-logo-light.svg" alt="conectar" width="84" height="24" class="h-6 w-auto">
+          <img src="/brand/full-logo-light.svg" alt="conectar" width="112" height="32" class="h-8 w-[7rem] max-w-none shrink-0">
         </picture>
       <% end %>
     </div>
 
-    <nav class="navbar-center hidden gap-1 md:flex">
-      <%= link_to "#modeling", class: "btn btn-ghost font-normal text-base" do %>
-        <%= t(".modeling") %>
-        <%= icon "arrow-up-right", class: "size-4" %>
-      <% end %>
-
-      <%= link_to "#api", class: "btn btn-ghost font-normal text-base" do %>
-        <%= t(".api") %>
-        <%= icon "arrow-up-right", class: "size-4" %>
-      <% end %>
-
-      <%= tag.button type: "button", class: "btn btn-ghost font-normal text-base" do %>
-        <%= t(".pricing") %>
-        <%= icon "arrow-up-right", class: "size-4" %>
-      <% end %>
+    <nav class="hidden items-center gap-6 md:flex">
+      <%= link_to t(".product"), "#product", class: "font-normal" %>
+      <%= link_to t(".pricing"), "#pricing", class: "font-normal" %>
+      <%= link_to t(".documentation"), "#documentation", class: "font-normal" %>
     </nav>
 
-    <div class="navbar-end">
-      <%= link_to t(".dashboard"), root_path, class: "btn btn-primary font-normal text-base" %>
+    <div class="flex flex-1 items-center justify-end gap-6">
+      <%= tag.button t(".download"), type: "button", class: "btn btn-outline hidden h-8 min-h-8 font-normal text-base md:inline-flex" %>
+      <%= link_to t(".login"), root_path, class: "btn hidden h-8 min-h-8 shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:inline-flex" %>
+
+      <details class="relative md:hidden">
+        <summary class="btn btn-ghost btn-square h-8 min-h-8 list-none font-normal [&::-webkit-details-marker]:hidden" aria-label="<%= t(".menu") %>">
+          <%= icon "list", class: "size-5" %>
+        </summary>
+        <ul class="menu absolute end-0 z-20 mt-2 w-52 rounded-box border border-base-300 bg-base-200 p-2">
+          <li class="sm:hidden"><%= link_to t(".login"), root_path %></li>
+          <li><%= link_to t(".product"), "#product" %></li>
+          <li><%= link_to t(".pricing"), "#pricing" %></li>
+          <li><%= link_to t(".documentation"), "#documentation" %></li>
+          <li><%= tag.button t(".download"), type: "button" %></li>
+        </ul>
+      </details>
     </div>
   </div>
 </header>

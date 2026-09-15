@@ -3,10 +3,12 @@
 en:
   home:
     navbar:
-      modeling: Modeling
-      api: API
+      product: Product
       pricing: Pricing
-      dashboard: Dashboard
+      documentation: Documentation
+      download: Download
+      login: Log in
+      menu: Menu
     show:
       headline: Model your data, publish the API
       lede: conectar gives each organization its own database and turns the models you publish into a REST API.

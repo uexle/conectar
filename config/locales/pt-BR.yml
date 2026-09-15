@@ -2,10 +2,12 @@
 pt-BR:
   home:
     navbar:
-      modeling: Modelagem
-      api: API
+      product: Produto
       pricing: Preços
-      dashboard: Dashboard
+      documentation: Documentação
+      download: Download
+      login: Entrar
+      menu: Menu
     show:
       headline: Modele seus dados, publique a API
       lede: A conectar dá a cada organização um banco próprio e transforma os modelos que você publica em uma API REST.
