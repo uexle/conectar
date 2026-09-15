@@ -1,4 +1,17 @@
 {
+  "remote.autoForwardPortsFallback": 0,
+  "remote.portsAttributes": {
+    "3000": {
+      "label": "Puma",
+      "onAutoForward": "silent",
+      "requireLocalPort": true
+    },
+    "8592": {
+      "label": "Herb",
+      "onAutoForward": "silent",
+      "requireLocalPort": true
+    }
+  },
   "[erb]": {
     "editor.defaultFormatter": "marcoroth.herb-lsp"
   },
