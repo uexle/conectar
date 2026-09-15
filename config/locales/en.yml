@@ -5,6 +5,7 @@ en:
     navbar:
       modeling: Modeling
       api: API
+      pricing: Pricing
       dashboard: Dashboard
     show:
       headline: Model your data, publish the API

@@ -1,26 +1,27 @@
-<header class="navbar border-b border-base-300 px-6">
+<header class="navbar min-h-12 px-5">
   <div class="navbar-start">
     <%= link_to root_path, class: "inline-flex items-center" do %>
       <picture>
         <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
-        <img src="/brand/full-logo-light.svg" alt="conectar" width="98" height="28" class="h-7 w-auto">
+        <img src="/brand/full-logo-light.svg" alt="conectar" width="84" height="24" class="h-6 w-auto">
       </picture>
     <% end %>
   </div>
 
-  <nav class="navbar-center hidden gap-2 md:flex">
-    <%= link_to "#modeling", class: "btn btn-ghost" do %>
+  <nav class="navbar-center hidden gap-1 md:flex">
+    <%= link_to "#modeling", class: "btn btn-ghost btn-sm font-normal" do %>
       <%= t(".modeling") %>
-      <%= icon "arrow-up-right", class: "size-4" %>
+      <%= icon "arrow-up-right", class: "size-3.5" %>
     <% end %>
 
-    <%= link_to "#api", class: "btn btn-ghost" do %>
+    <%= link_to "#api", class: "btn btn-ghost btn-sm font-normal" do %>
       <%= t(".api") %>
-      <%= icon "arrow-up-right", class: "size-4" %>
+      <%= icon "arrow-up-right", class: "size-3.5" %>
     <% end %>
   </nav>
 
-  <div class="navbar-end">
-    <%= link_to t(".dashboard"), root_path, class: "btn btn-primary" %>
+  <div class="navbar-end gap-1">
+    <%= tag.button t(".pricing"), type: "button", class: "btn btn-ghost btn-sm font-normal" %>
+    <%= link_to t(".dashboard"), root_path, class: "btn btn-primary btn-sm font-normal" %>
   </div>
 </header>

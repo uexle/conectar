@@ -4,6 +4,7 @@ pt-BR:
     navbar:
       modeling: Modelagem
       api: API
+      pricing: Preços
       dashboard: Dashboard
     show:
       headline: Modele seus dados, publique a API
