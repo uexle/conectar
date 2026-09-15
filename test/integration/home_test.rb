@@ -8,7 +8,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "img[src=?][alt=?]", "/brand/full-logo-light.svg", "conectar"
     assert_select "nav a[href=?]", "#modeling"
     assert_select "nav a[href=?]", "#api"
-    assert_select "button[type=button]", text: "Pricing"
+    assert_select "nav button[type=button]", text: "Pricing"
     assert_select "a.btn-primary", text: "Dashboard"
   end
 

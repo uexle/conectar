@@ -24,8 +24,18 @@ As duas marcas reduzidas entram **sempre sem fundo**. Favicon, app icon e chrome
 
 ## Tipo
 
-- Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
-- Interface: **Outfit**. **400** no texto, campos e navegação; **500** em títulos, links, botões e chips; **700** só quando o layout indicar. Sem 600. Outfit via `--font-sans` (Google/Bunny).
+Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
+
+Interface: **Outfit** via `--font-sans` (Google/Bunny). Peso default **400**. Sem 600. **500** e **700** só quando o layout indicar ênfase.
+
+| Papel | Tamanho | Peso |
+| --- | --- | --- |
+| Corpo, campos, navegação, botões | 16 px (`text-base`) | 400 |
+| Apoio / lede | 18 px (`text-lg`) | 400 |
+| Título de secção | 20 px (`text-xl`) | 400 |
+| Título de página | 36 px (`text-4xl`); 48 px em `sm+` (`text-5xl`) | 400 |
+| Ênfase | o do papel | 500 |
+| Destaque | o do papel | 700 |
 
 ## Paleta
 
