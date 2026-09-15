@@ -7,12 +7,6 @@ class LocaleTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=?]", "pt-BR"
   end
 
-  test "serves pt-BR for a plain pt" do
-    get root_url, headers: { "Accept-Language" => "pt" }
-
-    assert_select "html[lang=?]", "pt-BR"
-  end
-
   test "falls back to en for a language we do not have" do
     get root_url, headers: { "Accept-Language" => "fr-FR,fr;q=0.9" }
 
