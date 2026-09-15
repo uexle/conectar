@@ -24,8 +24,18 @@ As duas marcas reduzidas entram **sempre sem fundo**. Favicon, app icon e chrome
 
 ## Tipo
 
-- Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
-- Interface: **Outfit**. **400** no texto, campos e navegação; **500** em títulos, links, botões e chips; **700** só quando o layout indicar. Sem 600. Outfit via `--font-sans` (Google/Bunny).
+Wordmark: **Cal Sans**, só na logo (já em path nos SVG). Não carregar Cal Sans na interface.
+
+Interface: **Outfit** via `--font-sans` (Google/Bunny). Peso default **400**. Sem 600. **500** e **700** só quando o layout indicar ênfase.
+
+| Papel | Tamanho | Peso |
+| --- | --- | --- |
+| Corpo, campos, navegação, botões | 16 px (`text-base`) | 400 |
+| Apoio / lede | 18 px (`text-lg`) | 400 |
+| Título de secção | 20 px (`text-xl`) | 400 |
+| Título de página | 36 px (`text-4xl`); 48 px em `sm+` (`text-5xl`) | 400 |
+| Ênfase | o do papel | 500 |
+| Destaque | o do papel | 700 |
 
 ## Paleta
 
@@ -46,7 +56,7 @@ Mustard não é texto sobre Paper. Texto sobre Mustard = Ink. Texto sobre Accent
 
 ## Chrome
 
-daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. Neutros no volume; um cromático por tema (~10%): Accent no claro, Mustard no escuro.
+daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mínima. Neutros no volume; um cromático por tema (~10%): Accent no claro, Mustard no escuro. O cromático **não** é o botão padrão.
 
 | | |
 | --- | --- |
@@ -55,7 +65,7 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 | Sidebar | Graphite no light, Ink no dark |
 | Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |
 | Densidade | Comfortable (padding 16, `text-base`) |
-| Raio | 8 px padrão (field, box, botão, alerta). Objeto pequeno: 4 px ou pílula. Badge e chip: pílula |
+| Raio | 4 px padrão (field, box, botão, alerta). Badge e chip: pílula |
 | Tema | Light e dark via `prefers-color-scheme` |
 
 Lockup no chrome: top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
@@ -86,11 +96,12 @@ Hover: escurecimento padrão (`filter: brightness(0.9)`). Sem cor de hover próp
 
 ## Ações, cor do tema, alerta, links
 
-- Primary: cor do tema (Accent no claro, Mustard no escuro).
-- Secondary: a mesma cor. Não há segundo cromático.
-- Terciário: ghost (Cancel, Back).
+- Padrão (ação principal): preenchido **neutro**. `btn` com `bg-base-content text-base-100` (Ink no claro, Paper no escuro). Sem cromático.
+- Secundário: `btn btn-outline` (borda na cor do texto, sem preenchimento, menos contraste).
+- Ghost: `btn btn-ghost` (Cancel, menu).
+- Cromático: `btn btn-primary` **só quando o layout pedir**. Accent no claro, Mustard no escuro.
 
-A cor do tema = botões, foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% da tela. Sem Mustard no claro, sem Accent no escuro.
+A cor do tema = foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% da tela. Sem Mustard no claro, sem Accent no escuro. Sem cromático no botão por omissão.
 
 Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success `#a8d9b7`, Info Paper-2 `#e9e8e3`. No escuro, lavagem 18% sobre Night. Sem barra lateral de cor cheia. Sem cromático do tema no alerta.
 
@@ -122,7 +133,7 @@ PNG e apple-touch ficam em `public/` para PWA e iOS; **não** entram como `rel="
 
 ## Erros não tratados
 
-Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`) + código HTTP grande + título + subtítulo + **Voltar** (primary) e **Início** (ghost com Phosphor `arrow-up-right`). Os dois botões têm a mesma caixa (36 px). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
+Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`, **112×32**, sem encolher) + código HTTP grande + título (36 px / 400; 48 px em `sm+`) + lede (18 px / 400) + **Voltar** (preenchido neutro) e **Início** (ghost com Phosphor `arrow-up-right`). Os dois botões têm a mesma caixa que o chrome (32 px, Outfit 16 / 400). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
 
 ## Front no monolito
 

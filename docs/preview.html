@@ -77,7 +77,7 @@
 
     .bar { display: flex; flex-wrap: wrap; gap: 8px; }
     .bar button {
-      font: 500 13px Outfit, sans-serif; padding: 8px 14px; border-radius: 8px;
+      font: 500 13px Outfit, sans-serif; padding: 8px 14px; border-radius: 4px;
       border: 1px solid var(--base-300); background: var(--base-200); color: var(--base-content);
     }
     .bar button[aria-pressed="true"] { background: var(--neutral); color: var(--neutral-content); border-color: transparent; }
@@ -103,7 +103,7 @@
     img.logo-on-dark { display: none; }
     img.logo-on-dark-bg-light { display: block; }
     img.logo-on-dark-bg-dark { display: none; }
-    .way { border-radius: 8px; padding: 28px 32px; display: flex; align-items: center; }
+    .way { border-radius: 4px; padding: 28px 32px; display: flex; align-items: center; }
     .way-paper { background: #f4f3ef; box-shadow: inset 0 0 0 1px #d3d3ce; }
     .way-ink { background: #202120; }
     .way img { max-width: 100%; height: auto; }
@@ -111,7 +111,7 @@
     .marks figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
     .swatch-card { min-width: 0; }
-    .swatch-card .fill { height: 88px; border-radius: 8px; }
+    .swatch-card .fill { height: 88px; border-radius: 4px; }
     .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 500; }
     .swatch-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .swatch-card code { font-size: 12px; }
@@ -135,7 +135,7 @@
     .dont { margin: 0; padding-left: 1.2em; color: var(--muted); }
     .dont li { margin: 8px 0; }
 
-    .frame { border: 1px solid var(--base-300); border-radius: 8px; overflow: hidden; background: var(--base-100); }
+    .frame { border: 1px solid var(--base-300); border-radius: 4px; overflow: hidden; background: var(--base-100); }
     .casca-intro { max-width: 1040px; margin: 0 auto; padding: 72px 32px 0; }
     #casca { padding-top: 0; }
     .casca-full { margin-top: 24px; }
@@ -153,12 +153,12 @@
     }
     .portal-top nav { display: flex; align-items: center; gap: 8px; }
     .portal-body { padding: 32px 20px; background: var(--base-200); }
-    .portal-body .card { max-width: 720px; margin: 0 auto; background: var(--base-100); border-radius: 8px; padding: 24px; }
+    .portal-body .card { max-width: 720px; margin: 0 auto; background: var(--base-100); border-radius: 4px; padding: 24px; }
 
     .stage { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 420px; }
     .side { background: var(--neutral); color: var(--neutral-content); padding: 20px 16px; font-size: 13px; width: 200px; }
     .side a.item {
-      display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px;
+      display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 4px;
       color: inherit; font-weight: 400; opacity: 0.75; text-decoration: none;
     }
     .side a.item.on { opacity: 1; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
@@ -190,10 +190,11 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; border: 0; border-radius: 8px; font: 500 14px Outfit, sans-serif;
+      padding: 8px 14px; border: 0; border-radius: 4px; font: 500 14px Outfit, sans-serif;
     }
+    .btn-n { background: var(--base-content); color: var(--base-100); }
+    .btn-outline { background: transparent; color: var(--base-content); box-shadow: inset 0 0 0 1px var(--base-content); }
     .btn-p { background: var(--primary); color: var(--primary-content); }
-    .btn-s { background: var(--secondary); color: var(--secondary-content); }
     .btn-ghost { background: transparent; color: var(--base-content); }
     .btn-icon {
       width: 36px; height: 36px; padding: 0;
@@ -226,13 +227,13 @@
     .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
     .live i { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); display: inline-block; }
 
-    .panel { background: var(--base-200); border: 1px solid var(--base-300); border-radius: 8px; padding: 28px; }
+    .panel { background: var(--base-200); border: 1px solid var(--base-300); border-radius: 4px; padding: 28px; }
     .fields { display: grid; gap: 20px; max-width: 480px; }
     .field label, .field .lbl { display: block; font-size: 13px; font-weight: 400; margin-bottom: 6px; }
     .field .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
     .field .err { margin: 6px 0 0; font-size: 12px; color: var(--error); }
     .control {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
+      width: 100%; padding: 10px 12px; border-radius: 4px;
       border: 1px solid var(--base-300); background: var(--base-100);
     }
     textarea.control { min-height: 96px; resize: vertical; }
@@ -262,7 +263,7 @@
     }
     .tabs button[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 
-    .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; font-size: 13px; }
+    .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 4px; font-size: 13px; }
     .banner .ico { margin-top: 1px; flex: none; }
     .banner-info { background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 55%, var(--base-300)); }
     .banner-info .ico { color: var(--info); }
@@ -479,14 +480,14 @@
 
   <section id="tipo">
     <h2>Tipo</h2>
-    <p class="section-lede">Outfit na interface, pesos menores por padrão. Cal Sans só na logo (já em path nos SVG). Não carregar Cal Sans na UI.</p>
+    <p class="section-lede">Outfit na interface. 16 px e peso 400 no corpo, na navegação e nos botões. 500 e 700 só quando o layout indicar. Cal Sans só na logo.</p>
     <div class="type-row">
       <p class="type-ui" style="font-weight:400">Outfit Regular — Endpoints, keys, schema</p>
-      <p class="type-meta">400 · texto, campos e navegação</p>
+      <p class="type-meta">400 · 16 px · corpo, campos, navegação e botões</p>
       <p class="type-ui" style="font-weight:500">Outfit Medium — Organizations</p>
-      <p class="type-meta">500 · títulos, links, botões e chips</p>
+      <p class="type-meta">500 · só quando o layout indicar ênfase</p>
       <p class="type-ui" style="font-weight:700">Outfit Bold — Publish</p>
-      <p class="type-meta">700 · só quando o layout indicar</p>
+      <p class="type-meta">700 · só quando o layout indicar destaque</p>
       <img class="logo-full logo-on-light" src="../public/brand/full-logo-light.svg" alt="conectar" style="margin-top:8px">
       <img class="logo-full logo-on-dark" src="../public/brand/full-logo-dark.svg" alt="conectar" style="margin-top:8px">
       <p class="type-meta">Cal Sans · só na logo</p>
@@ -518,7 +519,7 @@
             <p class="label" style="margin-bottom:8px">Organizations</p>
             <p class="lede">acme · owner</p>
             <div class="btn-row" style="margin-top:20px">
-              <button class="btn btn-s" type="button"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-add"/></svg> New organization</button>
+              <button class="btn btn-n" type="button"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-add"/></svg> New organization</button>
             </div>
           </div>
         </div>
@@ -545,7 +546,7 @@
               <span>Endpoints</span>
               <div class="top-actions">
                 <button class="btn btn-icon" type="button" aria-label="Notifications"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-bell"/></svg></button>
-                <button class="btn btn-s" type="button"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-add"/></svg> New</button>
+                <button class="btn btn-n" type="button"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-add"/></svg> New</button>
               </div>
             </div>
             <div class="inner">
@@ -610,7 +611,7 @@
 <div class="page">
   <section id="componentes">
     <h2>Componentes</h2>
-    <p class="section-lede">Controles reais. Ação na cor do tema (Accent no claro, Mustard no escuro). Ghost para Cancel. Foco e switch na mesma cor. Raio 8 px; chip e badge em pílula.</p>
+    <p class="section-lede">Controles reais. Ação preenchida em neutro (Ink no claro, Paper no escuro). Secundário em outline. Cromático só quando pedido. Ghost para Cancel. Foco e switch na cor do tema. Raio 4 px; chip e badge em pílula.</p>
 
     <form class="panel" action="#" method="post">
       <div class="fields">
@@ -707,12 +708,14 @@
         <p class="label">Ações</p>
         <div class="btn-row">
           <button class="btn btn-ghost" type="button">Cancel</button>
-          <button class="btn btn-p" type="submit">Save</button>
-          <button class="btn btn-s" type="button">Publish</button>
-          <button class="btn btn-p" type="button" disabled>Save</button>
+          <button class="btn btn-n" type="submit">Save</button>
+          <button class="btn btn-outline" type="button">Publish</button>
+          <button class="btn btn-n" type="button" disabled>Save</button>
+          <button class="btn btn-p" type="button">Save</button>
           <button class="btn btn-icon" type="button" aria-label="Search"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-search"/></svg></button>
           <button class="btn btn-icon" type="button" aria-label="Filter"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-filter"/></svg></button>
         </div>
+        <p class="cap">O preenchido neutro é o padrão. Outline no secundário. O cromático (Accent/Mustard) só entra quando o layout pedir.</p>
         <p class="cap">Links:
           <a class="link" href="#componentes">Open schema<svg class="ico-ext" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
           ·
