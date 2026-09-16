@@ -1,0 +1,49 @@
+class Tenancy::Host
+  RESERVED = %w[
+    www admin app api mail status support help docs static assets cdn pages raspberry dashboard
+  ].freeze
+
+  class << self
+    def apex
+      Rails.env.local? ? "conectar.localhost" : ENV.fetch("APP_HOST")
+    end
+
+    def kind(host)
+      classify(host).first
+    end
+
+    def slug(host)
+      classify(host).last
+    end
+
+    def tenant_slug(host)
+      type, label = classify(host)
+      type == :tenant ? label : nil
+    end
+
+    def www?(host)
+      hostname(host) == "www.#{apex}"
+    end
+
+    private
+    def hostname(host)
+      host.to_s.downcase.split(":").first
+    end
+
+    def classify(host)
+      name = hostname(host)
+      return [ :apex, nil ] if name == apex || name == "www.#{apex}"
+
+      suffix = ".#{apex}"
+      return [ :unknown, nil ] unless name.end_with?(suffix)
+
+      label = name.delete_suffix(suffix)
+      return [ :unknown, nil ] if label.blank? || label.include?(".")
+      return [ :admin, nil ] if label == "admin"
+      return [ :reserved, label ] if RESERVED.include?(label)
+      return [ :tenant, label ] if label.match?(/\A[a-z0-9]{3,32}\z/)
+
+      [ :unknown, nil ]
+    end
+  end
+end
