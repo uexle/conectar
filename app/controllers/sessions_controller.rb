@@ -7,7 +7,7 @@ class SessionsController < ApplicationController
   end
 
   def create
-    platform_user = PlatformUser.authenticate_by(session_params)
+    platform_user = Platform::User.authenticate_by(session_params)
     if platform_user
       start_new_session_for platform_user
       redirect_to after_authentication_url

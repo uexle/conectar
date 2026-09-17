@@ -4,11 +4,11 @@ class RegistrationsController < ApplicationController
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to signup_path, alert: t("registrations.create.rate_limited") }
 
   def new
-    @platform_user = PlatformUser.new
+    @platform_user = Platform::User.new
   end
 
   def create
-    @platform_user = PlatformUser.new(registration_params)
+    @platform_user = Platform::User.new(registration_params)
     if @platform_user.save
       start_new_session_for @platform_user
       redirect_to after_authentication_url

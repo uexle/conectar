@@ -8,7 +8,7 @@ class PasswordsController < ApplicationController
   end
 
   def create
-    platform_user = PlatformUser.find_by(email: params.expect(:email))
+    platform_user = Platform::User.find_by(email: params.expect(:email))
     PasswordsMailer.reset(platform_user).deliver_later if platform_user
 
     redirect_to new_password_path, notice: t(".sent")
@@ -28,7 +28,7 @@ class PasswordsController < ApplicationController
 
   private
   def set_platform_user_by_token
-    @platform_user = PlatformUser.find_by_password_reset_token!(params[:token])
+    @platform_user = Platform::User.find_by_password_reset_token!(params[:token])
   rescue ActiveSupport::MessageVerifier::InvalidSignature
     redirect_to new_password_path, alert: t("passwords.edit.invalid")
   end

@@ -1,0 +1,26 @@
+class Platform::User < ApplicationRecord
+  include Authenticatable
+  include Authorization::Authorizable
+
+  has_many :sessions, class_name: "Platform::Session", foreign_key: :platform_user_id,
+           dependent: :destroy, inverse_of: :platform_user
+  has_many :memberships, foreign_key: :platform_user_id, dependent: :destroy, inverse_of: :platform_user
+  has_many :groups, through: :memberships
+
+  attr_accessor :skip_default_group
+
+  after_create :assign_default_group, unless: :skip_default_group
+
+  validates :first_name, :last_name, :email, presence: true
+  validates :email, uniqueness: true
+  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
+
+  def admin?
+    groups.merge(Platform::Group.restricted).exists?
+  end
+
+  private
+  def assign_default_group
+    memberships.create!(group: Platform::Group.default)
+  end
+end

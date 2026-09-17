@@ -3,7 +3,7 @@ module Authentication
 
   included do
     before_action :require_authentication
-    helper_method :authenticated?, :current_platform_user
+    helper_method :authenticated?
   end
 
   class_methods do
@@ -13,10 +13,6 @@ module Authentication
   end
 
   private
-  def current_platform_user
-    Current.platform_user
-  end
-
   def authenticated?
     resume_session
   end
@@ -31,23 +27,23 @@ module Authentication
 
   def find_session_by_cookie
     token = cookies.signed[:session_token]
-    Session.find_signed(token) if token.present?
+    session_class.find_signed(token) if token.present?
   end
 
   def request_authentication
     session[:return_to_after_authenticating] = request.url
-    redirect_to login_path
+    redirect_to unauthenticated_url
   end
 
   def after_authentication_url
-    session.delete(:return_to_after_authenticating) || dashboard_url
+    session.delete(:return_to_after_authenticating) || authenticated_root_url
   end
 
-  def start_new_session_for(platform_user)
-    platform_user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
-      Current.session = session
+  def start_new_session_for(user)
+    user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |auth_session|
+      Current.session = auth_session
       cookies.signed.permanent[:session_token] = {
-        value: session.signed_id,
+        value: auth_session.signed_id,
         httponly: true,
         same_site: :lax,
         secure: Rails.env.production?
@@ -58,5 +54,17 @@ module Authentication
   def terminate_session
     Current.session.destroy
     cookies.delete(:session_token)
+  end
+
+  def session_class
+    raise NotImplementedError, "#{self.class} must define #session_class"
+  end
+
+  def unauthenticated_url
+    raise NotImplementedError, "#{self.class} must define #unauthenticated_url"
+  end
+
+  def authenticated_root_url
+    raise NotImplementedError, "#{self.class} must define #authenticated_root_url"
   end
 end

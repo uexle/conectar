@@ -10,7 +10,61 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_16_023855) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_17_020000) do
+  create_table "platform_group_roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "group_id", null: false
+    t.integer "role_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id", "role_id"], name: "index_platform_group_roles_on_group_id_and_role_id", unique: true
+    t.index ["group_id"], name: "index_platform_group_roles_on_group_id"
+    t.index ["role_id"], name: "index_platform_group_roles_on_role_id"
+  end
+
+  create_table "platform_groups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "identifier", null: false
+    t.boolean "restricted", default: false, null: false
+    t.datetime "updated_at", null: false
+    t.index ["identifier"], name: "index_platform_groups_on_identifier", unique: true
+  end
+
+  create_table "platform_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "group_id", null: false
+    t.integer "platform_user_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id"], name: "index_platform_memberships_on_group_id"
+    t.index ["platform_user_id", "group_id"], name: "index_platform_memberships_on_platform_user_id_and_group_id", unique: true
+    t.index ["platform_user_id"], name: "index_platform_memberships_on_platform_user_id"
+  end
+
+  create_table "platform_permissions", force: :cascade do |t|
+    t.string "action", null: false
+    t.datetime "created_at", null: false
+    t.string "resource", null: false
+    t.integer "role_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["role_id", "resource", "action"], name: "index_platform_permissions_on_role_id_and_resource_and_action", unique: true
+    t.index ["role_id"], name: "index_platform_permissions_on_role_id"
+  end
+
+  create_table "platform_roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "identifier", null: false
+    t.datetime "updated_at", null: false
+    t.index ["identifier"], name: "index_platform_roles_on_identifier", unique: true
+  end
+
+  create_table "platform_sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "ip_address"
+    t.integer "platform_user_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.index ["platform_user_id"], name: "index_platform_sessions_on_platform_user_id"
+  end
+
   create_table "platform_users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email", null: false
@@ -22,14 +76,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_16_023855) do
     t.index ["email"], name: "index_platform_users_on_email", unique: true
   end
 
-  create_table "sessions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "ip_address"
-    t.integer "platform_user_id", null: false
-    t.datetime "updated_at", null: false
-    t.string "user_agent"
-    t.index ["platform_user_id"], name: "index_sessions_on_platform_user_id"
-  end
-
-  add_foreign_key "sessions", "platform_users"
+  add_foreign_key "platform_group_roles", "platform_groups", column: "group_id"
+  add_foreign_key "platform_group_roles", "platform_roles", column: "role_id"
+  add_foreign_key "platform_memberships", "platform_groups", column: "group_id"
+  add_foreign_key "platform_memberships", "platform_users"
+  add_foreign_key "platform_permissions", "platform_roles", column: "role_id"
+  add_foreign_key "platform_sessions", "platform_users"
 end

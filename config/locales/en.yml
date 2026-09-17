@@ -90,9 +90,15 @@ en:
       link: this password reset page
   activerecord:
     attributes:
-      platform_user:
+      platform/user:
         first_name: First name
         last_name: Last name
         email: Email
         password: Password
         password_confirmation: Password confirmation
+    errors:
+      models:
+        platform/membership:
+          attributes:
+            group:
+              restricted: is restricted to administrators

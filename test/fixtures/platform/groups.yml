@@ -1,0 +1,7 @@
+users:
+  identifier: users
+  restricted: false
+
+admins:
+  identifier: admins
+  restricted: true
