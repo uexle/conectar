@@ -13,7 +13,6 @@ class ApplicationController < ActionController::Base
   def redirect_www_host
     return unless Tenancy::Host.www?(request.host)
 
-    redirect_to "#{request.protocol}#{Tenancy::Host.apex}#{request.fullpath}",
-                allow_other_host: true, status: :moved_permanently
+    redirect_to({ host: Tenancy::Host.apex }, allow_other_host: true, status: :moved_permanently)
   end
 end
