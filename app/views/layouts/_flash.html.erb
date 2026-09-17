@@ -1,0 +1,8 @@
+<% notices = Array(flash[:notice]).flatten.compact_blank %>
+<% alerts = Array(flash[:alert]).flatten.compact_blank %>
+<% if notices.any? || alerts.any? %>
+  <div class="toast toast-top toast-center z-50">
+    <%= render partial: "layouts/toast", collection: notices, as: :message, locals: { kind: :notice } %>
+    <%= render partial: "layouts/toast", collection: alerts, as: :message, locals: { kind: :alert } %>
+  </div>
+<% end %>

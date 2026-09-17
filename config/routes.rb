@@ -6,8 +6,21 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   constraints Tenancy::HostConstraint.new(:apex) do
-    resource :session
-    resources :passwords, param: :token
+    get "login" => "sessions#new", as: :login
+    post "login" => "sessions#create"
+    delete "logout" => "sessions#destroy", as: :logout
+
+    get "signup" => "registrations#new", as: :signup
+    post "signup" => "registrations#create"
+
+    get "password" => "passwords#new", as: :new_password
+    post "password" => "passwords#create", as: :password
+    get "password/:token/edit" => "passwords#edit", as: :edit_password
+    patch "password/:token" => "passwords#update", as: :update_password
+    put "password/:token" => "passwords#update"
+
+    get "dashboard" => "dashboards#show", as: :dashboard
+
     root "home#show"
   end
 

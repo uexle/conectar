@@ -1,13 +1,17 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
-  home:
-    navbar:
+  layouts:
+    portal_navbar:
       product: Produto
       pricing: Preços
       documentation: Documentação
       download: Download
       login: Entrar
+      dashboard: Dashboard
       menu: Menu
+    toast:
+      close: Fechar
+  home:
     show:
       headline: Modele seus dados, publique a API
       lede: A conectar dá a cada organização um banco próprio e transforma os modelos que você publica em uma API REST.
@@ -17,3 +21,85 @@ pt-BR:
       api:
         title: API gerada
         body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
+  dashboards:
+    show:
+      title: Dashboard
+  sessions:
+    new:
+      title: Entrar
+      lede: Os seus dados em um banco que é só seu.
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      password: Senha
+      password_placeholder: Digite sua senha
+      submit: Entrar
+      or: ou
+      signup: Criar conta
+      forgot_prompt: Esqueceu a senha?
+      forgot_action: Redefinir
+    create:
+      invalid: Tente outro e-mail ou senha.
+      rate_limited: Tente de novo mais tarde.
+  registrations:
+    new:
+      title: Crie sua conta
+      lede: Construa a sua API de um jeito fácil.
+      first_name: Nome
+      first_name_placeholder: Digite seu nome
+      last_name: Sobrenome
+      last_name_placeholder: Digite seu sobrenome
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      password: Senha
+      password_placeholder: Escolha uma senha
+      password_confirmation: Confirmar senha
+      password_confirmation_placeholder: Repita a senha
+      submit: Criar conta
+      login_prompt: Já possui uma conta?
+      login_action: Entrar
+    create:
+      rate_limited: Tente de novo mais tarde.
+  passwords:
+    new:
+      title: Redefina sua senha
+      lede: Volte a modelar os seus dados com agilidade.
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      submit: Enviar instruções
+      login_prompt: Já possui uma conta?
+      login_action: Entrar
+    create:
+      sent: Instruções de redefinição enviadas (se existir uma conta com esse e-mail).
+      rate_limited: Tente de novo mais tarde.
+    edit:
+      title: Escolha uma nova senha
+      lede: O banco continua seu.
+      password: Nova senha
+      password_placeholder: Digite a nova senha
+      password_confirmation: Repetir nova senha
+      password_confirmation_placeholder: Repita a nova senha
+      submit: Salvar
+      invalid: O link de redefinição é inválido ou expirou.
+    update:
+      reset: A senha foi redefinida.
+  passwords_mailer:
+    reset:
+      subject: Redefinir sua senha
+      body: Você pode redefinir sua senha nos próximos 15 minutos em
+      link: esta página de redefinição de senha
+  activerecord:
+    attributes:
+      platform_user:
+        first_name: Nome
+        last_name: Sobrenome
+        email: E-mail
+        password: Senha
+        password_confirmation: Confirmação de senha
+    errors:
+      models:
+        platform_user:
+          attributes:
+            email:
+              taken: já está em uso
+            password_confirmation:
+              confirmation: não coincide

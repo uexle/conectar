@@ -1,0 +1,13 @@
+<% notice = kind == :notice %>
+<div
+  class="alert alert-soft flex! w-sm max-w-[calc(100vw-2rem)] items-center <%= notice ? "alert-success" : "alert-error" %>"
+  data-controller="toast"
+  data-flash="<%= notice ? "notice" : "alert" %>"
+  data-action="mouseenter->toast#pause mouseleave->toast#resume"
+  role="<%= notice ? "status" : "alert" %>"
+>
+  <span class="min-w-0 flex-1"><%= message %></span>
+  <button type="button" class="btn btn-ghost btn-square btn-xs shrink-0 text-inherit!" data-action="toast#dismiss" aria-label="<%= t("layouts.toast.close") %>">
+    <%= icon "x", class: "size-4" %>
+  </button>
+</div>

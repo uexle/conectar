@@ -87,3 +87,15 @@
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Quieter than daisyUI's 2px / 2px content ring. Theme color, 1px, no offset. */
+.input:focus,
+.input:focus-within,
+.select:focus,
+.select:focus-within,
+.textarea:focus,
+.textarea:focus-within {
+  outline-width: 1px;
+  outline-offset: 0;
+  outline-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
