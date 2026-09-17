@@ -6,7 +6,8 @@ Fonte: [engineering.md](../engineering.md). Núcleo `Authorization` (código). D
 flowchart LR
   U["User"] --> M["memberships"]
   M --> G["Group"]
-  G --> R["Role"]
+  G --> GR["group_roles"]
+  GR --> R["Role"]
   R --> P["Permission — só allow"]
 ```
 
@@ -14,14 +15,14 @@ flowchart LR
 flowchart TB
   Authz["Authorization::Checker"]
   subgraph platform ["Plano de controle — Platform"]
-    PU["PlatformUser"]
-    G1["users — sem admin"]
-    G2["admins — staff"]
+    PU["Platform::User"]
+    G1["users — grupo padrão"]
+    G2["admins — restrito"]
     PU --> G1
     PU --> G2
   end
-  subgraph tenant ["Tenant — Access"]
-    TU["TenantUser"]
+  subgraph tenant ["Tenant — Organizations"]
+    TU["Organizations::User"]
     O["owners: manage * all + api"]
     N["members: entrar"]
     Perm["projeto × recurso × ação × own|all"]
@@ -34,4 +35,4 @@ flowchart TB
   tenant --> Authz
 ```
 
-Sem tabela polimórfica entre os SQLite. `read` = listar + ver. `all` = ver tudo em modelo com dono.
+Membership é usuário ↔ grupo. Grupos e papéis são N:N. Sem tabela polimórfica entre os SQLite. O `Checker` não carrega catálogo: compara a string do recurso. Catálogo do portal = `Platform::Permission::RESOURCES`; na org, identifiers publicados. `read` = listar + ver. `all` = ver tudo em modelo com dono. Grupo restrito: só admin (ou seed).

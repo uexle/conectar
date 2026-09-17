@@ -16,9 +16,9 @@ Uma classe ou módulo por arquivo. Nome CamelCase. Comentário só no “porquê
 
 | Em vez de | Aqui |
 | --- | --- |
-| Devise | gerador `authentication` **duas vezes** (ou concern + duas tabelas): `PlatformUser` e `TenantUser` |
+| Devise | `Authenticatable` + `Authentication` (concerns) × duas tabelas: `Platform::User` e `Organizations::User` |
 | `User` / `Current.user` único | duas identidades, dois schemas, cookie **host-only** |
-| Pundit / CanCanCan | `Authorization` (grafo + `Checker`) + catálogo em `Platform` / `Access` |
+| Pundit / CanCanCan | `Authorization::Checker` + catálogo no `Permission` de cada persistência |
 | jbuilder | `render json:` + erro comum |
 | Sidekiq / Redis | Solid Queue / Cache / Cable (Queue in-Puma) |
 | RSpec / FactoryBot | Minitest + fixtures |
@@ -55,11 +55,11 @@ def publish
 end
 
 # BAD
-if user = TenantUser.find_by(email: email)
+if user = Organizations::User.find_by(email: email)
 end
 
 # GOOD
-user = TenantUser.find_by(email: email)
+user = Organizations::User.find_by(email: email)
 return unless user
 ```
 
@@ -206,7 +206,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: `allow_unauthenticated_access` por ação pública da **aquela** superfície.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` hoje; `Organizations::Authentication` no CP4). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
 `Current` é por superfície: sessão do portal **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
@@ -218,30 +218,25 @@ Auth do gerador Rails: `allow_unauthenticated_access` por ação pública da **a
 
 ## Models
 
-Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/`; específico do model em `app/models/<model>/` (`User::Authentication`). Includes em ordem alfabética. Um concern, uma responsabilidade.
+Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
 
 Corpo do model: includes → associações → callbacks → scopes → `delegate` → validações → métodos públicos → private.
 
 ```ruby
-class TenantUser < ApplicationRecord
-  include Authenticatable
+class Platform::User < ApplicationRecord
+  has_secure_password
+  generates_token_for :password_reset, expires_in: 15.minutes
 
-  has_many :memberships, dependent: :destroy
+  has_many :memberships, foreign_key: :platform_user_id, dependent: :destroy, inverse_of: :platform_user
   has_many :groups, through: :memberships
+
+  attr_accessor :skip_default_group
+
+  after_create :assign_default_group, unless: :skip_default_group
 
   normalizes :email, with: -> { _1.strip.downcase }
 
   validates :email, presence: true, uniqueness: true
-end
-
-# app/models/tenant_user/authenticatable.rb
-module TenantUser::Authenticatable
-  extend ActiveSupport::Concern
-
-  included do
-    has_secure_password
-    generates_token_for :password_reset, expires_in: 15.minutes
-  end
 end
 ```
 
@@ -277,10 +272,10 @@ enum :status, { draft: 0, published: 1 }, prefix: true
 
 ```ruby
 class Post < ApplicationRecord
-  belongs_to :author, class_name: "TenantUser", inverse_of: :posts
+  belongs_to :author, class_name: "Organizations::User", inverse_of: :posts
 end
 
-class TenantUser < ApplicationRecord
+class Organizations::User < ApplicationRecord
   has_many :posts, inverse_of: :author, dependent: :destroy
 end
 ```
@@ -564,19 +559,21 @@ cookies.signed.permanent[:session_token] = {
 ```
 app/
   controllers/concerns/
-  models/concerns/           # transversal
-  models/<model>/            # Model::Authenticatable
-  javascript/controllers/    # Stimulus
+    authentication.rb          # cookie; sobrepor session_class / URLs
+    platform/authentication.rb # overlay do apex
+  models/concerns/             # Authenticatable
+  models/authorization/        # Checker, Graph, Authorizable
+  models/<model>/              # concern específico do model
+  javascript/controllers/      # Stimulus
   jobs/
   mailers/ helpers/ views/
 config/
-  initializers/              # um assunto por arquivo; sem initializer “deus” (>50 linhas)
-  deploy.yml                 # Kamal — ver infra.md
+  initializers/                # um assunto por arquivo; sem initializer “deus” (>50 linhas)
+  deploy.yml                   # Kamal — ver infra.md
   recurring.yml
 test/controllers/ models/ system/ fixtures/
 ```
-
-Núcleo e addons (`Web`, `Authorization`, `Platform`, `Access`, …): [engineering.md](./engineering.md). `ActiveRecord` no módulo dono da tabela. `Platform::Group` e `Access::Group` incluem o grafo; classes **não** cruzam conexão. Um módulo não lê tabela do outro; passa por caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
+Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [engineering.md](./engineering.md). `ActiveRecord` no módulo dono da tabela. Sem classe com o nome do módulo (`app/models/platform.rb` só o `table_name_prefix`; `app/models/platform/user.rb` é `Platform::User`). Autenticação: módulo `Authentication` (algoritmo) + overlay `Platform::Authentication`. Autorização: `Graph` / `Checker` / `Authorizable`; overlay em `applies?`. Catálogo de recursos no `Permission` da persistência, não no módulo `Platform` nem em `Authorization`. Classes **não** cruzam conexão. Um módulo não lê tabela do outro; passa por caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
 
 Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
 
@@ -585,7 +582,7 @@ Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<conc
 Minitest. Fixtures. `parallelize` já está no `test_helper`. Sem cobertura percentual. Sem VCR até existir HTTP de saída (não há no v1).
 
 ```yaml
-# test/fixtures/tenant_users.yml
+# test/fixtures/platform/users.yml
 alice:
   email: alice@example.com
   password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
@@ -627,7 +624,7 @@ class ProjectsTest < ApplicationSystemTestCase
 end
 ```
 
-Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`/`dashboard`, JWT/Basic, segundo ambiente no mesmo PlatformUser, job vazando tenant). Lista em [engineering.md](./engineering.md).
+Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`/`dashboard`, JWT/Basic, segundo ambiente no mesmo Platform::User, job vazando tenant). Lista em [engineering.md](./engineering.md).
 
 Não testar o Rails (callback dispara, validação roda, rota existe). Não testar getter trivial. Não testar private, SQL específico, nem variável de instância.
 

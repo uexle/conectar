@@ -12,10 +12,10 @@ CRUD de API ainda é trabalho repetitivo. Geradores estáticos exigem novo ciclo
 
 Dois caminhos de acesso:
 
-1. **Novo cliente** — landing em `app.com` → cadastro (PlatformUser: nome, sobrenome, e-mail, senha) → dashboard no mesmo host → escolhe o plano livre → cria **o** ambiente (nome + slug) → a plataforma provisiona o SQLite e um TenantUser *owner* clonando os dados básicos do portal → o dashboard oferece o link para `{slug}.app.com` (nova aba).
-2. **Tenant já existente** — login direto em `{slug}.app.com` (TenantUser). Colegas convidados ou criados no tenant não passam pelo portal.
+1. **Novo cliente** — landing em `app.com` → cadastro (Platform::User: nome, sobrenome, e-mail, senha) → dashboard no mesmo host → escolhe o plano livre → cria **o** ambiente (nome + slug) → a plataforma provisiona o SQLite e um Organizations::User *owner* clonando os dados básicos do portal → o dashboard oferece o link para `{slug}.app.com` (nova aba).
+2. **Tenant já existente** — login direto em `{slug}.app.com` (Organizations::User). Colegas convidados ou criados no tenant não passam pelo portal.
 
-No ambiente do tenant o usuário define projetos, entidades/atributos/relações, publica o modelo e imediatamente lista/cria/edita/exclui registros na UI (`en` e `pt-BR`) e na API REST (JWT e/ou HTTP Basic, credenciais do TenantUser), restringe ações via usuários, grupos e papéis (permissão aditiva, negada por padrão) e anexa arquivos quando o modelo tiver esse atributo.
+No ambiente do tenant o usuário define projetos, entidades/atributos/relações, publica o modelo e imediatamente lista/cria/edita/exclui registros na UI (`en` e `pt-BR`) e na API REST (JWT e/ou HTTP Basic, credenciais do Organizations::User), restringe ações via usuários, grupos e papéis (permissão aditiva, negada por padrão) e anexa arquivos quando o modelo tiver esse atributo.
 
 Não há webhooks: o cliente consome a API. O portal não é o produto: é landing, cadastro, dashboard da conta/ambiente e, depois, planos/pagamentos. Staff opera em `admin.app.com` (só pela URL). Usuários do portal **não** são os usuários do tenant.
 
@@ -43,11 +43,11 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Portal | Superfície em `app.com`: landing, páginas estáticas, cadastro/login e **dashboard** autenticado. |
 | Dashboard | Área autenticada do portal **no apex** (`/dashboard`). Conta, plano, o ambiente. Não é host. Não é tenant. |
 | Admin da plataforma | Superfície em `admin.app.com` (slug **reservado**). Staff: orgs, metadados, planos (gancho). Sem link a partir do portal. |
-| PlatformUser | Identidade do portal (e do staff). Vive no plano de controle. **Não** é o usuário de `{slug}.app.com`. |
-| TenantUser | Identidade do produto. Vive no SQLite daquele tenant. Sessão, grupos e papéis só existem ali. |
-| Organização / tenant | Cliente comercial. Slug no host. **Um arquivo SQLite.** Tem N projetos. v1: **um** por PlatformUser. |
+| Platform::User | Identidade do portal (e do staff). Módulo `Platform`. Vive no plano de controle. **Não** é o usuário de `{slug}.app.com`. |
+| Organizations::User | Identidade do produto (CP4). Módulo `Organizations` (uma org). Vive no SQLite daquele tenant. Sessão, grupos e papéis só existem ali. |
+| Organização / tenant | Cliente comercial. Slug no host. **Um arquivo SQLite.** Tem N projetos. v1: **um** por `Platform::User`. |
 | Slug | Identifier do host: único na plataforma, só `[a-z0-9]`, 3–32 caracteres. Não pode ser reservado. |
-| Plano de controle | SQLite **untenanted**, schema **diferente** do tenant. Não é “tenant A”. PlatformUsers, registry/metadados das orgs, grupos de staff, lugar futuro de planos. Não guarda projetos, catálogo, registros nem TenantUsers. |
+| Plano de controle | SQLite **untenanted**, schema **diferente** do tenant. Não é “tenant A”. `Platform::User`, registry/metadados das orgs, grupos de staff, lugar futuro de planos. Não guarda projetos, catálogo, registros nem `Organizations::User`. |
 | Catálogo de modelos | Metadados no SQLite do tenant, por projeto. |
 | Projeto | Espaço de modelagem dentro do tenant. Identificado por `identifier` (string). Não tem banco próprio. |
 | Identifier | String pública na URL (projeto, modelo). Não é o id numérico. |
@@ -56,16 +56,16 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Relação | Vínculo entre modelos do mesmo projeto. Configurada no modelo que **guarda a FK**. v1: N:1 e 1:1 (FK única). 1:N só como inverso na leitura. N:N: gancho (modelo auxiliar). |
 | Modelo auxiliar | Gancho N:N: modelo gerado para a tabela de junção, listado à parte, flag de relação. Não entra no v1. |
 | Registro | Linha da tabela de um modelo publicado. |
-| Modelo com dono | Flag no modelo: cada registro ganha TenantUser dono na criação. Sem permissão de escopo `all`, a pessoa só vê/lista/relaciona os **seus**. |
+| Modelo com dono | Flag no modelo: cada registro ganha `Organizations::User` dono na criação. Sem permissão de escopo `all`, a pessoa só vê/lista/relaciona os **seus**. |
 | Publicar | Materializa/atualiza a tabela e passa a expor UI e API. Só mudanças não destrutivas no v1. |
 | Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `access`, `api`. |
 | Grupo `owners` / papel `owner` | Seed do tenant: acesso total naquele ambiente (`manage` em `*` em todos os projetos, escopo `all`). O comprador entra nesse grupo. |
 | Grupo `members` | Seed do tenant: papel mínimo para entrar e usar o tenant depois de convite/criação. |
-| Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome e `password_digest` do PlatformUser para um TenantUser novo. Depois as senhas **divergem**. |
-| Authorization | Núcleo: grafo grupo/papel/allow + `Checker`. Sem tabela própria. `Platform` e `Access` instanciam em SQLite distintos. |
-| API gerada | `{slug}.app.com/api/projects/:project_identifier/:model_identifier`. TenantUser via JWT e/ou Basic (esquemas **do tenant**). |
+| Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome e `password_digest` do `Platform::User` para um `Organizations::User` novo. Depois as senhas **divergem**. |
+| Authorization | Namespace: `Checker`, `Graph`, `Authorizable`. Sem classe, sem catálogo de recursos, sem tabela. Overlay: `applies?`. Persistências em `Platform` e `Organizations`. |
+| API gerada | `{slug}.app.com/api/projects/:project_identifier/:model_identifier`. `Organizations::User` via JWT e/ou Basic (esquemas **do tenant**). |
 
-No produto, “tenant” e “organização” são o mesmo cliente. No código da gem, `current_tenant` é a organização. PlatformUser e TenantUser **nunca** compartilham tabela nem sessão.
+No produto, “tenant” e “organização” são o mesmo cliente. No código da gem, `current_tenant` é a organização. `Platform::User` e `Organizations::User` **nunca** compartilham tabela nem sessão.
 
 Apex e `admin` **não** são tenants da gem. Só `{slug}` ativa o middleware tenanted. Cada arquivo SQLite de cliente comporta-se como um mundo único.
 
@@ -75,11 +75,11 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 
 - Cobrança, planos pagos, trial, gateway **externo**, páginas de pricing (**gancho:** `plan` e status na org; domínio `Billing`; dashboard vira compra)
 - Host `dashboard.app.com` (**gancho:** slug reservado `dashboard`; cookie host-only impede reutilizar a sessão do apex)
-- Vários ambientes por PlatformUser (v1 é 1:1)
+- Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - Identidade única portal ↔ tenant (SSO entre `app.com` e `{slug}.app.com`)
 - SSO, OAuth, SAML, 2FA (**gancho:** emissão de Session **por superfície**)
-- Convite de PlatformUser como “membro da org” para usar o produto
+- Convite de Platform::User como “membro da org” para usar o produto
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
 - UI completa de grupos/papéis no plano de controle (v1: seed `users` / `admins`)
 - Telefone, notificações, preferência de tema por conta (tema = `prefers-color-scheme`, [style.md](./style.md))
@@ -110,8 +110,8 @@ Um monolito, **três hosts**, **dois bancos de identidade**. O “dashboard” �
       └──────── plano de ──────────┘                      │
                 controle                                  │
                 untenanted                                ▼
-                PlatformUser                       SQLite do tenant
-                orgs / metadados / plano           TenantUser, projetos,
+                Platform::User                       SQLite do tenant
+                orgs / metadados / plano           Organizations::User, projetos,
                 grupos users/admins                catálogo, registros
 ```
 
@@ -132,23 +132,23 @@ Slug: único, `[a-z0-9]`, 3–32 caracteres. Nome de exibição pode coincidir o
 | Pessoa | Onde existe | Para que serve |
 | --- | --- | --- |
 | Visitante | — | Vê a landing em `app.com` |
-| Dono no portal | `PlatformUser` no grupo `users` | Cadastro, dashboard, **um** ambiente, billing futuro |
-| Staff | `PlatformUser` no grupo `admins` | `admin.app.com` (URL direta) |
-| Owner do produto | `TenantUser` no grupo `owners` | Usa `{slug}.app.com` com acesso total |
-| Colega | só `TenantUser` (convite ou criação) | Nunca aparece em `app.com` |
+| Dono no portal | `Platform::User` no grupo `users` | Cadastro, dashboard, **um** ambiente, billing futuro |
+| Staff | `Platform::User` no grupo `admins` | `admin.app.com` (URL direta) |
+| Owner do produto | `Organizations::User` no grupo `owners` | Usa `{slug}.app.com` com acesso total |
+| Colega | só `Organizations::User` (convite ou criação) | Nunca aparece em `app.com` |
 
-O mesmo e-mail pode existir como PlatformUser **e** como TenantUser naquela org. São linhas independentes. Unicidade de e-mail é **por banco**, não global.
+O mesmo e-mail pode existir como `Platform::User` **e** como `Organizations::User` naquela org. São linhas independentes. Unicidade de e-mail é **por banco**, não global.
 
-Cookie de sessão **host-only** (sem `Domain=.app.com`). Sessão do portal é inválida no tenant e entre slugs. CSRF e reset de senha usam o host da superfície. Por isso login/cadastro do PlatformUser ficam no apex, junto do dashboard — um host `dashboard.app.com` no v1 quebraria a sessão.
+Cookie de sessão **host-only** (sem `Domain=.app.com`). Sessão do portal é inválida no tenant e entre slugs. CSRF e reset de senha usam o host da superfície. Por isso login/cadastro do Platform::User ficam no apex, junto do dashboard — um host `dashboard.app.com` no v1 quebraria a sessão.
 
-v1: um PlatformUser tem **no máximo uma** organização (`created_by_platform_user_id` único). Cadastro **não** cria o tenant. Quem já tem org não cria outra.
+v1: um Platform::User tem **no máximo uma** organização (`created_by_platform_user_id` único). Cadastro **não** cria o tenant. Quem já tem org não cria outra.
 
 ### Jornada do portal
 
 Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams/provisionamento.md](./diagrams/provisionamento.md).
 
 1. Landing apresenta o produto. CTA único para o dashboard: se houver sessão no apex, `/dashboard`; senão `/login` (atalho para cadastro).
-2. Cadastro público: **nome, sobrenome, e-mail, senha**. Cria PlatformUser no grupo `users`. Não pede slug. E-mail já existente: recusa.
+2. Cadastro público: **nome, sobrenome, e-mail, senha**. Cria Platform::User no grupo `users`. Não pede slug. E-mail já existente: recusa.
 3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`). Telefone, notificações e tema por conta: fora. Tema da UI: sistema ([style.md](./style.md)).
 4. Plano: v1 só o **livre** (limites abaixo). Pago = página de pricing **depois** + gateway externo. Não implementar checkout.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
@@ -160,7 +160,7 @@ Limites do plano livre (invariante v1; `Billing` só troca os números depois):
 | --- | --- |
 | Projetos | 5 |
 | Modelos publicados (soma dos projetos) | 30 |
-| TenantUsers | 15 |
+| Organizations::User | 15 |
 | Arquivo | 5 MB; `image/png`, `image/jpeg`, `image/webp`, `application/pdf` |
 
 Gancho de ciclo de vida comercial (não implementar): livre → pago; pago → livre só dentro dos tetos; assinatura cancelada fora dos tetos → org `blocked`; depois de um prazo → `discarded` (marcada como excluída, sem apagar o SQLite de imediato).
@@ -169,14 +169,14 @@ Gancho de ciclo de vida comercial (não implementar): livre → pago; pago → l
 
 Uma unidade de trabalho **depois** do cadastro. Se falhar no meio, não deixar org “meia” sem SQLite ou sem owner. Status no plano de controle permite retry.
 
-1. Recusa se o PlatformUser já tem org.
+1. Recusa se o Platform::User já tem org.
 2. Cria o registro da organização (slug, nome, `created_by_platform_user_id`, `plan=free`, `status=pending`).
 3. `create_tenant`: arquivo SQLite + schema interno do tenant (diferente do schema do plano de controle).
 4. Semeia grupo `owners` + papel `owner` (`manage` em `*`, todos os projetos, escopo `all`) e grupo `members` + papel mínimo (entrar no tenant).
-5. Cria TenantUser com e-mail, nome, sobrenome e **cópia do `password_digest` naquele instante**; coloca-o em `owners`.
+5. Cria Organizations::User com e-mail, nome, sobrenome e **cópia do `password_digest` naquele instante**; coloca-o em `owners`.
 6. `status=ready`. Resposta: URL `{slug}.app.com`. **Não** reutilizar o cookie do portal.
 
-Não há FK TenantUser → PlatformUser. Não sincronizar depois. O vínculo “este PlatformUser criou esta org” é metadado, não login no tenant.
+Não há FK Organizations::User → Platform::User. Não sincronizar depois. O vínculo “este Platform::User criou esta org” é metadado, não login no tenant.
 
 Falha: `status=failed`, retry do job. Sem org no registry sem arquivo (ou o status deixa isso explícito).
 
@@ -194,7 +194,7 @@ Falha: `status=failed`, retry do job. Sem org no registry sem arquivo (ou o stat
 - **v1: uma conta de portal, um tenant.** Trocar senha no portal não abre o tenant com a senha nova.
 - **Um Authorization, duas persistências.** Sem tabela polimórfica entre bancos. Staff = seed `users`/`admins`. RBAC de produto mora no tenant.
 - **Billing fica fora do tenant.** Plano e (futuro) pagamento no plano de controle, chaveados pela organização. Gateway é serviço externo.
-- **Backup é assimétrico.** Restore do tenant devolve TenantUsers. Restore do plano de controle devolve PlatformUsers e o registry, não os arquivos dos clientes.
+- **Backup é assimétrico.** Restore do tenant devolve Organizations::User. Restore do plano de controle devolve Platform::User e o registry, não os arquivos dos clientes.
 - **Wildcard DNS não basta.** A app precisa da lista de reservas antes de `create_tenant`.
 
 ### Dev
@@ -211,31 +211,38 @@ Apex de desenvolvimento: **`conectar.localhost`**. HTTP, porta 3000. Sem TLS, se
 
 ## Módulos
 
-Monolito modular no Zeitwerk: pasta + fachada. Sem Packwerk, sem engines no v1. Tela não é módulo (`Dashboard`, `Admin`, `Modeling` não existem). Um módulo não lê tabela do outro; passa por caso de uso.
+Monolito modular no Zeitwerk: pasta do módulo + `table_name_prefix`. Sem classe com o nome do módulo (`Platform` é só módulo). Sem Packwerk, sem engines no v1. Tela não é módulo (`Dashboard`, `Admin`, `Modeling` não existem). Um módulo não lê tabela do outro; passa por caso de uso.
 
 Núcleo (existe antes dos addons):
 
 ```
 Web              hosts, layouts, Current (um user por superfície). Sem regra de negócio.
-Identidade       gerador de sessão ×2 — PlatformUser e TenantUser. Não é um módulo Identity.
-Authorization    grafo + Checker. Sem tabela própria; sem polimorfismo entre bancos.
+Identidade       não é um módulo de persistência. Portal: `Platform::User` / `Platform::Session`.
+                 Org (CP4): `Organizations::User` / `Organizations::Session`.
+                 Cookie: concern `Authentication` + overlay `Platform::Authentication`
+                 (depois `Organizations::Authentication`). Model: `Authenticatable`.
+Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
+                 sem catálogo, sem tabela. Overlay no Checker: `applies?`.
 Tenancy          gem, slugs reservados, current_tenant só no slug.
 ```
 
 Addons do plano de controle (untenanted):
 
 ```
-Platform         conta do apex, seed users/admins, mailers. Usa Authorization.
-Organizations    registry, slug, plan=free, status, tetos, provisionamento
-                 (create_tenant + Access::Seed + clone). Sem FK para PlatformUser.
+Platform         módulo Rails (`table_name_prefix`). Sem classe Platform e sem catálogo
+                 no módulo. Conta do apex, Session, grupos/papéis, seed. Usa Authorization.
+Organizations    uma org. Registry, slug, plan=free, status, tetos, provisionamento
+                 (create_tenant + seed da org + clone) no plano de controle. Sem FK
+                 para Platform::User. No SQLite do tenant (CP4): User, Session, grupos
+                 e papéis do produto. Usa Authorization.
 Billing          vazio no v1; gateway externo depois, preso à org.
 ```
 
 Addons do tenant (só depois do SQLite existir):
 
 ```
-Access           TenantUser, convite/criação, flags JWT/Basic, catálogo do produto,
-                 API keys (gancho). Usa Authorization. Transversal aos projetos.
+Access           flags JWT/Basic, catálogo do produto, API keys (gancho). Transversal
+                 aos projetos. Convite/criação de Organizations::User.
 Projects         identifier. Sem esquema de API.
 Schema           catálogo, atributos, flag de dono, publicação aditiva. N:N gancho.
                  Modelo publicado vira recurso no catálogo do Access.
@@ -255,32 +262,49 @@ Web + Identidade + Authorization + Tenancy
 ```
 
 - `GeneratedApi` e `Records` não conhecem `Platform`. `Schema` não chama `GeneratedApi`.
-- `Platform` não consulta tabela de negócio do tenant. `Access` não lê PlatformUser.
+- `Platform` não consulta tabela de negócio do tenant. `Access` não lê `Platform::User`. Sem classe com nome de módulo e sem módulo solto com nome de classe (`Platform::Authentication`, não `Authentication`).
 - `Projects` não guarda JWT/Basic. `Billing` não entra em Records.
 
 | Onde persiste | Quem |
 | --- | --- |
-| Plano de controle | Platform, Organizations, Billing futuro |
-| SQLite do tenant | Access, Projects, Schema, Records |
+| Plano de controle | Platform, Organizations (registry), Billing futuro |
+| SQLite do tenant | Organizations (User, grupos, papéis), Access, Projects, Schema, Records |
 | Código só (sem tabela) | Authorization, Web, Tenancy (gem + constraints) |
 | Disco / Solid | blobs Active Storage; Queue/Cache/Cable |
 
 ### Authorization
 
-Um mecanismo, duas persistências. `Platform::Group` e `Access::Group` incluem o grafo; a conexão AR não se mistura. Catálogo entra no `Checker`, não num JSON `projeto_a.modelo_b.index`.
+Um mecanismo, duas persistências. Sem classe `Authorization`: o namespace tem `Checker`, `Graph` e `Authorizable` (código, sem tabela). `Platform::Group` e `Organizations::Group` incluem o grafo; `Platform::User` e `Organizations::User` incluem `Authorizable`. A conexão AR não se mistura.
 
-```
-User ── memberships ── Group ── roles ── Role ── permissions (só allow)
-```
+O `Checker` não tem catálogo. Compara a string `resource` da permissão com a da ação (`allow?(:organizations, :read)`). Sem linha → negado. Não existe JSON `projeto_a.modelo_b.index`. Overlay da org: subclasse (ou o User aponta outro checker via `authorization_checker_class`) e sobrescreve `applies?` para `project`, `scope` e recurso `*`. `allow?` já aceita `**context`.
 
-União dos papéis. Sem allow → negado. Grupo `users` do portal não pode ganhar permissão admin. Seeds: `users`/`admins` (portal) e `owners`/`members` (tenant). Trocar o grupo padrão no admin: gancho.
+Recursos **não** são do núcleo. Cada persistência valida o que pode gravar na permissão:
 
-| | `Platform` | `Access` |
+| | Portal (`Platform::Permission`) | Org (`Organizations::Permission`, CP4) |
 | --- | --- | --- |
-| User | PlatformUser | TenantUser |
+| O que é um recurso | conjunto **fechado** (`admin`, `organizations`, `platform_users`, `billing`) | `*`, `schema`, `projects`, `access`, `api` **e** identifier de modelo publicado |
+| Onde mora | constante no model que valida (`RESOURCES`) | dado do Schema, não constante |
+
+Constante no portal porque o plano de controle não ganha recurso novo quando alguém publica um modelo. Na org isso acontece o tempo todo: a lista muda por projeto. Authorization reutilizado **não** pode ter essa lista.
+
+```
+User ── memberships ── Group ── group_roles ── Role ── permissions (só allow)
+```
+
+Membership é só o pertencimento **usuário ↔ grupo**. Grupos e papéis são N:N (`GroupRole`). União dos papéis de todos os grupos do usuário. Sem allow → negado.
+
+Cadastro no portal: `Platform::User` entra no grupo padrão ao criar (`after_create`). O grupo padrão é `users` (seed). **TODO:** persistir qual grupo é o padrão (setting no admin).
+
+Grupo **restrito** (`restricted`): só quem já é admin (membro de algum grupo restrito) pode entrar, ou o seed via `Membership.grant_restricted!`. Admin pode estar em qualquer grupo. Usuário comum não entra em grupo só de staff. Seed: `admins` é restrito; `users` não pode ser marcado restrito.
+
+Seeds: `users`/`admins` (portal) e `owners`/`members` (tenant, CP4).
+
+| | `Platform` | `Organizations` |
+| --- | --- | --- |
+| User | `Platform::User` | `Organizations::User` |
 | Recurso | `admin`, `organizations`, `platform_users`, `billing`, … | `*`, `schema`, `projects`, `access`, `api`, identifier de modelo |
 | Recorte | — | `project` (`*` ou identifier), `scope` (`own` \| `all`) |
-| v1 | Seed. Staff = `admins`. Sem UI de papéis | Seed + UI no checkpoint de RBAC |
+| v1 | Seed. Staff = grupo `admins` (restrito). Sem UI de papéis | Seed + UI no checkpoint de RBAC |
 
 Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `access` / `schema` = o addon correspondente.
 
@@ -288,7 +312,7 @@ Diagrama: [diagrams/acesso.md](./diagrams/acesso.md).
 
 ## Comportamento
 
-Atores: visitante, PlatformUser (portal), staff (`admin.app.com`), TenantUser (produto; em especial o grupo `owners`). Locale das telas: `pt-BR` e `en`. Identifiers e rotas em inglês.
+Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizations::User (produto; em especial o grupo `owners`). Locale das telas: `pt-BR` e `en`. Identifiers e rotas em inglês.
 
 ### Portal (`app.com`)
 
@@ -296,16 +320,16 @@ Atores: visitante, PlatformUser (portal), staff (`admin.app.com`), TenantUser (p
 - Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha.
 - Login/logout e reset de senha **só deste host**.
 - Dashboard autenticado: conta, plano livre (informativo), criar ou acompanhar **o** ambiente (metadados: nome de exibição; slug imutável depois de criado; status).
-- Staff **não** se cadastra aqui. PlatformUser comum **não** entra em `admin.app.com`. Sem botão para o admin.
+- Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
 
 ### Tenant (`{slug}.app.com`)
 
-- Login/logout e reset de senha **deste host**, contra TenantUser.
+- Login/logout e reset de senha **deste host**, contra Organizations::User.
 - Quem já tem tenant entra **direto** nesta URL.
-- Usuários: convite (e-mail; o colega define a senha) **ou** criação (quem tem `access` informa a senha). O colega **não** ganha PlatformUser. Se quiser um ambiente próprio, cadastra-se no portal à parte.
+- Usuários: convite (e-mail; o colega define a senha) **ou** criação (quem tem `access` informa a senha). O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
 - Home do tenant: lista de projetos.
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
-- API gerada neste host, autenticando TenantUser, se o tenant tiver o esquema ligado e a role tiver `api`.
+- API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
 
 ### Admin (`admin.app.com`)
 
@@ -316,7 +340,7 @@ Atores: visitante, PlatformUser (portal), staff (`admin.app.com`), TenantUser (p
 
 ### Projeto
 
-- TenantUser com permissão `projects` cria: nome + **`identifier` string** único na organização. Teto do plano livre.
+- Organizations::User com permissão `projects` cria: nome + **`identifier` string** único na organização. Teto do plano livre.
 - Não cria banco novo. Grava no SQLite do tenant.
 - Criador que ainda não é tenant owner recebe `manage` em `*` **daquele** projeto (escopo `all`). Quem já está em `owners` já tem acesso total.
 - Listar, abrir, arquivar/excluir (quem tiver permissão).
@@ -329,7 +353,7 @@ Quem tem `schema` no projeto (tenant owners têm):
 - Cria modelo (nome de exibição + identifier). Teto do plano livre.
 - Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação.
 - Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1** e **1:1** (N:1 + unique na FK). Não há “1:N dono da chave” — o inverso aparece na leitura/UI. N:N: gancho.
-- Flag **modelo com dono**: na criação do registro, preenche o TenantUser dono. Modelos auxiliares N:N (gancho) herdam a flag do modelo principal.
+- Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N (gancho) herdam a flag do modelo principal.
 - Salva rascunho e **publica**. Só então existem tabela, UI e API.
 
 N:N (contrato do gancho, não implementar): gera modelo auxiliar (flag de relação), listado à parte; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal.
@@ -353,9 +377,8 @@ Diagrama: [diagrams/modelagem.md](./diagrams/modelagem.md).
 Grupos e papéis são **transversais** aos projetos. O recorte por projeto está na **permissão**, não numa cópia de usuários por projeto.
 
 ```
-TenantUser ──┬── Papéis ──── Permissões (projeto × recurso × ação × escopo)
-             │
-             └── Grupos ── Papéis ──── Permissões
+Organizations::User ── memberships ── Group ── group_roles ── Role ── permissions
+                                          (projeto × recurso × ação × escopo)
 ```
 
 - Grupo `owners` / papel `owner`: `manage` em `*` em **todo** o tenant, escopo `all`, inclui `api`.
@@ -363,7 +386,7 @@ TenantUser ──┬── Papéis ──── Permissões (projeto × recurso 
 - Owner (ou quem tem `access`) cria grupos e papéis. Permissões só allow.
 - UI e API usam o mesmo `Authorization::Checker` (catálogo do Access).
 
-Portal: PlatformUser autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. PlatformUser não obtém JWT nem passa em Basic.
+Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
 ### Transversal
 
@@ -383,8 +406,8 @@ Portal: PlatformUser autenticado só vê a org em que é `created_by`. Admin: st
 | --- | --- |
 | `/` | landing / home |
 | `/pricing` | estático, **depois**; v1 pode 404 ou omitir |
-| `/signup` | cadastro PlatformUser (sem slug) |
-| `/login` | sessão PlatformUser |
+| `/signup` | cadastro Platform::User (sem slug) |
+| `/login` | sessão Platform::User |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: o ambiente (criar / pending / ready) |
 | `/dashboard/account` | nome, sobrenome, e-mail, senha, locale |
@@ -403,7 +426,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 
 | Caminho | Uso |
 | --- | --- |
-| `/login` | sessão TenantUser |
+| `/login` | sessão Organizations::User |
 | `/password` | reset de senha do **tenant** |
 | `/` | home do tenant, lista de projetos |
 | `/access` | usuários, convites, grupos, papéis **do tenant** |
@@ -418,7 +441,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 
 | Caminho | Uso |
 | --- | --- |
-| `/api/tokens` | emitir JWT (e-mail/senha do TenantUser) |
+| `/api/tokens` | emitir JWT (e-mail/senha do Organizations::User) |
 | `/api/projects/{identifier}/{model}` | coleção |
 | `/api/projects/{identifier}/{model}/{id}` | item |
 
@@ -427,7 +450,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 1. **Processo compartilhado** — uma app Rails, três hosts.
 2. **Organização (tenant)** — arquivo SQLite distinto + prefixo de blobs no storage.
 3. **Projeto** — partição lógica no mesmo arquivo (`identifier`, prefixo de tabela, RBAC).
-4. **Identidade** — PlatformUser e TenantUser em schemas e bancos diferentes.
+4. **Identidade** — Platform::User e Organizations::User em schemas e bancos diferentes.
 
 Query de negócio do tenant exige `current_tenant` (a gem deve falhar se faltar).
 
@@ -459,7 +482,7 @@ Host: `{slug}` (nunca apex, nunca `admin`). Base: `/api/projects/{project_identi
 
 ### Autenticação (por tenant)
 
-Credenciais = TenantUser (e-mail/senha) e, no Basic, o mesmo par. PlatformUser e cookie HTML não valem. Quem chama precisa da permissão `api`. Padrão ao criar o tenant: **os dois esquemas ligados**. Esquema desligado → 401 mesmo com senha correta. Flags no tenant (`Access`), não no projeto.
+Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Platform::User e cookie HTML não valem. Quem chama precisa da permissão `api`. Padrão ao criar o tenant: **os dois esquemas ligados**. Esquema desligado → 401 mesmo com senha correta. Flags no tenant (`Access`), não no projeto.
 
 | Esquema | Header / fluxo |
 | --- | --- |
@@ -470,7 +493,7 @@ API keys (token opaco no banco, tela de gestão): **gancho**. Quando existirem, 
 
 `Accept: application/json`. `Content-Type: application/json` em escrita.
 
-JWT: claims `sub` (id do TenantUser), `tenant` (slug), `exp`. Não amarrar o token a um único projeto: o path escolhe o projeto; o RBAC decide. Assinatura com `secret_key_base`. Sem refresh token e sem denylist no v1; TTL **1 hora**. Trocar a senha invalida Basic na hora; JWT vale até expirar. Se JWT estiver desligado no tenant, `POST /api/tokens` responde 401.
+JWT: claims `sub` (id do Organizations::User), `tenant` (slug), `exp`. Não amarrar o token a um único projeto: o path escolhe o projeto; o RBAC decide. Assinatura com `secret_key_base`. Sem refresh token e sem denylist no v1; TTL **1 hora**. Trocar a senha invalida Basic na hora; JWT vale até expirar. Se JWT estiver desligado no tenant, `POST /api/tokens` responde 401.
 
 Basic: só faz sentido em HTTPS (produção com `force_ssl`). Cada request revalida o digest. Rate limit no endpoint de tokens **e** em Basic. 401 em JSON, não o diálogo nativo do browser como contrato. `WWW-Authenticate` pode anunciar os esquemas ligados naquele tenant.
 
@@ -517,7 +540,7 @@ Relações v1: N:1 e 1:1 (FK no modelo em que a relação foi configurada; 1:1 =
 
 Evolução v1: só operações não destrutivas (modelo novo, atributo **opcional** novo, relação N:1 ou 1:1 nova). Publicar o resto deve ser rejeitado. Dois projetos no mesmo tenant não compartilham o mesmo nome físico de tabela.
 
-Registro de modelo com dono: coluna/associação de plataforma para o TenantUser dono, não um atributo editável do catálogo.
+Registro de modelo com dono: coluna/associação de plataforma para o Organizations::User dono, não um atributo editável do catálogo.
 
 ## Jobs
 
@@ -529,7 +552,7 @@ Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, process
 
 Minitest para unit, integração (`ActionDispatch::IntegrationTest`) e system tests (Capybara + Selenium/headless Chrome). Fixtures Rails no início; factories só se as fixtures se tornarem um problema. Sem cobertura percentual obrigatória. CI executa `bin/rails test` e `bin/rails test:system`.
 
-Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, PlatformUser na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo PlatformUser, job vazando tenant, publicação destrutiva, recorte `own` furado.
+Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
 
 System test só nos fluxos da banca (cadastrar → dashboard → criar ambiente → projeto → publicar modelo → CRUD de registro), não em cada flash. A API genérica tem testes de integração por verbo HTTP e código de status.
 

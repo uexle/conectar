@@ -149,14 +149,14 @@ Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em
 
 | Papel | Tecnologia | Tenanted |
 | --- | --- | --- |
-| Plano de controle | SQLite (schema próprio: PlatformUser, orgs, billing futuro) | não |
-| Dados de cada organização | SQLite (schema próprio: TenantUser, projetos, catálogo, registros) | sim |
+| Plano de controle | SQLite (schema próprio: Platform::User, orgs, billing futuro) | não |
+| Dados de cada organização | SQLite (schema próprio: Organizations::User, projetos, catálogo, registros) | sim |
 | Solid Queue / Cache / Cable | SQLite | não (app) |
 
 WAL e o tuning de produção que o Rails 8 gera devem permanecer. Active Storage em disco, no mesmo volume que os SQLite. O banco só guarda a referência.
 
 `storage/` fora da imagem Docker. Sem isso, cada deploy apaga tenants, o plano de controle e os blobs.
 
-Backup: snapshot do volume. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve PlatformUsers nem o registry. Restore do plano de controle não reescreve TenantUsers nem senhas do produto.
+Backup: snapshot do volume. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve `Platform::User` nem o registry. Restore do plano de controle não reescreve `Organizations::User` nem senhas do produto.
 
 Um arquivo por organização escala em número de clientes e em carga moderada por cliente. Não é analytics pesado nem vários hosts web compartilhando o mesmo SQLite.

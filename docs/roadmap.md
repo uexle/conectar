@@ -33,9 +33,9 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **2 — Dependências de UI + I18n + home.** [style.md](./style.md): daisyUI no tema da paleta, Outfit, Phosphor (regular), tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
 
-**3 — Portal.** `PlatformUser` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard` e `/dashboard/account`. Layout do portal (top bar) e casca do `admin.`. Seed `users`/`admins` (`Authorization`). `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
+**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard` e `/dashboard/account`. Layout do portal (top bar) e casca do `admin.`. Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
-**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + `Access::Seed` (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login TenantUser no `{slug}`, com o layout do tenant (sidebar 200 px + top bar). Org A não lê B.
+**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + seed da org (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login `Organizations::User` no `{slug}`, com o layout do tenant (sidebar 200 px + top bar). Org A não lê B.
 
 **5 — Projeto.** `identifier` no path (não id). Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 
@@ -43,6 +43,6 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
-**8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem PlatformUser, sem API keys.
+**8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem `Platform::User`, sem API keys.
 
 **9 — RBAC.** `/access`: grupos, papéis, convite e criação. Permissão `(projeto × recurso × ação × escopo)`. `own`/`all`. `members` mínimo. Mesmo `Checker` na UI e na API. Sem UI de papéis no plano de controle.

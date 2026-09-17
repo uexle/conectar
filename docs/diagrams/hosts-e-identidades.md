@@ -11,13 +11,13 @@ flowchart TB
   end
 
   subgraph untenanted ["SQLite untenanted — plano de controle"]
-    pu["PlatformUser"]
+    pu["Platform::User"]
     org["Organização: slug, plan, status"]
     pg["Grupos users / admins"]
   end
 
   subgraph tenanted ["SQLite do tenant — um arquivo por org"]
-    tu["TenantUser"]
+    tu["Organizations::User"]
     proj["Projetos, catálogo, registros"]
     tg["Grupos owners / members"]
   end
@@ -28,4 +28,4 @@ flowchart TB
   org -->|"create_tenant + clone"| tenanted
 ```
 
-Cookie **host-only**: sessão do apex não vale em `admin` nem em `{slug}`. Por isso login do PlatformUser mora no apex junto do dashboard.
+Cookie **host-only**: sessão do apex não vale em `admin` nem em `{slug}`. Por isso login do `Platform::User` mora no apex junto do dashboard.
