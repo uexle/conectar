@@ -14,6 +14,7 @@ class Platform::User < ApplicationRecord
   validates :first_name, :last_name, :email, presence: true
   validates :email, uniqueness: true
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
+  validates :password_confirmation, presence: true, if: -> { persisted? && password.present? }
 
   def admin?
     groups.merge(Platform::Group.restricted).exists?

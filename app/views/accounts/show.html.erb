@@ -1,0 +1,37 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<main class="mx-auto max-w-7xl px-6 py-16">
+  <h1 class="text-4xl font-normal tracking-tight sm:text-5xl"><%= t(".title") %></h1>
+
+  <%= form_with model: @platform_user, url: account_path, class: "mt-8 max-w-sm" do |form| %>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1.5">
+          <%= form.label :first_name, t(".first_name"), class: "label font-normal" %>
+          <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t(".first_name_placeholder"), class: "input w-full bg-base-200" %>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <%= form.label :last_name, t(".last_name"), class: "label font-normal" %>
+          <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t(".last_name_placeholder"), class: "input w-full bg-base-200" %>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <%= form.label :email, t(".email"), class: "label font-normal" %>
+        <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t(".email_placeholder"), class: "input w-full bg-base-200" %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= form.label :password, t(".password"), class: "label font-normal" %>
+        <%= form.password_field :password, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-200" %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= form.label :password_confirmation, t(".password_confirmation"), class: "label font-normal" %>
+        <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_confirmation_placeholder"), class: "input w-full bg-base-200" %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= form.label :locale, t(".locale"), class: "label font-normal" %>
+        <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @platform_user.locale.presence || I18n.locale.to_s }, class: "select w-full bg-base-200" %>
+      </div>
+    </div>
+    <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+  <% end %>
+</main>

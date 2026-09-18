@@ -35,4 +35,24 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert platform_users(:staff).admin?
     assert_not platform_users(:one).admin?
   end
+
+  test "requires password confirmation when a new password is set" do
+    platform_user = platform_users(:one)
+    platform_user.password = "new-password"
+    platform_user.password_confirmation = ""
+
+    assert_not platform_user.valid?
+    assert platform_user.errors.of_kind?(:password_confirmation, :blank)
+  end
+
+  test "does not require password confirmation on create" do
+    platform_user = Platform::User.new(
+      first_name: "Ada",
+      last_name: "Lovelace",
+      email: "ada@example.com",
+      password: "password"
+    )
+
+    assert platform_user.valid?
+  end
 end

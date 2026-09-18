@@ -12,6 +12,10 @@ en:
       menu: Menu
     toast:
       close: Close
+    dashboard_navbar:
+      account: Account
+      logout: Log out
+      menu: Menu
   home:
     show:
       headline: Model your data, publish the API
@@ -25,6 +29,35 @@ en:
   dashboards:
     show:
       title: Dashboard
+      plan:
+        title: Free plan
+        body: The v1 plan. Paid plans come later.
+        projects: 5 projects
+        models: 30 published models
+        users: 15 organization users
+        files: Files up to 5 MB (PNG, JPEG, WebP, PDF)
+      environment:
+        title: Environment
+        empty: You do not have an environment yet.
+  accounts:
+    show:
+      title: Account
+      first_name: First name
+      first_name_placeholder: Enter your first name
+      last_name: Last name
+      last_name_placeholder: Enter your last name
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Leave blank to keep your password
+      password_confirmation: Confirm password
+      password_confirmation_placeholder: Repeat the new password
+      locale: Language
+      locale_en: English
+      locale_pt_BR: Português
+      submit: Save
+    update:
+      updated: Account updated.
   sessions:
     new:
       title: Log in
@@ -96,6 +129,7 @@ en:
         email: Email
         password: Password
         password_confirmation: Password confirmation
+        locale: Language
     errors:
       models:
         platform/membership:

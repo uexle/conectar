@@ -10,10 +10,11 @@ module Localizable
     I18n.with_locale(requested_locale, &action)
   end
 
-  # Future: current_user.locale first, then the browser, then the default.
   def requested_locale
     locales = I18n.available_locales.index_by { |locale| locale.to_s.downcase }
-    locales[(accepted_languages & locales.keys).first] || I18n.default_locale
+    resume_session
+    persisted = current_platform_user&.locale.to_s.downcase.presence
+    locales[persisted] || locales[(accepted_languages & locales.keys).first] || I18n.default_locale
   end
 
   def accepted_languages

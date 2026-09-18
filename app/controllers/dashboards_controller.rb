@@ -1,5 +1,5 @@
 class DashboardsController < ApplicationController
-  layout "portal"
+  layout "dashboard"
 
   def show
   end

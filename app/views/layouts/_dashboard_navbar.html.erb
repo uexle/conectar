@@ -1,0 +1,27 @@
+<header class="sticky top-0 z-10 bg-base-100">
+  <div class="mx-auto flex h-14 max-w-7xl items-center px-6">
+    <div class="flex flex-1 items-center justify-start">
+      <%= link_to dashboard_path, class: "inline-flex shrink-0 items-center" do %>
+        <picture>
+          <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
+          <img src="/brand/full-logo-light.svg" alt="conectar" width="112" height="32" class="h-8 w-[7rem] max-w-none shrink-0">
+        </picture>
+      <% end %>
+    </div>
+
+    <div class="flex flex-1 items-center justify-end gap-2">
+      <%= link_to t(".account"), account_path, class: "btn btn-ghost hidden h-8 min-h-8 font-normal text-base sm:inline-flex" %>
+      <%= button_to t(".logout"), logout_path, method: :delete, form_class: "hidden sm:block", class: "btn btn-ghost h-8 min-h-8 font-normal text-base" %>
+
+      <details class="relative sm:hidden">
+        <summary class="btn btn-ghost btn-square h-8 min-h-8 list-none font-normal [&::-webkit-details-marker]:hidden" aria-label="<%= t(".menu") %>">
+          <%= icon "list", class: "size-5" %>
+        </summary>
+        <ul class="menu absolute end-0 z-20 mt-2 w-52 rounded-box border border-base-300 bg-base-200 p-2">
+          <li><%= link_to t(".account"), account_path %></li>
+          <li><%= button_to t(".logout"), logout_path, method: :delete %></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>

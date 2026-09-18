@@ -20,6 +20,9 @@ Rails.application.routes.draw do
     put "password/:token" => "passwords#update"
 
     get "dashboard" => "dashboards#show", as: :dashboard
+    get "dashboard/account" => "accounts#show", as: :account
+    patch "dashboard/account" => "accounts#update"
+    put "dashboard/account" => "accounts#update"
 
     root "home#show"
   end
