@@ -1,0 +1,22 @@
+<% crumbs = dashboard_breadcrumbs %>
+<nav class="breadcrumbs px-6 py-4 text-base" aria-label="<%= t("layouts.dashboard_breadcrumbs.label") %>">
+  <ul>
+    <% crumbs.each_with_index do |item, index| %>
+      <% current = index == crumbs.size - 1 %>
+      <% label = t("layouts.dashboard_sidebar.#{item[:key]}") %>
+      <li>
+        <% if current %>
+          <span class="inline-flex items-center gap-2">
+            <%= icon item[:icon], class: "size-4" %>
+            <%= label %>
+          </span>
+        <% else %>
+          <%= link_to item[:path], class: "inline-flex items-center gap-2" do %>
+            <%= icon item[:icon], class: "size-4" %>
+            <%= label %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

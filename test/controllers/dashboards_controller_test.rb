@@ -26,23 +26,29 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as platform_users(:one)
     get dashboard_url
 
-    assert_select "a[href=?]", dashboard_path do
-      assert_select "img[alt=?]", "conectar"
-    end
-    assert_select "button.btn-outline", text: "Download"
-    assert_select "form[action=?] button", logout_path, text: "Log out"
+    assert_select "header", false
+    assert_select ".drawer-side img[alt=?]", "conectar"
+    assert_select ".drawer-side button[disabled]", text: /Open organization/
     assert_select ".drawer-side a[href=?][aria-current=page]", dashboard_path, text: /Organization/
     assert_select ".drawer-side a[href=?]", plan_path, text: /Plan/
     assert_select ".drawer-side a[href=?]", account_path, text: /Account/
     assert_select ".drawer-side a[href=?] svg", dashboard_path
     assert_select ".drawer-side a[href=?] svg", plan_path
     assert_select ".drawer-side a[href=?] svg", account_path
-    assert_select "details .menu a[href=?]", dashboard_path
-    assert_select "details .menu a[href=?]", plan_path
-    assert_select "details .menu a[href=?]", account_path
-    assert_select "details .menu .divider"
-    assert_select "details .menu button", text: "Download"
-    assert_select "details .menu form[action=?] button", logout_path, text: "Log out"
+    assert_select ".drawer-side", text: /One User/
+    assert_select ".drawer-side .dropdown-content form[action=?] button", logout_path, text: /Log out/
+    assert_select ".drawer-side label[for=dashboard-sidebar]", text: /Collapse sidebar/
+    assert_select ".breadcrumbs", text: /Organization/
+    assert_select ".breadcrumbs a[href=?]", dashboard_path, false
+    assert_select "button.btn-outline", text: "Download", count: 0
+  end
+
+  test "lists logout in the mobile sidebar instead of a profile submenu" do
+    sign_in_as platform_users(:one)
+    get dashboard_url
+
+    assert_select ".drawer-content aside form[action=?] button", logout_path, text: /Log out/
+    assert_select ".drawer-content aside .dropdown", false
   end
 
   test "does not serve the dashboard on a tenant host" do

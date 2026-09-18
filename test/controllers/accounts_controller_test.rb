@@ -26,8 +26,9 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", account_path, text: /Account/
     assert_select ".drawer-side a[href=?][aria-current=page]", account_path, text: /Account/
     assert_select ".drawer-side a[href=?][aria-current=page]", dashboard_path, false
-    assert_select "form[action=?] button", logout_path, text: "Log out"
-    assert_select "button.btn-outline", text: "Download"
+    assert_select ".breadcrumbs a[href=?]", dashboard_path, text: /Organization/
+    assert_select ".breadcrumbs", text: /Account/
+    assert_select "form[action=?] button", logout_path, text: /Log out/
     assert_select "a[href*=admin]", false
     assert_select "input[name*=slug]", false
   end

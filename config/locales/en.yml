@@ -12,14 +12,15 @@ en:
       menu: Menu
     toast:
       close: Close
-    dashboard_navbar:
-      download: Download
-      logout: Log out
-      menu: Menu
+    dashboard_breadcrumbs:
+      label: Breadcrumb
     dashboard_sidebar:
+      screens: Screens
       organization: Organization
       plan: Plan
       account: Account
+      open_organization: Open organization
+      logout: Log out
       collapse: Collapse sidebar
   home:
     show:

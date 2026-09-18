@@ -17,6 +17,8 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "li", text: "5 projects"
     assert_select ".drawer-side a[href=?][aria-current=page]", plan_path, text: /Plan/
     assert_select ".drawer-side a[href=?][aria-current=page]", dashboard_path, false
+    assert_select ".breadcrumbs a[href=?]", dashboard_path, text: /Organization/
+    assert_select ".breadcrumbs", text: /Plan/
     assert_select "input[name*=slug]", false
     assert_select "a[href*=admin]", false
   end

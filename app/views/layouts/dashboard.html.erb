@@ -1,11 +1,16 @@
 <% content_for :content do %>
-  <%= render "layouts/dashboard_navbar" %>
-  <div class="drawer md:drawer-open min-h-[calc(100dvh-3.5rem)]">
+  <div class="drawer md:drawer-open min-h-dvh">
     <input id="dashboard-sidebar" type="checkbox" class="drawer-toggle" checked>
-    <div class="drawer-content">
+    <div class="drawer-content flex min-h-dvh flex-col">
+      <div class="md:hidden">
+        <%= render "layouts/dashboard_sidebar", profile: :inline, collapse: false %>
+      </div>
+      <%= render "layouts/dashboard_breadcrumbs" %>
       <%= yield %>
     </div>
-    <%= render "layouts/dashboard_sidebar" %>
+    <div class="drawer-side is-drawer-close:overflow-visible max-md:hidden md:h-dvh">
+      <%= render "layouts/dashboard_sidebar", profile: :dropdown, collapse: true %>
+    </div>
   </div>
 <% end %>
 <%= render template: "layouts/application" %>
