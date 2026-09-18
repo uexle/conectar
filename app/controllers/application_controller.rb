@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  include Authentication
+  include Platform::Authentication
   include Localizable
 
   prepend_before_action :redirect_www_host

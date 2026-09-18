@@ -4,7 +4,7 @@
 #   Ensure the SQLite 3 gem is defined in your Gemfile
 #   gem "sqlite3"
 #
-# primary: control plane (PlatformUser, later orgs). One file for the whole app.
+# primary: control plane (Platform::User, later orgs). One file for the whole app.
 # tenants: one SQLite file per organization slug. `tenanted: true` is the gem flag;
 # the key name `tenants` is what `Tenancy::Record.tenanted "tenants"` points at.
 default: &default

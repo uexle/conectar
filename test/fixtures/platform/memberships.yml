@@ -1,0 +1,11 @@
+one_users:
+  platform_user: one
+  group: users
+
+two_users:
+  platform_user: two
+  group: users
+
+staff_admins:
+  platform_user: staff
+  group: admins

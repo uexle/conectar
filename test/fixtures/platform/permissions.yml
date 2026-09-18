@@ -1,0 +1,24 @@
+member_organizations_read:
+  role: member
+  resource: organizations
+  action: read
+
+staff_admin_manage:
+  role: staff
+  resource: admin
+  action: manage
+
+staff_organizations_manage:
+  role: staff
+  resource: organizations
+  action: manage
+
+staff_platform_users_manage:
+  role: staff
+  resource: platform_users
+  action: manage
+
+staff_billing_manage:
+  role: staff
+  resource: billing
+  action: manage

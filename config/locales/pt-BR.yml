@@ -89,7 +89,7 @@ pt-BR:
       link: esta página de redefinição de senha
   activerecord:
     attributes:
-      platform_user:
+      platform/user:
         first_name: Nome
         last_name: Sobrenome
         email: E-mail
@@ -97,9 +97,13 @@ pt-BR:
         password_confirmation: Confirmação de senha
     errors:
       models:
-        platform_user:
+        platform/user:
           attributes:
             email:
               taken: já está em uso
             password_confirmation:
               confirmation: não coincide
+        platform/membership:
+          attributes:
+            group:
+              restricted: é restrito a administradores

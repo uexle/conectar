@@ -14,7 +14,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create with valid details" do
-    assert_difference -> { PlatformUser.count }, +1 do
+    assert_difference -> { Platform::User.count }, +1 do
       post signup_url, params: {
         platform_user: {
           first_name: "Ada",
@@ -28,11 +28,12 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to dashboard_url
     assert cookies[:session_token]
+    assert Platform::User.find_by(email: "ada@example.com").groups.exists?(identifier: "users")
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
   end
 
   test "create with a taken email" do
-    assert_no_difference -> { PlatformUser.count } do
+    assert_no_difference -> { Platform::User.count } do
       post signup_url, params: {
         platform_user: {
           first_name: "One",

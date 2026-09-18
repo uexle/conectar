@@ -16,4 +16,4 @@ flowchart TD
   Ok -->|não| Rej["Rejeitar"]
 ```
 
-Modelo com dono: o registro recebe o TenantUser atual na criação. Sem `scope=all`, lista/show/relação só vêem os próprios.
+Modelo com dono: o registro recebe o `Organizations::User` atual na criação. Sem `scope=all`, lista/show/relação só vêem os próprios.
