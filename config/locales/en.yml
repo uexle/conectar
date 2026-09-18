@@ -1,14 +1,18 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
-  home:
-    navbar:
+  layouts:
+    portal_navbar:
       product: Product
       pricing: Pricing
       documentation: Documentation
       download: Download
       login: Log in
+      dashboard: Dashboard
       menu: Menu
+    toast:
+      close: Close
+  home:
     show:
       headline: Model your data, publish the API
       lede: conectar gives each organization its own database and turns the models you publish into a REST API.
@@ -18,3 +22,77 @@ en:
       api:
         title: Generated API
         body: Every published model gets REST CRUD on the organization host, authenticated as a user of that organization.
+  dashboards:
+    show:
+      title: Dashboard
+  sessions:
+    new:
+      title: Log in
+      lede: Your data in a database of your own.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
+      or: or
+      signup: Create account
+      forgot_prompt: Forgot your password?
+      forgot_action: Reset
+    create:
+      invalid: Try another email address or password.
+      rate_limited: Try again later.
+  registrations:
+    new:
+      title: Create your account
+      lede: Build your API the easy way.
+      first_name: First name
+      first_name_placeholder: Enter your first name
+      last_name: Last name
+      last_name_placeholder: Enter your last name
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Choose a password
+      password_confirmation: Confirm password
+      password_confirmation_placeholder: Repeat your password
+      submit: Create account
+      login_prompt: Already have an account?
+      login_action: Log in
+    create:
+      rate_limited: Try again later.
+  passwords:
+    new:
+      title: Reset your password
+      lede: Get back to modeling your data with ease.
+      email: Email
+      email_placeholder: Enter your email address
+      submit: Email reset instructions
+      login_prompt: Already have an account?
+      login_action: Log in
+    create:
+      sent: Password reset instructions sent (if a user with that email address exists).
+      rate_limited: Try again later.
+    edit:
+      title: Choose a new password
+      lede: The database stays yours.
+      password: New password
+      password_placeholder: Enter a new password
+      password_confirmation: Repeat new password
+      password_confirmation_placeholder: Repeat the new password
+      submit: Save
+      invalid: Password reset link is invalid or has expired.
+    update:
+      reset: Password has been reset.
+  passwords_mailer:
+    reset:
+      subject: Reset your password
+      body: You can reset your password within the next 15 minutes on
+      link: this password reset page
+  activerecord:
+    attributes:
+      platform_user:
+        first_name: First name
+        last_name: Last name
+        email: Email
+        password: Password
+        password_confirmation: Password confirmation

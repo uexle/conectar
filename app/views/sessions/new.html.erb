@@ -1,31 +1,21 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <% if alert = flash[:alert] %>
-    <p class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg inline-block" id="alert"><%= alert %></p>
-  <% end %>
+<%= render "auth_heading", title: t(".title"), lede: t(".lede") %>
 
-  <% if notice = flash[:notice] %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-  <% end %>
-
-  <h1 class="font-bold text-4xl">Sign in</h1>
-
-  <%= form_with url: session_url, class: "contents" do |form| %>
-    <div class="my-5">
-      <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email], class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+<%= form_with url: login_path, class: "mt-8" do |form| %>
+  <div class="space-y-4">
+    <div class="flex flex-col gap-1.5">
+      <%= form.label :email, t(".email"), class: "label font-normal" %>
+      <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t(".email_placeholder"), value: params[:email], class: "input w-full bg-base-200" %>
     </div>
-
-    <div class="my-5">
-      <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+    <div class="flex flex-col gap-1.5">
+      <%= form.label :password, t(".password"), class: "label font-normal" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-200" %>
     </div>
+  </div>
+  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+<% end %>
 
-    <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
-      <div class="inline">
-        <%= form.submit "Sign in", class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
-      </div>
+<div class="divider before:h-px after:h-px font-normal"><%= t(".or") %></div>
 
-      <div class="mt-4 text-sm text-gray-500 sm:mt-0">
-        <%= link_to "Forgot password?", new_password_path, class: "text-gray-700 underline hover:no-underline" %>
-      </div>
-    </div>
-  <% end %>
-</div>
+<%= link_to t(".signup"), signup_path, class: "btn btn-outline btn-block font-normal text-base" %>
+
+<%= render "auth_prompt", prompt: t(".forgot_prompt"), label: t(".forgot_action"), url: new_password_path %>

@@ -1,0 +1,8 @@
+<% content_for :content do %>
+  <main class="flex min-h-dvh flex-col items-center justify-center px-6 py-16">
+    <div class="w-full max-w-sm">
+      <%= yield %>
+    </div>
+  </main>
+<% end %>
+<%= render template: "layouts/application" %>

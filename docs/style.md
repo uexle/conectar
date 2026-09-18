@@ -105,6 +105,8 @@ A cor do tema = foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% 
 
 Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success `#a8d9b7`, Info Paper-2 `#e9e8e3`. No escuro, lavagem 18% sobre Night. Sem barra lateral de cor cheia. Sem cromático do tema no alerta.
 
+**Toast** (flash da plataforma): wrapper daisyUI `toast toast-top toast-center`. Cada mensagem é um `alert` próprio (`alert-soft` + success ou error, largura `sm`). Várias mensagens → vários toasts. Nunca juntar com `to_sentence`, “and”/“e”, nem lista no mesmo alerta. O fechar (Phosphor `x`) fica sempre na direita da caixa, na cor do texto do alerta (success ou error). Some sozinho em 5s (pausa no hover). Sem cromático.
+
 **Link:** sem underline, `font-weight: 500`, Phosphor `arrow-up-right` (regular) depois do texto. Light: Accent. Dark: Mustard.
 
 Tabela: zebra leve + hover = o mesmo escurecimento padrão.
@@ -134,6 +136,12 @@ PNG e apple-touch ficam em `public/` para PWA e iOS; **não** entram como `rel="
 ## Erros não tratados
 
 Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`, **112×32**, sem encolher) + código HTTP grande + título (36 px / 400; 48 px em `sm+`) + lede (18 px / 400) + **Voltar** (preenchido neutro) e **Início** (ghost com Phosphor `arrow-up-right`). Os dois botões têm a mesma caixa que o chrome (32 px, Outfit 16 / 400). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
+
+## Componentes ERB
+
+Quando o mesmo markup servir **várias telas**, extrair partial ou layout. Casca compartilhada vira layout; item repetido (toast, prompt+link, lockup) vira partial.
+
+Não extrair: uso único, variação que só existe numa tela, três linhas parecidas, wrapper genérico de campo de formulário. O trecho repetido visível vale mais que um helper que esconde diferenças.
 
 ## Front no monolito
 

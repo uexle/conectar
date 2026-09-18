@@ -27,6 +27,7 @@
   </head>
 
   <body class="min-h-dvh bg-base-100 text-base-content">
-    <%= yield %>
+    <%= render "layouts/flash" %>
+    <%= content_for?(:content) ? yield(:content) : yield %>
   </body>
 </html>
