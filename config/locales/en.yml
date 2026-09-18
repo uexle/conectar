@@ -13,9 +13,14 @@ en:
     toast:
       close: Close
     dashboard_navbar:
-      account: Account
+      download: Download
       logout: Log out
       menu: Menu
+    dashboard_sidebar:
+      organization: Organization
+      plan: Plan
+      account: Account
+      collapse: Collapse sidebar
   home:
     show:
       headline: Model your data, publish the API
@@ -28,17 +33,16 @@ en:
         body: Every published model gets REST CRUD on the organization host, authenticated as a user of that organization.
   dashboards:
     show:
-      title: Dashboard
-      plan:
-        title: Free plan
-        body: The v1 plan. Paid plans come later.
-        projects: 5 projects
-        models: 30 published models
-        users: 15 organization users
-        files: Files up to 5 MB (PNG, JPEG, WebP, PDF)
-      environment:
-        title: Environment
-        empty: You do not have an environment yet.
+      title: Organization
+      empty: You do not have an environment yet.
+  plans:
+    show:
+      title: Plan
+      body: The v1 plan. Paid plans come later.
+      projects: 5 projects
+      models: 30 published models
+      users: 15 organization users
+      files: Files up to 5 MB (PNG, JPEG, WebP, PDF)
   accounts:
     show:
       title: Account

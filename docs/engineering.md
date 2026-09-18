@@ -410,6 +410,7 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 | `/login` | sessão Platform::User |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: o ambiente (criar / pending / ready) |
+| `/dashboard/plan` | plano livre, informativo |
 | `/dashboard/account` | nome, sobrenome, e-mail, senha, locale |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.

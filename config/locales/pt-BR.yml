@@ -12,9 +12,14 @@ pt-BR:
     toast:
       close: Fechar
     dashboard_navbar:
-      account: Conta
+      download: Download
       logout: Sair
       menu: Menu
+    dashboard_sidebar:
+      organization: Organização
+      plan: Plano
+      account: Conta
+      collapse: Recolher menu
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -27,17 +32,16 @@ pt-BR:
         body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
   dashboards:
     show:
-      title: Dashboard
-      plan:
-        title: Plano livre
-        body: O plano do v1. Planos pagos vêm depois.
-        projects: 5 projetos
-        models: 30 modelos publicados
-        users: 15 usuários da organização
-        files: Arquivos de até 5 MB (PNG, JPEG, WebP, PDF)
-      environment:
-        title: Ambiente
-        empty: Você ainda não tem um ambiente.
+      title: Organização
+      empty: Você ainda não tem um ambiente.
+  plans:
+    show:
+      title: Plano
+      body: O plano do v1. Planos pagos vêm depois.
+      projects: 5 projetos
+      models: 30 modelos publicados
+      users: 15 usuários da organização
+      files: Arquivos de até 5 MB (PNG, JPEG, WebP, PDF)
   accounts:
     show:
       title: Conta

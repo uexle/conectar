@@ -1,5 +1,5 @@
-<header class="sticky top-0 z-10 bg-base-100">
-  <div class="mx-auto flex h-14 max-w-7xl items-center px-6">
+<header class="sticky top-0 z-20 bg-base-100">
+  <div class="flex h-14 items-center px-6">
     <div class="flex flex-1 items-center justify-start">
       <%= link_to dashboard_path, class: "inline-flex shrink-0 items-center" do %>
         <picture>
@@ -9,17 +9,21 @@
       <% end %>
     </div>
 
-    <div class="flex flex-1 items-center justify-end gap-2">
-      <%= link_to t(".account"), account_path, class: "btn btn-ghost hidden h-8 min-h-8 font-normal text-base sm:inline-flex" %>
-      <%= button_to t(".logout"), logout_path, method: :delete, form_class: "hidden sm:block", class: "btn btn-ghost h-8 min-h-8 font-normal text-base" %>
+    <div class="flex flex-1 items-center justify-end gap-6">
+      <%= tag.button t(".download"), type: "button", class: "btn btn-outline hidden h-8 min-h-8 font-normal text-base md:inline-flex" %>
+      <%= button_to t(".logout"), logout_path, method: :delete, form_class: "hidden md:inline-flex", class: "btn hidden h-8 min-h-8 shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 md:inline-flex" %>
 
-      <details class="relative sm:hidden">
+      <details class="relative md:hidden">
         <summary class="btn btn-ghost btn-square h-8 min-h-8 list-none font-normal [&::-webkit-details-marker]:hidden" aria-label="<%= t(".menu") %>">
           <%= icon "list", class: "size-5" %>
         </summary>
         <ul class="menu absolute end-0 z-20 mt-2 w-52 rounded-box border border-base-300 bg-base-200 p-2">
-          <li><%= link_to t(".account"), account_path %></li>
+          <li><%= tag.button t(".download"), type: "button" %></li>
           <li><%= button_to t(".logout"), logout_path, method: :delete %></li>
+          <li class="pointer-events-none">
+            <div class="divider my-0"></div>
+          </li>
+          <%= render "layouts/dashboard_nav_items", appearance: :menu %>
         </ul>
       </details>
     </div>

@@ -1,5 +1,11 @@
 <% content_for :content do %>
   <%= render "layouts/dashboard_navbar" %>
-  <%= yield %>
+  <div class="drawer md:drawer-open min-h-[calc(100dvh-3.5rem)]">
+    <input id="dashboard-sidebar" type="checkbox" class="drawer-toggle" checked>
+    <div class="drawer-content">
+      <%= yield %>
+    </div>
+    <%= render "layouts/dashboard_sidebar" %>
+  </div>
 <% end %>
 <%= render template: "layouts/application" %>
