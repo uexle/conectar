@@ -10,5 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 0) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_16_023855) do
+  create_table "platform_users", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.string "first_name", null: false
+    t.string "last_name", null: false
+    t.string "locale"
+    t.string "password_digest", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_platform_users_on_email", unique: true
+  end
+
+  create_table "sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "ip_address"
+    t.integer "platform_user_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.index ["platform_user_id"], name: "index_sessions_on_platform_user_id"
+  end
+
+  add_foreign_key "sessions", "platform_users"
 end
