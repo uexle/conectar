@@ -12,16 +12,17 @@ en:
       menu: Menu
     toast:
       close: Close
-    dashboard_breadcrumbs:
-      label: Breadcrumb
+    chrome:
+      search: Search
+      logout: Log out
+      collapse: Collapse sidebar
+      open: Open sidebar
+      close: Close sidebar
+      free_plan: Free
     dashboard_sidebar:
-      screens: Screens
       organization: Organization
       plan: Plan
       account: Account
-      open_organization: Open organization
-      logout: Log out
-      collapse: Collapse sidebar
   home:
     show:
       headline: Model your data, publish the API

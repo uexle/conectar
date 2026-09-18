@@ -1,0 +1,12 @@
+<% account_caption = local_assigns.fetch(:account_caption, t("layouts.chrome.free_plan")) %>
+<div class="group min-h-dvh pt-24 md:pt-0 md:pl-24 lg:pl-[18rem] lg:data-[collapsed=true]:pl-24" data-controller="sidebar" data-collapsed="false" data-mode="desktop" data-shell="expanded" data-sidebar-collapsed-value="false" data-sidebar-mode-value="desktop">
+  <button type="button" class="fixed inset-0 z-20 hidden bg-base-content/30 group-data-[shell=overlay]:block" data-action="sidebar#collapse" aria-label="<%= t("layouts.chrome.close") %>"></button>
+
+  <%= render "layouts/chrome_navbar", home_path:, logout_url: %>
+  <%= render "layouts/chrome_sidebar", items:, home_path:, account:, logout_url:, i18n_scope:, account_caption: %>
+
+  <div class="px-6 py-6">
+    <%= render "layouts/chrome_breadcrumbs", items:, i18n_scope: %>
+    <%= yield %>
+  </div>
+</div>

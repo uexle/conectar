@@ -1,16 +1,11 @@
 <% content_for :content do %>
-  <div class="drawer md:drawer-open min-h-dvh">
-    <input id="dashboard-sidebar" type="checkbox" class="drawer-toggle" checked>
-    <div class="drawer-content flex min-h-dvh flex-col">
-      <div class="md:hidden">
-        <%= render "layouts/dashboard_sidebar", profile: :inline, collapse: false %>
-      </div>
-      <%= render "layouts/dashboard_breadcrumbs" %>
-      <%= yield %>
-    </div>
-    <div class="drawer-side is-drawer-close:overflow-visible max-md:hidden md:h-dvh">
-      <%= render "layouts/dashboard_sidebar", profile: :dropdown, collapse: true %>
-    </div>
-  </div>
+  <%= render "layouts/chrome",
+        items: dashboard_nav_items,
+        home_path: dashboard_path,
+        account: current_platform_user,
+        logout_url: logout_path,
+        i18n_scope: "layouts.dashboard_sidebar" do %>
+    <%= yield %>
+  <% end %>
 <% end %>
 <%= render template: "layouts/application" %>

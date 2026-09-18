@@ -1,0 +1,52 @@
+<aside id="chrome-sidebar" class="fixed top-4 bottom-4 left-4 z-30 hidden w-16 min-w-0 flex-col items-center gap-1 overflow-visible rounded-box bg-neutral py-3 text-neutral-content shadow-lg ring-1 ring-base-content/15 md:flex lg:w-64 lg:items-stretch lg:group-data-[collapsed=true]:w-16 lg:group-data-[collapsed=true]:items-center group-data-[shell=overlay]:flex group-data-[shell=overlay]:items-stretch md:group-data-[shell=overlay]:w-64 max-md:group-data-[shell=overlay]:right-4 max-md:group-data-[shell=overlay]:w-auto group-data-[collapsed=true]:w-16 group-data-[collapsed=true]:items-center">
+  <div class="flex h-12 w-full min-w-0 shrink-0 items-center justify-center px-3 group-data-[collapsed=false]:justify-between">
+    <%= link_to home_path, class: "btn btn-ghost btn-square btn-md hidden text-neutral-content group-data-[mode=desktop]:group-data-[collapsed=true]:inline-flex" do %>
+      <img src="/brand/logo-dark.svg" alt="conectar" width="32" height="32" class="size-8">
+    <% end %>
+    <button type="button" class="btn btn-ghost btn-square btn-md hidden text-neutral-content group-data-[mode=rail]:group-data-[collapsed=true]:inline-flex" data-action="sidebar#expand" aria-label="<%= t("layouts.chrome.open") %>">
+      <img src="/brand/logo-dark.svg" alt="" width="32" height="32" class="size-8">
+    </button>
+    <%= link_to home_path, class: "hidden items-center group-data-[collapsed=false]:inline-flex" do %>
+      <picture>
+        <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="/brand/full-logo-dark-monotone.svg" alt="conectar" width="112" height="32" class="h-8 w-[7rem] max-w-none">
+      </picture>
+    <% end %>
+    <button type="button" class="btn btn-ghost btn-square btn-sm hidden text-neutral-content group-data-[collapsed=false]:inline-flex" data-action="sidebar#toggle" aria-label="<%= t("layouts.chrome.collapse") %>">
+      <%= icon "sidebar-simple", class: "size-5" %>
+    </button>
+  </div>
+
+  <div class="flex w-full min-w-0 justify-center px-3 group-data-[collapsed=true]:px-0">
+    <button type="button" class="btn btn-ghost btn-square btn-md tooltip tooltip-right hidden text-neutral-content group-data-[collapsed=true]:inline-flex" data-action="sidebar#openSearch" data-tip="<%= t("layouts.chrome.search") %>" aria-label="<%= t("layouts.chrome.search") %>">
+      <%= icon "magnifying-glass", class: "size-5" %>
+    </button>
+    <label class="input input-sm h-10 min-h-10 w-full min-w-0 cursor-text border-0 bg-neutral-content/10 text-neutral-content [&:focus-within_kbd]:hidden group-data-[collapsed=true]:hidden" data-action="click->sidebar#openSearch">
+      <%= icon "magnifying-glass", class: "size-5 shrink-0 opacity-70" %>
+      <input id="sidebar-search" type="search" class="min-w-0 grow" placeholder="<%= t("layouts.chrome.search") %>" autocomplete="off" aria-label="<%= t("layouts.chrome.search") %>" data-sidebar-target="query" data-action="input->sidebar#filter">
+      <kbd class="kbd kbd-xs hidden md:inline-flex"><span class="text-[8px] leading-none">⌘</span></kbd>
+      <kbd class="kbd kbd-xs hidden md:inline-flex">K</kbd>
+    </label>
+  </div>
+
+  <ul class="menu min-h-0 w-full min-w-0 grow flex-col items-stretch overflow-visible px-2 py-1 text-neutral-content group-data-[collapsed=true]:w-full group-data-[collapsed=true]:items-center group-data-[collapsed=true]:px-0">
+    <%= render "layouts/chrome_nav_items", items:, i18n_scope: %>
+  </ul>
+
+  <div class="mx-3 h-px w-8 self-center bg-neutral-content/20 group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
+
+  <div class="flex w-full min-w-0 items-center justify-center gap-2 px-3 py-2 group-data-[collapsed=false]:justify-start">
+    <div class="avatar avatar-placeholder hidden group-data-[collapsed=false]:flex">
+      <div class="flex size-10 items-center justify-center rounded-full bg-neutral-content/20 text-sm">
+        <span><%= account.first_name[0] %></span>
+      </div>
+    </div>
+    <div class="hidden min-w-0 flex-1 group-data-[collapsed=false]:block">
+      <p class="truncate leading-tight"><%= account.name %></p>
+      <p class="truncate text-sm leading-tight text-neutral-content/60"><%= account_caption %></p>
+    </div>
+    <%= button_to logout_url, method: :delete, form_class: "inline-flex", class: "btn btn-ghost btn-square btn-md text-neutral-content", aria: { label: t("layouts.chrome.logout") } do %>
+      <%= icon "sign-out", class: "size-5" %>
+    <% end %>
+  </div>
+</aside>

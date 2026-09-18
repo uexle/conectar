@@ -20,6 +20,10 @@ class Platform::User < ApplicationRecord
     groups.merge(Platform::Group.restricted).exists?
   end
 
+  def name
+    "#{first_name} #{last_name}"
+  end
+
   private
   def assign_default_group
     memberships.create!(group: Platform::Group.default)

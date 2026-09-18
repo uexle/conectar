@@ -24,11 +24,12 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "option[value=?]", "en"
     assert_select "option[value=?]", "pt-BR"
     assert_select "a[href=?]", account_path, text: /Account/
-    assert_select ".drawer-side a[href=?][aria-current=page]", account_path, text: /Account/
-    assert_select ".drawer-side a[href=?][aria-current=page]", dashboard_path, false
-    assert_select ".breadcrumbs a[href=?]", dashboard_path, text: /Organization/
+    assert_select "aside a[href=?][aria-current=page]", account_path, text: /Account/
+    assert_select "aside a[href=?][aria-current=page]", dashboard_path, false
+    assert_select "form[action=?] button[aria-label=?]", logout_path, "Log out"
+    assert_select ".breadcrumbs a[href=?]", dashboard_path
     assert_select ".breadcrumbs", text: /Account/
-    assert_select "form[action=?] button", logout_path, text: /Log out/
+    assert_select "button.btn-outline", text: "Download", count: 0
     assert_select "a[href*=admin]", false
     assert_select "input[name*=slug]", false
   end

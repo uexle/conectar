@@ -1,5 +1,5 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<main class="mx-auto max-w-7xl px-6 py-16">
+<main class="mx-auto max-w-7xl py-8">
   <h1 class="text-4xl font-normal tracking-tight sm:text-5xl"><%= t(".title") %></h1>
 
   <%= form_with model: @platform_user, url: account_path, class: "mt-8 max-w-sm" do |form| %>

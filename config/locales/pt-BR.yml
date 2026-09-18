@@ -11,16 +11,17 @@ pt-BR:
       menu: Menu
     toast:
       close: Fechar
-    dashboard_breadcrumbs:
-      label: Breadcrumb
+    chrome:
+      search: Buscar
+      logout: Sair
+      collapse: Recolher barra lateral
+      open: Abrir menu
+      close: Fechar menu
+      free_plan: Gratuito
     dashboard_sidebar:
-      screens: Telas
       organization: Organização
       plan: Plano
       account: Conta
-      open_organization: Abrir organização
-      logout: Sair
-      collapse: Recolher sidebar
   home:
     show:
       headline: Modele seus dados, publique a API

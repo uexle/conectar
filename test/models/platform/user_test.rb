@@ -36,6 +36,10 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert_not platform_users(:one).admin?
   end
 
+  test "name joins first and last name" do
+    assert_equal "One User", platform_users(:one).name
+  end
+
   test "requires password confirmation when a new password is set" do
     platform_user = platform_users(:one)
     platform_user.password = "new-password"

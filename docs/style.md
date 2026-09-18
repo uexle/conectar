@@ -61,8 +61,8 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 | | |
 | --- | --- |
 | Portal (público) | Top bar |
-| Portal autenticado (`/dashboard`) | Só sidebar (Graphite no claro, Ink no escuro), colapsável, ~240 px. Lockup na sidebar. Sem top bar. Em viewports estreitos a sidebar fica acima do conteúdo, com logout na lista (sem submenu) |
-| Tenant e admin | Sidebar 200 px + top bar |
+| Portal autenticado (`/dashboard`) | Sidebar flutuante reutilizável (Graphite no claro, Ink no escuro). Desktop (`lg+`): expandida em fluxo, trilho de ícones ao colapsar. Médio (`md`): trilho em fluxo; a marca compacta abre o overlay de largura limitada. Pequeno: navbar com lockup ao centro; o menu abre a sidebar em largura total. Breadcrumbs com ícones |
+| Tenant e admin | A mesma sidebar flutuante |
 | Sidebar | Graphite no light, Ink no dark |
 | Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |
 | Densidade | Comfortable (padding 16, `text-base`) |
