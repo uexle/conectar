@@ -43,6 +43,9 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside a[href=?][aria-current=page]", account_path, text: /Account/
     assert_select "aside a[href=?][aria-current=page]", dashboard_path, false
     assert_select "form[action=?] button[aria-label=?]", logout_path, "Log out"
+    assert_select "#account-settings.max-w-4xl"
+    assert_select ".max-w-4xl .breadcrumbs", false
+    assert_select ".max-w-\\[90rem\\] .breadcrumbs", false
     assert_select ".breadcrumbs a[href=?]", dashboard_path
     assert_select ".breadcrumbs", text: /Account/
     assert_select ".breadcrumbs svg", count: 1

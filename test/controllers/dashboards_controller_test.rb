@@ -39,7 +39,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside button[aria-label=?] #chrome-sidebar-mark", "Open sidebar"
     assert_select "aside a#chrome-sidebar-lockup[href=?]", dashboard_path
     assert_select "aside a #chrome-sidebar-mark", false
-    assert_select ".max-w-4xl.mx-auto"
+    assert_select ".max-w-\\[90rem\\].mx-auto"
     assert_select "aside picture source[srcset=?][media=?]", "/brand/logo-dark.svg", "(prefers-color-scheme: dark)"
     assert_select "aside picture img[src=?]", "/brand/logo-dark-monotone.svg"
     assert_select "input#sidebar-search[class*='placeholder:text-neutral-content']"
@@ -67,7 +67,8 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".breadcrumbs svg", count: 1
     assert_select ".breadcrumbs svg path[d^=?]", "M224,120"
     assert_select ".max-w-\\[90rem\\]"
-    assert_select ".max-w-4xl"
+    assert_select ".max-w-\\[90rem\\] .breadcrumbs", false
+    assert_select ".max-w-4xl", false
     assert_select "button.btn-outline", text: "Download", count: 0
     assert_select "a[href*=admin]", false
   end

@@ -9,6 +9,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav", false
     assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
     assert_select "title", text: "Log in · conectar"
+    assert_select "main.max-w-sm"
     assert_select "h1", false
     assert_select "label", text: "Email"
     assert_select "input[placeholder=?]", "Enter your email address"
