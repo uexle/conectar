@@ -54,8 +54,10 @@ class AccountSettingsTest < ApplicationSystemTestCase
     fill_in "Password", with: "password"
     fill_in "Confirm password", with: "password"
     click_on "Create account"
+    assert_current_path dashboard_path
 
     visit account_path
+    assert_current_path account_path
     select "Light", from: "Appearance"
     assert_selector "html[data-theme=conectar]"
 
