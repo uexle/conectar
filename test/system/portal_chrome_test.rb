@@ -28,12 +28,14 @@ class PortalChromeTest < ApplicationSystemTestCase
       assert_button "Collapse sidebar"
     end
 
-    fill_in "sidebar-search", with: "acc"
-    assert_link "Account"
-    assert_no_link "Home"
-    assert_no_link "Organization"
-    assert_no_link "Subscription"
-    fill_in "sidebar-search", with: ""
+    within "aside" do
+      fill_in "sidebar-search", with: "acc"
+      assert_link "Account"
+      assert_no_link "Home"
+      assert_no_link "Organization"
+      assert_no_link "Subscription"
+      fill_in "sidebar-search", with: ""
+    end
 
     find("body").send_keys [ :control, "k" ]
     assert_selector "input#sidebar-search:focus"
