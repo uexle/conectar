@@ -11,6 +11,18 @@ pt-BR:
       menu: Menu
     toast:
       close: Fechar
+    chrome:
+      search: Buscar
+      logout: Sair
+      collapse: Recolher barra lateral
+      open: Abrir menu
+      close: Fechar menu
+      free_plan: Gratuito
+    dashboard_sidebar:
+      home: Início
+      organization: Organização
+      plan: Assinatura
+      account: Conta
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -23,7 +35,49 @@ pt-BR:
         body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
   dashboards:
     show:
-      title: Dashboard
+      title: Início
+      empty: Um resumo do que importa vai aparecer aqui.
+  organizations:
+    show:
+      title: Organização
+      empty: Você ainda não tem um ambiente.
+  plans:
+    show:
+      title: Assinatura
+      body: O plano do v1. Planos pagos vêm depois.
+      projects: 5 projetos
+      models: 30 modelos publicados
+      users: 15 usuários da organização
+      files: Arquivos de até 5 MB (PNG, JPEG, WebP, PDF)
+  accounts:
+    show:
+      title: Conta
+      name: Nome
+      first_name: Nome
+      first_name_placeholder: Digite seu nome
+      last_name: Sobrenome
+      last_name_placeholder: Digite seu sobrenome
+      update_name: Atualizar nome
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      update_email: Atualizar e-mail
+      password: Senha
+      new_password: Nova senha
+      password_placeholder: Digite a nova senha
+      password_confirmation: Confirmar senha
+      password_confirmation_placeholder: Repita a nova senha
+      current_password: Senha atual
+      current_password_placeholder: Digite a senha atual
+      update_password: Atualizar senha
+      locale: Idioma
+      locale_en: English
+      locale_pt_BR: Português
+      appearance: Aparência
+      appearance_system: Sistema
+      appearance_light: Clara
+      appearance_dark: Escura
+    update:
+      updated: Conta atualizada.
   sessions:
     new:
       title: Entrar
@@ -95,6 +149,9 @@ pt-BR:
         email: E-mail
         password: Senha
         password_confirmation: Confirmação de senha
+        password_challenge: Senha atual
+        locale: Idioma
+        appearance: Aparência
     errors:
       models:
         platform/user:

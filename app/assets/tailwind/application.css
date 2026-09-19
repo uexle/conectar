@@ -51,8 +51,8 @@
   color-scheme: dark;
 
   --color-base-100: #0e0f0e;
-  --color-base-200: #202120;
-  --color-base-300: #333533;
+  --color-base-200: #161716;
+  --color-base-300: #1e1f1e;
   --color-base-content: #f4f3ef;
 
   --color-primary: #e1a947;
@@ -61,7 +61,7 @@
   --color-secondary-content: #202120;
   --color-accent: #e1a947;
   --color-accent-content: #202120;
-  --color-neutral: #202120;
+  --color-neutral: #161716;
   --color-neutral-content: #f4f3ef;
 
   --color-info: #abaca7;
@@ -98,4 +98,15 @@
   outline-width: 1px;
   outline-offset: 0;
   outline-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+
+/* Light fields stay Paper (`bg-base-100`). In dark that token is Night, the page, so Night-3. */
+[data-theme="conectar-dark"] :is(.input, .select).bg-base-100 {
+  background-color: var(--color-base-300);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) :is(.input, .select).bg-base-100 {
+    background-color: var(--color-base-300);
+  }
 }

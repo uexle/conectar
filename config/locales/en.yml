@@ -12,6 +12,18 @@ en:
       menu: Menu
     toast:
       close: Close
+    chrome:
+      search: Search
+      logout: Log out
+      collapse: Collapse sidebar
+      open: Open sidebar
+      close: Close sidebar
+      free_plan: Free
+    dashboard_sidebar:
+      home: Home
+      organization: Organization
+      plan: Subscription
+      account: Account
   home:
     show:
       headline: Model your data, publish the API
@@ -24,7 +36,49 @@ en:
         body: Every published model gets REST CRUD on the organization host, authenticated as a user of that organization.
   dashboards:
     show:
-      title: Dashboard
+      title: Home
+      empty: A summary of what matters will appear here.
+  organizations:
+    show:
+      title: Organization
+      empty: You do not have an environment yet.
+  plans:
+    show:
+      title: Subscription
+      body: The v1 plan. Paid plans come later.
+      projects: 5 projects
+      models: 30 published models
+      users: 15 organization users
+      files: Files up to 5 MB (PNG, JPEG, WebP, PDF)
+  accounts:
+    show:
+      title: Account
+      name: Name
+      first_name: First name
+      first_name_placeholder: Enter your first name
+      last_name: Last name
+      last_name_placeholder: Enter your last name
+      update_name: Update name
+      email: Email
+      email_placeholder: Enter your email address
+      update_email: Update email
+      password: Password
+      new_password: New password
+      password_placeholder: Enter a new password
+      password_confirmation: Confirm password
+      password_confirmation_placeholder: Repeat the new password
+      current_password: Current password
+      current_password_placeholder: Enter your current password
+      update_password: Update password
+      locale: Language
+      locale_en: English
+      locale_pt_BR: Português
+      appearance: Appearance
+      appearance_system: System
+      appearance_light: Light
+      appearance_dark: Dark
+    update:
+      updated: Account updated.
   sessions:
     new:
       title: Log in
@@ -96,6 +150,9 @@ en:
         email: Email
         password: Password
         password_confirmation: Password confirmation
+        password_challenge: Current password
+        locale: Language
+        appearance: Appearance
     errors:
       models:
         platform/membership:

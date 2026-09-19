@@ -169,7 +169,7 @@ end
 def create
   @org = Organizations.register(platform_user: current_platform_user, **organization_params)
   if @org.persisted?
-    redirect_to dashboard_path
+    redirect_to organization_path
   else
     render :new, status: :unprocessable_entity
   end

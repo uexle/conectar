@@ -14,9 +14,7 @@ export default class extends Controller {
 
   dismiss() {
     this.#stopTimer()
-    const stack = this.element.parentElement
     this.element.remove()
-    if (stack && stack.children.length === 0) stack.remove()
   }
 
   pause() {
@@ -29,7 +27,9 @@ export default class extends Controller {
 
   #startTimer() {
     this.#stopTimer()
-    this.#timer = setTimeout(() => this.dismiss(), this.delayValue)
+    const raw = this.delayValue
+    const delay = raw >= 1000 ? raw : 5000
+    this.#timer = setTimeout(() => this.dismiss(), delay)
   }
 
   #stopTimer() {

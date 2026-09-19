@@ -1,0 +1,18 @@
+<% items.each do |item| %>
+  <% active = current_page?(item[:path]) %>
+  <% label = t("#{i18n_scope}.#{item[:key]}") %>
+  <li data-sidebar-target="item" data-label="<%= label.downcase %>">
+    <%= link_to item[:path],
+          class: [
+            ("bg-neutral-content/12" if active),
+            "h-10 min-h-10 content-center items-center text-neutral-content! group-data-[collapsed=false]:py-0",
+            "group-data-[collapsed=true]:btn group-data-[collapsed=true]:btn-ghost group-data-[collapsed=true]:btn-square group-data-[collapsed=true]:btn-md group-data-[collapsed=true]:tooltip group-data-[collapsed=true]:tooltip-right",
+            ("group-data-[collapsed=true]:btn-active" if active)
+          ],
+          data: { tip: label },
+          aria: { current: (active ? "page" : nil) } do %>
+      <%= icon item[:icon], variant: :duotone, class: "size-5 shrink-0" %>
+      <span class="leading-none group-data-[collapsed=true]:hidden"><%= label %></span>
+    <% end %>
+  </li>
+<% end %>

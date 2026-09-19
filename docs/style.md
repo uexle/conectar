@@ -17,10 +17,11 @@ Não inventar colorway, campo atrás do símbolo nem outro lockup. Não reconstr
 | [`/brand/full-logo-light.svg`](../public/brand/full-logo-light.svg) | Lockup em superfície clara |
 | [`/brand/full-logo-dark.svg`](../public/brand/full-logo-dark.svg) | Lockup em superfície escura no **tema escuro** |
 | [`/brand/full-logo-dark-monotone.svg`](../public/brand/full-logo-dark-monotone.svg) | Lockup em superfície escura no **tema claro** (sidebar Graphite, qualquer fundo escuro) |
-| [`/brand/logo-light.svg`](../public/brand/logo-light.svg) | Marca reduzida em claro |
-| [`/brand/logo-dark.svg`](../public/brand/logo-dark.svg) | Marca reduzida em escuro |
+| [`/brand/logo-light.svg`](../public/brand/logo-light.svg) | Marca reduzida em superfície clara |
+| [`/brand/logo-dark.svg`](../public/brand/logo-dark.svg) | Marca reduzida em superfície escura no **tema escuro** |
+| [`/brand/logo-dark-monotone.svg`](../public/brand/logo-dark-monotone.svg) | Marca reduzida em superfície escura no **tema claro** (trilho da sidebar Graphite) |
 
-As duas marcas reduzidas entram **sempre sem fundo**. Favicon, app icon e chrome compacto usam estas duas, nunca um quadrado de cor atrás.
+As marcas reduzidas entram **sempre sem fundo**. Favicon e app icon usam `logo-light` / `logo-dark`. Chrome compacto no Graphite segue o lockup: monotone no claro, Mustard no escuro. Nunca um quadrado de cor atrás.
 
 ## Tipo
 
@@ -39,7 +40,7 @@ Interface: **Outfit** via `--font-sans` (Google/Bunny). Peso default **400**. Se
 
 ## Paleta
 
-Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mustard é o amarelo-laranja abaixado; Accent é o azul-violeta complementar. **Um cromático por tema**, o contrário da superfície (como na logo): Accent no claro, Mustard no escuro. Neutros (Paper, Graphite, Ink, Night) carregam o volume. Os dois cromáticos não convivem na mesma tela.
+Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mustard é o amarelo-laranja abaixado; Accent é o azul-violeta complementar. **Um cromático por tema**, o contrário da superfície (como na logo): Accent no claro, Mustard no escuro. Neutros (Paper, Graphite, Ink, Night e os passos Night-2 / Night-3) carregam o volume. Os dois cromáticos não convivem na mesma tela.
 
 | | Nome | Hex | Papel |
 | --- | --- | --- | --- |
@@ -48,6 +49,8 @@ Par cromático no volante **RYB** (Itten): amarelo-laranja ↔ azul-violeta. Mus
 | marca | Accent | `#5344f0` | cromático do tema claro |
 | derivado | Ink | `#202120` | texto no claro; conteúdo sobre Mustard |
 | derivado | Night | `#0e0f0e` | fundo no escuro |
+| derivado | Night-2 | `#161716` | blocos e sidebar no escuro |
+| derivado | Night-3 | `#1e1f1e` | campos e linha no escuro |
 | derivado | Paper | `#f4f3ef` | fundo no claro; conteúdo sobre Accent |
 | derivado | Paper-2 | `#e9e8e3` | um passo abaixo do Paper |
 | derivado | Paper-3 | `#d3d3ce` | linha / divisória no claro |
@@ -60,15 +63,16 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 
 | | |
 | --- | --- |
-| Portal (público e `/dashboard`) | Top bar |
-| Tenant e admin | Sidebar 200 px + top bar |
-| Sidebar | Graphite no light, Ink no dark |
-| Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |
+| Portal (público) | Top bar |
+| Portal autenticado (`/dashboard`) | Sidebar flutuante reutilizável (Graphite no claro, Night-2 no escuro). Desktop (`lg+`): expandida em fluxo, trilho de ícones ao colapsar. Médio (`md`): trilho em fluxo; a marca compacta abre o overlay de largura limitada. Pequeno: navbar com lockup ao centro; o menu abre a sidebar em largura total. Breadcrumbs fixos (só o ícone de home + a tela atual); só o miolo rola |
+| Tenant e admin | A mesma sidebar flutuante |
+| Sidebar | Graphite no light, Night-2 no dark |
+| Conteúdo | Fundo do main **fluido**. Portal público: miolo `max-w-7xl` (~1280). Casca autenticada: `max-w-[90rem]` (~1440), centrado. Telas de gerenciamento: coluna `max-w-4xl` centrada, alinhada com os breadcrumbs |
 | Densidade | Comfortable (padding 16, `text-base`) |
 | Raio | 4 px padrão (field, box, botão, alerta). Badge e chip: pílula |
-| Tema | Light e dark via `prefers-color-scheme` |
+| Tema | Light e dark via `prefers-color-scheme`. Conta autenticada pode forçar claro ou escuro (`data-theme`); omissão = sistema |
 
-Lockup no chrome: top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto → `logo-light` / `logo-dark`, sem fundo.
+Lockup no chrome: top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto no Graphite → `logo-dark-monotone` no claro, `logo-dark` no escuro, sem fundo.
 
 ## Tokens daisyUI
 
@@ -78,12 +82,12 @@ Lockup no chrome: top bar clara → `full-logo-light`. Superfície escura no tem
 | `primary-content` | Paper | Ink |
 | `secondary` | Accent | Mustard |
 | `secondary-content` | Paper | Ink |
-| `neutral` | Graphite (sidebar) | Ink |
+| `neutral` | Graphite (sidebar) | Night-2 |
 | `accent` | Accent | Mustard |
 | `accent-content` | Paper | Ink |
 | `base-100` | Paper | Night |
-| `base-200` | Paper-2 | Ink |
-| `base-300` | Paper-3 | Graphite |
+| `base-200` | Paper-2 | Night-2 |
+| `base-300` | Paper-3 | Night-3 |
 | `base-content` | Ink | Paper |
 | `warning` | Mustard | Mustard |
 | `error` | `#c53d34` | `#e86b64` |
@@ -105,7 +109,9 @@ A cor do tema = foco, toggle e estado (chip `live`, GET, ponto de saúde). ~10% 
 
 Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success `#a8d9b7`, Info Paper-2 `#e9e8e3`. No escuro, lavagem 18% sobre Night. Sem barra lateral de cor cheia. Sem cromático do tema no alerta.
 
-**Toast** (flash da plataforma): wrapper daisyUI `toast toast-top toast-center`. Cada mensagem é um `alert` próprio (`alert-soft` + success ou error, largura `sm`). Várias mensagens → vários toasts. Nunca juntar com `to_sentence`, “and”/“e”, nem lista no mesmo alerta. O fechar (Phosphor `x`) fica sempre na direita da caixa, na cor do texto do alerta (success ou error). Some sozinho em 5s (pausa no hover). Sem cromático.
+**Toast** (flash da plataforma): wrapper daisyUI `toast toast-top toast-center` com `id="toasts"` sempre no DOM (`hidden` até haver `[data-flash]`). Cada mensagem é um `alert` próprio (`alert-soft` + success ou error, largura `sm`). Várias mensagens → vários toasts. Nunca juntar com `to_sentence`, “and”/“e”, nem lista no mesmo alerta. O fechar (Phosphor `x`) fica sempre na direita da caixa, na cor do texto do alerta (success ou error). Some sozinho em 5s (pausa no hover); o dismiss não remove o wrapper. Sem cromático.
+
+**Telas de gerenciamento** (conta e futuras secções de configuração): coluna `max-w-4xl` centrada, alinhada com os breadcrumbs. Cada secção é um `card card-border bg-base-200 border-base-content/20` (Paper-2 no claro, Night-2 no escuro) com título `text-xl` / 400 e o formulário daquela secção. A borda da daisyUI `card-border` usa `base-200` e some no preenchimento — por isso `border-base-content/20` (Ink/Paper a 20%), visível e sutil. Campos e selects usam `bg-base-100` (Paper no claro). No escuro esse token é Night, o fundo da página — a folha de estilo pinta esses `.input`/`.select` com `base-300` (Night-3) para não coincidirem com o canvas. Nome, e-mail e senha submetem pelo botão da própria caixa em Turbo Stream: a página não recarrega, o botão entra em loading enquanto o servidor responde, e o toast mostra sucesso ou erro (e-mail conferido na unicidade ao submeter). Select simples (idioma, aparência) submete no `change`, sem botão extra, e também responde com toast. Senha: nova + confirmação na primeira linha; senha atual + botão em `join` na segunda (como o e-mail). Aparência: `system` (omissão) segue o SO; `light` / `dark` grava na conta e prevalece (`data-theme="conectar"` ou `conectar-dark`).
 
 **Link:** sem underline, `font-weight: 500`, Phosphor `arrow-up-right` (regular) depois do texto. Light: Accent. Dark: Mustard.
 
@@ -113,15 +119,15 @@ Tabela: zebra leve + hover = o mesmo escurecimento padrão.
 
 ## Ícones
 
-[Phosphor](https://phosphoricons.com/) **regular** (MIT). Gem `rails_icons --library=phosphor`. Variante padrão: `regular`. Sem misturar outro set. Sem Node.
+[Phosphor](https://phosphoricons.com/) (MIT). Gem `rails_icons --library=phosphor`. Variante padrão: **regular**. Sidebar autenticada: **duotone**. Breadcrumb de home: **fill**, só nesse ícone. Sem misturar outro set. Sem Node.
 
 No ERB: `<%= icon "house" %>`.
 
-No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../app/assets/svg/icons/phosphor/regular/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/raw/regular), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
+No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../app/assets/svg/icons/phosphor/regular/), [`duotone/`](../app/assets/svg/icons/phosphor/duotone/) e [`fill/`](../app/assets/svg/icons/phosphor/fill/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/assets/regular) (ou `assets/duotone` / `assets/fill`; o arquivo vem como `nome-duotone.svg` / `nome-fill.svg` e salva-se como `nome.svg`), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
 
 ## Favicon
 
-Marcas reduzidas, sem campo. Na app a aba usa só [`/icon.svg`](../public/icon.svg) (`fill` via `prefers-color-scheme`: claro por omissão, Mustard no escuro). Layout: [`_favicons.html.erb`](../app/views/layouts/_favicons.html.erb).
+Marcas reduzidas, sem campo. Na app a aba usa [`/icon.svg`](../public/icon.svg) (`fill` via `prefers-color-scheme`) quando a aparência é sistema. Se a conta força claro ou escuro, a aba usa a marca reduzida correspondente (`/brand/logo-light.svg` / `/brand/logo-dark.svg`). Layout: [`_favicons.html.erb`](../app/views/layouts/_favicons.html.erb).
 
 | Arquivo | Uso |
 | --- | --- |

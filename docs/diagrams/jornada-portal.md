@@ -10,7 +10,8 @@ flowchart TD
   CTA -->|sim| Dash
   Dash --> Acc["/dashboard/account<br/>locale en | pt-BR"]
   Dash --> Plan["Plano livre — só informativo no v1"]
-  Dash --> Env{"Já tem organização?"}
+  Dash --> Org["/dashboard/organization"]
+  Org --> Env{"Já tem organização?"}
   Env -->|não| Create["Nome de exibição + slug"]
   Create --> Job["Provisionar"]
   Job --> Ready["status ready — link abre {slug} em nova aba"]

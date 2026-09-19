@@ -35,4 +35,69 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert platform_users(:staff).admin?
     assert_not platform_users(:one).admin?
   end
+
+  test "name joins first and last name" do
+    assert_equal "One User", platform_users(:one).name
+  end
+
+  test "defaults appearance to system" do
+    assert_equal "system", platform_users(:one).appearance
+    assert_equal "system", Platform::User.new.appearance
+  end
+
+  test "rejects an unknown appearance" do
+    platform_user = platform_users(:one)
+    platform_user.appearance = "neon"
+
+    assert_not platform_user.valid?
+    assert platform_user.errors.of_kind?(:appearance, :inclusion)
+  end
+
+  test "requires password confirmation when a new password is set" do
+    platform_user = platform_users(:one)
+    platform_user.password = "new-password"
+    platform_user.password_confirmation = ""
+    platform_user.password_challenge = "password"
+
+    assert_not platform_user.valid?
+    assert platform_user.errors.of_kind?(:password_confirmation, :blank)
+  end
+
+  test "requires the current password when a new password is set" do
+    platform_user = platform_users(:one)
+    platform_user.password = "new-password"
+    platform_user.password_confirmation = "new-password"
+
+    assert_not platform_user.valid?(:account)
+    assert platform_user.errors.of_kind?(:password_challenge, :blank)
+  end
+
+  test "rejects the current password when it does not match" do
+    platform_user = platform_users(:one)
+    platform_user.password = "new-password"
+    platform_user.password_confirmation = "new-password"
+    platform_user.password_challenge = "nope"
+
+    assert_not platform_user.valid?
+    assert platform_user.errors.of_kind?(:password_challenge, :invalid)
+  end
+
+  test "does not require the current password outside the account context" do
+    platform_user = platform_users(:one)
+    platform_user.password = "new-password"
+    platform_user.password_confirmation = "new-password"
+
+    assert platform_user.valid?
+  end
+
+  test "does not require password confirmation on create" do
+    platform_user = Platform::User.new(
+      first_name: "Ada",
+      last_name: "Lovelace",
+      email: "ada@example.com",
+      password: "password"
+    )
+
+    assert platform_user.valid?
+  end
 end

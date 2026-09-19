@@ -1,5 +1,15 @@
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f0e" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<% if current_appearance == "light" %>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f3ef">
+  <link rel="icon" href="/brand/logo-light.svg" type="image/svg+xml">
+<% elsif current_appearance == "dark" %>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e0f0e">
+  <link rel="icon" href="/brand/logo-dark.svg" type="image/svg+xml">
+<% else %>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f0e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<% end %>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

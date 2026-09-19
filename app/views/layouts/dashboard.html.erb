@@ -1,0 +1,11 @@
+<% content_for :content do %>
+  <%= render "layouts/chrome",
+        items: dashboard_nav_items,
+        home_path: dashboard_path,
+        account: current_platform_user,
+        logout_url: logout_path,
+        i18n_scope: "layouts.dashboard_sidebar" do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: "layouts/application" %>
