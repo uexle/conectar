@@ -41,6 +41,24 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Ada", platform_users(:staff).reload.first_name
   end
 
+  test "updates appearance in place over turbo stream" do
+    sign_in_as platform_users(:staff)
+
+    patch staff_account_url, params: {
+      platform_user: { appearance: "light" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
+    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
+      assert_select "a[href=?]", staff_root_path
+    end
+    assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
+      assert_select "a[href=?]", staff_root_path
+    end
+    assert_equal "light", platform_users(:staff).reload.appearance
+  end
+
   test "rejects a signed-in portal user" do
     sign_in_as platform_users(:one)
     get staff_account_url
