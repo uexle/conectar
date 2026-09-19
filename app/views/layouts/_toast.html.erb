@@ -2,6 +2,7 @@
 <div
   class="alert alert-soft flex! w-sm max-w-[calc(100vw-2rem)] items-center <%= notice ? "alert-success" : "alert-error" %>"
   data-controller="toast"
+  data-toast-delay-value="5000"
   data-flash="<%= notice ? "notice" : "alert" %>"
   data-action="mouseenter->toast#pause mouseleave->toast#resume"
   role="<%= notice ? "status" : "alert" %>"

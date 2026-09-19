@@ -82,7 +82,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Convite de Platform::User como “membro da org” para usar o produto
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
 - UI completa de grupos/papéis no plano de controle (v1: seed `users` / `admins`)
-- Telefone, notificações, preferência de tema por conta (tema = `prefers-color-scheme`, [style.md](./style.md))
+- Telefone, notificações por conta
 - Página de documentação no apex
 - Feature flags e auditoria no admin
 - API keys opacas (**gancho:** substituem ou somam ao Basic; tela no tenant; esquema `api_key` no tenant)
@@ -149,7 +149,7 @@ Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams
 
 1. Landing apresenta o produto. CTA único para o dashboard: se houver sessão no apex, `/dashboard`; senão `/login` (atalho para cadastro).
 2. Cadastro público: **nome, sobrenome, e-mail, senha**. Cria Platform::User no grupo `users`. Não pede slug. E-mail já existente: recusa.
-3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`). Telefone, notificações e tema por conta: fora. Tema da UI: sistema ([style.md](./style.md)).
+3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`, aparência `system` / `light` / `dark`). Telefone e notificações: fora. Aparência omissa = sistema (`prefers-color-scheme`); uma escolha explícita prevalece ([style.md](./style.md)).
 4. Plano: v1 só o **livre** (limites abaixo). Pago = página de pricing **depois** + gateway externo. Não implementar checkout.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
 6. Quando `ready`: a tela da organização mostra o link e abre `{slug}.app.com` numa nova aba. Cookie do apex **não** autentica o slug.

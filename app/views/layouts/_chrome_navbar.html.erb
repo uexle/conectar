@@ -5,11 +5,8 @@
     </button>
   </div>
   <div class="navbar-center">
-    <%= link_to home_path, class: "inline-flex shrink-0 items-center" do %>
-      <picture>
-        <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
-        <img src="/brand/full-logo-dark-monotone.svg" alt="conectar" width="112" height="32" class="h-8 w-[7rem] max-w-none shrink-0">
-      </picture>
+    <%= link_to home_path, id: "chrome-navbar-lockup", class: "inline-flex shrink-0 items-center" do %>
+      <%= render "layouts/lockup", surface: :dark %>
     <% end %>
   </div>
   <div class="navbar-end">

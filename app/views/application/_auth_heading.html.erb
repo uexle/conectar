@@ -1,5 +1,7 @@
 <% content_for :title, "#{title} · conectar" %>
 <div class="flex justify-center">
-  <%= render "lockup" %>
+  <%= link_to root_path, class: "inline-flex items-center" do %>
+    <%= render "layouts/lockup", surface: :page, html_class: "h-12 w-42 max-w-none shrink-0", width: 168, height: 48 %>
+  <% end %>
 </div>
 <p class="mt-6 text-center text-base font-normal text-base-content/60"><%= lede %></p>

@@ -7,7 +7,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get login_url
     assert_response :success
     assert_select "nav", false
-    assert_select "img[alt=?]", "conectar"
+    assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
     assert_select "title", text: "Log in · conectar"
     assert_select "h1", false
     assert_select "label", text: "Email"

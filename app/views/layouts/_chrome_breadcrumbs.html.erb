@@ -1,7 +1,7 @@
 <% crumbs = chrome_breadcrumb_items(items) %>
 <% home = crumbs.first %>
 <% current = crumbs.last %>
-<div class="breadcrumbs ms-0 p-0 text-base [&>ul]:ps-0">
+<div id="chrome-breadcrumbs" class="breadcrumbs ms-0 p-0 text-base [&>ul]:ps-0">
   <ul>
     <li>
       <%= link_to home[:path], class: "inline-flex items-center", aria: { label: t("#{i18n_scope}.#{home[:key]}") } do %>

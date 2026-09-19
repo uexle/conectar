@@ -7,11 +7,13 @@
 
   <div class="min-h-0 flex-1 overflow-y-auto px-6 group-data-[shell=overlay]:overflow-hidden">
     <div class="mx-auto w-full max-w-[90rem]">
-      <div class="sticky top-0 z-10 bg-base-100 pt-6">
-        <%= render "layouts/chrome_breadcrumbs", items:, i18n_scope: %>
-      </div>
-      <div class="pb-6">
-        <%= yield %>
+      <div class="mx-auto w-full max-w-4xl">
+        <div class="sticky top-0 z-10 bg-base-100 py-6">
+          <%= render "layouts/chrome_breadcrumbs", items:, i18n_scope: %>
+        </div>
+        <div class="pb-6">
+          <%= yield %>
+        </div>
       </div>
     </div>
   </div>
