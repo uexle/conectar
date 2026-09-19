@@ -217,10 +217,10 @@ Núcleo (existe antes dos addons):
 
 ```
 Web              hosts, layouts, Current (um user por superfície). Sem regra de negócio.
-Identidade       não é um módulo de persistência. Portal: `Platform::User` / `Platform::Session`.
+Identidade       não é um módulo de persistência. Portal e staff: `Platform::User` / `Platform::Session`.
                  Org (CP4): `Organizations::User` / `Organizations::Session`.
                  Cookie: concern `Authentication` + overlay `Platform::Authentication`
-                 (depois `Organizations::Authentication`). Model: `Authenticatable`.
+                 (apex e admin; depois `Organizations::Authentication`). Model: `Authenticatable`.
 Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
                  sem catálogo, sem tabela. Overlay no Checker: `applies?`.
 Tenancy          gem, slugs reservados, current_tenant só no slug.
@@ -334,9 +334,9 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 ### Admin (`admin.app.com`)
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
-- Só membro do grupo `admins` (seed/ops, não cadastro público).
-- v1: lista organizações e metadados (status, slug, plano). UI de grupos da plataforma, assinaturas, flags, logs: gancho.
-- Não gerencia modelos/registros do cliente.
+- Só membro do grupo `admins` (seed/ops, não cadastro público). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admins` de novo a cada pedido.
+- v1: home, organizações (placeholder) e conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
+- Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle.
 
 ### Projeto
 
@@ -412,7 +412,7 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (criar / pending / ready) |
 | `/dashboard/plan` | plano livre, informativo |
-| `/dashboard/account` | nome, sobrenome, e-mail, senha, locale |
+| `/dashboard/account` | nome, sobrenome, e-mail, senha, locale, aparência |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -420,8 +420,10 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 
 | Caminho | Uso |
 | --- | --- |
-| `/login` | sessão staff |
-| `/organizations` | todas as orgs, metadados |
+| `/` | home do plano de controle (v1 placeholder) |
+| `/login` | sessão staff (mesmo `Platform::User`) |
+| `/account` | conta do staff |
+| `/organizations` | todas as orgs, metadados (v1 placeholder) |
 | `/organizations/{slug}` | detalhe; ganchos de plano/pagamento |
 
 ### Tenant — `{slug}.app.com`

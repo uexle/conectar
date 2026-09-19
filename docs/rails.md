@@ -206,9 +206,11 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` hoje; `Organizations::Authentication` no CP4). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no CP4). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
-`Current` é por superfície: sessão do portal **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
+Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`.
+
+`Current` é por superfície: sessão do plano de controle **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
 ### Respostas
 
@@ -409,6 +411,8 @@ Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenev
 
 Até uma tela pedir colaboração ao vivo: Stream na **resposta do request**. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` não entram no v1 (colaboração simultânea está fora). Se um dia entrar: escopo no tenant corrente, nunca num `Current.user` global.
 
+Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme` vêm do layout. O cliente só replica na visita ou no Stream. Stimulus antecipa o select de aparência. Sem `data-turbo=false` por causa do tema.
+
 ### HTML só no servidor
 
 JS não monta markup. Se precisar de HTML novo no cliente, buscar partial renderizado.
@@ -560,7 +564,7 @@ cookies.signed.permanent[:session_token] = {
 app/
   controllers/concerns/
     authentication.rb          # cookie; sobrepor session_class / URLs
-    platform/authentication.rb # overlay do apex
+    platform/authentication.rb # overlay do plano de controle (apex e admin)
   models/concerns/             # Authenticatable
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model

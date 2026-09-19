@@ -67,7 +67,7 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 | Portal autenticado (`/dashboard`) | Sidebar flutuante reutilizável (Graphite no claro, Night-2 no escuro). Desktop (`lg+`): expandida em fluxo, trilho de ícones ao colapsar. Médio (`md`): trilho em fluxo; a marca compacta abre o overlay de largura limitada. Pequeno: navbar com lockup ao centro; o menu abre a sidebar em largura total. Breadcrumbs fixos (só o ícone de home + a tela atual); só o miolo rola |
 | Tenant e admin | A mesma sidebar flutuante |
 | Sidebar | Graphite no light, Night-2 no dark |
-| Conteúdo | Fundo do main **fluido**. Portal público: miolo `max-w-7xl` (~1280). Casca autenticada: miolo fluido, sem max-width. Tela padrão: `max-w-[90rem]` (~1440), centrada; `content_for :chrome_wide` para ocupar a casca. Breadcrumbs na largura da casca, sem centrar. Telas de gerenciamento: coluna `max-w-4xl` centrada |
+| Conteúdo | Fundo do main **fluido**. Portal público: miolo `max-w-7xl` (~1280). Casca autenticada: miolo fluido, sem max-width. Tela padrão: `max-w-[90rem]` (~1440), centrada; uma tela pode ocupar a casca inteira. Breadcrumbs na largura da casca, sem centrar. Telas de gerenciamento: coluna `max-w-4xl` centrada |
 | Densidade | Comfortable (padding 16, `text-base`) |
 | Raio | 4 px padrão (field, box, botão, alerta). Badge e chip: pílula |
 | Tema | Light e dark via `prefers-color-scheme`. Conta autenticada pode forçar claro ou escuro (`data-theme`); omissão = sistema |
