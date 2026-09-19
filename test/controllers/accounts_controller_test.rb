@@ -186,14 +186,33 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     }, as: :turbo_stream
 
     assert_response :success
+    assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar-dark"
     assert_select "turbo-stream[action=update][target=toasts]" do
       assert_select "[data-flash=notice]", text: "Account updated."
     end
-    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]"
+    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
+      assert_select "a[href=?]", dashboard_path
+    end
+    assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
+      assert_select "a[href=?]", dashboard_path
+    end
     assert_select "turbo-stream[action=replace][target=chrome-sidebar-mark]" do
       assert_select "img[src=?]", "/brand/logo-dark.svg"
     end
     assert_equal "dark", @platform_user.reload.appearance
+  end
+
+  test "clears the forced theme in place when appearance returns to system" do
+    sign_in_as @platform_user
+    @platform_user.update!(appearance: "dark")
+
+    patch account_url, params: {
+      platform_user: { appearance: "system" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=set_document_theme]:not([theme])"
+    assert_equal "system", @platform_user.reload.appearance
   end
 
   test "updates the password when confirmation and current password are present" do
