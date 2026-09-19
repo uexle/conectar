@@ -13,10 +13,10 @@ class TenancyHostTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "does not serve the home on admin" do
+  test "does not serve the portal home on admin" do
     get "http://admin.conectar.localhost/"
 
-    assert_response :not_found
+    assert_redirected_to staff_login_url(host: "admin.conectar.localhost")
   end
 
   test "redirects www to the apex" do

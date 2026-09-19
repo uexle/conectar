@@ -19,10 +19,15 @@ en:
       open: Open sidebar
       close: Close sidebar
       free_plan: Free
+      staff: Staff
     dashboard_sidebar:
       home: Home
       organization: Organization
       plan: Subscription
+      account: Account
+    staff_sidebar:
+      home: Home
+      organizations: Organizations
       account: Account
   home:
     show:
@@ -42,6 +47,14 @@ en:
     show:
       title: Organization
       empty: You do not have an environment yet.
+  staff_homes:
+    show:
+      title: Home
+      empty: A summary of what matters will appear here.
+  staff_organizations:
+    index:
+      title: Organizations
+      empty: Organizations will appear here.
   plans:
     show:
       title: Subscription
@@ -95,6 +108,15 @@ en:
     create:
       invalid: Try another email address or password.
       rate_limited: Try again later.
+  staff_sessions:
+    new:
+      title: Log in
+      lede: Staff access to the control plane.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
   registrations:
     new:
       title: Create your account

@@ -9,10 +9,10 @@
     <%= render "layouts/chrome_search" %>
   <% end %>
   <%= turbo_stream.update "chrome-nav-items" do %>
-    <%= render "layouts/chrome_nav_items", items: dashboard_nav_items, i18n_scope: "layouts.dashboard_sidebar" %>
+    <%= render "layouts/chrome_nav_items", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
   <% end %>
   <%= turbo_stream.replace "chrome-breadcrumbs" do %>
-    <%= render "layouts/chrome_breadcrumbs", items: dashboard_nav_items, i18n_scope: "layouts.dashboard_sidebar" %>
+    <%= render "layouts/chrome_breadcrumbs", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
   <% end %>
   <%= turbo_stream.replace "account-settings" do %>
     <%= render template: "accounts/show", formats: [ :html ] %>
@@ -26,7 +26,7 @@
 
 <% if @platform_user.saved_change_to_appearance? %>
   <%= turbo_stream.replace "chrome-sidebar-lockup" do %>
-    <%= link_to dashboard_path, id: "chrome-sidebar-lockup", class: "hidden h-8 items-center group-data-[collapsed=false]:inline-flex" do %>
+    <%= link_to chrome_home_path, id: "chrome-sidebar-lockup", class: "hidden h-8 items-center group-data-[collapsed=false]:inline-flex" do %>
       <%= render "layouts/lockup", surface: :dark, html_class: "h-8 w-[7rem] max-w-none" %>
     <% end %>
   <% end %>
@@ -34,7 +34,7 @@
     <%= render "layouts/mark", id: "chrome-sidebar-mark", alt: "" %>
   <% end %>
   <%= turbo_stream.replace "chrome-navbar-lockup" do %>
-    <%= link_to dashboard_path, id: "chrome-navbar-lockup", class: "inline-flex shrink-0 items-center" do %>
+    <%= link_to chrome_home_path, id: "chrome-navbar-lockup", class: "inline-flex shrink-0 items-center" do %>
       <%= render "layouts/lockup", surface: :dark %>
     <% end %>
   <% end %>

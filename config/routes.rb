@@ -29,6 +29,19 @@ Rails.application.routes.draw do
     root "home#show"
   end
 
+  constraints Tenancy::HostConstraint.new(:admin) do
+    get "login" => "staff_sessions#new", as: :staff_login
+    post "login" => "staff_sessions#create"
+    delete "logout" => "staff_sessions#destroy", as: :staff_logout
+
+    get "organizations" => "staff_organizations#index", as: :staff_organizations
+    get "account" => "staff_accounts#show", as: :staff_account
+    patch "account" => "staff_accounts#update"
+    put "account" => "staff_accounts#update"
+
+    root "staff_homes#show", as: :staff_root
+  end
+
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
