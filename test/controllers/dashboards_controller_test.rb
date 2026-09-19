@@ -23,6 +23,14 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Product", count: 0
   end
 
+  test "staff signed in on the portal still has no admin link" do
+    sign_in_as platform_users(:staff)
+    get dashboard_url
+
+    assert_response :success
+    assert_select "a[href*=admin]", false
+  end
+
   test "renders a floating sidebar with search, screens and profile" do
     sign_in_as platform_users(:one)
     get dashboard_url
@@ -61,6 +69,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".max-w-\\[90rem\\]"
     assert_select ".max-w-4xl"
     assert_select "button.btn-outline", text: "Download", count: 0
+    assert_select "a[href*=admin]", false
   end
 
   test "does not serve the dashboard on a tenant host" do

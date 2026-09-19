@@ -11,7 +11,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). N�
 | 0 | Esqueleto Rails + git | feito |
 | 1 | CI + Kamal no repositório | feito |
 | 2 | Dependências de UI + I18n + home | feito |
-| 3 | Portal (conta + dashboard) | pendente |
+| 3 | Portal (conta + dashboard) | feito |
 | 4 | Organização + tenant | pendente |
 | 5 | Projeto | pendente |
 | 6 | Modelagem | pendente |
@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). N�
 | 8 | API gerada | pendente |
 | 9 | RBAC além do owner | pendente |
 
-**Próximo:** 3.
+**Próximo:** 4.
 
 Ordem: núcleo (0–1) → base visual e home (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
 

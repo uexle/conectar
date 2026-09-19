@@ -18,10 +18,15 @@ pt-BR:
       open: Abrir menu
       close: Fechar menu
       free_plan: Gratuito
+      staff: Equipe
     dashboard_sidebar:
       home: Início
       organization: Organização
       plan: Assinatura
+      account: Conta
+    staff_sidebar:
+      home: Início
+      organizations: Organizações
       account: Conta
   home:
     show:
@@ -41,6 +46,14 @@ pt-BR:
     show:
       title: Organização
       empty: Você ainda não tem um ambiente.
+  staff_homes:
+    show:
+      title: Início
+      empty: Um resumo do que importa vai aparecer aqui.
+  staff_organizations:
+    index:
+      title: Organizações
+      empty: As organizações vão aparecer aqui.
   plans:
     show:
       title: Assinatura
@@ -94,6 +107,15 @@ pt-BR:
     create:
       invalid: Tente outro e-mail ou senha.
       rate_limited: Tente de novo mais tarde.
+  staff_sessions:
+    new:
+      title: Entrar
+      lede: Acesso da equipe ao plano de controle.
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      password: Senha
+      password_placeholder: Digite sua senha
+      submit: Entrar
   registrations:
     new:
       title: Crie sua conta

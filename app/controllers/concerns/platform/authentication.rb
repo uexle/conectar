@@ -3,7 +3,7 @@ module Platform::Authentication
   include Authentication
 
   included do
-    helper_method :current_platform_user
+    helper_method :current_platform_user, :staff_host?
   end
 
   private
@@ -16,10 +16,14 @@ module Platform::Authentication
   end
 
   def unauthenticated_url
-    login_url
+    staff_host? ? staff_login_path : login_path
   end
 
   def authenticated_root_url
-    dashboard_url
+    staff_host? ? staff_root_path : dashboard_path
+  end
+
+  def staff_host?
+    Tenancy::Host.kind(request.host) == :admin
   end
 end
