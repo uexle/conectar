@@ -613,7 +613,7 @@ end
 
 ### System tests
 
-Capybara em `test/system/`. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. Só fluxos da banca ([engineering.md](./engineering.md)). Não cada flash.
+Capybara em `test/system/`. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado (botão/campo só com `aria-label`). Depois de um submit Turbo, esperar o path antes de outro `visit`. Só fluxos da banca ([engineering.md](./engineering.md)). Não cada flash.
 
 ```ruby
 class ProjectsTest < ApplicationSystemTestCase
