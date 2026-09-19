@@ -1,21 +1,15 @@
 <% crumbs = chrome_breadcrumb_items(items) %>
-<div class="breadcrumbs text-base">
+<% home = crumbs.first %>
+<% current = crumbs.last %>
+<div class="breadcrumbs ms-0 p-0 text-base [&>ul]:ps-0">
   <ul>
-    <% crumbs.each_with_index do |item, index| %>
-      <% label = t("#{i18n_scope}.#{item[:key]}") %>
-      <li>
-        <% if index == crumbs.length - 1 %>
-          <span class="inline-flex items-center gap-2">
-            <%= icon item[:icon], class: "size-4" %>
-            <%= label %>
-          </span>
-        <% else %>
-          <%= link_to item[:path], class: "inline-flex items-center gap-2" do %>
-            <%= icon item[:icon], class: "size-4" %>
-            <%= label %>
-          <% end %>
-        <% end %>
-      </li>
-    <% end %>
+    <li>
+      <%= link_to home[:path], class: "inline-flex items-center", aria: { label: t("#{i18n_scope}.#{home[:key]}") } do %>
+        <%= icon "house", class: "size-4" %>
+      <% end %>
+    </li>
+    <li>
+      <span><%= t("#{i18n_scope}.#{current[:key]}") %></span>
+    </li>
   </ul>
 </div>

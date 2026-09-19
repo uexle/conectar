@@ -15,7 +15,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Account · conectar"
-    assert_select "h1", text: "Account"
+    assert_select "h1", false
     assert_select "form[action=?]", account_path
     assert_select "input[name=?][value=?]", "platform_user[first_name]", "One"
     assert_select "input[name=?][value=?]", "platform_user[last_name]", "User"
@@ -29,6 +29,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button[aria-label=?]", logout_path, "Log out"
     assert_select ".breadcrumbs a[href=?]", dashboard_path
     assert_select ".breadcrumbs", text: /Account/
+    assert_select ".breadcrumbs svg", count: 1
     assert_select "button.btn-outline", text: "Download", count: 0
     assert_select "a[href*=admin]", false
     assert_select "input[name*=slug]", false
@@ -52,7 +53,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "html[lang=?]", "pt-BR"
     assert_select "[data-flash=notice]", text: "Conta atualizada."
-    assert_select "h1", text: "Conta"
+    assert_select "h1", false
 
     @platform_user.reload
     assert_equal "Ada", @platform_user.first_name

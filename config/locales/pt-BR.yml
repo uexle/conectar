@@ -19,8 +19,9 @@ pt-BR:
       close: Fechar menu
       free_plan: Gratuito
     dashboard_sidebar:
+      home: Início
       organization: Organização
-      plan: Plano
+      plan: Assinatura
       account: Conta
   home:
     show:
@@ -34,11 +35,15 @@ pt-BR:
         body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
   dashboards:
     show:
+      title: Início
+      empty: Um resumo do que importa vai aparecer aqui.
+  organizations:
+    show:
       title: Organização
       empty: Você ainda não tem um ambiente.
   plans:
     show:
-      title: Plano
+      title: Assinatura
       body: O plano do v1. Planos pagos vêm depois.
       projects: 5 projetos
       models: 30 modelos publicados

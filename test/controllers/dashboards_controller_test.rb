@@ -7,14 +7,14 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to login_url
   end
 
-  test "shows the organization screen when signed in" do
+  test "shows the home screen when signed in" do
     sign_in_as platform_users(:one)
     get dashboard_url
 
     assert_response :success
-    assert_select "title", text: "Organization · conectar"
-    assert_select "h1", text: "Organization"
-    assert_select "p", text: "You do not have an environment yet."
+    assert_select "title", text: "Home · conectar"
+    assert_select "h1", false
+    assert_select "p", text: "A summary of what matters will appear here."
     assert_select "h2", false
     assert_select "input[name*=slug]", false
     assert_select "a[href*=admin]", false
@@ -32,10 +32,11 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "kbd", text: "⌘"
     assert_select "kbd", text: "K"
     assert_select "kbd", text: "Ctrl", count: 0
-    assert_select "[role=separator]", count: 1
+    assert_select "[role=separator]", count: 3
     assert_select ".divider", false
-    assert_select "aside a[href=?][aria-current=page]", dashboard_path, text: /Organization/
-    assert_select "aside a[href=?]", plan_path, text: /Plan/
+    assert_select "aside a[href=?][aria-current=page]", dashboard_path, text: /Home/
+    assert_select "aside a[href=?]", organization_path, text: /Organization/
+    assert_select "aside a[href=?]", plan_path, text: /Subscription/
     assert_select "aside a[href=?]", account_path, text: /Account/
     assert_select "aside a[href=?] svg", dashboard_path
     assert_select "form[action=?] button[aria-label=?]", logout_path, "Log out"
@@ -48,8 +49,9 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside button[aria-label=?]", "Open sidebar"
     assert_select "button[aria-label=?]", "Close sidebar"
     assert_select "aside button", text: /Collapse sidebar/, count: 0
-    assert_select ".breadcrumbs", text: /Organization/
-    assert_select ".breadcrumbs svg"
+    assert_select ".breadcrumbs", text: /Home/
+    assert_select ".breadcrumbs svg", count: 1
+    assert_select ".max-w-\\[90rem\\]"
     assert_select "button.btn-outline", text: "Download", count: 0
   end
 

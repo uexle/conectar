@@ -61,10 +61,10 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 | | |
 | --- | --- |
 | Portal (público) | Top bar |
-| Portal autenticado (`/dashboard`) | Sidebar flutuante reutilizável (Graphite no claro, Ink no escuro). Desktop (`lg+`): expandida em fluxo, trilho de ícones ao colapsar. Médio (`md`): trilho em fluxo; a marca compacta abre o overlay de largura limitada. Pequeno: navbar com lockup ao centro; o menu abre a sidebar em largura total. Breadcrumbs com ícones |
+| Portal autenticado (`/dashboard`) | Sidebar flutuante reutilizável (Graphite no claro, Ink no escuro). Desktop (`lg+`): expandida em fluxo, trilho de ícones ao colapsar. Médio (`md`): trilho em fluxo; a marca compacta abre o overlay de largura limitada. Pequeno: navbar com lockup ao centro; o menu abre a sidebar em largura total. Breadcrumbs fixos (só o ícone de home + a tela atual); só o miolo rola |
 | Tenant e admin | A mesma sidebar flutuante |
 | Sidebar | Graphite no light, Ink no dark |
-| Conteúdo | Fundo do main **fluido**. Miolo `max-w-7xl` (~1280), centrado |
+| Conteúdo | Fundo do main **fluido**. Portal público: miolo `max-w-7xl` (~1280). Casca autenticada: `max-w-[90rem]` (~1440), centrado |
 | Densidade | Comfortable (padding 16, `text-base`) |
 | Raio | 4 px padrão (field, box, botão, alerta). Badge e chip: pílula |
 | Tema | Light e dark via `prefers-color-scheme` |
@@ -114,11 +114,11 @@ Tabela: zebra leve + hover = o mesmo escurecimento padrão.
 
 ## Ícones
 
-[Phosphor](https://phosphoricons.com/) **regular** (MIT). Gem `rails_icons --library=phosphor`. Variante padrão: `regular`. Sem misturar outro set. Sem Node.
+[Phosphor](https://phosphoricons.com/) (MIT). Gem `rails_icons --library=phosphor`. Variante padrão: **regular**. Sidebar autenticada: **duotone**. Sem misturar outro set. Sem Node.
 
 No ERB: `<%= icon "house" %>`.
 
-No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../app/assets/svg/icons/phosphor/regular/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/raw/regular), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
+No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../app/assets/svg/icons/phosphor/regular/) e [`duotone/`](../app/assets/svg/icons/phosphor/duotone/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/raw/regular) (ou `raw/duotone`), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
 
 ## Favicon
 

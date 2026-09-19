@@ -20,8 +20,9 @@ en:
       close: Close sidebar
       free_plan: Free
     dashboard_sidebar:
+      home: Home
       organization: Organization
-      plan: Plan
+      plan: Subscription
       account: Account
   home:
     show:
@@ -35,11 +36,15 @@ en:
         body: Every published model gets REST CRUD on the organization host, authenticated as a user of that organization.
   dashboards:
     show:
+      title: Home
+      empty: A summary of what matters will appear here.
+  organizations:
+    show:
       title: Organization
       empty: You do not have an environment yet.
   plans:
     show:
-      title: Plan
+      title: Subscription
       body: The v1 plan. Paid plans come later.
       projects: 5 projects
       models: 30 published models

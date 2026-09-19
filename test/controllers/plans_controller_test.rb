@@ -12,13 +12,15 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     get plan_url
 
     assert_response :success
-    assert_select "title", text: "Plan · conectar"
-    assert_select "h1", text: "Plan"
+    assert_select "title", text: "Subscription · conectar"
+    assert_select "h1", false
     assert_select "li", text: "5 projects"
-    assert_select "aside a[href=?][aria-current=page]", plan_path, text: /Plan/
+    assert_select "aside a[href=?][aria-current=page]", plan_path, text: /Subscription/
     assert_select "aside a[href=?][aria-current=page]", dashboard_path, false
     assert_select ".breadcrumbs a[href=?]", dashboard_path
-    assert_select ".breadcrumbs", text: /Plan/
+    assert_select ".breadcrumbs", text: /Subscription/
+    assert_select ".breadcrumbs", text: /Organization/, count: 0
+    assert_select ".breadcrumbs svg", count: 1
     assert_select "input[name*=slug]", false
     assert_select "a[href*=admin]", false
   end

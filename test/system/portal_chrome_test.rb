@@ -11,16 +11,17 @@ class PortalChromeTest < ApplicationSystemTestCase
     click_on "Create account"
 
     assert_current_path dashboard_path
-    assert_selector "h1", text: "Organization"
-    assert_selector ".breadcrumbs", text: "Organization"
+    assert_no_selector "h1"
+    assert_selector ".breadcrumbs", text: "Home"
     assert_no_selector "header"
     assert_no_text "Product"
 
     within "aside" do
-      assert_link "Organization", href: dashboard_path
-      assert_link "Plan", href: plan_path
+      assert_link "Home", href: dashboard_path
+      assert_link "Organization", href: organization_path
+      assert_link "Subscription", href: plan_path
       assert_link "Account", href: account_path
-      assert_selector "a[aria-current=page]", text: "Organization"
+      assert_selector "a[aria-current=page]", text: "Home"
       assert_field "sidebar-search"
       assert_text "Ada Lovelace"
       assert_text "Free"
@@ -29,27 +30,36 @@ class PortalChromeTest < ApplicationSystemTestCase
 
     fill_in "sidebar-search", with: "acc"
     assert_link "Account"
+    assert_no_link "Home"
     assert_no_link "Organization"
-    assert_no_link "Plan"
+    assert_no_link "Subscription"
     fill_in "sidebar-search", with: ""
 
     find("body").send_keys [ :control, "k" ]
     assert_selector "input#sidebar-search:focus"
 
     within "aside" do
-      click_link "Plan"
+      click_link "Organization"
+    end
+    assert_current_path organization_path
+    assert_no_selector "h1"
+    assert_selector ".breadcrumbs", text: /Organization/
+    assert_selector "aside a[aria-current=page]", text: "Organization"
+    assert_text "You do not have an environment yet."
+
+    within "aside" do
+      click_link "Subscription"
     end
     assert_current_path plan_path
-    assert_selector "h1", text: "Plan"
-    assert_selector ".breadcrumbs", text: /Organization/
-    assert_selector ".breadcrumbs", text: /Plan/
-    assert_selector "aside a[aria-current=page]", text: "Plan"
+    assert_no_selector "h1"
+    assert_selector ".breadcrumbs", text: /Subscription/
+    assert_selector "aside a[aria-current=page]", text: "Subscription"
 
     within "aside" do
       click_link "Account"
     end
     assert_current_path account_path
-    assert_selector "h1", text: "Account"
+    assert_no_selector "h1"
     assert_selector "aside a[aria-current=page]", text: "Account"
   end
 end
