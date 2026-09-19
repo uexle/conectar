@@ -3,4 +3,5 @@ RailsIcons.configure do |config|
   config.libraries.phosphor.default_variant = :regular
   config.libraries.phosphor.regular.default.css = "size-5"
   config.libraries.phosphor.duotone.default.css = "size-5"
+  config.libraries.phosphor.fill.default.css = "size-5"
 end

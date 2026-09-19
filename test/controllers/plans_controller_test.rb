@@ -15,6 +15,7 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Subscription · conectar"
     assert_select "h1", false
     assert_select "li", text: "5 projects"
+    assert_select ".card.card-border.bg-base-200", count: 1
     assert_select "aside a[href=?][aria-current=page]", plan_path, text: /Subscription/
     assert_select "aside a[href=?][aria-current=page]", dashboard_path, false
     assert_select ".breadcrumbs a[href=?]", dashboard_path

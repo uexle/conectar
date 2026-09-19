@@ -15,6 +15,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Home · conectar"
     assert_select "h1", false
     assert_select "p", text: "A summary of what matters will appear here."
+    assert_select ".card.card-border.bg-base-200", count: 1
     assert_select "h2", false
     assert_select "input[name*=slug]", false
     assert_select "a[href*=admin]", false
@@ -27,8 +28,13 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url
 
     assert_select "[data-controller=sidebar]"
-    assert_select "aside.fixed.left-4 img[alt=?]", "conectar"
-    assert_select "input#sidebar-search"
+    assert_select "aside button[aria-label=?] #chrome-sidebar-mark", "Open sidebar"
+    assert_select "aside a#chrome-sidebar-lockup[href=?]", dashboard_path
+    assert_select "aside a #chrome-sidebar-mark", false
+    assert_select ".max-w-4xl.mx-auto"
+    assert_select "aside picture source[srcset=?][media=?]", "/brand/logo-dark.svg", "(prefers-color-scheme: dark)"
+    assert_select "aside picture img[src=?]", "/brand/logo-dark-monotone.svg"
+    assert_select "input#sidebar-search[class*='placeholder:text-neutral-content']"
     assert_select "kbd", text: "⌘"
     assert_select "kbd", text: "K"
     assert_select "kbd", text: "Ctrl", count: 0
@@ -51,7 +57,9 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside button", text: /Collapse sidebar/, count: 0
     assert_select ".breadcrumbs", text: /Home/
     assert_select ".breadcrumbs svg", count: 1
+    assert_select ".breadcrumbs svg path[d^=?]", "M224,120"
     assert_select ".max-w-\\[90rem\\]"
+    assert_select ".max-w-4xl"
     assert_select "button.btn-outline", text: "Download", count: 0
   end
 

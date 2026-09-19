@@ -1,10 +1,14 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<main class="mx-auto w-full max-w-2xl pt-6 pb-8">
-  <p class="text-lg text-base-content/70"><%= t(".body") %></p>
-  <ul class="mt-8 list-disc space-y-2 pl-5 text-base-content/70">
-    <li><%= t(".projects") %></li>
-    <li><%= t(".models") %></li>
-    <li><%= t(".users") %></li>
-    <li><%= t(".files") %></li>
-  </ul>
+<main class="pt-6 pb-8">
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body">
+      <p class="text-lg text-base-content/70"><%= t(".body") %></p>
+      <ul class="mt-8 list-disc space-y-2 pl-5 text-base-content/70">
+        <li><%= t(".projects") %></li>
+        <li><%= t(".models") %></li>
+        <li><%= t(".users") %></li>
+        <li><%= t(".files") %></li>
+      </ul>
+    </div>
+  </section>
 </main>

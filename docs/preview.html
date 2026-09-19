@@ -23,11 +23,11 @@
       --muted: #5a5b5a;
     }
     html[data-theme="dark"] {
-      --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
+      --base-100: #0e0f0e; --base-200: #161716; --base-300: #1e1f1e; --base-content: #f4f3ef;
       --brand: #e1a947; --brand-content: #202120;
       --primary: #e1a947; --primary-content: #202120;
       --secondary: #e1a947; --secondary-content: #202120;
-      --neutral: #202120; --neutral-content: #f4f3ef;
+      --neutral: #161716; --neutral-content: #f4f3ef;
       --accent: #e1a947; --accent-content: #202120;
       --link: #e1a947;
       --error: #e86b64; --success: #4cba72; --info: #abaca7;
@@ -39,11 +39,11 @@
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --base-100: #0e0f0e; --base-200: #202120; --base-300: #333533; --base-content: #f4f3ef;
+        --base-100: #0e0f0e; --base-200: #161716; --base-300: #1e1f1e; --base-content: #f4f3ef;
         --brand: #e1a947; --brand-content: #202120;
         --primary: #e1a947; --primary-content: #202120;
         --secondary: #e1a947; --secondary-content: #202120;
-        --neutral: #202120; --neutral-content: #f4f3ef;
+        --neutral: #161716; --neutral-content: #f4f3ef;
         --accent: #e1a947; --accent-content: #202120;
         --link: #e1a947;
         --error: #e86b64; --success: #4cba72; --info: #abaca7;
@@ -358,11 +358,11 @@
       <button type="button" data-theme-set="dark" aria-pressed="false">Escuro</button>
     </div>
   </header>
-  <p class="lede" style="margin-top:24px">Três cubos isométricos, sem fundo. Wordmark conectar em Cal Sans, só na logo. Interface em Outfit. Tema claro e escuro segue o sistema.</p>
+  <p class="lede" style="margin-top:24px">Três cubos isométricos, sem fundo. Wordmark conectar em Cal Sans, só na logo. Interface em Outfit. Tema claro e escuro segue o sistema; a conta pode forçar um dos dois.</p>
 
   <section id="identidade">
     <h2>Identidade</h2>
-    <p class="section-lede">Cinco SVG. Lockup = símbolo + nome. Marca reduzida = só o símbolo, sempre sem fundo.</p>
+    <p class="section-lede">Seis SVG, sem colorway extra. Lockup = símbolo + nome. Marca reduzida = só o símbolo, sempre sem fundo.</p>
 
     <div class="block">
       <p class="label">Lockup</p>
@@ -403,6 +403,12 @@
           </div>
           <figcaption>Escuro — <code>logo-dark.svg</code></figcaption>
         </figure>
+        <figure>
+          <div class="way way-ink" style="padding:16px">
+            <img class="logo-mark" src="../public/brand/logo-dark-monotone.svg" alt="símbolo conectar monocromático em superfície escura">
+          </div>
+          <figcaption>Tema claro, fundo escuro (sidebar) — <code>logo-dark-monotone.svg</code></figcaption>
+        </figure>
       </div>
     </div>
 
@@ -413,10 +419,10 @@
         <li>Cal Sans na interface — só na logo</li>
         <li>Fundo atrás da marca reduzida</li>
         <li>Girar ou espelhar o símbolo</li>
-        <li>Outra colorway além dos cinco SVG</li>
+        <li>Outra colorway além destes SVG</li>
         <li>Mustard no tema claro ou Accent no tema escuro</li>
         <li>Os dois cromáticos na mesma tela</li>
-        <li><code>full-logo-dark</code> (Mustard) em fundo escuro no tema claro — usar o monotone</li>
+        <li><code>full-logo-dark</code> / <code>logo-dark</code> (Mustard) em fundo escuro no tema claro — usar o monotone</li>
         <li>Outro set de ícones além do Phosphor</li>
       </ul>
     </div>
@@ -452,9 +458,19 @@
         <p><code>#f4f3ef</code> · fundo no claro</p>
       </article>
       <article class="swatch-card">
-        <div class="fill" style="background:#0e0f0e;box-shadow:inset 0 0 0 1px #333533"></div>
+        <div class="fill" style="background:#0e0f0e;box-shadow:inset 0 0 0 1px #1e1f1e"></div>
         <h3>Night</h3>
         <p><code>#0e0f0e</code> · fundo no escuro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#161716;box-shadow:inset 0 0 0 1px #1e1f1e"></div>
+        <h3>Night-2</h3>
+        <p><code>#161716</code> · blocos e sidebar no escuro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#1e1f1e"></div>
+        <h3>Night-3</h3>
+        <p><code>#1e1f1e</code> · campos e linha no escuro</p>
       </article>
     </div>
     <div class="block">
@@ -498,7 +514,7 @@
 <section id="casca">
   <div class="casca-intro">
     <h2>Casca</h2>
-    <p class="section-lede">Portal público: barra no topo, miolo <code>max-w-7xl</code>. Casca autenticada (portal, admin, tenant): sidebar flutuante no desktop, trilho no médio, navbar só no menor tamanho (lockup ao centro; menu em largura total). Breadcrumbs fixos; miolo <code>max-w-[90rem]</code>. No claro, lockup da sidebar = <code>full-logo-dark-monotone</code>.</p>
+    <p class="section-lede">Portal público: barra no topo, miolo <code>max-w-7xl</code>. Casca autenticada (portal, admin, tenant): sidebar flutuante no desktop, trilho no médio, navbar só no menor tamanho (lockup ao centro; menu em largura total). Breadcrumbs fixos; casca <code>max-w-[90rem]</code>; telas de gerenciamento <code>max-w-4xl</code>. No claro, lockup da sidebar = <code>full-logo-dark-monotone</code>.</p>
   </div>
 
     <div class="casca-full">
@@ -727,7 +743,7 @@
 
   <section id="icones">
     <h2>Ícones</h2>
-    <p class="section-lede">Phosphor (MIT). Variante padrão: regular. Sidebar autenticada: duotone. Sem misturar outro set.</p>
+    <p class="section-lede">Phosphor (MIT). Variante padrão: regular. Sidebar autenticada: duotone. Breadcrumb de home: fill. Sem misturar outro set.</p>
     <div class="hi-strip" aria-hidden="true">
       <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-dash"/></svg> dashboard</span>
       <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-folder"/></svg> folder</span>
