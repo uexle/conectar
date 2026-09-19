@@ -28,4 +28,4 @@ flowchart TB
   org -->|"create_tenant + clone"| tenanted
 ```
 
-Cookie **host-only**: sessão do apex não vale em `admin` nem em `{slug}`. Por isso login do `Platform::User` mora no apex junto do dashboard.
+Cookie **host-only**: sessão do apex não vale em `admin` nem em `{slug}`. Staff entra de novo em `admin.app.com` — o mesmo `Platform::User`, grupo `admins`.

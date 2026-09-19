@@ -33,9 +33,9 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **2 — Dependências de UI + I18n + home.** [style.md](./style.md): daisyUI no tema da paleta, Outfit, Phosphor (regular), tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
 
-**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Layout do portal (top bar) e casca do `admin.`. Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
+**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
-**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + seed da org (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login `Organizations::User` no `{slug}`, com o layout do tenant (sidebar 200 px + top bar). Org A não lê B.
+**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + seed da org (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B.
 
 **5 — Projeto.** `identifier` no path (não id). Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 
