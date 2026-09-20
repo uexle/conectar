@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+const COLLAPSED_COOKIE = "chrome_collapsed"
+
 export default class extends Controller {
   static targets = [ "query", "item" ]
   static values = {
@@ -16,7 +18,7 @@ export default class extends Controller {
     this.#desktopQuery = window.matchMedia("(min-width: 1024px)")
     this.#railQuery = window.matchMedia("(min-width: 768px)")
     this.modeValue = this.#currentMode()
-    this.collapsedValue = this.modeValue !== "desktop"
+    if (this.modeValue !== "desktop") this.collapsedValue = true
     this.#boundShortcut = (event) => this.shortcut(event)
     this.#boundEscape = (event) => this.#escape(event)
     this.#boundSyncMode = () => this.#syncMode()
@@ -45,14 +47,17 @@ export default class extends Controller {
 
   toggle() {
     this.collapsedValue = !this.collapsedValue
+    this.#persist()
   }
 
   expand() {
     this.collapsedValue = false
+    this.#persist()
   }
 
   collapse() {
     this.collapsedValue = true
+    this.#persist()
   }
 
   shortcut(event) {
@@ -70,7 +75,7 @@ export default class extends Controller {
   }
 
   openSearch() {
-    this.expand()
+    this.collapsedValue = false
     requestAnimationFrame(() => this.queryTarget.focus())
   }
 
@@ -85,7 +90,7 @@ export default class extends Controller {
     if (next === this.modeValue) return
 
     this.modeValue = next
-    this.collapsedValue = next !== "desktop"
+    this.collapsedValue = next === "desktop" ? this.#preferredCollapsed() : true
   }
 
   #escape(event) {
@@ -107,5 +112,22 @@ export default class extends Controller {
     this.element.dataset.mode = this.modeValue
     this.element.dataset.shell = this.#shell()
     document.body.classList.toggle("overflow-hidden", this.#shell() === "overlay")
+  }
+
+  #preferredCollapsed() {
+    return this.#cookieValue() === "1"
+  }
+
+  #persist() {
+    if (this.modeValue !== "desktop") return
+
+    const secure = window.isSecureContext ? "; Secure" : ""
+    document.cookie = `${COLLAPSED_COOKIE}=${this.collapsedValue ? "1" : "0"}; Path=/; SameSite=Lax; Max-Age=31536000${secure}`
+  }
+
+  #cookieValue() {
+    const prefix = `${COLLAPSED_COOKIE}=`
+    const entry = document.cookie.split("; ").find((row) => row.startsWith(prefix))
+    return entry ? entry.slice(prefix.length) : ""
   }
 }

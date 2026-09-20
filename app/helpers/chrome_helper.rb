@@ -17,4 +17,8 @@ module ChromeHelper
   def chrome_home_path
     staff_host? ? staff_root_path : dashboard_path
   end
+
+  def chrome_collapsed?
+    cookies[:chrome_collapsed] == "1"
+  end
 end

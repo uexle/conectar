@@ -73,6 +73,15 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=admin]", false
   end
 
+  test "renders a collapsed chrome when the collapsed cookie is set" do
+    sign_in_as platform_users(:one)
+    cookies[:chrome_collapsed] = "1"
+    get dashboard_url
+
+    assert_select "#chrome[data-collapsed=true][data-shell=rail]"
+    assert_select "#chrome[data-sidebar-collapsed-value=true]"
+  end
+
   test "does not serve the dashboard on a tenant host" do
     sign_in_as platform_users(:one)
     get "http://acme.conectar.localhost/dashboard"
