@@ -15,10 +15,9 @@ flowchart TD
   JobStart --> Check{"Ainda canceling?"}
   Check -->|sim| Canceled["status canceled — retry em 1h"]
   Check -->|não| Proc["status processing"]
-  Proc --> Ok["status success (stub até 4.2)"]
-  Proc -.->|4.2| File["create_tenant"]
+  Proc --> File["create_tenant"]
   File --> Seed["owners / members + clone"]
-  Seed --> Ok
+  Seed --> Ok["status success"]
   File -.->|falha| Err["status error — retry em 1h"]
   Seed -.->|falha| Err
 ```

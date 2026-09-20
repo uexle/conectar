@@ -3,6 +3,8 @@ require "test_helper"
 class OrganizationsControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
+  teardown { destroy_tenant "acme" }
+
   test "requires authentication" do
     get organization_url
 
@@ -190,7 +192,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       name: "Acme",
       slug: "acme"
     )
-    Platform::ProvisionTenantJob.perform_now(organization)
+    organization.update!(status: "success")
 
     get organization_url
 
@@ -211,7 +213,7 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
       name: "Acme",
       slug: "acme"
     )
-    Platform::ProvisionTenantJob.perform_now(organization)
+    organization.update!(status: "success")
 
     get organization_url
 

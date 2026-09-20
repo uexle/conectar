@@ -1,10 +1,15 @@
 class Platform::ProvisionTenantJob < ApplicationJob
   def perform(organization)
     demo_pause
-    if begin_provision(organization)
-      demo_pause
-      complete(organization, "success")
-    end
+    return unless begin_provision(organization)
+
+    demo_pause
+    provision(organization)
+    complete(organization, "success")
+  rescue StandardError => error
+    destroy_existing_tenant(organization.slug)
+    complete(organization, "error")
+    Rails.error.report(error)
   end
 
   private
@@ -16,7 +21,7 @@ class Platform::ProvisionTenantJob < ApplicationJob
     organization.with_lock do
       organization.reload
       if organization.canceling?
-        complete_locked(organization, "canceled")
+        complete(organization, "canceled")
         return false
       end
       return false unless organization.requested?
@@ -26,14 +31,31 @@ class Platform::ProvisionTenantJob < ApplicationJob
     end
   end
 
-  def complete(organization, outcome)
-    organization.with_lock do
-      organization.reload
-      complete_locked(organization, outcome)
+  def provision(organization)
+    attributes = clone_attributes(organization.created_by)
+    destroy_existing_tenant(organization.slug)
+    Tenancy::Record.create_tenant(organization.slug) do
+      Organizations::Seed.call(**attributes)
     end
   end
 
-  def complete_locked(organization, outcome)
+  def clone_attributes(platform_user)
+    {
+      email: platform_user.email,
+      first_name: platform_user.first_name,
+      last_name: platform_user.last_name,
+      password_digest: platform_user.password_digest
+    }
+  end
+
+  def destroy_existing_tenant(slug)
+    return if slug.blank?
+    return unless Tenancy::Record.tenant_exist?(slug)
+
+    Tenancy::Record.destroy_tenant(slug)
+  end
+
+  def complete(organization, outcome)
     retry_at = %w[ error canceled ].include?(outcome) ? Platform::Organization::RETRY_AFTER.from_now : nil
     organization.update!(status: outcome, retry_available_at: retry_at)
   end

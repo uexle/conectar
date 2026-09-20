@@ -172,7 +172,7 @@ Uma unidade de trabalho **depois** do cadastro. Se falhar no meio, não deixar o
 
 1. Recusa se o Platform::User já tem org em voo ou pronta (exceto retry após erro/cancelado).
 2. Cria ou reabre `Platform::Organization` (`status=requested`) e **enfileira** o job. Nunca provisiona no request. Enquanto `requested`, o user pode pedir cancelamento (`canceling`) — isso **não** remove o job.
-3. Job inicia: se `canceling`, vira `canceled` e para. Senão `processing` (não cancela mais). Até o 4.2, o job grava `success` sem criar SQLite. Depois: `create_tenant` — arquivo SQLite + schema interno do tenant.
+3. Job inicia: se `canceling`, vira `canceled` e para. Senão `processing` (não cancela mais). `create_tenant`: arquivo SQLite + schema interno do tenant. Se o seed falhar, o job apaga o arquivo e grava `error`.
 4. Semeia grupo `owners` + papel `owner` (`manage` em `*`, todos os projetos, escopo `all`) e grupo `members` + papel mínimo (entrar no tenant).
 5. Cria Organizations::User com e-mail, nome, sobrenome e **cópia do `password_digest` naquele instante**; coloca-o em `owners`.
 6. `status=success`. Só então `{slug}.app.com` é acessível. **Não** reutilizar o cookie do portal.
