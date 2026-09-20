@@ -12,7 +12,7 @@ flowchart TB
 
   subgraph untenanted ["SQLite untenanted — plano de controle"]
     pu["Platform::User"]
-    org["Organização: slug, plan, status"]
+    org["Platform::Organization"]
     pg["Grupos users / admins"]
   end
 

@@ -13,10 +13,11 @@ flowchart TD
   Dash --> Org["/dashboard/organization"]
   Org --> Env{"Já tem organização?"}
   Env -->|não| Create["Nome de exibição + slug"]
-  Create --> Job["Provisionar"]
-  Job --> Ready["status ready — link abre {slug} em nova aba"]
-  Env -->|pending / failed| Job
-  Env -->|ready| Ready
+  Create --> Job["status requested"]
+  Job --> Ready["success — link abre {slug} em nova aba"]
+  Env -->|requested / canceling / processing| Job
+  Env -->|error / canceled + 1h| Create
+  Env -->|success| Ready
 ```
 
 Fora deste fluxo: pricing, docs, checkout, segundo ambiente, host `dashboard.`.

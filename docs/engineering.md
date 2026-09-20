@@ -44,7 +44,8 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Dashboard | Área autenticada do portal **no apex** (`/dashboard`). Home, conta, plano, o ambiente. Não é host. Não é tenant. |
 | Admin da plataforma | Superfície em `admin.app.com` (slug **reservado**). Staff: orgs, metadados, planos (gancho). Sem link a partir do portal. |
 | Platform::User | Identidade do portal (e do staff). Módulo `Platform`. Vive no plano de controle. **Não** é o usuário de `{slug}.app.com`. |
-| Organizations::User | Identidade do produto (CP4). Módulo `Organizations` (uma org). Vive no SQLite daquele tenant. Sessão, grupos e papéis só existem ali. |
+| Platform::Organization | Registry no plano de controle: a existência do tenant (nome, slug, plan, status). **Não** existe no SQLite do cliente. |
+| Organizations::User | Identidade do produto (CP4). Módulo `Organizations`. Vive no SQLite daquele tenant. Sessão, grupos e papéis só existem ali. |
 | Organização / tenant | Cliente comercial. Slug no host. **Um arquivo SQLite.** Tem N projetos. v1: **um** por `Platform::User`. |
 | Slug | Identifier do host: único na plataforma, só `[a-z0-9]`, 3–32 caracteres. Não pode ser reservado. |
 | Plano de controle | SQLite **untenanted**, schema **diferente** do tenant. Não é “tenant A”. `Platform::User`, registry/metadados das orgs, grupos de staff, lugar futuro de planos. Não guarda projetos, catálogo, registros nem `Organizations::User`. |
@@ -152,7 +153,7 @@ Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams
 3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`, aparência `system` / `light` / `dark`). Telefone e notificações: fora. Aparência omissa = sistema (`prefers-color-scheme`); uma escolha explícita prevalece ([style.md](./style.md)).
 4. Plano: v1 só o **livre** (limites abaixo). Pago = página de pricing **depois** + gateway externo. Não implementar checkout.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
-6. Quando `ready`: a tela da organização mostra o link e abre `{slug}.app.com` numa nova aba. Cookie do apex **não** autentica o slug.
+6. Quando `success`: a tela da organização mostra o link e abre `{slug}.app.com` numa nova aba. Cookie do apex **não** autentica o slug.
 
 Limites do plano livre (invariante v1; `Billing` só troca os números depois):
 
@@ -169,16 +170,16 @@ Gancho de ciclo de vida comercial (não implementar): livre → pago; pago → l
 
 Uma unidade de trabalho **depois** do cadastro. Se falhar no meio, não deixar org “meia” sem SQLite ou sem owner. Status no plano de controle permite retry.
 
-1. Recusa se o Platform::User já tem org.
-2. Cria o registro da organização (slug, nome, `created_by_platform_user_id`, `plan=free`, `status=pending`).
-3. `create_tenant`: arquivo SQLite + schema interno do tenant (diferente do schema do plano de controle).
+1. Recusa se o Platform::User já tem org em voo ou pronta (exceto retry após erro/cancelado).
+2. Cria ou reabre `Platform::Organization` (`status=requested`) e **enfileira** o job. Nunca provisiona no request. Enquanto `requested`, o user pode pedir cancelamento (`canceling`) — isso **não** remove o job.
+3. Job inicia: se `canceling`, vira `canceled` e para. Senão `processing` (não cancela mais). Até o 4.2, o job grava `success` sem criar SQLite. Depois: `create_tenant` — arquivo SQLite + schema interno do tenant.
 4. Semeia grupo `owners` + papel `owner` (`manage` em `*`, todos os projetos, escopo `all`) e grupo `members` + papel mínimo (entrar no tenant).
 5. Cria Organizations::User com e-mail, nome, sobrenome e **cópia do `password_digest` naquele instante**; coloca-o em `owners`.
-6. `status=ready`. Resposta: URL `{slug}.app.com`. **Não** reutilizar o cookie do portal.
+6. `status=success`. Só então `{slug}.app.com` é acessível. **Não** reutilizar o cookie do portal.
 
 Não há FK Organizations::User → Platform::User. Não sincronizar depois. O vínculo “este Platform::User criou esta org” é metadado, não login no tenant.
 
-Falha: `status=failed`, retry do job. Sem org no registry sem arquivo (ou o status deixa isso explícito).
+Falha ou cancelamento: `error` / `canceled`, nova tentativa só após 1 hora. Slug não abre em `requested`, `canceling`, `processing`, `error` nem `canceled`.
 
 ### O que cada superfície não faz
 
@@ -230,17 +231,17 @@ Addons do plano de controle (untenanted):
 
 ```
 Platform         módulo Rails (`table_name_prefix`). Sem classe Platform e sem catálogo
-                 no módulo. Conta do apex, Session, grupos/papéis, seed. Usa Authorization.
-Organizations    uma org. Registry, slug, plan=free, status, tetos, provisionamento
-                 (create_tenant + seed da org + clone) no plano de controle. Sem FK
-                 para Platform::User. No SQLite do tenant (CP4): User, Session, grupos
-                 e papéis do produto. Usa Authorization.
+                 no módulo. Conta do apex, Session, grupos/papéis, Organization
+                 (registry: slug, plan=free, status requested/canceling/processing/success/error/canceled), seed.
+                 Job assíncrono de provisionamento. Usa Authorization.
 Billing          vazio no v1; gateway externo depois, preso à org.
 ```
 
 Addons do tenant (só depois do SQLite existir):
 
 ```
+Organizations    User, Session, grupos e papéis do produto. Sem model do próprio ambiente.
+                 Usa Authorization.
 Access           flags JWT/Basic, catálogo do produto, API keys (gancho). Transversal
                  aos projetos. Convite/criação de Organizations::User.
 Projects         identifier. Sem esquema de API.
@@ -252,13 +253,13 @@ GeneratedApi     REST genérico; JWT e/ou Basic; permissão api; sem cookie.
 
 ```
 Web + Identidade + Authorization + Tenancy
-        ├── Platform
-        ├── Organizations ──provision──► Access
-        │                                  ├── Projects
-        │                                  ├── Schema
-        │                                  ├── Records      → Schema, Access
-        │                                  └── GeneratedApi → Schema, Access
-        └── Billing (depois) → Organizations
+        ├── Platform ──job de provision──► Organizations (SQLite do slug)
+        │                                  └── Access (depois)
+        │                                        ├── Projects
+        │                                        ├── Schema
+        │                                        ├── Records      → Schema, Access
+        │                                        └── GeneratedApi → Schema, Access
+        └── Billing (depois) → Platform::Organization
 ```
 
 - `GeneratedApi` e `Records` não conhecem `Platform`. `Schema` não chama `GeneratedApi`.
@@ -267,7 +268,7 @@ Web + Identidade + Authorization + Tenancy
 
 | Onde persiste | Quem |
 | --- | --- |
-| Plano de controle | Platform, Organizations (registry), Billing futuro |
+| Plano de controle | Platform (User, Organization), Billing futuro |
 | SQLite do tenant | Organizations (User, grupos, papéis), Access, Projects, Schema, Records |
 | Código só (sem tabela) | Authorization, Web, Tenancy (gem + constraints) |
 | Disco / Solid | blobs Active Storage; Queue/Cache/Cable |
@@ -410,7 +411,7 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 | `/login` | sessão Platform::User |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
-| `/dashboard/organization` | o ambiente (criar / pending / ready) |
+| `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
 | `/dashboard/plan` | plano livre, informativo |
 | `/dashboard/account` | nome, sobrenome, e-mail, senha, locale, aparência |
 
@@ -550,7 +551,7 @@ Registro de modelo com dono: coluna/associação de plataforma para o Organizati
 
 Solid Queue (e Solid Cache / Cable) no SQLite da app. Em produção inicial, `SOLID_QUEUE_IN_PUMA=true`. Redis/Sidekiq só se aparecer requisito que o Solid não cubra — aí é decisão nova neste arquivo.
 
-Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Não para o request de login. Job de provisionamento corre no contexto do tenant novo; **não logar `password_digest`**. Falha no meio não pode deixar org no registry sem SQLite (ou deve marcar status e permitir retry).
+Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Não para o request de login. Job de provisionamento corre o lock e a finalização (`processing` → `success` / `canceled` / `error`); o model só responde status e updates simples. **Não** logar `password_digest`. Se a org estiver `canceling`, o job grava `canceled` e para. Falha marca `error`. Nova tentativa 1 hora depois de `error` ou `canceled`. A tela do dashboard lê o status no request; o relógio de retry recarrega a página ao zerar.
 
 ## Testes
 

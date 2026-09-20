@@ -167,16 +167,20 @@ end
 
 # GOOD
 def create
-  @org = Organizations.register(platform_user: current_platform_user, **organization_params)
-  if @org.persisted?
+  @organization = Platform::Organization.register(
+    platform_user: current_platform_user,
+    name: organization_params[:name],
+    slug: organization_params[:slug]
+  )
+  if @organization.errors.empty? && @organization.requested?
     redirect_to organization_path
   else
-    render :new, status: :unprocessable_entity
+    render :show, status: :unprocessable_entity
   end
 end
 
 private
-def organization_params = params.expect(organization: [ :slug, :name ])
+def organization_params = params.expect(platform_organization: [ :name, :slug ])
 ```
 
 ### Strong params
@@ -359,26 +363,29 @@ after_update_commit :broadcast_if_needed
 
 ### Jobs
 
-Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o módulo. Sem lógica de negócio no job.
+Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o trabalho. Sem objeto de serviço à parte.
 
-Quando o trabalho tem dono no modelo: `<verb>_later` enfileira, `<verb>_now` faz o trabalho. O `perform` é uma linha.
+Quando o trabalho tem dono no modelo: `<verb>_later` enfileira. O job de provisionamento trava a linha e grava o status (`processing` / `success` / `canceled` / `error`); o model não duplica esse fluxo.
 
 ```ruby
-class Organization < ApplicationRecord
-  after_create_commit -> { provision_later }
+class Platform::Organization < ApplicationRecord
+  after_create_commit :provision_later
 
-  def provision_later = ProvisionTenantJob.perform_later(self)
-  def provision_now   = Organizations::Provision.call(self)
+  def provision_later = Platform::ProvisionTenantJob.perform_later(self)
 end
 
-class ProvisionTenantJob < ApplicationJob
-  def perform(organization) = organization.provision_now
+class Platform::ProvisionTenantJob < ApplicationJob
+  def perform(organization)
+    return unless begin_provision(organization)
+
+    complete(organization, "success")
+  end
 end
 ```
 
 Organizar por namespace se o volume pedir: `app/jobs/organization/provision_job.rb` → `Organization::ProvisionJob`.
 
-Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Falha no meio não deixa org sem SQLite (status + retry).
+Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Cancelar a solicitação não remove o job. Falha ou cancelamento: retry após 1 hora.
 
 `retry_on` / `discard_on` no **primeiro job de produto**, com o erro real:
 
@@ -409,7 +416,7 @@ Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenev
 
 ### Turbo Streams
 
-Até uma tela pedir colaboração ao vivo: Stream na **resposta do request**. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` não entram no v1 (colaboração simultânea está fora). Se um dia entrar: escopo no tenant corrente, nunca num `Current.user` global.
+Resposta do request (conta, toasts). Status do ambiente atualiza no próximo request. O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` ainda não entram (colaboração simultânea está fora). Se um dia entrar: escopo no user da sessão, nunca num `Current.user` global.
 
 Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme` vêm do layout. O cliente só replica na visita ou no Stream. Stimulus antecipa o select de aparência. Sem `data-turbo=false` por causa do tema.
 
