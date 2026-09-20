@@ -28,6 +28,9 @@ pt-BR:
       home: Início
       organizations: Organizações
       account: Conta
+    tenant_sidebar:
+      home: Início
+      account: Conta
   home:
     show:
       headline: Modele seus dados, publique a API

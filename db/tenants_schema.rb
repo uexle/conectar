@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_20_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_20_190000) do
   create_table "organizations_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -67,10 +67,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_20_180000) do
   end
 
   create_table "organizations_users", force: :cascade do |t|
+    t.string "appearance", default: "system", null: false
     t.datetime "created_at", null: false
     t.string "email", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
+    t.string "locale"
     t.string "password_digest", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_organizations_users_on_email", unique: true

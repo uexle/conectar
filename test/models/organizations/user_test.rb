@@ -31,4 +31,8 @@ class Organizations::UserTest < ActiveSupport::TestCase
 
     assert_empty user.groups
   end
+
+  test "defaults appearance to system" do
+    assert_equal "system", Organizations::User.new.appearance
+  end
 end

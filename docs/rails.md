@@ -212,7 +212,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
-Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`.
+Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home e Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`.
 
 `Current` é por superfície: sessão do plano de controle **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
@@ -224,7 +224,7 @@ Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout 
 
 ## Models
 
-Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
+Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`AccountProfile`, `Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
 
 Corpo do model: includes → associações → callbacks → scopes → `delegate` → validações → métodos públicos → private.
 

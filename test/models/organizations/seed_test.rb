@@ -25,6 +25,8 @@ class Organizations::SeedTest < ActiveSupport::TestCase
 
       assert_equal [ "owners" ], owner.groups.map(&:identifier)
       assert_equal creator.password_digest, owner.password_digest
+      assert_equal "system", owner.appearance
+      assert_nil owner.locale
       assert owner.allow?(:projects, :manage, project: "shop")
       assert owner.allow?(:api, :read)
       assert_includes members.roles.map(&:identifier), "member"

@@ -1,4 +1,5 @@
 class Organizations::User < Tenancy::Record
+  include AccountProfile
   include Authenticatable
   include Authorization::Authorizable
 

@@ -7,15 +7,31 @@ module ChromeHelper
   end
 
   def chrome_nav_items
-    staff_host? ? staff_nav_items : dashboard_nav_items
+    case chrome_host_kind
+    when :admin then staff_nav_items
+    when :tenant then tenant_nav_items
+    else dashboard_nav_items
+    end
   end
 
   def chrome_i18n_scope
-    staff_host? ? "layouts.staff_sidebar" : "layouts.dashboard_sidebar"
+    case chrome_host_kind
+    when :admin then "layouts.staff_sidebar"
+    when :tenant then "layouts.tenant_sidebar"
+    else "layouts.dashboard_sidebar"
+    end
   end
 
   def chrome_home_path
-    staff_host? ? staff_root_path : dashboard_path
+    case chrome_host_kind
+    when :admin then staff_root_path
+    when :tenant then tenant_root_path
+    else dashboard_path
+    end
+  end
+
+  def chrome_host_kind
+    Tenancy::Host.kind(request.host)
   end
 
   def chrome_collapsed?

@@ -6,19 +6,19 @@ module AccountSettings
   end
 
   def show
-    @platform_user = current_platform_user
+    @account_user = account_user
     render "accounts/show"
   end
 
   def update
-    @platform_user = current_platform_user
-    @platform_user.assign_attributes(account_params)
-    updated = @platform_user.save(context: :account)
+    @account_user = account_user
+    @account_user.assign_attributes(account_params)
+    updated = @account_user.save(context: :account)
     if updated
-      I18n.locale = @platform_user.locale if @platform_user.locale.present?
+      I18n.locale = @account_user.locale if @account_user.locale.present?
       flash.now[:notice] = t("accounts.update.updated")
     else
-      flash.now[:alert] = @platform_user.errors.full_messages
+      flash.now[:alert] = @account_user.errors.full_messages
     end
 
     respond_to do |format|
@@ -34,5 +34,11 @@ module AccountSettings
   end
 
   private
-  def account_params = params.expect(platform_user: [ :first_name, :last_name, :email, :password, :password_confirmation, :password_challenge, :locale, :appearance ])
+  def account_user = current_platform_user
+
+  def account_params
+    params.expect(account_user.model_name.param_key.to_sym => [
+      :first_name, :last_name, :email, :password, :password_confirmation, :password_challenge, :locale, :appearance
+    ])
+  end
 end

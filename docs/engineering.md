@@ -433,6 +433,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | --- | --- |
 | `/login` | sessão Organizations::User |
 | `/password` | reset de senha do **tenant** |
+| `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
 | `/` | home do tenant, lista de projetos |
 | `/access` | usuários, convites, grupos, papéis **do tenant** |
 | `/projects/{identifier}` | home do projeto |

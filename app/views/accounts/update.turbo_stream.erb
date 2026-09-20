@@ -2,7 +2,7 @@
   <%= render "layouts/flash_toasts" %>
 <% end %>
 
-<% if @platform_user.saved_change_to_locale? %>
+<% if @account_user.saved_change_to_locale? %>
   <%= tag.turbo_stream action: "set_document_lang", lang: I18n.locale %>
   <%= tag.turbo_stream action: "set_document_title", title: "#{t("accounts.show.title")} · conectar" %>
   <%= turbo_stream.replace "chrome-search" do %>
@@ -19,12 +19,12 @@
   <% end %>
 <% end %>
 
-<% if @platform_user.saved_change_to_first_name? || @platform_user.saved_change_to_last_name? %>
-  <%= turbo_stream.update "chrome-account-initial", @platform_user.first_name[0] %>
-  <%= turbo_stream.update "chrome-account-name", @platform_user.name %>
+<% if @account_user.saved_change_to_first_name? || @account_user.saved_change_to_last_name? %>
+  <%= turbo_stream.update "chrome-account-initial", @account_user.first_name[0] %>
+  <%= turbo_stream.update "chrome-account-name", @account_user.name %>
 <% end %>
 
-<% if @platform_user.saved_change_to_appearance? %>
+<% if @account_user.saved_change_to_appearance? %>
   <%= tag.turbo_stream action: "set_document_theme", theme: html_theme %>
   <%= turbo_stream.replace "chrome-sidebar-lockup" do %>
     <%= link_to chrome_home_path, id: "chrome-sidebar-lockup", class: "hidden h-8 items-center group-data-[collapsed=false]:inline-flex" do %>

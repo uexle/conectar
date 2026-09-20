@@ -1,6 +1,7 @@
 module ApplicationHelper
   def current_appearance
-    current_platform_user&.appearance.presence || Platform::User::DEFAULT_APPEARANCE
+    user = Current.organizations_user || Current.platform_user
+    user&.appearance.presence || AccountProfile::DEFAULT_APPEARANCE
   end
 
   def html_theme

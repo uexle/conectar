@@ -49,6 +49,10 @@ Rails.application.routes.draw do
     post "login" => "tenant_sessions#create"
     delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
 
+    get "account" => "tenant_accounts#show", as: :tenant_account
+    patch "account" => "tenant_accounts#update"
+    put "account" => "tenant_accounts#update"
+
     root "tenant_homes#show", as: :tenant_root
   end
 

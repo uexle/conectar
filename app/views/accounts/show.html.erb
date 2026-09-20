@@ -4,7 +4,7 @@
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body">
       <h2 class="text-xl font-normal"><%= t(".name") %></h2>
-      <%= form_with model: @platform_user, url: account_settings_path, data: loading do |form| %>
+      <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
           <div class="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="flex flex-col gap-1.5">
@@ -28,7 +28,7 @@
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body">
       <h2 class="text-xl font-normal"><%= t(".email") %></h2>
-      <%= form_with model: @platform_user, url: account_settings_path, data: loading do |form| %>
+      <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
         <div class="join w-full">
           <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t(".email_placeholder"), class: "input join-item min-w-0 grow bg-base-100", aria: { label: t(".email") } %>
           <%= form.button type: :submit, name: nil, class: "btn join-item font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
@@ -43,7 +43,7 @@
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body">
       <h2 class="text-xl font-normal"><%= t(".password") %></h2>
-      <%= form_with model: @platform_user, url: account_settings_path, data: loading do |form| %>
+      <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
         <div class="flex flex-col gap-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="flex flex-col gap-1.5">
@@ -69,10 +69,10 @@
 
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body">
-      <%= form_with model: @platform_user, url: account_settings_path, data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
+      <%= form_with model: @account_user, url: account_settings_path, data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
         <div class="flex flex-wrap items-center justify-between gap-4">
           <%= form.label :locale, t(".locale"), class: "text-xl font-normal" %>
-          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @platform_user.locale.presence || I18n.locale.to_s }, class: "select w-52 max-w-full bg-base-100" %>
+          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @account_user.locale.presence || I18n.locale.to_s }, class: "select w-52 max-w-full bg-base-100" %>
         </div>
       <% end %>
     </div>
@@ -80,7 +80,7 @@
 
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body">
-      <%= form_with model: @platform_user, url: account_settings_path do |form| %>
+      <%= form_with model: @account_user, url: account_settings_path do |form| %>
         <div class="flex flex-wrap items-center justify-between gap-4">
           <%= form.label :appearance, t(".appearance"), class: "text-xl font-normal" %>
           <%= form.select :appearance, [[ t(".appearance_system"), "system" ], [ t(".appearance_light"), "light" ], [ t(".appearance_dark"), "dark" ]], {}, class: "select w-52 max-w-full bg-base-100", data: { controller: "appearance", action: "change->appearance#apply" } %>

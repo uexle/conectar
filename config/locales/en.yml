@@ -29,6 +29,9 @@ en:
       home: Home
       organizations: Organizations
       account: Account
+    tenant_sidebar:
+      home: Home
+      account: Account
   home:
     show:
       headline: Model your data, publish the API
