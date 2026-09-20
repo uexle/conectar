@@ -4,6 +4,10 @@ class Tenancy::HostConstraint
   end
 
   def matches?(request)
-    Tenancy::Host.kind(request.host) == @kind
+    return false unless Tenancy::Host.kind(request.host) == @kind
+    return true unless @kind == :tenant
+
+    slug = Tenancy::Host.tenant_slug(request.host)
+    Platform::Organization.exists?(slug: slug, status: "success")
   end
 end

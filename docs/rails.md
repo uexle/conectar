@@ -210,7 +210,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no CP4). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
 Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`.
 
@@ -570,8 +570,9 @@ cookies.signed.permanent[:session_token] = {
 ```
 app/
   controllers/concerns/
-    authentication.rb          # cookie; sobrepor session_class / URLs
-    platform/authentication.rb # overlay do plano de controle (apex e admin)
+    authentication.rb               # cookie; sobrepor session_class / URLs
+    platform/authentication.rb      # overlay do plano de controle (apex e admin)
+    organizations/authentication.rb # overlay do tenant (`{slug}`)
   models/concerns/             # Authenticatable
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model

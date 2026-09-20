@@ -16,6 +16,12 @@ module ActiveSupport
         Tenancy::Record.destroy_tenant(slug) if Tenancy::Record.tenant_exist?(slug)
       end
     end
+
+    def provision_organization(platform_user, slug)
+      organization = Platform::Organization.register(platform_user:, name: "Acme", slug:)
+      Platform::ProvisionTenantJob.perform_now(organization)
+      organization.reload
+    end
   end
 end
 

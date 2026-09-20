@@ -144,6 +144,19 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+  tenant_sessions:
+    new:
+      title: Log in
+      lede: Your data in a database of your own.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
+  tenant_homes:
+    show:
+      title: Home
+      empty: Projects will appear here.
   registrations:
     new:
       title: Create your account
