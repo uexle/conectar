@@ -20,6 +20,9 @@
 !/tmp/pids/
 !/tmp/pids/.keep
 
+# Cache da gem tenanted (gerado em runtime)
+/db/tenants_schema_cache.yml
+
 # SQLite e uploads locais
 /storage/*
 !/storage/.keep

@@ -21,6 +21,8 @@ Rails.application.routes.draw do
 
     get "dashboard" => "dashboards#show", as: :dashboard
     get "dashboard/organization" => "organizations#show", as: :organization
+    post "dashboard/organization" => "organizations#create"
+    post "dashboard/organization/cancel" => "organizations#cancel", as: :cancel_organization
     get "dashboard/plan" => "plans#show", as: :plan
     get "dashboard/account" => "accounts#show", as: :account
     patch "dashboard/account" => "accounts#update"

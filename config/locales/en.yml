@@ -46,7 +46,34 @@ en:
   organizations:
     show:
       title: Organization
-      empty: You do not have an environment yet.
+      create: Create your environment
+      environment: Environment
+      name: Display name
+      name_placeholder: Acme Inc.
+      slug: Slug
+      slug_placeholder: acme
+      url: URL
+      copy: Copy URL
+      open: Open
+      submit: Create environment
+      cancel: Cancel request
+      status: Status
+      step_unrequested: Not requested
+      step_requested: Requested
+      step_canceling: Canceling
+      step_processing: Creating
+      step_outcome: Ready
+      step_error: Error
+      step_canceled: Canceled
+      hint_unrequested: Request an environment. You can cancel until creation starts.
+      hint_requested: Your request is queued. You can still cancel.
+      hint_canceling: Canceling this request. Creation will not start.
+      hint_processing: Creating your environment. This cannot be canceled.
+      hint_success: Your environment is ready.
+      hint_error: We could not create your environment.
+      hint_canceled: This request was canceled.
+      hint_retry: You can try again.
+      retry_in: You can try again in
   staff_homes:
     show:
       title: Home
@@ -175,9 +202,21 @@ en:
         password_challenge: Current password
         locale: Language
         appearance: Appearance
+      platform/organization:
+        name: Display name
+        slug: Slug
     errors:
       models:
+        platform/organization:
+          attributes:
+            slug:
+              reserved: is reserved
+              taken: is already taken
         platform/membership:
           attributes:
             group:
+              restricted: is restricted to administrators
+        platform/group_role:
+          attributes:
+            role:
               restricted: is restricted to administrators

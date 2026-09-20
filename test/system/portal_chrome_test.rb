@@ -47,7 +47,7 @@ class PortalChromeTest < ApplicationSystemTestCase
     assert_no_selector "h1"
     assert_selector ".breadcrumbs", text: /Organization/
     assert_selector "aside a[aria-current=page]", text: "Organization"
-    assert_text "You do not have an environment yet."
+    assert_text "Create your environment"
 
     within "aside" do
       click_link "Subscription"

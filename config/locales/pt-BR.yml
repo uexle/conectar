@@ -45,7 +45,34 @@ pt-BR:
   organizations:
     show:
       title: Organização
-      empty: Você ainda não tem um ambiente.
+      create: Crie seu ambiente
+      environment: Ambiente
+      name: Nome de exibição
+      name_placeholder: Acme Ltda.
+      slug: Slug
+      slug_placeholder: acme
+      url: URL
+      copy: Copiar URL
+      open: Acessar
+      submit: Criar ambiente
+      cancel: Cancelar solicitação
+      status: Status
+      step_unrequested: Não solicitado
+      step_requested: Solicitado
+      step_canceling: Em cancelamento
+      step_processing: Em criação
+      step_outcome: Pronto
+      step_error: Erro
+      step_canceled: Cancelado
+      hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
+      hint_requested: Sua solicitação está na fila. Ainda é possível cancelar.
+      hint_canceling: Cancelando a solicitação. A criação não vai começar.
+      hint_processing: Criando seu ambiente. Não é mais possível cancelar.
+      hint_success: Seu ambiente está pronto.
+      hint_error: Não foi possível criar seu ambiente.
+      hint_canceled: Esta solicitação foi cancelada.
+      hint_retry: Você já pode tentar de novo.
+      retry_in: Você pode tentar de novo em
   staff_homes:
     show:
       title: Início
@@ -174,6 +201,9 @@ pt-BR:
         password_challenge: Senha atual
         locale: Idioma
         appearance: Aparência
+      platform/organization:
+        name: Nome de exibição
+        slug: Slug
     errors:
       models:
         platform/user:
@@ -182,7 +212,23 @@ pt-BR:
               taken: já está em uso
             password_confirmation:
               confirmation: não coincide
+        platform/organization:
+          attributes:
+            slug:
+              reserved: é reservado
+              taken: já está em uso
         platform/membership:
           attributes:
             group:
               restricted: é restrito a administradores
+        platform/group_role:
+          attributes:
+            role:
+              restricted: é restrito a administradores
+  errors:
+    messages:
+      blank: não pode ficar em branco
+      confirmation: não coincide
+      inclusion: não está incluído na lista
+      invalid: não é válido
+      taken: já está em uso

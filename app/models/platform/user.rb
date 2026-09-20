@@ -9,6 +9,8 @@ class Platform::User < ApplicationRecord
            dependent: :destroy, inverse_of: :platform_user
   has_many :memberships, foreign_key: :platform_user_id, dependent: :destroy, inverse_of: :platform_user
   has_many :groups, through: :memberships
+  has_one :organization, class_name: "Platform::Organization",
+          foreign_key: :created_by_platform_user_id, inverse_of: :created_by, dependent: :restrict_with_exception
 
   attr_accessor :skip_default_group
 

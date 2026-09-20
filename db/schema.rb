@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_19_003000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_19_210000) do
   create_table "platform_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -37,6 +37,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_003000) do
     t.index ["group_id"], name: "index_platform_memberships_on_group_id"
     t.index ["platform_user_id", "group_id"], name: "index_platform_memberships_on_platform_user_id_and_group_id", unique: true
     t.index ["platform_user_id"], name: "index_platform_memberships_on_platform_user_id"
+  end
+
+  create_table "platform_organizations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "created_by_platform_user_id", null: false
+    t.string "name", null: false
+    t.string "plan", default: "free", null: false
+    t.datetime "retry_available_at"
+    t.string "slug", null: false
+    t.string "status", default: "requested", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_platform_user_id"], name: "index_platform_organizations_on_created_by_platform_user_id", unique: true
+    t.index ["slug"], name: "index_platform_organizations_on_slug", unique: true
   end
 
   create_table "platform_permissions", force: :cascade do |t|
@@ -81,6 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_003000) do
   add_foreign_key "platform_group_roles", "platform_roles", column: "role_id"
   add_foreign_key "platform_memberships", "platform_groups", column: "group_id"
   add_foreign_key "platform_memberships", "platform_users"
+  add_foreign_key "platform_organizations", "platform_users", column: "created_by_platform_user_id"
   add_foreign_key "platform_permissions", "platform_roles", column: "role_id"
   add_foreign_key "platform_sessions", "platform_users"
 end

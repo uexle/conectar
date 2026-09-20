@@ -1,0 +1,84 @@
+class Platform::Organization < ApplicationRecord
+  STATUSES = %w[ requested canceling processing success error canceled ].freeze
+  PLANS = %w[ free ].freeze
+  SLUG_FORMAT = /\A[a-z0-9]{3,32}\z/
+  RETRY_AFTER = 1.hour
+
+  belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
+             inverse_of: :organization
+
+  after_create_commit :provision_later
+
+  normalizes :slug, with: ->(slug) { slug.to_s.strip.downcase }
+  normalizes :name, with: ->(name) { name.to_s.strip }
+
+  validates :name, :slug, presence: true
+  validates :slug, uniqueness: true, format: { with: SLUG_FORMAT }, allow_blank: true
+  validates :created_by_platform_user_id, uniqueness: true
+  validates :plan, inclusion: { in: PLANS }
+  validates :status, inclusion: { in: STATUSES }
+  validate :slug_is_not_reserved
+
+  def self.register(platform_user:, name:, slug:)
+    existing = platform_user.organization
+    if existing
+      return existing unless existing.retry_allowed?
+
+      existing.assign_attributes(name:, slug:)
+      return existing unless existing.valid?
+
+      existing.status = "requested"
+      existing.retry_available_at = nil
+      existing.save!
+      existing.provision_later
+      return existing
+    end
+
+    create(name:, slug:, created_by: platform_user, plan: "free", status: "requested")
+  end
+
+  def provision_later = Platform::ProvisionTenantJob.perform_later(self)
+
+  def cancel
+    return false unless requested?
+
+    update(status: "canceling")
+  end
+
+  def requested? = status == "requested"
+  def canceling? = status == "canceling"
+  def processing? = status == "processing"
+  def success? = status == "success"
+  def errored? = status == "error"
+  def canceled? = status == "canceled"
+
+  def in_flight?
+    persisted? && (requested? || canceling? || processing?)
+  end
+
+  def retry_waiting?
+    retry_available_at.present? && retry_available_at.future? && (errored? || canceled?)
+  end
+
+  def retry_allowed?
+    (errored? || canceled?) && !retry_waiting?
+  end
+
+  def display_status
+    return "unrequested" if new_record? || retry_allowed?
+
+    status
+  end
+
+  def progress_status
+    new_record? ? "unrequested" : status
+  end
+
+  private
+  def slug_is_not_reserved
+    return if slug.blank?
+    return unless Tenancy::Host::RESERVED.include?(slug)
+
+    errors.add(:slug, :reserved)
+  end
+end
