@@ -50,8 +50,8 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Slug | Identifier do host: único na plataforma, só `[a-z0-9]`, 3–32 caracteres. Não pode ser reservado. |
 | Plano de controle | SQLite **untenanted**, schema **diferente** do tenant. Não é “tenant A”. `Platform::User`, registry/metadados das orgs, grupos de staff, lugar futuro de planos. Não guarda projetos, catálogo, registros nem `Organizations::User`. |
 | Catálogo de modelos | Metadados no SQLite do tenant, por projeto. |
-| Projeto | Espaço de modelagem dentro do tenant. Identificado por `identifier` (string). Não tem banco próprio. |
-| Identifier | String pública na URL (projeto, modelo). Não é o id numérico. |
+| Projeto | Espaço de modelagem dentro do tenant. PK numérica; `identifier` aleatório gerado (URL). Não tem banco próprio. |
+| Identifier | String pública na URL (projeto gerado, modelo). Não é o id numérico. |
 | Modelo | Entidade definida pelo usuário. Depois de publicado, vira tabela (namespaced pelo projeto). Na permissão, o **recurso** é o identifier desse modelo. |
 | Atributo | Campo do modelo: nome, tipo, obrigatório, único. Arquivo é tipo de plataforma (storage), não coluna BLOB. Relação é atributo no lado que fica com a FK. |
 | Relação | Vínculo entre modelos do mesmo projeto. Configurada no modelo que **guarda a FK**. v1: N:1 e 1:1 (FK única). 1:N só como inverso na leitura. N:N: gancho (modelo auxiliar). |
@@ -175,7 +175,8 @@ Uma unidade de trabalho **depois** do cadastro. Se falhar no meio, não deixar o
 3. Job inicia: se `canceling`, vira `canceled` e para. Senão `processing` (não cancela mais). `create_tenant`: arquivo SQLite + schema interno do tenant. Se o seed falhar, o job apaga o arquivo e grava `error`.
 4. Semeia grupo `owners` + papel `owner` (`manage` em `*`, todos os projetos, escopo `all`) e grupo `members` + papel mínimo (entrar no tenant).
 5. Cria Organizations::User com e-mail, nome, sobrenome e **cópia do `password_digest` naquele instante**; coloca-o em `owners`.
-6. `status=success`. Só então `{slug}.app.com` é acessível. **Não** reutilizar o cookie do portal.
+6. Cria o projeto padrão (identifier aleatório, nome = nome de exibição da org).
+7. `status=success`. Só então `{slug}.app.com` é acessível. **Não** reutilizar o cookie do portal.
 
 Não há FK Organizations::User → Platform::User. Não sincronizar depois. O vínculo “este Platform::User criou esta org” é metadado, não login no tenant.
 
@@ -244,7 +245,7 @@ Organizations    User, Session, grupos e papéis do produto. Sem model do própr
                  Usa Authorization.
 Access           flags JWT/Basic, catálogo do produto, API keys (gancho). Transversal
                  aos projetos. Convite/criação de Organizations::User.
-Projects         identifier. Sem esquema de API.
+Projects         identifier aleatório na URL; PK numérica. Seed cria o primeiro. Sem esquema de API.
 Schema           catálogo, atributos, flag de dono, publicação aditiva. N:N gancho.
                  Modelo publicado vira recurso no catálogo do Access.
 Records          CRUD genérico + Active Storage + recorte own/all. Sem classe por modelo.
@@ -328,7 +329,8 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - Login/logout e reset de senha **deste host**, contra Organizations::User.
 - Quem já tem tenant entra **direto** nesta URL.
 - Usuários: convite (e-mail; o colega define a senha) **ou** criação (quem tem `access` informa a senha). O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
-- Home do tenant: lista de projetos.
+- Home do tenant (`/`): home de fato (conteúdo depois). Não lista projetos.
+- Projetos: página própria (`/projects`), item da sidebar **abaixo de Home**.
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
 - API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
 
@@ -341,11 +343,15 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 ### Projeto
 
-- Organizations::User com permissão `projects` cria: nome + **`identifier` string** único na organização. Teto do plano livre.
+- Organizations::User com permissão `projects` cria: **nome**; o **`identifier`** é gerado (12 caracteres `[a-z0-9]`), único na organização, imutável. PK numérica como nos outros models. O projeto **pertence à organização**, não a um usuário — sem `created_by`.
+- O seed do tenant **sempre** cria um projeto (identifier aleatório, nome = nome de exibição da org). Sempre existe pelo menos um; não se apaga o último.
 - Não cria banco novo. Grava no SQLite do tenant.
 - Criador que ainda não é tenant owner recebe `manage` em `*` **daquele** projeto (escopo `all`). Quem já está em `owners` já tem acesso total.
-- Listar, abrir, arquivar/excluir (quem tiver permissão).
-- URLs: `/projects/:identifier/...` neste host.
+- Listar e criar em `/projects`. Ver o registro em `/projects/{id}` (PK). O **identifier** é a raiz do produto (`/{identifier}/…`), não a ficha do projeto. Arquivar/excluir (quem tiver permissão), nunca o último.
+- O ambiente trata **um** projeto por vez. Páginas transversais não levam identifier: `/`, `/projects`, `/account`, `/access`, login e senha. O resto (modelagem, registros, e o que a sidebar do produto apontar) vive em `/{project_identifier}/…`.
+- Quem pode ver/selecionar um projeto é o **Checker** (`permitted_project_identifiers`). O seletor e `Project.visible_to` só listam esses. Pedido a `/{identifier}/…` sem permissão naquele projeto → 403; modelo inexistente para quem tem acesso → 404.
+- Contexto atual (rótulo do seletor em página transversal): cookie host-only `project_identifier` (mesmo critério do `session_token`). Pedido a `/{identifier}/…` atualiza o cookie. Ausente ou inválido → o primeiro projeto permitido (id).
+- Seletor na sidebar (casca compartilhada, no v1 só o tenant preenche): entre lockup e busca, a mesma caixa da busca. daisyUI `select` nativo (como idioma/aparência). Rótulo = nome do projeto atual. A lista mostra os visíveis; escolher um navega para `/{identifier}` (contexto do produto) e grava o cookie. Portal e admin omitem o slot. Trilho colapsado: o mesmo select, estreito.
 
 ### Modelagem
 
@@ -365,7 +371,7 @@ Diagrama: [diagrams/modelagem.md](./diagrams/modelagem.md).
 
 ### CRUD web
 
-`/projects/:project_identifier/:model_identifier` em `{slug}.app.com`
+`/{project_identifier}/{model_identifier}` em `{slug}.app.com`
 
 - Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
 - Arquivo: upload na UI → Active Storage; a página mostra o anexo.
@@ -434,14 +440,15 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/login` | sessão Organizations::User |
 | `/password` | reset de senha do **tenant** |
 | `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
-| `/` | home do tenant, lista de projetos |
+| `/` | home do tenant (conteúdo depois) |
+| `/projects` | lista de projetos do tenant (criar, teto do plano) |
 | `/access` | usuários, convites, grupos, papéis **do tenant** |
-| `/projects/{identifier}` | home do projeto |
-| `/projects/{identifier}/models` | modelagem |
-| `/projects/{identifier}/{model}` | lista de registros |
-| `/projects/{identifier}/{model}/new` | criar |
-| `/projects/{identifier}/{model}/{id}` | ver |
-| `/projects/{identifier}/{model}/{id}/edit` | editar |
+| `/{identifier}` | home do projeto atual (conteúdo depois) |
+| `/{identifier}/models` | modelagem |
+| `/{identifier}/{model}` | lista de registros |
+| `/{identifier}/{model}/new` | criar |
+| `/{identifier}/{model}/{id}` | ver |
+| `/{identifier}/{model}/{id}/edit` | editar |
 
 ### API (só no host do tenant)
 
@@ -450,6 +457,8 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/api/tokens` | emitir JWT (e-mail/senha do Organizations::User) |
 | `/api/projects/{identifier}/{model}` | coleção |
 | `/api/projects/{identifier}/{model}/{id}` | item |
+
+A API **mantém** o segmento `projects`. Só a UI web usa `/{identifier}/…` sem esse prefixo.
 
 ## Isolamento
 

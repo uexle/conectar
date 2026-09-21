@@ -132,7 +132,7 @@ Controllers preparam variáveis, chamam um método de modelo/domínio e responde
 
 ### REST
 
-URLs já mapeadas em [engineering.md](./engineering.md) (`/login`, `/signup`, `/password`, `/dashboard`, `/access`, `/api/tokens`, CRUD por identifier). Não “corrigir” isso para um nested resource de tutorial.
+URLs já mapeadas em [engineering.md](./engineering.md) (`/login`, `/signup`, `/password`, `/dashboard`, `/access`, `/api/tokens`, CRUD em `/{project_identifier}/…`). Não “corrigir” isso para um nested resource de tutorial.
 
 Estado **novo** que ainda não está no mapa (publicar modelo, arquivar projeto): nested resource REST, não `member { post :publish }`.
 
@@ -212,7 +212,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
-Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home e Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`.
+Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home, Projects, Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`. Ficha do projeto: `/projects/{id}`. Recurso de produto: `/{project_identifier}/…`. Transversal (`/`, `/projects`, `/account`, `/access`) sem identifier. A sidebar aceita um seletor de contexto entre lockup e busca (`layouts/_chrome_context`); no v1 só o tenant passa a lista. Portal e admin omitem. O concern `Organizations::ProjectContext` só grava o cookie e expõe `current_project` / `accessible_projects`; a lista vem do Checker (`User#accessible_projects`). Autorização na URL do produto: identifier + `permitted_project?`.
 
 `Current` é por superfície: sessão do plano de controle **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
@@ -471,7 +471,7 @@ Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
 
 ### Listagens
 
-Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Listings::Table#resettable?` liga **Redefinir** quando filtro ou ordenação saem do default; a busca não entra nesse critério.
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Listings::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
@@ -488,7 +488,7 @@ end
 
 ```ruby
 def index
-  @listing = Listings::Table.for(Platform::Organization, params, id: "staff-organizations", empty: t(".empty"))
+  @listing = Listings::Table.for(Platform::Organization, params, id: "staff-organizations")
 end
 ```
 
@@ -496,7 +496,7 @@ end
 <%= render "listings/panel", listing: @listing %>
 ```
 
-Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Paginação: `Listings::Page` (sem gem).
+Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Listings::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
 
 ### Partials e DOM
 

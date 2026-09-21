@@ -37,7 +37,7 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `requested` → job → `processing` → SQLite + seed (`owners`/`members`) + clone → `success` + link em nova aba. Cancelar só antes do job começar (`canceling` → `canceled`). Erro ou cancelado: nova tentativa após 1 h. Recusa segundo ambiente em voo e slug reservado. Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B.
 
-**5 — Projeto.** `identifier` no path (não id). Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
+**5 — Projeto.** Seed cria o primeiro projeto (identifier aleatório). Home do tenant continua home (`/`). Lista em `/projects` (sidebar abaixo de Home). Seletor de projeto na sidebar. Páginas de produto em `/{identifier}/…`. Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 
 **6 — Modelagem.** Rascunho + publicar só aditivo. Unique/required; N:1 e 1:1; flag de dono; arquivo (Active Storage). Sem tabela/UI/API antes de publicar. N:N fora. Teto 30 modelos.
 
