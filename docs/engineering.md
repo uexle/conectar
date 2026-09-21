@@ -336,7 +336,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
 - Só membro do grupo `admins` (seed/ops, não cadastro público). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admins` de novo a cada pedido.
-- v1: home, organizações (placeholder) e conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
+- v1: home, organizações (lista do registry: nome, slug, status, plano, criador) e conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
 - Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle.
 
 ### Projeto
@@ -424,7 +424,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/` | home do plano de controle (v1 placeholder) |
 | `/login` | sessão staff (mesmo `Platform::User`) |
 | `/account` | conta do staff |
-| `/organizations` | todas as orgs, metadados (v1 placeholder) |
+| `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
 | `/organizations/{slug}` | detalhe; ganchos de plano/pagamento |
 
 ### Tenant — `{slug}.app.com`

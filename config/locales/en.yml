@@ -32,6 +32,45 @@ en:
     tenant_sidebar:
       home: Home
       account: Account
+  listings:
+    search: Search
+    filters: Filters
+    filter_all: All
+    clear_filter: Clear filter
+    sort: Sort
+    direction: Order
+    sort_asc: Ascending
+    sort_desc: Descending
+    new: New
+    show: View
+    edit: Edit
+    destroy: Delete
+    confirm_destroy: Delete this record?
+    cancel: Cancel
+    empty: Records will appear here.
+    none: No records match.
+    previous: Previous
+    next: Next
+    pagination: Pagination
+    range: "%{from}–%{to} of %{total}"
+    catalogs:
+      platform/organization:
+        columns:
+          id: ID
+          name: Name
+          slug: Slug
+          status: Status
+          plan: Plan
+          created_by: Created by
+        status:
+          requested: Requested
+          canceling: Canceling
+          processing: Creating
+          success: Ready
+          error: Error
+          canceled: Canceled
+        plan:
+          free: Free
   home:
     show:
       headline: Model your data, publish the API

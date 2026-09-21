@@ -115,7 +115,7 @@ Alerta: Error, Success e Info (neutro). Soft no claro: Error `#efbcb7`, Success 
 
 **Link:** sem underline, `font-weight: 500`, Phosphor `arrow-up-right` (regular) depois do texto. Light: Accent. Dark: Mustard.
 
-Tabela: zebra leve + hover = o mesmo escurecimento padrão.
+Tabela: linhas no Paper do canvas (`bg-base-100`); hover no `bg-base-300` do cabeçalho da listagem. O `<thead>` não segue essa regra. Listagem reutilizável (`listings/_panel`): caixa `card card-border bg-base-200 border-base-content/20` (Paper-2, distinta do canvas). Barras de controle (toolbar e paginação) em `bg-base-300`, um passo acima da tabela. Filtro e ordenação no idle usam o mesmo `input` da busca; só quando o valor não é o padrão do modelo ficam preenchidos neutros (cores invertidas) e mostram o critério (na ordenação, também a seta crescente/decrescente). Com filtro ativo, um `x` ao lado remove o filtro. Toolbar compacta (`btn-sm` / `input-sm`): busca limitada (`w-56`) + filtro + ordenação à esquerda; **Novo** à direita quando a tela passar `new_path`. Paginação `join` centrada; o intervalo permanece à esquerda. Segundo cabeçalho: colunas do recurso; à esquerda **Ver** e à direita **Editar** / **Excluir** quando o controller passar o path. Excluir abre modal daisyUI. Empty state dentro da mesma caixa.
 
 ## Ícones
 

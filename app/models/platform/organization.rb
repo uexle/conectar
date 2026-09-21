@@ -1,8 +1,17 @@
 class Platform::Organization < ApplicationRecord
+  include Listings::Queryable
+
   STATUSES = %w[ requested canceling processing success error canceled ].freeze
   PLANS = %w[ free ].freeze
   SLUG_FORMAT = /\A[a-z0-9]{3,32}\z/
   RETRY_AFTER = 1.hour
+
+  listed_by columns: %w[id name slug status plan created_by],
+            search: %w[name slug],
+            filters: { status: STATUSES },
+            sorts: %w[id name slug status plan],
+            default_sort: "id",
+            includes: [ :created_by ]
 
   belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
              inverse_of: :organization

@@ -469,6 +469,35 @@ export default class extends Controller {
 
 Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
 
+### Listagens
+
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação.
+
+```ruby
+class Platform::Organization < ApplicationRecord
+  include Listings::Queryable
+
+  listed_by columns: %w[name slug status plan created_by],
+            search: %w[name slug],
+            filters: { status: STATUSES },
+            sorts: %w[name slug status plan],
+            default_sort: "slug",
+            includes: [ :created_by ]
+end
+```
+
+```ruby
+def index
+  @listing = Listings::Table.for(Platform::Organization, params, id: "staff-organizations", empty: t(".empty"))
+end
+```
+
+```erb
+<%= render "listings/panel", listing: @listing %>
+```
+
+Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel`. Paginação: `Listings::Page` (sem gem).
+
 ### Partials e DOM
 
 Collection render usa `to_partial_path` e cacheia melhor.
@@ -573,6 +602,7 @@ app/
     authentication.rb               # cookie; sobrepor session_class / URLs
     platform/authentication.rb      # overlay do plano de controle (apex e admin)
     organizations/authentication.rb # overlay do tenant (`{slug}`)
+  models/listings/             # Catalog, Page, Queryable, Table
   models/concerns/             # Authenticatable
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model

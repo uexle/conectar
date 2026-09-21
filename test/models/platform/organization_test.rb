@@ -175,4 +175,25 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     assert retried.errors.of_kind?(:slug, :reserved)
     assert_equal "acme", retried.reload.slug
   end
+
+  test "listing filters by query and status and sorts" do
+    Platform::Organization.create!(
+      name: "Acme",
+      slug: "acme",
+      created_by: platform_users(:one),
+      plan: "free",
+      status: "success"
+    )
+    Platform::Organization.create!(
+      name: "Beta",
+      slug: "beta",
+      created_by: platform_users(:two),
+      plan: "free",
+      status: "error"
+    )
+
+    assert_equal [ "acme" ], Platform::Organization.listing(q: "acme").map(&:slug)
+    assert_equal [ "beta" ], Platform::Organization.listing(filter: "error").map(&:slug)
+    assert_equal [ "beta", "acme" ], Platform::Organization.listing(sort: "name", dir: "desc").map(&:slug)
+  end
 end

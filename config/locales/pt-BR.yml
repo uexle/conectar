@@ -31,6 +31,45 @@ pt-BR:
     tenant_sidebar:
       home: Início
       account: Conta
+  listings:
+    search: Buscar
+    filters: Filtros
+    filter_all: Todos
+    clear_filter: Remover filtro
+    sort: Ordenar
+    direction: Ordem
+    sort_asc: Crescente
+    sort_desc: Decrescente
+    new: Novo
+    show: Ver
+    edit: Editar
+    destroy: Excluir
+    confirm_destroy: Excluir este registro?
+    cancel: Cancelar
+    empty: Os registros vão aparecer aqui.
+    none: Nenhum registro corresponde.
+    previous: Anterior
+    next: Próxima
+    pagination: Paginação
+    range: "%{from}–%{to} de %{total}"
+    catalogs:
+      platform/organization:
+        columns:
+          id: ID
+          name: Nome
+          slug: Slug
+          status: Status
+          plan: Plano
+          created_by: Criado por
+        status:
+          requested: Solicitado
+          canceling: Em cancelamento
+          processing: Em criação
+          success: Pronto
+          error: Erro
+          canceled: Cancelado
+        plan:
+          free: Gratuito
   home:
     show:
       headline: Modele seus dados, publique a API
