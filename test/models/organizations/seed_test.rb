@@ -11,10 +11,12 @@ class Organizations::SeedTest < ActiveSupport::TestCase
         email: creator.email,
         first_name: creator.first_name,
         last_name: creator.last_name,
-        password_digest: creator.password_digest
+        password_digest: creator.password_digest,
+        project_name: "Seed Org"
       )
 
       owner = Organizations::User.find_by!(email: creator.email)
+      project = Organizations::Project.sole
       members = Organizations::Group.find_by!(identifier: "members")
       member = Organizations::User.create!(
         first_name: "Mem",
@@ -27,6 +29,8 @@ class Organizations::SeedTest < ActiveSupport::TestCase
       assert_equal creator.password_digest, owner.password_digest
       assert_equal "system", owner.appearance
       assert_nil owner.locale
+      assert_equal "Seed Org", project.name
+      assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
       assert owner.allow?(:projects, :manage, project: "shop")
       assert owner.allow?(:api, :read)
       assert_includes members.roles.map(&:identifier), "member"

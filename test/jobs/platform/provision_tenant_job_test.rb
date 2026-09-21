@@ -26,6 +26,9 @@ class Platform::ProvisionTenantJobTest < ActiveJob::TestCase
       assert_equal [ "owners" ], owner.groups.map(&:identifier)
       assert owner.allow?(:schema, :manage, project: "shop", scope: :all)
       assert owner.allow?(:api, :read)
+      project = Organizations::Project.sole
+      assert_equal "Acme", project.name
+      assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
     end
   end
 

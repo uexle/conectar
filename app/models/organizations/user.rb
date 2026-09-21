@@ -19,6 +19,19 @@ class Organizations::User < Tenancy::Record
     "#{first_name} #{last_name}"
   end
 
+  def permitted_project_identifiers(**context)
+    authorization_checker.permitted_project_identifiers(**context)
+  end
+
+  def permitted_project?(identifier)
+    identifiers = permitted_project_identifiers
+    identifiers == :all || identifiers.include?(identifier.to_s)
+  end
+
+  def accessible_projects
+    Organizations::Project.visible_to(self)
+  end
+
   private
   def authorization_checker_class
     Organizations::Checker

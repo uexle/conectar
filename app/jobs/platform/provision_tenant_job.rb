@@ -35,7 +35,7 @@ class Platform::ProvisionTenantJob < ApplicationJob
     attributes = clone_attributes(organization.created_by)
     destroy_existing_tenant(organization.slug)
     Tenancy::Record.create_tenant(organization.slug) do
-      Organizations::Seed.call(**attributes)
+      Organizations::Seed.call(**attributes, project_name: organization.name)
     end
   end
 

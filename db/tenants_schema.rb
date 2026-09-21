@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_20_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_21_070000) do
   create_table "organizations_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -48,6 +48,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_20_190000) do
     t.datetime "updated_at", null: false
     t.index ["role_id", "project", "resource", "action", "scope"], name: "index_organizations_permissions_unique", unique: true
     t.index ["role_id"], name: "index_organizations_permissions_on_role_id"
+  end
+
+  create_table "organizations_projects", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "identifier", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["identifier"], name: "index_organizations_projects_on_identifier", unique: true
   end
 
   create_table "organizations_roles", force: :cascade do |t|
