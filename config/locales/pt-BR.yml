@@ -19,6 +19,7 @@ pt-BR:
       close: Fechar menu
       free_plan: Gratuito
       staff: Equipe
+      project: Projeto
     dashboard_sidebar:
       home: Início
       organization: Organização
@@ -30,6 +31,7 @@ pt-BR:
       account: Conta
     tenant_sidebar:
       home: Início
+      projects: Projetos
       account: Conta
   listings:
     search: Buscar
@@ -52,7 +54,10 @@ pt-BR:
     previous: Anterior
     next: Próxima
     pagination: Paginação
-    range: "%{from}–%{to} de %{total}"
+    range: "%{from}–%{to}"
+    results:
+      one: "%{count} resultado encontrado"
+      other: "%{count} resultados encontrados"
     catalogs:
       platform/organization:
         columns:
@@ -71,6 +76,11 @@ pt-BR:
           canceled: Cancelado
         plan:
           free: Gratuito
+      organizations/project:
+        columns:
+          id: ID
+          name: Nome
+          identifier: Identifier
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -198,7 +208,20 @@ pt-BR:
   tenant_homes:
     show:
       title: Início
+      empty: O que importa vai aparecer aqui.
+  tenant_projects:
+    index:
+      title: Projetos
       empty: Os projetos vão aparecer aqui.
+    new:
+      title: Novo projeto
+      name: Nome
+      name_placeholder: Digite o nome do projeto
+      submit: Criar projeto
+      cancel: Cancelar
+  tenant_project_homes:
+    show:
+      empty: Este projeto vai tomar forma aqui.
   registrations:
     new:
       title: Crie sua conta
@@ -260,6 +283,8 @@ pt-BR:
       platform/organization:
         name: Nome de exibição
         slug: Slug
+      organizations/project:
+        name: Nome
     errors:
       models:
         platform/user:
@@ -281,6 +306,8 @@ pt-BR:
           attributes:
             role:
               restricted: é restrito a administradores
+        organizations/project:
+          plan_limit: atingiu o limite do plano
   errors:
     messages:
       blank: não pode ficar em branco

@@ -13,6 +13,11 @@
 
   <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
 
+  <% if local_assigns[:context].present? %>
+    <%= render "layouts/chrome_context", context: %>
+    <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
+  <% end %>
+
   <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-center px-3 group-data-[collapsed=true]:px-0">
     <button type="button" class="btn btn-ghost btn-square btn-md tooltip tooltip-right hidden group-data-[collapsed=true]:inline-flex" data-action="sidebar#openSearch" data-tip="<%= t("layouts.chrome.search") %>" aria-label="<%= t("layouts.chrome.search") %>">
       <%= icon "magnifying-glass", variant: :duotone, class: "size-5" %>

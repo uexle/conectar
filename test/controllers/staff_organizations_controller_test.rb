@@ -22,8 +22,12 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[popovertarget=?]", "staff-organizations-sort"
     assert_select "[popover=auto]", count: 2
     assert_select "a", text: /New/, count: 0
-    assert_select "p", text: "Organizations will appear here."
-    assert_select "table", false
+    assert_select "table"
+    assert_select "thead th", text: "Name"
+    assert_select "tbody tr", false
+    assert_select "footer p", text: "0–0"
+    assert_select "footer p", text: "0 results found"
+    assert_select "p", text: "Organizations will appear here.", count: 0
     assert_select "aside a[href=?][aria-current=page]", staff_organizations_path
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false
@@ -45,7 +49,22 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Error"
     assert_select "td", text: "Two User"
     assert_select "td", text: "Free", count: 2
-    assert_select "footer p", text: "1–2 of 2"
+    assert_select "footer p", text: "1–2"
+    assert_select "footer p", text: "2 results found"
+    assert_select "header.bg-neutral"
+    assert_select "section.card.bg-base-200"
+    assert_select "[class*='outline-base-content/20']"
+    assert_select "footer[class*='bg-neutral']", false
+    assert_select "tbody tr[class='bg-base-100 hover:bg-base-content/5']"
+    assert_select "div.min-h-0.flex-1.overflow-auto.bg-base-100"
+    assert_select "thead tr.bg-base-200"
+    assert_select "thead th[class*='text-base-content']"
+    assert_select "table[class*='text-base-content/80']"
+    assert_select "main.flex.min-h-0.flex-1.flex-col"
+    assert_select "header label.input.bg-base-200.text-base-content"
+    assert_select "button[aria-label=?][class*='bg-base-200']", "Filters"
+    assert_select "button[aria-label=?][class*='bg-base-200']", "Sort"
+    assert_select "ul.dropdown.bg-base-200.text-base-content"
     assert_select "a[aria-label=?]", "View", count: 0
     assert_select "a[href*='acme.conectar']", false
   end
@@ -58,7 +77,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { q: "acme" }
     assert_select "table td", text: "Acme"
     assert_select "table td", text: "Beta", count: 0
-    assert_select "a[aria-label=?]", "Reset", count: 0
+    assert_select "a[aria-label=?][href=?]", "Reset", staff_organizations_path
 
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { filter: "error" }
     assert_select "table td", text: "Beta"
@@ -74,8 +93,10 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[aria-label=?]", "Reset"
 
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { q: "zzzz" }
-    assert_select "p", text: "No records match."
-    assert_select "table", false
+    assert_select "table"
+    assert_select "tbody tr", false
+    assert_select "p", text: "No records match.", count: 0
+    assert_select "footer p", text: "0 results found"
   end
 
   test "rejects a signed-in portal user" do

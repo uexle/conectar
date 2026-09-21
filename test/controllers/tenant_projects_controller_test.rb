@@ -1,0 +1,119 @@
+require "test_helper"
+
+class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+  end
+
+  test "requires authentication" do
+    get tenant_projects_url
+
+    assert_redirected_to tenant_login_url(host: tenant_host)
+  end
+
+  test "lists seeded projects through the listing panel" do
+    sign_in_tenant
+    project = seeded_project
+
+    get tenant_projects_url(host: tenant_host)
+
+    assert_response :success
+    assert_select "title", text: "Projects · conectar"
+    assert_select "turbo-frame#tenant-projects[data-turbo-action=advance]"
+    assert_select "header input[name=q]"
+    assert_select "a[href=?]", new_tenant_project_path, text: /New/
+    assert_select "td", text: "Acme"
+    assert_select "td", text: project.identifier
+    assert_select "thead th.font-medium", text: "Name"
+    assert_select "a[aria-label=?][href=?]", "View", tenant_project_show_path(id: project.id)
+    assert_select "aside a[href=?][aria-current=page]", tenant_projects_path, text: /Projects/
+    assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
+    assert_select "aside option[selected]", false
+    assert_select "header.bg-neutral"
+    assert_select "section.card.bg-base-200"
+    assert_select "header label.input.bg-base-200.text-base-content"
+    assert_select "main.flex.min-h-0.flex-1.flex-col"
+    assert_select "a[aria-label=?][class*='border-base-content/20']", "View"
+  end
+
+  test "filters the directory by search" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::Project.create!(name: "Shop")
+    end
+
+    get tenant_projects_url(host: tenant_host), params: { q: "shop" }
+
+    assert_select "table td", text: "Shop"
+    assert_select "table td", text: "Acme", count: 0
+    assert_select "a[aria-label=?][href=?]", "Reset", tenant_projects_path
+
+    get tenant_projects_url(host: tenant_host), params: { q: "zzzz" }
+    assert_select "table"
+    assert_select "tbody tr", false
+    assert_select "p", text: "No records match.", count: 0
+    assert_select "footer p", text: "0 results found"
+  end
+
+  test "creates a named project and opens it" do
+    sign_in_tenant
+
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "Shop" } }
+
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.find_by!(name: "Shop") }
+    assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
+    assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+  end
+
+  test "shows an empty project record at the numeric id" do
+    sign_in_tenant
+    project = seeded_project
+
+    get tenant_project_show_url(id: project.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "title", text: "Acme · conectar"
+    assert_select "main p", false
+    assert_select ".breadcrumbs", text: /Projects/
+    assert_select "aside a[href=?][aria-current=page]", tenant_projects_path, text: /Projects/
+  end
+
+  test "returns not found for an unknown project id" do
+    sign_in_tenant
+
+    get tenant_project_show_url(id: 0, host: tenant_host)
+
+    assert_response :not_found
+  end
+
+  test "forbids a member without projects permission" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+    end
+
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+    get tenant_projects_url(host: tenant_host)
+
+    assert_response :forbidden
+  end
+
+  private
+  def tenant_host = "acme.conectar.localhost"
+
+  def sign_in_tenant
+    post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+  end
+
+  def seeded_project
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+  end
+end

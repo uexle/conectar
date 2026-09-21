@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const COLLAPSED_COOKIE = "chrome_collapsed"
 
 export default class extends Controller {
-  static targets = [ "query", "item" ]
+  static targets = [ "query", "item", "project", "projectTrigger" ]
   static values = {
     collapsed: { type: Boolean, default: false },
     mode: { type: String, default: "desktop" }
@@ -77,6 +77,28 @@ export default class extends Controller {
   openSearch() {
     this.collapsedValue = false
     requestAnimationFrame(() => this.queryTarget.focus())
+  }
+
+  openProject() {
+    this.collapsedValue = false
+    requestAnimationFrame(() => this.#revealProjectMenu())
+  }
+
+  #revealProjectMenu(tries = 0) {
+    if (!this.hasProjectTriggerTarget || !this.hasProjectTarget) return
+
+    if (this.projectTriggerTarget.offsetWidth === 0 && tries < 30) {
+      requestAnimationFrame(() => this.#revealProjectMenu(tries + 1))
+      return
+    }
+
+    if (this.projectTarget.matches(":popover-open")) return
+
+    try {
+      this.projectTarget.showPopover({ source: this.projectTriggerTarget })
+    } catch {
+      this.projectTarget.showPopover()
+    }
   }
 
   #currentMode() {

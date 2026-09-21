@@ -53,6 +53,15 @@ Rails.application.routes.draw do
     patch "account" => "tenant_accounts#update"
     put "account" => "tenant_accounts#update"
 
+    get "projects" => "tenant_projects#index", as: :tenant_projects
+    get "projects/new" => "tenant_projects#new", as: :new_tenant_project
+    post "projects" => "tenant_projects#create"
+    get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
+        constraints: { id: /\d+/ }
+
+    get ":project_identifier" => "tenant_project_homes#show", as: :tenant_project,
+        constraints: { project_identifier: /[a-z0-9]{12}/ }
+
     root "tenant_homes#show", as: :tenant_root
   end
 
