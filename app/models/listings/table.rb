@@ -66,6 +66,8 @@ class Listings::Table
     sort_value != catalog.default_sort || dir_value != catalog.default_dir
   end
 
+  def resettable? = filter_active? || sort_active?
+
   def filter_caption
     label(catalog.filter_attribute, filter_value) if filter_active?
   end

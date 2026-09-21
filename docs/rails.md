@@ -471,7 +471,7 @@ Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
 
 ### Listagens
 
-Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação.
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Listings::Table#resettable?` liga **Redefinir** quando filtro ou ordenação saem do default; a busca não entra nesse critério.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
@@ -496,7 +496,7 @@ end
 <%= render "listings/panel", listing: @listing %>
 ```
 
-Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel`. Paginação: `Listings::Page` (sem gem).
+Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Paginação: `Listings::Page` (sem gem).
 
 ### Partials e DOM
 

@@ -36,6 +36,7 @@ pt-BR:
     filters: Filtros
     filter_all: Todos
     clear_filter: Remover filtro
+    reset: Redefinir
     sort: Ordenar
     direction: Ordem
     sort_asc: Crescente

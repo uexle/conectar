@@ -1,4 +1,5 @@
-<section id="<%= listing.id %>" class="card card-border bg-base-200 border-base-content/20">
+<%= turbo_frame_tag listing.id, data: { turbo_action: "advance" } do %>
+<section class="card card-border bg-base-200 border-base-content/20">
   <% if listing.toolbar? %>
     <header class="flex items-center justify-between gap-2 border-b border-base-content/20 bg-base-300 px-3 py-2">
       <div class="flex min-w-0 items-center gap-2">
@@ -14,26 +15,25 @@
           <% end %>
         <% end %>
         <% if listing.filter? %>
-          <div class="<%= class_names("join" => listing.filter_active?) %>">
-            <details class="dropdown <%= class_names("join-item" => listing.filter_active?) %>">
-              <summary class="<%= listings_control_button_class(active: listing.filter_active?) %> <%= class_names("join-item" => listing.filter_active?) %>" aria-label="<%= t("listings.filters") %>">
-                <%= icon "funnel", class: "size-4 shrink-0" %>
-                <% if listing.filter_active? %><span><%= listing.filter_caption %></span><% end %>
-              </summary>
-              <ul class="dropdown-content menu menu-sm z-20 mt-2 w-52 rounded-box border border-base-content/20 bg-base-100 p-2">
-                <li class="<%= "menu-active" if listing.filter_value.blank? %>">
-                  <%= link_to t("listings.filter_all"), listings_path_with(filter: nil, page: nil) %>
+          <% filter_menu = "#{listing.id}-filter" %>
+          <div class="flex h-8 items-stretch">
+            <button type="button" class="<%= listings_control_button_class(active: listing.filter_active?) %> <%= class_names("rounded-r-none" => listing.filter_active?) %>" popovertarget="<%= filter_menu %>" style="anchor-name: --<%= filter_menu %>" aria-label="<%= t("listings.filters") %>">
+              <%= icon "funnel", class: "size-4 shrink-0" %>
+              <% if listing.filter_active? %><span><%= listing.filter_caption %></span><% end %>
+            </button>
+            <ul class="dropdown menu menu-sm mt-2 w-52 rounded-box border border-base-content/20 bg-base-100 p-2" popover="auto" id="<%= filter_menu %>" style="position-anchor: --<%= filter_menu %>; margin-top: 0.5rem">
+              <li class="<%= "menu-active" if listing.filter_value.blank? %>">
+                <%= link_to t("listings.filter_all"), listings_path_with(filter: nil, page: nil) %>
+              </li>
+              <% listing.filter_options.each do |filter| %>
+                <li class="<%= "menu-active" if listing.filter_value == filter[:value] %>">
+                  <%= link_to filter[:label], listings_path_with(filter: filter[:value], page: nil) %>
                 </li>
-                <% listing.filter_options.each do |filter| %>
-                  <li class="<%= "menu-active" if listing.filter_value == filter[:value] %>">
-                    <%= link_to filter[:label], listings_path_with(filter: filter[:value], page: nil) %>
-                  </li>
-                <% end %>
-              </ul>
-            </details>
+              <% end %>
+            </ul>
             <% if listing.filter_active? %>
               <%= link_to listings_path_with(filter: nil, page: nil),
-                    class: "#{listings_control_button_class(active: true, square: true)} join-item",
+                    class: "#{listings_control_button_class(active: true, square: true)} rounded-l-none -ml-px",
                     aria: { label: t("listings.clear_filter") } do %>
                 <%= icon "x", class: "size-4" %>
               <% end %>
@@ -41,37 +41,44 @@
           </div>
         <% end %>
         <% if listing.sort? %>
-          <details class="dropdown">
-            <summary class="<%= listings_control_button_class(active: listing.sort_active?) %>" aria-label="<%= t("listings.sort") %>">
-              <%= icon listing.sort_icon, class: "size-4 shrink-0" %>
-              <% if listing.sort_active? %><span><%= listing.sort_caption %></span><% end %>
-            </summary>
-            <div class="dropdown-content z-20 mt-2 rounded-box border border-base-content/20 bg-base-100 p-2">
-              <div class="flex gap-2">
-                <ul class="menu menu-sm min-w-36">
-                  <li class="menu-title"><span class="font-normal text-base-content/60"><%= t("listings.sort") %></span></li>
-                  <% listing.sort_options.each do |sort| %>
-                    <li class="<%= "menu-active" if listing.sort_value == sort[:value] %>">
-                      <%= link_to sort[:label], listings_path_with(sort: sort[:value], page: nil) %>
-                    </li>
-                  <% end %>
-                </ul>
-                <ul class="menu menu-sm min-w-36">
-                  <li class="menu-title"><span class="font-normal text-base-content/60"><%= t("listings.direction") %></span></li>
-                  <li class="<%= "menu-active" if listing.dir_value == "asc" %>">
-                    <%= link_to t("listings.sort_asc"), listings_path_with(dir: "asc", page: nil) %>
+          <% sort_menu = "#{listing.id}-sort" %>
+          <button type="button" class="<%= listings_control_button_class(active: listing.sort_active?) %>" popovertarget="<%= sort_menu %>" style="anchor-name: --<%= sort_menu %>" aria-label="<%= t("listings.sort") %>">
+            <%= icon listing.sort_icon, class: "size-4 shrink-0" %>
+            <% if listing.sort_active? %><span><%= listing.sort_caption %></span><% end %>
+          </button>
+          <div class="dropdown mt-2 rounded-box border border-base-content/20 bg-base-100 p-2" popover="auto" id="<%= sort_menu %>" style="position-anchor: --<%= sort_menu %>; margin-top: 0.5rem">
+            <div class="flex gap-2">
+              <ul class="menu menu-sm min-w-36">
+                <li class="menu-title"><span class="font-normal text-base-content/60"><%= t("listings.sort") %></span></li>
+                <% listing.sort_options.each do |sort| %>
+                  <li class="<%= "menu-active" if listing.sort_value == sort[:value] %>">
+                    <%= link_to sort[:label], listings_path_with(sort: sort[:value], page: nil) %>
                   </li>
-                  <li class="<%= "menu-active" if listing.dir_value == "desc" %>">
-                    <%= link_to t("listings.sort_desc"), listings_path_with(dir: "desc", page: nil) %>
-                  </li>
-                </ul>
-              </div>
+                <% end %>
+              </ul>
+              <ul class="menu menu-sm min-w-36">
+                <li class="menu-title"><span class="font-normal text-base-content/60"><%= t("listings.direction") %></span></li>
+                <li class="<%= "menu-active" if listing.dir_value == "asc" %>">
+                  <%= link_to t("listings.sort_asc"), listings_path_with(dir: "asc", page: nil) %>
+                </li>
+                <li class="<%= "menu-active" if listing.dir_value == "desc" %>">
+                  <%= link_to t("listings.sort_desc"), listings_path_with(dir: "desc", page: nil) %>
+                </li>
+              </ul>
             </div>
-          </details>
+          </div>
+        <% end %>
+        <% if listing.resettable? %>
+          <%= link_to listings_path_with(filter: nil, sort: nil, dir: nil, page: nil),
+                class: listings_control_button_class(active: true),
+                aria: { label: t("listings.reset") } do %>
+            <%= icon "arrow-counter-clockwise", class: "size-4 shrink-0" %>
+            <span><%= t("listings.reset") %></span>
+          <% end %>
         <% end %>
       </div>
       <% if listing.new? %>
-        <%= link_to listing.new_path, class: "btn btn-sm h-8 min-h-8 shrink-0 font-normal border-base-content bg-base-content text-base-100" do %>
+        <%= link_to listing.new_path, class: "btn btn-sm h-8 min-h-8 shrink-0 font-normal border-base-content bg-base-content text-base-100", data: { turbo_frame: "_top" } do %>
           <%= icon "plus", class: "size-3.5" %>
           <%= t("listings.new") %>
         <% end %>
@@ -100,7 +107,7 @@
             <tr class="bg-base-100 hover:bg-base-300">
               <% if listing.show? %>
                 <td>
-                  <%= link_to listing.show_path.call(record), class: "btn btn-ghost btn-square btn-sm", aria: { label: t("listings.show") } do %>
+                  <%= link_to listing.show_path.call(record), class: "btn btn-ghost btn-square btn-sm", aria: { label: t("listings.show") }, data: { turbo_frame: "_top" } do %>
                     <%= icon "eye", class: "size-4" %>
                   <% end %>
                 </td>
@@ -112,7 +119,7 @@
                 <td>
                   <div class="flex justify-end gap-1">
                     <% if listing.edit_path.present? %>
-                      <%= link_to listing.edit_path.call(record), class: "btn btn-ghost btn-square btn-sm", aria: { label: t("listings.edit") } do %>
+                      <%= link_to listing.edit_path.call(record), class: "btn btn-ghost btn-square btn-sm", aria: { label: t("listings.edit") }, data: { turbo_frame: "_top" } do %>
                         <%= icon "pencil-simple", class: "size-4" %>
                       <% end %>
                     <% end %>
@@ -128,7 +135,7 @@
                               <form method="dialog">
                                 <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
                               </form>
-                              <%= button_to t("listings.destroy"), listing.destroy_path.call(record), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+                              <%= button_to t("listings.destroy"), listing.destroy_path.call(record), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", data: { turbo_frame: "_top" } %>
                             </div>
                           </div>
                           <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
@@ -149,3 +156,4 @@
     <%= render "listings/pagination", page: listing.page %>
   <% end %>
 </section>
+<% end %>

@@ -37,6 +37,7 @@ en:
     filters: Filters
     filter_all: All
     clear_filter: Clear filter
+    reset: Reset
     sort: Sort
     direction: Order
     sort_asc: Ascending

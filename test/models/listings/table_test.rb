@@ -21,6 +21,7 @@ class Listings::TableTest < ActiveSupport::TestCase
 
     assert_equal [ "beta" ], listing.records.map(&:slug)
     assert listing.filter_active?
+    assert listing.resettable?
     assert_equal "Error", listing.filter_caption
     assert_equal "arrows-down-up", listing.sort_icon
 
@@ -28,8 +29,15 @@ class Listings::TableTest < ActiveSupport::TestCase
 
     assert_equal [ "beta", "acme" ], sorted.records.map(&:slug)
     assert sorted.sort_active?
+    assert sorted.resettable?
     assert_equal "Name", sorted.sort_caption
     assert_equal "arrow-down", sorted.sort_icon
+
+    defaulted = Listings::Table.for(Platform::Organization, { q: "acme" })
+
+    assert_not defaulted.filter_active?
+    assert_not defaulted.sort_active?
+    assert_not defaulted.resettable?
 
     acme = sorted.records.find { |organization| organization.slug == "acme" }
     assert_equal "Acme", sorted.cell(acme, "name")

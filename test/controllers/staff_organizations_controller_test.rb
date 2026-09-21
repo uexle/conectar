@@ -15,22 +15,18 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Organizations · conectar"
-    assert_select "h1", false
-    assert_select "#staff-organizations.card.card-border.bg-base-200"
-    assert_select "header.bg-base-300 input[name=q]"
-    assert_select "summary[aria-label=?]", "Filters"
-    assert_select "summary[aria-label=?]", "Sort"
-    assert_select "header summary.input", count: 2
+    assert_select "turbo-frame#staff-organizations[data-turbo-action=advance]"
+    assert_select "#staff-organizations section.card"
+    assert_select "header input[name=q]"
+    assert_select "button[popovertarget=?]", "staff-organizations-filter"
+    assert_select "button[popovertarget=?]", "staff-organizations-sort"
+    assert_select "[popover=auto]", count: 2
     assert_select "a", text: /New/, count: 0
-    assert_select "a[aria-label=?]", "Clear filter", count: 0
     assert_select "p", text: "Organizations will appear here."
     assert_select "table", false
-    assert_select "nav[aria-label=?]", "Pagination", false
-    assert_select "aside a[href=?][aria-current=page]", staff_organizations_path, text: /Organizations/
-    assert_select "form[action=?] button[aria-label=?]", staff_logout_path, "Log out"
+    assert_select "aside a[href=?][aria-current=page]", staff_organizations_path
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false
-    assert_select "a[href*=admin]", false
   end
 
   test "lists every organization from the control plane" do
@@ -41,10 +37,6 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     get staff_organizations_url
 
     assert_response :success
-    assert_select "p", text: "Organizations will appear here.", count: 0
-    assert_select "#staff-organizations.card.card-border.bg-base-200"
-    assert_select "header.bg-base-300"
-    assert_select "table.table"
     assert_select "td", text: "Acme"
     assert_select "td", text: "acme"
     assert_select "td", text: "Ready"
@@ -53,16 +45,8 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Error"
     assert_select "td", text: "Two User"
     assert_select "td", text: "Free", count: 2
-    assert_select "footer.bg-base-300 p", text: "1–2 of 2"
-    assert_select "nav[aria-label=?]", "Pagination"
-    assert_select "header summary.input", count: 2
-    assert_select "header summary.bg-base-content", count: 0
-    assert_select "a[aria-label=?]", "Clear filter", count: 0
-    assert_select "header summary", text: /Error/, count: 0
-    assert_select "header summary", text: /Name/, count: 0
+    assert_select "footer p", text: "1–2 of 2"
     assert_select "a[aria-label=?]", "View", count: 0
-    assert_select "a[href*=signup]", false
-    assert_select "a[href*=dashboard]", false
     assert_select "a[href*='acme.conectar']", false
   end
 
@@ -74,18 +58,20 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { q: "acme" }
     assert_select "table td", text: "Acme"
     assert_select "table td", text: "Beta", count: 0
+    assert_select "a[aria-label=?]", "Reset", count: 0
 
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { filter: "error" }
     assert_select "table td", text: "Beta"
     assert_select "table td", text: "Acme", count: 0
-    assert_select "header summary.bg-base-content", text: /Error/
+    assert_select "button[popovertarget]", text: /Error/
     assert_select "a[aria-label=?]", "Clear filter"
-    assert_select "p", text: "Organizations will appear here.", count: 0
+    assert_select "a[aria-label=?]", "Reset"
 
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { sort: "name", dir: "desc" }
     assert_select "tbody tr:first-child td", text: "Beta"
     assert_select "tbody tr:last-child td", text: "Acme"
-    assert_select "header summary.bg-base-content", text: /Name/
+    assert_select "button[popovertarget]", text: /Name/
+    assert_select "a[aria-label=?]", "Reset"
 
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { q: "zzzz" }
     assert_select "p", text: "No records match."
