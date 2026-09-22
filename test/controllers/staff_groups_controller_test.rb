@@ -19,6 +19,8 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     group = Platform::Group.find_by!(identifier: "billing")
     assert_redirected_to staff_group_url(group, host: "admin.conectar.localhost")
+    follow_redirect!
+    assert_select "dd", text: "billing"
   end
 
   test "keeps a seeded group" do

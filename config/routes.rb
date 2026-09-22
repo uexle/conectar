@@ -48,6 +48,14 @@ Rails.application.routes.draw do
     post "groups/:group_id/memberships" => "staff_memberships#create", as: :staff_group_memberships
     delete "groups/:group_id/memberships/:id" => "staff_memberships#destroy", as: :staff_group_membership
 
+    get "users" => "staff_users#index", as: :staff_users
+    post "users" => "staff_users#create"
+    get "users/:id/edit" => "staff_users#edit", as: :edit_staff_user, constraints: { id: /\d+/ }
+    get "users/:id" => "staff_users#show", as: :staff_user, constraints: { id: /\d+/ }
+    patch "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "staff_users#destroy", constraints: { id: /\d+/ }
+
     get "roles" => "staff_roles#index", as: :staff_roles
     post "roles" => "staff_roles#create"
     get "roles/:id/edit" => "staff_roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }

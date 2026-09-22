@@ -1,8 +1,8 @@
 <div class="flex flex-wrap items-center gap-2">
-  <% if !record.protected_record? && permission_user.allow?(screen_permission, :update) %>
+  <% if !protected_screen_record?(record) && permission_user.allow?(screen_permission, :update) %>
     <%= link_to t("listings.edit"), edit_record_path(record), class: "btn btn-outline font-normal text-base" %>
   <% end %>
-  <% if !record.protected_record? && permission_user.allow?(screen_permission, :delete) %>
+  <% if !protected_screen_record?(record) && permission_user.allow?(screen_permission, :delete) %>
     <%= button_to t("listings.destroy"), record_path(record), method: :delete, class: "btn btn-outline font-normal text-base" %>
   <% end %>
 </div>

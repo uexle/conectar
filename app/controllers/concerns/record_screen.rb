@@ -2,7 +2,7 @@ module RecordScreen
   extend ActiveSupport::Concern
 
   included do
-    helper_method :collection_path, :record_path, :edit_record_path, :screen_title, :screen_permission, :permission_user
+    helper_method :collection_path, :record_path, :edit_record_path, :screen_title, :screen_permission, :permission_user, :protected_screen_record?
   end
 
   class_methods do
@@ -43,7 +43,7 @@ module RecordScreen
 
   def edit
     @record = screen_model.find(params[:id])
-    return redirect_to record_path(@record) if @record.protected_record?
+    return redirect_to record_path(@record) if protected_screen_record?(@record)
 
     render "record_screen/edit"
   end
@@ -87,12 +87,16 @@ module RecordScreen
       create_path: (collection_path if permission_user.allow?(screen_permission, :create)),
       modal_record: @record,
       show_path: (->(record) { record_path(record) } if permission_user.allow?(screen_permission, :read)),
-      edit_path: (->(record) { edit_record_path(record) unless record.protected_record? } if permission_user.allow?(screen_permission, :update)),
-      destroy_path: (->(record) { record_path(record) unless record.protected_record? } if permission_user.allow?(screen_permission, :delete))
+      edit_path: (->(record) { edit_record_path(record) unless protected_screen_record?(record) } if permission_user.allow?(screen_permission, :update)),
+      destroy_path: (->(record) { record_path(record) unless protected_screen_record?(record) } if permission_user.allow?(screen_permission, :delete))
     )
   end
 
   def screen_params
     params.expect(screen_model.model_name.param_key => screen_model.modal_fields)
+  end
+
+  def protected_screen_record?(record)
+    record.respond_to?(:protected_record?) && record.protected_record?
   end
 end

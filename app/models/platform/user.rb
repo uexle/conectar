@@ -2,6 +2,16 @@ class Platform::User < ApplicationRecord
   include AccountProfile
   include Authenticatable
   include Authorization::Authorizable
+  include Forms::Modal
+  include Listings::Queryable
+  include Shows::Presentable
+
+  created_from_modal :first_name, :last_name, :email, :password, :password_confirmation
+  listed_by columns: %w[id first_name last_name email],
+            search: %w[first_name last_name email],
+            sorts: %w[id email],
+            default_sort: "id"
+  shown_by :id, :first_name, :last_name, :email
 
   has_many :sessions, class_name: "Platform::Session", foreign_key: :platform_user_id,
            dependent: :destroy, inverse_of: :platform_user
