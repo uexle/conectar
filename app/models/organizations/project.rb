@@ -43,6 +43,16 @@ class Organizations::Project < Tenancy::Record
 
   def to_param = identifier
 
+  def remove
+    if self.class.count <= 1
+      errors.add(:base, :last)
+      return false
+    end
+
+    destroy
+    destroyed?
+  end
+
   def grant_manage_to(user)
     return if user.allow?(:projects, :manage, project: identifier)
 
