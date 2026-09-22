@@ -1,0 +1,10 @@
+<section class="card card-border bg-base-200 border-base-content/20">
+  <dl class="card-body gap-4">
+    <% show_rows(record).each do |row| %>
+      <div class="flex flex-col gap-1">
+        <dt class="text-base-content/60"><%= row[:label] %></dt>
+        <dd><%= row[:value] %></dd>
+      </div>
+    <% end %>
+  </dl>
+</section>

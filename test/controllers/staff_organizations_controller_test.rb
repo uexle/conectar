@@ -65,7 +65,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label=?][class*='bg-base-200']", "Filters"
     assert_select "button[aria-label=?][class*='bg-base-200']", "Sort"
     assert_select "ul.dropdown.bg-base-200.text-base-content"
-    assert_select "a[aria-label=?]", "View", count: 0
+    assert_select "a[aria-label=?][href=?]", "View", staff_organization_path("acme")
     assert_select "a[href*='acme.conectar']", false
   end
 
@@ -97,6 +97,22 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", false
     assert_select "p", text: "No records match.", count: 0
     assert_select "footer p", text: "0 results found"
+  end
+
+  test "shows an organization" do
+    sign_in_as platform_users(:staff)
+    create_organization("Acme", "acme", platform_users(:one), "success")
+
+    get staff_organization_url("acme")
+
+    assert_response :success
+    assert_select "title", text: "Acme · conectar"
+    assert_select "main dd", text: "acme"
+    assert_select "main dd", text: "Ready"
+    assert_select "main dd", text: "Free"
+    assert_select "main dd", text: "One User"
+    assert_select ".breadcrumbs a", text: "Organizations"
+    assert_select ".breadcrumbs span", text: "Acme"
   end
 
   test "rejects a signed-in portal user" do
