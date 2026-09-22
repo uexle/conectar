@@ -47,7 +47,7 @@ class PortalChromeTest < ApplicationSystemTestCase
     assert_no_selector "h1"
     assert_selector ".breadcrumbs", text: /Organization/
     assert_selector "aside a[aria-current=page]", text: "Organization"
-    assert_text "You do not have an environment yet."
+    assert_text "Create your environment"
 
     within "aside" do
       click_link "Subscription"
@@ -63,5 +63,27 @@ class PortalChromeTest < ApplicationSystemTestCase
     assert_current_path account_path
     assert_no_selector "h1"
     assert_selector "aside a[aria-current=page]", text: "Account"
+  end
+
+  test "keeps the desktop sidebar collapsed across navigation" do
+    visit signup_path
+    fill_in "First name", with: "Ada"
+    fill_in "Last name", with: "Lovelace"
+    fill_in "Email", with: "ada-#{SecureRandom.hex(4)}@example.com"
+    fill_in "Password", with: "password"
+    fill_in "Confirm password", with: "password"
+    click_on "Create account"
+
+    within "aside" do
+      click_button "Collapse sidebar"
+    end
+    assert_selector "#chrome[data-collapsed=true]"
+
+    find("aside a[href='#{organization_path}']").click
+
+    assert_current_path organization_path
+    assert_selector "#chrome[data-collapsed=true]"
+    assert_selector "aside button[aria-label='Open sidebar']"
+    assert_no_selector "aside button[aria-label='Collapse sidebar']"
   end
 end

@@ -29,6 +29,49 @@ en:
       home: Home
       organizations: Organizations
       account: Account
+    tenant_sidebar:
+      home: Home
+      account: Account
+  listings:
+    search: Search
+    filters: Filters
+    filter_all: All
+    clear_filter: Clear filter
+    reset: Reset
+    sort: Sort
+    direction: Order
+    sort_asc: Ascending
+    sort_desc: Descending
+    new: New
+    show: View
+    edit: Edit
+    destroy: Delete
+    confirm_destroy: Delete this record?
+    cancel: Cancel
+    empty: Records will appear here.
+    none: No records match.
+    previous: Previous
+    next: Next
+    pagination: Pagination
+    range: "%{from}–%{to} of %{total}"
+    catalogs:
+      platform/organization:
+        columns:
+          id: ID
+          name: Name
+          slug: Slug
+          status: Status
+          plan: Plan
+          created_by: Created by
+        status:
+          requested: Requested
+          canceling: Canceling
+          processing: Creating
+          success: Ready
+          error: Error
+          canceled: Canceled
+        plan:
+          free: Free
   home:
     show:
       headline: Model your data, publish the API
@@ -46,7 +89,34 @@ en:
   organizations:
     show:
       title: Organization
-      empty: You do not have an environment yet.
+      create: Create your environment
+      environment: Environment
+      name: Display name
+      name_placeholder: Acme Inc.
+      slug: Slug
+      slug_placeholder: acme
+      url: URL
+      copy: Copy URL
+      open: Open
+      submit: Create environment
+      cancel: Cancel request
+      status: Status
+      step_unrequested: Not requested
+      step_requested: Requested
+      step_canceling: Canceling
+      step_processing: Creating
+      step_outcome: Ready
+      step_error: Error
+      step_canceled: Canceled
+      hint_unrequested: Request an environment. You can cancel until creation starts.
+      hint_requested: Your request is queued. You can still cancel.
+      hint_canceling: Canceling this request. Creation will not start.
+      hint_processing: Creating your environment. This cannot be canceled.
+      hint_success: Your environment is ready.
+      hint_error: We could not create your environment.
+      hint_canceled: This request was canceled.
+      hint_retry: You can try again.
+      retry_in: You can try again in
   staff_homes:
     show:
       title: Home
@@ -117,6 +187,19 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+  tenant_sessions:
+    new:
+      title: Log in
+      lede: Your data in a database of your own.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
+  tenant_homes:
+    show:
+      title: Home
+      empty: Projects will appear here.
   registrations:
     new:
       title: Create your account
@@ -175,9 +258,21 @@ en:
         password_challenge: Current password
         locale: Language
         appearance: Appearance
+      platform/organization:
+        name: Display name
+        slug: Slug
     errors:
       models:
+        platform/organization:
+          attributes:
+            slug:
+              reserved: is reserved
+              taken: is already taken
         platform/membership:
           attributes:
             group:
+              restricted: is restricted to administrators
+        platform/group_role:
+          attributes:
+            role:
               restricted: is restricted to administrators

@@ -1,0 +1,11 @@
+<% content_for :content do %>
+  <%= render "layouts/chrome",
+        items: tenant_nav_items,
+        home_path: tenant_root_path,
+        account: current_tenant_user,
+        logout_url: tenant_logout_path,
+        i18n_scope: "layouts.tenant_sidebar" do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: "layouts/application" %>

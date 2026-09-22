@@ -1,0 +1,134 @@
+class Listings::Table
+  def self.for(model, params, id: nil, empty: nil, new_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
+    catalog = model.listing_catalog
+    raise ArgumentError, "#{model} is missing listed_by" unless catalog
+
+    query = params.respond_to?(:permit) ? params.permit(:q, :filter, :sort, :dir, :page) : params
+    query = query.to_h.with_indifferent_access
+    scope = catalog.apply(model.all, q: query[:q], filter: query[:filter], sort: query[:sort], dir: query[:dir])
+    new(
+      catalog:,
+      page: Listings::Page.new(scope, page: query[:page]),
+      params: query,
+      id: id || model.model_name.plural,
+      empty:,
+      new_path:,
+      show_path:,
+      edit_path:,
+      destroy_path:
+    )
+  end
+
+  attr_reader :catalog, :page, :id, :empty, :new_path, :show_path, :edit_path, :destroy_path
+
+  def initialize(catalog:, page:, params:, id:, empty:, new_path:, show_path:, edit_path:, destroy_path:)
+    @catalog = catalog
+    @page = page
+    @params = params
+    @id = id
+    @empty = empty
+    @new_path = new_path
+    @show_path = show_path
+    @edit_path = edit_path
+    @destroy_path = destroy_path
+  end
+
+  def records = page.records
+  def search? = catalog.search?
+  def filter? = catalog.filter?
+  def sort? = catalog.sort?
+  def new? = new_path.present?
+  def show? = show_path.present?
+  def row_actions? = edit_path.present? || destroy_path.present?
+  def toolbar? = search? || filter? || sort? || new?
+  def filtered? = q.present? || filter_active?
+  def q = @params[:q].to_s.presence
+  def filter_value = @params[:filter].to_s.presence
+
+  def sort_value
+    sort = @params[:sort].to_s.presence
+    catalog.sorts.include?(sort) ? sort : catalog.default_sort
+  end
+
+  def dir_value
+    case @params[:dir].to_s
+    when "desc" then "desc"
+    when "asc" then "asc"
+    else catalog.default_dir
+    end
+  end
+
+  def filter_active?
+    filter_value.present? && catalog.filter_values.include?(filter_value)
+  end
+
+  def sort_active?
+    sort_value != catalog.default_sort || dir_value != catalog.default_dir
+  end
+
+  def resettable? = filter_active? || sort_active?
+
+  def filter_caption
+    label(catalog.filter_attribute, filter_value) if filter_active?
+  end
+
+  def sort_caption
+    column_label(sort_value) if sort_active?
+  end
+
+  def sort_icon
+    return "arrows-down-up" unless sort_active?
+
+    dir_value == "desc" ? "arrow-down" : "arrow-up"
+  end
+
+  def headers
+    catalog.columns.map { |column| column_label(column) }
+  end
+
+  def column_label(column)
+    I18n.t("listings.catalogs.#{i18n_key}.columns.#{column}")
+  end
+
+  def label(attribute, value)
+    I18n.t(value_i18n_key(attribute, value))
+  end
+
+  def cell(record, column)
+    value = record.public_send(column)
+    return if value.nil?
+
+    if catalog_value?(column, value)
+      label(column, value)
+    elsif value.respond_to?(:name)
+      value.name
+    else
+      value
+    end
+  end
+
+  def filter_options
+    catalog.filter_values.map { |value| { value:, label: label(catalog.filter_attribute, value) } }
+  end
+
+  def sort_options
+    catalog.sorts.map { |column| { value: column, label: column_label(column) } }
+  end
+
+  def empty_message
+    return I18n.t("listings.none") if filtered?
+
+    empty.presence || I18n.t("listings.empty")
+  end
+
+  private
+  def i18n_key = catalog.model.model_name.i18n_key
+
+  def value_i18n_key(column, value)
+    "listings.catalogs.#{i18n_key}.#{column}.#{value}"
+  end
+
+  def catalog_value?(column, value)
+    (value.is_a?(String) || value.is_a?(Symbol)) && I18n.exists?(value_i18n_key(column, value))
+  end
+end

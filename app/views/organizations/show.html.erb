@@ -1,8 +1,121 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<main class="pt-6 pb-8">
+<% status = @organization.display_status %>
+<% hint_key = @organization.retry_allowed? ? "retry" : status %>
+<% current_step = organization_current_step(@organization) %>
+<% retry_at = organization_retry_at_ms(@organization) %>
+<main id="organization-settings"
+      class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8"
+      <% if retry_at %>
+        data-controller="organization-status"
+        data-organization-status-retry-at-value="<%= retry_at %>"
+      <% end %>>
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
-      <p class="text-lg text-base-content/70"><%= t(".empty") %></p>
+    <div class="card-body gap-6">
+      <h2 class="text-xl font-normal"><%= t(".status") %></h2>
+      <ul class="steps w-full max-sm:steps-vertical">
+        <% organization_steps(@organization).each_with_index do |key, index| %>
+          <li id="organization-step-<%= index %>"
+              class="<%= organization_step_class(@organization, index) %>"
+              data-content="<%= index + 1 %>"
+              <% if index == current_step %>aria-current="step"<% end %>><%= organization_step_label(@organization, key) %></li>
+        <% end %>
+      </ul>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-lg text-base-content/70" aria-live="polite">
+          <% if @organization.in_flight? %>
+            <span class="loading loading-spinner loading-sm shrink-0" aria-hidden="true"></span>
+          <% end %>
+          <span><%= t(".hint_#{hint_key}") %></span>
+          <% if retry_at %>
+            <span>
+              <%= t(".retry_in") %>
+              <span class="tabular-nums" data-organization-status-target="clock"><%= organization_retry_clock(@organization) %></span>
+            </span>
+          <% end %>
+        </p>
+        <% if @organization.persisted? && @organization.requested? %>
+          <%= button_to t(".cancel"), cancel_organization_path, method: :post, class: "btn btn-outline shrink-0 font-normal text-base", form_class: "shrink-0 self-start" %>
+        <% end %>
+      </div>
     </div>
   </section>
+
+  <% if @organization.success? %>
+    <% origin = organization_origin(@organization.slug) %>
+    <section id="organization-environment" class="card card-border bg-base-200 border-base-content/20">
+      <div class="card-body">
+        <h2 class="text-xl font-normal"><%= t(".environment") %></h2>
+        <div class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <span class="label font-normal"><%= t(".name") %></span>
+              <div class="input w-full items-center bg-base-100">
+                <span class="min-w-0 grow truncate"><%= @organization.name %></span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <span class="label font-normal"><%= t(".slug") %></span>
+              <div class="input w-full items-center bg-base-100">
+                <span class="min-w-0 grow truncate"><%= @organization.slug %></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="label font-normal"><%= t(".url") %></span>
+            <div class="join w-full min-w-0">
+              <div class="input join-item min-w-0 grow items-center bg-base-100">
+                <button type="button"
+                        class="btn btn-ghost btn-square btn-sm"
+                        data-controller="clipboard"
+                        data-clipboard-text-value="<%= origin %>"
+                        data-action="clipboard#copy"
+                        aria-label="<%= t(".copy") %>">
+                  <%= icon "copy", class: "size-4" %>
+                </button>
+                <span class="min-w-0 grow truncate"><%= origin %></span>
+              </div>
+              <%= link_to t(".open"), origin, target: "_blank", rel: "noreferrer noopener", class: "btn join-item shrink-0 font-normal text-base border-base-content bg-base-content text-base-100" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% end %>
+
+  <% if status == "unrequested" %>
+    <section class="card card-border bg-base-200 border-base-content/20">
+      <div class="card-body">
+        <h2 class="text-xl font-normal"><%= t(".create") %></h2>
+        <%= form_with model: @organization, url: organization_path, method: :post, class: "flex flex-col gap-4", data: {
+          controller: "form-loading organization-url",
+          action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop",
+          organization_url_template_value: organization_origin("{slug}"),
+          organization_url_placeholder_value: t(".slug_placeholder")
+        } do |form| %>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <%= form.label :name, t(".name"), class: "label font-normal" %>
+              <%= form.text_field :name, required: true, autofocus: true, autocomplete: "organization", placeholder: t(".name_placeholder"), class: "input w-full bg-base-100" %>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <%= form.label :slug, t(".slug"), class: "label font-normal" %>
+              <%= form.text_field :slug, required: true, autocomplete: "off", placeholder: t(".slug_placeholder"), class: "input w-full bg-base-100", data: { organization_url_target: "slug", action: "input->organization-url#update" } %>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="label font-normal"><%= t(".url") %></span>
+            <div class="join w-full min-w-0">
+              <div class="input join-item min-w-0 grow items-center bg-base-100">
+                <span class="min-w-0 grow truncate" data-organization-url-target="preview"></span>
+              </div>
+              <%= form.button type: :submit, name: nil, class: "btn join-item shrink-0 font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
+                <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
+                <%= t(".submit") %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 </main>

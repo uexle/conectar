@@ -35,7 +35,7 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
-**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `pending` → SQLite + seed da org (`owners`/`members`) + clone de credencial → `ready` + link em nova aba. Recusa segundo ambiente e slug reservado (`admin`, `dashboard`). Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B.
+**4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `requested` → job → `processing` → SQLite + seed (`owners`/`members`) + clone → `success` + link em nova aba. Cancelar só antes do job começar (`canceling` → `canceled`). Erro ou cancelado: nova tentativa após 1 h. Recusa segundo ambiente em voo e slug reservado. Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B.
 
 **5 — Projeto.** `identifier` no path (não id). Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 

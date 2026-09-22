@@ -36,4 +36,9 @@ class Tenancy::HostTest < ActiveSupport::TestCase
     assert_not Tenancy::Host.www?("conectar.localhost")
     assert_nil Tenancy::Host.tenant_slug("www.conectar.localhost")
   end
+
+  test "builds a tenant origin for the current environment" do
+    assert_equal "https://acme.conectar.localhost", Tenancy::Host.origin(slug: "acme")
+    assert_equal "http://acme.conectar.localhost:3000", Tenancy::Host.origin(slug: "acme", scheme: "http", port: 3000)
+  end
 end

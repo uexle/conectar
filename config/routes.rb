@@ -21,6 +21,8 @@ Rails.application.routes.draw do
 
     get "dashboard" => "dashboards#show", as: :dashboard
     get "dashboard/organization" => "organizations#show", as: :organization
+    post "dashboard/organization" => "organizations#create"
+    post "dashboard/organization/cancel" => "organizations#cancel", as: :cancel_organization
     get "dashboard/plan" => "plans#show", as: :plan
     get "dashboard/account" => "accounts#show", as: :account
     patch "dashboard/account" => "accounts#update"
@@ -40,6 +42,18 @@ Rails.application.routes.draw do
     put "account" => "staff_accounts#update"
 
     root "staff_homes#show", as: :staff_root
+  end
+
+  constraints Tenancy::HostConstraint.new(:tenant) do
+    get "login" => "tenant_sessions#new", as: :tenant_login
+    post "login" => "tenant_sessions#create"
+    delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
+
+    get "account" => "tenant_accounts#show", as: :tenant_account
+    patch "account" => "tenant_accounts#update"
+    put "account" => "tenant_accounts#update"
+
+    root "tenant_homes#show", as: :tenant_root
   end
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)

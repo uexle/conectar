@@ -11,7 +11,17 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    def destroy_tenant(*slugs)
+      slugs.each do |slug|
+        Tenancy::Record.destroy_tenant(slug) if Tenancy::Record.tenant_exist?(slug)
+      end
+    end
+
+    def provision_organization(platform_user, slug)
+      organization = Platform::Organization.register(platform_user:, name: "Acme", slug:)
+      Platform::ProvisionTenantJob.perform_now(organization)
+      organization.reload
+    end
   end
 end
 

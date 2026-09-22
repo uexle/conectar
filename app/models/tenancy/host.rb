@@ -25,6 +25,16 @@ class Tenancy::Host
       hostname(host) == "www.#{apex}"
     end
 
+    def origin(slug:, scheme: "https", port: nil)
+      host = "#{slug}.#{apex}"
+      default_port = scheme == "https" ? 443 : 80
+      if port.nil? || port.to_i == default_port
+        "#{scheme}://#{host}"
+      else
+        "#{scheme}://#{host}:#{port}"
+      end
+    end
+
     private
     def hostname(host)
       host.to_s.downcase.split(":").first

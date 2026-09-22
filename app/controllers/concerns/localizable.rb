@@ -13,7 +13,8 @@ module Localizable
   def requested_locale
     locales = I18n.available_locales.index_by { |locale| locale.to_s.downcase }
     resume_session
-    persisted = current_platform_user&.locale.to_s.downcase.presence
+    user = Current.organizations_user || Current.platform_user
+    persisted = user&.locale.to_s.downcase.presence
     locales[persisted] || locales[(accepted_languages & locales.keys).first] || I18n.default_locale
   end
 

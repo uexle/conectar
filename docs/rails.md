@@ -167,16 +167,20 @@ end
 
 # GOOD
 def create
-  @org = Organizations.register(platform_user: current_platform_user, **organization_params)
-  if @org.persisted?
+  @organization = Platform::Organization.register(
+    platform_user: current_platform_user,
+    name: organization_params[:name],
+    slug: organization_params[:slug]
+  )
+  if @organization.errors.empty? && @organization.requested?
     redirect_to organization_path
   else
-    render :new, status: :unprocessable_entity
+    render :show, status: :unprocessable_entity
   end
 end
 
 private
-def organization_params = params.expect(organization: [ :slug, :name ])
+def organization_params = params.expect(platform_organization: [ :name, :slug ])
 ```
 
 ### Strong params
@@ -206,9 +210,9 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no CP4). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
-Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`.
+Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout da casca e `admins` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home e Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`.
 
 `Current` é por superfície: sessão do plano de controle **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
@@ -220,7 +224,7 @@ Apex e `admin` compartilham o overlay. Telas staff: controlador-base com layout 
 
 ## Models
 
-Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
+Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`AccountProfile`, `Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
 
 Corpo do model: includes → associações → callbacks → scopes → `delegate` → validações → métodos públicos → private.
 
@@ -359,26 +363,29 @@ after_update_commit :broadcast_if_needed
 
 ### Jobs
 
-Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o módulo. Sem lógica de negócio no job.
+Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o trabalho. Sem objeto de serviço à parte.
 
-Quando o trabalho tem dono no modelo: `<verb>_later` enfileira, `<verb>_now` faz o trabalho. O `perform` é uma linha.
+Quando o trabalho tem dono no modelo: `<verb>_later` enfileira. O job de provisionamento trava a linha e grava o status (`processing` / `success` / `canceled` / `error`); o model não duplica esse fluxo.
 
 ```ruby
-class Organization < ApplicationRecord
-  after_create_commit -> { provision_later }
+class Platform::Organization < ApplicationRecord
+  after_create_commit :provision_later
 
-  def provision_later = ProvisionTenantJob.perform_later(self)
-  def provision_now   = Organizations::Provision.call(self)
+  def provision_later = Platform::ProvisionTenantJob.perform_later(self)
 end
 
-class ProvisionTenantJob < ApplicationJob
-  def perform(organization) = organization.provision_now
+class Platform::ProvisionTenantJob < ApplicationJob
+  def perform(organization)
+    return unless begin_provision(organization)
+
+    complete(organization, "success")
+  end
 end
 ```
 
 Organizar por namespace se o volume pedir: `app/jobs/organization/provision_job.rb` → `Organization::ProvisionJob`.
 
-Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Falha no meio não deixa org sem SQLite (status + retry).
+Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Cancelar a solicitação não remove o job. Falha ou cancelamento: retry após 1 hora.
 
 `retry_on` / `discard_on` no **primeiro job de produto**, com o erro real:
 
@@ -409,7 +416,7 @@ Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenev
 
 ### Turbo Streams
 
-Até uma tela pedir colaboração ao vivo: Stream na **resposta do request**. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` não entram no v1 (colaboração simultânea está fora). Se um dia entrar: escopo no tenant corrente, nunca num `Current.user` global.
+Resposta do request (conta, toasts). Status do ambiente atualiza no próximo request. O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` ainda não entram (colaboração simultânea está fora). Se um dia entrar: escopo no user da sessão, nunca num `Current.user` global.
 
 Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme` vêm do layout. O cliente só replica na visita ou no Stream. Stimulus antecipa o select de aparência. Sem `data-turbo=false` por causa do tema.
 
@@ -461,6 +468,35 @@ export default class extends Controller {
 ```
 
 Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
+
+### Listagens
+
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Listings::Table#resettable?` liga **Redefinir** quando filtro ou ordenação saem do default; a busca não entra nesse critério.
+
+```ruby
+class Platform::Organization < ApplicationRecord
+  include Listings::Queryable
+
+  listed_by columns: %w[name slug status plan created_by],
+            search: %w[name slug],
+            filters: { status: STATUSES },
+            sorts: %w[name slug status plan],
+            default_sort: "slug",
+            includes: [ :created_by ]
+end
+```
+
+```ruby
+def index
+  @listing = Listings::Table.for(Platform::Organization, params, id: "staff-organizations", empty: t(".empty"))
+end
+```
+
+```erb
+<%= render "listings/panel", listing: @listing %>
+```
+
+Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Paginação: `Listings::Page` (sem gem).
 
 ### Partials e DOM
 
@@ -563,8 +599,10 @@ cookies.signed.permanent[:session_token] = {
 ```
 app/
   controllers/concerns/
-    authentication.rb          # cookie; sobrepor session_class / URLs
-    platform/authentication.rb # overlay do plano de controle (apex e admin)
+    authentication.rb               # cookie; sobrepor session_class / URLs
+    platform/authentication.rb      # overlay do plano de controle (apex e admin)
+    organizations/authentication.rb # overlay do tenant (`{slug}`)
+  models/listings/             # Catalog, Page, Queryable, Table
   models/concerns/             # Authenticatable
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model
