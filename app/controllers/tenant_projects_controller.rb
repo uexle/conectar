@@ -1,18 +1,13 @@
 class TenantProjectsController < TenantController
-  before_action only: %i[ index show ] do
-    require_projects(:read)
-  end
-  before_action only: %i[ new create ] do
-    require_projects(:create)
-  end
+  require_permission "projects"
 
   def index
     @listing = Listings::Table.for(
       Organizations::Project.visible_to(current_tenant_user, resource: "projects", action: :read),
       params,
       id: "tenant-projects",
-      new_path: (new_tenant_project_path if current_tenant_user.allow?(:projects, :create) && Organizations::Project.count < Organizations::Project::PLAN_LIMIT),
-      show_path: ->(project) { tenant_project_show_path(id: project.id) }
+      new_path: (new_tenant_project_path if permitted_projects?(:create) && Organizations::Project.count < Organizations::Project::PLAN_LIMIT),
+      show_path: (->(project) { tenant_project_show_path(id: project.id) } if permitted_projects?(:read))
     )
   end
 
@@ -38,7 +33,7 @@ class TenantProjectsController < TenantController
     params.expect(organizations_project: [ :name ])
   end
 
-  def require_projects(action)
-    head :forbidden unless current_tenant_user.allow?(:projects, action)
+  def permitted_projects?(action)
+    current_tenant_user.allow?(:projects, action)
   end
 end

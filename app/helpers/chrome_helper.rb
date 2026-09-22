@@ -7,6 +7,10 @@ module ChromeHelper
     [ items.first, current ]
   end
 
+  def visible_nav_items(items)
+    items.select { |item| item[:resource].nil? || nav_user&.allow?(item[:resource], :read) }
+  end
+
   def chrome_nav_items
     case chrome_host_kind
     when :admin then staff_nav_items
@@ -29,6 +33,10 @@ module ChromeHelper
     when :tenant then tenant_root_path
     else dashboard_path
     end
+  end
+
+  def nav_user
+    chrome_host_kind == :admin ? current_platform_user : current_tenant_user
   end
 
   def chrome_host_kind
