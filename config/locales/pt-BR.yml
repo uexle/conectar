@@ -1,5 +1,8 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  forbidden:
+    title: Sem acesso
+    body: Você não tem acesso a esta página.
   layouts:
     portal_navbar:
       product: Produto

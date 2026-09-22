@@ -1,6 +1,9 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  forbidden:
+    title: Not allowed
+    body: You do not have access to this page.
   layouts:
     portal_navbar:
       product: Product
