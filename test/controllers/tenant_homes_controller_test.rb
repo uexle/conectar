@@ -27,10 +27,18 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Home · conectar"
     assert_select "h1", false
-    assert_select "p", text: "Projects will appear here."
+    assert_select "p", text: "What matters will appear here."
     assert_select ".card.card-border.bg-base-200", count: 1
     assert_select "aside a[href=?][aria-current=page]", tenant_root_path, text: /Home/
+    assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", tenant_account_path, text: /Account/
+    assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
+    assert_select "aside button[data-action='sidebar#openProject'][aria-label=?]", "Project"
+    assert_select "aside button[data-action='sidebar#openProject'][popovertarget]", count: 0
+    assert_select "#chrome-project-menu.max-h-60.overflow-y-auto"
+    assert_select "#chrome-project-menu a", text: "Acme"
+    assert_select "aside .chrome-folder-open"
+    assert_select "aside select[name=project]", false
     assert_select "aside a[href=?]", organization_path, false
     assert_select "aside a#chrome-sidebar-lockup[href=?]", tenant_root_path
     assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"

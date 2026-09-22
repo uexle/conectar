@@ -37,7 +37,7 @@ class Listings::TableTest < ActiveSupport::TestCase
 
     assert_not defaulted.filter_active?
     assert_not defaulted.sort_active?
-    assert_not defaulted.resettable?
+    assert defaulted.resettable?
 
     acme = sorted.records.find { |organization| organization.slug == "acme" }
     assert_equal "Acme", sorted.cell(acme, "name")

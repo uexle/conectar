@@ -1,13 +1,14 @@
 class Organizations::Seed
-  def self.call(email:, first_name:, last_name:, password_digest:)
-    new(email:, first_name:, last_name:, password_digest:).call
+  def self.call(email:, first_name:, last_name:, password_digest:, project_name:)
+    new(email:, first_name:, last_name:, password_digest:, project_name:).call
   end
 
-  def initialize(email:, first_name:, last_name:, password_digest:)
+  def initialize(email:, first_name:, last_name:, password_digest:, project_name:)
     @email = email
     @first_name = first_name
     @last_name = last_name
     @password_digest = password_digest
+    @project_name = project_name
   end
 
   def call
@@ -21,10 +22,11 @@ class Organizations::Seed
     owner_role.permissions.find_or_create_by!(project: "*", resource: "*", action: "manage", scope: "all")
 
     clone_owner(owners)
+    Organizations::Project.create!(name: project_name)
   end
 
   private
-  attr_reader :email, :first_name, :last_name, :password_digest
+  attr_reader :email, :first_name, :last_name, :password_digest, :project_name
 
   def clone_owner(owners)
     owner = Organizations::User.new(

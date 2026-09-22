@@ -100,13 +100,97 @@
   outline-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
 }
 
-/* Light fields stay Paper (`bg-base-100`). In dark that token is Night, the page, so Night-3. */
-[data-theme="conectar-dark"] :is(.input, .select).bg-base-100 {
+/* Light fields stay Paper (`bg-base-100`) or Paper-2 (`bg-base-200`) on Graphite. In dark those tokens are Night / Night-2, so Night-3. Hover keeps the utility fill. */
+[data-theme="conectar-dark"] :is(.input, .select).bg-base-100,
+[data-theme="conectar-dark"] :is(.input, .select).bg-base-200,
+[data-theme="conectar-dark"] .dropdown.bg-base-200 {
+  background-color: var(--color-base-300);
+}
+[data-theme="conectar-dark"] .btn.bg-base-100:not(:hover, :active),
+[data-theme="conectar-dark"] .btn.bg-base-200:not(:hover, :active) {
   background-color: var(--color-base-300);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) :is(.input, .select).bg-base-100 {
+  :root:not([data-theme]) :is(.input, .select).bg-base-100,
+  :root:not([data-theme]) :is(.input, .select).bg-base-200,
+  :root:not([data-theme]) .dropdown.bg-base-200 {
     background-color: var(--color-base-300);
   }
+  :root:not([data-theme]) .btn.bg-base-100:not(:hover, :active),
+  :root:not([data-theme]) .btn.bg-base-200:not(:hover, :active) {
+    background-color: var(--color-base-300);
+  }
+}
+
+/* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-base-content) 22%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+  border: 2px solid transparent;
+  border-radius: var(--radius-field);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--color-base-content) 38%, transparent);
+}
+
+/* Graphite / Night-2 chrome: Ink thumbs disappear on Graphite. Use Paper. */
+#chrome-sidebar,
+#chrome-project-menu {
+  scrollbar-color: color-mix(in oklab, var(--color-neutral-content) 42%, transparent) transparent;
+}
+
+#chrome-sidebar::-webkit-scrollbar-thumb,
+#chrome-project-menu::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--color-neutral-content) 42%, transparent);
+}
+
+#chrome-sidebar::-webkit-scrollbar-thumb:hover,
+#chrome-project-menu::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
+}
+
+#chrome-project-wrap .chrome-folder-open {
+  display: none;
+}
+
+#chrome-project-wrap:has(:popover-open) .chrome-folder {
+  display: none;
+}
+
+#chrome-project-wrap:has(:popover-open) .chrome-folder-open {
+  display: inline;
+}
+
+#chrome-project-trigger {
+  anchor-name: --chrome-project-menu;
+}
+
+/* Popover UA style is inset: 0 (viewport). Named anchor only works after that is cleared. */
+#chrome-project-menu {
+  position-anchor: --chrome-project-menu;
+}
+
+#chrome-project-menu:popover-open {
+  position-area: unset;
+  inset: unset;
+  margin: 0.25rem 0 0;
+  top: anchor(bottom);
+  left: anchor(left);
+  width: anchor-size(width);
 }

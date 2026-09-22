@@ -1,28 +1,26 @@
-<footer class="grid grid-cols-1 items-center gap-2 border-t border-base-content/20 bg-base-300 px-3 py-2 sm:grid-cols-[1fr_auto_1fr]">
-  <p class="text-base-content/70 sm:justify-self-start"><%= t("listings.range", from: page.from, to: page.to, total: page.total) %></p>
-  <nav class="join justify-self-center overflow-x-auto" aria-label="<%= t("listings.pagination") %>">
+<footer class="grid shrink-0 grid-cols-1 items-center gap-2 border-t border-base-content/20 px-3 py-2 sm:grid-cols-3">
+  <p class="text-base-content/70 sm:justify-self-start"><%= t("listings.range", from: page.from, to: page.to) %></p>
+  <p class="text-base-content/70 sm:justify-self-center"><%= t("listings.results", count: page.total) %></p>
+  <nav class="inline-flex h-8 max-h-8 max-w-full flex-nowrap overflow-x-clip sm:justify-self-end" aria-label="<%= t("listings.pagination") %>">
     <% if page.first_page? %>
-      <span class="join-item btn btn-sm btn-outline btn-disabled h-8 min-h-8 font-normal"><%= t("listings.previous") %></span>
+      <span class="<%= listings_page_button_class(disabled: true) %>" aria-disabled="true"><%= t("listings.previous") %></span>
     <% else %>
-      <%= link_to t("listings.previous"), listings_path_with(page: page.page - 1), class: "join-item btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
+      <%= link_to t("listings.previous"), listings_path_with(page: page.page - 1), class: listings_page_button_class %>
     <% end %>
     <% previous_number = nil %>
     <% page.page_numbers.each do |number| %>
       <% if previous_number && number > previous_number + 1 %>
-        <span class="join-item btn btn-sm btn-outline btn-disabled h-8 min-h-8 font-normal">…</span>
+        <span class="<%= listings_page_button_class(disabled: true) %>" aria-hidden="true">…</span>
       <% end %>
       <%= link_to number,
             listings_path_with(page: number),
-            class: [
-              "join-item btn btn-sm h-8 min-h-8 font-normal",
-              (number == page.page ? "border-base-content bg-base-content text-base-100" : "btn-outline")
-            ] %>
+            class: listings_page_button_class(current: number == page.page) %>
       <% previous_number = number %>
     <% end %>
     <% if page.last_page? %>
-      <span class="join-item btn btn-sm btn-outline btn-disabled h-8 min-h-8 font-normal"><%= t("listings.next") %></span>
+      <span class="<%= listings_page_button_class(disabled: true) %>" aria-disabled="true"><%= t("listings.next") %></span>
     <% else %>
-      <%= link_to t("listings.next"), listings_path_with(page: page.page + 1), class: "join-item btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
+      <%= link_to t("listings.next"), listings_path_with(page: page.page + 1), class: listings_page_button_class %>
     <% end %>
   </nav>
 </footer>

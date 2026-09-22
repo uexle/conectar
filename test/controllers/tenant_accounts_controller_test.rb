@@ -35,6 +35,7 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name=?]", "organizations_user[appearance]"
     assert_select "aside a[href=?][aria-current=page]", tenant_account_path, text: /Account/
     assert_select "aside a[href=?]", tenant_root_path, text: /Home/
+    assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", organization_path, false
     assert_select ".breadcrumbs a[href=?]", tenant_root_path
     assert_select ".breadcrumbs", text: /Account/

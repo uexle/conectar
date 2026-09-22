@@ -7,14 +7,32 @@ module ListingsHelper
   end
 
   def listings_control_button_class(active:, square: false)
-    shared = "box-border inline-flex h-8 min-h-8 max-h-8 items-center leading-none overflow-hidden list-none font-normal [&::-webkit-details-marker]:hidden"
-    if active
-      [
-        "btn btn-sm #{shared} border-base-content bg-base-content text-base-100",
-        (square ? "w-8 min-w-8 justify-center p-0" : "gap-1.5 px-2")
-      ].join(" ")
+    shared = "box-border inline-flex h-8 min-h-8 max-h-8 items-center leading-none overflow-hidden list-none font-normal shadow-none border-base-content/20 hover:border-base-content/20 hover:shadow-none"
+    sizing = square ? "w-8 min-w-8 justify-center p-0" : "gap-1.5 px-2"
+    fill = if active
+      "bg-base-content text-base-100 hover:bg-base-content hover:text-base-100"
     else
-      "input input-sm #{shared} w-8 max-w-8 min-w-8 cursor-pointer justify-center px-0"
+      "bg-base-200 text-base-content hover:bg-base-content hover:text-base-100"
     end
+    "btn btn-sm #{shared} #{sizing} #{fill}"
+  end
+
+  def listings_row_action_class
+    "btn btn-square btn-sm h-8 min-h-8 font-normal shadow-none border-base-content/20 bg-base-200! text-base-content/40 hover:border-base-content/20 hover:bg-base-content! hover:text-base-100! hover:shadow-none"
+  end
+
+  def listings_menu_item_class(active)
+    "bg-base-content/10" if active
+  end
+
+  def listings_page_button_class(current: false, disabled: false)
+    shared = "btn btn-sm relative box-border h-8 max-h-8 min-h-8 overflow-hidden rounded-none font-normal shadow-none border-base-content/20 hover:border-base-content/20 hover:shadow-none active:translate-y-0 focus-visible:outline-offset-[-2px] first:rounded-s-field last:rounded-e-field [&:not(:first-child)]:-ml-px"
+    fill = if current
+      "bg-base-content text-base-100 hover:bg-base-content hover:text-base-100"
+    else
+      "bg-base-100 text-base-content hover:z-1 hover:bg-base-content hover:text-base-100"
+    end
+    disabled_cls = "pointer-events-none opacity-50" if disabled
+    "#{shared} #{fill} #{disabled_cls}".squish
   end
 end

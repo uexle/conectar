@@ -1,5 +1,6 @@
+<% current_path = chrome_breadcrumb_items(items).last&.fetch(:path) %>
 <% items.each do |item| %>
-  <% active = current_page?(item[:path]) %>
+  <% active = item[:path] == current_path %>
   <% label = t("#{i18n_scope}.#{item[:key]}") %>
   <li data-sidebar-target="item" data-label="<%= label.downcase %>">
     <%= link_to item[:path],

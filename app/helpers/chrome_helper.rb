@@ -2,7 +2,8 @@ module ChromeHelper
   def chrome_breadcrumb_items(items)
     return [] if items.blank?
 
-    current = items.find { |item| current_page?(item[:path]) } || items.first
+    matches = items.select { |item| chrome_breadcrumb_current?(item[:path]) }
+    current = matches.max_by { |item| item[:path].length } || items.first
     [ items.first, current ]
   end
 
@@ -36,5 +37,9 @@ module ChromeHelper
 
   def chrome_collapsed?
     cookies[:chrome_collapsed] == "1"
+  end
+
+  def chrome_breadcrumb_current?(path)
+    current_page?(path) || (path.length > 1 && request.path.start_with?("#{path}/"))
   end
 end

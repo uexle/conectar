@@ -20,6 +20,7 @@ en:
       close: Close sidebar
       free_plan: Free
       staff: Staff
+      project: Project
     dashboard_sidebar:
       home: Home
       organization: Organization
@@ -31,6 +32,7 @@ en:
       account: Account
     tenant_sidebar:
       home: Home
+      projects: Projects
       account: Account
   listings:
     search: Search
@@ -53,7 +55,10 @@ en:
     previous: Previous
     next: Next
     pagination: Pagination
-    range: "%{from}–%{to} of %{total}"
+    range: "%{from}–%{to}"
+    results:
+      one: "%{count} result found"
+      other: "%{count} results found"
     catalogs:
       platform/organization:
         columns:
@@ -72,6 +77,11 @@ en:
           canceled: Canceled
         plan:
           free: Free
+      organizations/project:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
   home:
     show:
       headline: Model your data, publish the API
@@ -199,7 +209,20 @@ en:
   tenant_homes:
     show:
       title: Home
+      empty: What matters will appear here.
+  tenant_projects:
+    index:
+      title: Projects
       empty: Projects will appear here.
+    new:
+      title: New project
+      name: Name
+      name_placeholder: Enter the project name
+      submit: Create project
+      cancel: Cancel
+  tenant_project_homes:
+    show:
+      empty: This project will take shape here.
   registrations:
     new:
       title: Create your account
@@ -261,6 +284,8 @@ en:
       platform/organization:
         name: Display name
         slug: Slug
+      organizations/project:
+        name: Name
     errors:
       models:
         platform/organization:
@@ -276,3 +301,5 @@ en:
           attributes:
             role:
               restricted: is restricted to administrators
+        organizations/project:
+          plan_limit: has reached the plan limit
