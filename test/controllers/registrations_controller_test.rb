@@ -67,4 +67,14 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-flash=alert]", /E-mail já está em uso/
     assert_select "[data-controller=toast]", count: 2
   end
+
+  test "redirects an authenticated user to the dashboard" do
+    sign_in_as(platform_users(:one))
+
+    assert_no_difference -> { Platform::User.count } do
+      get signup_url
+    end
+
+    assert_redirected_to dashboard_url
+  end
 end

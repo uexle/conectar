@@ -13,3 +13,5 @@
   </div>
   <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
 <% end %>
+
+<%= render "auth_prompt", prompt: t(".forgot_prompt"), label: t(".forgot_action"), url: new_tenant_password_path %>

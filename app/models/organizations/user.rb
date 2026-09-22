@@ -19,6 +19,14 @@ class Organizations::User < Tenancy::Record
     "#{first_name} #{last_name}"
   end
 
+  def chrome_role
+    identifiers = groups.pluck(:identifier)
+    return "owner" if identifiers.include?("owners")
+    return "member" if identifiers.include?(Organizations::Group::DEFAULT_IDENTIFIER)
+
+    "user"
+  end
+
   def permitted_project_identifiers(**context)
     authorization_checker.permitted_project_identifiers(**context)
   end

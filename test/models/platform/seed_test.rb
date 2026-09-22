@@ -16,4 +16,21 @@ class Platform::SeedTest < ActiveSupport::TestCase
     assert staff_user.admin?
     assert staff_user.allow?(:admin, :manage)
   end
+
+  test "uses CONNECTAR_STAFF_PASSWORD only when creating the staff user" do
+    ENV["CONNECTAR_STAFF_PASSWORD"] = "staff-secret"
+    Platform::Seed.call(email: "seed-ops@example.com")
+
+    user = Platform::User.find_by!(email: "seed-ops@example.com")
+    assert user.authenticate("staff-secret")
+
+    user.update!(password: "kept-secret", password_confirmation: "kept-secret")
+    ENV["CONNECTAR_STAFF_PASSWORD"] = "other-secret"
+    Platform::Seed.call(email: "seed-ops@example.com")
+
+    assert user.reload.authenticate("kept-secret")
+    assert_not user.authenticate("other-secret")
+  ensure
+    ENV.delete("CONNECTAR_STAFF_PASSWORD")
+  end
 end

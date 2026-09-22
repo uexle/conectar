@@ -20,6 +20,9 @@ en:
       close: Close sidebar
       free_plan: Free
       staff: Staff
+      owner: Owner
+      member: Member
+      user: User
       project: Project
     dashboard_sidebar:
       home: Home
@@ -206,6 +209,8 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+      forgot_prompt: Forgot your password?
+      forgot_action: Reset
   tenant_homes:
     show:
       title: Home

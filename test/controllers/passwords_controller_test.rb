@@ -13,9 +13,13 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create" do
-    post password_url, params: { email: @platform_user.email }
-    assert_enqueued_email_with PasswordsMailer, :reset, args: [ @platform_user ]
+    perform_enqueued_jobs do
+      post password_url, params: { email: @platform_user.email }
+    end
     assert_redirected_to new_password_url
+    mail = ActionMailer::Base.deliveries.last
+    assert_equal [ @platform_user.email ], mail.to
+    assert_match %r{/password/.+/edit}, mail.body.encoded
 
     follow_redirect!
     assert_select ".toast.toast-top.toast-center [data-flash=notice]", /reset instructions sent/
@@ -52,6 +56,19 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select ".toast.toast-top.toast-center [data-flash=notice]", /Password has been reset/
+  end
+
+  test "redirects an authenticated user away from the reset flow" do
+    sign_in_as(@platform_user)
+    token = @platform_user.password_reset_token
+
+    get new_password_url
+    assert_redirected_to dashboard_url
+
+    assert_no_changes -> { @platform_user.reload.password_digest } do
+      put update_password_url(token), params: { password: "new", password_confirmation: "new" }
+    end
+    assert_redirected_to dashboard_url
   end
 
   test "update with non matching passwords" do
