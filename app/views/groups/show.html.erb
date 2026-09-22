@@ -1,0 +1,50 @@
+<% content_for :title, "#{@record.identifier} · conectar" %>
+<% breadcrumb({ label: screen_title, path: collection_path }, { label: @record.identifier }) %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= render "shows/record", record: @record %>
+  <%= render "record_screen/actions", record: @record %>
+
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-4">
+      <h2 class="text-xl font-normal"><%= t("groups.roles") %></h2>
+      <ul class="flex flex-col gap-2">
+        <% @record.group_roles.each do |link| %>
+          <li class="flex items-center justify-between gap-2">
+            <span><%= link.role.identifier %></span>
+            <% unless link.group.protected_record? && link.role.protected_record? %>
+              <%= button_to t("listings.destroy"), group_role_path(link), method: :delete, class: "btn btn-outline btn-sm font-normal" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% if @role_choices.any? %>
+        <%= form_with url: group_roles_path(@record), class: "flex flex-wrap items-center gap-2" do %>
+          <%= select_tag :role_id, options_from_collection_for_select(@role_choices, :id, :identifier), class: "select bg-base-100" %>
+          <%= submit_tag t("groups.add"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-4">
+      <h2 class="text-xl font-normal"><%= t("groups.members") %></h2>
+      <ul class="flex flex-col gap-2">
+        <% @record.memberships.each do |membership| %>
+          <li class="flex items-center justify-between gap-2">
+            <span><%= membership_user(membership).name %></span>
+            <% unless @record.protected_record? && @record.memberships.one? %>
+              <%= button_to t("listings.destroy"), group_membership_path(membership), method: :delete, class: "btn btn-outline btn-sm font-normal" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% if @user_choices.any? %>
+        <%= form_with url: group_memberships_path(@record), class: "flex flex-wrap items-center gap-2" do %>
+          <%= select_tag membership_user_field, options_from_collection_for_select(@user_choices, :id, :name), class: "select bg-base-100" %>
+          <%= submit_tag t("groups.add"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</main>

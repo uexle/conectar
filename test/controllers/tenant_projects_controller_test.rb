@@ -30,7 +30,9 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Projects · conectar"
     assert_select "turbo-frame#tenant-projects[data-turbo-action=advance]"
     assert_select "header input[name=q]"
-    assert_select "a[href=?]", new_tenant_project_path, text: /New/
+    assert_select "form[action=?]", tenant_projects_path
+    assert_select "input[name=?]", "organizations_project[name]"
+    assert_select "button", text: /New/
     assert_select "td", text: "Acme"
     assert_select "td", text: project.identifier
     assert_select "thead th.font-medium", text: "Name"
@@ -62,6 +64,16 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", false
     assert_select "p", text: "No records match.", count: 0
     assert_select "footer p", text: "0 results found"
+  end
+
+  test "keeps the modal open when the name is blank" do
+    sign_in_tenant
+
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" } }
+
+    assert_response :unprocessable_entity
+    assert_select "dialog[data-open=true]"
+    assert_select "dialog li", text: /Name/
   end
 
   test "creates a named project and opens it" do

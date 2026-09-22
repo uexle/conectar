@@ -1,0 +1,31 @@
+<% content_for :title, "#{t("listings.edit")} · conectar" %>
+<% breadcrumb(
+  { label: screen_title, path: collection_path },
+  { label: @record.identifier, path: record_path(@record) },
+  { label: t("listings.edit") }
+) %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body">
+      <%= form_with model: @record, url: record_path(@record), method: :patch, class: "flex flex-col gap-4" do |form| %>
+        <% if @record.errors.any? %>
+          <ul class="flex flex-col gap-1 text-error">
+            <% @record.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+        <% @record.class.modal_fields.each do |field| %>
+          <div class="flex flex-col gap-1.5">
+            <%= form.label field, modal_label(@record, field), class: "label font-normal" %>
+            <%= modal_input(form, field) %>
+          </div>
+        <% end %>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= form.submit t("listings.edit"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+          <%= link_to t("listings.cancel"), record_path(@record), class: "btn btn-outline font-normal text-base" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</main>

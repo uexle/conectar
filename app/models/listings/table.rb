@@ -1,5 +1,5 @@
 class Listings::Table
-  def self.for(model, params, id: nil, new_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
+  def self.for(model, params, id: nil, new_path: nil, create_path: nil, modal_record: nil, show_path: nil, edit_path: nil, destroy_path: nil)
     relation = model.all
     klass = relation.klass
     catalog = klass.listing_catalog
@@ -14,20 +14,24 @@ class Listings::Table
       params: query,
       id: id || klass.model_name.plural,
       new_path:,
+      create_path:,
+      modal_record:,
       show_path:,
       edit_path:,
       destroy_path:
     )
   end
 
-  attr_reader :catalog, :page, :id, :new_path, :show_path, :edit_path, :destroy_path
+  attr_reader :catalog, :page, :id, :new_path, :create_path, :modal_record, :show_path, :edit_path, :destroy_path
 
-  def initialize(catalog:, page:, params:, id:, new_path:, show_path:, edit_path:, destroy_path:)
+  def initialize(catalog:, page:, params:, id:, new_path:, create_path:, modal_record:, show_path:, edit_path:, destroy_path:)
     @catalog = catalog
     @page = page
     @params = params
     @id = id
     @new_path = new_path
+    @create_path = create_path
+    @modal_record = modal_record
     @show_path = show_path
     @edit_path = edit_path
     @destroy_path = destroy_path
@@ -37,7 +41,11 @@ class Listings::Table
   def search? = catalog.search?
   def filter? = catalog.filter?
   def sort? = catalog.sort?
-  def new? = new_path.present?
+  def new? = create_path.present? && catalog.model.respond_to?(:modal?) && catalog.model.modal?
+
+  def modal_subject
+    modal_record || catalog.model.new
+  end
   def show? = show_path.present?
   def row_actions? = edit_path.present? || destroy_path.present?
   def toolbar? = search? || filter? || sort? || new?
@@ -96,6 +104,7 @@ class Listings::Table
   def cell(record, column)
     value = record.public_send(column)
     return if value.nil?
+    return I18n.t(value ? "listings.yes" : "listings.no") if value == true || value == false
 
     if catalog_value?(column, value)
       label(column, value)

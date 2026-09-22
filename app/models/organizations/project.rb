@@ -1,7 +1,9 @@
 class Organizations::Project < Tenancy::Record
+  include Forms::Modal
   include Listings::Queryable
   include Shows::Presentable
 
+  created_from_modal :name
   shown_by :id, :name, :identifier
 
   IDENTIFIER_LENGTH = 12

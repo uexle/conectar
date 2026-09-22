@@ -35,11 +35,26 @@ en:
     staff_sidebar:
       home: Home
       organizations: Organizations
+      groups: Groups
+      roles: Roles
       account: Account
     tenant_sidebar:
       home: Home
       projects: Projects
+      access: Access
+      roles: Roles
       account: Account
+  record_screen:
+    platform/group: Groups
+    platform/role: Roles
+    organizations/group: Groups
+    organizations/role: Roles
+  groups:
+    roles: Roles
+    members: Members
+    add: Add
+    protected_link: This link stays.
+    last_member: This group keeps its last member.
   listings:
     search: Search
     filters: Filters
@@ -50,6 +65,8 @@ en:
     direction: Order
     sort_asc: Ascending
     sort_desc: Descending
+    "yes": "Yes"
+    "no": "No"
     new: New
     show: View
     edit: Edit
@@ -87,6 +104,19 @@ en:
         columns:
           id: ID
           name: Name
+          identifier: Identifier
+      platform/group:
+        columns:
+          identifier: Identifier
+          restricted: Restricted
+      platform/role:
+        columns:
+          identifier: Identifier
+      organizations/group:
+        columns:
+          identifier: Identifier
+      organizations/role:
+        columns:
           identifier: Identifier
   home:
     show:
@@ -301,6 +331,8 @@ en:
       organizations/project:
         name: Name
     errors:
+      messages:
+        protected: is protected
       models:
         platform/organization:
           attributes:

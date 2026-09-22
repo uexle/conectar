@@ -78,10 +78,39 @@
         <% end %>
       </div>
       <% if listing.new? %>
-        <%= link_to listing.new_path, class: "btn btn-sm h-8 min-h-8 shrink-0 font-normal border-base-content bg-base-content text-base-100 hover:border-base-content", data: { turbo_frame: "_top" } do %>
-          <%= icon "plus", class: "size-3.5" %>
-          <%= t("listings.new") %>
-        <% end %>
+        <% record = listing.modal_subject %>
+        <div data-controller="dialog">
+          <button type="button" class="btn btn-sm h-8 min-h-8 shrink-0 font-normal border-base-content bg-base-content text-base-100 hover:border-base-content" data-action="dialog#open">
+            <%= icon "plus", class: "size-3.5" %>
+            <%= t("listings.new") %>
+          </button>
+          <dialog class="modal" data-dialog-target="frame" data-open="<%= record.errors.any? %>">
+            <div class="modal-box bg-base-200 border border-base-content/20">
+              <%= form_with model: record, url: listing.create_path, id: "#{listing.id}-create", class: "flex flex-col gap-4" do |form| %>
+                <% if record.errors.any? %>
+                  <ul class="flex flex-col gap-1 text-error">
+                    <% record.errors.full_messages.each do |message| %>
+                      <li><%= message %></li>
+                    <% end %>
+                  </ul>
+                <% end %>
+                <% record.class.modal_fields.each do |field| %>
+                  <div class="flex flex-col gap-1.5">
+                    <%= form.label field, modal_label(record, field), class: "label font-normal" %>
+                    <%= modal_input(form, field) %>
+                  </div>
+                <% end %>
+              <% end %>
+              <div class="modal-action">
+                <form method="dialog">
+                  <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
+                </form>
+                <button type="submit" form="<%= listing.id %>-create" class="btn font-normal text-base border-base-content bg-base-content text-base-100"><%= t("listings.new") %></button>
+              </div>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+          </dialog>
+        </div>
       <% end %>
     </header>
   <% end %>
@@ -113,12 +142,12 @@
             <% if listing.row_actions? %>
               <td>
                 <div class="flex justify-end gap-1">
-                  <% if listing.edit_path.present? %>
-                    <%= link_to listing.edit_path.call(record), class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: "_top" } do %>
+                  <% if (edit_path = listing.edit_path&.call(record)) %>
+                    <%= link_to edit_path, class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: "_top" } do %>
                       <%= icon "pencil-simple", class: "size-4" %>
                     <% end %>
                   <% end %>
-                  <% if listing.destroy_path.present? %>
+                  <% if (destroy_path = listing.destroy_path&.call(record)) %>
                     <div data-controller="dialog">
                       <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.destroy") %>">
                         <%= icon "trash", class: "size-4" %>
@@ -130,7 +159,7 @@
                             <form method="dialog">
                               <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
                             </form>
-                            <%= button_to t("listings.destroy"), listing.destroy_path.call(record), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", data: { turbo_frame: "_top" } %>
+                            <%= button_to t("listings.destroy"), destroy_path, method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", data: { turbo_frame: "_top" } %>
                           </div>
                         </div>
                         <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>

@@ -1,5 +1,15 @@
 class Platform::Group < ApplicationRecord
   include Authorization::Graph
+  include Authorization::Shield
+  include Forms::Modal
+  include Listings::Queryable
+  include Shows::Presentable
+
+  PROTECTED_IDENTIFIERS = %w[users admins].freeze
+
+  created_from_modal :identifier, :restricted
+  listed_by columns: %w[identifier restricted], search: %w[identifier], sorts: %w[identifier], default_sort: "identifier"
+  shown_by :identifier, :restricted
 
   has_many :platform_users, through: :memberships, source: :platform_user, class_name: "Platform::User"
 

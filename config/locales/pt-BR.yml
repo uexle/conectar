@@ -34,11 +34,26 @@ pt-BR:
     staff_sidebar:
       home: Início
       organizations: Organizações
+      groups: Grupos
+      roles: Papéis
       account: Conta
     tenant_sidebar:
       home: Início
       projects: Projetos
+      access: Acesso
+      roles: Papéis
       account: Conta
+  record_screen:
+    platform/group: Grupos
+    platform/role: Papéis
+    organizations/group: Grupos
+    organizations/role: Papéis
+  groups:
+    roles: Papéis
+    members: Membros
+    add: Adicionar
+    protected_link: Esse vínculo permanece.
+    last_member: Esse grupo fica com o último membro.
   listings:
     search: Buscar
     filters: Filtros
@@ -49,6 +64,8 @@ pt-BR:
     direction: Ordem
     sort_asc: Crescente
     sort_desc: Decrescente
+    "yes": Sim
+    "no": Não
     new: Novo
     show: Ver
     edit: Editar
@@ -86,6 +103,19 @@ pt-BR:
         columns:
           id: ID
           name: Nome
+          identifier: Identifier
+      platform/group:
+        columns:
+          identifier: Identifier
+          restricted: Restrito
+      platform/role:
+        columns:
+          identifier: Identifier
+      organizations/group:
+        columns:
+          identifier: Identifier
+      organizations/role:
+        columns:
           identifier: Identifier
   home:
     show:
@@ -327,6 +357,7 @@ pt-BR:
               last: O último projeto permanece.
   errors:
     messages:
+      protected: é protegido
       blank: não pode ficar em branco
       confirmation: não coincide
       inclusion: não está incluído na lista

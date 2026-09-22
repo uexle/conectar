@@ -16,6 +16,7 @@ module ShowsHelper
   def show_value(record, attribute)
     value = record.public_send(attribute)
     return if value.nil?
+    return I18n.t(value ? "listings.yes" : "listings.no") if value == true || value == false
 
     key = "listings.catalogs.#{record.class.model_name.i18n_key}.#{attribute}.#{value}"
     if (value.is_a?(String) || value.is_a?(Symbol)) && I18n.exists?(key)

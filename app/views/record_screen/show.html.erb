@@ -1,0 +1,6 @@
+<% content_for :title, "#{@record.identifier} · conectar" %>
+<% breadcrumb({ label: screen_title, path: collection_path }, { label: @record.identifier }) %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= render "shows/record", record: @record %>
+  <%= render "record_screen/actions", record: @record %>
+</main>
