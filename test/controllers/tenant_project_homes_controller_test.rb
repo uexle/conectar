@@ -29,8 +29,9 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Acme · conectar"
     assert_select "p", text: "This project will take shape here."
-    assert_select "aside select[name=project][data-controller=visit]"
-    assert_select "aside option[selected]", text: "Acme"
+    assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
+    assert_select "#chrome-project-trigger span", text: "Acme"
+    assert_select "#chrome-project-menu a", text: "Acme"
     assert cookies[:project_identifier]
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
   end
