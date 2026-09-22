@@ -90,6 +90,39 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside a[href=?][aria-current=page]", tenant_projects_path, text: /Projects/
   end
 
+  test "updates the project name" do
+    sign_in_tenant
+    project = seeded_project
+
+    patch tenant_project_show_url(id: project.id, host: tenant_host), params: { organizations_project: { name: "Shop" } }
+
+    assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_equal "Shop", project.reload.name }
+  end
+
+  test "keeps the last project" do
+    sign_in_tenant
+    project = seeded_project
+
+    assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Project.count } } do
+      delete tenant_project_show_url(id: project.id, host: tenant_host)
+    end
+
+    assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+    follow_redirect!
+    assert_select "[data-flash=alert]", /last project/
+  end
+
+  test "removes a project when another remains" do
+    sign_in_tenant
+    extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
+
+    delete tenant_project_show_url(id: extra.id, host: tenant_host)
+
+    assert_redirected_to tenant_projects_url(host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_not Organizations::Project.exists?(extra.id) }
+  end
+
   test "returns not found for an unknown project id" do
     sign_in_tenant
 

@@ -1,5 +1,27 @@
 <% content_for :title, "#{@project.name} · conectar" %>
 <% breadcrumb({ label: t("layouts.tenant_sidebar.projects"), path: tenant_projects_path }, { label: @project.name }) %>
-<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
   <%= render "shows/record", record: @project %>
+  <div class="flex flex-wrap items-center gap-2">
+    <% if current_tenant_user.allow?(:projects, :update) %>
+      <%= link_to t("listings.edit"), edit_tenant_project_path(id: @project.id), class: "btn btn-outline font-normal text-base" %>
+    <% end %>
+    <% if current_tenant_user.allow?(:projects, :delete) %>
+      <div data-controller="dialog">
+        <button type="button" class="btn btn-outline font-normal text-base" data-action="dialog#open"><%= t("listings.destroy") %></button>
+        <dialog class="modal" data-dialog-target="frame">
+          <div class="modal-box bg-base-200 border border-base-content/20">
+            <p class="text-lg"><%= t("listings.confirm_destroy") %></p>
+            <div class="modal-action">
+              <form method="dialog">
+                <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
+              </form>
+              <%= button_to t("listings.destroy"), tenant_project_show_path(id: @project.id), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+            </div>
+          </div>
+          <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+        </dialog>
+      </div>
+    <% end %>
+  </div>
 </main>

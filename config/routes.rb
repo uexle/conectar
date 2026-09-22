@@ -64,6 +64,11 @@ Rails.application.routes.draw do
     get "projects" => "tenant_projects#index", as: :tenant_projects
     get "projects/new" => "tenant_projects#new", as: :new_tenant_project
     post "projects" => "tenant_projects#create"
+    get "projects/:id/edit" => "tenant_projects#edit", as: :edit_tenant_project,
+        constraints: { id: /\d+/ }
+    patch "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
+    put "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
+    delete "projects/:id" => "tenant_projects#destroy", constraints: { id: /\d+/ }
     get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
         constraints: { id: /\d+/ }
 

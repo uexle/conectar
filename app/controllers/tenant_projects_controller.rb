@@ -7,12 +7,36 @@ class TenantProjectsController < TenantController
       params,
       id: "tenant-projects",
       new_path: (new_tenant_project_path if permitted_projects?(:create) && Organizations::Project.count < Organizations::Project::PLAN_LIMIT),
-      show_path: (->(project) { tenant_project_show_path(id: project.id) } if permitted_projects?(:read))
+      show_path: (->(project) { tenant_project_show_path(id: project.id) } if permitted_projects?(:read)),
+      edit_path: (->(project) { edit_tenant_project_path(id: project.id) } if permitted_projects?(:update)),
+      destroy_path: (->(project) { tenant_project_show_path(id: project.id) } if permitted_projects?(:delete))
     )
   end
 
   def show
-    @project = Organizations::Project.visible_to(current_tenant_user, resource: "projects", action: :read).find(params[:id])
+    @project = visible_project(:read)
+  end
+
+  def edit
+    @project = visible_project(:update)
+  end
+
+  def update
+    @project = visible_project(:update)
+    if @project.update(project_params)
+      redirect_to tenant_project_show_path(id: @project.id)
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @project = visible_project(:delete)
+    if @project.remove
+      redirect_to tenant_projects_path
+    else
+      redirect_to tenant_project_show_path(id: @project.id), alert: @project.errors.full_messages
+    end
   end
 
   def new
@@ -35,5 +59,9 @@ class TenantProjectsController < TenantController
 
   def permitted_projects?(action)
     current_tenant_user.allow?(:projects, action)
+  end
+
+  def visible_project(action)
+    Organizations::Project.visible_to(current_tenant_user, resource: "projects", action:).find(params[:id])
   end
 end

@@ -227,6 +227,12 @@ pt-BR:
       name_placeholder: Digite o nome do projeto
       submit: Criar projeto
       cancel: Cancelar
+    edit:
+      title: Editar projeto
+      name: Nome
+      name_placeholder: Digite o nome do projeto
+      submit: Salvar
+      cancel: Cancelar
   tenant_project_homes:
     show:
       empty: Este projeto vai tomar forma aqui.
@@ -316,6 +322,9 @@ pt-BR:
               restricted: é restrito a administradores
         organizations/project:
           plan_limit: atingiu o limite do plano
+          attributes:
+            base:
+              last: O último projeto permanece.
   errors:
     messages:
       blank: não pode ficar em branco

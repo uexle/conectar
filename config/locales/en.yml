@@ -228,6 +228,12 @@ en:
       name_placeholder: Enter the project name
       submit: Create project
       cancel: Cancel
+    edit:
+      title: Edit project
+      name: Name
+      name_placeholder: Enter the project name
+      submit: Save
+      cancel: Cancel
   tenant_project_homes:
     show:
       empty: This project will take shape here.
@@ -311,3 +317,6 @@ en:
               restricted: is restricted to administrators
         organizations/project:
           plan_limit: has reached the plan limit
+          attributes:
+            base:
+              last: The last project stays.
