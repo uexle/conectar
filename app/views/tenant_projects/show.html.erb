@@ -1,2 +1,5 @@
 <% content_for :title, "#{@project.name} · conectar" %>
-<main class="pt-6 pb-8"></main>
+<% breadcrumb({ label: t("layouts.tenant_sidebar.projects"), path: tenant_projects_path }, { label: @project.name }) %>
+<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
+  <%= render "shows/record", record: @project %>
+</main>

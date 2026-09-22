@@ -82,8 +82,11 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Acme · conectar"
-    assert_select "main p", false
-    assert_select ".breadcrumbs", text: /Projects/
+    assert_select "main dt", text: "Name"
+    assert_select "main dd", text: "Acme"
+    assert_select "main dd", text: project.identifier
+    assert_select ".breadcrumbs a", text: "Projects"
+    assert_select ".breadcrumbs span", text: "Acme"
     assert_select "aside a[href=?][aria-current=page]", tenant_projects_path, text: /Projects/
   end
 

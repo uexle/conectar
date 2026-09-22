@@ -1,4 +1,8 @@
 module ChromeHelper
+  def breadcrumb(*crumbs)
+    @chrome_breadcrumbs = crumbs
+  end
+
   def chrome_breadcrumb_items(items)
     return [] if items.blank?
 

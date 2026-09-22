@@ -1,5 +1,8 @@
 class Platform::Organization < ApplicationRecord
   include Listings::Queryable
+  include Shows::Presentable
+
+  shown_by :id, :name, :slug, :status, :plan, :created_by
 
   STATUSES = %w[ requested canceling processing success error canceled ].freeze
   PLANS = %w[ free ].freeze
