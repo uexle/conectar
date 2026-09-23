@@ -2,7 +2,7 @@ require "test_helper"
 
 class DashboardHelperTest < ActionView::TestCase
   test "sidebar icons exist as phosphor duotone files" do
-    dashboard_nav_items.each do |item|
+    dashboard_nav_catalog.each do |item|
       path = Rails.root.join("app/assets/svg/icons/phosphor/duotone/#{item[:icon]}.svg")
       assert path.file?, "#{item[:icon]} is missing at #{path}"
     end

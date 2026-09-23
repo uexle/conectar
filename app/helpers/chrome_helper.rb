@@ -7,8 +7,8 @@ module ChromeHelper
     [ items.first, current ]
   end
 
-  def visible_nav_items(items)
-    items.select { |item| item[:resource].nil? || nav_user&.allow?(item[:resource], :read) }
+  def visible_nav_items(items, user)
+    items.select { |item| item[:resource].nil? || user&.allow?(item[:resource], :read) }
   end
 
   def chrome_nav_items
@@ -36,7 +36,7 @@ module ChromeHelper
   end
 
   def nav_user
-    chrome_host_kind == :admin ? current_platform_user : current_tenant_user
+    chrome_host_kind == :tenant ? current_tenant_user : current_platform_user
   end
 
   def chrome_host_kind
