@@ -101,9 +101,19 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     end
 
     post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
-    get tenant_projects_url(host: tenant_host)
 
+    get tenant_root_url(host: tenant_host)
+    assert_response :success
+    assert_select "aside a[href=?]", tenant_root_path, text: /Home/
+    assert_select "aside a[href=?]", tenant_account_path, text: /Account/
+    assert_select "aside a[href=?]", tenant_projects_path, count: 0
+    assert_select "aside p", text: "Member"
+
+    get tenant_projects_url(host: tenant_host)
     assert_response :forbidden
+    assert_select "title", text: "Not allowed · conectar"
+    assert_select "p", text: "You do not have access to this page."
+    assert_select "aside a[href=?]", tenant_projects_path, count: 0
   end
 
   private
