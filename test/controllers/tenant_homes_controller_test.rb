@@ -42,6 +42,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside a[href=?]", organization_path, false
     assert_select "aside a#chrome-sidebar-lockup[href=?]", tenant_root_path
     assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"
+    assert_select "aside p", text: "Owner"
     assert_select ".breadcrumbs", text: /Home/
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false

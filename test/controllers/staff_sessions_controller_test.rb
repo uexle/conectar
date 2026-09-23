@@ -51,6 +51,14 @@ class StaffSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_empty cookies[:session_token]
   end
 
+  test "redirects an authenticated staff user to the staff home" do
+    sign_in_as(platform_users(:staff))
+
+    get staff_login_url
+
+    assert_redirected_to staff_root_url(host: "admin.conectar.localhost")
+  end
+
   test "does not serve staff login on a tenant host" do
     get "http://acme.conectar.localhost/login"
 

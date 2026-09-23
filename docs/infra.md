@@ -141,6 +141,64 @@ Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos 
 - Proxy: origin cert, `forward_headers: true`, `hosts` = apex + `*.apex`. Sem Let's Encrypt. Sem um hostname só.
 - Env claro (`APP_HOST`, `SOLID_QUEUE_IN_PUMA`, `WEB_CONCURRENCY`) e secret `RAILS_MASTER_KEY` vêm de `.env` + `.kamal/secrets`.
 
+### Três lugares, três papéis
+
+Não misturar. Cada um responde uma pergunta.
+
+| Lugar | Pergunta | Onde se define | Entra no container? |
+| --- | --- | --- | --- |
+| `.env` | Para onde o deploy aponta? | [`.env.example`](../.env.example) lista os nomes. Valores: Variables da environment `production` (o CD grava o `.env`). Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
+| Secrets do Kamal | Como o deploy entra na VM e abre o Rails? | GitHub Secrets da environment `production`. `.kamal/secrets` só faz `$(cat arquivo)` — não guarda valor. | `RAILS_MASTER_KEY` sim (`env.secret`). Certificado e chave TLS ficam no proxy. `SSH_PRIVATE_KEY` não: só o Actions usa para SSH, e não está em `.kamal/secrets`. |
+| Credentials | O que a aplicação lê depois de subir? | `config/credentials.yml.enc` no git. Editar com a master key de produção: `bin/rails credentials:edit --environment production`. | Não como arquivo solto. O Rails abre com a master key que o Kamal injetou. |
+
+Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máquina do deploy → `.kamal/secrets` → variável no container → Rails decifra `credentials.yml.enc`.
+
+SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`), não `.env` e não Secret do GitHub. Sem essas chaves o deploy sobe; o reset de senha não envia e-mail.
+
+`CONNECTAR_STAFF_PASSWORD` é env só no `db:seed` da primeira criação do staff. Não é do request e não entra em `deploy.yml`.
+
+Para redefinir do zero, o formato é este. Nenhum valor real entra no git.
+
+`.env` (nomes em [`.env.example`](../.env.example)):
+
+```
+KAMAL_HOST=1.2.3.4
+APP_HOST=example.com
+KAMAL_SSH_USER=deploy
+WEB_CONCURRENCY=2
+```
+
+`APP_HOST` é o apex, sem `https://` e sem porta. `KAMAL_HOST` é o IPv4 da VPS.
+
+Secrets (o valor no GitHub é o conteúdo do arquivo; `.kamal/secrets` continua só com `$(cat …)`):
+
+| Secret | Formato |
+| --- | --- |
+| `RAILS_MASTER_KEY` | uma linha hexadecimal, o conteúdo de `config/master.key` |
+| `SSH_PRIVATE_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----` … `-----END OPENSSH PRIVATE KEY-----` (ed25519) |
+| `CERTIFICATE_PEM` | o bloco de [origin.pem.example](../config/certs/origin.pem.example) |
+| `PRIVATE_KEY_PEM` | o bloco de [origin-key.pem.example](../config/certs/origin-key.pem.example) |
+
+Credentials (`bin/rails credentials:edit --environment production`):
+
+```yaml
+smtp:
+  address: smtp.example.com
+  user_name: usuario
+  password: senha
+```
+
+`address` é hostname, sem esquema. Porta 587 e autenticação `plain` já estão no código.
+
+Seed do staff, só na hora do comando, não no `.env` de deploy:
+
+```
+CONNECTAR_STAFF_EMAIL=ops@example.com
+CONNECTAR_STAFF_PASSWORD=uma-senha
+```
+
+Sem a senha, o seed gera uma aleatória e não a guarda.
+
 A máquina que dispara o Kamal (operador ou runner) precisa de Docker. O primeiro `bin/kamal setup` é nessa máquina (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
 
 Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em `/up`, página raiz mínima.

@@ -1,28 +1,24 @@
 class TenantSessionsController < TenantController
-  layout "auth"
-  allow_unauthenticated_access only: %i[ new create ]
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to tenant_login_path, alert: t("sessions.create.rate_limited") }
-
-  def new
-  end
-
-  def create
-    tenant_user = Organizations::User.authenticate_by(session_params)
-    if tenant_user
-      start_new_session_for tenant_user
-      redirect_to after_authentication_url
-    else
-      redirect_to tenant_login_path, alert: t("sessions.create.invalid")
-    end
-  end
-
-  def destroy
-    terminate_session
-    redirect_to tenant_login_path, status: :see_other
-  end
+  include SignIn
 
   private
-  def session_params
-    { email: params.expect(:email), password: params.expect(:password) }
+  def user_class
+    Organizations::User
+  end
+
+  def login_path_for_session
+    tenant_login_path
+  end
+
+  def password_path_for_session
+    new_tenant_password_path
+  end
+
+  def session_home_path
+    tenant_login_path
+  end
+
+  def session_i18n_scope
+    "tenant_sessions.new"
   end
 end

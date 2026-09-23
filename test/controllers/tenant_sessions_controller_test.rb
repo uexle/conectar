@@ -24,7 +24,7 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", false
     assert_select "label", text: "Email"
     assert_select "a[href*=signup]", false
-    assert_select "a[href*=password]", false
+    assert_select "a[href=?]", new_tenant_password_path, text: "Reset"
     assert_select "form[action=?]", tenant_login_path
   end
 
@@ -60,6 +60,14 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
     assert_empty cookies[:session_token]
+  end
+
+  test "redirects an authenticated user to the tenant home" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+
+    get tenant_login_url(host: "acme.conectar.localhost")
+
+    assert_redirected_to tenant_root_url(host: "acme.conectar.localhost")
   end
 
   test "does not serve login when the tenant sqlite exists without success" do

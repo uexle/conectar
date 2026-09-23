@@ -1,6 +1,7 @@
 class PasswordsMailer < ApplicationMailer
-  def reset(platform_user)
-    @platform_user = platform_user
-    mail subject: t(".subject"), to: platform_user.email
+  def reset(user, edit_url)
+    @user = user
+    @edit_url = edit_url
+    mail subject: t(".subject"), to: user.email
   end
 end

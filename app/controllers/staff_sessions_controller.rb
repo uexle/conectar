@@ -1,28 +1,24 @@
 class StaffSessionsController < ApplicationController
-  layout "auth"
-  allow_unauthenticated_access only: %i[ new create ]
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to staff_login_path, alert: t("sessions.create.rate_limited") }
-
-  def new
-  end
-
-  def create
-    platform_user = Platform::User.authenticate_by(session_params)
-    if platform_user&.admin?
-      start_new_session_for platform_user
-      redirect_to after_authentication_url
-    else
-      redirect_to staff_login_path, alert: t("sessions.create.invalid")
-    end
-  end
-
-  def destroy
-    terminate_session
-    redirect_to staff_login_path, status: :see_other
-  end
+  include SignIn
 
   private
-  def session_params
-    { email: params.expect(:email), password: params.expect(:password) }
+  def user_class
+    Platform::User
+  end
+
+  def login_path_for_session
+    staff_login_path
+  end
+
+  def session_home_path
+    staff_login_path
+  end
+
+  def session_i18n_scope
+    "staff_sessions.new"
+  end
+
+  def session_allowed?(user)
+    user.admin?
   end
 end

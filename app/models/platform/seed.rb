@@ -42,7 +42,7 @@ class Platform::Seed
       user.assign_attributes(
         first_name: "Ops",
         last_name: "Connectar",
-        password: SecureRandom.base58(24),
+        password: ENV["CONNECTAR_STAFF_PASSWORD"].presence || SecureRandom.base58(24),
         skip_default_group: true
       )
       user.save!

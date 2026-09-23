@@ -49,6 +49,12 @@ Rails.application.routes.draw do
     post "login" => "tenant_sessions#create"
     delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
 
+    get "password" => "tenant_passwords#new", as: :new_tenant_password
+    post "password" => "tenant_passwords#create", as: :tenant_password
+    get "password/:token/edit" => "tenant_passwords#edit", as: :edit_tenant_password
+    patch "password/:token" => "tenant_passwords#update", as: :update_tenant_password
+    put "password/:token" => "tenant_passwords#update"
+
     get "account" => "tenant_accounts#show", as: :tenant_account
     patch "account" => "tenant_accounts#update"
     put "account" => "tenant_accounts#update"

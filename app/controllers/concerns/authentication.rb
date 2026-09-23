@@ -10,11 +10,19 @@ module Authentication
     def allow_unauthenticated_access(**options)
       skip_before_action :require_authentication, **options
     end
+
+    def redirect_authenticated_users(**options)
+      before_action :redirect_authenticated_user, **options
+    end
   end
 
   private
   def authenticated?
     resume_session
+  end
+
+  def redirect_authenticated_user
+    redirect_to authenticated_root_url if authenticated?
   end
 
   def require_authentication

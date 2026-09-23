@@ -1,6 +1,6 @@
 <%= render "auth_heading", title: t(".title"), lede: t(".lede") %>
 
-<%= form_with url: update_password_path(params[:token]), method: :patch, class: "mt-8" do |form| %>
+<%= form_with url: password_update_path, method: :patch, class: "mt-8" do |form| %>
   <div class="space-y-4">
     <div class="flex flex-col gap-1.5">
       <%= form.label :password, t(".password"), class: "label font-normal" %>

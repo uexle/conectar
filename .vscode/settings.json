@@ -12,6 +12,10 @@
       "requireLocalPort": true
     }
   },
+  "[ruby]": {
+    "editor.defaultFormatter": "Shopify.ruby-lsp",
+    "editor.formatOnSave": true
+  },
   "[erb]": {
     "editor.defaultFormatter": "marcoroth.herb-lsp"
   },

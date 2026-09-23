@@ -46,6 +46,24 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_empty cookies[:session_token]
   end
 
+  test "redirects an authenticated user to the dashboard" do
+    sign_in_as(@platform_user)
+
+    get login_url
+
+    assert_redirected_to dashboard_url
+  end
+
+  test "does not start a session when an authenticated user posts login" do
+    sign_in_as(@platform_user)
+
+    assert_no_difference -> { Platform::Session.count } do
+      post login_url, params: { email: @platform_user.email, password: "password" }
+    end
+
+    assert_redirected_to dashboard_url
+  end
+
   test "does not serve login on a tenant host" do
     get "http://acme.conectar.localhost/login"
 
