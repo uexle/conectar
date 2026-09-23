@@ -1,21 +1,24 @@
-<%= render "auth_heading", title: t(".title"), lede: t(".lede") %>
+<%= render "auth_heading", title: t("#{session_i18n_scope}.title"), lede: t("#{session_i18n_scope}.lede"), home_path: session_home_path %>
 
-<%= form_with url: login_path, class: "mt-8" do |form| %>
+<%= form_with url: login_path_for_session, class: "mt-8" do |form| %>
   <div class="space-y-4">
     <div class="flex flex-col gap-1.5">
-      <%= form.label :email, t(".email"), class: "label font-normal" %>
-      <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t(".email_placeholder"), value: params[:email], class: "input w-full bg-base-200" %>
+      <%= form.label :email, t("#{session_i18n_scope}.email"), class: "label font-normal" %>
+      <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t("#{session_i18n_scope}.email_placeholder"), value: params[:email], class: "input w-full bg-base-200" %>
     </div>
     <div class="flex flex-col gap-1.5">
-      <%= form.label :password, t(".password"), class: "label font-normal" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-200" %>
+      <%= form.label :password, t("#{session_i18n_scope}.password"), class: "label font-normal" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, placeholder: t("#{session_i18n_scope}.password_placeholder"), class: "input w-full bg-base-200" %>
     </div>
   </div>
-  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+  <%= form.submit t("#{session_i18n_scope}.submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
 <% end %>
 
-<div class="divider before:h-px after:h-px font-normal"><%= t(".or") %></div>
+<% if signup_path_for_session %>
+  <div class="divider before:h-px after:h-px font-normal"><%= t("#{session_i18n_scope}.or") %></div>
+  <%= link_to t("#{session_i18n_scope}.signup"), signup_path_for_session, class: "btn btn-outline btn-block font-normal text-base" %>
+<% end %>
 
-<%= link_to t(".signup"), signup_path, class: "btn btn-outline btn-block font-normal text-base" %>
-
-<%= render "auth_prompt", prompt: t(".forgot_prompt"), label: t(".forgot_action"), url: new_password_path %>
+<% if password_path_for_session %>
+  <%= render "auth_prompt", prompt: t("#{session_i18n_scope}.forgot_prompt"), label: t("#{session_i18n_scope}.forgot_action"), url: password_path_for_session %>
+<% end %>

@@ -1,32 +1,32 @@
-<%= render "auth_heading", title: t(".title"), lede: t(".lede") %>
+<%= render "auth_heading", title: t("#{signup_i18n_scope}.title"), lede: t("#{signup_i18n_scope}.lede") %>
 
-<%= form_with model: @platform_user, url: signup_path, class: "mt-8" do |form| %>
+<%= form_with model: @signup_user, url: signup_path_for_registration, class: "mt-8" do |form| %>
   <div class="space-y-4">
     <div class="grid grid-cols-2 gap-3">
       <div class="flex flex-col gap-1.5">
-        <%= form.label :first_name, t(".first_name"), class: "label font-normal" %>
-        <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t(".first_name_placeholder"), class: "input w-full bg-base-200" %>
+        <%= form.label :first_name, t("#{signup_i18n_scope}.first_name"), class: "label font-normal" %>
+        <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t("#{signup_i18n_scope}.first_name_placeholder"), class: "input w-full bg-base-200" %>
       </div>
       <div class="flex flex-col gap-1.5">
-        <%= form.label :last_name, t(".last_name"), class: "label font-normal" %>
-        <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t(".last_name_placeholder"), class: "input w-full bg-base-200" %>
+        <%= form.label :last_name, t("#{signup_i18n_scope}.last_name"), class: "label font-normal" %>
+        <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t("#{signup_i18n_scope}.last_name_placeholder"), class: "input w-full bg-base-200" %>
       </div>
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <%= form.label :email, t(".email"), class: "label font-normal" %>
-      <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t(".email_placeholder"), class: "input w-full bg-base-200" %>
+      <%= form.label :email, t("#{signup_i18n_scope}.email"), class: "label font-normal" %>
+      <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t("#{signup_i18n_scope}.email_placeholder"), class: "input w-full bg-base-200" %>
     </div>
     <div class="flex flex-col gap-1.5">
-      <%= form.label :password, t(".password"), class: "label font-normal" %>
-      <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-200" %>
+      <%= form.label :password, t("#{signup_i18n_scope}.password"), class: "label font-normal" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, placeholder: t("#{signup_i18n_scope}.password_placeholder"), class: "input w-full bg-base-200" %>
     </div>
     <div class="flex flex-col gap-1.5">
-      <%= form.label :password_confirmation, t(".password_confirmation"), class: "label font-normal" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_confirmation_placeholder"), class: "input w-full bg-base-200" %>
+      <%= form.label :password_confirmation, t("#{signup_i18n_scope}.password_confirmation"), class: "label font-normal" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, placeholder: t("#{signup_i18n_scope}.password_confirmation_placeholder"), class: "input w-full bg-base-200" %>
     </div>
   </div>
-  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+  <%= form.submit t("#{signup_i18n_scope}.submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
 <% end %>
 
-<%= render "auth_prompt", prompt: t(".login_prompt"), label: t(".login_action"), url: login_path %>
+<%= render "auth_prompt", prompt: t("#{signup_i18n_scope}.login_prompt"), label: t("#{signup_i18n_scope}.login_action"), url: login_path_for_signup %>
