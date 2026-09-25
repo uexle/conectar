@@ -431,7 +431,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/login` | sessão staff (mesmo `Platform::User`) |
 | `/account` | conta do staff |
 | `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
-| `/organizations/{slug}` | detalhe; ganchos de plano/pagamento |
+| `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
 
 ### Tenant — `{slug}.app.com`
 

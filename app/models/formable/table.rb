@@ -1,4 +1,4 @@
-class Listings::Table
+class Formable::Table
   def self.for(model, params, id: nil, new_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
     relation = model.all
     klass = relation.klass
@@ -10,7 +10,7 @@ class Listings::Table
     scope = catalog.apply(relation, q: query[:q], filter: query[:filter], sort: query[:sort], dir: query[:dir])
     new(
       catalog:,
-      page: Listings::Page.new(scope, page: query[:page]),
+      page: Formable::Page.new(scope, page: query[:page]),
       params: query,
       id: id || klass.model_name.plural,
       new_path:,

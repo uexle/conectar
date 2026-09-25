@@ -279,6 +279,9 @@ en:
       body: You can reset your password within the next 15 minutes on
       link: this password reset page
   activerecord:
+    models:
+      organizations/project: Project
+      platform/organization: Organization
     attributes:
       platform/user:
         first_name: First name

@@ -37,6 +37,8 @@ Rails.application.routes.draw do
     delete "logout" => "staff_sessions#destroy", as: :staff_logout
 
     get "organizations" => "staff_organizations#index", as: :staff_organizations
+    get "organizations/:id" => "staff_organizations#show", as: :staff_organization,
+        constraints: { id: /\d+/ }
     get "account" => "staff_accounts#show", as: :staff_account
     patch "account" => "staff_accounts#update"
     put "account" => "staff_accounts#update"

@@ -1,5 +1,8 @@
 class Organizations::Project < Tenancy::Record
-  include Listings::Queryable
+  include Formable::Presentable
+  include Formable::Queryable
+
+  shown_by :id, :name, :identifier
 
   IDENTIFIER_LENGTH = 12
   IDENTIFIER_FORMAT = /\A[a-z0-9]{#{IDENTIFIER_LENGTH}}\z/

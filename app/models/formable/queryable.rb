@@ -1,4 +1,4 @@
-module Listings::Queryable
+module Formable::Queryable
   extend ActiveSupport::Concern
 
   included do
@@ -8,7 +8,7 @@ module Listings::Queryable
   class_methods do
     def listed_by(columns:, search: [], filters: {}, sorts: [], default_sort: nil, default_dir: "asc", includes: [])
       sort_names = Array(sorts).map(&:to_s)
-      self.listing_catalog = Listings::Catalog.new(
+      self.listing_catalog = Formable::Catalog.new(
         model: self,
         columns: Array(columns).map(&:to_s),
         search: Array(search).map(&:to_s),

@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Listings::PageTest < ActiveSupport::TestCase
+class Formable::PageTest < ActiveSupport::TestCase
   test "pages a relation without dropping later records" do
     Platform::Organization.create!(
       name: "Acme",
@@ -18,8 +18,8 @@ class Listings::PageTest < ActiveSupport::TestCase
     )
     scope = Platform::Organization.listing
 
-    first = Listings::Page.new(scope, page: 1, per: 1)
-    second = Listings::Page.new(scope, page: 2, per: 1)
+    first = Formable::Page.new(scope, page: 1, per: 1)
+    second = Formable::Page.new(scope, page: 2, per: 1)
 
     assert_equal 2, first.total
     assert_equal 2, first.pages
@@ -31,7 +31,7 @@ class Listings::PageTest < ActiveSupport::TestCase
   end
 
   test "clamps an out of range page" do
-    page = Listings::Page.new(Platform::Organization.listing, page: 9, per: 20)
+    page = Formable::Page.new(Platform::Organization.listing, page: 9, per: 20)
 
     assert_equal 1, page.page
     assert page.empty?
