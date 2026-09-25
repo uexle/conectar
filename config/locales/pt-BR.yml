@@ -278,6 +278,9 @@ pt-BR:
       body: Você pode redefinir sua senha nos próximos 15 minutos em
       link: esta página de redefinição de senha
   activerecord:
+    models:
+      organizations/project: Projeto
+      platform/organization: Organização
     attributes:
       platform/user:
         first_name: Nome

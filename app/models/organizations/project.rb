@@ -1,6 +1,6 @@
 class Organizations::Project < Tenancy::Record
-  include Listings::Queryable
-  include Shows::Presentable
+  include Formable::Presentable
+  include Formable::Queryable
 
   shown_by :id, :name, :identifier
 

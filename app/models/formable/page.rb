@@ -1,4 +1,4 @@
-class Listings::Page
+class Formable::Page
   DEFAULT_PER = 20
 
   def initialize(scope, page: 1, per: DEFAULT_PER)

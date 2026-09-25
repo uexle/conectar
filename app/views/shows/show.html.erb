@@ -1,0 +1,17 @@
+<% breadcrumb record_label(@record) %>
+<% content_for :title, "#{record_label(@record)} · conectar" %>
+<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-4">
+      <h2 class="text-xl font-normal"><%= @record.model_name.human %></h2>
+      <dl class="flex flex-col gap-4">
+        <% show_rows(@record).each do |row| %>
+          <div class="flex flex-col gap-1">
+            <dt class="text-base-content/60"><%= row[:label] %></dt>
+            <dd><%= row[:value] %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </section>
+</main>

@@ -1,4 +1,8 @@
 module ShowsHelper
+  def record_label(record)
+    "#{record.model_name.human} #{record.id}"
+  end
+
   def show_rows(record)
     record.class.show_attribute_names.map do |attribute|
       { label: show_label(record, attribute), value: show_value(record, attribute) }

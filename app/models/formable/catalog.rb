@@ -1,4 +1,4 @@
-class Listings::Catalog
+class Formable::Catalog
   attr_reader :model, :columns, :search, :filters, :sorts, :default_sort, :default_dir, :includes
 
   def initialize(model:, columns:, search:, filters:, sorts:, default_sort:, default_dir:, includes:)

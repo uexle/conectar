@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Listings::TableTest < ActiveSupport::TestCase
+class Formable::TableTest < ActiveSupport::TestCase
   test "applies search filter and sort from the model catalog" do
     Platform::Organization.create!(
       name: "Acme",
@@ -17,7 +17,7 @@ class Listings::TableTest < ActiveSupport::TestCase
       status: "error"
     )
 
-    listing = Listings::Table.for(Platform::Organization, { filter: "error" })
+    listing = Formable::Table.for(Platform::Organization, { filter: "error" })
 
     assert_equal [ "beta" ], listing.records.map(&:slug)
     assert listing.filter_active?
@@ -25,7 +25,7 @@ class Listings::TableTest < ActiveSupport::TestCase
     assert_equal "Error", listing.filter_caption
     assert_equal "arrows-down-up", listing.sort_icon
 
-    sorted = Listings::Table.for(Platform::Organization, { sort: "name", dir: "desc" })
+    sorted = Formable::Table.for(Platform::Organization, { sort: "name", dir: "desc" })
 
     assert_equal [ "beta", "acme" ], sorted.records.map(&:slug)
     assert sorted.sort_active?
@@ -33,7 +33,7 @@ class Listings::TableTest < ActiveSupport::TestCase
     assert_equal "Name", sorted.sort_caption
     assert_equal "arrow-down", sorted.sort_icon
 
-    defaulted = Listings::Table.for(Platform::Organization, { q: "acme" })
+    defaulted = Formable::Table.for(Platform::Organization, { q: "acme" })
 
     assert_not defaulted.filter_active?
     assert_not defaulted.sort_active?

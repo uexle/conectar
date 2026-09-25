@@ -1,6 +1,4 @@
-<% crumbs = chrome_breadcrumb_items(items) %>
-<% home = crumbs.first %>
-<% trail = @chrome_breadcrumbs.presence || [ { label: t("#{i18n_scope}.#{crumbs.last[:key]}") } ] %>
+<% home = chrome_breadcrumb_items(items).first %>
 <div id="chrome-breadcrumbs" class="breadcrumbs ms-0 p-0 text-base [&>ul]:ps-0">
   <ul>
     <li>
@@ -8,11 +6,14 @@
         <%= icon "house", variant: :fill, class: "size-4" %>
       <% end %>
     </li>
-    <% trail[0..-2].each do |crumb| %>
-      <li><%= link_to crumb[:label], crumb[:path] %></li>
+    <% trail.each_with_index do |crumb, index| %>
+      <li>
+        <% if index < trail.length - 1 && crumb[:path].present? %>
+          <%= link_to crumb[:label], crumb[:path] %>
+        <% else %>
+          <span><%= crumb[:label] %></span>
+        <% end %>
+      </li>
     <% end %>
-    <li>
-      <span><%= trail.last[:label] %></span>
-    </li>
   </ul>
 </div>

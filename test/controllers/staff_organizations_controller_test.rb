@@ -65,7 +65,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label=?][class*='bg-base-200']", "Filters"
     assert_select "button[aria-label=?][class*='bg-base-200']", "Sort"
     assert_select "ul.dropdown.bg-base-200.text-base-content"
-    assert_select "a[aria-label=?][href=?]", "View", staff_organization_path("acme")
+    assert_select "a[aria-label=?][href=?]", "View", staff_organization_path(Platform::Organization.find_by!(slug: "acme"))
     assert_select "a[href*='acme.conectar']", false
   end
 
@@ -101,18 +101,19 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
 
   test "shows an organization" do
     sign_in_as platform_users(:staff)
-    create_organization("Acme", "acme", platform_users(:one), "success")
+    organization = create_organization("Acme", "acme", platform_users(:one), "success")
 
-    get staff_organization_url("acme")
+    get staff_organization_url(organization)
 
     assert_response :success
-    assert_select "title", text: "Acme · conectar"
+    assert_select "title", text: "Organization #{organization.id} · conectar"
+    assert_select "main h2", text: "Organization"
     assert_select "main dd", text: "acme"
     assert_select "main dd", text: "Ready"
     assert_select "main dd", text: "Free"
     assert_select "main dd", text: "One User"
     assert_select ".breadcrumbs a", text: "Organizations"
-    assert_select ".breadcrumbs span", text: "Acme"
+    assert_select ".breadcrumbs span", text: "Organization #{organization.id}"
   end
 
   test "rejects a signed-in portal user" do

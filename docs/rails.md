@@ -471,11 +471,11 @@ Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
 
 ### Listagens
 
-Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Listings::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Formable::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
-  include Listings::Queryable
+  include Formable::Queryable
 
   listed_by columns: %w[name slug status plan created_by],
             search: %w[name slug],
@@ -488,7 +488,7 @@ end
 
 ```ruby
 def index
-  @listing = Listings::Table.for(Platform::Organization, params, id: "staff-organizations")
+  @listing = Formable::Table.for(Platform::Organization, params, id: "staff-organizations")
 end
 ```
 
@@ -496,7 +496,7 @@ end
 <%= render "listings/panel", listing: @listing %>
 ```
 
-Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Listings::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
+Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Formable::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
 
 ### Partials e DOM
 

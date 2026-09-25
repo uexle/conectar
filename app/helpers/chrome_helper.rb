@@ -1,6 +1,15 @@
 module ChromeHelper
-  def breadcrumb(*crumbs)
-    @chrome_breadcrumbs = crumbs
+  def breadcrumb(*steps)
+    @chrome_breadcrumbs = steps.map { |step| step.is_a?(Hash) ? step : { label: step } }
+  end
+
+  def chrome_trail(items)
+    current = chrome_breadcrumb_items(items).last
+    label = t("#{chrome_i18n_scope}.#{current[:key]}")
+    extras = @chrome_breadcrumbs || []
+    return [ { label: label } ] if extras.empty?
+
+    [ { label: label, path: current[:path] }, *extras ]
   end
 
   def chrome_breadcrumb_items(items)

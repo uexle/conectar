@@ -1,8 +1,10 @@
 class TenantProjectsController < TenantController
+  include Formable::Show
+
   require_permission "projects"
 
   def index
-    @listing = Listings::Table.for(
+    @listing = Formable::Table.for(
       Organizations::Project.visible_to(current_tenant_user, resource: "projects", action: :read),
       params,
       id: "tenant-projects",
@@ -12,7 +14,7 @@ class TenantProjectsController < TenantController
   end
 
   def show
-    @project = Organizations::Project.visible_to(current_tenant_user, resource: "projects", action: :read).find(params[:id])
+    show_record Organizations::Project.visible_to(current_tenant_user, resource: "projects", action: :read).find(params[:id])
   end
 
   def new

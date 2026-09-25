@@ -1,4 +1,4 @@
-module Shows::Presentable
+module Formable::Presentable
   extend ActiveSupport::Concern
 
   included do
@@ -11,10 +11,7 @@ module Shows::Presentable
     end
 
     def show_attribute_names
-      return show_attributes if show_attributes.present?
-      return listing_catalog.columns if respond_to?(:listing_catalog) && listing_catalog
-
-      []
+      show_attributes || []
     end
   end
 end

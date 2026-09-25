@@ -1,6 +1,6 @@
 class Platform::Organization < ApplicationRecord
-  include Listings::Queryable
-  include Shows::Presentable
+  include Formable::Presentable
+  include Formable::Queryable
 
   shown_by :id, :name, :slug, :status, :plan, :created_by
 
