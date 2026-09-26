@@ -118,12 +118,14 @@
             <% if listing.row_actions? %>
               <td>
                 <div class="flex justify-end gap-1">
-                  <% if listing.edit_path.present? %>
-                    <%= link_to listing.edit_path.call(record), class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
+                  <% edit_url = listing.edit_path&.call(record) %>
+                  <% if edit_url.present? %>
+                    <%= link_to edit_url, class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
                       <%= icon "pencil-simple", class: "size-4" %>
                     <% end %>
                   <% end %>
-                  <% if listing.destroy_path.present? %>
+                  <% destroy_url = listing.destroy_path&.call(record) %>
+                  <% if destroy_url.present? %>
                     <div data-controller="dialog">
                       <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.destroy") %>">
                         <%= icon "trash", class: "size-4" %>
@@ -135,7 +137,7 @@
                             <form method="dialog">
                               <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
                             </form>
-                            <%= button_to t("listings.destroy"), listing.destroy_path.call(record), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", data: { turbo_frame: "_top" } %>
+                            <%= button_to t("listings.destroy"), destroy_url, method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", data: { turbo_frame: "_top" } %>
                           </div>
                         </div>
                         <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>

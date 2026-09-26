@@ -38,6 +38,7 @@ pt-BR:
     tenant_sidebar:
       home: Início
       projects: Projetos
+      access: Acesso
       account: Conta
   listings:
     search: Buscar
@@ -89,6 +90,14 @@ pt-BR:
         columns:
           id: ID
           name: Nome
+          identifier: Identifier
+      organizations/group:
+        columns:
+          id: ID
+          identifier: Identifier
+      organizations/role:
+        columns:
+          id: ID
           identifier: Identifier
   home:
     show:
@@ -224,6 +233,34 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
+  tenant_access:
+    show:
+      title: Acesso
+      lede: Grupos e papéis deste ambiente.
+      groups: Grupos
+      roles: Papéis
+  tenant_groups:
+    index:
+      title: Grupos
+      empty: Os grupos vão aparecer aqui.
+    members: Membros
+    roles: Papéis
+  tenant_roles:
+    index:
+      title: Papéis
+      empty: Os papéis vão aparecer aqui.
+    permissions: Permissões
+    project: Projeto
+    resource: Recurso
+    scope: Escopo
+    actions:
+      read: Ler
+      create: Criar
+      update: Atualizar
+      delete: Excluir
+    scopes:
+      own: Próprios
+      all: Todos
   tenant_project_homes:
     show:
       empty: Este projeto vai tomar forma aqui.
@@ -277,6 +314,8 @@ pt-BR:
   activerecord:
     models:
       organizations/project: Projeto
+      organizations/group: Grupo
+      organizations/role: Papel
       platform/organization: Organização
     attributes:
       platform/user:
@@ -293,6 +332,10 @@ pt-BR:
         slug: Slug
       organizations/project:
         name: Nome
+      organizations/group:
+        identifier: Identifier
+      organizations/role:
+        identifier: Identifier
     errors:
       models:
         platform/user:
@@ -319,6 +362,24 @@ pt-BR:
           attributes:
             base:
               last: O último projeto permanece.
+        organizations/group:
+          last_owner: Mantenha pelo menos um owner.
+          protected_link: Este vínculo permanece.
+          escalation: Esse papel está acima do seu acesso.
+          invalid_role: é inválido
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
+        organizations/role:
+          escalation: Essa permissão está acima do seu acesso.
+          invalid_permission: é inválida
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
   errors:
     messages:
       blank: não pode ficar em branco

@@ -1,0 +1,9 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <h1 class="text-2xl font-normal"><%= t(".title") %></h1>
+  <p class="text-base-content/70"><%= t(".lede") %></p>
+  <ul class="flex flex-col gap-2 sm:flex-row">
+    <%= link_to t(".groups"), tenant_groups_path, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+    <%= link_to t(".roles"), tenant_roles_path, class: "btn btn-outline font-normal text-base" %>
+  </ul>
+</main>

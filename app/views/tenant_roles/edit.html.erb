@@ -1,0 +1,90 @@
+<% breadcrumb(
+     { label: t("tenant_access.show.title"), path: tenant_access_path },
+     { label: t("tenant_roles.index.title"), path: tenant_roles_path },
+     { label: record_label(@role), path: tenant_role_path(id: @role.id) },
+     { label: t("listings.edit") }
+   ) %>
+<% content_for :title, "#{record_label(@role)} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= form_with url: tenant_role_path(id: @role.id), method: :patch, class: "flex flex-col gap-4" do %>
+    <%= hidden_field_tag :permissions_editor, "1" %>
+    <% if @role.errors.any? %>
+      <ul class="flex flex-col gap-1 text-error">
+        <% @role.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <section class="card card-border bg-base-200 border-base-content/20">
+      <div class="card-body gap-4">
+        <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl font-normal"><%= record_label(@role) %></h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= submit_tag t("listings.save"), class: formable_action_class_primary %>
+            <%= link_to t("listings.cancel"), tenant_role_path(id: @role.id), class: "btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
+          </div>
+        </div>
+
+        <% unless @role.protected_record? %>
+          <label class="flex flex-col gap-1">
+            <span class="label"><%= t("listings.catalogs.organizations/role.columns.identifier") %></span>
+            <%= text_field_tag "organizations_role[identifier]", @role.identifier, required: true, class: "input w-full bg-base-100" %>
+          </label>
+        <% else %>
+          <div class="flex flex-col gap-1">
+            <span class="label"><%= t("listings.catalogs.organizations/role.columns.identifier") %></span>
+            <div class="input w-full bg-base-100"><%= @role.identifier %></div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="card card-border bg-base-200 border-base-content/20">
+      <div class="card-body gap-4">
+        <h2 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h2>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="font-medium"><%= t("tenant_roles.project") %></th>
+                <th class="font-medium"><%= t("tenant_roles.resource") %></th>
+                <% @catalog.ui_actions.each do |action| %>
+                  <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
+                <% end %>
+                <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @catalog.projects.each do |project| %>
+                <% @catalog.resources.each do |resource| %>
+                  <% cell = @matrix[[ project, resource ]] || { actions: [], scope: "own" } %>
+                  <tr>
+                    <td><%= project %></td>
+                    <td><%= resource %></td>
+                    <% @catalog.ui_actions.each do |action| %>
+                      <td class="text-center">
+                        <%= check_box_tag "permissions[#{project}][#{resource}][actions][]",
+                              action,
+                              cell[:actions].include?(action),
+                              id: "perm_#{project}_#{resource}_#{action}",
+                              class: "checkbox",
+                              aria: { label: "#{project} #{resource} #{action}" } %>
+                      </td>
+                    <% end %>
+                    <td>
+                      <%= select_tag "permissions[#{project}][#{resource}][scope]",
+                            options_for_select(@catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
+                            class: "select select-sm bg-base-100",
+                            aria: { label: "#{project} #{resource} scope" } %>
+                    </td>
+                  </tr>
+                <% end %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  <% end %>
+</main>

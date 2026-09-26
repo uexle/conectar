@@ -39,6 +39,7 @@ en:
     tenant_sidebar:
       home: Home
       projects: Projects
+      access: Access
       account: Account
   listings:
     search: Search
@@ -90,6 +91,14 @@ en:
         columns:
           id: ID
           name: Name
+          identifier: Identifier
+      organizations/group:
+        columns:
+          id: ID
+          identifier: Identifier
+      organizations/role:
+        columns:
+          id: ID
           identifier: Identifier
   home:
     show:
@@ -225,6 +234,34 @@ en:
     index:
       title: Projects
       empty: Projects will appear here.
+  tenant_access:
+    show:
+      title: Access
+      lede: Groups and roles for this environment.
+      groups: Groups
+      roles: Roles
+  tenant_groups:
+    index:
+      title: Groups
+      empty: Groups will appear here.
+    members: Members
+    roles: Roles
+  tenant_roles:
+    index:
+      title: Roles
+      empty: Roles will appear here.
+    permissions: Permissions
+    project: Project
+    resource: Resource
+    scope: Scope
+    actions:
+      read: Read
+      create: Create
+      update: Update
+      delete: Delete
+    scopes:
+      own: Own
+      all: All
   tenant_project_homes:
     show:
       empty: This project will take shape here.
@@ -278,6 +315,8 @@ en:
   activerecord:
     models:
       organizations/project: Project
+      organizations/group: Group
+      organizations/role: Role
       platform/organization: Organization
     attributes:
       platform/user:
@@ -294,6 +333,10 @@ en:
         slug: Slug
       organizations/project:
         name: Name
+      organizations/group:
+        identifier: Identifier
+      organizations/role:
+        identifier: Identifier
     errors:
       models:
         platform/organization:
@@ -314,3 +357,21 @@ en:
           attributes:
             base:
               last: The last project stays.
+        organizations/group:
+          last_owner: Keep at least one owner.
+          protected_link: This link stays.
+          escalation: That role is above your access.
+          invalid_role: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
+        organizations/role:
+          escalation: That permission is above your access.
+          invalid_permission: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.

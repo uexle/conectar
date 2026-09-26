@@ -1,0 +1,10 @@
+<% breadcrumb(
+     { label: t("tenant_access.show.title"), path: tenant_access_path },
+     { label: t("tenant_groups.index.title"), path: tenant_groups_path },
+     { label: record_label(@formable.record), path: @formable.show_path },
+     t("listings.edit")
+   ) %>
+<% content_for :title, "#{record_label(@formable.record)} · conectar" %>
+<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
+  <%= render "formable/record", formable: @formable %>
+</main>

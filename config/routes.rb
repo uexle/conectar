@@ -71,6 +71,28 @@ Rails.application.routes.draw do
     get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
         constraints: { id: /\d+/ }
 
+    get "access" => "tenant_access#show", as: :tenant_access
+
+    get "access/groups" => "tenant_groups#index", as: :tenant_groups
+    post "access/groups" => "tenant_groups#create"
+    get "access/groups/:id/edit" => "tenant_groups#edit", as: :edit_tenant_group,
+        constraints: { id: /\d+/ }
+    patch "access/groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
+    put "access/groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
+    delete "access/groups/:id" => "tenant_groups#destroy", constraints: { id: /\d+/ }
+    get "access/groups/:id" => "tenant_groups#show", as: :tenant_group,
+        constraints: { id: /\d+/ }
+
+    get "access/roles" => "tenant_roles#index", as: :tenant_roles
+    post "access/roles" => "tenant_roles#create"
+    get "access/roles/:id/edit" => "tenant_roles#edit", as: :edit_tenant_role,
+        constraints: { id: /\d+/ }
+    patch "access/roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
+    put "access/roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
+    delete "access/roles/:id" => "tenant_roles#destroy", constraints: { id: /\d+/ }
+    get "access/roles/:id" => "tenant_roles#show", as: :tenant_role,
+        constraints: { id: /\d+/ }
+
     get ":project_identifier" => "tenant_project_homes#show", as: :tenant_project,
         constraints: { project_identifier: /[a-z0-9]{12}/ }
 
