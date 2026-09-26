@@ -1,6 +1,7 @@
 module ChromeHelper
   def breadcrumb(*steps)
     @chrome_breadcrumbs = steps.map { |step| step.is_a?(Hash) ? step : { label: step } }
+    nil
   end
 
   def chrome_trail(items)

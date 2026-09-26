@@ -1,9 +1,25 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "frame" ]
+  static targets = [ "frame", "form", "createTemplate" ]
 
   open() {
     this.frameTarget.showModal()
+  }
+
+  openCreate(event) {
+    event.preventDefault()
+    if (this.hasFormTarget && this.hasCreateTemplateTarget) {
+      this.formTarget.innerHTML = this.createTemplateTarget.innerHTML
+    }
+    this.frameTarget.showModal()
+  }
+
+  close() {
+    this.frameTarget.close()
+  }
+
+  clearOnClose() {
+    if (this.hasFormTarget) this.formTarget.innerHTML = ""
   }
 }

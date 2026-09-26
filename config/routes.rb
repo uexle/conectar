@@ -62,7 +62,6 @@ Rails.application.routes.draw do
     put "account" => "tenant_accounts#update"
 
     get "projects" => "tenant_projects#index", as: :tenant_projects
-    get "projects/new" => "tenant_projects#new", as: :new_tenant_project
     post "projects" => "tenant_projects#create"
     get "projects/:id/edit" => "tenant_projects#edit", as: :edit_tenant_project,
         constraints: { id: /\d+/ }

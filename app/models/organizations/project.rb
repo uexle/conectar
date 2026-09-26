@@ -3,6 +3,8 @@ class Organizations::Project < Tenancy::Record
   include Formable::Queryable
 
   shown_by :id, :name, :identifier
+  edited_by :name
+  created_with :name
 
   IDENTIFIER_LENGTH = 12
   IDENTIFIER_FORMAT = /\A[a-z0-9]{#{IDENTIFIER_LENGTH}}\z/

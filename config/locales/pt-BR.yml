@@ -50,9 +50,12 @@ pt-BR:
     sort_asc: Crescente
     sort_desc: Decrescente
     new: Novo
+    open: Acessar
     show: Ver
     edit: Editar
     destroy: Excluir
+    save: Salvar
+    create: Criar
     confirm_destroy: Excluir este registro?
     cancel: Cancelar
     empty: Os registros vão aparecer aqui.
@@ -221,18 +224,6 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
-    new:
-      title: Novo projeto
-      name: Nome
-      name_placeholder: Digite o nome do projeto
-      submit: Criar projeto
-      cancel: Cancelar
-    edit:
-      title: Editar projeto
-      name: Nome
-      name_placeholder: Digite o nome do projeto
-      submit: Salvar
-      cancel: Cancelar
   tenant_project_homes:
     show:
       empty: Este projeto vai tomar forma aqui.

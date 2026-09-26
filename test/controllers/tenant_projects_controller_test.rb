@@ -30,11 +30,15 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Projects · conectar"
     assert_select "turbo-frame#tenant-projects[data-turbo-action=advance]"
     assert_select "header input[name=q]"
-    assert_select "a[href=?]", new_tenant_project_path, text: /New/
+    assert_select "button[data-action=?]", "dialog#openCreate", text: /New/
     assert_select "td", text: "Acme"
     assert_select "td", text: project.identifier
     assert_select "thead th.font-medium", text: "Name"
-    assert_select "a[aria-label=?][href=?]", "View", tenant_project_show_path(id: project.id)
+    assert_select "a[aria-label=?][href=?]", "Open", tenant_project_show_path(id: project.id)
+    assert_select "a[aria-label=?][href=?]", "Edit", edit_tenant_project_path(id: project.id)
+    assert_select "button[aria-label=?]", "Delete"
+    assert_select "tr[data-controller=listing-row][data-listing-row-url-value=?]", tenant_project_show_path(id: project.id)
+
     assert_select "aside a[href=?][aria-current=page]", tenant_projects_path, text: /Projects/
     assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
     assert_select "aside option[selected]", false
@@ -42,7 +46,8 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section.card.bg-base-200"
     assert_select "header label.input.bg-base-200.text-base-content"
     assert_select "main.flex.min-h-0.flex-1.flex-col"
-    assert_select "a[aria-label=?][class*='border-base-content/20']", "View"
+    assert_select "template[data-dialog-target=createTemplate]"
+    assert_select "turbo-frame#tenant-projects-form"
   end
 
   test "filters the directory by search" do
@@ -64,17 +69,21 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "footer p", text: "0 results found"
   end
 
-  test "creates a named project and opens it" do
+  test "creates a named project from the modal" do
     sign_in_tenant
 
-    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "Shop" } }
+    post tenant_projects_url(host: tenant_host),
+      params: { organizations_project: { name: "Shop" }, formable_surface: "modal" },
+      as: :turbo_stream
 
     project = Tenancy::Record.with_tenant("acme") { Organizations::Project.find_by!(name: "Shop") }
     assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
-    assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+    assert_response :success
+    assert_match(/turbo-stream/, response.media_type)
+    assert_match(/tenant-projects/, response.body)
   end
 
-  test "shows an empty project record at the numeric id" do
+  test "shows a project record at the numeric id" do
     sign_in_tenant
     project = seeded_project
 
@@ -82,13 +91,45 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Project #{project.id} · conectar"
-    assert_select "main h2", text: "Project"
-    assert_select "main dt", text: "Name"
-    assert_select "main dd", text: "Acme"
-    assert_select "main dd", text: project.identifier
+    assert_select "main h2", text: "Project #{project.id}"
+    assert_select "main span.label", text: "Name"
+    assert_select "main div.input", text: "Acme"
+    assert_select "main div.input", text: project.identifier
     assert_select ".breadcrumbs a", text: "Projects"
     assert_select ".breadcrumbs span", text: "Project #{project.id}"
+    assert_select "a[href=?]", edit_tenant_project_path(id: project.id), text: "Edit"
+    assert_select "button", text: "Delete"
+
     assert_select "aside a[href=?][aria-current=page]", tenant_projects_path, text: /Projects/
+  end
+
+  test "edits the project name on the page" do
+    sign_in_tenant
+    project = seeded_project
+
+    get edit_tenant_project_url(id: project.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "title", text: "Project #{project.id} · conectar"
+    assert_select "main h2", text: "Project #{project.id}"
+    assert_select ".breadcrumbs a", text: "Projects"
+    assert_select ".breadcrumbs a", text: "Project #{project.id}"
+    assert_select ".breadcrumbs span", text: "Edit"
+    assert_select "form[action=?]", tenant_project_show_path(id: project.id)
+    assert_select "input[name=?]", "organizations_project[name]"
+  end
+
+  test "loads the edit form in the listing modal frame" do
+    sign_in_tenant
+    project = seeded_project
+
+    get edit_tenant_project_url(id: project.id, host: tenant_host),
+      headers: { "Turbo-Frame" => "tenant-projects-form" }
+
+    assert_response :success
+    assert_select "turbo-frame#tenant-projects-form"
+    assert_select "input[name=?]", "organizations_project[name]"
+    assert_select "input[name=formable_surface][value=modal]"
   end
 
   test "updates the project name" do
@@ -98,6 +139,19 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     patch tenant_project_show_url(id: project.id, host: tenant_host), params: { organizations_project: { name: "Shop" } }
 
     assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_equal "Shop", project.reload.name }
+  end
+
+  test "updates the project name from the modal" do
+    sign_in_tenant
+    project = seeded_project
+
+    patch tenant_project_show_url(id: project.id, host: tenant_host),
+      params: { organizations_project: { name: "Shop" }, formable_surface: "modal" },
+      as: :turbo_stream
+
+    assert_response :success
+    assert_match(/turbo-stream/, response.media_type)
     Tenancy::Record.with_tenant("acme") { assert_equal "Shop", project.reload.name }
   end
 
@@ -151,6 +205,18 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Not allowed · conectar"
     assert_select "p", text: "You do not have access to this page."
     assert_select "aside a[href=?]", tenant_projects_path, count: 0
+
+    project_id = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.id }
+    get tenant_project_show_url(id: project_id, host: tenant_host)
+    assert_response :forbidden
+    get edit_tenant_project_url(id: project_id, host: tenant_host)
+    assert_response :forbidden
+    patch tenant_project_show_url(id: project_id, host: tenant_host), params: { organizations_project: { name: "Shop" } }
+    assert_response :forbidden
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "Shop" }, formable_surface: "modal" }
+    assert_response :forbidden
+    delete tenant_project_show_url(id: project_id, host: tenant_host)
+    assert_response :forbidden
   end
 
   private
