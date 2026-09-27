@@ -38,7 +38,8 @@ pt-BR:
     tenant_sidebar:
       home: Início
       projects: Projetos
-      access: Acesso
+      groups: Grupos
+      roles: Papéis
       account: Conta
   listings:
     search: Buscar
@@ -233,12 +234,6 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
-  tenant_access:
-    show:
-      title: Acesso
-      lede: Grupos e papéis deste ambiente.
-      groups: Grupos
-      roles: Papéis
   tenant_groups:
     index:
       title: Grupos

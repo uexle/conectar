@@ -29,11 +29,10 @@ class TenantGroupsController < TenantController
 
   def update
     @group = Organizations::Group.find(params[:id])
-    return render "forbidden", status: :forbidden if @group.protected_record? && group_params.key?(:identifier)
 
     ok = true
     ActiveRecord::Base.transaction do
-      if group_params.present? && !@group.protected_record?
+      if group_params.present?
         ok = @group.update(group_params)
       end
       if ok && params[:links_editor].present?

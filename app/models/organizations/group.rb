@@ -1,10 +1,9 @@
 class Organizations::Group < Tenancy::Record
   include Authorization::Graph
-  include Authorization::Shield
   include Formable::Presentable
   include Formable::Queryable
 
-  PROTECTED_IDENTIFIERS = %w[owners members].freeze
+  protect_identifiers "owners", "members"
   DEFAULT_IDENTIFIER = "members"
 
   shown_by :id, :identifier
@@ -20,7 +19,6 @@ class Organizations::Group < Tenancy::Record
            class_name: "Organizations::User"
 
   validates :identifier, presence: true, uniqueness: true
-  normalizes :identifier, with: ->(value) { value.to_s.strip }
 
   def self.default
     find_by!(identifier: DEFAULT_IDENTIFIER)
@@ -28,7 +26,7 @@ class Organizations::Group < Tenancy::Record
 
   def replace_members!(user_ids)
     ids = Array(user_ids).map(&:to_i).reject(&:zero?).uniq
-    if last_owner_removal?(ids)
+    if identifier == "owners" && ids.empty?
       errors.add(:base, :last_owner)
       return false
     end
@@ -47,7 +45,7 @@ class Organizations::Group < Tenancy::Record
       errors.add(:base, :invalid_role)
       return false
     end
-    if seed_owner_role_removal?(roles)
+    if identifier == "owners" && roles.exclude?(Organizations::Role.find_by(identifier: "owner"))
       errors.add(:base, :protected_link)
       return false
     end
@@ -61,17 +59,5 @@ class Organizations::Group < Tenancy::Record
       ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
     end
     true
-  end
-
-  private
-  def last_owner_removal?(user_ids)
-    identifier == "owners" && user_ids.empty?
-  end
-
-  def seed_owner_role_removal?(roles)
-    return false unless identifier == "owners"
-
-    owner = Organizations::Role.find_by(identifier: "owner")
-    owner && roles.exclude?(owner)
   end
 end

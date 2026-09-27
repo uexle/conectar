@@ -1,5 +1,4 @@
 <% breadcrumb(
-     { label: t("tenant_access.show.title"), path: tenant_access_path },
      { label: t("tenant_roles.index.title"), path: tenant_roles_path },
      { label: record_label(@role), path: tenant_role_path(id: @role.id) },
      { label: t("listings.edit") }
@@ -49,20 +48,20 @@
               <tr>
                 <th class="font-medium"><%= t("tenant_roles.project") %></th>
                 <th class="font-medium"><%= t("tenant_roles.resource") %></th>
-                <% @catalog.ui_actions.each do |action| %>
+                <% Authorization::Catalog.ui_actions.each do |action| %>
                   <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
                 <% end %>
                 <th class="font-medium"><%= t("tenant_roles.scope") %></th>
               </tr>
             </thead>
             <tbody>
-              <% @catalog.projects.each do |project| %>
-                <% @catalog.resources.each do |resource| %>
+              <% Authorization::Catalog.projects.each do |project| %>
+                <% Authorization::Catalog.resources.each do |resource| %>
                   <% cell = @matrix[[ project, resource ]] || { actions: [], scope: "own" } %>
                   <tr>
                     <td><%= project %></td>
                     <td><%= resource %></td>
-                    <% @catalog.ui_actions.each do |action| %>
+                    <% Authorization::Catalog.ui_actions.each do |action| %>
                       <td class="text-center">
                         <%= check_box_tag "permissions[#{project}][#{resource}][actions][]",
                               action,
@@ -74,7 +73,7 @@
                     <% end %>
                     <td>
                       <%= select_tag "permissions[#{project}][#{resource}][scope]",
-                            options_for_select(@catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
+                            options_for_select(Authorization::Catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
                             class: "select select-sm bg-base-100",
                             aria: { label: "#{project} #{resource} scope" } %>
                     </td>

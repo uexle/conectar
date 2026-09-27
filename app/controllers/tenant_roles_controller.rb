@@ -17,13 +17,11 @@ class TenantRolesController < TenantController
 
   def edit
     @role = Organizations::Role.find(params[:id])
-    @catalog = Authorization::Catalog.new
     @matrix = @role.permission_matrix
   end
 
   def update
     @role = Organizations::Role.find(params[:id])
-    @catalog = Authorization::Catalog.new
 
     ok = true
     ActiveRecord::Base.transaction do

@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Authorization::ShieldTest < ActiveSupport::TestCase
+class Tenancy::IdentifierTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
@@ -12,8 +12,15 @@ class Authorization::ShieldTest < ActiveSupport::TestCase
     Platform::Organization.delete_all
   end
 
-  test "seed groups and roles cannot be renamed or destroyed" do
+  test "normalizes identifiers and blocks protected names" do
     Tenancy::Record.with_tenant("acme") do
+      group = Organizations::Group.create!(identifier: "  design  ")
+      assert_equal "design", group.identifier
+
+      reserved = Organizations::Group.new(identifier: "owners")
+      assert_not reserved.valid?
+      assert reserved.errors.of_kind?(:identifier, :protected)
+
       owners = Organizations::Group.find_by!(identifier: "owners")
       assert owners.protected_record?
       owners.identifier = "admins"

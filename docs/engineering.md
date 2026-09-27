@@ -348,7 +348,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - Não cria banco novo. Grava no SQLite do tenant.
 - Criador que ainda não é tenant owner recebe `manage` em `*` **daquele** projeto (escopo `all`). Quem já está em `owners` já tem acesso total.
 - Listar e criar em `/projects`. Ver o registro em `/projects/{id}` (PK). O **identifier** é a raiz do produto (`/{identifier}/…`), não a ficha do projeto. Arquivar/excluir (quem tiver permissão), nunca o último.
-- O ambiente trata **um** projeto por vez. Páginas transversais não levam identifier: `/`, `/projects`, `/account`, `/access`, login e senha. O resto (modelagem, registros, e o que a sidebar do produto apontar) vive em `/{project_identifier}/…`.
+- O ambiente trata **um** projeto por vez. Páginas transversais não levam identifier: `/`, `/projects`, `/groups`, `/roles`, `/account`, login e senha. O resto (modelagem, registros, e o que a sidebar do produto apontar) vive em `/{project_identifier}/…`.
 - Quem pode ver/selecionar um projeto é o **Checker** (`permitted_project_identifiers`). O seletor e `Project.visible_to` só listam esses. Pedido a `/{identifier}/…` sem permissão naquele projeto → 403; modelo inexistente para quem tem acesso → 404.
 - Contexto atual (rótulo do seletor em página transversal): cookie host-only `project_identifier` (mesmo critério do `session_token`). Pedido a `/{identifier}/…` atualiza o cookie. Ausente ou inválido → o primeiro projeto permitido (id).
 - Seletor na sidebar (casca compartilhada, no v1 só o tenant preenche): entre lockup e busca, a mesma caixa da busca. daisyUI `select` nativo (como idioma/aparência). Rótulo = nome do projeto atual. A lista mostra os visíveis; escolher um navega para `/{identifier}` (contexto do produto) e grava o cookie. Portal e admin omitem o slot. Trilho colapsado: o mesmo select, estreito.
@@ -442,7 +442,8 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar, teto do plano) |
-| `/access` | usuários, convites, grupos, papéis **do tenant** |
+| `/groups` | grupos do tenant (RBAC) |
+| `/roles` | papéis e permissões do tenant (RBAC) |
 | `/{identifier}` | home do projeto atual (conteúdo depois) |
 | `/{identifier}/models` | modelagem |
 | `/{identifier}/{model}` | lista de registros |

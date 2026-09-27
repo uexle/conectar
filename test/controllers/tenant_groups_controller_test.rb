@@ -14,21 +14,16 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     Platform::Organization.delete_all
   end
 
-  test "lists groups for an owner and hides access from a member" do
+  test "lists groups for an owner and hides them from a member" do
     sign_in_tenant
-
-    get tenant_access_url(host: tenant_host)
-    assert_response :success
-    assert_select "title", text: "Access · conectar"
-    assert_select "a[href=?]", tenant_groups_path, text: /Groups/
-    assert_select "aside a[href=?][aria-current=page]", tenant_access_path, text: /Access/
 
     get tenant_groups_url(host: tenant_host)
     assert_response :success
     assert_select "title", text: "Groups · conectar"
     assert_select "td", text: "owners"
     assert_select "td", text: "members"
-    assert_select "aside a[href=?][aria-current=page]", tenant_access_path, text: /Access/
+    assert_select "aside a[href=?][aria-current=page]", tenant_groups_path, text: /Groups/
+    assert_select "aside a[href=?]", tenant_roles_path, text: /Roles/
 
     delete tenant_logout_url(host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
@@ -37,7 +32,8 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
 
     get tenant_root_url(host: tenant_host)
-    assert_select "aside a[href=?]", tenant_access_path, count: 0
+    assert_select "aside a[href=?]", tenant_groups_path, count: 0
+    assert_select "aside a[href=?]", tenant_roles_path, count: 0
 
     get tenant_groups_url(host: tenant_host)
     assert_response :forbidden
@@ -52,6 +48,11 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
 
     group = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "design") }
     assert_response :success
+
+    post tenant_groups_url(host: tenant_host),
+      params: { organizations_group: { identifier: "owners" }, formable_surface: "modal" },
+      as: :turbo_stream
+    assert_response :unprocessable_entity
 
     owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Group.count } } do

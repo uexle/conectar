@@ -39,7 +39,8 @@ en:
     tenant_sidebar:
       home: Home
       projects: Projects
-      access: Access
+      groups: Groups
+      roles: Roles
       account: Account
   listings:
     search: Search
@@ -234,12 +235,6 @@ en:
     index:
       title: Projects
       empty: Projects will appear here.
-  tenant_access:
-    show:
-      title: Access
-      lede: Groups and roles for this environment.
-      groups: Groups
-      roles: Roles
   tenant_groups:
     index:
       title: Groups

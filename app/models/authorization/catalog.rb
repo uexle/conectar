@@ -4,6 +4,7 @@
 # changing the role permissions view — it already iterates this catalog.
 class Authorization::Catalog
   FIXED_RESOURCES = %w[ * schema projects access api ].freeze
+  UI_ACTIONS = %w[ read create update delete ].freeze
 
   def self.resources
     FIXED_RESOURCES
@@ -14,21 +15,14 @@ class Authorization::Catalog
     [ "*" ] + Organizations::Project.order(:identifier).pluck(:identifier)
   end
 
-  def self.actions
-    Authorization::Checker::ACTIONS.keys
-  end
+  def self.actions = Authorization::Checker::ACTIONS.keys
+  def self.scopes = Organizations::Permission::SCOPES
+  def self.ui_actions = UI_ACTIONS
 
-  def self.scopes
-    Organizations::Permission::SCOPES
+  def self.valid_tuple?(tuple)
+    resources.include?(tuple[:resource]) &&
+      projects.include?(tuple[:project]) &&
+      actions.include?(tuple[:action]) &&
+      scopes.include?(tuple[:scope])
   end
-
-  def self.ui_actions
-    %w[ read create update delete ]
-  end
-
-  def projects = self.class.projects
-  def resources = self.class.resources
-  def actions = self.class.actions
-  def scopes = self.class.scopes
-  def ui_actions = self.class.ui_actions
 end

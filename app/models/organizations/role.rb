@@ -1,9 +1,8 @@
 class Organizations::Role < Tenancy::Record
-  include Authorization::Shield
   include Formable::Presentable
   include Formable::Queryable
 
-  PROTECTED_IDENTIFIERS = %w[owner member].freeze
+  protect_identifiers "owner", "member"
 
   shown_by :id, :identifier
   edited_by :identifier
@@ -19,7 +18,6 @@ class Organizations::Role < Tenancy::Record
   has_many :permissions, dependent: :destroy, inverse_of: :role
 
   validates :identifier, presence: true, uniqueness: true
-  normalizes :identifier, with: ->(value) { value.to_s.strip }
 
   def covered_by?(actor)
     permissions.all? do |permission|
@@ -68,19 +66,7 @@ class Organizations::Role < Tenancy::Record
 
   def permissions_grantable?(tuples, actor)
     tuples.each do |tuple|
-      unless Authorization::Catalog.resources.include?(tuple[:resource])
-        errors.add(:base, :invalid_permission)
-        return false
-      end
-      unless Authorization::Catalog.projects.include?(tuple[:project])
-        errors.add(:base, :invalid_permission)
-        return false
-      end
-      unless Authorization::Catalog.actions.include?(tuple[:action])
-        errors.add(:base, :invalid_permission)
-        return false
-      end
-      unless Authorization::Catalog.scopes.include?(tuple[:scope])
+      unless Authorization::Catalog.valid_tuple?(tuple)
         errors.add(:base, :invalid_permission)
         return false
       end
