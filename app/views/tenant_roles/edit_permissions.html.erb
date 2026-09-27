@@ -1,12 +1,11 @@
 <% breadcrumb(
      { label: t("tenant_roles.index.title"), path: tenant_roles_path },
      { label: record_label(@role), path: tenant_role_path(id: @role.id) },
-     { label: t("listings.edit") }
+     { label: t("tenant_roles.permissions") }
    ) %>
 <% content_for :title, "#{record_label(@role)} · conectar" %>
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
-  <%= form_with url: tenant_role_path(id: @role.id), method: :patch, class: "flex flex-col gap-4" do %>
-    <%= hidden_field_tag :permissions_editor, "1" %>
+  <%= form_with url: permissions_tenant_role_path(id: @role.id), method: :patch, class: "flex flex-col gap-4" do %>
     <% if @role.errors.any? %>
       <ul class="flex flex-col gap-1 text-error">
         <% @role.errors.full_messages.each do |message| %>
@@ -15,32 +14,21 @@
       </ul>
     <% end %>
 
-    <section class="card card-border bg-base-200 border-base-content/20">
-      <div class="card-body gap-4">
-        <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
-          <h2 class="text-xl font-normal"><%= record_label(@role) %></h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <%= submit_tag t("listings.save"), class: formable_action_class_primary %>
-            <%= link_to t("listings.cancel"), tenant_role_path(id: @role.id), class: "btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
-          </div>
-        </div>
-
-        <label class="flex flex-col gap-1">
-          <span class="label"><%= t("listings.catalogs.organizations/role.columns.name") %></span>
-          <%= text_field_tag "organizations_role[name]", @role.name, required: true, class: "input w-full bg-base-100" %>
-        </label>
-        <div class="flex flex-col gap-1">
-          <span class="label"><%= t("listings.catalogs.organizations/role.columns.identifier") %></span>
-          <div class="input w-full bg-base-100"><%= @role.identifier %></div>
-        </div>
+    <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h1>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= submit_tag t("listings.save"), class: formable_action_class_primary %>
+        <%= link_to t("listings.cancel"), tenant_role_path(id: @role.id), class: "btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
       </div>
-    </section>
+    </div>
 
-    <% Authorization::Catalog.project_sections.each do |section| %>
+    <% Authorization::Catalog.sections.each do |section| %>
       <section class="card card-border bg-base-200 border-base-content/20">
         <div class="card-body gap-4">
           <h2 class="text-xl font-normal"><%= section.fetch(:label) %></h2>
-          <p class="text-sm text-base-content/70"><%= t("tenant_roles.section_hint") %></p>
+          <p class="text-sm text-base-content/70">
+            <%= section.fetch(:kind) == :tenant ? t("tenant_roles.general_hint") : t("tenant_roles.project_hint") %>
+          </p>
           <div class="overflow-x-auto">
             <table class="table">
               <thead>
@@ -53,7 +41,7 @@
                 </tr>
               </thead>
               <tbody>
-                <% Authorization::Catalog.resources.each do |resource| %>
+                <% section.fetch(:resources).each do |resource| %>
                   <% cell = @matrix[[ section.fetch(:id), resource ]] || { actions: [], scope: "own" } %>
                   <tr>
                     <td><%= resource %></td>

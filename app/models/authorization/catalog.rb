@@ -1,28 +1,53 @@
 # Tenant permission dimensions for the role editor and Permission validation.
 #
-# After published models exist, append their identifiers in +resources+ without
-# changing the role permissions view — it already iterates this catalog.
+# Tenant-wide resources live only under project "*". Product resources live under
+# a project id (or "*" for all projects). After modeling ships, append published
+# model identifiers in +project_resources+ — the role editor already iterates
+# +sections+.
 class Authorization::Catalog
-  FIXED_RESOURCES = %w[ * schema projects access api ].freeze
+  TENANT_RESOURCES = %w[ * groups roles projects api ].freeze
+  PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
 
   def self.resources
-    FIXED_RESOURCES
+    (TENANT_RESOURCES + PROJECT_RESOURCES).uniq
     # + published_model_identifiers
   end
 
   def self.projects
-    [ "*" ] + Organizations::Project.order(:name).pluck(:identifier)
+    [ "*" ] + project_identifiers
   end
 
-  def self.project_sections
+  def self.project_identifiers
+    Organizations::Project.order(:name).pluck(:identifier)
+  end
+
+  def self.tenant_resources = TENANT_RESOURCES
+
+  # Resources editable for a given project section. Hook models here later.
+  def self.project_resources(_project_id = nil)
+    PROJECT_RESOURCES
+    # + published_model_identifiers_for(_project_id)
+  end
+
+  def self.sections
     names = Organizations::Project.order(:name).pluck(:identifier, :name).to_h
-    projects.map do |id|
+    [
       {
-        id:,
-        label: id == "*" ? I18n.t("tenant_roles.general") : names.fetch(id, id)
-      }
-    end
+        id: "*",
+        label: I18n.t("tenant_roles.general"),
+        kind: :tenant,
+        resources: tenant_resources
+      },
+      *project_identifiers.map do |id|
+        {
+          id:,
+          label: names.fetch(id, id),
+          kind: :project,
+          resources: project_resources(id)
+        }
+      end
+    ]
   end
 
   def self.actions = Authorization::Checker::ACTIONS.keys
@@ -30,9 +55,23 @@ class Authorization::Catalog
   def self.ui_actions = UI_ACTIONS
 
   def self.valid_tuple?(tuple)
-    resources.include?(tuple[:resource]) &&
-      projects.include?(tuple[:project]) &&
-      actions.include?(tuple[:action]) &&
-      scopes.include?(tuple[:scope])
+    project = tuple[:project].to_s
+    resource = tuple[:resource].to_s
+
+    return false unless actions.include?(tuple[:action].to_s)
+    return false unless scopes.include?(tuple[:scope].to_s)
+    return false unless projects.include?(project)
+
+    case resource
+    when "groups", "roles", "projects", "api"
+      project == "*"
+    when "*"
+      true
+    when "schema"
+      true
+    else
+      # Published model identifiers (future): must belong to a known project key.
+      resources.include?(resource)
+    end
   end
 end

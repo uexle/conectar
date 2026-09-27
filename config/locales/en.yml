@@ -249,8 +249,9 @@ en:
       empty: Roles will appear here.
     permissions: Permissions
     permissions_empty: This role has no permissions yet.
-    general: All projects
-    section_hint: Choose which actions this role may perform on each resource.
+    general: General
+    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    project_hint: Product access for this project — schema and published models. Use * for every resource here.
     project: Project
     resource: Resource
     actions_label: Actions

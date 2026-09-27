@@ -3,6 +3,12 @@
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
   <%= render "formable/record", formable: @formable %>
 
+  <% if current_tenant_user.allow?(:roles, :update, scope: :own) %>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to t("tenant_roles.permissions"), permissions_tenant_role_path(id: @formable.record.id), class: formable_action_class %>
+    </div>
+  <% end %>
+
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body gap-4">
       <h2 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h2>

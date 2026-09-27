@@ -59,7 +59,7 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Registro | Linha da tabela de um modelo publicado. |
 | Modelo com dono | Flag no modelo: cada registro ganha `Organizations::User` dono na criação. Sem permissão de escopo `all`, a pessoa só vê/lista/relaciona os **seus**. |
 | Publicar | Materializa/atualiza a tabela e passa a expor UI e API. Só mudanças não destrutivas no v1. |
-| Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `access`, `api`. |
+| Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `groups`, `roles`, `api`. |
 | Grupo `owners` / papel `owner` | Seed do tenant: acesso total naquele ambiente (`manage` em `*` em todos os projetos, escopo `all`). O comprador entra nesse grupo. |
 | Grupo `members` | Seed do tenant: papel mínimo para entrar e usar o tenant depois de convite/criação. |
 | Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome e `password_digest` do `Platform::User` para um `Organizations::User` novo. Depois as senhas **divergem**. |
@@ -284,7 +284,7 @@ Recursos **não** são do núcleo. Cada persistência valida o que pode gravar n
 
 | | Portal (`Platform::Permission`) | Org (`Organizations::Permission`, CP4) |
 | --- | --- | --- |
-| O que é um recurso | conjunto **fechado** (`admin`, `organizations`, `platform_users`, `billing`) | `*`, `schema`, `projects`, `access`, `api` **e** identifier de modelo publicado |
+| O que é um recurso | conjunto **fechado** (`admin`, `organizations`, `platform_users`, `billing`) | `*`, `schema`, `projects`, `groups`, `roles`, `api` **e** identifier de modelo publicado |
 | Onde mora | constante no model que valida (`RESOURCES`) | dado do Schema, não constante |
 
 Constante no portal porque o plano de controle não ganha recurso novo quando alguém publica um modelo. Na org isso acontece o tempo todo: a lista muda por projeto. Authorization reutilizado **não** pode ter essa lista.
@@ -304,11 +304,11 @@ Seeds: `users`/`admins` (portal) e `owners`/`members` (tenant, CP4).
 | | `Platform` | `Organizations` |
 | --- | --- | --- |
 | User | `Platform::User` | `Organizations::User` |
-| Recurso | `admin`, `organizations`, `platform_users`, `billing`, … | `*`, `schema`, `projects`, `access`, `api`, identifier de modelo |
+| Recurso | `admin`, `organizations`, `platform_users`, `billing`, … | `*`, `schema`, `projects`, `groups`, `roles`, `api`, identifier de modelo |
 | Recorte | — | `project` (`*` ou identifier), `scope` (`own` \| `all`) |
 | v1 | Seed. Staff = grupo `admins` (restrito). Sem UI de papéis | Seed + UI no checkpoint de RBAC |
 
-Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `access` / `schema` = o addon correspondente.
+Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `groups` / `roles` / `schema` = o addon correspondente.
 
 Diagrama: [diagrams/acesso.md](./diagrams/acesso.md).
 
@@ -328,7 +328,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Login/logout e reset de senha **deste host**, contra Organizations::User.
 - Quem já tem tenant entra **direto** nesta URL.
-- Usuários: convite (e-mail; o colega define a senha) **ou** criação (quem tem `access` informa a senha). O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
+- Usuários: convite (e-mail; o colega define a senha) **ou** criação (quem tem `groups`/`roles` conforme a tela) informa a senha. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
 - Home do tenant (`/`): home de fato (conteúdo depois). Não lista projetos.
 - Projetos: página própria (`/projects`), item da sidebar **abaixo de Home**.
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
@@ -390,8 +390,11 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 
 - Grupo `owners` / papel `owner`: `manage` em `*` em **todo** o tenant, escopo `all`, inclui `api`.
 - Grupo `members`: papel mínimo (autenticar-se; sem modelos).
-- Owner (ou quem tem `access`) cria grupos e papéis. Permissões só allow.
+- Owner (ou quem tem `groups` / `roles`) cria grupos e papéis. Permissões só allow.
 - Grupos e papéis têm **nome** (rótulo) e **identifier** opaco (`Tenancy::Identifier`, como em Project). Seeds usam identifiers fixos protegidos (`owners`/`members`, `owner`/`member`).
+- Recursos **transversais** (`groups`, `roles`, `projects`, `api`) só com `project: "*"` — não se amarram a um projeto. `api` é o gate JWT/Basic; o que a API pode fazer nos models segue as mesmas linhas de recurso da UI (`schema` / modelo / `*`).
+- Escopo `own` em `groups`: só grupos em que o usuário é membro. Em `roles`: só papéis ligados a esses grupos. `all`: qualquer registro. Quem edita membros/papéis de um grupo precisa cobrir (`covered_by?`) todos os papéis daquele grupo — impede auto-escalada entrando num grupo mais poderoso.
+- Recursos de **produto** (`schema`, identifiers publicados) vivem por projeto (ou `project: "*"` para todos). A matriz na UI separa Geral vs um card por projeto.
 - UI e API usam o mesmo `Authorization::Checker` (catálogo do Access).
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.

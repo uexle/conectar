@@ -21,6 +21,18 @@ class Organizations::Role < Tenancy::Record
   normalizes :name, with: ->(value) { value.to_s.strip }
   validates :name, presence: true
 
+  def self.visible_to(user, action:)
+    return none unless user.allow?(:roles, action, scope: :own)
+
+    if user.allow?(:roles, action, scope: :all)
+      all
+    else
+      joins(group_roles: { group: :memberships })
+        .where(memberships: { organizations_user_id: user.id })
+        .distinct
+    end
+  end
+
   def covered_by?(actor)
     permissions.all? do |permission|
       actor.allow?(
@@ -58,8 +70,8 @@ class Organizations::Role < Tenancy::Record
 
   def active_permission_sections
     matrix = permission_matrix
-    Authorization::Catalog.project_sections.filter_map do |section|
-      rows = Authorization::Catalog.resources.filter_map do |resource|
+    Authorization::Catalog.sections.filter_map do |section|
+      rows = section.fetch(:resources).filter_map do |resource|
         cell = matrix[[ section.fetch(:id), resource ]]
         next unless cell && cell[:actions].any?
 

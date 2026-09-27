@@ -248,8 +248,9 @@ pt-BR:
       empty: Os papéis vão aparecer aqui.
     permissions: Permissões
     permissions_empty: Este papel ainda não tem permissões.
-    general: Todos os projetos
-    section_hint: Escolha quais ações este papel pode executar em cada recurso.
+    general: Geral
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos e gate da API. Use * para tudo no ambiente.
+    project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
     project: Projeto
     resource: Recurso
     actions_label: Ações
