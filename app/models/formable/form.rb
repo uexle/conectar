@@ -19,7 +19,10 @@ class Formable::Form
   def page? = surface == :page
 
   def field_names
-    new? ? record.class.created_with_attribute_names : record.class.show_attribute_names
+    return record.class.created_with_attribute_names if new?
+    return record.class.show_attribute_names if show?
+
+    (record.class.show_attribute_names + record.class.editable_attribute_names).uniq
   end
 
   def editable?(attribute)

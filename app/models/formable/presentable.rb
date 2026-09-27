@@ -13,11 +13,8 @@ module Formable::Presentable
     end
 
     def edited_by(*attributes)
-      names = attributes.flatten.map(&:to_s)
-      missing = names - show_attribute_names
-      raise ArgumentError, "#{name} edited_by includes #{missing.join(", ")} not in shown_by" if missing.any?
-
-      self.editable_attributes = names
+      # May include attributes absent from shown_by (e.g. password on edit only).
+      self.editable_attributes = attributes.flatten.map(&:to_s)
     end
 
     def created_with(*attributes)

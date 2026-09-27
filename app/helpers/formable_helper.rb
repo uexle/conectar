@@ -29,6 +29,16 @@ module FormableHelper
   end
 
   def formable_input(form, attribute)
+    name = attribute.to_s
+    if name == "password" || name == "password_confirmation"
+      return form.password_field attribute,
+        required: form.object.new_record?,
+        autocomplete: "new-password",
+        maxlength: 72,
+        class: "input w-full bg-base-100",
+        aria: { label: formable_label(form.object, attribute) }
+    end
+
     form.text_field attribute,
       required: true,
       class: "input w-full bg-base-100",
