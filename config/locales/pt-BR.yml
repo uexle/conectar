@@ -38,6 +38,8 @@ pt-BR:
     tenant_sidebar:
       home: Início
       projects: Projetos
+      groups: Grupos
+      roles: Papéis
       account: Conta
   listings:
     search: Buscar
@@ -86,6 +88,16 @@ pt-BR:
         plan:
           free: Gratuito
       organizations/project:
+        columns:
+          id: ID
+          name: Nome
+          identifier: Identifier
+      organizations/group:
+        columns:
+          id: ID
+          name: Nome
+          identifier: Identifier
+      organizations/role:
         columns:
           id: ID
           name: Nome
@@ -224,6 +236,33 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
+  tenant_groups:
+    index:
+      title: Grupos
+      empty: Os grupos vão aparecer aqui.
+    members: Membros
+    roles: Papéis
+  tenant_roles:
+    index:
+      title: Papéis
+      empty: Os papéis vão aparecer aqui.
+    permissions: Permissões
+    permissions_empty: Este papel ainda não tem permissões.
+    general: Geral
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos e gate da API. Use * para tudo no ambiente.
+    project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
+    project: Projeto
+    resource: Recurso
+    actions_label: Ações
+    scope: Escopo
+    actions:
+      read: Ler
+      create: Criar
+      update: Atualizar
+      delete: Excluir
+    scopes:
+      own: Próprios
+      all: Todos
   tenant_project_homes:
     show:
       empty: Este projeto vai tomar forma aqui.
@@ -277,6 +316,8 @@ pt-BR:
   activerecord:
     models:
       organizations/project: Projeto
+      organizations/group: Grupo
+      organizations/role: Papel
       platform/organization: Organização
     attributes:
       platform/user:
@@ -292,6 +333,12 @@ pt-BR:
         name: Nome de exibição
         slug: Slug
       organizations/project:
+        name: Nome
+      organizations/group:
+        identifier: Identifier
+        name: Nome
+      organizations/role:
+        identifier: Identifier
         name: Nome
     errors:
       models:
@@ -319,6 +366,24 @@ pt-BR:
           attributes:
             base:
               last: O último projeto permanece.
+        organizations/group:
+          last_owner: Mantenha pelo menos um owner.
+          protected_link: Este vínculo permanece.
+          escalation: Esse papel está acima do seu acesso.
+          invalid_role: é inválido
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
+        organizations/role:
+          escalation: Essa permissão está acima do seu acesso.
+          invalid_permission: é inválida
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
   errors:
     messages:
       blank: não pode ficar em branco

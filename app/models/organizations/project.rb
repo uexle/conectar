@@ -2,12 +2,12 @@ class Organizations::Project < Tenancy::Record
   include Formable::Presentable
   include Formable::Queryable
 
+  has_identifier
+
   shown_by :id, :name, :identifier
   edited_by :name
   created_with :name
 
-  IDENTIFIER_LENGTH = 12
-  IDENTIFIER_FORMAT = /\A[a-z0-9]{#{IDENTIFIER_LENGTH}}\z/
   PLAN_LIMIT = 5
 
   listed_by columns: %w[id name identifier],
@@ -15,14 +15,9 @@ class Organizations::Project < Tenancy::Record
             sorts: %w[id name identifier],
             default_sort: "id"
 
-  before_validation :assign_identifier, on: :create
-
-  attr_readonly :identifier
-
   normalizes :name, with: ->(name) { name.to_s.strip }
 
   validates :name, presence: true
-  validates :identifier, uniqueness: true, format: { with: IDENTIFIER_FORMAT }, allow_blank: true
   validate :within_plan_limit, on: :create
 
   def self.visible_to(user, resource: nil, action: nil)
@@ -58,27 +53,14 @@ class Organizations::Project < Tenancy::Record
   def grant_manage_to(user)
     return if user.allow?(:projects, :manage, project: identifier)
 
-    role = Organizations::Role.create!(identifier: "project-#{identifier}")
+    role = Organizations::Role.create!(name: name)
     role.permissions.create!(project: identifier, resource: "*", action: "manage", scope: "all")
-    group = Organizations::Group.create!(identifier: "project-#{identifier}")
+    group = Organizations::Group.create!(name: name)
     group.group_roles.create!(role:)
     user.memberships.create!(group:)
   end
 
   private
-  def assign_identifier
-    return if identifier.present?
-
-    self.identifier = generate_identifier
-  end
-
-  def generate_identifier
-    loop do
-      token = SecureRandom.base36(IDENTIFIER_LENGTH)
-      break token unless self.class.exists?(identifier: token)
-    end
-  end
-
   def within_plan_limit
     errors.add(:base, :plan_limit) if self.class.count >= PLAN_LIMIT
   end

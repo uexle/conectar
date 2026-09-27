@@ -39,6 +39,8 @@ en:
     tenant_sidebar:
       home: Home
       projects: Projects
+      groups: Groups
+      roles: Roles
       account: Account
   listings:
     search: Search
@@ -87,6 +89,16 @@ en:
         plan:
           free: Free
       organizations/project:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      organizations/group:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      organizations/role:
         columns:
           id: ID
           name: Name
@@ -225,6 +237,33 @@ en:
     index:
       title: Projects
       empty: Projects will appear here.
+  tenant_groups:
+    index:
+      title: Groups
+      empty: Groups will appear here.
+    members: Members
+    roles: Roles
+  tenant_roles:
+    index:
+      title: Roles
+      empty: Roles will appear here.
+    permissions: Permissions
+    permissions_empty: This role has no permissions yet.
+    general: General
+    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    project_hint: Product access for this project — schema and published models. Use * for every resource here.
+    project: Project
+    resource: Resource
+    actions_label: Actions
+    scope: Scope
+    actions:
+      read: Read
+      create: Create
+      update: Update
+      delete: Delete
+    scopes:
+      own: Own
+      all: All
   tenant_project_homes:
     show:
       empty: This project will take shape here.
@@ -278,6 +317,8 @@ en:
   activerecord:
     models:
       organizations/project: Project
+      organizations/group: Group
+      organizations/role: Role
       platform/organization: Organization
     attributes:
       platform/user:
@@ -293,6 +334,12 @@ en:
         name: Display name
         slug: Slug
       organizations/project:
+        name: Name
+      organizations/group:
+        identifier: Identifier
+        name: Name
+      organizations/role:
+        identifier: Identifier
         name: Name
     errors:
       models:
@@ -314,3 +361,21 @@ en:
           attributes:
             base:
               last: The last project stays.
+        organizations/group:
+          last_owner: Keep at least one owner.
+          protected_link: This link stays.
+          escalation: That role is above your access.
+          invalid_role: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
+        organizations/role:
+          escalation: That permission is above your access.
+          invalid_permission: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.

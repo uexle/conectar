@@ -1,0 +1,73 @@
+<% breadcrumb(
+     { label: t("tenant_roles.index.title"), path: tenant_roles_path },
+     { label: record_label(@role), path: tenant_role_path(id: @role.id) },
+     { label: t("tenant_roles.permissions") }
+   ) %>
+<% content_for :title, "#{record_label(@role)} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= form_with url: permissions_tenant_role_path(id: @role.id), method: :patch, class: "flex flex-col gap-4" do %>
+    <% if @role.errors.any? %>
+      <ul class="flex flex-col gap-1 text-error">
+        <% @role.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h1>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= submit_tag t("listings.save"), class: formable_action_class_primary %>
+        <%= link_to t("listings.cancel"), tenant_role_path(id: @role.id), class: "btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
+      </div>
+    </div>
+
+    <% Authorization::Catalog.sections.each do |section| %>
+      <section class="card card-border bg-base-200 border-base-content/20">
+        <div class="card-body gap-4">
+          <h2 class="text-xl font-normal"><%= section.fetch(:label) %></h2>
+          <p class="text-sm text-base-content/70">
+            <%= section.fetch(:kind) == :tenant ? t("tenant_roles.general_hint") : t("tenant_roles.project_hint") %>
+          </p>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="font-medium"><%= t("tenant_roles.resource") %></th>
+                  <% Authorization::Catalog.ui_actions.each do |action| %>
+                    <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
+                  <% end %>
+                  <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% section.fetch(:resources).each do |resource| %>
+                  <% cell = @matrix[[ section.fetch(:id), resource ]] || { actions: [], scope: "own" } %>
+                  <tr>
+                    <td><%= resource %></td>
+                    <% Authorization::Catalog.ui_actions.each do |action| %>
+                      <td class="text-center">
+                        <%= check_box_tag "permissions[#{section.fetch(:id)}][#{resource}][actions][]",
+                              action,
+                              cell[:actions].include?(action),
+                              id: "perm_#{section.fetch(:id)}_#{resource}_#{action}",
+                              class: "checkbox",
+                              aria: { label: "#{section.fetch(:label)} #{resource} #{action}" } %>
+                      </td>
+                    <% end %>
+                    <td>
+                      <%= select_tag "permissions[#{section.fetch(:id)}][#{resource}][scope]",
+                            options_for_select(Authorization::Catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
+                            class: "select select-sm bg-base-100",
+                            aria: { label: "#{section.fetch(:label)} #{resource} scope" } %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    <% end %>
+  <% end %>
+</main>

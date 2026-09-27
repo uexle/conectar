@@ -1,0 +1,77 @@
+# Tenant permission dimensions for the role editor and Permission validation.
+#
+# Tenant-wide resources live only under project "*". Product resources live under
+# a project id (or "*" for all projects). After modeling ships, append published
+# model identifiers in +project_resources+ — the role editor already iterates
+# +sections+.
+class Authorization::Catalog
+  TENANT_RESOURCES = %w[ * groups roles projects api ].freeze
+  PROJECT_RESOURCES = %w[ * schema ].freeze
+  UI_ACTIONS = %w[ read create update delete ].freeze
+
+  def self.resources
+    (TENANT_RESOURCES + PROJECT_RESOURCES).uniq
+    # + published_model_identifiers
+  end
+
+  def self.projects
+    [ "*" ] + project_identifiers
+  end
+
+  def self.project_identifiers
+    Organizations::Project.order(:name).pluck(:identifier)
+  end
+
+  def self.tenant_resources = TENANT_RESOURCES
+
+  # Resources editable for a given project section. Hook models here later.
+  def self.project_resources(_project_id = nil)
+    PROJECT_RESOURCES
+    # + published_model_identifiers_for(_project_id)
+  end
+
+  def self.sections
+    names = Organizations::Project.order(:name).pluck(:identifier, :name).to_h
+    [
+      {
+        id: "*",
+        label: I18n.t("tenant_roles.general"),
+        kind: :tenant,
+        resources: tenant_resources
+      },
+      *project_identifiers.map do |id|
+        {
+          id:,
+          label: names.fetch(id, id),
+          kind: :project,
+          resources: project_resources(id)
+        }
+      end
+    ]
+  end
+
+  def self.actions = Authorization::Checker::ACTIONS.keys
+  def self.scopes = Organizations::Permission::SCOPES
+  def self.ui_actions = UI_ACTIONS
+
+  def self.valid_tuple?(tuple)
+    project = tuple[:project].to_s
+    resource = tuple[:resource].to_s
+
+    return false unless actions.include?(tuple[:action].to_s)
+    return false unless scopes.include?(tuple[:scope].to_s)
+    return false unless projects.include?(project)
+
+    case resource
+    when "groups", "roles", "projects", "api"
+      project == "*"
+    when "*"
+      true
+    when "schema"
+      true
+    else
+      # Published model identifiers (future): must belong to a known project key.
+      resources.include?(resource)
+    end
+  end
+end

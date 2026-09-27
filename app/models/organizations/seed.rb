@@ -12,10 +12,10 @@ class Organizations::Seed
   end
 
   def call
-    owners = Organizations::Group.find_or_create_by!(identifier: "owners")
-    members = Organizations::Group.find_or_create_by!(identifier: "members")
-    owner_role = Organizations::Role.find_or_create_by!(identifier: "owner")
-    member_role = Organizations::Role.find_or_create_by!(identifier: "member")
+    owners = Organizations::Group.provision_identifier!("owners", name: "Owners")
+    members = Organizations::Group.provision_identifier!("members", name: "Members")
+    owner_role = Organizations::Role.provision_identifier!("owner", name: "Owner")
+    member_role = Organizations::Role.provision_identifier!("member", name: "Member")
 
     owners.group_roles.find_or_create_by!(role: owner_role)
     members.group_roles.find_or_create_by!(role: member_role)
