@@ -34,10 +34,12 @@ pt-BR:
     staff_sidebar:
       home: Início
       organizations: Organizações
+      users: Usuários
       account: Conta
     tenant_sidebar:
       home: Início
       projects: Projetos
+      users: Usuários
       groups: Grupos
       roles: Papéis
       account: Conta
@@ -102,6 +104,22 @@ pt-BR:
           id: ID
           name: Nome
           identifier: Identifier
+      platform/user:
+        columns:
+          id: ID
+          first_name: Nome
+          last_name: Sobrenome
+          email: E-mail
+          password: Senha
+          password_confirmation: Confirmar senha
+      organizations/user:
+        columns:
+          id: ID
+          first_name: Nome
+          last_name: Sobrenome
+          email: E-mail
+          password: Senha
+          password_confirmation: Confirmar senha
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -155,6 +173,10 @@ pt-BR:
     index:
       title: Organizações
       empty: As organizações vão aparecer aqui.
+  staff_users:
+    index:
+      title: Usuários
+      empty: Os usuários vão aparecer aqui.
   plans:
     show:
       title: Assinatura
@@ -236,6 +258,10 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
+  tenant_users:
+    index:
+      title: Usuários
+      empty: Os usuários vão aparecer aqui.
   tenant_groups:
     index:
       title: Grupos
@@ -318,9 +344,20 @@ pt-BR:
       organizations/project: Projeto
       organizations/group: Grupo
       organizations/role: Papel
+      organizations/user: Usuário
       platform/organization: Organização
+      platform/user: Usuário
     attributes:
       platform/user:
+        first_name: Nome
+        last_name: Sobrenome
+        email: E-mail
+        password: Senha
+        password_confirmation: Confirmação de senha
+        password_challenge: Senha atual
+        locale: Idioma
+        appearance: Aparência
+      organizations/user:
         first_name: Nome
         last_name: Sobrenome
         email: E-mail
@@ -348,6 +385,14 @@ pt-BR:
               taken: já está em uso
             password_confirmation:
               confirmation: não coincide
+            base:
+              restricted: Este usuário ainda tem uma organização.
+        organizations/user:
+          plan_limit: atingiu o limite do plano
+          attributes:
+            base:
+              last_owner: Mantenha pelo menos um owner.
+              self: Você não pode excluir a própria conta aqui.
         platform/organization:
           attributes:
             slug:

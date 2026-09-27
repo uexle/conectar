@@ -39,6 +39,15 @@ Rails.application.routes.draw do
     get "organizations" => "staff_organizations#index", as: :staff_organizations
     get "organizations/:id" => "staff_organizations#show", as: :staff_organization,
         constraints: { id: /\d+/ }
+
+    get "users" => "staff_users#index", as: :staff_users
+    post "users" => "staff_users#create"
+    get "users/:id/edit" => "staff_users#edit", as: :edit_staff_user, constraints: { id: /\d+/ }
+    get "users/:id" => "staff_users#show", as: :staff_user, constraints: { id: /\d+/ }
+    patch "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "staff_users#destroy", constraints: { id: /\d+/ }
+
     get "account" => "staff_accounts#show", as: :staff_account
     patch "account" => "staff_accounts#update"
     put "account" => "staff_accounts#update"
@@ -69,6 +78,16 @@ Rails.application.routes.draw do
     put "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
     delete "projects/:id" => "tenant_projects#destroy", constraints: { id: /\d+/ }
     get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
+        constraints: { id: /\d+/ }
+
+    get "users" => "tenant_users#index", as: :tenant_users
+    post "users" => "tenant_users#create"
+    get "users/:id/edit" => "tenant_users#edit", as: :edit_tenant_user,
+        constraints: { id: /\d+/ }
+    patch "users/:id" => "tenant_users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "tenant_users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "tenant_users#destroy", constraints: { id: /\d+/ }
+    get "users/:id" => "tenant_users#show", as: :tenant_user,
         constraints: { id: /\d+/ }
 
     get "groups" => "tenant_groups#index", as: :tenant_groups
