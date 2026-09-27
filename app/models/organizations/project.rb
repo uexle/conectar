@@ -3,6 +3,8 @@ class Organizations::Project < Tenancy::Record
   include Formable::Queryable
 
   shown_by :id, :name, :identifier
+  edited_by :name
+  created_with :name
 
   IDENTIFIER_LENGTH = 12
   IDENTIFIER_FORMAT = /\A[a-z0-9]{#{IDENTIFIER_LENGTH}}\z/
@@ -42,6 +44,16 @@ class Organizations::Project < Tenancy::Record
   end
 
   def to_param = identifier
+
+  def remove
+    if self.class.count <= 1
+      errors.add(:base, :last)
+      return false
+    end
+
+    destroy
+    destroyed?
+  end
 
   def grant_manage_to(user)
     return if user.allow?(:projects, :manage, project: identifier)

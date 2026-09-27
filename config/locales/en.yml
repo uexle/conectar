@@ -51,9 +51,12 @@ en:
     sort_asc: Ascending
     sort_desc: Descending
     new: New
+    open: Open
     show: View
     edit: Edit
     destroy: Delete
+    save: Save
+    create: Create
     confirm_destroy: Delete this record?
     cancel: Cancel
     empty: Records will appear here.
@@ -222,12 +225,6 @@ en:
     index:
       title: Projects
       empty: Projects will appear here.
-    new:
-      title: New project
-      name: Name
-      name_placeholder: Enter the project name
-      submit: Create project
-      cancel: Cancel
   tenant_project_homes:
     show:
       empty: This project will take shape here.
@@ -314,3 +311,6 @@ en:
               restricted: is restricted to administrators
         organizations/project:
           plan_limit: has reached the plan limit
+          attributes:
+            base:
+              last: The last project stays.

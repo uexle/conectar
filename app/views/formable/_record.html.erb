@@ -1,0 +1,61 @@
+<section class="<%= class_names("card card-border bg-base-200 border-base-content/20" => formable.page?, "flex flex-col gap-4" => formable.modal?) %>">
+  <div class="<%= class_names("card-body gap-4" => formable.page?, "flex flex-col gap-4" => formable.modal?) %>">
+    <% if formable.show? %>
+      <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-normal"><%= formable.title %></h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <% if formable.edit_path.present? %>
+            <%= link_to t("listings.edit"), formable.edit_path, class: formable_action_class %>
+          <% end %>
+          <% if formable.destroy_path.present? %>
+            <div data-controller="dialog">
+              <button type="button" class="<%= formable_action_class %>" data-action="dialog#open"><%= t("listings.destroy") %></button>
+              <dialog class="modal" data-dialog-target="frame">
+                <div class="modal-box bg-base-200 border border-base-content/20">
+                  <p class="text-lg"><%= t("listings.confirm_destroy") %></p>
+                  <div class="modal-action">
+                    <form method="dialog">
+                      <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
+                    </form>
+                    <%= button_to t("listings.destroy"), formable.destroy_path, method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+                  </div>
+                </div>
+                <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+              </dialog>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      <%= render "formable/fields", formable: formable %>
+    <% else %>
+      <%= form_with model: formable.record, url: formable.form_url, method: formable.form_method, class: "flex flex-col gap-4" do |form| %>
+        <%= hidden_field_tag :formable_surface, formable.surface %>
+        <% if formable.record.errors.any? %>
+          <ul class="flex flex-col gap-1 text-error">
+            <% formable.record.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+        <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl font-normal"><%= formable.title %></h2>
+          <% unless formable.modal? %>
+            <div class="flex flex-wrap items-center gap-2">
+              <%= form.submit formable.new? ? t("listings.create") : t("listings.save"), class: formable_action_class_primary %>
+              <% if formable.cancel_path.present? %>
+                <%= link_to t("listings.cancel"), formable.cancel_path, class: "btn btn-sm btn-outline h-8 min-h-8 font-normal" %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        <%= render "formable/fields", formable: formable, form: form %>
+        <% if formable.modal? %>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= form.submit formable.new? ? t("listings.create") : t("listings.save"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+            <button type="button" class="btn btn-outline font-normal text-base" data-action="dialog#close"><%= t("listings.cancel") %></button>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

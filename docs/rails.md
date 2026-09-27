@@ -496,7 +496,21 @@ end
 <%= render "listings/panel", listing: @listing %>
 ```
 
-Quando a tela tiver a rota, passar `new_path` e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Novo/ver/editar/excluir saem com `data-turbo-frame="_top"`. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Formable::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
+Quando a tela tiver a rota, passar `create_path` (modal de criação a partir de `created_with` no model) e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Sem `created_with`, não há Novo. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. **Acessar** abre a ficha (`_top`); **Editar** e **Novo** usam modal no painel; **Excluir** confirma em modal. Botões de linha: ícone + texto. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Formable::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
+
+### Ficha Formable
+
+No model, ao lado de `listed_by`:
+
+```ruby
+shown_by :id, :name, :identifier
+edited_by :name
+created_with :name
+```
+
+- Ficha (show/edit): campos de `shown_by`. Em edição, só `edited_by` vira input (`edited_by` ⊆ `shown_by`).
+- Criação: só `created_with`, sempre pelo modal da listagem (sem tela `new`).
+- Concern `Formable::Screen`: `show_record` / `edit_record` renderizam `formable/show` e `formable/edit` se o controller não tiver template próprio. Show e edit compartilham `formable/_record` (página ou modal). Troca de modo na página via Turbo Drive; modais via turbo-frame + dialog daisyUI.
 
 ### Partials e DOM
 
@@ -602,7 +616,8 @@ app/
     authentication.rb               # cookie; sobrepor session_class / URLs
     platform/authentication.rb      # overlay do plano de controle (apex e admin)
     organizations/authentication.rb # overlay do tenant (`{slug}`)
-  models/listings/             # Catalog, Page, Queryable, Table
+  models/formable/             # Catalog, Page, Queryable, Table, Presentable, Form
+  controllers/concerns/formable/ # Screen (show/edit genéricos)
   models/concerns/             # Authenticatable
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model

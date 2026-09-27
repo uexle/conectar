@@ -1,5 +1,5 @@
 <%= turbo_frame_tag listing.id, class: "flex min-h-0 flex-1 flex-col", data: { turbo_action: "advance" } do %>
-<section class="card flex min-h-0 flex-1 flex-col overflow-hidden bg-base-200 outline outline-1 outline-offset-0 outline-base-content/20">
+<section class="card flex min-h-0 flex-1 flex-col overflow-hidden bg-base-200 outline outline-1 outline-offset-0 outline-base-content/20" data-controller="dialog">
   <% if listing.toolbar? %>
     <header class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-content/20 bg-neutral px-3 py-2 text-neutral-content">
       <div class="flex min-w-0 items-center gap-2">
@@ -78,10 +78,10 @@
         <% end %>
       </div>
       <% if listing.new? %>
-        <%= link_to listing.new_path, class: "btn btn-sm h-8 min-h-8 shrink-0 font-normal border-base-content bg-base-content text-base-100 hover:border-base-content", data: { turbo_frame: "_top" } do %>
+        <button type="button" class="<%= listings_new_button_class %>" data-action="dialog#openCreate">
           <%= icon "plus", class: "size-3.5" %>
           <%= t("listings.new") %>
-        <% end %>
+        </button>
       <% end %>
     </header>
   <% end %>
@@ -99,11 +99,16 @@
       </thead>
       <tbody>
         <% listing.records.each do |record| %>
-          <tr class="bg-base-100 hover:bg-base-content/5">
+          <tr class="bg-base-100 hover:bg-base-content/5 <%= "cursor-pointer" if listing.show? %>"
+              <% if listing.show? %>
+                data-controller="listing-row"
+                data-listing-row-url-value="<%= listing.show_path.call(record) %>"
+                data-action="click->listing-row#open"
+              <% end %>>
             <% if listing.show? %>
               <td>
-                <%= link_to listing.show_path.call(record), class: listings_row_action_class, aria: { label: t("listings.show") }, data: { turbo_frame: "_top" } do %>
-                  <%= icon "eye", class: "size-4" %>
+                <%= link_to listing.show_path.call(record), class: listings_row_action_class, aria: { label: t("listings.open") }, data: { turbo_frame: "_top" } do %>
+                  <%= icon "arrow-up-right", class: "size-4" %>
                 <% end %>
               </td>
             <% end %>
@@ -114,7 +119,7 @@
               <td>
                 <div class="flex justify-end gap-1">
                   <% if listing.edit_path.present? %>
-                    <%= link_to listing.edit_path.call(record), class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: "_top" } do %>
+                    <%= link_to listing.edit_path.call(record), class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
                       <%= icon "pencil-simple", class: "size-4" %>
                     <% end %>
                   <% end %>
@@ -147,5 +152,19 @@
   </div>
 
   <%= render "listings/pagination", page: listing.page %>
+
+  <% if listing.create? || listing.edit_path.present? %>
+    <dialog class="modal" data-dialog-target="frame" data-action="close->dialog#clearOnClose">
+      <div class="modal-box max-w-lg bg-base-200 border border-base-content/20">
+        <%= turbo_frame_tag listing.form_frame_id, data: { dialog_target: "form" } %>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+    </dialog>
+    <% if listing.create? %>
+      <template data-dialog-target="createTemplate">
+        <%= render "formable/record", formable: listing.create_formable %>
+      </template>
+    <% end %>
+  <% end %>
 </section>
 <% end %>

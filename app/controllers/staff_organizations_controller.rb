@@ -1,5 +1,5 @@
 class StaffOrganizationsController < StaffController
-  include Formable::Show
+  include Formable::Screen
 
   require_permission "organizations"
 

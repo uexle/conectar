@@ -1,5 +1,5 @@
 class Formable::Table
-  def self.for(model, params, id: nil, new_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
+  def self.for(model, params, id: nil, create_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
     relation = model.all
     klass = relation.klass
     catalog = klass.listing_catalog
@@ -13,21 +13,21 @@ class Formable::Table
       page: Formable::Page.new(scope, page: query[:page]),
       params: query,
       id: id || klass.model_name.plural,
-      new_path:,
+      create_path:,
       show_path:,
       edit_path:,
       destroy_path:
     )
   end
 
-  attr_reader :catalog, :page, :id, :new_path, :show_path, :edit_path, :destroy_path
+  attr_reader :catalog, :page, :id, :create_path, :show_path, :edit_path, :destroy_path
 
-  def initialize(catalog:, page:, params:, id:, new_path:, show_path:, edit_path:, destroy_path:)
+  def initialize(catalog:, page:, params:, id:, create_path:, show_path:, edit_path:, destroy_path:)
     @catalog = catalog
     @page = page
     @params = params
     @id = id
-    @new_path = new_path
+    @create_path = create_path
     @show_path = show_path
     @edit_path = edit_path
     @destroy_path = destroy_path
@@ -37,12 +37,19 @@ class Formable::Table
   def search? = catalog.search?
   def filter? = catalog.filter?
   def sort? = catalog.sort?
-  def new? = new_path.present?
+  def create? = create_path.present? && catalog.model.created_with?
+  def new? = create?
   def show? = show_path.present?
   def row_actions? = edit_path.present? || destroy_path.present?
   def toolbar? = search? || filter? || sort? || new?
+  def form_frame_id = "#{id}-form"
+  def model_class = catalog.model
   def q = @params[:q].to_s.presence
   def filter_value = @params[:filter].to_s.presence
+
+  def create_formable
+    Formable::Form.new(model_class.new, mode: :new, surface: :modal, create_path:)
+  end
 
   def sort_value
     sort = @params[:sort].to_s.presence

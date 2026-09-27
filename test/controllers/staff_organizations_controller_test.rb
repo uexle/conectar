@@ -55,7 +55,8 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section.card.bg-base-200"
     assert_select "[class*='outline-base-content/20']"
     assert_select "footer[class*='bg-neutral']", false
-    assert_select "tbody tr[class='bg-base-100 hover:bg-base-content/5']"
+    assert_select "tbody tr.bg-base-100.hover\\:bg-base-content\\/5"
+
     assert_select "div.min-h-0.flex-1.overflow-auto.bg-base-100"
     assert_select "thead tr.bg-base-200"
     assert_select "thead th[class*='text-base-content']"
@@ -65,7 +66,8 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label=?][class*='bg-base-200']", "Filters"
     assert_select "button[aria-label=?][class*='bg-base-200']", "Sort"
     assert_select "ul.dropdown.bg-base-200.text-base-content"
-    assert_select "a[aria-label=?][href=?]", "View", staff_organization_path(Platform::Organization.find_by!(slug: "acme"))
+    assert_select "a[aria-label=?][href=?]", "Open", staff_organization_path(Platform::Organization.find_by!(slug: "acme"))
+
     assert_select "a[href*='acme.conectar']", false
   end
 
@@ -107,11 +109,11 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Organization #{organization.id} · conectar"
-    assert_select "main h2", text: "Organization"
-    assert_select "main dd", text: "acme"
-    assert_select "main dd", text: "Ready"
-    assert_select "main dd", text: "Free"
-    assert_select "main dd", text: "One User"
+    assert_select "main h2", text: "Organization #{organization.id}"
+    assert_select "main div.input", text: "acme"
+    assert_select "main div.input", text: "Ready"
+    assert_select "main div.input", text: "Free"
+    assert_select "main div.input", text: "One User"
     assert_select ".breadcrumbs a", text: "Organizations"
     assert_select ".breadcrumbs span", text: "Organization #{organization.id}"
   end
