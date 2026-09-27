@@ -50,6 +50,6 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem `Platform::User`, sem API keys.
 
-**9 — RBAC.** Grupos e papéis em `/groups` e `/roles` (permissões `groups` / `roles`); convite e criação de usuários. Permissão `(projeto × recurso × ação × escopo)`. `own`/`all`. `members` mínimo. Mesmo `Checker` na UI e na API. Sem UI de papéis no plano de controle.
+**9 — RBAC.** Grupos e papéis em `/groups` e `/roles` (permissões `groups` / `roles`); usuários em `/users` (permissão `users`); convite. Permissão `(projeto × recurso × ação × escopo)`. `own`/`all`. `members` mínimo. Mesmo `Checker` na UI e na API. Sem UI de papéis no plano de controle.
 
-> Parcial antecipado: UI tenant de grupos/papéis + editor de permissões (Formable), com catálogo e anti-escalada. Ainda faltam convite e criação de usuários.
+> Parcial antecipado: UI tenant de grupos/papéis + editor de permissões (Formable), com catálogo e anti-escalada; CRUD Formable de usuários no admin (`platform_users`) e no tenant (`users`). Ainda falta convite.
