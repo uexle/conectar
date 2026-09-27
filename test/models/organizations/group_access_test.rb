@@ -22,7 +22,7 @@ class Organizations::GroupAccessTest < ActiveSupport::TestCase
         first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password"
       )
       owner_role = Organizations::Role.find_by!(identifier: "owner")
-      design = Organizations::Group.create!(identifier: "design")
+      design = Organizations::Group.create!(name: "Design")
 
       assert_not design.replace_roles!([ owner_role.id ], actor: member)
       assert design.errors.of_kind?(:base, :escalation)

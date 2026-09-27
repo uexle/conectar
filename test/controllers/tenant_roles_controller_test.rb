@@ -14,27 +14,29 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     Platform::Organization.delete_all
   end
 
-  test "lists roles for an owner and forbids a member" do
+  test "lists roles for an owner and shows active permissions" do
     sign_in_tenant
 
     get tenant_roles_url(host: tenant_host)
     assert_response :success
     assert_select "title", text: "Roles · conectar"
-    assert_select "td", text: "owner"
-    assert_select "td", text: "member"
+    assert_select "td", text: "Owner"
+    assert_select "td", text: "Member"
 
     post tenant_roles_url(host: tenant_host),
-      params: { organizations_role: { identifier: "editor" }, formable_surface: "modal" },
+      params: { organizations_role: { name: "Editor" }, formable_surface: "modal" },
       as: :turbo_stream
-    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "editor") }
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(name: "Editor") }
     assert_response :success
+    assert_match(/\A[a-z0-9]{12}\z/, role.identifier)
 
     get edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_response :success
-    assert_select "table"
+    assert_select "h2", text: "All projects"
     assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]"
 
     patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor" },
       permissions_editor: "1",
       permissions: {
         "*" => {
@@ -46,6 +48,14 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") do
       assert role.reload.permissions.exists?(project: "*", resource: "projects", action: "read", scope: "all")
     end
+
+    get tenant_role_url(id: role.id, host: tenant_host)
+    assert_response :success
+    assert_select "h2", text: "Permissions"
+    assert_select "h3", text: "All projects"
+    assert_select "td", text: "projects"
+    assert_select "td", text: /Read/
+    assert_select "td", text: "All"
 
     owner_id = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner").id }
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Role.count } } do
@@ -64,11 +74,11 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
   test "rejects permission escalation from a limited editor" do
     sign_in_tenant
     role_id = Tenancy::Record.with_tenant("acme") do
-      limited = Organizations::Role.create!(identifier: "limited")
+      limited = Organizations::Role.create!(name: "Limited")
       limited.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
-      group = Organizations::Group.create!(identifier: "limited")
+      group = Organizations::Group.create!(name: "Limited")
       group.group_roles.create!(role: limited)
-      access_role = Organizations::Role.create!(identifier: "access-mgr")
+      access_role = Organizations::Role.create!(name: "Access manager")
       access_role.permissions.create!(project: "*", resource: "access", action: "manage", scope: "all")
       group.group_roles.create!(role: access_role)
 

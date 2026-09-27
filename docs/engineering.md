@@ -391,6 +391,7 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 - Grupo `owners` / papel `owner`: `manage` em `*` em **todo** o tenant, escopo `all`, inclui `api`.
 - Grupo `members`: papel mínimo (autenticar-se; sem modelos).
 - Owner (ou quem tem `access`) cria grupos e papéis. Permissões só allow.
+- Grupos e papéis têm **nome** (rótulo) e **identifier** opaco (`Tenancy::Identifier`, como em Project). Seeds usam identifiers fixos protegidos (`owners`/`members`, `owner`/`member`).
 - UI e API usam o mesmo `Authorization::Checker` (catálogo do Access).
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.

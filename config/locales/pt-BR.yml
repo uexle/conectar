@@ -95,10 +95,12 @@ pt-BR:
       organizations/group:
         columns:
           id: ID
+          name: Nome
           identifier: Identifier
       organizations/role:
         columns:
           id: ID
+          name: Nome
           identifier: Identifier
   home:
     show:
@@ -245,8 +247,12 @@ pt-BR:
       title: Papéis
       empty: Os papéis vão aparecer aqui.
     permissions: Permissões
+    permissions_empty: Este papel ainda não tem permissões.
+    general: Todos os projetos
+    section_hint: Escolha quais ações este papel pode executar em cada recurso.
     project: Projeto
     resource: Recurso
+    actions_label: Ações
     scope: Escopo
     actions:
       read: Ler
@@ -329,8 +335,10 @@ pt-BR:
         name: Nome
       organizations/group:
         identifier: Identifier
+        name: Nome
       organizations/role:
         identifier: Identifier
+        name: Nome
     errors:
       models:
         platform/user:

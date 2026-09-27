@@ -2,22 +2,24 @@ class Organizations::Role < Tenancy::Record
   include Formable::Presentable
   include Formable::Queryable
 
+  has_identifier
   protect_identifiers "owner", "member"
 
-  shown_by :id, :identifier
-  edited_by :identifier
-  created_with :identifier
+  shown_by :id, :name, :identifier
+  edited_by :name
+  created_with :name
 
-  listed_by columns: %w[id identifier],
-            search: %w[identifier],
-            sorts: %w[id identifier],
-            default_sort: "identifier"
+  listed_by columns: %w[id name identifier],
+            search: %w[name],
+            sorts: %w[id name identifier],
+            default_sort: "name"
 
   has_many :group_roles, dependent: :destroy, inverse_of: :role
   has_many :groups, through: :group_roles
   has_many :permissions, dependent: :destroy, inverse_of: :role
 
-  validates :identifier, presence: true, uniqueness: true
+  normalizes :name, with: ->(value) { value.to_s.strip }
+  validates :name, presence: true
 
   def covered_by?(actor)
     permissions.all? do |permission|
@@ -51,6 +53,21 @@ class Organizations::Role < Tenancy::Record
       matrix[key][:actions].concat(Authorization::Checker::ACTIONS.fetch(permission.action, []))
       matrix[key][:actions].uniq!
       matrix[key][:scope] = "all" if permission.scope == "all"
+    end
+  end
+
+  def active_permission_sections
+    matrix = permission_matrix
+    Authorization::Catalog.project_sections.filter_map do |section|
+      rows = Authorization::Catalog.resources.filter_map do |resource|
+        cell = matrix[[ section.fetch(:id), resource ]]
+        next unless cell && cell[:actions].any?
+
+        { resource:, actions: cell[:actions], scope: cell[:scope] }
+      end
+      next if rows.empty?
+
+      section.merge(rows:)
     end
   end
 

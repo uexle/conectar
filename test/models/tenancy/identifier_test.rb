@@ -12,16 +12,18 @@ class Tenancy::IdentifierTest < ActiveSupport::TestCase
     Platform::Organization.delete_all
   end
 
-  test "normalizes identifiers and blocks protected names" do
+  test "assigns a random identifier from the name and protects seed tokens" do
     Tenancy::Record.with_tenant("acme") do
-      group = Organizations::Group.create!(identifier: "  design  ")
-      assert_equal "design", group.identifier
+      group = Organizations::Group.create!(name: "  Design  ")
+      assert_equal "Design", group.name
+      assert_match(/\A[a-z0-9]{12}\z/, group.identifier)
 
-      reserved = Organizations::Group.new(identifier: "owners")
+      reserved = Organizations::Group.new(identifier: "owners", name: "Hijack")
       assert_not reserved.valid?
       assert reserved.errors.of_kind?(:identifier, :protected)
 
       owners = Organizations::Group.find_by!(identifier: "owners")
+      assert_equal "Owners", owners.name
       assert owners.protected_record?
       owners.identifier = "admins"
       assert_not owners.valid?

@@ -10,21 +10,20 @@ class TenantGroupsController < TenantController
   def show
     group = Organizations::Group.find(params[:id])
     show_record group,
-      edit_path: (edit_tenant_group_path(id: group.id) if permitted_access?(:update) && !group.protected_record?),
+      edit_path: (edit_tenant_group_path(id: group.id) if permitted_access?(:update)),
       destroy_path: (tenant_group_path(id: group.id) if permitted_access?(:delete) && !group.protected_record?),
       update_path: tenant_group_path(id: group.id)
     @user_choices = Organizations::User.order(:first_name, :last_name)
-    @role_choices = Organizations::Role.order(:identifier)
+    @role_choices = Organizations::Role.order(:name)
   end
 
   def edit
     group = Organizations::Group.find(params[:id])
-    return render "forbidden", status: :forbidden if group.protected_record?
 
     edit_record group,
       show_path: tenant_group_path(id: group.id),
       update_path: tenant_group_path(id: group.id),
-      destroy_path: (tenant_group_path(id: group.id) if permitted_access?(:delete))
+      destroy_path: (tenant_group_path(id: group.id) if permitted_access?(:delete) && !group.protected_record?)
   end
 
   def update
@@ -56,9 +55,9 @@ class TenantGroupsController < TenantController
         status: :unprocessable_entity
     else
       @user_choices = Organizations::User.order(:first_name, :last_name)
-      @role_choices = Organizations::Role.order(:identifier)
+      @role_choices = Organizations::Role.order(:name)
       show_record @group,
-        edit_path: (edit_tenant_group_path(id: @group.id) if !@group.protected_record?),
+        edit_path: (edit_tenant_group_path(id: @group.id) if permitted_access?(:update)),
         destroy_path: (tenant_group_path(id: @group.id) if permitted_access?(:delete) && !@group.protected_record?),
         update_path: tenant_group_path(id: @group.id)
       render :show, status: :unprocessable_entity
@@ -97,7 +96,7 @@ class TenantGroupsController < TenantController
       id: "tenant-groups",
       create_path: (tenant_groups_path if permitted_access?(:create) && Organizations::Group.created_with?),
       show_path: (->(group) { tenant_group_path(id: group.id) } if permitted_access?(:read)),
-      edit_path: (->(group) { edit_tenant_group_path(id: group.id) unless group.protected_record? } if permitted_access?(:update)),
+      edit_path: (->(group) { edit_tenant_group_path(id: group.id) } if permitted_access?(:update)),
       destroy_path: (->(group) { tenant_group_path(id: group.id) unless group.protected_record? } if permitted_access?(:delete))
     )
   end

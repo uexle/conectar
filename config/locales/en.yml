@@ -96,10 +96,12 @@ en:
       organizations/group:
         columns:
           id: ID
+          name: Name
           identifier: Identifier
       organizations/role:
         columns:
           id: ID
+          name: Name
           identifier: Identifier
   home:
     show:
@@ -246,8 +248,12 @@ en:
       title: Roles
       empty: Roles will appear here.
     permissions: Permissions
+    permissions_empty: This role has no permissions yet.
+    general: All projects
+    section_hint: Choose which actions this role may perform on each resource.
     project: Project
     resource: Resource
+    actions_label: Actions
     scope: Scope
     actions:
       read: Read
@@ -330,8 +336,10 @@ en:
         name: Name
       organizations/group:
         identifier: Identifier
+        name: Name
       organizations/role:
         identifier: Identifier
+        name: Name
     errors:
       models:
         platform/organization:

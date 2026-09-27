@@ -35,7 +35,7 @@
         <div class="card-body gap-4">
           <h2 class="text-xl font-normal"><%= t("tenant_groups.roles") %></h2>
           <%= select_tag "role_ids[]",
-                options_from_collection_for_select(@role_choices, :id, :identifier, @formable.record.role_ids),
+                options_from_collection_for_select(@role_choices, :id, :name, @formable.record.role_ids),
                 multiple: true,
                 size: [ @role_choices.size, 8 ].min,
                 class: "select w-full bg-base-100 h-auto min-h-24 py-2",
@@ -58,8 +58,8 @@
       <div class="card-body gap-2">
         <h2 class="text-xl font-normal"><%= t("tenant_groups.roles") %></h2>
         <ul class="flex flex-col gap-1">
-          <% @formable.record.roles.order(:identifier).each do |role| %>
-            <li><%= role.identifier %></li>
+          <% @formable.record.roles.order(:name).each do |role| %>
+            <li><%= role.name %></li>
           <% end %>
         </ul>
       </div>

@@ -25,65 +25,61 @@
           </div>
         </div>
 
-        <% unless @role.protected_record? %>
-          <label class="flex flex-col gap-1">
-            <span class="label"><%= t("listings.catalogs.organizations/role.columns.identifier") %></span>
-            <%= text_field_tag "organizations_role[identifier]", @role.identifier, required: true, class: "input w-full bg-base-100" %>
-          </label>
-        <% else %>
-          <div class="flex flex-col gap-1">
-            <span class="label"><%= t("listings.catalogs.organizations/role.columns.identifier") %></span>
-            <div class="input w-full bg-base-100"><%= @role.identifier %></div>
-          </div>
-        <% end %>
-      </div>
-    </section>
-
-    <section class="card card-border bg-base-200 border-base-content/20">
-      <div class="card-body gap-4">
-        <h2 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h2>
-        <div class="overflow-x-auto">
-          <table class="table">
-            <thead>
-              <tr>
-                <th class="font-medium"><%= t("tenant_roles.project") %></th>
-                <th class="font-medium"><%= t("tenant_roles.resource") %></th>
-                <% Authorization::Catalog.ui_actions.each do |action| %>
-                  <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
-                <% end %>
-                <th class="font-medium"><%= t("tenant_roles.scope") %></th>
-              </tr>
-            </thead>
-            <tbody>
-              <% Authorization::Catalog.projects.each do |project| %>
-                <% Authorization::Catalog.resources.each do |resource| %>
-                  <% cell = @matrix[[ project, resource ]] || { actions: [], scope: "own" } %>
-                  <tr>
-                    <td><%= project %></td>
-                    <td><%= resource %></td>
-                    <% Authorization::Catalog.ui_actions.each do |action| %>
-                      <td class="text-center">
-                        <%= check_box_tag "permissions[#{project}][#{resource}][actions][]",
-                              action,
-                              cell[:actions].include?(action),
-                              id: "perm_#{project}_#{resource}_#{action}",
-                              class: "checkbox",
-                              aria: { label: "#{project} #{resource} #{action}" } %>
-                      </td>
-                    <% end %>
-                    <td>
-                      <%= select_tag "permissions[#{project}][#{resource}][scope]",
-                            options_for_select(Authorization::Catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
-                            class: "select select-sm bg-base-100",
-                            aria: { label: "#{project} #{resource} scope" } %>
-                    </td>
-                  </tr>
-                <% end %>
-              <% end %>
-            </tbody>
-          </table>
+        <label class="flex flex-col gap-1">
+          <span class="label"><%= t("listings.catalogs.organizations/role.columns.name") %></span>
+          <%= text_field_tag "organizations_role[name]", @role.name, required: true, class: "input w-full bg-base-100" %>
+        </label>
+        <div class="flex flex-col gap-1">
+          <span class="label"><%= t("listings.catalogs.organizations/role.columns.identifier") %></span>
+          <div class="input w-full bg-base-100"><%= @role.identifier %></div>
         </div>
       </div>
     </section>
+
+    <% Authorization::Catalog.project_sections.each do |section| %>
+      <section class="card card-border bg-base-200 border-base-content/20">
+        <div class="card-body gap-4">
+          <h2 class="text-xl font-normal"><%= section.fetch(:label) %></h2>
+          <p class="text-sm text-base-content/70"><%= t("tenant_roles.section_hint") %></p>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="font-medium"><%= t("tenant_roles.resource") %></th>
+                  <% Authorization::Catalog.ui_actions.each do |action| %>
+                    <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
+                  <% end %>
+                  <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% Authorization::Catalog.resources.each do |resource| %>
+                  <% cell = @matrix[[ section.fetch(:id), resource ]] || { actions: [], scope: "own" } %>
+                  <tr>
+                    <td><%= resource %></td>
+                    <% Authorization::Catalog.ui_actions.each do |action| %>
+                      <td class="text-center">
+                        <%= check_box_tag "permissions[#{section.fetch(:id)}][#{resource}][actions][]",
+                              action,
+                              cell[:actions].include?(action),
+                              id: "perm_#{section.fetch(:id)}_#{resource}_#{action}",
+                              class: "checkbox",
+                              aria: { label: "#{section.fetch(:label)} #{resource} #{action}" } %>
+                      </td>
+                    <% end %>
+                    <td>
+                      <%= select_tag "permissions[#{section.fetch(:id)}][#{resource}][scope]",
+                            options_for_select(Authorization::Catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
+                            class: "select select-sm bg-base-100",
+                            aria: { label: "#{section.fetch(:label)} #{resource} scope" } %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    <% end %>
   <% end %>
 </main>

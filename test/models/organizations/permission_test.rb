@@ -3,7 +3,7 @@ require "test_helper"
 class Organizations::PermissionTest < ActiveSupport::TestCase
   test "resource must be in the tenant catalog" do
     permission = Organizations::Permission.new(
-      role: Organizations::Role.create!(identifier: "tmp"),
+      role: Organizations::Role.create!(name: "tmp"),
       project: "*",
       resource: "invoices",
       action: "read",
@@ -16,7 +16,7 @@ class Organizations::PermissionTest < ActiveSupport::TestCase
 
   test "scope must be own or all" do
     permission = Organizations::Permission.new(
-      role: Organizations::Role.create!(identifier: "scoped"),
+      role: Organizations::Role.create!(name: "scoped"),
       project: "*",
       resource: "*",
       action: "manage",

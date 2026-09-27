@@ -20,8 +20,8 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     get tenant_groups_url(host: tenant_host)
     assert_response :success
     assert_select "title", text: "Groups · conectar"
-    assert_select "td", text: "owners"
-    assert_select "td", text: "members"
+    assert_select "td", text: "Owners"
+    assert_select "td", text: "Members"
     assert_select "aside a[href=?][aria-current=page]", tenant_groups_path, text: /Groups/
     assert_select "aside a[href=?]", tenant_roles_path, text: /Roles/
 
@@ -43,16 +43,12 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     sign_in_tenant
 
     post tenant_groups_url(host: tenant_host),
-      params: { organizations_group: { identifier: "design" }, formable_surface: "modal" },
+      params: { organizations_group: { name: "Design" }, formable_surface: "modal" },
       as: :turbo_stream
 
-    group = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "design") }
+    group = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(name: "Design") }
     assert_response :success
-
-    post tenant_groups_url(host: tenant_host),
-      params: { organizations_group: { identifier: "owners" }, formable_surface: "modal" },
-      as: :turbo_stream
-    assert_response :unprocessable_entity
+    assert_match(/\A[a-z0-9]{12}\z/, group.identifier)
 
     owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Group.count } } do
@@ -69,7 +65,7 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
   test "syncs members and roles on the group show" do
     sign_in_tenant
     group, member_role, user = Tenancy::Record.with_tenant("acme") do
-      g = Organizations::Group.create!(identifier: "design")
+      g = Organizations::Group.create!(name: "Design")
       role = Organizations::Role.find_by!(identifier: "member")
       u = Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
       [ g, role, u ]

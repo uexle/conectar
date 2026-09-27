@@ -12,7 +12,17 @@ class Authorization::Catalog
   end
 
   def self.projects
-    [ "*" ] + Organizations::Project.order(:identifier).pluck(:identifier)
+    [ "*" ] + Organizations::Project.order(:name).pluck(:identifier)
+  end
+
+  def self.project_sections
+    names = Organizations::Project.order(:name).pluck(:identifier, :name).to_h
+    projects.map do |id|
+      {
+        id:,
+        label: id == "*" ? I18n.t("tenant_roles.general") : names.fetch(id, id)
+      }
+    end
   end
 
   def self.actions = Authorization::Checker::ACTIONS.keys

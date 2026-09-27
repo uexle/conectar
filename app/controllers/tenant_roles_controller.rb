@@ -25,8 +25,8 @@ class TenantRolesController < TenantController
 
     ok = true
     ActiveRecord::Base.transaction do
-      if role_params.key?(:identifier) && !@role.protected_record?
-        ok = @role.update(identifier: role_params[:identifier])
+      if role_params.key?(:name)
+        ok = @role.update(name: role_params[:name])
       end
       if ok && params[:permissions_editor].present?
         ok = @role.replace_permissions!(permission_tuples_from_params, actor: current_tenant_user)
@@ -87,7 +87,7 @@ class TenantRolesController < TenantController
   def role_params
     return {} unless params[:organizations_role]
 
-    params.expect(organizations_role: [ :identifier ])
+    params.expect(organizations_role: [ :name ])
   end
 
   def created_role_params

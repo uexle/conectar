@@ -3,22 +3,24 @@ class Organizations::Group < Tenancy::Record
   include Formable::Presentable
   include Formable::Queryable
 
+  has_identifier
   protect_identifiers "owners", "members"
   DEFAULT_IDENTIFIER = "members"
 
-  shown_by :id, :identifier
-  edited_by :identifier
-  created_with :identifier
+  shown_by :id, :name, :identifier
+  edited_by :name
+  created_with :name
 
-  listed_by columns: %w[id identifier],
-            search: %w[identifier],
-            sorts: %w[id identifier],
-            default_sort: "identifier"
+  listed_by columns: %w[id name identifier],
+            search: %w[name],
+            sorts: %w[id name identifier],
+            default_sort: "name"
 
   has_many :organizations_users, through: :memberships, source: :organizations_user,
            class_name: "Organizations::User"
 
-  validates :identifier, presence: true, uniqueness: true
+  normalizes :name, with: ->(value) { value.to_s.strip }
+  validates :name, presence: true
 
   def self.default
     find_by!(identifier: DEFAULT_IDENTIFIER)
