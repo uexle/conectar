@@ -39,7 +39,7 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "creates a group from the modal and refuses destroying seeds" do
+  test "creates a group from the modal and updates the name from the listing" do
     sign_in_tenant
 
     post tenant_groups_url(host: tenant_host),
@@ -49,6 +49,18 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     group = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(name: "Design") }
     assert_response :success
     assert_match(/\A[a-z0-9]{12}\z/, group.identifier)
+
+    get edit_tenant_group_url(id: group.id, host: tenant_host),
+      headers: { "Turbo-Frame" => "tenant-groups-form" }
+    assert_response :success
+    assert_select "input[name=?]", "organizations_group[name]"
+    assert_select "input[name=?]", "organizations_group[identifier]", count: 0
+
+    patch tenant_group_url(id: group.id, host: tenant_host),
+      params: { organizations_group: { name: "Design renamed" }, formable_surface: "modal" },
+      as: :turbo_stream
+    assert_response :success
+    Tenancy::Record.with_tenant("acme") { assert_equal "Design renamed", group.reload.name }
 
     owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Group.count } } do
@@ -80,6 +92,38 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ user.id ], group.organizations_user_ids
       assert_equal [ member_role.id ], group.role_ids
     end
+  end
+
+  test "own-scoped editor cannot open owners or join it" do
+    sign_in_tenant
+    limited_email = "limited@example.com"
+    owners_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Own groups")
+      role.permissions.create!(project: "*", resource: "groups", action: "manage", scope: "own")
+      group = Organizations::Group.create!(name: "Crew")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Lim", last_name: "Ited", email: limited_email, password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      Organizations::Group.find_by!(identifier: "owners").id
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: limited_email, password: "password" }
+
+    get tenant_groups_url(host: tenant_host)
+    assert_response :success
+    assert_select "td", text: "Crew"
+    assert_select "td", text: "Owners", count: 0
+
+    get tenant_group_url(id: owners_id, host: tenant_host)
+    assert_response :not_found
+
+    patch tenant_group_url(id: owners_id, host: tenant_host),
+      params: { links_editor: "1", member_ids: [ "" ], role_ids: [ "" ] }
+    assert_response :not_found
   end
 
   private

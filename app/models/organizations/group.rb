@@ -26,10 +26,24 @@ class Organizations::Group < Tenancy::Record
     find_by!(identifier: DEFAULT_IDENTIFIER)
   end
 
-  def replace_members!(user_ids)
+  def self.visible_to(user, action:)
+    return none unless user.allow?(:groups, action, scope: :own)
+
+    if user.allow?(:groups, action, scope: :all)
+      all
+    else
+      joins(:memberships).where(memberships: { organizations_user_id: user.id }).distinct
+    end
+  end
+
+  def replace_members!(user_ids, actor:)
     ids = Array(user_ids).map(&:to_i).reject(&:zero?).uniq
     if identifier == "owners" && ids.empty?
       errors.add(:base, :last_owner)
+      return false
+    end
+    unless manageable_by?(actor)
+      errors.add(:base, :escalation)
       return false
     end
 
@@ -42,7 +56,7 @@ class Organizations::Group < Tenancy::Record
 
   def replace_roles!(role_ids, actor:)
     ids = Array(role_ids).map(&:to_i).reject(&:zero?).uniq
-    roles = Organizations::Role.where(id: ids).to_a
+    roles = Organizations::Role.where(id: ids).includes(:permissions).to_a
     if ids.size != roles.size
       errors.add(:base, :invalid_role)
       return false
@@ -61,5 +75,9 @@ class Organizations::Group < Tenancy::Record
       ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
     end
     true
+  end
+
+  def manageable_by?(actor)
+    roles.includes(:permissions).all? { |role| role.covered_by?(actor) }
   end
 end

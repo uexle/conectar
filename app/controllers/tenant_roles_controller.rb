@@ -1,40 +1,32 @@
 class TenantRolesController < TenantController
   include Formable::Screen
 
-  require_permission "access"
+  require_permission "roles"
 
   def index
     @listing = roles_listing
   end
 
   def show
-    role = Organizations::Role.find(params[:id])
+    role = visible_role(:read)
     show_record role,
-      edit_path: (edit_tenant_role_path(id: role.id) if permitted_access?(:update)),
-      destroy_path: (tenant_role_path(id: role.id) if permitted_access?(:delete) && !role.protected_record?),
+      edit_path: (edit_tenant_role_path(id: role.id) if permitted_roles?(:update)),
+      destroy_path: (tenant_role_path(id: role.id) if permitted_roles?(:delete) && !role.protected_record?),
       update_path: tenant_role_path(id: role.id)
   end
 
   def edit
-    @role = Organizations::Role.find(params[:id])
-    @matrix = @role.permission_matrix
+    role = visible_role(:update)
+    edit_record role,
+      show_path: tenant_role_path(id: role.id),
+      update_path: tenant_role_path(id: role.id),
+      destroy_path: (tenant_role_path(id: role.id) if permitted_roles?(:delete) && !role.protected_record?)
   end
 
   def update
-    @role = Organizations::Role.find(params[:id])
+    @role = visible_role(:update)
 
-    ok = true
-    ActiveRecord::Base.transaction do
-      if role_params.key?(:name)
-        ok = @role.update(name: role_params[:name])
-      end
-      if ok && params[:permissions_editor].present?
-        ok = @role.replace_permissions!(permission_tuples_from_params, actor: current_tenant_user)
-      end
-      raise ActiveRecord::Rollback unless ok
-    end
-
-    if ok
+    if @role.update(role_params)
       if formable_modal_submission?
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
@@ -42,13 +34,31 @@ class TenantRolesController < TenantController
         redirect_to tenant_role_path(id: @role.id)
       end
     else
+      edit_record @role,
+        show_path: tenant_role_path(id: @role.id),
+        update_path: tenant_role_path(id: @role.id),
+        status: :unprocessable_entity
+    end
+  end
+
+  def edit_permissions
+    @role = visible_role(:update)
+    @matrix = @role.permission_matrix
+  end
+
+  def update_permissions
+    @role = visible_role(:update)
+
+    if @role.replace_permissions!(permission_tuples_from_params, actor: current_tenant_user)
+      redirect_to tenant_role_path(id: @role.id)
+    else
       @matrix = permissions_matrix_from_params
-      render :edit, status: :unprocessable_entity
+      render :edit_permissions, status: :unprocessable_entity
     end
   end
 
   def destroy
-    @role = Organizations::Role.find(params[:id])
+    @role = visible_role(:delete)
     if @role.destroy
       redirect_to tenant_roles_path
     else
@@ -74,20 +84,18 @@ class TenantRolesController < TenantController
   private
   def roles_listing
     Formable::Table.for(
-      Organizations::Role.all,
+      Organizations::Role.visible_to(current_tenant_user, action: :read),
       params,
       id: "tenant-roles",
-      create_path: (tenant_roles_path if permitted_access?(:create) && Organizations::Role.created_with?),
-      show_path: (->(role) { tenant_role_path(id: role.id) } if permitted_access?(:read)),
-      edit_path: nil, # permissions matrix is a full page from show
-      destroy_path: (->(role) { tenant_role_path(id: role.id) unless role.protected_record? } if permitted_access?(:delete))
+      create_path: (tenant_roles_path if permitted_roles?(:create) && Organizations::Role.created_with?),
+      show_path: (->(role) { tenant_role_path(id: role.id) } if permitted_roles?(:read)),
+      edit_path: (->(role) { edit_tenant_role_path(id: role.id) } if permitted_roles?(:update)),
+      destroy_path: (->(role) { tenant_role_path(id: role.id) unless role.protected_record? } if permitted_roles?(:delete))
     )
   end
 
   def role_params
-    return {} unless params[:organizations_role]
-
-    params.expect(organizations_role: [ :name ])
+    params.expect(organizations_role: Organizations::Role.editable_attribute_names.map(&:to_sym))
   end
 
   def created_role_params
@@ -124,7 +132,11 @@ class TenantRolesController < TenantController
     end
   end
 
-  def permitted_access?(action)
-    current_tenant_user.allow?(:access, action)
+  def permitted_roles?(action)
+    current_tenant_user.allow?(:roles, action, scope: :own)
+  end
+
+  def visible_role(action)
+    Organizations::Role.visible_to(current_tenant_user, action:).find(params[:id])
   end
 end

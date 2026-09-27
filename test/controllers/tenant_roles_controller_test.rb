@@ -14,7 +14,7 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     Platform::Organization.delete_all
   end
 
-  test "lists roles for an owner and shows active permissions" do
+  test "lists roles for an owner and edits name from the listing modal" do
     sign_in_tenant
 
     get tenant_roles_url(host: tenant_host)
@@ -22,6 +22,7 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Roles · conectar"
     assert_select "td", text: "Owner"
     assert_select "td", text: "Member"
+    assert_select "a[aria-label=?]", "Edit"
 
     post tenant_roles_url(host: tenant_host),
       params: { organizations_role: { name: "Editor" }, formable_surface: "modal" },
@@ -30,14 +31,30 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match(/\A[a-z0-9]{12}\z/, role.identifier)
 
-    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    get edit_tenant_role_url(id: role.id, host: tenant_host),
+      headers: { "Turbo-Frame" => "tenant-roles-form" }
     assert_response :success
-    assert_select "h2", text: "All projects"
-    assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]"
+    assert_select "input[name=?]", "organizations_role[name]"
+    assert_select "input[name=?]", "organizations_role[identifier]", count: 0
 
-    patch tenant_role_url(id: role.id, host: tenant_host), params: {
-      organizations_role: { name: "Editor" },
-      permissions_editor: "1",
+    patch tenant_role_url(id: role.id, host: tenant_host),
+      params: { organizations_role: { name: "Editor renamed" }, formable_surface: "modal" },
+      as: :turbo_stream
+    assert_response :success
+    Tenancy::Record.with_tenant("acme") { assert_equal "Editor renamed", role.reload.name }
+
+    get permissions_tenant_role_url(id: role.id, host: tenant_host)
+    assert_response :success
+    assert_select "h2", text: "General"
+    assert_select "input[type=checkbox][name=?]", "permissions[*][groups][actions][]"
+    assert_select "input[type=checkbox][name=?]", "permissions[*][roles][actions][]"
+    assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]"
+    assert_select "input[type=checkbox][name=?]", "permissions[*][api][actions][]"
+    project_identifier = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.identifier }
+    assert_select "input[type=checkbox][name=?]", "permissions[#{project_identifier}][schema][actions][]"
+    assert_select "input[type=checkbox][name=?]", "permissions[#{project_identifier}][groups][actions][]", count: 0
+
+    patch permissions_tenant_role_url(id: role.id, host: tenant_host), params: {
       permissions: {
         "*" => {
           "projects" => { actions: %w[read], scope: "all" }
@@ -52,14 +69,18 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     get tenant_role_url(id: role.id, host: tenant_host)
     assert_response :success
     assert_select "h2", text: "Permissions"
-    assert_select "h3", text: "All projects"
+    assert_select "h3", text: "General"
+    assert_select "a[href=?]", permissions_tenant_role_path(id: role.id)
     assert_select "td", text: "projects"
-    assert_select "td", text: /Read/
-    assert_select "td", text: "All"
 
-    owner_id = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner").id }
+    owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
+    get tenant_role_url(id: owner.id, host: tenant_host)
+    assert_response :success
+    assert_select "h3", text: "General"
+    assert_select "td", text: "*"
+
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Role.count } } do
-      delete tenant_role_url(id: owner_id, host: tenant_host)
+      delete tenant_role_url(id: owner.id, host: tenant_host)
     end
 
     delete tenant_logout_url(host: tenant_host)
@@ -78,9 +99,9 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
       limited.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
       group = Organizations::Group.create!(name: "Limited")
       group.group_roles.create!(role: limited)
-      access_role = Organizations::Role.create!(name: "Access manager")
-      access_role.permissions.create!(project: "*", resource: "access", action: "manage", scope: "all")
-      group.group_roles.create!(role: access_role)
+      roles_mgr = Organizations::Role.create!(name: "Roles manager")
+      roles_mgr.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "all")
+      group.group_roles.create!(role: roles_mgr)
 
       user = Organizations::User.create!(
         first_name: "Lim", last_name: "Ited", email: "limited@example.com", password: "password",
@@ -93,8 +114,7 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     delete tenant_logout_url(host: tenant_host)
     post tenant_login_url(host: tenant_host), params: { email: "limited@example.com", password: "password" }
 
-    patch tenant_role_url(id: role_id, host: tenant_host), params: {
-      permissions_editor: "1",
+    patch permissions_tenant_role_url(id: role_id, host: tenant_host), params: {
       permissions: {
         "*" => {
           "*" => { actions: %w[read create update delete], scope: "all" }

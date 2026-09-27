@@ -8,7 +8,9 @@ module Permission
     "create" => "create",
     "edit" => "update",
     "update" => "update",
-    "destroy" => "delete"
+    "destroy" => "delete",
+    "edit_permissions" => "update",
+    "update_permissions" => "update"
   }.freeze
 
   class_methods do

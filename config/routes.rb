@@ -85,6 +85,10 @@ Rails.application.routes.draw do
     post "roles" => "tenant_roles#create"
     get "roles/:id/edit" => "tenant_roles#edit", as: :edit_tenant_role,
         constraints: { id: /\d+/ }
+    get "roles/:id/permissions" => "tenant_roles#edit_permissions", as: :permissions_tenant_role,
+        constraints: { id: /\d+/ }
+    patch "roles/:id/permissions" => "tenant_roles#update_permissions", constraints: { id: /\d+/ }
+    put "roles/:id/permissions" => "tenant_roles#update_permissions", constraints: { id: /\d+/ }
     patch "roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
     put "roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
     delete "roles/:id" => "tenant_roles#destroy", constraints: { id: /\d+/ }

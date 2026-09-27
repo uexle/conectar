@@ -1,33 +1,32 @@
 class TenantGroupsController < TenantController
   include Formable::Screen
 
-  require_permission "access"
+  require_permission "groups"
 
   def index
     @listing = groups_listing
   end
 
   def show
-    group = Organizations::Group.find(params[:id])
+    group = visible_group(:read)
     show_record group,
-      edit_path: (edit_tenant_group_path(id: group.id) if permitted_access?(:update)),
-      destroy_path: (tenant_group_path(id: group.id) if permitted_access?(:delete) && !group.protected_record?),
+      edit_path: (edit_tenant_group_path(id: group.id) if permitted_groups?(:update)),
+      destroy_path: (tenant_group_path(id: group.id) if permitted_groups?(:delete) && !group.protected_record?),
       update_path: tenant_group_path(id: group.id)
     @user_choices = Organizations::User.order(:first_name, :last_name)
     @role_choices = Organizations::Role.order(:name)
   end
 
   def edit
-    group = Organizations::Group.find(params[:id])
-
+    group = visible_group(:update)
     edit_record group,
       show_path: tenant_group_path(id: group.id),
       update_path: tenant_group_path(id: group.id),
-      destroy_path: (tenant_group_path(id: group.id) if permitted_access?(:delete) && !group.protected_record?)
+      destroy_path: (tenant_group_path(id: group.id) if permitted_groups?(:delete) && !group.protected_record?)
   end
 
   def update
-    @group = Organizations::Group.find(params[:id])
+    @group = visible_group(:update)
 
     ok = true
     ActiveRecord::Base.transaction do
@@ -35,7 +34,7 @@ class TenantGroupsController < TenantController
         ok = @group.update(group_params)
       end
       if ok && params[:links_editor].present?
-        ok = @group.replace_members!(params[:member_ids])
+        ok = @group.replace_members!(params[:member_ids], actor: current_tenant_user)
         ok &&= @group.replace_roles!(params[:role_ids], actor: current_tenant_user)
       end
       raise ActiveRecord::Rollback unless ok
@@ -57,15 +56,15 @@ class TenantGroupsController < TenantController
       @user_choices = Organizations::User.order(:first_name, :last_name)
       @role_choices = Organizations::Role.order(:name)
       show_record @group,
-        edit_path: (edit_tenant_group_path(id: @group.id) if permitted_access?(:update)),
-        destroy_path: (tenant_group_path(id: @group.id) if permitted_access?(:delete) && !@group.protected_record?),
+        edit_path: (edit_tenant_group_path(id: @group.id) if permitted_groups?(:update)),
+        destroy_path: (tenant_group_path(id: @group.id) if permitted_groups?(:delete) && !@group.protected_record?),
         update_path: tenant_group_path(id: @group.id)
       render :show, status: :unprocessable_entity
     end
   end
 
   def destroy
-    @group = Organizations::Group.find(params[:id])
+    @group = visible_group(:delete)
     if @group.destroy
       redirect_to tenant_groups_path
     else
@@ -91,13 +90,13 @@ class TenantGroupsController < TenantController
   private
   def groups_listing
     Formable::Table.for(
-      Organizations::Group.all,
+      Organizations::Group.visible_to(current_tenant_user, action: :read),
       params,
       id: "tenant-groups",
-      create_path: (tenant_groups_path if permitted_access?(:create) && Organizations::Group.created_with?),
-      show_path: (->(group) { tenant_group_path(id: group.id) } if permitted_access?(:read)),
-      edit_path: (->(group) { edit_tenant_group_path(id: group.id) } if permitted_access?(:update)),
-      destroy_path: (->(group) { tenant_group_path(id: group.id) unless group.protected_record? } if permitted_access?(:delete))
+      create_path: (tenant_groups_path if permitted_groups?(:create) && Organizations::Group.created_with?),
+      show_path: (->(group) { tenant_group_path(id: group.id) } if permitted_groups?(:read)),
+      edit_path: (->(group) { edit_tenant_group_path(id: group.id) } if permitted_groups?(:update)),
+      destroy_path: (->(group) { tenant_group_path(id: group.id) unless group.protected_record? } if permitted_groups?(:delete))
     )
   end
 
@@ -111,7 +110,11 @@ class TenantGroupsController < TenantController
     params.expect(organizations_group: Organizations::Group.created_with_attribute_names.map(&:to_sym))
   end
 
-  def permitted_access?(action)
-    current_tenant_user.allow?(:access, action)
+  def permitted_groups?(action)
+    current_tenant_user.allow?(:groups, action, scope: :own)
+  end
+
+  def visible_group(action)
+    Organizations::Group.visible_to(current_tenant_user, action:).find(params[:id])
   end
 end
