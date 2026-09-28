@@ -46,6 +46,12 @@ class Organizations::Group < Tenancy::Record
       errors.add(:base, :escalation)
       return false
     end
+    allowed_ids = Organizations::User.visible_to(actor, action: :read).pluck(:id)
+    allowed_ids |= organizations_user_ids
+    unless ids.all? { |id| allowed_ids.include?(id) }
+      errors.add(:base, :escalation)
+      return false
+    end
 
     transaction do
       memberships.where.not(organizations_user_id: ids).find_each(&:destroy!)
@@ -65,7 +71,9 @@ class Organizations::Group < Tenancy::Record
       errors.add(:base, :protected_link)
       return false
     end
-    unless roles.all? { |role| role.covered_by?(actor) }
+    allowed_ids = Organizations::Role.visible_to(actor, action: :read).pluck(:id)
+    allowed_ids |= self.role_ids
+    unless ids.all? { |id| allowed_ids.include?(id) } && roles.all? { |role| role.covered_by?(actor) }
       errors.add(:base, :escalation)
       return false
     end
