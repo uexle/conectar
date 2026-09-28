@@ -1,9 +1,32 @@
 <% breadcrumb(
-     { label: t("tenant_groups.index.title"), path: tenant_groups_path },
      { label: record_label(@formable.record), path: @formable.show_path },
      t("listings.edit")
    ) %>
 <% content_for :title, "#{record_label(@formable.record)} · conectar" %>
-<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
-  <%= render "formable/record", formable: @formable %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= render "formable/record", formable: @formable do %>
+    <%= render "formable/relation_list",
+          relation_list: Formable::RelationList.new(
+            title: t("tenant_groups.members"),
+            items: @user_choices.map { |user| { id: user.id, label: user.name } },
+            param: "member_ids[]",
+            selected_ids: @formable.record.organizations_user_ids,
+            searchable: true,
+            editable: true,
+            empty: t("tenant_groups.members_empty")
+          ) %>
+
+    <% if current_tenant_user.allow?(:roles, :read, scope: :own) %>
+      <%= render "formable/relation_list",
+            relation_list: Formable::RelationList.new(
+              title: t("tenant_groups.roles"),
+              items: @role_choices.map { |role| { id: role.id, label: role.name } },
+              param: "role_ids[]",
+              selected_ids: @formable.record.role_ids,
+              searchable: true,
+              editable: true,
+              empty: t("tenant_groups.roles_empty")
+            ) %>
+    <% end %>
+  <% end %>
 </main>

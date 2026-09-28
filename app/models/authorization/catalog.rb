@@ -5,9 +5,14 @@
 # model identifiers in +project_resources+ — the role editor already iterates
 # +sections+.
 class Authorization::Catalog
-  TENANT_RESOURCES = %w[ * groups roles projects api ].freeze
+  TENANT_RESOURCES = %w[ * users groups roles projects api ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
+
+  # Tenant-wide resources (no project id). Excludes "*" — that covers product too.
+  def self.tenant_wide_resources
+    TENANT_RESOURCES - [ "*" ]
+  end
 
   def self.resources
     (TENANT_RESOURCES + PROJECT_RESOURCES).uniq
@@ -63,7 +68,7 @@ class Authorization::Catalog
     return false unless projects.include?(project)
 
     case resource
-    when "groups", "roles", "projects", "api"
+    when *tenant_wide_resources
       project == "*"
     when "*"
       true

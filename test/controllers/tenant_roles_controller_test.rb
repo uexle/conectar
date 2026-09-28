@@ -43,9 +43,14 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     Tenancy::Record.with_tenant("acme") { assert_equal "Editor renamed", role.reload.name }
 
-    get permissions_tenant_role_url(id: role.id, host: tenant_host)
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_response :success
+    assert_select "input[name=?]", "organizations_role[name]"
     assert_select "h2", text: "General"
+    assert_select ".breadcrumbs a", text: "Roles"
+    assert_select ".breadcrumbs a", text: "Roles", count: 1
+    assert_select ".breadcrumbs a", text: "Role #{role.id}"
+    assert_select ".breadcrumbs span", text: "Edit"
     assert_select "input[type=checkbox][name=?]", "permissions[*][groups][actions][]"
     assert_select "input[type=checkbox][name=?]", "permissions[*][roles][actions][]"
     assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]"
@@ -54,7 +59,8 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][name=?]", "permissions[#{project_identifier}][schema][actions][]"
     assert_select "input[type=checkbox][name=?]", "permissions[#{project_identifier}][groups][actions][]", count: 0
 
-    patch permissions_tenant_role_url(id: role.id, host: tenant_host), params: {
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor renamed" },
       permissions: {
         "*" => {
           "projects" => { actions: %w[read], scope: "all" }
@@ -70,8 +76,12 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "Permissions"
     assert_select "h3", text: "General"
-    assert_select "a[href=?]", permissions_tenant_role_path(id: role.id)
+    assert_select "a[href=?]", edit_tenant_role_path(id: role.id)
+    assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]", count: 0
     assert_select "td", text: "projects"
+    assert_select ".breadcrumbs a", text: "Roles"
+    assert_select ".breadcrumbs a", text: "Roles", count: 1
+    assert_select ".breadcrumbs span", text: "Role #{role.id}"
 
     owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
     get tenant_role_url(id: owner.id, host: tenant_host)
@@ -114,7 +124,8 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     delete tenant_logout_url(host: tenant_host)
     post tenant_login_url(host: tenant_host), params: { email: "limited@example.com", password: "password" }
 
-    patch permissions_tenant_role_url(id: role_id, host: tenant_host), params: {
+    patch tenant_role_url(id: role_id, host: tenant_host), params: {
+      organizations_role: { name: "Limited" },
       permissions: {
         "*" => {
           "*" => { actions: %w[read create update delete], scope: "all" }

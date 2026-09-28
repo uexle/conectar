@@ -7,6 +7,7 @@ module AccountSettings
 
   def show
     @account_user = account_user
+    prepare_account_show
     render "accounts/show"
   end
 
@@ -22,11 +23,15 @@ module AccountSettings
     end
 
     respond_to do |format|
-      format.turbo_stream { render "accounts/update", status: (updated ? :ok : :unprocessable_entity) }
+      format.turbo_stream do
+        prepare_account_show
+        render "accounts/update", status: (updated ? :ok : :unprocessable_entity)
+      end
       format.html do
         if updated
           redirect_to account_settings_path, notice: t("accounts.update.updated")
         else
+          prepare_account_show
           render "accounts/show", status: :unprocessable_entity
         end
       end
@@ -35,6 +40,9 @@ module AccountSettings
 
   private
   def account_user = current_platform_user
+
+  def prepare_account_show
+  end
 
   def account_params
     params.expect(account_user.model_name.param_key.to_sym => [

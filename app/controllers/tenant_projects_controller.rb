@@ -19,8 +19,7 @@ class TenantProjectsController < TenantController
     project = visible_project(:update)
     edit_record project,
       show_path: tenant_project_show_path(id: project.id),
-      update_path: tenant_project_show_path(id: project.id),
-      destroy_path: (tenant_project_show_path(id: project.id) if permitted_projects?(:delete))
+      update_path: tenant_project_show_path(id: project.id)
   end
 
   def update

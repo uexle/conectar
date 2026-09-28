@@ -1,51 +1,8 @@
-<% breadcrumb({ label: t("tenant_roles.index.title"), path: tenant_roles_path }, { label: record_label(@formable.record) }) %>
+<% breadcrumb record_label(@formable.record) %>
 <% content_for :title, "#{record_label(@formable.record)} · conectar" %>
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
   <%= render "formable/record", formable: @formable %>
-
-  <% if current_tenant_user.allow?(:roles, :update, scope: :own) %>
-    <div class="flex flex-wrap gap-2">
-      <%= link_to t("tenant_roles.permissions"), permissions_tenant_role_path(id: @formable.record.id), class: formable_action_class %>
-    </div>
-  <% end %>
-
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body gap-4">
-      <h2 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h2>
-      <% sections = @formable.record.active_permission_sections %>
-      <% if sections.empty? %>
-        <p class="text-base-content/70"><%= t("tenant_roles.permissions_empty") %></p>
-      <% else %>
-        <div class="flex flex-col gap-6">
-          <% sections.each do |section| %>
-            <div class="flex flex-col gap-3">
-              <h3 class="text-lg font-normal"><%= section.fetch(:label) %></h3>
-              <div class="overflow-x-auto">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th class="font-medium"><%= t("tenant_roles.resource") %></th>
-                      <th class="font-medium"><%= t("tenant_roles.actions_label") %></th>
-                      <th class="font-medium"><%= t("tenant_roles.scope") %></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <% section.fetch(:rows).each do |row| %>
-                      <tr>
-                        <td><%= row.fetch(:resource) %></td>
-                        <td>
-                          <%= row.fetch(:actions).map { |action| t("tenant_roles.actions.#{action}") }.join(", ") %>
-                        </td>
-                        <td><%= t("tenant_roles.scopes.#{row.fetch(:scope)}") %></td>
-                      </tr>
-                    <% end %>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </section>
+  <%= render "tenant_roles/permissions",
+        sections: @formable.record.active_permission_sections,
+        editable: false %>
 </main>

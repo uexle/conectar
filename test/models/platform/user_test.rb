@@ -100,4 +100,22 @@ class Platform::UserTest < ActiveSupport::TestCase
 
     assert platform_user.valid?
   end
+
+  test "refuses to remove the actor themselves" do
+    staff = platform_users(:staff)
+
+    assert_not staff.removable?(actor: staff)
+    assert_not staff.remove(actor: staff)
+    assert staff.errors.of_kind?(:base, :self)
+    assert Platform::User.exists?(staff.id)
+  end
+
+  test "refuses to remove a user who still has an organization" do
+    creator = platform_users(:one)
+    Platform::Organization.register(platform_user: creator, name: "Acme", slug: "acme")
+
+    assert_not creator.removable?(actor: platform_users(:staff))
+    assert_not creator.remove(actor: platform_users(:staff))
+    assert creator.errors.of_kind?(:base, :restricted)
+  end
 end

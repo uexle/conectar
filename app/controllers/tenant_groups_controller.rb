@@ -13,16 +13,14 @@ class TenantGroupsController < TenantController
       edit_path: (edit_tenant_group_path(id: group.id) if permitted_groups?(:update)),
       destroy_path: (tenant_group_path(id: group.id) if permitted_groups?(:delete) && !group.protected_record?),
       update_path: tenant_group_path(id: group.id)
-    @user_choices = Organizations::User.order(:first_name, :last_name)
-    @role_choices = Organizations::Role.order(:name)
   end
 
   def edit
     group = visible_group(:update)
+    assign_link_choices(group)
     edit_record group,
       show_path: tenant_group_path(id: group.id),
-      update_path: tenant_group_path(id: group.id),
-      destroy_path: (tenant_group_path(id: group.id) if permitted_groups?(:delete) && !group.protected_record?)
+      update_path: tenant_group_path(id: group.id)
   end
 
   def update
@@ -33,9 +31,11 @@ class TenantGroupsController < TenantController
       if group_params.present?
         ok = @group.update(group_params)
       end
-      if ok && params[:links_editor].present?
+      if ok && params.key?(:member_ids)
         ok = @group.replace_members!(params[:member_ids], actor: current_tenant_user)
-        ok &&= @group.replace_roles!(params[:role_ids], actor: current_tenant_user)
+        if ok && params.key?(:role_ids)
+          ok = @group.replace_roles!(params[:role_ids], actor: current_tenant_user)
+        end
       end
       raise ActiveRecord::Rollback unless ok
     end
@@ -53,13 +53,11 @@ class TenantGroupsController < TenantController
         update_path: tenant_group_path(id: @group.id),
         status: :unprocessable_entity
     else
-      @user_choices = Organizations::User.order(:first_name, :last_name)
-      @role_choices = Organizations::Role.order(:name)
-      show_record @group,
-        edit_path: (edit_tenant_group_path(id: @group.id) if permitted_groups?(:update)),
-        destroy_path: (tenant_group_path(id: @group.id) if permitted_groups?(:delete) && !@group.protected_record?),
-        update_path: tenant_group_path(id: @group.id)
-      render :show, status: :unprocessable_entity
+      assign_link_choices(@group)
+      edit_record @group,
+        show_path: tenant_group_path(id: @group.id),
+        update_path: tenant_group_path(id: @group.id),
+        status: :unprocessable_entity
     end
   end
 
@@ -116,5 +114,22 @@ class TenantGroupsController < TenantController
 
   def visible_group(action)
     Organizations::Group.visible_to(current_tenant_user, action:).find(params[:id])
+  end
+
+  def assign_link_choices(group)
+    @user_choices = member_choices_for(group)
+    @role_choices = role_choices_for(group)
+  end
+
+  def member_choices_for(group)
+    ids = Organizations::User.visible_to(current_tenant_user, action: :read).pluck(:id)
+    ids |= Array(group.organizations_user_ids)
+    Organizations::User.where(id: ids).order(:first_name, :last_name)
+  end
+
+  def role_choices_for(group)
+    ids = Organizations::Role.visible_to(current_tenant_user, action: :read).pluck(:id)
+    ids |= Array(group.role_ids)
+    Organizations::Role.where(id: ids).order(:name)
   end
 end

@@ -17,43 +17,44 @@ class TenantRolesController < TenantController
 
   def edit
     role = visible_role(:update)
+    @matrix = role.permission_matrix
     edit_record role,
       show_path: tenant_role_path(id: role.id),
-      update_path: tenant_role_path(id: role.id),
-      destroy_path: (tenant_role_path(id: role.id) if permitted_roles?(:delete) && !role.protected_record?)
+      update_path: tenant_role_path(id: role.id)
   end
 
   def update
     @role = visible_role(:update)
 
-    if @role.update(role_params)
+    ok = true
+    ActiveRecord::Base.transaction do
+      if role_params.present?
+        ok = @role.update(role_params)
+      end
+      if ok && params.key?(:permissions)
+        ok = @role.replace_permissions!(permission_tuples_from_params, actor: current_tenant_user)
+      end
+      raise ActiveRecord::Rollback unless ok
+    end
+
+    if ok
       if formable_modal_submission?
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
         redirect_to tenant_role_path(id: @role.id)
       end
-    else
+    elsif formable_modal?
       edit_record @role,
         show_path: tenant_role_path(id: @role.id),
         update_path: tenant_role_path(id: @role.id),
         status: :unprocessable_entity
-    end
-  end
-
-  def edit_permissions
-    @role = visible_role(:update)
-    @matrix = @role.permission_matrix
-  end
-
-  def update_permissions
-    @role = visible_role(:update)
-
-    if @role.replace_permissions!(permission_tuples_from_params, actor: current_tenant_user)
-      redirect_to tenant_role_path(id: @role.id)
     else
       @matrix = permissions_matrix_from_params
-      render :edit_permissions, status: :unprocessable_entity
+      edit_record @role,
+        show_path: tenant_role_path(id: @role.id),
+        update_path: tenant_role_path(id: @role.id),
+        status: :unprocessable_entity
     end
   end
 
@@ -95,6 +96,8 @@ class TenantRolesController < TenantController
   end
 
   def role_params
+    return {} unless params[:organizations_role]
+
     params.expect(organizations_role: Organizations::Role.editable_attribute_names.map(&:to_sym))
   end
 

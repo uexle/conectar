@@ -25,6 +25,19 @@
     </div>
   </section>
 
+  <% if @account_groups %>
+    <%= render "formable/relation_list",
+          relation_list: Formable::RelationList.new(
+            title: t(".groups"),
+            items: @account_groups.map { |group|
+              { id: group.id, label: group.name, path: tenant_group_path(id: group.id) }
+            },
+            searchable: false,
+            editable: false,
+            empty: t(".groups_empty")
+          ) %>
+  <% end %>
+
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body">
       <h2 class="text-xl font-normal"><%= t(".email") %></h2>

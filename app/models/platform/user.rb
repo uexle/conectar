@@ -2,6 +2,17 @@ class Platform::User < ApplicationRecord
   include AccountProfile
   include Authenticatable
   include Authorization::Authorizable
+  include Formable::Presentable
+  include Formable::Queryable
+
+  shown_by :id, :first_name, :last_name, :email
+  edited_by :first_name, :last_name, :email, :password, :password_confirmation
+  created_with :first_name, :last_name, :email, :password, :password_confirmation
+
+  listed_by columns: %w[id first_name last_name email],
+            search: %w[first_name last_name email],
+            sorts: %w[id email],
+            default_sort: "id"
 
   has_many :sessions, class_name: "Platform::Session", foreign_key: :platform_user_id,
            dependent: :destroy, inverse_of: :platform_user
@@ -23,6 +34,21 @@ class Platform::User < ApplicationRecord
 
   def name
     "#{first_name} #{last_name}"
+  end
+
+  def removable?(actor: nil)
+    return false if actor && actor.id == id
+
+    organization.nil?
+  end
+
+  def remove(actor: nil)
+    unless removable?(actor:)
+      errors.add(:base, actor&.id == id ? :self : :restricted)
+      return false
+    end
+
+    destroy
   end
 
   private
