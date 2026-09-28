@@ -389,7 +389,7 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 ```
 
 - Grupo `owners` / papel `owner`: `manage` em `*` em **todo** o tenant, escopo `all`, inclui `api`.
-- Grupo `members`: papel mínimo — `groups` `read` com escopo `own` (ver os próprios grupos; sem papéis nem resto do produto).
+- Grupo `members`: papel mínimo — `groups` `read` com escopo `own` (ver os próprios grupos; sem papéis nem resto do produto). Tenants provisionados antes dessa linha: `Organizations::Seed.ensure_member_baseline_for_all!` (idempotente) no console ou no deploy.
 - Owner (ou quem tem `users` / `groups` / `roles`) cria usuários, grupos e papéis. Permissões só allow.
 - Grupos e papéis têm **nome** (rótulo) e **identifier** opaco (`Tenancy::Identifier`, como em Project). Seeds usam identifiers fixos protegidos (`owners`/`members`, `owner`/`member`).
 - Recursos **transversais** (`users`, `groups`, `roles`, `projects`, `api`) só com `project: "*"` — não se amarram a um projeto. `api` é o gate JWT/Basic; o que a API pode fazer nos models segue as mesmas linhas de recurso da UI (`schema` / modelo / `*`).
