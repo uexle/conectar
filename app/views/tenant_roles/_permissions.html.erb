@@ -1,0 +1,90 @@
+<%# locals: matrix, editable %>
+<% if editable %>
+  <% Authorization::Catalog.sections.each do |section| %>
+    <section class="card card-border bg-base-200 border-base-content/20">
+      <div class="card-body gap-4">
+        <h2 class="text-xl font-normal"><%= section.fetch(:label) %></h2>
+        <p class="text-sm text-base-content/70">
+          <%= section.fetch(:kind) == :tenant ? t("tenant_roles.general_hint") : t("tenant_roles.project_hint") %>
+        </p>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="font-medium"><%= t("tenant_roles.resource") %></th>
+                <% Authorization::Catalog.ui_actions.each do |action| %>
+                  <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
+                <% end %>
+                <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% section.fetch(:resources).each do |resource| %>
+                <% cell = matrix[[ section.fetch(:id), resource ]] || { actions: [], scope: "own" } %>
+                <tr>
+                  <td><%= resource %></td>
+                  <% Authorization::Catalog.ui_actions.each do |action| %>
+                    <td class="text-center">
+                      <%= check_box_tag "permissions[#{section.fetch(:id)}][#{resource}][actions][]",
+                            action,
+                            cell[:actions].include?(action),
+                            id: "perm_#{section.fetch(:id)}_#{resource}_#{action}",
+                            class: "checkbox",
+                            aria: { label: "#{section.fetch(:label)} #{resource} #{action}" } %>
+                    </td>
+                  <% end %>
+                  <td>
+                    <%= select_tag "permissions[#{section.fetch(:id)}][#{resource}][scope]",
+                          options_for_select(Authorization::Catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
+                          class: "select select-sm bg-base-100",
+                          aria: { label: "#{section.fetch(:label)} #{resource} scope" } %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  <% end %>
+<% else %>
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-4">
+      <h2 class="text-xl font-normal"><%= t("tenant_roles.permissions") %></h2>
+      <% sections = @formable.record.active_permission_sections %>
+      <% if sections.empty? %>
+        <p class="text-base-content/70"><%= t("tenant_roles.permissions_empty") %></p>
+      <% else %>
+        <div class="flex flex-col gap-6">
+          <% sections.each do |section| %>
+            <div class="flex flex-col gap-3">
+              <h3 class="text-lg font-normal"><%= section.fetch(:label) %></h3>
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th class="font-medium"><%= t("tenant_roles.resource") %></th>
+                      <th class="font-medium"><%= t("tenant_roles.actions_label") %></th>
+                      <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% section.fetch(:rows).each do |row| %>
+                      <tr>
+                        <td><%= row.fetch(:resource) %></td>
+                        <td>
+                          <%= row.fetch(:actions).map { |action| t("tenant_roles.actions.#{action}") }.join(", ") %>
+                        </td>
+                        <td><%= t("tenant_roles.scopes.#{row.fetch(:scope)}") %></td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

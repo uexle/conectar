@@ -26,7 +26,11 @@ module Formable::Screen
     options = status ? { status: } : {}
     return render(partial: "formable/modal", layout: false, locals: { formable: @formable }, **options) if formable_modal?
 
-    render "formable/edit", **options unless lookup_context.template_exists?("edit", [ controller_path ])
+    if lookup_context.template_exists?("edit", [ controller_path ])
+      render :edit, **options
+    else
+      render "formable/edit", **options
+    end
   end
 
   def formable_modal?
