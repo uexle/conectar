@@ -9,13 +9,13 @@
     </div>
 
     <% if relation_list.searchable? %>
-      <label class="input w-full border-base-content/20 bg-base-100">
+      <label class="input w-full bg-base-100 text-base-content">
         <%= icon "magnifying-glass", class: "size-3.5 shrink-0 text-base-content/70" %>
         <input type="search"
                autocomplete="off"
                placeholder="<%= t("listings.search") %>"
                aria-label="<%= t("listings.search") %>"
-               class="min-w-0 grow placeholder:text-base-content/50"
+               class="min-w-0 grow text-base-content placeholder:text-base-content/50"
                data-relation-list-target="query"
                data-action="input->relation-list#filter" />
       </label>
@@ -25,30 +25,34 @@
       <%= hidden_field_tag relation_list.param, "" %>
     <% end %>
 
-    <ul class="list max-h-60 overflow-y-auto rounded-box border border-base-content/10 bg-base-100" role="list">
+    <ul class="flex max-h-60 flex-col gap-2 overflow-y-auto" role="list">
       <% if relation_list.items.empty? %>
-        <li class="list-row text-base-content/55"><%= relation_list.empty_message.presence || t("listings.empty") %></li>
+        <li class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
+          <%= relation_list.empty_message.presence || t("listings.empty") %>
+        </li>
       <% else %>
         <% relation_list.items.each do |item| %>
-          <li class="list-row items-center"
-              data-relation-list-target="item"
-              data-search="<%= item.label.to_s.downcase %>">
+          <li data-relation-list-target="item" data-search="<%= item.label.to_s.downcase %>">
             <% if relation_list.editable? %>
-              <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                <%= check_box_tag relation_list.param, item.id, relation_list.selected?(item.id), class: "checkbox checkbox-sm" %>
-                <span class="list-col-grow truncate"><%= item.label %></span>
+              <label class="input w-full cursor-pointer items-center gap-3 overflow-hidden bg-base-100 text-base-content">
+                <%= check_box_tag relation_list.param, item.id, relation_list.selected?(item.id),
+                      class: "checkbox checkbox-sm shrink-0 w-4! h-4! min-w-4!" %>
+                <span class="min-w-0 grow truncate text-base-content"><%= item.label %></span>
               </label>
+            <% elsif item.path.present? %>
+              <%= link_to item.label, item.path,
+                    class: "inline-flex h-10 w-full min-w-0 items-center rounded-field border border-base-content/10 bg-base-300 px-3 text-sm font-normal text-base-content/55 no-underline hover:underline" %>
             <% else %>
-              <% if item.path.present? %>
-                <%= link_to item.label, item.path, class: "list-col-grow truncate text-base-content no-underline hover:underline" %>
-              <% else %>
-                <span class="list-col-grow truncate"><%= item.label %></span>
-              <% end %>
+              <div class="input w-full cursor-default items-center border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
+                <%= item.label %>
+              </div>
             <% end %>
           </li>
         <% end %>
         <% if relation_list.searchable? %>
-          <li class="list-row text-base-content/55" data-relation-list-target="empty" hidden>
+          <li class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none"
+              data-relation-list-target="empty"
+              hidden>
             <%= t("listings.none") %>
           </li>
         <% end %>
