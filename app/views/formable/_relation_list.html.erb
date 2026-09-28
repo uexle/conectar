@@ -39,7 +39,11 @@
                 <span class="list-col-grow truncate"><%= item.label %></span>
               </label>
             <% else %>
-              <%= link_to item.label, item.path, class: "list-col-grow truncate text-base-content no-underline hover:underline" %>
+              <% if item.path.present? %>
+                <%= link_to item.label, item.path, class: "list-col-grow truncate text-base-content no-underline hover:underline" %>
+              <% else %>
+                <span class="list-col-grow truncate"><%= item.label %></span>
+              <% end %>
             <% end %>
           </li>
         <% end %>
