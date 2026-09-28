@@ -101,8 +101,8 @@
 }
 
 /* Light fields stay Paper (`bg-base-100`) or Paper-2 (`bg-base-200`) on Graphite. In dark those tokens are Night / Night-2, so Night-3. Hover keeps the utility fill. */
-[data-theme="conectar-dark"] :is(.input, .select).bg-base-100,
-[data-theme="conectar-dark"] :is(.input, .select).bg-base-200,
+[data-theme="conectar-dark"] :is(.input, .select, .field-surface).bg-base-100,
+[data-theme="conectar-dark"] :is(.input, .select, .field-surface).bg-base-200,
 [data-theme="conectar-dark"] .dropdown.bg-base-200 {
   background-color: var(--color-base-300);
 }
@@ -112,8 +112,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) :is(.input, .select).bg-base-100,
-  :root:not([data-theme]) :is(.input, .select).bg-base-200,
+  :root:not([data-theme]) :is(.input, .select, .field-surface).bg-base-100,
+  :root:not([data-theme]) :is(.input, .select, .field-surface).bg-base-200,
   :root:not([data-theme]) .dropdown.bg-base-200 {
     background-color: var(--color-base-300);
   }
