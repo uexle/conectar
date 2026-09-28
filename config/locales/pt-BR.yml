@@ -212,6 +212,8 @@ pt-BR:
       appearance_system: Sistema
       appearance_light: Clara
       appearance_dark: Escura
+      groups: Grupos
+      groups_empty: Você ainda não pertence a nenhum grupo.
     update:
       updated: Conta atualizada.
   sessions:
@@ -268,6 +270,8 @@ pt-BR:
       empty: Os grupos vão aparecer aqui.
     members: Membros
     roles: Papéis
+    members_empty: Nenhum membro para mostrar.
+    roles_empty: Nenhum papel para mostrar.
   tenant_roles:
     index:
       title: Papéis

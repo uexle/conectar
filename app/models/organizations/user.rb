@@ -35,7 +35,9 @@ class Organizations::User < Tenancy::Record
     if user.allow?(:users, action, scope: :all)
       all
     else
-      where(id: user.id)
+      # Own: users who already belong to groups the actor can read — not the whole tenant.
+      group_ids = Organizations::Group.visible_to(user, action: :read).select(:id)
+      joins(:memberships).where(memberships: { group_id: group_ids }).distinct
     end
   end
 

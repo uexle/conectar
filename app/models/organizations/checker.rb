@@ -1,9 +1,14 @@
 class Organizations::Checker < Authorization::Checker
+  # Permissions on these resources live under project "*" but do not grant
+  # product access to every project identifier (sidebar, /{identifier}, …).
+  TENANT_WIDE_RESOURCES = %w[ users groups roles projects api ].freeze
+
   def permitted_project_identifiers(resource: nil, action: nil)
     needed = ACTIONS[action.to_s] if action
     identifiers = []
 
     each_permission do |permission|
+      next if resource.nil? && TENANT_WIDE_RESOURCES.include?(permission.resource)
       next unless resource.nil? || resource_matches?(permission, resource)
       next if needed && (ACTIONS.fetch(permission.action, []) & needed).empty?
       return :all if permission.project == "*"

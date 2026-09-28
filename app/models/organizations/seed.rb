@@ -20,6 +20,7 @@ class Organizations::Seed
     owners.group_roles.find_or_create_by!(role: owner_role)
     members.group_roles.find_or_create_by!(role: member_role)
     owner_role.permissions.find_or_create_by!(project: "*", resource: "*", action: "manage", scope: "all")
+    member_role.permissions.find_or_create_by!(project: "*", resource: "groups", action: "read", scope: "own")
 
     clone_owner(owners)
     Organizations::Project.create!(name: project_name)

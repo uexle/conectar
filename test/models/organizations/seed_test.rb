@@ -35,6 +35,9 @@ class Organizations::SeedTest < ActiveSupport::TestCase
       assert owner.allow?(:api, :read)
       assert_includes members.roles.map(&:identifier), "member"
       assert_equal [ "members" ], member.groups.map(&:identifier)
+      assert member.allow?(:groups, :read, scope: :own)
+      assert_not member.allow?(:groups, :read, scope: :all)
+      assert_not member.allow?(:roles, :read, scope: :own)
       assert_not member.allow?(:projects, :read, project: "shop")
     end
   end

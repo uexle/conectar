@@ -213,6 +213,8 @@ en:
       appearance_system: System
       appearance_light: Light
       appearance_dark: Dark
+      groups: Groups
+      groups_empty: You do not belong to any group yet.
     update:
       updated: Account updated.
   sessions:
@@ -269,6 +271,8 @@ en:
       empty: Groups will appear here.
     members: Members
     roles: Roles
+    members_empty: No members to show.
+    roles_empty: No roles to show.
   tenant_roles:
     index:
       title: Roles

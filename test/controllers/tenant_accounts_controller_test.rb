@@ -22,17 +22,20 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
 
   test "shows the account form when signed in" do
     sign_in_tenant
+    owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
     get tenant_account_url(host: tenant_host)
 
     assert_response :success
     assert_select "title", text: "Account · conectar"
     assert_select "h1", false
-    assert_select ".card.card-border.bg-base-200", count: 5
+    assert_select ".card.card-border.bg-base-200", count: 6
     assert_select "form[action=?]", tenant_account_path, count: 5
     assert_select "input[name=?][value=?]", "organizations_user[first_name]", "One"
     assert_select "input[name=?][value=?]", "organizations_user[email]", "one@example.com"
     assert_select "select[name=?]", "organizations_user[locale]"
     assert_select "select[name=?]", "organizations_user[appearance]"
+    assert_select "h2", text: "Groups"
+    assert_select "a[href=?]", tenant_group_path(id: owners_id), text: "Owners"
     assert_select "aside a[href=?][aria-current=page]", tenant_account_path, text: /Account/
     assert_select "aside a[href=?]", tenant_root_path, text: /Home/
     assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
