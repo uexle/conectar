@@ -20,8 +20,7 @@ class TenantRolesController < TenantController
     @matrix = role.permission_matrix
     edit_record role,
       show_path: tenant_role_path(id: role.id),
-      update_path: tenant_role_path(id: role.id),
-      destroy_path: (tenant_role_path(id: role.id) if permitted_roles?(:delete) && !role.protected_record?)
+      update_path: tenant_role_path(id: role.id)
   end
 
   def update

@@ -19,8 +19,7 @@ class StaffUsersController < StaffController
     user = Platform::User.find(params[:id])
     edit_record user,
       show_path: staff_user_path(user),
-      update_path: staff_user_path(user),
-      destroy_path: (staff_user_path(user) if permitted_users?(:delete) && user.removable?(actor: current_platform_user))
+      update_path: staff_user_path(user)
   end
 
   def update

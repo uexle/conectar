@@ -19,8 +19,7 @@ class TenantUsersController < TenantController
     user = visible_user(:update)
     edit_record user,
       show_path: tenant_user_path(id: user.id),
-      update_path: tenant_user_path(id: user.id),
-      destroy_path: (tenant_user_path(id: user.id) if permitted_users?(:delete) && user.removable?(actor: current_tenant_user))
+      update_path: tenant_user_path(id: user.id)
   end
 
   def update

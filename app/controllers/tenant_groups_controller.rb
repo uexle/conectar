@@ -20,8 +20,7 @@ class TenantGroupsController < TenantController
     assign_link_choices(group)
     edit_record group,
       show_path: tenant_group_path(id: group.id),
-      update_path: tenant_group_path(id: group.id),
-      destroy_path: (tenant_group_path(id: group.id) if permitted_groups?(:delete) && !group.protected_record?)
+      update_path: tenant_group_path(id: group.id)
   end
 
   def update
