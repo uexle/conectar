@@ -47,6 +47,10 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name=?]", "organizations_role[name]"
     assert_select "h2", text: "General"
+    assert_select ".breadcrumbs a", text: "Roles"
+    assert_select ".breadcrumbs a", text: "Roles", count: 1
+    assert_select ".breadcrumbs a", text: "Role #{role.id}"
+    assert_select ".breadcrumbs span", text: "Edit"
     assert_select "input[type=checkbox][name=?]", "permissions[*][groups][actions][]"
     assert_select "input[type=checkbox][name=?]", "permissions[*][roles][actions][]"
     assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]"
@@ -75,6 +79,9 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_tenant_role_path(id: role.id)
     assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]", count: 0
     assert_select "td", text: "projects"
+    assert_select ".breadcrumbs a", text: "Roles"
+    assert_select ".breadcrumbs a", text: "Roles", count: 1
+    assert_select ".breadcrumbs span", text: "Role #{role.id}"
 
     owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
     get tenant_role_url(id: owner.id, host: tenant_host)

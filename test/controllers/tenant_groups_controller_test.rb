@@ -73,12 +73,19 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     get tenant_group_url(id: group.id, host: tenant_host)
     assert_response :success
     assert_select "input[type=checkbox][name=?]", "member_ids[]", count: 0
+    assert_select ".breadcrumbs a", text: "Groups"
+    assert_select ".breadcrumbs a", text: "Groups", count: 1
+    assert_select ".breadcrumbs span", text: "Group #{group.id}"
 
     get edit_tenant_group_url(id: group.id, host: tenant_host)
     assert_response :success
     assert_select "input[type=checkbox][name=?]", "member_ids[]"
     assert_select "input[type=checkbox][name=?]", "role_ids[]"
     assert_select "input[data-relation-list-target=?]", "query", count: 2
+    assert_select ".breadcrumbs a", text: "Groups"
+    assert_select ".breadcrumbs a", text: "Groups", count: 1
+    assert_select ".breadcrumbs a", text: "Group #{group.id}"
+    assert_select ".breadcrumbs span", text: "Edit"
   end
 
   test "syncs members and roles on the group edit" do

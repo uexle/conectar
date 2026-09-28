@@ -1,4 +1,4 @@
-<% breadcrumb({ label: t("tenant_roles.index.title"), path: tenant_roles_path }, { label: record_label(@formable.record) }) %>
+<% breadcrumb record_label(@formable.record) %>
 <% content_for :title, "#{record_label(@formable.record)} · conectar" %>
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
   <%= render "formable/record", formable: @formable %>
