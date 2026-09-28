@@ -182,4 +182,3 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
   end
 end
-
