@@ -9,6 +9,11 @@ class Authorization::Catalog
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
 
+  # Tenant-wide resources (no project id). Excludes "*" — that covers product too.
+  def self.tenant_wide_resources
+    TENANT_RESOURCES - [ "*" ]
+  end
+
   def self.resources
     (TENANT_RESOURCES + PROJECT_RESOURCES).uniq
     # + published_model_identifiers
@@ -63,7 +68,7 @@ class Authorization::Catalog
     return false unless projects.include?(project)
 
     case resource
-    when "users", "groups", "roles", "projects", "api"
+    when *tenant_wide_resources
       project == "*"
     when "*"
       true

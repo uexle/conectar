@@ -1,7 +1,7 @@
 class Organizations::Checker < Authorization::Checker
   # Permissions on these resources live under project "*" but do not grant
   # product access to every project identifier (sidebar, /{identifier}, …).
-  TENANT_WIDE_RESOURCES = %w[ users groups roles projects api ].freeze
+  TENANT_WIDE_RESOURCES = Authorization::Catalog.tenant_wide_resources.freeze
 
   def permitted_project_identifiers(resource: nil, action: nil)
     needed = ACTIONS[action.to_s] if action
