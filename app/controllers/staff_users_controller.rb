@@ -11,7 +11,7 @@ class StaffUsersController < StaffController
     user = Platform::User.find(params[:id])
     show_record user,
       edit_path: (edit_staff_user_path(user) if permitted_users?(:update)),
-      destroy_path: (staff_user_path(user) if permitted_users?(:delete) && user.removable?),
+      destroy_path: (staff_user_path(user) if permitted_users?(:delete) && user.removable?(actor: current_platform_user)),
       update_path: staff_user_path(user)
   end
 
@@ -20,7 +20,7 @@ class StaffUsersController < StaffController
     edit_record user,
       show_path: staff_user_path(user),
       update_path: staff_user_path(user),
-      destroy_path: (staff_user_path(user) if permitted_users?(:delete) && user.removable?)
+      destroy_path: (staff_user_path(user) if permitted_users?(:delete) && user.removable?(actor: current_platform_user))
   end
 
   def update
@@ -42,7 +42,7 @@ class StaffUsersController < StaffController
 
   def destroy
     @user = Platform::User.find(params[:id])
-    if @user.remove
+    if @user.remove(actor: current_platform_user)
       redirect_to staff_users_path
     else
       redirect_to staff_user_path(@user), alert: @user.errors.full_messages
@@ -73,7 +73,7 @@ class StaffUsersController < StaffController
       create_path: (staff_users_path if permitted_users?(:create) && Platform::User.created_with?),
       show_path: (->(user) { staff_user_path(user) } if permitted_users?(:read)),
       edit_path: (->(user) { edit_staff_user_path(user) } if permitted_users?(:update)),
-      destroy_path: (->(user) { staff_user_path(user) if user.removable? } if permitted_users?(:delete))
+      destroy_path: (->(user) { staff_user_path(user) if user.removable?(actor: current_platform_user) } if permitted_users?(:delete))
     )
   end
 

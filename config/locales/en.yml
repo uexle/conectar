@@ -388,6 +388,7 @@ en:
           attributes:
             base:
               restricted: This user still has an organization.
+              self: You cannot delete your own account here.
         platform/organization:
           attributes:
             slug:

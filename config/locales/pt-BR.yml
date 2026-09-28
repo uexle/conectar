@@ -391,6 +391,7 @@ pt-BR:
               confirmation: não coincide
             base:
               restricted: Este usuário ainda tem uma organização.
+              self: Você não pode excluir a própria conta aqui.
         organizations/user:
           plan_limit: atingiu o limite do plano
           attributes:

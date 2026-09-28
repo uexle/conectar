@@ -36,13 +36,15 @@ class Platform::User < ApplicationRecord
     "#{first_name} #{last_name}"
   end
 
-  def removable?
+  def removable?(actor: nil)
+    return false if actor && actor.id == id
+
     organization.nil?
   end
 
-  def remove
-    unless removable?
-      errors.add(:base, :restricted)
+  def remove(actor: nil)
+    unless removable?(actor:)
+      errors.add(:base, actor&.id == id ? :self : :restricted)
       return false
     end
 
