@@ -24,8 +24,10 @@ class TenantProjectSwitcherTest < ApplicationSystemTestCase
 
     click_button "Collapse sidebar"
     assert_selector "#chrome[data-collapsed=true]"
+    assert_selector "#chrome-project-open", visible: true
 
-    click_button "Project"
+    # Prefer the collapsed opener — both controls share aria-label "Project".
+    find("#chrome-project-open", visible: true).click
 
     assert_selector "#chrome[data-collapsed=false]"
     assert_selector "#chrome-project-menu", visible: true

@@ -76,11 +76,13 @@ export default class extends Controller {
 
   openSearch() {
     this.collapsedValue = false
+    this.#persist()
     requestAnimationFrame(() => this.queryTarget.focus())
   }
 
   openProject() {
     this.collapsedValue = false
+    this.#persist()
     requestAnimationFrame(() => this.#revealProjectMenu())
   }
 
