@@ -177,6 +177,9 @@ pt-BR:
     index:
       title: Usuários
       empty: Os usuários vão aparecer aqui.
+  staff_roles:
+    general: Geral
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing.
   plans:
     show:
       title: Assinatura
@@ -351,6 +354,8 @@ pt-BR:
       organizations/user: Usuário
       platform/organization: Organização
       platform/user: Usuário
+      platform/group: Grupo
+      platform/role: Papel
     attributes:
       platform/user:
         first_name: Nome
@@ -373,6 +378,12 @@ pt-BR:
       platform/organization:
         name: Nome de exibição
         slug: Slug
+      platform/group:
+        identifier: Identifier
+        name: Nome
+      platform/role:
+        identifier: Identifier
+        name: Nome
       organizations/project:
         name: Nome
       organizations/group:
@@ -411,6 +422,24 @@ pt-BR:
           attributes:
             role:
               restricted: é restrito a administradores
+        platform/group:
+          last_admin: Mantenha pelo menos um administrador.
+          protected_link: Este vínculo permanece.
+          escalation: Esse papel está acima do seu acesso.
+          invalid_role: é inválido
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
+        platform/role:
+          escalation: Essa permissão está acima do seu acesso.
+          invalid_permission: é inválida
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
         organizations/project:
           plan_limit: atingiu o limite do plano
           attributes:

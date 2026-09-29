@@ -22,3 +22,13 @@ staff_billing_manage:
   role: staff
   resource: billing
   action: manage
+
+staff_groups_manage:
+  role: staff
+  resource: groups
+  action: manage
+
+staff_roles_manage:
+  role: staff
+  resource: roles
+  action: manage

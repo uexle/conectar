@@ -7,7 +7,10 @@ class Platform::SeedTest < ActiveSupport::TestCase
     users = Platform::Group.find_by!(identifier: "users")
     admins = Platform::Group.find_by!(identifier: "admins")
     staff_user = Platform::User.find_by!(email: "seed-ops@example.com")
+    staff_role = Platform::Role.find_by!(identifier: "staff")
 
+    assert_equal "Users", users.name
+    assert_equal "Admins", admins.name
     assert_not users.restricted?
     assert admins.restricted?
     assert_includes users.roles.map(&:identifier), "member"
@@ -15,6 +18,10 @@ class Platform::SeedTest < ActiveSupport::TestCase
     assert_includes staff_user.groups, admins
     assert staff_user.admin?
     assert staff_user.allow?(:admin, :manage)
+    assert staff_user.allow?(:groups, :manage)
+    assert staff_user.allow?(:roles, :manage)
+    assert_includes staff_role.permissions.pluck(:resource), "groups"
+    assert_includes staff_role.permissions.pluck(:resource), "roles"
   end
 
   test "uses CONNECTAR_STAFF_PASSWORD only when creating the staff user" do

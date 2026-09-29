@@ -1,5 +1,5 @@
 class Platform::Permission < ApplicationRecord
-  RESOURCES = %w[ admin organizations platform_users billing ].freeze
+  RESOURCES = %w[ admin organizations platform_users billing groups roles ].freeze
 
   belongs_to :role, inverse_of: :permissions
 

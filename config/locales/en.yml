@@ -178,6 +178,9 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+  staff_roles:
+    general: General
+    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing.
   plans:
     show:
       title: Subscription
@@ -352,6 +355,8 @@ en:
       organizations/user: User
       platform/organization: Organization
       platform/user: User
+      platform/group: Group
+      platform/role: Role
     attributes:
       platform/user:
         first_name: First name
@@ -374,6 +379,12 @@ en:
       platform/organization:
         name: Display name
         slug: Slug
+      platform/group:
+        identifier: Identifier
+        name: Name
+      platform/role:
+        identifier: Identifier
+        name: Name
       organizations/project:
         name: Name
       organizations/group:
@@ -402,6 +413,24 @@ en:
           attributes:
             role:
               restricted: is restricted to administrators
+        platform/group:
+          last_admin: Keep at least one administrator.
+          protected_link: This link stays.
+          escalation: That role is above your access.
+          invalid_role: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
+        platform/role:
+          escalation: That permission is above your access.
+          invalid_permission: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
         organizations/user:
           plan_limit: has reached the plan limit
           attributes:

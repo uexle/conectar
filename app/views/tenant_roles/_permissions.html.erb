@@ -1,21 +1,31 @@
-<%# locals: matrix, sections, editable %>
+<%# locals: matrix, sections, editable, catalog (optional) %>
+<% catalog = local_assigns.fetch(:catalog, Authorization::Catalog) %>
 <% if editable %>
-  <% Authorization::Catalog.sections.each do |section| %>
+  <% catalog.sections.each do |section| %>
     <section class="card card-border bg-base-200 border-base-content/20">
       <div class="card-body gap-4">
         <h2 class="text-xl font-normal"><%= section.fetch(:label) %></h2>
         <p class="text-sm text-base-content/70">
-          <%= section.fetch(:kind) == :tenant ? t("tenant_roles.general_hint") : t("tenant_roles.project_hint") %>
+          <% case section.fetch(:kind) %>
+          <% when :tenant %>
+            <%= t("tenant_roles.general_hint") %>
+          <% when :project %>
+            <%= t("tenant_roles.project_hint") %>
+          <% else %>
+            <%= t("staff_roles.general_hint") %>
+          <% end %>
         </p>
         <div class="overflow-x-auto">
           <table class="table">
             <thead>
               <tr>
                 <th class="font-medium"><%= t("tenant_roles.resource") %></th>
-                <% Authorization::Catalog.ui_actions.each do |action| %>
+                <% catalog.ui_actions.each do |action| %>
                   <th class="font-medium text-center"><%= t("tenant_roles.actions.#{action}") %></th>
                 <% end %>
-                <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                <% if catalog.scopes.any? %>
+                  <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                <% end %>
               </tr>
             </thead>
             <tbody>
@@ -23,7 +33,7 @@
                 <% cell = matrix[[ section.fetch(:id), resource ]] || { actions: [], scope: "own" } %>
                 <tr>
                   <td><%= resource %></td>
-                  <% Authorization::Catalog.ui_actions.each do |action| %>
+                  <% catalog.ui_actions.each do |action| %>
                     <td class="text-center">
                       <%= check_box_tag "permissions[#{section.fetch(:id)}][#{resource}][actions][]",
                             action,
@@ -33,12 +43,14 @@
                             aria: { label: "#{section.fetch(:label)} #{resource} #{action}" } %>
                     </td>
                   <% end %>
-                  <td>
-                    <%= select_tag "permissions[#{section.fetch(:id)}][#{resource}][scope]",
-                          options_for_select(Authorization::Catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
-                          class: "select select-sm bg-base-100",
-                          aria: { label: "#{section.fetch(:label)} #{resource} scope" } %>
-                  </td>
+                  <% if catalog.scopes.any? %>
+                    <td>
+                      <%= select_tag "permissions[#{section.fetch(:id)}][#{resource}][scope]",
+                            options_for_select(catalog.scopes.map { |scope| [ t("tenant_roles.scopes.#{scope}"), scope ] }, cell[:scope]),
+                            class: "select select-sm bg-base-100",
+                            aria: { label: "#{section.fetch(:label)} #{resource} scope" } %>
+                    </td>
+                  <% end %>
                 </tr>
               <% end %>
             </tbody>
@@ -64,7 +76,9 @@
                     <tr>
                       <th class="font-medium"><%= t("tenant_roles.resource") %></th>
                       <th class="font-medium"><%= t("tenant_roles.actions_label") %></th>
-                      <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                      <% if catalog.scopes.any? %>
+                        <th class="font-medium"><%= t("tenant_roles.scope") %></th>
+                      <% end %>
                     </tr>
                   </thead>
                   <tbody>
@@ -74,7 +88,9 @@
                         <td>
                           <%= row.fetch(:actions).map { |action| t("tenant_roles.actions.#{action}") }.join(", ") %>
                         </td>
-                        <td><%= t("tenant_roles.scopes.#{row.fetch(:scope)}") %></td>
+                        <% if catalog.scopes.any? %>
+                          <td><%= t("tenant_roles.scopes.#{row.fetch(:scope)}") %></td>
+                        <% end %>
                       </tr>
                     <% end %>
                   </tbody>
