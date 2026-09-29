@@ -30,11 +30,14 @@ class PortalChromeTest < ApplicationSystemTestCase
 
     within "aside" do
       fill_in "sidebar-search", with: "acc"
+      assert_selector "li[data-sidebar-target=item][data-label=account]:not([hidden])"
+      assert_selector "li[data-sidebar-target=item][data-label=home][hidden]", visible: :hidden
       assert_link "Account"
       assert_no_link "Home"
       assert_no_link "Organization"
       assert_no_link "Subscription"
       fill_in "sidebar-search", with: ""
+      assert_selector "li[data-sidebar-target=item][data-label=home]:not([hidden])"
     end
 
     find("body").send_keys [ :control, "k" ]
