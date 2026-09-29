@@ -8,20 +8,24 @@ class Platform::Seed
   end
 
   def call
-    users_group = Platform::Group.find_or_create_by!(identifier: "users")
-    admins_group = Platform::Group.find_or_create_by!(identifier: "admins") do |group|
-      group.restricted = true
-    end
+    users_group = Platform::Group.provision_identifier!("users", name: "Users")
+    admins_group = Platform::Group.provision_identifier!("admins", name: "Admins")
     admins_group.update!(restricted: true) unless admins_group.restricted?
 
-    member = Platform::Role.find_or_create_by!(identifier: "member")
-    staff = Platform::Role.find_or_create_by!(identifier: "staff")
+    member = Platform::Role.provision_identifier!("member", name: "Member")
+    staff = Platform::Role.provision_identifier!("staff", name: "Staff")
 
     users_group.group_roles.find_or_create_by!(role: member)
     admins_group.group_roles.find_or_create_by!(role: staff)
 
-    seed_permissions(member, "organizations" => %w[ read ])
-    seed_permissions(staff, "admin" => %w[ manage ], "organizations" => %w[ manage ], "platform_users" => %w[ manage ], "billing" => %w[ manage ])
+    member.permissions.delete_all
+    seed_permissions(staff,
+      "organizations" => %w[ manage ],
+      "platform_users" => %w[ manage ],
+      "billing" => %w[ manage ],
+      "groups" => %w[ manage ],
+      "roles" => %w[ manage ])
+    staff.permissions.where(resource: "admin").delete_all
     seed_staff(admins_group)
   end
 

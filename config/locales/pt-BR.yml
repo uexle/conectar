@@ -35,6 +35,8 @@ pt-BR:
       home: Início
       organizations: Organizações
       users: Usuários
+      groups: Grupos
+      roles: Papéis
       account: Conta
     tenant_sidebar:
       home: Início
@@ -100,6 +102,16 @@ pt-BR:
           name: Nome
           identifier: Identifier
       organizations/role:
+        columns:
+          id: ID
+          name: Nome
+          identifier: Identifier
+      platform/group:
+        columns:
+          id: ID
+          name: Nome
+          identifier: Identifier
+      platform/role:
         columns:
           id: ID
           name: Nome
@@ -177,6 +189,20 @@ pt-BR:
     index:
       title: Usuários
       empty: Os usuários vão aparecer aqui.
+  staff_groups:
+    index:
+      title: Grupos
+      empty: Os grupos vão aparecer aqui.
+    members: Membros
+    roles: Papéis
+    members_empty: Nenhum membro para mostrar.
+    roles_empty: Nenhum papel para mostrar.
+  staff_roles:
+    index:
+      title: Papéis
+      empty: Os papéis vão aparecer aqui.
+    general: Geral
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       title: Assinatura
@@ -351,6 +377,8 @@ pt-BR:
       organizations/user: Usuário
       platform/organization: Organização
       platform/user: Usuário
+      platform/group: Grupo
+      platform/role: Papel
     attributes:
       platform/user:
         first_name: Nome
@@ -373,6 +401,12 @@ pt-BR:
       platform/organization:
         name: Nome de exibição
         slug: Slug
+      platform/group:
+        identifier: Identifier
+        name: Nome
+      platform/role:
+        identifier: Identifier
+        name: Nome
       organizations/project:
         name: Nome
       organizations/group:
@@ -382,6 +416,13 @@ pt-BR:
         identifier: Identifier
         name: Nome
     errors:
+      messages:
+        record_invalid: "A validação falhou: %{errors}"
+        blank: não pode ficar em branco
+        confirmation: não coincide
+        inclusion: não está incluído na lista
+        invalid: não é válido
+        taken: já está em uso
       models:
         platform/user:
           attributes:
@@ -411,6 +452,25 @@ pt-BR:
           attributes:
             role:
               restricted: é restrito a administradores
+        platform/group:
+          last_admin: Mantenha pelo menos um administrador.
+          protected_link: Este vínculo permanece.
+          escalation: Esse papel está acima do seu acesso.
+          invalid_role: é inválido
+          restricted_role: Papéis com recursos de staff ficam só em grupos restritos.
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
+        platform/role:
+          escalation: Essa permissão está acima do seu acesso.
+          invalid_permission: é inválida
+          attributes:
+            identifier:
+              protected: é protegido
+            base:
+              protected: Este registro é protegido.
         organizations/project:
           plan_limit: atingiu o limite do plano
           attributes:

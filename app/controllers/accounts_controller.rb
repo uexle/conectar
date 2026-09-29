@@ -1,5 +1,4 @@
-class AccountsController < ApplicationController
-  layout "dashboard"
+class AccountsController < PortalController
   include AccountSettings
 
   private

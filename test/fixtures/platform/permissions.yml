@@ -1,13 +1,3 @@
-member_organizations_read:
-  role: member
-  resource: organizations
-  action: read
-
-staff_admin_manage:
-  role: staff
-  resource: admin
-  action: manage
-
 staff_organizations_manage:
   role: staff
   resource: organizations
@@ -21,4 +11,14 @@ staff_platform_users_manage:
 staff_billing_manage:
   role: staff
   resource: billing
+  action: manage
+
+staff_groups_manage:
+  role: staff
+  resource: groups
+  action: manage
+
+staff_roles_manage:
+  role: staff
+  resource: roles
   action: manage

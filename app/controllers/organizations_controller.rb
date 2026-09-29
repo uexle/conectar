@@ -1,6 +1,6 @@
-class OrganizationsController < ApplicationController
-  layout "dashboard"
-
+# Portal "my environment" — gated by session + ownership, not the staff
+# +organizations+ catalog resource (that one is admin directory only).
+class OrganizationsController < PortalController
   def show
     @organization = current_platform_user.organization || Platform::Organization.new
   end

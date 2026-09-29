@@ -1,6 +1,4 @@
-class PlansController < ApplicationController
-  layout "dashboard"
-
+class PlansController < PortalController
   def show
   end
 end

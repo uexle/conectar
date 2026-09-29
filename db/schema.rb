@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_19_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_28_210000) do
   create_table "platform_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_210000) do
   create_table "platform_groups", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "identifier", null: false
+    t.string "name", null: false
     t.boolean "restricted", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["identifier"], name: "index_platform_groups_on_identifier", unique: true
@@ -65,6 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_210000) do
   create_table "platform_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "identifier", null: false
+    t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["identifier"], name: "index_platform_roles_on_identifier", unique: true
   end
