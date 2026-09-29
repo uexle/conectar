@@ -35,4 +35,4 @@ flowchart TB
   tenant --> Authz
 ```
 
-Membership é usuário ↔ grupo. Grupos e papéis são N:N. Sem tabela polimórfica entre os SQLite. O `Checker` não carrega catálogo: compara a string do recurso. Catálogo do portal = `Platform::Permission::RESOURCES`; na org, identifiers publicados. `read` = listar + ver. `all` = ver tudo em modelo com dono. Grupo restrito: só admin (ou seed).
+Membership é usuário ↔ grupo. Grupos e papéis são N:N. Sem tabela polimórfica entre os SQLite. O `Checker` não carrega catálogo: compara a string do recurso. Catálogo do portal = `Platform::Permission::RESOURCES`; na org, identifiers publicados. `read` = listar + ver. `all` = ver tudo em modelo com dono. Grupo restrito: só quem já é admin (ou seed). Host `admin.*` = membership em grupo restrito, não uma permissão de catálogo.

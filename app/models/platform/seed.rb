@@ -18,7 +18,7 @@ class Platform::Seed
     users_group.group_roles.find_or_create_by!(role: member)
     admins_group.group_roles.find_or_create_by!(role: staff)
 
-    seed_permissions(member, "organizations" => %w[ read ])
+    member.permissions.delete_all
     seed_permissions(staff,
       "organizations" => %w[ manage ],
       "platform_users" => %w[ manage ],

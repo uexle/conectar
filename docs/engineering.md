@@ -82,7 +82,6 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - SSO, OAuth, SAML, 2FA (**gancho:** emissão de Session **por superfície**)
 - Convite de Platform::User como “membro da org” para usar o produto
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
-- UI completa de grupos/papéis no plano de controle (v1: seed `users` / `admins`)
 - Telefone, notificações por conta
 - Página de documentação no apex
 - Feature flags e auditoria no admin
@@ -284,7 +283,7 @@ Recursos **não** são do núcleo. Cada persistência valida o que pode gravar n
 
 | | Portal (`Platform::Permission`) | Org (`Organizations::Permission`, CP4) |
 | --- | --- | --- |
-| O que é um recurso | conjunto **fechado** (`admin`, `organizations`, `platform_users`, `billing`) | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api` **e** identifier de modelo publicado |
+| O que é um recurso | conjunto **fechado** (`organizations`, `platform_users`, `billing`, `groups`, `roles`) | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api` **e** identifier de modelo publicado |
 | Onde mora | constante no model que valida (`RESOURCES`) | dado do Schema, não constante |
 
 Constante no portal porque o plano de controle não ganha recurso novo quando alguém publica um modelo. Na org isso acontece o tempo todo: a lista muda por projeto. Authorization reutilizado **não** pode ter essa lista.
@@ -304,9 +303,9 @@ Seeds: `users`/`admins` (portal) e `owners`/`members` (tenant, CP4).
 | | `Platform` | `Organizations` |
 | --- | --- | --- |
 | User | `Platform::User` | `Organizations::User` |
-| Recurso | `admin`, `organizations`, `platform_users`, `billing`, … | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, identifier de modelo |
+| Recurso | `organizations`, `platform_users`, `billing`, `groups`, `roles` | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, identifier de modelo |
 | Recorte | — | `project` (`*` ou identifier), `scope` (`own` \| `all`) |
-| v1 | Seed. Staff = grupo `admins` (restrito). Sem UI de papéis | Seed + UI no checkpoint de RBAC |
+| v1 | Seed + UI de grupos/papéis em `admin.*`. Host staff = grupo restrito (`admin?`). Portal: ownership do ambiente; recurso `organizations` só no admin | Seed + UI no checkpoint de RBAC |
 
 Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `users` / `groups` / `roles` / `schema` = o addon correspondente.
 
@@ -319,9 +318,9 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 ### Portal (`app.com`)
 
 - Landing / home. Pricing e docs **depois**; v1 só a home + cadastro/login + dashboard.
-- Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha.
+- Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
 - Login/logout e reset de senha **só deste host**.
-- Dashboard autenticado: conta, plano livre (informativo), criar ou acompanhar **o** ambiente (metadados: nome de exibição; slug imutável depois de criado; status).
+- Dashboard autenticado (`PortalController`): conta, plano livre (informativo), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin.
 - Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
 
 ### Tenant (`{slug}.app.com`)
@@ -337,9 +336,9 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 ### Admin (`admin.app.com`)
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
-- Só membro do grupo `admins` (seed/ops, não cadastro público). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admins` de novo a cada pedido.
-- v1: home, organizações (lista do registry: nome, slug, status, plano, criador), usuários do portal (`/users`, permissão `platform_users`) e conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
-- Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle.
+- Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
+- Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
 
 ### Projeto
 
@@ -437,6 +436,8 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
 | `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
 | `/users` | Platform::User (lista/criar/editar; senha em branco na edição mantém a atual) |
+| `/groups` | grupos do plano de controle (membros e papéis) |
+| `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
 
 ### Tenant — `{slug}.app.com`
 
