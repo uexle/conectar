@@ -20,12 +20,12 @@ class Platform::Seed
 
     seed_permissions(member, "organizations" => %w[ read ])
     seed_permissions(staff,
-      "admin" => %w[ manage ],
       "organizations" => %w[ manage ],
       "platform_users" => %w[ manage ],
       "billing" => %w[ manage ],
       "groups" => %w[ manage ],
       "roles" => %w[ manage ])
+    staff.permissions.where(resource: "admin").delete_all
     seed_staff(admins_group)
   end
 

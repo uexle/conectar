@@ -7,17 +7,16 @@ class Authorization::CheckerTest < ActiveSupport::TestCase
 
     assert member.allow?(:organizations, :read)
     assert_not member.allow?(:organizations, :create)
-    assert_not member.allow?(:admin, :read)
+    assert_not member.allow?(:platform_users, :read)
 
-    assert staff.allow?(:admin, :manage)
-    assert staff.allow?(:admin, :read)
+    assert staff.allow?(:platform_users, :manage)
     assert staff.allow?(:organizations, :delete)
     assert staff.allow?(:billing, :update)
   end
 
   test "Platform::User#allow? delegates to the checker" do
     assert platform_users(:one).allow?(:organizations, :read)
-    assert_not platform_users(:one).allow?(:admin, :manage)
+    assert_not platform_users(:one).allow?(:platform_users, :manage)
   end
 
   test "allow? ignores unknown context so a subclass can overlay project and scope" do

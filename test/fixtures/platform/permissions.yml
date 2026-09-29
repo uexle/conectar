@@ -3,11 +3,6 @@ member_organizations_read:
   resource: organizations
   action: read
 
-staff_admin_manage:
-  role: staff
-  resource: admin
-  action: manage
-
 staff_organizations_manage:
   role: staff
   resource: organizations

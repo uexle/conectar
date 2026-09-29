@@ -17,9 +17,10 @@ class Platform::SeedTest < ActiveSupport::TestCase
     assert_includes admins.roles.map(&:identifier), "staff"
     assert_includes staff_user.groups, admins
     assert staff_user.admin?
-    assert staff_user.allow?(:admin, :manage)
+    assert staff_user.allow?(:organizations, :manage)
     assert staff_user.allow?(:groups, :manage)
     assert staff_user.allow?(:roles, :manage)
+    assert_not staff_role.permissions.exists?(resource: "admin")
     assert_includes staff_role.permissions.pluck(:resource), "groups"
     assert_includes staff_role.permissions.pluck(:resource), "roles"
   end

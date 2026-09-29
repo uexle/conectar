@@ -36,6 +36,8 @@ en:
       home: Home
       organizations: Organizations
       users: Users
+      groups: Groups
+      roles: Roles
       account: Account
     tenant_sidebar:
       home: Home
@@ -101,6 +103,16 @@ en:
           name: Name
           identifier: Identifier
       organizations/role:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      platform/group:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      platform/role:
         columns:
           id: ID
           name: Name
@@ -178,9 +190,20 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+  staff_groups:
+    index:
+      title: Groups
+      empty: Groups will appear here.
+    members: Members
+    roles: Roles
+    members_empty: No members to show.
+    roles_empty: No roles to show.
   staff_roles:
+    index:
+      title: Roles
+      empty: Roles will appear here.
     general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing.
+    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
   plans:
     show:
       title: Subscription
@@ -418,6 +441,7 @@ en:
           protected_link: This link stays.
           escalation: That role is above your access.
           invalid_role: is invalid
+          restricted_role: Roles with staff resources stay on restricted groups.
           attributes:
             identifier:
               protected: is protected

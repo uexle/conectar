@@ -1,8 +1,8 @@
 require "test_helper"
 
 class Platform::PermissionTest < ActiveSupport::TestCase
-  test "admin permission cannot be added to a role on an open group" do
-    permission = Platform::Permission.new(role: platform_roles(:member), resource: "admin", action: "manage")
+  test "staff-only permission cannot be added to a role on an open group" do
+    permission = Platform::Permission.new(role: platform_roles(:member), resource: "platform_users", action: "manage")
 
     assert_not permission.valid?
     assert permission.errors.added?(:resource, :invalid)

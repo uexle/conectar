@@ -26,6 +26,18 @@ class Platform::GroupTest < ActiveSupport::TestCase
     assert group.errors.added?(:base, :protected_link)
   end
 
+  test "replace_roles! refuses admin roles on open groups" do
+    group = platform_groups(:users)
+    actor = platform_users(:staff)
+
+    assert_not group.replace_roles!(
+      [ platform_roles(:member).id, platform_roles(:staff).id ],
+      actor:
+    )
+    assert group.errors.added?(:base, :restricted_role)
+    assert_equal [ platform_roles(:member).id ], group.reload.role_ids
+  end
+
   test "replace_members! refuses an empty admins group" do
     group = platform_groups(:admins)
     actor = platform_users(:staff)

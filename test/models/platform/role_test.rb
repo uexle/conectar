@@ -22,18 +22,32 @@ class Platform::RoleTest < ActiveSupport::TestCase
 
   test "replace_permissions! writes a new matrix for staff" do
     assert @staff.replace_permissions!(
-      [ { resource: "organizations", action: "read" }, { resource: "admin", action: "manage" } ],
+      [
+        { resource: "organizations", action: "manage" },
+        { resource: "platform_users", action: "read" }
+      ],
       actor: @actor
     )
 
-    assert_equal %w[ admin organizations ], @staff.permissions.order(:resource).pluck(:resource)
+    assert_equal(
+      [ [ "organizations", "manage" ], [ "platform_users", "read" ] ],
+      @staff.permissions.order(:resource, :action).pluck(:resource, :action)
+    )
   end
 
   test "replace_permissions! rejects escalation" do
     assert_not @member.replace_permissions!(
-      [ { resource: "admin", action: "manage" } ],
+      [ { resource: "platform_users", action: "manage" } ],
       actor: platform_users(:two)
     )
     assert @member.errors.added?(:base, :escalation)
+  end
+
+  test "replace_permissions! rejects staff resources on a portal role" do
+    assert_not @member.replace_permissions!(
+      [ { resource: "platform_users", action: "manage" } ],
+      actor: @actor
+    )
+    assert @member.errors.added?(:resource, :invalid)
   end
 end

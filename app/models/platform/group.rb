@@ -82,6 +82,12 @@ class Platform::Group < ApplicationRecord
       errors.add(:base, :protected_link)
       return false
     end
+    unless restricted?
+      if roles.any? { |role| role.permissions.any? { |permission| !Platform::Permission.portal_resource?(permission.resource) } }
+        errors.add(:base, :restricted_role)
+        return false
+      end
+    end
     unless roles.all? { |role| role.covered_by?(actor) }
       errors.add(:base, :escalation)
       return false
@@ -92,6 +98,9 @@ class Platform::Group < ApplicationRecord
       ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
     end
     true
+  rescue ActiveRecord::RecordInvalid
+    errors.add(:base, :restricted_role)
+    false
   end
 
   def manageable_by?(actor)

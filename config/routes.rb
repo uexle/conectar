@@ -48,6 +48,22 @@ Rails.application.routes.draw do
     put "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
     delete "users/:id" => "staff_users#destroy", constraints: { id: /\d+/ }
 
+    get "groups" => "staff_groups#index", as: :staff_groups
+    post "groups" => "staff_groups#create"
+    get "groups/:id/edit" => "staff_groups#edit", as: :edit_staff_group, constraints: { id: /\d+/ }
+    get "groups/:id" => "staff_groups#show", as: :staff_group, constraints: { id: /\d+/ }
+    patch "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
+    put "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
+    delete "groups/:id" => "staff_groups#destroy", constraints: { id: /\d+/ }
+
+    get "roles" => "staff_roles#index", as: :staff_roles
+    post "roles" => "staff_roles#create"
+    get "roles/:id/edit" => "staff_roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
+    get "roles/:id" => "staff_roles#show", as: :staff_role, constraints: { id: /\d+/ }
+    patch "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
+    put "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
+    delete "roles/:id" => "staff_roles#destroy", constraints: { id: /\d+/ }
+
     get "account" => "staff_accounts#show", as: :staff_account
     patch "account" => "staff_accounts#update"
     put "account" => "staff_accounts#update"
