@@ -3,7 +3,8 @@
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
-  ./bin/rails runner <<'RUBY'
+  # Rails 8.1+ requires an argument; "-" reads the program from stdin.
+  ./bin/rails runner - <<'RUBY'
 if Platform::Seed.bootstrapped?
   Platform::StaffCredentials.sync!
 else
