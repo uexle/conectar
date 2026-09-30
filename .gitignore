@@ -37,7 +37,9 @@
 
 # Segredos
 /config/master.key
-/config/certs/*.pem
+/.kamal/files/*
+!/.kamal/files/.keep
+!/.kamal/files/*.example
 *.pem
 
 # Editor

@@ -28,10 +28,12 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - CONNECTAR_STAFF_PASSWORD
   clear:
     SOLID_QUEUE_IN_PUMA: true
     WEB_CONCURRENCY: <%= ENV.fetch("WEB_CONCURRENCY") %>
     APP_HOST: <%= ENV.fetch("APP_HOST") %>
+    CONNECTAR_STAFF_EMAIL: <%= ENV.fetch("CONNECTAR_STAFF_EMAIL", "ops@example.com") %>
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"

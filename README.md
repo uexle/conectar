@@ -20,7 +20,7 @@ bin/dev
 
 Testes: `bin/rails test`
 
-Produção (não vai no git): `.env`, `config/master.key` e PEMs em `config/certs/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. Primeira vez local ou em produção: [docs/setup.md](./docs/setup.md).
+Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. Primeira vez local ou em produção: [docs/setup.md](./docs/setup.md).
 
 ## Índice
 

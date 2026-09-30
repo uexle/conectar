@@ -13,7 +13,6 @@
 # Ignore all default key files.
 /config/master.key
 /config/credentials/*.key
-/config/certs/
 
 # Ignore all logfiles and tempfiles.
 /log/*
