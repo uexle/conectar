@@ -79,10 +79,12 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
+  # Apex + subdomains (admin, tenants). Leading-dot string is the Rails form for
+  # "*.APP_HOST"; a Regexp already ending in \z is re-wrapped with \A...\z and
+  # would only allow the literal ".APP_HOST", blocking admin/tenants with 403.
   config.hosts = [
     app_host,
-    /\.#{Regexp.escape(app_host)}\z/
+    ".#{app_host}"
   ]
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
