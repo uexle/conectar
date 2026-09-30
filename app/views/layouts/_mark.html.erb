@@ -1,0 +1,12 @@
+<% src = mark_src(local_assigns.fetch(:surface, :dark)) %>
+<% html_class = local_assigns.fetch(:html_class, "size-8") %>
+<% alt = local_assigns.fetch(:alt, "conectar") %>
+<% id = local_assigns[:id] %>
+<% if src %>
+  <img <% if id %>id="<%= id %>" <% end %>src="<%= src %>" alt="<%= alt %>" width="32" height="32" class="<%= html_class %>">
+<% else %>
+  <picture<% if id %> id="<%= id %>"<% end %>>
+    <source srcset="/brand/logo-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="/brand/logo-dark-monotone.svg" alt="<%= alt %>" width="32" height="32" class="<%= html_class %>">
+  </picture>
+<% end %>

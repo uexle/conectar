@@ -1,0 +1,27 @@
+module Formable::Queryable
+  extend ActiveSupport::Concern
+
+  included do
+    class_attribute :listing_catalog, instance_accessor: false
+  end
+
+  class_methods do
+    def listed_by(columns:, search: [], filters: {}, sorts: [], default_sort: nil, default_dir: "asc", includes: [])
+      sort_names = Array(sorts).map(&:to_s)
+      self.listing_catalog = Formable::Catalog.new(
+        model: self,
+        columns: Array(columns).map(&:to_s),
+        search: Array(search).map(&:to_s),
+        filters: filters.stringify_keys.transform_values { |values| Array(values).map(&:to_s) },
+        sorts: sort_names,
+        default_sort: (default_sort || sort_names.first).to_s,
+        default_dir: default_dir.to_s == "desc" ? "desc" : "asc",
+        includes: Array(includes)
+      )
+    end
+
+    def listing(q: nil, filter: nil, sort: nil, dir: nil)
+      listing_catalog.apply(all, q:, filter:, sort:, dir:)
+    end
+  end
+end

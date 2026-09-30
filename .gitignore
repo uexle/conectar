@@ -20,6 +20,9 @@
 !/tmp/pids/
 !/tmp/pids/.keep
 
+# Cache da gem tenanted (gerado em runtime)
+/db/tenants_schema_cache.yml
+
 # SQLite e uploads locais
 /storage/*
 !/storage/.keep
@@ -34,7 +37,9 @@
 
 # Segredos
 /config/master.key
-/config/certs/*.pem
+/.kamal/files/*
+!/.kamal/files/.keep
+!/.kamal/files/*.example
 *.pem
 
 # Editor

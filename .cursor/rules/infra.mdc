@@ -1,0 +1,8 @@
+---
+description: Seguir git, CI e deploy
+alwaysApply: true
+---
+
+# Infra
+
+Seguir [docs/infra.md](docs/infra.md). PRs de trabalho → `develop`. Nunca `git push` para `main`. Setup: [docs/setup.md](docs/setup.md).

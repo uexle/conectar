@@ -1,0 +1,29 @@
+<% breadcrumb record_label(@formable.record) %>
+<% content_for :title, "#{record_label(@formable.record)} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= render "formable/record", formable: @formable %>
+
+  <%= render "formable/relation_list",
+        relation_list: Formable::RelationList.new(
+          title: t("tenant_groups.members"),
+          items: @formable.record.organizations_users.order(:first_name, :last_name).map { |user|
+            { id: user.id, label: user.name, path: tenant_user_path(id: user.id) }
+          },
+          searchable: false,
+          editable: false,
+          empty: t("tenant_groups.members_empty")
+        ) %>
+
+  <% if current_tenant_user.allow?(:roles, :read, scope: :own) %>
+    <%= render "formable/relation_list",
+          relation_list: Formable::RelationList.new(
+            title: t("tenant_groups.roles"),
+            items: @formable.record.roles.order(:name).map { |role|
+              { id: role.id, label: role.name, path: tenant_role_path(id: role.id) }
+            },
+            searchable: false,
+            editable: false,
+            empty: t("tenant_groups.roles_empty")
+          ) %>
+  <% end %>
+</main>

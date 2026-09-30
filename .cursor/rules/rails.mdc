@@ -1,0 +1,8 @@
+---
+description: Seguir as convenções Ruby/Rails do projeto
+alwaysApply: true
+---
+
+# Ruby e Rails
+
+Seguir [docs/rails.md](docs/rails.md). RuboCop omakase formata. Na dúvida, guia Rails oficial.

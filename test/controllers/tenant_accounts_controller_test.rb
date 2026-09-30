@@ -1,0 +1,119 @@
+require "test_helper"
+
+class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+  end
+
+  test "requires authentication" do
+    get tenant_account_url(host: tenant_host)
+
+    assert_redirected_to tenant_login_url(host: tenant_host)
+  end
+
+  test "shows the account form when signed in" do
+    sign_in_tenant
+    owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
+    get tenant_account_url(host: tenant_host)
+
+    assert_response :success
+    assert_select "title", text: "Account · conectar"
+    assert_select "h1", false
+    assert_select ".card.card-border.bg-base-200", count: 6
+    assert_select "form[action=?]", tenant_account_path, count: 5
+    assert_select "input[name=?][value=?]", "organizations_user[first_name]", "One"
+    assert_select "input[name=?][value=?]", "organizations_user[email]", "one@example.com"
+    assert_select "select[name=?]", "organizations_user[locale]"
+    assert_select "select[name=?]", "organizations_user[appearance]"
+    assert_select "h2", text: "Groups"
+    assert_select "a[href=?]", tenant_group_path(id: owners_id), text: "Owners"
+    assert_select "aside a[href=?][aria-current=page]", tenant_account_path, text: /Account/
+    assert_select "aside a[href=?]", tenant_root_path, text: /Home/
+    assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
+    assert_select "aside a[href=?]", organization_path, false
+    assert_select ".breadcrumbs a[href=?]", tenant_root_path
+    assert_select ".breadcrumbs", text: /Account/
+    assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"
+    assert_select "a[href*=signup]", false
+    assert_select "a[href*=dashboard]", false
+  end
+
+  test "updates the name in place over turbo stream" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { first_name: "Ada", last_name: "Lovelace" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=update][target=chrome-account-name]", text: "Ada Lovelace"
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal "Ada", Organizations::User.find_by!(email: platform_users(:one).email).first_name
+    end
+  end
+
+  test "updates the locale in place over turbo stream" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { locale: "pt-BR" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=set_document_lang][lang=?]", "pt-BR"
+    assert_select "turbo-stream[action=update][target=chrome-nav-items]" do
+      assert_select "a[href=?]", tenant_account_path, text: /Conta/
+    end
+    assert_select "turbo-stream[action=replace][target=account-settings]" do
+      assert_select "label", text: "Idioma"
+    end
+  end
+
+  test "updates appearance in place over turbo stream" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { appearance: "light" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
+    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
+      assert_select "a[href=?]", tenant_root_path
+    end
+    assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
+      assert_select "a[href=?]", tenant_root_path
+    end
+  end
+
+  test "does not accept a portal session on the tenant host" do
+    host! "conectar.localhost"
+    sign_in_as platform_users(:one)
+
+    get tenant_account_url(host: tenant_host)
+
+    assert_redirected_to tenant_login_url(host: tenant_host)
+  end
+
+  test "does not serve the tenant account on the apex" do
+    get "http://conectar.localhost/account"
+
+    assert_response :not_found
+  end
+
+  private
+  def tenant_host = "acme.conectar.localhost"
+
+  def sign_in_tenant
+    post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+  end
+end

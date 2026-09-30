@@ -1,0 +1,7 @@
+users_member:
+  group: users
+  role: member
+
+admins_staff:
+  group: admins
+  role: staff

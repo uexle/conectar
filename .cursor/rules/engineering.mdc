@@ -1,0 +1,8 @@
+---
+description: Seguir a engenharia da plataforma
+alwaysApply: true
+---
+
+# Engenharia
+
+Seguir [docs/engineering.md](docs/engineering.md). Não inventar stack, host, identidade ou feature fora desse manual.

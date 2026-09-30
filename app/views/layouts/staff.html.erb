@@ -1,0 +1,12 @@
+<% content_for :content do %>
+  <%= render "layouts/chrome",
+        items: staff_nav_items,
+        home_path: staff_root_path,
+        account: current_platform_user,
+        logout_url: staff_logout_path,
+        account_caption: t("layouts.chrome.staff"),
+        i18n_scope: "layouts.staff_sidebar" do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: "layouts/application" %>

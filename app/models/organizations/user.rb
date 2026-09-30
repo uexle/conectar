@@ -1,0 +1,107 @@
+class Organizations::User < Tenancy::Record
+  include AccountProfile
+  include Authenticatable
+  include Authorization::Authorizable
+  include Formable::Presentable
+  include Formable::Queryable
+
+  PLAN_LIMIT = 15
+
+  shown_by :id, :first_name, :last_name, :email
+  edited_by :first_name, :last_name, :email, :password, :password_confirmation
+  created_with :first_name, :last_name, :email, :password, :password_confirmation
+
+  listed_by columns: %w[id first_name last_name email],
+            search: %w[first_name last_name email],
+            sorts: %w[id email],
+            default_sort: "id"
+
+  has_many :sessions, class_name: "Organizations::Session", foreign_key: :organizations_user_id,
+           dependent: :destroy, inverse_of: :organizations_user
+  has_many :memberships, foreign_key: :organizations_user_id, dependent: :destroy, inverse_of: :organizations_user
+  has_many :groups, through: :memberships
+
+  attr_accessor :skip_default_group
+
+  after_create :assign_default_group, unless: :skip_default_group
+
+  validates :first_name, :last_name, :email, presence: true
+  validates :email, uniqueness: true
+  validate :within_plan_limit, on: :create
+
+  def self.visible_to(user, action:)
+    return none unless user.allow?(:users, action, scope: :own)
+
+    if user.allow?(:users, action, scope: :all)
+      all
+    else
+      # Own: users who already belong to groups the actor can read — not the whole tenant.
+      group_ids = Organizations::Group.visible_to(user, action: :read).select(:id)
+      joins(:memberships).where(memberships: { group_id: group_ids }).distinct
+    end
+  end
+
+  def name
+    "#{first_name} #{last_name}"
+  end
+
+  def chrome_role
+    identifiers = groups.pluck(:identifier)
+    return "owner" if identifiers.include?("owners")
+    return "member" if identifiers.include?(Organizations::Group::DEFAULT_IDENTIFIER)
+
+    "user"
+  end
+
+  def permitted_project_identifiers(**context)
+    authorization_checker.permitted_project_identifiers(**context)
+  end
+
+  def permitted_project?(identifier)
+    identifiers = permitted_project_identifiers
+    identifiers == :all || identifiers.include?(identifier.to_s)
+  end
+
+  def accessible_projects
+    Organizations::Project.visible_to(self)
+  end
+
+  def sole_owner?
+    owners = Organizations::Group.find_by(identifier: "owners")
+    return false unless owners
+    return false unless memberships.exists?(group: owners)
+
+    owners.memberships.one?
+  end
+
+  def removable?(actor: nil)
+    return false if actor && actor.id == id
+    return false if sole_owner?
+
+    true
+  end
+
+  def remove(actor: nil)
+    unless removable?(actor:)
+      errors.add(:base, sole_owner? ? :last_owner : :self)
+      return false
+    end
+
+    destroy
+  end
+
+  private
+  def authorization_checker_class
+    Organizations::Checker
+  end
+
+  def assign_default_group
+    memberships.create!(group: Organizations::Group.default)
+  end
+
+  def within_plan_limit
+    return if self.class.count < PLAN_LIMIT
+
+    errors.add(:base, :plan_limit)
+  end
+end

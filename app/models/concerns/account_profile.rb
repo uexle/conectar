@@ -1,0 +1,20 @@
+module AccountProfile
+  extend ActiveSupport::Concern
+
+  DEFAULT_APPEARANCE = "system"
+  APPEARANCES = %w[system light dark].freeze
+
+  included do
+    after_initialize :assign_default_appearance, if: :new_record?
+
+    validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
+    validates :appearance, inclusion: { in: APPEARANCES }
+    validates :password_confirmation, presence: true, if: -> { persisted? && password.present? }
+    validates :password_challenge, presence: true, if: -> { persisted? && password.present? }, on: :account
+  end
+
+  private
+  def assign_default_appearance
+    self.appearance = DEFAULT_APPEARANCE if appearance.blank?
+  end
+end

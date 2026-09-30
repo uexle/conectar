@@ -1,0 +1,17 @@
+<% src = lockup_src(surface) %>
+<% html_class = local_assigns.fetch(:html_class, "h-8 w-[7rem] max-w-none shrink-0") %>
+<% width = local_assigns.fetch(:width, 112) %>
+<% height = local_assigns.fetch(:height, 32) %>
+<% if src %>
+  <img src="<%= src %>" alt="conectar" width="<%= width %>" height="<%= height %>" class="<%= html_class %>">
+<% elsif surface == :dark %>
+  <picture>
+    <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="/brand/full-logo-dark-monotone.svg" alt="conectar" width="<%= width %>" height="<%= height %>" class="<%= html_class %>">
+  </picture>
+<% else %>
+  <picture>
+    <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="/brand/full-logo-light.svg" alt="conectar" width="<%= width %>" height="<%= height %>" class="<%= html_class %>">
+  </picture>
+<% end %>

@@ -1,0 +1,13 @@
+<% content_for :content do %>
+  <%= render "layouts/chrome",
+        items: tenant_nav_items,
+        home_path: tenant_root_path,
+        account: current_tenant_user,
+        account_caption: t("layouts.chrome.#{current_tenant_user.chrome_role}"),
+        logout_url: tenant_logout_path,
+        i18n_scope: "layouts.tenant_sidebar",
+        context: (current_project && { current: current_project, items: accessible_projects }) do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: "layouts/application" %>
