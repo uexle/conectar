@@ -3,6 +3,10 @@ class Tenancy::Host
     www admin app api mail status support help docs static assets cdn pages raspberry dashboard
   ].freeze
 
+  # Same shape as Platform::Organization::SLUG_FORMAT, without anchors — classify and
+  # HostAuthorization both rely on this. Rails wraps config.hosts Regexps with \A...\z.
+  LABEL = /[a-z0-9]{3,32}/
+
   class << self
     def apex
       Rails.env.local? ? "conectar.localhost" : ENV.fetch("APP_HOST")
@@ -35,25 +39,34 @@ class Tenancy::Host
       end
     end
 
+    # Apex + one label in slug format (admin, reserved, tenants). Does not read the DB —
+    # organization existence stays in Tenancy::HostConstraint. Regexp must not include \A/\z.
+    def host_authorization_entries(apex: self.apex)
+      [
+        apex,
+        /#{LABEL}\.#{Regexp.escape(apex)}/
+      ]
+    end
+
     private
-    def hostname(host)
-      host.to_s.downcase.split(":").first
-    end
+      def hostname(host)
+        host.to_s.downcase.split(":").first
+      end
 
-    def classify(host)
-      name = hostname(host)
-      return [ :apex, nil ] if name == apex || name == "www.#{apex}"
+      def classify(host)
+        name = hostname(host)
+        return [ :apex, nil ] if name == apex || name == "www.#{apex}"
 
-      suffix = ".#{apex}"
-      return [ :unknown, nil ] unless name.end_with?(suffix)
+        suffix = ".#{apex}"
+        return [ :unknown, nil ] unless name.end_with?(suffix)
 
-      label = name.delete_suffix(suffix)
-      return [ :unknown, nil ] if label.blank? || label.include?(".")
-      return [ :admin, nil ] if label == "admin"
-      return [ :reserved, label ] if RESERVED.include?(label)
-      return [ :tenant, label ] if label.match?(/\A[a-z0-9]{3,32}\z/)
+        label = name.delete_suffix(suffix)
+        return [ :unknown, nil ] if label.blank? || label.include?(".")
+        return [ :admin, nil ] if label == "admin"
+        return [ :reserved, label ] if RESERVED.include?(label)
+        return [ :tenant, label ] if label.match?(/\A#{LABEL}\z/)
 
-      [ :unknown, nil ]
-    end
+        [ :unknown, nil ]
+      end
   end
 end

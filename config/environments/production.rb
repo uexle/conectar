@@ -79,10 +79,7 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  config.hosts = [
-    app_host,
-    /\.#{Regexp.escape(app_host)}\z/
-  ]
+  # Hosts allowlist is set in config/initializers/tenancy_host_authorization.rb
+  # (Tenancy::Host.host_authorization_entries) after app code can load.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
