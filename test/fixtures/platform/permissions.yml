@@ -1,0 +1,24 @@
+staff_organizations_manage:
+  role: staff
+  resource: organizations
+  action: manage
+
+staff_platform_users_manage:
+  role: staff
+  resource: platform_users
+  action: manage
+
+staff_billing_manage:
+  role: staff
+  resource: billing
+  action: manage
+
+staff_groups_manage:
+  role: staff
+  resource: groups
+  action: manage
+
+staff_roles_manage:
+  role: staff
+  resource: roles
+  action: manage

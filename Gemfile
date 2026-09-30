@@ -8,6 +8,8 @@ gem "rails", "~> 8.1.2"
 gem "propshaft"
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 2.1"
+# One SQLite file per organization host [https://github.com/basecamp/activerecord-tenanted]
+gem "activerecord-tenanted"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
@@ -18,9 +20,11 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "tailwindcss-rails"
+# Inline SVG icons; Phosphor regular [https://github.com/Rails-Designer/rails_icons]
+gem "rails_icons"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -54,11 +58,21 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # HTML+ERB parser/CLI (`bin/herb analyze` in CI). Editor LSP is the
+  # Cursor/VS Code extension, not this gem. No Node. [ADR 0011]
+  gem "herb", require: false
 end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Herb Dev Server (bin/dev-herb).
+  gem "reactionview"
+
+  # Language server for Ruby. The Rails add-on is installed automatically.
+  gem "ruby-lsp", require: false
 end
 
 group :test do

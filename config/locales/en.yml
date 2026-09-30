@@ -1,31 +1,486 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
+# Screen strings arrive with the screens that use them, through t(".key") in the views.
+# Identifiers, routes and JSON keys stay in English and are not translated.
 en:
-  hello: "Hello world"
+  forbidden:
+    title: Not allowed
+    body: You do not have access to this page.
+  layouts:
+    portal_navbar:
+      product: Product
+      pricing: Pricing
+      documentation: Documentation
+      download: Download
+      login: Log in
+      dashboard: Dashboard
+      menu: Menu
+    toast:
+      close: Close
+    chrome:
+      search: Search
+      logout: Log out
+      collapse: Collapse sidebar
+      open: Open sidebar
+      close: Close sidebar
+      free_plan: Free
+      staff: Staff
+      owner: Owner
+      member: Member
+      user: User
+      project: Project
+    dashboard_sidebar:
+      home: Home
+      organization: Organization
+      plan: Subscription
+      account: Account
+    staff_sidebar:
+      home: Home
+      organizations: Organizations
+      users: Users
+      groups: Groups
+      roles: Roles
+      account: Account
+    tenant_sidebar:
+      home: Home
+      projects: Projects
+      users: Users
+      groups: Groups
+      roles: Roles
+      account: Account
+  listings:
+    search: Search
+    filters: Filters
+    filter_all: All
+    clear_filter: Clear filter
+    reset: Reset
+    sort: Sort
+    direction: Order
+    sort_asc: Ascending
+    sort_desc: Descending
+    new: New
+    open: Open
+    show: View
+    edit: Edit
+    destroy: Delete
+    save: Save
+    create: Create
+    confirm_destroy: Delete this record?
+    cancel: Cancel
+    empty: Records will appear here.
+    none: No records match.
+    previous: Previous
+    next: Next
+    pagination: Pagination
+    range: "%{from}–%{to}"
+    results:
+      one: "%{count} result found"
+      other: "%{count} results found"
+    catalogs:
+      platform/organization:
+        columns:
+          id: ID
+          name: Name
+          slug: Slug
+          status: Status
+          plan: Plan
+          created_by: Created by
+        status:
+          requested: Requested
+          canceling: Canceling
+          processing: Creating
+          success: Ready
+          error: Error
+          canceled: Canceled
+        plan:
+          free: Free
+      organizations/project:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      organizations/group:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      organizations/role:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      platform/group:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      platform/role:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+      platform/user:
+        columns:
+          id: ID
+          first_name: First name
+          last_name: Last name
+          email: Email
+          password: Password
+          password_confirmation: Password confirmation
+      organizations/user:
+        columns:
+          id: ID
+          first_name: First name
+          last_name: Last name
+          email: Email
+          password: Password
+          password_confirmation: Password confirmation
+  home:
+    show:
+      headline: Model your data, publish the API
+      lede: conectar gives each organization its own database and turns the models you publish into a REST API.
+      modeling:
+        title: Modeling
+        body: Define projects, entities and relations in the browser. Publishing creates the table in the organization database.
+      api:
+        title: Generated API
+        body: Every published model gets REST CRUD on the organization host, authenticated as a user of that organization.
+  dashboards:
+    show:
+      title: Home
+      empty: A summary of what matters will appear here.
+  organizations:
+    show:
+      title: Organization
+      create: Create your environment
+      environment: Environment
+      name: Display name
+      name_placeholder: Acme Inc.
+      slug: Slug
+      slug_placeholder: acme
+      url: URL
+      copy: Copy URL
+      open: Open
+      submit: Create environment
+      cancel: Cancel request
+      status: Status
+      step_unrequested: Not requested
+      step_requested: Requested
+      step_canceling: Canceling
+      step_processing: Creating
+      step_outcome: Ready
+      step_error: Error
+      step_canceled: Canceled
+      hint_unrequested: Request an environment. You can cancel until creation starts.
+      hint_requested: Your request is queued. You can still cancel.
+      hint_canceling: Canceling this request. Creation will not start.
+      hint_processing: Creating your environment. This cannot be canceled.
+      hint_success: Your environment is ready.
+      hint_error: We could not create your environment.
+      hint_canceled: This request was canceled.
+      hint_retry: You can try again.
+      retry_in: You can try again in
+  staff_homes:
+    show:
+      title: Home
+      empty: A summary of what matters will appear here.
+  staff_organizations:
+    index:
+      title: Organizations
+      empty: Organizations will appear here.
+  staff_users:
+    index:
+      title: Users
+      empty: Users will appear here.
+  staff_groups:
+    index:
+      title: Groups
+      empty: Groups will appear here.
+    members: Members
+    roles: Roles
+    members_empty: No members to show.
+    roles_empty: No roles to show.
+  staff_roles:
+    index:
+      title: Roles
+      empty: Roles will appear here.
+    general: General
+    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
+  plans:
+    show:
+      title: Subscription
+      body: The v1 plan. Paid plans come later.
+      projects: 5 projects
+      models: 30 published models
+      users: 15 organization users
+      files: Files up to 5 MB (PNG, JPEG, WebP, PDF)
+  accounts:
+    show:
+      title: Account
+      name: Name
+      first_name: First name
+      first_name_placeholder: Enter your first name
+      last_name: Last name
+      last_name_placeholder: Enter your last name
+      update_name: Update name
+      email: Email
+      email_placeholder: Enter your email address
+      update_email: Update email
+      password: Password
+      new_password: New password
+      password_placeholder: Enter a new password
+      password_confirmation: Confirm password
+      password_confirmation_placeholder: Repeat the new password
+      current_password: Current password
+      current_password_placeholder: Enter your current password
+      update_password: Update password
+      locale: Language
+      locale_en: English
+      locale_pt_BR: Português
+      appearance: Appearance
+      appearance_system: System
+      appearance_light: Light
+      appearance_dark: Dark
+      groups: Groups
+      groups_empty: You do not belong to any group yet.
+    update:
+      updated: Account updated.
+  sessions:
+    new:
+      title: Log in
+      lede: Your data in a database of your own.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
+      or: or
+      signup: Create account
+      forgot_prompt: Forgot your password?
+      forgot_action: Reset
+    create:
+      invalid: Try another email address or password.
+      rate_limited: Try again later.
+  staff_sessions:
+    new:
+      title: Log in
+      lede: Staff access to the control plane.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
+  tenant_sessions:
+    new:
+      title: Log in
+      lede: Your data in a database of your own.
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Enter your password
+      submit: Log in
+      forgot_prompt: Forgot your password?
+      forgot_action: Reset
+  tenant_homes:
+    show:
+      title: Home
+      empty: What matters will appear here.
+  tenant_projects:
+    index:
+      title: Projects
+      empty: Projects will appear here.
+  tenant_users:
+    index:
+      title: Users
+      empty: Users will appear here.
+  tenant_groups:
+    index:
+      title: Groups
+      empty: Groups will appear here.
+    members: Members
+    roles: Roles
+    members_empty: No members to show.
+    roles_empty: No roles to show.
+  tenant_roles:
+    index:
+      title: Roles
+      empty: Roles will appear here.
+    permissions: Permissions
+    permissions_empty: This role has no permissions yet.
+    general: General
+    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    project_hint: Product access for this project — schema and published models. Use * for every resource here.
+    project: Project
+    resource: Resource
+    actions_label: Actions
+    scope: Scope
+    actions:
+      read: Read
+      create: Create
+      update: Update
+      delete: Delete
+    scopes:
+      own: Own
+      all: All
+  tenant_project_homes:
+    show:
+      empty: This project will take shape here.
+  registrations:
+    new:
+      title: Create your account
+      lede: Build your API the easy way.
+      first_name: First name
+      first_name_placeholder: Enter your first name
+      last_name: Last name
+      last_name_placeholder: Enter your last name
+      email: Email
+      email_placeholder: Enter your email address
+      password: Password
+      password_placeholder: Choose a password
+      password_confirmation: Confirm password
+      password_confirmation_placeholder: Repeat your password
+      submit: Create account
+      login_prompt: Already have an account?
+      login_action: Log in
+    create:
+      rate_limited: Try again later.
+  passwords:
+    new:
+      title: Reset your password
+      lede: Get back to modeling your data with ease.
+      email: Email
+      email_placeholder: Enter your email address
+      submit: Email reset instructions
+      login_prompt: Already have an account?
+      login_action: Log in
+    create:
+      sent: Password reset instructions sent (if a user with that email address exists).
+      rate_limited: Try again later.
+    edit:
+      title: Choose a new password
+      lede: The database stays yours.
+      password: New password
+      password_placeholder: Enter a new password
+      password_confirmation: Repeat new password
+      password_confirmation_placeholder: Repeat the new password
+      submit: Save
+      invalid: Password reset link is invalid or has expired.
+    update:
+      reset: Password has been reset.
+  passwords_mailer:
+    reset:
+      subject: Reset your password
+      body: You can reset your password within the next 15 minutes on
+      link: this password reset page
+  activerecord:
+    models:
+      organizations/project: Project
+      organizations/group: Group
+      organizations/role: Role
+      organizations/user: User
+      platform/organization: Organization
+      platform/user: User
+      platform/group: Group
+      platform/role: Role
+    attributes:
+      platform/user:
+        first_name: First name
+        last_name: Last name
+        email: Email
+        password: Password
+        password_confirmation: Password confirmation
+        password_challenge: Current password
+        locale: Language
+        appearance: Appearance
+      organizations/user:
+        first_name: First name
+        last_name: Last name
+        email: Email
+        password: Password
+        password_confirmation: Password confirmation
+        password_challenge: Current password
+        locale: Language
+        appearance: Appearance
+      platform/organization:
+        name: Display name
+        slug: Slug
+      platform/group:
+        identifier: Identifier
+        name: Name
+      platform/role:
+        identifier: Identifier
+        name: Name
+      organizations/project:
+        name: Name
+      organizations/group:
+        identifier: Identifier
+        name: Name
+      organizations/role:
+        identifier: Identifier
+        name: Name
+    errors:
+      models:
+        platform/user:
+          attributes:
+            base:
+              restricted: This user still has an organization.
+              self: You cannot delete your own account here.
+        platform/organization:
+          attributes:
+            slug:
+              reserved: is reserved
+              taken: is already taken
+        platform/membership:
+          attributes:
+            group:
+              restricted: is restricted to administrators
+        platform/group_role:
+          attributes:
+            role:
+              restricted: is restricted to administrators
+        platform/group:
+          last_admin: Keep at least one administrator.
+          protected_link: This link stays.
+          escalation: That role is above your access.
+          invalid_role: is invalid
+          restricted_role: Roles with staff resources stay on restricted groups.
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
+        platform/role:
+          escalation: That permission is above your access.
+          invalid_permission: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
+        organizations/user:
+          plan_limit: has reached the plan limit
+          attributes:
+            base:
+              last_owner: Keep at least one owner.
+              self: You cannot delete your own account here.
+        organizations/project:
+          plan_limit: has reached the plan limit
+          attributes:
+            base:
+              last: The last project stays.
+        organizations/group:
+          last_owner: Keep at least one owner.
+          protected_link: This link stays.
+          escalation: That role is above your access.
+          invalid_role: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.
+        organizations/role:
+          escalation: That permission is above your access.
+          invalid_permission: is invalid
+          attributes:
+            identifier:
+              protected: is protected
+            base:
+              protected: This record is protected.

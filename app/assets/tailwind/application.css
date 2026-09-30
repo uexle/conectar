@@ -1,1 +1,196 @@
 @import "tailwindcss";
+
+@plugin "./daisyui.js" {
+  themes: false;
+}
+
+/* Light: Accent as the single chromatic. Dark: Mustard. See docs/style.md. */
+@plugin "./daisyui-theme.js" {
+  name: "conectar";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #f4f3ef;
+  --color-base-200: #e9e8e3;
+  --color-base-300: #d3d3ce;
+  --color-base-content: #202120;
+
+  --color-primary: #5344f0;
+  --color-primary-content: #f4f3ef;
+  --color-secondary: #5344f0;
+  --color-secondary-content: #f4f3ef;
+  --color-accent: #5344f0;
+  --color-accent-content: #f4f3ef;
+  --color-neutral: #333533;
+  --color-neutral-content: #f4f3ef;
+
+  --color-info: #5a5b5a;
+  --color-info-content: #f4f3ef;
+  --color-success: #1c7342;
+  --color-success-content: #f4f3ef;
+  --color-warning: #e1a947;
+  --color-warning-content: #202120;
+  --color-error: #c53d34;
+  --color-error-content: #f4f3ef;
+
+  /* Badge and chip are pills, so the selector radius is a pill too. */
+  --radius-selector: 9999px;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "./daisyui-theme.js" {
+  name: "conectar-dark";
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #0e0f0e;
+  --color-base-200: #161716;
+  --color-base-300: #1e1f1e;
+  --color-base-content: #f4f3ef;
+
+  --color-primary: #e1a947;
+  --color-primary-content: #202120;
+  --color-secondary: #e1a947;
+  --color-secondary-content: #202120;
+  --color-accent: #e1a947;
+  --color-accent-content: #202120;
+  --color-neutral: #161716;
+  --color-neutral-content: #f4f3ef;
+
+  --color-info: #abaca7;
+  --color-info-content: #202120;
+  --color-success: #4cba72;
+  --color-success-content: #202120;
+  --color-warning: #e1a947;
+  --color-warning-content: #202120;
+  --color-error: #e86b64;
+  --color-error-content: #202120;
+
+  --radius-selector: 9999px;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Quieter than daisyUI's 2px / 2px content ring. Theme color, 1px, no offset. */
+.input:focus,
+.input:focus-within,
+.select:focus,
+.select:focus-within,
+.textarea:focus,
+.textarea:focus-within {
+  outline-width: 1px;
+  outline-offset: 0;
+  outline-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+
+/* Light fields stay Paper (`bg-base-100`) or Paper-2 (`bg-base-200`) on Graphite. In dark those tokens are Night / Night-2, so Night-3. Hover keeps the utility fill. */
+[data-theme="conectar-dark"] :is(.input, .select, .field-surface).bg-base-100,
+[data-theme="conectar-dark"] :is(.input, .select, .field-surface).bg-base-200,
+[data-theme="conectar-dark"] .dropdown.bg-base-200 {
+  background-color: var(--color-base-300);
+}
+[data-theme="conectar-dark"] .btn.bg-base-100:not(:hover, :active),
+[data-theme="conectar-dark"] .btn.bg-base-200:not(:hover, :active) {
+  background-color: var(--color-base-300);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) :is(.input, .select, .field-surface).bg-base-100,
+  :root:not([data-theme]) :is(.input, .select, .field-surface).bg-base-200,
+  :root:not([data-theme]) .dropdown.bg-base-200 {
+    background-color: var(--color-base-300);
+  }
+  :root:not([data-theme]) .btn.bg-base-100:not(:hover, :active),
+  :root:not([data-theme]) .btn.bg-base-200:not(:hover, :active) {
+    background-color: var(--color-base-300);
+  }
+}
+
+/* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-base-content) 22%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+  border: 2px solid transparent;
+  border-radius: var(--radius-field);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--color-base-content) 38%, transparent);
+}
+
+/* Graphite / Night-2 chrome: Ink thumbs disappear on Graphite. Use Paper. */
+#chrome-sidebar,
+#chrome-project-menu {
+  scrollbar-color: color-mix(in oklab, var(--color-neutral-content) 42%, transparent) transparent;
+}
+
+#chrome-sidebar::-webkit-scrollbar-thumb,
+#chrome-project-menu::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--color-neutral-content) 42%, transparent);
+}
+
+#chrome-sidebar::-webkit-scrollbar-thumb:hover,
+#chrome-project-menu::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
+}
+
+#chrome-project-wrap .chrome-folder-open {
+  display: none;
+}
+
+#chrome-project-wrap:has(:popover-open) .chrome-folder {
+  display: none;
+}
+
+#chrome-project-wrap:has(:popover-open) .chrome-folder-open {
+  display: inline;
+}
+
+#chrome-project-trigger {
+  anchor-name: --chrome-project-menu;
+}
+
+/* Popover UA style is inset: 0 (viewport). Named anchor only works after that is cleared. */
+#chrome-project-menu {
+  position-anchor: --chrome-project-menu;
+}
+
+#chrome-project-menu:popover-open {
+  position-area: unset;
+  inset: unset;
+  margin: 0.25rem 0 0;
+  top: anchor(bottom);
+  left: anchor(left);
+  width: anchor-size(width);
+}

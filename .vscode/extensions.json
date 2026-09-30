@@ -1,7 +1,7 @@
 {
   "recommendations": [
     "Shopify.ruby-lsp",
-    "herb-tools.herb",
+    "marcoroth.herb-lsp",
     "bradlc.vscode-tailwindcss"
   ]
 }

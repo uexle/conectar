@@ -1,0 +1,42 @@
+<%= turbo_stream.update "toasts" do %>
+  <%= render "layouts/flash_toasts" %>
+<% end %>
+
+<% if @account_user.saved_change_to_locale? %>
+  <%= tag.turbo_stream action: "set_document_lang", lang: I18n.locale %>
+  <%= tag.turbo_stream action: "set_document_title", title: "#{t("accounts.show.title")} · conectar" %>
+  <%= turbo_stream.replace "chrome-search" do %>
+    <%= render "layouts/chrome_search" %>
+  <% end %>
+  <%= turbo_stream.update "chrome-nav-items" do %>
+    <%= render "layouts/chrome_nav_items", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
+  <% end %>
+  <%= turbo_stream.replace "chrome-breadcrumbs" do %>
+    <%= render "layouts/chrome_breadcrumbs", items: chrome_nav_items, i18n_scope: chrome_i18n_scope, trail: chrome_trail(chrome_nav_items) %>
+  <% end %>
+  <%= turbo_stream.replace "account-settings" do %>
+    <%= render template: "accounts/show", formats: [ :html ] %>
+  <% end %>
+<% end %>
+
+<% if @account_user.saved_change_to_first_name? || @account_user.saved_change_to_last_name? %>
+  <%= turbo_stream.update "chrome-account-initial", @account_user.first_name[0] %>
+  <%= turbo_stream.update "chrome-account-name", @account_user.name %>
+<% end %>
+
+<% if @account_user.saved_change_to_appearance? %>
+  <%= tag.turbo_stream action: "set_document_theme", theme: html_theme %>
+  <%= turbo_stream.replace "chrome-sidebar-lockup" do %>
+    <%= link_to chrome_home_path, id: "chrome-sidebar-lockup", class: "hidden h-8 items-center group-data-[collapsed=false]:inline-flex" do %>
+      <%= render "layouts/lockup", surface: :dark, html_class: "h-8 w-[7rem] max-w-none" %>
+    <% end %>
+  <% end %>
+  <%= turbo_stream.replace "chrome-sidebar-mark" do %>
+    <%= render "layouts/mark", id: "chrome-sidebar-mark", alt: "" %>
+  <% end %>
+  <%= turbo_stream.replace "chrome-navbar-lockup" do %>
+    <%= link_to chrome_home_path, id: "chrome-navbar-lockup", class: "inline-flex shrink-0 items-center" do %>
+      <%= render "layouts/lockup", surface: :dark %>
+    <% end %>
+  <% end %>
+<% end %>

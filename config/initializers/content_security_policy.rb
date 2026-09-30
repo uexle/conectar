@@ -4,26 +4,31 @@
 # See the Securing Rails Applications Guide for more information:
 # https://guides.rubyonrails.org/security.html#content-security-policy-header
 
-# Rails.application.configure do
-#   config.content_security_policy do |policy|
-#     policy.default_src :self, :https
-#     policy.font_src    :self, :https, :data
-#     policy.img_src     :self, :https, :data
-#     policy.object_src  :none
-#     policy.script_src  :self, :https
-#     policy.style_src   :self, :https
-#     # Specify URI for violation reports
-#     # policy.report_uri "/csp-violation-report-endpoint"
-#   end
-#
-#   # Generate session nonces for permitted importmap, inline scripts, and inline styles.
-#   config.content_security_policy_nonce_generator = ->(request) { request.session.id.to_s }
-#   config.content_security_policy_nonce_directives = %w(script-src style-src)
-#
-#   # Automatically add `nonce` to `javascript_tag`, `javascript_include_tag`, and `stylesheet_link_tag`
-#   # if the corresponding directives are specified in `content_security_policy_nonce_directives`.
-#   # config.content_security_policy_nonce_auto = true
-#
-#   # Report violations without enforcing the policy.
-#   # config.content_security_policy_report_only = true
-# end
+Rails.application.configure do
+  herb_dev = Rails.env.development? && ENV["HERB_DEV"] == "1"
+
+  config.content_security_policy do |policy|
+    policy.default_src :self
+    policy.font_src    :self, :data, "https://fonts.bunny.net", "https://fonts.gstatic.com"
+    policy.img_src     :self, :data
+    policy.object_src  :none
+    policy.script_src  :self
+    if herb_dev
+      policy.style_src :self, "https://fonts.bunny.net", "https://fonts.googleapis.com", :unsafe_inline
+      policy.connect_src :self, "ws://localhost:8592", "ws://127.0.0.1:8592"
+    else
+      policy.style_src :self, "https://fonts.bunny.net", "https://fonts.googleapis.com"
+      policy.connect_src :self
+    end
+    policy.base_uri :self
+    policy.frame_ancestors :none
+  end
+
+  # Importmap inlines a <script type="importmap">; nonce replaces unsafe-inline.
+  config.content_security_policy_nonce_generator = ->(request) {
+    request.session.id.to_s.presence || SecureRandom.base64(16)
+  }
+  config.content_security_policy_nonce_directives = %w[script-src]
+  # ReActionView injects javascript_include_tag at compile time (no request).
+  config.content_security_policy_nonce_auto = !herb_dev
+end

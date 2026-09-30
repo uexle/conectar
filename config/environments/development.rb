@@ -37,8 +37,13 @@ Rails.application.configure do
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  # Set conectar.localhost to be used by links generated in mailer templates.
+  config.action_mailer.default_url_options = { host: "conectar.localhost", port: 3000 }
+  config.action_controller.default_url_options = { host: "conectar.localhost", port: 3000 }
+
+  # Default `.localhost` only allows one label; admin.conectar.localhost needs this.
+  config.hosts << "conectar.localhost"
+  config.hosts << ".conectar.localhost"
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
@@ -48,6 +53,10 @@ Rails.application.configure do
 
   # Highlight code that triggered database queries in logs.
   config.active_record.verbose_query_logs = true
+
+  # Catch N+1 in development. :n_plus_one_only allows known preloads.
+  config.active_record.strict_loading_by_default = true
+  config.active_record.strict_loading_mode = :n_plus_one_only
 
   # Append comments with runtime information tags to SQL queries in logs.
   config.active_record.query_log_tags_enabled = true
@@ -62,7 +71,7 @@ Rails.application.configure do
   config.assets.quiet = true
 
   # Raises error for missing translations.
-  # config.i18n.raise_on_missing_translations = true
+  config.i18n.raise_on_missing_translations = true
 
   # Annotate rendered view with file names.
   config.action_view.annotate_rendered_view_with_filenames = true

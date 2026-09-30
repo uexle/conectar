@@ -1,0 +1,81 @@
+require "test_helper"
+
+class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! "acme.conectar.localhost"
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme", "pendingorg"
+    Platform::Organization.delete_all
+  end
+
+  test "new" do
+    get tenant_login_url
+
+    assert_response :success
+    assert_select "nav", false
+    assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
+    assert_select "title", text: "Log in · conectar"
+    assert_select "h1", false
+    assert_select "label", text: "Email"
+    assert_select "a[href*=signup]", false
+    assert_select "a[href=?]", new_tenant_password_path, text: "Reset"
+    assert_select "form[action=?]", tenant_login_path
+  end
+
+  test "create with cloned credentials" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+
+    assert_redirected_to tenant_root_url(host: "acme.conectar.localhost")
+    assert cookies[:session_token]
+    assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
+  end
+
+  test "create with a portal user from another organization is rejected" do
+    post tenant_login_url, params: { email: platform_users(:two).email, password: "password" }
+
+    assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
+    assert_nil cookies[:session_token]
+  end
+
+  test "create with invalid credentials" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "wrong" }
+
+    assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
+    assert_nil cookies[:session_token]
+
+    follow_redirect!
+    assert_select ".toast.toast-top.toast-center [data-flash=alert]"
+  end
+
+  test "destroy" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+
+    delete tenant_logout_url(host: "acme.conectar.localhost")
+
+    assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
+    assert_empty cookies[:session_token]
+  end
+
+  test "redirects an authenticated user to the tenant home" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+
+    get tenant_login_url(host: "acme.conectar.localhost")
+
+    assert_redirected_to tenant_root_url(host: "acme.conectar.localhost")
+  end
+
+  test "does not serve login when the tenant sqlite exists without success" do
+    Tenancy::Record.create_tenant("pendingorg")
+    host! "pendingorg.conectar.localhost"
+
+    get tenant_login_url
+
+    assert_response :not_found
+  end
+end

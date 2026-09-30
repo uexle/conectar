@@ -1,0 +1,7 @@
+member:
+  identifier: member
+  name: Member
+
+staff:
+  identifier: staff
+  name: Staff
