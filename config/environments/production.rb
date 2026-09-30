@@ -79,12 +79,7 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Apex + subdomains (admin, tenants). Leading-dot string is the Rails form for
-  # "*.APP_HOST"; a Regexp already ending in \z is re-wrapped with \A...\z and
-  # would only allow the literal ".APP_HOST", blocking admin/tenants with 403.
-  config.hosts = [
-    app_host,
-    ".#{app_host}"
-  ]
+  # Hosts allowlist is set in config/initializers/tenancy_host_authorization.rb
+  # (Tenancy::Host.host_authorization_entries) after app code can load.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

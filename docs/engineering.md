@@ -208,7 +208,7 @@ Apex de desenvolvimento: **`conectar.localhost`**. HTTP, porta 3000. Sem TLS, se
 | Admin | `admin.$APP_HOST` | `http://admin.conectar.localhost:3000` |
 | Tenant | `{slug}.$APP_HOST` | `http://{slug}.conectar.localhost:3000` |
 
-`config.hosts` em development inclui `conectar.localhost` e `.conectar.localhost` (o padrão Rails `.localhost` só cobre **um** rótulo). Em production: `$APP_HOST` e `.$APP_HOST` (forma string com ponto à esquerda — não Regexp com `\z`, que o Rails reembrulha e bloqueia subdomínios). Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. `curl` e o resolver do sistema em geral não — linhas no arquivo de hosts da máquina. Health: `http://localhost:3000/up`.
+`config.hosts` em development inclui `conectar.localhost` e `.conectar.localhost` (o padrão Rails `.localhost` só cobre **um** rótulo). Em production: `$APP_HOST` + Regexp de **um** label no formato de slug (`[a-z0-9]{3,32}`), via `Tenancy::Host.host_authorization_entries` — não lista de orgs no boot e não `.$APP_HOST` solto. Existência do tenant continua no `HostConstraint`. Chrome, Edge e Firefox resolvem `*.localhost` → `127.0.0.1`. `curl` e o resolver do sistema em geral não — linhas no arquivo de hosts da máquina. Health: `http://localhost:3000/up`.
 
 ## Módulos
 
