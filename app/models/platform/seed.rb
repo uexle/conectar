@@ -1,6 +1,18 @@
 class Platform::Seed
-  def self.call(email: ENV.fetch("CONNECTAR_STAFF_EMAIL", "ops@example.com"))
+  STAFF_PERMISSIONS = {
+    "organizations" => %w[ manage ],
+    "platform_users" => %w[ manage ],
+    "billing" => %w[ manage ],
+    "groups" => %w[ manage ],
+    "roles" => %w[ manage ]
+  }.freeze
+
+  def self.call(email: Platform::StaffCredentials.email)
     new(email).call
+  end
+
+  def self.bootstrapped?
+    Platform::Group.exists?(identifier: "admins")
   end
 
   def initialize(email)
@@ -18,14 +30,7 @@ class Platform::Seed
     users_group.group_roles.find_or_create_by!(role: member)
     admins_group.group_roles.find_or_create_by!(role: staff)
 
-    member.permissions.delete_all
-    seed_permissions(staff,
-      "organizations" => %w[ manage ],
-      "platform_users" => %w[ manage ],
-      "billing" => %w[ manage ],
-      "groups" => %w[ manage ],
-      "roles" => %w[ manage ])
-    staff.permissions.where(resource: "admin").delete_all
+    seed_permissions(staff, STAFF_PERMISSIONS)
     seed_staff(admins_group)
   end
 
@@ -46,10 +51,12 @@ class Platform::Seed
       user.assign_attributes(
         first_name: "Ops",
         last_name: "Connectar",
-        password: ENV["CONNECTAR_STAFF_PASSWORD"].presence || SecureRandom.base58(24),
+        password: Platform::StaffCredentials.password || SecureRandom.base58(24),
         skip_default_group: true
       )
       user.save!
+    else
+      Platform::StaffCredentials.sync!(email: email)
     end
 
     return if Platform::Membership.exists?(platform_user: user, group: admins_group)
