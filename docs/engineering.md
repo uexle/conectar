@@ -373,7 +373,7 @@ Diagrama: [diagrams/modelagem.md](./diagrams/modelagem.md).
 `/{project_identifier}/{model_identifier}` em `{slug}.app.com`
 
 - Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
-- Arquivo: upload na UI → Active Storage; a página mostra o anexo.
+- Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
 - Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N (gancho): seleção múltipla; atributos do auxiliar, se houver, na mesma UI.
 - Papéis escondem ações na UI; o servidor ainda autoriza o POST.
 - Hotwire. Decisão de widget (select vs busca) na fatia de UI, não aqui.
@@ -551,7 +551,7 @@ Projeto e modelo na URL usam `identifier` (string), único no escopo certo. O id
 
 Tipos v1 persistidos em coluna SQLite: texto, inteiro, decimal, booleano, data, data/hora, enumeração.
 
-**Arquivo** não é `BLOB` SQLite. Active Storage guarda os bytes (disco em `storage/`, isolado por tenant); a tabela guarda a associação. Regras (obrigatório, MIME) no catálogo. Não usar serviço global único sem prefixo de tenant.
+**Arquivo** não é `BLOB` SQLite. Active Storage guarda os bytes (disco em `storage/`, isolado por tenant); a tabela guarda a associação. Regras (obrigatório, MIME) no catálogo. Não usar serviço global único sem prefixo de tenant. `POST /rails/active_storage/direct_uploads` exige host tenant + sessão `Organizations`; `allow?` no attach. Purge diário de unattached (`config/recurring.yml`).
 
 - **UI:** `file_field`, o controller faz `attach`.
 - **API:** JSON com `filename`, `content_type` e `data` em base64. O servidor decodifica, valida tamanho/tipo e anexa.
