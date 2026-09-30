@@ -39,6 +39,25 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
     assert response.parsed_body["signed_id"].present?
   end
 
+  test "rate limits direct uploads per organizations user" do
+    previous_cache = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    sign_in_tenant
+
+    30.times do |i|
+      post rails_direct_uploads_url(host: tenant_host),
+           params: blob_params(filename: "note-#{i}.txt"),
+           as: :json
+      assert_response :success
+    end
+
+    post rails_direct_uploads_url(host: tenant_host), params: blob_params, as: :json
+
+    assert_response :too_many_requests
+  ensure
+    Rails.cache = previous_cache
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 
@@ -49,10 +68,10 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
     }
   end
 
-  def blob_params
+  def blob_params(filename: "note.txt")
     {
       blob: {
-        filename: "note.txt",
+        filename:,
         byte_size: 5,
         checksum: Digest::MD5.base64digest("hello"),
         content_type: "text/plain"
