@@ -13,6 +13,7 @@ export default class extends Controller {
   #boundShortcut
   #boundEscape
   #boundSyncMode
+  #suppressDismiss = false
 
   connect() {
     this.#desktopQuery = window.matchMedia("(min-width: 1024px)")
@@ -51,11 +52,14 @@ export default class extends Controller {
   }
 
   expand() {
+    this.#armDismissGuard()
     this.collapsedValue = false
     this.#persist()
   }
 
   collapse() {
+    if (this.#suppressDismiss) return
+
     this.collapsedValue = true
     this.#persist()
   }
@@ -75,15 +79,17 @@ export default class extends Controller {
   }
 
   openSearch() {
+    this.#armDismissGuard()
     this.collapsedValue = false
     this.#persist()
     requestAnimationFrame(() => this.queryTarget.focus())
   }
 
   openProject() {
+    this.#armDismissGuard()
     this.collapsedValue = false
     this.#persist()
-    requestAnimationFrame(() => this.#revealProjectMenu())
+    this.#revealProjectMenu()
   }
 
   #revealProjectMenu(tries = 0) {
@@ -101,6 +107,11 @@ export default class extends Controller {
     } catch {
       this.projectTarget.showPopover()
     }
+  }
+
+  #armDismissGuard() {
+    this.#suppressDismiss = true
+    setTimeout(() => { this.#suppressDismiss = false }, 0)
   }
 
   #currentMode() {
@@ -143,8 +154,6 @@ export default class extends Controller {
   }
 
   #persist() {
-    if (this.modeValue !== "desktop") return
-
     const secure = window.isSecureContext ? "; Secure" : ""
     document.cookie = `${COLLAPSED_COOKIE}=${this.collapsedValue ? "1" : "0"}; Path=/; SameSite=Lax; Max-Age=31536000${secure}`
   }
