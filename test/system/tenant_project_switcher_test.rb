@@ -22,6 +22,7 @@ class TenantProjectSwitcherTest < ApplicationSystemTestCase
     fill_in "Password", with: "password"
     click_on "Log in"
 
+    assert_selector "#chrome[data-mode=desktop]"
     click_button "Collapse sidebar"
     assert_selector "#chrome[data-collapsed=true]"
     assert_selector "#chrome-project-open", visible: true
