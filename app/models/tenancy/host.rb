@@ -41,6 +41,7 @@ class Tenancy::Host
 
     # Apex + one label in slug format (admin, reserved, tenants). Does not read the DB —
     # organization existence stays in Tenancy::HostConstraint. Regexp must not include \A/\z.
+    # production.rb duplicates this pattern inline (boot must not autoload app/).
     def host_authorization_entries(apex: self.apex)
       [
         apex,
