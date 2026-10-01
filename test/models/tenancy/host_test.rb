@@ -41,21 +41,4 @@ class Tenancy::HostTest < ActiveSupport::TestCase
     assert_equal "https://acme.conectar.localhost", Tenancy::Host.origin(slug: "acme")
     assert_equal "http://acme.conectar.localhost:3000", Tenancy::Host.origin(slug: "acme", scheme: "http", port: 3000)
   end
-
-  test "host authorization entries allow apex and slug-shaped labels without the database" do
-    entries = Tenancy::Host.host_authorization_entries(apex: "example.com")
-    permissions = ActionDispatch::HostAuthorization::Permissions.new(entries)
-
-    assert permissions.allows?("example.com")
-    assert permissions.allows?("admin.example.com")
-    assert permissions.allows?("www.example.com")
-    assert permissions.allows?("acme.example.com")
-    assert permissions.allows?("dashboard.example.com")
-
-    assert_not permissions.allows?("ab.example.com")
-    assert_not permissions.allows?("not_a_slug.example.com")
-    assert_not permissions.allows?("foo.bar.example.com")
-    assert_not permissions.allows?("evil.com")
-    assert_not permissions.allows?("admin.evil.com")
-  end
 end

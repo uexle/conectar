@@ -3,8 +3,8 @@ class Tenancy::Host
     www admin app api mail status support help docs static assets cdn pages raspberry dashboard
   ].freeze
 
-  # Same shape as Platform::Organization::SLUG_FORMAT, without anchors — classify and
-  # HostAuthorization both rely on this. Rails wraps config.hosts Regexps with \A...\z.
+  # Same shape as Platform::Organization::SLUG_FORMAT, without anchors.
+  # production.rb HostAuthorization uses the same character class inline.
   LABEL = /[a-z0-9]{3,32}/
 
   class << self
@@ -37,16 +37,6 @@ class Tenancy::Host
       else
         "#{scheme}://#{host}:#{port}"
       end
-    end
-
-    # Apex + one label in slug format (admin, reserved, tenants). Does not read the DB —
-    # organization existence stays in Tenancy::HostConstraint. Regexp must not include \A/\z.
-    # production.rb duplicates this pattern inline (boot must not autoload app/).
-    def host_authorization_entries(apex: self.apex)
-      [
-        apex,
-        /#{LABEL}\.#{Regexp.escape(apex)}/
-      ]
     end
 
     private

@@ -79,10 +79,10 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Apex + one slug-shaped label (admin, reserved, tenants). Same rule as
-  # Tenancy::Host::LABEL / host_authorization_entries — kept inline so
-  # assets:precompile does not autoload app/. Rails wraps Regexp with \A...\z;
-  # do not anchor here. Org existence stays in Tenancy::HostConstraint.
+  # Apex + one slug-shaped label (admin, reserved, tenants). Same character
+  # class as Tenancy::Host::LABEL — inline so assets:precompile does not
+  # autoload app/. Rails wraps Regexp with \A...\z; do not anchor here.
+  # Org existence stays in Tenancy::HostConstraint.
   config.hosts = [
     app_host,
     /[a-z0-9]{3,32}\.#{Regexp.escape(app_host)}/
