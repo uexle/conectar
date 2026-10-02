@@ -55,8 +55,18 @@ jobs:
 
       - name: Trust the VPS host key
         run: |
+          # Kamal/SSHKit verify host keys via Net::SSH. Hashed known_hosts
+          # (ssh-keyscan -H) break SSHKit: it returns only the first matching
+          # key type, then HostKeyMismatch when the server offers another
+          # (basecamp/kamal#1814). Use plain IP lines and all common types.
           mkdir -p ~/.ssh
-          ssh-keyscan -H "$KAMAL_HOST" >> ~/.ssh/known_hosts
+          chmod 700 ~/.ssh
+          ssh-keygen -R "$KAMAL_HOST" 2>/dev/null || true
+          tmp="$(mktemp)"
+          ssh-keyscan -T 10 -t rsa,ecdsa,ed25519 "$KAMAL_HOST" > "$tmp"
+          grep -q . "$tmp" || { echo "ssh-keyscan returned no host keys for $KAMAL_HOST" >&2; exit 1; }
+          mv "$tmp" ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
 
       - name: Materialize secret files
         env:
