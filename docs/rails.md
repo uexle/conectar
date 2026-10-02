@@ -586,6 +586,7 @@ end
 - Fragment: `<% cache @post do %>`. Expira em `@post.updated_at`. Collection: `<%= render partial: "post", collection: @posts, cached: true %>`.
 - `Rails.cache.fetch(key, expires_in: 1.hour) { ... }`. Solid Cache é o store — sem Redis.
 - Toda chave passa por `Tenancy::CacheNamespace` (`env:slug` no tenant, `env:_` no apex/admin). Callable lazy no store — não constantear `Tenancy::*` em initializer/`after_initialize` (boot do `assets:precompile`). Se trocar `Rails.cache` no teste, passe `namespace: -> { Tenancy::CacheNamespace.call }`.
+- Solid Cache em produção: `config.solid_cache.connects_to = { database: { writing: :cache } }` (Symbol). Sem `database: cache` no `cache.yml` (vira shard e 500 no tenant). Sem `writing: cache` em YAML (String → `InvalidConfigurationError` no boot).
 - Índice em toda FK e em coluna que você filtra ou ordena. Composto quando a query usa várias juntas. Na mesma migration da coluna.
 - `pluck` para uma ou duas colunas; `select` para subset como record. `size` se a relation já carregou; `count` se não.
 
