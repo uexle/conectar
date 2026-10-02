@@ -1,13 +1,21 @@
 require "test_helper"
 
 class SolidCacheConfigTest < ActiveSupport::TestCase
-  test "production cache uses connects_to database so tenant requests can rate-limit" do
+  test "cache.yml does not use Solid Cache shard shorthand" do
     path = Rails.root.join("config/cache.yml")
     production = YAML.safe_load(ERB.new(path.read).result, aliases: true).fetch("production")
 
-    assert production["connects_to"].present?, "use connects_to.database, not database:"
     assert_nil production["database"]
     assert_nil production["databases"]
-    assert_equal "cache", production.dig("connects_to", "database", "writing")
+    assert_nil production["connects_to"]
+  end
+
+  test "production wires solid cache with a Symbol database name" do
+    source = Rails.root.join("config/environments/production.rb").read
+
+    assert_match(
+      /config\.solid_cache\.connects_to\s*=\s*\{\s*database:\s*\{\s*writing:\s*:cache\s*\}\s*\}/,
+      source
+    )
   end
 end
