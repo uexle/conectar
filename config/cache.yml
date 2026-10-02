@@ -1,9 +1,14 @@
+# Use connects_to.database (not database: / databases:) so Solid Cache does not
+# call connected_to(shard: ...). Tenant middleware prohibits shard swapping for
+# the request; a sharded cache config 500s on rate_limit (login, signup, etc.).
+# See https://github.com/basecamp/activerecord-tenanted/discussions/183
 default: &default
   store_options:
     # Cap age of oldest cache entry to fulfill retention policies
     # max_age: <%= 60.days.to_i %>
     max_size: <%= 256.megabytes %>
-    namespace: <%= Rails.env %>
+    # Namespace is Tenancy::CacheNamespace (env + tenant), set in
+    # config/initializers/cache_tenant_namespace.rb — not a static string here.
 
 development:
   <<: *default
@@ -12,5 +17,7 @@ test:
   <<: *default
 
 production:
-  database: cache
   <<: *default
+  connects_to:
+    database:
+      writing: cache
