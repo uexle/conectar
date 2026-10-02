@@ -41,7 +41,7 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
 
   test "rate limits direct uploads per organizations user" do
     previous_cache = Rails.cache
-    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new(namespace: -> { Tenancy::CacheNamespace.call })
     sign_in_tenant
 
     30.times do |i|
