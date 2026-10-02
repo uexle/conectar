@@ -87,7 +87,9 @@ Um assunto por commit e por PR. Repositório GitHub **privado** no início.
 
 `.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Job `ci` (`uses` o workflow CI) e job `deploy` com `needs: ci`. Timeout 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
 
-O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
+O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, confia a host key da VPS, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
+
+Host key no CD: `ssh-keyscan` **sem** `-H` (entradas com o IP em claro) e tipos `rsa,ecdsa,ed25519`. O Kamal valida via SSHKit/Net::SSH; known_hosts **hashed** (`-H`) faz o SSHKit devolver só o primeiro tipo e estourar `Net::SSH::HostKeyMismatch` quando o servidor oferece outro ([kamal#1814](https://github.com/basecamp/kamal/issues/1814)). Não fazer `>>` em cima de lixo — reescrever `~/.ssh/known_hosts` e falhar se o scan vier vazio.
 
 Push em `main` **não** cria GitHub Release. Sobe o container com o SHA do git. Release (tag, notas, `gh release`) é outro passo, se um dia existir.
 
