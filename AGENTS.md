@@ -28,6 +28,7 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Comportamento, URLs, API, testes exigidos | [docs/product/behavior.md](./docs/product/behavior.md) |
 | Checkpoint atual | [docs/product/roadmap.md](./docs/product/roadmap.md) |
 | Convenções Ruby/Rails | [docs/reference/rails.md](./docs/reference/rails.md) |
+| Como escrever testes | [docs/reference/testing.md](./docs/reference/testing.md) |
 | Marca / casca | [docs/reference/style.md](./docs/reference/style.md) |
 | Views HTML (daisyUI) | skill `.cursor/skills/daisyui/` |
 | Git, CI, Kamal, commits, PRs | [docs/guides/infra.md](./docs/guides/infra.md) |
