@@ -100,4 +100,6 @@ end
 
 - Testes da área no arquivo espelho
 - System só se o fluxo da banca mudou
-- Negativos relevantes da lista em [behavior.md](../product/behavior.md) (os do checkpoint atual; JWT/API quando CP8 existir)
+- Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
+
+Negativos de API/JWT e publicação destrutiva entram quando os checkpoints correspondentes existirem (CP6+ / CP8) — não criar arquivo placeholder antes disso.
