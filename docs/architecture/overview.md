@@ -1,15 +1,11 @@
 # Arquitetura — visão
 
-O que a plataforma é, o glossário e as decisões de stack que valem até o fim do v1.
+O que a plataforma é, o glossário e as decisões de stack que valem até o fim do v1. Índice: [../README.md](../README.md).
 
 - Hosts, identidades e módulos: [hosts-and-modules.md](./hosts-and-modules.md)
-- Comportamento, URLs e API (requisitos de produto): [../product/behavior.md](../product/behavior.md)
-- Roadmap: [../product/roadmap.md](../product/roadmap.md)
 - Diagramas: [diagrams/](./diagrams/)
-- Deploy, git e VPS: [../guides/infra.md](../guides/infra.md)
-- Setup: [../guides/setup.md](../guides/setup.md)
-- Código Ruby/Rails: [../reference/rails.md](../reference/rails.md)
-- Estilo: [../reference/style.md](../reference/style.md)
+- Comportamento e contratos de produto: [../product/behavior.md](../product/behavior.md)
+- Roadmap: [../product/roadmap.md](../product/roadmap.md)
 
 Na spec, `app.com` é o placeholder dos três hosts. Dev: `conectar.localhost`. Produção: `$APP_HOST`.
 

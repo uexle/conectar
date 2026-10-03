@@ -1,37 +1,36 @@
 # Documentação
 
-Índice por responsabilidade. Política de atualização: [MAINTENANCE.md](./MAINTENANCE.md). Instruções para agentes: [../AGENTS.md](../AGENTS.md).
+Mapa do que ler e quando atualizar. Agentes: [../AGENTS.md](../AGENTS.md).
 
-## Guides (how-to)
+## Onde encontrar
 
-| Doc | Uso |
+| Precisa de | Doc |
 | --- | --- |
-| [guides/setup.md](./guides/setup.md) | Primeira vez local e em produção |
-| [guides/infra.md](./guides/infra.md) | Git, CI, Kamal, persistência, commits e PRs |
+| Subir o app (local / produção) | [guides/setup.md](./guides/setup.md) |
+| Git, CI, Kamal, commits e PRs | [guides/infra.md](./guides/infra.md) |
+| Visão, stack, glossário | [architecture/overview.md](./architecture/overview.md) |
+| Hosts, identidades, módulos | [architecture/hosts-and-modules.md](./architecture/hosts-and-modules.md) |
+| Diagramas de invariantes | [architecture/diagrams/](./architecture/diagrams/) |
+| Checkpoint / o que falta no v1 | [product/roadmap.md](./product/roadmap.md) |
+| Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |
+| Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
+| Marca e casca | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
 
-## Reference (consulta)
+## Quando atualizar
 
-| Doc | Uso |
+Código + testes = comportamento já shipado. Docs = intenção, contratos, restrições e o que ainda falta. Um fato, um arquivo canônico.
+
+Atualize docs **só** se a PR mudar intenção, contrato estável, restrição ou estado do roadmap — não o “como ficou o código”.
+
+| Mudança | Arquivo |
 | --- | --- |
-| [reference/rails.md](./reference/rails.md) | Convenções Ruby/Rails neste repo |
-| [reference/style.md](./reference/style.md) | Identidade conectar e casca |
-| [reference/preview.html](./reference/preview.html) | Espécime visual da marca |
+| Checkpoint concluído / próximo passo | [product/roadmap.md](./product/roadmap.md) |
+| Invariante de host, identidade ou stack | [architecture/](./architecture/) (ADR em `architecture/decisions/` só se a decisão for grande e estável — criar a pasta no primeiro ADR) |
+| Comportamento / URL / API do v1 | [product/behavior.md](./product/behavior.md) |
+| Convenção de código reutilizável | [reference/rails.md](./reference/rails.md) |
+| Token, chrome ou marca | [reference/style.md](./reference/style.md) (+ preview se visual) |
+| Processo git, CI, Kamal ou setup | [guides/infra.md](./guides/infra.md) / [guides/setup.md](./guides/setup.md) |
+| Implementação alinhada à spec já escrita | **Nada** em `docs/` |
+| Agente errou o mesmo erro duas vezes | Uma linha em `AGENTS.md` ou rule/skill |
 
-## Architecture (explanation + invariantes)
-
-| Doc | Uso |
-| --- | --- |
-| [architecture/overview.md](./architecture/overview.md) | Visão, stack, glossário, fora do v1, fontes |
-| [architecture/hosts-and-modules.md](./architecture/hosts-and-modules.md) | Hosts, identidades, módulos, Authorization |
-| [architecture/diagrams/](./architecture/diagrams/) | Diagramas Mermaid de invariantes |
-
-## Product (requisitos vivos)
-
-| Doc | Uso |
-| --- | --- |
-| [product/roadmap.md](./product/roadmap.md) | Checkpoints e estado do v1 |
-| [product/behavior.md](./product/behavior.md) | Comportamento, URLs, API, isolamento, testes exigidos |
-
-## Compatibilidade
-
-[engineering.md](./engineering.md) é só um índice de redirecionamento para a árvore acima.
+Não pertence a `docs/`: changelog de PR, catálogo daisyUI (skill), tutoriais genéricos de Rails, o que RuboCop/CI já garantem.

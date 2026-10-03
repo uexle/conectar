@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instruções para agentes de código neste repositório. Humanos: [README.md](./README.md). Índice de docs: [docs/README.md](./docs/README.md). Política de docs: [docs/MAINTENANCE.md](./docs/MAINTENANCE.md).
+Instruções para agentes de código neste repositório. Humanos: [README.md](./README.md). Docs (mapa e quando atualizar): [docs/README.md](./docs/README.md).
 
 ## Projeto
 
@@ -55,7 +55,7 @@ Detalhe canônico: [docs/guides/infra.md](./docs/guides/infra.md) (secções Git
 
 ## Manutenção de docs
 
-Siga [docs/MAINTENANCE.md](./docs/MAINTENANCE.md). PR de feature **não** atualiza docs só porque o código mudou — só se mudar intenção, contrato, restrição ou estado do roadmap.
+Siga a secção “Quando atualizar” em [docs/README.md](./docs/README.md). PR de feature **não** atualiza docs só porque o código mudou — só se mudar intenção, contrato, restrição ou estado do roadmap.
 
 ## Segurança
 

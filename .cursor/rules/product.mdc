@@ -5,8 +5,4 @@ alwaysApply: false
 
 # Produto e arquitetura
 
-Antes de implementar feature de plataforma, ler o checkpoint em [docs/product/roadmap.md](docs/product/roadmap.md) e o contrato em [docs/product/behavior.md](docs/product/behavior.md).
-
-Invariantes de hosts, identidades e módulos: [docs/architecture/hosts-and-modules.md](docs/architecture/hosts-and-modules.md). Visão e stack: [docs/architecture/overview.md](docs/architecture/overview.md). Diagramas: [docs/architecture/diagrams/](docs/architecture/diagrams/).
-
-Não inventar superfície, slug reservado, identidade compartilhada entre portal e tenant, nem feature fora do v1.
+Checkpoint: [docs/product/roadmap.md](docs/product/roadmap.md). Contrato: [docs/product/behavior.md](docs/product/behavior.md). Hosts e módulos: [docs/architecture/hosts-and-modules.md](docs/architecture/hosts-and-modules.md). Visão: [docs/architecture/overview.md](docs/architecture/overview.md).

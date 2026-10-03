@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Núcleo (sempre)
 
-Seguir [AGENTS.md](AGENTS.md). Política de docs: [docs/MAINTENANCE.md](docs/MAINTENANCE.md). Índice: [docs/README.md](docs/README.md).
+Seguir [AGENTS.md](AGENTS.md). Índice e política de docs: [docs/README.md](docs/README.md).
 
 ## Não inventar
 
@@ -23,4 +23,4 @@ Canônico: [docs/guides/infra.md](docs/guides/infra.md).
 
 ## Docs
 
-Atualizar docs só conforme [docs/MAINTENANCE.md](docs/MAINTENANCE.md) — não a cada PR de implementação alinhada à spec.
+Atualizar docs só conforme a secção “Quando atualizar” em [docs/README.md](docs/README.md) — não a cada PR de implementação alinhada à spec.
