@@ -1,6 +1,6 @@
 # Diagramas
 
-Mermaid para fechar requisito, não para documentar tela. Comportamento canónico: [engineering.md](../engineering.md).
+Mermaid para fechar requisito, não para documentar tela. Arquitetura: [../hosts-and-modules.md](../hosts-and-modules.md). Comportamento: [../../product/behavior.md](../../product/behavior.md).
 
 | Arquivo | Fecha |
 | --- | --- |

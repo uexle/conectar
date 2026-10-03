@@ -1,6 +1,6 @@
 # Hosts e identidades
 
-Fonte: [engineering.md](../engineering.md). O plano de controle **não** é um tenant da gem. Dashboard é caminho no apex, não um quarto host.
+Fonte: [hosts-and-modules.md](../hosts-and-modules.md). O plano de controle **não** é um tenant da gem. Dashboard é caminho no apex, não um quarto host.
 
 ```mermaid
 flowchart TB

@@ -1,6 +1,6 @@
 # Acesso
 
-Fonte: [engineering.md](../engineering.md). Núcleo `Authorization` (código). Duas persistências, dois catálogos.
+Fonte: [hosts-and-modules.md](../hosts-and-modules.md). Núcleo `Authorization` (código). Duas persistências, dois catálogos.
 
 ```mermaid
 flowchart LR

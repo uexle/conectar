@@ -1,6 +1,6 @@
 # Roadmap
 
-Plataforma utilizável de ponta a ponta antes de polimento. Comportamento: [engineering.md](./engineering.md). Cada checkpoint: testes e PR em `develop` ([infra.md](./infra.md)). VPS: [setup.md](./setup.md) — paralelo; não bloqueia `conectar.localhost`.
+Plataforma utilizável de ponta a ponta antes de polimento. Comportamento: [behavior.md](./behavior.md). Arquitetura: [../architecture/overview.md](../architecture/overview.md). Cada checkpoint: testes e PR em `develop` ([infra.md](../guides/infra.md)). VPS: [setup.md](../guides/setup.md) — paralelo; não bloqueia `conectar.localhost`.
 
 Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). Não pule ordem.
 
@@ -34,9 +34,9 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **0 — Esqueleto.** App sobe, `/up` 200, spec em `docs/`.
 
-**1 — Engenharia.** Workflows CI/CD e `config/deploy.yml` no git (volume `storage/`, apex + wildcard, arm64). VPS segue [setup.md](./setup.md) em paralelo.
+**1 — Engenharia.** Workflows CI/CD e `config/deploy.yml` no git (volume `storage/`, apex + wildcard, arm64). VPS segue [setup.md](../guides/setup.md) em paralelo.
 
-**2 — Dependências de UI + I18n + home.** [style.md](./style.md): daisyUI no tema da paleta, Outfit, Phosphor (regular), tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
+**2 — Dependências de UI + I18n + home.** [style.md](../reference/style.md): daisyUI no tema da paleta, Outfit, Phosphor (regular), tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
 
 **3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 

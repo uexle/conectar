@@ -1,6 +1,6 @@
 # Modelagem e publicação
 
-Fonte: [engineering.md](../engineering.md). Relação só no modelo que guarda a FK. API e CRUD só depois de publicar.
+Fonte: [behavior.md](../../product/behavior.md). Relação só no modelo que guarda a FK. API e CRUD só depois de publicar.
 
 ```mermaid
 flowchart TD
