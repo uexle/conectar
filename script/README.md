@@ -1,3 +1,3 @@
 # Scripts de VPS
 
-Procedimento: [docs/setup.md](../docs/setup.md).
+Procedimento: [docs/guides/setup.md](../docs/guides/setup.md).

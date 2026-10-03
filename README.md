@@ -1,6 +1,8 @@
 # projeto-api
 
-SaaS Rails 8 (Hotwire + SQLite por organização). Repositório privado.
+SaaS Rails 8 (Hotwire + SQLite por organização). Repositório privado. Marca: **conectar**.
+
+Instruções para agentes: [AGENTS.md](./AGENTS.md).
 
 ## Rodar (já tem Ruby e o clone)
 
@@ -20,16 +22,17 @@ bin/dev
 
 Testes: `bin/rails test`
 
-Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. Primeira vez local ou em produção: [docs/setup.md](./docs/setup.md).
+Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. Primeira vez local ou em produção: [docs/guides/setup.md](./docs/guides/setup.md).
 
 ## Índice
 
 | O quê | Onde |
 | --- | --- |
-| Setup (local e produção) | [docs/setup.md](./docs/setup.md) |
-| Engenharia (plataforma, features, arquitetura) | [docs/engineering.md](./docs/engineering.md) |
-| Diagramas (jornadas e invariantes) | [docs/diagrams/](./docs/diagrams/) |
-| Estilo (marca e casca) | [docs/style.md](./docs/style.md) · [manual](./docs/preview.html) |
-| Infra (git, CI, Kamal, persistência) | [docs/infra.md](./docs/infra.md) |
-| Roadmap | [docs/roadmap.md](./docs/roadmap.md) |
-| Ruby e Rails | [docs/rails.md](./docs/rails.md) |
+| Índice completo da documentação | [docs/README.md](./docs/README.md) |
+| Quando atualizar docs | [docs/MAINTENANCE.md](./docs/MAINTENANCE.md) |
+| Setup (local e produção) | [docs/guides/setup.md](./docs/guides/setup.md) |
+| Infra (git, CI, Kamal, commits/PRs) | [docs/guides/infra.md](./docs/guides/infra.md) |
+| Arquitetura (visão, hosts, módulos) | [docs/architecture/](./docs/architecture/) |
+| Produto (roadmap e comportamento) | [docs/product/](./docs/product/) |
+| Estilo (marca e casca) | [docs/reference/style.md](./docs/reference/style.md) · [manual](./docs/reference/preview.html) |
+| Ruby e Rails | [docs/reference/rails.md](./docs/reference/rails.md) |

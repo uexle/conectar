@@ -4,7 +4,7 @@
   themes: false;
 }
 
-/* Light: Accent as the single chromatic. Dark: Mustard. See docs/style.md. */
+/* Light: Accent as the single chromatic. Dark: Mustard. See docs/reference/style.md. */
 @plugin "./daisyui-theme.js" {
   name: "conectar";
   default: true;
