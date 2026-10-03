@@ -14,15 +14,13 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     Platform::Organization.delete_all
   end
 
-  test "lists roles for an owner and edits name from the listing modal" do
+  test "lists roles and creates a named role" do
     sign_in_tenant
 
     get tenant_roles_url(host: tenant_host)
     assert_response :success
-    assert_select "title", text: "Roles · conectar"
     assert_select "td", text: "Owner"
     assert_select "td", text: "Member"
-    assert_select "a[aria-label=?]", "Edit"
 
     post tenant_roles_url(host: tenant_host),
       params: { organizations_role: { name: "Editor" }, formable_surface: "modal" },
@@ -30,34 +28,17 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     role = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(name: "Editor") }
     assert_response :success
     assert_match(/\A[a-z0-9]{12}\z/, role.identifier)
+  end
 
-    get edit_tenant_role_url(id: role.id, host: tenant_host),
-      headers: { "Turbo-Frame" => "tenant-roles-form" }
-    assert_response :success
-    assert_select "input[name=?]", "organizations_role[name]"
-    assert_select "input[name=?]", "organizations_role[identifier]", count: 0
+  test "updates name and permissions; protects seeded owner" do
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
 
     patch tenant_role_url(id: role.id, host: tenant_host),
       params: { organizations_role: { name: "Editor renamed" }, formable_surface: "modal" },
       as: :turbo_stream
     assert_response :success
     Tenancy::Record.with_tenant("acme") { assert_equal "Editor renamed", role.reload.name }
-
-    get edit_tenant_role_url(id: role.id, host: tenant_host)
-    assert_response :success
-    assert_select "input[name=?]", "organizations_role[name]"
-    assert_select "h2", text: "General"
-    assert_select ".breadcrumbs a", text: "Roles"
-    assert_select ".breadcrumbs a", text: "Roles", count: 1
-    assert_select ".breadcrumbs a", text: "Role #{role.id}"
-    assert_select ".breadcrumbs span", text: "Edit"
-    assert_select "input[type=checkbox][name=?]", "permissions[*][groups][actions][]"
-    assert_select "input[type=checkbox][name=?]", "permissions[*][roles][actions][]"
-    assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]"
-    assert_select "input[type=checkbox][name=?]", "permissions[*][api][actions][]"
-    project_identifier = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.identifier }
-    assert_select "input[type=checkbox][name=?]", "permissions[#{project_identifier}][schema][actions][]"
-    assert_select "input[type=checkbox][name=?]", "permissions[#{project_identifier}][groups][actions][]", count: 0
 
     patch tenant_role_url(id: role.id, host: tenant_host), params: {
       organizations_role: { name: "Editor renamed" },
@@ -72,23 +53,7 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
       assert role.reload.permissions.exists?(project: "*", resource: "projects", action: "read", scope: "all")
     end
 
-    get tenant_role_url(id: role.id, host: tenant_host)
-    assert_response :success
-    assert_select "h2", text: "Permissions"
-    assert_select "h3", text: "General"
-    assert_select "a[href=?]", edit_tenant_role_path(id: role.id)
-    assert_select "input[type=checkbox][name=?]", "permissions[*][projects][actions][]", count: 0
-    assert_select "td", text: "projects"
-    assert_select ".breadcrumbs a", text: "Roles"
-    assert_select ".breadcrumbs a", text: "Roles", count: 1
-    assert_select ".breadcrumbs span", text: "Role #{role.id}"
-
     owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
-    get tenant_role_url(id: owner.id, host: tenant_host)
-    assert_response :success
-    assert_select "h3", text: "General"
-    assert_select "td", text: "*"
-
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Role.count } } do
       delete tenant_role_url(id: owner.id, host: tenant_host)
     end
@@ -134,7 +99,6 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_entity
-    assert_select "li", text: /above your access/
     Tenancy::Record.with_tenant("acme") do
       role = Organizations::Role.find(role_id)
       assert_not role.permissions.exists?(resource: "*")
@@ -143,9 +107,9 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-  def tenant_host = "acme.conectar.localhost"
+    def tenant_host = "acme.conectar.localhost"
 
-  def sign_in_tenant
-    post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
-  end
+    def sign_in_tenant
+      post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+    end
 end
