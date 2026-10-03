@@ -101,7 +101,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Banco compartilhado com `tenant_id` entre clientes; Postgres/MySQL como datastore do tenant
 - Redis/Sidekiq; Packwerk, engines, microsserviços
 - Construtor de telas além do CRUD
-- Relacionamento N:N (**gancho:** modelo auxiliar; contrato na secção Modelagem)
+- Relacionamento N:N (**gancho:** modelo auxiliar; contrato em [../product/behavior.md](../product/behavior.md)#modelagem)
 - Mudança destrutiva de schema
 - Multi-região / vários hosts web compartilhando SQLite
 - White-label / domínio customizado além do subdomínio
