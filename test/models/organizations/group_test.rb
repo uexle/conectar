@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Organizations::GroupAccessTest < ActiveSupport::TestCase
+class Organizations::GroupTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do

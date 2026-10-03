@@ -1,0 +1,105 @@
+# Testes
+
+Como escrever e organizar testes neste repositório. **O quê** deve existir (negativos obrigatórios, jornada da banca, API): [../product/behavior.md](../product/behavior.md) § Testes.
+
+Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/rails test` e `bin/rails test:system`.
+
+## Espelho 1:1
+
+Cada unit de produção tem **um** arquivo de teste:
+
+| Produção | Teste |
+| --- | --- |
+| `app/models/foo/bar.rb` | `test/models/foo/bar_test.rb` |
+| `app/controllers/foo_controller.rb` | `test/controllers/foo_controller_test.rb` |
+| `app/jobs/foo/bar_job.rb` | `test/jobs/foo/bar_job_test.rb` |
+| `app/helpers/foo_helper.rb` | `test/helpers/foo_helper_test.rb` |
+| `app/mailers/foo_mailer.rb` | `test/mailers/foo_mailer_test.rb` |
+
+Não criar arquivo novo para “outro comportamento” do mesmo tipo — acrescente cases no arquivo do unit. Negativos da lista em behavior.md vivem no arquivo do unit que guarda a regra (não em `*_access_test` solto).
+
+### Exceções
+
+| Pasta | Uso |
+| --- | --- |
+| `test/integration/` | Host, locale, health e outros cortes transversais (não um controller só) |
+| `test/system/` | Só a jornada da banca (cadastrar → dashboard → ambiente → projeto → modelagem → CRUD), quando o checkpoint existir |
+| `test/config/` | Contrato de configuração (ex. Solid Cache) |
+| Override de engine | Path do controller efetivo (ex. `test/controllers/active_storage/direct_uploads_controller_test.rb`) |
+
+Bases (`ApplicationController`, `PortalController`, `StaffController`, `TenantController`), concerns e pedaços internos do Formable **não** exigem arquivo próprio se a regra já estiver coberta no unit que a expõe.
+
+## Camadas
+
+| Camada | Testa |
+| --- | --- |
+| Model / job | Regras de domínio, enfileiramento, isolamento de tenant no job |
+| Controller / integration | HTTP: authz, redirect, status, isolamento de host, envelope JSON |
+| System | Jornada ponta a ponta mínima (banca) |
+
+## Enxuto
+
+- Um outcome por teste; caminho feliz e infeliz da **regra**.
+- Sem `assert_select` de chrome (classes daisyUI, contagem de cards, Stimulus, breadcrumbs) salvo se for o contrato da feature.
+- Sem gêmeos HTML/turbo idênticos — um path basta quando o comportamento é o mesmo.
+- Sem flash cosmético. Sem testar o Rails (rota existe, validação “roda”), getter trivial, private, SQL interno.
+
+### Assertions úteis
+
+- `assert_difference` / `assert_no_difference`
+- `assert_changes` / `assert_no_changes`
+- `assert_enqueued_with` para jobs
+
+```ruby
+test "publish enqueues schema job" do
+  model = models(:draft)
+
+  assert_enqueued_with(job: PublishSchemaJob, args: [ model ]) do
+    assert_changes -> { model.reload.published_at }, from: nil do
+      model.publish
+    end
+  end
+end
+```
+
+## Fixtures e tenant
+
+Plano de controle: YAML em `test/fixtures/platform/` (e afins). Digest com `BCrypt` `cost: 4`; senha de fixture `"password"`.
+
+```yaml
+# test/fixtures/platform/users.yml
+alice:
+  email: alice@example.com
+  password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
+```
+
+Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
+
+Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. Integration default: `host! "conectar.localhost"`.
+
+## System tests
+
+Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash.
+
+Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
+
+```ruby
+class ProjectsTest < ApplicationSystemTestCase
+  test "creating a project" do
+    sign_in tenant_users(:alice)
+    visit root_url(host: "acme.conectar.localhost")
+    click_on "New project"
+    fill_in "Identifier", with: "shop"
+    click_on "Create"
+    assert_text "shop"
+  end
+end
+```
+
+## Checklist ao mudar código
+
+- Testes da área no arquivo espelho
+- System só se o fluxo da banca mudou
+- Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
+
+Negativos de API/JWT e publicação destrutiva entram quando os checkpoints correspondentes existirem (CP6+ / CP8) — não criar arquivo placeholder antes disso.

@@ -14,6 +14,7 @@ Mapa do que ler e quando atualizar. Agentes: [../AGENTS.md](../AGENTS.md).
 | Checkpoint / o que falta no v1 | [product/roadmap.md](./product/roadmap.md) |
 | Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |
 | Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
+| Como escrever testes | [reference/testing.md](./reference/testing.md) |
 | Marca e casca | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
 
 ## Quando atualizar
@@ -28,6 +29,7 @@ Atualize docs **só** se a PR mudar intenção, contrato estável, restrição o
 | Invariante de host, identidade ou stack | [architecture/](./architecture/) (ADR em `architecture/decisions/` só se a decisão for grande e estável — criar a pasta no primeiro ADR) |
 | Comportamento / URL / API do v1 | [product/behavior.md](./product/behavior.md) |
 | Convenção de código reutilizável | [reference/rails.md](./reference/rails.md) |
+| Convenção de testes | [reference/testing.md](./reference/testing.md) |
 | Token, chrome ou marca | [reference/style.md](./reference/style.md) (+ preview se visual) |
 | Processo git, CI, Kamal ou setup | [guides/infra.md](./guides/infra.md) / [guides/setup.md](./guides/setup.md) |
 | Implementação alinhada à spec já escrita | **Nada** em `docs/` |

@@ -638,54 +638,7 @@ Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<conc
 
 ## Testes
 
-Minitest. Fixtures. `parallelize` já está no `test_helper`. Sem cobertura percentual. Sem VCR até existir HTTP de saída (não há no v1).
-
-```yaml
-# test/fixtures/platform/users.yml
-alice:
-  email: alice@example.com
-  password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
-```
-
-### Assertions
-
-- `assert_difference -> { Post.count }, +1`.
-- `assert_enqueued_with` para jobs.
-- `assert_changes` para atributo.
-- `assert_no_difference` / `assert_no_changes` quando nada deve acontecer.
-
-```ruby
-test "publish enqueues schema job" do
-  model = models(:draft)
-
-  assert_enqueued_with(job: PublishSchemaJob, args: [ model ]) do
-    assert_changes -> { model.reload.published_at }, from: nil do
-      model.publish
-    end
-  end
-end
-```
-
-### System tests
-
-Capybara em `test/system/`. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado (botão/campo só com `aria-label`). Depois de um submit Turbo, esperar o path antes de outro `visit`. Só fluxos da banca ([behavior.md](../product/behavior.md)). Não cada flash.
-
-```ruby
-class ProjectsTest < ApplicationSystemTestCase
-  test "creating a project" do
-    sign_in tenant_users(:alice)
-    visit root_url(host: "acme.conectar.localhost")
-    click_on "New project"
-    fill_in "Identifier", with: "shop"
-    click_on "Create"
-    assert_text "shop"
-  end
-end
-```
-
-Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`/`dashboard`, JWT/Basic, segundo ambiente no mesmo Platform::User, job vazando tenant). Lista em [behavior.md](../product/behavior.md).
-
-Não testar o Rails (callback dispara, validação roda, rota existe). Não testar getter trivial. Não testar private, SQL específico, nem variável de instância.
+Convenções, espelho 1:1, camadas e o que não testar: [testing.md](./testing.md). Negativos e jornada da banca: [behavior.md](../product/behavior.md) § Testes.
 
 ## Migrations
 
@@ -725,7 +678,7 @@ Herb: LSP no editor; CI só `bin/herb analyze` (sem formatter).
 ### Antes de encerrar uma mudança de código
 
 - RuboCop (omakase) no que tocou
-- Testes da área; system test só se o fluxo da banca mudou
+- Testes da área ([testing.md](./testing.md)); system test só se o fluxo da banca mudou
 - Sem N+1 novo (log de development / strict loading)
 - Strong params / schema publicado em todo create/update
 - Sem `.html_safe` em input do usuário

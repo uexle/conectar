@@ -264,7 +264,7 @@ Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, process
 
 ## Testes
 
-Minitest para unit, integração (`ActionDispatch::IntegrationTest`) e system tests (Capybara + Selenium/headless Chrome). Fixtures Rails no início; factories só se as fixtures se tornarem um problema. Sem cobertura percentual obrigatória. CI executa `bin/rails test` e `bin/rails test:system`.
+Como escrever e organizar: [../reference/testing.md](../reference/testing.md). CI: `bin/rails test` e `bin/rails test:system`.
 
 Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
 
