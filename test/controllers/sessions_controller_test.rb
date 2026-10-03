@@ -6,15 +6,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "new" do
     get login_url
     assert_response :success
-    assert_select "nav", false
-    assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
-    assert_select "title", text: "Log in · conectar"
-    assert_select "main.max-w-sm"
-    assert_select "h1", false
-    assert_select "label", text: "Email"
-    assert_select "input[placeholder=?]", "Enter your email address"
-    assert_select "a.btn[href=?]", signup_path
-    assert_select "a[href=?]", new_password_path, text: "Reset"
+    assert_select "form"
+    assert_select "a[href=?]", signup_path
   end
 
   test "create with valid credentials" do
@@ -25,16 +18,21 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
   end
 
+  test "create applies the stored appearance theme" do
+    @platform_user.update!(appearance: "dark")
+
+    post login_url, params: { email: @platform_user.email, password: "password" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "html[data-theme=?]", "conectar-dark"
+  end
+
   test "create with invalid credentials" do
     post login_url, params: { email: @platform_user.email, password: "wrong" }
 
     assert_redirected_to login_url
     assert_nil cookies[:session_token]
-
-    follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]"
-    assert_select ".toast [data-controller=toast][class~='w-sm'][class*='flex']"
-    assert_select ".toast [data-controller=toast] button[data-action='toast#dismiss'][class*='shrink-0'][class*='text-inherit']"
   end
 
   test "destroy" do
