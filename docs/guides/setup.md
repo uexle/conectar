@@ -1,6 +1,6 @@
 # Setup
 
-Primeira vez na máquina de desenvolvimento e primeira vez em produção. Depois disso, o [README](../README.md) basta para subir o app; git e CD: [infra.md](./infra.md).
+Primeira vez na máquina de desenvolvimento e primeira vez em produção. Depois disso, o [README](../../README.md) basta para subir o app; git e CD: [infra.md](./infra.md).
 
 Ruby: a versão em `.ruby-version`. Sem Postgres, Redis ou Node. `config/master.key` não está no git — copiar de um cofre. Sem a chave de produção, `bin/rails credentials:edit` gera outra; **não** use essa em produção. `storage/` é local; não commitar SQLite nem uploads.
 

@@ -1,6 +1,9 @@
 # projeto-api
 
-SaaS Rails 8 (Hotwire + SQLite por organização). Repositório privado.
+SaaS Rails 8 (Hotwire + SQLite por organização). Repositório privado. Marca: **conectar**.
+
+- Documentação: [docs/README.md](./docs/README.md)
+- Agentes: [AGENTS.md](./AGENTS.md)
 
 ## Rodar (já tem Ruby e o clone)
 
@@ -20,16 +23,4 @@ bin/dev
 
 Testes: `bin/rails test`
 
-Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. Primeira vez local ou em produção: [docs/setup.md](./docs/setup.md).
-
-## Índice
-
-| O quê | Onde |
-| --- | --- |
-| Setup (local e produção) | [docs/setup.md](./docs/setup.md) |
-| Engenharia (plataforma, features, arquitetura) | [docs/engineering.md](./docs/engineering.md) |
-| Diagramas (jornadas e invariantes) | [docs/diagrams/](./docs/diagrams/) |
-| Estilo (marca e casca) | [docs/style.md](./docs/style.md) · [manual](./docs/preview.html) |
-| Infra (git, CI, Kamal, persistência) | [docs/infra.md](./docs/infra.md) |
-| Roadmap | [docs/roadmap.md](./docs/roadmap.md) |
-| Ruby e Rails | [docs/rails.md](./docs/rails.md) |
+Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` com os valores da environment `production`. Os `*.example` só listam nomes/formato. Primeira vez local ou em produção: [docs/guides/setup.md](./docs/guides/setup.md).

@@ -1,6 +1,6 @@
 # Infra
 
-Git, CI, Kamal, persistência e contrato de produção. Primeira vez na máquina ou na VPS: [setup.md](./setup.md). Plataforma e features: [engineering.md](./engineering.md).
+Git, CI, Kamal, persistência e contrato de produção. Primeira vez na máquina ou na VPS: [setup.md](./setup.md). Plataforma: [../architecture/overview.md](../architecture/overview.md). Comportamento: [../product/behavior.md](../product/behavior.md).
 
 Um único serviço web (container Rails) atrás do kamal-proxy. Sem cluster, sem Postgres gerenciado, sem Redis no v1.
 
@@ -58,7 +58,7 @@ Não usar em PR de trabalho: `duplicate`, `invalid`, `wontfix`, `question`, `hel
 
 ### Corpo da PR
 
-Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md). Preencher na criação. Sem corpo vazio e sem outro formato. Dependabot pode ficar com o corpo que o bot gera.
+Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md). Preencher na criação. Sem corpo vazio e sem outro formato. Dependabot pode ficar com o corpo que o bot gera.
 
 | Secção | Para avaliar | Como preencher |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Fonte da imagem é o git (rebuild). Não há catálogo de tags no GitHub; o CD n
 
 ## Kamal (`config/deploy.yml`)
 
-Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos nomes: [`.env.example`](../.env.example).
+Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos nomes: [`.env.example`](../../.env.example).
 
 - Um host web. SSH `KAMAL_SSH_USER` (grupo `docker`, sem sudo). `ubuntu` só no bootstrap.
 - Registry **local** `localhost:5555` (loopback na máquina que dispara o deploy + túnel SSH). Sem GHCR no v1: o Kamal 2.12 faz `docker login -p` e o Docker 29 recusa.
@@ -152,7 +152,7 @@ Não misturar. Cada um responde uma pergunta.
 
 | Lugar | Pergunta | Onde se define | Entra no container? |
 | --- | --- | --- | --- |
-| `.env` | Para onde o deploy aponta? | [`.env.example`](../.env.example) lista os nomes. Valores: Variables da environment `production` (o CD grava o `.env`). Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
+| `.env` | Para onde o deploy aponta? | [`.env.example`](../../.env.example) lista os nomes. Valores: Variables da environment `production` (o CD grava o `.env`). Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
 | Secrets do Kamal | Como o deploy entra na VM e abre o Rails? | GitHub Secrets da environment `production`. `.kamal/secrets` só faz `$(cat arquivo)` — não guarda valor. | `RAILS_MASTER_KEY` e `CONNECTAR_STAFF_PASSWORD` sim (`env.secret`). Certificado e chave TLS ficam no proxy. `SSH_PRIVATE_KEY` não: só o Actions usa para SSH, e não está em `.kamal/secrets`. |
 | Credentials | O que a aplicação lê depois de subir? | `config/credentials.yml.enc` no git. Editar com a master key de produção: `bin/rails credentials:edit --environment production`. | Não como arquivo solto. O Rails abre com a master key que o Kamal injetou. |
 
@@ -164,7 +164,7 @@ Staff padrão: Variable `CONNECTAR_STAFF_EMAIL` + Secret `CONNECTAR_STAFF_PASSWO
 
 Para redefinir do zero, o formato é este. Nenhum valor real entra no git.
 
-`.env` (nomes em [`.env.example`](../.env.example)):
+`.env` (nomes em [`.env.example`](../../.env.example)):
 
 ```
 KAMAL_HOST=1.2.3.4
@@ -182,8 +182,8 @@ Secrets (o valor no GitHub é o conteúdo do arquivo; `.kamal/secrets` continua 
 | --- | --- |
 | `RAILS_MASTER_KEY` | uma linha hexadecimal, o conteúdo de `config/master.key` |
 | `SSH_PRIVATE_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----` … `-----END OPENSSH PRIVATE KEY-----` (ed25519) |
-| `CERTIFICATE_PEM` | o bloco de [origin.pem.example](../.kamal/files/origin.pem.example) |
-| `PRIVATE_KEY_PEM` | o bloco de [origin-key.pem.example](../.kamal/files/origin-key.pem.example) |
+| `CERTIFICATE_PEM` | o bloco de [origin.pem.example](../../.kamal/files/origin.pem.example) |
+| `PRIVATE_KEY_PEM` | o bloco de [origin-key.pem.example](../../.kamal/files/origin-key.pem.example) |
 | `CONNECTAR_STAFF_PASSWORD` | uma linha, a senha do staff padrão (obrigatório no CD; na máquina do operador: `.kamal/files/connectar_staff_password`) |
 
 Credentials (`bin/rails credentials:edit --environment production`):

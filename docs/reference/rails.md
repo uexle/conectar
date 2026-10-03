@@ -1,6 +1,6 @@
 # Ruby e Rails
 
-Como escrever código neste repositório. Stack, hosts, RBAC e API: [engineering.md](./engineering.md). Marca e casca: [style.md](./style.md). Git, CI e Kamal: [infra.md](./infra.md).
+Como escrever código neste repositório. Stack e glossário: [overview.md](../architecture/overview.md). Hosts e módulos: [hosts-and-modules.md](../architecture/hosts-and-modules.md). Comportamento e API: [behavior.md](../product/behavior.md). Marca e casca: [style.md](./style.md). Git, CI e Kamal: [infra.md](../guides/infra.md).
 
 RuboCop omakase formata. Sem regras extras em `.rubocop.yml`. Sem `frozen_string_literal`. Aspas duplas (omakase). Na dúvida, o [guia Rails](https://guides.rubyonrails.org/) — não blog, não “service objects everywhere”.
 
@@ -132,7 +132,7 @@ Controllers preparam variáveis, chamam um método de modelo/domínio e responde
 
 ### REST
 
-URLs já mapeadas em [engineering.md](./engineering.md) (`/login`, `/signup`, `/password`, `/dashboard`, `/groups`, `/roles`, `/api/tokens`, CRUD em `/{project_identifier}/…`). Não “corrigir” isso para um nested resource de tutorial.
+URLs já mapeadas em [behavior.md](../product/behavior.md) (`/login`, `/signup`, `/password`, `/dashboard`, `/groups`, `/roles`, `/api/tokens`, CRUD em `/{project_identifier}/…`). Não “corrigir” isso para um nested resource de tutorial.
 
 Estado **novo** que ainda não está no mapa (publicar modelo, arquivar projeto): nested resource REST, não `member { post :publish }`.
 
@@ -148,7 +148,7 @@ resources :models do
 end
 ```
 
-`GeneratedApi` é **um** controlador genérico. Sem arquivo Ruby por modelo do usuário. Sem cookie, sem layout. Status: [engineering.md](./engineering.md). `head :no_content` no DELETE 204.
+`GeneratedApi` é **um** controlador genérico. Sem arquivo Ruby por modelo do usuário. Sem cookie, sem layout. Status: [behavior.md](../product/behavior.md). `head :no_content` no DELETE 204.
 
 ### Thin controller
 
@@ -606,7 +606,7 @@ cookies.signed.permanent[:session_token] = {
 }
 ```
 
-- Segredos: credentials ou env ([infra.md](./infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
+- Segredos: credentials ou env ([infra.md](../guides/infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
 - `allow_browser versions: :modern` já está em `ApplicationController`.
 - CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap, sem `unsafe-inline` de script. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
 
@@ -628,11 +628,11 @@ app/
   mailers/ helpers/ views/
 config/
   initializers/                # um assunto por arquivo; sem initializer “deus” (>50 linhas)
-  deploy.yml                   # Kamal — ver infra.md
+  deploy.yml                   # Kamal — ver guides/infra.md
   recurring.yml
 test/controllers/ models/ system/ fixtures/
 ```
-Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [engineering.md](./engineering.md). `ActiveRecord` no módulo dono da tabela. Sem classe com o nome do módulo (`app/models/platform.rb` só o `table_name_prefix`; `app/models/platform/user.rb` é `Platform::User`). Autenticação: módulo `Authentication` (algoritmo) + overlay `Platform::Authentication`. Autorização: `Graph` / `Checker` / `Authorizable`; overlay em `applies?`. Catálogo de recursos no `Permission` da persistência, não no módulo `Platform` nem em `Authorization`. Classes **não** cruzam conexão. Um módulo não lê tabela do outro; passa por caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
+Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [hosts-and-modules.md](../architecture/hosts-and-modules.md). `ActiveRecord` no módulo dono da tabela. Sem classe com o nome do módulo (`app/models/platform.rb` só o `table_name_prefix`; `app/models/platform/user.rb` é `Platform::User`). Autenticação: módulo `Authentication` (algoritmo) + overlay `Platform::Authentication`. Autorização: `Graph` / `Checker` / `Authorizable`; overlay em `applies?`. Catálogo de recursos no `Permission` da persistência, não no módulo `Platform` nem em `Authorization`. Classes **não** cruzam conexão. Um módulo não lê tabela do outro; passa por caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
 
 Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
 
@@ -668,7 +668,7 @@ end
 
 ### System tests
 
-Capybara em `test/system/`. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado (botão/campo só com `aria-label`). Depois de um submit Turbo, esperar o path antes de outro `visit`. Só fluxos da banca ([engineering.md](./engineering.md)). Não cada flash.
+Capybara em `test/system/`. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado (botão/campo só com `aria-label`). Depois de um submit Turbo, esperar o path antes de outro `visit`. Só fluxos da banca ([behavior.md](../product/behavior.md)). Não cada flash.
 
 ```ruby
 class ProjectsTest < ApplicationSystemTestCase
@@ -683,7 +683,7 @@ class ProjectsTest < ApplicationSystemTestCase
 end
 ```
 
-Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`/`dashboard`, JWT/Basic, segundo ambiente no mesmo Platform::User, job vazando tenant). Lista em [engineering.md](./engineering.md).
+Integração: feliz **e** infeliz (permissão, tenant errado, 422, cookie do portal no host do tenant, slug `admin`/`dashboard`, JWT/Basic, segundo ambiente no mesmo Platform::User, job vazando tenant). Lista em [behavior.md](../product/behavior.md).
 
 Não testar o Rails (callback dispara, validação roda, rota existe). Não testar getter trivial. Não testar private, SQL específico, nem variável de instância.
 
@@ -692,7 +692,7 @@ Não testar o Rails (callback dispara, validação roda, rota existe). Não test
 - `change` quando for reversível. `up`/`down` só em dado irreversível.
 - PK inteira. `t.references ..., foreign_key: true`. `null: false` / `default:` quando a regra for “sempre tem”. `t.timestamps` (cache key e ordem).
 - Índice na mesma migration da coluna que você filtra/ordena.
-- Catálogo do tenant: só evolução **aditiva** ([engineering.md](./engineering.md)). Um host SQLite: não copiar `disable_ddl_transaction!` / `algorithm: :concurrently` de Postgres.
+- Catálogo do tenant: só evolução **aditiva** ([behavior.md](../product/behavior.md)). Um host SQLite: não copiar `disable_ddl_transaction!` / `algorithm: :concurrently` de Postgres.
 
 ```ruby
 class AddStatusToProjects < ActiveRecord::Migration[8.0]
@@ -710,14 +710,14 @@ Coluna nova: add com default, deploy, backfill se precisar. Remover coluna: para
 - `bin/dev` — Puma + `tailwindcss:watch`. Solid Queue no Puma só com `SOLID_QUEUE_IN_PUMA`.
 - `bin/dev-herb` — o mesmo, mais `bin/herb dev`.
 - `bin/rubocop`, `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit`, `bin/herb analyze`, `bin/rails test`.
-- A trava de merge é o workflow em [infra.md](./infra.md) (inclui Herb e `test:system`). `bin/ci` é o runner Rails gerado; não é a lista do GitHub.
+- A trava de merge é o workflow em [infra.md](../guides/infra.md) (inclui Herb e `test:system`). `bin/ci` é o runner Rails gerado; não é a lista do GitHub.
 
 Herb: LSP no editor; CI só `bin/herb analyze` (sem formatter).
 
 ## Manutenção
 
 - Não misturar refactor com feature.
-- Uma gem nova = decisão em [engineering.md](./engineering.md).
+- Uma gem nova = decisão em [overview.md](../architecture/overview.md).
 - Código morto apaga. Git lembra.
 - Não alterar `.github/workflows` nem `config/deploy.yml` sem ser o assunto da mudança.
 - `bundle outdated` de vez em quando. Um major bump por PR. Ler o changelog.

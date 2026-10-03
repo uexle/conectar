@@ -1,6 +1,6 @@
 # Jornada do portal
 
-Fonte: [engineering.md](../engineering.md). Um `Platform::User`, um ambiente, no v1.
+Fonte: [hosts-and-modules.md](../hosts-and-modules.md). Um `Platform::User`, um ambiente, no v1.
 
 ```mermaid
 flowchart TD

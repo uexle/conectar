@@ -2,7 +2,7 @@
 
 Identidade **conectar** e casca da plataforma. Espécime: [preview.html](./preview.html). Sem Figma.
 
-Fonte única dos SVG: [`public/brand/`](../public/brand/). Não copiar para `docs/` nem para `app/assets`. Na UI e nas páginas estáticas, apontar para `/brand/…`.
+Fonte única dos SVG: [`public/brand/`](../../public/brand/). Não copiar para `docs/` nem para `app/assets`. Na UI e nas páginas estáticas, apontar para `/brand/…`.
 
 ## Nome e símbolo
 
@@ -14,12 +14,12 @@ Não inventar colorway, campo atrás do símbolo nem outro lockup. Não reconstr
 
 | Arquivo | Uso |
 | --- | --- |
-| [`/brand/full-logo-light.svg`](../public/brand/full-logo-light.svg) | Lockup em superfície clara |
-| [`/brand/full-logo-dark.svg`](../public/brand/full-logo-dark.svg) | Lockup em superfície escura no **tema escuro** |
-| [`/brand/full-logo-dark-monotone.svg`](../public/brand/full-logo-dark-monotone.svg) | Lockup em superfície escura no **tema claro** (sidebar Graphite, qualquer fundo escuro) |
-| [`/brand/logo-light.svg`](../public/brand/logo-light.svg) | Marca reduzida em superfície clara |
-| [`/brand/logo-dark.svg`](../public/brand/logo-dark.svg) | Marca reduzida em superfície escura no **tema escuro** |
-| [`/brand/logo-dark-monotone.svg`](../public/brand/logo-dark-monotone.svg) | Marca reduzida em superfície escura no **tema claro** (trilho da sidebar Graphite) |
+| [`/brand/full-logo-light.svg`](../../public/brand/full-logo-light.svg) | Lockup em superfície clara |
+| [`/brand/full-logo-dark.svg`](../../public/brand/full-logo-dark.svg) | Lockup em superfície escura no **tema escuro** |
+| [`/brand/full-logo-dark-monotone.svg`](../../public/brand/full-logo-dark-monotone.svg) | Lockup em superfície escura no **tema claro** (sidebar Graphite, qualquer fundo escuro) |
+| [`/brand/logo-light.svg`](../../public/brand/logo-light.svg) | Marca reduzida em superfície clara |
+| [`/brand/logo-dark.svg`](../../public/brand/logo-dark.svg) | Marca reduzida em superfície escura no **tema escuro** |
+| [`/brand/logo-dark-monotone.svg`](../../public/brand/logo-dark-monotone.svg) | Marca reduzida em superfície escura no **tema claro** (trilho da sidebar Graphite) |
 
 As marcas reduzidas entram **sempre sem fundo**. Favicon e app icon usam `logo-light` / `logo-dark`. Chrome compacto no Graphite segue o lockup: monotone no claro, Mustard no escuro. Nunca um quadrado de cor atrás.
 
@@ -124,11 +124,11 @@ Tabela: cabeçalho de colunas `font-medium` (500) no Paper-2 / Night-2 do card (
 
 No ERB: `<%= icon "house" %>`.
 
-No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../app/assets/svg/icons/phosphor/regular/), [`duotone/`](../app/assets/svg/icons/phosphor/duotone/) e [`fill/`](../app/assets/svg/icons/phosphor/fill/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/assets/regular) (ou `assets/duotone` / `assets/fill`; o arquivo vem como `nome-duotone.svg` / `nome-fill.svg` e salva-se como `nome.svg`), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
+No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/regular/`](../../app/assets/svg/icons/phosphor/regular/), [`duotone/`](../../app/assets/svg/icons/phosphor/duotone/) e [`fill/`](../../app/assets/svg/icons/phosphor/fill/) — o helper lê o arquivo daquele nome, não o pacote. Ícone novo: baixar o arquivo avulso de [`phosphor-icons/core`](https://github.com/phosphor-icons/core/tree/main/assets/regular) (ou `assets/duotone` / `assets/fill`; o arquivo vem como `nome-duotone.svg` / `nome-fill.svg` e salva-se como `nome.svg`), ou correr `bin/rails generate rails_icons:sync --libraries=phosphor` e guardar só o arquivo novo (`git clean -fd app/assets/svg` descarta o resto). Nome que não existe levanta `Icons::IconNotFound` ao renderizar: cada tela precisa do seu teste.
 
 ## Favicon
 
-Marcas reduzidas, sem campo. Na app a aba usa [`/icon.svg`](../public/icon.svg) (`fill` via `prefers-color-scheme`) quando a aparência é sistema. Se a conta força claro ou escuro, a aba usa a marca reduzida correspondente (`/brand/logo-light.svg` / `/brand/logo-dark.svg`). Layout: [`_favicons.html.erb`](../app/views/layouts/_favicons.html.erb).
+Marcas reduzidas, sem campo. Na app a aba usa [`/icon.svg`](../../public/icon.svg) (`fill` via `prefers-color-scheme`) quando a aparência é sistema. Se a conta força claro ou escuro, a aba usa a marca reduzida correspondente (`/brand/logo-light.svg` / `/brand/logo-dark.svg`). Layout: [`_favicons.html.erb`](../../app/views/layouts/_favicons.html.erb).
 
 | Arquivo | Uso |
 | --- | --- |
