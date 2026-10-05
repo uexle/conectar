@@ -4,15 +4,15 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
   self.use_transactional_tests = false
 
   teardown do
-    destroy_tenant "alphaorg", "betaorg"
+    destroy_tenant "schemaalpha", "schemabeta"
     Platform::Organization.delete_all
   end
 
   test "publishes the model inside the current tenant" do
-    provision("alphaorg")
+    provision("schemaalpha")
     model = nil
 
-    Tenancy::Record.with_tenant("alphaorg") do
+    Tenancy::Record.with_tenant("schemaalpha") do
       model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
       model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
       assert model.publish_later
@@ -20,7 +20,7 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
 
     perform_enqueued_jobs
 
-    Tenancy::Record.with_tenant("alphaorg") do
+    Tenancy::Record.with_tenant("schemaalpha") do
       model.reload
       assert model.publication_published?
       assert Organizations::Model.connection.table_exists?(model.assigned_table_name)
@@ -28,9 +28,9 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
   end
 
   test "marks error without leaving a half-built table" do
-    provision("alphaorg")
+    provision("schemaalpha")
 
-    Tenancy::Record.with_tenant("alphaorg") do
+    Tenancy::Record.with_tenant("schemaalpha") do
       model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
       model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
       model.update_columns(physical_table_name: "missing_table", publication_status: "publishing")
@@ -44,11 +44,11 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
   end
 
   test "does not write another tenant sqlite" do
-    provision("alphaorg")
-    provision("betaorg")
+    provision("schemaalpha")
+    provision("schemabeta")
     table_name = nil
 
-    Tenancy::Record.with_tenant("alphaorg") do
+    Tenancy::Record.with_tenant("schemaalpha") do
       model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
       model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
       table_name = model.assigned_table_name
@@ -57,12 +57,12 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
 
     perform_enqueued_jobs
 
-    Tenancy::Record.with_tenant("betaorg") do
+    Tenancy::Record.with_tenant("schemabeta") do
       assert_not Organizations::Model.connection.table_exists?(table_name)
       assert_equal 0, Organizations::Model.where(publication_status: "published").count
     end
 
-    Tenancy::Record.with_tenant("alphaorg") do
+    Tenancy::Record.with_tenant("schemaalpha") do
       assert Organizations::Model.find_by!(identifier: "customers").publication_published?
       assert Organizations::Model.connection.table_exists?(table_name)
     end
@@ -70,7 +70,7 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
 
   private
   def provision(slug)
-    user = slug == "alphaorg" ? platform_users(:one) : platform_users(:two)
+    user = slug == "schemaalpha" ? platform_users(:one) : platform_users(:two)
     organization = Platform::Organization.register(platform_user: user, name: "Acme", slug:)
     Platform::ProvisionTenantJob.perform_now(organization)
   end
