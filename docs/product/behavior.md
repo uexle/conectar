@@ -48,10 +48,11 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 Quem tem `schema` no projeto (tenant owners têm):
 
 - Cria modelo (nome de exibição + identifier). Teto do plano livre.
+- Identifier do modelo e de cada atributo: `[a-z][a-z0-9_]*`, 2–64 caracteres, escolhido na criação. Único no projeto (modelo) ou no modelo (atributo). O identifier do modelo entra em `/{project}/{model}` e `/api/projects/{project}/{model}`; o do atributo é a coluna SQLite e a chave JSON. Identifiers reservados do modelo: `models`, `new`, `edit`, `publication`, `attributes`. Do atributo: `id`, `created_at`, `updated_at`, `owned_by_id`.
 - Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação.
 - Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1** e **1:1** (N:1 + unique na FK). Não há “1:N dono da chave” — o inverso aparece na leitura/UI. N:N: gancho.
 - Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N (gancho) herdam a flag do modelo principal.
-- Salva rascunho e **publica**. Só então existem tabela, UI e API.
+- Salva rascunho e **publica**. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API. A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Teto 30 conta modelos `published` + `publishing` no tenant; rascunhos não entram. Recusa no publish, não no create.
 
 N:N (contrato do gancho, não implementar): gera modelo auxiliar (flag de relação), listado à parte; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal.
 
