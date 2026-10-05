@@ -126,6 +126,13 @@ Rails.application.routes.draw do
     get "roles/:id" => "tenant_roles#show", as: :tenant_role,
         constraints: { id: /\d+/ }
 
+    scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
+      resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
+        resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]
+        resource :publication, controller: "tenant_model_publications", only: :create
+      end
+    end
+
     get ":project_identifier" => "tenant_project_homes#show", as: :tenant_project,
         constraints: { project_identifier: /[a-z0-9]{12}/ }
 

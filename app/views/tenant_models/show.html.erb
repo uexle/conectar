@@ -1,0 +1,185 @@
+<% breadcrumb @model.name %>
+<% content_for :title, "#{@model.name} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <% if @model.errors.any? %>
+    <div role="alert" class="alert alert-soft alert-error">
+      <ul class="flex flex-col gap-1">
+        <% @model.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if @model.publication_publishing? %>
+    <div role="alert" class="alert alert-soft alert-info" data-controller="publication-status">
+      <span class="loading loading-spinner loading-sm"></span>
+      <span><%= t(".publishing") %></span>
+    </div>
+  <% elsif @model.publication_error? %>
+    <div role="alert" class="alert alert-soft alert-error">
+      <span><%= @model.publication_error.presence || t(".publish_failed") %></span>
+    </div>
+  <% end %>
+
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-4">
+      <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-xl font-normal"><%= @model.name %></h2>
+          <span class="badge <%= schema_status_badge_class(@model.publication_status) %>">
+            <%= t("listings.catalogs.organizations/model.publication_status.#{@model.publication_status}") %>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <% if @model.published_at.blank? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) %>
+            <div data-controller="dialog">
+              <button type="button" class="<%= formable_action_class %>" data-action="dialog#open"><%= t("listings.destroy") %></button>
+              <dialog class="modal" data-dialog-target="frame">
+                <div class="modal-box bg-base-200 border border-base-content/20">
+                  <p class="text-lg"><%= t("listings.confirm_destroy") %></p>
+                  <div class="modal-action">
+                    <form method="dialog">
+                      <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
+                    </form>
+                    <%= button_to t("listings.destroy"), tenant_model_path(@project, @model), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+                  </div>
+                </div>
+                <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+              </dialog>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <%= form_with model: @model, url: tenant_model_path(@project, @model), method: :patch, class: "flex flex-col gap-4" do |form| %>
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <%= form.label :name, class: "label font-normal" %>
+            <%= form.text_field :name, required: true, class: "input w-full bg-base-100", disabled: @model.publication_publishing? %>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <%= form.label :identifier, class: "label font-normal" %>
+            <% if @model.published_at.present? %>
+              <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none"><%= @model.identifier %></div>
+            <% else %>
+              <%= form.text_field :identifier, required: true, maxlength: 64, class: "input w-full bg-base-100", disabled: @model.publication_publishing? %>
+            <% end %>
+            <p class="text-base-content/60"><%= t(".identifier_hint") %></p>
+          </div>
+          <label class="label cursor-pointer justify-start gap-3 font-normal">
+            <% owned_locked = @model.published_at.present? && @model.owned? %>
+            <% if owned_locked %>
+              <%= form.hidden_field :owned, value: "1" %>
+              <%= form.check_box :owned, class: "checkbox", disabled: true, checked: true %>
+            <% else %>
+              <%= form.hidden_field :owned, value: "0" %>
+              <%= form.check_box :owned, class: "checkbox", disabled: @model.publication_publishing? %>
+            <% end %>
+            <span>
+              <%= t("activerecord.attributes.organizations/model.owned") %>
+              <span class="block text-base-content/60"><%= t(".owner_hint") %></span>
+            </span>
+          </label>
+        </div>
+        <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
+          <%= form.submit t("listings.save"), class: formable_action_class_primary, disabled: @model.publication_publishing? %>
+        <% end %>
+      <% end %>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-base-content/60"><%= t(".plan_usage", count: Organizations::Model.counted_toward_plan_limit.count, limit: Organizations::Model::PLAN_LIMIT) %></p>
+        <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
+          <%= button_to t(".publish"), tenant_model_publication_path(@project, @model), method: :post, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", disabled: @model.publication_publishing? %>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-4">
+      <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-normal"><%= t(".attributes") %></h2>
+        <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
+          <div data-controller="dialog">
+            <button type="button" class="<%= formable_action_class_primary %>" data-action="dialog#open">
+              <%= t(".add_attribute") %>
+            </button>
+            <dialog class="modal" data-dialog-target="frame">
+              <div class="modal-box max-w-lg bg-base-200 border border-base-content/20">
+                <h3 class="text-xl font-normal"><%= t(".add_attribute") %></h3>
+                <%= render "tenant_models/attribute_form", attribute: Organizations::ModelAttribute.new(model_id: @model.id) %>
+              </div>
+              <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+            </dialog>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="overflow-x-auto rounded-box bg-base-100 outline outline-1 outline-base-content/20">
+        <table class="table text-base [&_td]:py-2 [&_th]:py-2 [&_td]:text-base-content/80">
+          <thead>
+            <tr class="bg-base-200 text-base-content">
+              <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.name") %></th>
+              <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.identifier") %></th>
+              <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.kind") %></th>
+              <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.required") %></th>
+              <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.unique") %></th>
+              <th class="border-b border-base-content/20 bg-base-200 font-medium"></th>
+              <th class="w-24 border-b border-base-content/20 bg-base-200 font-medium"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @model.model_attributes.select(&:persisted?).each do |attribute| %>
+              <tr class="bg-base-100">
+                <td><%= attribute.name %></td>
+                <td><%= attribute.identifier %></td>
+                <td><%= schema_kind_label(attribute.kind) %></td>
+                <td><%= attribute.required? ? t("listings.catalogs.organizations/model.owned.true") : t("listings.catalogs.organizations/model.owned.false") %></td>
+                <td><%= attribute.unique? ? t("listings.catalogs.organizations/model.owned.true") : t("listings.catalogs.organizations/model.owned.false") %></td>
+                <td><%= schema_attribute_extra(attribute) %></td>
+                <td>
+                  <div class="flex justify-end gap-1">
+                    <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
+                      <div data-controller="dialog">
+                        <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.edit") %>">
+                          <%= icon "pencil-simple", class: "size-4" %>
+                        </button>
+                        <dialog class="modal" data-dialog-target="frame">
+                          <div class="modal-box max-w-lg bg-base-200 border border-base-content/20">
+                            <h3 class="text-xl font-normal"><%= t(".edit_attribute") %></h3>
+                            <%= render "tenant_models/attribute_form", attribute: attribute %>
+                          </div>
+                          <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+                        </dialog>
+                      </div>
+                    <% end %>
+                    <% if attribute.applied_at.blank? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) && !@model.publication_publishing? %>
+                      <div data-controller="dialog">
+                        <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.destroy") %>">
+                          <%= icon "trash", class: "size-4" %>
+                        </button>
+                        <dialog class="modal" data-dialog-target="frame">
+                          <div class="modal-box bg-base-200 border border-base-content/20">
+                            <p class="text-lg"><%= t("listings.confirm_destroy") %></p>
+                            <div class="modal-action">
+                              <form method="dialog">
+                                <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
+                              </form>
+                              <%= button_to t("listings.destroy"), tenant_model_attribute_path(@project, @model, attribute), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+                            </div>
+                          </div>
+                          <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
+                        </dialog>
+                      </div>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
