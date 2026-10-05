@@ -62,9 +62,7 @@ class TenantModelsController < TenantController
   end
 
   def editable_model_params
-    permitted = Organizations::Model.editable_attribute_names.map(&:to_sym)
-    permitted -= [ :identifier ] if @model.published_at.present?
-    params.expect(organizations_model: permitted)
+    params.expect(organizations_model: Organizations::Model.editable_attribute_names.map(&:to_sym))
   end
 
   def permitted_schema?(action)

@@ -19,6 +19,21 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
     end
   end
 
+  test "normalizes identifier from the name and avoids collisions" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      first = model.model_attributes.create!(name: "Due Date", kind: "text")
+      second = model.model_attributes.create!(name: "Due Date", kind: "text")
+      reserved = model.model_attributes.create!(name: "Id", kind: "text")
+
+      assert_equal "due_date", first.identifier
+      assert_equal "due_date_2", second.identifier
+      assert_equal "field_id", reserved.identifier
+    end
+  end
+
   test "rejects reserved identifiers, duplicates, and one-to-many relations" do
     seed_tenant
 

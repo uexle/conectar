@@ -20,11 +20,42 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
 
     post tenant_model_attributes_url(project, model, host: tenant_host),
-      params: { organizations_model_attribute: { name: "Title", identifier: "title", kind: "text", required: "0", unique: "0" } }
+      params: { organizations_model_attribute: { name: "Title", kind: "text", required: "0", unique: "0" } }
 
     assert_redirected_to tenant_model_url(project, model, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
-      assert_equal "title", model.model_attributes.sole.identifier
+      attribute = model.model_attributes.sole
+      assert_equal "title", attribute.identifier
+    end
+  end
+
+  test "reopens the attribute dialog with submitted values when invalid" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Status", kind: "enumeration", required: "0", unique: "0" } }
+
+    assert_response :unprocessable_entity
+    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "input[name='organizations_model_attribute[name]'][value=Status]"
+    assert_select "li", text: /Values/
+  end
+
+  test "creates an enumeration from a pasted list" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Status", kind: "enumeration", enum_values: "open\nclosed", required: "0", unique: "0" } }
+
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      attribute = model.model_attributes.sole
+      assert_equal "status", attribute.identifier
+      assert_equal %w[ open closed ], attribute.enum_values
     end
   end
 
@@ -37,7 +68,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
 
     post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
     post tenant_model_attributes_url(project, model, host: tenant_host),
-      params: { organizations_model_attribute: { name: "Title", identifier: "title", kind: "text" } }
+      params: { organizations_model_attribute: { name: "Title", kind: "text" } }
 
     assert_response :forbidden
   end

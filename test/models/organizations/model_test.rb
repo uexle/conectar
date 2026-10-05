@@ -19,6 +19,32 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "assigns identifier from the name and a token" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Anotação")
+
+      assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
+      assert model.publication_draft?
+    end
+  end
+
+  test "flags unpublished drafts and pending attributes" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      draft = project.models.create!(name: "Customer", identifier: "customers")
+      assert draft.unpublished_changes?
+
+      published = publish_model("invoices")
+      assert_not published.unpublished_changes?
+
+      published.model_attributes.create!(name: "Title", kind: "text")
+      assert published.reload.unpublished_changes?
+    end
+  end
+
   test "rejects reserved and duplicate identifiers" do
     seed_tenant
 

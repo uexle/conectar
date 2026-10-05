@@ -4,13 +4,16 @@
       method: (attribute.persisted? ? :patch : :post),
       class: "mt-4 flex flex-col gap-4",
       data: { controller: "schema-attribute" } do |form| %>
+  <% if attribute.errors.any? %>
+    <ul class="flex flex-col gap-1 text-error">
+      <% attribute.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
   <div class="flex flex-col gap-1.5">
     <%= form.label :name, class: "label font-normal" %>
     <%= form.text_field :name, required: true, class: "input w-full bg-base-100" %>
-  </div>
-  <div class="flex flex-col gap-1.5">
-    <%= form.label :identifier, class: "label font-normal" %>
-    <%= form.text_field :identifier, required: true, maxlength: 64, class: "input w-full bg-base-100", disabled: locked, data: { schema_locked: locked } %>
   </div>
   <div class="flex flex-col gap-1.5">
     <%= form.label :kind, class: "label font-normal" %>

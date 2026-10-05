@@ -310,8 +310,22 @@ pt-BR:
       publish_failed: A publicação falhou.
       publish: Publicar
       plan_usage: "%{count} de %{limit} modelos publicados"
-      identifier_hint: Usado nas URLs e na API. Fica travado depois da primeira publicação.
+      identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
       owner_hint: Novos registros guardam o usuário que os criou.
+      records_next: Esta tela é o schema. Listas e formulários de registros ainda não ficam aqui.
+      editor_status:
+        draft: Rascunho
+        unpublished: Alterações não publicadas
+        publishing: Publicando
+        published: Publicado
+        error: Erro
+      "yes": Sim
+      "no": Não
+      built_in:
+        id: ID
+        created_at: Criado em
+        updated_at: Atualizado em
+        owned_by: Dono
       attributes: Atributos
       add_attribute: Adicionar atributo
       edit_attribute: Editar atributo

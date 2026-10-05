@@ -9,6 +9,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   belongs_to :related_model, class_name: "Organizations::Model", optional: true
 
   before_validation :assign_position, on: :create
+  before_validation :assign_identifier
   before_validation :normalize_type_extras
   before_validation :apply_one_to_one_unique
   before_destroy :keep_applied
@@ -33,12 +34,42 @@ class Organizations::ModelAttribute < Tenancy::Record
     kind != "file"
   end
 
+  def unpublished?
+    applied_at.blank?
+  end
+
   private
   def assign_position
     return if model.blank?
     return if position.present? && position.positive?
 
     self.position = (model.model_attributes.maximum(:position) || 0) + 1
+  end
+
+  def assign_identifier
+    return if applied_at.present?
+    return if name.blank?
+    return if new_record? && identifier.present?
+    return if persisted? && !will_save_change_to_name?
+
+    self.identifier = Organizations::CatalogSlug.unique(
+      Organizations::CatalogSlug.from(name, fallback: "field"),
+      reserved: RESERVED_IDENTIFIERS,
+      taken: ->(candidate) { identifier_taken?(candidate) || reserved_column?(candidate) }
+    )
+  end
+
+  def identifier_taken?(candidate)
+    return false if model_id.blank?
+
+    siblings = self.class.where(model_id:, identifier: candidate)
+    siblings = siblings.where.not(id:) if persisted?
+    siblings.exists?
+  end
+
+  def reserved_column?(candidate)
+    RESERVED_IDENTIFIERS.include?(candidate) ||
+      (kind == "relation" && RESERVED_IDENTIFIERS.include?("#{candidate}_id"))
   end
 
   def normalize_type_extras
@@ -55,9 +86,7 @@ class Organizations::ModelAttribute < Tenancy::Record
 
   def identifier_not_reserved
     return if identifier.blank?
-    reserved = RESERVED_IDENTIFIERS.include?(identifier)
-    reserved ||= kind.present? && RESERVED_IDENTIFIERS.include?(column_name)
-    return unless reserved
+    return unless reserved_column?(identifier)
 
     errors.add(:identifier, :reserved)
   end

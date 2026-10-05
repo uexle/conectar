@@ -8,8 +8,8 @@ class Organizations::Model < Tenancy::Record
   PLAN_LIMIT = 30
 
   shown_by :id, :name, :identifier, :publication_status, :owned
-  edited_by :name, :identifier, :owned
-  created_with :name, :identifier
+  edited_by :name, :owned
+  created_with :name
 
   listed_by columns: %w[ id name identifier publication_status ],
             search: %w[ name identifier ],
@@ -21,6 +21,7 @@ class Organizations::Model < Tenancy::Record
   has_many :model_attributes, -> { order(:position, :id) }, class_name: "Organizations::ModelAttribute",
            inverse_of: :model, dependent: :destroy
 
+  before_validation :assign_identifier, on: :create
   before_destroy :keep_published
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -49,6 +50,23 @@ class Organizations::Model < Tenancy::Record
   def publication_publishing? = publication_status == "publishing"
   def publication_published? = publication_status == "published"
   def publication_error? = publication_status == "error"
+
+  def unpublished_changes?
+    return false if publication_publishing?
+    return true if published_at.blank? || publication_error?
+    return true if model_attributes.any? { |attribute| attribute.persisted? && attribute.unpublished? }
+
+    owned_column_pending?
+  end
+
+  def owned_column_pending?
+    return false unless owned?
+    return false if physical_table_name.blank?
+
+    connection = self.class.connection
+    connection.table_exists?(assigned_table_name) &&
+      !connection.column_exists?(assigned_table_name, "owned_by_id")
+  end
 
   def assigned_table_name
     physical_table_name.presence || "p#{project_id}_#{identifier}"
@@ -119,6 +137,23 @@ class Organizations::Model < Tenancy::Record
   end
 
   private
+  def assign_identifier
+    return if identifier.present?
+    return if name.blank?
+
+    base = Organizations::CatalogSlug.from(name, fallback: "model")
+    self.identifier = loop do
+      candidate = "#{base}_#{Organizations::CatalogSlug.token}"[0, Organizations::CatalogSlug::MAX_LENGTH]
+      break candidate unless RESERVED_IDENTIFIERS.include?(candidate) || identifier_taken?(candidate)
+    end
+  end
+
+  def identifier_taken?(candidate)
+    scope = self.class.where(project_id:, identifier: candidate)
+    scope = scope.where.not(id:) if persisted?
+    scope.exists?
+  end
+
   def identifier_not_reserved
     return if identifier.blank?
     return unless RESERVED_IDENTIFIERS.include?(identifier)

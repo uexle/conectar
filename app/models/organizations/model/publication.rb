@@ -22,7 +22,7 @@ class Organizations::Model::Publication
     else
       add_pending_columns
     end
-    add_owner_column if owner_column_pending?
+    add_owner_column if @model.owned_column_pending?
   end
 
   private
@@ -89,10 +89,6 @@ class Organizations::Model::Publication
     when "enumeration" then :string
     when "relation" then :integer
     end
-  end
-
-  def owner_column_pending?
-    @model.owned? && @model.physical_table_name.present? && !connection.column_exists?(table_name, :owned_by_id)
   end
 
   def persistable_pending

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class TenantModelsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   self.use_transactional_tests = false
 
   setup do
@@ -28,13 +30,13 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     post tenant_models_url(project, host: tenant_host),
-      params: { organizations_model: { name: "Customer", identifier: "customers" }, formable_surface: "modal" },
+      params: { organizations_model: { name: "Anotação" }, formable_surface: "modal" },
       as: :turbo_stream
 
     assert_response :success
     Tenancy::Record.with_tenant("acme") do
-      model = Organizations::Model.find_by!(identifier: "customers")
-      assert_equal "Customer", model.name
+      model = Organizations::Model.find_by!(name: "Anotação")
+      assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
       assert model.publication_draft?
     end
   end
@@ -48,6 +50,54 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h2", text: "Customer"
+    assert_select "input[name='organizations_model[identifier]']", false
+    assert_select "input[name='organizations_model_attribute[identifier]']", false
+    assert_select "button", text: "Publish"
+    assert_select "td", text: "ID"
+    assert_select "td", text: "Created at"
+    assert_select "td", text: "Updated at"
+    assert_select "td", text: "Yes"
+    assert_select "td", text: "No"
+    assert_select "p", text: /Record lists and forms are not here yet/
+    assert_select "span", text: "Draft"
+  end
+
+  test "shows a single unpublished badge when a published model has pending attributes" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") do
+      record = project.models.create!(name: "Customer", identifier: "customers")
+      record.model_attributes.create!(name: "Title", kind: "text")
+      record.publish_later
+      record.apply_publication!
+      record.model_attributes.create!(name: "Notes", kind: "text")
+      record.reload
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+
+    assert_response :success
+    assert_select "span", text: "Unpublished changes"
+    assert_select "span", text: "Published", count: 0
+    assert_select "td", text: "Notes"
+  end
+
+  test "saves the editor without publishing" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    assert_no_enqueued_jobs only: Organizations::PublishModelJob do
+      patch tenant_model_url(project, model, host: tenant_host),
+        params: { organizations_model: { name: "Clients", owned: "0" } }
+    end
+
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      model.reload
+      assert_equal "Clients", model.name
+      assert model.publication_draft?
+    end
   end
 
   test "returns not found for an unknown model when the project is allowed" do
@@ -68,7 +118,7 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_models_url(project, host: tenant_host)
     assert_response :forbidden
-    post tenant_models_url(project, host: tenant_host), params: { organizations_model: { name: "Customer", identifier: "customers" } }
+    post tenant_models_url(project, host: tenant_host), params: { organizations_model: { name: "Customer" } }
     assert_response :forbidden
   end
 

@@ -311,8 +311,22 @@ en:
       publish_failed: Publishing failed.
       publish: Publish
       plan_usage: "%{count} of %{limit} published models"
-      identifier_hint: Used in URLs and the API. Locked after the first publish.
+      identifier_readonly: Assigned from the name. Used in URLs and the API.
       owner_hint: New records store the user who created them.
+      records_next: This page is the schema. Record lists and forms are not here yet.
+      editor_status:
+        draft: Draft
+        unpublished: Unpublished changes
+        publishing: Publishing
+        published: Published
+        error: Error
+      "yes": "Yes"
+      "no": "No"
+      built_in:
+        id: ID
+        created_at: Created at
+        updated_at: Updated at
+        owned_by: Owner
       attributes: Attributes
       add_attribute: Add attribute
       edit_attribute: Edit attribute

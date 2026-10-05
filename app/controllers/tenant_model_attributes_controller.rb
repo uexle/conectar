@@ -9,7 +9,6 @@ class TenantModelAttributesController < TenantController
     if @attribute.save
       redirect_to tenant_model_path(@project, @model)
     else
-      @model.errors.merge!(@attribute.errors)
       prepare_editor
       render "tenant_models/show", status: :unprocessable_entity
     end
@@ -20,7 +19,6 @@ class TenantModelAttributesController < TenantController
     if @attribute.update(attribute_params)
       redirect_to tenant_model_path(@project, @model)
     else
-      @model.errors.merge!(@attribute.errors)
       prepare_editor
       render "tenant_models/show", status: :unprocessable_entity
     end
@@ -40,7 +38,7 @@ class TenantModelAttributesController < TenantController
   def attribute_params
     params.expect(
       organizations_model_attribute: [
-        :name, :identifier, :kind, :required, :unique, :cardinality, :related_model_id, :enum_values
+        :name, :kind, :required, :unique, :cardinality, :related_model_id, :enum_values
       ]
     ).tap do |attrs|
       if attrs[:enum_values].is_a?(String)

@@ -1,3 +1,5 @@
+<% add_attribute = schema_new_attribute %>
+<% editor_status = schema_editor_status(@model) %>
 <% breadcrumb @model.name %>
 <% content_for :title, "#{@model.name} · conectar" %>
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
@@ -25,13 +27,11 @@
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body gap-4">
       <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 class="text-xl font-normal"><%= @model.name %></h2>
-          <span class="badge <%= schema_status_badge_class(@model.publication_status) %>">
-            <%= t("listings.catalogs.organizations/model.publication_status.#{@model.publication_status}") %>
-          </span>
-        </div>
+        <h2 class="text-xl font-normal"><%= @model.name %></h2>
         <div class="flex flex-wrap items-center gap-2">
+          <span class="badge <%= schema_status_badge_class(editor_status) %>">
+            <%= schema_editor_status_label(@model) %>
+          </span>
           <% if @model.published_at.blank? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) %>
             <div data-controller="dialog">
               <button type="button" class="<%= formable_action_class %>" data-action="dialog#open"><%= t("listings.destroy") %></button>
@@ -52,47 +52,51 @@
         </div>
       </div>
 
-      <%= form_with model: @model, url: tenant_model_path(@project, @model), method: :patch, class: "flex flex-col gap-4" do |form| %>
-        <div class="flex flex-col gap-4">
-          <div class="flex flex-col gap-1.5">
-            <%= form.label :name, class: "label font-normal" %>
-            <%= form.text_field :name, required: true, class: "input w-full bg-base-100", disabled: @model.publication_publishing? %>
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <%= form.label :identifier, class: "label font-normal" %>
-            <% if @model.published_at.present? %>
+      <div class="flex flex-col gap-4"
+           data-controller="schema-commit"
+           data-action="input->schema-commit#sync change->schema-commit#sync"
+           data-schema-commit-unpublished-value="<%= @model.unpublished_changes? %>">
+        <%= form_with model: @model, url: tenant_model_path(@project, @model), method: :patch,
+              class: "flex flex-col gap-4",
+              data: { schema_commit_target: "form" } do |form| %>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <%= form.label :name, class: "label font-normal" %>
+              <%= form.text_field :name, required: true, class: "input w-full bg-base-100", disabled: @model.publication_publishing? %>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <span class="label font-normal"><%= Organizations::Model.human_attribute_name(:identifier) %></span>
               <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none"><%= @model.identifier %></div>
-            <% else %>
-              <%= form.text_field :identifier, required: true, maxlength: 64, class: "input w-full bg-base-100", disabled: @model.publication_publishing? %>
-            <% end %>
-            <p class="text-base-content/60"><%= t(".identifier_hint") %></p>
+              <p class="text-base-content/60"><%= t(".identifier_readonly") %></p>
+            </div>
+            <label class="label cursor-pointer justify-start gap-3 font-normal">
+              <% if @model.published_at.present? && @model.owned? %>
+                <%= form.hidden_field :owned, value: "1" %>
+                <%= form.check_box :owned, class: "checkbox", disabled: true, checked: true %>
+              <% else %>
+                <%= form.hidden_field :owned, value: "0" %>
+                <%= form.check_box :owned, class: "checkbox", disabled: @model.publication_publishing? %>
+              <% end %>
+              <span>
+                <%= t("activerecord.attributes.organizations/model.owned") %>
+                <span class="block text-base-content/60"><%= t(".owner_hint") %></span>
+              </span>
+            </label>
           </div>
-          <label class="label cursor-pointer justify-start gap-3 font-normal">
-            <% owned_locked = @model.published_at.present? && @model.owned? %>
-            <% if owned_locked %>
-              <%= form.hidden_field :owned, value: "1" %>
-              <%= form.check_box :owned, class: "checkbox", disabled: true, checked: true %>
-            <% else %>
-              <%= form.hidden_field :owned, value: "0" %>
-              <%= form.check_box :owned, class: "checkbox", disabled: @model.publication_publishing? %>
-            <% end %>
-            <span>
-              <%= t("activerecord.attributes.organizations/model.owned") %>
-              <span class="block text-base-content/60"><%= t(".owner_hint") %></span>
-            </span>
-          </label>
-        </div>
-        <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
-          <%= form.submit t("listings.save"), class: formable_action_class_primary, disabled: @model.publication_publishing? %>
+          <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
+            <%= form.button t("listings.save"), type: :submit, class: formable_action_class_primary,
+                  hidden: @model.unpublished_changes?, data: { schema_commit_target: "save" } %>
+          <% end %>
         <% end %>
-      <% end %>
-
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-base-content/60"><%= t(".plan_usage", count: Organizations::Model.counted_toward_plan_limit.count, limit: Organizations::Model::PLAN_LIMIT) %></p>
-        <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
-          <%= button_to t(".publish"), tenant_model_publication_path(@project, @model), method: :post, class: "btn font-normal text-base border-base-content bg-base-content text-base-100", disabled: @model.publication_publishing? %>
+        <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
+          <%= tag.div hidden: !@model.unpublished_changes?, data: { schema_commit_target: "publish" } do %>
+            <%= button_to t(".publish"), tenant_model_publication_path(@project, @model), method: :post, class: formable_action_class_primary %>
+          <% end %>
         <% end %>
       </div>
+
+      <p class="text-base-content/60"><%= t(".records_next") %></p>
+      <p class="text-base-content/60"><%= t(".plan_usage", count: Organizations::Model.counted_toward_plan_limit.count, limit: Organizations::Model::PLAN_LIMIT) %></p>
     </div>
   </section>
 
@@ -101,14 +105,14 @@
       <div class="flex min-h-8 flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-normal"><%= t(".attributes") %></h2>
         <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
-          <div data-controller="dialog">
-            <button type="button" class="<%= formable_action_class_primary %>" data-action="dialog#open">
+          <div data-controller="dialog" data-dialog-auto-open-value="<%= add_attribute.errors.any? %>">
+            <button type="button" id="add-schema-attribute" class="<%= formable_action_class_primary %>" data-action="dialog#open">
               <%= t(".add_attribute") %>
             </button>
             <dialog class="modal" data-dialog-target="frame">
               <div class="modal-box max-w-lg bg-base-200 border border-base-content/20">
                 <h3 class="text-xl font-normal"><%= t(".add_attribute") %></h3>
-                <%= render "tenant_models/attribute_form", attribute: Organizations::ModelAttribute.new(model_id: @model.id) %>
+                <%= render "tenant_models/attribute_form", attribute: add_attribute %>
               </div>
               <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
             </dialog>
@@ -121,7 +125,6 @@
           <thead>
             <tr class="bg-base-200 text-base-content">
               <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.name") %></th>
-              <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.identifier") %></th>
               <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.kind") %></th>
               <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.required") %></th>
               <th class="border-b border-base-content/20 bg-base-200 font-medium"><%= t("activerecord.attributes.organizations/model_attribute.unique") %></th>
@@ -130,18 +133,28 @@
             </tr>
           </thead>
           <tbody>
-            <% @model.model_attributes.select(&:persisted?).each do |attribute| %>
-              <tr class="bg-base-100">
+            <% schema_built_in_fields(@model).each do |field| %>
+              <tr class="<%= schema_attribute_row_class(field[:pending]) %>">
+                <td><%= field[:name] %></td>
+                <td><%= field[:kind] %></td>
+                <td><%= schema_yes_no(field[:required]) %></td>
+                <td><%= schema_yes_no(field[:unique]) %></td>
+                <td><%= field[:extra] %></td>
+                <td></td>
+              </tr>
+            <% end %>
+            <% @model.model_attributes.select(&:persisted?).each do |record| %>
+              <% attribute = schema_edit_attribute(record) %>
+              <tr class="<%= schema_attribute_row_class(attribute.unpublished?) %>">
                 <td><%= attribute.name %></td>
-                <td><%= attribute.identifier %></td>
                 <td><%= schema_kind_label(attribute.kind) %></td>
-                <td><%= attribute.required? ? t("listings.catalogs.organizations/model.owned.true") : t("listings.catalogs.organizations/model.owned.false") %></td>
-                <td><%= attribute.unique? ? t("listings.catalogs.organizations/model.owned.true") : t("listings.catalogs.organizations/model.owned.false") %></td>
+                <td><%= schema_yes_no(attribute.required?) %></td>
+                <td><%= schema_yes_no(attribute.unique?) %></td>
                 <td><%= schema_attribute_extra(attribute) %></td>
                 <td>
                   <div class="flex justify-end gap-1">
                     <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
-                      <div data-controller="dialog">
+                      <div data-controller="dialog" data-dialog-auto-open-value="<%= attribute.errors.any? && attribute.persisted? %>">
                         <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.edit") %>">
                           <%= icon "pencil-simple", class: "size-4" %>
                         </button>
@@ -154,7 +167,7 @@
                         </dialog>
                       </div>
                     <% end %>
-                    <% if attribute.applied_at.blank? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) && !@model.publication_publishing? %>
+                    <% if attribute.unpublished? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) && !@model.publication_publishing? %>
                       <div data-controller="dialog">
                         <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.destroy") %>">
                           <%= icon "trash", class: "size-4" %>
