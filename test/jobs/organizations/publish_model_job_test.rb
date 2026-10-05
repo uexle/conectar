@@ -1,0 +1,77 @@
+require "test_helper"
+
+class Organizations::PublishModelJobTest < ActiveJob::TestCase
+  self.use_transactional_tests = false
+
+  teardown do
+    destroy_tenant "alphaorg", "betaorg"
+    Platform::Organization.delete_all
+  end
+
+  test "publishes the model inside the current tenant" do
+    provision("alphaorg")
+    model = nil
+
+    Tenancy::Record.with_tenant("alphaorg") do
+      model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+    end
+
+    perform_enqueued_jobs
+
+    Tenancy::Record.with_tenant("alphaorg") do
+      model.reload
+      assert model.publication_published?
+      assert Organizations::Model.connection.table_exists?(model.assigned_table_name)
+    end
+  end
+
+  test "marks error without leaving a half-built table" do
+    provision("alphaorg")
+
+    Tenancy::Record.with_tenant("alphaorg") do
+      model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.update_columns(physical_table_name: "missing_table", publication_status: "publishing")
+
+      assert_not model.apply_publication!
+      model.reload
+      assert model.publication_error?
+      assert_predicate model.publication_error, :present?
+      assert_not Organizations::Model.connection.table_exists?("missing_table")
+    end
+  end
+
+  test "does not write another tenant sqlite" do
+    provision("alphaorg")
+    provision("betaorg")
+    table_name = nil
+
+    Tenancy::Record.with_tenant("alphaorg") do
+      model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      table_name = model.assigned_table_name
+      assert model.publish_later
+    end
+
+    perform_enqueued_jobs
+
+    Tenancy::Record.with_tenant("betaorg") do
+      assert_not Organizations::Model.connection.table_exists?(table_name)
+      assert_equal 0, Organizations::Model.where(publication_status: "published").count
+    end
+
+    Tenancy::Record.with_tenant("alphaorg") do
+      assert Organizations::Model.find_by!(identifier: "customers").publication_published?
+      assert Organizations::Model.connection.table_exists?(table_name)
+    end
+  end
+
+  private
+  def provision(slug)
+    user = slug == "alphaorg" ? platform_users(:one) : platform_users(:two)
+    organization = Platform::Organization.register(platform_user: user, name: "Acme", slug:)
+    Platform::ProvisionTenantJob.perform_now(organization)
+  end
+end

@@ -28,4 +28,20 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
       assert_equal project.name, project_section.fetch(:label)
     end
   end
+
+  test "published model identifiers join the project catalog" do
+    Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = Organizations::Model.create!(project:, name: "Invoice", identifier: "invoices")
+      model.update!(publication_status: "published", published_at: Time.current)
+
+      assert_includes Authorization::Catalog.project_resources(project.identifier), "invoices"
+      assert Authorization::Catalog.valid_tuple?(
+        project: project.identifier, resource: "invoices", action: "read", scope: "all"
+      )
+      assert_not Authorization::Catalog.valid_tuple?(
+        project: project.identifier, resource: "unknown", action: "read", scope: "all"
+      )
+    end
+  end
 end
