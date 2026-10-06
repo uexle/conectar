@@ -1,0 +1,149 @@
+require "test_helper"
+
+class Organizations::ModelAttributeTest < ActiveSupport::TestCase
+  self.use_transactional_tests = false
+
+  teardown { destroy_tenant "modelorg" }
+
+  test "accepts a chosen identifier and assigns position" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      first = model.model_attributes.create!(name: "Title", identifier: "Title", kind: "text")
+      second = model.model_attributes.create!(name: "Score", identifier: "score", kind: "integer")
+
+      assert_equal "title", first.identifier
+      assert_equal 1, first.position
+      assert_equal 2, second.position
+    end
+  end
+
+  test "normalizes identifier from the name and avoids collisions" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      first = model.model_attributes.create!(name: "Due Date", kind: "text")
+      second = model.model_attributes.create!(name: "Due Date", kind: "text")
+      reserved = model.model_attributes.create!(name: "Id", kind: "text")
+
+      assert_equal "due_date", first.identifier
+      assert_equal "due_date_2", second.identifier
+      assert_equal "field_id", reserved.identifier
+    end
+  end
+
+  test "rejects reserved identifiers, duplicates, and one-to-many relations" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      duplicate = model.model_attributes.build(name: "Other", identifier: "title", kind: "text")
+      reserved = model.model_attributes.build(name: "Id", identifier: "id", kind: "text")
+      owner_column = model.model_attributes.build(name: "Owner", identifier: "owned_by", kind: "relation", cardinality: "n_to_one", related_model: model)
+      many = model.model_attributes.build(name: "Items", identifier: "items", kind: "relation", cardinality: "one_to_many", related_model: model)
+
+      assert_not duplicate.valid?
+      assert duplicate.errors.of_kind?(:identifier, :taken)
+      assert_not reserved.valid?
+      assert reserved.errors.of_kind?(:identifier, :reserved)
+      assert_not owner_column.valid?
+      assert owner_column.errors.of_kind?(:identifier, :reserved)
+      assert_not many.valid?
+      assert many.errors.of_kind?(:cardinality, :inclusion)
+    end
+  end
+
+  test "keeps a relation inside the same project" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      other = Organizations::Project.create!(name: "Other")
+      foreign = other.models.create!(name: "Invoice", identifier: "invoices")
+      relation = model.model_attributes.build(
+        name: "Invoice",
+        identifier: "invoice",
+        kind: "relation",
+        cardinality: "n_to_one",
+        related_model: foreign
+      )
+
+      assert_not relation.valid?
+      assert relation.errors.of_kind?(:related_model, :different_project)
+    end
+  end
+
+  test "locks applied shape and optional new fields after publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      title = model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      title.reload
+
+      title.identifier = "heading"
+      assert_not title.valid?
+      assert title.errors.of_kind?(:identifier, :immutable)
+
+      pending = model.model_attributes.build(name: "Notes", identifier: "notes", kind: "text", required: true)
+      assert_not pending.valid?
+      assert pending.errors.of_kind?(:required, :optional_after_publish)
+
+      extra = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
+      extra.destroy
+      assert extra.destroyed?
+      assert_not title.destroy
+      assert title.errors.of_kind?(:base, :applied)
+    end
+  end
+
+  test "requires enumeration values and one-to-one uniqueness" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      empty = model.model_attributes.build(name: "Status", identifier: "status", kind: "enumeration")
+      filled = model.model_attributes.create!(
+        name: "Status",
+        identifier: "status",
+        kind: "enumeration",
+        enum_values: [ "open", "closed" ]
+      )
+      one_to_one = model.model_attributes.create!(
+        name: "Profile",
+        identifier: "profile",
+        kind: "relation",
+        cardinality: "one_to_one",
+        related_model: model
+      )
+
+      assert_not empty.valid?
+      assert empty.errors.of_kind?(:enum_values, :blank)
+      assert_equal %w[ open closed ], filled.enum_values
+      assert one_to_one.unique?
+    end
+  end
+
+  private
+  def seed_tenant
+    creator = platform_users(:one)
+    Tenancy::Record.create_tenant("modelorg") do
+      Organizations::Seed.call(
+        email: creator.email,
+        first_name: creator.first_name,
+        last_name: creator.last_name,
+        password_digest: creator.password_digest,
+        project_name: "Model Org"
+      )
+    end
+  end
+
+  def project
+    Organizations::Project.order(:id).first
+  end
+end

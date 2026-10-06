@@ -14,12 +14,12 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). N�
 | 3 | Portal (conta + dashboard) | feito |
 | 4 | Organização + tenant | feito |
 | 5 | Projeto | feito |
-| 6 | Modelagem | pendente |
+| 6 | Modelagem | feito |
 | 7 | CRUD web | pendente |
 | 8 | API gerada | pendente |
 | 9 | RBAC além do owner | pendente |
 
-**Próximo:** 6.
+**Próximo:** 7.
 
 Pendências dos checkpoints fechados, fora da ordem (PR própria, quando couber):
 

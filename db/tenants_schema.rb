@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_29_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
   create_table "organizations_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -51,6 +51,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_220000) do
     t.index ["role_id"], name: "index_organizations_permissions_on_role_id"
   end
 
+  create_table "organizations_model_attributes", force: :cascade do |t|
+    t.datetime "applied_at"
+    t.string "cardinality"
+    t.datetime "created_at", null: false
+    t.json "enum_values"
+    t.string "identifier", null: false
+    t.string "kind", null: false
+    t.integer "model_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.integer "related_model_id"
+    t.boolean "required", default: false, null: false
+    t.boolean "unique", default: false, null: false
+    t.datetime "updated_at", null: false
+    t.index ["model_id", "identifier"], name: "index_organizations_model_attributes_on_model_id_and_identifier", unique: true
+    t.index ["model_id"], name: "index_organizations_model_attributes_on_model_id"
+    t.index ["related_model_id"], name: "index_organizations_model_attributes_on_related_model_id"
+  end
+
+  create_table "organizations_models", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "identifier", null: false
+    t.string "name", null: false
+    t.boolean "owned", default: false, null: false
+    t.string "physical_table_name"
+    t.integer "project_id", null: false
+    t.string "publication_error"
+    t.string "publication_status", default: "draft", null: false
+    t.datetime "published_at"
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "identifier"], name: "index_organizations_models_on_project_id_and_identifier", unique: true
+    t.index ["project_id"], name: "index_organizations_models_on_project_id"
+    t.index ["publication_status"], name: "index_organizations_models_on_publication_status"
+  end
+
   create_table "organizations_projects", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "identifier", null: false
@@ -89,6 +124,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_29_220000) do
   end
 
   add_foreign_key "organizations_group_roles", "organizations_groups", column: "group_id"
+  add_foreign_key "organizations_model_attributes", "organizations_models", column: "model_id"
+  add_foreign_key "organizations_model_attributes", "organizations_models", column: "related_model_id"
+  add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_group_roles", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_memberships", "organizations_groups", column: "group_id"
   add_foreign_key "organizations_memberships", "organizations_users"

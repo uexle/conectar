@@ -2,8 +2,16 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = [ "frame", "form", "createTemplate" ]
+  static values = { autoOpen: { type: Boolean, default: false } }
 
-  open() {
+  connect() {
+    if (this.autoOpenValue) this.open()
+  }
+
+  open(event) {
+    event?.preventDefault()
+    if (!this.hasFrameTarget || this.frameTarget.open) return
+
     this.frameTarget.showModal()
   }
 
