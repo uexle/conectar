@@ -50,13 +50,13 @@ Quem tem `schema` no projeto (tenant owners têm):
 - Cria modelo pelo **nome de exibição**. O **identifier** é gerado (slug do nome + sufixo aleatório, p.ex. `anotacao_ab12cd`). Teto do plano livre.
 - Identifier do modelo e de cada atributo: `[a-z][a-z0-9_]*`, 2–64 caracteres. O do modelo é automático e só se edita internamente; o do atributo é a normalização do nome (com `_2` em colisão). Único no projeto (modelo) ou no modelo (atributo). O identifier do modelo entra em `/{project}/{model}` e `/api/projects/{project}/{model}`; o do atributo é a coluna SQLite e a chave JSON. Identifiers reservados do modelo: `models`, `new`, `edit`, `publication`, `attributes`. Do atributo: `id`, `created_at`, `updated_at`, `owned_by_id` — esses campos já existem na tabela física na publicação e **não** se cadastram no catálogo.
 - Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação.
-- Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1** e **1:1** (N:1 + unique na FK). Não há “1:N dono da chave” — o inverso aparece na leitura/UI. N:N: gancho.
-- Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N (gancho) herdam a flag do modelo principal.
-- Um CTA no editor: **Save** com alterações de ficha ainda não persistidas; **Publish** quando o rascunho ou atributos/dono já gravados ainda não foram aplicados. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API de **registros** (CRUD é o checkpoint seguinte; a sidebar Models abre o catálogo, não a lista de registros). A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Teto 30 conta modelos `published` + `publishing` no tenant; rascunhos não entram. Recusa no publish, não no create.
+- Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1**, **1:1** (N:1 + unique na FK) e **N:N**. Não há “1:N dono da chave” — o inverso aparece na leitura/UI.
+- Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N herdam a flag do modelo principal. Teto 30 conta modelos `published` + `publishing` **exceto** auxiliares N:N.
+- Um CTA no editor: **Save** com alterações de ficha ainda não persistidas; **Publish** quando o rascunho ou atributos/dono já gravados ainda não foram aplicados. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API de **registros** (CRUD é o checkpoint seguinte; a sidebar Models abre o catálogo, não a lista de registros). A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Recusa no publish, não no create.
 
-N:N (contrato do gancho, não implementar): gera modelo auxiliar (flag de relação), listado à parte; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal.
+N:N gera um **modelo auxiliar** (flag `junction`) na mesma listagem, distinguido como auxiliar; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal (ex. horário numa Consulta). Unique no atributo N:N significa **par único** opcional no auxiliar (desligado por omissão, para permitir várias linhas do mesmo par). Sem N:N aninhado no auxiliar. A tabela do auxiliar materializa na publicação do modelo que define a relação; depois disso o auxiliar publica mudanças aditivas como um modelo normal.
 
-Regras v1: identifier do modelo imutável após a primeira publicação; identifier único por projeto; publicar só aceita mudanças **não destrutivas** (modelo novo, atributo opcional novo, relação N:1 ou 1:1 nova). Proibido: remover atributo ou modelo, renomear identifier, mudar tipo, tornar obrigatório um campo que já tem nulos, unique em coluna com duplicatas.
+Regras v1: identifier do modelo imutável após a primeira publicação; identifier único por projeto; publicar só aceita mudanças **não destrutivas** (modelo novo, atributo opcional novo, relação N:1, 1:1 ou N:N nova). Proibido: remover atributo ou modelo, renomear identifier, mudar tipo, tornar obrigatório um campo que já tem nulos, unique em coluna com duplicatas.
 
 Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 
@@ -66,7 +66,7 @@ Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 
 - Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
 - Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
-- Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N (gancho): seleção múltipla; atributos do auxiliar, se houver, na mesma UI.
+- Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N: seleção múltipla em X/Y; atributos extra no CRUD do auxiliar.
 - Papéis escondem ações na UI; o servidor ainda autoriza o POST.
 - Hotwire. Decisão de widget (select vs busca) na fatia de UI, não aqui.
 
@@ -251,9 +251,9 @@ Tipos v1 persistidos em coluna SQLite: texto, inteiro, decimal, booleano, data, 
 
 Teto: 5 MB; PNG, JPEG, WebP, PDF. Gateway de objeto (S3) pode substituir o disco depois sem mudar o tipo de atributo.
 
-Relações v1: N:1 e 1:1 (FK no modelo em que a relação foi configurada; 1:1 = unique). 1:N inverso na leitura/UI. N:N depois (modelo auxiliar), sem exigir migração destrutiva dos N:1 existentes.
+Relações v1: N:1 e 1:1 (FK no modelo em que a relação foi configurada; 1:1 = unique). 1:N inverso na leitura/UI. N:N: modelo auxiliar (tabela de junção), sem FK em X/Y, atributos extra no auxiliar, unique de par opcional. Sem exigir migração destrutiva dos N:1 existentes.
 
-Evolução v1: só operações não destrutivas (modelo novo, atributo **opcional** novo, relação N:1 ou 1:1 nova). Publicar o resto deve ser rejeitado. Dois projetos no mesmo tenant não compartilham o mesmo nome físico de tabela.
+Evolução v1: só operações não destrutivas (modelo novo, atributo **opcional** novo, relação N:1, 1:1 ou N:N nova). Publicar o resto deve ser rejeitado. Dois projetos no mesmo tenant não compartilham o mesmo nome físico de tabela.
 
 Registro de modelo com dono: coluna/associação de plataforma para o Organizations::User dono, não um atributo editável do catálogo.
 

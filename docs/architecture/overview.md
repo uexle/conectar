@@ -59,8 +59,8 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Identifier | String pública na URL (projeto gerado, modelo). Não é o id numérico. |
 | Modelo | Entidade definida pelo usuário. Depois de publicado, vira tabela (namespaced pelo projeto). Na permissão, o **recurso** é o identifier desse modelo. |
 | Atributo | Campo do modelo: nome, tipo, obrigatório, único. Arquivo é tipo de plataforma (storage), não coluna BLOB. Relação é atributo no lado que fica com a FK. |
-| Relação | Vínculo entre modelos do mesmo projeto. Configurada no modelo que **guarda a FK**. v1: N:1 e 1:1 (FK única). 1:N só como inverso na leitura. N:N: gancho (modelo auxiliar). |
-| Modelo auxiliar | Gancho N:N: modelo gerado para a tabela de junção, listado à parte, flag de relação. Não entra no v1. |
+| Relação | Vínculo entre modelos do mesmo projeto. Configurada no modelo que **guarda a FK** (N:1 / 1:1) ou gera um auxiliar (N:N). v1: N:1, 1:1 (FK única) e N:N. 1:N só como inverso na leitura. |
+| Modelo auxiliar | N:N: modelo gerado para a tabela de junção, flag `junction`. Aceita atributos extra. |
 | Registro | Linha da tabela de um modelo publicado. |
 | Modelo com dono | Flag no modelo: cada registro ganha `Organizations::User` dono na criação. Sem permissão de escopo `all`, a pessoa só vê/lista/relaciona os **seus**. |
 | Publicar | Materializa/atualiza a tabela e passa a expor UI e API. Só mudanças não destrutivas no v1. |
@@ -97,7 +97,6 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Banco compartilhado com `tenant_id` entre clientes; Postgres/MySQL como datastore do tenant
 - Redis/Sidekiq; Packwerk, engines, microsserviços
 - Construtor de telas além do CRUD
-- Relacionamento N:N (**gancho:** modelo auxiliar; contrato em [../product/behavior.md](../product/behavior.md)#modelagem)
 - Mudança destrutiva de schema
 - Multi-região / vários hosts web compartilhando SQLite
 - White-label / domínio customizado além do subdomínio

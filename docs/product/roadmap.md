@@ -28,7 +28,7 @@ Pendências dos checkpoints fechados, fora da ordem (PR própria, quando couber)
 
 Ordem: núcleo (0–1) → base visual e home (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
 
-Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, SSO, N:N, API keys, host `dashboard.`.
+Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, SSO, API keys, host `dashboard.`.
 
 ## Entregáveis
 
@@ -44,9 +44,9 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **5 — Projeto.** Seed cria o primeiro projeto (identifier aleatório). Home do tenant continua home (`/`). Lista em `/projects` (sidebar abaixo de Home). Seletor de projeto na sidebar. Páginas de produto em `/{identifier}/…`. Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre.
 
-**6 — Modelagem.** Rascunho + publicar só aditivo. Unique/required; N:1 e 1:1; flag de dono; arquivo (Active Storage). Sem tabela/UI/API antes de publicar. N:N fora. Teto 30 modelos.
+**6 — Modelagem.** Rascunho + publicar só aditivo. Unique/required; N:1, 1:1 e N:N (modelo auxiliar com atributos extra); flag de dono; arquivo (Active Storage). Sem tabela/UI/API antes de publicar. Teto 30 modelos (auxiliares N:N não entram).
 
-**7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
+**7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível; N:N: seleção múltipla e CRUD do auxiliar. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
 **8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem `Platform::User`, sem API keys.
 
