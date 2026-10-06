@@ -15,7 +15,7 @@ module Organizations::ProductScope
   end
 
   def set_schema_model
-    @model = @project.models.includes(model_attributes: :related_model).find(schema_model_id)
+    @model = @project.models.includes(:junction_links, model_attributes: [ :related_model, :junction_model ]).find(schema_model_id)
   end
 
   def schema_model_id
@@ -24,7 +24,7 @@ module Organizations::ProductScope
 
   def prepare_editor
     @attribute ||= Organizations::ModelAttribute.new(model_id: @model.id)
-    @related_models = @project.models.order(:name)
+    @related_models = @project.models.catalog.order(:name)
   end
 
   def permission_context

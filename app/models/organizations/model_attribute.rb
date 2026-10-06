@@ -1,18 +1,24 @@
 class Organizations::ModelAttribute < Tenancy::Record
   KINDS = %w[ text integer decimal boolean date datetime enumeration file relation ].freeze
-  CARDINALITIES = %w[ n_to_one one_to_one ].freeze
+  CARDINALITIES = %w[ n_to_one one_to_one n_to_n ].freeze
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
-  APPLIED_SHAPE = %w[ identifier kind required unique related_model_id cardinality ].freeze
+  APPLIED_SHAPE = %w[ identifier kind required unique related_model_id cardinality junction_model_id ].freeze
+
+  attr_accessor :junction_name
 
   belongs_to :model, class_name: "Organizations::Model", inverse_of: :model_attributes
   belongs_to :related_model, class_name: "Organizations::Model", optional: true
+  belongs_to :junction_model, class_name: "Organizations::Model", optional: true, inverse_of: :junction_links
 
   before_validation :assign_position, on: :create
   before_validation :assign_identifier
   before_validation :normalize_type_extras
   before_validation :apply_one_to_one_unique
+  after_create :provision_junction
   before_destroy :keep_applied
+  before_destroy :keep_junction_endpoint
+  after_destroy :remove_draft_junction
 
   normalizes :name, with: ->(name) { name.to_s.strip }
   normalizes :identifier, with: ->(identifier) { identifier.to_s.strip.downcase }
@@ -31,11 +37,21 @@ class Organizations::ModelAttribute < Tenancy::Record
   end
 
   def persistable_column?
-    kind != "file"
+    kind != "file" && !n_to_n?
   end
 
   def unpublished?
     applied_at.blank?
+  end
+
+  def n_to_n?
+    kind == "relation" && cardinality == "n_to_n"
+  end
+
+  def junction_endpoint?
+    return false if id.blank?
+
+    model&.junction_endpoints&.any? { |attribute| attribute.id == id }
   end
 
   private
@@ -47,7 +63,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   end
 
   def assign_identifier
-    return if applied_at.present?
+    return if persisted? && applied_at.present?
     return if name.blank?
     return if new_record? && identifier.present?
     return if persisted? && !will_save_change_to_name?
@@ -78,6 +94,7 @@ class Organizations::ModelAttribute < Tenancy::Record
       self.cardinality = nil
     end
     self.enum_values = kind == "enumeration" ? enum_entries : nil
+    self.required = false if n_to_n?
   end
 
   def apply_one_to_one_unique
@@ -92,7 +109,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   end
 
   def applied_shape_stays
-    return if applied_at.blank?
+    return if new_record? || applied_at.blank?
 
     APPLIED_SHAPE.each do |attribute|
       next unless will_save_change_to_attribute?(attribute)
@@ -114,10 +131,13 @@ class Organizations::ModelAttribute < Tenancy::Record
 
     errors.add(:cardinality, :blank) if cardinality.blank?
     errors.add(:cardinality, :inclusion) if cardinality.present? && CARDINALITIES.exclude?(cardinality)
+    errors.add(:cardinality, :inclusion) if n_to_n? && model&.junction?
     if related_model.nil?
       errors.add(:related_model, :blank)
     elsif model.present? && related_model.project_id != model.project_id
       errors.add(:related_model, :different_project)
+    elsif related_model.junction?
+      errors.add(:related_model, :junction)
     end
   end
 
@@ -132,11 +152,67 @@ class Organizations::ModelAttribute < Tenancy::Record
     Array(enum_values).map { |value| value.to_s.strip }.reject(&:blank?)
   end
 
+  def provision_junction
+    return unless n_to_n? && junction_model_id.blank? && model.present? && related_model.present?
+
+    name = junction_name.to_s.strip.presence || "#{model.name} #{related_model.name}"
+    junction = model.project.models.create!(name:, junction: true, owned: model.owned?)
+    taken = []
+    [ model, related_model ].each do |target|
+      identifier = Organizations::CatalogSlug.unique(
+        Organizations::CatalogSlug.from(target.name, fallback: "model"),
+        reserved: RESERVED_IDENTIFIERS,
+        taken: ->(candidate) { taken.include?(candidate) || reserved_column?(candidate) || junction.model_attributes.exists?(identifier: candidate) }
+      )
+      taken << identifier
+      junction.model_attributes.create!(
+        name: target.name,
+        identifier:,
+        kind: "relation",
+        cardinality: "n_to_one",
+        related_model: target,
+        required: true,
+        unique: false
+      )
+    end
+    unless model_id == related_model_id
+      related_model.model_attributes.create!(
+        name: model.name,
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: model,
+        unique:,
+        required: false,
+        junction_model: junction,
+        applied_at: Time.current
+      )
+    end
+    update_columns(junction_model_id: junction.id)
+  end
+
   def keep_applied
     return if applied_at.blank?
     return if destroyed_by_association
 
     errors.add(:base, :applied)
     throw :abort
+  end
+
+  def keep_junction_endpoint
+    return if destroyed_by_association
+    return unless junction_endpoint?
+
+    errors.add(:base, :junction_endpoint)
+    throw :abort
+  end
+
+  def remove_draft_junction
+    return unless n_to_n?
+    return if junction_model_id.blank?
+
+    junction = Organizations::Model.find_by(id: junction_model_id)
+    return if junction.blank? || junction.published_at.present?
+
+    junction.destroy
   end
 end

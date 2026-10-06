@@ -23,11 +23,12 @@ class Organizations::Model::Publication
       add_pending_columns
     end
     add_owner_column if @model.owned_column_pending?
+    apply_junctions
   end
 
   private
   def check_plan_limit
-    return if @model.published_at.present?
+    return if @model.published_at.present? || @model.junction?
     return if Organizations::Model.counted_toward_plan_limit.where.not(id: @model.id).count < Organizations::Model::PLAN_LIMIT
 
     @messages << I18n.t("activerecord.errors.models.organizations/model.plan_limit")
@@ -49,6 +50,7 @@ class Organizations::Model::Publication
     end
     add_owner_foreign_key if @model.owned?
     persistable_pending.each { |attribute| add_unique_index(attribute) }
+    add_pair_unique_index
   end
 
   def add_pending_columns
@@ -72,6 +74,32 @@ class Organizations::Model::Publication
     return unless attribute.unique?
 
     connection.add_index(table_name, attribute.column_name, unique: true)
+  end
+
+  def add_pair_unique_index
+    return unless @model.junction_origin&.unique?
+
+    columns = @model.junction_endpoints.map(&:column_name)
+    return unless columns.size == 2
+
+    connection.add_index(table_name, columns, unique: true)
+  end
+
+  def apply_junctions
+    ids = pending.select(&:n_to_n?).map(&:junction_model_id).compact.uniq
+    Organizations::Model.includes(:junction_links, :model_attributes).where(id: ids).each do |junction|
+      next if junction.physical_table_name.present? && !junction.unpublished_changes?
+
+      self.class.new(junction).apply!
+      now = Time.current
+      junction.model_attributes.where(applied_at: nil).update_all(applied_at: now)
+      junction.update_columns(
+        publication_status: "published",
+        published_at: junction.published_at || now,
+        physical_table_name: junction.assigned_table_name,
+        publication_error: nil
+      )
+    end
   end
 
   def define_column(table, attribute)

@@ -141,6 +141,7 @@ en:
           identifier: Identifier
           publication_status: Status
           owned: Owned records
+          junction: Kind
         publication_status:
           draft: Draft
           publishing: Publishing
@@ -149,6 +150,9 @@ en:
         owned:
           "true": Yes
           "false": No
+        junction:
+          "true": Auxiliary
+          "false": Model
   home:
     show:
       headline: Model your data, publish the API
@@ -313,7 +317,7 @@ en:
       plan_usage: "%{count} of %{limit} published models"
       identifier_readonly: Assigned from the name. Used in URLs and the API.
       owner_hint: New records store the user who created them.
-      records_next: This page is the schema. Record lists and forms are not here yet.
+      junction_owner_hint: Follows the model where the many-to-many relation was created.
       editor_status:
         draft: Draft
         unpublished: Unpublished changes
@@ -332,6 +336,9 @@ en:
       edit_attribute: Edit attribute
       enum_hint: One value per line.
       file_column: Stored as a file. No database column.
+      unique_pair: Unique pair
+      junction_name_hint: Optional. Defaults to the two model names. Extra fields go on this auxiliary model.
+      junction_publish_hint: Publishes when you publish the model that defines this relation.
     kinds:
       text: Text
       integer: Integer
@@ -345,6 +352,7 @@ en:
     cardinalities:
       n_to_one: Many to one
       one_to_one: One to one
+      n_to_n: Many to many
   tenant_users:
     index:
       title: Users
@@ -487,6 +495,7 @@ en:
         related_model: Related model
         cardinality: Relation
         enum_values: Values
+        junction_name: Auxiliary model name
       organizations/group:
         identifier: Identifier
         name: Name
@@ -554,6 +563,7 @@ en:
             base:
               published: A published model stays.
               publishing: Publishing is already in progress.
+              origin: Publish the model that defines this relation first.
         organizations/model_attribute:
           attributes:
             identifier:
@@ -569,12 +579,16 @@ en:
             related_model:
               different_project: must belong to the same project
               immutable: cannot change after publish
+              junction: cannot be an auxiliary model
             cardinality:
               immutable: cannot change after publish
             related_model_id:
               immutable: cannot change after publish
+            junction_model_id:
+              immutable: cannot change after publish
             base:
               applied: A published attribute stays.
+              junction_endpoint: An auxiliary relation stays.
         organizations/group:
           last_owner: Keep at least one owner.
           protected_link: This link stays.

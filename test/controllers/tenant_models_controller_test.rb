@@ -58,7 +58,6 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Updated at"
     assert_select "td", text: "Yes"
     assert_select "td", text: "No"
-    assert_select "p", text: /Record lists and forms are not here yet/
     assert_select "span", text: "Draft"
   end
 

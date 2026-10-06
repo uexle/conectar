@@ -140,6 +140,7 @@ pt-BR:
           identifier: Identifier
           publication_status: Status
           owned: Registros com dono
+          junction: Categoria
         publication_status:
           draft: Rascunho
           publishing: Publicando
@@ -148,6 +149,9 @@ pt-BR:
         owned:
           "true": Sim
           "false": Não
+        junction:
+          "true": Auxiliar
+          "false": Modelo
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -312,7 +316,7 @@ pt-BR:
       plan_usage: "%{count} de %{limit} modelos publicados"
       identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
       owner_hint: Novos registros guardam o usuário que os criou.
-      records_next: Esta tela é o schema. Listas e formulários de registros ainda não ficam aqui.
+      junction_owner_hint: Segue o modelo em que a relação muitos-para-muitos foi criada.
       editor_status:
         draft: Rascunho
         unpublished: Alterações não publicadas
@@ -331,6 +335,9 @@ pt-BR:
       edit_attribute: Editar atributo
       enum_hint: Um valor por linha.
       file_column: Guardado como arquivo. Sem coluna no banco.
+      unique_pair: Par único
+      junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
+      junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
     kinds:
       text: Texto
       integer: Inteiro
@@ -344,6 +351,7 @@ pt-BR:
     cardinalities:
       n_to_one: Muitos para um
       one_to_one: Um para um
+      n_to_n: Muitos para muitos
   tenant_users:
     index:
       title: Usuários
@@ -486,6 +494,7 @@ pt-BR:
         related_model: Modelo relacionado
         cardinality: Relação
         enum_values: Valores
+        junction_name: Nome do modelo auxiliar
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -564,6 +573,7 @@ pt-BR:
             base:
               published: Um modelo publicado permanece.
               publishing: A publicação já está em andamento.
+              origin: Publique primeiro o modelo em que a relação foi criada.
         organizations/model_attribute:
           attributes:
             identifier:
@@ -579,12 +589,16 @@ pt-BR:
             related_model:
               different_project: precisa pertencer ao mesmo projeto
               immutable: não pode mudar depois de publicar
+              junction: não pode ser um modelo auxiliar
             cardinality:
               immutable: não pode mudar depois de publicar
             related_model_id:
               immutable: não pode mudar depois de publicar
+            junction_model_id:
+              immutable: não pode mudar depois de publicar
             base:
               applied: Um atributo publicado permanece.
+              junction_endpoint: Uma relação auxiliar permanece.
         organizations/group:
           last_owner: Mantenha pelo menos um owner.
           protected_link: Este vínculo permanece.

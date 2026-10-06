@@ -129,6 +129,11 @@ class Formable::Table
   end
 
   def catalog_value?(column, value)
-    (value.is_a?(String) || value.is_a?(Symbol)) && I18n.exists?(value_i18n_key(column, value))
+    case value
+    when String, Symbol, TrueClass, FalseClass
+      I18n.exists?(value_i18n_key(column, value))
+    else
+      false
+    end
   end
 end

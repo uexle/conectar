@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_05_230000) do
   create_table "organizations_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -24,8 +24,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
   create_table "organizations_groups", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "identifier", null: false
-    t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.string "name", null: false
     t.index ["identifier"], name: "index_organizations_groups_on_identifier", unique: true
   end
 
@@ -37,6 +37,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
     t.index ["group_id"], name: "index_organizations_memberships_on_group_id"
     t.index ["organizations_user_id", "group_id"], name: "index_organizations_memberships_on_user_and_group", unique: true
     t.index ["organizations_user_id"], name: "index_organizations_memberships_on_organizations_user_id"
+  end
+
+  create_table "organizations_model_attributes", force: :cascade do |t|
+    t.integer "model_id", null: false
+    t.string "name", null: false
+    t.string "identifier", null: false
+    t.string "kind", null: false
+    t.boolean "required", default: false, null: false
+    t.boolean "unique", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.integer "related_model_id"
+    t.string "cardinality"
+    t.json "enum_values"
+    t.datetime "applied_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "junction_model_id"
+    t.index ["junction_model_id"], name: "index_organizations_model_attributes_on_junction_model_id"
+    t.index ["model_id", "identifier"], name: "idx_on_model_id_identifier_6c6a35b9c0", unique: true
+    t.index ["model_id"], name: "index_organizations_model_attributes_on_model_id"
+    t.index ["related_model_id"], name: "index_organizations_model_attributes_on_related_model_id"
+  end
+
+  create_table "organizations_models", force: :cascade do |t|
+    t.integer "project_id", null: false
+    t.string "name", null: false
+    t.string "identifier", null: false
+    t.boolean "owned", default: false, null: false
+    t.string "publication_status", default: "draft", null: false
+    t.datetime "published_at"
+    t.string "physical_table_name"
+    t.string "publication_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "junction", default: false, null: false
+    t.index ["junction"], name: "index_organizations_models_on_junction"
+    t.index ["project_id", "identifier"], name: "index_organizations_models_on_project_id_and_identifier", unique: true
+    t.index ["project_id"], name: "index_organizations_models_on_project_id"
+    t.index ["publication_status"], name: "index_organizations_models_on_publication_status"
   end
 
   create_table "organizations_permissions", force: :cascade do |t|
@@ -51,45 +90,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
     t.index ["role_id"], name: "index_organizations_permissions_on_role_id"
   end
 
-  create_table "organizations_model_attributes", force: :cascade do |t|
-    t.datetime "applied_at"
-    t.string "cardinality"
-    t.datetime "created_at", null: false
-    t.json "enum_values"
-    t.string "identifier", null: false
-    t.string "kind", null: false
-    t.integer "model_id", null: false
-    t.string "name", null: false
-    t.integer "position", default: 0, null: false
-    t.integer "related_model_id"
-    t.boolean "required", default: false, null: false
-    t.boolean "unique", default: false, null: false
-    t.datetime "updated_at", null: false
-    t.index ["model_id", "identifier"], name: "index_organizations_model_attributes_on_model_id_and_identifier", unique: true
-    t.index ["model_id"], name: "index_organizations_model_attributes_on_model_id"
-    t.index ["related_model_id"], name: "index_organizations_model_attributes_on_related_model_id"
-  end
-
-  create_table "organizations_models", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "identifier", null: false
-    t.string "name", null: false
-    t.boolean "owned", default: false, null: false
-    t.string "physical_table_name"
-    t.integer "project_id", null: false
-    t.string "publication_error"
-    t.string "publication_status", default: "draft", null: false
-    t.datetime "published_at"
-    t.datetime "updated_at", null: false
-    t.index ["project_id", "identifier"], name: "index_organizations_models_on_project_id_and_identifier", unique: true
-    t.index ["project_id"], name: "index_organizations_models_on_project_id"
-    t.index ["publication_status"], name: "index_organizations_models_on_publication_status"
-  end
-
   create_table "organizations_projects", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "identifier", null: false
     t.string "name", null: false
+    t.string "identifier", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["identifier"], name: "index_organizations_projects_on_identifier", unique: true
   end
@@ -97,8 +101,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
   create_table "organizations_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "identifier", null: false
-    t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.string "name", null: false
     t.index ["identifier"], name: "index_organizations_roles_on_identifier", unique: true
   end
 
@@ -112,24 +116,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_04_220000) do
   end
 
   create_table "organizations_users", force: :cascade do |t|
-    t.string "appearance", default: "system", null: false
     t.datetime "created_at", null: false
     t.string "email", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
-    t.string "locale"
     t.string "password_digest", null: false
     t.datetime "updated_at", null: false
+    t.string "locale"
+    t.string "appearance", default: "system", null: false
     t.index ["email"], name: "index_organizations_users_on_email", unique: true
   end
 
+  create_table "p48_anot", force: :cascade do |t|
+    t.text "nome", null: false
+    t.integer "ident"
+    t.integer "owned_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.date "novo"
+    t.index ["ident"], name: "index_p48_anot_on_ident", unique: true
+    t.index ["owned_by_id"], name: "index_p48_anot_on_owned_by_id"
+  end
+
+  create_table "p48_linhas", force: :cascade do |t|
+    t.integer "anot_id", null: false
+    t.integer "owned_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "enum"
+    t.index ["owned_by_id"], name: "index_p48_linhas_on_owned_by_id"
+  end
+
   add_foreign_key "organizations_group_roles", "organizations_groups", column: "group_id"
-  add_foreign_key "organizations_model_attributes", "organizations_models", column: "model_id"
-  add_foreign_key "organizations_model_attributes", "organizations_models", column: "related_model_id"
-  add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_group_roles", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_memberships", "organizations_groups", column: "group_id"
   add_foreign_key "organizations_memberships", "organizations_users"
+  add_foreign_key "organizations_model_attributes", "organizations_models", column: "junction_model_id"
+  add_foreign_key "organizations_model_attributes", "organizations_models", column: "model_id"
+  add_foreign_key "organizations_model_attributes", "organizations_models", column: "related_model_id"
+  add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_sessions", "organizations_users"
+  add_foreign_key "p48_anot", "organizations_users", column: "owned_by_id"
+  add_foreign_key "p48_linhas", "organizations_users", column: "owned_by_id"
 end

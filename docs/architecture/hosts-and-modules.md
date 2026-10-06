@@ -63,7 +63,7 @@ Limites do plano livre (invariante v1; `Billing` só troca os números depois):
 | Recurso | Teto |
 | --- | --- |
 | Projetos | 5 |
-| Modelos publicados (soma dos projetos) | 30 |
+| Modelos publicados (soma dos projetos) | 30 (auxiliares N:N não entram) |
 | Organizations::User | 15 |
 | Arquivo | 5 MB; `image/png`, `image/jpeg`, `image/webp`, `application/pdf` |
 
@@ -149,7 +149,7 @@ Organizations    User, Session, grupos e papéis do produto. Sem model do própr
 Access           flags JWT/Basic, catálogo do produto, API keys (gancho). Transversal
                  aos projetos. Convite/criação de Organizations::User.
 Projects         identifier aleatório na URL; PK numérica. Seed cria o primeiro. Sem esquema de API.
-Schema           catálogo, atributos, flag de dono, publicação aditiva. N:N gancho.
+Schema           catálogo, atributos, flag de dono, publicação aditiva. N:N via modelo auxiliar.
                  Modelo publicado vira recurso no catálogo do Access.
 Records          CRUD genérico + Active Storage + recorte own/all. Sem classe por modelo.
 GeneratedApi     REST genérico; JWT e/ou Basic; permissão api; sem cookie.
