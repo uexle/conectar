@@ -73,6 +73,45 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "creates a many-to-many relation and lists the junction with models" do
+    sign_in_tenant
+    project = seeded_project
+    doctors, patients = Tenancy::Record.with_tenant("acme") do
+      [ project.models.create!(name: "Doctor", identifier: "doctors"),
+        project.models.create!(name: "Patient", identifier: "patients") ]
+    end
+
+    post tenant_model_attributes_url(project, doctors, host: tenant_host),
+      params: {
+        organizations_model_attribute: {
+          name: "Patients",
+          kind: "relation",
+          cardinality: "n_to_n",
+          related_model_id: patients.id,
+          junction_name: "Consulta",
+          required: "1",
+          unique: "0"
+        }
+      }
+
+    assert_redirected_to tenant_model_url(project, doctors, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      relation = doctors.model_attributes.find_by!(cardinality: "n_to_n")
+      assert_equal "Consulta", Organizations::Model.find(relation.junction_model_id).name
+      assert_not relation.required?
+    end
+
+    get tenant_models_url(project, host: tenant_host)
+    assert_response :success
+    assert_select "#tenant-models td", text: "Consulta"
+    assert_select "#tenant-models td", text: "Auxiliary"
+
+    junction = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(name: "Consulta") }
+    get tenant_model_url(project, junction, host: tenant_host)
+    assert_response :success
+    assert_select "button", text: "Publish", count: 0
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 

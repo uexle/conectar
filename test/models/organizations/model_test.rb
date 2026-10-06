@@ -123,6 +123,61 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "plan limit ignores junction models" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      (Organizations::Model::PLAN_LIMIT - 1).times do |index|
+        mark_published(project.models.create!(name: "Model #{index}", identifier: "m#{index}"))
+      end
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+
+      assert doctors.publish_later
+      doctors.apply_publication!
+      assert_equal Organizations::Model::PLAN_LIMIT, Organizations::Model.counted_toward_plan_limit.count
+      assert project.models.find_by!(junction: true).publication_published?
+
+      overflow = project.models.create!(name: "Overflow", identifier: "overflow")
+      assert_not overflow.publish_later
+      assert overflow.errors.of_kind?(:base, :plan_limit)
+    end
+  end
+
+  test "keeps junction ownership in sync with the origin" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      junction = Organizations::Model.find(relation.junction_model_id)
+
+      doctors.update!(owned: true)
+      assert junction.reload.owned?
+      junction.owned = false
+      assert_not junction.valid?
+      assert junction.errors.of_kind?(:owned, :immutable)
+      assert_includes project.models.catalog, doctors
+      assert_not_includes project.models.catalog, junction
+    end
+  end
+
+  test "refuses to publish a draft junction on its own" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      junction = Organizations::Model.find(relation.junction_model_id)
+
+      assert_not junction.publish_later
+      assert junction.errors.of_kind?(:base, :origin)
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)

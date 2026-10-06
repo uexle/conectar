@@ -68,6 +68,58 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     end
   end
 
+  test "publishing a many-to-many relation materializes the junction table" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(
+        name: "Patients",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: patients,
+        unique: true,
+        junction_name: "Consulta"
+      )
+      junction = Organizations::Model.find(relation.junction_model_id)
+      junction.model_attributes.create!(name: "Starts at", kind: "datetime")
+      publish(doctors)
+
+      connection = Organizations::Model.connection
+      doctor_table = doctors.assigned_table_name
+      junction_table = junction.reload.assigned_table_name
+      assert connection.table_exists?(doctor_table)
+      assert_not connection.column_exists?(doctor_table, relation.column_name)
+      assert connection.table_exists?(junction_table)
+      assert connection.column_exists?(junction_table, "starts_at")
+      junction.junction_endpoints.each { |attribute| assert connection.column_exists?(junction_table, attribute.column_name) }
+      assert connection.indexes(junction_table).any? { |index| index.unique && index.columns.size == 2 }
+      assert junction.publication_published?
+      assert relation.reload.applied_at
+    end
+  end
+
+  test "a many-to-many pair is not unique unless asked" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(
+        name: "Patients",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: patients
+      )
+      junction = Organizations::Model.find(relation.junction_model_id)
+      publish(doctors)
+
+      table = junction.reload.assigned_table_name
+      assert_not Organizations::Model.connection.indexes(table).any? { |index| index.unique && index.columns.size == 2 }
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)

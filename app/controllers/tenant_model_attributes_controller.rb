@@ -38,7 +38,7 @@ class TenantModelAttributesController < TenantController
   def attribute_params
     params.expect(
       organizations_model_attribute: [
-        :name, :kind, :required, :unique, :cardinality, :related_model_id, :enum_values
+        :name, :kind, :required, :unique, :cardinality, :related_model_id, :enum_values, :junction_name
       ]
     ).tap do |attrs|
       if attrs[:enum_values].is_a?(String)

@@ -11,17 +11,20 @@ class Organizations::Model < Tenancy::Record
   edited_by :name, :owned
   created_with :name
 
-  listed_by columns: %w[ id name identifier publication_status ],
+  listed_by columns: %w[ id name identifier junction publication_status ],
             search: %w[ name identifier ],
             filters: { publication_status: STATUSES },
-            sorts: %w[ id name identifier publication_status ],
+            sorts: %w[ id name identifier junction publication_status ],
             default_sort: "name"
 
   belongs_to :project, class_name: "Organizations::Project", inverse_of: :models
   has_many :model_attributes, -> { order(:position, :id) }, class_name: "Organizations::ModelAttribute",
            inverse_of: :model, dependent: :destroy
+  has_many :junction_links, class_name: "Organizations::ModelAttribute", foreign_key: :junction_model_id,
+           inverse_of: :junction_model, dependent: :delete_all
 
   before_validation :assign_identifier, on: :create
+  after_save :sync_junction_owned, if: -> { saved_change_to_owned? && !junction? && !previously_new_record? }
   before_destroy :keep_published
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -33,6 +36,7 @@ class Organizations::Model < Tenancy::Record
   validate :identifier_not_reserved
   validate :identifier_stays_after_publish
   validate :owned_stays_on_after_publish
+  validate :junction_owned_stays
 
   def self.published_identifiers(project_identifier: nil)
     scope = where(publication_status: "published")
@@ -42,8 +46,12 @@ class Organizations::Model < Tenancy::Record
     scope.order(:identifier).pluck(:identifier)
   end
 
+  def self.catalog
+    where(junction: false)
+  end
+
   def self.counted_toward_plan_limit
-    where(publication_status: %w[ published publishing ])
+    catalog.where(publication_status: %w[ published publishing ])
   end
 
   def publication_draft? = publication_status == "draft"
@@ -72,6 +80,22 @@ class Organizations::Model < Tenancy::Record
     physical_table_name.presence || "p#{project_id}_#{identifier}"
   end
 
+  def junction_origin
+    return unless junction?
+
+    junction_links.select(&:n_to_n?).min_by(&:id)
+  end
+
+  def junction_endpoints
+    origin = junction_origin
+    return [] unless origin
+
+    sides = [ origin.model_id, origin.related_model_id ]
+    model_attributes.select { |attribute|
+      attribute.kind == "relation" && attribute.cardinality == "n_to_one" && sides.include?(attribute.related_model_id)
+    }.sort_by(&:id).first(2)
+  end
+
   def publish_later
     with_lock do
       reload
@@ -79,9 +103,15 @@ class Organizations::Model < Tenancy::Record
         errors.add(:base, :publishing)
         return false
       end
-      if published_at.blank? && over_plan_limit?
-        errors.add(:base, :plan_limit)
-        return false
+      if published_at.blank?
+        if junction?
+          errors.add(:base, :origin)
+          return false
+        end
+        if over_plan_limit?
+          errors.add(:base, :plan_limit)
+          return false
+        end
       end
 
       publication = Organizations::Model::Publication.new(self)
@@ -162,6 +192,8 @@ class Organizations::Model < Tenancy::Record
   end
 
   def over_plan_limit?
+    return false if junction?
+
     self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
 
@@ -177,6 +209,24 @@ class Organizations::Model < Tenancy::Record
     return unless will_save_change_to_owned? && !owned?
 
     errors.add(:owned, :immutable)
+  end
+
+  def junction_owned_stays
+    return unless junction?
+    return if new_record?
+    return unless will_save_change_to_owned?
+
+    errors.add(:owned, :immutable)
+  end
+
+  def sync_junction_owned
+    ids = model_attributes.select(&:n_to_n?).map(&:junction_model_id).compact
+    Organizations::Model.where(id: ids).each do |junction|
+      next if junction.owned? == owned?
+      next if junction.published_at.present? && junction.owned? && !owned?
+
+      junction.update_columns(owned:)
+    end
   end
 
   def keep_published

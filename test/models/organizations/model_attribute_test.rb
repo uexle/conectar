@@ -129,6 +129,111 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
     end
   end
 
+  test "provisions a named junction with an inverse" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(
+        name: "Patients",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: patients,
+        required: true,
+        junction_name: "Consulta"
+      )
+      junction = Organizations::Model.find(relation.junction_model_id)
+      extra = junction.model_attributes.create!(name: "Starts at", kind: "datetime")
+      inverse = patients.model_attributes.find_by!(cardinality: "n_to_n")
+
+      assert_equal "Consulta", junction.name
+      assert junction.junction?
+      assert_equal doctors.owned?, junction.owned?
+      assert_not relation.reload.required?
+      assert_not relation.persistable_column?
+      assert_equal 2, junction.junction_endpoints.size
+      assert extra.persisted?
+      assert inverse.applied_at
+      assert_equal junction.id, inverse.junction_model_id
+    end
+  end
+
+  test "rejects nested many-to-many and a junction as the target" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(
+        name: "Patients",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: patients
+      )
+      junction = Organizations::Model.find(relation.junction_model_id)
+      nested = junction.model_attributes.build(
+        name: "Other",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: patients
+      )
+      pointed = patients.model_attributes.build(
+        name: "Link",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: junction
+      )
+
+      assert_not nested.valid?
+      assert nested.errors.of_kind?(:cardinality, :inclusion)
+      assert_not pointed.valid?
+      assert pointed.errors.of_kind?(:related_model, :junction)
+    end
+  end
+
+  test "destroying a draft many-to-many removes the junction" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(
+        name: "Patients",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: patients
+      )
+      junction_id = relation.junction_model_id
+      inverse = patients.model_attributes.find_by!(cardinality: "n_to_n")
+
+      assert relation.destroy
+      assert_not Organizations::Model.exists?(junction_id)
+      assert_not Organizations::ModelAttribute.exists?(inverse.id)
+    end
+  end
+
+  test "self many-to-many gets two foreign keys and no inverse" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      relation = doctors.model_attributes.create!(
+        name: "Peers",
+        kind: "relation",
+        cardinality: "n_to_n",
+        related_model: doctors
+      )
+      junction = Organizations::Model.find(relation.junction_model_id)
+      endpoints = junction.junction_endpoints
+
+      assert_equal 2, endpoints.size
+      assert_equal 1, doctors.model_attributes.where(cardinality: "n_to_n").count
+      assert_not endpoints.first.destroy
+      assert endpoints.first.errors.of_kind?(:base, :junction_endpoint)
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)

@@ -39,7 +39,6 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_text "ID"
     assert_text "Created at"
     assert_text "Updated at"
-    assert_text "Record lists and forms are not here yet"
     assert_text "Draft"
 
     find("#add-schema-attribute").click
@@ -56,5 +55,52 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_text "Published"
     assert_text "Title"
     assert_no_text "Unpublished changes"
+  end
+
+  test "creating a many-to-many relation" do
+    visit tenant_login_path
+    fill_in "Email", with: platform_users(:one).email
+    fill_in "Password", with: "password"
+    click_on "Log in"
+
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+    Tenancy::Record.with_tenant("acme") do
+      project.models.create!(name: "Doctor", identifier: "doctors")
+      project.models.create!(name: "Patient", identifier: "patients")
+    end
+
+    click_on "Models"
+    find("tr", text: "Doctor").click_on("Open")
+    find("#add-schema-attribute").click
+    assert_selector "dialog[open]"
+    within "dialog[open]" do
+      fill_in "Name", with: "Patients"
+      select "Relation", from: "Type"
+      select "Patient", from: "Related model"
+      select "Many to many", from: "Relation"
+      fill_in "Auxiliary model name", with: "Consulta"
+      click_button "Add attribute"
+    end
+
+    assert_text "Consulta"
+    visit tenant_models_url(project)
+    find("tr", text: "Consulta").click_on("Open")
+    find("#add-schema-attribute").click
+    assert_selector "dialog[open]"
+    within "dialog[open]" do
+      fill_in "Name", with: "Starts at"
+      select "Date and time", from: "Type"
+      click_on "Add attribute"
+    end
+
+    visit tenant_models_url(project)
+    find("tr", text: "Doctor").click_on("Open")
+    click_on "Publish"
+    assert_text "Published"
+
+    visit tenant_models_url(project)
+    find("tr", text: "Consulta").click_on("Open")
+    assert_text "Published"
+    assert_text "Starts at"
   end
 end

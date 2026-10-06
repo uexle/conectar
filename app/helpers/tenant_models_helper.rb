@@ -11,8 +11,10 @@ module TenantModelsHelper
     t("tenant_models.cardinalities.#{cardinality}")
   end
 
-  def schema_cardinality_options
-    Organizations::ModelAttribute::CARDINALITIES.map { |cardinality| [ schema_cardinality_label(cardinality), cardinality ] }
+  def schema_cardinality_options(model = @model)
+    cardinalities = Organizations::ModelAttribute::CARDINALITIES
+    cardinalities = cardinalities.excluding("n_to_n") if model&.junction?
+    cardinalities.map { |cardinality| [ schema_cardinality_label(cardinality), cardinality ] }
   end
 
   def schema_editor_status(model)
@@ -51,23 +53,42 @@ module TenantModelsHelper
       { name: t("tenant_models.show.built_in.created_at"), kind: schema_kind_label("datetime"), required: true, unique: false },
       { name: t("tenant_models.show.built_in.updated_at"), kind: schema_kind_label("datetime"), required: true, unique: false }
     ]
-    return fields unless model.owned?
-
-    fields << {
-      name: t("tenant_models.show.built_in.owned_by"),
-      kind: schema_kind_label("relation"),
-      extra: t("activerecord.models.organizations/user"),
-      required: true,
-      unique: false,
-      pending: model.owned_column_pending?
-    }
+    if model.owned?
+      fields << {
+        name: t("tenant_models.show.built_in.owned_by"),
+        kind: schema_kind_label("relation"),
+        extra: t("activerecord.models.organizations/user"),
+        required: true,
+        unique: false,
+        pending: model.owned_column_pending?
+      }
+    end
+    model.junction_endpoints.each do |attribute|
+      fields << {
+        name: attribute.name,
+        kind: schema_kind_label(attribute.kind),
+        extra: schema_attribute_extra(attribute),
+        required: attribute.required?,
+        unique: attribute.unique?,
+        pending: attribute.unpublished?
+      }
+    end
     fields
+  end
+
+  def schema_catalog_attributes(model)
+    endpoints = model.junction_endpoints
+    model.model_attributes.select(&:persisted?).reject { |attribute| endpoints.include?(attribute) }
   end
 
   def schema_attribute_extra(attribute)
     case attribute.kind
     when "relation"
-      [ attribute.related_model&.name, schema_cardinality_label(attribute.cardinality) ].compact.join(" · ")
+      [
+        attribute.related_model&.name,
+        schema_cardinality_label(attribute.cardinality),
+        (attribute.junction_model&.name if attribute.n_to_n?)
+      ].compact.join(" · ")
     when "enumeration"
       Array(attribute.enum_values).join(", ")
     when "file"
