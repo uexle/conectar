@@ -30,6 +30,8 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     within("main") { click_on "Note" }
     click_on "New"
+    assert_field "Title"
+    assert_field "Photo"
     fill_in "Title", with: "Hello"
     attach_file "Photo", @photo
     activate "Create"
