@@ -165,19 +165,16 @@
   background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
 }
 
-/* Nav list: one column. Expanded/overlay scrolls; the rail stays visible so tooltip-right can paint. Thumb hidden. */
+/* Nav list: one column, scroll when it overflows (expanded, overlay, and rail). Thumb hidden. */
 #chrome-nav-items {
   flex-wrap: nowrap;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: visible;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-#chrome[data-collapsed="false"] #chrome-nav-items {
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 #chrome-nav-items::-webkit-scrollbar {
   width: 0;
