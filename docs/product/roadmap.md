@@ -15,16 +15,17 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `pendente`). N�
 | 4 | Organização + tenant | feito |
 | 5 | Projeto | feito |
 | 6 | Modelagem | feito |
-| 7 | CRUD web | pendente |
+| 7 | CRUD web | feito |
 | 8 | API gerada | pendente |
 | 9 | RBAC além do owner | pendente |
 
-**Próximo:** 7.
+**Próximo:** 8.
 
 Pendências dos checkpoints fechados, fora da ordem (PR própria, quando couber):
 
 - Do 4 ([#40](https://github.com/uexle/projeto-api/pull/40)): reset de senha no host do tenant (`/password` no `{slug}`).
 - Do 5 ([#41](https://github.com/uexle/projeto-api/pull/41)): editar e arquivar/excluir projeto (nunca o último).
+- Do 7: download de anexo autenticado e com TTL (hoje o `signed_id` do Active Storage não revalida sessão).
 
 Ordem: núcleo (0–1) → base visual e home (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
 
