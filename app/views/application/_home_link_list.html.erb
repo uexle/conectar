@@ -1,0 +1,18 @@
+<%# locals: items — hashes with :label, optional :path, optional :caption %>
+<ul class="divide-y divide-base-content/20">
+  <% items.each do |item| %>
+    <li>
+      <% if item[:path] %>
+        <%= link_to item[:path], class: "flex min-h-12 w-full min-w-0 items-center gap-3 px-6 text-base-content hover:bg-base-content/5" do %>
+          <span class="min-w-0 grow truncate"><%= item[:label] %></span>
+          <% if item[:caption].present? %>
+            <span class="shrink-0 text-base-content/55"><%= item[:caption] %></span>
+          <% end %>
+          <%= icon "arrow-up-right", class: "size-4 shrink-0" %>
+        <% end %>
+      <% else %>
+        <p class="flex min-h-12 items-center px-6 text-base-content/70"><%= item[:label] %></p>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

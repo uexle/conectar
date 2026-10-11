@@ -20,16 +20,17 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
   end
 
-  test "shows the home screen when signed in" do
+  test "redirects to the current project when signed in" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+    follow_redirect!
+    project = seeded_project
+
+    assert_redirected_to tenant_project_url(project, host: "acme.conectar.localhost")
     follow_redirect!
 
     assert_response :success
-    assert_select "title", text: "Home · conectar"
     assert_select "h1", false
-    assert_select "p", text: "What matters will appear here."
-    assert_select ".card.card-border.bg-base-200", count: 1
-    assert_select "aside a[href=?][aria-current=page]", tenant_root_path, text: /Home/
+    assert_select "aside a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
     assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", tenant_account_path, text: /Account/
     assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
@@ -40,13 +41,73 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside .chrome-folder-open"
     assert_select "aside select[name=project]", false
     assert_select "aside a[href=?]", organization_path, false
-    assert_select "aside a#chrome-sidebar-lockup[href=?]", tenant_root_path
+    assert_select "aside a#chrome-sidebar-lockup[href=?]", tenant_project_path(project)
     assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"
     assert_select "aside p", text: "Owner"
     assert_select ".breadcrumbs", text: /Home/
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false
     assert_select "[data-controller=sidebar]"
+  end
+
+  test "does not list other projects on the project home" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+    extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
+
+    get tenant_root_url(host: "acme.conectar.localhost")
+    follow_redirect!
+
+    assert_response :success
+    assert_select "h2", text: "Acme"
+    assert_select "main a[href=?]", tenant_project_path(extra), count: 0
+  end
+
+  test "tells a member without a project that they cannot continue" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+    end
+    post tenant_login_url, params: { email: "member@example.com", password: "password" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "p", text: "You do not have access to a project yet."
+    assert_select "main a", text: "Open Projects", count: 0
+    assert_select "main nav", count: 0
+  end
+
+  test "points a projects reader without a current project to the listing" do
+    Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Projects reader")
+      role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Projects readers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Mem", last_name: "Ber", email: "reader@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+    end
+    post tenant_login_url, params: { email: "reader@example.com", password: "password" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "p", text: "Open a project to continue."
+    assert_select "main a[href=?]", tenant_projects_path, text: "Open Projects"
+  end
+
+  test "shows recently opened menus for a member without a project" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+    end
+    post tenant_login_url, params: { email: "member@example.com", password: "password" }
+    get tenant_groups_url(host: "acme.conectar.localhost")
+    get tenant_account_url(host: "acme.conectar.localhost")
+    get tenant_root_url(host: "acme.conectar.localhost")
+
+    assert_response :success
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_account_path, text: "Account"
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_groups_path, text: "Groups"
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_users_path, count: 0
   end
 
   test "does not accept a portal session on the tenant host" do
@@ -56,5 +117,10 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_root_url(host: "acme.conectar.localhost")
 
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
+  end
+
+  private
+  def seeded_project
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
   end
 end

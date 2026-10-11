@@ -25,7 +25,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     fill_in "Password", with: "password"
     click_on "Log in"
 
-    click_on "Models"
+    within("main") { click_on "Models" }
     click_on "New"
     within "dialog[open]" do
       assert_no_field "Identifier"
@@ -33,7 +33,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       click_on "Create"
     end
 
-    click_on "Open"
+    find("tr", text: "Anotação").click
     assert_no_field "Identifier"
     assert_text(/anotacao_[a-z0-9]{6}/)
     assert_text "ID"
@@ -69,8 +69,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
       project.models.create!(name: "Patient", identifier: "patients")
     end
 
-    click_on "Models"
-    find("tr", text: "Doctor").click_on("Open")
+    within("main") { click_on "Models" }
+    find("tr", text: "Doctor").click
     find("#add-schema-attribute").click
     assert_selector "dialog[open]"
     within "dialog[open]" do
@@ -78,13 +78,14 @@ class SchemaModelingTest < ApplicationSystemTestCase
       select "Relation", from: "Type"
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
+      assert_field "Auxiliary model name", disabled: false
       fill_in "Auxiliary model name", with: "Consulta"
-      click_button "Add attribute"
+      click_on "Add attribute"
     end
 
     assert_text "Consulta"
     visit tenant_models_url(project)
-    find("tr", text: "Consulta").click_on("Open")
+    find("tr", text: "Consulta").click
     find("#add-schema-attribute").click
     assert_selector "dialog[open]"
     within "dialog[open]" do
@@ -94,12 +95,12 @@ class SchemaModelingTest < ApplicationSystemTestCase
     end
 
     visit tenant_models_url(project)
-    find("tr", text: "Doctor").click_on("Open")
+    find("tr", text: "Doctor").click
     click_on "Publish"
     assert_text "Published"
 
     visit tenant_models_url(project)
-    find("tr", text: "Consulta").click_on("Open")
+    find("tr", text: "Consulta").click
     assert_text "Published"
     assert_text "Starts at"
   end

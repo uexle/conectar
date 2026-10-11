@@ -1,0 +1,7 @@
+<%# locals: item %>
+<li data-record-picker-target="chip" data-id="<%= item[:id] %>" class="flex h-10 w-full min-w-0 items-center gap-3 overflow-hidden px-3 text-sm font-normal text-base-content">
+  <span class="min-w-0 grow truncate" data-chip-label><%= item[:label] %></span>
+  <button type="button" class="shrink-0 text-base-content/70" data-action="record-picker#remove" data-record-picker-id-param="<%= item[:id] %>" aria-label="<%= item[:label] %>">
+    <%= icon "x", class: "size-4" %>
+  </button>
+</li>

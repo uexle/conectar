@@ -301,7 +301,10 @@ pt-BR:
   tenant_homes:
     show:
       title: Início
-      empty: O que importa vai aparecer aqui.
+      choose: Abra um projeto para continuar.
+      open_projects: Abrir projetos
+      unavailable: Você ainda não tem acesso a um projeto.
+      recents: Recentes
   tenant_projects:
     index:
       title: Projetos
@@ -331,6 +334,7 @@ pt-BR:
         updated_at: Atualizado em
         owned_by: Dono
       attributes: Atributos
+      records: Registros
       add_attribute: Adicionar atributo
       edit_attribute: Editar atributo
       enum_hint: Um valor por linha.
@@ -356,6 +360,9 @@ pt-BR:
     index:
       title: Usuários
       empty: Os usuários vão aparecer aqui.
+  tenant_records:
+    choice_prompt: Digite para buscar
+    choice_none: Nenhum registro corresponde.
   tenant_groups:
     index:
       title: Grupos
@@ -387,7 +394,10 @@ pt-BR:
       all: Todos
   tenant_project_homes:
     show:
-      empty: Este projeto vai tomar forma aqui.
+      empty: Nenhum modelo publicado ainda.
+      drafts:
+        one: "%{count} rascunho"
+        other: "%{count} rascunhos"
   registrations:
     new:
       title: Crie sua conta
@@ -509,6 +519,8 @@ pt-BR:
         inclusion: não está incluído na lista
         invalid: não é válido
         taken: já está em uso
+        content_type: não é um tipo de arquivo aceito
+        file_too_large: ultrapassa 5 MB
       models:
         platform/user:
           attributes:
@@ -617,6 +629,10 @@ pt-BR:
               protected: é protegido
             base:
               protected: Este registro é protegido.
+        record:
+          attributes:
+            base:
+              restrict_dependent: ainda é referenciado por outros registros.
   errors:
     messages:
       blank: não pode ficar em branco

@@ -1,7 +1,7 @@
 class Formable::Form
   attr_reader :record, :mode, :surface, :create_path, :update_path, :show_path, :edit_path, :destroy_path
 
-  def initialize(record, mode:, surface: :page, create_path: nil, update_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
+  def initialize(record, mode:, surface: :page, create_path: nil, update_path: nil, show_path: nil, edit_path: nil, destroy_path: nil, cancel_path: nil)
     @record = record
     @mode = mode.to_sym
     @surface = surface.to_sym
@@ -10,6 +10,7 @@ class Formable::Form
     @show_path = show_path
     @edit_path = edit_path
     @destroy_path = destroy_path
+    @cancel_path = cancel_path
   end
 
   def show? = mode == :show
@@ -41,12 +42,13 @@ class Formable::Form
   end
 
   def cancel_path
-    show_path
+    @cancel_path.presence || show_path
   end
 
   def title
     return I18n.t("listings.new") if new?
 
-    "#{record.model_name.human} #{record.id}"
+    name = record.class.try(:schema_display_name).presence || record.model_name.human
+    "#{name} #{record.id}"
   end
 end

@@ -59,6 +59,7 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Yes"
     assert_select "td", text: "No"
     assert_select "span", text: "Draft"
+    assert_select "a", text: "Records", count: 0
   end
 
   test "shows a single unpublished badge when a published model has pending attributes" do
@@ -79,6 +80,7 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "span", text: "Unpublished changes"
     assert_select "span", text: "Published", count: 0
     assert_select "td", text: "Notes"
+    assert_select "a", text: "Records"
   end
 
   test "saves the editor without publishing" do

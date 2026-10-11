@@ -1,5 +1,5 @@
 class Formable::Table
-  def self.for(model, params, id: nil, create_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
+  def self.for(model, params, id: nil, create_path: nil, new_path: nil, show_path: nil, edit_path: nil, destroy_path: nil)
     relation = model.all
     klass = relation.klass
     catalog = klass.listing_catalog
@@ -14,20 +14,22 @@ class Formable::Table
       params: query,
       id: id || klass.model_name.plural,
       create_path:,
+      new_path:,
       show_path:,
       edit_path:,
       destroy_path:
     )
   end
 
-  attr_reader :catalog, :page, :id, :create_path, :show_path, :edit_path, :destroy_path
+  attr_reader :catalog, :page, :id, :create_path, :new_path, :show_path, :edit_path, :destroy_path
 
-  def initialize(catalog:, page:, params:, id:, create_path:, show_path:, edit_path:, destroy_path:)
+  def initialize(catalog:, page:, params:, id:, create_path:, show_path:, edit_path:, destroy_path:, new_path: nil)
     @catalog = catalog
     @page = page
     @params = params
     @id = id
     @create_path = create_path
+    @new_path = new_path
     @show_path = show_path
     @edit_path = edit_path
     @destroy_path = destroy_path
@@ -38,7 +40,8 @@ class Formable::Table
   def filter? = catalog.filter?
   def sort? = catalog.sort?
   def create? = create_path.present? && catalog.model.created_with?
-  def new? = create?
+  def page_new? = new_path.present?
+  def new? = page_new? || create?
   def show? = show_path.present?
   def row_actions? = edit_path.present? || destroy_path.present?
   def toolbar? = search? || filter? || sort? || new?
@@ -93,7 +96,10 @@ class Formable::Table
   end
 
   def column_label(column)
-    I18n.t("listings.catalogs.#{i18n_key}.columns.#{column}")
+    I18n.t(
+      "listings.catalogs.#{i18n_key}.columns.#{column}",
+      default: catalog.model.human_attribute_name(column)
+    )
   end
 
   def label(attribute, value)

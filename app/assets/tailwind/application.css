@@ -165,6 +165,23 @@
   background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
 }
 
+/* Nav list: one column, scroll when it overflows (expanded, overlay, and rail). Thumb hidden. */
+#chrome-nav-items {
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+#chrome-nav-items::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 #chrome-project-wrap .chrome-folder-open {
   display: none;
 }

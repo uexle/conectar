@@ -37,6 +37,17 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
 
     assert_response :success
     assert response.parsed_body["signed_id"].present?
+    assert ActiveStorage::Blob.last.key.start_with?("acme/")
+  end
+
+  test "rejects a direct upload larger than the catalog ceiling" do
+    sign_in_tenant
+
+    oversized = blob_params
+    oversized[:blob][:byte_size] = 6.megabytes
+    post rails_direct_uploads_url(host: tenant_host), params: oversized, as: :json
+
+    assert_response :unprocessable_entity
   end
 
   test "rate limits direct uploads per organizations user" do

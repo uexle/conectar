@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 const COLLAPSED_COOKIE = "chrome_collapsed"
+const NAV_SCROLL_KEY = "chrome_nav_scroll"
 
 export default class extends Controller {
-  static targets = [ "query", "item", "project", "projectTrigger" ]
+  static targets = [ "query", "item", "project", "projectTrigger", "nav" ]
   static values = {
     collapsed: { type: Boolean, default: false },
     mode: { type: String, default: "desktop" }
@@ -13,7 +14,9 @@ export default class extends Controller {
   #boundShortcut
   #boundEscape
   #boundSyncMode
+  #boundNavScroll
   #suppressDismiss = false
+  #ready = false
 
   connect() {
     this.#desktopQuery = window.matchMedia("(min-width: 1024px)")
@@ -23,27 +26,38 @@ export default class extends Controller {
     this.#boundShortcut = (event) => this.shortcut(event)
     this.#boundEscape = (event) => this.#escape(event)
     this.#boundSyncMode = () => this.#syncMode()
+    this.#boundNavScroll = () => this.#rememberNavScroll()
     window.addEventListener("keydown", this.#boundShortcut)
     window.addEventListener("keydown", this.#boundEscape)
     this.#desktopQuery.addEventListener("change", this.#boundSyncMode)
     this.#railQuery.addEventListener("change", this.#boundSyncMode)
+    if (this.hasNavTarget) this.navTarget.addEventListener("scroll", this.#boundNavScroll, { passive: true })
     this.#syncDom()
+    this.#ready = true
+    this.#alignNav()
   }
 
   disconnect() {
+    this.#rememberNavScroll()
+    this.#ready = false
     window.removeEventListener("keydown", this.#boundShortcut)
     window.removeEventListener("keydown", this.#boundEscape)
     this.#desktopQuery.removeEventListener("change", this.#boundSyncMode)
     this.#railQuery.removeEventListener("change", this.#boundSyncMode)
+    if (this.hasNavTarget) this.navTarget.removeEventListener("scroll", this.#boundNavScroll)
     document.body.classList.remove("overflow-hidden")
   }
 
   collapsedValueChanged() {
+    if (this.#ready) this.#rememberNavScroll()
     this.#syncDom()
+    if (this.#ready) this.#alignNav()
   }
 
   modeValueChanged() {
+    if (this.#ready) this.#rememberNavScroll()
     this.#syncDom()
+    if (this.#ready) this.#alignNav()
   }
 
   toggle() {
@@ -162,5 +176,49 @@ export default class extends Controller {
     const prefix = `${COLLAPSED_COOKIE}=`
     const entry = document.cookie.split("; ").find((row) => row.startsWith(prefix))
     return entry ? entry.slice(prefix.length) : ""
+  }
+
+  #rememberNavScroll() {
+    if (!this.hasNavTarget) return
+
+    try {
+      sessionStorage.setItem(NAV_SCROLL_KEY, String(this.navTarget.scrollTop))
+    } catch { /* private mode / quota */ }
+  }
+
+  #readNavScroll() {
+    try {
+      return sessionStorage.getItem(NAV_SCROLL_KEY)
+    } catch {
+      return null
+    }
+  }
+
+  #alignNav(tries = 0) {
+    if (!this.hasNavTarget) return
+
+    requestAnimationFrame(() => {
+      const list = this.navTarget
+      if (list.getBoundingClientRect().height === 0) {
+        if (tries < 30) this.#alignNav(tries + 1)
+        return
+      }
+
+      const saved = this.#readNavScroll()
+      if (saved != null) list.scrollTop = Number.parseInt(saved, 10) || 0
+
+      const current = list.querySelector("[aria-current=page]")
+      if (current) {
+        const listRect = list.getBoundingClientRect()
+        const itemRect = current.getBoundingClientRect()
+        if (itemRect.top < listRect.top) {
+          list.scrollTop -= listRect.top - itemRect.top
+        } else if (itemRect.bottom > listRect.bottom) {
+          list.scrollTop += itemRect.bottom - listRect.bottom
+        }
+      }
+
+      this.#rememberNavScroll()
+    })
   }
 }
