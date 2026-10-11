@@ -6,7 +6,7 @@ module ChromeHelper
 
   def chrome_trail(items)
     current = chrome_breadcrumb_items(items).last
-    label = t("#{chrome_i18n_scope}.#{current[:key]}")
+    label = chrome_item_label(current)
     extras = @chrome_breadcrumbs || []
     return [ { label: label } ] if extras.empty?
 
@@ -22,7 +22,16 @@ module ChromeHelper
   end
 
   def visible_nav_items(items, user)
-    items.select { |item| item[:resource].nil? || user&.allow?(item[:resource], :read) }
+    items.select do |item|
+      next true if item[:resource].nil?
+
+      context = item[:project].present? ? { project: item[:project] } : {}
+      user&.allow?(item[:resource], :read, **context)
+    end
+  end
+
+  def chrome_item_label(item, i18n_scope = chrome_i18n_scope)
+    item[:label].presence || t("#{i18n_scope}.#{item[:key]}")
   end
 
   def chrome_nav_items
@@ -44,7 +53,7 @@ module ChromeHelper
   def chrome_home_path
     case chrome_host_kind
     when :admin then staff_root_path
-    when :tenant then tenant_root_path
+    when :tenant then tenant_landing_path
     else dashboard_path
     end
   end

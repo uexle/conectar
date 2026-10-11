@@ -1,8 +1,8 @@
-<% current_path = chrome_breadcrumb_items(items).last&.fetch(:path) %>
+<% current = items.select { |item| chrome_breadcrumb_current?(item[:path]) }.max_by { |item| item[:path].length } %>
 <% items.each do |item| %>
-  <% active = item[:path] == current_path %>
-  <% label = t("#{i18n_scope}.#{item[:key]}") %>
-  <li data-sidebar-target="item" data-label="<%= label.downcase %>">
+  <% active = current.present? && item[:path] == current[:path] %>
+  <% label = chrome_item_label(item, i18n_scope) %>
+  <li class="w-full shrink-0 group-data-[collapsed=true]:w-auto" data-sidebar-target="item" data-label="<%= label.downcase %>">
     <%= link_to item[:path],
           class: [
             ("bg-neutral-content/12" if active),

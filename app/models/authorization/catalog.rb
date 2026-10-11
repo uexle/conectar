@@ -1,9 +1,8 @@
 # Tenant permission dimensions for the role editor and Permission validation.
 #
 # Tenant-wide resources live only under project "*". Product resources live under
-# a project id (or "*" for all projects). After modeling ships, append published
-# model identifiers in +project_resources+ — the role editor already iterates
-# +sections+.
+# a project id (or "*" for all projects). Published model identifiers are appended
+# in +project_resources+ — the role editor already iterates +sections+.
 class Authorization::Catalog
   TENANT_RESOURCES = %w[ * users groups roles projects api ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
@@ -16,7 +15,6 @@ class Authorization::Catalog
 
   def self.resources
     (TENANT_RESOURCES + PROJECT_RESOURCES).uniq
-    # + published_model_identifiers
   end
 
   def self.projects
@@ -29,10 +27,14 @@ class Authorization::Catalog
 
   def self.tenant_resources = TENANT_RESOURCES
 
-  # Resources editable for a given project section. Hook models here later.
-  def self.project_resources(_project_id = nil)
-    PROJECT_RESOURCES
-    # + published_model_identifiers_for(_project_id)
+  def self.project_resources(project_id = nil)
+    PROJECT_RESOURCES + published_model_identifiers_for(project_id)
+  end
+
+  def self.published_model_identifiers_for(project_id)
+    return [] if project_id.blank? || project_id == "*"
+
+    Organizations::Model.published_identifiers(project_identifier: project_id)
   end
 
   def self.sections
@@ -75,8 +77,11 @@ class Authorization::Catalog
     when "schema"
       true
     else
-      # Published model identifiers (future): must belong to a known project key.
-      resources.include?(resource)
+      published_model_resource?(project, resource)
     end
+  end
+
+  def self.published_model_resource?(project, resource)
+    Organizations::Model.published_identifiers(project_identifier: project == "*" ? nil : project).include?(resource)
   end
 end

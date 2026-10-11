@@ -9,7 +9,8 @@ module Permission
     "edit" => "update",
     "update" => "update",
     "destroy" => "delete",
-    "cancel" => "update"
+    "cancel" => "update",
+    "relation_choices" => "read"
   }.freeze
 
   class_methods do
@@ -20,12 +21,16 @@ module Permission
 
   private
   def enforce_permission(resource)
-    return if permission_user&.allow?(resource, ACTIONS.fetch(action_name))
+    return if permission_user&.allow?(resource, ACTIONS.fetch(action_name), **permission_context)
 
     respond_to do |format|
       format.html { render "forbidden", status: :forbidden }
       format.any { head :forbidden }
     end
+  end
+
+  def permission_context
+    {}
   end
 
   def permission_user

@@ -1,0 +1,210 @@
+require "test_helper"
+
+class Organizations::ModelTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  self.use_transactional_tests = false
+
+  teardown { destroy_tenant "modelorg" }
+
+  test "stores a chosen identifier on a draft" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "Customers")
+
+      assert_equal "customers", model.identifier
+      assert model.publication_draft?
+      assert_nil model.published_at
+    end
+  end
+
+  test "assigns identifier from the name and a token" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Anotação")
+
+      assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
+      assert model.publication_draft?
+    end
+  end
+
+  test "flags unpublished drafts and pending attributes" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      draft = project.models.create!(name: "Customer", identifier: "customers")
+      assert draft.unpublished_changes?
+
+      published = publish_model("invoices")
+      assert_not published.unpublished_changes?
+
+      published.model_attributes.create!(name: "Title", kind: "text")
+      assert published.reload.unpublished_changes?
+    end
+  end
+
+  test "rejects reserved and duplicate identifiers" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      project.models.create!(name: "Customer", identifier: "customers")
+      duplicate = project.models.build(name: "Other", identifier: "customers")
+      reserved = project.models.build(name: "Models", identifier: "models")
+      short = project.models.build(name: "X", identifier: "x")
+
+      assert_not duplicate.valid?
+      assert duplicate.errors.of_kind?(:identifier, :taken)
+      assert_not reserved.valid?
+      assert reserved.errors.of_kind?(:identifier, :reserved)
+      assert_not short.valid?
+      assert short.errors.of_kind?(:identifier, :invalid)
+    end
+  end
+
+  test "keeps identifier and owned flag after the first publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = publish_model("customers", owned: true)
+
+      model.identifier = "clients"
+      assert_not model.valid?
+      assert model.errors.of_kind?(:identifier, :immutable)
+
+      model.reload.owned = false
+      assert_not model.valid?
+      assert model.errors.of_kind?(:owned, :immutable)
+    end
+  end
+
+  test "removes a draft and keeps a published model" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      draft = project.models.create!(name: "Draft", identifier: "drafts")
+      published = publish_model("customers")
+
+      assert draft.remove
+      assert_not Organizations::Model.exists?(draft.id)
+      assert_not published.remove
+      assert published.errors.of_kind?(:base, :published)
+      assert Organizations::Model.exists?(published.id)
+    end
+  end
+
+  test "enqueues publication and refuses a second in-flight publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+
+      assert_enqueued_with(job: Organizations::PublishModelJob) do
+        assert model.publish_later
+      end
+      assert model.publication_publishing?
+      assert_not model.publish_later
+      assert model.errors.of_kind?(:base, :publishing)
+    end
+  end
+
+  test "refuses publish when the tenant is at the plan limit" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      Organizations::Model::PLAN_LIMIT.times do |index|
+        mark_published(project.models.create!(name: "Model #{index}", identifier: "m#{index}"))
+      end
+      overflow = project.models.create!(name: "Overflow", identifier: "overflow")
+
+      assert_not overflow.publish_later
+      assert overflow.errors.of_kind?(:base, :plan_limit)
+    end
+  end
+
+  test "plan limit ignores junction models" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      (Organizations::Model::PLAN_LIMIT - 1).times do |index|
+        mark_published(project.models.create!(name: "Model #{index}", identifier: "m#{index}"))
+      end
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+
+      assert doctors.publish_later
+      doctors.apply_publication!
+      assert_equal Organizations::Model::PLAN_LIMIT, Organizations::Model.counted_toward_plan_limit.count
+      assert project.models.find_by!(junction: true).publication_published?
+
+      overflow = project.models.create!(name: "Overflow", identifier: "overflow")
+      assert_not overflow.publish_later
+      assert overflow.errors.of_kind?(:base, :plan_limit)
+    end
+  end
+
+  test "keeps junction ownership in sync with the origin" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      junction = Organizations::Model.find(relation.junction_model_id)
+
+      doctors.update!(owned: true)
+      assert junction.reload.owned?
+      junction.owned = false
+      assert_not junction.valid?
+      assert junction.errors.of_kind?(:owned, :immutable)
+      assert_includes project.models.catalog, doctors
+      assert_not_includes project.models.catalog, junction
+    end
+  end
+
+  test "refuses to publish a draft junction on its own" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      junction = Organizations::Model.find(relation.junction_model_id)
+
+      assert_not junction.publish_later
+      assert junction.errors.of_kind?(:base, :origin)
+    end
+  end
+
+  private
+  def seed_tenant
+    creator = platform_users(:one)
+    Tenancy::Record.create_tenant("modelorg") do
+      Organizations::Seed.call(
+        email: creator.email,
+        first_name: creator.first_name,
+        last_name: creator.last_name,
+        password_digest: creator.password_digest,
+        project_name: "Model Org"
+      )
+    end
+  end
+
+  def project
+    Organizations::Project.order(:id).first
+  end
+
+  def mark_published(model)
+    model.update_columns(publication_status: "published", published_at: Time.current)
+    model
+  end
+
+  def publish_model(identifier, owned: false)
+    model = project.models.create!(name: identifier.capitalize, identifier:, owned:)
+    assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+end

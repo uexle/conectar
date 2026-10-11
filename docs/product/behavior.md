@@ -1,0 +1,275 @@
+# Produto — comportamento e contratos
+
+Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigidos. Arquitetura: [../architecture/overview.md](../architecture/overview.md), [hosts-and-modules.md](../architecture/hosts-and-modules.md). Roadmap: [roadmap.md](./roadmap.md).
+
+## Comportamento
+
+Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizations::User (produto; em especial o grupo `owners`). Locale das telas: `pt-BR` e `en`. Identifiers e rotas em inglês.
+
+### Portal (`app.com`)
+
+- Landing / home. Pricing e docs **depois**; v1 só a home + cadastro/login + dashboard.
+- Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
+- Login/logout e reset de senha **só deste host**.
+- Dashboard autenticado (`PortalController`): conta, plano livre (informativo), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin.
+- Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
+
+### Tenant (`{slug}.app.com`)
+
+- Login/logout e reset de senha **deste host**, contra Organizations::User.
+- Quem já tem tenant entra **direto** nesta URL.
+- Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` informa a senha. Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
+- Home do tenant (`/`): com projeto atual, redireciona para `/{identifier}`. Sem projeto acessível: Open Projects se tiver `projects`; senão copy de sem acesso. Não lista projetos. O item Home da sidebar (e o lockup) aponta para o projeto atual quando existe.
+- Home do projeto (`/{identifier}`): a home visível. Título com o nome do projeto; modelos publicados visíveis como destinos, na mesma lista que o catálogo Models se tiver `schema` (com a quantidade de rascunhos, quando houver). Vazio: uma linha com o lede; o catálogo Models continua na lista se `schema`.
+- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Account). Cookie host-only `recent_nav`, mesmo critério do `project_identifier`. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
+- Projetos: página própria (`/projects`), item da sidebar **abaixo de Home**.
+- Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
+- API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
+
+### Admin (`admin.app.com`)
+
+- Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
+- Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
+- Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
+
+### Projeto
+
+- Organizations::User com permissão `projects` cria: **nome**; o **`identifier`** é gerado (12 caracteres `[a-z0-9]`), único na organização, imutável. PK numérica como nos outros models. O projeto **pertence à organização**, não a um usuário — sem `created_by`.
+- O seed do tenant **sempre** cria um projeto (identifier aleatório, nome = nome de exibição da org). Sempre existe pelo menos um; não se apaga o último.
+- Não cria banco novo. Grava no SQLite do tenant.
+- Criador que ainda não é tenant owner recebe `manage` em `*` **daquele** projeto (escopo `all`). Quem já está em `owners` já tem acesso total.
+- Listar e criar em `/projects`. Ver o registro em `/projects/{id}` (PK). O **identifier** é a raiz do produto (`/{identifier}/…`), não a ficha do projeto. Arquivar/excluir (quem tiver permissão), nunca o último.
+- O ambiente trata **um** projeto por vez. Páginas transversais não levam identifier: `/`, `/projects`, `/users`, `/groups`, `/roles`, `/account`, login e senha. O resto (modelagem, registros, e o que a sidebar do produto apontar) vive em `/{project_identifier}/…`.
+- Quem pode ver/selecionar um projeto é o **Checker** (`permitted_project_identifiers`). O seletor e `Project.visible_to` só listam esses. Pedido a `/{identifier}/…` sem permissão naquele projeto → 403; modelo inexistente para quem tem acesso → 404.
+- Contexto atual (rótulo do seletor em página transversal): cookie host-only `project_identifier` (mesmo critério do `session_token`). Pedido a `/{identifier}/…` atualiza o cookie. Ausente ou inválido → o primeiro projeto permitido (id).
+- Seletor na sidebar (casca compartilhada, no v1 só o tenant preenche): entre lockup e busca, a mesma caixa da busca. daisyUI `select` nativo (como idioma/aparência). Rótulo = nome do projeto atual. A lista mostra os visíveis; escolher um navega para `/{identifier}` (contexto do produto) e grava o cookie. Portal e admin omitem o slot. Trilho colapsado: o mesmo select, estreito.
+
+### Modelagem
+
+Quem tem `schema` no projeto (tenant owners têm):
+
+- Cria modelo pelo **nome de exibição**. O **identifier** é gerado (slug do nome + sufixo aleatório, p.ex. `anotacao_ab12cd`). Teto do plano livre.
+- Identifier do modelo e de cada atributo: `[a-z][a-z0-9_]*`, 2–64 caracteres. O do modelo é automático e só se edita internamente; o do atributo é a normalização do nome (com `_2` em colisão). Único no projeto (modelo) ou no modelo (atributo). O identifier do modelo entra em `/{project}/{model}` e `/api/projects/{project}/{model}`; o do atributo é a coluna SQLite e a chave JSON. Identifiers reservados do modelo: `models`, `new`, `edit`, `publication`, `attributes`. Do atributo: `id`, `created_at`, `updated_at`, `owned_by_id` — esses campos já existem na tabela física na publicação e **não** se cadastram no catálogo.
+- Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação.
+- Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1**, **1:1** (N:1 + unique na FK) e **N:N**. Não há “1:N dono da chave” — o inverso aparece na leitura/UI.
+- Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N herdam a flag do modelo principal. Teto 30 conta modelos `published` + `publishing` **exceto** auxiliares N:N.
+- Um CTA no editor: **Save** com alterações de ficha ainda não persistidas; **Publish** quando o rascunho ou atributos/dono já gravados ainda não foram aplicados. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API de **registros** (CRUD é o checkpoint seguinte; a sidebar Models abre o catálogo, não a lista de registros). A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Recusa no publish, não no create.
+
+N:N gera um **modelo auxiliar** (flag `junction`) na mesma listagem, distinguido como auxiliar; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal (ex. horário numa Consulta). Unique no atributo N:N significa **par único** opcional no auxiliar (desligado por omissão, para permitir várias linhas do mesmo par). Sem N:N aninhado no auxiliar. A tabela do auxiliar materializa na publicação do modelo que define a relação; depois disso o auxiliar publica mudanças aditivas como um modelo normal.
+
+Regras v1: identifier do modelo imutável após a primeira publicação; identifier único por projeto; publicar só aceita mudanças **não destrutivas** (modelo novo, atributo opcional novo, relação N:1, 1:1 ou N:N nova). Proibido: remover atributo ou modelo, renomear identifier, mudar tipo, tornar obrigatório um campo que já tem nulos, unique em coluna com duplicatas.
+
+Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
+
+### CRUD web
+
+`/{project_identifier}/{model_identifier}` em `{slug}.app.com`
+
+- Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
+- Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
+- Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N: seleção múltipla em X/Y; atributos extra no CRUD do auxiliar.
+- Papéis escondem ações na UI; o servidor ainda autoriza o POST.
+- Hotwire. Decisão de widget (select vs busca) na fatia de UI, não aqui.
+
+### Acesso (dentro do tenant)
+
+Grupos e papéis são **transversais** aos projetos. O recorte por projeto está na **permissão**, não numa cópia de usuários por projeto.
+
+```
+Organizations::User ── memberships ── Group ── group_roles ── Role ── permissions
+                                          (projeto × recurso × ação × escopo)
+```
+
+- Grupo `owners` / papel `owner`: `manage` em `*` em **todo** o tenant, escopo `all`, inclui `api`.
+- Grupo `members`: papel mínimo — `groups` `read` com escopo `own` (ver os próprios grupos; sem papéis nem resto do produto). Tenants já provisionados recebem essa linha na migration tenant `EnsureMemberGroupsReadBaseline` (via `db:prepare`).
+- Owner (ou quem tem `users` / `groups` / `roles`) cria usuários, grupos e papéis. Permissões só allow.
+- Grupos e papéis têm **nome** (rótulo) e **identifier** opaco (`Tenancy::Identifier`, como em Project). Seeds usam identifiers fixos protegidos (`owners`/`members`, `owner`/`member`).
+- Recursos **transversais** (`users`, `groups`, `roles`, `projects`, `api`) só com `project: "*"` — não se amarram a um projeto. `api` é o gate JWT/Basic; o que a API pode fazer nos models segue as mesmas linhas de recurso da UI (`schema` / modelo / `*`).
+- Escopo `own` em `users`: usuários que já pertencem a grupos que o ator pode ler (não o tenant inteiro). Em `groups`: só grupos em que o usuário é membro. Em `roles`: só papéis ligados a esses grupos. `all`: qualquer registro. Quem edita membros/papéis de um grupo precisa cobrir (`covered_by?`) todos os papéis daquele grupo — impede auto-escalada entrando num grupo mais poderoso. Não se apaga o último owner nem a própria conta na tela de usuários. A ficha do grupo e a conta usam `Formable::RelationList` (lista com busca opcional; edição por checkbox ou só leitura com link).
+- Recursos de **produto** (`schema`, identifiers publicados) vivem por projeto (ou `project: "*"` para todos). A matriz na UI separa Geral vs um card por projeto.
+- UI e API usam o mesmo `Authorization::Checker` (catálogo do Access). Permissões transversais (`users` / `groups` / `roles` / `projects` / `api` em `project: "*"`) **não** contam como acesso a todo identifier de projeto no seletor/`/{identifier}`.
+
+Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
+
+### Transversal
+
+- Query de negócio de um tenant nunca lê o SQLite de outro.
+- Sem contexto de tenant, não há query tenantada.
+- Projetos no mesmo tenant isolam-se por identifier / prefixo de tabela / RBAC.
+- Toda ação em recurso de projeto é autorizada no servidor.
+- Logs sem senha, token JWT nem header `Authorization`.
+- Id numérico de registro não é único na plataforma. URLs levam host (slug) + identifier de projeto.
+- Cache, jobs e GlobalID carregam o tenant (gem). Teste deve falhar se um job vazar para outro tenant.
+
+## URLs
+
+### Portal — `app.com`
+
+| Caminho | Uso |
+| --- | --- |
+| `/` | landing / home |
+| `/pricing` | estático, **depois**; v1 pode 404 ou omitir |
+| `/signup` | cadastro Platform::User (sem slug) |
+| `/login` | sessão Platform::User |
+| `/password` | reset de senha do **portal** |
+| `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
+| `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
+| `/dashboard/plan` | plano livre, informativo |
+| `/dashboard/account` | nome, sobrenome, e-mail, senha, locale, aparência |
+
+Sem `/projects`, sem `/api`. Sem link para `admin`.
+
+### Admin — `admin.app.com`
+
+| Caminho | Uso |
+| --- | --- |
+| `/` | home do plano de controle (v1 placeholder) |
+| `/login` | sessão staff (mesmo `Platform::User`) |
+| `/account` | conta do staff |
+| `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
+| `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
+| `/users` | Platform::User (lista/criar/editar; senha em branco na edição mantém a atual) |
+| `/groups` | grupos do plano de controle (membros e papéis) |
+| `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
+
+### Tenant — `{slug}.app.com`
+
+| Caminho | Uso |
+| --- | --- |
+| `/login` | sessão Organizations::User |
+| `/password` | reset de senha do **tenant** |
+| `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
+| `/` | home do tenant (conteúdo depois) |
+| `/projects` | lista de projetos do tenant (criar, teto do plano) |
+| `/users` | Organizations::User (criar com senha; teto 15 no plano livre) |
+| `/groups` | grupos do tenant (RBAC) |
+| `/roles` | papéis e permissões do tenant (RBAC) |
+| `/{identifier}` | home do projeto atual (conteúdo depois) |
+| `/{identifier}/models` | modelagem |
+| `/{identifier}/{model}` | lista de registros |
+| `/{identifier}/{model}/new` | criar |
+| `/{identifier}/{model}/{id}` | ver |
+| `/{identifier}/{model}/{id}/edit` | editar |
+
+### API (só no host do tenant)
+
+| Caminho | Uso |
+| --- | --- |
+| `/api/tokens` | emitir JWT (e-mail/senha do Organizations::User) |
+| `/api/projects/{identifier}/{model}` | coleção |
+| `/api/projects/{identifier}/{model}/{id}` | item |
+
+A API **mantém** o segmento `projects`. Só a UI web usa `/{identifier}/…` sem esse prefixo.
+
+## Isolamento
+
+1. **Processo compartilhado** — uma app Rails, três hosts.
+2. **Organização (tenant)** — arquivo SQLite distinto + prefixo de blobs no storage.
+3. **Projeto** — partição lógica no mesmo arquivo (`identifier`, prefixo de tabela, RBAC).
+4. **Identidade** — Platform::User e Organizations::User em schemas e bancos diferentes.
+
+Query de negócio do tenant exige `current_tenant` (a gem deve falhar se faltar).
+
+```
+storage/
+  untenanted.sqlite3          # plano de controle
+  tenants/<org-tenant-id>/main.sqlite3
+  tenants/<org-tenant-id>/    # blobs Active Storage, isolados
+  cache, queue, cable (Solid)
+```
+
+Path exato: `database.yml` + GUIDE da gem + config do Active Storage. Volume de produção: [infra.md](../guides/infra.md).
+
+A gem `activerecord-tenanted` resolve o arquivo pelo slug do host. Apex e `admin` usam só o SQLite untenanted. Cada tenant é transparente para o outro: no processo, com `current_tenant` certo, as queries não vêem o vizinho.
+
+## API gerada
+
+Host: `{slug}` (nunca apex, nunca `admin`). Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são strings. Um controlador genérico resolve o catálogo, autoriza, valida e persiste. Sem arquivos Ruby por modelo do usuário. JSON. Sem XML, sem cookie, sem HATEOAS, sem webhooks. Modelo só aparece aqui **depois de publicado**.
+
+| Método | Caminho | Ação |
+| --- | --- | --- |
+| GET | `/` | listar |
+| POST | `/` | criar |
+| GET | `/{id}` | ler |
+| PATCH | `/{id}` | atualizar |
+| DELETE | `/{id}` | excluir |
+
+`{id}` do registro pode ser o id interno do item; o que não é numérico de banco na URL é o **projeto** (e o modelo).
+
+### Autenticação (por tenant)
+
+Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Platform::User e cookie HTML não valem. Quem chama precisa da permissão `api`. Padrão ao criar o tenant: **os dois esquemas ligados**. Esquema desligado → 401 mesmo com senha correta. Flags no tenant (`Access`), não no projeto.
+
+| Esquema | Header / fluxo |
+| --- | --- |
+| JWT | `POST /api/tokens` com e-mail e senha → `Authorization: Bearer <jwt>` |
+| HTTP Basic | `Authorization: Basic` + `base64(email:password)` em cada request |
+
+API keys (token opaco no banco, tela de gestão): **gancho**. Quando existirem, entram como terceiro esquema no mesmo interruptor do tenant.
+
+`Accept: application/json`. `Content-Type: application/json` em escrita.
+
+JWT: claims `sub` (id do Organizations::User), `tenant` (slug), `exp`. Não amarrar o token a um único projeto: o path escolhe o projeto; o RBAC decide. Assinatura com `secret_key_base`. Sem refresh token e sem denylist no v1; TTL **1 hora**. Trocar a senha invalida Basic na hora; JWT vale até expirar. Se JWT estiver desligado no tenant, `POST /api/tokens` responde 401.
+
+Basic: só faz sentido em HTTPS (produção com `force_ssl`). Cada request revalida o digest. Rate limit no endpoint de tokens **e** em Basic. 401 em JSON, não o diálogo nativo do browser como contrato. `WWW-Authenticate` pode anunciar os esquemas ligados naquele tenant.
+
+Sem OAuth na API no v1.
+
+### Corpo
+
+- Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request).
+- Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
+- Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite).
+- Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
+
+| Código | Quando |
+| --- | --- |
+| 200 | leitura/lista/patch |
+| 201 | criação |
+| 204 | delete |
+| 401 | sem credencial, inválida, JWT expirado, ou esquema desligado no tenant |
+| 403 | autenticado sem permissão (inclui falta de `api`) |
+| 404 | modelo ou registro inexistente neste projeto (ou fora do escopo `own`) |
+| 409 | conflito |
+| 422 | validação de schema |
+| 429 | rate limit (quando existir) |
+
+OpenAPI só se for gerado barato do catálogo. Não é prioridade.
+
+**Não haverá webhooks.** Sem tabela de endpoints, sem worker de entrega HTTP, sem assinatura de payload para terceiros. Jobs internos (provisionar SQLite, publicar schema, Active Storage) não são webhook. Quem precisa de push faz polling.
+
+## Schema, arquivos e evolução
+
+Projeto e modelo na URL usam `identifier` (string), único no escopo certo. O id numérico do banco não aparece na URL pública.
+
+Tipos v1 persistidos em coluna SQLite: texto, inteiro, decimal, booleano, data, data/hora, enumeração.
+
+**Arquivo** não é `BLOB` SQLite. Active Storage guarda os bytes (disco em `storage/`, isolado por tenant); a tabela guarda a associação. Regras (obrigatório, MIME) no catálogo. Não usar serviço global único sem prefixo de tenant. `POST /rails/active_storage/direct_uploads` exige host tenant + sessão `Organizations`; `allow?` no attach. Purge diário de unattached (`config/recurring.yml`).
+
+- **UI:** `file_field`, o controller faz `attach`.
+- **API:** JSON com `filename`, `content_type` e `data` em base64. O servidor decodifica, valida tamanho/tipo e anexa.
+- **Saída UI:** link ou preview. **Saída API:** metadados + URL (expirada ou autenticada).
+
+Teto: 5 MB; PNG, JPEG, WebP, PDF. Gateway de objeto (S3) pode substituir o disco depois sem mudar o tipo de atributo.
+
+Relações v1: N:1 e 1:1 (FK no modelo em que a relação foi configurada; 1:1 = unique). 1:N inverso na leitura/UI. N:N: modelo auxiliar (tabela de junção), sem FK em X/Y, atributos extra no auxiliar, unique de par opcional. Sem exigir migração destrutiva dos N:1 existentes.
+
+Evolução v1: só operações não destrutivas (modelo novo, atributo **opcional** novo, relação N:1, 1:1 ou N:N nova). Publicar o resto deve ser rejeitado. Dois projetos no mesmo tenant não compartilham o mesmo nome físico de tabela.
+
+Registro de modelo com dono: coluna/associação de plataforma para o Organizations::User dono, não um atributo editável do catálogo.
+
+## Jobs
+
+Solid Queue (e Solid Cache / Cable) no SQLite da app. Em produção inicial, `SOLID_QUEUE_IN_PUMA=true`. Redis/Sidekiq só se aparecer requisito que o Solid não cubra — aí é decisão nova em [../architecture/overview.md](../architecture/overview.md).
+
+Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Não para o request de login. Job de provisionamento corre o lock e a finalização (`processing` → `success` / `canceled` / `error`); o model só responde status e updates simples. **Não** logar `password_digest`. Se a org estiver `canceling`, o job grava `canceled` e para. Falha marca `error`. Nova tentativa 1 hora depois de `error` ou `canceled`. A tela do dashboard lê o status no request; o relógio de retry recarrega a página ao zerar.
+
+## Testes
+
+Como escrever e organizar: [../reference/testing.md](../reference/testing.md). CI: `bin/rails test` e `bin/rails test:system`.
+
+Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
+
+System test só nos fluxos da banca (cadastrar → dashboard → criar ambiente → projeto → publicar modelo → CRUD de registro), não em cada flash. A API genérica tem testes de integração por verbo HTTP e código de status.
+

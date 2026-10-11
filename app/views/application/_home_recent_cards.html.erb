@@ -1,0 +1,13 @@
+<%# locals: items — hashes with :label, :path, :icon %>
+<% if items.any? %>
+  <nav class="grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-3" aria-label="<%= t("tenant_homes.show.recents") %>">
+    <% items.each do |item| %>
+      <%= link_to item[:path], class: "card card-border min-w-0 bg-base-200 border-base-content/20 text-base-content hover:bg-base-content/5" do %>
+        <div class="card-body items-center justify-center gap-3 text-center">
+          <%= icon item[:icon], variant: :duotone, class: "size-10 shrink-0" %>
+          <span class="w-full truncate text-base"><%= item[:label] %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </nav>
+<% end %>

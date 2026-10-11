@@ -1,0 +1,21 @@
+<%# locals: list %>
+<section class="card card-border bg-base-200 border-base-content/20"
+         data-controller="frame-search"
+         data-frame-search-url-value="<%= list[:url] %>">
+  <div class="card-body gap-4">
+    <h2 class="text-xl font-normal"><%= list[:title] %></h2>
+    <label class="input w-full bg-base-100">
+      <%= icon "magnifying-glass", class: "size-3.5 shrink-0 text-base-content/70" %>
+      <input type="search"
+             placeholder="<%= t("listings.search") %>"
+             autocomplete="off"
+             aria-label="<%= t("listings.search") %>"
+             class="min-w-0 grow placeholder:text-base-content/50"
+             data-frame-search-target="query"
+             data-action="input->frame-search#search">
+    </label>
+    <div data-frame-search-target="frame">
+      <%= render "tenant_records/choice_results", choices: list[:items], mode: "linked", target: list[:target] %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>conectar — manual da marca</title>
+  <link rel="icon" href="../../public/brand/logo-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="../../public/brand/logo-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, html[data-theme="light"] {
+      --base-100: #f4f3ef; --base-200: #e9e8e3; --base-300: #d3d3ce; --base-content: #202120;
+      --brand: #5344f0; --brand-content: #f4f3ef;
+      --primary: #5344f0; --primary-content: #f4f3ef;
+      --secondary: #5344f0; --secondary-content: #f4f3ef;
+      --neutral: #333533; --neutral-content: #f4f3ef;
+      --accent: #5344f0; --accent-content: #f4f3ef;
+      --link: #5344f0;
+      --error: #c53d34; --success: #1c7342; --info: #5a5b5a;
+      --error-soft: #efbcb7; --success-soft: #a8d9b7; --info-soft: #e9e8e3; --accent-soft: #c0bbef;
+      --muted: #5a5b5a;
+    }
+    html[data-theme="dark"] {
+      --base-100: #0e0f0e; --base-200: #161716; --base-300: #1e1f1e; --base-content: #f4f3ef;
+      --brand: #e1a947; --brand-content: #202120;
+      --primary: #e1a947; --primary-content: #202120;
+      --secondary: #e1a947; --secondary-content: #202120;
+      --neutral: #161716; --neutral-content: #f4f3ef;
+      --accent: #e1a947; --accent-content: #202120;
+      --link: #e1a947;
+      --error: #e86b64; --success: #4cba72; --info: #abaca7;
+      --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
+      --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
+      --info-soft: color-mix(in srgb, #abaca7 18%, #0e0f0e);
+      --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
+      --muted: #d3d3ce;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --base-100: #0e0f0e; --base-200: #161716; --base-300: #1e1f1e; --base-content: #f4f3ef;
+        --brand: #e1a947; --brand-content: #202120;
+        --primary: #e1a947; --primary-content: #202120;
+        --secondary: #e1a947; --secondary-content: #202120;
+        --neutral: #161716; --neutral-content: #f4f3ef;
+        --accent: #e1a947; --accent-content: #202120;
+        --link: #e1a947;
+        --error: #e86b64; --success: #4cba72; --info: #abaca7;
+        --error-soft: color-mix(in srgb, #e86b64 18%, #0e0f0e);
+        --success-soft: color-mix(in srgb, #4cba72 18%, #0e0f0e);
+        --info-soft: color-mix(in srgb, #abaca7 18%, #0e0f0e);
+        --accent-soft: color-mix(in srgb, #e1a947 22%, #0e0f0e);
+        --muted: #d3d3ce;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--base-100); color: var(--base-content); font: 16px/1.5 Outfit, sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+
+    .page { max-width: 1040px; margin: 0 auto; padding: 56px 32px 120px; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 8px; }
+    .kicker { margin: 0 0 16px; font-size: 13px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .lede { margin: 0; color: var(--muted); max-width: 62ch; }
+    section { padding-top: 72px; }
+    h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .section-lede { margin: 0 0 32px; color: var(--muted); max-width: 62ch; }
+    .block { margin-top: 40px; }
+    .block:first-child { margin-top: 0; }
+    .label { font-size: 12px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+    .cap { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bar button {
+      font: 500 13px Outfit, sans-serif; padding: 8px 14px; border-radius: 4px;
+      border: 1px solid var(--base-300); background: var(--base-200); color: var(--base-content);
+    }
+    .bar button[aria-pressed="true"] { background: var(--neutral); color: var(--neutral-content); border-color: transparent; }
+
+    .grid { display: grid; gap: 24px; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 800px) {
+      .page { padding: 40px 20px 96px; }
+      .hero { flex-direction: column; }
+      .g2, .g3 { grid-template-columns: 1fr; }
+      .stage { grid-template-columns: 1fr; }
+      .side { width: auto; }
+    }
+
+    .lockup { display: flex; align-items: center; gap: 12px; }
+    .side .lockup { gap: 8px; }
+    .logo-full { height: 48px; width: auto; display: block; }
+    .logo-full-lg { height: 64px; }
+    .logo-chrome { height: 28px; }
+    .logo-mark { width: 64px; height: 64px; display: block; }
+    img.logo-on-light { display: block; }
+    img.logo-on-dark { display: none; }
+    img.logo-on-dark-bg-light { display: block; }
+    img.logo-on-dark-bg-dark { display: none; }
+    .way { border-radius: 4px; padding: 28px 32px; display: flex; align-items: center; }
+    .way-paper { background: #f4f3ef; box-shadow: inset 0 0 0 1px #d3d3ce; }
+    .way-ink { background: #202120; }
+    .way img { max-width: 100%; height: auto; }
+    .marks { display: flex; flex-wrap: wrap; gap: 24px; }
+    .marks figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+    .swatch-card { min-width: 0; }
+    .swatch-card .fill { height: 88px; border-radius: 4px; }
+    .swatch-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 500; }
+    .swatch-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .swatch-card code { font-size: 12px; }
+
+    html[data-theme="dark"] img.logo-on-light { display: none; }
+    html[data-theme="dark"] img.logo-on-dark { display: block; }
+    html[data-theme="dark"] img.logo-on-dark-bg-light { display: none; }
+    html[data-theme="dark"] img.logo-on-dark-bg-dark { display: block; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) img.logo-on-light { display: none; }
+      :root:not([data-theme="light"]) img.logo-on-dark { display: block; }
+      :root:not([data-theme="light"]) img.logo-on-dark-bg-light { display: none; }
+      :root:not([data-theme="light"]) img.logo-on-dark-bg-dark { display: block; }
+    }
+
+    .type-row { display: grid; gap: 16px; }
+    .type-row p { margin: 0; }
+    .type-ui { font-size: 22px; letter-spacing: -0.02em; }
+    .type-meta { font-size: 13px; color: var(--muted); }
+
+    .dont { margin: 0; padding-left: 1.2em; color: var(--muted); }
+    .dont li { margin: 8px 0; }
+
+    .frame { border: 1px solid var(--base-300); border-radius: 4px; overflow: hidden; background: var(--base-100); }
+    .casca-intro { max-width: 1040px; margin: 0 auto; padding: 72px 32px 0; }
+    #casca { padding-top: 0; }
+    .casca-full { margin-top: 24px; }
+    .casca-full > .label { max-width: 1040px; margin: 0 auto 12px; padding: 0 32px; }
+    .frame-screen {
+      border-radius: 0; border-left: 0; border-right: 0;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .frame-screen .portal-body { flex: 1; }
+    .frame-screen .stage { min-height: 100vh; flex: 1; }
+    .frame-screen .main-fluid { min-height: 100%; }
+    .portal-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 14px 20px; border-bottom: 1px solid var(--base-300); background: var(--base-100);
+    }
+    .portal-top nav { display: flex; align-items: center; gap: 8px; }
+    .portal-body { padding: 32px 20px; background: var(--base-200); }
+    .portal-body .card { max-width: 720px; margin: 0 auto; background: var(--base-100); border-radius: 4px; padding: 24px; }
+
+    .stage { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 420px; }
+    .side { background: var(--neutral); color: var(--neutral-content); padding: 20px 16px; font-size: 13px; width: 200px; }
+    .side a.item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 4px;
+      color: inherit; font-weight: 400; opacity: 0.75; text-decoration: none;
+    }
+    .side a.item.on { opacity: 1; background: color-mix(in srgb, var(--neutral-content) 12%, transparent); }
+    .main-fluid { background: var(--base-200); min-width: 0; display: flex; flex-direction: column; }
+    .top {
+      background: var(--base-200); padding: 12px 20px; font-size: 13px; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--base-300);
+    }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; background: var(--base-100); min-height: 280px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .scroll { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { text-align: left; padding: 10px 12px; white-space: nowrap; }
+    .table th { font-weight: 400; color: var(--muted); }
+    .zebra tbody tr:nth-child(even) { background: color-mix(in srgb, var(--base-content) 4.5%, var(--base-100)); }
+    .actions { display: flex; gap: 4px; }
+    .actions button {
+      width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; color: inherit;
+      display: grid; place-items: center;
+    }
+    .empty { display: flex; align-items: center; gap: 10px; padding: 20px 0 0; color: var(--muted); font-size: 13px; }
+    .empty .ico { color: var(--accent); }
+
+    .ico { width: 20px; height: 20px; flex: none; display: block; color: inherit; }
+    .btn .ico, .top .ico { width: 18px; height: 18px; }
+    .actions .ico { width: 16px; height: 16px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border: 0; border-radius: 4px; font: 500 14px Outfit, sans-serif;
+    }
+    .btn-n { background: var(--base-content); color: var(--base-100); }
+    .btn-outline { background: transparent; color: var(--base-content); box-shadow: inset 0 0 0 1px var(--base-content); }
+    .btn-p { background: var(--primary); color: var(--primary-content); }
+    .btn-ghost { background: transparent; color: var(--base-content); }
+    .btn-icon {
+      width: 36px; height: 36px; padding: 0;
+      background: var(--base-100); color: var(--base-content);
+      box-shadow: inset 0 0 0 1px var(--base-300);
+    }
+    .btn:hover:not(:disabled),
+    .bar button:hover,
+    .actions button:hover,
+    .side a.item:hover,
+    a.link:hover {
+      filter: brightness(0.9);
+    }
+    .zebra tbody tr:hover {
+      background: color-mix(in srgb, #000 10%, var(--base-100));
+    }
+
+    a.link {
+      color: var(--link); font-weight: 500; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.2em;
+    }
+    a.link .ico-ext { width: 0.8em; height: 0.8em; flex: none; }
+
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+    .chip-a { background: var(--accent); color: var(--accent-content); }
+    .chip-g { background: var(--base-300); color: var(--base-content); }
+    .chip-soft { background: var(--accent-soft); color: var(--link); }
+    .chip-m-acc { background: var(--accent-soft); color: var(--link); }
+    .chip-m { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 999px; background: var(--base-300); }
+    .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .live i { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); display: inline-block; }
+
+    .panel { background: var(--base-200); border: 1px solid var(--base-300); border-radius: 4px; padding: 28px; }
+    .fields { display: grid; gap: 20px; max-width: 480px; }
+    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 400; margin-bottom: 6px; }
+    .field .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .field .err { margin: 6px 0 0; font-size: 12px; color: var(--error); }
+    .control {
+      width: 100%; padding: 10px 12px; border-radius: 4px;
+      border: 1px solid var(--base-300); background: var(--base-100);
+    }
+    textarea.control { min-height: 96px; resize: vertical; }
+    .control[aria-invalid="true"] { border-color: var(--error); }
+    .row-inline { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; position: relative; }
+    .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .switch .track {
+      width: 40px; height: 22px; border-radius: 99px; background: var(--base-300);
+      position: relative; flex: none; transition: background 0.15s;
+    }
+    .switch .track::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 99px; background: #fff; transition: left 0.15s;
+    }
+    .switch input:checked + .track { background: var(--accent); }
+    .switch input:checked + .track::after { left: 21px; }
+    .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--base-300); }
+    .tabs button {
+      padding: 8px 0; border: 0; background: none; color: var(--muted); font: 400 13px Outfit, sans-serif;
+      box-shadow: inset 0 -2px 0 transparent;
+    }
+    .tabs button[aria-selected="true"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+
+    .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 4px; font-size: 13px; }
+    .banner .ico { margin-top: 1px; flex: none; }
+    .banner-info { background: var(--info-soft); border: 1px solid color-mix(in srgb, var(--info) 55%, var(--base-300)); }
+    .banner-info .ico { color: var(--info); }
+    .banner-err { background: var(--error-soft); border: 1px solid color-mix(in srgb, var(--error) 55%, var(--base-300)); }
+    .banner-err .ico { color: var(--error); }
+    .banner-ok { background: var(--success-soft); border: 1px solid color-mix(in srgb, var(--success) 55%, var(--base-300)); }
+    .banner-ok .ico { color: var(--success); }
+
+    .meter { height: 8px; border-radius: 999px; background: var(--base-300); overflow: hidden; }
+    .meter span { display: block; height: 100%; width: 62%; background: var(--accent); border-radius: 999px; }
+
+    .hi-strip { display: flex; flex-wrap: wrap; gap: 20px 16px; }
+    .hi-strip span { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); width: 64px; text-align: center; }
+    .hi-strip .ico { width: 24px; height: 24px; color: var(--base-content); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="hi-dash" viewBox="0 0 256 256">
+    <rect x="48" y="48" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="144" y="48" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="48" y="144" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="144" y="144" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-api" viewBox="0 0 256 256">
+    <path d="M80,40c-64,0,0,88-64,88,64,0,0,88,64,88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M176,40c64,0,0,88,64,88-64,0,0,88-64,88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-code" viewBox="0 0 256 256">
+    <polyline points="64 88 16 128 64 168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="192 88 240 128 192 168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="160" y1="40" x2="96" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-key" viewBox="0 0 256 256">
+    <path d="M93.17,122.83A71.68,71.68,0,0,1,88,95.91c0-38.58,31.08-70.64,69.64-71.87A72,72,0,0,1,232,98.36C230.73,136.92,198.67,168,160.09,168a71.68,71.68,0,0,1-26.92-5.17h0L120,176H96v24H72v24H40a8,8,0,0,1-8-8V187.31a8,8,0,0,1,2.34-5.65l58.83-58.83Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="180" cy="76" r="12"/>
+  </symbol>
+  <symbol id="hi-users" viewBox="0 0 256 256">
+    <circle cx="84" cy="108" r="52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M10.23,200a88,88,0,0,1,147.54,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M172,160a87.93,87.93,0,0,1,73.77,40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M152.69,59.7A52,52,0,1,1,172,160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-search" viewBox="0 0 256 256">
+    <circle cx="112" cy="112" r="80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="168.57" y1="168.57" x2="224" y2="224" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-filter" viewBox="0 0 256 256">
+    <path d="M34.1,61.38A8,8,0,0,1,40,48H216a8,8,0,0,1,5.92,13.38L152,136v58.65a8,8,0,0,1-3.56,6.66l-32,21.33A8,8,0,0,1,104,216V136Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-add" viewBox="0 0 256 256">
+    <line x1="40" y1="128" x2="216" y2="128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="128" y1="40" x2="128" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-copy" viewBox="0 0 256 256">
+    <polyline points="168 168 216 168 216 40 88 40 88 88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="40" y="88" width="128" height="128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-play" viewBox="0 0 256 256">
+    <path d="M72,39.88V216.12a8,8,0,0,0,12.15,6.69l144.08-88.12a7.82,7.82,0,0,0,0-13.38L84.15,33.19A8,8,0,0,0,72,39.88Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-zap" viewBox="0 0 256 256">
+    <polygon points="160 16 144 96 208 120 96 240 112 160 48 136 160 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-folder" viewBox="0 0 256 256">
+    <path d="M216.89,208H39.38A7.4,7.4,0,0,1,32,200.62V80H216a8,8,0,0,1,8,8V200.89A7.11,7.11,0,0,1,216.89,208Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,80V56a8,8,0,0,1,8-8H92.69a8,8,0,0,1,5.65,2.34L128,80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-db" viewBox="0 0 256 256">
+    <ellipse cx="128" cy="80" rx="88" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M40,80v48c0,26.51,39.4,48,88,48s88-21.49,88-48V80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M40,128v48c0,26.51,39.4,48,88,48s88-21.49,88-48V128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-tick" viewBox="0 0 256 256">
+    <polyline points="40 144 96 200 224 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-alert" viewBox="0 0 256 256">
+    <path d="M142.41,40.22l87.46,151.87C236,202.79,228.08,216,215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22C119.89,29.26,136.11,29.26,142.41,40.22Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="128" y1="144" x2="128" y2="104" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="128" cy="180" r="12"/>
+  </symbol>
+  <symbol id="hi-chart" viewBox="0 0 256 256">
+    <line x1="48" y1="216" x2="48" y2="40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="48 56 176 56 176 104" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="48 104 224 104 224 152 48 152" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="144 152 144 200 48 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-hook" viewBox="0 0 256 256">
+    <circle cx="192" cy="168" r="16"/><circle cx="128" cy="64" r="16"/><circle cx="64" cy="168" r="16"/><path d="M32,144a40,40,0,1,0,72,24h88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M164.66,48A40,40,0,1,0,107,98.07L64,168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M192,208a40,40,0,1,0-21-74.07L128,64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-bell" viewBox="0 0 256 256">
+    <path d="M96,192a32,32,0,0,0,64,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+  <symbol id="hi-arrow" viewBox="0 0 256 256">
+    <line x1="64" y1="192" x2="192" y2="64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="88 64 192 64 192 168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  </symbol>
+</svg>
+
+<div class="page">
+  <header class="hero">
+    <div>
+      <p class="kicker">Manual da marca</p>
+      <div class="lockup">
+        <img class="logo-full logo-full-lg logo-on-light" src="../../public/brand/full-logo-light.svg" alt="conectar">
+        <img class="logo-full logo-full-lg logo-on-dark" src="../../public/brand/full-logo-dark.svg" alt="conectar">
+      </div>
+    </div>
+    <div class="bar" role="group" aria-label="Tema">
+      <button type="button" data-theme-set="system" aria-pressed="true">Sistema</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">Claro</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Escuro</button>
+    </div>
+  </header>
+  <p class="lede" style="margin-top:24px">Três cubos isométricos, sem fundo. Wordmark conectar em Cal Sans, só na logo. Interface em Outfit. Tema claro e escuro segue o sistema; a conta pode forçar um dos dois.</p>
+
+  <section id="identidade">
+    <h2>Identidade</h2>
+    <p class="section-lede">Seis SVG, sem colorway extra. Lockup = símbolo + nome. Marca reduzida = só o símbolo, sempre sem fundo.</p>
+
+    <div class="block">
+      <p class="label">Lockup</p>
+      <div class="grid g2">
+        <div>
+          <div class="way way-paper">
+            <img class="logo-full" src="../../public/brand/full-logo-light.svg" alt="conectar em superfície clara">
+          </div>
+          <p class="cap">Claro — <code>full-logo-light.svg</code></p>
+        </div>
+        <div>
+          <div class="way way-ink">
+            <img class="logo-full" src="../../public/brand/full-logo-dark.svg" alt="conectar em superfície escura">
+          </div>
+          <p class="cap">Tema escuro — <code>full-logo-dark.svg</code></p>
+        </div>
+        <div>
+          <div class="way way-ink">
+            <img class="logo-full" src="../../public/brand/full-logo-dark-monotone.svg" alt="conectar monocromática em superfície escura">
+          </div>
+          <p class="cap">Tema claro, fundo escuro (sidebar) — <code>full-logo-dark-monotone.svg</code></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="label">Marca reduzida</p>
+      <div class="marks">
+        <figure>
+          <div class="way way-paper" style="padding:16px">
+            <img class="logo-mark" src="../../public/brand/logo-light.svg" alt="símbolo conectar claro">
+          </div>
+          <figcaption>Claro — <code>logo-light.svg</code></figcaption>
+        </figure>
+        <figure>
+          <div class="way way-ink" style="padding:16px">
+            <img class="logo-mark" src="../../public/brand/logo-dark.svg" alt="símbolo conectar escuro">
+          </div>
+          <figcaption>Escuro — <code>logo-dark.svg</code></figcaption>
+        </figure>
+        <figure>
+          <div class="way way-ink" style="padding:16px">
+            <img class="logo-mark" src="../../public/brand/logo-dark-monotone.svg" alt="símbolo conectar monocromático em superfície escura">
+          </div>
+          <figcaption>Tema claro, fundo escuro (sidebar) — <code>logo-dark-monotone.svg</code></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="block">
+      <p class="label">Não usar</p>
+      <ul class="dont">
+        <li>Maiúscula ou espaço no nome (Conectar, Co Nectar, CoNectar)</li>
+        <li>Cal Sans na interface — só na logo</li>
+        <li>Fundo atrás da marca reduzida</li>
+        <li>Girar ou espelhar o símbolo</li>
+        <li>Outra colorway além destes SVG</li>
+        <li>Mustard no tema claro ou Accent no tema escuro</li>
+        <li>Os dois cromáticos na mesma tela</li>
+        <li><code>full-logo-dark</code> / <code>logo-dark</code> (Mustard) em fundo escuro no tema claro — usar o monotone</li>
+        <li>Outro set de ícones além do Phosphor</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cor">
+    <h2>Cor</h2>
+    <p class="section-lede">Neutros no volume. Um cromático por tema — Accent no claro, Mustard no escuro — em botões, foco e estado (~10%). Hover: escurecimento padrão (<code>brightness(0.9)</code>).</p>
+    <div class="grid g3">
+      <article class="swatch-card">
+        <div class="fill" style="background:#333533"></div>
+        <h3>Graphite</h3>
+        <p><code>#333533</code> · sidebar no claro, chrome</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#e1a947"></div>
+        <h3>Mustard</h3>
+        <p><code>#e1a947</code> · tema escuro (botões, foco, estado)</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#5344f0"></div>
+        <h3>Accent</h3>
+        <p><code>#5344f0</code> · tema claro (botões, foco, estado)</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#202120"></div>
+        <h3>Ink</h3>
+        <p><code>#202120</code> · texto no claro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#f4f3ef;box-shadow:inset 0 0 0 1px #d3d3ce"></div>
+        <h3>Paper</h3>
+        <p><code>#f4f3ef</code> · fundo no claro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#0e0f0e;box-shadow:inset 0 0 0 1px #1e1f1e"></div>
+        <h3>Night</h3>
+        <p><code>#0e0f0e</code> · fundo no escuro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#161716;box-shadow:inset 0 0 0 1px #1e1f1e"></div>
+        <h3>Night-2</h3>
+        <p><code>#161716</code> · blocos e sidebar no escuro</p>
+      </article>
+      <article class="swatch-card">
+        <div class="fill" style="background:#1e1f1e"></div>
+        <h3>Night-3</h3>
+        <p><code>#1e1f1e</code> · campos e linha no escuro</p>
+      </article>
+    </div>
+    <div class="block">
+      <div class="grid g3">
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--error);height:48px"></div>
+          <h3>Error</h3>
+          <p><code>#c53d34</code> claro · <code>#e86b64</code> escuro</p>
+        </article>
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--success);height:48px"></div>
+          <h3>Success</h3>
+          <p><code>#1c7342</code> claro · <code>#4cba72</code> escuro</p>
+        </article>
+        <article class="swatch-card">
+          <div class="fill" style="background:var(--info);height:48px"></div>
+          <h3>Info</h3>
+          <p><code>#5a5b5a</code> claro · <code>#abaca7</code> escuro</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tipo">
+    <h2>Tipo</h2>
+    <p class="section-lede">Outfit na interface. 16 px e peso 400 no corpo, na navegação e nos botões. 500 e 700 só quando o layout indicar. Cal Sans só na logo.</p>
+    <div class="type-row">
+      <p class="type-ui" style="font-weight:400">Outfit Regular — Endpoints, keys, schema</p>
+      <p class="type-meta">400 · 16 px · corpo, campos, navegação e botões</p>
+      <p class="type-ui" style="font-weight:500">Outfit Medium — Organizations</p>
+      <p class="type-meta">500 · só quando o layout indicar ênfase</p>
+      <p class="type-ui" style="font-weight:700">Outfit Bold — Publish</p>
+      <p class="type-meta">700 · só quando o layout indicar destaque</p>
+      <img class="logo-full logo-on-light" src="../../public/brand/full-logo-light.svg" alt="conectar" style="margin-top:8px">
+      <img class="logo-full logo-on-dark" src="../../public/brand/full-logo-dark.svg" alt="conectar" style="margin-top:8px">
+      <p class="type-meta">Cal Sans · só na logo</p>
+    </div>
+  </section>
+</div>
+
+<section id="casca">
+  <div class="casca-intro">
+    <h2>Casca</h2>
+    <p class="section-lede">Portal público: barra no topo, miolo <code>max-w-7xl</code>. Casca autenticada (portal, admin, tenant): sidebar flutuante no desktop, trilho no médio, navbar só no menor tamanho (lockup ao centro; menu em largura total). Breadcrumbs fixos na largura da casca; tela padrão <code>max-w-[90rem]</code> centrada; telas de gerenciamento <code>max-w-4xl</code>. No claro, lockup da sidebar = <code>full-logo-dark-monotone</code>.</p>
+  </div>
+
+    <div class="casca-full">
+      <p class="label">Portal</p>
+      <div class="frame frame-screen">
+        <header class="portal-top">
+          <div class="lockup">
+            <img class="logo-full logo-chrome logo-on-light" src="../../public/brand/full-logo-light.svg" alt="conectar">
+            <img class="logo-full logo-chrome logo-on-dark" src="../../public/brand/full-logo-dark.svg" alt="conectar">
+          </div>
+          <nav>
+            <button class="btn btn-ghost" type="button">Organizations</button>
+            <button class="btn btn-ghost" type="button">Sign out</button>
+          </nav>
+        </header>
+        <div class="portal-body">
+          <div class="card">
+            <p class="label" style="margin-bottom:8px">Organizations</p>
+            <p class="lede">acme · owner</p>
+            <div class="btn-row" style="margin-top:20px">
+              <button class="btn btn-n" type="button"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-add"/></svg> New organization</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="casca-full">
+      <p class="label">Tenant</p>
+      <div class="frame frame-screen">
+        <div class="stage">
+          <nav class="side" aria-label="Projeto">
+            <div class="lockup" style="margin:0 0 16px">
+              <img class="logo-full logo-chrome logo-on-dark-bg-light" src="../../public/brand/full-logo-dark-monotone.svg" alt="conectar">
+              <img class="logo-full logo-chrome logo-on-dark-bg-dark" src="../../public/brand/full-logo-dark.svg" alt="conectar">
+            </div>
+            <a class="item on" href="#casca"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-folder"/></svg> Endpoints</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-key"/></svg> Keys</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-db"/></svg> Schema</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-hook"/></svg> Webhooks</a>
+            <a class="item" href="#casca"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-users"/></svg> Users</a>
+          </nav>
+          <div class="main-fluid">
+            <div class="top">
+              <span>Endpoints</span>
+              <div class="top-actions">
+                <button class="btn btn-icon" type="button" aria-label="Notifications"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-bell"/></svg></button>
+                <button class="btn btn-n" type="button"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-add"/></svg> New</button>
+              </div>
+            </div>
+            <div class="inner">
+              <div class="meta">
+                <span>Invoices · v1</span>
+                <a class="link" href="#casca">API docs<svg class="ico-ext" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
+              </div>
+              <div class="scroll">
+                <table class="table zebra">
+                  <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Status</th><th>24h</th><th></th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="chip-m chip-m-acc">GET</span></td>
+                      <td>/invoices</td>
+                      <td>JWT</td>
+                      <td><span class="chip chip-a">live</span></td>
+                      <td>12.4k</td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" aria-label="Copy"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-copy"/></svg></button>
+                          <button type="button" aria-label="Play"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-play"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="chip-m">POST</span></td>
+                      <td>/invoices</td>
+                      <td>JWT</td>
+                      <td><span class="chip chip-a">live</span></td>
+                      <td>3.1k</td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" aria-label="Copy"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-copy"/></svg></button>
+                          <button type="button" aria-label="Play"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-play"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><span class="chip-m chip-m-acc">GET</span></td>
+                      <td>/customers/:id</td>
+                      <td>Basic</td>
+                      <td><span class="chip chip-g">draft</span></td>
+                      <td>—</td>
+                      <td>
+                        <div class="actions">
+                          <button type="button" aria-label="Copy"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-copy"/></svg></button>
+                          <button type="button" aria-label="Play"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-play"/></svg></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="empty"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-zap"/></svg> No requests in the last 24 hours.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</section>
+
+<div class="page">
+  <section id="componentes">
+    <h2>Componentes</h2>
+    <p class="section-lede">Controles reais. Ação preenchida em neutro (Ink no claro, Paper no escuro). Secundário em outline. Cromático só quando pedido. Ghost para Cancel. Foco e switch na cor do tema. Raio 4 px; chip e badge em pílula.</p>
+
+    <form class="panel" action="#" method="post">
+      <div class="fields">
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input class="control" id="f-name" name="name" type="text" value="Invoices" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input class="control" id="f-email" name="email" type="email" value="owner@acme.test" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-pass">Password</label>
+          <input class="control" id="f-pass" name="password" type="password" value="password" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="f-auth">Auth</label>
+          <select class="control" id="f-auth" name="auth">
+            <option selected>JWT</option>
+            <option>Basic</option>
+            <option>JWT and Basic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-notes">Description</label>
+          <textarea class="control" id="f-notes" name="notes">Published schema for invoices.</textarea>
+        </div>
+        <div class="field">
+          <label for="f-file">Schema file</label>
+          <input class="control" id="f-file" name="file" type="file">
+        </div>
+        <div class="field">
+          <span class="lbl">Slug</span>
+          <input class="control" id="f-slug" name="slug" type="text" value="acme!" aria-invalid="true" autocomplete="off">
+          <p class="err">Use lowercase letters, numbers, 3–32 characters.</p>
+        </div>
+        <div class="field">
+          <span class="lbl">Disabled</span>
+          <input class="control" type="text" value="acme" disabled>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Escolha</p>
+        <div class="row-inline">
+          <label class="check"><input type="checkbox" name="jwt" checked> JWT</label>
+          <label class="check"><input type="checkbox" name="basic"> Basic</label>
+        </div>
+        <div class="row-inline" style="margin-top:16px">
+          <label class="check"><input type="radio" name="status" value="live" checked> Live</label>
+          <label class="check"><input type="radio" name="status" value="draft"> Draft</label>
+        </div>
+        <div class="row-inline" style="margin-top:16px">
+          <label class="switch">
+            <input type="checkbox" name="webhooks" checked>
+            <span class="track"></span>
+            Webhooks
+          </label>
+          <label class="switch">
+            <input type="checkbox" name="docs">
+            <span class="track"></span>
+            Public docs
+          </label>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Abas</p>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true">Overview</button>
+          <button type="button" role="tab" aria-selected="false">Schema</button>
+          <button type="button" role="tab" aria-selected="false">Keys</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Estado</p>
+        <div class="chips">
+          <span class="chip chip-a">live</span>
+          <span class="chip chip-soft">JWT</span>
+          <span class="chip-m chip-m-acc">GET</span>
+          <span class="chip-m">POST</span>
+          <span class="live"><i></i> API healthy</span>
+        </div>
+        <div class="meter" style="margin-top:16px" aria-hidden="true"><span></span></div>
+        <div class="grid" style="gap:12px;margin-top:16px">
+          <div class="banner banner-info" role="status"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-bell"/></svg> Schema published. Endpoints are live.</div>
+          <div class="banner banner-ok" role="status"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-tick"/></svg> Organization created.</div>
+          <div class="banner banner-err" role="alert"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-alert"/></svg> Slug is already taken.</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Ações</p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-n" type="submit">Save</button>
+          <button class="btn btn-outline" type="button">Publish</button>
+          <button class="btn btn-n" type="button" disabled>Save</button>
+          <button class="btn btn-p" type="button">Save</button>
+          <button class="btn btn-icon" type="button" aria-label="Search"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-search"/></svg></button>
+          <button class="btn btn-icon" type="button" aria-label="Filter"><svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-filter"/></svg></button>
+        </div>
+        <p class="cap">O preenchido neutro é o padrão. Outline no secundário. O cromático (Accent/Mustard) só entra quando o layout pedir.</p>
+        <p class="cap">Links:
+          <a class="link" href="#componentes">Open schema<svg class="ico-ext" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
+          ·
+          <a class="link" href="#componentes">API docs<svg class="ico-ext" viewBox="0 0 256 256" aria-hidden="true"><use href="#hi-arrow"/></svg></a>
+        </p>
+      </div>
+    </form>
+  </section>
+
+  <section id="icones">
+    <h2>Ícones</h2>
+    <p class="section-lede">Phosphor (MIT). Variante padrão: regular. Sidebar autenticada: duotone. Breadcrumb de home: fill. Sem misturar outro set.</p>
+    <div class="hi-strip" aria-hidden="true">
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-dash"/></svg> dashboard</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-folder"/></svg> folder</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-api"/></svg> api</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-code"/></svg> code</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-key"/></svg> key</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-db"/></svg> db</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-hook"/></svg> webhook</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-users"/></svg> users</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-search"/></svg> search</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-filter"/></svg> filter</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-bell"/></svg> bell</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-copy"/></svg> copy</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-play"/></svg> play</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-zap"/></svg> zap</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-chart"/></svg> chart</span>
+      <span><svg class="ico" viewBox="0 0 256 256"><use href="#hi-alert"/></svg> alert</span>
+    </div>
+  </section>
+</div>
+  <script>
+    const buttons = document.querySelectorAll("[data-theme-set]");
+    function setTheme(mode) {
+      if (mode === "system") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", mode);
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode)));
+    }
+    buttons.forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+
+    document.querySelectorAll("form").forEach((form) => {
+      form.addEventListener("submit", (event) => event.preventDefault());
+    });
+
+    document.querySelectorAll('[role="tablist"]').forEach((list) => {
+      list.querySelectorAll('[role="tab"]').forEach((tab) => {
+        tab.addEventListener("click", () => {
+          list.querySelectorAll('[role="tab"]').forEach((other) => other.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+        });
+      });
+    });
+  </script>
+</body>
+</html>

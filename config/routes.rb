@@ -126,6 +126,25 @@ Rails.application.routes.draw do
     get "roles/:id" => "tenant_roles#show", as: :tenant_role,
         constraints: { id: /\d+/ }
 
+    scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
+      resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
+        resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]
+        resource :publication, controller: "tenant_model_publications", only: :create
+      end
+
+      scope ":model_identifier", constraints: { model_identifier: /[a-z][a-z0-9_]{1,63}/ } do
+        get "/", to: "tenant_records#index", as: :tenant_records
+        post "/", to: "tenant_records#create"
+        get "new", to: "tenant_records#new", as: :new_tenant_record
+        get "relation_choices", to: "tenant_records#relation_choices", as: :tenant_record_relation_choices
+        get ":id/edit", to: "tenant_records#edit", as: :edit_tenant_record, constraints: { id: /\d+/ }
+        get ":id", to: "tenant_records#show", as: :tenant_record, constraints: { id: /\d+/ }
+        patch ":id", to: "tenant_records#update", constraints: { id: /\d+/ }
+        put ":id", to: "tenant_records#update", constraints: { id: /\d+/ }
+        delete ":id", to: "tenant_records#destroy", constraints: { id: /\d+/ }
+      end
+    end
+
     get ":project_identifier" => "tenant_project_homes#show", as: :tenant_project,
         constraints: { project_identifier: /[a-z0-9]{12}/ }
 

@@ -1,8 +1,8 @@
 ---
-description: Seguir git, CI e deploy
-alwaysApply: true
+description: Git, CI, Kamal, deploy, commits e pull requests
+alwaysApply: false
 ---
 
 # Infra
 
-Seguir [docs/infra.md](docs/infra.md). PRs de trabalho → `develop`. Nunca `git push` para `main`. Setup: [docs/setup.md](docs/setup.md).
+Seguir [docs/guides/infra.md](docs/guides/infra.md). Setup: [docs/guides/setup.md](docs/guides/setup.md). Restrições de git/PR já estão na rule `core` (always apply).

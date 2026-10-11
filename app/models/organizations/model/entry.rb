@@ -1,0 +1,502 @@
+class Organizations::Model::Entry < Tenancy::Record
+  self.abstract_class = true
+  self.inheritance_column = nil
+
+  include Formable::Presentable
+  include Formable::Queryable
+
+  # record_type lives on the untenanted primary DB; the constant includes the tenant
+  # slug so two SQLite files cannot share an Active Storage identity. for() reapplies
+  # the catalog every time so a republish or another tenant cannot leak columns.
+  MONITOR = Monitor.new
+  SCALAR_KINDS = %w[ text integer decimal boolean date datetime enumeration ].freeze
+  RELATION_CARDINALITIES = %w[ n_to_one one_to_one ].freeze
+  FILE_CONTENT_TYPES = %w[ image/png image/jpeg image/webp application/pdf ].freeze
+  FILE_MAX_BYTES = 5.megabytes
+  FILE_ACCEPT = FILE_CONTENT_TYPES.join(",")
+  CHOICE_LIMIT = 20
+
+  class_attribute :attribute_labels, instance_accessor: false, default: {}
+  class_attribute :catalog_rules, instance_accessor: false, default: []
+  class_attribute :link_rules, instance_accessor: false, default: []
+  class_attribute :schema_display_name, instance_accessor: false
+  class_attribute :schema_model_id, instance_accessor: false
+
+  validate :catalog_values
+  before_destroy :keep_referenced
+
+  def self.for(schema_model)
+    reason = if !schema_model.publication_published?
+      "unpublished model"
+    elsif schema_model.physical_table_name.blank?
+      "missing physical table"
+    elsif current_tenant.blank?
+      "no tenant"
+    end
+    raise ArgumentError, reason if reason
+
+    name = class_name_for(schema_model)
+    MONITOR.synchronize do
+      base = Organizations::Model::Entry
+      klass = if base.const_defined?(name, false)
+        base.const_get(name, false)
+      else
+        base.const_set(name, Class.new(base))
+      end
+      klass.load_catalog!(schema_model) unless klass.catalog_loading?
+      klass
+    end
+  end
+
+  def self.catalog_loading?
+    @catalog_loading
+  end
+
+  def self.catalog_loading=(value)
+    @catalog_loading = value
+  end
+
+  def self.visible_to(user, schema_model, action:)
+    project = Organizations::Project.where(id: schema_model.project_id).pick(:identifier)
+    resource = schema_model.identifier
+    return none unless user.allow?(resource, action, project:, scope: :own)
+
+    if !schema_model.owned? || user.allow?(resource, action, project:, scope: :all)
+      all
+    else
+      where(owned_by_id: user.id)
+    end
+  end
+
+  def self.human_attribute_name(attribute, options = {})
+    attribute_labels[attribute.to_s] || super
+  end
+
+  def self.model_name
+    @model_name ||= ActiveModel::Name.new(self, nil, "Record")
+  end
+
+  def self.catalog_rule_for(name)
+    catalog_rules.find { |rule| rule[:column] == name.to_s || rule[:identifier] == name.to_s }
+  end
+
+  def self.scalar_param_names
+    catalog_rules.filter_map { |rule| rule[:column] if SCALAR_KINDS.include?(rule[:kind]) }
+  end
+
+  def self.relation_param_names
+    catalog_rules.filter_map { |rule| rule[:column] if relation_rule?(rule) }
+  end
+
+  def self.file_param_names
+    catalog_rules.filter_map { |rule| rule[:identifier] if rule[:kind] == "file" }
+  end
+
+  def self.with_attached_files
+    file_param_names.reduce(all) { |scope, name| scope.public_send(:"with_attached_#{name}") }
+  end
+
+  def self.allows_relation_id?(rule, id, actor:, record:)
+    return false if id.blank?
+
+    choice_scope(rule, actor:, record:).where(id: id.to_i).exists?
+  end
+
+  def self.search_choices(rule, actor:, record:, q: nil, exclude_ids: [], limit: CHOICE_LIMIT)
+    target = Organizations::Model.find_by(id: rule[:related_model_id])
+    return none unless target&.publication_published?
+
+    klass = self.for(target)
+    scope = choice_scope(rule, actor:, record:)
+    scope = scope.where.not(id: exclude_ids) if Array(exclude_ids).any?
+    klass.filter_choice_query(scope, q).order(:id).limit(limit)
+  end
+
+  def self.linked_choices(rule, actor:, record:, q: nil, limit: CHOICE_LIMIT)
+    return none unless record&.persisted?
+
+    if junction_has_extras?(rule)
+      return extra_link_choices(rule, actor:, record:, q:, limit:)
+    end
+
+    columns = junction_columns(rule)
+    return none if columns.empty?
+
+    this_col, other_col = columns
+    junction = Organizations::Model.find_by(id: rule[:junction_model_id])
+    return none unless junction&.publication_published?
+
+    target = Organizations::Model.find_by(id: rule[:related_model_id])
+    return none unless target&.publication_published?
+
+    klass = self.for(target)
+    ids = self.for(junction).where(this_col => record.id).select(other_col)
+    klass.filter_choice_query(
+      klass.visible_to(actor, target, action: :read).where(id: ids),
+      q
+    ).order(:id).limit(limit)
+  end
+
+  def self.inverse_choices(source, column, actor:, record:, q: nil, limit: CHOICE_LIMIT)
+    return none unless record&.persisted?
+    return none unless source&.publication_published?
+
+    klass = self.for(source)
+    klass.filter_choice_query(
+      klass.visible_to(actor, source, action: :read).where(column => record.id),
+      q
+    ).order(:id).limit(limit)
+  end
+
+  def self.choice_scope(rule, actor:, record:)
+    target = Organizations::Model.find_by(id: rule[:related_model_id])
+    return none unless target&.publication_published?
+
+    scope = self.for(target).visible_to(actor, target, action: :read)
+    return scope unless rule[:cardinality] == "one_to_one"
+
+    taken = where.not(rule[:column] => nil)
+    taken = taken.where.not(id: record.id) if record&.persisted?
+    current = record&.read_attribute(rule[:column])
+    taken = taken.where.not(rule[:column] => current) if current.present?
+    scope.where.not(id: taken.select(rule[:column]))
+  end
+
+  def self.filter_choice_query(scope, q)
+    q = q.to_s.strip
+    return scope if q.blank?
+
+    table = quoted_table_name
+    clauses = []
+    binds = []
+    if q.match?(/\A\d+\z/)
+      clauses << "#{table}.id = ?"
+      binds << q.to_i
+    end
+    Array(listing_catalog&.search).each do |column|
+      clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ?"
+      binds << "%#{sanitize_sql_like(q)}%"
+    end
+    return scope.none if clauses.empty?
+
+    scope.where(clauses.join(" OR "), *binds)
+  end
+
+  def self.extra_link_choices(rule, actor:, record:, q:, limit:)
+    columns = junction_columns(rule)
+    return none if columns.empty?
+
+    junction = Organizations::Model.find_by(id: rule[:junction_model_id])
+    return none unless junction&.publication_published?
+
+    klass = self.for(junction)
+    klass.filter_choice_query(
+      klass.visible_to(actor, junction, action: :read).where(columns.first => record.id),
+      q
+    ).order(:id).limit(limit)
+  end
+  private_class_method :extra_link_choices
+
+  def self.junction_has_extras?(rule)
+    junction = Organizations::Model.includes(:model_attributes, :junction_links).find_by(id: rule[:junction_model_id])
+    return false unless junction
+
+    endpoint_ids = junction.junction_endpoints.map(&:id)
+    applied_persistable(junction).any? { |attribute| endpoint_ids.exclude?(attribute.id) }
+  end
+
+  def self.link_target_model(rule)
+    id = junction_has_extras?(rule) ? rule[:junction_model_id] : rule[:related_model_id]
+    Organizations::Model.find_by(id:)
+  end
+
+  def self.junction_columns(rule)
+    junction = Organizations::Model.includes(:model_attributes, :junction_links).find_by(id: rule[:junction_model_id])
+    return [] unless junction
+
+    endpoints = junction.junction_endpoints
+    this_end = endpoints.find { |attribute| attribute.related_model_id == schema_model_id }
+    other_end = endpoints.find { |attribute| attribute != this_end }
+    this_end, other_end = endpoints if this_end.blank? || other_end.blank?
+    return [] unless this_end && other_end && this_end.column_name != other_end.column_name
+
+    [ this_end.column_name, other_end.column_name ]
+  end
+
+  def self.load_catalog!(schema_model)
+    self.catalog_loading = true
+    self.table_name = schema_model.assigned_table_name
+    self.schema_display_name = schema_model.name
+    self.schema_model_id = schema_model.id
+    reset_column_information
+
+    persistable = applied_persistable(schema_model)
+    scalars = persistable.select { |attribute| SCALAR_KINDS.include?(attribute.kind) }
+    relations = persistable.select { |attribute| relation_attribute?(attribute) }
+    files = applied_files(schema_model)
+    labels = persistable.to_h { |attribute| [ attribute.column_name, attribute.name ] }
+    relations.each { |attribute| labels[attribute.identifier] = attribute.name }
+    files.each { |attribute| labels[attribute.identifier] = attribute.name }
+    links = applied_links(schema_model)
+    links.each { |attribute| labels[attribute.identifier] = attribute.name }
+    self.attribute_labels = labels
+    self.catalog_rules = persistable.map { |attribute| rule_for(attribute) } + files.map { |attribute| rule_for(attribute) }
+    self.link_rules = links.map { |attribute| rule_for(attribute) }
+
+    associate_owner if owned_column?(schema_model)
+    associate_relations(relations)
+    associate_files(files)
+
+    columns = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
+    search = scalars.select { |attribute| attribute.kind.in?(%w[ text enumeration ]) }.map(&:column_name)
+    listed_by columns:, search:, sorts: columns, default_sort: "id"
+
+    shown = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier) ]
+    shown << "owned_by" if owned_column?(schema_model)
+    shown_by(*shown)
+    edited = scalars.map(&:column_name) + relations.map(&:column_name) + files.map(&:identifier)
+    edited_by(*edited)
+    created_with(*edited)
+  ensure
+    self.catalog_loading = false
+  end
+
+  def replace_links!(rule, ids, actor:)
+    columns = self.class.junction_columns(rule)
+    return true if columns.empty? || self.class.junction_has_extras?(rule)
+
+    this_col, = columns
+    junction = Organizations::Model.find(rule[:junction_model_id])
+    current = self.class.for(junction).where(this_col => id).pluck(columns.last)
+    visible = allowed_link_ids(rule, actor:, ids: current)
+    wanted = normalize_link_ids(ids) & allowed_link_ids(rule, actor:, ids: normalize_link_ids(ids))
+    return false unless remove_links!(rule, visible - wanted, actor:)
+
+    add_links!(rule, wanted - visible, actor:)
+  end
+
+  def add_links!(rule, ids, actor:)
+    return true if self.class.junction_has_extras?(rule)
+
+    context = link_context(rule)
+    return true if context.blank?
+
+    klass, this_col, other_col, junction = context
+    ids = normalize_link_ids(ids) & allowed_link_ids(rule, actor:, ids: normalize_link_ids(ids))
+    have = klass.where(this_col => id, other_col => ids).pluck(other_col)
+    (ids - have).each do |other_id|
+      row = klass.new(this_col => id, other_col => other_id)
+      row.owned_by_id = actor.id if junction.owned? && row.has_attribute?(:owned_by_id)
+      next if row.save
+
+      row.errors.each { |error| errors.add(:base, error.full_message) }
+      return false
+    end
+    true
+  end
+
+  def remove_links!(rule, ids, actor:)
+    return true if self.class.junction_has_extras?(rule)
+
+    context = link_context(rule)
+    return true if context.blank?
+
+    klass, this_col, other_col, = context
+    ids = normalize_link_ids(ids) & allowed_link_ids(rule, actor:, ids: normalize_link_ids(ids))
+    return true if ids.empty?
+
+    klass.where(this_col => id, other_col => ids).find_each do |row|
+      return false unless row.destroy
+    end
+    true
+  end
+
+  def self.class_name_for(schema_model)
+    "#{current_tenant.camelize}#{schema_model.assigned_table_name.camelize}"
+  end
+  private_class_method :class_name_for
+
+  def self.applied_persistable(schema_model)
+    Organizations::ModelAttribute.where(model_id: schema_model.id).where.not(applied_at: nil).order(:position, :id).select(&:persistable_column?)
+  end
+  private_class_method :applied_persistable
+
+  def self.applied_links(schema_model)
+    Organizations::ModelAttribute.where(model_id: schema_model.id, kind: "relation", cardinality: "n_to_n").where.not(applied_at: nil).order(:position, :id)
+  end
+  private_class_method :applied_links
+
+  def self.applied_files(schema_model)
+    Organizations::ModelAttribute.where(model_id: schema_model.id, kind: "file").where.not(applied_at: nil).order(:position, :id)
+  end
+  private_class_method :applied_files
+
+  def self.rule_for(attribute)
+    {
+      column: attribute.column_name,
+      identifier: attribute.identifier,
+      kind: attribute.kind,
+      required: attribute.required?,
+      unique: attribute.unique?,
+      enum_values: Array(attribute.enum_values).map(&:to_s),
+      cardinality: attribute.cardinality,
+      related_model_id: attribute.related_model_id,
+      junction_model_id: attribute.junction_model_id
+    }
+  end
+  private_class_method :rule_for
+
+  def self.relation_attribute?(attribute)
+    attribute.kind == "relation" && RELATION_CARDINALITIES.include?(attribute.cardinality)
+  end
+  private_class_method :relation_attribute?
+
+  def self.relation_rule?(rule)
+    rule[:kind] == "relation" && RELATION_CARDINALITIES.include?(rule[:cardinality])
+  end
+  private_class_method :relation_rule?
+
+  def self.owned_column?(schema_model)
+    schema_model.owned? && column_names.include?("owned_by_id")
+  end
+  private_class_method :owned_column?
+
+  def self.associate_owner
+    return if reflect_on_association(:owned_by)
+
+    belongs_to :owned_by, class_name: "Organizations::User", optional: true, foreign_key: :owned_by_id
+  end
+  private_class_method :associate_owner
+
+  def self.associate_relations(relations)
+    relations.each do |attribute|
+      next if reflect_on_association(attribute.identifier)
+
+      related = Organizations::Model.find_by(id: attribute.related_model_id)
+      next unless related&.publication_published? && related.physical_table_name.present?
+
+      belongs_to attribute.identifier.to_sym,
+        class_name: self.for(related).name,
+        foreign_key: attribute.column_name,
+        optional: true
+    end
+  end
+  private_class_method :associate_relations
+
+  def self.associate_files(files)
+    files.each do |attribute|
+      name = attribute.identifier.to_sym
+      next if reflect_on_attachment(name)
+
+      has_one_attached name
+    end
+  end
+  private_class_method :associate_files
+
+  private
+  def keep_referenced
+    return unless referenced?
+
+    errors.add(:base, :restrict_dependent)
+    throw :abort
+  end
+
+  def referenced?
+    return false if self.class.schema_model_id.blank?
+
+    attributes = Organizations::ModelAttribute.where(
+      kind: "relation",
+      related_model_id: self.class.schema_model_id,
+      cardinality: RELATION_CARDINALITIES
+    ).where.not(applied_at: nil).includes(:model)
+
+    attributes.any? do |attribute|
+      source = attribute.model
+      next false unless source&.publication_published? && source.physical_table_name.present?
+
+      klass = self.class.for(source)
+      scope = klass.where(attribute.column_name => id)
+      scope = scope.where.not(id: id) if klass == self.class
+      scope.exists?
+    end
+  end
+
+  def link_context(rule)
+    columns = self.class.junction_columns(rule)
+    return if columns.empty?
+
+    junction = Organizations::Model.find_by(id: rule[:junction_model_id])
+    return unless junction&.publication_published?
+
+    [ self.class.for(junction), columns.first, columns.last, junction ]
+  end
+
+  def normalize_link_ids(ids)
+    Array(ids).map(&:to_i).uniq.reject(&:zero?)
+  end
+
+  def allowed_link_ids(rule, actor:, ids:)
+    target = Organizations::Model.find_by(id: rule[:related_model_id])
+    return [] unless target&.publication_published?
+
+    self.class.for(target).visible_to(actor, target, action: :read).where(id: ids).pluck(:id)
+  end
+
+  def catalog_values
+    self.class.catalog_rules.each do |rule|
+      next if rule[:kind] == "file"
+
+      value = read_attribute(rule[:column])
+      errors.add(rule[:column], :blank) if rule[:required] && rule[:kind] != "boolean" && value.blank?
+      validate_kind(rule, value)
+      validate_uniqueness(rule, value)
+    end
+    validate_files
+  end
+
+  def validate_files
+    self.class.file_param_names.each do |name|
+      rule = self.class.catalog_rule_for(name)
+      attachment = public_send(name)
+      if rule[:required] && !attachment.attached?
+        errors.add(name, :blank)
+        next
+      end
+      next unless attachment.attached?
+
+      blob = attachment.blob
+      errors.add(name, :content_type) unless FILE_CONTENT_TYPES.include?(blob.content_type.to_s)
+      errors.add(name, :file_too_large) if blob.byte_size > FILE_MAX_BYTES
+      tenant = Tenancy::Record.current_tenant
+      errors.add(name, :invalid) unless tenant.present? && blob.key.to_s.start_with?("#{tenant}/")
+    end
+  end
+
+  def validate_kind(rule, value)
+    case rule[:kind]
+    when "integer"
+      raw = read_attribute_before_type_cast(rule[:column])
+      return if raw.blank?
+
+      errors.add(rule[:column], :not_a_number) unless /\A-?\d+\z/.match?(raw.to_s.strip)
+    when "decimal"
+      raw = read_attribute_before_type_cast(rule[:column])
+      return if raw.blank?
+
+      errors.add(rule[:column], :not_a_number) unless /\A-?\d+(\.\d+)?\z/.match?(raw.to_s.strip)
+    when "enumeration"
+      return if value.blank?
+
+      errors.add(rule[:column], :inclusion) unless rule[:enum_values].include?(value.to_s)
+    end
+  end
+
+  def validate_uniqueness(rule, value)
+    return unless rule[:unique]
+    return if value.blank?
+
+    scope = self.class.where(rule[:column] => value)
+    scope = scope.where.not(id:) if persisted?
+    errors.add(rule[:column], :taken) if scope.exists?
+  end
+end

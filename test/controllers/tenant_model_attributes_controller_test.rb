@@ -1,0 +1,125 @@
+require "test_helper"
+
+class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+  end
+
+  test "creates an attribute on a draft" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Title", kind: "text", required: "0", unique: "0" } }
+
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      attribute = model.model_attributes.sole
+      assert_equal "title", attribute.identifier
+    end
+  end
+
+  test "reopens the attribute dialog with submitted values when invalid" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Status", kind: "enumeration", required: "0", unique: "0" } }
+
+    assert_response :unprocessable_entity
+    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "input[name='organizations_model_attribute[name]'][value=Status]"
+    assert_select "li", text: /Values/
+  end
+
+  test "creates an enumeration from a pasted list" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Status", kind: "enumeration", enum_values: "open\nclosed", required: "0", unique: "0" } }
+
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      attribute = model.model_attributes.sole
+      assert_equal "status", attribute.identifier
+      assert_equal %w[ open closed ], attribute.enum_values
+    end
+  end
+
+  test "forbids a member without schema permission" do
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+      project.models.create!(name: "Customer", identifier: "customers")
+    end
+
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Title", kind: "text" } }
+
+    assert_response :forbidden
+  end
+
+  test "creates a many-to-many relation and lists the junction with models" do
+    sign_in_tenant
+    project = seeded_project
+    doctors, patients = Tenancy::Record.with_tenant("acme") do
+      [ project.models.create!(name: "Doctor", identifier: "doctors"),
+        project.models.create!(name: "Patient", identifier: "patients") ]
+    end
+
+    post tenant_model_attributes_url(project, doctors, host: tenant_host),
+      params: {
+        organizations_model_attribute: {
+          name: "Patients",
+          kind: "relation",
+          cardinality: "n_to_n",
+          related_model_id: patients.id,
+          junction_name: "Consulta",
+          required: "1",
+          unique: "0"
+        }
+      }
+
+    assert_redirected_to tenant_model_url(project, doctors, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      relation = doctors.model_attributes.find_by!(cardinality: "n_to_n")
+      assert_equal "Consulta", Organizations::Model.find(relation.junction_model_id).name
+      assert_not relation.required?
+    end
+
+    get tenant_models_url(project, host: tenant_host)
+    assert_response :success
+    assert_select "#tenant-models td", text: "Consulta"
+    assert_select "#tenant-models td", text: "Auxiliary"
+
+    junction = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(name: "Consulta") }
+    get tenant_model_url(project, junction, host: tenant_host)
+    assert_response :success
+    assert_select "button", text: "Publish", count: 0
+  end
+
+  private
+  def tenant_host = "acme.conectar.localhost"
+
+  def sign_in_tenant
+    post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+  end
+
+  def seeded_project
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+  end
+end

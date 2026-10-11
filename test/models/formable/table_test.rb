@@ -45,4 +45,13 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_equal "Free", sorted.cell(acme, "plan")
     assert_equal "One User", sorted.cell(acme, "created_by")
   end
+
+  test "page new is a listing path distinct from the create modal" do
+    listing = Formable::Table.for(Platform::Organization, {}, new_path: "/organizations/new")
+
+    assert listing.page_new?
+    assert listing.new?
+    assert_not listing.create?
+    assert_equal "/organizations/new", listing.new_path
+  end
 end

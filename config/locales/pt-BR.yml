@@ -41,6 +41,7 @@ pt-BR:
     tenant_sidebar:
       home: Início
       projects: Projetos
+      models: Modelos
       users: Usuários
       groups: Grupos
       roles: Papéis
@@ -132,6 +133,25 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+      organizations/model:
+        columns:
+          id: ID
+          name: Nome
+          identifier: Identifier
+          publication_status: Status
+          owned: Registros com dono
+          junction: Categoria
+        publication_status:
+          draft: Rascunho
+          publishing: Publicando
+          published: Publicado
+          error: Erro
+        owned:
+          "true": Sim
+          "false": Não
+        junction:
+          "true": Auxiliar
+          "false": Modelo
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -281,15 +301,68 @@ pt-BR:
   tenant_homes:
     show:
       title: Início
-      empty: O que importa vai aparecer aqui.
+      choose: Abra um projeto para continuar.
+      open_projects: Abrir projetos
+      unavailable: Você ainda não tem acesso a um projeto.
+      recents: Recentes
   tenant_projects:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
+  tenant_models:
+    index:
+      title: Modelos
+    show:
+      publishing: Publicando este modelo. Esta página atualiza quando estiver pronto.
+      publish_failed: A publicação falhou.
+      publish: Publicar
+      plan_usage: "%{count} de %{limit} modelos publicados"
+      identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
+      owner_hint: Novos registros guardam o usuário que os criou.
+      junction_owner_hint: Segue o modelo em que a relação muitos-para-muitos foi criada.
+      editor_status:
+        draft: Rascunho
+        unpublished: Alterações não publicadas
+        publishing: Publicando
+        published: Publicado
+        error: Erro
+      "yes": Sim
+      "no": Não
+      built_in:
+        id: ID
+        created_at: Criado em
+        updated_at: Atualizado em
+        owned_by: Dono
+      attributes: Atributos
+      records: Registros
+      add_attribute: Adicionar atributo
+      edit_attribute: Editar atributo
+      enum_hint: Um valor por linha.
+      file_column: Guardado como arquivo. Sem coluna no banco.
+      unique_pair: Par único
+      junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
+      junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
+    kinds:
+      text: Texto
+      integer: Inteiro
+      decimal: Decimal
+      boolean: Booleano
+      date: Data
+      datetime: Data e hora
+      enumeration: Enumeração
+      file: Arquivo
+      relation: Relação
+    cardinalities:
+      n_to_one: Muitos para um
+      one_to_one: Um para um
+      n_to_n: Muitos para muitos
   tenant_users:
     index:
       title: Usuários
       empty: Os usuários vão aparecer aqui.
+  tenant_records:
+    choice_prompt: Digite para buscar
+    choice_none: Nenhum registro corresponde.
   tenant_groups:
     index:
       title: Grupos
@@ -321,7 +394,10 @@ pt-BR:
       all: Todos
   tenant_project_homes:
     show:
-      empty: Este projeto vai tomar forma aqui.
+      empty: Nenhum modelo publicado ainda.
+      drafts:
+        one: "%{count} rascunho"
+        other: "%{count} rascunhos"
   registrations:
     new:
       title: Crie sua conta
@@ -372,6 +448,8 @@ pt-BR:
   activerecord:
     models:
       organizations/project: Projeto
+      organizations/model: Modelo
+      organizations/model_attribute: Atributo
       organizations/group: Grupo
       organizations/role: Papel
       organizations/user: Usuário
@@ -409,6 +487,24 @@ pt-BR:
         name: Nome
       organizations/project:
         name: Nome
+        identifier: Identifier
+        publication_status: Status
+        owned: Registros com dono
+      organizations/model:
+        name: Nome
+        identifier: Identifier
+        publication_status: Status
+        owned: Registros com dono
+      organizations/model_attribute:
+        name: Nome
+        identifier: Identifier
+        kind: Tipo
+        required: Obrigatório
+        unique: Único
+        related_model: Modelo relacionado
+        cardinality: Relação
+        enum_values: Valores
+        junction_name: Nome do modelo auxiliar
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -423,6 +519,8 @@ pt-BR:
         inclusion: não está incluído na lista
         invalid: não é válido
         taken: já está em uso
+        content_type: não é um tipo de arquivo aceito
+        file_too_large: ultrapassa 5 MB
       models:
         platform/user:
           attributes:
@@ -476,6 +574,43 @@ pt-BR:
           attributes:
             base:
               last: O último projeto permanece.
+        organizations/model:
+          plan_limit: atingiu o limite do plano
+          attributes:
+            identifier:
+              reserved: é reservado
+              immutable: não pode mudar depois de publicar
+            owned:
+              immutable: não pode ser desligado depois de publicar
+            base:
+              published: Um modelo publicado permanece.
+              publishing: A publicação já está em andamento.
+              origin: Publique primeiro o modelo em que a relação foi criada.
+        organizations/model_attribute:
+          attributes:
+            identifier:
+              reserved: é reservado
+              immutable: não pode mudar depois de publicar
+            kind:
+              immutable: não pode mudar depois de publicar
+            required:
+              immutable: não pode mudar depois de publicar
+              optional_after_publish: precisa ser opcional depois que o modelo é publicado
+            unique:
+              immutable: não pode mudar depois de publicar
+            related_model:
+              different_project: precisa pertencer ao mesmo projeto
+              immutable: não pode mudar depois de publicar
+              junction: não pode ser um modelo auxiliar
+            cardinality:
+              immutable: não pode mudar depois de publicar
+            related_model_id:
+              immutable: não pode mudar depois de publicar
+            junction_model_id:
+              immutable: não pode mudar depois de publicar
+            base:
+              applied: Um atributo publicado permanece.
+              junction_endpoint: Uma relação auxiliar permanece.
         organizations/group:
           last_owner: Mantenha pelo menos um owner.
           protected_link: Este vínculo permanece.
@@ -494,6 +629,10 @@ pt-BR:
               protected: é protegido
             base:
               protected: Este registro é protegido.
+        record:
+          attributes:
+            base:
+              restrict_dependent: ainda é referenciado por outros registros.
   errors:
     messages:
       blank: não pode ficar em branco

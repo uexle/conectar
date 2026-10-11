@@ -1,6 +1,7 @@
 module FormableHelper
   def record_label(record)
-    "#{record.model_name.human} #{record.id}"
+    name = record.class.try(:schema_display_name).presence || record.model_name.human
+    [ name, record.id ].compact.join(" ")
   end
 
   def formable_modal_frame_id
@@ -10,7 +11,7 @@ module FormableHelper
   def formable_label(record, attribute)
     I18n.t(
       "listings.catalogs.#{record.class.model_name.i18n_key}.columns.#{attribute}",
-      default: attribute.to_s.humanize
+      default: record.class.human_attribute_name(attribute)
     )
   end
 

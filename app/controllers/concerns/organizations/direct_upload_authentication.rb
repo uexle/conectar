@@ -3,6 +3,7 @@ module Organizations::DirectUploadAuthentication
 
   included do
     before_action :require_tenant_direct_upload_session!
+    before_action :reject_oversized_direct_upload, only: :create
     before_action :rate_limit_direct_uploads, only: :create
   end
 
@@ -15,6 +16,13 @@ module Organizations::DirectUploadAuthentication
     return head :unauthorized unless session
 
     Current.session = session
+  end
+
+  def reject_oversized_direct_upload
+    size = params.dig(:blob, :byte_size).to_i
+    return if size.positive? && size <= Organizations::Model::Entry::FILE_MAX_BYTES
+
+    head :unprocessable_entity
   end
 
   # Same window as sign-in/sign-up; higher ceiling for multi-file forms (one request per blob).

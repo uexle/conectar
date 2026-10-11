@@ -10,7 +10,7 @@ servers:
     - <%= ENV.fetch("KAMAL_HOST") %>
 
 # Cloudflare (proxy) + Origin Certificate. Sem host único: portal, admin e slugs.
-# Sem Let's Encrypt wildcard. Ver docs/infra.md.
+# Sem Let's Encrypt wildcard. Ver docs/guides/infra.md.
 proxy:
   ssl:
     certificate_pem: CERTIFICATE_PEM

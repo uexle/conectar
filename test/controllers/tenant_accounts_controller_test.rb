@@ -37,10 +37,10 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Groups"
     assert_select "a[href=?]", tenant_group_path(id: owners_id), text: "Owners"
     assert_select "aside a[href=?][aria-current=page]", tenant_account_path, text: /Account/
-    assert_select "aside a[href=?]", tenant_root_path, text: /Home/
+    assert_select "aside a[href=?]", tenant_project_path(seeded_project), text: /Home/
     assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", organization_path, false
-    assert_select ".breadcrumbs a[href=?]", tenant_root_path
+    assert_select ".breadcrumbs a[href=?]", tenant_project_path(seeded_project)
     assert_select ".breadcrumbs", text: /Account/
     assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"
     assert_select "a[href*=signup]", false
@@ -88,10 +88,10 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
     assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
-      assert_select "a[href=?]", tenant_root_path
+      assert_select "a[href=?]", tenant_project_path(seeded_project)
     end
     assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
-      assert_select "a[href=?]", tenant_root_path
+      assert_select "a[href=?]", tenant_project_path(seeded_project)
     end
   end
 
@@ -115,5 +115,9 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
 
   def sign_in_tenant
     post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+  end
+
+  def seeded_project
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
   end
 end
