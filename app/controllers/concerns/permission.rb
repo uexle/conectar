@@ -9,7 +9,8 @@ module Permission
     "edit" => "update",
     "update" => "update",
     "destroy" => "delete",
-    "cancel" => "update"
+    "cancel" => "update",
+    "relation_choices" => "read"
   }.freeze
 
   class_methods do

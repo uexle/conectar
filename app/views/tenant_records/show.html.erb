@@ -1,0 +1,8 @@
+<% breadcrumb record_label(@formable.record) %>
+<% content_for :title, "#{record_label(@formable.record)} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+  <%= render "formable/record", formable: @formable %>
+  <% record_show_lists(@formable).each do |list| %>
+    <%= render "tenant_records/linked_list", list: list %>
+  <% end %>
+</main>

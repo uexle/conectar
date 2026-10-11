@@ -9,9 +9,12 @@ export default class extends Controller {
   }
 
   open(event) {
-    event?.preventDefault()
     if (!this.hasFrameTarget || this.frameTarget.open) return
 
+    const link = event?.currentTarget
+    if (!(link instanceof HTMLAnchorElement && link.hasAttribute("data-turbo-frame"))) {
+      event?.preventDefault()
+    }
     this.frameTarget.showModal()
   }
 

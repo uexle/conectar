@@ -302,7 +302,10 @@ en:
   tenant_homes:
     show:
       title: Home
-      empty: What matters will appear here.
+      choose: Open a project to continue.
+      open_projects: Open Projects
+      unavailable: You do not have access to a project yet.
+      recents: Recent
   tenant_projects:
     index:
       title: Projects
@@ -332,6 +335,7 @@ en:
         updated_at: Updated at
         owned_by: Owner
       attributes: Attributes
+      records: Records
       add_attribute: Add attribute
       edit_attribute: Edit attribute
       enum_hint: One value per line.
@@ -357,6 +361,9 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+  tenant_records:
+    choice_prompt: Type to search
+    choice_none: No records match.
   tenant_groups:
     index:
       title: Groups
@@ -388,7 +395,10 @@ en:
       all: All
   tenant_project_homes:
     show:
-      empty: This project will take shape here.
+      empty: No published models yet.
+      drafts:
+        one: "%{count} draft"
+        other: "%{count} drafts"
   registrations:
     new:
       title: Create your account
@@ -503,6 +513,9 @@ en:
         identifier: Identifier
         name: Name
     errors:
+      messages:
+        content_type: is not an accepted file type
+        file_too_large: is larger than 5 MB
       models:
         platform/user:
           attributes:
@@ -607,3 +620,7 @@ en:
               protected: is protected
             base:
               protected: This record is protected.
+        record:
+          attributes:
+            base:
+              restrict_dependent: is still referenced by other records.

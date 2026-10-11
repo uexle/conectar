@@ -1,7 +1,7 @@
 <% content_for :content do %>
   <%= render "layouts/chrome",
         items: tenant_nav_items,
-        home_path: tenant_root_path,
+        home_path: tenant_landing_path,
         account: current_tenant_user,
         account_caption: t("layouts.chrome.#{current_tenant_user.chrome_role}"),
         logout_url: tenant_logout_path,

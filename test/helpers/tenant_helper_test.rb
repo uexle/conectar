@@ -6,5 +6,8 @@ class TenantHelperTest < ActionView::TestCase
       path = Rails.root.join("app/assets/svg/icons/phosphor/duotone/#{item[:icon]}.svg")
       assert path.file?, "#{item[:icon]} is missing at #{path}"
     end
+
+    published = Rails.root.join("app/assets/svg/icons/phosphor/duotone/stack-simple.svg")
+    assert published.file?, "stack-simple is missing at #{published}"
   end
 end

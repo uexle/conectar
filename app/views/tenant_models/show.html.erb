@@ -38,6 +38,9 @@
           </span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <% if @model.published_at.present? && current_tenant_user.allow?(@model.identifier, :read, project: @project.identifier, scope: :own) %>
+            <%= link_to t(".records"), tenant_records_path(@project, @model.identifier), class: formable_action_class %>
+          <% end %>
           <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>
             <%= tag.button t("listings.save"), type: "submit", form: "schema-model-form",
                   class: formable_action_class_primary,
