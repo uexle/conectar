@@ -27,7 +27,7 @@
 
   <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
 
-  <ul id="chrome-nav-items" class="menu min-h-0 w-full min-w-0 grow flex-col items-stretch overflow-visible px-3 py-0 text-neutral-content group-data-[collapsed=true]:w-full group-data-[collapsed=true]:items-center group-data-[collapsed=true]:px-0">
+  <ul id="chrome-nav-items" class="menu min-h-0 w-full min-w-0 grow flex-col flex-nowrap items-stretch overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-0 text-neutral-content group-data-[collapsed=true]:w-full group-data-[collapsed=true]:items-center group-data-[collapsed=true]:px-0" data-sidebar-target="nav">
     <%= render "layouts/chrome_nav_items", items:, i18n_scope: %>
   </ul>
 

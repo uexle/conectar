@@ -1,0 +1,517 @@
+require "test_helper"
+
+class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+    ActiveStorage::Attachment.delete_all
+    ActiveStorage::Blob.delete_all
+  end
+
+  test "requires authentication" do
+    project = seeded_project
+    get tenant_records_url(project, "notes")
+
+    assert_redirected_to tenant_login_url(host: tenant_host)
+  end
+
+  test "lists a published model" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "title", text: "Note · conectar"
+  end
+
+  test "creates a record" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+
+    assert_difference -> { Tenancy::Record.with_tenant("acme") { notes_class(project).count } }, 1 do
+      post tenant_records_url(project, "notes", host: tenant_host),
+        params: { record: { title: "Hello", status: "open", amount: "2" } }
+    end
+    record = Tenancy::Record.with_tenant("acme") { notes_class(project).find_by!(title: "Hello") }
+    assert_redirected_to tenant_record_url(project, "notes", record, host: tenant_host)
+  end
+
+  test "updates a record on the page" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", amount: 2)
+    end
+
+    patch tenant_record_url(project, "notes", record, host: tenant_host),
+      params: { record: { title: "Later", status: "closed", amount: "4" } }
+    assert_redirected_to tenant_record_url(project, "notes", record, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
+  end
+
+  test "destroys a record" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open")
+    end
+
+    delete tenant_record_url(project, "notes", record, host: tenant_host)
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_not notes_class(project).exists?(record.id) }
+  end
+
+  test "returns not found for a draft model and forbidden without permission" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Draft", identifier: "drafts") }
+
+    get tenant_records_url(project, "drafts", host: tenant_host)
+    assert_response :not_found
+
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    delete tenant_logout_url(host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :forbidden
+  end
+
+  test "hides another owners row from own scope and ignores owned_by_id on create" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      klass = Organizations::Model::Entry.for(model)
+      hidden = klass.create!(title: "Secret", status: "open", owned_by_id: owner.id)
+      { hidden: hidden.id, member: member.email, owner: owner.id }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+
+    get tenant_record_url(project, "notes", ids[:hidden], host: tenant_host)
+    assert_response :not_found
+
+    post tenant_records_url(project, "notes", host: tenant_host),
+      params: { record: { title: "Mine", status: "open", owned_by_id: ids[:owner] } }
+    created = Tenancy::Record.with_tenant("acme") { notes_class(project).find_by!(title: "Mine") }
+    member_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: ids[:member]).id }
+    assert_equal member_id, created.owned_by_id
+    assert_not_equal ids[:owner], created.owned_by_id
+
+    patch tenant_record_url(project, "notes", created, host: tenant_host),
+      params: { record: { title: "Mine", status: "open", owned_by_id: ids[:owner] } }
+    Tenancy::Record.with_tenant("acme") { assert_equal member_id, created.reload.owned_by_id }
+  end
+
+  test "refuses writes when the role can only read" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      record = Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open")
+      role = Organizations::Role.create!(name: "Note reader")
+      role.permissions.create!(project: project.identifier, resource: "notes", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Note readers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Mem", last_name: "Ber", email: "reader@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      { record: record.id, email: user.email }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:email], password: "password" }
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "a", text: "New", count: 0
+    assert_select "button", text: "New", count: 0
+
+    post tenant_records_url(project, "notes", host: tenant_host),
+      params: { record: { title: "Nope", status: "open" } }
+    assert_response :forbidden
+
+    patch tenant_record_url(project, "notes", ids[:record], host: tenant_host),
+      params: { record: { title: "Nope", status: "open" } }
+    assert_response :forbidden
+
+    delete tenant_record_url(project, "notes", ids[:record], host: tenant_host)
+    assert_response :forbidden
+    Tenancy::Record.with_tenant("acme") { assert notes_class(project).exists?(ids[:record]) }
+  end
+
+  test "creates an order with a visible customer and shows the inverse" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, = publish_customers_orders(project)
+      customer = Organizations::Model::Entry.for(customers).create!
+      { customer: customer.id }
+    end
+
+    get new_tenant_record_url(project, "orders", host: tenant_host)
+    assert_select "input[type=hidden][name='record[customer_id]']"
+    assert_select "input[type=search]"
+
+    post tenant_records_url(project, "orders", host: tenant_host),
+      params: { record: { customer_id: ids[:customer] } }
+    order = Tenancy::Record.with_tenant("acme") { orders_class(project).first }
+    assert_redirected_to tenant_record_url(project, "orders", order, host: tenant_host)
+
+    get tenant_record_url(project, "orders", order, host: tenant_host)
+    assert_select "a", text: /Customer #{ids[:customer]}/
+
+    get tenant_record_url(project, "customers", ids[:customer], host: tenant_host)
+    assert_select "h2", text: "Order"
+    assert_select "a", text: /Order #{order.id}/
+  end
+
+  test "ignores a related id outside visible_to" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(orders, email: "clerk@example.com")
+      own_reader(customers, user: member)
+      hidden = Organizations::Model::Entry.for(customers).create!(owned_by_id: owner.id)
+      { hidden: hidden.id, member: member.email }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+
+    post tenant_records_url(project, "orders", host: tenant_host),
+      params: { record: { customer_id: ids[:hidden] } }
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") { assert_equal 0, orders_class(project).count }
+  end
+
+  test "refuses to destroy a customer that an order still points at" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project)
+      customer = Organizations::Model::Entry.for(customers).create!
+      Organizations::Model::Entry.for(orders).create!(customer_id: customer.id)
+      { customer: customer.id }
+    end
+
+    delete tenant_record_url(project, "customers", ids[:customer], host: tenant_host)
+    assert_redirected_to tenant_record_url(project, "customers", ids[:customer], host: tenant_host)
+    assert flash[:alert].present?
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers")).exists?(ids[:customer]) }
+  end
+
+  test "links patients from a doctor and offers new on the junction" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      patient = Organizations::Model::Entry.for(patients).create!
+      { doctor: doctor.id, patient: patient.id, junction: junction.identifier }
+    end
+
+    get tenant_records_url(project, ids[:junction], host: tenant_host)
+    assert_select "a", text: "New"
+
+    get new_tenant_record_url(project, ids[:junction], host: tenant_host)
+    assert_select "input[type=hidden][name='record[doctor_id]']"
+    assert_select "input[type=hidden][name='record[patient_id]']"
+
+    patch tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host),
+      params: { record: { patients_add_ids: [ ids[:patient] ] } }
+    assert_redirected_to tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      junction = project.models.find_by!(identifier: ids[:junction])
+      assert_equal 1, Organizations::Model::Entry.for(junction).count
+    end
+
+    get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host)
+    assert_select "a", text: /Patient #{ids[:patient]}/
+    other = Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "patients")).create!.id }
+    get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host)
+    assert_select "a", text: /Patient #{other}/, count: 0
+
+    patch tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host),
+      params: { record: { patients_remove_ids: [ ids[:patient] ] } }
+    Tenancy::Record.with_tenant("acme") do
+      junction = project.models.find_by!(identifier: ids[:junction])
+      assert_equal 0, Organizations::Model::Entry.for(junction).count
+    end
+  end
+
+  test "persists extra attributes on the junction" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      junction.model_attributes.create!(name: "Starts at", identifier: "starts_at", kind: "datetime")
+      publish_model(junction.reload)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      patient = Organizations::Model::Entry.for(patients).create!
+      { doctor: doctor.id, patient: patient.id, junction: junction.identifier }
+    end
+
+    post tenant_records_url(project, ids[:junction], host: tenant_host),
+      params: { record: { doctor_id: ids[:doctor], patient_id: ids[:patient], starts_at: "2026-01-15T10:00:00" } }
+    row = Tenancy::Record.with_tenant("acme") do
+      Organizations::Model::Entry.for(project.models.find_by!(identifier: ids[:junction])).last
+    end
+    assert_redirected_to tenant_record_url(project, ids[:junction], row, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert row.reload.starts_at.present? }
+
+    patch tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host),
+      params: { record: { patients_ids: [ ids[:patient] ] } }
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal 1, Organizations::Model::Entry.for(project.models.find_by!(identifier: ids[:junction])).count
+    end
+  end
+
+  test "rejects an inverse column that is not the relation" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project)
+      customer = Organizations::Model::Entry.for(customers).create!
+      Organizations::Model::Entry.for(orders).create!(customer_id: customer.id)
+      { customer: customer.id }
+    end
+
+    get tenant_record_relation_choices_url(project, "customers", host: tenant_host,
+      mode: "inverse", source_identifier: "orders", column: "id", record_id: ids[:customer])
+    assert_response :not_found
+  end
+
+  test "one-to-one new omits a target already taken" do
+    sign_in_tenant
+    project = seeded_project
+    taken = Tenancy::Record.with_tenant("acme") do
+      people = project.models.create!(name: "Person", identifier: "people")
+      publish_model(people)
+      passports = project.models.create!(name: "Passport", identifier: "passports")
+      passports.model_attributes.create!(
+        name: "Person", identifier: "person", kind: "relation",
+        cardinality: "one_to_one", related_model: people, required: true
+      )
+      publish_model(passports)
+      person = Organizations::Model::Entry.for(people).create!
+      Organizations::Model::Entry.for(passports).create!(person_id: person.id)
+      person.id
+    end
+
+    get tenant_record_relation_choices_url(project, "passports", host: tenant_host, attribute: "person", mode: "pick")
+    assert_response :success
+    assert_select "button", text: /Person #{taken}/, count: 0
+  end
+
+  test "edit modal frame loads a picker without dumping every related row" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, = publish_doctors_patients(project)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      Organizations::Model::Entry.for(patients).create!
+      extra = Organizations::Model::Entry.for(patients).create!
+      { doctor: doctor.id, extra: extra.id }
+    end
+
+    get edit_tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host),
+      headers: { "Turbo-Frame" => "tenant-records-doctors-form" }
+    assert_response :success
+    assert_select "input[type=search]"
+    assert_select "a", text: /Patient #{ids[:extra]}/, count: 0
+  end
+
+  test "relation choices search hits the server and limits results" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, = publish_customers_orders(project)
+      klass = Organizations::Model::Entry.for(customers)
+      first = klass.create!
+      klass.create!
+      { first: first.id }
+    end
+
+    get tenant_record_relation_choices_url(project, "orders", host: tenant_host,
+      attribute: "customer", mode: "pick", q: ids[:first].to_s)
+    assert_response :success
+    assert_select "button", text: /Customer #{ids[:first]}/
+    assert_select "button", text: /Customer/, count: 1
+
+    get tenant_record_relation_choices_url(project, "orders", host: tenant_host,
+      attribute: "customer", mode: "pick", "exclude_ids[]": ids[:first])
+    assert_response :success
+    assert_select "button", text: /Customer #{ids[:first]}/, count: 0
+  end
+
+  test "attaches a png on create and shows the file" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_assets(project) }
+
+    get new_tenant_record_url(project, "assets", host: tenant_host)
+    assert_select "input[type=file][name='record[photo]']"
+
+    post tenant_records_url(project, "assets", host: tenant_host),
+      params: { record: { photo: uploaded_file("photo.png", "image/png", mini_png) } }
+    record = Tenancy::Record.with_tenant("acme") { assets_class(project).last }
+    assert_redirected_to tenant_record_url(project, "assets", record, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert record.reload.photo.attached?
+      assert record.photo.blob.key.start_with?("acme/")
+    end
+
+    get tenant_record_url(project, "assets", record, host: tenant_host)
+    assert_select "img[alt=?]", "photo.png"
+    assert_select "a", text: "photo.png"
+  end
+
+  test "rejects a disallowed file type" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_assets(project) }
+
+    post tenant_records_url(project, "assets", host: tenant_host),
+      params: { record: { photo: uploaded_file("note.txt", "text/plain", "hello") } }
+
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") { assert_equal 0, assets_class(project).count }
+  end
+
+  test "rejects a blank required title" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+
+    post tenant_records_url(project, "notes", host: tenant_host),
+      params: { record: { title: "", status: "open" } }
+
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") { assert_equal 0, notes_class(project).count }
+  end
+
+  private
+  def tenant_host = "acme.conectar.localhost"
+
+  def sign_in_tenant
+    post tenant_login_url(host: tenant_host), params: {
+      email: platform_users(:one).email,
+      password: "password"
+    }
+  end
+
+  def seeded_project
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+  end
+
+  def publish_notes(project, owned: false)
+    model = project.models.create!(name: "Note", identifier: "notes", owned:)
+    model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true, unique: true)
+    model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ])
+    model.model_attributes.create!(name: "Amount", identifier: "amount", kind: "integer")
+    assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+
+  def notes_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes"))
+  end
+
+  def assets_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "assets"))
+  end
+
+  def publish_assets(project, required: false)
+    model = project.models.create!(name: "Asset", identifier: "assets")
+    model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file", required:)
+    publish_model(model)
+  end
+
+  def mini_png
+    [ "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082" ].pack("H*")
+  end
+
+  def uploaded_file(filename, content_type, bytes)
+    path = File.join(Dir.mktmpdir, filename)
+    File.binwrite(path, bytes)
+    Rack::Test::UploadedFile.new(path, content_type)
+  end
+
+  def own_reader(model, email: "member@example.com", user: nil)
+    role = Organizations::Role.create!(name: "#{model.name} owner #{SecureRandom.hex(2)}")
+    role.permissions.create!(
+      project: model.project.identifier,
+      resource: model.identifier,
+      action: "manage",
+      scope: "own"
+    )
+    group = Organizations::Group.create!(name: "#{model.name} owners #{SecureRandom.hex(2)}")
+    group.group_roles.create!(role:)
+    user ||= Organizations::User.create!(
+      first_name: "Mem", last_name: "Ber", email:, password: "password",
+      skip_default_group: true
+    )
+    user.memberships.create!(group:) unless user.memberships.exists?(group_id: group.id)
+    user
+  end
+
+  def orders_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "orders"))
+  end
+
+  def publish_customers_orders(project, owned: false)
+    customers = project.models.create!(name: "Customer", identifier: "customers", owned:)
+    publish_model(customers)
+    orders = project.models.create!(name: "Order", identifier: "orders", owned:)
+    orders.model_attributes.create!(
+      name: "Customer", identifier: "customer", kind: "relation",
+      cardinality: "n_to_one", related_model: customers, required: true
+    )
+    publish_model(orders)
+    [ customers.reload, orders.reload ]
+  end
+
+  def publish_doctors_patients(project, owned_patients: false, owned_doctors: false)
+    doctors = project.models.create!(name: "Doctor", identifier: "doctors", owned: owned_doctors)
+    patients = project.models.create!(name: "Patient", identifier: "patients", owned: owned_patients)
+    publish_model(patients)
+    relation = doctors.model_attributes.create!(
+      name: "Patients", identifier: "patients", kind: "relation",
+      cardinality: "n_to_n", related_model: patients
+    )
+    junction = Organizations::Model.find(relation.junction_model_id)
+    publish_model(doctors)
+    [ doctors.reload, patients.reload, junction.reload ]
+  end
+
+  def publish_model(model)
+    assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+end

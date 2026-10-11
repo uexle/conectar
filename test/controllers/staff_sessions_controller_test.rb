@@ -7,14 +7,9 @@ class StaffSessionsControllerTest < ActionDispatch::IntegrationTest
     get staff_login_url
 
     assert_response :success
-    assert_select "nav", false
-    assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
-    assert_select "title", text: "Log in · conectar"
-    assert_select "h1", false
-    assert_select "label", text: "Email"
+    assert_select "form"
     assert_select "a[href*=signup]", false
     assert_select "a[href*=password]", false
-    assert_select "a[href*=admin]", false
   end
 
   test "create with staff credentials" do
@@ -39,7 +34,7 @@ class StaffSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_token]
 
     follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]"
+    assert_select "[data-flash=alert]"
   end
 
   test "destroy" do

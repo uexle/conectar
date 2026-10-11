@@ -1,0 +1,38 @@
+<%# locals: picker %>
+<div class="flex flex-col gap-1.5"
+     data-controller="record-picker"
+     data-record-picker-url-value="<%= picker[:pick_url] %>"
+     data-record-picker-multiple-value="true"
+     data-record-picker-original-ids-value="<%= picker[:original_ids].to_json %>">
+  <span class="label font-normal"><%= picker[:title] %></span>
+  <label class="input w-full bg-base-100">
+    <%= icon "magnifying-glass", class: "size-3.5 shrink-0 text-base-content/70" %>
+    <input type="search"
+           placeholder="<%= t("tenant_records.choice_prompt") %>"
+           autocomplete="off"
+           aria-label="<%= picker[:title] %>"
+           class="min-w-0 grow placeholder:text-base-content/50"
+           data-record-picker-target="query"
+           data-action="focus->record-picker#open click->record-picker#open input->record-picker#search">
+  </label>
+  <div hidden data-record-picker-target="results" class="mt-1 max-h-60 overflow-y-auto rounded-box border border-base-content/20 bg-base-100"></div>
+
+  <div hidden data-record-picker-target="addIds" data-param="<%= picker[:param_add] %>">
+    <%= hidden_field_tag picker[:param_add], "" %>
+  </div>
+  <div hidden data-record-picker-target="removeIds" data-param="<%= picker[:param_remove] %>">
+    <%= hidden_field_tag picker[:param_remove], "" %>
+  </div>
+
+  <template data-record-picker-target="chipTemplate">
+    <%= render "tenant_records/selected_chip", item: { id: "", label: "" } %>
+  </template>
+
+  <ul class="field-surface max-h-60 w-full divide-y divide-base-content/20 overflow-y-auto rounded-field border border-base-content/20 bg-base-100"
+      data-record-picker-target="selected"
+      role="list">
+    <% picker[:items].each do |item| %>
+      <%= render "tenant_records/selected_chip", item: item %>
+    <% end %>
+  </ul>
+</div>

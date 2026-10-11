@@ -15,6 +15,8 @@ class Organizations::Project < Tenancy::Record
             sorts: %w[id name identifier],
             default_sort: "id"
 
+  has_many :models, class_name: "Organizations::Model", inverse_of: :project, dependent: :destroy
+
   normalizes :name, with: ->(name) { name.to_s.strip }
 
   validates :name, presence: true

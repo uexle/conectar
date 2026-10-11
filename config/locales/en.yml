@@ -42,6 +42,7 @@ en:
     tenant_sidebar:
       home: Home
       projects: Projects
+      models: Models
       users: Users
       groups: Groups
       roles: Roles
@@ -133,6 +134,25 @@ en:
           email: Email
           password: Password
           password_confirmation: Password confirmation
+      organizations/model:
+        columns:
+          id: ID
+          name: Name
+          identifier: Identifier
+          publication_status: Status
+          owned: Owned records
+          junction: Kind
+        publication_status:
+          draft: Draft
+          publishing: Publishing
+          published: Published
+          error: Error
+        owned:
+          "true": Yes
+          "false": No
+        junction:
+          "true": Auxiliary
+          "false": Model
   home:
     show:
       headline: Model your data, publish the API
@@ -282,15 +302,68 @@ en:
   tenant_homes:
     show:
       title: Home
-      empty: What matters will appear here.
+      choose: Open a project to continue.
+      open_projects: Open Projects
+      unavailable: You do not have access to a project yet.
+      recents: Recent
   tenant_projects:
     index:
       title: Projects
       empty: Projects will appear here.
+  tenant_models:
+    index:
+      title: Models
+    show:
+      publishing: Publishing this model. This page refreshes when it is ready.
+      publish_failed: Publishing failed.
+      publish: Publish
+      plan_usage: "%{count} of %{limit} published models"
+      identifier_readonly: Assigned from the name. Used in URLs and the API.
+      owner_hint: New records store the user who created them.
+      junction_owner_hint: Follows the model where the many-to-many relation was created.
+      editor_status:
+        draft: Draft
+        unpublished: Unpublished changes
+        publishing: Publishing
+        published: Published
+        error: Error
+      "yes": "Yes"
+      "no": "No"
+      built_in:
+        id: ID
+        created_at: Created at
+        updated_at: Updated at
+        owned_by: Owner
+      attributes: Attributes
+      records: Records
+      add_attribute: Add attribute
+      edit_attribute: Edit attribute
+      enum_hint: One value per line.
+      file_column: Stored as a file. No database column.
+      unique_pair: Unique pair
+      junction_name_hint: Optional. Defaults to the two model names. Extra fields go on this auxiliary model.
+      junction_publish_hint: Publishes when you publish the model that defines this relation.
+    kinds:
+      text: Text
+      integer: Integer
+      decimal: Decimal
+      boolean: Boolean
+      date: Date
+      datetime: Date and time
+      enumeration: Enumeration
+      file: File
+      relation: Relation
+    cardinalities:
+      n_to_one: Many to one
+      one_to_one: One to one
+      n_to_n: Many to many
   tenant_users:
     index:
       title: Users
       empty: Users will appear here.
+  tenant_records:
+    choice_prompt: Type to search
+    choice_none: No records match.
   tenant_groups:
     index:
       title: Groups
@@ -322,7 +395,10 @@ en:
       all: All
   tenant_project_homes:
     show:
-      empty: This project will take shape here.
+      empty: No published models yet.
+      drafts:
+        one: "%{count} draft"
+        other: "%{count} drafts"
   registrations:
     new:
       title: Create your account
@@ -373,6 +449,8 @@ en:
   activerecord:
     models:
       organizations/project: Project
+      organizations/model: Model
+      organizations/model_attribute: Attribute
       organizations/group: Group
       organizations/role: Role
       organizations/user: User
@@ -410,6 +488,24 @@ en:
         name: Name
       organizations/project:
         name: Name
+        identifier: Identifier
+        publication_status: Status
+        owned: Owned records
+      organizations/model:
+        name: Name
+        identifier: Identifier
+        publication_status: Status
+        owned: Owned records
+      organizations/model_attribute:
+        name: Name
+        identifier: Identifier
+        kind: Type
+        required: Required
+        unique: Unique
+        related_model: Related model
+        cardinality: Relation
+        enum_values: Values
+        junction_name: Auxiliary model name
       organizations/group:
         identifier: Identifier
         name: Name
@@ -417,6 +513,9 @@ en:
         identifier: Identifier
         name: Name
     errors:
+      messages:
+        content_type: is not an accepted file type
+        file_too_large: is larger than 5 MB
       models:
         platform/user:
           attributes:
@@ -466,6 +565,43 @@ en:
           attributes:
             base:
               last: The last project stays.
+        organizations/model:
+          plan_limit: has reached the plan limit
+          attributes:
+            identifier:
+              reserved: is reserved
+              immutable: cannot change after publish
+            owned:
+              immutable: cannot be turned off after publish
+            base:
+              published: A published model stays.
+              publishing: Publishing is already in progress.
+              origin: Publish the model that defines this relation first.
+        organizations/model_attribute:
+          attributes:
+            identifier:
+              reserved: is reserved
+              immutable: cannot change after publish
+            kind:
+              immutable: cannot change after publish
+            required:
+              immutable: cannot change after publish
+              optional_after_publish: must be optional after the model is published
+            unique:
+              immutable: cannot change after publish
+            related_model:
+              different_project: must belong to the same project
+              immutable: cannot change after publish
+              junction: cannot be an auxiliary model
+            cardinality:
+              immutable: cannot change after publish
+            related_model_id:
+              immutable: cannot change after publish
+            junction_model_id:
+              immutable: cannot change after publish
+            base:
+              applied: A published attribute stays.
+              junction_endpoint: An auxiliary relation stays.
         organizations/group:
           last_owner: Keep at least one owner.
           protected_link: This link stays.
@@ -484,3 +620,7 @@ en:
               protected: is protected
             base:
               protected: This record is protected.
+        record:
+          attributes:
+            base:
+              restrict_dependent: is still referenced by other records.

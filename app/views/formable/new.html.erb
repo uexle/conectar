@@ -1,0 +1,5 @@
+<% breadcrumb t("listings.new") %>
+<% content_for :title, "#{t("listings.new")} · conectar" %>
+<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
+  <%= render "formable/record", formable: @formable %>
+</main>

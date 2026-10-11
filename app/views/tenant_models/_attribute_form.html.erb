@@ -1,0 +1,66 @@
+<% locked = attribute.applied_at.present? %>
+<%= form_with model: attribute,
+      url: (attribute.persisted? ? tenant_model_attribute_path(@project, @model, attribute) : tenant_model_attributes_path(@project, @model)),
+      method: (attribute.persisted? ? :patch : :post),
+      class: "mt-4 flex flex-col gap-4",
+      data: {
+        controller: "schema-attribute",
+        schema_attribute_unique_value: t("activerecord.attributes.organizations/model_attribute.unique"),
+        schema_attribute_unique_pair_value: t("tenant_models.show.unique_pair")
+      } do |form| %>
+  <% if attribute.errors.any? %>
+    <ul class="flex flex-col gap-1 text-error">
+      <% attribute.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :name, class: "label font-normal" %>
+    <%= form.text_field :name, required: true, class: "input w-full bg-base-100" %>
+  </div>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :kind, class: "label font-normal" %>
+    <%= form.select :kind, schema_kind_options, {}, class: "select w-full bg-base-100", disabled: locked, data: { schema_attribute_target: "kind", action: "change->schema-attribute#sync", schema_locked: locked } %>
+  </div>
+  <label class="label cursor-pointer justify-start gap-3 font-normal" data-schema-attribute-target="required">
+    <% unless locked || @model.published_at.present? %>
+      <%= form.hidden_field :required, value: "0" %>
+    <% end %>
+    <%= form.check_box :required, class: "checkbox", disabled: locked || @model.published_at.present?, data: { schema_locked: locked || @model.published_at.present? } %>
+    <%= t("activerecord.attributes.organizations/model_attribute.required") %>
+  </label>
+  <label class="label cursor-pointer justify-start gap-3 font-normal">
+    <% unless locked %>
+      <%= form.hidden_field :unique, value: "0" %>
+    <% end %>
+    <%= form.check_box :unique, class: "checkbox", disabled: locked, data: { schema_locked: locked } %>
+    <span data-schema-attribute-target="uniqueLabel"><%= t("activerecord.attributes.organizations/model_attribute.unique") %></span>
+  </label>
+  <div class="flex flex-col gap-1.5" data-schema-attribute-target="relation">
+    <div class="flex flex-col gap-1.5">
+      <%= form.label :related_model_id, t("activerecord.attributes.organizations/model_attribute.related_model"), class: "label font-normal" %>
+      <%= form.collection_select :related_model_id, @related_models, :id, :name, { include_blank: true }, class: "select w-full bg-base-100", disabled: locked, data: { schema_locked: locked } %>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <%= form.label :cardinality, class: "label font-normal" %>
+      <%= form.select :cardinality, schema_cardinality_options, { include_blank: true }, class: "select w-full bg-base-100", disabled: locked, data: { schema_attribute_target: "cardinality", action: "change->schema-attribute#sync", schema_locked: locked } %>
+    </div>
+    <% unless attribute.persisted? %>
+      <div class="flex flex-col gap-1.5" data-schema-attribute-target="junction">
+        <%= form.label :junction_name, t("activerecord.attributes.organizations/model_attribute.junction_name"), class: "label font-normal" %>
+        <%= form.text_field :junction_name, class: "input w-full bg-base-100" %>
+        <p class="text-base-content/60"><%= t("tenant_models.show.junction_name_hint") %></p>
+      </div>
+    <% end %>
+  </div>
+  <div class="flex flex-col gap-1.5" data-schema-attribute-target="enumeration">
+    <%= form.label :enum_values, class: "label font-normal" %>
+    <%= form.text_area :enum_values, value: schema_enum_text(attribute), rows: 4, class: "textarea w-full bg-base-100", disabled: locked, data: { schema_locked: locked } %>
+    <p class="text-base-content/60"><%= t("tenant_models.show.enum_hint") %></p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= form.submit attribute.persisted? ? t("listings.save") : t("tenant_models.show.add_attribute"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+    <button type="button" class="btn btn-outline font-normal text-base" data-action="dialog#close"><%= t("listings.cancel") %></button>
+  </div>
+<% end %>

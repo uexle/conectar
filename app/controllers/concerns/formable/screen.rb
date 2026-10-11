@@ -13,6 +13,23 @@ module Formable::Screen
     render "formable/show" unless lookup_context.template_exists?("show", [ controller_path ])
   end
 
+  def new_record(record, create_path:, cancel_path:, status: nil)
+    @record = record
+    @formable = Formable::Form.new(
+      record,
+      mode: :new,
+      surface: :page,
+      create_path:,
+      cancel_path:
+    )
+    options = status ? { status: } : {}
+    if lookup_context.template_exists?("new", [ controller_path ])
+      render :new, **options
+    else
+      render "formable/new", **options
+    end
+  end
+
   def edit_record(record, show_path:, update_path:, status: nil)
     @record = record
     @formable = Formable::Form.new(
