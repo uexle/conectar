@@ -76,6 +76,18 @@ Rails.application.routes.draw do
       post "tokens" => "tokens#create"
       get "access" => "access#show"
       patch "access" => "access#update"
+
+      scope "projects/:project_identifier/:model_identifier",
+            constraints: {
+              project_identifier: /[a-z0-9]{12}/,
+              model_identifier: /[a-z][a-z0-9_]{1,63}/
+            } do
+        get "/", to: "records#index"
+        post "/", to: "records#create"
+        get ":id", to: "records#show", constraints: { id: /\d+/ }
+        patch ":id", to: "records#update", constraints: { id: /\d+/ }
+        delete ":id", to: "records#destroy", constraints: { id: /\d+/ }
+      end
     end
 
     get "login" => "tenant_sessions#new", as: :tenant_login

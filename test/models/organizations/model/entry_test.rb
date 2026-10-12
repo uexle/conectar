@@ -109,6 +109,47 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
     end
   end
 
+  test "persist_payload silent drops an invisible foreign key and strict rejects it" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      customers = project.models.create!(name: "Customer", identifier: "customers", owned: true)
+      publish(customers)
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(
+        name: "Customer", identifier: "customer", kind: "relation",
+        cardinality: "n_to_one", related_model: customers, required: true
+      )
+      publish(orders)
+
+      customer_class = Organizations::Model::Entry.for(customers)
+      order_class = Organizations::Model::Entry.for(orders)
+      owner = Organizations::User.order(:id).first
+      member = reader(customers)
+      role = Organizations::Role.create!(name: "Order clerk")
+      role.permissions.create!(project: project.identifier, resource: "orders", action: "manage", scope: "own")
+      group = Organizations::Group.create!(name: "Order clerks")
+      group.group_roles.create!(role:)
+      member.memberships.create!(group:)
+      hidden = customer_class.create!(owned_by_id: owner.id)
+
+      rejected = order_class.new
+      assert_not rejected.persist_payload(
+        { "customer" => hidden.id },
+        actor: member, create: true, relations: :strict, values: :json
+      )
+      assert rejected.errors.of_kind?(:customer_id, :invalid)
+      assert_equal 0, order_class.count
+
+      dropped = order_class.new
+      assert_not dropped.persist_payload(
+        { "customer_id" => hidden.id },
+        actor: member, create: true, relations: :silent
+      )
+      assert_equal 0, order_class.count
+    end
+  end
+
   test "syncs a many-to-many without extras and skips when the junction has extras" do
     seed_tenant
 

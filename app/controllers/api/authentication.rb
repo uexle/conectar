@@ -7,6 +7,7 @@ module Api::Authentication
   BASIC_OK_LIMIT = 120
   JWT_INVALID_LIMIT = 30
   JWT_VALID_LIMIT = 300
+  JSON_FILE_LIMIT = 30
 
   class_methods do
     def allow_unauthenticated_access(**options)

@@ -1,0 +1,303 @@
+require "test_helper"
+
+class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_api_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+    ActiveStorage::Attachment.delete_all
+    ActiveStorage::Blob.delete_all
+  end
+
+  test "creates lists shows patches and deletes published records" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    headers = owner_headers
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open", amount: 2 } }, headers: headers, as: :json
+    assert_response :created
+    assert_equal "Hello", json_data["title"]
+    assert_equal "open", json_data["status"]
+    assert_equal 2, json_data["amount"]
+    id = json_data["id"]
+
+    get records_path(project, "notes"), headers: headers, as: :json
+    assert_response :success
+    assert_equal 1, json_data.length
+    assert_equal 1, response.parsed_body.dig("meta", "total")
+    assert_equal 1, response.parsed_body.dig("meta", "page")
+    assert_equal 25, response.parsed_body.dig("meta", "per_page")
+
+    get records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :success
+    assert_equal "Hello", json_data["title"]
+
+    patch records_path(project, "notes", id), params: { data: { title: "Later" } }, headers: headers, as: :json
+    assert_response :success
+    assert_equal "Later", json_data["title"]
+    assert_equal "open", json_data["status"]
+
+    delete records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :no_content
+  end
+
+  test "rejects invalid types unique conflict pagination and unknown schema routes" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      flags = project.models.create!(name: "Flag", identifier: "flags")
+      flags.model_attributes.create!(name: "On", identifier: "on", kind: "boolean")
+      flags.model_attributes.create!(name: "Price", identifier: "price", kind: "decimal")
+      publish_model(flags)
+    end
+    headers = owner_headers
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers: headers, as: :json
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "closed" } }, headers: headers, as: :json
+    assert_response :conflict
+    assert_equal "conflict", json_error["code"]
+
+    post records_path(project, "flags"), params: { data: { on: "false" } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    post records_path(project, "flags"), params: { data: { on: true, price: 1.5 } }, headers: headers, as: :json
+    assert_response :created
+    assert_equal true, json_data["on"]
+    assert_equal "1.5", json_data["price"]
+
+    get "#{records_path(project, "notes")}?per_page=101", headers: headers, as: :json
+    assert_response :unprocessable_content
+
+    get "#{records_path(project, "notes")}?page=2", headers: headers, as: :json
+    assert_response :success
+    assert_equal [], json_data
+    assert_equal 2, response.parsed_body.dig("meta", "page")
+    assert_equal 1, response.parsed_body.dig("meta", "total")
+
+    get "/api/projects/#{project.identifier}/models", headers: headers, as: :json
+    assert_response :not_found
+
+    post records_path(project, "notes"), params: { data: { title: "Form", status: "open" } }, headers: headers
+    assert_response :unsupported_media_type
+  end
+
+  test "recuts own rows ignores owned_by_id and forbids owned_by_id filters without all" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      grant_api!(member, %w[ read create update ])
+      klass = Organizations::Model::Entry.for(model)
+      hidden = klass.create!(title: "Secret", status: "open", owned_by_id: owner.id)
+      { hidden: hidden.id, member: member.email, owner: owner.id }
+    end
+    headers = bearer_header(issue_token(ids[:member]))
+
+    get records_path(project, "notes", ids[:hidden]), headers: headers, as: :json
+    assert_response :not_found
+
+    post records_path(project, "notes"),
+         params: { data: { title: "Mine", status: "open", owned_by_id: ids[:owner] } },
+         headers: headers, as: :json
+    assert_response :created
+    member_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: ids[:member]).id }
+    assert_equal member_id, json_data["owned_by_id"]
+    assert_not_equal ids[:owner], json_data["owned_by_id"]
+
+    get "#{records_path(project, "notes")}?owned_by_id=#{ids[:owner]}", headers: headers, as: :json
+    assert_response :forbidden
+  end
+
+  test "accepts a visible relation rejects an invisible one and conflicts on restrict" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(orders, email: "clerk@example.com")
+      own_reader(customers, user: member)
+      grant_api!(member, %w[ read create delete ])
+      hidden = Organizations::Model::Entry.for(customers).create!(owned_by_id: owner.id)
+      visible = Organizations::Model::Entry.for(customers).create!(owned_by_id: member.id)
+      { hidden: hidden.id, visible: visible.id, member: member.email }
+    end
+    headers = bearer_header(issue_token(ids[:member]))
+
+    post records_path(project, "orders"), params: { data: { customer: ids[:hidden] } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+
+    post records_path(project, "orders"), params: { data: { customer: ids[:visible] } }, headers: headers, as: :json
+    assert_response :created
+    assert_equal ids[:visible], json_data["customer_id"]
+    order_id = json_data["id"]
+
+    get "#{records_path(project, "orders")}?customer_id=#{ids[:visible]}", headers: owner_headers, as: :json
+    assert_response :success
+    assert_equal [ order_id ], json_data.map { |row| row["id"] }
+
+    delete records_path(project, "customers", ids[:visible]), headers: owner_headers, as: :json
+    assert_response :conflict
+  end
+
+  test "replaces many-to-many ids and rejects ids when the junction has extras" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      first = Organizations::Model::Entry.for(patients).create!
+      second = Organizations::Model::Entry.for(patients).create!
+      { doctor: doctor.id, first: first.id, second: second.id, junction: junction.identifier }
+    end
+    headers = owner_headers
+
+    patch records_path(project, "doctors", ids[:doctor]),
+          params: { data: { patients_ids: [ ids[:first], ids[:second] ] } },
+          headers: headers, as: :json
+    assert_response :success
+    assert_equal [ ids[:first], ids[:second] ].sort, json_data["patients_ids"].sort
+
+    Tenancy::Record.with_tenant("acme") do
+      junction = seeded_project.models.find_by!(identifier: ids[:junction])
+      junction.model_attributes.create!(name: "Starts at", identifier: "starts_at", kind: "datetime")
+      publish_model(junction.reload)
+    end
+
+    patch records_path(project, "doctors", ids[:doctor]),
+          params: { data: { patients_ids: [ ids[:first] ] } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+  end
+
+  test "attaches a json file and rejects mime and decoded size" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_assets(project) }
+    headers = owner_headers
+    png = Base64.strict_encode64(mini_png)
+
+    post records_path(project, "assets"),
+         params: { data: { photo: { filename: "photo.png", content_type: "image/png", data: png } } },
+         headers: headers, as: :json
+    assert_response :created
+    assert_equal "photo.png", json_data.dig("photo", "filename")
+    assert_equal "image/png", json_data.dig("photo", "content_type")
+    assert json_data.dig("photo", "url").present?
+    assert_match(/acme\.conectar\.localhost/, json_data.dig("photo", "url"))
+
+    post records_path(project, "assets"),
+         params: { data: { photo: { filename: "note.txt", content_type: "text/plain", data: Base64.strict_encode64("hello") } } },
+         headers: headers, as: :json
+    assert_response :unprocessable_content
+
+    huge = Base64.strict_encode64("x" * (5.megabytes + 1))
+    post records_path(project, "assets"),
+         params: { data: { photo: { filename: "huge.png", content_type: "image/png", data: huge } } },
+         headers: headers, as: :json
+    assert_response :unprocessable_content
+  end
+
+  test "returns forbidden without the model permission and not found for drafts" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      project.models.create!(name: "Draft", identifier: "drafts")
+      member = Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+      grant_api!(member, %w[ read ])
+    end
+    headers = bearer_header(issue_token("member@example.com"))
+
+    get records_path(project, "notes"), headers: headers, as: :json
+    assert_response :forbidden
+
+    get records_path(project, "drafts"), headers: owner_headers, as: :json
+    assert_response :not_found
+  end
+
+  private
+  def owner_headers
+    bearer_header(issue_token(platform_users(:one).email))
+  end
+
+  def records_path(project, model, id = nil)
+    path = "/api/projects/#{project.identifier}/#{model}"
+    id ? "#{path}/#{id}" : path
+  end
+
+  def seeded_project
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+  end
+
+  def publish_notes(project, owned: false)
+    model = project.models.create!(name: "Note", identifier: "notes", owned:)
+    model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true, unique: true)
+    model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ])
+    model.model_attributes.create!(name: "Amount", identifier: "amount", kind: "integer")
+    publish_model(model)
+  end
+
+  def publish_assets(project)
+    model = project.models.create!(name: "Asset", identifier: "assets")
+    model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+    publish_model(model)
+  end
+
+  def publish_customers_orders(project, owned: false)
+    customers = project.models.create!(name: "Customer", identifier: "customers", owned:)
+    publish_model(customers)
+    orders = project.models.create!(name: "Order", identifier: "orders", owned:)
+    orders.model_attributes.create!(
+      name: "Customer", identifier: "customer", kind: "relation",
+      cardinality: "n_to_one", related_model: customers, required: true
+    )
+    publish_model(orders)
+    [ customers.reload, orders.reload ]
+  end
+
+  def publish_doctors_patients(project)
+    doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+    patients = project.models.create!(name: "Patient", identifier: "patients")
+    publish_model(patients)
+    relation = doctors.model_attributes.create!(
+      name: "Patients", identifier: "patients", kind: "relation",
+      cardinality: "n_to_n", related_model: patients
+    )
+    junction = Organizations::Model.find(relation.junction_model_id)
+    publish_model(doctors)
+    [ doctors.reload, patients.reload, junction.reload ]
+  end
+
+  def publish_model(model)
+    assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+
+  def own_reader(model, email: "member@example.com", user: nil)
+    role = Organizations::Role.create!(name: "#{model.name} owner #{SecureRandom.hex(2)}")
+    role.permissions.create!(
+      project: model.project.identifier,
+      resource: model.identifier,
+      action: "manage",
+      scope: "own"
+    )
+    group = Organizations::Group.create!(name: "#{model.name} owners #{SecureRandom.hex(2)}")
+    group.group_roles.create!(role:)
+    user ||= Organizations::User.create!(
+      first_name: "Mem", last_name: "Ber", email:, password: "password",
+      skip_default_group: true
+    )
+    user.memberships.create!(group:) unless user.memberships.exists?(group_id: group.id)
+    user
+  end
+
+  def mini_png
+    [ "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082" ].pack("H*")
+  end
+end

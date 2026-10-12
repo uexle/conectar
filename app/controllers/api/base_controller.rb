@@ -101,6 +101,43 @@ module Api
       render_unavailable
     end
 
+    def render_model_failure(record)
+      if conflict_errors?(record)
+        render_api_error(
+          status: :conflict,
+          code: "conflict",
+          messages: record.errors.full_messages,
+          fields: record.errors.messages.transform_keys(&:to_s)
+        )
+      else
+        render_validation(record)
+      end
+    end
+
+    def paginated(scope)
+      page = integer_query(:page, default: 1)
+      per_page = integer_query(:per_page, default: 25)
+      if page.nil? || per_page.nil? || page < 1 || per_page < 1 || per_page > 100
+        render_api_error(status: :unprocessable_content, code: "validation", messages: I18n.t("api.errors.validation"))
+        return
+      end
+
+      total = scope.except(:select, :includes, :preload, :eager_load, :order, :limit, :offset).count
+      [ scope.offset((page - 1) * per_page).limit(per_page), { page: page, per_page: per_page, total: total } ]
+    end
+
+    def integer_query(name, default:)
+      raw = params[name]
+      return default if raw.blank?
+
+      Integer(raw, exception: false)
+    end
+
+    def conflict_errors?(record)
+      record.errors.of_kind?(:base, :restrict_dependent) ||
+        record.errors.details.any? { |_, items| items.any? { |item| item[:error] == :taken } }
+    end
+
     def www_authenticate
       return if request.authorization.blank?
       return unless access_setting
