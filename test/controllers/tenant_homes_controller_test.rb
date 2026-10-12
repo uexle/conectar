@@ -100,16 +100,13 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
       Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
     end
     post tenant_login_url, params: { email: "member@example.com", password: "password" }
-    get tenant_groups_url(host: "acme.conectar.localhost")
-    get tenant_account_url(host: "acme.conectar.localhost")
+    cookies[:recent_nav] = %w[account groups users].to_json
     get tenant_root_url(host: "acme.conectar.localhost")
 
     assert_response :success
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_account_path, text: "Account"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_groups_path, text: "Groups"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_users_path, count: 0
-    assert_select "#chrome-nav-items[data-turbo-prefetch=false]"
-    assert_select "main nav[aria-label=Recent][data-turbo-prefetch=false]"
   end
 
   test "does not accept a portal session on the tenant host" do

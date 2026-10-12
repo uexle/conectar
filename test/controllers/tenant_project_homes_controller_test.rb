@@ -94,28 +94,23 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href=?]", tenant_models_path(project), count: 0
   end
 
-  test "lists recently opened menus and omits records" do
+  test "lists recently opened menus from the cookie and omits records" do
     sign_in_tenant
     project = seeded_project
-    Tenancy::Record.with_tenant("acme") do
-      model = project.models.create!(name: "Note", identifier: "notes")
-      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
-      assert model.publish_later
-      model.apply_publication!
+    model = Tenancy::Record.with_tenant("acme") do
+      record = project.models.create!(name: "Note", identifier: "notes")
+      record.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert record.publish_later
+      record.apply_publication!
+      record
     end
-
-    get tenant_projects_url(host: tenant_host)
-    get tenant_account_url(host: tenant_host)
-    get tenant_models_url(project, host: tenant_host)
-    get tenant_records_url(project, "notes", host: tenant_host)
     note = Tenancy::Record.with_tenant("acme") do
-      Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes")).create!(title: "Hello")
+      Organizations::Model::Entry.for(model).create!(title: "Hello")
     end
-    get tenant_record_url(project, "notes", note, host: tenant_host)
-    get new_tenant_record_url(project, "notes", host: tenant_host)
-    get tenant_users_url(host: tenant_host)
-    get tenant_groups_url(host: tenant_host)
-    get tenant_roles_url(host: tenant_host)
+    cookies[:recent_nav] = [
+      "model_#{model.id}", "roles", "groups", "users", "account", "projects"
+    ].to_json
+
     get tenant_project_url(project, host: tenant_host)
 
     assert_response :success
@@ -123,18 +118,15 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_records_path(project, "notes"), text: "Note"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_record_path(project, "notes", note), count: 0
     assert_select "main nav[aria-label=Recent] a[href=?]", new_tenant_record_path(project, "notes"), count: 0
-    assert_select "#chrome-nav-items[data-turbo-prefetch=false]"
-    assert_select "main nav[aria-label=Recent][data-turbo-prefetch=false]"
-    assert_select "main ul[data-turbo-prefetch=false] a[href=?]", tenant_records_path(project, "notes")
-    assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_projects_path, count: 0
+    assert_select "aside li[data-key=account]"
   end
 
-  test "does not remember a prefetch as a recent menu" do
+  test "does not record recents from a GET" do
     sign_in_tenant
-    project = seeded_project
 
-    get tenant_account_url(host: tenant_host), headers: { "X-Sec-Purpose" => "prefetch" }
-    get tenant_project_url(project, host: tenant_host)
+    get tenant_account_url(host: tenant_host)
+    get tenant_project_url(seeded_project, host: tenant_host)
 
     assert_response :success
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_account_path, count: 0
