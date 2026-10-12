@@ -38,6 +38,7 @@ module Organizations::RecentNav
     end
   end
 
+  # Prefetch is hover, not opened. Turbo reuses that response on click.
   def remember_recent_nav?
     current_tenant_user &&
       request.get? &&

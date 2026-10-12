@@ -108,6 +108,8 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_account_path, text: "Account"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_groups_path, text: "Groups"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_users_path, count: 0
+    assert_select "#chrome-nav-items[data-turbo-prefetch=false]"
+    assert_select "main nav[aria-label=Recent][data-turbo-prefetch=false]"
   end
 
   test "does not accept a portal session on the tenant host" do

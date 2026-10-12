@@ -123,7 +123,21 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_records_path(project, "notes"), text: "Note"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_record_path(project, "notes", note), count: 0
     assert_select "main nav[aria-label=Recent] a[href=?]", new_tenant_record_path(project, "notes"), count: 0
+    assert_select "#chrome-nav-items[data-turbo-prefetch=false]"
+    assert_select "main nav[aria-label=Recent][data-turbo-prefetch=false]"
+    assert_select "main ul[data-turbo-prefetch=false] a[href=?]", tenant_records_path(project, "notes")
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
+  end
+
+  test "does not remember a prefetch as a recent menu" do
+    sign_in_tenant
+    project = seeded_project
+
+    get tenant_account_url(host: tenant_host), headers: { "X-Sec-Purpose" => "prefetch" }
+    get tenant_project_url(project, host: tenant_host)
+
+    assert_response :success
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_account_path, count: 0
   end
 
   test "returns not found for an unknown identifier" do
