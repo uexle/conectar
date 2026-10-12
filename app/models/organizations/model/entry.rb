@@ -359,7 +359,7 @@ class Organizations::Model::Entry < Tenancy::Record
     return false unless assign_writable(payload, actor:, relations:, values:)
 
     assign_owner(actor) if create
-    return false unless attach_files(files)
+    return false unless attach_files(files, json: values == :json)
 
     persisted = false
     self.class.transaction do
@@ -606,24 +606,31 @@ class Organizations::Model::Entry < Tenancy::Record
     self.owned_by_id = actor.id
   end
 
-  def attach_files(files)
+  def attach_files(files, json: false)
     files.each do |name, upload|
       if upload.nil?
         public_send(name).purge if public_send(name).attached?
         next
       end
-      next if upload.blank?
+      if json
+        blob = json_file_upload(name, upload)
+        return false if errors.any? || blob.blank?
 
-      blob = json_file_upload(name, upload)
-      return false if errors.any?
+        public_send(name).attach(blob)
+      else
+        next if upload.blank?
 
-      public_send(name).attach(blob || upload)
+        public_send(name).attach(upload)
+      end
     end
     true
   end
 
   def json_file_upload(name, upload)
-    return unless upload.is_a?(Hash)
+    unless upload.is_a?(Hash)
+      errors.add(name, :invalid)
+      return
+    end
 
     data = upload.stringify_keys
     encoded = data["data"].to_s

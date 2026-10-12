@@ -76,6 +76,15 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     get "#{records_path(project, "notes")}?per_page=101", headers: headers, as: :json
     assert_response :unprocessable_content
 
+    get "#{records_path(project, "notes")}?page=0", headers: headers, as: :json
+    assert_response :unprocessable_content
+
+    post records_path(project, "notes"), params: { data: [ { title: "Nope" } ] }, headers: headers, as: :json
+    assert_response :unprocessable_content
+
+    get "#{records_path(project, "notes")}?owned_by_id=1", headers: headers, as: :json
+    assert_response :success
+
     get "#{records_path(project, "notes")}?page=2", headers: headers, as: :json
     assert_response :success
     assert_equal [], json_data
@@ -109,12 +118,19 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
          params: { data: { title: "Mine", status: "open", owned_by_id: ids[:owner] } },
          headers: headers, as: :json
     assert_response :created
+    created_id = json_data["id"]
     member_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: ids[:member]).id }
     assert_equal member_id, json_data["owned_by_id"]
     assert_not_equal ids[:owner], json_data["owned_by_id"]
 
     get "#{records_path(project, "notes")}?owned_by_id=#{ids[:owner]}", headers: headers, as: :json
     assert_response :forbidden
+
+    patch records_path(project, "notes", created_id),
+          params: { data: { owned_by_id: ids[:owner] } },
+          headers: headers, as: :json
+    assert_response :success
+    assert_equal member_id, json_data["owned_by_id"]
   end
 
   test "accepts a visible relation rejects an invisible one and conflicts on restrict" do
@@ -190,6 +206,11 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "image/png", json_data.dig("photo", "content_type")
     assert json_data.dig("photo", "url").present?
     assert_match(/acme\.conectar\.localhost/, json_data.dig("photo", "url"))
+
+    post records_path(project, "assets"),
+         params: { data: { photo: "not-an-object" } },
+         headers: headers, as: :json
+    assert_response :unprocessable_content
 
     post records_path(project, "assets"),
          params: { data: { photo: { filename: "note.txt", content_type: "text/plain", data: Base64.strict_encode64("hello") } } },

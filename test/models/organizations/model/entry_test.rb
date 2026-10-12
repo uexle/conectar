@@ -146,7 +146,40 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
         { "customer_id" => hidden.id },
         actor: member, create: true, relations: :silent
       )
+      assert_not dropped.errors.of_kind?(:customer_id, :invalid)
       assert_equal 0, order_class.count
+    end
+  end
+
+  test "json persist rejects boolean strings file strings and owned_by_id on patch" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      flags = project.models.create!(name: "Flag", identifier: "flags")
+      flags.model_attributes.create!(name: "On", identifier: "on", kind: "boolean")
+      publish(flags)
+      notes = publish_notes(owned: true)
+      assets = publish_photos
+      actor = Organizations::User.order(:id).first
+      other = reader(notes)
+
+      flag = Organizations::Model::Entry.for(flags).new
+      assert_not flag.persist_payload({ "on" => "false" }, actor:, create: true, relations: :strict, values: :json)
+      assert flag.errors.of_kind?(:on, :invalid)
+
+      asset = Organizations::Model::Entry.for(assets).new
+      assert_not asset.persist_payload({ "photo" => "signed-id" }, actor:, create: true, relations: :strict, values: :json)
+      assert asset.errors.of_kind?(:photo, :invalid)
+
+      huge = { "filename" => "huge.png", "content_type" => "image/png", "data" => Base64.strict_encode64("x" * (Organizations::Model::Entry::FILE_MAX_BYTES + 1)) }
+      heavy = Organizations::Model::Entry.for(assets).new
+      assert_not heavy.persist_payload({ "photo" => huge }, actor:, create: true, relations: :strict, values: :json)
+      assert heavy.errors.of_kind?(:photo, :file_too_large)
+
+      klass = Organizations::Model::Entry.for(notes)
+      row = klass.create!(title: "Mine", status: "open", owned_by_id: other.id)
+      assert row.persist_payload({ "owned_by_id" => actor.id, "title" => "Mine" }, actor: other, create: false, values: :json)
+      assert_equal other.id, row.reload.owned_by_id
     end
   end
 

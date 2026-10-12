@@ -27,7 +27,10 @@ class Api::RecordsController < Api::BaseController
 
   def create
     @record = entry_class.new
-    if persist_api_payload(create: true)
+    saved = persist_api_payload(create: true)
+    return if performed?
+
+    if saved
       render_data(serialized_record(@record), status: :created)
     else
       render_model_failure(@record)
@@ -36,7 +39,10 @@ class Api::RecordsController < Api::BaseController
 
   def update
     @record = visible_record(:update)
-    if persist_api_payload(create: false)
+    saved = persist_api_payload(create: false)
+    return if performed?
+
+    if saved
       render_data(serialized_record(@record))
     else
       render_model_failure(@record)
@@ -89,8 +95,11 @@ class Api::RecordsController < Api::BaseController
   def entry_class = @entry_class
 
   def persist_api_payload(create:)
+    payload = record_payload
+    return false if performed?
+
     @record.persist_payload(
-      record_payload,
+      payload,
       actor: Current.api_user,
       create:,
       relations: :strict,
@@ -100,6 +109,7 @@ class Api::RecordsController < Api::BaseController
 
   def record_payload
     data = params.require(:data)
+    raise ActionController::ParameterMissing, "data" unless data.is_a?(ActionController::Parameters)
     allowed = {}
     entry_class.catalog_rules.each do |rule|
       ident = rule[:identifier]
@@ -125,7 +135,7 @@ class Api::RecordsController < Api::BaseController
 
   def filtered_records
     scope = visible_scope(:read)
-    if params.key?(:owned_by_id)
+    if params.key?(:owned_by_id) && @schema_model.owned?
       unless Current.api_user.allow?(@schema_model.identifier, :read, project: @project.identifier, scope: :all)
         render_forbidden
         return scope
