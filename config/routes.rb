@@ -74,8 +74,15 @@ Rails.application.routes.draw do
   constraints Tenancy::HostConstraint.new(:tenant) do
     scope path: "api", module: "api", as: :api, defaults: { format: :json } do
       post "tokens" => "tokens#create"
+      get "account" => "accounts#show"
+      patch "account" => "accounts#update"
       get "access" => "access#show"
       patch "access" => "access#update"
+      get "users" => "users#index"
+      post "users" => "users#create"
+      get "users/:id" => "users#show", constraints: { id: /\d+/ }
+      patch "users/:id" => "users#update", constraints: { id: /\d+/ }
+      delete "users/:id" => "users#destroy", constraints: { id: /\d+/ }
 
       scope "projects/:project_identifier/:model_identifier",
             constraints: {
