@@ -50,6 +50,30 @@ class Organizations::ProjectTest < ActiveSupport::TestCase
       assert_equal [ "Hidden", "Proj Org", "Shop" ], owner.accessible_projects.map(&:name).sort
       assert_equal [ "Shop" ], member.accessible_projects.map(&:name)
       assert_not member.permitted_project?(hidden.identifier)
+      assert_empty Organizations::Project.visible_to(member, resource: "projects")
+      assert_equal owner.accessible_projects.map(&:id), Organizations::Project.visible_to(owner, resource: "projects").map(&:id)
+    end
+  end
+
+  test "grant_manage_to does not duplicate the project group" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("projorg") do
+      project = Organizations::Project.create!(name: "Shop")
+      member = Organizations::User.create!(
+        first_name: "Mem",
+        last_name: "Ber",
+        email: "member@example.com",
+        password: "password"
+      )
+
+      assert_difference -> { Organizations::Group.count }, 1 do
+        project.grant_manage_to(member)
+      end
+      assert_no_difference -> { Organizations::Group.count } do
+        project.grant_manage_to(member)
+      end
+      assert member.allow?(:schema, :manage, project: project.identifier)
     end
   end
 
