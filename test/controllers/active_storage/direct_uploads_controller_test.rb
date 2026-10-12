@@ -40,6 +40,17 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
     assert ActiveStorage::Blob.last.key.start_with?("acme/")
   end
 
+  test "rejects a direct upload authenticated with a tenant JWT" do
+    token = issue_token(platform_users(:one).email)
+
+    post rails_direct_uploads_url(host: tenant_host),
+         params: blob_params,
+         headers: bearer_header(token),
+         as: :json
+
+    assert_response :unauthorized
+  end
+
   test "rejects a direct upload larger than the catalog ceiling" do
     sign_in_tenant
 

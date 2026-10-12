@@ -26,6 +26,7 @@ Pendências dos checkpoints fechados, fora da ordem (PR própria, quando couber)
 - Do 4 ([#40](https://github.com/uexle/projeto-api/pull/40)): reset de senha no host do tenant (`/password` no `{slug}`).
 - Do 5 ([#41](https://github.com/uexle/projeto-api/pull/41)): editar e arquivar/excluir projeto (nunca o último).
 - Do 7: download de anexo autenticado e com TTL (hoje o `signed_id` do Active Storage não revalida sessão).
+- Do admin: HTML `/settings` no `admin.*` (parametrizações do plano de controle; padrão Account). Settings de **um tenant** vistas pelo admin: depois. HTML `/settings` do produto (`{slug}`, JWT/Basic) fecha no CP8.
 
 Ordem: núcleo (0–1) → base visual e home (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
 
@@ -49,7 +50,7 @@ Fora desta fila: OpenAPI se ainda for barato depois da 8. Cobrança, webhooks, S
 
 **7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível; N:N: seleção múltipla e CRUD do auxiliar. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
-**8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem `Platform::User`, sem API keys.
+**8 — API.** Um controlador genérico no slug. JWT (1 h) e/ou Basic, flags no tenant. Permissão `api`. Envelope `{ data, meta }`. Sem cookie, sem `Platform::User`, sem API keys. HTML `/settings` no `{slug}` para ligar/desligar os esquemas (menu de parametrização do produto).
 
 **9 — RBAC.** Grupos e papéis em `/groups` e `/roles` (permissões `groups` / `roles`); usuários em `/users` (permissão `users`); convite. Permissão `(projeto × recurso × ação × escopo)`. `own`/`all`. `members` mínimo. Mesmo `Checker` na UI e na API. No plano de controle, CRUD de grupos/papéis só em `admin.*`; o portal usa ownership no ambiente e não o recurso `organizations` (esse é o diretório staff).
 

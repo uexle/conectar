@@ -1,5 +1,15 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  api:
+    errors:
+      unauthorized: Autenticação falhou.
+      forbidden: Você não tem acesso.
+      not_found: Não encontrado.
+      validation: Confira os campos destacados.
+      rate_limited: Tente de novo mais tarde.
+      unsupported_media_type: Use JSON.
+      payload_too_large: A requisição é grande demais.
+      unavailable: Tente de novo mais tarde.
   forbidden:
     title: Sem acesso
     body: Você não tem acesso a esta página.
@@ -531,6 +541,10 @@ pt-BR:
             base:
               restricted: Este usuário ainda tem uma organização.
               self: Você não pode excluir a própria conta aqui.
+        access/setting:
+          attributes:
+            base:
+              all_disabled: Mantenha pelo menos um método de autenticação.
         organizations/user:
           plan_limit: atingiu o limite do plano
           attributes:

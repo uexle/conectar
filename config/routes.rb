@@ -72,6 +72,12 @@ Rails.application.routes.draw do
   end
 
   constraints Tenancy::HostConstraint.new(:tenant) do
+    scope path: "api", module: "api", as: :api, defaults: { format: :json } do
+      post "tokens" => "tokens#create"
+      get "access" => "access#show"
+      patch "access" => "access#update"
+    end
+
     get "login" => "tenant_sessions#new", as: :tenant_login
     post "login" => "tenant_sessions#create"
     delete "logout" => "tenant_sessions#destroy", as: :tenant_logout

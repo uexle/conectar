@@ -1,6 +1,16 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  api:
+    errors:
+      unauthorized: Authentication failed.
+      forbidden: You do not have access.
+      not_found: Not found.
+      validation: Check the highlighted fields.
+      rate_limited: Try again later.
+      unsupported_media_type: Use JSON.
+      payload_too_large: The request is too large.
+      unavailable: Try again later.
   forbidden:
     title: Not allowed
     body: You do not have access to this page.
@@ -554,6 +564,10 @@ en:
               protected: is protected
             base:
               protected: This record is protected.
+        access/setting:
+          attributes:
+            base:
+              all_disabled: Keep at least one authentication method.
         organizations/user:
           plan_limit: has reached the plan limit
           attributes:
