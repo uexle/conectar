@@ -32,6 +32,7 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Marca / casca | [docs/reference/style.md](./docs/reference/style.md) |
 | Views HTML (daisyUI) | skill `.cursor/skills/daisyui/` |
 | Git, CI, Kamal, commits, PRs | [docs/guides/infra.md](./docs/guides/infra.md) |
+| Deploy (develop → produção) | skill `.cursor/skills/deploy/` |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira.
