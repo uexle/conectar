@@ -5,8 +5,9 @@ description: >-
   deploy, espera o CI desse SHA (mesmo com merge recente ou teste ainda
   rodando), confere segurança e risco de deploy, e só depois de uma
   confirmação explícita abre a PR deploy → main e acompanha o workflow CD até
-  o fim. Se falhar, explica a causa e a correção e espera outra confirmação
-  antes de corrigir e retomar. Use quando o usuário pedir deploy, subir para
+  o fim. Se falhar, lê o log e o artefato, reproduz o teste, propõe a
+  correção e, depois da confirmação, revisa a PR (segurança, padrões,
+  regressão) antes de mergear e retomar. Use quando o usuário pedir deploy, subir para
   produção, promover develop, release, ou disser que pode subir.
 ---
 
@@ -24,7 +25,7 @@ Parar, sem merge, quando:
 
 - a árvore de trabalho está suja, ou `develop` local tem commit que `origin/develop` não tem
 - a árvore de `origin/deploy` é diferente da de `origin/develop` (commit só de merge, com a mesma árvore, não é divergência)
-- `origin/main` não é ancestral de `origin/deploy`
+- `origin/main` tem conteúdo que `origin/deploy` não tem (merge commit de release anterior, com a mesma árvore, não é divergência)
 - a árvore de `origin/main` já é a de `origin/develop` (não há o que subir)
 - há PR aberta para `deploy` com head diferente de `develop`, ou para `main` com head diferente de `deploy`
 - um run de `deploy.yml` está `queued` ou `in_progress`
@@ -46,14 +47,15 @@ git status --porcelain
 git rev-parse origin/develop^{tree} origin/deploy^{tree} origin/main^{tree}
 git diff --quiet origin/develop origin/deploy; echo "deploy-tree:$?"
 git diff --quiet origin/main origin/develop; echo "pending:$?"
-git merge-base --is-ancestor origin/main origin/deploy && echo main-ok
+git merge-base --is-ancestor origin/main origin/deploy; echo "main-ancestor:$?"
+git diff --quiet origin/main "$(git merge-base origin/main origin/deploy)"; echo "main-content:$?"
 gh run list --workflow=deploy.yml --limit 10
 gh pr list --base deploy --state open --json number,headRefName,url
 gh pr list --base main --state open --json number,headRefName,url
 gh pr list --base develop --state open --json number,title,url
 ```
 
-`git diff --quiet` sai 0 quando a árvore é a mesma. Aplicar as guardas acima. CD `queued` ou `in_progress`: parar, com a URL. PRs de trabalho abertas para `develop` não entram no lote; citar no parecer, sem bloquear.
+`git diff --quiet` sai 0 quando a árvore é a mesma. `main-ancestor` 1 com `main-content` 0 é o histórico normal das releases. `main-content` 1: parar. Aplicar as outras guardas. CD `queued` ou `in_progress`: parar, com a URL. PRs de trabalho abertas para `develop` não entram no lote; citar no parecer, sem bloquear.
 
 Se a árvore de `develop` e `deploy` já for a mesma, pular a PR de staging e analisar `git diff origin/main origin/deploy`.
 
@@ -156,21 +158,41 @@ Outro caso: **Falha**.
 
 ## Falha
 
-Ler o log do que falhou (`gh run view <id> --log-failed` ou o log do check). Reportar uma causa, a linha relevante e a menor correção. Se o log já mostra `db:prepare` ou migrate antes do erro, a correção parte do schema que chegou a rodar.
+A frase do teste não é a causa. A evidência é o log, o artefato e a tela na hora da falha.
+
+1. `gh run view <id> --log-failed`. Se o job guardou screenshot, baixar e ler. Listagem ainda aberta com "campo não encontrado" é navegação que não saiu da página, não rótulo.
+2. Rodar localmente o teste que falhou (`bin/rails test <arquivo>`). Se passar aqui e falhar no CI, a causa é a divergência (turbo, timing, ambiente).
+3. Procurar o mesmo padrão nos testes e views vizinhos: outro `fill_in` ou `attach_file` sem label associado, outro link dentro do turbo frame.
+4. Só então propor a menor correção.
+
+Se o log já mostra `db:prepare` ou migrate antes do erro, a correção parte do schema que chegou a rodar.
 
 - Nome ausente (`KAMAL_HOST`, `APP_HOST`, `RAILS_MASTER_KEY`, `SSH_PRIVATE_KEY`, `CERTIFICATE_PEM`, `PRIVATE_KEY_PEM`, `CONNECTAR_STAFF_PASSWORD`): dizer o nome. Não pedir o valor. A correção é preencher na environment `production`.
-- Teste, lint ou migration: branch `fix/…` a partir de `develop`, PR para `develop`. Nunca direto em `deploy` ou `main`.
+- Teste, lint ou migration: branch `fix/…` a partir de `develop`. Nunca direto em `deploy` ou `main`.
 - SSH, host key, Kamal ou `/up`: a causa está no log. Não editar workflow nem `config/deploy.yml` para contornar secret, DNS ou VM.
 
 ```
 O deploy não subiu
-Causa: <uma frase>
+Causa: <uma frase, com a evidência>
 Erro: <linha>
 Correção: <o que vai mudar>
+Vou rodar: <o teste que falhou e o vizinho do mesmo padrão>
 
 Confirma a correção? Sigo com ela até o deploy.
 ```
 
-Esse sim autoriza a correção e retomar do passo 1 até o CD. Não pedir outra confirmação de deploy se a revisão nova não tiver bloqueio. Bloqueio novo: parar de novo.
+### Depois do sim
 
-Código da correção: PR para `develop` com label e assignee, CI verde nesse SHA novo, merge, e o fluxo outra vez com o lote novo.
+Esse sim autoriza a correção e retomar o deploy. Iterar até o CI e a revisão ficarem limpos. Não fazer merge no meio.
+
+1. Branch `fix/…` desde `origin/develop`. A menor mudança.
+2. Rodar o teste que falhou e o vizinho do mesmo padrão. Outro caso igual entra neste diff.
+3. PR para `develop`, com label, assignee e molde Why / What / Check. Check = o que já rodou.
+4. `gh pr checks <n> --watch` nesse SHA. Falhou: voltar ao início de **Falha** com o log novo.
+5. Revisar o diff, além do CI:
+   - Segurança: authz, segredo, dado de tenant, escaping
+   - Padrões: [docs/reference/rails.md](../../../docs/reference/rails.md); view segue [docs/reference/style.md](../../../docs/reference/style.md); teste segue [docs/reference/testing.md](../../../docs/reference/testing.md)
+   - Regressão: o que mais o diff altera (outro New, outro formulário, outro teste)
+6. Problema na revisão: ajustar, testar de novo, atualizar a PR. Não mergear.
+7. CI verde nesse SHA e revisão sem pendência: `gh pr merge --merge --match-head-commit <sha>`.
+8. Retomar do passo 1. Não pedir outra confirmação de deploy se a revisão nova não tiver bloqueio. Bloqueio novo: parar de novo.
