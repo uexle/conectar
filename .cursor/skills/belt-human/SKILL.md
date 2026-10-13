@@ -1,0 +1,46 @@
+---
+name: belt-human
+description: >-
+  After review, ships a conectar belt GitHub issue whose PR is merged
+  or approved (Approve or merge:ok): merge to develop, resolve
+  conflicts with origin/develop, then set-status done. Use when /belt
+  next prints skill belt-human or pr_action finalize|merge|conflicts.
+icon: git-merge
+color: purple
+disable-model-invocation: true
+---
+
+# Human (merge e fecho)
+
+Critérios: [`.agents/criteria/human.md`](../../../.agents/criteria/human.md). Tu autorizas; o bot executa. **Uma** acção por tick (`pr_action`). Base **só** `develop`. Nunca `main` nem `deploy`. Sem `--admin`, sem `--force` para `main`/`deploy`.
+
+## Passos
+
+1. `ruby .agents/scripts/belt.rb pr-state {n}` — só continua se `action` for `finalize`, `merge` ou `conflicts`. `wait` → `release` se tiveres claim, loop.
+2. `claim {n} --agent {id} --stage {status}` (o `status` que o `next` imprimiu).
+3. Confere `base: develop`. Outra base → `log`, `release`, para. Não merges.
+4. Faz **só** a acção impressa:
+
+### `finalize`
+
+PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver guardrail e faltar `learn:pending`, `mark-learn {n}`. `release`, `set-status {n} done`. Para.
+
+### `merge`
+
+`gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Sucesso → igual a `finalize` neste tick (`done` + `mark-learn` se couber).
+
+### `conflicts`
+
+Não merges neste tick. Worktree `.agents/worktrees/{n}` na branch da PR (cria se não existir). `git fetch origin` e **`git merge origin/develop`** (não `rebase`; não force-push).
+
+- Conflito mecânico: fica a intenção da PR nos ficheiros da fatia; fica o `develop` no resto. Testes do aceite. Push da branch da PR.
+- Precisa de decisão de produto / secrets / `main`/`deploy` → `log` o bloqueio, `release`, fica `human`. Não adivinhes.
+
+`log` o que mergeaste ou o que bloqueou. `release`. **Fica `human`.** O próximo tick vê CI / `MERGEABLE` e faz `merge`.
+
+## Não fazer
+
+- Merge sem `pr_action merge` ou `finalize`
+- Aprovar a PR no GitHub em teu nome (o autor não consegue; isso é a label `merge:ok` ou o Approve da pessoa)
+- Encadear review ou develop no mesmo tick
+- Deploy (`/deploy` é outra skill)

@@ -8,7 +8,7 @@ Dois (ou mais) agentes — de preferência Cloud — arrancam com `/belt` e **co
 
 Qualquer um dos agentes faz qualquer etapa, conforme o `next`. A mesma demanda: um agente de cada vez (claim). Demandas diferentes: em paralelo. Quem implementou não puxa o `review` da mesma issue (excepto `solo: true`).
 
-Merge de produto: sempre humano. Aprendizado: lote **manual** `/belt-learn` (label `learn:pending` → uma PR `documentation`). Não entra no loop.
+Merge de produto: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orquestra para `develop` e fecha a issue. Aprendizado: lote **manual** `/belt-learn` (label `learn:pending` → uma PR `documentation`). Não entra no loop.
 
 ## 2. Fonte de verdade
 
@@ -16,6 +16,7 @@ Merge de produto: sempre humano. Aprendizado: lote **manual** `/belt-learn` (lab
 | --- | --- |
 | Fila, status, prioridade | labels `status:*`, `priority:*` + bloco `<!-- belt-meta` no corpo |
 | Aprendizado pendente | label `learn:pending` (aberta ou fechada; lote `/belt-learn`) |
+| Autorização de merge | label `merge:ok` na issue/PR, Approve, ou a PR já `MERGED` |
 | Spec, aceite, fora de escopo, plano de teste | corpo da issue |
 | Quem está na etapa (claim) | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`) |
 | Log das etapas | comentários da issue (`belt.rb log`) |
@@ -50,18 +51,20 @@ inbox ──► specifying ──► ready ──► developing ──► review
 | `inbox` / `specifying` | `belt-specify` |
 | `ready` / `developing` / `revising` | `belt-develop` |
 | `review` | `belt-review` |
-| `human` / `blocked` | — (você) |
+| `human` (PR mergeada / autorizada) | `belt-human` |
+| `blocked` | — (você) |
 | `done` | — (fecha a issue; learn é outro gatilho) |
 
 ## 5. Prioridade
 
-1. `review` sem claim, e `developed_by` ≠ este `--agent` (salvo `solo`)
-2. `revising` sem claim
-3. `developing` stale (> 4 h)
-4. `ready`
-5. `specifying` stale, depois `inbox`
+1. PR mergeada por finalizar (`done`) ou `human` com PR autorizada (`merge` / conflitos)
+2. `review` sem claim, e `developed_by` ≠ este `--agent` (salvo `solo`)
+3. `revising` sem claim
+4. `developing` stale (> 4 h)
+5. `ready`
+6. `specifying` stale, depois `inbox`
 
-`human` e `blocked` fora do `next`. WIP de revisão bloqueia puxar novo. Máximo 2 `developing` com claim fresco.
+`human` sem autorização e `blocked` fora do `next`. WIP de revisão bloqueia puxar novo. Máximo 2 `developing` com claim fresco.
 
 ## 6. Paralelismo
 
@@ -89,13 +92,13 @@ Nada disto é commit. Não criar ficheiros em `.agents/board/`. Não abrir PR s�
 
 **Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Testes + jornada se UI; prints na PR. Não corrige comportamento. → `human` ou `revising`. Preenche `would_auto`.
 
-**Human** — você mergeia. Agente só merge se nomear a PR. Depois `set-status done` (fecha a issue). Se ainda houver guardrail na issue e faltar `learn:pending`, `mark-learn`.
+**Human** — [criteria/human.md](./criteria/human.md). Tu autorizas. `next` puxa quando a PR está `MERGED` ou (status `human` + Approve/`merge:ok`). O bot mergeia para `develop` (`--auto` se o CI ainda corre), resolve conflitos com `origin/develop`, e `set-status done`. `Closes #n` no GitHub **não** chega: falta a label `status:done`.
 
 **Learn** — [criteria/learn.md](./criteria/learn.md). **Manual:** `/belt-learn`. Lê todas as `learn:pending` desde a última run, uma PR `documentation` com os guardrails, `clear-learn` no lote. Não entra no `/belt`. Merge da PR: você. Eventualmente rotina.
 
 ## 9. `would_auto`
 
-`human_merge` é sempre required. A review classifica `would_auto` no meta. Críticos em [criteria/human.md](./criteria/human.md) não se relaxam sem decisão sua sobre essa lista.
+`human_merge` é sempre required. A review classifica `would_auto` no meta. `would_auto: yes` **não** dispara merge. Críticos em [criteria/human.md](./criteria/human.md) não se relaxam sem decisão tua sobre essa lista.
 
 ## 10. Loop
 
@@ -114,7 +117,7 @@ Id de sessão: no primeiro `/belt` desta conversa, gera um id curto (`belt-` + 8
 ## 11. O que a esteira não faz
 
 - Guardar spec, status ou log no git
-- Merge ou deploy sem a sua palavra
+- Merge para `develop` sem Approve, `merge:ok`, ou a PR já mergeada por ti (deploy continua a skill `deploy`; nunca `main`)
 - Inventar stack / host / Node / SPA
 - Tratar `.planning/` como fila
 - Documentar aprendizado no `done` de cada issue (isso é `/belt-learn`)

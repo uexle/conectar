@@ -23,11 +23,13 @@ NEXT_SKILL = {
   "developing" => "belt-develop",
   "review" => "belt-review",
   "revising" => "belt-develop",
-  "human" => nil,
+  "human" => "belt-human",
   "blocked" => nil,
   "done" => nil
 }.freeze
 LEARN_PENDING = "learn:pending"
+MERGE_OK = "merge:ok"
+PR_ACTION_RANK = { "finalize" => 0, "merge" => 1, "conflicts" => 2 }.freeze
 TYPE_LABEL = {
   "feature" => "enhancement",
   "bug" => "bug",
@@ -50,6 +52,7 @@ def usage
     ruby .agents/scripts/belt.rb learn-queue
     ruby .agents/scripts/belt.rb mark-learn N
     ruby .agents/scripts/belt.rb clear-learn N
+    ruby .agents/scripts/belt.rb pr-state N
   TXT
   exit 2
 end
@@ -218,7 +221,8 @@ end
 
 def print_pick(issue, reason)
   meta = issue["_meta"]
-  skill = NEXT_SKILL[meta["status"].to_s]
+  skill = issue["_skill"] || NEXT_SKILL[meta["status"].to_s]
+  pr = issue["_pr"] || {}
   puts "issue: #{issue['number']}"
   puts "url: #{issue['url']}"
   puts "title: #{issue['title']}"
@@ -227,6 +231,7 @@ def print_pick(issue, reason)
   puts "skill: #{skill}"
   puts "reason: #{reason}"
   puts "pr: #{meta['pr']}" unless meta["pr"].to_s.empty?
+  puts "pr_action: #{pr['action']}" unless pr["action"].to_s.empty?
   puts "branch: #{meta['branch']}" unless meta["branch"].to_s.empty?
   puts "developed_by: #{meta['developed_by']}" unless meta["developed_by"].to_s.empty?
 end
@@ -236,6 +241,148 @@ def flag(args, name)
   return if i.nil?
 
   args[i + 1]
+end
+
+def pr_number_from(issue)
+  url = issue["_meta"]["pr"].to_s
+  url[%r{/pull/(\d+)}, 1]
+end
+
+def list_closed_unfinalized
+  issues = gh_json(
+    "issue", "list",
+    "--label", "belt",
+    "--state", "closed",
+    "--limit", "100",
+    "--json", "number,title,body,labels,createdAt,updatedAt,url,state"
+  ) || []
+  issues.map { |issue| hydrate(issue) }.select do |issue|
+    %w[human review developing revising].include?(issue["_meta"]["status"].to_s)
+  end
+end
+
+def pr_view(number)
+  out, err, status = Open3.capture3(
+    "gh", "pr", "view", number.to_s,
+    "--json", "number,url,state,mergeable,reviewDecision,baseRefName,labels,statusCheckRollup,isDraft"
+  )
+  return if out.to_s.strip.empty? || !status.success?
+
+  JSON.parse(out)
+rescue JSON::ParserError
+  warn "pr view #{number}: #{err}"
+  nil
+end
+
+def checks_bucket(rollup)
+  states = Array(rollup).map { |check| (check["state"] || check["conclusion"]).to_s.upcase }
+  return "none" if states.empty?
+  return "fail" if states.any? { |state| %w[FAILURE FAILED ERROR CANCELLED TIMED_OUT ACTION_REQUIRED].include?(state) }
+  return "pending" if states.any? { |state| %w[PENDING QUEUED IN_PROGRESS EXPECTED].include?(state) }
+
+  "pass"
+end
+
+def merge_ok?(issue, pr)
+  names = label_names(issue) + Array(pr && pr["labels"]).map { |label| label.is_a?(Hash) ? label["name"] : label.to_s }
+  names.include?(MERGE_OK) || pr && pr["reviewDecision"].to_s == "APPROVED"
+end
+
+def pr_snapshot(issue)
+  number = pr_number_from(issue)
+  snap = { "action" => "wait", "reason" => "no pr", "number" => number }
+  return snap if number.nil?
+
+  pr = pr_view(number)
+  return snap.merge("reason" => "pr #{number} unreadable") unless pr
+
+  snap["number"] = pr["number"]
+  snap["state"] = pr["state"]
+  snap["mergeable"] = pr["mergeable"]
+  snap["reviewDecision"] = pr["reviewDecision"]
+  snap["base"] = pr["baseRefName"]
+  snap["checks"] = checks_bucket(pr["statusCheckRollup"])
+  snap["ok"] = merge_ok?(issue, pr)
+
+  if pr["state"].to_s == "MERGED"
+    return snap.merge("action" => "finalize", "reason" => "PR merged")
+  end
+  if pr["state"].to_s == "CLOSED"
+    return snap.merge("reason" => "PR closed unmerged")
+  end
+  if pr["baseRefName"].to_s != "develop"
+    return snap.merge("reason" => "base is #{pr['baseRefName']}, not develop")
+  end
+  if pr["isDraft"]
+    return snap.merge("reason" => "draft PR")
+  end
+  unless snap["ok"]
+    return snap.merge("reason" => "waiting for merge, #{MERGE_OK}, or Approve")
+  end
+  if snap["checks"] == "fail"
+    return snap.merge("reason" => "CI failed")
+  end
+  mergeable = pr["mergeable"].to_s
+  mergeable = "UNKNOWN" if mergeable.empty?
+  case mergeable
+  when "CONFLICTING"
+    return snap.merge("action" => "conflicts", "reason" => "approved with conflicts")
+  when "UNKNOWN"
+    return snap.merge("reason" => "mergeable unknown")
+  end
+
+  snap.merge("action" => "merge", "reason" => "approved and mergeable")
+end
+
+def shippable?(issue, snap)
+  status = issue["_meta"]["status"].to_s
+  case snap["action"]
+  when "finalize"
+    %w[human review developing revising].include?(status)
+  when "merge", "conflicts"
+    status == "human"
+  else
+    false
+  end
+end
+
+def pick_ship_ready(open_list)
+  pool = open_list + list_closed_unfinalized
+  ready = pool.filter_map do |issue|
+    next if issue["state"].to_s != "CLOSED" && claimed?(issue)
+
+    snap = pr_snapshot(issue)
+    next unless shippable?(issue, snap)
+
+    issue.merge("_pr" => snap, "_skill" => "belt-human")
+  end
+  ready.min_by do |issue|
+    [PR_ACTION_RANK[issue["_pr"]["action"]], priority_rank(issue), created_at(issue)]
+  end
+end
+
+def ensure_merge_ok_label
+  _out, _err, status = Open3.capture3(
+    "gh", "label", "create", MERGE_OK,
+    "--description", "Tu autorizaste o merge; o bot mergeia para develop",
+    "--color", "0E8A16"
+  )
+  return if status.success? || _err.to_s.include?("already exists")
+
+  abort "gh label create #{MERGE_OK}: #{_err}"
+end
+
+def cmd_pr_state(number)
+  ensure_merge_ok_label
+  issue = fetch(number)
+  snap = pr_snapshot(issue)
+  puts "issue: #{issue['number']}"
+  puts "pr: #{snap['number']}"
+  puts "action: #{snap['action']}"
+  puts "reason: #{snap['reason']}"
+  %w[state mergeable reviewDecision base checks ok].each do |key|
+    puts "#{key}: #{snap[key]}" unless snap[key].nil? || snap[key].to_s.empty?
+  end
 end
 
 def cmd_next(args)
@@ -259,6 +406,9 @@ def cmd_next(args)
     candidates.min_by { |issue| [priority_rank(issue), created_at(issue)] }
   end
 
+  if (issue = pick_ship_ready(list))
+    return print_pick(issue, issue["_pr"]["reason"])
+  end
   if (issue = pick.call("review"))
     return print_pick(issue, "WIP review")
   end
@@ -284,7 +434,7 @@ def cmd_next(args)
   end
 
   puts "idle"
-  puts "reason: no unclaimed work (human/blocked do not auto-pick)"
+  puts "reason: no unclaimed work (human waits for merge, merge:ok, or Approve)"
 end
 
 def cmd_show(number)
@@ -573,6 +723,7 @@ when "edit-body" then usage if ARGV.empty?; cmd_edit_body(ARGV[0])
 when "learn-queue" then cmd_learn_queue
 when "mark-learn" then usage if ARGV.empty?; cmd_mark_learn(ARGV[0])
 when "clear-learn" then usage if ARGV.empty?; cmd_clear_learn(ARGV[0])
+when "pr-state" then usage if ARGV.empty?; cmd_pr_state(ARGV[0])
 when "index" then cmd_board
 else
   usage

@@ -21,24 +21,26 @@ ruby .agents/scripts/belt.rb next --agent {id-desta-sessão}
 ruby .agents/scripts/belt.rb board
 ruby .agents/scripts/belt.rb show 42
 ruby .agents/scripts/belt.rb learn-queue
+ruby .agents/scripts/belt.rb pr-state 42
 ```
 
 | Quem | O quê |
 | --- | --- |
-| Você | `/belt-intake` ou issue “Demanda (esteira)”. Merge de PRs. `/belt-learn` quando quiseres o lote de docs. |
-| Agente | `/belt` — puxa o próximo passo e **continua em loop** até `para`. Não puxa learn. |
-| Manual | `/belt-specify` `/belt-develop` `/belt-review` numa issue; `/belt-learn` no lote `learn:pending`. |
+| Você | `/belt-intake` ou issue “Demanda (esteira)”. Autorizas o merge (Approve, `merge:ok`, ou merge teu). `/belt-learn` quando quiseres o lote de docs. |
+| Agente | `/belt` — puxa o próximo passo e **continua em loop** até `para`. Mergeia para `develop` quando autorizares. Não puxa learn. |
+| Manual | `/belt-specify` `/belt-develop` `/belt-review` `/belt-human` numa issue; `/belt-learn` no lote `learn:pending`. |
 
 Uma invocação = **uma etapa** de **uma** issue. A mesma issue não tem dois claims ao mesmo tempo. Dois agentes: ou a mesma demanda em sequência (specify depois develop), ou duas demandas em paralelo.
 
 ## Prioridade
 
-1. `review` (quem **não** desenvolveu aquela issue)
-2. `revising`
-3. `developing` com claim stale (> 4 h)
-4. `ready`
-5. `inbox` / `specifying`
-6. `human` / `blocked` — só se você pedir
+1. PR mergeada por finalizar, ou `human` com Approve / `merge:ok` (merge ou conflitos)
+2. `review` (quem **não** desenvolveu aquela issue)
+3. `revising`
+4. `developing` com claim stale (> 4 h)
+5. `ready`
+6. `inbox` / `specifying`
+7. `human` sem autorização / `blocked` — não entram no `next`
 
 Nunca puxar `inbox`/`ready` se existir `review` ou `revising` livre. Teto: 2 `developing` com claim fresco.
 
@@ -47,6 +49,6 @@ Nunca puxar `inbox`/`ready` se existir `review` ou `revising` livre. Teto: 2 `de
 | No git (processo) | No GitHub (demanda) |
 | --- | --- |
 | Skills, critérios, `belt.rb`, este README | Spec, aceite, status, claim, log, `would_auto` |
-| Código e PRs de produto | Issue `belt` + labels `status:*` / `priority:*` / `learn:pending` |
+| Código e PRs de produto | Issue `belt` + labels `status:*` / `priority:*` / `learn:pending` / `merge:ok` |
 
-Merge de PR de produto: **sempre humano**. Deploy: skill `deploy`, fora da esteira.
+Merge para `develop`: tu autorizas; o bot executa e põe `status:done`. Deploy: skill `deploy`, fora da esteira. Nunca `main`.

@@ -29,10 +29,11 @@ Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo:
    - `belt-specify` → [../belt-specify/SKILL.md](../belt-specify/SKILL.md)
    - `belt-develop` → [../belt-develop/SKILL.md](../belt-develop/SKILL.md)
    - `belt-review` → [../belt-review/SKILL.md](../belt-review/SKILL.md)
+   - `belt-human` → [../belt-human/SKILL.md](../belt-human/SKILL.md)
 7. Handoff: `log`, `release --agent {id}`, `set-status`. Não encadeies a etapa seguinte no mesmo tick.
 8. **Armar o loop** (sempre, excepto **Parar**).
 
-Não merges PR de produto. Não commites spec.
+Não commites spec. Merge para `develop` **só** com `pr_action` `merge` ou `finalize`. Nunca `main` nem `deploy`.
 
 ## Armar o loop
 
@@ -43,7 +44,7 @@ Se existir a ferramenta MCP `cursor-subscriptions-subscribe_timer` (Cloud Agent)
 Prompt de cada wake (literal, com o id desta sessão):
 
 ```
-/belt tick. Agent id: {id}. One stage from ruby .agents/scripts/belt.rb next --agent {id}, then re-arm. Do not merge. Stop only if the user said para/stop.
+/belt tick. Agent id: {id}. One stage from ruby .agents/scripts/belt.rb next --agent {id}, then re-arm. Merge to develop only when next prints pr_action merge or finalize. Never merge main or deploy. Stop only if the user said para/stop.
 ```
 
 Nome estável do timer/sentinel: `loop-belt`.
@@ -52,11 +53,11 @@ Nome estável do timer/sentinel: `loop-belt`.
 
 | Este tick | Segundos até o próximo |
 | --- | --- |
-| Etapa concluída (specify / develop / review) | 180 |
+| Etapa concluída (specify / develop / review / human) | 180 |
 | Lost race | 60 |
 | `idle` | 900 |
 
-Não peças confirmação para continuar. No primeiro tick, uma frase: ficas a puxar sozinho até a pessoa dizer para.
+Não peças confirmação para continuar. No primeiro tick, uma frase: ficas a puxar sozinho até a pessoa dizer para. A pessoa autoriza o merge (Approve, `merge:ok`, ou merge no GitHub); tu orquestras.
 
 ### Timer (cloud)
 
@@ -72,7 +73,7 @@ No fim do turno, one-shot (não `while true` se fores mudar o intervalo):
 
 ```bash
 sleep {segundos}
-echo 'AGENT_LOOP_WAKE_belt {"prompt":"/belt tick. Agent id: {id}. One stage from ruby .agents/scripts/belt.rb next --agent {id}, then re-arm. Do not merge. Stop only if the user said para/stop."}'
+echo 'AGENT_LOOP_WAKE_belt {"prompt":"/belt tick. Agent id: {id}. One stage from ruby .agents/scripts/belt.rb next --agent {id}, then re-arm. Merge to develop only when next prints pr_action merge or finalize. Never merge main or deploy. Stop only if the user said para/stop."}'
 ```
 
 `notify_on_output` com padrão `^AGENT_LOOP_WAKE_belt`. Título: `Loop belt: next issue`. Não dupliques se o sleeper ainda estiver vivo. No wake: lê o `prompt`, executa um tick, rearma.

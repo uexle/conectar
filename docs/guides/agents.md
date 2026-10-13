@@ -6,9 +6,9 @@ Vista: [issues `belt` abertas](https://github.com/uexle/projeto-api/issues?q=is%
 
 ## O que é
 
-Dois Cloud Agents correm `/belt`. A skill **entra em loop sozinha** (não é preciso `/loop`). Cada tick puxa o próximo passo (`review` antes de demanda nova), faz **uma** etapa, actualiza a issue, espera, repete. Spec, aceite e log ficam no corpo/comentários da issue — independentes da branch de produto. Parar: `para` nessa sessão.
+Dois Cloud Agents correm `/belt`. A skill **entra em loop sozinha** (não é preciso `/loop`). Cada tick puxa o próximo passo (PR mergeada/autorizada, depois `review`, depois demanda nova), faz **uma** etapa, actualiza a issue, espera, repete. Spec, aceite e log ficam no corpo/comentários da issue — independentes da branch de produto. Parar: `para` nessa sessão.
 
-Entrada: `/belt-intake` ou o template “Demanda (esteira)”. Merge de PR: sempre você. `would_auto` na issue serve para mais tarde ver o que precisou de intervenção.
+Entrada: `/belt-intake` ou o template “Demanda (esteira)”. Depois da review, autorizas o merge (Approve, label `merge:ok`, ou merge teu no GitHub). O bot mergeia para `develop`, resolve conflitos com `origin/develop`, e põe `status:done`. `would_auto` na issue **não** dispara merge — serve para mais tarde ver o que precisou de intervenção. `Closes #n` fecha a issue no GitHub mas **não** põe `status:done`.
 
 Aprendizado **não** é etapa do loop. Issue com guardrail real leva `learn:pending`. Quando quiseres (hoje à mão; depois rotina), `/belt-learn` lê o lote desde a última run e abre **uma** PR `documentation`. Vista: [issues `learn:pending`](https://github.com/uexle/projeto-api/issues?q=label%3Abelt+label%3Alearn%3Apending).
 
