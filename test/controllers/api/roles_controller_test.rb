@@ -128,6 +128,28 @@ class Api::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "refuses emptying a stronger role" do
+    Tenancy::Record.with_tenant("acme") do
+      clerk = Organizations::User.create!(
+        first_name: "Clerk", last_name: "All", email: "roleall@example.com", password: "password",
+        skip_default_group: true
+      )
+      grant_api!(clerk, %w[ read ])
+      grant_roles!(clerk, %w[ manage ], scope: "all")
+    end
+
+    patch "/api/roles/owner",
+          params: { data: { permissions: [] } },
+          headers: bearer_header(issue_token("roleall@example.com")),
+          as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    Tenancy::Record.with_tenant("acme") do
+      assert Organizations::Role.find_by!(identifier: "owner").permissions.exists?(resource: "*")
+    end
+  end
+
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))
