@@ -189,7 +189,27 @@ A gem `activerecord-tenanted` resolve o arquivo pelo slug do host. Apex e `admin
 
 ## API gerada
 
-Host: `{slug}` (nunca apex, nunca `admin`). Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são strings. Um controlador genérico resolve o catálogo, autoriza, valida e persiste. Sem arquivos Ruby por modelo do usuário. JSON. Sem XML, sem cookie, sem HATEOAS, sem webhooks. Modelo só aparece aqui **depois de publicado**.
+Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEOAS, sem webhooks. Modelagem (schema) **não** entra pela API. Identifiers de grupo e papel na URL aceitam as seeds (`owners`, `members`, `owner`, `member`).
+
+### Rotas estáticas
+
+| Método | Caminho | Ação |
+| --- | --- | --- |
+| POST | `/api/tokens` | emitir JWT (`email`/`password`; sem envelope `data`) |
+| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`) |
+| GET, PATCH | `/api/access` | flags JWT/Basic; PATCH exige `api:update`; omitir chave = manter |
+| GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`) |
+| GET, PATCH, DELETE | `/api/users/{id}` | id numérico |
+| GET, POST | `/api/projects` | ficha; POST só `name` |
+| GET, PATCH, DELETE | `/api/projects/{identifier}` | GET inclui `models[]` publicados (descoberta) |
+| GET, POST | `/api/groups` | tenant-wide (`groups`, `project: "*"`) |
+| GET, PATCH, DELETE | `/api/groups/{identifier}` | GET de quem pode update devolve `member_ids` e `role_identifiers` atuais; omitir chave = manter; `[]` = esvaziar |
+| GET, POST | `/api/roles` | tenant-wide (`roles`, `project: "*"`) |
+| GET, PATCH, DELETE | `/api/roles/{identifier}` | GET de quem pode update devolve `permissions[]`; omitir = manter; `[]` = esvaziar **só** se o ator cobre o papel |
+
+### Records gerados
+
+Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são strings. Um controlador genérico resolve o catálogo, autoriza, valida e persiste. Sem arquivos Ruby por modelo do usuário. Modelo só aparece aqui **depois de publicado**.
 
 | Método | Caminho | Ação |
 | --- | --- | --- |
@@ -220,13 +240,13 @@ JWT: claims `sub` (id do Organizations::User), `tenant` (slug = `current_tenant`
 
 Basic: só faz sentido em HTTPS (produção com `force_ssl`). Cada request revalida o digest. 401 sempre JSON. `WWW-Authenticate` **só** se a request já trouxe `Authorization`, anunciando os esquemas ligados.
 
-Rate limit (3 min, `Rails.cache` + namespace do tenant): tokens 10/IP (todo POST, antes do bcrypt); Basic falha 10/IP (incrementa depois da falha, recusa antes); Basic ok 120/user; JWT inválido 30/IP; JWT válido 300/user. 429 + `Retry-After`. SQLite busy → 503 `unavailable`.
+Rate limit (3 min, `Rails.cache` + namespace do tenant): tokens 10/IP (todo POST, antes do bcrypt); Basic falha 10/IP (incrementa depois da falha, recusa antes); Basic ok 120/user; JWT inválido 30/IP; JWT válido 300/user; JSON de arquivo 30/user. 429 + `Retry-After`. SQLite busy → 503 `unavailable`.
 
 Sem OAuth na API no v1.
 
 ### Corpo
 
-- Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request).
+- Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request); a escrita aceita o identifier **ou** `{identifier}_id` (chave da leitura). N:N: `{identifier}_ids`.
 - Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
 - Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite).
 - Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
@@ -241,7 +261,7 @@ Sem OAuth na API no v1.
 | 401 | sem credencial, inválida, JWT expirado, esquema desligado, tokens sem `api`, cookie só |
 | 403 | Bearer/Basic **aceitos** sem `api` ou sem o recurso |
 | 404 | modelo ou registro inexistente neste projeto (ou fora do escopo `own`) |
-| 409 | conflito |
+| 409 | unique (`:taken`) ou FK restrita (`:restrict_dependent`) |
 | 413 | `Content-Length` > 8 MB |
 | 415 | escrita que não é JSON |
 | 422 | validação |
