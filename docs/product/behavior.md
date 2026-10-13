@@ -21,16 +21,17 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` informa a senha. Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
 - Home do tenant (`/`): com projeto atual, redireciona para `/{identifier}`. Sem projeto acessível: Open Projects se tiver `projects`; senão copy de sem acesso. Não lista projetos. O item Home da sidebar (e o lockup) aponta para o projeto atual quando existe.
 - Home do projeto (`/{identifier}`): a home visível. Título com o nome do projeto; modelos publicados visíveis como destinos, na mesma lista que o catálogo Models se tiver `schema` (com a quantidade de rascunhos, quando houver). Vazio: uma linha com o lede; o catálogo Models continua na lista se `schema`.
-- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
+- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Settings, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
 - Projetos: página própria (`/projects`), item da sidebar **abaixo de Home**.
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
 - API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
+- **Settings** (`/settings`): menu transversal de parametrização do **produto** (casca tenant, padrão Account — um card por secção). Primeira secção: ligar/desligar JWT e Basic (`Access::Setting`; gravar exige `api:update`; o item de nav aparece com `api:read`). A API JSON destas flags continua em `/api/access`. Secções futuras (API keys, etc.) entram nesta página, cada uma com a própria permissão. Isto **não** é a conta (`/account`) nem o dashboard do portal. O admin tem `/settings` próprio no `admin.*` (plano de controle); abrir as settings de um tenant a partir do admin fica para depois.
 
 ### Admin (`admin.app.com`)
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
 - Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
-- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff. Detalhe de org, planos, flags, logs: gancho.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff, **Settings** (`/settings`). Detalhe de org, planos, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
 - Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
 
 ### Projeto
@@ -40,7 +41,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - Não cria banco novo. Grava no SQLite do tenant.
 - Criador que ainda não é tenant owner recebe `manage` em `*` **daquele** projeto (escopo `all`). Quem já está em `owners` já tem acesso total.
 - Listar e criar em `/projects`. Ver o registro em `/projects/{id}` (PK). O **identifier** é a raiz do produto (`/{identifier}/…`), não a ficha do projeto. Arquivar/excluir (quem tiver permissão), nunca o último.
-- O ambiente trata **um** projeto por vez. Páginas transversais não levam identifier: `/`, `/projects`, `/users`, `/groups`, `/roles`, `/account`, login e senha. O resto (modelagem, registros, e o que a sidebar do produto apontar) vive em `/{project_identifier}/…`.
+- O ambiente trata **um** projeto por vez. Páginas transversais não levam identifier: `/`, `/projects`, `/users`, `/groups`, `/roles`, `/settings`, `/account`, login e senha. O resto (modelagem, registros, e o que a sidebar do produto apontar) vive em `/{project_identifier}/…`.
 - Quem pode ver/selecionar um projeto é o **Checker** (`permitted_project_identifiers`). O seletor e `Project.visible_to` só listam esses. Pedido a `/{identifier}/…` sem permissão naquele projeto → 403; modelo inexistente para quem tem acesso → 404.
 - Contexto atual (rótulo do seletor em página transversal): cookie host-only `project_identifier` (mesmo critério do `session_token`). Pedido a `/{identifier}/…` atualiza o cookie. Ausente ou inválido → o primeiro projeto permitido (id).
 - Seletor na sidebar (casca compartilhada, no v1 só o tenant preenche): entre lockup e busca, a mesma caixa da busca. daisyUI `select` nativo (como idioma/aparência). Rótulo = nome do projeto atual. A lista mostra os visíveis; escolher um navega para `/{identifier}` (contexto do produto) e grava o cookie. Portal e admin omitem o slot. Trilho colapsado: o mesmo select, estreito.
@@ -127,6 +128,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/` | home do plano de controle (v1 placeholder) |
 | `/login` | sessão staff (mesmo `Platform::User`) |
 | `/account` | conta do staff |
+| `/settings` | parametrizações do plano de controle (flags; secções futuras) |
 | `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
 | `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
 | `/users` | Platform::User (lista/criar/editar; senha em branco na edição mantém a atual) |
@@ -145,6 +147,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/users` | Organizations::User (criar com senha; teto 15 no plano livre) |
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
+| `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
 | `/{identifier}` | home do projeto atual (conteúdo depois) |
 | `/{identifier}/models` | modelagem |
 | `/{identifier}/{model}` | lista de registros |
@@ -157,10 +160,11 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | Caminho | Uso |
 | --- | --- |
 | `/api/tokens` | emitir JWT (e-mail/senha do Organizations::User) |
+| `/api/access` | flags JWT/Basic do tenant (`GET`; `PATCH` com `api:update`) |
 | `/api/projects/{identifier}/{model}` | coleção |
 | `/api/projects/{identifier}/{model}/{id}` | item |
 
-A API **mantém** o segmento `projects`. Só a UI web usa `/{identifier}/…` sem esse prefixo.
+A API **mantém** o segmento `projects`. Só a UI web usa `/{identifier}/…` sem esse prefixo. Apex e `admin` não roteiam `/api` (404).
 
 ## Isolamento
 
@@ -185,7 +189,27 @@ A gem `activerecord-tenanted` resolve o arquivo pelo slug do host. Apex e `admin
 
 ## API gerada
 
-Host: `{slug}` (nunca apex, nunca `admin`). Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são strings. Um controlador genérico resolve o catálogo, autoriza, valida e persiste. Sem arquivos Ruby por modelo do usuário. JSON. Sem XML, sem cookie, sem HATEOAS, sem webhooks. Modelo só aparece aqui **depois de publicado**.
+Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEOAS, sem webhooks. Modelagem (schema) **não** entra pela API. Identifiers de grupo e papel na URL aceitam as seeds (`owners`, `members`, `owner`, `member`).
+
+### Rotas estáticas
+
+| Método | Caminho | Ação |
+| --- | --- | --- |
+| POST | `/api/tokens` | emitir JWT (`email`/`password`; sem envelope `data`) |
+| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`) |
+| GET, PATCH | `/api/access` | flags JWT/Basic; PATCH exige `api:update`; omitir chave = manter |
+| GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`) |
+| GET, PATCH, DELETE | `/api/users/{id}` | id numérico |
+| GET, POST | `/api/projects` | ficha; POST só `name` |
+| GET, PATCH, DELETE | `/api/projects/{identifier}` | GET inclui `models[]` publicados (descoberta) |
+| GET, POST | `/api/groups` | tenant-wide (`groups`, `project: "*"`) |
+| GET, PATCH, DELETE | `/api/groups/{identifier}` | GET de quem pode update devolve `member_ids` e `role_identifiers` atuais; omitir chave = manter; `[]` = esvaziar |
+| GET, POST | `/api/roles` | tenant-wide (`roles`, `project: "*"`) |
+| GET, PATCH, DELETE | `/api/roles/{identifier}` | GET de quem pode update devolve `permissions[]`; omitir = manter; `[]` = esvaziar **só** se o ator cobre o papel |
+
+### Records gerados
+
+Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são strings. Um controlador genérico resolve o catálogo, autoriza, valida e persiste. Sem arquivos Ruby por modelo do usuário. Modelo só aparece aqui **depois de publicado**.
 
 | Método | Caminho | Ação |
 | --- | --- | --- |
@@ -199,41 +223,50 @@ Host: `{slug}` (nunca apex, nunca `admin`). Base: `/api/projects/{project_identi
 
 ### Autenticação (por tenant)
 
-Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Platform::User e cookie HTML não valem. Quem chama precisa da permissão `api`. Padrão ao criar o tenant: **os dois esquemas ligados**. Esquema desligado → 401 mesmo com senha correta. Flags no tenant (`Access`), não no projeto.
+Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão ao criar o tenant: **os dois esquemas ligados** (`Access::Setting`). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
 
 | Esquema | Header / fluxo |
 | --- | --- |
 | JWT | `POST /api/tokens` com e-mail e senha → `Authorization: Bearer <jwt>` |
-| HTTP Basic | `Authorization: Basic` + `base64(email:password)` em cada request |
+| HTTP Basic | `Authorization: Basic` + `base64(email:password)` em cada request; split no primeiro `:` |
+
+`POST /api/tokens` **sempre 401** se não emitir (esquema off, senha errada, user inexistente, sem `api:read`). Sem oráculo 403. Recurso: credencial aceita **depois** `allow?(:api, :read, project: "*")` — falta `api` → **403**. `PATCH /api/access` exige também `api:update`.
 
 API keys (token opaco no banco, tela de gestão): **gancho**. Quando existirem, entram como terceiro esquema no mesmo interruptor do tenant.
 
-`Accept: application/json`. `Content-Type: application/json` em escrita.
+`Accept: application/json`. `Content-Type: application/json` em escrita (senão 415). `Content-Length` > 8 MB em escrita → 413. `Accept: text/html` ainda responde JSON.
 
-JWT: claims `sub` (id do Organizations::User), `tenant` (slug), `exp`. Não amarrar o token a um único projeto: o path escolhe o projeto; o RBAC decide. Assinatura com `secret_key_base`. Sem refresh token e sem denylist no v1; TTL **1 hora**. Trocar a senha invalida Basic na hora; JWT vale até expirar. Se JWT estiver desligado no tenant, `POST /api/tokens` responde 401.
+JWT: claims `sub` (id do Organizations::User), `tenant` (slug = `current_tenant`), `exp`. HMAC HS256 com `secret_key_base`. Sem refresh e sem denylist; TTL **1 hora**. Trocar a senha invalida Basic na hora; JWT vale até expirar.
 
-Basic: só faz sentido em HTTPS (produção com `force_ssl`). Cada request revalida o digest. Rate limit no endpoint de tokens **e** em Basic. 401 em JSON, não o diálogo nativo do browser como contrato. `WWW-Authenticate` pode anunciar os esquemas ligados naquele tenant.
+Basic: só faz sentido em HTTPS (produção com `force_ssl`). Cada request revalida o digest. 401 sempre JSON. `WWW-Authenticate` **só** se a request já trouxe `Authorization`, anunciando os esquemas ligados.
+
+Rate limit (3 min, `Rails.cache` + namespace do tenant): tokens 10/IP (todo POST, antes do bcrypt); Basic falha 10/IP (incrementa depois da falha, recusa antes); Basic ok 120/user; JWT inválido 30/IP; JWT válido 300/user; JSON de arquivo 30/user. 429 + `Retry-After`. SQLite busy → 503 `unavailable`.
 
 Sem OAuth na API no v1.
 
 ### Corpo
 
-- Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request).
+- Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request); a escrita aceita o identifier **ou** `{identifier}_id` (chave da leitura). N:N: `{identifier}_ids`.
 - Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
 - Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite).
 - Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
+- Item e tokens: `{ "data": { … } }`. Tokens (entrada sem `data`): `{ email, password }` → `{ token, token_type, expires_in }` (200). Access: `{ "data": { jwt_enabled, basic_enabled } }`; omitir chave = manter. Erro: `{ "error": { "status", "code", "messages", "fields?" } }`. `code` estável em inglês (`unauthorized`, `forbidden`, `validation`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `unavailable`, …).
 
 | Código | Quando |
 | --- | --- |
-| 200 | leitura/lista/patch |
+| 200 | leitura/lista/patch **e** tokens |
 | 201 | criação |
 | 204 | delete |
-| 401 | sem credencial, inválida, JWT expirado, ou esquema desligado no tenant |
-| 403 | autenticado sem permissão (inclui falta de `api`) |
+| 400 | Bearer e Basic no mesmo pedido |
+| 401 | sem credencial, inválida, JWT expirado, esquema desligado, tokens sem `api`, cookie só |
+| 403 | Bearer/Basic **aceitos** sem `api` ou sem o recurso |
 | 404 | modelo ou registro inexistente neste projeto (ou fora do escopo `own`) |
-| 409 | conflito |
-| 422 | validação de schema |
-| 429 | rate limit (quando existir) |
+| 409 | unique (`:taken`) ou FK restrita (`:restrict_dependent`) |
+| 413 | `Content-Length` > 8 MB |
+| 415 | escrita que não é JSON |
+| 422 | validação |
+| 429 | rate limit |
+| 503 | SQLite busy |
 
 OpenAPI só se for gerado barato do catálogo. Não é prioridade.
 

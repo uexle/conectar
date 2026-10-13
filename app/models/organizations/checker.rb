@@ -10,6 +10,7 @@ class Organizations::Checker < Authorization::Checker
     each_permission do |permission|
       next if resource.nil? && TENANT_WIDE_RESOURCES.include?(permission.resource)
       next unless resource.nil? || resource_matches?(permission, resource)
+      next unless resource.nil? || covers_tenant_wide?(permission, resource)
       next if needed && (ACTIONS.fetch(permission.action, []) & needed).empty?
       return :all if permission.project == "*"
 
@@ -22,12 +23,21 @@ class Organizations::Checker < Authorization::Checker
   private
   def applies?(permission, resource, project: nil, scope: nil, **)
     resource_matches?(permission, resource) &&
+      covers_tenant_wide?(permission, resource) &&
       project_matches?(permission, project) &&
       scope_matches?(permission, scope)
   end
 
   def resource_matches?(permission, resource)
     permission.resource == "*" || permission.resource == resource
+  end
+
+  # users/groups/roles/projects/api are stored under project "*". A product-wide
+  # "*" on one project (grant_manage_to) must not grant those tenant-wide resources.
+  def covers_tenant_wide?(permission, resource)
+    return true unless TENANT_WIDE_RESOURCES.include?(resource.to_s)
+
+    permission.project == "*"
   end
 
   def project_matches?(permission, project)

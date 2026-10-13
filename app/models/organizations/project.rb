@@ -53,7 +53,7 @@ class Organizations::Project < Tenancy::Record
   end
 
   def grant_manage_to(user)
-    return if user.allow?(:projects, :manage, project: identifier)
+    return if user.allow?(:schema, :manage, project: identifier)
 
     role = Organizations::Role.create!(name: name)
     role.permissions.create!(project: identifier, resource: "*", action: "manage", scope: "all")

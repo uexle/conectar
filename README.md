@@ -20,6 +20,7 @@ bin/dev
 - Admin: http://admin.conectar.localhost:3000
 - Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
+- API (Postman): `postman/conectar.postman_collection.json` + environment `postman/conectar.local.postman_environment.json`
 
 Testes: `bin/rails test`
 

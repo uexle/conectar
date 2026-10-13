@@ -146,8 +146,10 @@ Addons do tenant (só depois do SQLite existir):
 ```
 Organizations    User, Session, grupos e papéis do produto. Sem model do próprio ambiente.
                  Usa Authorization.
-Access           flags JWT/Basic, catálogo do produto, API keys (gancho). Transversal
-                 aos projetos. Convite/criação de Organizations::User.
+Access           flags JWT/Basic (SQLite do tenant; UI `/settings` no `{slug}`), catálogo
+                 do produto, API keys (gancho). Transversal aos projetos.
+                 Convite/criação de Organizations::User. Settings do **admin**
+                 (`/settings` no `admin.*`) são do plano de controle, não desta tabela.
 Projects         identifier aleatório na URL; PK numérica. Seed cria o primeiro. Sem esquema de API.
 Schema           catálogo, atributos, flag de dono, publicação aditiva. N:N via modelo auxiliar.
                  Modelo publicado vira recurso no catálogo do Access.
