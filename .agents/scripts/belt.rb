@@ -237,6 +237,10 @@ end
 def cmd_next(args)
   agent = flag(args, "--agent").to_s
   list = list_open
+  if list.empty?
+    sleep 1
+    list = list_open
+  end
   fresh_developing = list.count { |issue| issue["_meta"]["status"] == "developing" && claimed?(issue) }
 
   pick = lambda do |status, allow_claimed: false, only_stale: false|
