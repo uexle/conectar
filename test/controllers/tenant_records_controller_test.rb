@@ -60,6 +60,29 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
   end
 
+  test "modal update listing sort links stay on the collection" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", amount: 2)
+    end
+
+    patch tenant_record_url(project, "notes", record, host: tenant_host),
+      params: {
+        record: { title: "Later", status: "open", amount: "2" },
+        formable_surface: "modal"
+      },
+      as: :turbo_stream
+
+    assert_response :success
+    collection = tenant_records_path(project, "notes")
+    member = tenant_record_path(project, "notes", record)
+    assert_includes response.body, "#{collection}?dir=desc"
+    assert_includes response.body, %(action="#{collection}")
+    assert_not_includes response.body, "#{member}?"
+  end
+
   test "destroys a record" do
     sign_in_tenant
     project = seeded_project

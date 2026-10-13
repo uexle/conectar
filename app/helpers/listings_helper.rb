@@ -3,7 +3,15 @@ module ListingsHelper
     query = request.query_parameters.merge(changes.stringify_keys)
     query.delete_if { |_key, value| value.blank? }
     query.delete("page") if query["page"].to_i <= 1
-    query.empty? ? request.path : "#{request.path}?#{query.to_query}"
+    query.delete("formable_surface")
+    path = listings_collection_path
+    query.empty? ? path : "#{path}?#{query.to_query}"
+  end
+
+  def listings_collection_path
+    url_for(request.path_parameters.except(:id, :format).merge(action: "index", only_path: true))
+  rescue ActionController::UrlGenerationError
+    request.path
   end
 
   def listings_control_button_class(active:, square: false)

@@ -21,4 +21,20 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes action, "bg-base-200"
     assert_not_includes action, "btn-outline"
   end
+
+  test "listings_path_with uses the index path from a member request" do
+    request.path_parameters.replace(
+      controller: "tenant_records",
+      action: "update",
+      project_identifier: "abcdefghijkl",
+      model_identifier: "notes",
+      id: "3"
+    )
+
+    href = listings_path_with(dir: "desc")
+
+    assert_includes href, "dir=desc"
+    assert_match %r{/abcdefghijkl/notes\?}, href
+    assert_no_match %r{/notes/3}, href
+  end
 end
