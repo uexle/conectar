@@ -32,9 +32,13 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Marca / casca | [docs/reference/style.md](./docs/reference/style.md) |
 | Views HTML (daisyUI) | skill `.cursor/skills/daisyui/` |
 | Git, CI, Kamal, commits, PRs | [docs/guides/infra.md](./docs/guides/infra.md) |
+| Deploy (develop → produção) | skill `.cursor/skills/deploy/` |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |
+| Coleção Postman da API | [postman/](./postman/) |
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira.
+
+Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas = recurso; variáveis no environment local).
 
 ## Restrições duras
 
@@ -61,3 +65,10 @@ Siga a secção “Quando atualizar” em [docs/README.md](./docs/README.md). PR
 ## Segurança
 
 Não ler nem expor secrets do ambiente do usuário. Não logar `password_digest`, JWT nem header `Authorization`.
+
+## Cursor Cloud specific instructions
+
+- Ruby 4.0.6, Bundler 2.7.2, Foreman, SQLite, libvips, and Google Chrome are already on the image. `bin/setup --skip-server` then `bin/rails tailwindcss:build` refreshes gems, SQLite, and CSS. Both are safe to run again.
+- Development and `bin/rails test` do not need `config/master.key`. Do not generate or commit one.
+- The environment start script runs `bin/dev` on port 3000 (Puma and the Tailwind watcher). If `http://127.0.0.1:3000/up` is already 200, do not start a second server.
+- `/etc/hosts` maps `conectar.localhost`, `admin.conectar.localhost`, and `acme.conectar.localhost` to `127.0.0.1`. A tenant host returns 404 until that organization exists. System tests use headless Chrome (`google-chrome`).

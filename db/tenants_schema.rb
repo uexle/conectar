@@ -10,7 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_05_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_12_200000) do
+  create_table "access_settings", force: :cascade do |t|
+    t.boolean "jwt_enabled", default: true, null: false
+    t.boolean "basic_enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "organizations_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -127,6 +134,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_230000) do
     t.index ["email"], name: "index_organizations_users_on_email", unique: true
   end
 
+  create_table "p48_anexos", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "owned_by_id"
+    t.index ["owned_by_id"], name: "index_p48_anexos_on_owned_by_id"
+  end
+
   create_table "p48_anot", force: :cascade do |t|
     t.text "nome", null: false
     t.integer "ident"
@@ -147,6 +161,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_230000) do
     t.index ["owned_by_id"], name: "index_p48_linhas_on_owned_by_id"
   end
 
+  create_table "p48_link_gygn0h", force: :cascade do |t|
+    t.integer "pagina_id", null: false
+    t.integer "pagina_2_id", null: false
+    t.integer "owned_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owned_by_id"], name: "index_p48_link_gygn0h_on_owned_by_id"
+  end
+
+  create_table "p48_pagina_dsbqfj", force: :cascade do |t|
+    t.integer "owned_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.text "nome"
+    t.index ["owned_by_id"], name: "index_p48_pagina_dsbqfj_on_owned_by_id"
+  end
+
+  create_table "p48_teste_rccpw2", force: :cascade do |t|
+    t.integer "owned_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owned_by_id"], name: "index_p48_teste_rccpw2_on_owned_by_id"
+  end
+
   add_foreign_key "organizations_group_roles", "organizations_groups", column: "group_id"
   add_foreign_key "organizations_group_roles", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_memberships", "organizations_groups", column: "group_id"
@@ -157,6 +195,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_230000) do
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_sessions", "organizations_users"
+  add_foreign_key "p48_anexos", "organizations_users", column: "owned_by_id"
   add_foreign_key "p48_anot", "organizations_users", column: "owned_by_id"
   add_foreign_key "p48_linhas", "organizations_users", column: "owned_by_id"
+  add_foreign_key "p48_link_gygn0h", "organizations_users", column: "owned_by_id"
+  add_foreign_key "p48_pagina_dsbqfj", "organizations_users", column: "owned_by_id"
+  add_foreign_key "p48_teste_rccpw2", "organizations_users", column: "owned_by_id"
 end

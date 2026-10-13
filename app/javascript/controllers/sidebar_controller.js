@@ -2,6 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 const COLLAPSED_COOKIE = "chrome_collapsed"
 const NAV_SCROLL_KEY = "chrome_nav_scroll"
+const RECENT_NAV_COOKIE = "recent_nav"
+const RECENT_NAV_LIMIT = 5
 
 export default class extends Controller {
   static targets = [ "query", "item", "project", "projectTrigger", "nav" ]
@@ -34,6 +36,7 @@ export default class extends Controller {
     if (this.hasNavTarget) this.navTarget.addEventListener("scroll", this.#boundNavScroll, { passive: true })
     this.#syncDom()
     this.#ready = true
+    this.#rememberRecentVisit()
     this.#alignNav()
   }
 
@@ -173,9 +176,59 @@ export default class extends Controller {
   }
 
   #cookieValue() {
-    const prefix = `${COLLAPSED_COOKIE}=`
+    return this.#readCookie(COLLAPSED_COOKIE)
+  }
+
+  #rememberRecentVisit() {
+    const key = this.#currentNavKey()
+    if (!key) return
+
+    const keys = this.#recentNavKeys().filter((item) => item !== key)
+    keys.unshift(key)
+    this.#writeRecentNav(keys.slice(0, RECENT_NAV_LIMIT))
+  }
+
+  #currentNavKey() {
+    const path = window.location.pathname
+    for (const item of this.itemTargets) {
+      const key = item.dataset.key
+      if (!key || key === "home") continue
+
+      const link = item.querySelector("a[href]")
+      if (link && link.pathname === path) return key
+    }
+
+    return null
+  }
+
+  #recentNavKeys() {
+    try {
+      const raw = this.#readCookie(RECENT_NAV_COOKIE)
+      if (!raw) return []
+
+      const parsed = JSON.parse(raw)
+      return Array.isArray(parsed) ? parsed.map(String) : []
+    } catch {
+      return []
+    }
+  }
+
+  #writeRecentNav(keys) {
+    const secure = window.isSecureContext ? "; Secure" : ""
+    const value = encodeURIComponent(JSON.stringify(keys))
+    document.cookie = `${RECENT_NAV_COOKIE}=${value}; Path=/; SameSite=Lax; Max-Age=31536000${secure}`
+  }
+
+  #readCookie(name) {
+    const prefix = `${name}=`
     const entry = document.cookie.split("; ").find((row) => row.startsWith(prefix))
-    return entry ? entry.slice(prefix.length) : ""
+    if (!entry) return ""
+
+    try {
+      return decodeURIComponent(entry.slice(prefix.length))
+    } catch {
+      return entry.slice(prefix.length)
+    }
   }
 
   #rememberNavScroll() {

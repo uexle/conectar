@@ -75,7 +75,7 @@ alice:
 
 Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
 
-Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. Integration default: `host! "conectar.localhost"`.
+Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`.
 
 ## System tests
 
@@ -102,4 +102,4 @@ end
 - System só se o fluxo da banca mudou
 - Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
 
-Negativos de API/JWT e publicação destrutiva entram quando os checkpoints correspondentes existirem (CP6+ / CP8) — não criar arquivo placeholder antes disso.
+Negativos de JWT/Basic, envelope e host da API vivem em `test/controllers/api/` e `test/models/access/`. Publicação destrutiva: no unit de schema. Sem arquivo placeholder para o que ainda não existe.

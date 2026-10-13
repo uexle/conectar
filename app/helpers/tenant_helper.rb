@@ -12,6 +12,7 @@ module TenantHelper
       { key: :users, path: tenant_users_path, icon: "user-list", resource: "users" },
       { key: :groups, path: tenant_groups_path, icon: "users-three", resource: "groups" },
       { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles" },
+      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api" },
       { key: :account, path: tenant_account_path, icon: "user" }
     ].compact
   end

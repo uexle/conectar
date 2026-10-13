@@ -100,8 +100,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
       Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
     end
     post tenant_login_url, params: { email: "member@example.com", password: "password" }
-    get tenant_groups_url(host: "acme.conectar.localhost")
-    get tenant_account_url(host: "acme.conectar.localhost")
+    cookies[:recent_nav] = %w[account groups users].to_json
     get tenant_root_url(host: "acme.conectar.localhost")
 
     assert_response :success

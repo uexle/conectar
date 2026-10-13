@@ -72,6 +72,49 @@ Rails.application.routes.draw do
   end
 
   constraints Tenancy::HostConstraint.new(:tenant) do
+    scope path: "api", module: "api", as: :api, defaults: { format: :json } do
+      post "tokens" => "tokens#create"
+      get "account" => "accounts#show"
+      patch "account" => "accounts#update"
+      get "access" => "access#show"
+      patch "access" => "access#update"
+      get "users" => "users#index"
+      post "users" => "users#create"
+      get "users/:id" => "users#show", constraints: { id: /\d+/ }
+      patch "users/:id" => "users#update", constraints: { id: /\d+/ }
+      delete "users/:id" => "users#destroy", constraints: { id: /\d+/ }
+
+      get "projects" => "projects#index"
+      post "projects" => "projects#create"
+      get "projects/:identifier" => "projects#show", constraints: { identifier: /[a-z0-9]{12}/ }
+      patch "projects/:identifier" => "projects#update", constraints: { identifier: /[a-z0-9]{12}/ }
+      delete "projects/:identifier" => "projects#destroy", constraints: { identifier: /[a-z0-9]{12}/ }
+
+      get "groups" => "groups#index"
+      post "groups" => "groups#create"
+      get "groups/:identifier" => "groups#show", constraints: { identifier: /[a-z0-9]+/ }
+      patch "groups/:identifier" => "groups#update", constraints: { identifier: /[a-z0-9]+/ }
+      delete "groups/:identifier" => "groups#destroy", constraints: { identifier: /[a-z0-9]+/ }
+
+      get "roles" => "roles#index"
+      post "roles" => "roles#create"
+      get "roles/:identifier" => "roles#show", constraints: { identifier: /[a-z0-9]+/ }
+      patch "roles/:identifier" => "roles#update", constraints: { identifier: /[a-z0-9]+/ }
+      delete "roles/:identifier" => "roles#destroy", constraints: { identifier: /[a-z0-9]+/ }
+
+      scope "projects/:project_identifier/:model_identifier",
+            constraints: {
+              project_identifier: /[a-z0-9]{12}/,
+              model_identifier: /[a-z][a-z0-9_]{1,63}/
+            } do
+        get "/", to: "records#index"
+        post "/", to: "records#create"
+        get ":id", to: "records#show", constraints: { id: /\d+/ }
+        patch ":id", to: "records#update", constraints: { id: /\d+/ }
+        delete ":id", to: "records#destroy", constraints: { id: /\d+/ }
+      end
+    end
+
     get "login" => "tenant_sessions#new", as: :tenant_login
     post "login" => "tenant_sessions#create"
     delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
@@ -85,6 +128,10 @@ Rails.application.routes.draw do
     get "account" => "tenant_accounts#show", as: :tenant_account
     patch "account" => "tenant_accounts#update"
     put "account" => "tenant_accounts#update"
+
+    get "settings" => "tenant_settings#show", as: :tenant_settings
+    patch "settings" => "tenant_settings#update"
+    put "settings" => "tenant_settings#update"
 
     get "projects" => "tenant_projects#index", as: :tenant_projects
     post "projects" => "tenant_projects#create"

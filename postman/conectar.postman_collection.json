@@ -1,0 +1,1068 @@
+{
+  "info": {
+    "_postman_id": "e1852e30-41a1-42fb-8752-63f6a7074812",
+    "name": "conectar API",
+    "description": "API gerada do **tenant** conectar. S\u00f3 o host `{slug}` \u2014 apex e `admin` devolvem 404.\n\n## Importar\n1. Collection: `postman/conectar.postman_collection.json`\n2. Environment: `postman/conectar.local.postman_environment.json`\n3. No canto superior direito, seleccionar **conectar local**.\n4. Preencher `email` e `password` do *owner* (o mesmo do login em `{slug}.conectar.localhost`).\n5. `project_identifier`: 12 caracteres da ficha (Projects → Create/Show, ou `/projects` na UI). `model_identifier`: modelo **publicado**.\n\n## Ordem\n1. **Auth \u2192 Mint JWT** \u2014 grava `access_token`.\n2. O resto da cole\u00e7\u00e3o envia `Authorization: Bearer {{access_token}}`.\n3. **Auth \u2192 GET access (Basic)** usa e-mail/senha em vez do JWT.\n\nTokens: corpo **sem** `data`. Restantes escritas: `{ \"data\": { \u2026 } }`. Sem PUT.\n\nAo acrescentar endpoint `/api`, actualizar esta cole\u00e7\u00e3o na mesma fatia (pastas = recurso).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://acme.conectar.localhost:3000"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "project_identifier",
+      "value": ""
+    },
+    {
+      "key": "model_identifier",
+      "value": "notes"
+    },
+    {
+      "key": "record_id",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "group_identifier",
+      "value": "owners"
+    },
+    {
+      "key": "role_identifier",
+      "value": "owner"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "id": "6e6b67a5-162e-4933-bb98-b7d618be3eb1",
+      "description": "Emitir JWT e provar Bearer vs Basic. Corre **Mint JWT** primeiro.",
+      "item": [
+        {
+          "name": "Mint JWT",
+          "id": "167bf922-6b30-45a0-bc17-b5142da222be",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/tokens",
+            "description": "200 `{ data: { token, token_type, expires_in } }`. Grava `access_token`. Sem `api:read`, senha errada ou JWT off \u2192 401 (nunca 403).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const token = pm.response.json().data.token;",
+                  "  pm.collectionVariables.set(\"access_token\", token);",
+                  "  if (pm.environment) { pm.environment.set(\"access_token\", token); }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET access (Bearer)",
+          "id": "a6044d26-c3e7-4697-878e-6090ae7e1cd8",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/access",
+            "description": "Flags JWT/Basic do tenant. Usa o Bearer da cole\u00e7\u00e3o."
+          },
+          "response": []
+        },
+        {
+          "name": "GET access (Basic)",
+          "id": "368ef819-cac0-4e5c-a819-c50ae5fa6f36",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/access",
+            "description": "Mesmo recurso com HTTP Basic (`email:password`). Split no primeiro `:`.",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Access",
+      "id": "1f3e7af4-049b-4348-976d-80c8fc947c90",
+      "description": "Flags JWT/Basic do tenant. PATCH exige `api:update`. Omitir uma chave mant\u00e9m o valor.",
+      "item": [
+        {
+          "name": "GET flags",
+          "id": "a02c4c3b-3654-430d-99c3-badc9b82a290",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/access",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH flags",
+          "id": "65aa7230-cc83-4977-9433-176b2e2144d7",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/access",
+            "description": "Recusa os dois `false` (422). Omitir uma chave = manter.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"jwt_enabled\": true,\n    \"basic_enabled\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "id": "4cf60bbc-3b4f-44b9-876c-74c1ed9a7f75",
+      "description": "Conta do ator. N\u00e3o exige permiss\u00e3o `users`. Password exige `password_challenge`. E-mail sem challenge extra.",
+      "item": [
+        {
+          "name": "GET account",
+          "id": "376a3306-011a-4f6b-834d-1edc51a89563",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/account",
+            "description": "Inclui `locale`, `appearance`, `group_identifiers`. Sem `password_digest`."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH profile",
+          "id": "ce1cf585-8e99-4460-b8d7-aef456f86904",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/account",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"locale\": \"pt-BR\",\n    \"appearance\": \"system\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH password",
+          "id": "d0f8ceeb-ce42-48d9-aa04-df54182e2bd2",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/account",
+            "description": "Sem `password_challenge` \u2192 422. Depois do 200, actualize a vari\u00e1vel `password` se for usar Basic.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"password\": \"new-password\",\n    \"password_confirmation\": \"new-password\",\n    \"password_challenge\": \"{{password}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH email",
+          "id": "5877113c-883e-4177-885d-dfad193aff16",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/account",
+            "description": "Paridade HTML: e-mail **sem** challenge extra.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"email\": \"{{email}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "id": "775cc776-cda6-4718-8a73-6ccefd743f62",
+      "description": "Gest\u00e3o de colegas. Gate `users` com `project: \"*\"`. Create entra em `members`. `group_identifiers` s\u00f3 leitura.",
+      "item": [
+        {
+          "name": "List users",
+          "id": "3116dbe0-ed62-487e-9850-b824751600f0",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/users?page=1&per_page=25",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create user",
+          "id": "3708ea1d-41f2-4747-b053-3e8c2114323a",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/users",
+            "description": "Grava `user_id`. `skip_default_group` e `group_identifiers` na escrita s\u00e3o ignorados.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = String(pm.response.json().data.id);",
+                  "  pm.collectionVariables.set(\"user_id\", id);",
+                  "  if (pm.environment) { pm.environment.set(\"user_id\", id); }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show user",
+          "id": "f083499d-3b55-438f-bb86-833337fe2401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update user",
+          "id": "ae4079cc-4951-467c-9170-7cdeb5deb6cf",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}",
+            "description": "Password em branco = manter. Sem `password_challenge` (isso \u00e9 `/api/account`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"first_name\": \"Augusta\",\n    \"password\": \"\",\n    \"password_confirmation\": \"\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete user",
+          "id": "78262907-cebc-4d4b-b081-3d8bfaa4625e",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}",
+            "description": "204. \u00daltimo owner, auto-exclus\u00e3o ou teto \u2192 422. E-mail duplicado no create \u2192 409."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "id": "659032b6-38f2-4e24-98c5-c0c604fd146a",
+      "description": "Ficha est\u00e1tica. Gate `projects` com `project: \"*\"`. Show inclui `models[]` publicados (descoberta, sem write de schema). Create s\u00f3 `name` (identifier gerado). Delete recusa o \u00faltimo.",
+      "item": [
+        {
+          "name": "List projects",
+          "id": "d275971f-c959-4123-944b-484db07e7734",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects?page=1&per_page=25",
+            "description": "`identifier` e `name`. Sem `models[]`. Sem `projects:read` \u2192 403 (mesmo com `grant_manage_to`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create project",
+          "id": "56c8eefd-4b65-40bb-b2f5-e3673003ab57",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects",
+            "description": "Grava `project_identifier`. Chave `identifier` na escrita \u00e9 ignorada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"Shop\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().data.identifier;",
+                  "  pm.collectionVariables.set(\"project_identifier\", id);",
+                  "  if (pm.environment) { pm.environment.set(\"project_identifier\", id); }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show project",
+          "id": "67e1ce6e-3d19-48e8-882b-069347b42852",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}",
+            "description": "`models[]`: publicados, atributos aplicados. Rascunho e atributo n\u00e3o aplicado ficam de fora. Distinto de `/api/projects/{id}/{model}` (records)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update project",
+          "id": "bef4225f-f69f-4705-b685-cd36ea4012a0",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}",
+            "description": "S\u00f3 `name`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"Store\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete project",
+          "id": "6919c099-250c-4e16-ab2b-5a8165f95386",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}",
+            "description": "204. \u00daltimo projeto ou teto 5 no create \u2192 422."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Groups",
+      "id": "d39e81e5-4192-4b8e-83ee-07f196967e54",
+      "description": "Identifier opaco na URL (seeds `owners`/`members`, sem constraint de 12 caracteres). Create só `name`. Update: `name`, `member_ids` e `role_identifiers` independentes (omitir = manter, `[]` = esvaziar). GET devolve todos os `member_ids` atuais. DELETE de seeds \u2192 422.",
+      "item": [
+        {
+          "name": "List groups",
+          "id": "7742b4de-bdef-4d1d-b0a7-77534dfb5b03",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/groups?page=1&per_page=25",
+            "description": "`identifier` e `name`. Sem `member_ids`. Sem `groups:read` \u2192 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Create group",
+          "id": "828efa51-58bb-4297-8d7e-24ecbd495dc3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/groups",
+            "description": "Grava `group_identifier`. Chave `identifier` na escrita \u00e9 ignorada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"Crew\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().data.identifier;",
+                  "  pm.collectionVariables.set(\"group_identifier\", id);",
+                  "  if (pm.environment) { pm.environment.set(\"group_identifier\", id); }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show group",
+          "id": "8a97d801-2178-4bfa-aaa7-1382c9163d33",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/groups/{{group_identifier}}",
+            "description": "`member_ids` completos (round-trip) e `role_identifiers`. Seed `owners` funciona (n\u00e3o \u00e9 12 caracteres)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update group",
+          "id": "dd479d52-d78b-449b-a855-3abce54510e8",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/groups/{{group_identifier}}",
+            "description": "Chaves independentes. Omitir = manter. `[]` esvazia (`owners` recusa membros vazios \u2192 422). Escalada \u2192 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"Desk\",\n    \"member_ids\": [],\n    \"role_identifiers\": [\"member\"]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete group",
+          "id": "650749f8-666b-49d2-85cb-952e01b879ce",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/groups/{{group_identifier}}",
+            "description": "204. Seeds `owners`/`members` \u2192 422. Use o identifier criado, n\u00e3o o seed."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "id": "d7ec91d7-d7c4-4a40-93eb-30b7516712d8",
+      "description": "Identifier na URL (seeds `owner`/`member`). Create s\u00f3 `name`. Update: `name`; `permissions` omitir = manter, `[]` = esvaziar. Tuples `{ project, resource, action, scope }`. DELETE de seeds \u2192 422.",
+      "item": [
+        {
+          "name": "List roles",
+          "id": "10f14659-2cfb-44b8-860e-23451f3a6c63",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/roles?page=1&per_page=25",
+            "description": "`identifier` e `name`. Sem `permissions`. Sem `roles:read` \u2192 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Create role",
+          "id": "5980d0c0-533b-4d80-b6e5-82721cfda56e",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/roles",
+            "description": "Grava `role_identifier`. Chave `identifier` na escrita \u00e9 ignorada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"Editor\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = pm.response.json().data.identifier;",
+                  "  pm.collectionVariables.set(\"role_identifier\", id);",
+                  "  if (pm.environment) { pm.environment.set(\"role_identifier\", id); }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show role",
+          "id": "4d4e8ef2-dd56-4a2f-a394-25f212f56ec5",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/roles/{{role_identifier}}",
+            "description": "`permissions[]` com `{ project, resource, action, scope }`. Seed `owner` funciona."
+          },
+          "response": []
+        },
+        {
+          "name": "Update role",
+          "id": "aedf59b2-8397-47b1-978d-ac85f7bd547a",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/roles/{{role_identifier}}",
+            "description": "Omitir `permissions` = manter. `[]` esvazia. Escalada ou tuple inv\u00e1lida \u2192 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"name\": \"Reader\",\n    \"permissions\": [\n      { \"project\": \"*\", \"resource\": \"users\", \"action\": \"read\", \"scope\": \"own\" }\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete role",
+          "id": "a5cbab91-8115-4a1f-9d2b-19ba50a2a5f3",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/roles/{{role_identifier}}",
+            "description": "204. Seeds `owner`/`member` \u2192 422. Use o identifier criado, n\u00e3o o seed."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Records",
+      "id": "2c33a75d-afe2-4c65-8844-e9701b874acc",
+      "description": "CRUD gerado. Modelo tem de estar **publicado**. Identifiers na escrita; leitura de N:1 usa `<ident>_id`.",
+      "item": [
+        {
+          "name": "List records",
+          "id": "d0c5c962-b3a0-4d1c-9111-f2123d5f15bf",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}?page=1&per_page=25",
+            "description": "`meta.page` / `per_page` / `total`. `page < 1` ou `per_page > 100` \u2192 422."
+          },
+          "response": []
+        },
+        {
+          "name": "List by owned_by_id",
+          "id": "13d9b5d2-4c1e-40ba-a326-47dd3f0f206a",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}?owned_by_id=1",
+            "description": "S\u00f3 em modelo com dono e com escopo `all`; sen\u00e3o 403. Em modelo sem dono a query \u00e9 ignorada."
+          },
+          "response": []
+        },
+        {
+          "name": "Create record",
+          "id": "4be2c087-7dda-4cf5-b305-fce6f6356948",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}",
+            "description": "Ajuste as chaves aos identifiers do modelo publicado. Grava `record_id`. `owned_by_id` na escrita \u00e9 ignorado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"title\": \"Hello\",\n    \"status\": \"open\",\n    \"amount\": 2\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const id = String(pm.response.json().data.id);",
+                  "  pm.collectionVariables.set(\"record_id\", id);",
+                  "  if (pm.environment) { pm.environment.set(\"record_id\", id); }",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Show record",
+          "id": "0d81d949-e77c-41ec-a8ac-48e1a5b48c37",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}/{{record_id}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update record",
+          "id": "0100bf80-136f-4fc9-90d3-67b0d3193f0b",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}/{{record_id}}",
+            "description": "Omitir chave = manter. Rela\u00e7\u00e3o invis\u00edvel \u2192 422. Unique \u2192 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"title\": \"Later\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete record",
+          "id": "7e4a7301-09b2-493d-824c-d44f4e54aa3f",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}/{{record_id}}",
+            "description": "204. FK restrita (`restrict_dependent`) \u2192 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Create record with file",
+          "id": "c68813df-5a4a-465f-920e-09c03d23eb2d",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}",
+            "description": "Atributo `file`: `{ filename, content_type, data }`. `null` = purge. MIME / decoded > 5 MB \u2192 422. Troque `photo` pelo identifier do atributo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"photo\": {\n      \"filename\": \"photo.png\",\n      \"content_type\": \"image/png\",\n      \"data\": \"<base64>\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
