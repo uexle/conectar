@@ -163,6 +163,27 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :conflict
   end
 
+  test "patches a relation using the serialized id key" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project)
+      first = Organizations::Model::Entry.for(customers).create!
+      second = Organizations::Model::Entry.for(customers).create!
+      { first: first.id, second: second.id }
+    end
+    headers = owner_headers
+
+    post records_path(project, "orders"), params: { data: { customer: ids[:first] } }, headers: headers, as: :json
+    assert_response :created
+    order_id = json_data["id"]
+
+    patch records_path(project, "orders", order_id),
+          params: { data: { customer_id: ids[:second] } },
+          headers: headers, as: :json
+    assert_response :success
+    assert_equal ids[:second], json_data["customer_id"]
+  end
+
   test "replaces many-to-many ids and rejects ids when the junction has extras" do
     project = seeded_project
     ids = Tenancy::Record.with_tenant("acme") do

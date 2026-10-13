@@ -108,12 +108,11 @@ class Api::RecordsController < Api::BaseController
   end
 
   def record_payload
-    data = params.require(:data)
-    raise ActionController::ParameterMissing, "data" unless data.is_a?(ActionController::Parameters)
+    data = require_data
     allowed = {}
     entry_class.catalog_rules.each do |rule|
       ident = rule[:identifier]
-      next unless data.key?(ident)
+      next unless data.key?(ident) || relation_id_key?(data, rule)
 
       allowed[ident] = assigned_value(data, rule)
     end
@@ -124,8 +123,13 @@ class Api::RecordsController < Api::BaseController
     allowed
   end
 
+  def relation_id_key?(data, rule)
+    rule[:kind] == "relation" && data.key?("#{rule[:identifier]}_id")
+  end
+
   def assigned_value(data, rule)
-    value = data[rule[:identifier]]
+    ident = rule[:identifier]
+    value = data.key?(ident) ? data[ident] : data["#{ident}_id"]
     return value unless rule[:kind] == "file"
     return if value.nil?
     return value.permit(:filename, :content_type, :data).to_h if value.respond_to?(:permit)
