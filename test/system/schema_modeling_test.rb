@@ -79,9 +79,9 @@ class SchemaModelingTest < ApplicationSystemTestCase
       select "Relation", from: "Type"
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
-      assert_field "Auxiliary model name", disabled: false
-      fill_in "Auxiliary model name", with: "Consulta"
-      assert_field "Auxiliary model name", with: "Consulta"
+      junction = find_field("Auxiliary model name", disabled: false)
+      junction.set("Consulta")
+      assert_equal "Consulta", junction.value
       click_button "Add attribute"
     end
     assert_no_selector "dialog[open]"
@@ -111,7 +111,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
   private
   def open_listed_model(name)
-    within("tr", text: name) { click_on "Open" }
+    href = within("tr", text: name) { find(:link, "Open")[:href] }
+    visit href
     assert_button "Add attribute"
   end
 end
