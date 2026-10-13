@@ -43,6 +43,7 @@ bin/dev
 - Admin: http://admin.conectar.localhost:3000
 - Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
+- API (Postman): importar `postman/conectar.postman_collection.json` e o environment `postman/conectar.local.postman_environment.json` (seleccionar **conectar local**; `email`/`password` = owner do tenant)
 
 Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
 
