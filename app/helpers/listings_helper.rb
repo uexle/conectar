@@ -10,8 +10,6 @@ module ListingsHelper
 
   def listings_collection_path
     url_for(request.path_parameters.except(:id, :format).merge(action: "index", only_path: true))
-  rescue ActionController::UrlGenerationError
-    request.path
   end
 
   def listings_control_button_class(active:, square: false)

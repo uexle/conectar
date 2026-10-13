@@ -76,7 +76,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_text "Alpha later"
     assert_no_text "Content missing"
 
-    click_on "Sort"
+    find("button[aria-label='Sort']").click
     click_on "Descending"
     assert_no_text "Content missing"
     assert_text "Alpha later"
