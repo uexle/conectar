@@ -55,6 +55,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      settings: Configurações
       account: Conta
   listings:
     search: Buscar
@@ -402,6 +403,16 @@ pt-BR:
     scopes:
       own: Próprios
       all: Todos
+  tenant_settings:
+    show:
+      title: Configurações
+      api: Acesso à API
+      api_lede: Escolha como os clientes autenticam. Pelo menos um método deve permanecer ligado.
+      jwt: JWT
+      basic: HTTP Basic
+      save: Salvar
+    update:
+      updated: Configurações atualizadas.
   tenant_project_homes:
     show:
       empty: Nenhum modelo publicado ainda.

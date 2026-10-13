@@ -129,6 +129,10 @@ Rails.application.routes.draw do
     patch "account" => "tenant_accounts#update"
     put "account" => "tenant_accounts#update"
 
+    get "settings" => "tenant_settings#show", as: :tenant_settings
+    patch "settings" => "tenant_settings#update"
+    put "settings" => "tenant_settings#update"
+
     get "projects" => "tenant_projects#index", as: :tenant_projects
     post "projects" => "tenant_projects#create"
     get "projects/:id/edit" => "tenant_projects#edit", as: :edit_tenant_project,
