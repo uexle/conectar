@@ -10,6 +10,8 @@ Dois Cloud Agents correm `/belt`. A skill **entra em loop sozinha** (não é pre
 
 Entrada: `/belt-intake` ou o template “Demanda (esteira)”. Merge de PR: sempre você. `would_auto` na issue serve para mais tarde ver o que precisou de intervenção.
 
+Aprendizado **não** é etapa do loop. Issue com guardrail real leva `learn:pending`. Quando quiseres (hoje à mão; depois rotina), `/belt-learn` lê o lote desde a última run e abre **uma** PR `documentation`. Vista: [issues `learn:pending`](https://github.com/uexle/projeto-api/issues?q=label%3Abelt+label%3Alearn%3Apending).
+
 ## Quando actualizar este guia
 
-Só se mudar o contrato (GitHub como fila, estados, prioridade, regra de merge). Critérios finos: `.agents/criteria/`. Skills: `.cursor/skills/belt*`.
+Só se mudar o contrato (GitHub como fila, estados, prioridade, regra de merge, como o learn entra). Critérios finos: `.agents/criteria/`. Skills: `.cursor/skills/belt*`.

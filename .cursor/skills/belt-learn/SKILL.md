@@ -1,27 +1,30 @@
 ---
 name: belt-learn
 description: >-
-  Turns review findings on a conectar belt GitHub issue into a proposed
-  one-line skill or criteria update. Posts the proposal as an issue
-  comment; applies to the repo only after explicit human approval. Use
-  after an issue is done, when a mistake repeated, or /belt-learn.
+  Batches pending conectar belt learnings (GitHub label learn:pending)
+  into one documentation PR to develop. Manual for now — not part of the
+  /belt loop. Use when the user says /belt-learn, documentar aprendizados,
+  or pendentes de learn.
 icon: book-open
 color: yellow
 disable-model-invocation: true
 ---
 
-# Learn
+# Learn (lote, manual)
 
-Critérios: [`.agents/criteria/learn.md`](../../../.agents/criteria/learn.md). Candidatos e proposta: **comentário na issue**, não `.agents/learnings/inbox/`. Guardrail no destino canónico — não o relato do incidente.
+Critérios: [`.agents/criteria/learn.md`](../../../.agents/criteria/learn.md). **Não** entra no loop `/belt`. Você dispara quando quiser documentar o que acumulou desde a última run.
 
-## Sem aprovação
+Fila = issues `belt` + `learn:pending` (abertas ou fechadas). Não leias `.agents/board/` nem `.agents/learnings/`.
 
-1. `show {n}` + comentários + review da PR.
-2. `ruby .agents/scripts/belt.rb log {n}` com lição, destino (path), patch proposto, porquê.
-3. Parar.
+## Passos
 
-## Com aprovação explícita desta proposta
+1. `ruby .agents/scripts/belt.rb learn-queue`
+2. Vazio (`idle`) → uma linha e **para**. Não inventes produto nem docs.
+3. Para cada issue da lista: `show {n}` + comentários + PR no meta, se houver. Distila **guardrails** (learn.md). Descarta relato de incidente, facto já canónico, gosto pontual.
+4. Se **nada** promover: `clear-learn {n}` e `log {n} "learn: sem guardrail"` em cada uma. Sem PR vazia. Para.
+5. Branch a partir de `origin/develop`: `docs/belt-learn-{YYYYMMDD}`. Um assunto: só os guardrails do lote. Destino = o doc/skill onde a decisão já vive.
+6. PR `documentation` para `develop`. Título em inglês; corpo no template (Why = lote desde a última run; What = bullets dos guardrails; Check = issues lidas; Notes = o que foi descartado e porquê). Label `documentation` + assignee na criação. Referir os `#n` no corpo.
+7. Para cada issue do lote: `clear-learn {n}` e `log {n}` com o URL da PR (ou “descartado: …” se não entrou no patch).
+8. **Não merges.** Não rearma `/belt`.
 
-1. Patch mínimo no destino (skill, `criteria/`, `AGENTS.md`, doc de convenção).
-2. PR `documentation` para `develop`.
-3. `log {n}` a apontar a PR.
+Eventualmente isto vira rotina; hoje só corre quando pedires.

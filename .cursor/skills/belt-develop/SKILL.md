@@ -22,6 +22,6 @@ Critérios: [`.agents/criteria/develop.md`](../../../.agents/criteria/develop.md
 4. Só o aceite. Em `revising`, só o log da review.
 5. Testes do plano. Self-check em develop.md. Causa raiz + correlatos da mesma regra. UI: jornada real e prints **na PR**.
 6. PR para `develop` com `#n` no corpo. `set {n} --pr URL --branch NAME --developed-by {id}`
-7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review`. Para.
+7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review`. Se o log ou a issue tiverem um **guardrail** real, `mark-learn {n}`. Para.
 
 Nenhum ficheiro `.agents/board/` na PR.

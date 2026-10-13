@@ -1,14 +1,22 @@
 # Critérios — aprendizagem
 
-Promover o que evita o **próximo** erro, não o relato deste. Mínimo: uma linha de guardrail. Máximo: um critério novo. Sem ensaios.
+Promover o que evita o **próximo** erro, não o relato deste. Mínimo: uma linha de guardrail. Máximo: um critério novo por lição. Sem ensaios. Um lote, uma PR.
 
 Pergunta antes de escrever: o próximo agente, neste destino, evitaria a classe de falha? Se o detalhe do incidente não for necessário para isso, descarta. Se for o único jeito de tornar o guardrail acionável, fica uma frase curta — não o passo a passo da correção.
 
 ## Quando correr
 
-- Issue passou a `done` e tem “Aprendizados candidatos” ou a PR teve review humana substancial
-- O mesmo erro apareceu duas vezes (política já em `docs/README.md`)
-- Você pediu `/belt-learn`
+**Manual** (hoje): `/belt-learn` quando pedires. Não entra no loop `/belt`. Depois podes tornar rotina.
+
+Não correr no `done` de cada issue.
+
+## Fila
+
+Label `learn:pending` na issue `belt` = ainda não documentado. Aberta ou fechada. `ruby .agents/scripts/belt.rb learn-queue`.
+
+Quem marca (`mark-learn {n}`): develop ou review, **só** se houver um guardrail real (não placeholder vazio em “Aprendizados candidatos”). Quem fecha `done` marca se a secção ainda tiver conteúdo e a label faltar.
+
+Quem limpa (`clear-learn {n}`): o lote `/belt-learn`, depois da PR (ou depois de descartar sem guardrail). A próxima run só vê o que chegou entretanto.
 
 ## Onde escrever
 
@@ -21,14 +29,14 @@ Pergunta antes de escrever: o próximo agente, neste destino, evitaria a classe 
 | “Não inventar” / git | `AGENTS.md` ou rule já existente |
 | daisyUI / chrome | skill `daisyui` ou `style.md` se for identidade |
 
-Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI já barram.
+Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI já barram. Não criar inbox no git.
 
-## Como
+## Como (lote)
 
-1. Ler corpo e comentários da issue, review da PR
-2. `belt.rb log {n}` com o **guardrail** (uma frase), destino, patch proposto, porquê
-3. Parar. Aplicar só depois do seu sim
-4. Depois do sim: patch mínimo numa PR `documentation`; outro `log` com o URL da PR. Não criar inbox no git
+1. `learn-queue`
+2. Ler issues + comentários + PRs
+3. Uma PR `documentation` para `develop` com o lote — ou nenhuma, se não houver o que promover
+4. `clear-learn` + `log` em cada issue. Não merges
 
 ## O que promover
 

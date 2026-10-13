@@ -15,3 +15,4 @@ Pedido: spec e qualquer detalhe da demanda **fora** do repositório; dois Cloud 
 - Claim com `nonce` (dois agentes, mesmo user GitHub)
 - Quem desenvolveu não puxa o próprio `review`
 - No git permanece só o processo (skills, critérios, script)
+- Learn em lote, fora do loop: label `learn:pending` + `/belt-learn` manual (uma PR `documentation` desde a última run)

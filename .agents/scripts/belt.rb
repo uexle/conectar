@@ -25,8 +25,9 @@ NEXT_SKILL = {
   "revising" => "belt-develop",
   "human" => nil,
   "blocked" => nil,
-  "done" => "belt-learn"
+  "done" => nil
 }.freeze
+LEARN_PENDING = "learn:pending"
 TYPE_LABEL = {
   "feature" => "enhancement",
   "bug" => "bug",
@@ -46,6 +47,9 @@ def usage
     ruby .agents/scripts/belt.rb set N [--pr URL] [--branch NAME] [--would-auto yes|no] [--developed-by ID] [--solo true|false]
     ruby .agents/scripts/belt.rb log N TEXT
     ruby .agents/scripts/belt.rb edit-body N   # markdown no stdin; preserva belt-meta
+    ruby .agents/scripts/belt.rb learn-queue
+    ruby .agents/scripts/belt.rb mark-learn N
+    ruby .agents/scripts/belt.rb clear-learn N
   TXT
   exit 2
 end
@@ -335,6 +339,15 @@ def cmd_board
       puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['title']}#{mark} #{issue['url']}"
     end
   end
+  pending = list_learn_pending
+  return if pending.empty?
+
+  puts
+  puts "## #{LEARN_PENDING}"
+  pending.each do |issue|
+    state = issue["state"].to_s == "CLOSED" ? " closed" : ""
+    puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['title']}#{state} #{issue['url']}"
+  end
 end
 
 def issue_template(intent)
@@ -475,6 +488,74 @@ def cmd_edit_body(number)
   puts "body: ##{number}"
 end
 
+def list_learn_pending
+  gh_json(
+    "issue", "list",
+    "--label", "belt",
+    "--label", LEARN_PENDING,
+    "--state", "all",
+    "--limit", "100",
+    "--json", "number,title,body,labels,createdAt,updatedAt,url,state"
+  ).map { |issue| hydrate(issue) }
+end
+
+def ensure_learn_label
+  _out, _err, status = Open3.capture3(
+    "gh", "label", "create", LEARN_PENDING,
+    "--description", "Guardrail ainda não documentado; entra no próximo /belt-learn",
+    "--color", "5319E7"
+  )
+  return if status.success? || _err.to_s.include?("already exists")
+
+  abort "gh label create #{LEARN_PENDING}: #{_err}"
+end
+
+def cmd_learn_queue
+  pending = list_learn_pending
+  if pending.empty?
+    sleep 1
+    pending = list_learn_pending
+  end
+  if pending.empty?
+    puts "idle"
+    puts "reason: no #{LEARN_PENDING}"
+    return
+  end
+
+  puts "learn-queue: #{pending.size}"
+  pending.each do |issue|
+    state = issue["state"].to_s == "CLOSED" ? " closed" : " #{issue['_meta']['status']}"
+    puts "- ##{issue['number']}#{state} #{issue['title']} #{issue['url']}"
+  end
+end
+
+def cmd_mark_learn(number)
+  ensure_learn_label
+  issue = fetch(number)
+  names = label_names(issue)
+  unless names.include?("belt")
+    abort "##{number} is not a belt issue"
+  end
+  if names.include?(LEARN_PENDING)
+    puts "already: ##{number} #{LEARN_PENDING}"
+    return
+  end
+
+  gh("issue", "edit", number.to_s, "--add-label", LEARN_PENDING)
+  puts "marked: ##{number} #{LEARN_PENDING}"
+end
+
+def cmd_clear_learn(number)
+  issue = fetch(number)
+  unless label_names(issue).include?(LEARN_PENDING)
+    puts "already clear: ##{number}"
+    return
+  end
+
+  gh("issue", "edit", number.to_s, "--remove-label", LEARN_PENDING)
+  puts "cleared: ##{number} #{LEARN_PENDING}"
+end
+
 cmd = ARGV.shift
 usage if cmd.nil?
 
@@ -489,6 +570,9 @@ when "set-status" then usage if ARGV.size < 2; cmd_set_status(ARGV[0], ARGV[1])
 when "set" then usage if ARGV.empty?; cmd_set(ARGV[0], ARGV[1..])
 when "log" then usage if ARGV.size < 2; cmd_log(ARGV[0], ARGV[1..].join(" "))
 when "edit-body" then usage if ARGV.empty?; cmd_edit_body(ARGV[0])
+when "learn-queue" then cmd_learn_queue
+when "mark-learn" then usage if ARGV.empty?; cmd_mark_learn(ARGV[0])
+when "clear-learn" then usage if ARGV.empty?; cmd_clear_learn(ARGV[0])
 when "index" then cmd_board
 else
   usage

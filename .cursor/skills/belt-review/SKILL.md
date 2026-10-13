@@ -20,4 +20,4 @@ Critérios: [`.agents/criteria/review.md`](../../../.agents/criteria/review.md) 
 3. Testes do plano. UI: jornada real; prints da jornada têm de estar na PR. daisyUI + `style.md` se houver ERB.
 4. Crítica por subagente **dentro** desta etapa: ok. Não implementes o fix.
 5. Blocker → `log` com lista, `release`, `set-status {n} revising`
-6. Sem blocker → `set {n} --would-auto yes|no --human-reasons a,b`, `log` com o parecer, `release`, `set-status {n} human`. **Não merges.**
+6. Sem blocker → `set {n} --would-auto yes|no --human-reasons a,b`, `log` com o parecer, `release`, `set-status {n} human`. Se o parecer tiver um **guardrail** real, `mark-learn {n}`. **Não merges.**

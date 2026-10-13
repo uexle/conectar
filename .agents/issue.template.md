@@ -18,4 +18,4 @@ Docs canónicos a ler (paths). O que já existe no código que isto toca.
 
 # Aprendizados candidatos
 
-Guardrail para o próximo agente (restrição ou ponto de atenção), não o relato deste bug. Vazio se não houver.
+Guardrail para o próximo agente (restrição ou ponto de atenção), não o relato deste bug. Vazio se não houver. Se houver conteúdo real, develop/review faz `mark-learn` (`learn:pending`). O lote `/belt-learn` documenta depois.

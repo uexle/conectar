@@ -12,7 +12,7 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 - Endpoint `/api` novo: coleção Postman na mesma fatia (`api.mdc`)
 - Docs só se mudar intenção, contrato, restrição ou roadmap (`docs/README.md`)
 - Git: branch a partir de `develop`; Conventional Commits; PR para `develop`; template Why/What/Check/Notes; label + assignee na criação. Não push em `main`. Não merge
-- Causa raiz + cenários correlatos da mesma regra (o mesmo helper/partial noutra acção ou recurso), sem gémeo de teste nem segundo assunto. Aprendizado: guardrail no destino canónico, não o relato do incidente
+- Causa raiz + cenários correlatos da mesma regra (o mesmo helper/partial noutra acção ou recurso), sem gémeo de teste nem segundo assunto. Guardrail real → `mark-learn {n}` (lote `/belt-learn` depois); não o relato do incidente
 
 ## Arquitectura e escala (v1)
 

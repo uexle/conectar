@@ -8,13 +8,14 @@ Dois (ou mais) agentes — de preferência Cloud — arrancam com `/belt` e **co
 
 Qualquer um dos agentes faz qualquer etapa, conforme o `next`. A mesma demanda: um agente de cada vez (claim). Demandas diferentes: em paralelo. Quem implementou não puxa o `review` da mesma issue (excepto `solo: true`).
 
-Merge de produto: sempre humano. Aprendizado de skill: só com o seu sim.
+Merge de produto: sempre humano. Aprendizado: lote **manual** `/belt-learn` (label `learn:pending` → uma PR `documentation`). Não entra no loop.
 
 ## 2. Fonte de verdade
 
 | Dado | Onde |
 | --- | --- |
 | Fila, status, prioridade | labels `status:*`, `priority:*` + bloco `<!-- belt-meta` no corpo |
+| Aprendizado pendente | label `learn:pending` (aberta ou fechada; lote `/belt-learn`) |
 | Spec, aceite, fora de escopo, plano de teste | corpo da issue |
 | Quem está na etapa (claim) | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`) |
 | Log das etapas | comentários da issue (`belt.rb log`) |
@@ -50,7 +51,7 @@ inbox ──► specifying ──► ready ──► developing ──► review
 | `ready` / `developing` / `revising` | `belt-develop` |
 | `review` | `belt-review` |
 | `human` / `blocked` | — (você) |
-| `done` | `belt-learn` se houver candidatos |
+| `done` | — (fecha a issue; learn é outro gatilho) |
 
 ## 5. Prioridade
 
@@ -88,9 +89,9 @@ Nada disto é commit. Não criar ficheiros em `.agents/board/`. Não abrir PR s�
 
 **Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Testes + jornada se UI; prints na PR. Não corrige comportamento. → `human` ou `revising`. Preenche `would_auto`.
 
-**Human** — você mergeia. Agente só merge se nomear a PR. Depois `set-status done` (fecha a issue).
+**Human** — você mergeia. Agente só merge se nomear a PR. Depois `set-status done` (fecha a issue). Se ainda houver guardrail na issue e faltar `learn:pending`, `mark-learn`.
 
-**Learn** — [criteria/learn.md](./criteria/learn.md). Candidatos no corpo/comentários da issue. Guardrail no destino canónico, não o relato do incidente. Proposta no **comentário** (não em ficheiro do repo). Aplica skill/rule só com o seu sim, numa PR `documentation`.
+**Learn** — [criteria/learn.md](./criteria/learn.md). **Manual:** `/belt-learn`. Lê todas as `learn:pending` desde a última run, uma PR `documentation` com os guardrails, `clear-learn` no lote. Não entra no `/belt`. Merge da PR: você. Eventualmente rotina.
 
 ## 9. `would_auto`
 
@@ -116,3 +117,4 @@ Id de sessão: no primeiro `/belt` desta conversa, gera um id curto (`belt-` + 8
 - Merge ou deploy sem a sua palavra
 - Inventar stack / host / Node / SPA
 - Tratar `.planning/` como fila
+- Documentar aprendizado no `done` de cada issue (isso é `/belt-learn`)

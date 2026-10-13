@@ -25,11 +25,10 @@ Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo:
 4. `ruby .agents/scripts/belt.rb claim {issue} --agent {id} --stage {status}`
    Lost race / already claimed: não encadeies outra issue neste tick. Vai a **Armar o loop** (intervalo curto).
 5. `ruby .agents/scripts/belt.rb show {issue}` — contexto. Não continues a etapa anterior pelo chat.
-6. Abre **só** a skill em `skill:`:
+6. Abre **só** a skill em `skill:` (não `belt-learn` — isso é manual, `/belt-learn`):
    - `belt-specify` → [../belt-specify/SKILL.md](../belt-specify/SKILL.md)
    - `belt-develop` → [../belt-develop/SKILL.md](../belt-develop/SKILL.md)
    - `belt-review` → [../belt-review/SKILL.md](../belt-review/SKILL.md)
-   - `belt-learn` → [../belt-learn/SKILL.md](../belt-learn/SKILL.md)
 7. Handoff: `log`, `release --agent {id}`, `set-status`. Não encadeies a etapa seguinte no mesmo tick.
 8. **Armar o loop** (sempre, excepto **Parar**).
 
@@ -53,7 +52,7 @@ Nome estável do timer/sentinel: `loop-belt`.
 
 | Este tick | Segundos até o próximo |
 | --- | --- |
-| Etapa concluída (specify / develop / review / learn) | 180 |
+| Etapa concluída (specify / develop / review) | 180 |
 | Lost race | 60 |
 | `idle` | 900 |
 

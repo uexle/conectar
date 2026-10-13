@@ -8,7 +8,7 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 2. Conferir que a PR é um assunto e aponta para `develop`
 3. Testes automáticos: os da PR + o que o aceite exige e não correu
 4. Se HTML mudou: percorrer o fluxo de verdade (browser do agente ou system test da jornada). Um screenshot **não substitui** a jornada. Os prints da jornada têm de estar **no PR** (corpo ou comentário). Desktop e estreito se a issue pediu UI
-5. Lista abaixo. Blocker → `revising` com itens no log. Sem blocker → `human` + `would_auto` + `human_reasons`
+5. Lista abaixo. Blocker → `revising` com itens no log. Sem blocker → `human` + `would_auto` + `human_reasons`. Guardrail real no parecer → `mark-learn {n}`
 
 ## Olhar para
 

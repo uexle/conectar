@@ -5,6 +5,6 @@ alwaysApply: false
 
 # Esteira
 
-Seguir [.agents/README.md](.agents/README.md) e [.agents/PROCESS.md](.agents/PROCESS.md). Skills: `/belt`, `/belt-intake`, `/belt-specify`, `/belt-develop`, `/belt-review`, `/belt-learn`.
+Seguir [.agents/README.md](.agents/README.md) e [.agents/PROCESS.md](.agents/PROCESS.md). Skills: `/belt`, `/belt-intake`, `/belt-specify`, `/belt-develop`, `/belt-review`. Learn em lote, **manual**: `/belt-learn` (label `learn:pending`).
 
 A demanda (spec, estado, claim, log) é a issue `belt`, não ficheiros no git. Um tick = uma etapa; `/belt` rearma o loop sozinho até a pessoa dizer para. `ruby .agents/scripts/belt.rb next --agent {id}`. Não mergear PR de produto sem a pessoa nomear a PR. Não commitar spec.

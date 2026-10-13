@@ -35,6 +35,6 @@ Atualize docs **só** se a PR mudar intenção, contrato estável, restrição o
 | Processo git, CI, Kamal ou setup | [guides/infra.md](./guides/infra.md) / [guides/setup.md](./guides/setup.md) |
 | Contrato da esteira de agentes | [guides/agents.md](./guides/agents.md) (critérios e skills: `.agents/` e `.cursor/skills/belt*`) |
 | Implementação alinhada à spec já escrita | **Nada** em `docs/` |
-| Agente errou o mesmo erro duas vezes | Uma linha em `AGENTS.md` ou rule/skill (esteira: comentário na issue + `/belt-learn`) |
+| Agente errou o mesmo erro duas vezes | Uma linha em `AGENTS.md` ou rule/skill (esteira: `learn:pending` + lote `/belt-learn`) |
 
 Não pertence a `docs/`: changelog de PR, catálogo daisyUI (skill), tutoriais genéricos de Rails, o que RuboCop/CI já garantem.
