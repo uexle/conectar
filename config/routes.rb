@@ -84,6 +84,12 @@ Rails.application.routes.draw do
       patch "users/:id" => "users#update", constraints: { id: /\d+/ }
       delete "users/:id" => "users#destroy", constraints: { id: /\d+/ }
 
+      get "projects" => "projects#index"
+      post "projects" => "projects#create"
+      get "projects/:identifier" => "projects#show", constraints: { identifier: /[a-z0-9]{12}/ }
+      patch "projects/:identifier" => "projects#update", constraints: { identifier: /[a-z0-9]{12}/ }
+      delete "projects/:identifier" => "projects#destroy", constraints: { identifier: /[a-z0-9]{12}/ }
+
       scope "projects/:project_identifier/:model_identifier",
             constraints: {
               project_identifier: /[a-z0-9]{12}/,
