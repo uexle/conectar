@@ -45,6 +45,11 @@ class Organizations::Role < Tenancy::Record
   end
 
   def replace_permissions!(tuples, actor:)
+    unless covered_by?(actor)
+      errors.add(:base, :escalation)
+      return false
+    end
+
     normalized = normalize_permission_tuples(tuples)
     return false unless permissions_grantable?(normalized, actor)
 

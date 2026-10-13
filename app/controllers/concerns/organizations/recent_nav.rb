@@ -1,28 +1,6 @@
 module Organizations::RecentNav
-  extend ActiveSupport::Concern
-
   COOKIE = :recent_nav
   LIMIT = 5
-
-  included do
-    after_action :remember_recent_nav
-  end
-
-  private
-  def remember_recent_nav
-    return unless remember_recent_nav?
-
-    item = helpers.tenant_nav_items.find { |nav| nav[:path] == request.path }
-    return if item.blank? || item[:key] == :home
-
-    keys = recent_nav_keys.excluding(item[:key].to_s).unshift(item[:key].to_s).first(LIMIT)
-    cookies.signed.permanent[COOKIE] = {
-      value: keys.to_json,
-      httponly: true,
-      same_site: :lax,
-      secure: Rails.env.production?
-    }
-  end
 
   def recent_nav_items
     catalog = helpers.tenant_nav_items.index_by { |nav| nav[:key].to_s }
@@ -38,30 +16,40 @@ module Organizations::RecentNav
     end
   end
 
-  def remember_recent_nav?
-    current_tenant_user &&
-      request.get? &&
-      request.format.html? &&
-      response.successful? &&
-      !prefetch_request?
-  end
-
-  def prefetch_request?
-    purpose = [
-      request.headers["Purpose"],
-      request.headers["Sec-Purpose"],
-      request.headers["X-Sec-Purpose"]
-    ].compact.join(" ")
-    purpose.match?(/prefetch/i)
-  end
-
+  private
   def recent_nav_keys
-    raw = cookies.signed[COOKIE]
-    return [] if raw.blank?
+    parsed = parse_recent_nav_keys(cookies[COOKIE])
+    return parsed if parsed
+
+    legacy = parse_recent_nav_keys(cookies.signed[COOKIE])
+    persist_recent_nav_keys(legacy) if legacy # drop HttpOnly so the chrome can update it
+    return legacy if legacy
+
+    expire_recent_nav_cookie if cookies[COOKIE].present?
+    []
+  end
+
+  def parse_recent_nav_keys(raw)
+    return if raw.blank?
 
     parsed = raw.is_a?(String) ? JSON.parse(raw) : raw
-    Array(parsed).map(&:to_s)
+    keys = Array(parsed).map(&:to_s).first(LIMIT)
+    keys.presence
   rescue JSON::ParserError
-    []
+    nil
+  end
+
+  def persist_recent_nav_keys(keys)
+    cookies[COOKIE] = {
+      value: keys.to_json,
+      httponly: false,
+      same_site: :lax,
+      secure: Rails.env.production?,
+      expires: 1.year.from_now
+    }
+  end
+
+  def expire_recent_nav_cookie
+    cookies.delete(COOKIE, httponly: true, same_site: :lax, secure: Rails.env.production?)
   end
 end

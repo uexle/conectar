@@ -1,0 +1,26 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
+<main id="tenant-settings" class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body">
+      <h2 class="text-xl font-normal"><%= t(".api") %></h2>
+      <p class="text-lg text-base-content/70"><%= t(".api_lede") %></p>
+      <%= form_with model: @setting, url: tenant_settings_path, data: loading do |form| %>
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <%= form.label :jwt_enabled, t(".jwt"), class: "font-normal" %>
+            <%= form.check_box :jwt_enabled, class: "toggle toggle-primary" %>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <%= form.label :basic_enabled, t(".basic"), class: "font-normal" %>
+            <%= form.check_box :basic_enabled, class: "toggle toggle-primary" %>
+          </div>
+          <%= form.button type: :submit, name: nil, class: "btn shrink-0 self-end font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
+            <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
+            <%= t(".save") %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</main>

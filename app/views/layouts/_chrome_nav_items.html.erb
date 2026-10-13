@@ -2,7 +2,7 @@
 <% items.each do |item| %>
   <% active = current.present? && item[:path] == current[:path] %>
   <% label = chrome_item_label(item, i18n_scope) %>
-  <li class="w-full shrink-0 group-data-[collapsed=true]:w-auto" data-sidebar-target="item" data-label="<%= label.downcase %>">
+  <li class="w-full shrink-0 group-data-[collapsed=true]:w-auto" data-sidebar-target="item" data-key="<%= item[:key] %>" data-label="<%= label.downcase %>">
     <%= link_to item[:path],
           class: [
             ("bg-neutral-content/12" if active),

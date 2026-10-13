@@ -16,8 +16,7 @@ class TenantRecordsController < TenantController
 
   def create
     @record = entry_class.new
-    attrs, files, links = split_record_params
-    persist_record(attrs, files, links, create: true)
+    persist_from_params(create: true)
     if @persisted
       if formable_modal_submission?
         @listing = records_listing
@@ -48,8 +47,7 @@ class TenantRecordsController < TenantController
 
   def update
     @record = visible_record(:update)
-    attrs, files, links = split_record_params
-    persist_record(attrs, files, links, create: false)
+    persist_from_params(create: false)
     if @persisted
       if formable_modal_submission?
         @listing = records_listing
@@ -126,87 +124,20 @@ class TenantRecordsController < TenantController
   end
 
   def visible_record(action)
-    scope = visible_scope(action)
-    names = entry_class.reflect_on_all_associations(:belongs_to).map(&:name)
-    scope = scope.includes(*names) if names.any?
-    scope.with_attached_files.find(params[:id])
+    entry_class.with_catalog_includes.merge(visible_scope(action)).find(params[:id])
   end
 
   def visible_scope(action)
     entry_class.visible_to(current_tenant_user, @schema_model, action:)
   end
 
-  def persist_record(attrs, files, links, create:)
-    @persisted = false
-    entry_class.transaction do
-      saved = write_record(attrs, files, create:)
-      saved = apply_links(links) if saved
-      raise ActiveRecord::Rollback unless saved
-
-      @persisted = saved
-    end
-  end
-
-  def write_record(attrs, files, create:)
-    @record.assign_attributes(attrs)
-    assign_owner(@record) if create
-    attach_files(files)
-    @record.save
-  end
-
-  def attach_files(files)
-    files.each do |name, upload|
-      next if upload.blank?
-
-      @record.public_send(name).attach(upload)
-    end
-  end
-
-  def apply_links(links)
-    links.all? { |rule, changes| persist_link_changes(rule, changes) }
-  end
-
-  def persist_link_changes(rule, changes)
-    actor = current_tenant_user
-    if changes.key?(:replace)
-      return @record.replace_links!(rule, changes[:replace], actor:)
-    end
-
-    ok = true
-    ok = @record.remove_links!(rule, changes[:remove], actor:) if ok && changes.key?(:remove)
-    ok = @record.add_links!(rule, changes[:add], actor:) if ok && changes.key?(:add)
-    ok
-  end
-
-  def split_record_params
-    payload = record_payload
-    files = {}
-    entry_class.file_param_names.each do |name|
-      files[name] = payload.delete(name) if payload.key?(name)
-    end
-    links = {}
-    entry_class.link_rules.each do |rule|
-      ident = rule[:identifier]
-      ids_key = "#{ident}_ids"
-      add_key = "#{ident}_add_ids"
-      remove_key = "#{ident}_remove_ids"
-      if entry_class.junction_has_extras?(rule)
-        payload.delete(ids_key)
-        payload.delete(add_key)
-        payload.delete(remove_key)
-        next
-      end
-
-      if payload.key?(ids_key)
-        links[rule] = { replace: payload.delete(ids_key) }
-      else
-        changes = {}
-        changes[:add] = payload.delete(add_key) if payload.key?(add_key)
-        changes[:remove] = payload.delete(remove_key) if payload.key?(remove_key)
-        links[rule] = changes if changes.any?
-      end
-    end
-    [ filter_relation_params(payload), files, links ]
+  def persist_from_params(create:)
+    @persisted = @record.persist_payload(
+      record_payload,
+      actor: current_tenant_user,
+      create:,
+      relations: :silent
+    )
   end
 
   def record_payload
@@ -218,24 +149,6 @@ class TenantRecordsController < TenantController
       keys << { "#{ident}_ids": [], "#{ident}_add_ids": [], "#{ident}_remove_ids": [] }
     end
     params.expect(record: keys).to_h.with_indifferent_access
-  end
-
-  def filter_relation_params(attrs)
-    entry_class.relation_param_names.each do |column|
-      next unless attrs.key?(column)
-
-      value = attrs[column]
-      if value.blank?
-        attrs[column] = nil
-        next
-      end
-
-      rule = entry_class.catalog_rule_for(column)
-      next unless rule
-
-      attrs.delete(column) unless entry_class.allows_relation_id?(rule, value, actor: current_tenant_user, record: @record)
-    end
-    attrs
   end
 
   def load_pick_choices
@@ -308,12 +221,6 @@ class TenantRecordsController < TenantController
     return if params[:record_id].blank?
 
     visible_scope(:update).find_by(id: params[:record_id])
-  end
-
-  def assign_owner(record)
-    return unless @schema_model.owned?
-
-    record.owned_by_id = current_tenant_user.id
   end
 
   def permitted_records?(action)
