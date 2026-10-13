@@ -1,12 +1,5 @@
 module Api::UserPayload
   private
-  def require_data
-    data = params.require(:data)
-    raise ActionController::ParameterMissing, "data" unless data.is_a?(ActionController::Parameters)
-
-    data
-  end
-
   def serialized_user(user, account: false)
     data = {
       "id" => user.id,

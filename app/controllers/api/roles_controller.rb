@@ -59,13 +59,6 @@ class Api::RolesController < Api::BaseController
     require_data.permit(:name)
   end
 
-  def require_data
-    data = params.require(:data)
-    raise ActionController::ParameterMissing, "data" unless data.is_a?(ActionController::Parameters)
-
-    data
-  end
-
   def serialized_role(role, permissions: false)
     data = {
       "identifier" => role.identifier,

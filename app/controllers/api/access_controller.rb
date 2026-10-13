@@ -22,7 +22,7 @@ class Api::AccessController < Api::BaseController
   end
 
   def access_params
-    params.require(:data).permit(:jwt_enabled, :basic_enabled)
+    require_data.permit(:jwt_enabled, :basic_enabled)
   end
 
   def serialized_setting(setting = Access::Setting.current)

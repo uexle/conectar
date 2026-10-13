@@ -154,6 +154,16 @@ class Api::AccessControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "rejects a non-object data envelope" do
+    patch "/api/access",
+          params: { data: [] },
+          headers: bearer_header(issue_token(platform_users(:one).email)),
+          as: :json
+
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+  end
+
   test "patches one flag and keeps the other" do
     patch "/api/access",
           params: { data: { jwt_enabled: false } },

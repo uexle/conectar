@@ -63,13 +63,6 @@ class Api::ProjectsController < Api::BaseController
     require_data.permit(:name)
   end
 
-  def require_data
-    data = params.require(:data)
-    raise ActionController::ParameterMissing, "data" unless data.is_a?(ActionController::Parameters)
-
-    data
-  end
-
   def serialized_project(project, models: false)
     data = {
       "identifier" => project.identifier,

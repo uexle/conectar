@@ -133,6 +133,13 @@ module Api
       Integer(raw, exception: false)
     end
 
+    def require_data
+      data = params.require(:data)
+      raise ActionController::ParameterMissing, "data" unless data.is_a?(ActionController::Parameters)
+
+      data
+    end
+
     def conflict_errors?(record)
       record.errors.of_kind?(:base, :restrict_dependent) ||
         record.errors.details.any? { |_, items| items.any? { |item| item[:error] == :taken } }
