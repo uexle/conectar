@@ -7,7 +7,7 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 1. Ler a issue (aceite, fora de escopo, plano de teste) e a PR (`gh pr diff` / `gh pr view`)
 2. Conferir que a PR é um assunto e aponta para `develop`
 3. Testes automáticos: os da PR + o que o aceite exige e não correu
-4. Se HTML mudou: percorrer o fluxo de verdade (browser do agente ou system test da jornada). Um screenshot não chega. Desktop e estreito se a issue pediu UI
+4. Se HTML mudou: percorrer o fluxo de verdade (browser do agente ou system test da jornada). Um screenshot **não substitui** a jornada. Os prints da jornada têm de estar **no PR** (corpo ou comentário). Desktop e estreito se a issue pediu UI
 5. Lista abaixo. Blocker → `revising` com itens no log. Sem blocker → `human` + `would_auto` + `human_reasons`
 
 ## Olhar para
@@ -25,7 +25,7 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 
 ## Pode / não pode
 
-Pode: correr testes; acrescentar um teste que falha e prova o buraco; pedir prints no log; classificar `would_auto`.
+Pode: correr testes; acrescentar um teste que falha e prova o buraco; pedir prints **na PR** se a jornada de UI não os tiver; classificar `would_auto`.
 
 Não pode: mudar comportamento de produto para “já deixar mergeável”; merge; deploy; fingir que implementou e revisou na mesma sessão (excepto `solo: true`, declarado na issue e no parecer).
 
@@ -36,7 +36,7 @@ Não pode: mudar comportamento de produto para “já deixar mergeável”; merg
 - Blockers: (nenhum | lista)
 - Sugestões: (não bloqueiam)
 - Testes corridos: (comandos)
-- UI: (jornada / skip com motivo)
+- UI: (jornada / skip com motivo; prints na PR: sim/não)
 - would_auto: yes|no
 - human_reasons: (ids de criteria/human.md)
 ```

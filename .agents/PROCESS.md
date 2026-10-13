@@ -84,13 +84,13 @@ Nada disto é commit. Não criar ficheiros em `.agents/board/`. Não abrir PR s�
 
 **Specify** — critérios [criteria/specify.md](./criteria/specify.md). `edit-body` com aceite. Sem código de produto. → `ready` ou `blocked`.
 
-**Develop** — [criteria/develop.md](./criteria/develop.md). Branch a partir de `origin/develop`. PR para `develop`, corpo a referir `#n`. Self-check. Não revisa. → `review`.
+**Develop** — [criteria/develop.md](./criteria/develop.md). Branch a partir de `origin/develop`. PR para `develop`, corpo a referir `#n`. Causa raiz + correlatos da mesma regra. UI: prints da jornada na PR. Self-check. Não revisa. → `review`.
 
-**Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Testes + jornada se UI. Não corrige comportamento. → `human` ou `revising`. Preenche `would_auto`.
+**Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Testes + jornada se UI; prints na PR. Não corrige comportamento. → `human` ou `revising`. Preenche `would_auto`.
 
 **Human** — você mergeia. Agente só merge se nomear a PR. Depois `set-status done` (fecha a issue).
 
-**Learn** — [criteria/learn.md](./criteria/learn.md). Candidatos no corpo/comentários da issue. Proposta no **comentário** (não em ficheiro do repo). Aplica skill/rule só com o seu sim, numa PR `documentation`.
+**Learn** — [criteria/learn.md](./criteria/learn.md). Candidatos no corpo/comentários da issue. Guardrail no destino canónico, não o relato do incidente. Proposta no **comentário** (não em ficheiro do repo). Aplica skill/rule só com o seu sim, numa PR `documentation`.
 
 ## 9. `would_auto`
 

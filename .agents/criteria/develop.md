@@ -12,6 +12,7 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 - Endpoint `/api` novo: coleção Postman na mesma fatia (`api.mdc`)
 - Docs só se mudar intenção, contrato, restrição ou roadmap (`docs/README.md`)
 - Git: branch a partir de `develop`; Conventional Commits; PR para `develop`; template Why/What/Check/Notes; label + assignee na criação. Não push em `main`. Não merge
+- Causa raiz + cenários correlatos da mesma regra (o mesmo helper/partial noutra acção ou recurso), sem gémeo de teste nem segundo assunto. Aprendizado: guardrail no destino canónico, não o relato do incidente
 
 ## Arquitectura e escala (v1)
 
@@ -28,5 +29,6 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 - [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB
 - [ ] Nenhuma secret em log, commit ou PR
 - [ ] Um assunto. Nada de “já que estamos aqui”
+- [ ] Se a fatia tem tela: teste manual da jornada e **prints no PR** (corpo ou comentário). O chat da sessão não conta
 
 Ao terminar: PR aberta, issue → `review` (GitHub), comentário de log, parar. Nada de spec no git.

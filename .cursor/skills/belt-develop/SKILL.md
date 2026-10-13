@@ -20,7 +20,7 @@ Critérios: [`.agents/criteria/develop.md`](../../../.agents/criteria/develop.md
 2. `claim {n} --agent {id} --stage developing` (ou `revising`).
 3. Branch a partir de `origin/develop`: `feat|fix|chore|docs/{n}-…`. Working tree sujo ou outro develop: `git worktree add .agents/worktrees/{n} -b … origin/develop`.
 4. Só o aceite. Em `revising`, só o log da review.
-5. Testes do plano. Self-check em develop.md.
+5. Testes do plano. Self-check em develop.md. Causa raiz + correlatos da mesma regra. UI: jornada real e prints **na PR**.
 6. PR para `develop` com `#n` no corpo. `set {n} --pr URL --branch NAME --developed-by {id}`
 7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review`. Para.
 

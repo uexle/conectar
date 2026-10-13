@@ -11,6 +11,7 @@
 <!-- Already done before merge: test, command, flow. Not work left for after merge. -->
 
 - [ ]
+<!-- UI: prints da jornada neste PR (corpo ou comentário). Apagar a linha se a PR não tiver tela. -->
 
 ## Notes
 

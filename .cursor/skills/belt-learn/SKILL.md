@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 # Learn
 
-Critérios: [`.agents/criteria/learn.md`](../../../.agents/criteria/learn.md). Candidatos e proposta: **comentário na issue**, não `.agents/learnings/inbox/`.
+Critérios: [`.agents/criteria/learn.md`](../../../.agents/criteria/learn.md). Candidatos e proposta: **comentário na issue**, não `.agents/learnings/inbox/`. Guardrail no destino canónico — não o relato do incidente.
 
 ## Sem aprovação
 

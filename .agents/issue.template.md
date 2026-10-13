@@ -17,3 +17,5 @@ Docs canónicos a ler (paths). O que já existe no código que isto toca.
 # UI / API
 
 # Aprendizados candidatos
+
+Guardrail para o próximo agente (restrição ou ponto de atenção), não o relato deste bug. Vazio se não houver.

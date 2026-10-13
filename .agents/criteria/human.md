@@ -14,7 +14,7 @@
 ## `would_auto: no` também se (base para avaliar depois)
 
 - Houve blocker de review e uma ronda de `revising`
-- UI nova ou jornada alterada sem evidência de fluxo (só screenshot)
+- UI nova ou jornada alterada sem evidência de fluxo (jornada não percorrida; prints na PR não bastam sozinhos)
 - Você já corrigiu a PR à mão nesta área antes (comentários da issue / PRs anteriores)
 - O implementador marcou `solo: true`
 - Diff grande para o aceite (muitos ficheiros fora da issue)
