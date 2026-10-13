@@ -68,6 +68,8 @@ class TenantSettingsTest < ApplicationSystemTestCase
     fill_in "Password", with: "password"
     click_on "Log in"
 
+    assert_current_path tenant_root_path
+    assert_text "You do not have access to a project yet."
     assert_no_link "Settings"
     visit tenant_settings_path
     assert_text "You do not have access to this page."
