@@ -35,8 +35,11 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Deploy (develop → produção) | skill `.cursor/skills/deploy/` |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |
 | Coleção Postman da API | [postman/](./postman/) |
+| Esteira de agentes (fila, estados, skills) | [.agents/README.md](./.agents/README.md) · [docs/guides/agents.md](./docs/guides/agents.md) |
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira.
+
+Trabalho de produto na esteira: uma GitHub Issue `belt` (spec e estado **fora** do git), uma etapa por sessão (`/belt` puxa o próximo). Ajuste pontual fora da fila ainda obedece às rules; se for mais do que isso, `/belt-intake`. Merge de PR de produto continua humano.
 
 Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas = recurso; variáveis no environment local).
 

@@ -1,0 +1,27 @@
+---
+name: belt-develop
+description: >-
+  Implements one conectar belt GitHub issue against its acceptance
+  criteria; opens a PR to develop; hands off to review on the issue. Use
+  for status ready/developing/revising or /belt-develop. Does not store
+  the spec in git.
+icon: code
+color: green
+disable-model-invocation: true
+---
+
+# Develop
+
+Critérios: [`.agents/criteria/develop.md`](../../../.agents/criteria/develop.md). Rails/testing/infra/style/daisyUI/`behavior.md` como nas outras PRs. Não faz merge. Não substitui `/belt-review`.
+
+## Passos
+
+1. `show {n}`. Aceite vazio → não codes; manda para specify.
+2. `claim {n} --agent {id} --stage developing` (ou `revising`).
+3. Branch a partir de `origin/develop`: `feat|fix|chore|docs/{n}-…`. Working tree sujo ou outro develop: `git worktree add .agents/worktrees/{n} -b … origin/develop`.
+4. Só o aceite. Em `revising`, só o log da review.
+5. Testes do plano. Self-check em develop.md.
+6. PR para `develop` com `#n` no corpo. `set {n} --pr URL --branch NAME --developed-by {id}`
+7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review`. Para.
+
+Nenhum ficheiro `.agents/board/` na PR.

@@ -1,0 +1,32 @@
+# Critérios — desenvolvimento
+
+Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
+
+## Práticas
+
+- Código mais simples que cumpre o aceite (`docs/reference/rails.md`): sem classe/concern de uso único; extração na segunda responsabilidade; três linhas parecidas > framework interno
+- Não inventar Postgres, Redis, Sidekiq, Devise, Node/`package.json`, SPA, GraphQL, webhooks de saída, host `dashboard.`
+- Authz pelo `Checker` existente. Sem matriz paralela. Tenant: `current_tenant`, sem `unscoped`
+- UI: `docs/reference/style.md` + skill `daisyui`. Botão padrão `bg-base-content`. Sem `btn-primary` se a issue/layout não pedir. Logos só em `public/brand/`
+- Testes: espelho 1:1 com `app/`; negativos no unit da regra; system só jornada da banca, papel/label não CSS daisyUI. Sem FactoryBot/RSpec
+- Endpoint `/api` novo: coleção Postman na mesma fatia (`api.mdc`)
+- Docs só se mudar intenção, contrato, restrição ou roadmap (`docs/README.md`)
+- Git: branch a partir de `develop`; Conventional Commits; PR para `develop`; template Why/What/Check/Notes; label + assignee na criação. Não push em `main`. Não merge
+
+## Arquitectura e escala (v1)
+
+- Respeitar os três hosts e as duas identidades
+- Custo de runtime baixo: preload em listas; sem cache “por precaução”; sem Redis
+- Teto e isolamento já no model, não só no controller JSON
+- Não antecipar o próximo checkpoint. Não deixar gancho morto
+
+## Self-check (não substitui review)
+
+- [ ] Aceite da issue coberto por teste ou jornada
+- [ ] `bin/rails test` nos paths tocados (suite se auth/Checker)
+- [ ] `bin/rails test:system` se a fatia tem tela ou jornada
+- [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB
+- [ ] Nenhuma secret em log, commit ou PR
+- [ ] Um assunto. Nada de “já que estamos aqui”
+
+Ao terminar: PR aberta, issue → `review` (GitHub), comentário de log, parar. Nada de spec no git.
