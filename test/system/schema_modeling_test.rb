@@ -33,7 +33,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       click_on "Create"
     end
 
-    find("tr", text: "Anotação").click
+    open_listed_model "Anotação"
     assert_no_field "Identifier"
     assert_text(/anotacao_[a-z0-9]{6}/)
     assert_text "ID"
@@ -41,12 +41,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_text "Updated at"
     assert_text "Draft"
 
-    find("#add-schema-attribute").click
+    click_on "Add attribute"
     assert_selector "dialog[open]"
     within "dialog[open]" do
       fill_in "Name", with: "Title"
-      click_on "Add attribute"
+      click_button "Add attribute"
     end
+    assert_no_selector "dialog[open]"
 
     assert_text "Title"
     assert_text "Draft"
@@ -70,38 +71,48 @@ class SchemaModelingTest < ApplicationSystemTestCase
     end
 
     within("main") { click_on "Models" }
-    find("tr", text: "Doctor").click
-    find("#add-schema-attribute").click
+    open_listed_model "Doctor"
+    click_on "Add attribute"
     assert_selector "dialog[open]"
     within "dialog[open]" do
       fill_in "Name", with: "Patients"
       select "Relation", from: "Type"
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
-      assert_field "Auxiliary model name", disabled: false
-      fill_in "Auxiliary model name", with: "Consulta"
-      click_on "Add attribute"
+      junction = find_field("Auxiliary model name", disabled: false)
+      junction.set("Consulta")
+      assert_equal "Consulta", junction.value
+      click_button "Add attribute"
     end
+    assert_no_selector "dialog[open]"
 
     assert_text "Consulta"
     visit tenant_models_url(project)
-    find("tr", text: "Consulta").click
-    find("#add-schema-attribute").click
+    open_listed_model "Consulta"
+    click_on "Add attribute"
     assert_selector "dialog[open]"
     within "dialog[open]" do
       fill_in "Name", with: "Starts at"
       select "Date and time", from: "Type"
-      click_on "Add attribute"
+      click_button "Add attribute"
     end
+    assert_no_selector "dialog[open]"
 
     visit tenant_models_url(project)
-    find("tr", text: "Doctor").click
+    open_listed_model "Doctor"
     click_on "Publish"
     assert_text "Published"
 
     visit tenant_models_url(project)
-    find("tr", text: "Consulta").click
+    open_listed_model "Consulta"
     assert_text "Published"
     assert_text "Starts at"
+  end
+
+  private
+  def open_listed_model(name)
+    href = within("tr", text: name) { find(:link, "Open")[:href] }
+    visit href
+    assert_button "Add attribute"
   end
 end
