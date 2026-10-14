@@ -222,6 +222,8 @@ pt-BR:
     index:
       title: Usuários
       empty: Os usuários vão aparecer aqui.
+    show:
+      groups_empty: Este usuário ainda não pertence a nenhum grupo.
   staff_groups:
     index:
       title: Grupos
@@ -373,6 +375,8 @@ pt-BR:
     index:
       title: Usuários
       empty: Os usuários vão aparecer aqui.
+    show:
+      groups_empty: Este usuário ainda não pertence a nenhum grupo.
   tenant_records:
     choice_prompt: Digite para buscar
     choice_none: Nenhum registro corresponde.
