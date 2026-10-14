@@ -1,0 +1,43 @@
+name: Demanda (esteira)
+description: Feature, bug ou ajuste para a fila de agentes (GitHub, não o git)
+title: "[belt] "
+labels:
+  - belt
+  - status:inbox
+  - priority:p1
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Tipo
+      options:
+        - feature
+        - bug
+        - chore
+        - docs
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridade
+      description: p0 só se quebra produção, segurança, ou bloqueia a fila
+      options:
+        - p1
+        - p0
+        - p2
+    validations:
+      required: true
+  - type: textarea
+    id: intent
+    attributes:
+      label: Intenção
+      description: Uma frase. O agente de specify completa aceite, testes e fora de escopo.
+      placeholder: O tenant não consegue…
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas
+      description: Reprodução, links para docs, fora de escopo se já souber. Depois da review, autoriza com Approve, label merge:ok, ou merge no GitHub — o bot fecha a issue.

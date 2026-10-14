@@ -83,6 +83,8 @@ Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Tit
 
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
 
+Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada.
+
 ```ruby
 class ProjectsTest < ApplicationSystemTestCase
   test "creating a project" do
