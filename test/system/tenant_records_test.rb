@@ -23,12 +23,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
   end
 
   test "creating editing and deleting a published record" do
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
-    within("main") { click_on "Note" }
+    sign_in_tenant
+    activate "Note"
+    assert_selector :link_or_button, "New"
     activate "New"
     assert_field "Title"
     assert_field "Photo"
@@ -61,12 +58,8 @@ class TenantRecordsTest < ApplicationSystemTestCase
       notes.create!(title: "Beta")
     end
 
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
-    within("main") { click_on "Note" }
+    sign_in_tenant
+    activate "Note"
     assert_text "Alpha"
     assert_text "Beta"
 
@@ -87,10 +80,6 @@ class TenantRecordsTest < ApplicationSystemTestCase
   end
 
   private
-  def activate(name)
-    page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
-  end
-
   def publish_notes
     Tenancy::Record.with_tenant("acme") do
       project = Organizations::Project.order(:id).first

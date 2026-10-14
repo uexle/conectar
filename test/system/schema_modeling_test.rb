@@ -20,12 +20,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   test "publishing a model" do
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
-    within("main") { click_on "Models" }
+    sign_in_tenant
+    activate "Models"
     open_listing_new
     within "dialog[open]" do
       assert_no_field "Identifier"
@@ -59,18 +55,14 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   test "creating a many-to-many relation" do
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
+    sign_in_tenant
     project = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
     Tenancy::Record.with_tenant("acme") do
       project.models.create!(name: "Doctor", identifier: "doctors")
       project.models.create!(name: "Patient", identifier: "patients")
     end
 
-    within("main") { click_on "Models" }
+    activate "Models"
     open_listed_model "Doctor"
     click_on "Add attribute"
     assert_selector "dialog[open]"
@@ -111,8 +103,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
   private
   def open_listed_model(name)
-    href = within("tr", text: name) { find(:link, "Open")[:href] }
-    visit href
+    find("tr[aria-label='Open']", text: name).click
     assert_button "Add attribute"
   end
 end

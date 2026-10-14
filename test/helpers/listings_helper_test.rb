@@ -2,7 +2,7 @@ require "test_helper"
 
 class ListingsHelperTest < ActionView::TestCase
   test "listing icons exist as phosphor regular files" do
-    %w[ magnifying-glass funnel plus eye pencil-simple trash ].each do |name|
+    %w[ magnifying-glass funnel plus eye pencil-simple trash dots-three-vertical ].each do |name|
       path = Rails.root.join("app/assets/svg/icons/phosphor/regular/#{name}.svg")
       assert path.file?, "#{name} is missing at #{path}"
     end
@@ -20,6 +20,12 @@ class ListingsHelperTest < ActionView::TestCase
     action = listings_row_action_class
     assert_includes action, "bg-base-200"
     assert_not_includes action, "btn-outline"
+
+    row = listings_row_class
+    assert_includes row, "bg-base-100"
+    assert_includes row, "color-mix"
+    assert_not_includes row, "group"
+    assert_includes listings_row_class(clickable: true), "cursor-pointer"
   end
 
   test "listings_path_with uses the index path from a member or create request" do
