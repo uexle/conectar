@@ -24,14 +24,14 @@
               </div>
             <% end %>
           </dl>
-          <footer class="mt-auto min-h-24 border-t border-base-content/10 px-6 py-4">
-            <% if key == Platform::Organization::STANDARD && current_plan != Platform::Organization::STANDARD %>
-              <span id="plan-request" class="btn btn-outline pointer-events-none opacity-50 font-normal" aria-disabled="true" aria-describedby="plan-request-hint">
+          <% if key == Platform::Organization::STANDARD && current_plan != Platform::Organization::STANDARD %>
+            <footer class="border-t border-base-content/10 px-6 py-4">
+              <button type="button" id="plan-request" class="btn btn-outline font-normal text-base" disabled aria-describedby="plan-request-hint">
                 <%= t(".request") %>
-              </span>
+              </button>
               <p id="plan-request-hint" class="mt-2 text-base text-base-content/70"><%= t(".request_unavailable") %></p>
-            <% end %>
-          </footer>
+            </footer>
+          <% end %>
         </div>
       </section>
     <% end %>

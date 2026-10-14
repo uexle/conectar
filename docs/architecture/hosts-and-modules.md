@@ -137,7 +137,7 @@ Addons do plano de controle (untenanted):
 ```
 Platform         módulo Rails (`table_name_prefix`). Sem classe Platform e sem catálogo
                  no módulo. Conta do apex, Session, grupos/papéis, Organization
-                 (registry: slug, plan=free, status requested/canceling/processing/success/error/canceled), seed.
+                 (registry: slug, plan=test|standard, status requested/canceling/processing/success/error/canceled), seed.
                  Job assíncrono de provisionamento. Usa Authorization.
 Billing          vazio no v1; gateway externo depois, preso à org.
 ```

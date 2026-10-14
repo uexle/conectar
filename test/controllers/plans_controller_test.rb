@@ -22,8 +22,7 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: "5"
     assert_select "dd", text: "Unlimited", count: 3
     assert_select "span", text: "Current plan"
-    assert_select "#plan-request", text: "Request standard plan"
-    assert_select "#plan-request[aria-disabled=true]"
+    assert_select "button#plan-request[disabled]", text: "Request standard plan"
     assert_select "#plan-request-hint", text: "Requests are not available yet."
     assert_select "p", text: "Both plans: files up to 5 MB (PNG, JPEG, WebP, PDF)."
     assert_select "aside a[href=?][aria-current=page]", plan_path, text: /Plans/
@@ -72,8 +71,9 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
       status: "success"
     )
     sign_in_as platform_users(:one)
-    get plan_url
+    post "/dashboard/plan", params: { plan: "standard" }
 
+    assert_response :not_found
     assert_equal "test", organization.reload.plan
   end
 
