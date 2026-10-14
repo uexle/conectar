@@ -99,8 +99,7 @@ class TenantUsersController < TenantController
   def visible_group_items(user)
     return unless current_tenant_user.allow?(:groups, :read, scope: :own)
 
-    visible = Organizations::Group.visible_to(current_tenant_user, action: :read).select(:id)
-    user.groups.where(id: visible).order(:name).map { |group|
+    user.groups.where(id: Organizations::Group.visible_to(current_tenant_user, action: :read)).order(:name).map { |group|
       { id: group.id, label: group.name, path: tenant_group_path(id: group.id) }
     }
   end
