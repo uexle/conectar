@@ -12,7 +12,7 @@ SaaS Rails 8 (Hotwire + SQLite por organização), nome interno `projeto-api`, m
 bin/setup --skip-server   # primeira vez (liga hooks em .githooks)
 bin/dev                   # server
 bin/rails test            # testes
-bin/rails test:system     # system tests — o CI corre sempre; o pre-push não
+bin/rails test:system     # sempre antes da PR, inclusive só de docs; o CI corre; o pre-push não
 bin/rubocop               # lint Ruby
 bin/herb analyze          # HTML+ERB
 ```

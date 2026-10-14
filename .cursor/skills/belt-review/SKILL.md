@@ -24,7 +24,7 @@ PR da esteira **tem** issue aberta e `Closes #n`. Sem issue: ou a abertura falho
 
 1. `claim {n} --agent {id} --stage review`
 2. `show {n}` + `gh pr view` / diff da `pr` no meta. Base `develop`? Um assunto? Corpo com `Closes #{n}`? Falta → blocker.
-3. Três frentes (review.md): código, testes do plano + `test:system`, jornada no browser se HTML. Subagentes ok. Prints da jornada **na PR** (código actual). daisyUI + `style.md` se houver ERB. Ecrã irmão do mesmo host. Falha de `test:system` no CI que não toca o diff não é blocker — `testing.md`.
+3. Três frentes (review.md): código, testes do plano + `test:system`, jornada no browser se HTML. Subagentes ok. Prints da jornada **na PR** (código actual). daisyUI + `style.md` se houver ERB. Ecrã irmão do mesmo host. CI `test:system` vermelho bloqueia o merge (também PR só de docs; também se o caso não toca o diff) — reproduzir, causa raiz em `testing.md`.
 4. Crítica por subagente **dentro** desta etapa: ok. Não implementes o fix — blocker vai a `revising` (outro agente).
 5. Blocker → `log` com lista, `release`, `set-status {n} revising`
 6. Sem blocker → `set {n} --would-auto yes|no --human-reasons a,b`, `log` com o parecer, `release`, `set-status {n} human`. Se o parecer tiver um **guardrail** real, `mark-learn {n}`. **Não merges.**

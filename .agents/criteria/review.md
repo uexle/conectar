@@ -8,7 +8,7 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 2. PR da esteira: um assunto, base `develop`, corpo com **`Closes #n`**. Falta → blocker (`revising`). Sem issue: não é da fila; `Closes` não se aplica
 3. Três frentes, independentes (subagentes ok; o **fix** é outro agente em `revising`):
    - código vs a lista abaixo
-   - testes automáticos do plano + o que o aceite exige e não correu + `test:system` (falha cujo caso não toca o diff: não é blocker — `testing.md`)
+   - testes automáticos do plano + o que o aceite exige e não correu + `test:system` (CI vermelho bloqueia o merge, também se o caso não toca o diff — `testing.md`)
    - se HTML mudou: jornada real no browser
 4. Prints da jornada **na PR** (corpo ou comentário), do código que está na PR. Walk só no chat **não** conta. Desktop e estreito se a issue pediu UI. Falta → blocker (`revising`)
 5. Lista abaixo. Blocker → `revising` com itens no log. Sem blocker → `human` + `would_auto` + `human_reasons`. Guardrail real no parecer → `mark-learn {n}`
@@ -21,7 +21,7 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 - **Padrões:** rails.md, testing.md, hosts, Checker, estilo. Skill `daisyui` se houver ERB
 - **Segurança:** authn/authz, tenant, secrets, CSRF da casca HTML, superfície `/api` se tocada
 - **Contrato:** desvio de `behavior.md` sem actualizar o doc na mesma PR
-- **Regressão:** testes vizinhos; se mexeu na casca, uma tela já existente ainda abre. Falha de `test:system` no CI cujo caso não toca o diff (diálogo da listagem, tenant partilhado) não é blocker desta fatia — reproduzir (`testing.md`)
+- **Regressão:** testes vizinhos; se mexeu na casca, uma tela já existente ainda abre. CI `test:system` vermelho **bloqueia o merge**, mesmo em PR só de docs e mesmo se o caso não toca o diff. Reproduzir; se for helper/suite, corrigir na causa raiz (PR à parte se o assunto for outro). Não classificar como “não é desta fatia” e mergear
 - **Usabilidade (UI):** controlo óbvio, erro visível, item activo na nav, teclado/label, sem `btn-primary` inventado, Outfit/raios/ícone Phosphor já no repo. Chrome vazio (rodapé/faixa sem conteúdo) não passa. Gancho desabilitado = `<button disabled>` nativo (skill `daisyui`), não `span` + `btn`. O marcador “atual” segue o valor persistido, não um default só de UI
 - **Visual:** coerente com `style.md` e com ecrãs irmãos do mesmo host (ficha do grupo vs ficha do usuário; extras em card). Hover/foco no controlo que mudou, não só screenshot — não “pixel perfect” de biblioteca genérica
 - **Postman:** endpoint `/api` visível sem request na coleção
