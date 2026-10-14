@@ -24,7 +24,7 @@ Desenvolvimento **sempre** entra em `develop` primeiro. No GitHub a branch padr�
 
 **Proibido:** `git push` para `main` (direto ou `--force`). O GitHub rejeita. Merge só pela PR `deploy` → `main`. Não commitar direto em `main` nem em `deploy`.
 
-Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o mesmo que o job `lint` do CI: `bin/rubocop` e `bin/herb analyze`. `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
+Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o mesmo que o job `lint` do CI: `bin/rubocop` e `bin/herb analyze`. Não corre `bin/rails test` nem `test:system` — isso é o CI (e o self-check antes de abrir a PR). `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
 
 Merge em `develop`, `deploy` e `main` só com PR e com os jobs do CI verdes (`scan_ruby`, `scan_js`, `lint`, `test`, `system-test`). O GitHub recusa merge se algum falhar. Ruleset **Require green CI**.
 

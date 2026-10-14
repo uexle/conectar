@@ -28,8 +28,8 @@ class TenantSettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Settings · conectar"
     assert_select "h1", false
     assert_select "h2", text: "API access"
-    assert_select "label", text: "JWT"
-    assert_select "label", text: "HTTP Basic"
+    assert_select "ul label", text: "JWT"
+    assert_select "ul label", text: "HTTP Basic"
     assert_select "input[name=?][checked]", "access_setting[jwt_enabled]"
     assert_select "input[name=?][checked]", "access_setting[basic_enabled]"
     assert_select ".btn-primary", false

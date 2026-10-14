@@ -51,6 +51,10 @@ Rails.application.routes.draw do
     get "groups" => "staff_groups#index", as: :staff_groups
     post "groups" => "staff_groups#create"
     get "groups/:id/edit" => "staff_groups#edit", as: :edit_staff_group, constraints: { id: /\d+/ }
+    get "groups/:id/member_choices" => "staff_groups#member_choices", as: :staff_group_member_choices,
+        constraints: { id: /\d+/ }
+    get "groups/:id/role_choices" => "staff_groups#role_choices", as: :staff_group_role_choices,
+        constraints: { id: /\d+/ }
     get "groups/:id" => "staff_groups#show", as: :staff_group, constraints: { id: /\d+/ }
     patch "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
     put "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
@@ -156,6 +160,10 @@ Rails.application.routes.draw do
     get "groups" => "tenant_groups#index", as: :tenant_groups
     post "groups" => "tenant_groups#create"
     get "groups/:id/edit" => "tenant_groups#edit", as: :edit_tenant_group,
+        constraints: { id: /\d+/ }
+    get "groups/:id/member_choices" => "tenant_groups#member_choices", as: :tenant_group_member_choices,
+        constraints: { id: /\d+/ }
+    get "groups/:id/role_choices" => "tenant_groups#role_choices", as: :tenant_group_role_choices,
         constraints: { id: /\d+/ }
     patch "groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
     put "groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }

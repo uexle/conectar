@@ -55,7 +55,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section.card.bg-base-200"
     assert_select "[class*='outline-base-content/20']"
     assert_select "footer[class*='bg-neutral']", false
-    assert_select "tbody tr.bg-base-100.hover\\:bg-base-content\\/5"
+    assert_select "tbody tr[class*='color-mix']"
 
     assert_select "div.min-h-0.flex-1.overflow-auto.bg-base-100"
     assert_select "thead tr.bg-base-200"
@@ -66,7 +66,9 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label=?][class*='bg-base-200']", "Filters"
     assert_select "button[aria-label=?][class*='bg-base-200']", "Sort"
     assert_select "ul.dropdown.bg-base-200.text-base-content"
-    assert_select "a[aria-label=?][href=?]", "Open", staff_organization_path(Platform::Organization.find_by!(slug: "acme"))
+    organization = Platform::Organization.find_by!(slug: "acme")
+    assert_select "tr[aria-label=?][tabindex=0][data-listing-row-url-value=?]", "Open", staff_organization_path(organization)
+    assert_select "a[aria-label=?]", "Open", count: 0
 
     assert_select "a[href*='acme.conectar']", false
   end

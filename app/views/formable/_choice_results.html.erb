@@ -1,0 +1,20 @@
+<%# locals: choices %>
+<% if choices.blank? %>
+  <p class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
+    <%= t("tenant_records.choice_none") %>
+  </p>
+<% else %>
+  <ul class="menu w-full p-1" role="list">
+    <% choices.each do |row| %>
+      <li>
+        <button type="button"
+                class="w-full font-normal text-base"
+                data-action="record-picker#pick"
+                data-record-picker-id-param="<%= row.id %>"
+                data-record-picker-label-param="<%= row.name %>">
+          <%= row.name %>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

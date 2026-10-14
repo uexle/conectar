@@ -73,13 +73,17 @@ alice:
   password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
 ```
 
-Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
+Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown **só dos slugs que aquele teste criou**. Os arquivos em `storage/test-tenants/` são partilhados entre workers do `parallelize` — um teardown que apaga `beta` noutro caso da mesma classe (ou noutra) 404 no pedido do worker vizinho. Slug extra de isolamento: nome que mais ninguém use. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
 
 Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`.
 
 ## System tests
 
-Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash.
+Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash. Quem faz `resize_to` móvel restaura 1400×1400 no teardown — senão o teste seguinte vê o kebab da listagem. Toggle cujo `<label>` envolve o input: clicar o rótulo, não `uncheck` (o clique no checkbox dentro do label inverte duas vezes). Depois do Log in, esperar a página (`assert_no_field "Email"`) antes do próximo clique. Links da home em `main` também usam `activate`.
+
+O CI corre `bin/rails test:system` em **toda** PR e em push para `develop` — o hook de push só faz lint. Correr a suite localmente **antes de abrir a PR**, mesmo quando a fatia não tem tela: um flake ou um diálogo da jornada da banca já vermelho em `develop` não é bug da PR nova.
+
+Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`create_path`, models). Editar/Excluir da linha são diálogo + turbo frame. Clique nativo no Chrome do CI bate no overlay da casca — usar `execute_script` click (`sign_in_tenant`, `activate` / helpers em `ApplicationSystemTestCase`). No diálogo: `open_listing_new` / `open_listing_row_action` **voltam a clicar** até `dialog[open]` (Stimulus pode ligar depois do Turbo); preencher **dentro** do diálogo; no Editar esperar o valor actual (`assert_field "Title", with: "Alpha"`) antes de mudar. Sem `click_on "New"` sozinho: ou o link `turbo: false` não navega, ou o botão não abre o modal.
 
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
 
@@ -101,7 +105,8 @@ end
 ## Checklist ao mudar código
 
 - Testes da área no arquivo espelho
-- System só se o fluxo da banca mudou
+- `bin/rails test:system` antes de abrir a PR (o CI corre sempre; o pre-push não)
+- System test novo só se o fluxo da banca mudou
 - Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
 
 Negativos de JWT/Basic, envelope e host da API vivem em `test/controllers/api/` e `test/models/access/`. Publicação destrutiva: no unit de schema. Sem arquivo placeholder para o que ainda não existe.

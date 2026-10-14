@@ -15,6 +15,9 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists users for an owner and hides them from a member" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-list@example.com", password: "password")
+    end
     sign_in_tenant
 
     get tenant_users_url(host: tenant_host)
@@ -22,6 +25,10 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Users · conectar"
     assert_select "aside a[href=?][aria-current=page]", tenant_users_path, text: /Users/
     assert_select "td", text: platform_users(:one).email
+    assert_select "button[aria-label=?]", "Actions"
+    assert_select "a[aria-label=?]", "Edit"
+    assert_select "a[aria-label=?]", "Open", count: 0
+    assert_select "tr[aria-label=?][tabindex=0]", "Open"
 
     delete tenant_logout_url(host: tenant_host)
     Tenancy::Record.with_tenant("acme") do

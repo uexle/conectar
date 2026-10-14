@@ -1,10 +1,9 @@
 <%= turbo_frame_tag listing.id, class: "flex min-h-0 flex-1 flex-col", data: { turbo_action: "advance" } do %>
 <section class="card flex min-h-0 flex-1 flex-col overflow-hidden bg-base-200 outline outline-1 outline-offset-0 outline-base-content/20" data-controller="dialog">
   <% if listing.toolbar? %>
-    <header class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-content/20 bg-neutral px-3 py-2 text-neutral-content">
-      <div class="flex min-w-0 items-center gap-2">
-        <% if listing.search? %>
-          <%= form_with url: listings_collection_path, method: :get, class: "w-56 max-w-full shrink" do %>
+    <header class="flex shrink-0 flex-wrap items-center gap-2 border-b border-neutral-content/20 bg-neutral px-3 py-2 text-neutral-content">
+      <% if listing.search? %>
+        <%= form_with url: listings_collection_path, method: :get, class: "w-full shrink-0 sm:w-56" do %>
             <% if listing.filter_active? %><%= hidden_field_tag :filter, listing.filter_value %><% end %>
             <% if listing.sort_value != listing.catalog.default_sort %><%= hidden_field_tag :sort, listing.sort_value %><% end %>
             <% if listing.dir_value != listing.catalog.default_dir %><%= hidden_field_tag :dir, listing.dir_value %><% end %>
@@ -13,7 +12,8 @@
               <%= search_field_tag :q, listing.q, placeholder: t("listings.search"), autocomplete: "off", aria: { label: t("listings.search") }, class: "min-w-0 grow placeholder:text-base-content/50" %>
             </label>
           <% end %>
-        <% end %>
+      <% end %>
+      <div class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-1">
         <% if listing.filter? %>
           <% filter_menu = "#{listing.id}-filter" %>
           <div class="flex h-8 items-stretch">
@@ -47,7 +47,7 @@
             <% if listing.sort_active? %><span><%= listing.sort_caption %></span><% end %>
           </button>
           <div class="dropdown mt-2 rounded-box border border-base-content/20 bg-base-200 p-2 text-base-content" popover="auto" id="<%= sort_menu %>" style="position-anchor: --<%= sort_menu %>; margin-top: 0.5rem">
-            <div class="flex gap-2">
+            <div class="flex flex-col gap-2 sm:flex-row">
               <ul class="menu menu-sm min-w-36 p-0">
                 <li class="menu-title"><span class="font-normal text-base-content/60"><%= t("listings.sort") %></span></li>
                 <% listing.sort_options.each do |sort| %>
@@ -76,18 +76,18 @@
             <span><%= t("listings.reset") %></span>
           <% end %>
         <% end %>
-      </div>
-      <% if listing.page_new? %>
-        <%= link_to listing.new_path, class: listings_new_button_class, data: { turbo: false } do %>
-          <%= icon "plus", class: "size-3.5" %>
-          <%= t("listings.new") %>
+        <% if listing.page_new? %>
+          <%= link_to listing.new_path, class: "#{listings_new_button_class} ml-auto", data: { turbo: false } do %>
+            <%= icon "plus", class: "size-3.5" %>
+            <%= t("listings.new") %>
+          <% end %>
+        <% elsif listing.new? %>
+          <button type="button" class="<%= listings_new_button_class %> ml-auto" data-action="dialog#openCreate">
+            <%= icon "plus", class: "size-3.5" %>
+            <%= t("listings.new") %>
+          </button>
         <% end %>
-      <% elsif listing.new? %>
-        <button type="button" class="<%= listings_new_button_class %>" data-action="dialog#openCreate">
-          <%= icon "plus", class: "size-3.5" %>
-          <%= t("listings.new") %>
-        </button>
-      <% end %>
+      </div>
     </header>
   <% end %>
 
@@ -95,44 +95,63 @@
       <table class="table table-pin-rows text-base [&_td]:py-2 [&_th]:py-2 [&_td]:text-base-content/80">
         <thead>
           <tr class="bg-base-200 text-base-content">
-            <% if listing.show? %><th class="w-12 border-b border-base-content/20 bg-base-200 font-medium text-base-content"></th><% end %>
             <% listing.headers.each do |header| %>
               <th class="border-b border-base-content/20 bg-base-200 font-medium text-base text-base-content"><%= header %></th>
             <% end %>
-            <% if listing.row_actions? %><th class="w-24 border-b border-base-content/20 bg-base-200 font-medium text-base-content"></th><% end %>
+            <% if listing.row_actions? %><th class="sticky right-0 z-10 w-12 border-b border-base-content/20 bg-base-200 font-medium text-base-content sm:w-24"></th><% end %>
         </tr>
       </thead>
       <tbody>
         <% listing.records.each do |record| %>
-          <tr class="bg-base-100 hover:bg-base-content/5 <%= "cursor-pointer" if listing.show? %>"
+          <% edit_url = listing.edit_path&.call(record) %>
+          <% destroy_url = listing.destroy_path&.call(record) %>
+          <% both_actions = edit_url.present? && destroy_url.present? %>
+          <tr class="<%= listings_row_class(clickable: listing.show?) %>"
               <% if listing.show? %>
+                tabindex="0"
+                aria-label="<%= t("listings.open") %>"
                 data-controller="listing-row"
                 data-listing-row-url-value="<%= listing.show_path.call(record) %>"
-                data-action="click->listing-row#open"
+                data-action="click->listing-row#open keydown->listing-row#open"
+              <% elsif both_actions %>
+                data-controller="listing-row"
               <% end %>>
-            <% if listing.show? %>
-              <td>
-                <%= link_to listing.show_path.call(record), class: listings_row_action_class, aria: { label: t("listings.open") }, data: { turbo_frame: "_top" } do %>
-                  <%= icon "arrow-up-right", class: "size-4" %>
-                <% end %>
-              </td>
-            <% end %>
             <% listing.catalog.columns.each do |column| %>
               <td><%= listing.cell(record, column) %></td>
             <% end %>
             <% if listing.row_actions? %>
-              <td>
+              <td class="sticky right-0 z-10 bg-inherit">
                 <div class="flex justify-end gap-1">
-                  <% edit_url = listing.edit_path&.call(record) %>
+                  <% if both_actions %>
+                    <% menu_id = "#{listing.id}-actions-#{record.id}" %>
+                    <div class="flex justify-end sm:hidden">
+                      <button type="button" class="<%= listings_row_action_class %>" popovertarget="<%= menu_id %>" style="anchor-name: --<%= menu_id %>" aria-label="<%= t("listings.actions") %>">
+                        <%= icon "dots-three-vertical", class: "size-4" %>
+                      </button>
+                      <ul class="dropdown dropdown-end menu menu-sm min-w-40 rounded-box border border-base-content/20 bg-base-100 p-1.5 text-base-content" popover="auto" id="<%= menu_id %>" style="position-anchor: --<%= menu_id %>; margin-top: 0.5rem">
+                        <li>
+                          <%= link_to edit_url, class: "font-normal", data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
+                            <%= icon "pencil-simple", class: "size-4 text-base-content/60" %>
+                            <%= t("listings.edit") %>
+                          <% end %>
+                        </li>
+                        <li>
+                          <button type="button" class="font-normal" data-action="listing-row#openDestroy">
+                            <%= icon "trash", class: "size-4 text-base-content/60" %>
+                            <%= t("listings.destroy") %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  <% end %>
                   <% if edit_url.present? %>
-                    <%= link_to edit_url, class: listings_row_action_class, aria: { label: t("listings.edit") }, data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
+                    <%= link_to edit_url, class: class_names(listings_row_action_class, "hidden sm:inline-flex": both_actions), aria: { label: t("listings.edit") }, data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
                       <%= icon "pencil-simple", class: "size-4" %>
                     <% end %>
                   <% end %>
-                  <% destroy_url = listing.destroy_path&.call(record) %>
                   <% if destroy_url.present? %>
-                    <div data-controller="dialog">
-                      <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.destroy") %>">
+                    <div data-controller="dialog" class="contents">
+                      <button type="button" class="<%= class_names(listings_row_action_class, "hidden sm:inline-flex": both_actions) %>" data-action="dialog#open" data-listing-destroy aria-label="<%= t("listings.destroy") %>">
                         <%= icon "trash", class: "size-4" %>
                       </button>
                       <dialog class="modal" data-dialog-target="frame">
