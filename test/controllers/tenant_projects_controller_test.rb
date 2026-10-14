@@ -29,6 +29,9 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "td", text: "Acme"
     assert_select "td", text: project.identifier
+    assert_select "tr.group", false
+    assert_select ".dropdown-end"
+    assert_select "footer.items-center"
   end
 
   test "filters the directory by search" do

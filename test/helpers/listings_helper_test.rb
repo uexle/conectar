@@ -2,7 +2,7 @@ require "test_helper"
 
 class ListingsHelperTest < ActionView::TestCase
   test "listing icons exist as phosphor regular files" do
-    %w[ magnifying-glass funnel plus eye pencil-simple trash ].each do |name|
+    %w[ magnifying-glass funnel plus eye pencil-simple trash dots-three-vertical ].each do |name|
       path = Rails.root.join("app/assets/svg/icons/phosphor/regular/#{name}.svg")
       assert path.file?, "#{name} is missing at #{path}"
     end

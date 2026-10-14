@@ -106,7 +106,7 @@
           <% edit_url = listing.edit_path&.call(record) %>
           <% destroy_url = listing.destroy_path&.call(record) %>
           <% both_actions = edit_url.present? && destroy_url.present? %>
-          <tr class="group bg-base-100 hover:bg-base-content/5 <%= "cursor-pointer" if listing.show? %>"
+          <tr class="group/row bg-base-100 hover:bg-base-content/5 <%= "cursor-pointer" if listing.show? %>"
               <% if listing.show? %>
                 tabindex="0"
                 aria-label="<%= t("listings.open") %>"
@@ -120,7 +120,7 @@
               <td><%= listing.cell(record, column) %></td>
             <% end %>
             <% if listing.row_actions? %>
-              <td class="sticky right-0 z-10 bg-base-100 group-hover:bg-base-200">
+              <td class="sticky right-0 z-10 bg-base-100 group-hover/row:bg-base-content/5">
                 <div class="flex justify-end gap-1">
                   <% if both_actions %>
                     <% menu_id = "#{listing.id}-actions-#{record.id}" %>
@@ -128,12 +128,18 @@
                       <button type="button" class="<%= listings_row_action_class %>" popovertarget="<%= menu_id %>" style="anchor-name: --<%= menu_id %>" aria-label="<%= t("listings.actions") %>">
                         <%= icon "dots-three-vertical", class: "size-4" %>
                       </button>
-                      <ul class="dropdown menu menu-sm mt-2 w-44 rounded-box border border-base-content/20 bg-base-200 p-1 text-base-content" popover="auto" id="<%= menu_id %>" style="position-anchor: --<%= menu_id %>; margin-top: 0.5rem">
+                      <ul class="dropdown dropdown-end menu menu-sm min-w-40 rounded-box border border-base-content/20 bg-base-100 p-1.5 text-base-content" popover="auto" id="<%= menu_id %>" style="position-anchor: --<%= menu_id %>; margin-top: 0.5rem">
                         <li>
-                          <%= link_to t("listings.edit"), edit_url, data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } %>
+                          <%= link_to edit_url, class: "font-normal", data: { turbo_frame: listing.form_frame_id, action: "click->dialog#open" } do %>
+                            <%= icon "pencil-simple", class: "size-4 text-base-content/60" %>
+                            <%= t("listings.edit") %>
+                          <% end %>
                         </li>
                         <li>
-                          <button type="button" data-action="listing-row#openDestroy"><%= t("listings.destroy") %></button>
+                          <button type="button" class="font-normal" data-action="listing-row#openDestroy">
+                            <%= icon "trash", class: "size-4 text-base-content/60" %>
+                            <%= t("listings.destroy") %>
+                          </button>
                         </li>
                       </ul>
                     </div>

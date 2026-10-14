@@ -1,8 +1,6 @@
-<footer class="grid shrink-0 grid-cols-1 items-center gap-2 border-t border-base-content/20 px-3 py-2 sm:grid-cols-3">
-  <div class="flex min-w-0 items-center gap-3 sm:contents">
-    <p class="min-w-0 truncate text-base-content/70 sm:justify-self-start"><%= t("listings.range", from: page.from, to: page.to) %></p>
-    <p class="shrink-0 text-base-content/70 sm:justify-self-center"><%= t("listings.results", count: page.total) %></p>
-  </div>
+<footer class="flex shrink-0 flex-col items-center gap-2 border-t border-base-content/20 px-3 py-2 text-center sm:grid sm:grid-cols-3 sm:items-center sm:text-start">
+  <p class="min-w-0 truncate text-base-content/70 sm:justify-self-start"><%= t("listings.range", from: page.from, to: page.to) %></p>
+  <p class="shrink-0 text-base-content/70 sm:justify-self-center"><%= t("listings.results", count: page.total) %></p>
   <nav class="inline-flex h-8 max-h-8 max-w-full flex-nowrap overflow-x-clip sm:justify-self-end" aria-label="<%= t("listings.pagination") %>">
     <% if page.first_page? %>
       <span class="<%= listings_page_button_class(disabled: true) %>" aria-disabled="true"><%= t("listings.previous") %></span>
