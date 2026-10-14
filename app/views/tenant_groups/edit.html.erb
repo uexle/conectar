@@ -9,14 +9,16 @@
           title: t("tenant_groups.members"),
           url: tenant_group_member_choices_path(id: @formable.record.id),
           param: "member_ids[]",
-          items: @member_items %>
+          items: @member_items,
+          empty: t("tenant_groups.members_empty") %>
 
     <% if current_tenant_user.allow?(:roles, :read, scope: :own) %>
       <%= render "formable/choice_picker",
             title: t("tenant_groups.roles"),
             url: tenant_group_role_choices_path(id: @formable.record.id),
             param: "role_ids[]",
-            items: @role_items %>
+            items: @role_items,
+            empty: t("tenant_groups.roles_empty") %>
     <% end %>
   <% end %>
 </main>

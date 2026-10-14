@@ -3,7 +3,8 @@
      data-controller="record-picker"
      data-record-picker-url-value="<%= picker[:pick_url] %>"
      data-record-picker-multiple-value="true"
-     data-record-picker-original-ids-value="<%= picker[:original_ids].to_json %>">
+     data-record-picker-original-ids-value="<%= picker[:original_ids].to_json %>"
+     data-record-picker-remove-label-value="<%= t("listings.remove", name: "%{name}") %>">
   <span class="label font-normal"><%= picker[:title] %></span>
   <label class="input w-full bg-base-100">
     <%= icon "magnifying-glass", class: "size-3.5 shrink-0 text-base-content/70" %>

@@ -35,6 +35,8 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[type=checkbox][name=?]", "member_ids[]", count: 0
     assert_select "input[type=checkbox][name=?]", "role_ids[]", count: 0
+    assert_select "section.card h2", text: "Members"
+    assert_select "section.card h2", text: "Roles"
     assert_select "input[type=search][aria-label=Members]"
     assert_select "input[type=search][aria-label=Roles]"
 

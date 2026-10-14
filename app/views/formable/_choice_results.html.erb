@@ -4,10 +4,11 @@
     <%= t("tenant_records.choice_none") %>
   </p>
 <% else %>
-  <ul class="menu menu-sm w-full p-1" role="list">
+  <ul class="menu w-full p-1" role="list">
     <% choices.each do |row| %>
       <li>
         <button type="button"
+                class="w-full font-normal text-base"
                 data-action="record-picker#pick"
                 data-record-picker-id-param="<%= row.id %>"
                 data-record-picker-label-param="<%= row.name %>">

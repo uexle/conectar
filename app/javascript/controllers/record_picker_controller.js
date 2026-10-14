@@ -1,12 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "query", "results", "value", "selected", "addIds", "removeIds", "chip", "chipTemplate" ]
+  static targets = [ "query", "results", "value", "selected", "addIds", "removeIds", "chip", "chipTemplate", "empty" ]
   static values = {
     url: String,
     debounce: { type: Number, default: 200 },
     multiple: { type: Boolean, default: false },
-    originalIds: { type: Array, default: [] }
+    originalIds: { type: Array, default: [] },
+    removeLabel: { type: String, default: "" }
   }
   #timer = null
 
@@ -46,6 +47,7 @@ export default class extends Controller {
     if (this.hasQueryTarget) this.queryTarget.value = label
     this.resultsTarget.replaceChildren()
     this.resultsTarget.hidden = true
+    this.#syncExpanded()
   }
 
   remove(event) {
@@ -84,6 +86,7 @@ export default class extends Controller {
     const q = this.hasQueryTarget ? this.queryTarget.value.trim() : ""
     this.resultsTarget.hidden = this.resultsTarget.childElementCount === 0 ||
       (this.multipleValue && !hasPicks && q === "")
+    this.#syncExpanded()
   }
 
   #selectedIds() {
@@ -121,16 +124,23 @@ export default class extends Controller {
     const button = node.querySelector("button")
     if (button) {
       button.dataset.recordPickerIdParam = id
-      button.setAttribute("aria-label", label)
+      button.setAttribute("aria-label", this.removeLabelValue ? this.removeLabelValue.replace("%{name}", label) : label)
     }
     this.selectedTarget.append(node)
     this.#toggleSelected()
   }
 
   #toggleSelected() {
+    if (this.hasEmptyTarget) this.emptyTarget.hidden = this.chipTargets.length > 0
     if (!this.hasSelectedTarget) return
 
-    this.selectedTarget.hidden = this.chipTargets.length === 0
+    this.selectedTarget.hidden = this.hasEmptyTarget ? false : this.chipTargets.length === 0
+  }
+
+  #syncExpanded() {
+    if (!this.hasQueryTarget || !this.hasResultsTarget) return
+
+    this.queryTarget.setAttribute("aria-expanded", String(!this.resultsTarget.hidden))
   }
 
   #appendHidden(targetName, id) {

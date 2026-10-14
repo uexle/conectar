@@ -157,7 +157,10 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[type=checkbox][name=?]", "member_ids[]", count: 0
     assert_select "input[type=checkbox][name=?]", "role_ids[]", count: 0
+    assert_select "section.card h2", text: "Members"
+    assert_select "section.card h2", text: "Roles"
     assert_select "span", text: "Peer Mate"
+    assert_select "button[aria-label=?]", "Remove Peer Mate"
     assert_select "input[type=hidden][name=?][value=?]", "member_ids[]", peer_id.to_s
     assert_select "span", text: "Vera Visible", count: 0
     assert_select "span", text: "Out Sider", count: 0
@@ -218,7 +221,9 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_tenant_group_url(id: group_id, host: tenant_host)
     assert_response :success
+    assert_select "section.card h2", text: "Members"
     assert_select "input[type=search][aria-label=Members]"
+    assert_select "section.card h2", text: "Roles", count: 0
     assert_select "input[type=search][aria-label=Roles]", count: 0
 
     get tenant_group_role_choices_url(id: group_id, host: tenant_host)

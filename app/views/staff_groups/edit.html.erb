@@ -9,14 +9,16 @@
           title: t("staff_groups.members"),
           url: staff_group_member_choices_path(@formable.record),
           param: "member_ids[]",
-          items: @member_items %>
+          items: @member_items,
+          empty: t("staff_groups.members_empty") %>
 
     <% if current_platform_user.allow?(:roles, :read) %>
       <%= render "formable/choice_picker",
             title: t("staff_groups.roles"),
             url: staff_group_role_choices_path(@formable.record),
             param: "role_ids[]",
-            items: @role_items %>
+            items: @role_items,
+            empty: t("staff_groups.roles_empty") %>
     <% end %>
   <% end %>
 </main>

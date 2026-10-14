@@ -1,10 +1,10 @@
-<%# locals: item, param (optional) %>
-<li data-record-picker-target="chip" data-id="<%= item[:id] %>" class="flex h-10 w-full min-w-0 items-center gap-3 overflow-hidden px-3 text-sm font-normal text-base-content">
+<%# locals: item, param (optional), muted (optional) %>
+<li data-record-picker-target="chip" data-id="<%= item[:id] %>" class="<%= local_assigns[:muted] ? "flex h-10 w-full min-w-0 items-center gap-3 overflow-hidden rounded-field border border-base-content/10 bg-base-300 px-3 text-sm font-normal text-base-content/55" : "flex h-10 w-full min-w-0 items-center gap-3 overflow-hidden px-3 text-sm font-normal text-base-content" %>">
   <% if local_assigns[:param].present? %>
     <%= hidden_field_tag param, item[:id], id: nil %>
   <% end %>
   <span class="min-w-0 grow truncate" data-chip-label><%= item[:label] %></span>
-  <button type="button" class="shrink-0 text-base-content/70" data-action="record-picker#remove" data-record-picker-id-param="<%= item[:id] %>" aria-label="<%= item[:label] %>">
+  <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center text-base-content/40" data-action="record-picker#remove" data-record-picker-id-param="<%= item[:id] %>" aria-label="<%= t("listings.remove", name: item[:label]) %>">
     <%= icon "x", class: "size-4" %>
   </button>
 </li>
