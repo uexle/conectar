@@ -55,7 +55,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section.card.bg-base-200"
     assert_select "[class*='outline-base-content/20']"
     assert_select "footer[class*='bg-neutral']", false
-    assert_select "tbody tr.bg-base-100.hover\\:bg-base-content\\/5"
+    assert_select "tbody tr[class*='color-mix']"
 
     assert_select "div.min-h-0.flex-1.overflow-auto.bg-base-100"
     assert_select "thead tr.bg-base-200"
