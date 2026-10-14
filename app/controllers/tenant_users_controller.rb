@@ -70,7 +70,7 @@ class TenantUsersController < TenantController
       Organizations::User.visible_to(current_tenant_user, action: :read),
       params,
       id: "tenant-users",
-      create_path: (tenant_users_path if permitted_users?(:create) && Organizations::User.created_with? && Organizations::User.count < Organizations::User::PLAN_LIMIT),
+      create_path: (tenant_users_path if permitted_users?(:create) && Organizations::User.created_with? && !Organizations::User.plan_limit_reached?),
       show_path: (->(user) { tenant_user_path(id: user.id) } if permitted_users?(:read)),
       edit_path: (->(user) { edit_tenant_user_path(id: user.id) } if permitted_users?(:update)),
       destroy_path: (->(user) { tenant_user_path(id: user.id) if user.removable?(actor: current_tenant_user) } if permitted_users?(:delete))

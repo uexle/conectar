@@ -6,14 +6,14 @@ class Formable::PageTest < ActiveSupport::TestCase
       name: "Acme",
       slug: "acme",
       created_by: platform_users(:one),
-      plan: "free",
+      plan: "test",
       status: "success"
     )
     Platform::Organization.create!(
       name: "Beta",
       slug: "beta",
       created_by: platform_users(:two),
-      plan: "free",
+      plan: "test",
       status: "error"
     )
     scope = Platform::Organization.listing

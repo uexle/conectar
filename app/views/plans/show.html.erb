@@ -1,14 +1,46 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
-      <p class="text-lg text-base-content/70"><%= t(".body") %></p>
-      <ul class="mt-8 list-disc space-y-2 pl-5 text-base-content/70">
-        <li><%= t(".projects") %></li>
-        <li><%= t(".models") %></li>
-        <li><%= t(".users") %></li>
-        <li><%= t(".files") %></li>
-      </ul>
-    </div>
-  </section>
+  <p class="text-lg text-base-content/70"><%= t(".lede") %></p>
+  <div class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+    <% current_plan = dashboard_plan_key %>
+    <% Platform::Organization::PLANS.each do |key| %>
+      <% current = key == current_plan %>
+      <section class="card card-border h-full bg-base-200 border-base-content/20">
+        <div class="card-body flex h-full flex-col gap-0 p-0">
+          <header class="px-6 pt-6 pb-4">
+            <div class="flex items-center justify-between gap-4">
+              <%= tag.h2 t(".#{key}.name"), class: "text-xl font-normal", aria: { current: ("true" if current) } %>
+              <% if current %>
+                <span class="badge badge-outline hidden font-normal md:inline-flex"><%= t(".current") %></span>
+              <% end %>
+            </div>
+            <p class="mt-2 text-lg text-base-content/70"><%= t(".free") %></p>
+          </header>
+          <dl class="flex-1">
+            <% %i[ projects models users ].each do |feature| %>
+              <div class="flex justify-between gap-4 border-t border-base-content/10 px-6 py-4">
+                <dt><%= t(".features.#{feature}") %></dt>
+                <dd class="tabular-nums"><%= key == Platform::Organization::STANDARD ? t(".unlimited") : t(".limits.#{feature}") %></dd>
+              </div>
+            <% end %>
+          </dl>
+          <% if current %>
+            <footer class="border-t border-base-content/10 px-6 py-4 text-center md:hidden">
+              <button type="button" id="plan-current" class="btn btn-outline font-normal text-base" disabled>
+                <%= t(".current") %>
+              </button>
+            </footer>
+          <% else %>
+            <footer class="flex flex-col items-center border-t border-base-content/10 px-6 py-4 text-center">
+              <button type="button" id="plan-request" class="btn btn-outline font-normal text-base" disabled aria-describedby="plan-request-hint">
+                <%= t(".#{key}.request") %>
+              </button>
+              <p id="plan-request-hint" class="mt-2 text-base text-base-content/70"><%= t(".request_unavailable") %></p>
+            </footer>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+  <p class="text-base text-base-content/60"><%= t(".files") %></p>
 </main>

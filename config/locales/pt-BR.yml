@@ -16,7 +16,7 @@ pt-BR:
   layouts:
     portal_navbar:
       product: Produto
-      pricing: Preços
+      pricing: Planos
       documentation: Documentação
       download: Download
       login: Entrar
@@ -30,7 +30,9 @@ pt-BR:
       collapse: Recolher barra lateral
       open: Abrir menu
       close: Fechar menu
-      free_plan: Gratuito
+      plans:
+        test: Teste
+        standard: Padrão
       staff: Equipe
       owner: Dono
       member: Membro
@@ -39,7 +41,7 @@ pt-BR:
     dashboard_sidebar:
       home: Início
       organization: Organização
-      plan: Assinatura
+      plan: Planos
       account: Conta
     staff_sidebar:
       home: Início
@@ -104,7 +106,8 @@ pt-BR:
           error: Erro
           canceled: Cancelado
         plan:
-          free: Gratuito
+          test: Teste
+          standard: Padrão
       organizations/project:
         columns:
           id: ID
@@ -240,12 +243,27 @@ pt-BR:
     general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing. Acesso ao host é membership em grupo restrito.
   plans:
     show:
-      title: Assinatura
-      body: O plano do v1. Planos pagos vêm depois.
-      projects: 5 projetos
-      models: 30 modelos publicados
-      users: 15 usuários da organização
-      files: Arquivos de até 5 MB (PNG, JPEG, WebP, PDF)
+      title: Planos
+      lede: Os dois planos são gratuitos.
+      current: Plano atual
+      free: Gratuito
+      request_unavailable: Ainda não é possível solicitar.
+      files: "Nos dois planos: arquivos de até 5 MB (PNG, JPEG, WebP, PDF)."
+      unlimited: Ilimitado
+      test:
+        name: Plano teste
+        request: Solicitar plano teste
+      standard:
+        name: Plano padrão
+        request: Solicitar plano padrão
+      features:
+        projects: Projetos
+        models: Modelos publicados
+        users: Usuários da organização
+      limits:
+        projects: "5"
+        models: "30"
+        users: "15"
   accounts:
     show:
       title: Conta

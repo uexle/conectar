@@ -3,6 +3,7 @@
         items: dashboard_nav_items,
         home_path: dashboard_path,
         account: current_platform_user,
+        account_caption: t("layouts.chrome.plans.#{dashboard_plan_key}"),
         logout_url: logout_path,
         i18n_scope: "layouts.dashboard_sidebar" do %>
     <%= yield %>

@@ -6,14 +6,14 @@ class Formable::TableTest < ActiveSupport::TestCase
       name: "Acme",
       slug: "acme",
       created_by: platform_users(:one),
-      plan: "free",
+      plan: "test",
       status: "success"
     )
     Platform::Organization.create!(
       name: "Beta",
       slug: "beta",
       created_by: platform_users(:two),
-      plan: "free",
+      plan: "test",
       status: "error"
     )
 
@@ -42,7 +42,7 @@ class Formable::TableTest < ActiveSupport::TestCase
     acme = sorted.records.find { |organization| organization.slug == "acme" }
     assert_equal "Acme", sorted.cell(acme, "name")
     assert_equal "Ready", sorted.cell(acme, "status")
-    assert_equal "Free", sorted.cell(acme, "plan")
+    assert_equal "Test", sorted.cell(acme, "plan")
     assert_equal "One User", sorted.cell(acme, "created_by")
   end
 

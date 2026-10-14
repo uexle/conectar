@@ -5,6 +5,7 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
 
   teardown do
     destroy_tenant "modelorg", "otherorg", "fileorg"
+    Platform::Organization.where(slug: %w[ modelorg otherorg fileorg ]).delete_all
     ActiveStorage::Attachment.delete_all
     ActiveStorage::Blob.delete_all
   end
@@ -289,6 +290,33 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
 
       assert_equal [ first.id ], found.pluck(:id)
     end
+  end
+
+  test "rejects oversized files on the standard plan" do
+    Platform::Organization.create!(
+      name: "Acme",
+      slug: "modelorg",
+      created_by: platform_users(:one),
+      plan: "standard",
+      status: "success"
+    )
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      assets = publish_photos
+      actor = Organizations::User.order(:id).first
+      huge = {
+        "filename" => "huge.png",
+        "content_type" => "image/png",
+        "data" => Base64.strict_encode64("x" * (Organizations::Model::Entry::FILE_MAX_BYTES + 1))
+      }
+      heavy = Organizations::Model::Entry.for(assets).new
+
+      assert_not heavy.persist_payload({ "photo" => huge }, actor:, create: true, relations: :strict, values: :json)
+      assert heavy.errors.of_kind?(:photo, :file_too_large)
+    end
+  ensure
+    Platform::Organization.where(slug: "modelorg").delete_all
   end
 
   test "attaches a catalog file under the tenant prefix and rejects the rest" do

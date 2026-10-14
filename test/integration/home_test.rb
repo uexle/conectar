@@ -7,7 +7,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "img[src=?][alt=?][width=?][height=?]", "/brand/full-logo-light.svg", "conectar", "112", "32"
     assert_select "nav a[href=?]", "/#product", text: "Product"
-    assert_select "nav a[href=?]", "/#pricing", text: "Pricing"
+    assert_select "nav a[href=?]", "/#pricing", text: "Plans"
     assert_select "nav a[href=?]", "/#documentation", text: "Documentation"
     assert_select "nav .btn", false
     assert_select "details summary[aria-label=?]", "Menu"
@@ -40,7 +40,7 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", text: "Modele seus dados, publique a API"
     assert_select "nav a[href=?]", "/#product", text: "Produto"
-    assert_select "nav a[href=?]", "/#pricing", text: "Preços"
+    assert_select "nav a[href=?]", "/#pricing", text: "Planos"
     assert_select "nav a[href=?]", "/#documentation", text: "Documentação"
     assert_select "button.btn-outline", text: "Download"
     assert_select "a.btn[href=?]", "/login", text: "Entrar"

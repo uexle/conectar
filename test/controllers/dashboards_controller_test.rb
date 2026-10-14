@@ -50,12 +50,12 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".divider", false
     assert_select "aside a[href=?][aria-current=page]", dashboard_path, text: /Home/
     assert_select "aside a[href=?]", organization_path, text: /Organization/
-    assert_select "aside a[href=?]", plan_path, text: /Subscription/
+    assert_select "aside a[href=?]", plan_path, text: /Plans/
     assert_select "aside a[href=?]", account_path, text: /Account/
     assert_select "aside a[href=?] svg", dashboard_path
     assert_select "form[action=?] button[aria-label=?]", logout_path, "Log out"
     assert_select "aside p", text: "One User"
-    assert_select "aside p", text: "Free"
+    assert_select "aside p", text: "Test"
     assert_select "button[aria-label=?]", "Collapse sidebar"
     assert_select ".navbar"
     assert_select ".navbar .navbar-center img[alt=?]", "conectar"
