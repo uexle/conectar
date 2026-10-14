@@ -52,6 +52,37 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_text "Later"
   end
 
+  test "sorting after a listing edit keeps the table" do
+    Tenancy::Record.with_tenant("acme") do
+      model = Organizations::Project.order(:id).first.models.find_by!(identifier: "notes")
+      notes = Organizations::Model::Entry.for(model)
+      notes.create!(title: "Alpha")
+      notes.create!(title: "Beta")
+    end
+
+    visit tenant_login_path
+    fill_in "Email", with: platform_users(:one).email
+    fill_in "Password", with: "password"
+    click_on "Log in"
+
+    within("main") { click_on "Note" }
+    assert_text "Alpha"
+    assert_text "Beta"
+
+    page.execute_script("arguments[0].click()", find("tr", text: "Alpha").find(:link_or_button, "Edit"))
+    assert_button "Save"
+    fill_in "Title", with: "Alpha later"
+    activate "Save"
+    assert_text "Alpha later"
+    assert_no_text "Content missing"
+
+    find("button[aria-label='Sort']").click
+    click_on "Descending"
+    assert_no_text "Content missing"
+    assert_text "Alpha later"
+    assert_text "Beta"
+  end
+
   private
   def activate(name)
     page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))

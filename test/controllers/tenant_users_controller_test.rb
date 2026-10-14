@@ -74,6 +74,36 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "modal update listing toolbar stays on the collection" do
+    sign_in_tenant
+    user = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(
+        first_name: "Ada", last_name: "Lovelace",
+        email: "ada-listing@example.com", password: "password"
+      )
+    end
+
+    patch tenant_user_url(id: user.id, host: tenant_host),
+      params: {
+        organizations_user: {
+          first_name: "Augusta",
+          last_name: "Lovelace",
+          email: "ada-listing@example.com",
+          password: "",
+          password_confirmation: ""
+        },
+        formable_surface: "modal"
+      },
+      as: :turbo_stream
+
+    assert_response :success
+    collection = tenant_users_path
+    member = tenant_user_path(id: user.id)
+    assert_includes response.body, "#{collection}?dir=desc"
+    assert_includes response.body, %(action="#{collection}")
+    assert_not_includes response.body, "#{member}?"
+  end
+
   test "refuses to destroy the last owner or the current user" do
     sign_in_tenant
     owner_id = Tenancy::Record.with_tenant("acme") do
