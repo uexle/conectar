@@ -611,7 +611,7 @@ cookies.signed.permanent[:session_token] = {
 
 - Segredos: credentials ou env ([infra.md](../guides/infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
 - `allow_browser versions: :modern` já está em `ApplicationController`.
-- CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap, sem `unsafe-inline` de script. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
+- CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap e no `style-src` (fora de `HERB_DEV`), sem `unsafe-inline` de script. O `style-src` não leva `'unsafe-inline'` para acomodar o `<style>` do Turbo; o nonce que o Turbo já copia é que autoriza essa folha. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
 
 ## Organização de pastas
 
