@@ -60,6 +60,19 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "No"
     assert_select "span", text: "Draft"
     assert_select "a", text: "Records", count: 0
+    assert_select "p", text: "0 of 30 published models"
+  end
+
+  test "hides plan usage on the standard plan" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+
+    get tenant_model_url(project, model, host: tenant_host)
+
+    assert_response :success
+    assert_select "p", text: /published models/, count: 0
   end
 
   test "shows a single unpublished badge when a published model has pending attributes" do

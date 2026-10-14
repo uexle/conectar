@@ -1,7 +1,12 @@
 require "test_helper"
 
 class Organizations::UserTest < ActiveSupport::TestCase
-  teardown { destroy_tenant "userorg" }
+  self.use_transactional_tests = false
+
+  teardown do
+    destroy_tenant "userorg"
+    Platform::Organization.where(slug: "userorg").delete_all
+  end
 
   test "downcases and strips email" do
     user = Organizations::User.new(email: " DOWNCASED@EXAMPLE.COM ")
@@ -40,5 +45,57 @@ class Organizations::UserTest < ActiveSupport::TestCase
 
   test "defaults appearance to system" do
     assert_equal "system", Organizations::User.new.appearance
+  end
+
+  test "rejects a sixteenth user on the test plan" do
+    Tenancy::Record.create_tenant("userorg") do
+      Organizations::Group.provision_identifier!("members", name: "Members")
+      Organizations::User::PLAN_LIMIT.times do |index|
+        Organizations::User.create!(
+          first_name: "User",
+          last_name: index.to_s,
+          email: "user#{index}@example.com",
+          password: "password"
+        )
+      end
+      overflow = Organizations::User.new(
+        first_name: "Over",
+        last_name: "Flow",
+        email: "overflow@example.com",
+        password: "password"
+      )
+
+      assert_not overflow.save
+      assert overflow.errors.of_kind?(:base, :plan_limit)
+    end
+  end
+
+  test "allows a sixteenth user on the standard plan" do
+    Platform::Organization.create!(
+      name: "Acme",
+      slug: "userorg",
+      created_by: platform_users(:one),
+      plan: "standard",
+      status: "success"
+    )
+    Tenancy::Record.create_tenant("userorg") do
+      Organizations::Group.provision_identifier!("members", name: "Members")
+      Organizations::User::PLAN_LIMIT.times do |index|
+        Organizations::User.create!(
+          first_name: "User",
+          last_name: index.to_s,
+          email: "user#{index}@example.com",
+          password: "password"
+        )
+      end
+      extra = Organizations::User.create!(
+        first_name: "Over",
+        last_name: "Flow",
+        email: "overflow@example.com",
+        password: "password"
+      )
+
+      assert extra.persisted?
+    end
   end
 end

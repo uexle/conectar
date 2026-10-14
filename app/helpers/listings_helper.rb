@@ -3,7 +3,13 @@ module ListingsHelper
     query = request.query_parameters.merge(changes.stringify_keys)
     query.delete_if { |_key, value| value.blank? }
     query.delete("page") if query["page"].to_i <= 1
-    query.empty? ? request.path : "#{request.path}?#{query.to_query}"
+    query.delete("formable_surface")
+    path = listings_collection_path
+    query.empty? ? path : "#{path}?#{query.to_query}"
+  end
+
+  def listings_collection_path
+    url_for(request.path_parameters.except(:id, :format).merge(action: "index", only_path: true))
   end
 
   def listings_control_button_class(active:, square: false)
@@ -19,6 +25,14 @@ module ListingsHelper
 
   def listings_new_button_class
     "btn btn-sm h-8 min-h-8 shrink-0 gap-1.5 font-normal border-base-content/20 bg-base-100 text-base-content shadow-none hover:border-base-content/20 hover:bg-base-100 hover:brightness-90 hover:shadow-none"
+  end
+
+  def listings_row_class(clickable: false)
+    [
+      "bg-base-100",
+      "hover:bg-[color-mix(in_oklab,var(--color-base-content)_5%,var(--color-base-100))]",
+      ("cursor-pointer" if clickable)
+    ].compact.join(" ")
   end
 
   def listings_row_action_class

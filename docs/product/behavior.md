@@ -8,10 +8,10 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 ### Portal (`app.com`)
 
-- Landing / home. Pricing e docs **depois**; v1 só a home + cadastro/login + dashboard.
+- Landing / home. A navbar diz Planos/Plans mas aponta para `/#pricing` (secção ainda não existe). Página `/pricing` e docs **depois**; v1 só a home + cadastro/login + dashboard.
 - Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
 - Login/logout e reset de senha **só deste host**.
-- Dashboard autenticado (`PortalController`): conta, plano livre (informativo), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin.
+- Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
 - Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
 
 ### Tenant (`{slug}.app.com`)
@@ -31,7 +31,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
 - Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
-- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff, **Settings** (`/settings`). Detalhe de org, planos, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
 - Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
 
 ### Projeto
@@ -50,7 +50,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 Quem tem `schema` no projeto (tenant owners têm):
 
-- Cria modelo pelo **nome de exibição**. O **identifier** é gerado (slug do nome + sufixo aleatório, p.ex. `anotacao_ab12cd`). Teto do plano livre.
+- Cria modelo pelo **nome de exibição**. O **identifier** é gerado (slug do nome + sufixo aleatório, p.ex. `anotacao_ab12cd`). Teto de publicados no plano teste; sem teto no padrão.
 - Identifier do modelo e de cada atributo: `[a-z][a-z0-9_]*`, 2–64 caracteres. O do modelo é automático e só se edita internamente; o do atributo é a normalização do nome (com `_2` em colisão). Único no projeto (modelo) ou no modelo (atributo). O identifier do modelo entra em `/{project}/{model}` e `/api/projects/{project}/{model}`; o do atributo é a coluna SQLite e a chave JSON. Identifiers reservados do modelo: `models`, `new`, `edit`, `publication`, `attributes`. Do atributo: `id`, `created_at`, `updated_at`, `owned_by_id` — esses campos já existem na tabela física na publicação e **não** se cadastram no catálogo.
 - Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação.
 - Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1**, **1:1** (N:1 + unique na FK) e **N:N**. Não há “1:N dono da chave” — o inverso aparece na leitura/UI.
@@ -68,7 +68,7 @@ Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 `/{project_identifier}/{model_identifier}` em `{slug}.app.com`
 
 - Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
-- Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
+- Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. O download — o URL da página e o `url` da API — revalida a mesma leitura do registro (cookie de sessão do tenant, ou JWT/Basic que passaria no GET) e expira em 10 minutos. Sem credencial: 401. Sem `read`: 403. Fora de `own`: 404. Portal, admin e o cookie de Platform::User não devolvem os bytes. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
 - Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N: seleção múltipla em X/Y; atributos extra no CRUD do auxiliar.
 - Papéis escondem ações na UI; o servidor ainda autoriza o POST.
 - Hotwire. Decisão de widget (select vs busca) na fatia de UI, não aqui.
@@ -87,7 +87,7 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 - Owner (ou quem tem `users` / `groups` / `roles`) cria usuários, grupos e papéis. Permissões só allow.
 - Grupos e papéis têm **nome** (rótulo) e **identifier** opaco (`Tenancy::Identifier`, como em Project). Seeds usam identifiers fixos protegidos (`owners`/`members`, `owner`/`member`).
 - Recursos **transversais** (`users`, `groups`, `roles`, `projects`, `api`) só com `project: "*"` — não se amarram a um projeto. `api` é o gate JWT/Basic; o que a API pode fazer nos models segue as mesmas linhas de recurso da UI (`schema` / modelo / `*`).
-- Escopo `own` em `users`: usuários que já pertencem a grupos que o ator pode ler (não o tenant inteiro). Em `groups`: só grupos em que o usuário é membro. Em `roles`: só papéis ligados a esses grupos. `all`: qualquer registro. Quem edita membros/papéis de um grupo precisa cobrir (`covered_by?`) todos os papéis daquele grupo — impede auto-escalada entrando num grupo mais poderoso. Não se apaga o último owner nem a própria conta na tela de usuários. A ficha do grupo e a conta usam `Formable::RelationList` (lista com busca opcional; edição por checkbox ou só leitura com link).
+- Escopo `own` em `users`: usuários que já pertencem a grupos que o ator pode ler (não o tenant inteiro). Em `groups`: só grupos em que o usuário é membro. Em `roles`: só papéis ligados a esses grupos. `all`: qualquer registro. Quem edita membros/papéis de um grupo precisa cobrir (`covered_by?`) todos os papéis daquele grupo — impede auto-escalada entrando num grupo mais poderoso. Não se apaga o último owner nem a própria conta na tela de usuários. A edição do grupo busca membros e papéis no servidor (o mesmo picker da relação N:N, no máximo 20) e grava a seleção em `member_ids` / `role_ids`. O show do grupo e a conta seguem `Formable::RelationList` só leitura. O show do usuário no tenant e no admin lista, nesse mesmo `RelationList` só leitura, os grupos dessa pessoa que o ator pode ler, com link para a ficha do grupo. A account do portal e a do admin seguem sem essa lista.
 - Recursos de **produto** (`schema`, identifiers publicados) vivem por projeto (ou `project: "*"` para todos). A matriz na UI separa Geral vs um card por projeto.
 - UI e API usam o mesmo `Authorization::Checker` (catálogo do Access). Permissões transversais (`users` / `groups` / `roles` / `projects` / `api` em `project: "*"`) **não** contam como acesso a todo identifier de projeto no seletor/`/{identifier}`.
 
@@ -116,7 +116,7 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
-| `/dashboard/plan` | plano livre, informativo |
+| `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
 | `/dashboard/account` | nome, sobrenome, e-mail, senha, locale, aparência |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
@@ -143,8 +143,8 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/password` | reset de senha do **tenant** |
 | `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
 | `/` | home do tenant (conteúdo depois) |
-| `/projects` | lista de projetos do tenant (criar, teto do plano) |
-| `/users` | Organizations::User (criar com senha; teto 15 no plano livre) |
+| `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
+| `/users` | Organizations::User (criar com senha; teto 15 no plano teste) |
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
@@ -248,7 +248,7 @@ Sem OAuth na API no v1.
 
 - Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request); a escrita aceita o identifier **ou** `{identifier}_id` (chave da leitura). N:N: `{identifier}_ids`.
 - Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
-- Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite).
+- Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite). O GET desse `url` expira em 10 minutos e exige a mesma credencial do GET do registro; o cookie de sessão do tenant também autoriza (é a leitura da show). Cookie do portal não. Sem credencial 401; sem permissão 403; fora de `own` 404. O corpo é o arquivo, com o `content_type` do blob.
 - Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
 - Item e tokens: `{ "data": { … } }`. Tokens (entrada sem `data`): `{ email, password }` → `{ token, token_type, expires_in }` (200). Access: `{ "data": { jwt_enabled, basic_enabled } }`; omitir chave = manter. Erro: `{ "error": { "status", "code", "messages", "fields?" } }`. `code` estável em inglês (`unauthorized`, `forbidden`, `validation`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `unavailable`, …).
 

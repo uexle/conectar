@@ -9,6 +9,7 @@ class StaffUsersController < StaffController
 
   def show
     user = Platform::User.find(params[:id])
+    @user_groups = visible_group_items(user)
     show_record user,
       edit_path: (edit_staff_user_path(user) if permitted_users?(:update)),
       destroy_path: (staff_user_path(user) if permitted_users?(:delete) && user.removable?(actor: current_platform_user)),
@@ -89,5 +90,13 @@ class StaffUsersController < StaffController
 
   def permitted_users?(action)
     current_platform_user.allow?(:platform_users, action)
+  end
+
+  def visible_group_items(user)
+    return unless current_platform_user.allow?(:groups, :read)
+
+    user.groups.order(:name).map { |group|
+      { id: group.id, label: group.name, path: staff_group_path(group) }
+    }
   end
 end

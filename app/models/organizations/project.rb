@@ -22,6 +22,12 @@ class Organizations::Project < Tenancy::Record
   validates :name, presence: true
   validate :within_plan_limit, on: :create
 
+  def self.plan_limit_reached?
+    return false unless Platform::Organization.limited_for?(Tenancy::Record.current_tenant)
+
+    count >= PLAN_LIMIT
+  end
+
   def self.visible_to(user, resource: nil, action: nil)
     identifiers = user.permitted_project_identifiers(resource:, action:)
     return order(:id) if identifiers == :all
@@ -64,6 +70,6 @@ class Organizations::Project < Tenancy::Record
 
   private
   def within_plan_limit
-    errors.add(:base, :plan_limit) if self.class.count >= PLAN_LIMIT
+    errors.add(:base, :plan_limit) if self.class.plan_limit_reached?
   end
 end

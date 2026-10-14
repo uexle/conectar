@@ -5,7 +5,10 @@ class Organizations::ModelTest < ActiveSupport::TestCase
 
   self.use_transactional_tests = false
 
-  teardown { destroy_tenant "modelorg" }
+  teardown do
+    destroy_tenant "modelorg"
+    Platform::Organization.where(slug: "modelorg").delete_all
+  end
 
   test "stores a chosen identifier on a draft" do
     seed_tenant
@@ -106,6 +109,26 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       assert model.publication_publishing?
       assert_not model.publish_later
       assert model.errors.of_kind?(:base, :publishing)
+    end
+  end
+
+  test "publishes beyond the test plan limit on the standard plan" do
+    Platform::Organization.create!(
+      name: "Acme",
+      slug: "modelorg",
+      created_by: platform_users(:one),
+      plan: "standard",
+      status: "success"
+    )
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      Organizations::Model::PLAN_LIMIT.times do |index|
+        mark_published(project.models.create!(name: "Model #{index}", identifier: "m#{index}"))
+      end
+      extra = project.models.create!(name: "Overflow", identifier: "overflow")
+
+      assert extra.publish_later
     end
   end
 

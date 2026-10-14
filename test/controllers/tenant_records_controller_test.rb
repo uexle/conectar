@@ -60,6 +60,42 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
   end
 
+  test "modal update listing toolbar stays on the collection" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", amount: 2)
+    end
+
+    patch tenant_record_url(project, "notes", record, host: tenant_host),
+      params: {
+        record: { title: "Later", status: "open", amount: "2" },
+        formable_surface: "modal"
+      },
+      as: :turbo_stream
+
+    assert_listing_toolbar_on_collection tenant_records_path(project, "notes"),
+      member: tenant_record_path(project, "notes", record)
+  end
+
+  test "modal create listing toolbar stays on the collection" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+
+    post tenant_records_url(project, "notes", host: tenant_host),
+      params: {
+        record: { title: "Fresh", status: "open", amount: "1" },
+        formable_surface: "modal"
+      },
+      as: :turbo_stream
+
+    record = Tenancy::Record.with_tenant("acme") { notes_class(project).find_by!(title: "Fresh") }
+    assert_listing_toolbar_on_collection tenant_records_path(project, "notes"),
+      member: tenant_record_path(project, "notes", record)
+  end
+
   test "destroys a record" do
     sign_in_tenant
     project = seeded_project
@@ -415,6 +451,14 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+  def assert_listing_toolbar_on_collection(collection, member:)
+    assert_response :success
+    assert_includes response.body, "#{collection}?dir=desc"
+    assert_includes response.body, "#{collection}?sort=title"
+    assert_includes response.body, %(action="#{collection}")
+    assert_not_includes response.body, "#{member}?"
+  end
+
   def tenant_host = "acme.conectar.localhost"
 
   def sign_in_tenant

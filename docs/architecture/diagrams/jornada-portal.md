@@ -9,7 +9,7 @@ flowchart TD
   Auth --> Dash["/dashboard"]
   CTA -->|sim| Dash
   Dash --> Acc["/dashboard/account<br/>locale en | pt-BR"]
-  Dash --> Plan["Plano livre — só informativo no v1"]
+  Dash --> Plan["Planos — teste (default) e padrão"]
   Dash --> Org["/dashboard/organization"]
   Org --> Env{"Já tem organização?"}
   Env -->|não| Create["Nome de exibição + slug"]
@@ -20,4 +20,4 @@ flowchart TD
   Env -->|success| Ready
 ```
 
-Fora deste fluxo: pricing, docs, checkout, segundo ambiente, host `dashboard.`.
+Fora deste fluxo: página `/pricing`, docs, checkout, pedido do plano padrão, segundo ambiente, host `dashboard.`.

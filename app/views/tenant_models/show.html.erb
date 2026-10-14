@@ -113,7 +113,9 @@
       <% if nested_draft %>
         <p class="text-base-content/60"><%= t(".junction_publish_hint") %></p>
       <% end %>
-      <p class="text-base-content/60"><%= t(".plan_usage", count: Organizations::Model.counted_toward_plan_limit.count, limit: Organizations::Model::PLAN_LIMIT) %></p>
+      <% if Platform::Organization.limited_for?(Tenancy::Record.current_tenant) %>
+        <p class="text-base-content/60"><%= t(".plan_usage", count: Organizations::Model.counted_toward_plan_limit.count, limit: Organizations::Model::PLAN_LIMIT) %></p>
+      <% end %>
     </div>
   </section>
 

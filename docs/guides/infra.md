@@ -24,7 +24,7 @@ Desenvolvimento **sempre** entra em `develop` primeiro. No GitHub a branch padr�
 
 **Proibido:** `git push` para `main` (direto ou `--force`). O GitHub rejeita. Merge só pela PR `deploy` → `main`. Não commitar direto em `main` nem em `deploy`.
 
-Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o mesmo que o job `lint` do CI: `bin/rubocop` e `bin/herb analyze`. `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
+Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o mesmo que o job `lint` do CI: `bin/rubocop` e `bin/herb analyze`. Não corre `bin/rails test` nem `test:system` — isso é o CI (e o self-check antes de abrir a PR). `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
 
 Merge em `develop`, `deploy` e `main` só com PR e com os jobs do CI verdes (`scan_ruby`, `scan_js`, `lint`, `test`, `system-test`). O GitHub recusa merge se algum falhar. Ruleset **Require green CI**.
 
@@ -33,8 +33,9 @@ Fluxo:
 1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
 2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels e assignee (autor) na criação (`gh pr create --label … --assignee @me`). Corpo no template.
 3. CI verde → merge.
-4. Release: PR `develop` → `deploy`.
-5. Produção: PR `deploy` → `main`.
+4. Fecho da demanda: apagar a **branch** (remota e local) e a **worktree** `.agents/worktrees/{n}` se existir. Nunca `develop`, `deploy` nem `main`. Não `gh pr merge --delete-branch` a partir de uma worktree.
+5. Release: PR `develop` → `deploy`.
+6. Produção: PR `deploy` → `main`.
 
 Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot. O bot já aplica `dependencies` e, se couber, `ruby` / `github_actions`.
 
@@ -64,8 +65,10 @@ Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.g
 | --- | --- | --- |
 | **Why** | Se a mudança deve existir | 1–2 frases: problema ou decisão. Sem lista de arquivos. |
 | **What** | Se o alcance cabe nesta PR | 2–4 bullets do efeito visível. Um assunto. |
-| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. |
+| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. Inclui `bin/rails test:system` **sempre** (também PR só de docs; o pre-push não corre testes). Se a PR tiver tela: prints da jornada **neste PR** (corpo ou comentário). |
 | **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
+
+PR aberta a partir de uma issue: o corpo inclui **`Closes #n`** (keyword do GitHub: `Closes` / `Fixes` / `Resolves`). Sem isto a issue **não** fecha no merge. Só mencionar `#n` não chega. PRs sem issue de origem omitem a linha.
 
 Título em inglês. Corpo em português, curto. PRs de release usam o mesmo molde, mais curto (Why = o lote; Check = o que já passou: CI nesta PR, `/up` se o lote for para `main` e isso já tiver sido conferido no `deploy`).
 

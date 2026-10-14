@@ -20,18 +20,14 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   test "publishing a model" do
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
-    within("main") { click_on "Models" }
-    click_on "New"
+    sign_in_tenant
+    activate "Models"
+    open_listing_new
     within "dialog[open]" do
       assert_no_field "Identifier"
       fill_in "Name", with: "Anotação"
-      click_on "Create"
     end
+    submit_open_dialog "Create"
 
     open_listed_model "Anotação"
     assert_no_field "Identifier"
@@ -45,9 +41,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "dialog[open]"
     within "dialog[open]" do
       fill_in "Name", with: "Title"
-      click_button "Add attribute"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add attribute"
 
     assert_text "Title"
     assert_text "Draft"
@@ -59,18 +54,14 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   test "creating a many-to-many relation" do
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
+    sign_in_tenant
     project = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
     Tenancy::Record.with_tenant("acme") do
       project.models.create!(name: "Doctor", identifier: "doctors")
       project.models.create!(name: "Patient", identifier: "patients")
     end
 
-    within("main") { click_on "Models" }
+    activate "Models"
     open_listed_model "Doctor"
     click_on "Add attribute"
     assert_selector "dialog[open]"
@@ -82,9 +73,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
       junction = find_field("Auxiliary model name", disabled: false)
       junction.set("Consulta")
       assert_equal "Consulta", junction.value
-      click_button "Add attribute"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add attribute"
 
     assert_text "Consulta"
     visit tenant_models_url(project)
@@ -94,9 +84,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     within "dialog[open]" do
       fill_in "Name", with: "Starts at"
       select "Date and time", from: "Type"
-      click_button "Add attribute"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add attribute"
 
     visit tenant_models_url(project)
     open_listed_model "Doctor"
@@ -111,8 +100,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
   private
   def open_listed_model(name)
-    href = within("tr", text: name) { find(:link, "Open")[:href] }
-    visit href
+    find("tr[aria-label='Open']", text: name).click
     assert_button "Add attribute"
   end
 end

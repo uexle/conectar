@@ -498,7 +498,7 @@ end
 <%= render "listings/panel", listing: @listing %>
 ```
 
-Quando a tela tiver a rota, passar `create_path` (modal de criação a partir de `created_with` no model) e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Sem `created_with`, não há Novo. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. **Acessar** abre a ficha (`_top`); **Editar** e **Novo** usam modal no painel; **Excluir** confirma em modal. Botões de linha: ícone + texto. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Formable::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
+Quando a tela tiver a rota, passar `create_path` (modal de criação a partir de `created_with` no model) e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Sem `created_with`, não há Novo. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Toolbar e paginação usam `listings_path_with` / `listings_collection_path` (a **index**), nunca `request.path`: o mesmo partial re-renderiza em `turbo_stream` a partir do create/update do membro, e um href de membro com `Turbo-Frame` da listagem vira “Content missing”. **Acessar** abre a ficha (`_top`); **Editar** e **Novo** usam modal no painel; **Excluir** confirma em modal. Botões de linha: ícone + texto. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Formable::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
 
 ### Ficha Formable
 
@@ -513,6 +513,8 @@ created_with :name
 - Ficha (show/edit): campos de `shown_by`. Em edição, só `edited_by` vira input (`edited_by` ⊆ `shown_by`).
 - Criação: só `created_with`, sempre pelo modal da listagem (sem tela `new`).
 - Concern `Formable::Screen`: `show_record` / `edit_record` renderizam `formable/show` e `formable/edit` se o controller não tiver template próprio. Show e edit compartilham `formable/_record` (página ou modal). Troca de modo na página via Turbo Drive; modais via turbo-frame + dialog daisyUI.
+- Extra na ficha (membros, papéis, grupos do usuário): `Formable::RelationList` só leitura no show; edição N:N no picker, no **mesmo** card de gestão (`card card-border bg-base-200`). `main` com extras: `gap-4` (show do grupo), não o `gap-6` da account. Templates tenant/admin iguais são aceitáveis se o controller já mapeia `path`.
+- Interseção de `has_many :groups` com `Group.visible_to` (os dois fazem `joins(:memberships)`): `where(id: visible_to)`, não `merge` — o merge AND-a o mesmo join e esconde o grupo partilhado.
 
 ### Partials e DOM
 
@@ -597,6 +599,7 @@ Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` s�
 ## Segurança no código
 
 - CSRF ligado. Sem desligar `protect_from_forgery`.
+- URL assinado do Active Storage não autoriza o download. Quem autoriza é a leitura do registro (`visible_to` para `read`); o `signed_id` só expira (10 minutos). O hop que entrega os bytes repete a mesma verificação.
 - Cookie de sessão **sem** `Domain=.apex`. `httponly`, `same_site: :lax`, `secure` em produção.
 
 ```ruby
@@ -610,7 +613,7 @@ cookies.signed.permanent[:session_token] = {
 
 - Segredos: credentials ou env ([infra.md](../guides/infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
 - `allow_browser versions: :modern` já está em `ApplicationController`.
-- CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap, sem `unsafe-inline` de script. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
+- CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap e no `style-src` (fora de `HERB_DEV`), sem `unsafe-inline` de script. O `style-src` não leva `'unsafe-inline'` para acomodar o `<style>` do Turbo; o nonce que o Turbo já copia é que autoriza essa folha. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
 
 ## Organização de pastas
 

@@ -29,6 +29,11 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "td", text: "Acme"
     assert_select "td", text: project.identifier
+    assert_select "tr.group", false
+    assert_select "tbody td.sticky.bg-inherit"
+    assert_select "tbody [class*='group-hover']", false
+    assert_select ".dropdown-end"
+    assert_select "footer.items-center"
   end
 
   test "filters the directory by search" do
@@ -95,6 +100,20 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to tenant_projects_url(host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert_not Organizations::Project.exists?(extra.id) }
+  end
+
+  test "hides new at the test plan cap and keeps it on standard" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      4.times { |index| Organizations::Project.create!(name: "Extra #{index}") }
+    end
+
+    get tenant_projects_url(host: tenant_host)
+    assert_select "button", text: "New", count: 0
+
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+    get tenant_projects_url(host: tenant_host)
+    assert_select "button", text: "New"
   end
 
   test "returns not found for an unknown project id" do

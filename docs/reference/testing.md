@@ -40,6 +40,7 @@ Bases (`ApplicationController`, `PortalController`, `StaffController`, `TenantCo
 ## Enxuto
 
 - Um outcome por teste; caminho feliz e infeliz da **regra**.
+- Rota só de leitura: o negativo de escrita é o verbo que não existe (em geral `POST`) → 404, não um GET que “não grava”.
 - Sem `assert_select` de chrome (classes daisyUI, contagem de cards, Stimulus, breadcrumbs) salvo se for o contrato da feature.
 - Sem gêmeos HTML/turbo idênticos — um path basta quando o comportamento é o mesmo.
 - Sem flash cosmético. Sem testar o Rails (rota existe, validação “roda”), getter trivial, private, SQL interno.
@@ -73,24 +74,30 @@ alice:
   password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
 ```
 
-Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
+Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown **só dos slugs que aquele teste criou**. Os arquivos em `storage/test-tenants/` são partilhados entre workers do `parallelize` — um teardown que apaga `beta` noutro caso da mesma classe (ou noutra) 404 no pedido do worker vizinho. Slug extra de isolamento: nome que mais ninguém use. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
 
 Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`.
 
 ## System tests
 
-Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash.
+Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. `default_max_wait_time` no system case é 5s (o 2s padrão falha POST multipart no CI). Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash. Quem faz `resize_to` móvel restaura 1400×1400 no teardown — senão o teste seguinte vê o kebab da listagem. Toggle cujo `<label>` envolve o input: clicar o rótulo, não `uncheck` (o clique no checkbox dentro do label inverte duas vezes). Depois do Log in, esperar a página (`assert_no_field "Email"`) antes do próximo clique. Submeter o login: clicar **Log in** — `requestSubmit()` no form acerta o logout da navbar (também é `button`). Links da home em `main` também usam `activate`.
+
+O CI corre `bin/rails test:system` em **toda** PR e em push para `develop` — o hook de push só faz lint. Correr a suite localmente **antes de abrir a PR**, inclusive PR só de docs/processo: o pre-push verde não substitui. Um flake da jornada da banca já vermelho em `develop` não é bug da PR nova — é da suite, e bloqueia o merge na mesma.
+
+Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`create_path`, models). Editar/Excluir da linha são diálogo + turbo frame. Clique nativo no Chrome do CI bate no overlay da casca — usar `execute_script` click (`sign_in_tenant`, `activate` / helpers em `ApplicationSystemTestCase`). **Submit de página cheia** (Create/Save do record): `submit_main` — `requestSubmit` e espera o controlo sair. Não `activate "Create"` + `assert_text`: o valor do `<input>` não entra em `page.text`, e um POST com ficheiro no CI ainda mostra o formulário quando o assert dispara. **Submit de diálogo**: `submit_open_dialog` (não `click_on` nativo no overlay). Submit que **não** tira o botão (settings): esperar o efeito (`assert_text "Settings updated."`), não `submit_main`. No diálogo: `open_listing_new` / `open_listing_row_action` **voltam a clicar** até `dialog[open]` (Stimulus pode ligar depois do Turbo); preencher **dentro** do diálogo; no Editar esperar o valor actual (`assert_field "Title", with: "Alpha"`) antes de mudar. Sem `click_on "New"` sozinho: ou o link `turbo: false` não navega, ou o botão não abre o modal.
 
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
+
+Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada.
 
 ```ruby
 class ProjectsTest < ApplicationSystemTestCase
   test "creating a project" do
     sign_in tenant_users(:alice)
     visit root_url(host: "acme.conectar.localhost")
-    click_on "New project"
+    activate "New project"
     fill_in "Identifier", with: "shop"
-    click_on "Create"
+    submit_main "Create"
     assert_text "shop"
   end
 end
@@ -99,7 +106,8 @@ end
 ## Checklist ao mudar código
 
 - Testes da área no arquivo espelho
-- System só se o fluxo da banca mudou
+- `bin/rails test:system` antes de abrir a PR (sempre, inclusive só de docs; o CI corre; o pre-push não)
+- System test novo só se o fluxo da banca mudou
 - Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
 
 Negativos de JWT/Basic, envelope e host da API vivem em `test/controllers/api/` e `test/models/access/`. Publicação destrutiva: no unit de schema. Sem arquivo placeholder para o que ainda não existe.

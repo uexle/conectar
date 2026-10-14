@@ -12,7 +12,7 @@ SaaS Rails 8 (Hotwire + SQLite por organização), nome interno `projeto-api`, m
 bin/setup --skip-server   # primeira vez (liga hooks em .githooks)
 bin/dev                   # server
 bin/rails test            # testes
-bin/rails test:system     # system tests
+bin/rails test:system     # sempre antes da PR, inclusive só de docs; o CI corre; o pre-push não
 bin/rubocop               # lint Ruby
 bin/herb analyze          # HTML+ERB
 ```
@@ -35,8 +35,11 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Deploy (develop → produção) | skill `.cursor/skills/deploy/` |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |
 | Coleção Postman da API | [postman/](./postman/) |
+| Esteira de agentes (fila, estados, skills) | [.agents/README.md](./.agents/README.md) · [docs/guides/agents.md](./docs/guides/agents.md) |
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira.
+
+Trabalho de produto na esteira: uma GitHub Issue `belt` (spec e estado **fora** do git), uma etapa por sessão (`/belt` puxa o próximo). Ajuste pontual fora da fila ainda obedece às rules; se for mais do que isso, `/belt-intake`. Validar uma PR sem issue `belt`: critérios de `belt-review` **sem** claim nem `/belt`. PR de uma issue: **`Closes #n`** no corpo. Merge para `develop`: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orquestra e põe `status:done`. No fecho apaga worktree e branch da demanda (nunca `develop` / `deploy` / `main`). Com a esteira parada, o merge no GitHub não chega: falta `finalize`. Devolver da revisão humana: Request changes, label `revise`, ou comentário `revise` no GitHub — o chat da implementação não devolve a issue. Aprendizado em lote: `/belt-learn` (label `learn:pending`), não no loop.
 
 Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas = recurso; variáveis no environment local).
 

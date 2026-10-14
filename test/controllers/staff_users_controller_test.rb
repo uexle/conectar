@@ -79,6 +79,41 @@ class StaffUsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "You cannot delete your own account here." ], flash[:alert]
   end
 
+  test "lists the user's groups in name order" do
+    user = platform_users(:one)
+    alpha = Platform::Group.create!(name: "Alpha")
+    user.memberships.create!(group: alpha)
+    users = Platform::Group.find_by!(identifier: "users")
+
+    get staff_user_url(user, host: "admin.conectar.localhost")
+
+    assert_response :success
+    assert_equal [ "Alpha", "Users" ], css_select("ul[role=list] a").map(&:text)
+    assert_select "a[href=?]", staff_group_path(alpha), text: "Alpha"
+    assert_select "a[href=?]", staff_group_path(users), text: "Users"
+    assert_select "input[type=checkbox]", count: 0
+    assert_select "[data-relation-list-target=query]", count: 0
+  end
+
+  test "omits groups when the staff member cannot read them" do
+    group = Platform::Group.create!(name: "Readers", restricted: true)
+    role = Platform::Role.create!(name: "User reader")
+    role.permissions.create!(resource: "platform_users", action: "read")
+    group.group_roles.create!(role:)
+    reader = Platform::User.create!(
+      first_name: "Read", last_name: "Er", email: "reader-staff@example.com",
+      password: "password", skip_default_group: true
+    )
+    Platform::Membership.grant_restricted!(platform_user: reader, group:)
+
+    sign_out
+    sign_in_as reader
+    get staff_user_url(platform_users(:one), host: "admin.conectar.localhost")
+
+    assert_response :success
+    assert_select "h2", text: "Groups", count: 0
+  end
+
   test "hides destroy on the signed-in staff user's show" do
     staff = platform_users(:staff)
 

@@ -5,7 +5,10 @@ class Platform::Organization < ApplicationRecord
   shown_by :id, :name, :slug, :status, :plan, :created_by
 
   STATUSES = %w[ requested canceling processing success error canceled ].freeze
-  PLANS = %w[ free ].freeze
+  TEST = "test"
+  STANDARD = "standard"
+  PLANS = [ TEST, STANDARD ].freeze
+  DEFAULT_PLAN = TEST
   SLUG_FORMAT = /\A[a-z0-9]{3,32}\z/
   RETRY_AFTER = 1.hour
 
@@ -46,7 +49,13 @@ class Platform::Organization < ApplicationRecord
       return existing
     end
 
-    create(name:, slug:, created_by: platform_user, plan: "free", status: "requested")
+    create(name:, slug:, created_by: platform_user, plan: DEFAULT_PLAN, status: "requested")
+  end
+
+  def self.limited_for?(slug)
+    return true if slug.blank?
+
+    !exists?(slug: slug, plan: STANDARD)
   end
 
   def provision_later = Platform::ProvisionTenantJob.perform_later(self)

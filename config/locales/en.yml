@@ -17,7 +17,7 @@ en:
   layouts:
     portal_navbar:
       product: Product
-      pricing: Pricing
+      pricing: Plans
       documentation: Documentation
       download: Download
       login: Log in
@@ -31,7 +31,9 @@ en:
       collapse: Collapse sidebar
       open: Open sidebar
       close: Close sidebar
-      free_plan: Free
+      plans:
+        test: Test
+        standard: Standard
       staff: Staff
       owner: Owner
       member: Member
@@ -40,7 +42,7 @@ en:
     dashboard_sidebar:
       home: Home
       organization: Organization
-      plan: Subscription
+      plan: Plans
       account: Account
     staff_sidebar:
       home: Home
@@ -70,6 +72,7 @@ en:
     sort_desc: Descending
     new: New
     open: Open
+    actions: Actions
     show: View
     edit: Edit
     destroy: Delete
@@ -77,6 +80,7 @@ en:
     create: Create
     confirm_destroy: Delete this record?
     cancel: Cancel
+    remove: "Remove %{name}"
     empty: Records will appear here.
     none: No records match.
     previous: Previous
@@ -103,7 +107,8 @@ en:
           error: Error
           canceled: Canceled
         plan:
-          free: Free
+          test: Test
+          standard: Standard
       organizations/project:
         columns:
           id: ID
@@ -221,6 +226,8 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+    show:
+      groups_empty: This user does not belong to any group yet.
   staff_groups:
     index:
       title: Groups
@@ -237,24 +244,38 @@ en:
     general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
   plans:
     show:
-      title: Subscription
-      body: The v1 plan. Paid plans come later.
-      projects: 5 projects
-      models: 30 published models
-      users: 15 organization users
-      files: Files up to 5 MB (PNG, JPEG, WebP, PDF)
+      title: Plans
+      lede: Both plans are free.
+      current: Current plan
+      free: Free
+      request_unavailable: Requests are not available yet.
+      files: "Both plans: files up to 5 MB (PNG, JPEG, WebP, PDF)."
+      unlimited: Unlimited
+      test:
+        name: Test plan
+        request: Request test plan
+      standard:
+        name: Standard plan
+        request: Request standard plan
+      features:
+        projects: Projects
+        models: Published models
+        users: Organization users
+      limits:
+        projects: "5"
+        models: "30"
+        users: "15"
   accounts:
     show:
       title: Account
+      profile: Profile
       name: Name
       first_name: First name
       first_name_placeholder: Enter your first name
       last_name: Last name
       last_name_placeholder: Enter your last name
-      update_name: Update name
       email: Email
       email_placeholder: Enter your email address
-      update_email: Update email
       password: Password
       new_password: New password
       password_placeholder: Enter a new password
@@ -262,7 +283,8 @@ en:
       password_confirmation_placeholder: Repeat the new password
       current_password: Current password
       current_password_placeholder: Enter your current password
-      update_password: Update password
+      password_hint: Leave blank to keep your current password.
+      save: Save
       locale: Language
       locale_en: English
       locale_pt_BR: Português
@@ -372,6 +394,8 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+    show:
+      groups_empty: This user does not belong to any group yet.
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.

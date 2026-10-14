@@ -13,6 +13,7 @@ class Organizations::Model::Entry < Tenancy::Record
   RELATION_CARDINALITIES = %w[ n_to_one one_to_one ].freeze
   FILE_CONTENT_TYPES = %w[ image/png image/jpeg image/webp application/pdf ].freeze
   FILE_MAX_BYTES = 5.megabytes
+  FILE_URL_TTL = 10.minutes
   FILE_ACCEPT = FILE_CONTENT_TYPES.join(",")
   CHOICE_LIMIT = 20
 
@@ -54,6 +55,22 @@ class Organizations::Model::Entry < Tenancy::Record
 
   def self.catalog_loading=(value)
     @catalog_loading = value
+  end
+
+  # The signed blob id is not permission. Callers still need a readable attachment.
+  def self.attachment_read_status(user, blob)
+    tenant = current_tenant
+    return :not_found if user.blank? || tenant.blank?
+    return :not_found unless blob&.key.to_s.start_with?("#{tenant}/")
+
+    statuses = ActiveStorage::Attachment.where(blob_id: blob.id).map do |attachment|
+      attachment_record_status(user, attachment)
+    end
+    return :not_found if statuses.empty?
+    return :ok if statuses.include?(:ok)
+    return :forbidden if statuses.include?(:forbidden)
+
+    :not_found
   end
 
   def self.visible_to(user, schema_model, action:)
@@ -387,6 +404,34 @@ class Organizations::Model::Entry < Tenancy::Record
     "#{current_tenant.camelize}#{schema_model.assigned_table_name.camelize}"
   end
   private_class_method :class_name_for
+
+  def self.attachment_record_status(user, attachment)
+    schema_model, record = entry_attachment(attachment)
+    return :not_found unless schema_model && record
+
+    project = Organizations::Project.where(id: schema_model.project_id).pick(:identifier)
+    return :forbidden unless user.allow?(schema_model.identifier, :read, project:, scope: :own)
+    return :ok if self.for(schema_model).visible_to(user, schema_model, action: :read).exists?(record.id)
+
+    :not_found
+  end
+  private_class_method :attachment_record_status
+
+  def self.entry_attachment(attachment)
+    type = attachment.record_type.to_s
+    return unless type.start_with?("Organizations::Model::Entry::")
+
+    Organizations::Model.where(publication_status: "published").find_each do |schema_model|
+      next if schema_model.physical_table_name.blank?
+
+      klass = self.for(schema_model)
+      next unless klass.name == type
+
+      return [ schema_model, klass.find_by(id: attachment.record_id) ]
+    end
+    nil
+  end
+  private_class_method :entry_attachment
 
   def self.applied_persistable(schema_model)
     Organizations::ModelAttribute.where(model_id: schema_model.id).where.not(applied_at: nil).order(:position, :id).select(&:persistable_column?)

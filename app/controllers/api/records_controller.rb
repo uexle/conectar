@@ -257,7 +257,12 @@ class Api::RecordsController < Api::BaseController
       "filename" => attachment.filename.to_s,
       "content_type" => attachment.content_type,
       "byte_size" => attachment.byte_size,
-      "url" => rails_blob_url(attachment, expires_in: 10.minutes, host: request.host, protocol: request.scheme)
+      "url" => rails_blob_url(
+        attachment,
+        expires_in: Organizations::Model::Entry::FILE_URL_TTL,
+        host: request.host,
+        protocol: request.scheme
+      )
     }
   end
 end

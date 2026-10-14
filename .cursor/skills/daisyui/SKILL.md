@@ -37,6 +37,8 @@ Do not use it to change identity, hosts, or stack. Do not follow the public inst
 6. Body already has `bg-base-100 text-base-content`. Do not repeat without a reason.
 7. Type scale and weights: [docs/reference/style.md](../../../docs/reference/style.md) (Outfit 16 px / 400 by default).
 8. Before writing a component, pick it from the list in [components.md](components.md) by **function**, not by the user's exact word. Then obey that component's syntax and constraints.
+9. Extra numa ficha Formable (membros, papéis, grupos): `Formable::RelationList` / `card card-border bg-base-200`. Picker N:N de edição no mesmo card de gestão, não como field solto. `main` com extras: `gap-4` (show do grupo), não o `gap-6` da account.
+10. Utilitário Tailwind novo só depois do CSS compilado o incluir — o watcher pode não ver overlay (`left-0 w-full` já na folha vs `inset-x-0` que não saiu).
 
 ## Class categories
 
