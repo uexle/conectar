@@ -37,7 +37,7 @@ O 10 é o que falta para fechar o 9. Os 11–14 são leftovers de 1–5 e da cas
 
 Ordem do núcleo: 0–1 → 2 → 3 → 4 → 5–7 → 8 → 9. Depois a fila restante, sem pular o convite para polimento da landing.
 
-Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, 2FA, denylist de JWT. Homes placeholder do dashboard/admin e `/pricing` na landing.
+Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, 2FA, denylist de JWT. Homes placeholder do dashboard/admin e `/pricing` na landing. Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
 
 ## Entregáveis
 
@@ -51,7 +51,7 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `requested` → job → `processing` → SQLite + seed (`owners`/`members`) + clone → `success` + link em nova aba. Cancelar só antes do job começar (`canceling` → `canceled`). Erro ou cancelado: nova tentativa após 1 h. Recusa segundo ambiente em voo e slug reservado. Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B. Reset de senha neste host (`/password`) **já existe**; o envio do e-mail em produção é o 14.
 
-**5 — Projeto.** Seed cria o primeiro projeto (identifier aleatório). Home do tenant continua home (`/`). Lista em `/projects` (sidebar abaixo de Home). Seletor de projeto na sidebar. Páginas de produto em `/{identifier}/…`. Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano livre. Editar e excluir (nunca o último) **já existem**. Arquivar como estado (não só apagar) é o 12.
+**5 — Projeto.** Seed cria o primeiro projeto (identifier aleatório). Home do tenant continua home (`/`). Lista em `/projects` (sidebar abaixo de Home). Seletor de projeto na sidebar. Páginas de produto em `/{identifier}/…`. Owner já acessa; outro criador ganha `manage` naquele projeto. Teto 5 no plano teste. Editar e excluir (nunca o último) **já existem**. Arquivar como estado (não só apagar) é o 12.
 
 **6 — Modelagem.** Rascunho + publicar só aditivo. Unique/required; N:1, 1:1 e N:N (modelo auxiliar com atributos extra); flag de dono; arquivo (Active Storage). Sem tabela/UI/API antes de publicar. Teto 30 modelos (auxiliares N:N não entram).
 

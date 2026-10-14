@@ -1,7 +1,12 @@
 require "test_helper"
 
 class Organizations::ProjectTest < ActiveSupport::TestCase
-  teardown { destroy_tenant "projorg" }
+  self.use_transactional_tests = false
+
+  teardown do
+    destroy_tenant "projorg"
+    Platform::Organization.where(slug: "projorg").delete_all
+  end
 
   test "seeds a numeric id and a generated url identifier" do
     seed_tenant
@@ -17,7 +22,7 @@ class Organizations::ProjectTest < ActiveSupport::TestCase
     end
   end
 
-  test "rejects a sixth project on the free plan" do
+  test "rejects a sixth project on the test plan" do
     seed_tenant
 
     Tenancy::Record.with_tenant("projorg") do
@@ -27,6 +32,25 @@ class Organizations::ProjectTest < ActiveSupport::TestCase
 
       assert_not overflow.persisted?
       assert_includes overflow.errors[:base], I18n.t("activerecord.errors.models.organizations/project.plan_limit")
+    end
+  end
+
+  test "allows a sixth project on the standard plan" do
+    Platform::Organization.create!(
+      name: "Acme",
+      slug: "projorg",
+      created_by: platform_users(:one),
+      plan: "standard",
+      status: "success"
+    )
+    seed_tenant
+
+    Tenancy::Record.with_tenant("projorg") do
+      4.times { |index| Organizations::Project.create!(name: "Extra #{index}") }
+
+      extra = Organizations::Project.create_for(Organizations::User.sole, name: "Overflow")
+
+      assert extra.persisted?
     end
   end
 

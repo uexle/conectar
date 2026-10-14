@@ -245,6 +245,28 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_users_url(host: tenant_host)
   end
 
+  test "hides new at the test plan cap and keeps it on standard" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      remaining = Organizations::User::PLAN_LIMIT - Organizations::User.count
+      remaining.times do |index|
+        Organizations::User.create!(
+          first_name: "User",
+          last_name: index.to_s,
+          email: "cap#{index}@example.com",
+          password: "password"
+        )
+      end
+    end
+
+    get tenant_users_url(host: tenant_host)
+    assert_select "button", text: "New", count: 0
+
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+    get tenant_users_url(host: tenant_host)
+    assert_select "button", text: "New"
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 

@@ -17,7 +17,7 @@ CRUD de API ainda é trabalho repetitivo. Geradores estáticos exigem novo ciclo
 
 Dois caminhos de acesso:
 
-1. **Novo cliente** — landing em `app.com` → cadastro (Platform::User: nome, sobrenome, e-mail, senha) → dashboard no mesmo host → escolhe o plano livre → cria **o** ambiente (nome + slug) → a plataforma provisiona o SQLite e um Organizations::User *owner* clonando os dados básicos do portal → o dashboard oferece o link para `{slug}.app.com` (nova aba).
+1. **Novo cliente** — landing em `app.com` → cadastro (Platform::User: nome, sobrenome, e-mail, senha) → dashboard no mesmo host → cria **o** ambiente (nome + slug; plano **teste** atribuído, sem escolha) → a plataforma provisiona o SQLite e um Organizations::User *owner* clonando os dados básicos do portal → o dashboard oferece o link para `{slug}.app.com` (nova aba).
 2. **Tenant já existente** — login direto em `{slug}.app.com` (Organizations::User). Colegas convidados ou criados no tenant não passam pelo portal.
 
 No ambiente do tenant o usuário define projetos, entidades/atributos/relações, publica o modelo e imediatamente lista/cria/edita/exclui registros na UI (`en` e `pt-BR`) e na API REST (JWT e/ou HTTP Basic, credenciais do Organizations::User), restringe ações via usuários, grupos e papéis (permissão aditiva, negada por padrão) e anexa arquivos quando o modelo tiver esse atributo.
@@ -79,7 +79,7 @@ Apex e `admin` **não** são tenants da gem. Só `{slug}` ativa o middleware ten
 
 Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acrescentar.
 
-- Cobrança, planos pagos, trial, gateway **externo**, páginas de pricing (**gancho:** `plan` e status na org; domínio `Billing`; dashboard vira compra)
+- Cobrança, planos pagos, trial, gateway **externo**, páginas de pricing (**gancho:** `plan` `test`/`standard` na org; domínio `Billing`; dashboard vira compra). Dois SKUs **gratuitos** já existem; o produto ainda não troca de plano.
 - Host `dashboard.app.com` (**gancho:** slug reservado `dashboard`; cookie host-only impede reutilizar a sessão do apex)
 - Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação

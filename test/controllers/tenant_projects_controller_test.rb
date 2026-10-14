@@ -102,6 +102,20 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_not Organizations::Project.exists?(extra.id) }
   end
 
+  test "hides new at the test plan cap and keeps it on standard" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      4.times { |index| Organizations::Project.create!(name: "Extra #{index}") }
+    end
+
+    get tenant_projects_url(host: tenant_host)
+    assert_select "button", text: "New", count: 0
+
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+    get tenant_projects_url(host: tenant_host)
+    assert_select "button", text: "New"
+  end
+
   test "returns not found for an unknown project id" do
     sign_in_tenant
 

@@ -70,7 +70,7 @@ class TenantProjectsController < TenantController
       Organizations::Project.visible_to(current_tenant_user, resource: "projects", action: :read),
       params,
       id: "tenant-projects",
-      create_path: (tenant_projects_path if permitted_projects?(:create) && Organizations::Project.created_with? && Organizations::Project.count < Organizations::Project::PLAN_LIMIT),
+      create_path: (tenant_projects_path if permitted_projects?(:create) && Organizations::Project.created_with? && !Organizations::Project.plan_limit_reached?),
       show_path: (->(project) { tenant_project_show_path(id: project.id) } if permitted_projects?(:read)),
       edit_path: (->(project) { edit_tenant_project_path(id: project.id) } if permitted_projects?(:update)),
       destroy_path: (->(project) { tenant_project_show_path(id: project.id) } if permitted_projects?(:delete))

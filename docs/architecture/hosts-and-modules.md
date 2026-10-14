@@ -21,7 +21,7 @@ Um monolito, **três hosts**, **dois bancos de identidade**. O “dashboard” �
 
 | Host | Superfície | Banco |
 | --- | --- | --- |
-| `app.com` (apex; `www` redireciona) | Público: landing, pricing/docs **depois**, cadastro/login. Autenticado: dashboard (conta, plano livre, o ambiente) | Plano de controle |
+| `app.com` (apex; `www` redireciona) | Público: landing, pricing/docs **depois**, cadastro/login. Autenticado: dashboard (conta, planos, o ambiente) | Plano de controle |
 | `admin.app.com` | Staff: orgs, metadados, ganchos de plano/pagamento | Plano de controle |
 | `{slug}.app.com` | Produto: projetos, modelos, registros, RBAC, API gerada | SQLite daquele tenant |
 
@@ -54,20 +54,21 @@ Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams
 1. Landing apresenta o produto. CTA único para o dashboard: se houver sessão no apex, `/dashboard`; senão `/login` (atalho para cadastro).
 2. Cadastro público: **nome, sobrenome, e-mail, senha**. Cria Platform::User no grupo `users`. Não pede slug. E-mail já existente: recusa.
 3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`, aparência `system` / `light` / `dark`). Telefone e notificações: fora. Aparência omissa = sistema (`prefers-color-scheme`); uma escolha explícita prevalece ([style.md](../reference/style.md)).
-4. Plano: v1 só o **livre** (limites abaixo). Pago = página de pricing **depois** + gateway externo. Não implementar checkout.
+4. Plano: a org nasce no **teste** (`plan=test`; ninguém escolhe na criação). O **padrão** (`standard`) não tem tetos de contagem; neste slice não há pedido nem editor staff — só o gancho na UI. Pago / página `/pricing` / gateway = **depois**. Não implementar checkout. Os tetos de usuários, projetos e modelos publicados lêem `Platform::Organization.plan` no plano de controle pelo slug do tenant (`limited_for?`). Sem coluna de plano no SQLite do cliente e sem módulo Billing.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
 6. Quando `success`: a tela da organização mostra o link e abre `{slug}.app.com` numa nova aba. Cookie do apex **não** autentica o slug.
 
-Limites do plano livre (invariante v1; `Billing` só troca os números depois):
+Limites comerciais (invariante v1; `Billing` só acrescenta SKUs pagos depois):
 
-| Recurso | Teto |
-| --- | --- |
-| Projetos | 5 |
-| Modelos publicados (soma dos projetos) | 30 (auxiliares N:N não entram) |
-| Organizations::User | 15 |
-| Arquivo | 5 MB; `image/png`, `image/jpeg`, `image/webp`, `application/pdf` |
+| Recurso | Plano teste | Plano padrão |
+| --- | --- | --- |
+| Projetos | 5 | sem teto |
+| Modelos publicados (soma dos projetos; auxiliares N:N não entram) | 30 no primeiro publish | sem teto |
+| Organizations::User | 15 | sem teto |
 
-Gancho de ciclo de vida comercial (não implementar): livre → pago; pago → livre só dentro dos tetos; assinatura cancelada fora dos tetos → org `blocked`; depois de um prazo → `discarded` (marcada como excluída, sem apagar o SQLite de imediato).
+Teto técnico dos **dois** planos (não é diferenciador comercial): arquivo 5 MB; `image/png`, `image/jpeg`, `image/webp`, `application/pdf`.
+
+Gancho de ciclo de vida comercial (não implementar neste slice): teste → padrão via pedido + staff **depois**; pago / `blocked` / `discarded` continuam gancho. Retry de provisionamento **não** reescreve `plan`.
 
 ### Provisionamento (criar ambiente)
 

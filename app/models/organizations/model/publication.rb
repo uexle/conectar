@@ -29,7 +29,7 @@ class Organizations::Model::Publication
   private
   def check_plan_limit
     return if @model.published_at.present? || @model.junction?
-    return if Organizations::Model.counted_toward_plan_limit.where.not(id: @model.id).count < Organizations::Model::PLAN_LIMIT
+    return unless @model.over_plan_limit?
 
     @messages << I18n.t("activerecord.errors.models.organizations/model.plan_limit")
   end
