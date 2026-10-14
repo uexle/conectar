@@ -78,6 +78,7 @@ en:
     create: Create
     confirm_destroy: Delete this record?
     cancel: Cancel
+    remove: "Remove %{name}"
     empty: Records will appear here.
     none: No records match.
     previous: Previous
