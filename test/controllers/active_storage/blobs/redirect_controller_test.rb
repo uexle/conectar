@@ -10,7 +10,6 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
   teardown do
     sign_out
     destroy_tenant "acme"
-    destroy_tenant "beta"
     Platform::Organization.delete_all
     ActiveStorage::Attachment.delete_all
     ActiveStorage::Blob.destroy_all
@@ -122,15 +121,17 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
 
   test "does not serve another tenant the file" do
     url = uploaded_url
-    provision_organization(platform_users(:two), "beta")
-    post tenant_login_url(host: "beta.conectar.localhost"), params: {
+    provision_organization(platform_users(:two), "other")
+    post tenant_login_url(host: "other.conectar.localhost"), params: {
       email: platform_users(:two).email, password: "password"
     }
 
-    get url.sub("acme.conectar.localhost", "beta.conectar.localhost")
+    get url.sub("acme.conectar.localhost", "other.conectar.localhost")
 
     assert_response :not_found
     assert_not response.body.start_with?("\x89PNG".b)
+  ensure
+    destroy_tenant "other"
   end
 
   test "refuses the file when the session and the api credential disagree" do

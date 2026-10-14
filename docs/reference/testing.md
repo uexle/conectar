@@ -73,7 +73,7 @@ alice:
   password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
 ```
 
-Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
+Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown **só dos slugs que aquele teste criou**. Os arquivos em `storage/test-tenants/` são partilhados entre workers do `parallelize` — um teardown que apaga `beta` noutro caso da mesma classe (ou noutra) 404 no pedido do worker vizinho. Slug extra de isolamento: nome que mais ninguém use. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
 
 Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`.
 

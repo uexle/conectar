@@ -10,7 +10,7 @@ class Api::AccessControllerTest < ActionDispatch::IntegrationTest
 
   teardown do
     sign_out
-    destroy_tenant "acme", "beta"
+    destroy_tenant "acme"
     Platform::Organization.delete_all
   end
 
@@ -123,6 +123,8 @@ class Api::AccessControllerTest < ActionDispatch::IntegrationTest
     host! tenant_api_host("beta")
     get "/api/access", headers: bearer_header(token), as: :json
     assert_response :unauthorized
+  ensure
+    destroy_tenant "beta"
   end
 
   test "rejects a jwt whose subject no longer exists" do
