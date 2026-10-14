@@ -30,6 +30,8 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Acme"
     assert_select "td", text: project.identifier
     assert_select "tr.group", false
+    assert_select "tbody td.sticky.bg-inherit"
+    assert_select "tbody [class*='group-hover']", false
     assert_select ".dropdown-end"
     assert_select "footer.items-center"
   end

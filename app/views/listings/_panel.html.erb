@@ -106,7 +106,7 @@
           <% edit_url = listing.edit_path&.call(record) %>
           <% destroy_url = listing.destroy_path&.call(record) %>
           <% both_actions = edit_url.present? && destroy_url.present? %>
-          <tr class="group/row bg-base-100 hover:bg-base-content/5 <%= "cursor-pointer" if listing.show? %>"
+          <tr class="<%= listings_row_class(clickable: listing.show?) %>"
               <% if listing.show? %>
                 tabindex="0"
                 aria-label="<%= t("listings.open") %>"
@@ -120,7 +120,7 @@
               <td><%= listing.cell(record, column) %></td>
             <% end %>
             <% if listing.row_actions? %>
-              <td class="sticky right-0 z-10 bg-base-100 group-hover/row:bg-base-content/5">
+              <td class="sticky right-0 z-10 bg-inherit">
                 <div class="flex justify-end gap-1">
                   <% if both_actions %>
                     <% menu_id = "#{listing.id}-actions-#{record.id}" %>

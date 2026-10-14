@@ -20,6 +20,12 @@ class ListingsHelperTest < ActionView::TestCase
     action = listings_row_action_class
     assert_includes action, "bg-base-200"
     assert_not_includes action, "btn-outline"
+
+    row = listings_row_class
+    assert_includes row, "bg-base-100"
+    assert_includes row, "color-mix"
+    assert_not_includes row, "group"
+    assert_includes listings_row_class(clickable: true), "cursor-pointer"
   end
 
   test "listings_path_with uses the index path from a member or create request" do

@@ -27,6 +27,14 @@ module ListingsHelper
     "btn btn-sm h-8 min-h-8 shrink-0 gap-1.5 font-normal border-base-content/20 bg-base-100 text-base-content shadow-none hover:border-base-content/20 hover:bg-base-100 hover:brightness-90 hover:shadow-none"
   end
 
+  def listings_row_class(clickable: false)
+    [
+      "bg-base-100",
+      "hover:bg-[color-mix(in_oklab,var(--color-base-content)_5%,var(--color-base-100))]",
+      ("cursor-pointer" if clickable)
+    ].compact.join(" ")
+  end
+
   def listings_row_action_class
     "btn btn-square btn-sm h-8 min-h-8 font-normal shadow-none border-base-content/20 bg-base-200! text-base-content/40 hover:border-base-content/20 hover:bg-base-content/15! hover:text-base-content! hover:shadow-none"
   end
