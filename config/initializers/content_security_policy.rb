@@ -28,7 +28,10 @@ Rails.application.configure do
   config.content_security_policy_nonce_generator = ->(request) {
     request.session.id.to_s.presence || SecureRandom.base64(16)
   }
-  config.content_security_policy_nonce_directives = %w[script-src]
+  # Turbo copies this nonce onto the progress-bar <style>. HERB_DEV keeps
+  # unsafe-inline and must not also get a style-src nonce (browsers ignore
+  # unsafe-inline when a nonce is present).
+  config.content_security_policy_nonce_directives = herb_dev ? %w[script-src] : %w[script-src style-src]
   # ReActionView injects javascript_include_tag at compile time (no request).
   config.content_security_policy_nonce_auto = !herb_dev
 end
