@@ -25,3 +25,4 @@ Pedido: a pessoa só mergeia ou aprova; o bot orquestra o resto.
 - Skill `belt-human`: `finalize` → `done`; `merge` → `gh pr merge --merge --auto` para `develop`; `conflicts` → merge de `origin/develop` na branch, fica `human`
 - GitHub não deixa o autor aprovar a própria PR → label `merge:ok`
 - `would_auto` continua só classificação. Deploy / `main` fora.
+- PR de issue: corpo com `Closes #n` (review bloqueia se faltar; `belt-human` acrescenta antes do merge)

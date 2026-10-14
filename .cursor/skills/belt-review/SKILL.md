@@ -16,7 +16,7 @@ Critérios: [`.agents/criteria/review.md`](../../../.agents/criteria/review.md) 
 ## Passos
 
 1. `claim {n} --agent {id} --stage review`
-2. `show {n}` + `gh pr view` / diff da `pr` no meta. Base `develop`? Um assunto?
+2. `show {n}` + `gh pr view` / diff da `pr` no meta. Base `develop`? Um assunto? Corpo com `Closes #{n}`? Falta → blocker.
 3. Testes do plano. UI: jornada real; prints da jornada têm de estar na PR. daisyUI + `style.md` se houver ERB.
 4. Crítica por subagente **dentro** desta etapa: ok. Não implementes o fix.
 5. Blocker → `log` com lista, `release`, `set-status {n} revising`

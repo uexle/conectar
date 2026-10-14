@@ -1,6 +1,7 @@
 ## Why
 
 <!-- 1–2 phrases: the problem or the decision. Not a file list. -->
+<!-- PR de uma issue: uma linha `Closes #n` (keyword GitHub). Sem isto a issue não fecha no merge. Omitir se não houver issue. -->
 
 ## What
 

@@ -67,6 +67,8 @@ Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.g
 | **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. Se a PR tiver tela: prints da jornada **neste PR** (corpo ou comentário). |
 | **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
 
+PR aberta a partir de uma issue: o corpo inclui **`Closes #n`** (keyword do GitHub: `Closes` / `Fixes` / `Resolves`). Sem isto a issue **não** fecha no merge. Só mencionar `#n` não chega. PRs sem issue de origem omitem a linha.
+
 Título em inglês. Corpo em português, curto. PRs de release usam o mesmo molde, mais curto (Why = o lote; Check = o que já passou: CI nesta PR, `/up` se o lote for para `main` e isso já tiver sido conferido no `deploy`).
 
 ### Commits

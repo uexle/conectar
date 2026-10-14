@@ -27,7 +27,7 @@ PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver g
 
 ### `merge`
 
-`gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Sucesso → igual a `finalize` neste tick (`done` + `mark-learn` se couber).
+Se o corpo ainda não tiver `Closes #{n}` / `Fixes #{n}` / `Resolves #{n}`, acrescenta `Closes #{n}` com `gh pr edit` **antes** do merge. `gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Sucesso → igual a `finalize` neste tick (`done` + `mark-learn` se couber).
 
 ### `conflicts`
 

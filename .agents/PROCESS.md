@@ -88,7 +88,7 @@ Nada disto é commit. Não criar ficheiros em `.agents/board/`. Não abrir PR s�
 
 **Specify** — critérios [criteria/specify.md](./criteria/specify.md). `edit-body` com aceite. Sem código de produto. → `ready` ou `blocked`.
 
-**Develop** — [criteria/develop.md](./criteria/develop.md). Branch a partir de `origin/develop`. PR para `develop`, corpo a referir `#n`. Causa raiz + correlatos da mesma regra. UI: prints da jornada na PR. Self-check. Não revisa. → `review`.
+**Develop** — [criteria/develop.md](./criteria/develop.md). Branch a partir de `origin/develop`. PR para `develop`, corpo com **`Closes #n`** (keyword GitHub; só `#n` não fecha). Causa raiz + correlatos da mesma regra. UI: prints da jornada na PR. Self-check. Não revisa. → `review`.
 
 **Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Testes + jornada se UI; prints na PR. Não corrige comportamento. → `human` ou `revising`. Preenche `would_auto`.
 
