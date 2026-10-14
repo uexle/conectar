@@ -8,10 +8,10 @@
       <section class="card card-border h-full bg-base-200 border-base-content/20">
         <div class="card-body flex h-full flex-col gap-0 p-0">
           <header class="px-6 pt-6 pb-4">
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center justify-between gap-4">
               <%= tag.h2 t(".#{key}.name"), class: "text-xl font-normal", aria: { current: ("true" if current) } %>
               <% if current %>
-                <span class="badge badge-outline font-normal"><%= t(".current") %></span>
+                <span class="badge badge-outline hidden font-normal md:inline-flex"><%= t(".current") %></span>
               <% end %>
             </div>
             <p class="mt-2 text-lg text-base-content/70"><%= t(".free") %></p>
@@ -24,10 +24,16 @@
               </div>
             <% end %>
           </dl>
-          <% if key == Platform::Organization::STANDARD && current_plan != Platform::Organization::STANDARD %>
-            <footer class="border-t border-base-content/10 px-6 py-4">
+          <% if current %>
+            <footer class="border-t border-base-content/10 px-6 py-4 text-center md:hidden">
+              <button type="button" id="plan-current" class="btn btn-outline font-normal text-base" disabled>
+                <%= t(".current") %>
+              </button>
+            </footer>
+          <% else %>
+            <footer class="flex flex-col items-center border-t border-base-content/10 px-6 py-4 text-center">
               <button type="button" id="plan-request" class="btn btn-outline font-normal text-base" disabled aria-describedby="plan-request-hint">
-                <%= t(".request") %>
+                <%= t(".#{key}.request") %>
               </button>
               <p id="plan-request-hint" class="mt-2 text-base text-base-content/70"><%= t(".request_unavailable") %></p>
             </footer>

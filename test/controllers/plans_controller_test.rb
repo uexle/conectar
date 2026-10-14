@@ -21,7 +21,9 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "dt", text: "Projects"
     assert_select "dd", text: "5"
     assert_select "dd", text: "Unlimited", count: 3
+    assert_select "h2[aria-current=true]", text: "Test plan"
     assert_select "span", text: "Current plan"
+    assert_select "button#plan-current[disabled]", text: "Current plan"
     assert_select "button#plan-request[disabled]", text: "Request standard plan"
     assert_select "#plan-request-hint", text: "Requests are not available yet."
     assert_select "p", text: "Both plans: files up to 5 MB (PNG, JPEG, WebP, PDF)."
@@ -43,23 +45,26 @@ class PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Plano teste"
     assert_select "h2", text: "Plano padrão"
     assert_select "span", text: "Plano atual"
+    assert_select "#plan-current", text: "Plano atual"
     assert_select "#plan-request", text: "Solicitar plano padrão"
   end
 
   test "marks the standard plan current when the organization has it" do
-    Platform::Organization.create!(
+    organization = Platform::Organization.create!(
       name: "Acme",
       slug: "acme",
       created_by: platform_users(:one),
-      plan: "standard",
+      plan: "test",
       status: "success"
     )
+    organization.update_column(:plan, "standard")
     sign_in_as platform_users(:one)
     get plan_url
 
     assert_select "aside p", text: "Standard"
     assert_select "h2[aria-current=true]", text: "Standard plan"
-    assert_select "#plan-request", false
+    assert_select "button#plan-current[disabled]", text: "Current plan"
+    assert_select "button#plan-request[disabled]", text: "Request test plan"
   end
 
   test "does not write the plan" do

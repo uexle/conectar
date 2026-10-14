@@ -247,14 +247,15 @@ pt-BR:
       lede: Os dois planos são gratuitos.
       current: Plano atual
       free: Gratuito
-      request: Solicitar plano padrão
       request_unavailable: Ainda não é possível solicitar.
       files: "Nos dois planos: arquivos de até 5 MB (PNG, JPEG, WebP, PDF)."
       unlimited: Ilimitado
       test:
         name: Plano teste
+        request: Solicitar plano teste
       standard:
         name: Plano padrão
+        request: Solicitar plano padrão
       features:
         projects: Projetos
         models: Modelos publicados

@@ -248,14 +248,15 @@ en:
       lede: Both plans are free.
       current: Current plan
       free: Free
-      request: Request standard plan
       request_unavailable: Requests are not available yet.
       files: "Both plans: files up to 5 MB (PNG, JPEG, WebP, PDF)."
       unlimited: Unlimited
       test:
         name: Test plan
+        request: Request test plan
       standard:
         name: Standard plan
+        request: Request standard plan
       features:
         projects: Projects
         models: Published models
