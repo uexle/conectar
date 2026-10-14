@@ -68,7 +68,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".breadcrumbs svg path[d^=?]", "M224,120"
     assert_select ".max-w-\\[90rem\\]"
     assert_select ".max-w-\\[90rem\\] .breadcrumbs", false
-    assert_select ".max-w-4xl", false
+    assert_select "main.max-w-4xl"
     assert_select "button.btn-outline", text: "Download", count: 0
     assert_select "a[href*=admin]", false
   end

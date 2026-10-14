@@ -16,8 +16,10 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Account · conectar"
     assert_select "h1", false
-    assert_select ".card.card-border.bg-base-200", count: 5
-    assert_select "form[action=?]", staff_account_path, count: 5
+    assert_select ".card.card-border.bg-base-200", count: 3
+    assert_select "form[action=?]", staff_account_path, count: 3
+    assert_select ".join", false
+    assert_select "form[action=?] button[type=submit]", staff_account_path, count: 1
     assert_select "input[name=?][value=?]", "platform_user[first_name]", "Staff"
     assert_select "input[name=?][value=?]", "platform_user[email]", "staff@example.com"
     assert_select "aside a[href=?][aria-current=page]", staff_account_path, text: /Account/

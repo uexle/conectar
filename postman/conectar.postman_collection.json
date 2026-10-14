@@ -979,7 +979,7 @@
               }
             ],
             "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}/{{record_id}}",
-            "description": ""
+            "description": "Arquivo na leitura: `filename`, `content_type`, `byte_size`, `url`. O GET desse `url` usa a mesma credencial (Bearer ou Basic) e expira em 10 minutos. Sem credencial 401; sem permiss\u00e3o 403; fora de `own` 404."
           },
           "response": []
         },
@@ -1049,7 +1049,7 @@
               }
             ],
             "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}",
-            "description": "Atributo `file`: `{ filename, content_type, data }`. `null` = purge. MIME / decoded > 5 MB \u2192 422. Troque `photo` pelo identifier do atributo.",
+            "description": "Atributo `file`: `{ filename, content_type, data }`. `null` = purge. MIME / decoded > 5 MB \u2192 422. Troque `photo` pelo identifier do atributo. A resposta traz `url`; o GET desse `url` exige a mesma credencial e expira em 10 minutos.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"data\": {\n    \"photo\": {\n      \"filename\": \"photo.png\",\n      \"content_type\": \"image/png\",\n      \"data\": \"<base64>\"\n    }\n  }\n}",

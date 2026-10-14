@@ -25,7 +25,7 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 
 - [ ] Aceite da issue coberto por teste ou jornada
 - [ ] `bin/rails test` nos paths tocados (suite se auth/Checker)
-- [ ] `bin/rails test:system` se a fatia tem tela ou jornada
+- [ ] `bin/rails test:system` (o CI corre sempre, não só se a fatia tem tela; o pre-push não corre testes)
 - [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB
 - [ ] Nenhuma secret em log, commit ou PR
 - [ ] Um assunto. Nada de “já que estamos aqui”

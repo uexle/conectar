@@ -69,6 +69,7 @@ pt-BR:
     sort_desc: Decrescente
     new: Novo
     open: Acessar
+    actions: Ações
     show: Ver
     edit: Editar
     destroy: Excluir
@@ -76,6 +77,7 @@ pt-BR:
     create: Criar
     confirm_destroy: Excluir este registro?
     cancel: Cancelar
+    remove: "Remover %{name}"
     empty: Os registros vão aparecer aqui.
     none: Nenhum registro corresponde.
     previous: Anterior
@@ -245,15 +247,14 @@ pt-BR:
   accounts:
     show:
       title: Conta
+      profile: Perfil
       name: Nome
       first_name: Nome
       first_name_placeholder: Digite seu nome
       last_name: Sobrenome
       last_name_placeholder: Digite seu sobrenome
-      update_name: Atualizar nome
       email: E-mail
       email_placeholder: Digite seu endereço de e-mail
-      update_email: Atualizar e-mail
       password: Senha
       new_password: Nova senha
       password_placeholder: Digite a nova senha
@@ -261,7 +262,8 @@ pt-BR:
       password_confirmation_placeholder: Repita a nova senha
       current_password: Senha atual
       current_password_placeholder: Digite a senha atual
-      update_password: Atualizar senha
+      password_hint: Deixe em branco para manter a senha atual.
+      save: Salvar
       locale: Idioma
       locale_en: English
       locale_pt_BR: Português

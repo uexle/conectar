@@ -597,6 +597,7 @@ Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` s�
 ## Segurança no código
 
 - CSRF ligado. Sem desligar `protect_from_forgery`.
+- URL assinado do Active Storage não autoriza o download. Quem autoriza é a leitura do registro (`visible_to` para `read`); o `signed_id` só expira (10 minutos). O hop que entrega os bytes repete a mesma verificação.
 - Cookie de sessão **sem** `Domain=.apex`. `httponly`, `same_site: :lax`, `secure` em produção.
 
 ```ruby

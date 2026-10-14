@@ -2,23 +2,50 @@
 <% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
 <main id="account-settings" class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
-      <h2 class="text-xl font-normal"><%= t(".name") %></h2>
+    <div class="card-body gap-6 text-base">
+      <h2 class="text-xl font-normal"><%= t(".profile") %></h2>
       <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
-          <div class="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="flex flex-col gap-6">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="flex flex-col gap-1.5">
-              <%= form.label :first_name, t(".first_name"), class: "label font-normal" %>
+              <%= form.label :first_name, t(".first_name"), class: "font-normal" %>
               <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t(".first_name_placeholder"), class: "input w-full bg-base-100" %>
             </div>
             <div class="flex flex-col gap-1.5">
-              <%= form.label :last_name, t(".last_name"), class: "label font-normal" %>
+              <%= form.label :last_name, t(".last_name"), class: "font-normal" %>
               <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t(".last_name_placeholder"), class: "input w-full bg-base-100" %>
             </div>
           </div>
-          <%= form.button type: :submit, name: nil, class: "btn shrink-0 font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
+
+          <div class="flex flex-col gap-1.5">
+            <%= form.label :email, t(".email"), class: "font-normal" %>
+            <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t(".email_placeholder"), class: "input w-full bg-base-100" %>
+          </div>
+
+          <div class="flex flex-col gap-3 border-t border-base-content/10 pt-6">
+            <div class="flex flex-col gap-1">
+              <p class="font-medium"><%= t(".password") %></p>
+              <p class="text-base-content/60"><%= t(".password_hint") %></p>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="flex flex-col gap-1.5">
+                <%= form.label :password, t(".new_password"), class: "font-normal" %>
+                <%= form.password_field :password, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-100" %>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <%= form.label :password_confirmation, t(".password_confirmation"), class: "font-normal" %>
+                <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_confirmation_placeholder"), class: "input w-full bg-base-100" %>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <%= form.label :password_challenge, t(".current_password"), class: "font-normal" %>
+              <%= form.password_field :password_challenge, autocomplete: "current-password", maxlength: 72, placeholder: t(".current_password_placeholder"), class: "input w-full bg-base-100" %>
+            </div>
+          </div>
+
+          <%= form.button type: :submit, name: nil, class: "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto sm:self-end", data: { form_loading_target: "button" } do %>
             <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-            <%= t(".update_name") %>
+            <%= t(".save") %>
           <% end %>
         </div>
       <% end %>
@@ -39,64 +66,22 @@
   <% end %>
 
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
-      <h2 class="text-xl font-normal"><%= t(".email") %></h2>
-      <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
-        <div class="join w-full">
-          <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t(".email_placeholder"), class: "input join-item min-w-0 grow bg-base-100", aria: { label: t(".email") } %>
-          <%= form.button type: :submit, name: nil, class: "btn join-item font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
-            <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-            <%= t(".update_email") %>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </section>
-
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
-      <h2 class="text-xl font-normal"><%= t(".password") %></h2>
-      <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
-        <div class="flex flex-col gap-4">
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div class="flex flex-col gap-1.5">
-              <%= form.label :password, t(".new_password"), class: "label font-normal" %>
-              <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-100" %>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <%= form.label :password_confirmation, t(".password_confirmation"), class: "label font-normal" %>
-              <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_confirmation_placeholder"), class: "input w-full bg-base-100" %>
-            </div>
-          </div>
-          <div class="join w-full">
-            <%= form.password_field :password_challenge, required: true, autocomplete: "current-password", maxlength: 72, placeholder: t(".current_password_placeholder"), class: "input join-item min-w-0 grow bg-base-100", aria: { label: t(".current_password") } %>
-            <%= form.button type: :submit, name: nil, class: "btn join-item font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
-              <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-              <%= t(".update_password") %>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
-    </div>
-  </section>
-
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body py-4">
       <%= form_with model: @account_user, url: account_settings_path, data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <%= form.label :locale, t(".locale"), class: "text-xl font-normal" %>
-          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @account_user.locale.presence || I18n.locale.to_s }, class: "select w-52 max-w-full bg-base-100" %>
+          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @account_user.locale.presence || I18n.locale.to_s }, class: "select w-full bg-base-100 sm:w-52" %>
         </div>
       <% end %>
     </div>
   </section>
 
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body py-4">
       <%= form_with model: @account_user, url: account_settings_path do |form| %>
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <%= form.label :appearance, t(".appearance"), class: "text-xl font-normal" %>
-          <%= form.select :appearance, [[ t(".appearance_system"), "system" ], [ t(".appearance_light"), "light" ], [ t(".appearance_dark"), "dark" ]], {}, class: "select w-52 max-w-full bg-base-100", data: { controller: "appearance", action: "change->appearance#apply" } %>
+          <%= form.select :appearance, [[ t(".appearance_system"), "system" ], [ t(".appearance_light"), "light" ], [ t(".appearance_dark"), "dark" ]], {}, class: "select w-full bg-base-100 sm:w-52", data: { controller: "appearance", action: "change->appearance#apply" } %>
         </div>
       <% end %>
     </div>
