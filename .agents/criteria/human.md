@@ -8,11 +8,21 @@
 - Review Approve na PR (se não fores o autor — o GitHub bloqueia self-approve), **ou**
 - Label `merge:ok` na issue ou na PR (o caminho neste repo, um operador)
 
-Sem um destes, `next` não puxa `human`. Tu não precisas de `set-status done`: o bot fecha a issue quando a PR estiver `MERGED`.
+Sem um destes, `next` não puxa merge. Tu não precisas de `set-status done` se o `/belt` estiver a correr: o bot faz `finalize`. Merge com a esteira parada fecha a issue no GitHub (`Closes #n`) e deixa `status:review` até o próximo `/belt` ou o início de `/belt-learn`.
+
+## Devolver à esteira (uma chega)
+
+Enquanto a issue está `human`, podes mandar corrigir de novo. `next` puxa `belt-develop` (`revising`):
+
+- **Request changes** na PR (os comentários dessa review são o briefing), **ou**
+- Label `revise` na issue ou na PR (o par de `merge:ok`), **ou**
+- Comentário na issue ou na PR cuja primeira linha começa por `revise` (o resto do comentário, e as threads da PR, são o briefing)
+
+Um comentário sem esse sinal não devolve sozinho (pergunta ou nota não entram na fila). Bounce ganha a Approve/`merge:ok` na mesma janela. O `claim --stage revising` tira a label `revise`. Um Request changes antigo, anterior a esta passagem por `human`, não conta.
 
 ## O bot faz
 
-- `pr_action finalize` — PR já mergeada → `status:done` (+ `learn:pending` se ainda faltar)
+- `pr_action finalize` — PR já mergeada → `status:done` (+ `learn:pending` se ainda faltar). Remove a worktree `{n}` **e** a branch da demanda (remota e local). Nunca `develop` / `deploy` / `main`.
 - `pr_action merge` — autorizado, base `develop`, mergeable → `gh pr merge --merge --auto`
 - `pr_action conflicts` — autorizado mas `CONFLICTING` → merge de `origin/develop` na branch, push, fica `human` para o CI
 

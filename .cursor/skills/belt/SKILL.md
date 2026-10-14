@@ -22,7 +22,8 @@ Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo:
 1. Id desta sessão: se ainda não houver, gera `belt-` + 8 hex e **reutiliza** em todo o tick desta conversa.
 2. `ruby .agents/scripts/belt.rb next --agent {id}`
 3. `idle` → não inventes produto. Diz o `reason` numa linha. Vai a **Armar o loop**.
-4. `ruby .agents/scripts/belt.rb claim {issue} --agent {id} --stage {status}`
+4. `ruby .agents/scripts/belt.rb claim {issue} --agent {id} --stage {stage}`
+   (`stage:` do `next`; em bounce humano é `revising` mesmo se `status:` ainda for `human`.)
    Lost race / already claimed: não encadeies outra issue neste tick. Vai a **Armar o loop** (intervalo curto).
 5. `ruby .agents/scripts/belt.rb show {issue}` — contexto. Não continues a etapa anterior pelo chat.
 6. Abre **só** a skill em `skill:` (não `belt-learn` — isso é manual, `/belt-learn`):
@@ -30,6 +31,7 @@ Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo:
    - `belt-develop` → [../belt-develop/SKILL.md](../belt-develop/SKILL.md)
    - `belt-review` → [../belt-review/SKILL.md](../belt-review/SKILL.md)
    - `belt-human` → [../belt-human/SKILL.md](../belt-human/SKILL.md)
+   - `next` com `reason: human requested changes` → [../belt-develop/SKILL.md](../belt-develop/SKILL.md) (`--stage revising`)
 7. Handoff: `log`, `release --agent {id}`, `set-status`. Não encadeies a etapa seguinte no mesmo tick.
 8. **Armar o loop** (sempre, excepto **Parar**).
 

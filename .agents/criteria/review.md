@@ -18,9 +18,9 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 - **Padrões:** rails.md, testing.md, hosts, Checker, estilo. Skill `daisyui` se houver ERB
 - **Segurança:** authn/authz, tenant, secrets, CSRF da casca HTML, superfície `/api` se tocada
 - **Contrato:** desvio de `behavior.md` sem actualizar o doc na mesma PR
-- **Regressão:** testes vizinhos; se mexeu na casca, uma tela já existente ainda abre
+- **Regressão:** testes vizinhos; se mexeu na casca, uma tela já existente ainda abre. Falha de `test:system` no CI cujo caso não toca o diff (diálogo da listagem, tenant partilhado) não é blocker desta fatia — reproduzir (`testing.md`)
 - **Usabilidade (UI):** controlo óbvio, erro visível, item activo na nav, teclado/label, sem `btn-primary` inventado, Outfit/raios/ícone Phosphor já no repo
-- **Visual:** coerente com `style.md` e com ecrãs irmãos do mesmo host — não “pixel perfect” de biblioteca genérica
+- **Visual:** coerente com `style.md` e com ecrãs irmãos do mesmo host (ficha do grupo vs ficha do usuário; extras em card). Hover/foco no controlo que mudou, não só screenshot — não “pixel perfect” de biblioteca genérica
 - **Postman:** endpoint `/api` visível sem request na coleção
 
 ## Pode / não pode

@@ -513,6 +513,8 @@ created_with :name
 - Ficha (show/edit): campos de `shown_by`. Em edição, só `edited_by` vira input (`edited_by` ⊆ `shown_by`).
 - Criação: só `created_with`, sempre pelo modal da listagem (sem tela `new`).
 - Concern `Formable::Screen`: `show_record` / `edit_record` renderizam `formable/show` e `formable/edit` se o controller não tiver template próprio. Show e edit compartilham `formable/_record` (página ou modal). Troca de modo na página via Turbo Drive; modais via turbo-frame + dialog daisyUI.
+- Extra na ficha (membros, papéis, grupos do usuário): `Formable::RelationList` só leitura no show; edição N:N no picker, no **mesmo** card de gestão (`card card-border bg-base-200`). `main` com extras: `gap-4` (show do grupo), não o `gap-6` da account. Templates tenant/admin iguais são aceitáveis se o controller já mapeia `path`.
+- Interseção de `has_many :groups` com `Group.visible_to` (os dois fazem `joins(:memberships)`): `where(id: visible_to)`, não `merge` — o merge AND-a o mesmo join e esconde o grupo partilhado.
 
 ### Partials e DOM
 
