@@ -23,7 +23,16 @@ Critérios: [`.agents/criteria/human.md`](../../../.agents/criteria/human.md). T
 
 ### `finalize`
 
-PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver guardrail e faltar `learn:pending`, `mark-learn {n}`. `release`, `set-status {n} done`. Se existir `.agents/worktrees/{n}`, mata o Puma/Tailwind **dessa pasta** e `git worktree remove` — não o `bin/dev` da raiz. Para.
+PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver guardrail e faltar `learn:pending`, `mark-learn {n}`. `release`, `set-status {n} done`.
+
+Limpeza **sempre**, no fecho definitivo (da checkout principal, não de dentro da worktree):
+
+1. Mata Puma/Tailwind **só** da pasta `.agents/worktrees/{n}` — não o `bin/dev` da raiz.
+2. Se a worktree existir: `git worktree remove .agents/worktrees/{n}` (sem `--force` se estiver suja: pára e reporta).
+3. Apaga a **branch** da demanda: `git fetch --prune`, `git push origin --delete {branch}` (404 já apagada = ok), `git branch -d {branch}`. Nunca `develop`, `deploy` nem `main`.
+4. Não uses `gh pr merge --delete-branch` a partir de uma worktree: o gh limpa o cwd, não o repo da PR.
+
+Para.
 
 ### `merge`
 

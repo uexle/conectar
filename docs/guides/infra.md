@@ -33,8 +33,9 @@ Fluxo:
 1. Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
 2. PR **para `develop`**. Título em inglês, verbo no início (`Add`, `Fix`, `Update`, `Remove`). Labels e assignee (autor) na criação (`gh pr create --label … --assignee @me`). Corpo no template.
 3. CI verde → merge.
-4. Release: PR `develop` → `deploy`.
-5. Produção: PR `deploy` → `main`.
+4. Fecho da demanda: apagar a **branch** (remota e local) e a **worktree** `.agents/worktrees/{n}` se existir. Nunca `develop`, `deploy` nem `main`. Não `gh pr merge --delete-branch` a partir de uma worktree.
+5. Release: PR `develop` → `deploy`.
+6. Produção: PR `deploy` → `main`.
 
 Dependabot: `chore(deps):`; o título da PR pode ficar no formato do Dependabot. O bot já aplica `dependencies` e, se couber, `ruby` / `github_actions`.
 

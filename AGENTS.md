@@ -39,7 +39,7 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira.
 
-Trabalho de produto na esteira: uma GitHub Issue `belt` (spec e estado **fora** do git), uma etapa por sessão (`/belt` puxa o próximo). Ajuste pontual fora da fila ainda obedece às rules; se for mais do que isso, `/belt-intake`. PR de uma issue: **`Closes #n`** no corpo. Merge para `develop`: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orquestra e põe `status:done`. Com a esteira parada, o merge no GitHub não chega: falta `finalize`. Devolver da revisão humana: Request changes, label `revise`, ou comentário `revise` no GitHub — o chat da implementação não devolve a issue. Aprendizado em lote: `/belt-learn` (label `learn:pending`), não no loop.
+Trabalho de produto na esteira: uma GitHub Issue `belt` (spec e estado **fora** do git), uma etapa por sessão (`/belt` puxa o próximo). Ajuste pontual fora da fila ainda obedece às rules; se for mais do que isso, `/belt-intake`. PR de uma issue: **`Closes #n`** no corpo. Merge para `develop`: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orquestra e põe `status:done`. No fecho apaga worktree e branch da demanda (nunca `develop` / `deploy` / `main`). Com a esteira parada, o merge no GitHub não chega: falta `finalize`. Devolver da revisão humana: Request changes, label `revise`, ou comentário `revise` no GitHub — o chat da implementação não devolve a issue. Aprendizado em lote: `/belt-learn` (label `learn:pending`), não no loop.
 
 Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas = recurso; variáveis no environment local).
 

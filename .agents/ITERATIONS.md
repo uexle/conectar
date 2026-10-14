@@ -42,5 +42,5 @@ Pedido: merge no GitHub ou no chat com `/belt` parado deixava `status:review`; o
 
 - `board` lista `por finalizar` e `learn:pending` mesmo sem issue aberta
 - `/belt-learn` começa por `finalize` das mergeadas
-- `belt-human` remove `.agents/worktrees/{n}` no `done` (e o Puma dessa pasta)
+- `belt-human` no `done` remove `.agents/worktrees/{n}` (e o Puma dessa pasta) **e** apaga a branch da demanda (remota + local); nunca `develop` / `deploy` / `main`
 - Bounce humano continua só no GitHub (v4); o chat da implementação não devolve a issue

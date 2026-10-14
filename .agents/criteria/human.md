@@ -22,7 +22,7 @@ Um comentário sem esse sinal não devolve sozinho (pergunta ou nota não entram
 
 ## O bot faz
 
-- `pr_action finalize` — PR já mergeada → `status:done` (+ `learn:pending` se ainda faltar). Remove `.agents/worktrees/{n}` se existir.
+- `pr_action finalize` — PR já mergeada → `status:done` (+ `learn:pending` se ainda faltar). Remove a worktree `{n}` **e** a branch da demanda (remota e local). Nunca `develop` / `deploy` / `main`.
 - `pr_action merge` — autorizado, base `develop`, mergeable → `gh pr merge --merge --auto`
 - `pr_action conflicts` — autorizado mas `CONFLICTING` → merge de `origin/develop` na branch, push, fica `human` para o CI
 
