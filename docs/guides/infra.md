@@ -65,7 +65,7 @@ Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.g
 | --- | --- | --- |
 | **Why** | Se a mudança deve existir | 1–2 frases: problema ou decisão. Sem lista de arquivos. |
 | **What** | Se o alcance cabe nesta PR | 2–4 bullets do efeito visível. Um assunto. |
-| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. Se a PR tiver tela: prints da jornada **neste PR** (corpo ou comentário). |
+| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. Inclui `bin/rails test:system` **sempre** (também PR só de docs; o pre-push não corre testes). Se a PR tiver tela: prints da jornada **neste PR** (corpo ou comentário). |
 | **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
 
 PR aberta a partir de uma issue: o corpo inclui **`Closes #n`** (keyword do GitHub: `Closes` / `Fixes` / `Resolves`). Sem isto a issue **não** fecha no merge. Só mencionar `#n` não chega. PRs sem issue de origem omitem a linha.

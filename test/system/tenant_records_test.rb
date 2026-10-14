@@ -31,7 +31,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_field "Photo"
     fill_in "Title", with: "Hello"
     attach_file "Photo", @photo
-    activate "Create"
+    submit_main "Create"
 
     assert_text "Hello"
     assert_text "photo.png"
@@ -40,13 +40,11 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_button "Save"
     assert_field "Title", with: "Hello"
     fill_in "Title", with: "Later"
-    activate "Save"
+    submit_main "Save"
     assert_text "Later"
 
     activate "Delete"
-    within "dialog[open]" do
-      click_on "Delete"
-    end
+    submit_open_dialog "Delete"
     assert_no_text "Later"
   end
 
