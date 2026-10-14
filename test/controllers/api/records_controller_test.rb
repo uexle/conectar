@@ -245,6 +245,56 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "authorizes the file url like the record read" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_assets(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      grant_api!(member, %w[ read ])
+      stranger = Organizations::User.create!(
+        first_name: "No", last_name: "Access", email: "stranger@example.com", password: "password"
+      )
+      grant_api!(stranger, %w[ read ])
+      klass = Organizations::Model::Entry.for(model)
+      record = klass.new(owned_by_id: owner.id)
+      record.photo.attach(io: StringIO.new(mini_png), filename: "photo.png", content_type: "image/png")
+      record.save!
+      {
+        id: record.id,
+        url: rails_blob_url(record.photo, expires_in: Organizations::Model::Entry::FILE_URL_TTL, host: tenant_api_host),
+        member: member.email,
+        stranger: stranger.email
+      }
+    end
+
+    get records_path(project, "assets", ids[:id]), headers: owner_headers, as: :json
+    assert_response :success
+    assert_equal %w[ byte_size content_type filename url ], json_data["photo"].keys.sort
+    assert_equal "photo.png", json_data.dig("photo", "filename")
+    assert_equal "image/png", json_data.dig("photo", "content_type")
+
+    get ids[:url]
+    assert_response :unauthorized
+
+    get ids[:url], headers: bearer_header(issue_token(ids[:stranger]))
+    assert_response :forbidden
+
+    get ids[:url], headers: bearer_header(issue_token(ids[:member]))
+    assert_response :not_found
+
+    get ids[:url], headers: owner_headers
+    assert_response :redirect
+    location = response.location
+    get location
+    assert_response :unauthorized
+
+    get location, headers: owner_headers
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert response.body.start_with?("\x89PNG".b)
+  end
+
   test "returns forbidden without the model permission and not found for drafts" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do
@@ -284,8 +334,8 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     publish_model(model)
   end
 
-  def publish_assets(project)
-    model = project.models.create!(name: "Asset", identifier: "assets")
+  def publish_assets(project, owned: false)
+    model = project.models.create!(name: "Asset", identifier: "assets", owned:)
     model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
     publish_model(model)
   end

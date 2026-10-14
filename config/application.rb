@@ -36,6 +36,9 @@ module ProjetoApi
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
 
+    # Blob URLs expire; the signed id is not authorization. See AttachmentDownloadAuthentication.
+    config.active_storage.urls_expire_in = 10.minutes
+
     # Screen strings in English and Brazilian Portuguese; identifiers stay in English.
     config.i18n.available_locales = [ :en, :"pt-BR" ]
     config.i18n.default_locale = :en

@@ -25,7 +25,6 @@ Pendências dos checkpoints fechados, fora da ordem (PR própria, quando couber)
 
 - Do 4 ([#40](https://github.com/uexle/projeto-api/pull/40)): reset de senha no host do tenant (`/password` no `{slug}`).
 - Do 5 ([#41](https://github.com/uexle/projeto-api/pull/41)): editar e arquivar/excluir projeto (nunca o último).
-- Do 7: download de anexo autenticado e com TTL (hoje o `signed_id` do Active Storage não revalida sessão).
 - Do admin: HTML `/settings` no `admin.*` (parametrizações do plano de controle; padrão Account). Settings de **um tenant** vistas pelo admin: depois. HTML `/settings` do produto (`{slug}`, JWT/Basic) fecha no CP8.
 
 Ordem: núcleo (0–1) → base visual e home (2) → identidade no apex (3) → um SQLite de cliente (4) → um projeto + modelo + registro na UI (5–7) → o mesmo na API (8) → papéis além do owner (9).
