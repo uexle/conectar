@@ -54,6 +54,13 @@ class Organizations::Model < Tenancy::Record
     catalog.where(publication_status: %w[ published publishing ])
   end
 
+  def over_plan_limit?
+    return false if junction?
+    return false unless Platform::Organization.limited_for?(Tenancy::Record.current_tenant)
+
+    self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
+  end
+
   def publication_draft? = publication_status == "draft"
   def publication_publishing? = publication_status == "publishing"
   def publication_published? = publication_status == "published"
@@ -189,12 +196,6 @@ class Organizations::Model < Tenancy::Record
     return unless RESERVED_IDENTIFIERS.include?(identifier)
 
     errors.add(:identifier, :reserved)
-  end
-
-  def over_plan_limit?
-    return false if junction?
-
-    self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
 
   def identifier_stays_after_publish

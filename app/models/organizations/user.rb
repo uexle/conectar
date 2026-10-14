@@ -29,6 +29,12 @@ class Organizations::User < Tenancy::Record
   validates :email, uniqueness: true
   validate :within_plan_limit, on: :create
 
+  def self.plan_limit_reached?
+    return false unless Platform::Organization.limited_for?(Tenancy::Record.current_tenant)
+
+    count >= PLAN_LIMIT
+  end
+
   def self.visible_to(user, action:)
     return none unless user.allow?(:users, action, scope: :own)
 
@@ -100,8 +106,6 @@ class Organizations::User < Tenancy::Record
   end
 
   def within_plan_limit
-    return if self.class.count < PLAN_LIMIT
-
-    errors.add(:base, :plan_limit)
+    errors.add(:base, :plan_limit) if self.class.plan_limit_reached?
   end
 end

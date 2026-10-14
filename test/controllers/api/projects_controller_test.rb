@@ -136,6 +136,21 @@ class Api::ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "does not apply the project plan limit on the standard plan" do
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+    singleton = Organizations::Project.singleton_class
+    singleton.alias_method :count_without_limit, :count
+    singleton.define_method(:count) { Organizations::Project::PLAN_LIMIT }
+    post "/api/projects", params: { data: { name: "Overflow" } }, headers: owner_headers, as: :json
+    assert_response :created
+  ensure
+    singleton = Organizations::Project.singleton_class
+    if singleton.method_defined?(:count_without_limit)
+      singleton.alias_method :count, :count_without_limit
+      singleton.remove_method :count_without_limit
+    end
+  end
+
   test "includes published relations and junctions without unpublished attributes" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") { publish_doctors_patients(project) }

@@ -9,6 +9,7 @@ class TenantUsersController < TenantController
 
   def show
     user = visible_user(:read)
+    @user_groups = visible_group_items(user)
     show_record user,
       edit_path: (edit_tenant_user_path(id: user.id) if permitted_users?(:update)),
       destroy_path: (tenant_user_path(id: user.id) if permitted_users?(:delete) && user.removable?(actor: current_tenant_user)),
@@ -69,7 +70,7 @@ class TenantUsersController < TenantController
       Organizations::User.visible_to(current_tenant_user, action: :read),
       params,
       id: "tenant-users",
-      create_path: (tenant_users_path if permitted_users?(:create) && Organizations::User.created_with? && Organizations::User.count < Organizations::User::PLAN_LIMIT),
+      create_path: (tenant_users_path if permitted_users?(:create) && Organizations::User.created_with? && !Organizations::User.plan_limit_reached?),
       show_path: (->(user) { tenant_user_path(id: user.id) } if permitted_users?(:read)),
       edit_path: (->(user) { edit_tenant_user_path(id: user.id) } if permitted_users?(:update)),
       destroy_path: (->(user) { tenant_user_path(id: user.id) if user.removable?(actor: current_tenant_user) } if permitted_users?(:delete))
@@ -93,5 +94,13 @@ class TenantUsersController < TenantController
 
   def visible_user(action)
     Organizations::User.visible_to(current_tenant_user, action:).find(params[:id])
+  end
+
+  def visible_group_items(user)
+    return unless current_tenant_user.allow?(:groups, :read, scope: :own)
+
+    user.groups.where(id: Organizations::Group.visible_to(current_tenant_user, action: :read)).order(:name).map { |group|
+      { id: group.id, label: group.name, path: tenant_group_path(id: group.id) }
+    }
   end
 end

@@ -109,6 +109,9 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     get tenant_group_url(id: owners_id, host: tenant_host)
     assert_response :not_found
 
+    get tenant_group_member_choices_url(id: owners_id, host: tenant_host)
+    assert_response :not_found
+
     patch tenant_group_url(id: owners_id, host: tenant_host),
       params: { member_ids: [ "" ], role_ids: [ "" ] }
     assert_response :not_found
@@ -117,13 +120,15 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
   test "own-scoped editor only sees users and roles from visible groups" do
     sign_in_tenant
     limited_email = "picker@example.com"
-    group_id, visible_role_name = Tenancy::Record.with_tenant("acme") do
+    group_id, peer_id, role_id, visible_role_name = Tenancy::Record.with_tenant("acme") do
       role = Organizations::Role.create!(name: "Crew lead")
       role.permissions.create!(project: "*", resource: "groups", action: "manage", scope: "own")
       role.permissions.create!(project: "*", resource: "users", action: "read", scope: "own")
       role.permissions.create!(project: "*", resource: "roles", action: "read", scope: "own")
       group = Organizations::Group.create!(name: "Crew")
       group.group_roles.create!(role:)
+      other = Organizations::Group.create!(name: "Other")
+      other.group_roles.create!(role:)
       peer = Organizations::User.create!(
         first_name: "Peer", last_name: "Mate", email: "peer@example.com", password: "password",
         skip_default_group: true
@@ -134,9 +139,15 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
         skip_default_group: true
       )
       editor.memberships.create!(group:)
+      editor.memberships.create!(group: other)
+      vera = Organizations::User.create!(
+        first_name: "Vera", last_name: "Visible", email: "vera@example.com", password: "password",
+        skip_default_group: true
+      )
+      vera.memberships.create!(group: other)
       Organizations::User.create!(first_name: "Out", last_name: "Sider", email: "out@example.com", password: "password")
       Organizations::Role.create!(name: "Hidden role")
-      [ group.id, role.name ]
+      [ group.id, peer.id, role.id, role.name ]
     end
 
     delete tenant_logout_url(host: tenant_host)
@@ -144,10 +155,79 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_tenant_group_url(id: group_id, host: tenant_host)
     assert_response :success
+    assert_select "input[type=checkbox][name=?]", "member_ids[]", count: 0
+    assert_select "input[type=checkbox][name=?]", "role_ids[]", count: 0
+    assert_select "section.card h2", text: "Members"
+    assert_select "section.card h2", text: "Roles"
     assert_select "span", text: "Peer Mate"
+    assert_select "button[aria-label=?]", "Remove Peer Mate"
+    assert_select "input[type=hidden][name=?][value=?]", "member_ids[]", peer_id.to_s
+    assert_select "span", text: "Vera Visible", count: 0
     assert_select "span", text: "Out Sider", count: 0
     assert_select "span", text: visible_role_name
     assert_select "span", text: "Hidden role", count: 0
+
+    get tenant_group_member_choices_url(id: group_id, host: tenant_host), params: { q: "Vera" }
+    assert_response :success
+    assert_select "button", text: "Vera Visible"
+    assert_select "button", text: "Out Sider", count: 0
+
+    get tenant_group_member_choices_url(id: group_id, host: tenant_host),
+      params: { q: "peer@example.com", exclude_ids: [ peer_id ] }
+    assert_response :success
+    assert_select "button", text: "Peer Mate", count: 0
+
+    get tenant_group_member_choices_url(id: group_id, host: tenant_host), params: { q: peer_id }
+    assert_response :success
+    assert_select "button", text: "Peer Mate"
+
+    get tenant_group_role_choices_url(id: group_id, host: tenant_host), params: { q: "Hidden" }
+    assert_response :success
+    assert_select "button", text: "Hidden role", count: 0
+
+    get tenant_group_role_choices_url(id: group_id, host: tenant_host),
+      params: { q: visible_role_name, exclude_ids: [ role_id ] }
+    assert_response :success
+    assert_select "button", text: visible_role_name, count: 0
+  end
+
+  test "group choice search requires a tenant session" do
+    group_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
+
+    get tenant_group_member_choices_url(id: group_id, host: tenant_host)
+    assert_redirected_to tenant_login_url(host: tenant_host)
+
+    get "http://conectar.localhost/groups/#{group_id}/member_choices"
+    assert_response :not_found
+  end
+
+  test "role choices are missing without roles read" do
+    sign_in_tenant
+    email = "noroles@example.com"
+    group_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Groups only")
+      role.permissions.create!(project: "*", resource: "groups", action: "manage", scope: "own")
+      group = Organizations::Group.create!(name: "Plain")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "No", last_name: "Roles", email:, password: "password", skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      group.id
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email:, password: "password" }
+
+    get edit_tenant_group_url(id: group_id, host: tenant_host)
+    assert_response :success
+    assert_select "section.card h2", text: "Members"
+    assert_select "input[type=search][aria-label=Members]"
+    assert_select "section.card h2", text: "Roles", count: 0
+    assert_select "input[type=search][aria-label=Roles]", count: 0
+
+    get tenant_group_role_choices_url(id: group_id, host: tenant_host)
+    assert_response :not_found
   end
 
   private

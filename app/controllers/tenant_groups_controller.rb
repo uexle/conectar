@@ -17,7 +17,7 @@ class TenantGroupsController < TenantController
 
   def edit
     group = visible_group(:update)
-    assign_link_choices(group)
+    assign_choice_chips(group)
     edit_record group,
       show_path: tenant_group_path(id: group.id),
       update_path: tenant_group_path(id: group.id)
@@ -53,7 +53,7 @@ class TenantGroupsController < TenantController
         update_path: tenant_group_path(id: @group.id),
         status: :unprocessable_entity
     else
-      assign_link_choices(@group)
+      assign_choice_chips(@group)
       edit_record @group,
         show_path: tenant_group_path(id: @group.id),
         update_path: tenant_group_path(id: @group.id),
@@ -68,6 +68,28 @@ class TenantGroupsController < TenantController
     else
       redirect_to tenant_group_path(id: @group.id), alert: @group.errors.full_messages
     end
+  end
+
+  def member_choices
+    visible_group(:update)
+    @choices = Organizations::User.visible_to(current_tenant_user, action: :read).matching_choices(
+      q: params[:q],
+      exclude_ids: params[:exclude_ids],
+      order: [ :first_name, :last_name, :id ]
+    )
+    render_choice_results
+  end
+
+  def role_choices
+    visible_group(:update)
+    return head :not_found unless current_tenant_user.allow?(:roles, :read, scope: :own)
+
+    @choices = Organizations::Role.visible_to(current_tenant_user, action: :read).matching_choices(
+      q: params[:q],
+      exclude_ids: params[:exclude_ids],
+      order: [ :name, :id ]
+    )
+    render_choice_results
   end
 
   def create
@@ -116,20 +138,14 @@ class TenantGroupsController < TenantController
     Organizations::Group.visible_to(current_tenant_user, action:).find(params[:id])
   end
 
-  def assign_link_choices(group)
-    @user_choices = member_choices_for(group)
-    @role_choices = role_choices_for(group)
+  def assign_choice_chips(group)
+    @member_items = group.organizations_users.order(:first_name, :last_name).map { |user|
+      { id: user.id, label: user.name }
+    }
+    @role_items = group.roles.order(:name).map { |role| { id: role.id, label: role.name } }
   end
 
-  def member_choices_for(group)
-    ids = Organizations::User.visible_to(current_tenant_user, action: :read).pluck(:id)
-    ids |= Array(group.organizations_user_ids)
-    Organizations::User.where(id: ids).order(:first_name, :last_name)
-  end
-
-  def role_choices_for(group)
-    ids = Organizations::Role.visible_to(current_tenant_user, action: :read).pluck(:id)
-    ids |= Array(group.role_ids)
-    Organizations::Role.where(id: ids).order(:name)
+  def render_choice_results
+    render partial: "formable/choice_results", layout: false, locals: { choices: @choices }
   end
 end

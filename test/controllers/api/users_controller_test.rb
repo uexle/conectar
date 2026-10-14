@@ -122,6 +122,26 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "does not apply the user plan limit on the standard plan" do
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+    singleton = Organizations::User.singleton_class
+    singleton.alias_method :count_without_limit, :count
+    singleton.define_method(:count) { Organizations::User::PLAN_LIMIT }
+    post "/api/users",
+         params: { data: {
+           first_name: "Over", last_name: "Flow", email: "over-std@example.com",
+           password: "password", password_confirmation: "password"
+         } },
+         headers: owner_headers, as: :json
+    assert_response :created
+  ensure
+    singleton = Organizations::User.singleton_class
+    if singleton.method_defined?(:count_without_limit)
+      singleton.alias_method :count, :count_without_limit
+      singleton.remove_method :count_without_limit
+    end
+  end
+
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))

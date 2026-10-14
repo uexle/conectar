@@ -16,7 +16,7 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
 
     assert organization.persisted?
     assert organization.requested?
-    assert_equal "free", organization.plan
+    assert_equal "test", organization.plan
     assert_equal platform_users(:one), organization.created_by
   end
 
@@ -150,6 +150,54 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     assert retried.requested?
     assert_equal "acmewest", retried.slug
     assert_nil retried.retry_available_at
+  end
+
+  test "retry does not reset a standard plan" do
+    organization = Platform::Organization.register(
+      platform_user: platform_users(:one),
+      name: "Acme",
+      slug: "acme"
+    )
+    organization.update!(plan: "standard", status: "error", retry_available_at: Platform::Organization::RETRY_AFTER.from_now)
+    travel Platform::Organization::RETRY_AFTER + 1.second
+
+    retried = Platform::Organization.register(
+      platform_user: platform_users(:one),
+      name: "Acme West",
+      slug: "acmewest"
+    )
+
+    assert_equal organization, retried
+    assert_equal "standard", retried.plan
+  end
+
+  test "rejects the retired free plan value" do
+    organization = Platform::Organization.new(
+      name: "Acme",
+      slug: "acme",
+      created_by: platform_users(:one),
+      plan: "free",
+      status: "requested"
+    )
+
+    assert_not organization.valid?
+    assert organization.errors.of_kind?(:plan, :inclusion)
+  end
+
+  test "limited_for? is true without a row and false on standard" do
+    assert Platform::Organization.limited_for?(nil)
+    assert Platform::Organization.limited_for?("missing")
+
+    Platform::Organization.create!(
+      name: "Acme",
+      slug: "acme",
+      created_by: platform_users(:one),
+      plan: "standard",
+      status: "success"
+    )
+
+    assert_not Platform::Organization.limited_for?("acme")
+    assert Platform::Organization.limited_for?("other")
   end
 
   test "retry keeps the previous organization when the slug is reserved" do

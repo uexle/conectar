@@ -45,3 +45,6 @@
 # Editor
 /.ruby-lsp/
 /.idea/
+
+# Esteira de agentes (checkouts locais; a fila está no GitHub)
+/.agents/worktrees/
