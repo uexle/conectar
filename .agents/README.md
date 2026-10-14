@@ -28,7 +28,7 @@ ruby .agents/scripts/belt.rb pr-state 42
 | --- | --- |
 | Você | `/belt-intake` ou issue “Demanda (esteira)”. Autorizas o merge (Approve, `merge:ok`, ou merge teu) **ou** devolves (Request changes, label `revise`, comentário `revise`). `/belt-learn` quando quiseres o lote de docs. |
 | Agente | `/belt` — puxa o próximo passo e **continua em loop** até `para`. Mergeia para `develop` quando autorizares. Não puxa learn. |
-| Manual | `/belt-specify` `/belt-develop` `/belt-review` `/belt-human` numa issue; `/belt-learn` no lote `learn:pending`. |
+| Manual | `/belt-specify` `/belt-develop` `/belt-review` `/belt-human` numa issue; `/belt-learn` no lote `learn:pending`. `/belt-review` numa PR **sem** issue `belt`: só os critérios, sem claim. |
 
 Uma invocação = **uma etapa** de **uma** issue. A mesma issue não tem dois claims ao mesmo tempo. Dois agentes: ou a mesma demanda em sequência (specify depois develop), ou duas demandas em paralelo.
 

@@ -10,7 +10,7 @@ A spec está `ready` só se um agente que nunca viu o chat conseguir implementar
 - Aceite em factos observáveis (request, ecrã, teste), não “melhorar X”
 - Fora de escopo explícito (o que fica para outra issue)
 - Uma fatia de PR: um assunto. Se forem dois assuntos, duas issues (a segunda `blocked` na primeira se houver dependência)
-- Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; sem gémeos HTML/turbo; system só jornada. Se tocar HTML: o develop anexa prints da jornada **na PR**
+- Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; sem gémeos HTML/turbo; system só jornada. Se tocar HTML: o develop anexa prints da jornada **na PR** (sem isso não há handoff a review)
 - Se tocar `/api`: contrato (status, envelope, omit vs `[]`) e nota Postman
 - Se tocar HTML: host, papel, jornada, viewports desktop e estreito, e o ecrã irmão (mesma casca: card, `gap`, RelationList vs picker)
 - Riscos: authz, isolamento de tenant, dados, deploy. Se o aceite exigir mudar contrato, a issue diz que a PR actualiza `behavior.md`

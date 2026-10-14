@@ -22,7 +22,7 @@ Mapa do que ler e quando atualizar. Agentes: [../AGENTS.md](../AGENTS.md).
 
 Código + testes = comportamento já shipado. Docs = intenção, contratos, restrições e o que ainda falta. Um fato, um arquivo canônico.
 
-Atualize docs **só** se a PR mudar intenção, contrato estável, restrição ou estado do roadmap — não o “como ficou o código”.
+Atualize docs **só** se a PR mudar intenção, contrato estável, restrição ou estado do roadmap — não o “como ficou o código”. Se a PR já reescreveu um parágrafo ou tabela, não deixar o identificador antigo nesse ficheiro.
 
 | Mudança | Arquivo |
 | --- | --- |

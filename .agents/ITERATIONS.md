@@ -44,3 +44,12 @@ Pedido: merge no GitHub ou no chat com `/belt` parado deixava `status:review`; o
 - `/belt-learn` começa por `finalize` das mergeadas
 - `belt-human` no `done` remove `.agents/worktrees/{n}` (e o Puma dessa pasta) **e** apaga a branch da demanda (remota + local); nunca `develop` / `deploy` / `main`
 - Bounce humano continua só no GitHub (v4); o chat da implementação não devolve a issue
+
+## v6 (review em três frentes; handoff com prints)
+
+Pedido: a validação de UI falhou sem prints na PR, sem jornada independente, e com chrome vazio / botão falso; o reviewer não corrige — outro agente em `revising`. PR da esteira continua a exigir issue + `Closes #n`; critérios de review **à mão** numa PR sem issue não tocam a fila.
+
+- Review: três frentes (código, testes, jornada); prints = código actual da PR
+- Develop: HTML sem prints na PR → não `set-status review`
+- Usabilidade: chrome vazio não passa; gancho desabilitado nativo; “atual” segue o persistido
+- `/belt` não valida PR sem issue `belt`

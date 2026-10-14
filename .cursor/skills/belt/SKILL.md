@@ -5,8 +5,9 @@ description: >-
   then keeps looping on its own until the user says stop. Use when the user
   says esteira, próxima demanda, /belt, work the board, or starts Cloud
   Agents on the belt. Do not wait for the user to type /loop. Do not use
-  for deploy or for product coding already scoped unless they also want
-  the belt.
+  for deploy, for validating an existing PR that has no belt issue
+  (that is belt-review criteria without claiming), or for product
+  coding already scoped unless they also want the belt.
 icon: git-branch
 color: blue
 ---

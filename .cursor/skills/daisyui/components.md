@@ -167,6 +167,7 @@ Use buttons to start actions.
 - You can use `btn` on HTML elements such as `<button>`, `<a>`, and `<input>`.
 - A `btn` element can have an icon before or after the text.
 - If you use a class name to disable the button, set `tabindex="-1" role="button" aria-disabled="true"`.
+- Prefer a native `disabled` attribute on `<button>` or `<input>` when the control is a button. Do not fake it with `span` + `btn`.
 
 
 ### Calendar

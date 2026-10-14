@@ -90,9 +90,9 @@ Nada disto é commit. Não criar ficheiros em `.agents/board/`. Não abrir PR s�
 
 **Specify** — critérios [criteria/specify.md](./criteria/specify.md). `edit-body` com aceite. Sem código de produto. → `ready` ou `blocked`.
 
-**Develop** — [criteria/develop.md](./criteria/develop.md). Branch a partir de `origin/develop`, ou a branch/PR já no meta se for `revising`. PR para `develop`, corpo com **`Closes #n`** (keyword GitHub; só `#n` não fecha). Causa raiz + correlatos da mesma regra. UI: prints da jornada na PR. Self-check (`test:system` também em PR só de docs). Não revisa. → `review`.
+**Develop** — [criteria/develop.md](./criteria/develop.md). Branch a partir de `origin/develop`, ou a branch/PR já no meta se for `revising`. PR para `develop`, corpo com **`Closes #n`** (keyword GitHub; só `#n` não fecha). Causa raiz + correlatos da mesma regra. UI: prints da jornada na PR — sem eles não há handoff a `review`. Self-check (`test:system` também em PR só de docs). Não revisa. → `review`.
 
-**Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Testes + jornada se UI; prints na PR. CI `test:system` vermelho bloqueia o merge (também docs; também se o caso não toca o diff). Não corrige comportamento. → `human` ou `revising`. Preenche `would_auto`.
+**Review** — [criteria/review.md](./criteria/review.md). Recusa se `developed_by` for este agente (salvo `solo`). Três frentes (código, testes, jornada se UI); prints na PR do código actual. CI `test:system` vermelho bloqueia o merge (também docs; também se o caso não toca o diff). Não corrige — blocker → outro agente em `revising`. → `human` ou `revising`. Preenche `would_auto`.
 
 **Human** — [criteria/human.md](./criteria/human.md). Tu autorizas **ou** devolves. `next` puxa merge quando a PR está `MERGED` ou (status `human` + Approve/`merge:ok` sem bounce). Devolver: Request changes, label `revise`, ou comentário que começa por `revise` → `revising` (`belt-develop`); os outros comentários da PR/issue são o briefing. O bot mergeia para `develop` (`--auto` se o CI ainda corre), resolve conflitos com `origin/develop`, e `set-status done`. `Closes #n` no GitHub **não** chega: falta a label `status:done`. Merge com a esteira parada: o próximo `/belt` ou o início de `/belt-learn` ainda faz `finalize`. `board` mostra fechadas por finalizar e `learn:pending` mesmo sem issue aberta. No `done`, **sempre** apaga a worktree `.agents/worktrees/{n}` (e o processo dessa pasta) **e** a branch da demanda (remota + local). Nunca `develop` / `deploy` / `main`. Não o `bin/dev` da raiz.
 
@@ -124,3 +124,4 @@ Id de sessão: no primeiro `/belt` desta conversa, gera um id curto (`belt-` + 8
 - Inventar stack / host / Node / SPA
 - Tratar `.planning/` como fila
 - Documentar aprendizado no `done` de cada issue (isso é `/belt-learn`)
+- Validar uma PR sem issue `belt` puxando `/belt` (não há cartão). Aí: critérios de `belt-review` **sem** claim, log nem status. PR da esteira vem sempre de uma issue aberta.

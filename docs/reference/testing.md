@@ -40,6 +40,7 @@ Bases (`ApplicationController`, `PortalController`, `StaffController`, `TenantCo
 ## Enxuto
 
 - Um outcome por teste; caminho feliz e infeliz da **regra**.
+- Rota só de leitura: o negativo de escrita é o verbo que não existe (em geral `POST`) → 404, não um GET que “não grava”.
 - Sem `assert_select` de chrome (classes daisyUI, contagem de cards, Stimulus, breadcrumbs) salvo se for o contrato da feature.
 - Sem gêmeos HTML/turbo idênticos — um path basta quando o comportamento é o mesmo.
 - Sem flash cosmético. Sem testar o Rails (rota existe, validação “roda”), getter trivial, private, SQL interno.

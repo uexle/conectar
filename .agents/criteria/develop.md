@@ -10,7 +10,7 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 - UI: `docs/reference/style.md` + skill `daisyui`. Botão padrão `bg-base-content`. Sem `btn-primary` se a issue/layout não pedir. Logos só em `public/brand/`. Extra na ficha Formable (membros, papéis, grupos): `Formable::RelationList` / `card card-border bg-base-200`; picker N:N de edição no mesmo card de gestão, não field solto; `main` com extras em `gap-4` (show do grupo). Utilitário Tailwind novo só se o CSS compilado o incluir (o watcher pode não ver overlay)
 - Testes: espelho 1:1 com `app/`; negativos no unit da regra; system só jornada da banca, papel/label não CSS daisyUI. Sem FactoryBot/RSpec
 - Endpoint `/api` novo: coleção Postman na mesma fatia (`api.mdc`)
-- Docs só se mudar intenção, contrato, restrição ou roadmap (`docs/README.md`)
+- Docs só se mudar intenção, contrato, restrição ou roadmap (`docs/README.md`). Leftover no ficheiro que esta fatia já reescreveu (identificador antigo no mesmo parágrafo/tabela) conta
 - Git: branch a partir de `develop`; Conventional Commits; PR para `develop`; template Why/What/Check/Notes; **`Closes #n` no corpo** (fecha a issue no merge; só `#n` não chega); label + assignee na criação. Não push em `main`. Não merge
 - Causa raiz + cenários correlatos da mesma regra (o mesmo helper/partial noutra acção ou recurso), sem gémeo de teste nem segundo assunto. Guardrail real → `mark-learn {n}` (lote `/belt-learn` depois); não o relato do incidente
 
@@ -29,7 +29,7 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 - [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB
 - [ ] Nenhuma secret em log, commit ou PR
 - [ ] Um assunto. Nada de “já que estamos aqui”
-- [ ] Se a fatia tem tela: teste manual da jornada e **prints no PR** (corpo ou comentário; `gh pr edit --attach` — a API de imagens da issue costuma 400/422). O chat da sessão não conta. Viewport 320: sem `captureBeyondViewport` se a navbar for sticky
+- [ ] Se a fatia tem tela: teste manual da jornada e **prints no PR** (corpo ou comentário; `gh pr edit --attach` — a API de imagens da issue costuma 400/422). O chat da sessão não conta. Viewport 320: sem `captureBeyondViewport` se a navbar for sticky. Sem prints na PR → **não** `set-status review`
 
 Em `revising`: se o meta já tem `branch`/`pr`, continua nessa PR. Briefing = log da review do agente; se o bounce veio da revisão humana, briefing = Request changes, threads e comentários `revise` depois de `human` — não o parecer do agente.
 
