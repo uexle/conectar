@@ -5,6 +5,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   # Icon buttons and join fields expose a name only via aria-label.
   Capybara.enable_aria_label = true
+  # Page form POSTs (multipart records) exceed Capybara's 2s default on CI.
+  Capybara.default_max_wait_time = 5
 
   setup do
     Capybara.always_include_port = true
@@ -24,6 +26,18 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
   end
 
+  # Full-page submit in main (Create/Save). requestSubmit, then wait until the
+  # control leaves — activate + assert_text is not a wait: input values are not
+  # visible text, and a slow POST still shows the form.
+  def submit_main(name)
+    control = find("main").find(:link_or_button, name)
+    page.execute_script(
+      "arguments[0].form ? arguments[0].form.requestSubmit(arguments[0]) : arguments[0].click()",
+      control
+    )
+    assert_no_selector :link_or_button, name
+  end
+
   def open_listing_new
     open_listing_dialog { find(:link_or_button, "New") }
   end
@@ -40,7 +54,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   def submit_open_dialog(name)
     dialog = find("dialog[open]")
-    page.execute_script("arguments[0].click()", dialog.find(:link_or_button, name))
+    control = dialog.find(:link_or_button, name)
+    page.execute_script(
+      "arguments[0].form ? arguments[0].form.requestSubmit(arguments[0]) : arguments[0].click()",
+      control
+    )
     assert_no_selector "dialog[open]"
   end
 

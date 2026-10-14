@@ -26,8 +26,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     within "dialog[open]" do
       assert_no_field "Identifier"
       fill_in "Name", with: "Anotação"
-      click_on "Create"
     end
+    submit_open_dialog "Create"
 
     open_listed_model "Anotação"
     assert_no_field "Identifier"
@@ -41,9 +41,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "dialog[open]"
     within "dialog[open]" do
       fill_in "Name", with: "Title"
-      click_button "Add attribute"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add attribute"
 
     assert_text "Title"
     assert_text "Draft"
@@ -74,9 +73,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
       junction = find_field("Auxiliary model name", disabled: false)
       junction.set("Consulta")
       assert_equal "Consulta", junction.value
-      click_button "Add attribute"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add attribute"
 
     assert_text "Consulta"
     visit tenant_models_url(project)
@@ -86,9 +84,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     within "dialog[open]" do
       fill_in "Name", with: "Starts at"
       select "Date and time", from: "Type"
-      click_button "Add attribute"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add attribute"
 
     visit tenant_models_url(project)
     open_listed_model "Doctor"

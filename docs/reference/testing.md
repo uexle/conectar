@@ -79,11 +79,11 @@ Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; te
 
 ## System tests
 
-Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash. Quem faz `resize_to` móvel restaura 1400×1400 no teardown — senão o teste seguinte vê o kebab da listagem. Toggle cujo `<label>` envolve o input: clicar o rótulo, não `uncheck` (o clique no checkbox dentro do label inverte duas vezes). Depois do Log in, esperar a página (`assert_no_field "Email"`) antes do próximo clique. Submeter o login: clicar **Log in** — `requestSubmit()` no form acerta o logout da navbar (também é `button`). Links da home em `main` também usam `activate`.
+Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. `default_max_wait_time` no system case é 5s (o 2s padrão falha POST multipart no CI). Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash. Quem faz `resize_to` móvel restaura 1400×1400 no teardown — senão o teste seguinte vê o kebab da listagem. Toggle cujo `<label>` envolve o input: clicar o rótulo, não `uncheck` (o clique no checkbox dentro do label inverte duas vezes). Depois do Log in, esperar a página (`assert_no_field "Email"`) antes do próximo clique. Submeter o login: clicar **Log in** — `requestSubmit()` no form acerta o logout da navbar (também é `button`). Links da home em `main` também usam `activate`.
 
-O CI corre `bin/rails test:system` em **toda** PR e em push para `develop` — o hook de push só faz lint. Correr a suite localmente **antes de abrir a PR**, mesmo quando a fatia não tem tela: um flake ou um diálogo da jornada da banca já vermelho em `develop` não é bug da PR nova.
+O CI corre `bin/rails test:system` em **toda** PR e em push para `develop` — o hook de push só faz lint. Correr a suite localmente **antes de abrir a PR**, inclusive PR só de docs/processo: o pre-push verde não substitui. Um flake da jornada da banca já vermelho em `develop` não é bug da PR nova — é da suite, e bloqueia o merge na mesma.
 
-Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`create_path`, models). Editar/Excluir da linha são diálogo + turbo frame. Clique nativo no Chrome do CI bate no overlay da casca — usar `execute_script` click (`sign_in_tenant`, `activate` / helpers em `ApplicationSystemTestCase`). No diálogo: `open_listing_new` / `open_listing_row_action` **voltam a clicar** até `dialog[open]` (Stimulus pode ligar depois do Turbo); preencher **dentro** do diálogo; no Editar esperar o valor actual (`assert_field "Title", with: "Alpha"`) antes de mudar. Sem `click_on "New"` sozinho: ou o link `turbo: false` não navega, ou o botão não abre o modal.
+Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`create_path`, models). Editar/Excluir da linha são diálogo + turbo frame. Clique nativo no Chrome do CI bate no overlay da casca — usar `execute_script` click (`sign_in_tenant`, `activate` / helpers em `ApplicationSystemTestCase`). **Submit de página cheia** (Create/Save do record): `submit_main` — `requestSubmit` e espera o controlo sair. Não `activate "Create"` + `assert_text`: o valor do `<input>` não entra em `page.text`, e um POST com ficheiro no CI ainda mostra o formulário quando o assert dispara. **Submit de diálogo**: `submit_open_dialog` (não `click_on` nativo no overlay). Submit que **não** tira o botão (settings): esperar o efeito (`assert_text "Settings updated."`), não `submit_main`. No diálogo: `open_listing_new` / `open_listing_row_action` **voltam a clicar** até `dialog[open]` (Stimulus pode ligar depois do Turbo); preencher **dentro** do diálogo; no Editar esperar o valor actual (`assert_field "Title", with: "Alpha"`) antes de mudar. Sem `click_on "New"` sozinho: ou o link `turbo: false` não navega, ou o botão não abre o modal.
 
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
 
@@ -94,9 +94,9 @@ class ProjectsTest < ApplicationSystemTestCase
   test "creating a project" do
     sign_in tenant_users(:alice)
     visit root_url(host: "acme.conectar.localhost")
-    click_on "New project"
+    activate "New project"
     fill_in "Identifier", with: "shop"
-    click_on "Create"
+    submit_main "Create"
     assert_text "shop"
   end
 end
@@ -105,7 +105,7 @@ end
 ## Checklist ao mudar código
 
 - Testes da área no arquivo espelho
-- `bin/rails test:system` antes de abrir a PR (o CI corre sempre; o pre-push não)
+- `bin/rails test:system` antes de abrir a PR (sempre, inclusive só de docs; o CI corre; o pre-push não)
 - System test novo só se o fluxo da banca mudou
 - Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
 
