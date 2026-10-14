@@ -29,7 +29,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     click_on "Log in"
 
     within("main") { click_on "Note" }
-    click_on "New"
+    activate "New"
     assert_field "Title"
     assert_field "Photo"
     fill_in "Title", with: "Hello"
@@ -41,6 +41,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     activate "Edit"
     assert_button "Save"
+    assert_field "Title", with: "Hello"
     fill_in "Title", with: "Later"
     activate "Save"
     assert_text "Later"
@@ -69,10 +70,12 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_text "Alpha"
     assert_text "Beta"
 
-    page.execute_script("arguments[0].click()", find("tr", text: "Alpha").find(:link_or_button, "Edit"))
-    assert_button "Save"
-    fill_in "Title", with: "Alpha later"
-    activate "Save"
+    open_listing_row_action "Alpha", "Edit"
+    within "dialog[open]" do
+      assert_field "Title", with: "Alpha"
+      fill_in "Title", with: "Alpha later"
+    end
+    submit_open_dialog "Save"
     assert_text "Alpha later"
     assert_no_text "Content missing"
 

@@ -26,7 +26,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     click_on "Log in"
 
     within("main") { click_on "Models" }
-    click_on "New"
+    open_listing_new
     within "dialog[open]" do
       assert_no_field "Identifier"
       fill_in "Name", with: "Anotação"

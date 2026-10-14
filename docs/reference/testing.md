@@ -81,6 +81,10 @@ Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; te
 
 Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Title", with: "..."`), não seletor CSS. `Capybara.enable_aria_label` está ligado. Depois de submit Turbo, esperar o path antes de outro `visit`. Labels em inglês (locale default do teste). Não cada flash.
 
+O CI corre `bin/rails test:system` em **toda** PR e em push para `develop` — o hook de push só faz lint. Correr a suite localmente **antes de abrir a PR**, mesmo quando a fatia não tem tela: um flake ou um diálogo da jornada da banca já vermelho em `develop` não é bug da PR nova.
+
+Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`create_path`, models). Editar/Excluir da linha são diálogo + turbo frame. Clique nativo no Chrome do CI bate no overlay da casca — usar `execute_script` click (`activate` / helpers em `ApplicationSystemTestCase`). No diálogo: `open_listing_new` / `open_listing_row_action` **voltam a clicar** até `dialog[open]` (Stimulus pode ligar depois do Turbo); preencher **dentro** do diálogo; no Editar esperar o valor actual (`assert_field "Title", with: "Alpha"`) antes de mudar. Sem `click_on "New"` sozinho: ou o link `turbo: false` não navega, ou o botão não abre o modal.
+
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
 
 Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada.
@@ -101,7 +105,8 @@ end
 ## Checklist ao mudar código
 
 - Testes da área no arquivo espelho
-- System só se o fluxo da banca mudou
+- `bin/rails test:system` antes de abrir a PR (o CI corre sempre; o pre-push não)
+- System test novo só se o fluxo da banca mudou
 - Negativos relevantes da lista em [behavior.md](../product/behavior.md) no arquivo do unit que guarda a regra
 
 Negativos de JWT/Basic, envelope e host da API vivem em `test/controllers/api/` e `test/models/access/`. Publicação destrutiva: no unit de schema. Sem arquivo placeholder para o que ainda não existe.
