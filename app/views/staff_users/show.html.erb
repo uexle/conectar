@@ -1,0 +1,15 @@
+<% breadcrumb record_label(@formable.record) %>
+<% content_for :title, "#{record_label(@formable.record)} · conectar" %>
+<main class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
+  <%= render "formable/record", formable: @formable %>
+  <% if @user_groups %>
+    <%= render "formable/relation_list",
+          relation_list: Formable::RelationList.new(
+            title: t("accounts.show.groups"),
+            items: @user_groups,
+            searchable: false,
+            editable: false,
+            empty: t(".groups_empty")
+          ) %>
+  <% end %>
+</main>

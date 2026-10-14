@@ -104,6 +104,114 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "#{member}?"
   end
 
+  test "lists the user's visible groups in name order" do
+    sign_in_tenant
+    user, alpha_id, bravo_id = Tenancy::Record.with_tenant("acme") do
+      alpha = Organizations::Group.create!(name: "Alpha")
+      bravo = Organizations::Group.create!(name: "Bravo")
+      person = Organizations::User.create!(
+        first_name: "Ada", last_name: "Lovelace",
+        email: "ada-groups@example.com", password: "password",
+        skip_default_group: true
+      )
+      person.memberships.create!(group: bravo)
+      person.memberships.create!(group: alpha)
+      [ person, alpha.id, bravo.id ]
+    end
+
+    get tenant_user_url(id: user.id, host: tenant_host)
+
+    assert_response :success
+    assert_equal [ "Alpha", "Bravo" ], css_select("ul[role=list] a").map(&:text)
+    assert_select "a[href=?]", tenant_group_path(id: alpha_id), text: "Alpha"
+    assert_select "a[href=?]", tenant_group_path(id: bravo_id), text: "Bravo"
+    assert_select "input[type=checkbox]", count: 0
+    assert_select "[data-relation-list-target=query]", count: 0
+  end
+
+  test "hides groups the actor cannot read" do
+    actor, person = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Crew reader")
+      role.permissions.create!(project: "*", resource: "users", action: "read", scope: "own")
+      role.permissions.create!(project: "*", resource: "groups", action: "read", scope: "own")
+      crew = Organizations::Group.create!(name: "Crew")
+      crew.group_roles.create!(role:)
+      vault = Organizations::Group.create!(name: "Vault")
+      reader = Organizations::User.create!(
+        first_name: "Rea", last_name: "Der", email: "crew-reader@example.com",
+        password: "password", skip_default_group: true
+      )
+      reader.memberships.create!(group: crew)
+      member = Organizations::User.create!(
+        first_name: "Vera", last_name: "Shared", email: "vera-shared@example.com",
+        password: "password", skip_default_group: true
+      )
+      member.memberships.create!(group: crew)
+      member.memberships.create!(group: vault)
+      [ reader, member ]
+    end
+
+    post tenant_login_url(host: tenant_host), params: { email: actor.email, password: "password" }
+    get tenant_user_url(id: person.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "a", text: "Crew"
+    assert_select "a", text: "Vault", count: 0
+  end
+
+  test "omits the group list without groups read" do
+    actor, person = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "User reader")
+      role.permissions.create!(project: "*", resource: "users", action: "read", scope: "all")
+      readers = Organizations::Group.create!(name: "Readers")
+      readers.group_roles.create!(role:)
+      reader = Organizations::User.create!(
+        first_name: "Rea", last_name: "Der", email: "user-reader@example.com",
+        password: "password", skip_default_group: true
+      )
+      reader.memberships.create!(group: readers)
+      member = Organizations::User.create!(
+        first_name: "Mem", last_name: "Ber", email: "listed-member@example.com", password: "password"
+      )
+      [ reader, member ]
+    end
+
+    post tenant_login_url(host: tenant_host), params: { email: actor.email, password: "password" }
+    get tenant_user_url(id: person.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "h2", text: "Groups", count: 0
+  end
+
+  test "shows an empty group list when the user has no memberships" do
+    sign_in_tenant
+    user = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(
+        first_name: "Lon", last_name: "Er", email: "no-groups@example.com",
+        password: "password", skip_default_group: true
+      )
+    end
+
+    get tenant_user_url(id: user.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "h2", text: "Groups"
+    assert_select "ul[role=list] a", count: 0
+    assert_select "ul[role=list]", text: "This user does not belong to any group yet."
+  end
+
+  test "does not list groups on the edit page" do
+    sign_in_tenant
+    user = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.find_by!(email: platform_users(:one).email)
+    end
+
+    get edit_tenant_user_url(id: user.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "h2", text: "Groups", count: 0
+  end
+
   test "refuses to destroy the last owner or the current user" do
     sign_in_tenant
     owner_id = Tenancy::Record.with_tenant("acme") do

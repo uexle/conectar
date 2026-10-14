@@ -221,6 +221,8 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+    show:
+      groups_empty: This user does not belong to any group yet.
   staff_groups:
     index:
       title: Groups
@@ -372,6 +374,8 @@ en:
     index:
       title: Users
       empty: Users will appear here.
+    show:
+      groups_empty: This user does not belong to any group yet.
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.
