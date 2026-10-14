@@ -33,8 +33,10 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_staff_group_url(group, host: admin_host)
     assert_response :success
-    assert_select "input[type=checkbox][name=?]", "member_ids[]"
-    assert_select "input[type=checkbox][name=?]", "role_ids[]"
+    assert_select "input[type=checkbox][name=?]", "member_ids[]", count: 0
+    assert_select "input[type=checkbox][name=?]", "role_ids[]", count: 0
+    assert_select "input[type=search][aria-label=Members]"
+    assert_select "input[type=search][aria-label=Roles]"
 
     patch staff_group_url(group, host: admin_host),
       params: {
@@ -60,6 +62,50 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get "http://conectar.localhost/groups"
     assert_response :not_found
+
+    get staff_group_member_choices_url(platform_groups(:admins), host: admin_host)
+    assert_redirected_to staff_login_url(host: admin_host)
+  end
+
+  test "searches staff members and roles without listing the excluded id" do
+    sign_in_as platform_users(:staff)
+    group = Platform::Group.create!(name: "Ops")
+    user = platform_users(:one)
+
+    get staff_group_member_choices_url(group, host: admin_host), params: { q: user.email }
+    assert_response :success
+    assert_select "button", text: user.name
+
+    get staff_group_member_choices_url(group, host: admin_host), params: { q: user.id, exclude_ids: [ user.id ] }
+    assert_response :success
+    assert_select "button", text: user.name, count: 0
+
+    get staff_group_role_choices_url(group, host: admin_host), params: { q: "Member" }
+    assert_response :success
+    assert_select "button", text: "Member"
+  end
+
+  test "member choices return at most 20 people" do
+    sign_in_as platform_users(:staff)
+    group = Platform::Group.create!(name: "Ops")
+    digest = BCrypt::Password.create("password", cost: 4)
+    21.times do |index|
+      Platform::User.create!(
+        first_name: format("Aaa%02d", index + 1),
+        last_name: "Pick",
+        email: "aaa#{index}@example.com",
+        password_digest: digest
+      )
+    end
+
+    get staff_group_member_choices_url(group, host: admin_host)
+    assert_response :success
+    assert_select "button", count: Organizations::Model::Entry::CHOICE_LIMIT
+    assert_select "button", text: "Aaa21 Pick", count: 0
+
+    get staff_group_member_choices_url(group, host: admin_host), params: { q: "Aaa21" }
+    assert_response :success
+    assert_select "button", text: "Aaa21 Pick"
   end
 
   private

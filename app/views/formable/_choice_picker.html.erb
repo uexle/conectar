@@ -1,0 +1,32 @@
+<%# locals: title, url, param, items %>
+<div class="flex flex-col gap-1.5"
+     data-controller="record-picker"
+     data-record-picker-url-value="<%= url %>"
+     data-record-picker-multiple-value="true">
+  <span class="label font-normal"><%= title %></span>
+  <label class="input w-full bg-base-100">
+    <%= icon "magnifying-glass", class: "size-3.5 shrink-0 text-base-content/70" %>
+    <input type="search"
+           placeholder="<%= t("tenant_records.choice_prompt") %>"
+           autocomplete="off"
+           aria-label="<%= title %>"
+           class="min-w-0 grow placeholder:text-base-content/50"
+           data-record-picker-target="query"
+           data-action="focus->record-picker#open click->record-picker#open input->record-picker#search">
+  </label>
+  <div hidden data-record-picker-target="results" class="mt-1 max-h-60 overflow-y-auto rounded-box border border-base-content/20 bg-base-100"></div>
+
+  <%= hidden_field_tag param, "" %>
+
+  <template data-record-picker-target="chipTemplate">
+    <%= render "tenant_records/selected_chip", item: { id: "", label: "" }, param: param %>
+  </template>
+
+  <ul class="field-surface max-h-60 w-full divide-y divide-base-content/20 overflow-y-auto rounded-field border border-base-content/20 bg-base-100"
+      data-record-picker-target="selected"
+      role="list">
+    <% items.each do |item| %>
+      <%= render "tenant_records/selected_chip", item: item, param: param %>
+    <% end %>
+  </ul>
+</div>

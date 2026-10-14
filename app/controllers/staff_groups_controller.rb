@@ -17,7 +17,7 @@ class StaffGroupsController < StaffController
 
   def edit
     group = Platform::Group.find(params[:id])
-    assign_link_choices(group)
+    assign_choice_chips(group)
     edit_record group,
       show_path: staff_group_path(group),
       update_path: staff_group_path(group)
@@ -53,7 +53,7 @@ class StaffGroupsController < StaffController
         update_path: staff_group_path(@group),
         status: :unprocessable_entity
     else
-      assign_link_choices(@group)
+      assign_choice_chips(@group)
       edit_record @group,
         show_path: staff_group_path(@group),
         update_path: staff_group_path(@group),
@@ -68,6 +68,33 @@ class StaffGroupsController < StaffController
     else
       redirect_to staff_group_path(@group), alert: @group.errors.full_messages
     end
+  end
+
+  def member_choices
+    Platform::Group.find(params[:id])
+    scope = if current_platform_user.allow?(:platform_users, :read)
+      Platform::User.all
+    else
+      Platform::User.none
+    end
+    @choices = scope.matching_choices(
+      q: params[:q],
+      exclude_ids: params[:exclude_ids],
+      order: [ :first_name, :last_name, :id ]
+    )
+    render_choice_results
+  end
+
+  def role_choices
+    Platform::Group.find(params[:id])
+    return head :not_found unless current_platform_user.allow?(:roles, :read)
+
+    @choices = Platform::Role.all.matching_choices(
+      q: params[:q],
+      exclude_ids: params[:exclude_ids],
+      order: [ :name, :id ]
+    )
+    render_choice_results
   end
 
   def create
@@ -112,24 +139,14 @@ class StaffGroupsController < StaffController
     current_platform_user.allow?(:groups, action)
   end
 
-  def assign_link_choices(group)
-    @user_choices = member_choices_for(group)
-    @role_choices = role_choices_for(group)
+  def assign_choice_chips(group)
+    @member_items = group.platform_users.order(:first_name, :last_name).map { |user|
+      { id: user.id, label: user.name }
+    }
+    @role_items = group.roles.order(:name).map { |role| { id: role.id, label: role.name } }
   end
 
-  def member_choices_for(group)
-    return Platform::User.none unless current_platform_user.allow?(:platform_users, :read)
-
-    ids = Platform::User.pluck(:id)
-    ids |= Array(group.platform_user_ids)
-    Platform::User.where(id: ids).order(:first_name, :last_name)
-  end
-
-  def role_choices_for(group)
-    return Platform::Role.none unless current_platform_user.allow?(:roles, :read)
-
-    ids = Platform::Role.pluck(:id)
-    ids |= Array(group.role_ids)
-    Platform::Role.where(id: ids).order(:name)
+  def render_choice_results
+    render partial: "formable/choice_results", layout: false, locals: { choices: @choices }
   end
 end

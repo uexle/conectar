@@ -23,5 +23,34 @@ module Formable::Queryable
     def listing(q: nil, filter: nil, sort: nil, dir: nil)
       listing_catalog.apply(all, q:, filter:, sort:, dir:)
     end
+
+    def matching_choices(q: nil, exclude_ids: [], order: :id, limit: Organizations::Model::Entry::CHOICE_LIMIT)
+      scope = all
+      excluded = Array(exclude_ids).filter_map { |value| Integer(value, exception: false) }
+      scope = scope.where.not(id: excluded) if excluded.any?
+      scope = match_choice_query(scope, q)
+      scope.order(order).limit(limit)
+    end
+
+    private
+    def match_choice_query(scope, q)
+      q = q.to_s.strip
+      return scope if q.blank?
+
+      table = quoted_table_name
+      clauses = []
+      binds = []
+      if q.match?(/\A\d+\z/)
+        clauses << "#{table}.#{connection.quote_column_name("id")} = ?"
+        binds << q.to_i
+      end
+      Array(listing_catalog&.search).each do |column|
+        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ?"
+        binds << "%#{sanitize_sql_like(q)}%"
+      end
+      return scope.none if clauses.empty?
+
+      scope.where(clauses.join(" OR "), *binds)
+    end
   end
 end

@@ -94,6 +94,10 @@ export default class extends Controller {
     if (this.hasRemoveIdsTarget) {
       this.removeIdsTarget.querySelectorAll("input").forEach((input) => ids.delete(input.value))
     }
+    this.chipTargets.forEach((chip) => {
+      const hidden = chip.querySelector("input[type='hidden']")
+      if (hidden?.value) ids.add(hidden.value)
+    })
     if (this.hasValueTarget && this.valueTarget.value) ids.add(this.valueTarget.value)
     return [ ...ids ].filter(Boolean)
   }
@@ -110,6 +114,8 @@ export default class extends Controller {
 
     const node = this.chipTemplateTarget.content.firstElementChild.cloneNode(true)
     node.dataset.id = id
+    const hidden = node.querySelector("input[type='hidden']")
+    if (hidden) hidden.value = id
     const labelNode = node.querySelector("[data-chip-label]")
     if (labelNode) labelNode.textContent = label
     const button = node.querySelector("button")
