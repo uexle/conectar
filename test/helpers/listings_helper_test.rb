@@ -21,4 +21,34 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes action, "bg-base-200"
     assert_not_includes action, "btn-outline"
   end
+
+  test "listings_path_with uses the index path from a member or create request" do
+    {
+      "update" => "3",
+      "create" => nil,
+      "index" => nil
+    }.each do |action, id|
+      request.path_parameters.replace(
+        { controller: "tenant_records", action:, project_identifier: "abcdefghijkl", model_identifier: "notes" }.tap do |parameters|
+          parameters[:id] = id if id
+        end
+      )
+
+      href = listings_path_with(dir: "desc")
+
+      assert_includes href, "dir=desc", action
+      assert_match %r{/abcdefghijkl/notes\?}, href
+      assert_no_match %r{/notes/3}, href
+    end
+  end
+
+  test "listings_path_with uses the users index from a member request" do
+    request.path_parameters.replace(controller: "tenant_users", action: "update", id: "9")
+
+    href = listings_path_with(sort: "email")
+
+    assert_includes href, "sort=email"
+    assert_match %r{/users\?}, href
+    assert_no_match %r{/users/9}, href
+  end
 end

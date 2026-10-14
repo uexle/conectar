@@ -4,7 +4,7 @@
     <header class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-content/20 bg-neutral px-3 py-2 text-neutral-content">
       <div class="flex min-w-0 items-center gap-2">
         <% if listing.search? %>
-          <%= form_with url: request.path, method: :get, class: "w-56 max-w-full shrink" do %>
+          <%= form_with url: listings_collection_path, method: :get, class: "w-56 max-w-full shrink" do %>
             <% if listing.filter_active? %><%= hidden_field_tag :filter, listing.filter_value %><% end %>
             <% if listing.sort_value != listing.catalog.default_sort %><%= hidden_field_tag :sort, listing.sort_value %><% end %>
             <% if listing.dir_value != listing.catalog.default_dir %><%= hidden_field_tag :dir, listing.dir_value %><% end %>
