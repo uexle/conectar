@@ -66,7 +66,9 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label=?][class*='bg-base-200']", "Filters"
     assert_select "button[aria-label=?][class*='bg-base-200']", "Sort"
     assert_select "ul.dropdown.bg-base-200.text-base-content"
-    assert_select "a[aria-label=?][href=?]", "Open", staff_organization_path(Platform::Organization.find_by!(slug: "acme"))
+    organization = Platform::Organization.find_by!(slug: "acme")
+    assert_select "tr[aria-label=?][tabindex=0][data-listing-row-url-value=?]", "Open", staff_organization_path(organization)
+    assert_select "a[aria-label=?]", "Open", count: 0
 
     assert_select "a[href*='acme.conectar']", false
   end

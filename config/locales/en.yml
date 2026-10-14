@@ -70,6 +70,7 @@ en:
     sort_desc: Descending
     new: New
     open: Open
+    actions: Actions
     show: View
     edit: Edit
     destroy: Delete

@@ -111,8 +111,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
   private
   def open_listed_model(name)
-    href = within("tr", text: name) { find(:link, "Open")[:href] }
-    visit href
+    find("tr[aria-label='Open']", text: name).click
     assert_button "Add attribute"
   end
 end

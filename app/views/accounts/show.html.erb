@@ -2,7 +2,7 @@
 <% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
 <main id="account-settings" class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body gap-4">
       <h2 class="text-xl font-normal"><%= t(".name") %></h2>
       <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
@@ -16,7 +16,7 @@
               <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t(".last_name_placeholder"), class: "input w-full bg-base-100" %>
             </div>
           </div>
-          <%= form.button type: :submit, name: nil, class: "btn shrink-0 font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
+          <%= form.button type: :submit, name: nil, class: "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto", data: { form_loading_target: "button" } do %>
             <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
             <%= t(".update_name") %>
           <% end %>
@@ -39,7 +39,7 @@
   <% end %>
 
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body gap-4">
       <h2 class="text-xl font-normal"><%= t(".email") %></h2>
       <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
         <div class="join w-full">
@@ -54,7 +54,7 @@
   </section>
 
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body gap-4">
       <h2 class="text-xl font-normal"><%= t(".password") %></h2>
       <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
         <div class="flex flex-col gap-4">
@@ -81,22 +81,22 @@
   </section>
 
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body gap-4">
       <%= form_with model: @account_user, url: account_settings_path, data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <%= form.label :locale, t(".locale"), class: "text-xl font-normal" %>
-          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @account_user.locale.presence || I18n.locale.to_s }, class: "select w-52 max-w-full bg-base-100" %>
+          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @account_user.locale.presence || I18n.locale.to_s }, class: "select w-full bg-base-100 sm:w-52" %>
         </div>
       <% end %>
     </div>
   </section>
 
   <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
+    <div class="card-body gap-4">
       <%= form_with model: @account_user, url: account_settings_path do |form| %>
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <%= form.label :appearance, t(".appearance"), class: "text-xl font-normal" %>
-          <%= form.select :appearance, [[ t(".appearance_system"), "system" ], [ t(".appearance_light"), "light" ], [ t(".appearance_dark"), "dark" ]], {}, class: "select w-52 max-w-full bg-base-100", data: { controller: "appearance", action: "change->appearance#apply" } %>
+          <%= form.select :appearance, [[ t(".appearance_system"), "system" ], [ t(".appearance_light"), "light" ], [ t(".appearance_dark"), "dark" ]], {}, class: "select w-full bg-base-100 sm:w-52", data: { controller: "appearance", action: "change->appearance#apply" } %>
         </div>
       <% end %>
     </div>
