@@ -62,8 +62,8 @@
           </div>
           <div class="flex flex-col gap-1.5">
             <span class="label font-normal"><%= t(".url") %></span>
-            <div class="join w-full min-w-0">
-              <div class="input join-item min-w-0 grow items-center bg-base-100">
+            <div class="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-stretch">
+              <div class="input min-w-0 w-full grow items-center bg-base-100">
                 <button type="button"
                         class="btn btn-ghost btn-square btn-sm"
                         data-controller="clipboard"
@@ -74,7 +74,7 @@
                 </button>
                 <span class="min-w-0 grow truncate"><%= origin %></span>
               </div>
-              <%= link_to t(".open"), origin, target: "_blank", rel: "noreferrer noopener", class: "btn join-item shrink-0 font-normal text-base border-base-content bg-base-content text-base-100" %>
+              <%= link_to t(".open"), origin, target: "_blank", rel: "noreferrer noopener", class: "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto" %>
             </div>
           </div>
         </div>
@@ -104,11 +104,11 @@
           </div>
           <div class="flex flex-col gap-1.5">
             <span class="label font-normal"><%= t(".url") %></span>
-            <div class="join w-full min-w-0">
-              <div class="input join-item min-w-0 grow items-center bg-base-100">
+            <div class="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-stretch">
+              <div class="input min-w-0 w-full grow items-center bg-base-100">
                 <span class="min-w-0 grow truncate" data-organization-url-target="preview"></span>
               </div>
-              <%= form.button type: :submit, name: nil, class: "btn join-item shrink-0 font-normal text-base border-base-content bg-base-content text-base-100", data: { form_loading_target: "button" } do %>
+              <%= form.button type: :submit, name: nil, class: "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto", data: { form_loading_target: "button" } do %>
                 <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
                 <%= t(".submit") %>
               <% end %>

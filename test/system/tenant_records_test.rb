@@ -23,13 +23,10 @@ class TenantRecordsTest < ApplicationSystemTestCase
   end
 
   test "creating editing and deleting a published record" do
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
-    within("main") { click_on "Note" }
-    click_on "New"
+    sign_in_tenant
+    activate "Note"
+    assert_selector :link_or_button, "New"
+    activate "New"
     assert_field "Title"
     assert_field "Photo"
     fill_in "Title", with: "Hello"
@@ -41,6 +38,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     activate "Edit"
     assert_button "Save"
+    assert_field "Title", with: "Hello"
     fill_in "Title", with: "Later"
     activate "Save"
     assert_text "Later"
@@ -60,19 +58,17 @@ class TenantRecordsTest < ApplicationSystemTestCase
       notes.create!(title: "Beta")
     end
 
-    visit tenant_login_path
-    fill_in "Email", with: platform_users(:one).email
-    fill_in "Password", with: "password"
-    click_on "Log in"
-
-    within("main") { click_on "Note" }
+    sign_in_tenant
+    activate "Note"
     assert_text "Alpha"
     assert_text "Beta"
 
-    page.execute_script("arguments[0].click()", find("tr", text: "Alpha").find(:link_or_button, "Edit"))
-    assert_button "Save"
-    fill_in "Title", with: "Alpha later"
-    activate "Save"
+    open_listing_row_action "Alpha", "Edit"
+    within "dialog[open]" do
+      assert_field "Title", with: "Alpha"
+      fill_in "Title", with: "Alpha later"
+    end
+    submit_open_dialog "Save"
     assert_text "Alpha later"
     assert_no_text "Content missing"
 
@@ -84,10 +80,6 @@ class TenantRecordsTest < ApplicationSystemTestCase
   end
 
   private
-  def activate(name)
-    page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
-  end
-
   def publish_notes
     Tenancy::Record.with_tenant("acme") do
       project = Organizations::Project.order(:id).first

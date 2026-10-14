@@ -51,15 +51,19 @@ module TenantRecordsHelper
       return tag.div("—", class: "input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none")
     end
 
-    name = link_to attachment.filename.to_s, url_for(attachment), class: "hover:underline"
+    name = link_to attachment.filename.to_s, record_file_url(attachment), class: "hover:underline"
     return name unless attachment.image?
 
     tag.div(class: "flex flex-col gap-1.5") do
       safe_join([
-        image_tag(url_for(attachment), alt: attachment.filename.to_s, class: "max-h-48 w-fit rounded-field"),
+        image_tag(record_file_url(attachment), alt: attachment.filename.to_s, class: "max-h-48 w-fit rounded-field"),
         name
       ])
     end
+  end
+
+  def record_file_url(attachment)
+    rails_blob_path(attachment, expires_in: Organizations::Model::Entry::FILE_URL_TTL)
   end
 
   def record_relation_display(record, rule)

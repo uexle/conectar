@@ -68,7 +68,7 @@ Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 `/{project_identifier}/{model_identifier}` em `{slug}.app.com`
 
 - Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
-- Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
+- Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. O download — o URL da página e o `url` da API — revalida a mesma leitura do registro (cookie de sessão do tenant, ou JWT/Basic que passaria no GET) e expira em 10 minutos. Sem credencial: 401. Sem `read`: 403. Fora de `own`: 404. Portal, admin e o cookie de Platform::User não devolvem os bytes. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
 - Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N: seleção múltipla em X/Y; atributos extra no CRUD do auxiliar.
 - Papéis escondem ações na UI; o servidor ainda autoriza o POST.
 - Hotwire. Decisão de widget (select vs busca) na fatia de UI, não aqui.
@@ -248,7 +248,7 @@ Sem OAuth na API no v1.
 
 - Escrita: chaves = identifiers dos atributos. N:1 e 1:1: id do registro relacionado (visível ao autor da request); a escrita aceita o identifier **ou** `{identifier}_id` (chave da leitura). N:N: `{identifier}_ids`.
 - Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
-- Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite).
+- Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite). O GET desse `url` expira em 10 minutos e exige a mesma credencial do GET do registro; o cookie de sessão do tenant também autoriza (é a leitura da show). Cookie do portal não. Sem credencial 401; sem permissão 403; fora de `own` 404. O corpo é o arquivo, com o `content_type` do blob.
 - Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
 - Item e tokens: `{ "data": { … } }`. Tokens (entrada sem `data`): `{ email, password }` → `{ token, token_type, expires_in }` (200). Access: `{ "data": { jwt_enabled, basic_enabled } }`; omitir chave = manter. Erro: `{ "error": { "status", "code", "messages", "fields?" } }`. `code` estável em inglês (`unauthorized`, `forbidden`, `validation`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `unavailable`, …).
 

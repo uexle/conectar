@@ -17,6 +17,7 @@ export default class extends Controller {
   #boundEscape
   #boundSyncMode
   #boundNavScroll
+  #navObserver
   #suppressDismiss = false
   #ready = false
 
@@ -33,7 +34,11 @@ export default class extends Controller {
     window.addEventListener("keydown", this.#boundEscape)
     this.#desktopQuery.addEventListener("change", this.#boundSyncMode)
     this.#railQuery.addEventListener("change", this.#boundSyncMode)
-    if (this.hasNavTarget) this.navTarget.addEventListener("scroll", this.#boundNavScroll, { passive: true })
+    if (this.hasNavTarget) {
+      this.navTarget.addEventListener("scroll", this.#boundNavScroll, { passive: true })
+      this.#navObserver = new ResizeObserver(() => this.#syncNavOverflow())
+      this.#navObserver.observe(this.navTarget)
+    }
     this.#syncDom()
     this.#ready = true
     this.#rememberRecentVisit()
@@ -48,6 +53,7 @@ export default class extends Controller {
     this.#desktopQuery.removeEventListener("change", this.#boundSyncMode)
     this.#railQuery.removeEventListener("change", this.#boundSyncMode)
     if (this.hasNavTarget) this.navTarget.removeEventListener("scroll", this.#boundNavScroll)
+    this.#navObserver?.disconnect()
     document.body.classList.remove("overflow-hidden")
   }
 
@@ -234,6 +240,8 @@ export default class extends Controller {
   #rememberNavScroll() {
     if (!this.hasNavTarget) return
 
+    this.#syncNavOverflow()
+
     try {
       sessionStorage.setItem(NAV_SCROLL_KEY, String(this.navTarget.scrollTop))
     } catch { /* private mode / quota */ }
@@ -272,6 +280,16 @@ export default class extends Controller {
       }
 
       this.#rememberNavScroll()
+      this.#syncNavOverflow()
     })
+  }
+
+  #syncNavOverflow() {
+    if (!this.hasNavTarget) return
+
+    const list = this.navTarget
+    const overflow = list.scrollHeight - list.clientHeight > 1
+    list.toggleAttribute("data-overflow-start", overflow && list.scrollTop > 1)
+    list.toggleAttribute("data-overflow-end", overflow && list.scrollTop + list.clientHeight < list.scrollHeight - 1)
   }
 }

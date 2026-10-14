@@ -14,7 +14,9 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     get account_url
 
     assert_response :success
-    assert_select "form[action=?]", account_path
+    assert_select "form[action=?]", account_path, count: 3
+    assert_select ".join", false
+    assert_select "form[action=?] button[type=submit]", account_path, count: 1
     assert_select "input[name=?][value=?]", "platform_user[email]", "one@example.com"
     assert_select "a[href*=admin]", false
   end
@@ -114,7 +116,14 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     digest = @platform_user.password_digest
 
     patch account_url, params: {
-      platform_user: { first_name: "Ada", last_name: @platform_user.last_name }
+      platform_user: {
+        first_name: "Ada",
+        last_name: @platform_user.last_name,
+        email: @platform_user.email,
+        password: "",
+        password_confirmation: "",
+        password_challenge: ""
+      }
     }
 
     assert_redirected_to account_url
