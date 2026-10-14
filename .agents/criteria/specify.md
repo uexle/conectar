@@ -12,7 +12,7 @@ A spec está `ready` só se um agente que nunca viu o chat conseguir implementar
 - Uma fatia de PR: um assunto. Se forem dois assuntos, duas issues (a segunda `blocked` na primeira se houver dependência)
 - Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; sem gémeos HTML/turbo; system só jornada. Se tocar HTML: o develop anexa prints da jornada **na PR**
 - Se tocar `/api`: contrato (status, envelope, omit vs `[]`) e nota Postman
-- Se tocar HTML: host, papel, jornada, viewports desktop e estreito
+- Se tocar HTML: host, papel, jornada, viewports desktop e estreito, e o ecrã irmão (mesma casca: card, `gap`, RelationList vs picker)
 - Riscos: authz, isolamento de tenant, dados, deploy. Se o aceite exigir mudar contrato, a issue diz que a PR actualiza `behavior.md`
 
 ## Não fazer

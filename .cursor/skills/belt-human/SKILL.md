@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 # Human (merge e fecho)
 
-Critérios: [`.agents/criteria/human.md`](../../../.agents/criteria/human.md). Tu autorizas; o bot executa. **Uma** acção por tick (`pr_action`). Base **só** `develop`. Nunca `main` nem `deploy`. Sem `--admin`, sem `--force` para `main`/`deploy`.
+Critérios: [`.agents/criteria/human.md`](../../../.agents/criteria/human.md). Tu autorizas; o bot executa. **Uma** acção por tick (`pr_action`). Base **só** `develop`. Nunca `main` nem `deploy`. Sem `--admin`, sem `--force` para `main`/`deploy`. Bounce humano (Request changes / `revise`) **não** é esta skill — o `next` imprime `belt-develop`.
 
 ## Passos
 
@@ -23,7 +23,7 @@ Critérios: [`.agents/criteria/human.md`](../../../.agents/criteria/human.md). T
 
 ### `finalize`
 
-PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver guardrail e faltar `learn:pending`, `mark-learn {n}`. `release`, `set-status {n} done`. Para.
+PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver guardrail e faltar `learn:pending`, `mark-learn {n}`. `release`, `set-status {n} done`. Se existir `.agents/worktrees/{n}`, mata o Puma/Tailwind **dessa pasta** e `git worktree remove` — não o `bin/dev` da raiz. Para.
 
 ### `merge`
 

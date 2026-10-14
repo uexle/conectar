@@ -33,10 +33,11 @@ Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI j�
 
 ## Como (lote)
 
-1. `learn-queue`
-2. Ler issues + comentários + PRs
-3. Uma PR `documentation` para `develop` com o lote — ou nenhuma, se não houver o que promover
-4. `clear-learn` + `log` em cada issue. Não merges
+1. Fechadas ainda `human`/`review`/`developing`/`revising` com PR `MERGED` → `finalize` (`status:done`, `mark-learn` se couber)
+2. `learn-queue`
+3. Ler issues + comentários + PRs
+4. Uma PR `documentation` para `develop` com o lote — ou nenhuma, se não houver o que promover
+5. `clear-learn` + `log` em cada issue. Não merges
 
 ## O que promover
 

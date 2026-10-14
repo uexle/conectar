@@ -29,6 +29,8 @@ NEXT_SKILL = {
 }.freeze
 LEARN_PENDING = "learn:pending"
 MERGE_OK = "merge:ok"
+REVISE = "revise"
+REVISE_COMMENT = /\Arevise\b/i
 PR_ACTION_RANK = { "finalize" => 0, "merge" => 1, "conflicts" => 2 }.freeze
 TYPE_LABEL = {
   "feature" => "enhancement",
@@ -82,7 +84,8 @@ def default_meta
     "human_merge" => "required",
     "would_auto" => "",
     "human_reasons" => [],
-    "developed_by" => ""
+    "developed_by" => "",
+    "human_at" => ""
   }
 end
 
@@ -222,11 +225,13 @@ end
 def print_pick(issue, reason)
   meta = issue["_meta"]
   skill = issue["_skill"] || NEXT_SKILL[meta["status"].to_s]
+  stage = issue["_stage"] || meta["status"]
   pr = issue["_pr"] || {}
   puts "issue: #{issue['number']}"
   puts "url: #{issue['url']}"
   puts "title: #{issue['title']}"
   puts "status: #{meta['status']}"
+  puts "stage: #{stage}"
   puts "priority: #{meta['priority']}"
   puts "skill: #{skill}"
   puts "reason: #{reason}"
@@ -284,8 +289,113 @@ def checks_bucket(rollup)
 end
 
 def merge_ok?(issue, pr)
-  names = label_names(issue) + Array(pr && pr["labels"]).map { |label| label.is_a?(Hash) ? label["name"] : label.to_s }
+  names = label_names(issue) + pr_label_names(pr)
   names.include?(MERGE_OK) || pr && pr["reviewDecision"].to_s == "APPROVED"
+end
+
+def pr_label_names(pr)
+  Array(pr && pr["labels"]).map { |label| label.is_a?(Hash) ? label["name"] : label.to_s }
+end
+
+def repo_slug(issue)
+  issue["url"].to_s[%r{github\.com/([^/]+/[^/]+)/}, 1]
+end
+
+def api_json(*args)
+  out, _err, status = Open3.capture3("gh", "api", *args)
+  return if out.to_s.strip.empty? || !status.success?
+
+  JSON.parse(out)
+rescue JSON::ParserError
+  nil
+end
+
+def after_human?(issue, time)
+  since = parse_time(issue["_meta"]["human_at"])
+  return true if since.nil? || time.nil?
+
+  time >= since
+end
+
+def revise_body?(text)
+  line = text.to_s.each_line.map(&:strip).find { |part| !part.empty? }
+  line&.match?(REVISE_COMMENT)
+end
+
+def changes_requested_after_human?(issue, pr)
+  return false unless pr && pr["reviewDecision"].to_s == "CHANGES_REQUESTED"
+
+  since = parse_time(issue["_meta"]["human_at"])
+  return true if since.nil?
+
+  repo = repo_slug(issue)
+  return true unless repo
+
+  reviews = api_json("repos/#{repo}/pulls/#{pr['number']}/reviews") || []
+  reviews.any? do |review|
+    review["state"].to_s == "CHANGES_REQUESTED" &&
+      after_human?(issue, parse_time(review["submitted_at"]))
+  end
+end
+
+def revise_comment_after_human?(issue)
+  repo = repo_slug(issue)
+  return false unless repo
+
+  numbers = [issue["number"].to_s]
+  pr_n = pr_number_from(issue)
+  numbers << pr_n if pr_n && pr_n != issue["number"].to_s
+
+  numbers.any? do |number|
+    comments = api_json("repos/#{repo}/issues/#{number}/comments") || []
+    comments.any? do |comment|
+      revise_body?(comment["body"]) && after_human?(issue, parse_time(comment["created_at"]))
+    end
+  end
+end
+
+def revise_signal?(issue, pr = nil)
+  pr ||= pr_view(pr_number_from(issue)) if pr_number_from(issue)
+  names = label_names(issue) + pr_label_names(pr)
+  return true if names.include?(REVISE)
+  return true if changes_requested_after_human?(issue, pr)
+  return true if revise_comment_after_human?(issue)
+
+  false
+end
+
+def pick_human_revise(list)
+  candidates = list.select do |issue|
+    issue["_meta"]["status"] == "human" && !claimed?(issue) && revise_signal?(issue)
+  end
+  picked = candidates.min_by { |issue| [priority_rank(issue), created_at(issue)] }
+  return unless picked
+
+  picked.merge("_skill" => "belt-develop", "_stage" => "revising")
+end
+
+def clear_revise_label(issue)
+  if label_names(issue).include?(REVISE)
+    gh("issue", "edit", issue["number"].to_s, "--remove-label", REVISE)
+  end
+  number = pr_number_from(issue)
+  return unless number
+
+  pr = pr_view(number)
+  return unless pr_label_names(pr).include?(REVISE)
+
+  gh("pr", "edit", number.to_s, "--remove-label", REVISE)
+end
+
+def ensure_revise_label
+  _out, _err, status = Open3.capture3(
+    "gh", "label", "create", REVISE,
+    "--description", "Tu pediste alteração; o bot volta a revising",
+    "--color", "D93F0B"
+  )
+  return if status.success? || _err.to_s.include?("already exists")
+
+  abort "gh label create #{REVISE}: #{_err}"
 end
 
 def pr_snapshot(issue)
@@ -315,6 +425,9 @@ def pr_snapshot(issue)
   end
   if pr["isDraft"]
     return snap.merge("reason" => "draft PR")
+  end
+  if revise_signal?(issue, pr)
+    return snap.merge("reason" => "human requested changes")
   end
   unless snap["ok"]
     return snap.merge("reason" => "waiting for merge, #{MERGE_OK}, or Approve")
@@ -387,6 +500,7 @@ end
 
 def cmd_next(args)
   agent = flag(args, "--agent").to_s
+  ensure_revise_label
   list = list_open
   if list.empty?
     sleep 1
@@ -412,6 +526,9 @@ def cmd_next(args)
   if (issue = pick.call("review"))
     return print_pick(issue, "WIP review")
   end
+  if (issue = pick_human_revise(list))
+    return print_pick(issue, "human requested changes")
+  end
   if (issue = pick.call("revising"))
     return print_pick(issue, "WIP revising")
   end
@@ -434,7 +551,7 @@ def cmd_next(args)
   end
 
   puts "idle"
-  puts "reason: no unclaimed work (human waits for merge, merge:ok, or Approve)"
+  puts "reason: no unclaimed work (human waits for merge, merge:ok, Approve, or a revise bounce)"
 end
 
 def cmd_show(number)
@@ -465,10 +582,8 @@ def cmd_board
     grouped[issue["_meta"]["status"].to_s] << issue if grouped.key?(issue["_meta"]["status"].to_s)
   end
   puts "Esteira (GitHub Issues label belt) — não versionado no git"
-  if grouped.except("done").values.all?(&:empty?)
-    puts "idle — nenhuma issue aberta. /belt-intake"
-    return
-  end
+  open_items = grouped.except("done").values.any? { |items| !items.empty? }
+  puts "idle — nenhuma issue aberta. /belt-intake" unless open_items
   STATUSES.each do |status|
     next if status == "done"
 
@@ -487,6 +602,14 @@ def cmd_board
         " @#{claim['by']}"
       end
       puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['title']}#{mark} #{issue['url']}"
+    end
+  end
+  unfinalized = list_closed_unfinalized
+  unless unfinalized.empty?
+    puts
+    puts "## por finalizar"
+    unfinalized.sort_by { |issue| [priority_rank(issue), created_at(issue)] }.each do |issue|
+      puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['_meta']['status']} #{issue['title']} #{issue['url']}"
     end
   end
   pending = list_learn_pending
@@ -571,6 +694,7 @@ def cmd_claim(number, args)
   if claim_hash(again)["nonce"] != nonce
     abort "lost race to #{claim_hash(again)['by']}"
   end
+  clear_revise_label(again) if stage == "revising"
   puts "claimed: ##{number} by #{agent} stage #{stage}"
 end
 
@@ -594,6 +718,7 @@ def cmd_set_status(number, status)
   issue = fetch(number)
   meta = issue["_meta"]
   meta["status"] = status
+  meta["human_at"] = Time.now.iso8601 if status.to_s == "human"
   save_body(number, meta, issue["_markdown"])
   sync_status_labels(number, issue, status)
   if status == "done"

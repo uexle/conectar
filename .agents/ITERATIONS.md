@@ -26,3 +26,21 @@ Pedido: a pessoa só mergeia ou aprova; o bot orquestra o resto.
 - GitHub não deixa o autor aprovar a própria PR → label `merge:ok`
 - `would_auto` continua só classificação. Deploy / `main` fora.
 - PR de issue: corpo com `Closes #n` (review bloqueia se faltar; `belt-human` acrescenta antes do merge)
+
+## v4 (devolver da revisão humana)
+
+Pedido: a partir de `human`, voltar à esteira com comentários.
+
+- Enquanto `human`, Request changes, label `revise`, ou comentário cuja primeira linha é `revise` → `next` puxa `belt-develop` (`revising`)
+- Bounce ganha Approve/`merge:ok` na mesma janela. Comentário sem esse sinal não devolve
+- `human_at` no meta: um Request changes anterior a esta passagem por `human` não retriga. `claim --stage revising` tira a label `revise`
+- Briefing do develop: comentários humanos (PR/issue), não o parecer do agente
+
+## v5 (fecho visível com a esteira parada)
+
+Pedido: merge no GitHub ou no chat com `/belt` parado deixava `status:review`; o `board` idle escondia o lote.
+
+- `board` lista `por finalizar` e `learn:pending` mesmo sem issue aberta
+- `/belt-learn` começa por `finalize` das mergeadas
+- `belt-human` remove `.agents/worktrees/{n}` no `done` (e o Puma dessa pasta)
+- Bounce humano continua só no GitHub (v4); o chat da implementação não devolve a issue
