@@ -20,8 +20,8 @@ Critérios: [`.agents/criteria/develop.md`](../../../.agents/criteria/develop.md
 2. `claim {n} --agent {id} --stage developing` (ou `revising`). Se o `next` veio de `human` (`reason: human requested changes`), `--stage revising`.
 3. Branch: se o meta já tiver `branch`/`pr` (`revising`, inclusive bounce humano), continua nessa branch e nessa PR. Senão, a partir de `origin/develop`: `feat|fix|chore|docs/{n}-…`. Working tree sujo ou outro develop: `git worktree add .agents/worktrees/{n} -b … origin/develop`.
 4. Só o aceite. Em `revising` da review do agente: só o log da review. Bounce humano: Request changes, threads da PR, e comentários que começam por `revise` depois de `human` — não o parecer do agente.
-5. Testes do plano, **incluindo** `bin/rails test:system` (o CI corre sempre; o pre-push não). Self-check em develop.md. Causa raiz + correlatos da mesma regra. UI: jornada real e prints **na PR** (`gh pr edit --attach`; viewport 320 sem `captureBeyondViewport` se a navbar for sticky). Utilitário Tailwind novo: `bin/rails tailwindcss:build` se o watcher não o viu.
+5. Testes do plano, **incluindo** `bin/rails test:system` (o CI corre sempre; o pre-push não). Self-check em develop.md. Causa raiz + correlatos da mesma regra. UI: jornada real e prints **na PR** (`gh pr edit --attach`; viewport 320 sem `captureBeyondViewport` se a navbar for sticky). Sem esses prints se HTML mudou → não passo 7. Utilitário Tailwind novo: `bin/rails tailwindcss:build` se o watcher não o viu.
 6. PR para `develop`. Corpo com **`Closes #{n}`** (keyword GitHub; só `#n` não fecha a issue). `set {n} --pr URL --branch NAME --developed-by {id}`
-7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review`. Se o log ou a issue tiverem um **guardrail** real, `mark-learn {n}`. Para.
+7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review` (HTML mudou e a PR ainda não tem prints → não passes a `review`). Se o log ou a issue tiverem um **guardrail** real, `mark-learn {n}`. Para.
 
 Nenhum ficheiro `.agents/board/` na PR.

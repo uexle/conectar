@@ -4,10 +4,13 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 
 ## Ordem
 
-1. Ler a issue (aceite, fora de escopo, plano de teste) e a PR (`gh pr diff` / `gh pr view`)
-2. Conferir que a PR é um assunto, aponta para `develop`, e o corpo tem **`Closes #n`** (issue de origem). Falta → blocker (`revising`)
-3. Testes automáticos: os da PR + o que o aceite exige e não correu
-4. Se HTML mudou: percorrer o fluxo de verdade (browser do agente ou system test da jornada). Um screenshot **não substitui** a jornada. Os prints da jornada têm de estar **no PR** (corpo ou comentário). Desktop e estreito se a issue pediu UI
+1. Ler a issue (aceite, fora de escopo, plano de teste) e a PR (`gh pr diff` / `gh pr view`). Sem issue `belt`: modo fora da esteira (skill) — os critérios abaixo continuam; não `claim` / `log` / `set-status`
+2. PR da esteira: um assunto, base `develop`, corpo com **`Closes #n`**. Falta → blocker (`revising`). Sem issue: não é da fila; `Closes` não se aplica
+3. Três frentes, independentes (subagentes ok; o **fix** é outro agente em `revising`):
+   - código vs a lista abaixo
+   - testes automáticos do plano + o que o aceite exige e não correu + `test:system` (falha cujo caso não toca o diff: não é blocker — `testing.md`)
+   - se HTML mudou: jornada real no browser
+4. Prints da jornada **na PR** (corpo ou comentário), do código que está na PR. Walk só no chat **não** conta. Desktop e estreito se a issue pediu UI. Falta → blocker (`revising`)
 5. Lista abaixo. Blocker → `revising` com itens no log. Sem blocker → `human` + `would_auto` + `human_reasons`. Guardrail real no parecer → `mark-learn {n}`
 
 ## Olhar para
@@ -19,7 +22,7 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 - **Segurança:** authn/authz, tenant, secrets, CSRF da casca HTML, superfície `/api` se tocada
 - **Contrato:** desvio de `behavior.md` sem actualizar o doc na mesma PR
 - **Regressão:** testes vizinhos; se mexeu na casca, uma tela já existente ainda abre. Falha de `test:system` no CI cujo caso não toca o diff (diálogo da listagem, tenant partilhado) não é blocker desta fatia — reproduzir (`testing.md`)
-- **Usabilidade (UI):** controlo óbvio, erro visível, item activo na nav, teclado/label, sem `btn-primary` inventado, Outfit/raios/ícone Phosphor já no repo
+- **Usabilidade (UI):** controlo óbvio, erro visível, item activo na nav, teclado/label, sem `btn-primary` inventado, Outfit/raios/ícone Phosphor já no repo. Chrome vazio (rodapé/faixa sem conteúdo) não passa. Gancho desabilitado = `<button disabled>` nativo (skill `daisyui`), não `span` + `btn`. O marcador “atual” segue o valor persistido, não um default só de UI
 - **Visual:** coerente com `style.md` e com ecrãs irmãos do mesmo host (ficha do grupo vs ficha do usuário; extras em card). Hover/foco no controlo que mudou, não só screenshot — não “pixel perfect” de biblioteca genérica
 - **Postman:** endpoint `/api` visível sem request na coleção
 
@@ -35,8 +38,10 @@ Não pode: mudar comportamento de produto para “já deixar mergeável”; merg
 ## Review
 - Blockers: (nenhum | lista)
 - Sugestões: (não bloqueiam)
+- Frentes: código / testes / UI (comandos; skip com motivo)
 - Testes corridos: (comandos)
-- UI: (jornada / skip com motivo; prints na PR: sim/não)
+- UI: (jornada / skip com motivo; prints na PR: sim/não — do código actual)
+- Cobertura: o que a lista acima cobriu; o que a skill não cobre (para acrescentar critério)
 - would_auto: yes|no
 - human_reasons: (ids de criteria/human.md)
 ```
