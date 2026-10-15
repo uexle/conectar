@@ -37,8 +37,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_text "Updated at"
     assert_text "Draft"
 
-    click_on "Add attribute"
-    assert_selector "dialog[open]"
+    open_dialog "Add attribute"
     within "dialog[open]" do
       fill_in "Name", with: "Title"
     end
@@ -63,8 +62,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     activate "Models"
     open_listed_model "Doctor"
-    click_on "Add attribute"
-    assert_selector "dialog[open]"
+    open_dialog "Add attribute"
     within "dialog[open]" do
       fill_in "Name", with: "Patients"
       select "Relation", from: "Type"
@@ -79,8 +77,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_text "Consulta"
     visit tenant_models_url(project)
     open_listed_model "Consulta"
-    click_on "Add attribute"
-    assert_selector "dialog[open]"
+    open_dialog "Add attribute"
     within "dialog[open]" do
       fill_in "Name", with: "Starts at"
       select "Date and time", from: "Type"
