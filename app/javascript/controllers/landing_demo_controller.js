@@ -33,6 +33,8 @@ export default class extends Controller {
 
   #userDriving = false
   #idleTimer = null
+  #seeking = false
+  #lastRenderKey = ""
 
   connect() {
     this.#render()
@@ -54,6 +56,21 @@ export default class extends Controller {
 
   get userDriving() {
     return this.#userDriving
+  }
+
+  setSeeking(on) {
+    this.#seeking = on
+    this.element.classList.toggle("is-seeking", on)
+  }
+
+  beginSiteCross() {
+    this.element.classList.add("is-site-crossing")
+    if (this.hasHostTarget) this.hostTarget.classList.add("is-swapping")
+  }
+
+  endSiteCross() {
+    this.element.classList.remove("is-site-crossing")
+    if (this.hasHostTarget) this.hostTarget.classList.remove("is-swapping")
   }
 
   cursorPoint(name) {
@@ -102,8 +119,11 @@ export default class extends Controller {
   #render() {
     const stage = this.stageValue
     const published = this.publishedValue
-    const api = this.modeValue === "api"
+    const api = this.modeValue === "api" || stage === "api"
     const portal = stage === "account" || stage === "environment"
+    const key = `${stage}:${published}:${api}`
+    if (key === this.#lastRenderKey && !this.#seeking) return
+    this.#lastRenderKey = key
 
     this.#setPanel(this.accountPanelTargets, stage === "account")
     this.#setPanel(this.environmentPanelTargets, stage === "environment")
@@ -118,18 +138,25 @@ export default class extends Controller {
       el.hidden = portal
     })
 
-    // Sidebar from sm+ only (keep Tailwind `hidden sm:flex` — do not strip `hidden`)
+    // Sidebar: sm+ for in-app beats; hidden on API (external) and below sm
     this.sidebarTargets.forEach((el) => {
       el.hidden = false
-      el.classList.add("hidden", "sm:flex")
+      el.classList.add("hidden")
+      if (api) {
+        el.classList.remove("sm:flex")
+        el.classList.add("sm:hidden")
+      } else {
+        el.classList.remove("sm:hidden")
+        el.classList.add("sm:flex")
+      }
     })
 
-    this.portalNavTargets.forEach((el) => { el.hidden = !portal })
-    this.tenantNavTargets.forEach((el) => { el.hidden = portal })
+    this.portalNavTargets.forEach((el) => { el.hidden = !portal || api })
+    this.tenantNavTargets.forEach((el) => { el.hidden = portal || api })
 
     this.#setNavActive(this.navHomeTargets, stage === "account")
     this.#setNavActive(this.navOrganizationTargets, stage === "environment")
-    this.#setNavActive(this.navModelsTargets, !portal)
+    this.#setNavActive(this.navModelsTargets, stage === "publish")
 
     this.modelTabTargets.forEach((el) => {
       el.setAttribute("aria-selected", (!api && !portal).toString())
@@ -142,11 +169,11 @@ export default class extends Controller {
       el.classList.toggle("btn-active", api)
     })
 
-    this.draftBadgeTargets.forEach((el) => { el.hidden = published || portal })
-    this.liveBadgeTargets.forEach((el) => { el.hidden = !published || portal })
+    this.draftBadgeTargets.forEach((el) => { el.hidden = published || portal || api })
+    this.liveBadgeTargets.forEach((el) => { el.hidden = !published || portal || api })
 
     this.publishButtonTargets.forEach((el) => {
-      el.disabled = published || portal
+      el.disabled = published || portal || api
       el.classList.toggle("landing-demo-publish-pulse", stage === "publish" && !published)
     })
 

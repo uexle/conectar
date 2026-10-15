@@ -469,6 +469,46 @@ html {
       opacity 240ms ease,
       visibility 240ms;
   }
+
+  .landing-demo-surface {
+    transition:
+      opacity 220ms ease,
+      transform 220ms ease;
+  }
+
+  .landing-demo.is-site-crossing .landing-demo-surface {
+    opacity: 0.4;
+    transform: scale(0.985);
+  }
+
+  .landing-demo-host.is-swapping {
+    animation: landing-host-swap 420ms ease;
+  }
+
+  @keyframes landing-host-swap {
+    0%,
+    100% {
+      opacity: 1;
+      letter-spacing: normal;
+    }
+    35% {
+      opacity: 0.35;
+    }
+    55% {
+      opacity: 1;
+      filter: brightness(1.25);
+    }
+  }
+}
+
+/* Manual step seek: kill fade/flash while DOM swaps */
+.landing-demo.is-seeking .landing-demo-panel,
+.landing-demo.is-seeking .landing-demo-surface {
+  transition: none !important;
+}
+
+.landing-runway.is-seeking .landing-step {
+  transition: none !important;
 }
 
 .landing-demo-publish-pulse {

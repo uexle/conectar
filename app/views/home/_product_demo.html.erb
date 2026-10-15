@@ -33,7 +33,7 @@ JSON
 
   <div class="flex items-center justify-between gap-3 border-b border-base-content/10 bg-neutral px-3 py-2 text-neutral-content sm:px-4">
     <p
-      class="min-w-0 truncate font-mono text-sm text-neutral-content/70"
+      class="landing-demo-host min-w-0 truncate font-mono text-sm text-neutral-content/70"
       data-landing-demo-target="host"
       data-landing-cursor="host"
       data-account-host="conectar.localhost — portal"
@@ -85,12 +85,10 @@ JSON
       <div class="flex h-10 shrink-0 items-center overflow-hidden px-3 pt-2">
         <%= render "layouts/lockup", surface: :dark, html_class: "h-6 w-[6.5rem] max-w-[6.5rem] shrink-0", width: 104, height: 24 %>
       </div>
-      <div class="mx-3 mt-2 h-px shrink-0 bg-neutral-content/15" role="separator"></div>
       <div class="mx-3 mt-2 flex h-8 shrink-0 items-center gap-2 rounded-field bg-neutral-content/10 px-2 text-neutral-content/50">
         <%= icon "magnifying-glass", variant: :duotone, class: "size-4 shrink-0" %>
         <span class="truncate text-sm"><%= t("layouts.chrome.search") %></span>
       </div>
-      <div class="mx-3 mt-2 h-px shrink-0 bg-neutral-content/15" role="separator"></div>
 
       <ul class="menu min-h-0 w-full grow flex-col flex-nowrap gap-0.5 overflow-hidden px-2 py-2 text-neutral-content" data-landing-demo-target="portalNav">
         <li>
@@ -148,7 +146,6 @@ JSON
         </li>
       </ul>
 
-      <div class="mx-3 h-px shrink-0 bg-neutral-content/20" role="separator"></div>
       <div class="flex h-10 shrink-0 items-center gap-2 px-3 pb-2">
         <div class="avatar avatar-placeholder">
           <div class="flex size-7 items-center justify-center rounded-full bg-neutral-content/20 text-xs">A</div>

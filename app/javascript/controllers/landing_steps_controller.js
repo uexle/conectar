@@ -27,6 +27,7 @@ export default class extends Controller {
   #trigger = null
   #timeline = null
   #seeking = false
+  #seekTimer = null
   #onFonts = null
 
   connect() {
@@ -40,6 +41,7 @@ export default class extends Controller {
   }
 
   teardown() {
+    clearTimeout(this.#seekTimer)
     this.#ctx?.revert()
     this.#ctx = null
     this.#trigger = null
@@ -49,12 +51,20 @@ export default class extends Controller {
       this.#onFonts = null
     }
     this.#hideGhost()
+    this.#setSeeking(false)
   }
 
   select({ params: { stage }, currentTarget }) {
     if (!this.stagesValue.includes(stage)) return
+    if (stage === this.activeValue && stage !== "publish") {
+      currentTarget?.focus?.({ preventScroll: true })
+      return
+    }
 
     const published = stage === "api" ? true : stage === "publish" ? false : undefined
+
+    // Seek first with seeking locked so timeline callbacks do not double-render
+    this.#setSeeking(true)
     this.#commitStage(stage, published)
     this.#seekToStage(stage)
     currentTarget?.focus?.({ preventScroll: true })
@@ -115,7 +125,7 @@ export default class extends Controller {
       this.#click(tl, ghost, pulse, "accountClick")
       tl.to({}, { duration: 0.22 }, ">")
     } else {
-      tl.to({}, { duration: 1.2 })
+      tl.to({}, { duration: 1.1 })
     }
 
     // --- environment ---
@@ -129,10 +139,29 @@ export default class extends Controller {
       tl.to({}, { duration: 0.2 }, ">")
       this.#move(tl, ghost, "envSubmit", 0.45, ">")
       this.#click(tl, ghost, pulse, "envClick")
-      tl.to({}, { duration: 0.32 }, ">")
+      tl.to({}, { duration: 0.28 }, ">")
     } else {
-      tl.to({}, { duration: 1.2 })
+      tl.to({}, { duration: 1.1 })
     }
+
+    // --- site cross: portal → tenant host (clear handoff between beats 2 and 3) ---
+    tl.addLabel("siteCross")
+    if (ghostOk && ghost) {
+      this.#move(tl, ghost, "host", 0.45, "siteCross")
+      this.#click(tl, ghost, pulse, "siteCrossClick")
+    }
+    tl.call(() => {
+      if (this.#seeking) return
+      if (this.hasLandingDemoOutlet) this.landingDemoOutlet.beginSiteCross()
+    })
+    tl.to({}, { duration: 0.22 }, ">")
+    tl.call(() => {
+      if (!this.#seeking) this.#commitStage("publish", false)
+    })
+    tl.to({}, { duration: 0.18 }, ">")
+    tl.call(() => {
+      if (this.hasLandingDemoOutlet) this.landingDemoOutlet.endSiteCross()
+    })
 
     // --- publish ---
     tl.addLabel("publishEnter")
@@ -140,29 +169,29 @@ export default class extends Controller {
 
     if (ghostOk && ghost) {
       tl.to({}, { duration: 0.08 }, "publishEnter")
-      this.#move(tl, ghost, "publish", 0.65, ">")
-      tl.to({}, { duration: 0.28 }, ">")
+      this.#move(tl, ghost, "publish", 0.55, ">")
+      tl.to({}, { duration: 0.24 }, ">")
       this.#click(tl, ghost, pulse, "publishClick")
       tl.call(() => { if (!this.#seeking) this.#commitStage("publish", true) })
-      tl.to({}, { duration: 0.42 }, ">")
+      tl.to({}, { duration: 0.36 }, ">")
     } else {
-      tl.to({}, { duration: 0.6 })
+      tl.to({}, { duration: 0.5 })
       tl.call(() => { if (!this.#seeking) this.#commitStage("publish", true) })
-      tl.to({}, { duration: 0.6 })
+      tl.to({}, { duration: 0.5 })
     }
 
-    // --- api ---
+    // --- api (no app sidebar — external surface) ---
     tl.addLabel("apiEnter")
     tl.call(() => { if (!this.#seeking) this.#commitStage("api", true) })
 
     if (ghostOk && ghost) {
       tl.to({}, { duration: 0.08 }, "apiEnter")
-      this.#move(tl, ghost, "apiTab", 0.55, ">")
+      this.#move(tl, ghost, "apiTab", 0.5, ">")
       this.#click(tl, ghost, pulse, "apiClick")
-      tl.to({}, { duration: 0.5 }, ">")
+      tl.to({}, { duration: 0.45 }, ">")
       tl.to(ghost, { autoAlpha: 0, duration: 0.25 }, ">")
     } else {
-      tl.to({}, { duration: 1.2 })
+      tl.to({}, { duration: 1.1 })
     }
   }
 
@@ -215,13 +244,22 @@ export default class extends Controller {
   }
 
   #commitStage(stage, published) {
+    if (this.activeValue === stage) {
+      // Still sync published flip within publish beat
+      this.#syncDemo(stage, published)
+      this.#apply()
+      return
+    }
     this.activeValue = stage
     this.#apply()
     this.#syncDemo(stage, published)
   }
 
   #seekToStage(stage) {
-    if (!this.#trigger || this.#reducedMotion()) return
+    if (!this.#trigger || this.#reducedMotion()) {
+      this.#setSeeking(false)
+      return
+    }
 
     const label = STAGE_LABELS[stage]
     let progress = 0.5
@@ -240,11 +278,19 @@ export default class extends Controller {
       progress = (index + within) / n
     }
 
-    this.#seeking = true
+    this.#setSeeking(true)
     const top = this.#trigger.start + (this.#trigger.end - this.#trigger.start) * progress
-    window.scrollTo(0, top)
+    window.scrollTo({ top, behavior: "auto" })
     ScrollTrigger.update()
-    requestAnimationFrame(() => { this.#seeking = false })
+
+    clearTimeout(this.#seekTimer)
+    this.#seekTimer = setTimeout(() => this.#setSeeking(false), 180)
+  }
+
+  #setSeeking(on) {
+    this.#seeking = on
+    this.element.classList.toggle("is-seeking", on)
+    if (this.hasLandingDemoOutlet) this.landingDemoOutlet.setSeeking(on)
   }
 
   #syncDemo(stage, published) {
@@ -255,8 +301,15 @@ export default class extends Controller {
   #apply() {
     this.stepTargets.forEach((el) => {
       const on = el.dataset.landingStepsStageParam === this.activeValue
+      const item = el.closest(".landing-step-item")
+      if (el.classList.contains("is-active") === on &&
+          (!item || item.classList.contains("is-active") === on)) {
+        if (on) el.setAttribute("aria-current", "step")
+        else el.removeAttribute("aria-current")
+        return
+      }
       el.classList.toggle("is-active", on)
-      el.closest(".landing-step-item")?.classList.toggle("is-active", on)
+      item?.classList.toggle("is-active", on)
       if (on) {
         el.setAttribute("aria-current", "step")
       } else {
