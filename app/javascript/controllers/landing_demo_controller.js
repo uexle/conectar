@@ -1,6 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Product sample state machine — no GSAP. Stages from landing-steps scrub/click.
+const STAGES = [ "account", "environment", "publish", "api" ]
+
+// Product sample state machine — no GSAP. Stages from landing-steps scrub/click,
+// or from chrome back/forward and in-demo nav.
 export default class extends Controller {
   static targets = [
     "accountPanel",
@@ -23,8 +26,11 @@ export default class extends Controller {
     "navOrganization",
     "navModels",
     "ghost",
-    "ghostPulse"
+    "ghostPulse",
+    "backButton",
+    "forwardButton"
   ]
+  static outlets = [ "landing-steps" ]
   static values = {
     published: { type: Boolean, default: false },
     mode: { type: String, default: "model" },
@@ -112,9 +118,49 @@ export default class extends Controller {
     }
   }
 
+  goHome(event) {
+    event?.preventDefault?.()
+    this.#requestStage("account")
+  }
+
+  goOrganization(event) {
+    event?.preventDefault?.()
+    this.#requestStage("environment")
+  }
+
+  goCreateEnvironment(event) {
+    event?.preventDefault?.()
+    this.#requestStage("publish")
+  }
+
+  back(event) {
+    event?.preventDefault?.()
+    const index = STAGES.indexOf(this.stageValue)
+    if (index <= 0) return
+    this.#requestStage(STAGES[index - 1])
+  }
+
+  forward(event) {
+    event?.preventDefault?.()
+    const index = STAGES.indexOf(this.stageValue)
+    if (index < 0 || index >= STAGES.length - 1) return
+    this.#requestStage(STAGES[index + 1])
+  }
+
   publishedValueChanged() { this.#render() }
   modeValueChanged() { this.#render() }
   stageValueChanged() { this.#render() }
+
+  #requestStage(stage) {
+    if (!STAGES.includes(stage) || stage === this.stageValue) return
+
+    if (this.hasLandingStepsOutlet) {
+      this.landingStepsOutlet.goToStage(stage)
+      return
+    }
+
+    this.setStage({ params: { stage } })
+  }
 
   #render() {
     const stage = this.stageValue
@@ -176,6 +222,18 @@ export default class extends Controller {
 
     this.liveTargets.forEach((el) => {
       el.textContent = this.#liveMessage(el, stage, published, api)
+    })
+
+    this.#syncHistoryButtons()
+  }
+
+  #syncHistoryButtons() {
+    const index = STAGES.indexOf(this.stageValue)
+    this.backButtonTargets.forEach((el) => {
+      el.disabled = index <= 0
+    })
+    this.forwardButtonTargets.forEach((el) => {
+      el.disabled = index < 0 || index >= STAGES.length - 1
     })
   }
 

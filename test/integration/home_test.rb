@@ -52,6 +52,8 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#landing-demo .landing-demo-chrome"
     assert_select "#landing-demo .landing-demo-address"
     assert_select "#landing-demo .landing-demo-traffic-close"
+    assert_select "#landing-demo .landing-demo-history button[data-landing-demo-target=?]", "backButton"
+    assert_select "#landing-demo .landing-demo-history button[data-landing-demo-target=?]", "forwardButton"
     assert_select "#landing-demo [role=tablist]", false
     assert_select "#landing-demo button", text: "Model", count: 0
     assert_select "#landing-demo button", text: "API", count: 0

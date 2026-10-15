@@ -58,18 +58,20 @@ export default class extends Controller {
   }
 
   select({ params: { stage }, currentTarget }) {
+    this.goToStage(stage)
+    currentTarget?.focus?.({ preventScroll: true })
+  }
+
+  // Public API for the demo chrome / sidebar (back, forward, nav clicks)
+  goToStage(stage) {
     if (!this.stagesValue.includes(stage)) return
-    if (stage === this.activeValue && stage !== "publish") {
-      currentTarget?.focus?.({ preventScroll: true })
-      return
-    }
+    if (stage === this.activeValue && stage !== "publish") return
 
     const published = stage === "api" ? true : stage === "publish" ? false : undefined
 
     this.#setSeeking(true)
     this.#commitStage(stage, published)
     this.#seekToStage(stage)
-    currentTarget?.focus?.({ preventScroll: true })
   }
 
   #setupMotion() {

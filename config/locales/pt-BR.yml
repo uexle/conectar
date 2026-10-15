@@ -228,6 +228,8 @@ pt-BR:
       footer:
         nav: Rodapé
     product_demo:
+      nav_back: Voltar
+      nav_forward: Avançar
       tabs_label: Vistas da amostra
       tab_model: Modelo
       tab_api: API

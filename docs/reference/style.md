@@ -160,7 +160,7 @@ Excepções só na home pública do portal (`/`). Tokens globais (raio 4 px, Out
 | Título de secção | `text-2xl` / `sm:text-3xl` (24 / 30), peso 400 — app continua em `text-xl` |
 | Ritmo vertical | `--landing-section-y` ≈ 72 px; `lg` ≈ 88 px |
 | How-it-works | Runway ~220 vh; stage pinado (`min(70dvh, 36rem)`); demo e copy do beat no mesmo frame (mobile inclusive); stage grid até `max-w-[90rem]` (bleed controlado — copy/pricing/docs/footer ficam em `max-w-7xl`) |
-| Demo chrome | Top bar tema (`bg-base-200`); traffic lights macOS (`#ff5f57` / `#febc2e` / `#28c840`) + omnibox (`bg-base-100` + hairline) com host centrado (trunca); sidebar Graphite; `min-h` só em `lg` 28 rem; raio 4 px; sem shadow-lg; sem tabs Modelo/API; mobile com inset simétrico sob o pin |
+| Demo chrome | Top bar tema (`bg-base-200`); traffic lights macOS (`#ff5f57` / `#febc2e` / `#28c840`) + omnibox (`bg-base-100` + hairline) + back/forward (`btn-ghost` caret); sidebar Graphite (só hairline à direita); `min-h` só em `lg` 28 rem; raio 4 px; sem shadow-lg; sem tabs Modelo/API; mobile com inset simétrico sob o pin |
 | Passos | Kicker mono (`flow`/`fluxo`) + hairline; idle quieto, corpo oculto; activo: cartão `bg-base-200` + hairline `base-content/16`; `space-y-2`; mobile `<lg`: um por vez com slide horizontal |
 | Hero | Superfície `base-100` contínua com a navbar; ASCII fluido Canvas (silk/noise Ink ~12–16%, sem CRT); H1 centrado em duas linhas action (`Model once.` / `Publish REST.`, line2 peso 700); lede/CTA centrados; ponte hairline com ciclo de status + LED `primary` (sem host/GET, sem Graphite grosso); sem watermark; sem segundo lockup |
 | Docs teaser | Banda `bg-base-200`, denser que pricing |

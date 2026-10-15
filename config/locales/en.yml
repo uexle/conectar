@@ -229,6 +229,8 @@ en:
       footer:
         nav: Footer
     product_demo:
+      nav_back: Back
+      nav_forward: Forward
       tabs_label: Sample views
       tab_model: Model
       tab_api: API

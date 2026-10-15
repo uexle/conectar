@@ -605,6 +605,8 @@ html {
   max-width: 10rem;
   overflow: hidden;
   flex-shrink: 0;
+  /* Same tone as the old inset ring, only on the content edge */
+  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--color-base-content) 15%, transparent);
 }
 
 .landing-demo-sidebar .menu {

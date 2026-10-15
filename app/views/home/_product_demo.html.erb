@@ -15,6 +15,7 @@ JSON
   id="landing-demo"
   class="landing-demo relative overflow-hidden rounded-box border border-base-content/20 bg-base-100"
   data-controller="landing-demo"
+  data-landing-demo-landing-steps-outlet="#how-it-works"
   data-landing-demo-published-value="false"
   data-landing-demo-mode-value="model"
   data-landing-demo-stage-value="account"
@@ -49,8 +50,27 @@ JSON
         data-live-host="<%= host_live %>"
       >conectar.localhost · portal</p>
     </div>
-    <%# Balance traffic lights so the omnibox stays optically centered %>
-    <div class="w-12 shrink-0 sm:w-14" aria-hidden="true"></div>
+    <div class="landing-demo-history flex shrink-0 items-center gap-0.5">
+      <button
+        type="button"
+        class="btn btn-ghost btn-square btn-xs size-7 min-h-7 text-base-content/55"
+        data-landing-demo-target="backButton"
+        data-action="landing-demo#back"
+        aria-label="<%= t(".nav_back") %>"
+        disabled
+      >
+        <%= icon "caret-left", class: "size-4" %>
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-square btn-xs size-7 min-h-7 text-base-content/55"
+        data-landing-demo-target="forwardButton"
+        data-action="landing-demo#forward"
+        aria-label="<%= t(".nav_forward") %>"
+      >
+        <%= icon "caret-right", class: "size-4" %>
+      </button>
+    </div>
     <%# Ghost scrub target for API beat — not a visible tab %>
     <span class="sr-only" data-landing-cursor="apiTab" data-landing-demo-target="apiTab"></span>
   </div>
@@ -65,11 +85,11 @@ JSON
 
   <div class="landing-demo-body relative flex min-h-0 items-stretch overflow-hidden">
     <aside
-      class="landing-demo-sidebar hidden w-40 shrink-0 flex-col bg-neutral text-neutral-content ring-1 ring-inset ring-base-content/15 sm:flex"
+      class="landing-demo-sidebar hidden w-40 shrink-0 flex-col bg-neutral text-neutral-content sm:flex"
       aria-hidden="true"
       data-landing-demo-target="sidebar"
     >
-      <div class="flex h-10 shrink-0 items-center overflow-hidden px-3 pt-2">
+      <div class="flex h-10 shrink-0 items-center overflow-hidden px-3 pt-3">
         <%= render "layouts/lockup", surface: :dark, html_class: "h-6 w-[6.5rem] max-w-[6.5rem] shrink-0", width: 104, height: 24 %>
       </div>
       <div class="mx-3 mt-2 flex h-8 shrink-0 items-center gap-2 rounded-field bg-neutral-content/10 px-2 text-neutral-content/50">
@@ -79,25 +99,29 @@ JSON
 
       <ul class="menu min-h-0 w-full grow flex-col flex-nowrap gap-0.5 overflow-hidden px-2 py-2 text-neutral-content" data-landing-demo-target="portalNav">
         <li>
-          <span
-            class="h-9 min-h-9 content-center items-center gap-2 rounded-field bg-neutral-content/12 py-0 text-neutral-content!"
+          <button
+            type="button"
+            class="h-9 min-h-9 w-full content-center items-center justify-start gap-2 rounded-field bg-neutral-content/12 py-0 text-neutral-content!"
             data-landing-demo-target="navHome"
             data-landing-cursor="navHome"
+            data-action="landing-demo#goHome"
             aria-current="page"
           >
             <%= icon "house", variant: :duotone, class: "size-4 shrink-0" %>
             <span class="truncate text-sm leading-none"><%= t("layouts.dashboard_sidebar.home") %></span>
-          </span>
+          </button>
         </li>
         <li>
-          <span
-            class="h-9 min-h-9 content-center items-center gap-2 rounded-field py-0 text-neutral-content!"
+          <button
+            type="button"
+            class="h-9 min-h-9 w-full content-center items-center justify-start gap-2 rounded-field py-0 text-neutral-content!"
             data-landing-demo-target="navOrganization"
             data-landing-cursor="navOrganization"
+            data-action="landing-demo#goOrganization"
           >
             <%= icon "stack", variant: :duotone, class: "size-4 shrink-0" %>
             <span class="truncate text-sm leading-none"><%= t("layouts.dashboard_sidebar.organization") %></span>
-          </span>
+          </button>
         </li>
         <li>
           <span class="h-9 min-h-9 content-center items-center gap-2 rounded-field py-0 text-neutral-content/70!">
@@ -133,7 +157,7 @@ JSON
         </li>
       </ul>
 
-      <div class="flex h-10 shrink-0 items-center gap-2 px-3 pb-2">
+      <div class="flex h-10 shrink-0 items-center gap-2 px-3 pb-3">
         <div class="avatar avatar-placeholder">
           <div class="flex size-7 items-center justify-center rounded-full bg-neutral-content/20 text-xs">A</div>
         </div>
@@ -197,10 +221,12 @@ JSON
                   <div class="input min-w-0 w-full grow items-center bg-base-100 font-mono text-sm">
                     <span class="min-w-0 grow truncate">https://acme.conectar.localhost</span>
                   </div>
-                  <span
+                  <button
+                    type="button"
                     class="btn w-full shrink-0 border-base-content bg-base-content font-normal text-base-100 sm:w-auto"
                     data-landing-cursor="envSubmit"
-                  ><%= t("organizations.show.submit") %></span>
+                    data-action="landing-demo#goCreateEnvironment"
+                  ><%= t("organizations.show.submit") %></button>
                 </div>
               </div>
             </div>
