@@ -70,6 +70,12 @@ module ChromeHelper
     cookies[:chrome_collapsed] == "1"
   end
 
+  # Tenant sidebar caption: seed group `owners` → Owner/Dono; otherwise Member/Membro.
+  def chrome_account_caption(user)
+    key = user.groups.exists?(identifier: "owners") ? :owner : :member
+    t("layouts.chrome.#{key}")
+  end
+
   def chrome_breadcrumb_current?(path)
     current_page?(path) || (path.length > 1 && request.path.start_with?("#{path}/"))
   end

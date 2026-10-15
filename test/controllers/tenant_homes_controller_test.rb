@@ -70,9 +70,29 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
+    assert_select "aside p", text: "Member"
+    assert_select "aside p", text: "User", count: 0
     assert_select "p", text: "You do not have access to a project yet."
     assert_select "main a", text: "Open Projects", count: 0
     assert_select "main nav", count: 0
+  end
+
+  test "shows Member caption for a user only in a custom group" do
+    Tenancy::Record.with_tenant("acme") do
+      group = Organizations::Group.create!(name: "Custom")
+      user = Organizations::User.create!(
+        first_name: "Cust", last_name: "Om", email: "custom@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+    end
+    post tenant_login_url, params: { email: "custom@example.com", password: "password" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "aside p", text: "Member"
+    assert_select "aside p", text: "User", count: 0
+    assert_select "aside p", text: "Owner", count: 0
   end
 
   test "points a projects reader without a current project to the listing" do
