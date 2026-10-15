@@ -1,6 +1,7 @@
 require "test_helper"
 
 class ListingsHelperTest < ActionView::TestCase
+  include TenantRecordsHelper
   test "listing icons exist as phosphor regular files" do
     %w[ magnifying-glass funnel plus eye pencil-simple trash dots-three-vertical ].each do |name|
       path = Rails.root.join("app/assets/svg/icons/phosphor/regular/#{name}.svg")
@@ -26,6 +27,99 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes row, "color-mix"
     assert_not_includes row, "group"
     assert_includes listings_row_class(clickable: true), "cursor-pointer"
+  end
+
+  test "listings_cell paints a formable enumeration from listed_by types" do
+    listing = Formable::Table.for(Platform::Organization, {})
+    html = listings_cell(listing, Platform::Organization.new(status: "success"), "status")
+
+    assert_includes html, "badge-soft"
+    assert_includes html, "badge-success"
+    assert_includes html, "Ready"
+  end
+
+  test "enum_badge_class covers catalog tones including highlight and graphite" do
+    assert_equal "badge-ghost", enum_badge_class("ghost")
+    assert_equal "badge-soft badge-neutral", enum_badge_class("neutral")
+    assert_equal "badge-soft badge-primary", enum_badge_class("primary")
+  end
+
+  test "listings_cell paints an enumeration with its catalog color" do
+    listing = Struct.new(:model_class).new(Class.new {
+      def self.catalog_rule_for(_column)
+        { kind: "enumeration", enum_colors: { "open" => "success" } }
+      end
+    })
+    html = listings_cell(listing, Struct.new(:status).new("open"), "status")
+
+    assert_includes html, "badge-soft"
+    assert_includes html, "badge-success"
+    assert_includes html, "open"
+  end
+
+  test "listings_cell clamps long text to two lines" do
+    listing = Struct.new(:model_class).new(Class.new {
+      def self.catalog_rule_for(_column) = { kind: "text" }
+    })
+    record = Struct.new(:title).new("a very long title that must wrap then truncate")
+    html = listings_cell(listing, record, "title")
+
+    assert_includes html, "line-clamp-2"
+    assert_includes html, "max-w-48"
+    assert_includes html, "a very long title that must wrap then truncate"
+  end
+
+  test "listing column headers are small bold uppercase" do
+    classes = listings_header_class.split
+
+    assert_includes classes, "text-sm"
+    assert_includes classes, "font-bold"
+    assert_includes classes, "uppercase"
+    assert_not_includes classes, "font-medium"
+    assert_not_includes classes, "text-base"
+  end
+
+  test "listings_cell_class matches header emphasis on id" do
+    listing = Struct.new(:model_class).new(Class.new)
+    classes = listings_cell_class(listing, "id").split
+
+    assert_includes classes, "text-sm"
+    assert_includes classes, "font-bold"
+    assert_includes classes, "uppercase"
+    assert_equal listings_emphasis_class, listings_cell_class(listing, "id")
+  end
+
+  test "listings_cell_class right-aligns integer and decimal" do
+    listing = Struct.new(:model_class).new(Class.new {
+      def self.catalog_rule_for(column)
+        {
+          "amount" => { kind: "integer" },
+          "price" => { kind: "decimal" },
+          "title" => { kind: "text" },
+          "flag" => { kind: "boolean" },
+          "due" => { kind: "date" },
+          "status" => { kind: "enumeration" },
+          "photo" => { kind: "file" }
+        }[column]
+      end
+
+      def self.link_rules
+        [ { identifier: "patients", kind: "relation", cardinality: "n_to_n" } ]
+      end
+    })
+
+    assert_includes listings_cell_class(listing, "amount"), "text-end"
+    assert_includes listings_cell_class(listing, "amount"), "tabular-nums"
+    assert_includes listings_cell_class(listing, "price"), "text-end"
+    assert_includes listings_cell_class(listing, "title"), "max-w-48"
+    assert_includes listings_cell_class(listing, "title"), "whitespace-normal"
+    assert_includes listings_cell_class(listing, "id"), "font-bold"
+    assert_nil listings_cell_class(listing, "flag")
+    assert_nil listings_cell_class(listing, "due")
+    assert_nil listings_cell_class(listing, "status")
+    assert_nil listings_cell_class(listing, "photo")
+    assert_includes listings_cell_class(listing, "patients"), "text-end"
+    assert_includes listings_cell_class(listing, "patients"), "tabular-nums"
   end
 
   test "listings_path_with uses the index path from a member or create request" do

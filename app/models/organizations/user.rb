@@ -12,6 +12,7 @@ class Organizations::User < Tenancy::Record
   created_with :first_name, :last_name, :email, :password, :password_confirmation
 
   listed_by columns: %w[id first_name last_name email],
+            types: { id: :integer, first_name: :text, last_name: :text, email: :text },
             search: %w[first_name last_name email],
             sorts: %w[id email],
             default_sort: "id"

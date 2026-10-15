@@ -113,7 +113,7 @@ class TenantRecordsController < TenantController
 
   def records_listing
     Formable::Table.for(
-      visible_scope(:read),
+      visible_scope(:read).with_attached_files,
       params,
       id: "tenant-records-#{@schema_model.identifier}",
       new_path: (new_tenant_record_path(@project, @schema_model.identifier) if permitted_records?(:create)),

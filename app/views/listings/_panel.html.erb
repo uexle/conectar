@@ -92,13 +92,13 @@
   <% end %>
 
   <div class="min-h-0 flex-1 overflow-auto bg-base-100">
-      <table class="table table-pin-rows text-base [&_td]:py-2 [&_th]:py-2 [&_td]:text-base-content/80">
+      <table class="table table-pin-rows w-max min-w-full whitespace-nowrap text-base [&_td]:py-2 [&_th]:py-2 [&_td]:text-base-content/80">
         <thead>
           <tr class="bg-base-200 text-base-content">
-            <% listing.headers.each do |header| %>
-              <th class="border-b border-base-content/20 bg-base-200 font-medium text-base text-base-content"><%= header %></th>
+            <% listing.catalog.columns.each do |column| %>
+              <th class="<%= class_names(listings_header_class, listings_cell_class(listing, column)) %>" scope="col"><%= listing.column_label(column) %></th>
             <% end %>
-            <% if listing.row_actions? %><th class="sticky right-0 z-10 w-12 border-b border-base-content/20 bg-base-200 font-medium text-base-content sm:w-24"></th><% end %>
+            <% if listing.row_actions? %><th class="<%= class_names(listings_header_class, "sticky right-0 z-10 w-12 sm:w-24") %>" scope="col" aria-label="<%= t("listings.actions") %>"></th><% end %>
         </tr>
       </thead>
       <tbody>
@@ -117,7 +117,7 @@
                 data-controller="listing-row"
               <% end %>>
             <% listing.catalog.columns.each do |column| %>
-              <td><%= listing.cell(record, column) %></td>
+              <td class="<%= listings_cell_class(listing, column) %>"><%= listings_cell(listing, record, column) %></td>
             <% end %>
             <% if listing.row_actions? %>
               <td class="sticky right-0 z-10 bg-inherit">

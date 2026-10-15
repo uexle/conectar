@@ -473,13 +473,20 @@ Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
 
 ### Listagens
 
-Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Formable::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `types:` declara o `kind` de cada coluna (os mesmos do catálogo publicado: texto, inteiro, decimal, boolean, data, enumeração, arquivo, relação). A view formata pelo tipo (`listings_cell` / `record_display`); enumeração usa `enum_badge` e pode trazer `values` + `colors` (tons em `Formable::Catalog::ENUM_COLORS`). A coluna de relação na lista de modelo publicado continua a FK (`*_id`) para ordenar; arquivo e N:N (contagem) entram nas colunas mas não no `sorts`; modelo com dono lista `owned_by`; o funil usa a primeira enumeração (senão o primeiro boolean); `equals` casa `id` e inteiros quando a busca é um número; `false` e `0` não são vazio. `Formable::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
   include Formable::Queryable
 
   listed_by columns: %w[name slug status plan created_by],
+            types: {
+              name: :text,
+              slug: :text,
+              status: { kind: :enumeration, values: STATUSES, colors: { success: "success", error: "error" } },
+              plan: { kind: :enumeration, values: PLANS },
+              created_by: :relation
+            },
             search: %w[name slug],
             filters: { status: STATUSES },
             sorts: %w[name slug status plan],
