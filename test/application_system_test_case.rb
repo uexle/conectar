@@ -26,15 +26,35 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
   end
 
-  # Full-page submit in main (Create/Save). requestSubmit, then wait until the
-  # control leaves — activate + assert_text is not a wait: input values are not
-  # visible text, and a slow POST still shows the form.
-  def submit_main(name)
+  # Sidebar, navbar, toast. exact: true so Close does not match Close sidebar
+  # (the full-screen overlay).
+  def activate_nav(name)
+    page.execute_script("arguments[0].click()", find(:link_or_button, name, exact: true))
+  end
+
+  # Wrapped daisyUI toggle: native click on the checkbox inverts twice; a
+  # coordinate click after resize_to often hits the chrome overlay instead.
+  def toggle_labeled(name)
+    field = find_field(name)
+    wanted = !field.checked?
+    page.execute_script("arguments[0].click()", field.find(:xpath, "./ancestor::label[1]"))
+    assert_field name, checked: wanted
+  end
+
+  # requestSubmit without waiting for the control to leave (settings Save stays).
+  def submit_form(name)
     control = find("main").find(:link_or_button, name)
     page.execute_script(
       "arguments[0].form ? arguments[0].form.requestSubmit(arguments[0]) : arguments[0].click()",
       control
     )
+  end
+
+  # Full-page submit in main (Create/Save). requestSubmit, then wait until the
+  # control leaves — activate + assert_text is not a wait: input values are not
+  # visible text, and a slow POST still shows the form.
+  def submit_main(name)
+    submit_form(name)
     assert_no_selector :link_or_button, name
   end
 
