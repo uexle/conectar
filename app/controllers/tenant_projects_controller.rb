@@ -26,9 +26,11 @@ class TenantProjectsController < TenantController
     @project = visible_project(:update)
     if @project.update(editable_project_params)
       if formable_modal_submission?
+        notice_updated!(now: true)
         @listing = projects_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        notice_updated!
         redirect_to tenant_project_show_path(id: @project.id)
       end
     else
@@ -42,6 +44,7 @@ class TenantProjectsController < TenantController
   def destroy
     @project = visible_project(:delete)
     if @project.remove
+      notice_deleted!
       redirect_to tenant_projects_path
     else
       redirect_to tenant_project_show_path(id: @project.id), alert: @project.errors.full_messages
@@ -53,9 +56,11 @@ class TenantProjectsController < TenantController
     @project = Organizations::Project.create_for(current_tenant_user, **attrs)
     if @project.persisted?
       if formable_modal_submission?
+        notice_created!(now: true)
         @listing = projects_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        notice_created!
         redirect_to tenant_project_show_path(id: @project.id)
       end
     else

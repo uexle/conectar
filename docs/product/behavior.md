@@ -95,6 +95,7 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 
 ### Transversal
 
+- Mutação HTML bem-sucedida (create/update/destroy de listagens Formable, publish de modelo, pedir/cancelar ambiente no portal) mostra toast de sucesso; falha continua em toast/alert ou erros no form/modal. Sem toast de sucesso em login/logout.
 - Query de negócio de um tenant nunca lê o SQLite de outro.
 - Sem contexto de tenant, não há query tenantada.
 - Projetos no mesmo tenant isolam-se por identifier / prefixo de tabela / RBAC.

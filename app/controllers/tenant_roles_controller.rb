@@ -39,9 +39,11 @@ class TenantRolesController < TenantController
 
     if ok
       if formable_modal_submission?
+        notice_updated!(now: true)
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        notice_updated!
         redirect_to tenant_role_path(id: @role.id)
       end
     elsif formable_modal?
@@ -61,6 +63,7 @@ class TenantRolesController < TenantController
   def destroy
     @role = visible_role(:delete)
     if @role.destroy
+      notice_deleted!
       redirect_to tenant_roles_path
     else
       redirect_to tenant_role_path(id: @role.id), alert: @role.errors.full_messages
@@ -71,9 +74,11 @@ class TenantRolesController < TenantController
     @role = Organizations::Role.new(created_role_params)
     if @role.save
       if formable_modal_submission?
+        notice_created!(now: true)
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        notice_created!
         redirect_to tenant_role_path(id: @role.id)
       end
     else

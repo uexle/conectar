@@ -1,6 +1,13 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  flash:
+    created: Created.
+    updated: Updated.
+    deleted: Deleted.
+    published: Publication started.
+    organization_requested: Environment requested.
+    organization_canceled: Request canceled.
   api:
     errors:
       unauthorized: Authentication failed.

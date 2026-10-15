@@ -6,7 +6,9 @@ class TenantModelPublicationsController < TenantController
 
   def create
     if @model.publish_later
+      notice_published!
       redirect_to tenant_model_path(@project, @model)
+
     else
       prepare_editor
       render "tenant_models/show", status: :unprocessable_entity

@@ -1,5 +1,12 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  flash:
+    created: Criado.
+    updated: Atualizado.
+    deleted: Excluído.
+    published: Publicação iniciada.
+    organization_requested: Ambiente solicitado.
+    organization_canceled: Solicitação cancelada.
   api:
     errors:
       unauthorized: Autenticação falhou.

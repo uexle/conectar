@@ -19,9 +19,11 @@ class TenantRecordsController < TenantController
     persist_from_params(create: true)
     if @persisted
       if formable_modal_submission?
+        notice_created!(now: true)
         @listing = records_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        notice_created!
         redirect_to member_path(@record)
       end
     elsif formable_modal_submission?
@@ -50,9 +52,11 @@ class TenantRecordsController < TenantController
     persist_from_params(create: false)
     if @persisted
       if formable_modal_submission?
+        notice_updated!(now: true)
         @listing = records_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        notice_updated!
         redirect_to member_path(@record)
       end
     else
@@ -66,6 +70,7 @@ class TenantRecordsController < TenantController
   def destroy
     record = visible_record(:delete)
     if record.destroy
+      notice_deleted!
       redirect_to collection_path
     else
       redirect_to member_path(record), alert: record.errors.full_messages
