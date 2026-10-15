@@ -9,4 +9,3 @@ class AddLastSeenAtToSessions < ActiveRecord::Migration[8.1]
     remove_column :platform_sessions, :last_seen_at
   end
 end
-
