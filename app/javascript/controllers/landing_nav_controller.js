@@ -49,16 +49,16 @@ export default class extends Controller {
     if (window.location.pathname !== "/" && window.location.pathname !== "") return
 
     event.preventDefault()
-    // Instant jump past the how-it-works pin — smooth scroll drifts while pinned.
-    const pastPin = id === "pricing" || id === "documentation"
-    this.#scrollToId(id, { instant: pastPin })
+    // Instant jump near/through the how-it-works pin — smooth scroll drifts while pinned.
+    const nearPin = [ "how-it-works", "demo", "pricing", "documentation" ].includes(id)
+    this.#scrollToId(id, { instant: nearPin })
   }
 
   #scrollHash({ instant } = { instant: true }) {
     if (window.location.pathname !== "/" && window.location.pathname !== "") return
     const id = decodeURIComponent(window.location.hash.replace(/^#/, ""))
     if (!id || !HOME_IDS.has(id)) return
-    // Wait a frame so ScrollTrigger pin-spacer exists before measuring
+    // Wait frames so ScrollTrigger pin-spacer + hero bridge exist before measuring
     requestAnimationFrame(() => {
       requestAnimationFrame(() => this.#scrollToId(id, { instant }))
     })
@@ -70,25 +70,40 @@ export default class extends Controller {
 
     ScrollTrigger.refresh()
 
-    const header = document.querySelector("header")
-    const offset = (header?.offsetHeight || 56) + 16
-    const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset))
+    const top = this.#targetScrollY(id, el)
 
     window.scrollTo({ top, behavior: instant ? "auto" : "smooth" })
     history.replaceState(null, "", `#${id}`)
 
-    // Smooth scroll through a pin drifts; settle once after the jump/animation.
-    if (instant) {
+    // Re-measure after paint — pin spacer / bridge can shift layout one frame later.
+    const settle = () => {
+      ScrollTrigger.refresh()
+      const settled = this.#targetScrollY(id, el)
+      if (Math.abs(window.scrollY - settled) > 2) {
+        window.scrollTo({ top: settled, behavior: "auto" })
+      }
       ScrollTrigger.update()
-    } else {
-      window.setTimeout(() => {
-        ScrollTrigger.refresh()
-        const settled = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset))
-        if (Math.abs(window.scrollY - settled) > 4) {
-          window.scrollTo({ top: settled, behavior: "auto" })
-        }
-        ScrollTrigger.update()
-      }, 450)
     }
+
+    if (instant) {
+      requestAnimationFrame(() => requestAnimationFrame(settle))
+    } else {
+      window.setTimeout(settle, 450)
+    }
+  }
+
+  // Prefer ScrollTrigger pin start for how-it-works / demo so we don't stop
+  // in the pre-pin gap (hero bridge still on screen, empty runway padding).
+  #targetScrollY(id, el) {
+    if (id === "how-it-works" || id === "demo") {
+      const pin = ScrollTrigger.getAll().find((t) => t.pin && t.trigger?.classList?.contains("landing-stage"))
+      if (pin && Number.isFinite(pin.start)) {
+        return Math.max(0, Math.round(pin.start))
+      }
+    }
+
+    const header = document.querySelector("header.landing-header") || document.querySelector("header")
+    const offset = (header?.offsetHeight || 56) + 12
+    return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset))
   }
 }

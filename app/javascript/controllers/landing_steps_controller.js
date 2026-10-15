@@ -5,16 +5,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 gsap.registerPlugin(ScrollTrigger)
 
 const STAGES = [ "account", "environment", "publish", "api" ]
-const RUNWAY_VH = 1.55
-const PIN_GAP_PX = 16
-const STAGE_LABELS = {
-  account: "accountEnter",
-  environment: "envEnter",
-  publish: "publishEnter",
-  api: "apiEnter"
-}
+const RUNWAY_VH_DESKTOP = 1.55
+const RUNWAY_VH_MOBILE = 1.2
+const PIN_GAP_DESKTOP_PX = 16
+const PIN_GAP_MOBILE_PX = 4
+const SEEK_EPS = 0.02
+const SEEK_MAX_MS = 500
 
-// How-it-works pin+scrub. One GSAP timeline owns ghost paint; Stimulus owns stage a11y.
+// How-it-works pin+scrub. Timeline owns ghost motion; stage/fade are derived from
+// playhead time (not tl.call) so scrub reverse maps to the previous beat cleanly.
 export default class extends Controller {
   static targets = [ "stage", "step" ]
   static outlets = [ "landing-demo" ]
@@ -29,10 +28,11 @@ export default class extends Controller {
   #seeking = false
   #seekTimer = null
   #onFonts = null
+  #crossing = false
 
   connect() {
     this.#apply()
-    this.#syncDemo(this.activeValue)
+    this.#syncDemo(this.activeValue, false)
     this.#setupMotion()
   }
 
@@ -42,15 +42,18 @@ export default class extends Controller {
 
   teardown() {
     clearTimeout(this.#seekTimer)
+    this.#clearStepSlide()
     this.#ctx?.revert()
     this.#ctx = null
     this.#trigger = null
     this.#timeline = null
+    this.#crossing = false
     if (this.#onFonts) {
       document.fonts?.removeEventListener?.("loadingdone", this.#onFonts)
       this.#onFonts = null
     }
     this.#hideGhost()
+    this.#setSiteCrossing(false)
     this.#setSeeking(false)
   }
 
@@ -63,7 +66,6 @@ export default class extends Controller {
 
     const published = stage === "api" ? true : stage === "publish" ? false : undefined
 
-    // Seek first with seeking locked so timeline callbacks do not double-render
     this.#setSeeking(true)
     this.#commitStage(stage, published)
     this.#seekToStage(stage)
@@ -76,28 +78,68 @@ export default class extends Controller {
     this.#ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const setup = (mobile) => {
+        this.#syncPinTopVar()
+
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: this.stageTarget,
             pin: true,
-            scrub: 0.35,
+            scrub: mobile ? 0.15 : 0.35,
             start: () => `top top+=${this.#pinOffsetPx()}px`,
-            end: () => `+=${Math.round(window.innerHeight * RUNWAY_VH)}`,
-            anticipatePin: 1,
-            onLeave: () => this.#hideGhost(),
-            onLeaveBack: () => this.#hideGhost()
+            end: () => `+=${Math.round(window.innerHeight * this.#runwayVh())}`,
+            anticipatePin: mobile ? 0 : 1,
+            invalidateOnRefresh: true,
+            onRefresh: () => this.#syncPinTopVar(),
+            onUpdate: () => this.#syncFromTimeline(),
+            onLeave: () => {
+              this.#hideGhost()
+              this.#setSiteCrossing(false)
+            },
+            onLeaveBack: () => {
+              this.#hideGhost()
+              this.#setSiteCrossing(false)
+            }
           }
         })
 
         this.#timeline = tl
         this.#trigger = tl.scrollTrigger
         this.#buildChoreography(tl)
+        this.#syncFromTimeline()
 
-        this.#onFonts = () => ScrollTrigger.refresh()
+        this.#onFonts = () => {
+          this.#syncPinTopVar()
+          ScrollTrigger.refresh()
+        }
         document.fonts?.addEventListener?.("loadingdone", this.#onFonts)
-        requestAnimationFrame(() => ScrollTrigger.refresh())
-      })
+        requestAnimationFrame(() => {
+          this.#syncPinTopVar()
+          ScrollTrigger.refresh()
+        })
+
+        return () => {
+          if (this.#onFonts) {
+            document.fonts?.removeEventListener?.("loadingdone", this.#onFonts)
+            this.#onFonts = null
+          }
+          this.#timeline = null
+          this.#trigger = null
+          this.#crossing = false
+        }
+      }
+
+      mm.add(
+        {
+          isMobile: "(max-width: 1023px)",
+          isDesktop: "(min-width: 1024px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)"
+        },
+        (context) => {
+          if (context.conditions.reduceMotion) return
+          return setup(context.conditions.isMobile)
+        }
+      )
     }, this.element)
   }
 
@@ -109,17 +151,11 @@ export default class extends Controller {
 
     // --- account ---
     tl.addLabel("accountEnter")
-    tl.call(() => {
-      if (!this.#seeking) this.#commitStage("account", false)
-      this.#showGhost(ghost)
-    })
-
     if (ghostOk && ghost) {
       tl.set(ghost, { xPercent: -20, yPercent: -10, scale: 1, autoAlpha: 1 }, "accountEnter")
       this.#move(tl, ghost, "host", 0.01, "accountEnter")
       this.#move(tl, ghost, "accountCard", 0.7, ">")
       tl.to({}, { duration: 0.4 }, ">")
-
       tl.addLabel("accountNav")
       this.#move(tl, ghost, "navOrganization", 0.55, "accountNav")
       this.#click(tl, ghost, pulse, "accountClick")
@@ -130,8 +166,6 @@ export default class extends Controller {
 
     // --- environment ---
     tl.addLabel("envEnter")
-    tl.call(() => { if (!this.#seeking) this.#commitStage("environment", false) })
-
     if (ghostOk && ghost) {
       this.#move(tl, ghost, "envName", 0.5, "envEnter")
       tl.to({}, { duration: 0.25 }, ">")
@@ -144,46 +178,34 @@ export default class extends Controller {
       tl.to({}, { duration: 1.1 })
     }
 
-    // --- site cross: portal → tenant host (clear handoff between beats 2 and 3) ---
+    // --- site cross: portal → tenant (fade window; stage flips at siteCrossSwap) ---
     tl.addLabel("siteCross")
     if (ghostOk && ghost) {
       this.#move(tl, ghost, "host", 0.45, "siteCross")
       this.#click(tl, ghost, pulse, "siteCrossClick")
     }
-    tl.call(() => {
-      if (this.#seeking) return
-      if (this.hasLandingDemoOutlet) this.landingDemoOutlet.beginSiteCross()
-    })
     tl.to({}, { duration: 0.22 }, ">")
-    tl.call(() => {
-      if (!this.#seeking) this.#commitStage("publish", false)
-    })
+    tl.addLabel("siteCrossSwap")
     tl.to({}, { duration: 0.18 }, ">")
-    tl.call(() => {
-      if (this.hasLandingDemoOutlet) this.landingDemoOutlet.endSiteCross()
-    })
+    tl.addLabel("siteCrossEnd")
 
     // --- publish ---
     tl.addLabel("publishEnter")
-    tl.call(() => { if (!this.#seeking) this.#commitStage("publish", false) })
-
     if (ghostOk && ghost) {
       tl.to({}, { duration: 0.08 }, "publishEnter")
       this.#move(tl, ghost, "publish", 0.55, ">")
       tl.to({}, { duration: 0.24 }, ">")
       this.#click(tl, ghost, pulse, "publishClick")
-      tl.call(() => { if (!this.#seeking) this.#commitStage("publish", true) })
+      tl.addLabel("publishArmed")
       tl.to({}, { duration: 0.36 }, ">")
     } else {
       tl.to({}, { duration: 0.5 })
-      tl.call(() => { if (!this.#seeking) this.#commitStage("publish", true) })
+      tl.addLabel("publishArmed")
       tl.to({}, { duration: 0.5 })
     }
 
-    // --- api (no app sidebar — external surface) ---
+    // --- api ---
     tl.addLabel("apiEnter")
-    tl.call(() => { if (!this.#seeking) this.#commitStage("api", true) })
-
     if (ghostOk && ghost) {
       tl.to({}, { duration: 0.08 }, "apiEnter")
       this.#move(tl, ghost, "apiTab", 0.5, ">")
@@ -193,6 +215,38 @@ export default class extends Controller {
     } else {
       tl.to({}, { duration: 1.1 })
     }
+  }
+
+  // Map playhead → beat + published + cross fade. Works identically forward and reverse.
+  #syncFromTimeline() {
+    if (this.#seeking || !this.#timeline) return
+
+    const t = this.#timeline.time()
+    const labels = this.#timeline.labels
+    const envAt = labels.envEnter ?? 0
+    const crossAt = labels.siteCross ?? envAt
+    const crossSwap = labels.siteCrossSwap ?? labels.publishEnter ?? crossAt
+    const crossEnd = labels.siteCrossEnd ?? labels.publishEnter ?? crossSwap
+    const publishedAt = labels.publishArmed ?? labels.publishEnter ?? crossSwap
+    const apiAt = labels.apiEnter ?? Number.POSITIVE_INFINITY
+
+    let stage = "account"
+    let published = false
+
+    if (t >= apiAt) {
+      stage = "api"
+      published = true
+    } else if (t >= crossSwap) {
+      stage = "publish"
+      published = t >= publishedAt
+    } else if (t >= envAt) {
+      stage = "environment"
+    }
+
+    this.#setSiteCrossing(t >= crossAt && t < crossEnd)
+    this.#commitStage(stage, published)
+
+    if (stage !== "api") this.#showGhost()
   }
 
   #move(tl, ghost, name, duration, position) {
@@ -214,9 +268,11 @@ export default class extends Controller {
     tl.to(ghost, { scale: 1, duration: 0.16, ease: "back.out(2.2)" }, `${label}+=0.09`)
   }
 
-  #showGhost(ghost) {
-    if (!ghost || !this.#canShowGhost()) return
-    if (this.hasLandingDemoOutlet && this.landingDemoOutlet.userDriving) return
+  #showGhost() {
+    if (!this.hasLandingDemoOutlet || !this.#canShowGhost()) return
+    const demo = this.landingDemoOutlet
+    if (demo.userDriving || !demo.hasGhostTarget) return
+    const ghost = demo.ghostTarget
     ghost.classList.remove("hidden")
     ghost.classList.add("is-visible")
   }
@@ -244,15 +300,61 @@ export default class extends Controller {
   }
 
   #commitStage(stage, published) {
-    if (this.activeValue === stage) {
-      // Still sync published flip within publish beat
-      this.#syncDemo(stage, published)
-      this.#apply()
-      return
-    }
+    const stageChanged = this.activeValue !== stage
+    // published can flip inside the publish beat without changing the step card
+    this.#syncDemo(stage, published)
+    if (!stageChanged) return
     this.activeValue = stage
     this.#apply()
-    this.#syncDemo(stage, published)
+  }
+
+  #setSiteCrossing(on) {
+    if (this.#crossing === on) return
+    this.#crossing = on
+    if (!this.hasLandingDemoOutlet) return
+    if (on) this.landingDemoOutlet.beginSiteCross()
+    else this.landingDemoOutlet.endSiteCross()
+  }
+
+  // Midpoint inside the same windows #syncFromTimeline uses — not the label edge.
+  // Numeric scrub lag + edge seeks made click N land in beat N-1 (GSAP: snap
+  // animation.progress after scroll when scrub is a number).
+  #progressForStage(stage) {
+    const tl = this.#timeline
+    if (!tl) {
+      const index = Math.max(0, this.stagesValue.indexOf(stage))
+      const n = this.stagesValue.length || 1
+      return (index + 0.5) / n
+    }
+
+    const dur = tl.totalDuration() || tl.duration() || 1
+    const L = tl.labels
+    const t = (name, fallback) => (L[name] != null ? L[name] : fallback)
+
+    // Must match #syncFromTimeline boundaries (publish begins at siteCrossSwap).
+    const windows = {
+      account: [ t("accountEnter", 0), t("envEnter", dur * 0.25) ],
+      environment: [ t("envEnter", 0), t("siteCrossSwap", t("siteCross", t("publishEnter", dur * 0.5))) ],
+      publish: [
+        t("siteCrossEnd", t("publishEnter", dur * 0.5)),
+        t("publishArmed", t("apiEnter", dur * 0.75))
+      ],
+      api: [ t("apiEnter", dur * 0.75), dur ]
+    }
+
+    let [ start, end ] = windows[stage] || [ 0, dur ]
+    if (!(end > start)) end = Math.min(dur, start + dur * 0.08)
+
+    return Math.min(0.98, Math.max(0.01, ((start + end) / 2) / dur))
+  }
+
+  #scrollToProgress(progress) {
+    if (!this.#trigger || !this.#timeline) return
+    const top = this.#trigger.start + (this.#trigger.end - this.#trigger.start) * progress
+    window.scrollTo({ top, behavior: "auto" })
+    // Snap scrubbed playhead — numeric scrub otherwise eases toward scroll over ~0.15–0.35s
+    this.#timeline.progress(progress)
+    ScrollTrigger.update()
   }
 
   #seekToStage(stage) {
@@ -261,36 +363,43 @@ export default class extends Controller {
       return
     }
 
-    const label = STAGE_LABELS[stage]
-    let progress = 0.5
-
-    if (this.#timeline && label && this.#timeline.labels[label] != null) {
-      const dur = this.#timeline.duration() || 1
-      progress = this.#timeline.labels[label] / dur
-      if (stage === "publish") {
-        const click = this.#timeline.labels.publishClick
-        if (click != null) progress = Math.min(0.95, (click / dur) * 0.9)
-      }
-    } else {
-      const index = this.stagesValue.indexOf(stage)
-      const n = this.stagesValue.length
-      const within = stage === "publish" ? 0.25 : 0.5
-      progress = (index + within) / n
-    }
-
+    const progress = this.#progressForStage(stage)
     this.#setSeeking(true)
-    const top = this.#trigger.start + (this.#trigger.end - this.#trigger.start) * progress
-    window.scrollTo({ top, behavior: "auto" })
-    ScrollTrigger.update()
+    this.#scrollToProgress(progress)
 
     clearTimeout(this.#seekTimer)
-    this.#seekTimer = setTimeout(() => this.#setSeeking(false), 180)
+    const started = performance.now()
+
+    const settle = () => {
+      this.#scrollToProgress(progress)
+      const current = this.#timeline?.progress() ?? progress
+      const close = Math.abs(current - progress) <= SEEK_EPS
+      const timedOut = performance.now() - started >= SEEK_MAX_MS
+
+      if (!close && !timedOut) {
+        this.#seekTimer = setTimeout(settle, 32)
+        return
+      }
+
+      this.#setSeeking(false)
+      this.#syncFromTimeline()
+      // Guarantee the clicked beat if scrub still undershot the window
+      if (this.activeValue !== stage) {
+        const published = stage === "api" ? true : stage === "publish" ? false : false
+        this.#commitStage(stage, published)
+      }
+    }
+
+    this.#seekTimer = setTimeout(settle, 32)
   }
 
   #setSeeking(on) {
     this.#seeking = on
     this.element.classList.toggle("is-seeking", on)
-    if (this.hasLandingDemoOutlet) this.landingDemoOutlet.setSeeking(on)
+    if (this.hasLandingDemoOutlet) {
+      this.landingDemoOutlet.setSeeking(on)
+      if (on) this.#setSiteCrossing(false)
+    }
   }
 
   #syncDemo(stage, published) {
@@ -299,15 +408,11 @@ export default class extends Controller {
   }
 
   #apply() {
+    const mobile = this.#mobilePin()
+
     this.stepTargets.forEach((el) => {
       const on = el.dataset.landingStepsStageParam === this.activeValue
       const item = el.closest(".landing-step-item")
-      if (el.classList.contains("is-active") === on &&
-          (!item || item.classList.contains("is-active") === on)) {
-        if (on) el.setAttribute("aria-current", "step")
-        else el.removeAttribute("aria-current")
-        return
-      }
       el.classList.toggle("is-active", on)
       item?.classList.toggle("is-active", on)
       if (on) {
@@ -315,12 +420,70 @@ export default class extends Controller {
       } else {
         el.removeAttribute("aria-current")
       }
+      if (item) {
+        if (mobile && !this.#reducedMotion()) {
+          item.setAttribute("aria-hidden", on ? "false" : "true")
+        } else {
+          item.removeAttribute("aria-hidden")
+        }
+      }
     })
+
+    this.#slideSteps(this.#seeking)
+  }
+
+  #stepsList() {
+    return this.element.querySelector(".landing-steps")
+  }
+
+  #slideSteps(instant = false) {
+    const list = this.#stepsList()
+    if (!list) return
+
+    if (!this.#mobilePin() || this.#reducedMotion()) {
+      this.#clearStepSlide()
+      return
+    }
+
+    const index = Math.max(0, this.stagesValue.indexOf(this.activeValue))
+    const xPercent = -100 * index
+
+    if (instant) {
+      gsap.set(list, { xPercent })
+      return
+    }
+
+    gsap.to(list, {
+      xPercent,
+      duration: 0.4,
+      ease: "power2.inOut",
+      overwrite: "auto"
+    })
+  }
+
+  #clearStepSlide() {
+    const list = this.#stepsList()
+    if (!list) return
+    gsap.killTweensOf(list)
+    gsap.set(list, { clearProps: "transform,xPercent" })
+  }
+
+  #mobilePin() {
+    return window.matchMedia("(max-width: 1023px)").matches
+  }
+
+  #runwayVh() {
+    return this.#mobilePin() ? RUNWAY_VH_MOBILE : RUNWAY_VH_DESKTOP
   }
 
   #pinOffsetPx() {
     const header = document.querySelector("header")
-    return (header?.offsetHeight || 56) + PIN_GAP_PX
+    const gap = this.#mobilePin() ? PIN_GAP_MOBILE_PX : PIN_GAP_DESKTOP_PX
+    return (header?.offsetHeight || 56) + gap
+  }
+
+  #syncPinTopVar() {
+    document.documentElement.style.setProperty("--landing-pin-top", `${this.#pinOffsetPx()}px`)
   }
 
   #reducedMotion() {

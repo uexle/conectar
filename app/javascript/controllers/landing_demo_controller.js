@@ -134,9 +134,7 @@ export default class extends Controller {
       el.classList.toggle("is-publish-focus", stage === "publish" && !published && !api)
     })
 
-    this.tablistTargets.forEach((el) => {
-      el.hidden = portal
-    })
+    this.tablistTargets.forEach((el) => { el.hidden = true })
 
     // Sidebar: sm+ for in-app beats; hidden on API (external) and below sm
     this.sidebarTargets.forEach((el) => {
@@ -157,17 +155,6 @@ export default class extends Controller {
     this.#setNavActive(this.navHomeTargets, stage === "account")
     this.#setNavActive(this.navOrganizationTargets, stage === "environment")
     this.#setNavActive(this.navModelsTargets, stage === "publish")
-
-    this.modelTabTargets.forEach((el) => {
-      el.setAttribute("aria-selected", (!api && !portal).toString())
-      el.setAttribute("tabindex", (!api && !portal) ? "0" : "-1")
-      el.classList.toggle("btn-active", !api && !portal)
-    })
-    this.apiTabTargets.forEach((el) => {
-      el.setAttribute("aria-selected", api.toString())
-      el.setAttribute("tabindex", api ? "0" : "-1")
-      el.classList.toggle("btn-active", api)
-    })
 
     this.draftBadgeTargets.forEach((el) => { el.hidden = published || portal || api })
     this.liveBadgeTargets.forEach((el) => { el.hidden = !published || portal || api })
