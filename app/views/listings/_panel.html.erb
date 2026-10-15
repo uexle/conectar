@@ -98,13 +98,14 @@
             <% listing.catalog.columns.each do |column| %>
               <th class="<%= class_names(listings_header_class, listings_cell_class(listing, column)) %>" scope="col"><%= listing.column_label(column) %></th>
             <% end %>
-            <% if listing.row_actions? %><th class="<%= class_names(listings_header_class, "sticky right-0 z-10 w-12 sm:w-24") %>" scope="col" aria-label="<%= t("listings.actions") %>"></th><% end %>
+            <% if listing.row_actions_visible? %><th class="<%= listings_actions_header_class %>" scope="col" aria-label="<%= t("listings.actions") %>"></th><% end %>
         </tr>
       </thead>
       <tbody>
         <% listing.records.each do |record| %>
-          <% edit_url = listing.edit_path&.call(record) %>
-          <% destroy_url = listing.destroy_path&.call(record) %>
+          <% actions = listing.row_action_urls(record) %>
+          <% edit_url = actions[:edit] %>
+          <% destroy_url = actions[:destroy] %>
           <% both_actions = edit_url.present? && destroy_url.present? %>
           <tr class="<%= listings_row_class(clickable: listing.show?) %>"
               <% if listing.show? %>
@@ -119,8 +120,8 @@
             <% listing.catalog.columns.each do |column| %>
               <td class="<%= listings_cell_class(listing, column) %>"><%= listings_cell(listing, record, column) %></td>
             <% end %>
-            <% if listing.row_actions? %>
-              <td class="sticky right-0 z-10 bg-inherit">
+            <% if listing.row_actions_visible? %>
+              <td class="<%= listings_actions_cell_class %>">
                 <div class="flex justify-end gap-1">
                   <% if both_actions %>
                     <% menu_id = "#{listing.id}-actions-#{record.id}" %>

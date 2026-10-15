@@ -24,6 +24,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: /New/, count: 0
     assert_select "table"
     assert_select "thead th", text: "Name"
+    assert_select "th[aria-label=?]", "Actions", false
     assert_select "tbody tr", false
     assert_select "footer p", text: "0–0"
     assert_select "footer p", text: "0 results found"
@@ -72,6 +73,8 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     organization = Platform::Organization.find_by!(slug: "acme")
     assert_select "tr[aria-label=?][tabindex=0][data-listing-row-url-value=?]", "Open", staff_organization_path(organization)
     assert_select "a[aria-label=?]", "Open", count: 0
+    assert_select "th[aria-label=?]", "Actions", false
+    assert_select "tbody td.sticky", false
 
     assert_select "a[href*='acme.conectar']", false
   end

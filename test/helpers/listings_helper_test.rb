@@ -69,6 +69,14 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes html, "a very long title that must wrap then truncate"
   end
 
+  test "action column classes shrink to the buttons" do
+    assert_includes listings_actions_header_class, "w-0"
+    assert_includes listings_actions_header_class, "whitespace-nowrap"
+    assert_includes listings_actions_cell_class, "w-0"
+    assert_includes listings_actions_cell_class, "bg-inherit"
+    assert_not_includes listings_actions_header_class, "sm:w-24"
+  end
+
   test "listing column headers are small bold uppercase" do
     classes = listings_header_class.split
 

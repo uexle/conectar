@@ -44,6 +44,17 @@ class Formable::Table
   def new? = page_new? || create?
   def show? = show_path.present?
   def row_actions? = edit_path.present? || destroy_path.present?
+
+  def row_action_urls(record)
+    (@row_action_urls ||= {})[record] ||= {
+      edit: edit_path&.call(record).presence,
+      destroy: destroy_path&.call(record).presence
+    }
+  end
+
+  def row_actions_visible?
+    records.any? { |record| row_action_urls(record).values.any? }
+  end
   def toolbar? = search? || filter? || sort? || new?
   def form_frame_id = "#{id}-form"
   def model_class = catalog.model

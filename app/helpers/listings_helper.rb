@@ -68,6 +68,14 @@ module ListingsHelper
     "border-b border-base-content/20 bg-base-200 #{listings_emphasis_class} text-base-content"
   end
 
+  def listings_actions_header_class
+    "#{listings_header_class} sticky right-0 z-10 w-0 whitespace-nowrap"
+  end
+
+  def listings_actions_cell_class
+    "sticky right-0 z-10 w-0 whitespace-nowrap bg-inherit"
+  end
+
   def listings_cell_class(listing, column)
     return listings_emphasis_class if column.to_s == "id"
 

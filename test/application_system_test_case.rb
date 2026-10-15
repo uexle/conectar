@@ -59,7 +59,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   def open_listing_new
-    open_listing_dialog { find(:link_or_button, "New") }
+    open_dialog "New"
+  end
+
+  def open_dialog(name)
+    open_listing_dialog { find(:link_or_button, name) }
   end
 
   def open_listing_row_action(row_text, name)

@@ -49,6 +49,31 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_equal "relation", listing.catalog.rule_for("created_by")[:kind]
   end
 
+  test "row actions stay hidden until a record on the page has an action url" do
+    empty = Formable::Table.for(Platform::Organization, {}, destroy_path: ->(_organization) { "/organizations/1" })
+
+    assert empty.row_actions?
+    assert_not empty.row_actions_visible?
+
+    organization = Platform::Organization.create!(
+      name: "Acme",
+      slug: "acmeact",
+      created_by: platform_users(:one),
+      plan: "test",
+      status: "success"
+    )
+    visible = Formable::Table.for(
+      Platform::Organization,
+      {},
+      destroy_path: ->(record) { "/organizations/#{record.id}" if record.slug == "acmeact" }
+    )
+    hidden = Formable::Table.for(Platform::Organization, {}, destroy_path: ->(_record) { nil })
+
+    assert visible.row_actions_visible?
+    assert_equal "/organizations/#{organization.id}", visible.row_action_urls(organization)[:destroy]
+    assert_not hidden.row_actions_visible?
+  end
+
   test "page new is a listing path distinct from the create modal" do
     listing = Formable::Table.for(Platform::Organization, {}, new_path: "/organizations/new")
 
