@@ -83,6 +83,8 @@ en:
     remove: "Remove %{name}"
     empty: Records will appear here.
     none: No records match.
+    "yes": "Yes"
+    "no": "No"
     previous: Previous
     next: Next
     pagination: Pagination
@@ -169,6 +171,16 @@ en:
         junction:
           "true": Auxiliary
           "false": Model
+  date:
+    formats:
+      default: "%Y-%m-%d"
+  time:
+    formats:
+      default: "%Y-%m-%d %H:%M"
+  number:
+    format:
+      delimiter: ","
+      separator: "."
   home:
     show:
       headline: Model your data, publish the API
@@ -371,11 +383,23 @@ en:
       records: Records
       add_attribute: Add attribute
       edit_attribute: Edit attribute
-      enum_hint: One value per line.
+      enum_hint: Pick a status color for each value. Neutral is the default.
+      enum_value_placeholder: Value
+      enum_color: Color
+      add_enum_value: Add value
+      remove_enum_value: Remove value
       file_column: Stored as a file. No database column.
       unique_pair: Unique pair
       junction_name_hint: Optional. Defaults to the two model names. Extra fields go on this auxiliary model.
       junction_publish_hint: Publishes when you publish the model that defines this relation.
+    enum_colors:
+      ghost: Neutral
+      info: Muted
+      success: Success
+      warning: Warning
+      error: Error
+      neutral: Graphite
+      primary: Highlight
     kinds:
       text: Text
       integer: Integer
@@ -647,6 +671,8 @@ en:
             related_model_id:
               immutable: cannot change after publish
             junction_model_id:
+              immutable: cannot change after publish
+            enum_values:
               immutable: cannot change after publish
             base:
               applied: A published attribute stays.

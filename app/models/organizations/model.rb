@@ -12,6 +12,17 @@ class Organizations::Model < Tenancy::Record
   created_with :name
 
   listed_by columns: %w[ id name identifier junction publication_status ],
+            types: {
+              id: :integer,
+              name: :text,
+              identifier: :text,
+              junction: :boolean,
+              publication_status: {
+                kind: :enumeration,
+                values: STATUSES,
+                colors: { draft: "ghost", publishing: "info", published: "success", error: "error" }
+              }
+            },
             search: %w[ name identifier ],
             filters: { publication_status: STATUSES },
             sorts: %w[ id name identifier junction publication_status ],

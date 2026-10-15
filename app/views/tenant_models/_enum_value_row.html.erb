@@ -1,0 +1,33 @@
+<% name_prefix = "organizations_model_attribute[enum_values][#{index}]" %>
+<% placeholder = t("tenant_models.show.enum_value_placeholder") %>
+<div class="flex flex-col gap-1.5" data-schema-enum-target="row">
+  <div class="flex items-center gap-2">
+    <%= text_field_tag "#{name_prefix}[value]", entry["value"],
+          class: class_names("input min-w-0 flex-1", locked ? "cursor-default border-base-content/10 bg-base-300 text-base-content/55" : "bg-base-100"),
+          placeholder:,
+          autocomplete: "off",
+          readonly: locked,
+          data: { schema_locked: locked, action: "input->schema-enum#sync" },
+          aria: { label: t("activerecord.attributes.organizations/model_attribute.enum_values") } %>
+    <% unless locked %>
+      <button type="button" class="<%= listings_row_action_class %>" data-action="schema-enum#remove" aria-label="<%= t("tenant_models.show.remove_enum_value") %>">
+        <%= icon "x", class: "size-4" %>
+      </button>
+    <% end %>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="badge badge-sm font-normal whitespace-nowrap <%= enum_badge_class(entry["color"]) %>"
+          data-schema-enum-target="preview"
+          data-placeholder="<%= placeholder %>"><%= entry["value"].presence || placeholder %></span>
+    <div class="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="<%= t("tenant_models.show.enum_color") %>">
+      <% Organizations::ModelAttribute::ENUM_COLORS.each do |color| %>
+        <label class="cursor-pointer" title="<%= t("tenant_models.enum_colors.#{color}") %>">
+          <%= radio_button_tag "#{name_prefix}[color]", color, entry["color"].to_s == color,
+                class: class_names("radio", schema_enum_radio_class(color)),
+                data: { action: "change->schema-enum#sync", badge_class: enum_badge_class(color) },
+                aria: { label: t("tenant_models.enum_colors.#{color}") } %>
+        </label>
+      <% end %>
+    </div>
+  </div>
+</div>

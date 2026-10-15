@@ -103,7 +103,7 @@ class Formable::Table
   end
 
   def label(attribute, value)
-    I18n.t(value_i18n_key(attribute, value))
+    I18n.t(value_i18n_key(attribute, value), default: catalog_filter_fallback(attribute, value))
   end
 
   def cell(record, column)
@@ -140,6 +140,14 @@ class Formable::Table
       I18n.exists?(value_i18n_key(column, value))
     else
       false
+    end
+  end
+
+  def catalog_filter_fallback(attribute, value)
+    if catalog.rule_for(attribute)&.dig(:kind) == "boolean"
+      value.to_s == "true" ? I18n.t("listings.yes") : I18n.t("listings.no")
+    else
+      value.to_s
     end
   end
 end

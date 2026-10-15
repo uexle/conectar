@@ -169,7 +169,17 @@
                 <td><%= schema_kind_label(attribute.kind) %></td>
                 <td><%= schema_yes_no(attribute.required?) %></td>
                 <td><%= schema_yes_no(attribute.unique?) %></td>
-                <td><%= schema_attribute_extra(attribute) %></td>
+                <td>
+                  <% if attribute.kind == "enumeration" %>
+                    <div class="flex flex-wrap gap-1">
+                      <% attribute.enum_entries.each do |entry| %>
+                        <%= enum_badge(entry["value"], entry["color"]) %>
+                      <% end %>
+                    </div>
+                  <% else %>
+                    <%= schema_attribute_extra(attribute) %>
+                  <% end %>
+                </td>
                 <td>
                   <div class="flex justify-end gap-1">
                     <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? %>

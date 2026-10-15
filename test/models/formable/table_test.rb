@@ -44,6 +44,9 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_equal "Ready", sorted.cell(acme, "status")
     assert_equal "Test", sorted.cell(acme, "plan")
     assert_equal "One User", sorted.cell(acme, "created_by")
+    assert_equal "enumeration", listing.catalog.rule_for("status")[:kind]
+    assert_equal "success", listing.catalog.rule_for("status")[:enum_colors]["success"]
+    assert_equal "relation", listing.catalog.rule_for("created_by")[:kind]
   end
 
   test "page new is a listing path distinct from the create modal" do

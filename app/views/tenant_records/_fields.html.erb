@@ -21,13 +21,23 @@
           <%= record_input(form, attribute, rule) %>
         <% elsif rule && rule[:kind] == "file" %>
           <%= record_file_display(formable.record, attribute) %>
+        <% elsif rule && rule[:kind] == "enumeration" %>
+          <% raw = formable.record.public_send(attribute) %>
+          <% text = record_display(formable.record, attribute, rule:) %>
+          <div class="input flex w-full cursor-default items-center border-base-content/10 bg-base-300 pointer-events-none">
+            <% if text == "—" %>
+              <span class="text-base-content/55">—</span>
+            <% else %>
+              <%= enum_badge(text, rule.dig(:enum_colors, raw.to_s)) %>
+            <% end %>
+          </div>
         <% elsif rule && rule[:kind] == "relation" %>
           <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
             <%= record_relation_display(formable.record, rule) %>
           </div>
         <% else %>
           <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
-            <%= formable_value(formable.record, attribute).presence || "—" %>
+            <%= record_display(formable.record, attribute) %>
           </div>
         <% end %>
       <% end %>

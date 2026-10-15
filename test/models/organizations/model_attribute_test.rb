@@ -122,9 +122,28 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
         related_model: model
       )
 
+      duplicate = model.model_attributes.build(
+        name: "State",
+        identifier: "state",
+        kind: "enumeration",
+        enum_values: [ { "value" => "open", "color" => "success" }, { "value" => "open", "color" => "error" } ]
+      )
+
       assert_not empty.valid?
       assert empty.errors.of_kind?(:enum_values, :blank)
-      assert_equal %w[ open closed ], filled.enum_values
+      assert_not duplicate.valid?
+      assert duplicate.errors.of_kind?(:enum_values, :taken)
+      assert_equal %w[ open closed ], filled.enum_value_names
+      assert_equal "ghost", filled.enum_color_map["open"]
+
+      painted = model.model_attributes.create!(
+        name: "Tone",
+        identifier: "tone",
+        kind: "enumeration",
+        enum_values: [ { "value" => "live", "color" => "primary" }, { "value" => "idle", "color" => "neutral" } ]
+      )
+      assert_equal "primary", painted.enum_color_map["live"]
+      assert_equal "neutral", painted.enum_color_map["idle"]
       assert one_to_one.unique?
     end
   end
@@ -231,6 +250,31 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_equal 1, doctors.model_attributes.where(cardinality: "n_to_n").count
       assert_not endpoints.first.destroy
       assert endpoints.first.errors.of_kind?(:base, :junction_endpoint)
+    end
+  end
+
+  test "keeps applied enumeration names and allows color changes" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      status = model.model_attributes.create!(
+        name: "Status",
+        identifier: "status",
+        kind: "enumeration",
+        enum_values: [ { "value" => "open", "color" => "ghost" }, { "value" => "closed", "color" => "ghost" } ]
+      )
+      status.update_columns(applied_at: Time.current)
+
+      assert status.update(enum_values: [
+        { "value" => "open", "color" => "success" },
+        { "value" => "closed", "color" => "error" }
+      ])
+      assert_equal "success", status.enum_color_map["open"]
+
+      status.enum_values = [ { "value" => "open", "color" => "success" } ]
+      assert_not status.valid?
+      assert status.errors.of_kind?(:enum_values, :immutable)
     end
   end
 

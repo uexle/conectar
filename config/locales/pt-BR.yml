@@ -82,6 +82,8 @@ pt-BR:
     remove: "Remover %{name}"
     empty: Os registros vão aparecer aqui.
     none: Nenhum registro corresponde.
+    "yes": Sim
+    "no": Não
     previous: Anterior
     next: Próxima
     pagination: Paginação
@@ -168,6 +170,16 @@ pt-BR:
         junction:
           "true": Auxiliar
           "false": Modelo
+  date:
+    formats:
+      default: "%d/%m/%Y"
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+  number:
+    format:
+      delimiter: "."
+      separator: ","
   home:
     show:
       headline: Modele seus dados, publique a API
@@ -370,11 +382,23 @@ pt-BR:
       records: Registros
       add_attribute: Adicionar atributo
       edit_attribute: Editar atributo
-      enum_hint: Um valor por linha.
+      enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
+      enum_value_placeholder: Valor
+      enum_color: Cor
+      add_enum_value: Adicionar valor
+      remove_enum_value: Remover valor
       file_column: Guardado como arquivo. Sem coluna no banco.
       unique_pair: Par único
       junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
       junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
+    enum_colors:
+      ghost: Neutro
+      info: Suave
+      success: Sucesso
+      warning: Atenção
+      error: Erro
+      neutral: Grafite
+      primary: Destaque
     kinds:
       text: Texto
       integer: Inteiro
@@ -656,6 +680,8 @@ pt-BR:
             related_model_id:
               immutable: não pode mudar depois de publicar
             junction_model_id:
+              immutable: não pode mudar depois de publicar
+            enum_values:
               immutable: não pode mudar depois de publicar
             base:
               applied: Um atributo publicado permanece.

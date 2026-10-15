@@ -44,11 +44,14 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Acme"
     assert_select "td", text: "acme"
     assert_select "td", text: "Ready"
+    assert_select "span.badge-success", text: "Ready"
     assert_select "td", text: "One User"
     assert_select "td", text: "Beta"
     assert_select "td", text: "Error"
+    assert_select "span.badge-error", text: "Error"
     assert_select "td", text: "Two User"
     assert_select "td", text: "Test", count: 2
+    assert_select "span.badge-info", text: "Test", count: 2
     assert_select "footer p", text: "1–2"
     assert_select "footer p", text: "2 results found"
     assert_select "header.bg-neutral"

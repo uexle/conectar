@@ -55,7 +55,72 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") do
       attribute = model.model_attributes.sole
       assert_equal "status", attribute.identifier
-      assert_equal %w[ open closed ], attribute.enum_values
+      assert_equal %w[ open closed ], attribute.enum_value_names
+      assert_equal "ghost", attribute.enum_color_map["open"]
+    end
+  end
+
+  test "creates an enumeration with a color per value" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: {
+        organizations_model_attribute: {
+          name: "Status",
+          kind: "enumeration",
+          required: "0",
+          unique: "0",
+          enum_values: {
+            "0" => { value: "open", color: "success" },
+            "1" => { value: "closed", color: "error" }
+          }
+        }
+      }
+
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      attribute = model.model_attributes.sole
+      assert_equal(
+        [ { "value" => "open", "color" => "success" }, { "value" => "closed", "color" => "error" } ],
+        attribute.enum_entries
+      )
+    end
+  end
+
+  test "updates colors on an applied enumeration without renaming values" do
+    sign_in_tenant
+    project = seeded_project
+    model, attribute = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      attribute = model.model_attributes.create!(
+        name: "Status",
+        identifier: "status",
+        kind: "enumeration",
+        enum_values: [ { "value" => "open", "color" => "ghost" }, { "value" => "closed", "color" => "ghost" } ]
+      )
+      attribute.update_columns(applied_at: Time.current)
+      [ model, attribute ]
+    end
+
+    patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
+      params: {
+        organizations_model_attribute: {
+          name: "Status",
+          enum_values: {
+            "0" => { value: "open", color: "success" },
+            "1" => { value: "closed", color: "error" }
+          }
+        }
+      }
+
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      attribute.reload
+      assert_equal %w[ open closed ], attribute.enum_value_names
+      assert_equal "success", attribute.enum_color_map["open"]
+      assert_equal "error", attribute.enum_color_map["closed"]
     end
   end
 

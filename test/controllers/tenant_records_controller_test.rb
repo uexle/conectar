@@ -33,6 +33,84 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Note · conectar"
   end
 
+  test "index shows the attached file name" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_assets(project) }
+
+    post tenant_records_url(project, "assets", host: tenant_host),
+      params: { record: { photo: uploaded_file("photo.png", "image/png", mini_png) } }
+    assert_response :redirect
+
+    get tenant_records_url(project, "assets", host: tenant_host)
+    assert_response :success
+    assert_select "td", text: "photo.png"
+    assert_select "td img[src*='/rails/active_storage/blobs/']"
+  end
+
+  test "index shows the related record label not the foreign key" do
+    sign_in_tenant
+    project = seeded_project
+    customer = Tenancy::Record.with_tenant("acme") do
+      publish_customers_orders(project)
+      row = Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers")).create!
+      Organizations::Model::Entry.for(project.models.find_by!(identifier: "orders")).create!(customer_id: row.id)
+      row
+    end
+
+    get tenant_records_url(project, "orders", host: tenant_host)
+    assert_response :success
+    assert_select "td", text: "Customer #{customer.id}"
+  end
+
+  test "index filters enumeration and matches an exact integer" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "Three", status: "open", amount: 3)
+      notes_class(project).create!(title: "Thirteen", status: "closed", amount: 13)
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host), params: { filter: "open" }
+    assert_response :success
+    assert_select "td", text: "Three"
+    assert_select "td", text: "Thirteen", count: 0
+
+    get tenant_records_url(project, "notes", host: tenant_host), params: { q: "3" }
+    assert_response :success
+    assert_select "td", text: "Three"
+    assert_select "td", text: "Thirteen", count: 0
+  end
+
+  test "index shows the owner name and the n-to-n count" do
+    sign_in_tenant
+    project = seeded_project
+    owner_name = nil
+    Tenancy::Record.with_tenant("acme") do
+      publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      owner_name = owner.name
+      notes_class(project).create!(title: "Owned", status: "open", owned_by_id: owner.id)
+
+      doctors, patients, = publish_doctors_patients(project)
+      doctor_class = Organizations::Model::Entry.for(doctors)
+      patient_class = Organizations::Model::Entry.for(patients)
+      doctor = doctor_class.create!
+      first = patient_class.create!
+      second = patient_class.create!
+      doctor.replace_links!(doctor_class.link_rules.first, [ first.id, second.id ], actor: owner)
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "td", text: owner_name
+
+    get tenant_records_url(project, "doctors", host: tenant_host)
+    assert_response :success
+    assert_select "td", text: "2"
+  end
+
   test "creates a record" do
     sign_in_tenant
     project = seeded_project
