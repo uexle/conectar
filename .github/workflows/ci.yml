@@ -6,6 +6,12 @@ on:
     branches: [ develop, deploy ]
   workflow_call:
 
+# Same SHA from push + pull_request (e.g. open develop→deploy PR) shares one run.
+# workflow_call from CD uses a distinct group so production CI is never cancelled by PR/push.
+concurrency:
+  group: ci-${{ github.event_name == 'workflow_call' && github.run_id || github.sha }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
 jobs:
   scan_ruby:
     runs-on: ubuntu-latest
