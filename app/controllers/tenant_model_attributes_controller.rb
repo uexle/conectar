@@ -36,14 +36,11 @@ class TenantModelAttributesController < TenantController
 
   private
   def attribute_params
-    params.expect(
-      organizations_model_attribute: [
-        :name, :kind, :required, :unique, :cardinality, :related_model_id, :enum_values, :junction_name
-      ]
+    raw = params.require(:organizations_model_attribute)
+    raw.permit(
+      :name, :kind, :required, :unique, :cardinality, :related_model_id, :junction_name
     ).tap do |attrs|
-      if attrs[:enum_values].is_a?(String)
-        attrs[:enum_values] = attrs[:enum_values].split(/\r?\n/).map(&:strip).reject(&:blank?)
-      end
+      attrs[:enum_values] = enum_values_from(raw[:enum_values]) if raw.key?(:enum_values)
       if attrs.key?(:related_model_id)
         attrs[:related_model_id] = attrs[:related_model_id].presence
       end
@@ -54,6 +51,31 @@ class TenantModelAttributesController < TenantController
       if attrs.key?(:unique)
         attrs[:unique] = ActiveModel::Type::Boolean.new.cast(attrs[:unique])
       end
+    end
+  end
+
+  def enum_values_from(raw)
+    case raw
+    when String
+      raw.split(/\r?\n/).map(&:strip).reject(&:blank?)
+    when Array
+      raw.filter_map { |item| enum_entry_from(item) }
+    when ActionController::Parameters, Hash
+      values = raw.respond_to?(:to_unsafe_h) ? raw.to_unsafe_h : raw
+      values.sort_by { |key, _| key.to_i }.filter_map { |_, item| enum_entry_from(item) }
+    else
+      []
+    end
+  end
+
+  def enum_entry_from(item)
+    case item
+    when String
+      item
+    when ActionController::Parameters
+      item.permit(:value, :color).to_h.stringify_keys.slice("value", "color")
+    when Hash
+      item.to_h.stringify_keys.slice("value", "color")
     end
   end
 end

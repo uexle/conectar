@@ -90,14 +90,22 @@ module TenantModelsHelper
         (attribute.junction_model&.name if attribute.n_to_n?)
       ].compact.join(" · ")
     when "enumeration"
-      Array(attribute.enum_values).join(", ")
+      attribute.enum_value_names.join(", ")
     when "file"
       t("tenant_models.show.file_column")
     end
   end
 
-  def schema_enum_text(attribute)
-    Array(attribute.enum_values).join("\n")
+  def schema_enum_entries(attribute)
+    entries = attribute.enum_entries
+    entries = [ { "value" => "", "color" => "ghost" } ] if entries.empty?
+    entries
+  end
+
+  def schema_enum_radio_class(color)
+    return if color.to_s == "ghost"
+
+    "radio-#{color}" if Formable::Catalog::ENUM_COLORS.include?(color.to_s)
   end
 
   def schema_new_attribute
