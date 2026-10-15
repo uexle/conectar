@@ -93,6 +93,18 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
+### Sessão HTML
+
+Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
+
+- TTL absoluto **14 dias** desde `created_at`; idle **7 dias** desde a última actividade na Session.
+- Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
+- Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
+- Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
+- Logout destrói só a Session do cookie actual.
+
+JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
+
 ### Transversal
 
 - Query de negócio de um tenant nunca lê o SQLite de outro.

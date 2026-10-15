@@ -13,10 +13,13 @@ class Platform::StaffCredentialsTest < ActiveSupport::TestCase
   test "updates the staff password when the env secret changed" do
     ENV["CONNECTAR_STAFF_EMAIL"] = @user.email
     ENV["CONNECTAR_STAFF_PASSWORD"] = "rotated-secret"
+    @user.sessions.create!
+    @user.sessions.create!
 
     Platform::StaffCredentials.sync!
 
     assert @user.reload.authenticate("rotated-secret")
+    assert_equal 0, @user.sessions.count
   end
 
   test "skips the write when the current digest already matches" do

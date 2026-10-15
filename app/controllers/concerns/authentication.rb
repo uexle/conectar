@@ -31,12 +31,19 @@ module Authentication
 
   def resume_session
     Current.session ||= find_session_by_cookie
+    Current.session&.record_activity!
+    Current.session
   end
 
   def find_session_by_cookie
     token = cookies.signed[:session_token]
-    session_class.find_signed(token) if token.present?
+    return if token.blank?
+
+    session = session_class.live_from_signed_id(token)
+    cookies.delete(:session_token) unless session
+    session
   end
+
 
   def request_authentication
     session[:return_to_after_authenticating] = request.url
