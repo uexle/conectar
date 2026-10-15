@@ -1,20 +1,15 @@
 <main id="main">
-  <section id="product" class="landing-hero relative scroll-mt-20 overflow-hidden">
-    <div class="landing-hero-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-7xl px-6 pt-14 pb-10 sm:pt-16 sm:pb-12">
-      <h1 class="landing-display max-w-3xl tracking-tight">
-        <%= t(".headline") %>
-      </h1>
-      <p class="landing-hero-support mt-5 max-w-xl text-lg text-base-content/70">
-        <%= t(".lede") %>
-      </p>
-      <%= render "cta_pair", html_class: "landing-hero-support mt-7 flex flex-wrap items-center gap-3" %>
-    </div>
+  <section
+    id="product"
+    class="landing-hero relative scroll-mt-20 overflow-hidden bg-base-100"
+    data-controller="landing-hero"
+  >
+    <%= render "hero_pipeline" %>
   </section>
 
   <section
     id="how-it-works"
-    class="landing-runway scroll-mt-24 border-t border-base-300"
+    class="landing-runway scroll-mt-28 border-t border-base-300"
     data-controller="landing-steps"
     data-landing-steps-landing-demo-outlet="#landing-demo"
     data-landing-steps-active-value="account"
@@ -23,40 +18,46 @@
       class="landing-stage"
       data-landing-steps-target="stage"
     >
-      <div class="landing-stage-grid mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:items-stretch lg:gap-10 lg:py-8">
+      <div class="landing-stage-grid mx-auto grid max-w-[90rem] gap-4 px-4 py-1 sm:px-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:items-stretch lg:gap-8 lg:py-8">
         <div class="landing-stage-copy flex min-h-0 flex-col">
-          <h2 class="landing-section-title font-normal"><%= t(".how.title") %></h2>
-          <p class="mt-2 max-w-md text-sm text-base-content/70 sm:text-base"><%= t(".how.lede") %></p>
-          <ol class="landing-steps mt-4 space-y-0.5 lg:mt-6">
+          <p class="landing-stage-kicker font-mono text-xs tracking-widest text-base-content/35 uppercase">
+            <%= t(".how.kicker") %>
+          </p>
+          <h2 class="landing-section-title mt-2 tracking-tight font-normal"><%= t(".how.title") %></h2>
+          <p class="landing-stage-lede mt-2 max-w-[15rem] text-base leading-snug text-base-content/65">
+            <%= t(".how.lede") %>
+          </p>
+          <div class="landing-stage-rule mt-5 h-px w-10 bg-base-content/12" aria-hidden="true"></div>
+          <ol class="landing-steps mt-5 space-y-2 lg:mt-6">
             <% %w[account environment publish api].each_with_index do |step, index| %>
               <li class="landing-step-item <%= "is-active" if step == "account" %>" data-stage="<%= step %>">
                 <button
                   type="button"
-                  class="landing-step w-full rounded-box border border-transparent px-3 py-2.5 text-start transition-[border-color,background-color] duration-150 hover:bg-base-200 sm:px-3.5 <%= "is-active" if step == "account" %>"
+                  class="landing-step w-full rounded-box border border-transparent px-3.5 py-3 text-start transition-[border-color,background-color,color] duration-200 hover:bg-base-200/80 <%= "is-active" if step == "account" %>"
                   data-landing-steps-target="step"
                   data-landing-steps-stage-param="<%= step %>"
                   data-action="landing-steps#select"
                   <%= %(aria-current="step").html_safe if step == "account" %>
                 >
-                  <p class="landing-step-num text-xs font-medium tabular-nums tracking-wide text-base-content/50">
+                  <p class="landing-step-num font-mono text-xs font-medium tabular-nums tracking-widest text-base-content/40">
                     <%= format("%02d", index + 1) %>
                   </p>
-                  <h3 class="mt-0.5 text-base font-normal sm:text-lg"><%= t(".how.#{step}.title") %></h3>
-                  <p class="landing-step-body mt-1 max-w-lg text-sm text-base-content/70"><%= t(".how.#{step}.body") %></p>
+                  <h3 class="mt-1 text-base font-normal sm:text-lg"><%= t(".how.#{step}.title") %></h3>
+                  <p class="landing-step-body mt-1.5 line-clamp-2 max-w-lg text-sm leading-snug text-base-content/65"><%= t(".how.#{step}.body") %></p>
                 </button>
               </li>
             <% end %>
           </ol>
         </div>
 
-        <div id="demo" class="landing-stage-demo scroll-mt-20 min-w-0">
+        <div id="demo" class="landing-stage-demo scroll-mt-28 min-w-0">
           <%= render "product_demo" %>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="pricing" class="scroll-mt-24 border-t border-base-300">
+  <section id="pricing" class="scroll-mt-28 border-t border-base-300">
     <div class="landing-section mx-auto max-w-7xl px-6" data-controller="reveal">
       <div class="max-w-2xl" data-reveal-target="item">
         <h2 class="landing-section-title font-normal"><%= t(".pricing.title") %></h2>
@@ -111,7 +112,7 @@
     </div>
   </section>
 
-  <section id="documentation" class="scroll-mt-24 border-t border-base-300 bg-base-200">
+  <section id="documentation" class="scroll-mt-28 border-t border-base-300 bg-base-200">
     <div class="landing-section mx-auto max-w-7xl px-6" data-controller="reveal">
       <div class="flex max-w-4xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" data-reveal-target="item">
         <div class="max-w-2xl">
