@@ -183,25 +183,36 @@ pt-BR:
       separator: ","
   home:
     show:
-      headline: Modele seus dados, publique a API
-      lede: A conectar dá a cada organização um banco próprio — modele no navegador, publique e use a UI e a API REST no seu host.
+      headline: Modele uma vez. Publique REST.
+      headline_line1: Modele uma vez.
+      headline_line2: Publique REST.
+      lede: Defina atributos no navegador, publique a tabela e chame REST no host da organização.
       try_sample: Ver como funciona
+      hero:
+        strip_label: Estado da publicação
+        strip_kicker: pipeline
+        strip_led_label: live
+        status_draft: Rascunho
+        status_modeling: Modelando
+        status_published: Publicado
+        status_api_live: API no ar
       how:
+        kicker: fluxo
         title: Como funciona
         lede: Da conta ao REST no host da organização.
         step: "Passo %{number}"
         account:
           title: Crie sua conta
-          body: Cadastre-se no portal. Você chega ao dashboard antes de criar uma organização.
+          body: Cadastre-se no portal. Dashboard primeiro, organização depois.
         environment:
           title: Abra o ambiente
-          body: Crie uma organização (nome e slug da URL). Criamos o banco e tornamos você o dono.
+          body: Nome e slug. Criamos o banco e tornamos você o dono.
         publish:
           title: Modele e publique
-          body: Defina atributos no modelo e publique para criar a tabela.
+          body: Defina atributos e publique para criar a tabela.
         api:
           title: Use a API
-          body: Todo modelo publicado ganha REST no host da organização, com autenticação por token ou HTTP Basic.
+          body: Modelos publicados expõem REST no host da organização.
       pricing:
         title: Planos
         lede: Os dois planos são gratuitos. O teste tem limites; o padrão remove esses limites.
@@ -213,7 +224,7 @@ pt-BR:
         lede: A referência da API está a caminho.
         sample: "GET /api/projects/:id/customers"
         cta: Ver amostra da API
-        body: Uma página de docs dedicada vem em seguida. Por enquanto, use a amostra acima — as abas Modelo e API mostram o mesmo recurso.
+        body: Uma página de docs dedicada vem em seguida. Por enquanto, use a amostra acima. As abas Modelo e API mostram o mesmo recurso.
       footer:
         nav: Rodapé
     product_demo:
@@ -225,7 +236,7 @@ pt-BR:
       portal_title: Início
       portal_lede: Você entrou. Crie um ambiente para abrir sua organização.
       portal_card_title: Crie seu ambiente
-      portal_card_body: Nome e slug — provisionamos o banco e tornamos você o dono.
+      portal_card_body: Nome e slug. Provisionamos o banco e tornamos você o dono.
       env_crumb: Organização
       env_form_title: Crie seu ambiente
       env_name: Nome
@@ -248,10 +259,10 @@ pt-BR:
       copy_curl: Copiar curl
       demo_account_name: Alex Owner
       demo_account_caption: Dono
-      hint_account: Dashboard do portal — antes da organização.
+      hint_account: Dashboard do portal, antes da organização.
       hint_environment: Criando o banco da organização.
       hint_publish: Publique o rascunho para criar a tabela.
-      hint_published: Modelo publicado — o schema está no ar.
+      hint_published: Modelo publicado. O schema está no ar.
       hint_api: O mesmo recurso na API da organização.
   dashboards:
     show:

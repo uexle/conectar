@@ -31,41 +31,28 @@ JSON
     <span class="landing-ghost-pulse absolute left-1 top-1 size-3 rounded-full bg-base-content/40 opacity-0" data-landing-demo-target="ghostPulse"></span>
   </div>
 
-  <div class="flex items-center justify-between gap-3 border-b border-base-content/10 bg-neutral px-3 py-2 text-neutral-content sm:px-4">
-    <p
-      class="landing-demo-host min-w-0 truncate font-mono text-sm text-neutral-content/70"
-      data-landing-demo-target="host"
-      data-landing-cursor="host"
-      data-account-host="conectar.localhost — portal"
-      data-environment-host="conectar.localhost — organization"
-      data-draft-host="acme.conectar.localhost — models"
-      data-published-host="acme.conectar.localhost — models"
-      data-live-host="<%= host_live %>"
-    >conectar.localhost — portal</p>
-    <div class="join shrink-0" role="tablist" aria-label="<%= t(".tabs_label") %>" data-landing-demo-target="tablist" hidden>
-      <button
-        type="button"
-        role="tab"
-        id="landing-tab-model"
-        class="btn btn-sm join-item btn-active border-0 bg-base-100 font-normal text-base-content"
-        data-landing-demo-target="modelTab"
-        data-action="landing-demo#showModel"
-        aria-controls="landing-panel-model"
-        aria-selected="true"
-      ><%= t(".tab_model") %></button>
-      <button
-        type="button"
-        role="tab"
-        id="landing-tab-api"
-        class="btn btn-sm join-item border-0 bg-transparent font-normal text-neutral-content/80"
-        data-landing-demo-target="apiTab"
-        data-landing-cursor="apiTab"
-        data-action="landing-demo#showApi"
-        aria-controls="landing-panel-api"
-        aria-selected="false"
-        tabindex="-1"
-      ><%= t(".tab_api") %></button>
+  <div class="landing-demo-chrome flex min-w-0 items-center gap-2 border-b border-base-content/10 bg-base-200 px-2.5 py-2 sm:gap-3 sm:px-3.5">
+    <div class="landing-demo-traffic flex w-12 shrink-0 items-center gap-1.5 sm:w-14" aria-hidden="true">
+      <span class="landing-demo-traffic-close size-2.5 rounded-full"></span>
+      <span class="landing-demo-traffic-min size-2.5 rounded-full"></span>
+      <span class="landing-demo-traffic-max size-2.5 rounded-full"></span>
     </div>
+    <div class="landing-demo-address min-w-0 flex-1">
+      <p
+        class="landing-demo-host truncate text-center font-mono text-xs text-base-content/60 sm:text-sm"
+        data-landing-demo-target="host"
+        data-landing-cursor="host"
+        data-account-host="conectar.localhost · portal"
+        data-environment-host="conectar.localhost · organization"
+        data-draft-host="acme.conectar.localhost · models"
+        data-published-host="acme.conectar.localhost · models"
+        data-live-host="<%= host_live %>"
+      >conectar.localhost · portal</p>
+    </div>
+    <%# Balance traffic lights so the omnibox stays optically centered %>
+    <div class="w-12 shrink-0 sm:w-14" aria-hidden="true"></div>
+    <%# Ghost scrub target for API beat — not a visible tab %>
+    <span class="sr-only" data-landing-cursor="apiTab" data-landing-demo-target="apiTab"></span>
   </div>
 
   <p class="sr-only" aria-live="polite" data-landing-demo-target="live"
@@ -170,23 +157,24 @@ JSON
       </div>
 
       <%# Beat 2: organization create (mirrors organizations/show unrequested) %>
-      <div data-landing-demo-target="environmentPanel" class="landing-demo-panel flex flex-col gap-4 overflow-y-auto p-4 sm:p-5" aria-hidden="true" inert>
+      <%# max-sm: hide Status (vertical steps fight the pin). sm+: show horizontal steps. %>
+      <div data-landing-demo-target="environmentPanel" class="landing-demo-panel flex flex-col gap-4 overflow-hidden p-4 max-sm:overflow-hidden sm:overflow-y-auto sm:p-5" aria-hidden="true" inert>
         <div class="mx-auto flex w-full max-w-xl flex-col gap-4" aria-hidden="true">
-          <section class="card card-border border-base-content/20 bg-base-200">
-            <div class="card-body gap-4 py-5">
-              <h2 class="text-xl font-normal"><%= t("organizations.show.status") %></h2>
-              <ul class="steps w-full max-sm:steps-vertical text-sm">
+          <section class="card card-border border-base-content/20 bg-base-200 max-sm:hidden">
+            <div class="card-body gap-3 py-4 sm:gap-4 sm:py-5">
+              <h2 class="text-lg font-normal sm:text-xl"><%= t("organizations.show.status") %></h2>
+              <ul class="steps w-full text-sm">
                 <li class="step step-neutral" data-content="1"><%= t("organizations.show.step_unrequested") %></li>
                 <li class="step" data-content="2"><%= t("organizations.show.step_requested") %></li>
                 <li class="step" data-content="3"><%= t("organizations.show.step_outcome") %></li>
               </ul>
-              <p class="text-base text-base-content/70"><%= t("organizations.show.hint_unrequested") %></p>
+              <p class="text-sm text-base-content/70 sm:text-base"><%= t("organizations.show.hint_unrequested") %></p>
             </div>
           </section>
 
           <section class="card card-border border-base-content/20 bg-base-200">
-            <div class="card-body gap-4 py-5">
-              <h2 class="text-xl font-normal"><%= t("organizations.show.create") %></h2>
+            <div class="card-body gap-3 py-4 sm:gap-4 sm:py-5">
+              <h2 class="text-lg font-normal sm:text-xl"><%= t("organizations.show.create") %></h2>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div class="flex flex-col gap-1.5">
                   <span class="label font-normal"><%= t("organizations.show.name") %></span>

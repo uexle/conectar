@@ -33,9 +33,28 @@ class HomeTest < ActionDispatch::IntegrationTest
   test "anchors the sections the navigation points to" do
     get root_url
 
-    assert_select "section#product h1"
+    assert_select "section#product.landing-hero.bg-base-100[data-controller=?]", "landing-hero"
+    assert_select "section#product h1 [data-landing-hero-target=?]", "line", count: 2
+    assert_select "section#product h1", text: /Model once\.\s*Publish REST\./
+    assert_select "section#product .landing-ascii canvas"
+    assert_select "section#product .landing-hero-bridge"
+    assert_select "section#product .landing-hero-led"
+    assert_select "section#product .landing-hero-bridge", text: /pipeline/
+    assert_select "section#product .landing-hero-bridge", text: /live/
+    assert_select "section#product .landing-hero-bridge", text: /Published/
+    assert_select "section#product .landing-hero-bridge", text: /acme\.conectar\.localhost/, count: 0
+    assert_select "section#product .landing-hero-bridge", text: /GET /, count: 0
+    assert_select "section#product .landing-hero-mark", count: 0
+    assert_select "section#product .landing-hero-strip", count: 0
     assert_select "section#how-it-works h2"
+    assert_select "section#how-it-works .landing-stage-kicker", text: /flow/i
     assert_select "#demo #landing-demo"
+    assert_select "#landing-demo .landing-demo-chrome"
+    assert_select "#landing-demo .landing-demo-address"
+    assert_select "#landing-demo .landing-demo-traffic-close"
+    assert_select "#landing-demo [role=tablist]", false
+    assert_select "#landing-demo button", text: "Model", count: 0
+    assert_select "#landing-demo button", text: "API", count: 0
     assert_select "section#pricing h2"
     assert_select "section#pricing h3", text: "Test plan"
     assert_select "section#pricing h3", text: "Standard plan"
@@ -47,7 +66,7 @@ class HomeTest < ActionDispatch::IntegrationTest
   test "translates the headline and the navigation" do
     get root_url, headers: { "Accept-Language" => "pt-BR" }
 
-    assert_select "h1", text: "Modele seus dados, publique a API"
+    assert_select "h1", text: /Modele uma vez\.\s*Publique REST\./
     assert_select "nav a[href=?]", "/#how-it-works", text: "Como funciona"
     assert_select "nav a[href=?]", "/#pricing", text: "Planos"
     assert_select "nav a[href=?]", "/#documentation", text: "Documentação"

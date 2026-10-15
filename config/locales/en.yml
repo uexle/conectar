@@ -184,25 +184,36 @@ en:
       separator: "."
   home:
     show:
-      headline: Model your data, publish the API
-      lede: conectar gives each organization its own database — model in the browser, publish, then use the UI and REST API on your host.
+      headline: Model once. Publish REST.
+      headline_line1: Model once.
+      headline_line2: Publish REST.
+      lede: Define attributes in the browser, publish the table, then call REST on your organization host.
       try_sample: See how it works
+      hero:
+        strip_label: Publication status
+        strip_kicker: pipeline
+        strip_led_label: live
+        status_draft: Draft
+        status_modeling: Modeling
+        status_published: Published
+        status_api_live: API live
       how:
+        kicker: flow
         title: How it works
         lede: From account to live REST on your organization host.
         step: "Step %{number}"
         account:
           title: Create your account
-          body: Sign up on the portal. You reach the dashboard before you create an organization.
+          body: Sign up on the portal. Dashboard first, organization next.
         environment:
           title: Open your environment
-          body: Create one organization (name and URL slug). We create its database and make you the owner.
+          body: Name and slug. We create the database and make you owner.
         publish:
           title: Model and publish
-          body: Define attributes on the model, then publish to create the table.
+          body: Define attributes, then publish to create the table.
         api:
           title: Use the API
-          body: Every published model gets REST on your organization host, authenticated with a token or HTTP Basic.
+          body: Published models expose REST on your organization host.
       pricing:
         title: Plans
         lede: Both plans are free. The test plan has limits; the standard plan removes them.
@@ -214,7 +225,7 @@ en:
         lede: API reference is on the way.
         sample: "GET /api/projects/:id/customers"
         cta: View sample API
-        body: A dedicated docs page is coming. Until then, use the sample above — Model and API tabs show the same resource.
+        body: A dedicated docs page is coming. Until then, use the sample above. Model and API tabs show the same resource.
       footer:
         nav: Footer
     product_demo:
@@ -226,7 +237,7 @@ en:
       portal_title: Home
       portal_lede: You are signed in. Create an environment to open your organization.
       portal_card_title: Create your environment
-      portal_card_body: Name and slug — we provision the database and make you the owner.
+      portal_card_body: Name and slug. We provision the database and make you the owner.
       env_crumb: Organization
       env_form_title: Create your environment
       env_name: Name
@@ -249,10 +260,10 @@ en:
       copy_curl: Copy curl
       demo_account_name: Alex Owner
       demo_account_caption: Owner
-      hint_account: Portal dashboard — before an organization.
+      hint_account: Portal dashboard, before an organization.
       hint_environment: Creating the organization database.
       hint_publish: Publish the draft to create the table.
-      hint_published: Model published — schema is live.
+      hint_published: Model published. Schema is live.
       hint_api: Same resource on the organization API.
   dashboards:
     show:
