@@ -1,7 +1,10 @@
 <% access_path = authenticated? ? dashboard_path : login_path %>
 <% access_label = authenticated? ? t(".dashboard") : t(".login") %>
 
-<header class="sticky top-0 z-10 bg-base-100">
+<header
+  data-scroll-header-target="bar"
+  class="landing-header sticky top-0 z-10 border-b border-transparent bg-base-100 transition-[border-color] duration-200"
+>
   <div class="mx-auto flex h-14 max-w-7xl items-center px-6">
     <div class="flex flex-1 items-center">
       <%= link_to root_path, class: "inline-flex shrink-0 items-center" do %>
@@ -9,26 +12,34 @@
       <% end %>
     </div>
 
-    <nav class="hidden items-center gap-6 md:flex">
-      <%= link_to t(".product"), root_path(anchor: "product"), class: "font-normal" %>
+    <nav class="hidden items-center gap-6 md:flex" aria-label="<%= t(".menu") %>">
+      <%= link_to t(".how"), root_path(anchor: "how-it-works"), class: "font-normal" %>
       <%= link_to t(".pricing"), root_path(anchor: "pricing"), class: "font-normal" %>
       <%= link_to t(".documentation"), root_path(anchor: "documentation"), class: "font-normal" %>
     </nav>
 
-    <div class="flex flex-1 items-center justify-end gap-6">
-      <%= tag.button t(".download"), type: "button", class: "btn btn-outline hidden h-8 min-h-8 font-normal text-base md:inline-flex" %>
-      <%= link_to access_label, access_path, class: "btn hidden h-8 min-h-8 shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:inline-flex" %>
+    <div class="flex flex-1 items-center justify-end gap-2 sm:gap-3">
+      <% unless authenticated? %>
+        <%= link_to t(".signup"), signup_path, class: "btn hidden h-10 min-h-10 shrink-0 border-base-content bg-base-content font-normal text-base text-base-100 sm:inline-flex landing-cta" %>
+        <%= link_to access_label, access_path, class: "btn btn-outline hidden h-10 min-h-10 shrink-0 font-normal text-base sm:inline-flex landing-cta" %>
+      <% else %>
+        <%= link_to access_label, access_path, class: "btn hidden h-10 min-h-10 shrink-0 border-base-content bg-base-content font-normal text-base text-base-100 sm:inline-flex landing-cta" %>
+      <% end %>
 
       <details class="relative md:hidden">
-        <summary class="btn btn-ghost btn-square h-8 min-h-8 list-none font-normal [&::-webkit-details-marker]:hidden" aria-label="<%= t(".menu") %>">
+        <summary class="btn btn-ghost btn-square size-10 min-h-10 list-none font-normal [&::-webkit-details-marker]:hidden" aria-label="<%= t(".menu") %>">
           <%= icon "list", class: "size-5" %>
         </summary>
         <ul class="menu absolute end-0 z-20 mt-2 w-52 rounded-box border border-base-300 bg-base-200 p-2">
-          <li class="sm:hidden"><%= link_to access_label, access_path %></li>
-          <li><%= link_to t(".product"), root_path(anchor: "product") %></li>
+          <% unless authenticated? %>
+            <li class="sm:hidden"><%= link_to t(".signup"), signup_path %></li>
+            <li class="sm:hidden"><%= link_to access_label, access_path %></li>
+          <% else %>
+            <li class="sm:hidden"><%= link_to access_label, access_path %></li>
+          <% end %>
+          <li><%= link_to t(".how"), root_path(anchor: "how-it-works") %></li>
           <li><%= link_to t(".pricing"), root_path(anchor: "pricing") %></li>
           <li><%= link_to t(".documentation"), root_path(anchor: "documentation") %></li>
-          <li><%= tag.button t(".download"), type: "button" %></li>
         </ul>
       </details>
     </div>

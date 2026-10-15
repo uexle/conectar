@@ -14,11 +14,12 @@ pt-BR:
     title: Sem acesso
     body: Você não tem acesso a esta página.
   layouts:
+    skip_to_content: Ir para o conteúdo
     portal_navbar:
-      product: Produto
+      how: Como funciona
       pricing: Planos
       documentation: Documentação
-      download: Download
+      signup: Criar conta
       login: Entrar
       dashboard: Dashboard
       menu: Menu
@@ -183,13 +184,75 @@ pt-BR:
   home:
     show:
       headline: Modele seus dados, publique a API
-      lede: A conectar dá a cada organização um banco próprio e transforma os modelos que você publica em uma API REST.
-      modeling:
-        title: Modelagem
-        body: Defina projetos, entidades e relações no navegador. Publicar cria a tabela no banco da organização.
-      api:
-        title: API gerada
-        body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
+      lede: A conectar dá a cada organização um banco próprio — modele no navegador, publique e use a UI e a API REST no seu host.
+      try_sample: Ver como funciona
+      how:
+        title: Como funciona
+        lede: Da conta ao REST no host da organização.
+        step: "Passo %{number}"
+        account:
+          title: Crie sua conta
+          body: Cadastre-se no portal. Você chega ao dashboard antes de criar uma organização.
+        environment:
+          title: Abra o ambiente
+          body: Crie uma organização (nome e slug da URL). Criamos o banco e tornamos você o dono.
+        publish:
+          title: Modele e publique
+          body: Defina atributos no modelo e publique para criar a tabela.
+        api:
+          title: Use a API
+          body: Todo modelo publicado ganha REST no host da organização, com autenticação por token ou HTTP Basic.
+      pricing:
+        title: Planos
+        lede: Os dois planos são gratuitos. O teste tem limites; o padrão remove esses limites.
+        default_badge: Padrão ao cadastrar
+        cta: Criar conta
+        files: Arquivos de até 5 MB nos dois planos (PNG, JPEG, WebP, PDF).
+      documentation:
+        title: Documentação
+        lede: A referência da API está a caminho.
+        sample: "GET /api/projects/:id/customers"
+        cta: Ver amostra da API
+        body: Uma página de docs dedicada vem em seguida. Por enquanto, use a amostra acima — as abas Modelo e API mostram o mesmo recurso.
+      footer:
+        nav: Rodapé
+    product_demo:
+      tabs_label: Vistas da amostra
+      tab_model: Modelo
+      tab_api: API
+      sample_badge: Exemplo de pedido
+      portal_crumb: Dashboard
+      portal_title: Início
+      portal_lede: Você entrou. Crie um ambiente para abrir sua organização.
+      portal_card_title: Crie seu ambiente
+      portal_card_body: Nome e slug — provisionamos o banco e tornamos você o dono.
+      env_crumb: Organização
+      env_form_title: Crie seu ambiente
+      env_name: Nome
+      env_slug: Slug
+      env_status: Status
+      env_processing: Criando
+      model_crumb: Modelos / Customers
+      model_name: Customers
+      model_lede: Atributos deste modelo
+      attributes_heading: Atributos
+      attr_builtin: embutido
+      status_draft: Rascunho
+      status_published: Publicado
+      publish: Publicar
+      attr_name: name
+      attr_name_type: texto
+      attr_status: status
+      attr_status_type: enumeração
+      api_title: GET customers
+      copy_curl: Copiar curl
+      demo_account_name: Alex Owner
+      demo_account_caption: Dono
+      hint_account: Dashboard do portal — antes da organização.
+      hint_environment: Criando o banco da organização.
+      hint_publish: Publique o rascunho para criar a tabela.
+      hint_published: Modelo publicado — o schema está no ar.
+      hint_api: O mesmo recurso na API da organização.
   dashboards:
     show:
       title: Início

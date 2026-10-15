@@ -56,4 +56,4 @@ Do not define a new `@plugin "./daisyui-theme.js"` block unless the task is to c
 
 Full class lists, syntax, and rules: [components.md](components.md).
 
-Navbar: three-slot flex (`flex-1` | auto | `flex-1`). Center links and Download are in the bar from `md`. Log in stays in the bar from `sm`. Hamburger is `md:hidden`. Below `md` the `details` menu has Product, Pricing, Documentation, Download; the Log in item is `sm:hidden` so it joins the menu only below `sm`. Lockup stays `h-8 w-[7rem] shrink-0` at every viewport.
+Navbar: three-slot flex (`flex-1` | auto | `flex-1`). Center links (How it works, API, Plans) from `md`. Logged-out: Create account + Log in from `sm` (`h-10` touch). Logged-in: Dashboard from `sm`. Hamburger is `md:hidden`. Mobile `details` mirrors those CTAs plus the three anchors. Lockup stays `h-8 w-[7rem] shrink-0` at every viewport.

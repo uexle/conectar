@@ -198,6 +198,7 @@
   width: min(91.666667%, calc(100% - 2rem));
   max-width: min(32rem, calc(100% - 2rem));
 }
+
 .modal-action {
   flex-wrap: wrap;
 }
@@ -230,4 +231,325 @@
   top: anchor(bottom);
   left: anchor(left);
   width: anchor-size(width);
+}
+
+/* Portal landing */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+.landing-header-compact {
+  border-bottom-color: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+}
+
+.landing-hero-atmosphere {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-base-200) 65%, transparent),
+    transparent 48%
+  );
+}
+
+.landing-display {
+  font-size: 3rem; /* 48px */
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+@media (min-width: 640px) {
+  .landing-display {
+    font-size: 3.75rem; /* 60px */
+  }
+}
+
+.landing-section-title {
+  font-size: 1.5rem; /* 24px */
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+@media (min-width: 640px) {
+  .landing-section-title {
+    font-size: 1.875rem; /* 30px */
+  }
+}
+
+.landing-section {
+  padding-block: 4.5rem; /* 72px */
+}
+
+@media (min-width: 1024px) {
+  .landing-section {
+    padding-block: 5.5rem; /* 88px */
+  }
+}
+
+/* Pin runway — ScrollTrigger end creates scroll distance; keep section from collapsing */
+.landing-runway {
+  position: relative;
+}
+
+.landing-stage {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: min(70dvh, 36rem);
+  width: 100%;
+  padding-top: 1rem;
+  background-color: var(--color-base-100);
+}
+
+.landing-stage-grid {
+  width: 100%;
+  align-self: center;
+}
+
+.landing-step .landing-step-body {
+  display: none;
+}
+
+.landing-step.is-active {
+  border-color: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+  background-color: var(--color-base-200);
+  box-shadow: inset 3px 0 0 var(--color-base-content);
+}
+
+.landing-step.is-active .landing-step-body {
+  display: block;
+}
+
+.landing-step.is-active h3 {
+  font-weight: 500;
+}
+
+.landing-step:not(.is-active) h3 {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+}
+
+/* Mobile: compact copy, dominant demo, no inner scroll */
+@media (max-width: 1023px) {
+  .landing-stage {
+    min-height: min(85dvh, 44rem);
+    padding-top: 0.5rem;
+  }
+
+  .landing-stage-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    max-height: min(85dvh, 44rem);
+  }
+
+  .landing-stage-copy {
+    flex: 0 0 auto;
+    max-height: 18%;
+    overflow: hidden;
+  }
+
+  .landing-stage-copy .landing-section-title,
+  .landing-stage-copy > p {
+    display: none;
+  }
+
+  .landing-step-item:not(.is-active) {
+    display: none;
+  }
+
+  /* Reduced-motion: keep all steps clickable (no scrub) */
+  @media (prefers-reduced-motion: reduce) {
+    .landing-step-item:not(.is-active) {
+      display: list-item;
+    }
+
+    .landing-stage-copy {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .landing-stage-copy .landing-section-title,
+    .landing-stage-copy > p {
+      display: block;
+    }
+  }
+
+  .landing-step {
+    padding-block: 0.5rem;
+  }
+
+  .landing-stage-demo {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .landing-demo {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .landing-demo-body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.landing-demo {
+  display: flex;
+  flex-direction: column;
+  min-height: 22rem;
+}
+
+@media (min-width: 1024px) {
+  .landing-demo {
+    min-height: 28rem;
+  }
+
+  .landing-demo-body {
+    min-height: 22rem;
+  }
+}
+
+.landing-demo-body {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.landing-demo-sidebar {
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 10rem;
+  max-width: 10rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.landing-demo-sidebar .menu {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.landing-demo-sidebar img {
+  display: block;
+  height: 1.5rem;
+  width: auto;
+  max-width: 6.5rem;
+}
+
+.landing-demo-surface {
+  display: grid;
+  grid-template: 1fr / 1fr;
+}
+
+.landing-demo-panel {
+  grid-area: 1 / 1;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.landing-demo-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-demo-panel {
+    transition:
+      opacity 240ms ease,
+      visibility 240ms;
+  }
+}
+
+.landing-demo-publish-pulse {
+  outline: 2px solid color-mix(in oklab, var(--color-base-content) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.landing-ghost {
+  top: 0;
+  left: 0;
+  color: var(--color-base-content);
+  will-change: transform;
+}
+
+.landing-ghost.is-visible {
+  display: block;
+}
+
+.landing-demo.is-user-driving .landing-ghost {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-runway {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero-support {
+    animation: landing-hero-support 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 60ms;
+  }
+
+  .landing-reveal:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  .landing-reveal {
+    transition:
+      opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .landing-reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  .landing-cta {
+    transition: transform 150ms ease, filter 150ms ease;
+  }
+
+  .landing-cta:hover {
+    transform: translateY(-1px);
+  }
+
+  .landing-cta:active {
+    transform: scale(0.98);
+  }
+
+  .landing-plan:hover {
+    border-color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .landing-demo [data-landing-demo-target="surface"] {
+    transition: opacity 220ms ease;
+  }
+
+  @keyframes landing-hero-support {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }

@@ -150,6 +150,21 @@ Quando o mesmo markup servir **várias telas**, extrair partial ou layout. Casca
 
 Não extrair: uso único, variação que só existe numa tela, três linhas parecidas, wrapper genérico de campo de formulário. O trecho repetido visível vale mais que um helper que esconde diferenças.
 
+## Portal landing
+
+Excepções só na home pública do portal (`/`). Tokens globais (raio 4 px, Outfit, paleta, botão neutro) mantêm-se.
+
+| Papel | Spec |
+| --- | --- |
+| Display (H1) | `text-5xl` / `sm:text-6xl` (48 / 60), peso 400, tracking `-0.02em` |
+| Título de secção | `text-2xl` / `sm:text-3xl` (24 / 30), peso 400 — app continua em `text-xl` |
+| Ritmo vertical | `--landing-section-y` ≈ 72 px; `lg` ≈ 88 px |
+| How-it-works | Runway ~220 vh; stage pinado (`min(70dvh, 36rem)`); demo e copy do beat no mesmo frame (mobile inclusive) |
+| Demo chrome | Top bar `bg-neutral` (Graphite / Night-2); `min-h` 22 rem / `lg` 28 rem; raio 4 px; sem shadow-lg |
+| Passos | Idle: corpo oculto; activo: `bg-base-200` + barra inset 3 px `base-content` |
+| Docs teaser | Banda `bg-base-200`, denser que pricing |
+| Motion | GSAP ScrollTrigger só no scrub how-it-works; reveal one-shot e header compact ficam em Stimulus/IO |
+
 ## Front no monolito
 
-Turbo / Stimulus só onde HTML não chega. daisyUI **sem Node** no repo (ESM standalone). Sem webpack, esbuild, React ou Vue. Strings de tela via `t(...)` (`en` e `pt-BR`). Identifiers, rotas e chaves JSON em inglês.
+Turbo / Stimulus só onde HTML não chega. daisyUI **sem Node** no repo (ESM standalone). Sem webpack, esbuild, React ou Vue. Landing: GSAP vendored via importmap (ver overview). Strings de tela via `t(...)` (`en` e `pt-BR`). Identifiers, rotas e chaves JSON em inglês.

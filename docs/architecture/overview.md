@@ -30,7 +30,7 @@ Resultado esperado: aplicação no ar + código + testes que mostrem os três ho
 
 ## Stack
 
-**Rails 8.1** e Ruby em `.ruby-version` (hoje 4.0). Nome interno: `projeto-api`. Padrões do framework. SQLite, Hotwire, importmap, Tailwind (`tailwindcss-rails`), daisyUI 5 standalone (sem Node no v1), Active Storage em disco, I18n (`en` default e `pt-BR`), Solid Cache/Queue/Cable (Queue in-Puma), Kamal, Thruster, Minitest, RuboCop omakase, Brakeman, bundler-audit, Action Mailer.
+**Rails 8.1** e Ruby em `.ruby-version` (hoje 4.0). Nome interno: `projeto-api`. Padrões do framework. SQLite, Hotwire, importmap, Tailwind (`tailwindcss-rails`), daisyUI 5 standalone (sem Node no v1), Active Storage em disco, I18n (`en` default e `pt-BR`), Solid Cache/Queue/Cable (Queue in-Puma), Kamal, Thruster, Minitest, RuboCop omakase, Brakeman, bundler-audit, Action Mailer. Landing do portal: GSAP + ScrollTrigger vendored em `vendor/javascript` via importmap (pin/scrub); Stimulus é a fonte de verdade do estágio e do DOM da demo.
 
 Não usar Devise no v1. Gerador `bin/rails generate authentication`: o código da sessão fica na app.
 

@@ -1,5 +1,9 @@
 <% content_for :content do %>
-  <%= render "layouts/portal_navbar" %>
-  <%= yield %>
+  <a href="#main" class="sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:inline-flex focus:h-10 focus:items-center focus:rounded-field focus:border focus:border-base-content/20 focus:bg-base-100 focus:px-4 focus:text-base focus:outline focus:outline-2 focus:outline-primary"><%= t("layouts.skip_to_content") %></a>
+  <div data-controller="scroll-header" data-scroll-header-compact-class="landing-header-compact">
+    <div data-scroll-header-target="sentinel" class="pointer-events-none h-px w-full" aria-hidden="true"></div>
+    <%= render "layouts/portal_navbar" %>
+    <%= yield %>
+  </div>
 <% end %>
 <%= render template: "layouts/application" %>
