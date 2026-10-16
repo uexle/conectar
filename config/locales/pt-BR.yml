@@ -219,7 +219,6 @@ pt-BR:
         title: Comece grátis
         lede: Os dois planos são gratuitos.
         default_badge: Padrão ao cadastrar
-        included_at_signup: Incluído no cadastro
         period: ""
         cta: Criar conta
         cta_soon: Disponível em breve
@@ -238,27 +237,12 @@ pt-BR:
         post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
         post_status: "HTTP/1.1 201 Created"
         post_body: '{"id":1,"name":"Ada"}'
-        body: Uma página de docs dedicada vem em seguida. Por enquanto, use a amostra acima. As abas Modelo e API mostram o mesmo recurso.
       footer:
         nav: Rodapé
         back_to_top: Voltar ao início
     product_demo:
       nav_back: Voltar
       nav_forward: Avançar
-      tabs_label: Vistas da amostra
-      tab_model: Modelo
-      tab_api: API
-      portal_crumb: Dashboard
-      portal_title: Início
-      portal_lede: Você entrou. Crie um ambiente para abrir sua organização.
-      portal_card_title: Crie seu ambiente
-      portal_card_body: Nome e slug. Provisionamos o banco e tornamos você o dono.
-      env_crumb: Organização
-      env_form_title: Crie seu ambiente
-      env_name: Nome
-      env_slug: Slug
-      env_status: Status
-      env_processing: Criando
       model_crumb: Modelos / Customers
       model_name: Customers
       model_lede: Atributos deste modelo
@@ -274,16 +258,17 @@ pt-BR:
       api_method: GET
       api_send: Enviar
       api_request_tabs: Pedido
-      api_tab_auth: Auth
-      api_tab_headers: Headers
+      api_tab_auth: Autenticação
+      api_tab_headers: Cabeçalhos
       api_auth_type: Tipo
       api_auth_user: Usuário
       api_status: 200 OK
       api_latency: 14 ms
-      api_response: Response
+      api_response: Resposta
       copy_curl: Copiar curl
       demo_account_name: Alex Owner
       demo_account_caption: Dono
+      account_empty: Ainda não há nada aqui. Crie um ambiente para começar.
       hint_account: Dashboard do portal, antes da organização.
       hint_environment: Criando o banco da organização.
       hint_publish: Publique o rascunho para criar a tabela.

@@ -57,6 +57,7 @@ export default class extends Controller {
     this.#hideGhost()
     this.#setSiteCrossing(false)
     this.#setSeeking(false)
+    document.documentElement.style.removeProperty("--landing-pin-top")
   }
 
   select({ params: { stage }, currentTarget }) {
@@ -427,8 +428,11 @@ export default class extends Controller {
       if (item) {
         if (mobile && !this.#reducedMotion()) {
           item.setAttribute("aria-hidden", on ? "false" : "true")
+          if (on) item.removeAttribute("inert")
+          else item.setAttribute("inert", "")
         } else {
           item.removeAttribute("aria-hidden")
+          item.removeAttribute("inert")
         }
       }
     })

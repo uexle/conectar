@@ -156,7 +156,7 @@ Excepções só na home pública do portal (`/`). Tokens globais (raio 4 px, Out
 
 | Papel | Spec |
 | --- | --- |
-| Display (H1) | `text-5xl` / `sm:text-6xl` (48 / 60), peso 400, tracking `-0.02em` |
+| Display (H1) | `.landing-display`: 40 px / `sm` 60 px (40 evita wrap das duas linhas nowrap ~390), peso 400, tracking `-0.02em` |
 | Título de secção | `text-2xl` / `sm:text-3xl` (24 / 30), peso 400 — app continua em `text-xl` |
 | Ritmo vertical | `--landing-section-y` ≈ 72 px; `lg` ≈ 88 px |
 | How-it-works | Runway via ScrollTrigger end (~1,55× vh desktop); stage pinado preenche o fold sob a nav (`min-height: calc(100dvh − pin-top)` em `lg+`; mobile ≈ `100dvh − 2×pin-top`); grid centrado no stage; demo e copy do beat no mesmo frame; shell partilhado `.landing-shell` (`max-w` 90 rem) com hero/nav/pricing/docs/footer; carrossel mobile: slides absolutos (activo no fluxo) — sem faixa flex 4× largura |

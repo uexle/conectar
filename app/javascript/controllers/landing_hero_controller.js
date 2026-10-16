@@ -3,7 +3,7 @@ import gsap from "gsap"
 
 // Hero intro: H1 line-mask + status cycle + LED. No ScrollTrigger.
 export default class extends Controller {
-  static targets = [ "line", "bridge", "statusText" ]
+  static targets = [ "line", "statusText" ]
   static values = {
     statuses: { type: Array, default: [] },
     interval: { type: Number, default: 2800 }
@@ -86,7 +86,8 @@ export default class extends Controller {
     this.#stopCycle()
     if (!this.hasStatusTextTarget || this.#statuses.length < 2) return
 
-    if (this.#reducedMotion()) {
+    // style.md: RM and <1024 → status without animated cycle
+    if (this.#reducedMotion() || this.#narrow()) {
       this.#cycleIndex = Math.min(2, this.#statuses.length - 1)
       this.statusTextTarget.textContent = this.#statuses[this.#cycleIndex]
       return
@@ -101,13 +102,17 @@ export default class extends Controller {
     const next = this.#statuses[this.#cycleIndex]
     const el = this.statusTextTarget
 
-    gsap.to(el, {
-      autoAlpha: 0,
-      duration: 0.12,
-      onComplete: () => {
-        el.textContent = next
-        gsap.to(el, { autoAlpha: 1, duration: 0.18 })
-      }
+    if (!this.#ctx) this.#ctx = gsap.context(() => {}, this.element)
+
+    this.#ctx.add(() => {
+      gsap.to(el, {
+        autoAlpha: 0,
+        duration: 0.12,
+        onComplete: () => {
+          el.textContent = next
+          gsap.to(el, { autoAlpha: 1, duration: 0.18 })
+        }
+      })
     })
   }
 

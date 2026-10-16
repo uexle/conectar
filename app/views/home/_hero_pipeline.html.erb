@@ -33,12 +33,11 @@
   <p class="landing-hero-support mx-auto mt-5 max-w-xl text-lg text-base-content/70">
     <%= t("home.show.lede") %>
   </p>
-  <%= render "cta_pair", html_class: "landing-hero-support mt-7 flex flex-wrap items-center justify-center gap-3" %>
+  <%= render "hero_cta", html_class: "landing-hero-support mt-7 flex flex-wrap items-center justify-center gap-3" %>
 </div>
 
 <div
   class="landing-hero-bridge relative z-[1] border-t border-base-content/10 bg-base-100"
-  data-landing-hero-target="bridge"
   aria-label="<%= t("home.show.hero.strip_label") %>"
 >
   <div class="landing-shell flex items-center justify-between gap-4 py-2.5">

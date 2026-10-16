@@ -317,6 +317,9 @@ export default class extends Controller {
   }
 
   #dark() {
+    const theme = document.documentElement.getAttribute("data-theme")
+    if (theme === "conectar-dark") return true
+    if (theme === "conectar") return false
     return window.matchMedia("(prefers-color-scheme: dark)").matches
   }
 

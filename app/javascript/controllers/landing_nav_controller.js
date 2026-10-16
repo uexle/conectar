@@ -8,6 +8,8 @@ const HOME_IDS = new Set([ "how-it-works", "pricing", "documentation", "demo", "
 export default class extends Controller {
   #onClick = null
   #onLoad = null
+  #settleTimer = null
+  #rafIds = []
 
   connect() {
     this.#onClick = (event) => this.#handleClick(event)
@@ -15,13 +17,29 @@ export default class extends Controller {
     document.addEventListener("click", this.#onClick)
     document.addEventListener("turbo:load", this.#onLoad)
     document.addEventListener("turbo:frame-load", this.#onLoad)
-    requestAnimationFrame(() => this.#scrollHash({ instant: true }))
+    this.#raf(() => this.#scrollHash({ instant: true }))
   }
 
   disconnect() {
     document.removeEventListener("click", this.#onClick)
     document.removeEventListener("turbo:load", this.#onLoad)
     document.removeEventListener("turbo:frame-load", this.#onLoad)
+    this.#clearScheduled()
+  }
+
+  #clearScheduled() {
+    if (this.#settleTimer != null) {
+      window.clearTimeout(this.#settleTimer)
+      this.#settleTimer = null
+    }
+    this.#rafIds.forEach((id) => cancelAnimationFrame(id))
+    this.#rafIds = []
+  }
+
+  #raf(fn) {
+    const id = requestAnimationFrame(fn)
+    this.#rafIds.push(id)
+    return id
   }
 
   #handleClick(event) {
@@ -59,8 +77,8 @@ export default class extends Controller {
     const id = decodeURIComponent(window.location.hash.replace(/^#/, ""))
     if (!id || !HOME_IDS.has(id)) return
     // Wait frames so ScrollTrigger pin-spacer + hero bridge exist before measuring
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => this.#scrollToId(id, { instant }))
+    this.#raf(() => {
+      this.#raf(() => this.#scrollToId(id, { instant }))
     })
   }
 
@@ -68,15 +86,19 @@ export default class extends Controller {
     const el = document.getElementById(id)
     if (!el) return
 
+    this.#clearScheduled()
     ScrollTrigger.refresh()
 
     const top = this.#targetScrollY(id, el)
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const behavior = instant || reduceMotion ? "auto" : "smooth"
 
-    window.scrollTo({ top, behavior: instant ? "auto" : "smooth" })
+    window.scrollTo({ top, behavior })
     history.replaceState(null, "", `#${id}`)
 
     // Re-measure after paint — pin spacer / bridge can shift layout one frame later.
     const settle = () => {
+      this.#settleTimer = null
       ScrollTrigger.refresh()
       const settled = this.#targetScrollY(id, el)
       if (Math.abs(window.scrollY - settled) > 2) {
@@ -85,10 +107,10 @@ export default class extends Controller {
       ScrollTrigger.update()
     }
 
-    if (instant) {
-      requestAnimationFrame(() => requestAnimationFrame(settle))
+    if (behavior === "auto") {
+      this.#raf(() => this.#raf(settle))
     } else {
-      window.setTimeout(settle, 450)
+      this.#settleTimer = window.setTimeout(settle, 450)
     }
   }
 

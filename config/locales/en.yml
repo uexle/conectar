@@ -220,7 +220,6 @@ en:
         title: Start free
         lede: Both plans are free.
         default_badge: Default on signup
-        included_at_signup: Included at signup
         period: ""
         cta: Create account
         cta_soon: Available soon
@@ -239,27 +238,12 @@ en:
         post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
         post_status: "HTTP/1.1 201 Created"
         post_body: '{"id":1,"name":"Ada"}'
-        body: A dedicated docs page is coming. Until then, use the sample above. Model and API tabs show the same resource.
       footer:
         nav: Footer
         back_to_top: Back to top
     product_demo:
       nav_back: Back
       nav_forward: Forward
-      tabs_label: Sample views
-      tab_model: Model
-      tab_api: API
-      portal_crumb: Dashboard
-      portal_title: Home
-      portal_lede: You are signed in. Create an environment to open your organization.
-      portal_card_title: Create your environment
-      portal_card_body: Name and slug. We provision the database and make you the owner.
-      env_crumb: Organization
-      env_form_title: Create your environment
-      env_name: Name
-      env_slug: Slug
-      env_status: Status
-      env_processing: Creating
       model_crumb: Models / Customers
       model_name: Customers
       model_lede: Attributes of this model
@@ -285,6 +269,7 @@ en:
       copy_curl: Copy curl
       demo_account_name: Alex Owner
       demo_account_caption: Owner
+      account_empty: Nothing here yet. Create an environment to get started.
       hint_account: Portal dashboard, before an organization.
       hint_environment: Creating the organization database.
       hint_publish: Publish the draft to create the table.

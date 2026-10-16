@@ -86,7 +86,6 @@ JSON
   <div class="landing-demo-body relative flex min-h-0 items-stretch overflow-hidden">
     <aside
       class="landing-demo-sidebar hidden w-40 shrink-0 flex-col bg-neutral text-neutral-content sm:flex"
-      aria-hidden="true"
       data-landing-demo-target="sidebar"
     >
       <div class="flex h-10 shrink-0 items-center overflow-hidden px-3 pt-3">
@@ -174,7 +173,7 @@ JSON
         <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
           <section class="card card-border border-base-content/20 bg-base-200" data-landing-cursor="accountCard">
             <div class="card-body py-5">
-              <p class="text-lg text-base-content/70"><%= t("dashboards.show.empty") %></p>
+              <p class="text-lg text-base-content/70"><%= t(".account_empty") %></p>
             </div>
           </section>
         </div>
@@ -235,7 +234,7 @@ JSON
       </div>
 
       <%# Beat 3: model schema only (no records) %>
-      <div id="landing-panel-model" role="tabpanel" aria-labelledby="landing-tab-model" data-landing-demo-target="modelPanel" class="landing-demo-panel flex flex-col gap-3 overflow-hidden p-4 sm:p-5" aria-hidden="true" inert>
+      <div id="landing-panel-model" data-landing-demo-target="modelPanel" class="landing-demo-panel flex flex-col gap-3 overflow-hidden p-4 sm:p-5" aria-hidden="true" inert>
         <p class="text-sm text-base-content/70"><%= t(".model_crumb") %></p>
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -268,8 +267,6 @@ JSON
       <%# Beat 4: API client (simplified Postman/Insomnia) — sidebar hidden in this stage %>
       <div
         id="landing-panel-api"
-        role="tabpanel"
-        aria-labelledby="landing-tab-api"
         data-landing-demo-target="apiPanel"
         class="landing-demo-panel landing-demo-api"
         aria-hidden="true"

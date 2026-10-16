@@ -10,9 +10,7 @@ export default class extends Controller {
     "environmentPanel",
     "modelPanel",
     "apiPanel",
-    "modelTab",
     "apiTab",
-    "tablist",
     "publishButton",
     "draftBadge",
     "liveBadge",
@@ -88,18 +86,6 @@ export default class extends Controller {
     this.publishedValue = true
     this.modeValue = "model"
     this.stageValue = "publish"
-  }
-
-  showModel() {
-    if (this.stageValue === "account" || this.stageValue === "environment") return
-    this.modeValue = "model"
-    if (this.stageValue === "api") this.stageValue = "publish"
-  }
-
-  showApi() {
-    this.modeValue = "api"
-    this.publishedValue = true
-    this.stageValue = "api"
   }
 
   setStage({ params: { stage, published } }) {
@@ -180,18 +166,18 @@ export default class extends Controller {
       el.classList.toggle("is-publish-focus", stage === "publish" && !published && !api)
     })
 
-    this.tablistTargets.forEach((el) => { el.hidden = true })
-
-    // Sidebar: sm+ for in-app beats; hidden on API (external) and below sm
+    // Sidebar: sm+ for in-app beats; hidden + inert on API (external) and below sm
     this.sidebarTargets.forEach((el) => {
       el.hidden = false
       el.classList.add("hidden")
       if (api) {
         el.classList.remove("sm:flex")
         el.classList.add("sm:hidden")
+        el.setAttribute("inert", "")
       } else {
         el.classList.remove("sm:hidden")
         el.classList.add("sm:flex")
+        el.removeAttribute("inert")
       }
     })
 

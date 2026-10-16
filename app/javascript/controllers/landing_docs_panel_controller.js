@@ -182,9 +182,11 @@ export default class extends Controller {
     }
     this.screenTarget.classList.add("is-clearing")
     this.#after(280, () => {
+      // Caret is moved into typed lines; park it beside screen before wipe
+      // so replaceChildren does not destroy the Stimulus target node.
+      this.#parkCaret()
       this.screenTarget.replaceChildren()
       this.screenTarget.classList.remove("is-clearing")
-      this.#hideCaret()
       this.#after(180, done)
     })
   }
@@ -206,6 +208,12 @@ export default class extends Controller {
   #hideCaret() {
     if (!this.hasCaretTarget) return
     this.caretTarget.classList.remove("is-on")
+  }
+
+  #parkCaret() {
+    if (!this.hasCaretTarget || !this.hasScreenTarget) return
+    this.caretTarget.classList.remove("is-on")
+    this.screenTarget.insertAdjacentElement("afterend", this.caretTarget)
   }
 
   #paintFinal() {
