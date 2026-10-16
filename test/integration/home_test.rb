@@ -57,22 +57,38 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#landing-demo [role=tablist]", false
     assert_select "#landing-demo button", text: "Model", count: 0
     assert_select "#landing-demo button", text: "API", count: 0
-    assert_select "section#pricing h2", text: "Plans"
+    assert_select "section#pricing h2", text: "Start free"
     assert_select "section#pricing", text: /plans/i
-    assert_select "section#pricing", text: /Signup starts on Test/i
-    assert_select "section#pricing", text: /not available yet/i
+    assert_select "section#pricing", text: /Both plans are free/
     assert_select "section#pricing h3", text: "Test plan"
     assert_select "section#pricing h3", text: "Standard plan"
-    assert_select "section#pricing .badge.badge-outline", text: "Default on signup"
+    assert_select "section#pricing .landing-plan-badge", text: "Default on signup"
     assert_select "section#pricing", text: /Recommended/, count: 0
     assert_select "section#pricing .landing-plan", count: 2
+    assert_select "section#pricing .landing-plan--featured", count: 1
     assert_select "section#pricing .landing-plan--gated", count: 1
+    assert_select "section#pricing .landing-plan-footer--featured", count: 1
     assert_select "section#pricing .landing-plans", count: 1
+    assert_select "section#pricing .landing-plan-price", text: /Free/i
     assert_select "section#pricing a[href=?]", "/signup", text: "Create account"
-    assert_select "section#pricing", text: /Included at signup/
-    assert_select "section#pricing button[disabled]", text: "Request standard plan"
+    assert_select "section#pricing", text: /Included at signup/, count: 0
+    assert_select "section#pricing button[disabled]", text: "Available soon"
     assert_select "section#pricing", text: /Files up to 5 MB/, count: 0
-    assert_select "section#documentation h2"
+    assert_select "section#pricing [data-controller=?]", "reveal", count: 0
+    assert_select "section#documentation h2", text: "Documentation"
+    assert_select "section#documentation", text: /docs/i
+    assert_select "section#documentation", text: /API reference is on the way/
+    assert_select "section#documentation [data-controller=?]", "reveal", count: 0
+    assert_select "section#documentation a[href=?]", "/#demo", count: 0
+    assert_select "section#documentation button.btn-outline[disabled]", text: /Available soon/
+    assert_select "section#documentation .landing-docs-panel[aria-hidden=?]", "true", count: 1
+    assert_select "section#documentation [data-controller=?]", "landing-docs-panel", count: 1
+    assert_select "section#documentation .landing-docs-term-shell", count: 1
+    assert_select "section#documentation .landing-docs-scenes [data-scene-id=?]", "get", count: 1
+    assert_select "section#documentation .landing-docs-scenes [data-scene-id=?]", "post", count: 1
+    assert_select "section#documentation .landing-docs-scenes", text: /curl -s https:\/\/acme\.conectar\.localhost\/api\/projects\/demo\/customers\/1/
+    assert_select "section#documentation .landing-docs-scenes", text: /POST/
+    assert_select "section#documentation .landing-docs-scenes", text: /201 Created/
   end
 
   test "translates the headline and the navigation" do
@@ -85,9 +101,15 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "header a.btn[href=?]", "/signup", text: "Criar conta"
     assert_select "header a.btn[href=?]", "/login", text: "Entrar"
     assert_select "a.btn[href=?]", "/#how-it-works", text: "Ver como funciona"
+    assert_select "section#pricing h2", text: "Comece grátis"
     assert_select "section#pricing", text: /planos/i
-    assert_select "section#pricing", text: /Incluído no cadastro/
+    assert_select "section#pricing", text: /Os dois planos são gratuitos/
+    assert_select "section#pricing", text: /Incluído no cadastro/, count: 0
     assert_select "section#pricing .badge", text: /Padrão ao cadastrar/
-    assert_select "section#pricing button[disabled]", text: "Solicitar plano padrão"
+    assert_select "section#pricing button[disabled]", text: "Disponível em breve"
+    assert_select "section#documentation h2", text: "Documentação"
+    assert_select "section#documentation button[disabled]", text: "Disponível em breve"
+    assert_select "section#documentation .landing-docs-term-shell", count: 1
+    assert_select "section#documentation .landing-docs-scenes", text: %r{/api/projects/demo/customers}
   end
 end

@@ -215,18 +215,28 @@ pt-BR:
           body: Modelos publicados expõem REST no host da organização.
       pricing:
         kicker: planos
-        title: Planos
-        lede: Os dois planos são gratuitos. O cadastro começa no Teste. O Padrão remove limites, mas ainda não é possível solicitar.
+        title: Comece grátis
+        lede: Os dois planos são gratuitos.
         default_badge: Padrão ao cadastrar
         included_at_signup: Incluído no cadastro
         period: ""
         cta: Criar conta
+        cta_soon: Disponível em breve
         files: Arquivos de até 5 MB nos dois planos (PNG, JPEG, WebP, PDF).
       documentation:
+        kicker: docs
         title: Documentação
         lede: A referência da API está a caminho.
-        sample: "GET /api/projects/:id/customers"
-        cta: Ver amostra da API
+        cta: Ver documentação
+        cta_soon: Disponível em breve
+        term_title: conectar
+        term_shell: zsh
+        get_command: "curl -s https://acme.conectar.localhost/api/projects/demo/customers/1"
+        get_status: "HTTP/1.1 200 OK"
+        get_body: '{"id":1,"name":"Ada"}'
+        post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
+        post_status: "HTTP/1.1 201 Created"
+        post_body: '{"id":1,"name":"Ada"}'
         body: Uma página de docs dedicada vem em seguida. Por enquanto, use a amostra acima. As abas Modelo e API mostram o mesmo recurso.
       footer:
         nav: Rodapé

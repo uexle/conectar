@@ -216,18 +216,28 @@ en:
           body: Published models expose REST on your organization host.
       pricing:
         kicker: plans
-        title: Plans
-        lede: Both plans are free. Signup starts on Test. Standard removes limits, but requests are not available yet.
+        title: Start free
+        lede: Both plans are free.
         default_badge: Default on signup
         included_at_signup: Included at signup
         period: ""
         cta: Create account
+        cta_soon: Available soon
         files: Files up to 5 MB on both plans (PNG, JPEG, WebP, PDF).
       documentation:
+        kicker: docs
         title: Documentation
         lede: API reference is on the way.
-        sample: "GET /api/projects/:id/customers"
-        cta: View sample API
+        cta: View documentation
+        cta_soon: Available soon
+        term_title: conectar
+        term_shell: zsh
+        get_command: "curl -s https://acme.conectar.localhost/api/projects/demo/customers/1"
+        get_status: "HTTP/1.1 200 OK"
+        get_body: '{"id":1,"name":"Ada"}'
+        post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
+        post_status: "HTTP/1.1 201 Created"
+        post_body: '{"id":1,"name":"Ada"}'
         body: A dedicated docs page is coming. Until then, use the sample above. Model and API tabs show the same resource.
       footer:
         nav: Footer

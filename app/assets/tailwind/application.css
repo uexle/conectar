@@ -741,18 +741,24 @@ html {
   }
 
   .landing-cta {
-    transition: transform 150ms ease, filter 150ms ease;
+    transition: transform 150ms ease, filter 150ms ease, outline-color 150ms ease;
   }
 
   .landing-cta:hover {
     transform: translateY(-1px);
+    filter: brightness(1.06);
   }
 
   .landing-cta:active {
     transform: scale(0.98);
   }
 
-  .landing-plan:hover {
+  .landing-cta:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-base-content) 30%, transparent);
+    outline-offset: 2px;
+  }
+
+  .landing-plan--featured:hover {
     border-color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
     transform: translateY(-1px);
   }
@@ -778,12 +784,41 @@ html {
   }
 }
 
+/* Padding lives here — do not rely on Tailwind pt-* utilities (easy to miss in the build). */
 .landing-plan-footer {
-  min-height: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  min-height: 4.75rem;
+  padding: 1rem 1.5rem 1.5rem; /* 16 top / 24 x / 24 bottom — equal visual air around the CTA */
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.landing-plan-footer--featured {
+  background-color: color-mix(in oklab, var(--color-base-200) 55%, var(--color-base-100));
+  border-bottom-left-radius: var(--radius-box);
+  border-bottom-right-radius: var(--radius-box);
 }
 
 .landing-plan-period {
   min-height: 1.25rem;
+}
+
+.landing-plan-badge.badge {
+  height: auto;
+  min-height: 0;
+  padding-block: 0.2rem;
+  padding-inline: 0.55rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.625rem; /* 10px */
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background-color: var(--color-base-200);
+  border-color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  color: var(--color-base-content);
 }
 
 /* Pricing: tighter top pad (closer to how-it-works stage) + featured-scale grid */
@@ -807,5 +842,142 @@ html {
 @media (min-width: 768px) {
   .landing-plans {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.landing-docs.landing-section {
+  padding-block: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .landing-docs.landing-section {
+    padding-block: 3.5rem;
+  }
+}
+
+/* Docs teaser — theme-independent terminal shell */
+.landing-docs-term-shell {
+  --term-bg: #0d0d0d;
+  --term-chrome: #161616;
+  --term-border: #2a2a2a;
+  --term-fg: #c9c9c9;
+  --term-dim: #6b6b6b;
+  --term-prompt: #3dd68c;
+  --term-ok: #3dd68c;
+  --term-string: #c4a35a;
+  --term-caret: #c9c9c9;
+  border: 1px solid var(--term-border);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
+}
+
+.landing-docs-term-chrome {
+  border-bottom: 1px solid var(--term-border);
+  background: var(--term-chrome);
+  color: var(--term-dim);
+}
+
+.landing-docs-term-body {
+  min-height: 12rem;
+  padding: 0.85rem 0.9rem 1rem;
+}
+
+.landing-docs-term-screen {
+  font-size: 0.6875rem;
+  line-height: 1.55;
+  color: var(--term-fg);
+  transition: opacity 280ms ease;
+}
+
+.landing-docs-term-screen.is-clearing {
+  opacity: 0;
+}
+
+.landing-docs-term-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.4rem;
+  align-items: start;
+}
+
+.landing-docs-term-prompt {
+  color: var(--term-prompt);
+  user-select: none;
+}
+
+.landing-docs-term-line {
+  min-height: 1.15em;
+  opacity: 0;
+  transform: translateY(0.15rem);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.landing-docs-term-line.is-on,
+.landing-docs-term-shell.is-final .landing-docs-term-line {
+  opacity: 1;
+  transform: none;
+}
+
+.landing-docs-term-blank {
+  min-height: 0.55em;
+}
+
+.landing-docs-term-line--command {
+  color: var(--term-fg);
+}
+
+.landing-docs-term-line--ok {
+  color: var(--term-ok);
+}
+
+.landing-docs-term-line--json {
+  color: var(--term-string);
+}
+
+.landing-docs-caret {
+  display: none;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--term-caret);
+  animation: landing-docs-caret 900ms steps(1, end) infinite;
+}
+
+.landing-docs-caret.is-on {
+  display: inline-block;
+}
+
+@keyframes landing-docs-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-docs-term-screen,
+  .landing-docs-term-line,
+  .landing-docs-caret {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .landing-docs-term-line {
+    opacity: 1;
+    transform: none;
+  }
+
+  .landing-docs-caret {
+    display: none !important;
   }
 }
