@@ -247,7 +247,6 @@ en:
       tabs_label: Sample views
       tab_model: Model
       tab_api: API
-      sample_badge: Example request
       portal_crumb: Dashboard
       portal_title: Home
       portal_lede: You are signed in. Create an environment to open your organization.
@@ -271,7 +270,16 @@ en:
       attr_name_type: text
       attr_status: status
       attr_status_type: enumeration
-      api_title: GET customers
+      api_method: GET
+      api_send: Send
+      api_request_tabs: Request
+      api_tab_auth: Auth
+      api_tab_headers: Headers
+      api_auth_type: Type
+      api_auth_user: Username
+      api_status: 200 OK
+      api_latency: 14 ms
+      api_response: Response
       copy_curl: Copy curl
       demo_account_name: Alex Owner
       demo_account_caption: Owner

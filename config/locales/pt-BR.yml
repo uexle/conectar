@@ -246,7 +246,6 @@ pt-BR:
       tabs_label: Vistas da amostra
       tab_model: Modelo
       tab_api: API
-      sample_badge: Exemplo de pedido
       portal_crumb: Dashboard
       portal_title: Início
       portal_lede: Você entrou. Crie um ambiente para abrir sua organização.
@@ -270,7 +269,16 @@ pt-BR:
       attr_name_type: texto
       attr_status: status
       attr_status_type: enumeração
-      api_title: GET customers
+      api_method: GET
+      api_send: Enviar
+      api_request_tabs: Pedido
+      api_tab_auth: Auth
+      api_tab_headers: Headers
+      api_auth_type: Tipo
+      api_auth_user: Usuário
+      api_status: 200 OK
+      api_latency: 14 ms
+      api_response: Response
       copy_curl: Copiar curl
       demo_account_name: Alex Owner
       demo_account_caption: Dono

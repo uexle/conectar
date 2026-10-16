@@ -746,6 +746,242 @@ html {
   z-index: 1;
 }
 
+/* Beat 4 — simplified API client (Postman/Insomnia). Classes live here so
+   arbitrary Tailwind grids/opacities cannot be purged out of the demo. */
+.landing-demo-api {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-base-100);
+}
+
+.landing-demo-api-request {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.landing-demo-api-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.landing-demo-api-method {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.25rem;
+  padding-inline: 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--color-success) 35%, transparent);
+  border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
+  color: var(--color-success);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.landing-demo-api-url {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent);
+  border-radius: var(--radius-field);
+  background: var(--color-base-200);
+  padding-inline: 0.85rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-base-content);
+  border-radius: var(--radius-field);
+  background: var(--color-base-content);
+  padding-inline: 0.9rem;
+  color: var(--color-base-100);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.landing-demo-api-method,
+.landing-demo-api-url,
+.landing-demo-api-send {
+  height: 2.25rem; /* 36px — shared control row */
+}
+
+.landing-demo-api-tabs {
+  display: flex;
+  gap: 1rem;
+  padding-inline: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.landing-demo-api-tab {
+  padding-block: 0.45rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+}
+
+.landing-demo-api-tab.is-active {
+  border-bottom-color: var(--color-base-content);
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 22rem;
+  margin: 0;
+  padding: 0.75rem 0.75rem 1.5rem; /* air above fields + more before Response */
+}
+
+.landing-demo-api-auth-row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 1.35rem;
+}
+
+.landing-demo-api-auth-row dt {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+}
+
+.landing-demo-api-auth-row dd {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  min-height: 1.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  border-radius: var(--radius-field);
+  background: var(--color-base-100);
+  padding: 0.15rem 0.65rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-response {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: var(--color-base-200);
+}
+
+.landing-demo-api-response-bar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  background: var(--color-base-100);
+}
+
+.landing-demo-api-response-label {
+  margin: 0;
+  margin-inline-end: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-status {
+  margin: 0;
+  border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.landing-demo-api-latency {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+.landing-demo-api-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  padding: 0.25rem 0.45rem;
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  font-size: 0.75rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.landing-demo-api-copy:hover {
+  background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-body {
+  margin: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.75rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  white-space: pre;
+  color: var(--color-base-content);
+}
+
+@media (min-width: 640px) {
+  .landing-demo-api-url,
+  .landing-demo-api-body {
+    font-size: 0.8125rem;
+  }
+
+  .landing-demo-api-auth-row dd {
+    font-size: 0.8125rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .landing-demo-panel {
     transition:

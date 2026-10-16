@@ -59,6 +59,16 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#landing-demo [role=tablist]", false
     assert_select "#landing-demo button", text: "Model", count: 0
     assert_select "#landing-demo button", text: "API", count: 0
+    assert_select "#landing-panel-api.landing-demo-api"
+    assert_select "#landing-panel-api .landing-demo-api-method", text: "GET"
+    assert_select "#landing-panel-api .landing-demo-api-send", text: "Send"
+    assert_select "#landing-panel-api .landing-demo-api-status", text: "200 OK"
+    assert_select "#landing-panel-api .landing-demo-api-response-label", text: "Response"
+    assert_select "#landing-panel-api .landing-demo-api-auth", text: /Basic/
+    assert_select "#landing-panel-api .landing-demo-api-auth", text: /owner@acme\.test/
+    assert_select "#landing-panel-api .landing-demo-api-body", text: /Acme Logistics/
+    assert_select "#landing-panel-api button.landing-demo-api-copy", text: /Copy curl/
+    assert_select "#landing-demo [data-live-host=?]", "acme.conectar.localhost · API"
     assert_select "section#pricing h2", text: "Start free"
     assert_select "section#pricing", text: /plans/i
     assert_select "section#pricing", text: /Both plans are free/

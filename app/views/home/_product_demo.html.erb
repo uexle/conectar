@@ -47,7 +47,7 @@ JSON
         data-environment-host="conectar.localhost · organization"
         data-draft-host="acme.conectar.localhost · models"
         data-published-host="acme.conectar.localhost · models"
-        data-live-host="<%= host_live %>"
+        data-live-host="acme.conectar.localhost · API"
       >conectar.localhost · portal</p>
     </div>
     <div class="landing-demo-history flex shrink-0 items-center gap-0.5">
@@ -265,23 +265,58 @@ JSON
         </div>
       </div>
 
-      <%# Beat 4: API %>
-      <div id="landing-panel-api" role="tabpanel" aria-labelledby="landing-tab-api" data-landing-demo-target="apiPanel" class="landing-demo-panel flex flex-col gap-2 overflow-y-auto p-3 sm:gap-3 sm:p-5" aria-hidden="true" inert>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-sm font-medium uppercase tracking-wide text-base-content/70"><%= t(".sample_badge") %></p>
-            <p class="text-base font-normal sm:text-lg"><%= t(".api_title") %></p>
+      <%# Beat 4: API client (simplified Postman/Insomnia) — sidebar hidden in this stage %>
+      <div
+        id="landing-panel-api"
+        role="tabpanel"
+        aria-labelledby="landing-tab-api"
+        data-landing-demo-target="apiPanel"
+        class="landing-demo-panel landing-demo-api"
+        aria-hidden="true"
+        inert
+      >
+        <div class="landing-demo-api-request">
+          <div class="landing-demo-api-bar">
+            <span class="landing-demo-api-method"><%= t(".api_method") %></span>
+            <div class="landing-demo-api-url" data-landing-cursor="apiUrl" title="<%= host_live %>"><%= host_live %></div>
+            <button type="button" class="landing-demo-api-send" tabindex="-1" aria-hidden="true"><%= t(".api_send") %></button>
           </div>
-          <button
-            type="button"
-            class="btn btn-outline btn-sm font-normal"
-            data-controller="clipboard"
-            data-clipboard-text-value="<%= curl %>"
-            data-action="clipboard#copy"
-          ><%= t(".copy_curl") %></button>
+
+          <div class="landing-demo-api-tabs" aria-label="<%= t(".api_request_tabs") %>">
+            <span class="landing-demo-api-tab is-active"><%= t(".api_tab_auth") %></span>
+            <span class="landing-demo-api-tab"><%= t(".api_tab_headers") %></span>
+          </div>
+
+          <dl class="landing-demo-api-auth">
+            <div class="landing-demo-api-auth-row">
+              <dt><%= t(".api_auth_type") %></dt>
+              <dd>Basic</dd>
+            </div>
+            <div class="landing-demo-api-auth-row">
+              <dt><%= t(".api_auth_user") %></dt>
+              <dd>owner@acme.test</dd>
+            </div>
+          </dl>
         </div>
-        <pre class="max-h-24 overflow-auto rounded-box bg-neutral p-2.5 font-mono text-xs text-neutral-content whitespace-pre sm:max-h-none sm:p-3 sm:text-sm"><%= curl %></pre>
-        <pre class="max-h-36 overflow-auto rounded-box border border-base-content/15 bg-base-200 p-2.5 font-mono text-xs whitespace-pre sm:max-h-none sm:p-3 sm:text-sm"><%= json %></pre>
+
+        <div class="landing-demo-api-response">
+          <div class="landing-demo-api-response-bar">
+            <p class="landing-demo-api-response-label"><%= t(".api_response") %></p>
+            <p class="landing-demo-api-status"><%= t(".api_status") %></p>
+            <p class="landing-demo-api-latency"><%= t(".api_latency") %></p>
+            <button
+              type="button"
+              class="landing-demo-api-copy"
+              data-controller="clipboard"
+              data-clipboard-text-value="<%= curl %>"
+              data-action="clipboard#copy"
+            >
+              <%= icon "copy", class: "size-3.5" %>
+              <%= t(".copy_curl") %>
+            </button>
+          </div>
+          <pre class="landing-demo-api-body"><%= json %></pre>
+        </div>
       </div>
     </div>
   </div>
