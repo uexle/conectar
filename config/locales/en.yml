@@ -215,9 +215,12 @@ en:
           title: Use the API
           body: Published models expose REST on your organization host.
       pricing:
+        kicker: plans
         title: Plans
-        lede: Both plans are free. The test plan has limits; the standard plan removes them.
+        lede: Both plans are free. Signup starts on Test. Standard removes limits, but requests are not available yet.
         default_badge: Default on signup
+        included_at_signup: Included at signup
+        period: ""
         cta: Create account
         files: Files up to 5 MB on both plans (PNG, JPEG, WebP, PDF).
       documentation:

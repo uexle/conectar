@@ -57,11 +57,21 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#landing-demo [role=tablist]", false
     assert_select "#landing-demo button", text: "Model", count: 0
     assert_select "#landing-demo button", text: "API", count: 0
-    assert_select "section#pricing h2"
+    assert_select "section#pricing h2", text: "Plans"
+    assert_select "section#pricing", text: /plans/i
+    assert_select "section#pricing", text: /Signup starts on Test/i
+    assert_select "section#pricing", text: /not available yet/i
     assert_select "section#pricing h3", text: "Test plan"
     assert_select "section#pricing h3", text: "Standard plan"
+    assert_select "section#pricing .badge.badge-outline", text: "Default on signup"
+    assert_select "section#pricing", text: /Recommended/, count: 0
+    assert_select "section#pricing .landing-plan", count: 2
+    assert_select "section#pricing .landing-plan--gated", count: 1
+    assert_select "section#pricing .landing-plans", count: 1
     assert_select "section#pricing a[href=?]", "/signup", text: "Create account"
+    assert_select "section#pricing", text: /Included at signup/
     assert_select "section#pricing button[disabled]", text: "Request standard plan"
+    assert_select "section#pricing", text: /Files up to 5 MB/, count: 0
     assert_select "section#documentation h2"
   end
 
@@ -75,6 +85,9 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "header a.btn[href=?]", "/signup", text: "Criar conta"
     assert_select "header a.btn[href=?]", "/login", text: "Entrar"
     assert_select "a.btn[href=?]", "/#how-it-works", text: "Ver como funciona"
+    assert_select "section#pricing", text: /planos/i
+    assert_select "section#pricing", text: /Incluído no cadastro/
+    assert_select "section#pricing .badge", text: /Padrão ao cadastrar/
     assert_select "section#pricing button[disabled]", text: "Solicitar plano padrão"
   end
 end

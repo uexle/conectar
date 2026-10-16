@@ -214,9 +214,12 @@ pt-BR:
           title: Use a API
           body: Modelos publicados expõem REST no host da organização.
       pricing:
+        kicker: planos
         title: Planos
-        lede: Os dois planos são gratuitos. O teste tem limites; o padrão remove esses limites.
+        lede: Os dois planos são gratuitos. O cadastro começa no Teste. O Padrão remove limites, mas ainda não é possível solicitar.
         default_badge: Padrão ao cadastrar
+        included_at_signup: Incluído no cadastro
+        period: ""
         cta: Criar conta
         files: Arquivos de até 5 MB nos dois planos (PNG, JPEG, WebP, PDF).
       documentation:
