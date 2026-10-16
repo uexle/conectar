@@ -240,6 +240,7 @@ pt-BR:
         body: Uma página de docs dedicada vem em seguida. Por enquanto, use a amostra acima. As abas Modelo e API mostram o mesmo recurso.
       footer:
         nav: Rodapé
+        back_to_top: Voltar ao início
     product_demo:
       nav_back: Voltar
       nav_forward: Avançar

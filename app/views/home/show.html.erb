@@ -59,8 +59,23 @@
     </div>
   </section>
 
-  <section id="pricing" class="scroll-mt-28 border-t border-base-300">
-    <div class="landing-section landing-pricing landing-shell">
+  <section id="pricing" class="landing-pricing-band relative scroll-mt-28 overflow-hidden bg-base-100">
+    <div
+      class="landing-pricing-ascii pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden="true"
+      data-controller="landing-ascii"
+      data-landing-ascii-target="root"
+      data-landing-ascii-mode-value="dots"
+      data-landing-ascii-speed-value="0.22"
+      data-landing-ascii-alpha-light-value="0.09"
+      data-landing-ascii-alpha-dark-value="0.08"
+      data-landing-ascii-interactive-value="true"
+      data-landing-ascii-cell-value="20"
+    >
+      <canvas class="landing-ascii-canvas absolute inset-0 size-full" data-landing-ascii-target="canvas"></canvas>
+    </div>
+
+    <div class="landing-section landing-pricing landing-shell relative z-[1]">
       <div class="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-8">
         <div class="flex min-w-0 flex-col items-start">
           <p class="font-mono text-xs tracking-widest text-base-content/35 uppercase">
@@ -124,7 +139,7 @@
     </div>
   </section>
 
-  <section id="documentation" class="scroll-mt-28 border-t border-base-300 bg-base-100">
+  <section id="documentation" class="scroll-mt-28 bg-base-100">
     <div class="landing-section landing-docs landing-shell">
       <div class="grid min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-8">
         <div class="flex min-w-0 flex-col items-start">
@@ -182,8 +197,9 @@
 
 <footer class="border-t border-base-300">
   <div class="landing-shell flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-    <%= link_to root_path, class: "inline-flex size-8 w-fit items-center" do %>
-      <%= render "layouts/mark", surface: :page %>
+    <%= link_to root_path(anchor: "product"), class: "btn btn-ghost btn-sm h-8 min-h-8 w-fit gap-1.5 px-2 font-normal text-base-content/70" do %>
+      <%= icon "arrow-up", class: "size-4" %>
+      <%= t(".footer.back_to_top") %>
     <% end %>
     <nav class="flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="<%= t(".footer.nav") %>">
       <%= link_to t("layouts.portal_navbar.how"), root_path(anchor: "how-it-works"), class: "font-normal text-base-content/70" %>

@@ -1,13 +1,25 @@
 import { Controller } from "@hotwired/stimulus"
 
-const RAMP = " .:-=+*#%@"
-const SPEED = 0.28
-const ALPHA_LIGHT = 0.22
-const ALPHA_DARK = 0.18
+const DEFAULT_SILK_RAMP = " .:-=+*#%@"
+// Middle dot + bullet + white circle — widely available in UI monospace stacks
+const DEFAULT_DOTS_RAMP = " ·•○"
+const DEFAULT_SPEED = 0.28
+const DEFAULT_ALPHA_LIGHT = 0.22
+const DEFAULT_ALPHA_DARK = 0.18
 
 // Silk/noise ASCII field — Asciify-inspired, Canvas 2D, no npm.
+// Modes: silk (hero) | dots (pricing circular flicker mesh).
 export default class extends Controller {
   static targets = [ "root", "canvas" ]
+  static values = {
+    mode: { type: String, default: "silk" },
+    ramp: { type: String, default: "" },
+    speed: { type: Number, default: DEFAULT_SPEED },
+    alphaLight: { type: Number, default: DEFAULT_ALPHA_LIGHT },
+    alphaDark: { type: Number, default: DEFAULT_ALPHA_DARK },
+    interactive: { type: Boolean, default: true },
+    cell: { type: Number, default: 0 }
+  }
 
   #raf = null
   #io = null
@@ -21,11 +33,13 @@ export default class extends Controller {
   #cols = 0
   #rows = 0
   #cell = 13
+  #host = null
 
   connect() {
     if (!this.hasCanvasTarget) return
 
-    this.#cell = this.#narrow() ? 14 : 12
+    this.#host = this.hasRootTarget ? this.rootTarget : this.element
+    this.#cell = this.#resolveCell()
     this.#resize()
     this.#paint(0)
     this.#watchResize()
@@ -33,7 +47,7 @@ export default class extends Controller {
     if (this.#reducedMotion() || this.#narrow()) return
 
     this.#start = performance.now()
-    this.#bindPointer()
+    if (this.interactiveValue) this.#bindPointer()
     this.#watchVisibility()
     this.#watchIntersect()
     this.#loop()
@@ -50,6 +64,7 @@ export default class extends Controller {
       document.removeEventListener("visibilitychange", this.#onVis)
       this.#onVis = null
     }
+    this.#host = null
   }
 
   #loop = () => {
@@ -70,29 +85,25 @@ export default class extends Controller {
   }
 
   #paint(t) {
-    const canvas = this.canvasTarget
-    const ctx = canvas.getContext("2d")
-    if (!ctx || !this.#cols || !this.#rows) return
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const w = canvas.clientWidth
-    const h = canvas.clientHeight
-    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-      canvas.width = Math.floor(w * dpr)
-      canvas.height = Math.floor(h * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (this.#dots()) {
+      this.#paintDots(t)
+    } else {
+      this.#paintSilk(t)
     }
+  }
 
-    ctx.clearRect(0, 0, w, h)
-    ctx.font = `${this.#cell * 0.92}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
-    ctx.textBaseline = "top"
+  #paintSilk(t) {
+    const ctx = this.#prepareCanvas()
+    if (!ctx) return
 
+    const { w } = this.#size()
     const ink = this.#ink()
-    const alpha = this.#dark() ? ALPHA_DARK : ALPHA_LIGHT
+    const alpha = this.#dark() ? this.alphaDarkValue : this.alphaLightValue
+    const ramp = this.#ramp()
     ctx.fillStyle = ink
     ctx.globalAlpha = alpha
 
-    const time = t * SPEED
+    const time = t * this.speedValue
     const px = this.#ptr.x
     const py = this.#ptr.y
 
@@ -106,7 +117,7 @@ export default class extends Controller {
           Math.sin((u * 1.4 + v) * 4.2 + time * 0.9) * 0.06 +
           0.42
 
-        if (this.#ptr.active) {
+        if (this.interactiveValue && this.#ptr.active) {
           const dx = u - px
           const dy = v - py
           const fall = Math.exp(-(dx * dx + dy * dy) * 22)
@@ -114,9 +125,8 @@ export default class extends Controller {
         }
 
         d = Math.max(0, Math.min(1, d))
-        // Keep more of the ramp for light-mode contrast; still avoid full @ carpet
         d = 0.12 + d * 0.78
-        const ch = RAMP[Math.min(RAMP.length - 1, Math.floor(d * (RAMP.length - 1)))]
+        const ch = ramp[Math.min(ramp.length - 1, Math.floor(d * (ramp.length - 1)))]
         if (ch === " ") continue
         ctx.fillText(ch, x * this.#cell, y * this.#cell)
       }
@@ -125,8 +135,87 @@ export default class extends Controller {
     ctx.globalAlpha = 1
   }
 
+  // Sparse circular field — silk-like flow, mouse bloom, low fill (pricing).
+  #paintDots(t) {
+    const ctx = this.#prepareCanvas()
+    if (!ctx) return
+
+    const ink = this.#ink()
+    const baseAlpha = this.#dark() ? this.alphaDarkValue : this.alphaLightValue
+    const glyphs = [ ...this.#ramp() ].filter((ch) => ch !== " ")
+    if (!glyphs.length) return
+    const time = t * this.speedValue
+    const px = this.#ptr.x
+    const py = this.#ptr.y
+
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+
+    for (let y = 0; y < this.#rows; y++) {
+      for (let x = 0; x < this.#cols; x++) {
+        const u = x / this.#cols
+        const v = y / this.#rows
+
+        // Same silk family as the hero — slower, lower amplitude
+        let d =
+          this.#noise(u * 1.5 + time * 0.22, v * 1.35 - time * 0.16) * 0.48 +
+          this.#noise(u * 3.1 - time * 0.11, v * 2.8 + time * 0.1) * 0.22 +
+          Math.sin((u * 1.2 + v) * 3.4 + time * 0.7) * 0.05 +
+          0.28
+
+        if (this.interactiveValue && this.#ptr.active) {
+          const dx = u - px
+          const dy = v - py
+          const fall = Math.exp(-(dx * dx + dy * dy) * 18)
+          d += fall * 0.28
+        }
+
+        d = Math.max(0, Math.min(1, d))
+
+        // High skip → airy mesh (only the brighter silk ridges remain)
+        if (d < 0.52) continue
+
+        const tNorm = (d - 0.52) / 0.48
+        const idx = Math.min(glyphs.length - 1, Math.floor(tNorm * glyphs.length))
+        const ch = glyphs[idx]
+        const cellAlpha = baseAlpha * (0.35 + tNorm * 0.65)
+        ctx.globalAlpha = cellAlpha
+        ctx.fillStyle = ink
+        ctx.fillText(ch, x * this.#cell + this.#cell * 0.5, y * this.#cell + this.#cell * 0.5)
+      }
+    }
+
+    ctx.globalAlpha = 1
+    ctx.textAlign = "start"
+    ctx.textBaseline = "top"
+  }
+
+  #prepareCanvas() {
+    const canvas = this.canvasTarget
+    const ctx = canvas.getContext("2d")
+    if (!ctx || !this.#cols || !this.#rows) return null
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const { w, h } = this.#size()
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr)
+      canvas.height = Math.floor(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    ctx.clearRect(0, 0, w, h)
+    ctx.font = `${this.#cell * (this.#dots() ? 0.72 : 0.92)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
+    ctx.textBaseline = "top"
+    ctx.textAlign = "start"
+    return ctx
+  }
+
+  #size() {
+    const canvas = this.canvasTarget
+    return { w: canvas.clientWidth, h: canvas.clientHeight }
+  }
+
   #noise(x, y) {
-    // Smooth value-ish field (sin stack) — silk, not hash speckles
     const n =
       Math.sin(x * 1.7 + y * 1.1) * 0.5 +
       Math.sin(x * 3.3 - y * 2.1) * 0.28 +
@@ -134,8 +223,23 @@ export default class extends Controller {
     return n * 0.5 + 0.5
   }
 
+  #ramp() {
+    if (this.rampValue) return this.rampValue
+    return this.#dots() ? DEFAULT_DOTS_RAMP : DEFAULT_SILK_RAMP
+  }
+
+  #dots() {
+    return this.modeValue === "dots"
+  }
+
+  #resolveCell() {
+    if (this.cellValue > 0) return this.cellValue
+    if (this.#dots()) return this.#narrow() ? 22 : 20
+    return this.#narrow() ? 14 : 12
+  }
+
   #resize() {
-    const el = this.hasRootTarget ? this.rootTarget : this.element
+    const el = this.#host || this.element
     const w = el.clientWidth || 1
     const h = el.clientHeight || 1
     this.#cols = Math.ceil(w / this.#cell)
@@ -144,30 +248,40 @@ export default class extends Controller {
 
   #watchResize() {
     this.#ro = new ResizeObserver(() => {
+      this.#cell = this.#resolveCell()
       this.#resize()
       if (this.#reducedMotion() || this.#narrow() || !this.#raf) this.#paint(0)
     })
-    this.#ro.observe(this.hasRootTarget ? this.rootTarget : this.element)
+    this.#ro.observe(this.#host || this.element)
+  }
+
+  #pointerHost() {
+    return (
+      this.element.closest(".landing-hero") ||
+      this.element.closest(".landing-pricing-band") ||
+      this.#host ||
+      this.element
+    )
   }
 
   #bindPointer() {
-    const hero = this.element.closest(".landing-hero") || this.element
+    const host = this.#pointerHost()
     this.#onMove = (event) => {
-      const rect = hero.getBoundingClientRect()
+      const rect = host.getBoundingClientRect()
       if (!rect.width || !rect.height) return
       this.#ptr.x = (event.clientX - rect.left) / rect.width
       this.#ptr.y = (event.clientY - rect.top) / rect.height
       this.#ptr.active = true
     }
     this.#onLeave = () => { this.#ptr.active = false }
-    hero.addEventListener("pointermove", this.#onMove, { passive: true })
-    hero.addEventListener("pointerleave", this.#onLeave, { passive: true })
+    host.addEventListener("pointermove", this.#onMove, { passive: true })
+    host.addEventListener("pointerleave", this.#onLeave, { passive: true })
   }
 
   #unbindPointer() {
-    const hero = this.element.closest(".landing-hero") || this.element
-    if (this.#onMove) hero.removeEventListener("pointermove", this.#onMove)
-    if (this.#onLeave) hero.removeEventListener("pointerleave", this.#onLeave)
+    const host = this.#pointerHost()
+    if (this.#onMove) host.removeEventListener("pointermove", this.#onMove)
+    if (this.#onLeave) host.removeEventListener("pointerleave", this.#onLeave)
     this.#onMove = null
     this.#onLeave = null
   }

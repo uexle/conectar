@@ -6,7 +6,8 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "header img[src=?][alt=?]", "/brand/full-logo-light.svg", "conectar"
-    assert_select "footer img[src=?][alt=?]", "/brand/logo-light.svg", "conectar"
+    assert_select "footer a[href=?]", "/#product", text: /Back to top/
+    assert_select "footer img", false
     assert_select "section#documentation.bg-base-100"
     assert_select "nav a[href=?]", "/#how-it-works", text: "How it works"
     assert_select "nav a[href=?]", "/#pricing", text: "Plans"
@@ -69,6 +70,12 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#landing-panel-api .landing-demo-api-body", text: /Acme Logistics/
     assert_select "#landing-panel-api button.landing-demo-api-copy", text: /Copy curl/
     assert_select "#landing-demo [data-live-host=?]", "acme.conectar.localhost · API"
+    assert_select "section#pricing.landing-pricing-band.bg-base-100"
+    assert_select "section#pricing .landing-pricing-ascii[data-controller=?]", "landing-ascii"
+    assert_select "section#pricing .landing-pricing-ascii[data-landing-ascii-mode-value=?]", "dots"
+    assert_select "section#pricing .landing-pricing-ascii[data-landing-ascii-interactive-value=?]", "true"
+    assert_select "section#pricing .landing-pricing-ascii canvas"
+    assert_select "section#documentation.border-t", false
     assert_select "section#pricing h2", text: "Start free"
     assert_select "section#pricing", text: /plans/i
     assert_select "section#pricing", text: /Both plans are free/

@@ -241,6 +241,7 @@ en:
         body: A dedicated docs page is coming. Until then, use the sample above. Model and API tabs show the same resource.
       footer:
         nav: Footer
+        back_to_top: Back to top
     product_demo:
       nav_back: Back
       nav_forward: Forward
