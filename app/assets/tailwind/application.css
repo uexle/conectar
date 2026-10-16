@@ -498,7 +498,49 @@ html {
   color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
 }
 
-/* Browser omnibox inside demo chrome */
+/*
+  Demo top bar shares the docs terminal chrome pack (Graphite/Night) so light
+  theme can evaluate a darker tab header without inventing a third palette.
+*/
+.landing-demo-chrome {
+  --term-bg: #0d0d0d;
+  --term-chrome: #161616;
+  --term-border: #2a2a2a;
+  --term-fg: #c9c9c9;
+  --term-dim: #6b6b6b;
+  border-bottom-color: var(--term-border);
+  background-color: var(--term-chrome);
+  color: var(--term-dim);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="conectar-dark"]) .landing-demo-chrome {
+    --term-bg: #2a2b2a;
+    --term-chrome: #333533;
+    --term-border: #454645;
+    --term-fg: #c4c5c1;
+    --term-dim: #8a8b87;
+  }
+}
+
+[data-theme="conectar"] .landing-demo-chrome {
+  --term-bg: #2a2b2a;
+  --term-chrome: #333533;
+  --term-border: #454645;
+  --term-fg: #c4c5c1;
+  --term-dim: #8a8b87;
+}
+
+.landing-demo-chrome .btn {
+  color: var(--term-dim);
+}
+
+.landing-demo-chrome .btn:hover {
+  background-color: color-mix(in oklab, var(--term-fg) 10%, transparent);
+  color: var(--term-fg);
+}
+
+/* Omnibox inset on dark chrome */
 .landing-demo-address {
   display: flex;
   align-items: center;
@@ -507,12 +549,14 @@ html {
   min-height: 1.75rem;
   padding-inline: 0.75rem;
   border-radius: var(--radius-field, 0.25rem);
-  border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
-  background-color: var(--color-base-100);
+  border: 1px solid var(--term-border);
+  background-color: var(--term-bg);
+  color: var(--term-fg);
 }
 
 .landing-demo-address .landing-demo-host {
   width: 100%;
+  color: var(--term-dim);
 }
 
 /* Mobile / tablet: fill viewport under sticky header — equal top/bottom inset, no x-scroll */
@@ -1193,7 +1237,7 @@ html {
   }
 }
 
-/* Docs teaser — theme-independent terminal shell */
+/* Docs teaser terminal — dark shell by default; softened Graphite pack in light only */
 .landing-docs-term-shell {
   --term-bg: #0d0d0d;
   --term-chrome: #161616;
@@ -1208,6 +1252,35 @@ html {
   background: var(--term-bg);
   color: var(--term-fg);
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
+}
+
+/* Light: lift pure black → Graphite/Night-3 family; mute neon so Paper doesn’t punch */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="conectar-dark"]) .landing-docs-term-shell {
+    --term-bg: #2a2b2a;
+    --term-chrome: #333533;
+    --term-border: #454645;
+    --term-fg: #c4c5c1;
+    --term-dim: #8a8b87;
+    --term-prompt: #6bb890;
+    --term-ok: #6bb890;
+    --term-string: #b89a62;
+    --term-caret: #c4c5c1;
+    box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
+  }
+}
+
+[data-theme="conectar"] .landing-docs-term-shell {
+  --term-bg: #2a2b2a;
+  --term-chrome: #333533;
+  --term-border: #454645;
+  --term-fg: #c4c5c1;
+  --term-dim: #8a8b87;
+  --term-prompt: #6bb890;
+  --term-ok: #6bb890;
+  --term-string: #b89a62;
+  --term-caret: #c4c5c1;
+  box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
 }
 
 .landing-docs-term-chrome {

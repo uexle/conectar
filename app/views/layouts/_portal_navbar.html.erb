@@ -16,14 +16,15 @@
       <%= link_to t(".how"), root_path(anchor: "how-it-works"), class: "font-normal" %>
       <%= link_to t(".pricing"), root_path(anchor: "pricing"), class: "font-normal" %>
       <%= link_to t(".documentation"), root_path(anchor: "documentation"), class: "font-normal" %>
+      <button type="button" class="font-normal text-base-content/40" disabled aria-disabled="true"><%= t(".download") %></button>
     </nav>
 
     <div class="flex flex-1 items-center justify-end gap-2 sm:gap-3">
       <% unless authenticated? %>
-        <%= link_to t(".signup"), signup_path, class: "btn hidden h-10 min-h-10 shrink-0 border-base-content bg-base-content font-normal text-base text-base-100 sm:inline-flex landing-cta" %>
-        <%= link_to access_label, access_path, class: "btn btn-outline hidden h-10 min-h-10 shrink-0 font-normal text-base sm:inline-flex landing-cta" %>
+        <%= link_to t(".signup"), signup_path, class: "btn hidden h-8 min-h-8 shrink-0 border-base-content bg-base-content px-3 font-normal text-sm text-base-100 sm:inline-flex landing-cta" %>
+        <%= link_to access_label, access_path, class: "btn btn-outline hidden h-8 min-h-8 shrink-0 px-3 font-normal text-sm sm:inline-flex landing-cta" %>
       <% else %>
-        <%= link_to access_label, access_path, class: "btn hidden h-10 min-h-10 shrink-0 border-base-content bg-base-content font-normal text-base text-base-100 sm:inline-flex landing-cta" %>
+        <%= link_to access_label, access_path, class: "btn hidden h-8 min-h-8 shrink-0 border-base-content bg-base-content px-3 font-normal text-sm text-base-100 sm:inline-flex landing-cta" %>
       <% end %>
 
       <details class="relative md:hidden">
@@ -40,6 +41,7 @@
           <li><%= link_to t(".how"), root_path(anchor: "how-it-works") %></li>
           <li><%= link_to t(".pricing"), root_path(anchor: "pricing") %></li>
           <li><%= link_to t(".documentation"), root_path(anchor: "documentation") %></li>
+          <li><button type="button" class="text-base-content/40!" disabled aria-disabled="true"><%= t(".download") %></button></li>
         </ul>
       </details>
     </div>
