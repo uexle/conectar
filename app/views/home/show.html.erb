@@ -37,7 +37,7 @@
                   data-landing-steps-target="step"
                   data-landing-steps-stage-param="<%= step %>"
                   data-action="landing-steps#select"
-                  <%= %(aria-current="step").html_safe if step == "account" %>
+                  <% if step == "account" %>aria-current="step"<% end %>
                 >
                   <p class="landing-step-num font-mono text-xs font-medium tabular-nums tracking-widest text-base-content/40">
                     <%= format("%02d", index + 1) %>
