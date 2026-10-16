@@ -10,7 +10,6 @@ export default class extends Controller {
     "environmentPanel",
     "modelPanel",
     "apiPanel",
-    "apiTab",
     "publishButton",
     "draftBadge",
     "liveBadge",

@@ -184,7 +184,6 @@ pt-BR:
       separator: ","
   home:
     show:
-      headline: Modele uma vez. Publique REST.
       headline_line1: Modele uma vez.
       headline_line2: Publique REST.
       lede: Defina atributos no navegador, publique a tabela e chame REST no host da organização.
@@ -201,7 +200,6 @@ pt-BR:
         kicker: fluxo
         title: Como funciona
         lede: Da conta ao REST no host da organização.
-        step: "Passo %{number}"
         account:
           title: Crie sua conta
           body: Cadastre-se no portal. Dashboard primeiro, organização depois.
@@ -222,12 +220,10 @@ pt-BR:
         period: ""
         cta: Criar conta
         cta_soon: Disponível em breve
-        files: Arquivos de até 5 MB nos dois planos (PNG, JPEG, WebP, PDF).
       documentation:
         kicker: docs
         title: Documentação
         lede: A referência da API está a caminho.
-        cta: Ver documentação
         cta_soon: Disponível em breve
         term_title: conectar
         term_shell: zsh

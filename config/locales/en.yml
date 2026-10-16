@@ -185,7 +185,6 @@ en:
       separator: "."
   home:
     show:
-      headline: Model once. Publish REST.
       headline_line1: Model once.
       headline_line2: Publish REST.
       lede: Define attributes in the browser, publish the table, then call REST on your organization host.
@@ -202,7 +201,6 @@ en:
         kicker: flow
         title: How it works
         lede: From account to live REST on your organization host.
-        step: "Step %{number}"
         account:
           title: Create your account
           body: Sign up on the portal. Dashboard first, organization next.
@@ -223,12 +221,10 @@ en:
         period: ""
         cta: Create account
         cta_soon: Available soon
-        files: Files up to 5 MB on both plans (PNG, JPEG, WebP, PDF).
       documentation:
         kicker: docs
         title: Documentation
         lede: API reference is on the way.
-        cta: View documentation
         cta_soon: Available soon
         term_title: conectar
         term_shell: zsh

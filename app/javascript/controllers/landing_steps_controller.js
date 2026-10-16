@@ -30,6 +30,7 @@ export default class extends Controller {
   #onFonts = null
   #crossing = false
   #slideIndex = 0
+  #setupRaf = null
 
   connect() {
     this.#slideIndex = Math.max(0, this.stagesValue.indexOf(this.activeValue))
@@ -44,6 +45,10 @@ export default class extends Controller {
 
   teardown() {
     clearTimeout(this.#seekTimer)
+    if (this.#setupRaf != null) {
+      cancelAnimationFrame(this.#setupRaf)
+      this.#setupRaf = null
+    }
     this.#clearStepSlide()
     this.#ctx?.revert()
     this.#ctx = null
@@ -118,7 +123,9 @@ export default class extends Controller {
           ScrollTrigger.refresh()
         }
         document.fonts?.addEventListener?.("loadingdone", this.#onFonts)
-        requestAnimationFrame(() => {
+        this.#setupRaf = requestAnimationFrame(() => {
+          this.#setupRaf = null
+          if (!this.#ctx) return
           this.#syncPinTopVar()
           ScrollTrigger.refresh()
         })

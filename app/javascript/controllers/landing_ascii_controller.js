@@ -4,8 +4,9 @@ const DEFAULT_SILK_RAMP = " .:-=+*#%@"
 // Middle dot + bullet + white circle — widely available in UI monospace stacks
 const DEFAULT_DOTS_RAMP = " ·•○"
 const DEFAULT_SPEED = 0.28
-const DEFAULT_ALPHA_LIGHT = 0.22
-const DEFAULT_ALPHA_DARK = 0.18
+// style.md Hero silk Ink ~12–16%; pricing overrides via data values (~0.08–0.09)
+const DEFAULT_ALPHA_LIGHT = 0.14
+const DEFAULT_ALPHA_DARK = 0.12
 
 // Silk/noise ASCII field — Asciify-inspired, Canvas 2D, no npm.
 // Modes: silk (hero) | dots (pricing circular flicker mesh).
@@ -30,6 +31,9 @@ export default class extends Controller {
   #onMove = null
   #onLeave = null
   #onVis = null
+  #mqNarrow = null
+  #mqMotion = null
+  #onMq = null
   #cols = 0
   #rows = 0
   #cell = 13
@@ -43,19 +47,17 @@ export default class extends Controller {
     this.#resize()
     this.#paint(0)
     this.#watchResize()
+    this.#bindMedia()
 
     if (this.#reducedMotion() || this.#narrow()) return
 
-    this.#start = performance.now()
-    if (this.interactiveValue) this.#bindPointer()
-    this.#watchVisibility()
-    this.#watchIntersect()
-    this.#loop()
+    this.#armMotion()
   }
 
   disconnect() {
     this.#stop()
     this.#unbindPointer()
+    this.#unbindMedia()
     this.#io?.disconnect()
     this.#io = null
     this.#ro?.disconnect()
@@ -67,9 +69,27 @@ export default class extends Controller {
     this.#host = null
   }
 
+  #armMotion() {
+    if (this.#raf || this.#reducedMotion() || this.#narrow()) return
+    this.#start = performance.now()
+    if (this.interactiveValue && !this.#onMove) this.#bindPointer()
+    this.#watchVisibility()
+    this.#watchIntersect()
+    this.#loop()
+  }
+
+  #freezeMotion() {
+    this.#stop()
+    this.#paint(0)
+  }
+
   #loop = () => {
     this.#raf = requestAnimationFrame(this.#loop)
     if (document.hidden) return
+    if (this.#reducedMotion() || this.#narrow()) {
+      this.#freezeMotion()
+      return
+    }
 
     const now = performance.now()
     if (now - this.#lastFrame < 33) return // ~30 fps
@@ -250,9 +270,36 @@ export default class extends Controller {
     this.#ro = new ResizeObserver(() => {
       this.#cell = this.#resolveCell()
       this.#resize()
-      if (this.#reducedMotion() || this.#narrow() || !this.#raf) this.#paint(0)
+      if (this.#reducedMotion() || this.#narrow()) {
+        this.#freezeMotion()
+      } else if (!this.#raf) {
+        this.#armMotion()
+      } else {
+        this.#paint(0)
+      }
     })
     this.#ro.observe(this.#host || this.element)
+  }
+
+  #bindMedia() {
+    this.#mqNarrow = window.matchMedia("(max-width: 1023px)")
+    this.#mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    this.#onMq = () => {
+      if (this.#reducedMotion() || this.#narrow()) this.#freezeMotion()
+      else this.#armMotion()
+    }
+    this.#mqNarrow.addEventListener?.("change", this.#onMq)
+    this.#mqMotion.addEventListener?.("change", this.#onMq)
+  }
+
+  #unbindMedia() {
+    if (this.#onMq) {
+      this.#mqNarrow?.removeEventListener?.("change", this.#onMq)
+      this.#mqMotion?.removeEventListener?.("change", this.#onMq)
+    }
+    this.#onMq = null
+    this.#mqNarrow = null
+    this.#mqMotion = null
   }
 
   #pointerHost() {

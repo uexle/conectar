@@ -10,6 +10,7 @@ export default class extends Controller {
   #running = false
   #sceneIndex = 0
   #visHandler = null
+  #bootRaf = null
 
   connect() {
     if (this.#reducedMotion()) {
@@ -34,12 +35,17 @@ export default class extends Controller {
     }
     document.addEventListener("visibilitychange", this.#visHandler)
 
-    requestAnimationFrame(() => {
+    this.#bootRaf = requestAnimationFrame(() => {
+      this.#bootRaf = null
       if (this.#inView()) this.#start()
     })
   }
 
   disconnect() {
+    if (this.#bootRaf != null) {
+      cancelAnimationFrame(this.#bootRaf)
+      this.#bootRaf = null
+    }
     this.#observer?.disconnect()
     this.#observer = null
     if (this.#visHandler) document.removeEventListener("visibilitychange", this.#visHandler)
@@ -235,7 +241,11 @@ export default class extends Controller {
   }
 
   #after(ms, fn) {
-    this.#timers.push(window.setTimeout(fn, ms))
+    const id = window.setTimeout(() => {
+      this.#timers = this.#timers.filter((t) => t !== id)
+      fn()
+    }, ms)
+    this.#timers.push(id)
   }
 
   #clearTimers() {

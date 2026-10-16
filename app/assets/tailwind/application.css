@@ -1089,11 +1089,11 @@ html {
   top: 0;
   left: 0;
   color: var(--color-base-content);
-  will-change: transform;
 }
 
 .landing-ghost.is-visible {
   display: block;
+  will-change: transform;
 }
 
 .landing-demo.is-user-driving .landing-ghost {
@@ -1140,10 +1140,6 @@ html {
   .landing-plan--gated:hover {
     border-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
     transform: none;
-  }
-
-  .landing-demo [data-landing-demo-target="surface"] {
-    transition: opacity 220ms ease;
   }
 
   @keyframes landing-hero-support {

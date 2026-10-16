@@ -72,7 +72,7 @@ JSON
       </button>
     </div>
     <%# Ghost scrub target for API beat — not a visible tab %>
-    <span class="sr-only" data-landing-cursor="apiTab" data-landing-demo-target="apiTab"></span>
+    <span class="sr-only" data-landing-cursor="apiTab"></span>
   </div>
 
   <p class="sr-only" aria-live="polite" data-landing-demo-target="live"
@@ -182,7 +182,7 @@ JSON
       <%# Beat 2: organization create (mirrors organizations/show unrequested) %>
       <%# max-sm: hide Status (vertical steps fight the pin). sm+: show horizontal steps. %>
       <div data-landing-demo-target="environmentPanel" class="landing-demo-panel flex flex-col gap-4 overflow-hidden p-4 max-sm:overflow-hidden sm:overflow-y-auto sm:p-5" aria-hidden="true" inert>
-        <div class="mx-auto flex w-full max-w-xl flex-col gap-4" aria-hidden="true">
+        <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
           <section class="card card-border border-base-content/20 bg-base-200 max-sm:hidden">
             <div class="card-body gap-3 py-4 sm:gap-4 sm:py-5">
               <h2 class="text-lg font-normal sm:text-xl"><%= t("organizations.show.status") %></h2>
@@ -276,10 +276,10 @@ JSON
           <div class="landing-demo-api-bar">
             <span class="landing-demo-api-method"><%= t(".api_method") %></span>
             <div class="landing-demo-api-url" data-landing-cursor="apiUrl" title="<%= host_live %>"><%= host_live %></div>
-            <button type="button" class="landing-demo-api-send" tabindex="-1" aria-hidden="true"><%= t(".api_send") %></button>
+            <span class="landing-demo-api-send" aria-hidden="true"><%= t(".api_send") %></span>
           </div>
 
-          <div class="landing-demo-api-tabs" aria-label="<%= t(".api_request_tabs") %>">
+          <div class="landing-demo-api-tabs" role="group" aria-label="<%= t(".api_request_tabs") %>">
             <span class="landing-demo-api-tab is-active"><%= t(".api_tab_auth") %></span>
             <span class="landing-demo-api-tab"><%= t(".api_tab_headers") %></span>
           </div>
