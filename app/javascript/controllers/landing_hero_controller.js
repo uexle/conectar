@@ -14,13 +14,11 @@ export default class extends Controller {
   #cycleTimer = null
   #cycleIndex = 2
   #onScroll = null
-  #statuses = []
   #mqNarrow = null
   #mqMotion = null
   #onMq = null
 
   connect() {
-    this.#statuses = this.#resolveStatuses()
     this.#bindMedia()
 
     if (this.element.classList.contains("is-hero-done")) {
@@ -51,17 +49,6 @@ export default class extends Controller {
     this.#tl = null
     this.#ctx?.revert()
     this.#ctx = null
-  }
-
-  #resolveStatuses() {
-    if (this.statusesValue?.length) return this.statusesValue
-
-    const node = this.hasStatusTextTarget ? this.statusTextTarget : null
-    const raw = node?.dataset?.statuses
-    if (raw) {
-      try { return JSON.parse(raw) } catch { /* fall through */ }
-    }
-    return [ "Draft", "Modeling", "Published", "API live" ]
   }
 
   #playIntro() {
@@ -99,12 +86,13 @@ export default class extends Controller {
 
   #startCycle() {
     this.#stopCycle()
-    if (!this.hasStatusTextTarget || this.#statuses.length < 2) return
+    const statuses = this.statusesValue
+    if (!this.hasStatusTextTarget || statuses.length < 2) return
 
     // style.md: RM and <1024 → status without animated cycle
     if (this.#reducedMotion() || this.#narrow()) {
-      this.#cycleIndex = Math.min(2, this.#statuses.length - 1)
-      this.statusTextTarget.textContent = this.#statuses[this.#cycleIndex]
+      this.#cycleIndex = Math.min(2, statuses.length - 1)
+      this.statusTextTarget.textContent = statuses[this.#cycleIndex]
       this.statusTextTarget.style.opacity = ""
       this.statusTextTarget.style.visibility = ""
       return
@@ -114,14 +102,15 @@ export default class extends Controller {
   }
 
   #advanceStatus() {
-    if (!this.hasStatusTextTarget || !this.#statuses.length) return
+    const statuses = this.statusesValue
+    if (!this.hasStatusTextTarget || !statuses.length) return
     if (this.#reducedMotion() || this.#narrow()) {
       this.#startCycle()
       return
     }
 
-    this.#cycleIndex = (this.#cycleIndex + 1) % this.#statuses.length
-    const next = this.#statuses[this.#cycleIndex]
+    this.#cycleIndex = (this.#cycleIndex + 1) % statuses.length
+    const next = statuses[this.#cycleIndex]
     const el = this.statusTextTarget
 
     if (!this.#ctx) this.#ctx = gsap.context(() => {}, this.element)
@@ -174,19 +163,20 @@ export default class extends Controller {
       el.style.opacity = ""
       el.style.visibility = ""
     })
-    if (this.hasStatusTextTarget && this.#statuses.length) {
-      this.#cycleIndex = Math.min(2, this.#statuses.length - 1)
-      this.statusTextTarget.textContent = this.#statuses[this.#cycleIndex]
+    const statuses = this.statusesValue
+    if (this.hasStatusTextTarget && statuses.length) {
+      this.#cycleIndex = Math.min(2, statuses.length - 1)
+      this.statusTextTarget.textContent = statuses[this.#cycleIndex]
       this.statusTextTarget.style.opacity = ""
       this.statusTextTarget.style.visibility = ""
     }
   }
 
   #reducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    return this.#mqMotion?.matches ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches
   }
 
   #narrow() {
-    return window.matchMedia("(max-width: 1023px)").matches
+    return this.#mqNarrow?.matches ?? window.matchMedia("(max-width: 1023px)").matches
   }
 }

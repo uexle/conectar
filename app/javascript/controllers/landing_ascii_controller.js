@@ -55,6 +55,11 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.teardown()
+  }
+
+  // Public for turbo:before-cache (application.js)
+  teardown() {
     this.#stop()
     this.#unbindPointer()
     this.#unbindMedia()
@@ -116,7 +121,6 @@ export default class extends Controller {
     const ctx = this.#prepareCanvas()
     if (!ctx) return
 
-    const { w } = this.#size()
     const ink = this.#ink()
     const alpha = this.#dark() ? this.alphaDarkValue : this.alphaLightValue
     const ramp = this.#ramp()
@@ -371,10 +375,10 @@ export default class extends Controller {
   }
 
   #reducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    return this.#mqMotion?.matches ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches
   }
 
   #narrow() {
-    return window.matchMedia("(max-width: 1023px)").matches
+    return this.#mqNarrow?.matches ?? window.matchMedia("(max-width: 1023px)").matches
   }
 }

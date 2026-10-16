@@ -1,12 +1,4 @@
-<%# Layout A: centered action copy + fluid ASCII canvas + minimal status bridge. %>
-<%
-  status_cycle = [
-    t("home.show.hero.status_draft"),
-    t("home.show.hero.status_modeling"),
-    t("home.show.hero.status_published"),
-    t("home.show.hero.status_api_live")
-  ]
-%>
+<% status_cycle = local_assigns.fetch(:status_cycle) %>
 
 <div
   class="landing-ascii pointer-events-none absolute inset-0 overflow-hidden"
@@ -47,7 +39,6 @@
       <p
         class="landing-hero-status truncate font-mono text-xs leading-none tracking-wide text-base-content/60"
         data-landing-hero-target="statusText"
-        data-statuses="<%= ERB::Util.html_escape(status_cycle.to_json) %>"
       ><%= status_cycle[2] %></p>
     </div>
 

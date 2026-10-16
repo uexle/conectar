@@ -295,7 +295,6 @@ html {
 }
 
 .landing-hero-bridge {
-  /* hairline bridge — no Graphite slab */
   flex-shrink: 0;
   margin-top: auto;
 }
@@ -391,10 +390,6 @@ html {
 }
 
 /* Pin runway — ScrollTrigger end creates scroll distance; keep section from collapsing */
-.landing-runway {
-  position: relative;
-}
-
 .landing-stage {
   display: flex;
   align-items: stretch;
@@ -405,8 +400,7 @@ html {
 }
 
 .landing-stage-grid {
-  width: 100%;
-  max-width: 90rem;
+  /* width/max-width come from .landing-shell on the same node */
   min-width: 0;
   align-self: center;
   box-sizing: border-box;
@@ -435,8 +429,6 @@ html {
   }
 
   .landing-stage-grid {
-    align-self: center;
-    width: 100%;
     max-height: calc(100dvh - var(--landing-pin-top) - 2.5rem);
   }
 
@@ -486,36 +478,58 @@ html {
 }
 
 /*
-  Demo top bar shares the docs terminal chrome pack (Graphite/Night) so light
-  theme can evaluate a darker tab header without inventing a third palette.
+  Shared Graphite/Night term tokens for demo chrome + docs terminal.
+  Docs adds prompt/ok/string/caret; each shell sets its own border/bg.
 */
-.landing-demo-chrome {
+.landing-demo-chrome,
+.landing-docs-term-shell {
   --term-bg: #0d0d0d;
   --term-chrome: #161616;
   --term-border: #2a2a2a;
   --term-fg: #c9c9c9;
   --term-dim: #6b6b6b;
-  border-bottom-color: var(--term-border);
-  background-color: var(--term-chrome);
-  color: var(--term-dim);
 }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="conectar-dark"]) .landing-demo-chrome {
+  :root:not([data-theme="conectar-dark"]) .landing-demo-chrome,
+  :root:not([data-theme="conectar-dark"]) .landing-docs-term-shell {
     --term-bg: #2a2b2a;
     --term-chrome: #333533;
     --term-border: #454645;
     --term-fg: #c4c5c1;
     --term-dim: #8a8b87;
   }
+
+  :root:not([data-theme="conectar-dark"]) .landing-docs-term-shell {
+    --term-prompt: #6bb890;
+    --term-ok: #6bb890;
+    --term-string: #b89a62;
+    --term-caret: #c4c5c1;
+    box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
+  }
 }
 
-[data-theme="conectar"] .landing-demo-chrome {
+[data-theme="conectar"] .landing-demo-chrome,
+[data-theme="conectar"] .landing-docs-term-shell {
   --term-bg: #2a2b2a;
   --term-chrome: #333533;
   --term-border: #454645;
   --term-fg: #c4c5c1;
   --term-dim: #8a8b87;
+}
+
+[data-theme="conectar"] .landing-docs-term-shell {
+  --term-prompt: #6bb890;
+  --term-ok: #6bb890;
+  --term-string: #b89a62;
+  --term-caret: #c4c5c1;
+  box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
+}
+
+.landing-demo-chrome {
+  border-bottom-color: var(--term-border);
+  background-color: var(--term-chrome);
+  color: var(--term-dim);
 }
 
 .landing-demo-chrome .btn {
@@ -1204,13 +1218,7 @@ html {
   }
 }
 
-/* Docs teaser terminal — dark shell by default; softened Graphite pack in light only */
 .landing-docs-term-shell {
-  --term-bg: #0d0d0d;
-  --term-chrome: #161616;
-  --term-border: #2a2a2a;
-  --term-fg: #c9c9c9;
-  --term-dim: #6b6b6b;
   --term-prompt: #3dd68c;
   --term-ok: #3dd68c;
   --term-string: #c4a35a;
@@ -1219,35 +1227,6 @@ html {
   background: var(--term-bg);
   color: var(--term-fg);
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
-}
-
-/* Light: lift pure black → Graphite/Night-3 family; mute neon so Paper doesn’t punch */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="conectar-dark"]) .landing-docs-term-shell {
-    --term-bg: #2a2b2a;
-    --term-chrome: #333533;
-    --term-border: #454645;
-    --term-fg: #c4c5c1;
-    --term-dim: #8a8b87;
-    --term-prompt: #6bb890;
-    --term-ok: #6bb890;
-    --term-string: #b89a62;
-    --term-caret: #c4c5c1;
-    box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
-  }
-}
-
-[data-theme="conectar"] .landing-docs-term-shell {
-  --term-bg: #2a2b2a;
-  --term-chrome: #333533;
-  --term-border: #454645;
-  --term-fg: #c4c5c1;
-  --term-dim: #8a8b87;
-  --term-prompt: #6bb890;
-  --term-ok: #6bb890;
-  --term-string: #b89a62;
-  --term-caret: #c4c5c1;
-  box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
 }
 
 .landing-docs-term-chrome {

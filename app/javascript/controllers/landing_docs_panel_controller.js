@@ -42,14 +42,23 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.teardown()
+  }
+
+  // Public for turbo:before-cache (application.js)
+  teardown() {
     if (this.#bootRaf != null) {
       cancelAnimationFrame(this.#bootRaf)
       this.#bootRaf = null
     }
     this.#observer?.disconnect()
     this.#observer = null
-    if (this.#visHandler) document.removeEventListener("visibilitychange", this.#visHandler)
+    if (this.#visHandler) {
+      document.removeEventListener("visibilitychange", this.#visHandler)
+      this.#visHandler = null
+    }
     this.#clearTimers()
+    this.#running = false
   }
 
   #start() {
@@ -138,7 +147,7 @@ export default class extends Controller {
         line.className = "landing-docs-term-line landing-docs-term-line--command"
         line.dataset.playLine = ""
         line.dataset.kind = "command"
-        line.dataset.text = this.#decodeText(source.dataset.text || source.textContent.trim())
+        line.dataset.text = this.#decodeText(source.textContent.trim())
         line.dataset.tone = tone
         row.append(prompt, line)
         this.screenTarget.appendChild(row)
@@ -151,7 +160,7 @@ export default class extends Controller {
       line.dataset.kind = kind
       line.dataset.delay = source.dataset.delay || "480"
       line.dataset.tone = tone
-      line.textContent = this.#decodeText(source.dataset.text || source.textContent.trim())
+      line.textContent = this.#decodeText(source.textContent.trim())
       this.screenTarget.appendChild(line)
     })
   }

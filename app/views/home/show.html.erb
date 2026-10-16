@@ -1,10 +1,20 @@
 <main id="main">
+  <%
+    landing_stages = %w[account environment publish api]
+    status_cycle = [
+      t(".hero.status_draft"),
+      t(".hero.status_modeling"),
+      t(".hero.status_published"),
+      t(".hero.status_api_live")
+    ]
+  %>
   <section
     id="product"
     class="landing-hero relative flex scroll-mt-20 flex-col overflow-hidden bg-base-100"
     data-controller="landing-hero"
+    data-landing-hero-statuses-value="<%= ERB::Util.html_escape(status_cycle.to_json) %>"
   >
-    <%= render "hero_pipeline" %>
+    <%= render "hero_pipeline", status_cycle: status_cycle %>
   </section>
 
   <section
@@ -13,6 +23,7 @@
     data-controller="landing-steps"
     data-landing-steps-landing-demo-outlet="#landing-demo"
     data-landing-steps-active-value="account"
+    data-landing-steps-stages-value="<%= ERB::Util.html_escape(landing_stages.to_json) %>"
   >
     <div
       class="landing-stage"
@@ -29,9 +40,9 @@
           </p>
           <div class="landing-stage-rule mt-5 h-px w-10 bg-base-content/12" aria-hidden="true"></div>
           <div class="landing-steps-viewport mt-5 lg:mt-6">
-            <ol class="landing-steps space-y-2">
-              <% %w[account environment publish api].each_with_index do |step, index| %>
-                <li class="landing-step-item <%= "is-active" if step == "account" %>" data-stage="<%= step %>">
+            <ol class="landing-steps space-y-2" data-landing-steps-target="list">
+              <% landing_stages.each_with_index do |step, index| %>
+                <li class="landing-step-item <%= "is-active" if step == "account" %>">
                   <button
                     type="button"
                     class="landing-step w-full rounded-box border border-transparent px-3.5 py-3 text-start transition-[border-color,background-color,color] duration-200 hover:bg-base-200/80 <%= "is-active" if step == "account" %>"
@@ -53,7 +64,7 @@
         </div>
 
         <div id="demo" class="landing-stage-demo scroll-mt-28 min-w-0">
-          <%= render "product_demo" %>
+          <%= render "product_demo", landing_stages: landing_stages %>
         </div>
       </div>
     </div>
@@ -69,7 +80,6 @@
       data-landing-ascii-speed-value="0.22"
       data-landing-ascii-alpha-light-value="0.09"
       data-landing-ascii-alpha-dark-value="0.08"
-      data-landing-ascii-interactive-value="true"
       data-landing-ascii-cell-value="20"
     >
       <canvas class="landing-ascii-canvas absolute inset-0 size-full" data-landing-ascii-target="canvas"></canvas>
@@ -100,10 +110,8 @@
                   <% end %>
                 </div>
                 <p class="landing-plan-price mt-2 text-3xl font-normal tracking-tight tabular-nums"><%= t("plans.show.free") %></p>
-                <p class="landing-plan-period mt-1 text-sm leading-5 text-base-content/50">
-                  <% period = t(".pricing.period") %>
-                  <%= period.presence %>
-                </p>
+                <%# Spacer keeps featured/gated card headers aligned (no period copy in v1). %>
+                <p class="landing-plan-period mt-1 text-sm leading-5" aria-hidden="true"></p>
               </header>
               <dl class="landing-plan-limits flex-1">
                 <% %i[projects models users].each do |feature| %>
@@ -161,24 +169,20 @@
           data-controller="landing-docs-panel"
         >
           <div class="landing-docs-term-chrome flex items-center gap-3 px-3 py-2">
-            <div class="landing-demo-traffic flex w-12 shrink-0 items-center gap-1.5" aria-hidden="true">
-              <span class="landing-demo-traffic-close size-2.5 rounded-full"></span>
-              <span class="landing-demo-traffic-min size-2.5 rounded-full"></span>
-              <span class="landing-demo-traffic-max size-2.5 rounded-full"></span>
-            </div>
+            <%= render "landing_traffic" %>
             <span class="min-w-0 truncate font-mono text-[0.625rem] tracking-wide"><%= t(".documentation.term_title") %></span>
             <span class="ms-auto shrink-0 font-mono text-[0.625rem]"><%= t(".documentation.term_shell") %></span>
           </div>
 
           <div class="landing-docs-scenes" hidden>
             <div data-landing-docs-panel-target="scene" data-scene-id="get" data-hold="2200">
-              <span data-line data-kind="command" data-text="<%= t(".documentation.get_command") %>"><%= t(".documentation.get_command") %></span>
+              <span data-line data-kind="command"><%= t(".documentation.get_command") %></span>
               <span data-line data-kind="blank"></span>
               <span data-line data-kind="output" data-tone="ok" data-delay="520"><%= t(".documentation.get_status") %></span>
               <span data-line data-kind="output" data-tone="json" data-delay="480"><%= t(".documentation.get_body") %></span>
             </div>
             <div data-landing-docs-panel-target="scene" data-scene-id="post" data-hold="2800">
-              <span data-line data-kind="command" data-text="<%= t(".documentation.post_command") %>"><%= t(".documentation.post_command") %></span>
+              <span data-line data-kind="command"><%= t(".documentation.post_command") %></span>
               <span data-line data-kind="blank"></span>
               <span data-line data-kind="output" data-tone="ok" data-delay="520"><%= t(".documentation.post_status") %></span>
               <span data-line data-kind="output" data-tone="json" data-delay="480"><%= t(".documentation.post_body") %></span>

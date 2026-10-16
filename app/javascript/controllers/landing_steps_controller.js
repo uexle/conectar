@@ -4,7 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 gsap.registerPlugin(ScrollTrigger)
 
-const STAGES = [ "account", "environment", "publish", "api" ]
+const DEFAULT_STAGES = [ "account", "environment", "publish", "api" ]
 const RUNWAY_VH_DESKTOP = 1.55
 const RUNWAY_VH_MOBILE = 1.2
 const PIN_GAP_DESKTOP_PX = 16
@@ -15,11 +15,11 @@ const SEEK_MAX_MS = 500
 // How-it-works pin+scrub. Timeline owns ghost motion; stage/fade are derived from
 // playhead time (not tl.call) so scrub reverse maps to the previous beat cleanly.
 export default class extends Controller {
-  static targets = [ "stage", "step" ]
+  static targets = [ "stage", "step", "list" ]
   static outlets = [ "landing-demo" ]
   static values = {
     active: { type: String, default: "account" },
-    stages: { type: Array, default: STAGES }
+    stages: { type: Array, default: DEFAULT_STAGES }
   }
 
   #ctx = null
@@ -33,7 +33,7 @@ export default class extends Controller {
   #setupRaf = null
 
   connect() {
-    this.#slideIndex = Math.max(0, this.stagesValue.indexOf(this.activeValue))
+    this.#slideIndex = Math.max(0, this.#stages().indexOf(this.activeValue))
     this.#apply()
     this.#syncDemo(this.activeValue, false)
     this.#setupMotion()
@@ -72,13 +72,10 @@ export default class extends Controller {
 
   // Public API for the demo chrome / sidebar (back, forward, nav clicks)
   goToStage(stage) {
-    if (!this.stagesValue.includes(stage)) return
+    if (!this.#stages().includes(stage)) return
     if (stage === this.activeValue && stage !== "publish") return
 
-    const published = stage === "api" ? true : stage === "publish" ? false : undefined
-
-    this.#setSeeking(true)
-    this.#commitStage(stage, published)
+    this.#commitStage(stage, this.#publishedFor(stage))
     this.#seekToStage(stage)
   }
 
@@ -334,8 +331,9 @@ export default class extends Controller {
   #progressForStage(stage) {
     const tl = this.#timeline
     if (!tl) {
-      const index = Math.max(0, this.stagesValue.indexOf(stage))
-      const n = this.stagesValue.length || 1
+      const stages = this.#stages()
+      const index = Math.max(0, stages.indexOf(stage))
+      const n = stages.length || 1
       return (index + 0.5) / n
     }
 
@@ -397,8 +395,7 @@ export default class extends Controller {
       this.#syncFromTimeline()
       // Guarantee the clicked beat if scrub still undershot the window
       if (this.activeValue !== stage) {
-        const published = stage === "api" ? true : stage === "publish" ? false : false
-        this.#commitStage(stage, published)
+        this.#commitStage(stage, this.#publishedFor(stage) ?? false)
       }
     }
 
@@ -447,18 +444,13 @@ export default class extends Controller {
     this.#slideSteps(this.#seeking)
   }
 
-  #stepsList() {
-    return this.element.querySelector(".landing-steps")
-  }
-
   #stepItems(list) {
     return [ ...list.querySelectorAll(":scope > .landing-step-item") ]
   }
 
   #slideSteps(instant = false) {
-    const list = this.#stepsList()
-    if (!list) return
-
+    if (!this.hasListTarget) return
+    const list = this.listTarget
     const items = this.#stepItems(list)
 
     if (!this.#mobilePin() || this.#reducedMotion()) {
@@ -466,7 +458,7 @@ export default class extends Controller {
       return
     }
 
-    const index = Math.max(0, this.stagesValue.indexOf(this.activeValue))
+    const index = Math.max(0, this.#stages().indexOf(this.activeValue))
     const prev = this.#slideIndex
 
     // Park inactive slides stacked (xPercent 0, hidden) so scrollWidth stays ~1× viewport.
@@ -506,12 +498,23 @@ export default class extends Controller {
   }
 
   #clearStepSlide() {
-    const list = this.#stepsList()
-    if (!list) return
+    if (!this.hasListTarget) return
+    const list = this.listTarget
     const items = this.#stepItems(list)
     gsap.killTweensOf([ list, ...items ])
     gsap.set([ list, ...items ], { clearProps: "transform,xPercent,opacity,visibility" })
-    this.#slideIndex = Math.max(0, this.stagesValue.indexOf(this.activeValue))
+    this.#slideIndex = Math.max(0, this.#stages().indexOf(this.activeValue))
+  }
+
+  #stages() {
+    return this.stagesValue?.length ? this.stagesValue : DEFAULT_STAGES
+  }
+
+  // api → published; publish → draft; earlier beats leave published unset for setStage
+  #publishedFor(stage) {
+    if (stage === "api") return true
+    if (stage === "publish") return false
+    return undefined
   }
 
   #mobilePin() {

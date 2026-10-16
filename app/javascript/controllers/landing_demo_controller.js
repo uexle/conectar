@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-const STAGES = [ "account", "environment", "publish", "api" ]
+const DEFAULT_STAGES = [ "account", "environment", "publish", "api" ]
 
 // Product sample state machine — no GSAP. Stages from landing-steps scrub/click,
 // or from chrome back/forward and in-demo nav.
@@ -15,7 +15,6 @@ export default class extends Controller {
     "liveBadge",
     "host",
     "live",
-    "surface",
     "sidebar",
     "portalNav",
     "tenantNav",
@@ -30,8 +29,8 @@ export default class extends Controller {
   static outlets = [ "landing-steps" ]
   static values = {
     published: { type: Boolean, default: false },
-    mode: { type: String, default: "model" },
-    stage: { type: String, default: "account" }
+    stage: { type: String, default: "account" },
+    stages: { type: Array, default: DEFAULT_STAGES }
   }
 
   #userDriving = false
@@ -76,14 +75,9 @@ export default class extends Controller {
     if (this.hasHostTarget) this.hostTarget.classList.remove("is-swapping")
   }
 
-  cursorPoint(name) {
-    return this.element.querySelector(`[data-landing-cursor="${name}"]`)
-  }
-
   publish() {
     if (this.stageValue === "account" || this.stageValue === "environment") return
     this.publishedValue = true
-    this.modeValue = "model"
     this.stageValue = "publish"
   }
 
@@ -91,53 +85,41 @@ export default class extends Controller {
     this.stageValue = stage
     if (stage === "account" || stage === "environment") {
       this.publishedValue = false
-      this.modeValue = "model"
     } else if (stage === "publish") {
-      this.modeValue = "model"
-      if (typeof published === "boolean") {
-        this.publishedValue = published
-      }
+      if (typeof published === "boolean") this.publishedValue = published
     } else if (stage === "api") {
       this.publishedValue = true
-      this.modeValue = "api"
     }
   }
 
-  goHome(event) {
+  // Sidebar / form seeks — stage from data-landing-demo-stage-param
+  goStage(event) {
     event?.preventDefault?.()
-    this.#requestStage("account")
-  }
-
-  goOrganization(event) {
-    event?.preventDefault?.()
-    this.#requestStage("environment")
-  }
-
-  goCreateEnvironment(event) {
-    event?.preventDefault?.()
-    this.#requestStage("publish")
+    const stage = event?.params?.stage
+    if (stage) this.#requestStage(stage)
   }
 
   back(event) {
     event?.preventDefault?.()
-    const index = STAGES.indexOf(this.stageValue)
+    const stages = this.#stages()
+    const index = stages.indexOf(this.stageValue)
     if (index <= 0) return
-    this.#requestStage(STAGES[index - 1])
+    this.#requestStage(stages[index - 1])
   }
 
   forward(event) {
     event?.preventDefault?.()
-    const index = STAGES.indexOf(this.stageValue)
-    if (index < 0 || index >= STAGES.length - 1) return
-    this.#requestStage(STAGES[index + 1])
+    const stages = this.#stages()
+    const index = stages.indexOf(this.stageValue)
+    if (index < 0 || index >= stages.length - 1) return
+    this.#requestStage(stages[index + 1])
   }
 
   publishedValueChanged() { this.#render() }
-  modeValueChanged() { this.#render() }
   stageValueChanged() { this.#render() }
 
   #requestStage(stage) {
-    if (!STAGES.includes(stage) || stage === this.stageValue) return
+    if (!this.#stages().includes(stage) || stage === this.stageValue) return
 
     if (this.hasLandingStepsOutlet) {
       this.landingStepsOutlet.goToStage(stage)
@@ -147,10 +129,14 @@ export default class extends Controller {
     this.setStage({ params: { stage } })
   }
 
+  #stages() {
+    return this.stagesValue?.length ? this.stagesValue : DEFAULT_STAGES
+  }
+
   #render() {
     const stage = this.stageValue
     const published = this.publishedValue
-    const api = this.modeValue === "api" || stage === "api"
+    const api = stage === "api"
     const portal = stage === "account" || stage === "environment"
     const key = `${stage}:${published}:${api}`
     if (key === this.#lastRenderKey && !this.#seeking) return
@@ -160,10 +146,6 @@ export default class extends Controller {
     this.#setPanel(this.environmentPanelTargets, stage === "environment")
     this.#setPanel(this.modelPanelTargets, stage === "publish" && !api)
     this.#setPanel(this.apiPanelTargets, api)
-
-    this.surfaceTargets.forEach((el) => {
-      el.classList.toggle("is-publish-focus", stage === "publish" && !published && !api)
-    })
 
     // Sidebar: sm+ for in-app beats; hidden + inert on API (external) and below sm
     this.sidebarTargets.forEach((el) => {
@@ -213,19 +195,19 @@ export default class extends Controller {
   }
 
   #syncHistoryButtons() {
-    const index = STAGES.indexOf(this.stageValue)
+    const stages = this.#stages()
+    const index = stages.indexOf(this.stageValue)
     this.backButtonTargets.forEach((el) => {
       el.disabled = index <= 0
     })
     this.forwardButtonTargets.forEach((el) => {
-      el.disabled = index < 0 || index >= STAGES.length - 1
+      el.disabled = index < 0 || index >= stages.length - 1
     })
   }
 
   #setPanel(targets, active) {
     targets.forEach((el) => {
       el.classList.toggle("is-active", active)
-      el.hidden = false
       el.toggleAttribute("inert", !active)
       el.setAttribute("aria-hidden", (!active).toString())
     })
@@ -244,7 +226,7 @@ export default class extends Controller {
 
   /** Cursor point relative to #landing-demo (panels stay laid out in the surface grid). */
   cursorOffset(name) {
-    const point = this.cursorPoint(name)
+    const point = this.element.querySelector(`[data-landing-cursor="${name}"]`)
     if (!point) return null
 
     const demoRect = this.element.getBoundingClientRect()

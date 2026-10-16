@@ -218,7 +218,6 @@ en:
         title: Start free
         lede: Both plans are free.
         default_badge: Default on signup
-        period: ""
         cta: Create account
         cta_soon: Available soon
       documentation:

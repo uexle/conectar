@@ -11,14 +11,13 @@
 JSON
 %>
 
+<% landing_stages ||= %w[account environment publish api] %>
 <div
   id="landing-demo"
   class="landing-demo relative overflow-hidden rounded-box border border-base-content/20 bg-base-100"
   data-controller="landing-demo"
   data-landing-demo-landing-steps-outlet="#how-it-works"
-  data-landing-demo-published-value="false"
-  data-landing-demo-mode-value="model"
-  data-landing-demo-stage-value="account"
+  data-landing-demo-stages-value="<%= ERB::Util.html_escape(landing_stages.to_json) %>"
   data-action="pointerdown->landing-demo#userInteract"
 >
   <div
@@ -33,11 +32,7 @@ JSON
   </div>
 
   <div class="landing-demo-chrome flex min-w-0 items-center gap-2 border-b px-2.5 py-2 sm:gap-3 sm:px-3.5">
-    <div class="landing-demo-traffic flex w-12 shrink-0 items-center gap-1.5 sm:w-14" aria-hidden="true">
-      <span class="landing-demo-traffic-close size-2.5 rounded-full"></span>
-      <span class="landing-demo-traffic-min size-2.5 rounded-full"></span>
-      <span class="landing-demo-traffic-max size-2.5 rounded-full"></span>
-    </div>
+    <%= render "landing_traffic", extra_class: "sm:w-14" %>
     <div class="landing-demo-address min-w-0 flex-1">
       <p
         class="landing-demo-host truncate text-center font-mono text-xs sm:text-sm"
@@ -102,8 +97,8 @@ JSON
             type="button"
             class="h-9 min-h-9 w-full content-center items-center justify-start gap-2 rounded-field bg-neutral-content/12 py-0 text-neutral-content!"
             data-landing-demo-target="navHome"
-            data-landing-cursor="navHome"
-            data-action="landing-demo#goHome"
+            data-landing-demo-stage-param="account"
+            data-action="landing-demo#goStage"
             aria-current="page"
           >
             <%= icon "house", variant: :duotone, class: "size-4 shrink-0" %>
@@ -116,7 +111,8 @@ JSON
             class="h-9 min-h-9 w-full content-center items-center justify-start gap-2 rounded-field py-0 text-neutral-content!"
             data-landing-demo-target="navOrganization"
             data-landing-cursor="navOrganization"
-            data-action="landing-demo#goOrganization"
+            data-landing-demo-stage-param="environment"
+            data-action="landing-demo#goStage"
           >
             <%= icon "stack", variant: :duotone, class: "size-4 shrink-0" %>
             <span class="truncate text-sm leading-none"><%= t("layouts.dashboard_sidebar.organization") %></span>
@@ -141,7 +137,6 @@ JSON
           <span
             class="h-9 min-h-9 content-center items-center gap-2 rounded-field bg-neutral-content/12 py-0 text-neutral-content!"
             data-landing-demo-target="navModels"
-            data-landing-cursor="navModels"
             aria-current="page"
           >
             <%= icon "stack", variant: :duotone, class: "size-4 shrink-0" %>
@@ -167,7 +162,7 @@ JSON
       </div>
     </aside>
 
-    <div class="landing-demo-surface relative min-h-0 min-w-0 flex-1 overflow-hidden" data-landing-demo-target="surface">
+    <div class="landing-demo-surface relative min-h-0 min-w-0 flex-1 overflow-hidden">
       <%# Beat 1: portal dashboard empty (mirrors dashboards/show) %>
       <div data-landing-demo-target="accountPanel" class="landing-demo-panel is-active flex flex-col gap-4 overflow-hidden p-4 sm:p-5">
         <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
@@ -224,7 +219,8 @@ JSON
                     type="button"
                     class="btn w-full shrink-0 border-base-content bg-base-content font-normal text-base-100 sm:w-auto"
                     data-landing-cursor="envSubmit"
-                    data-action="landing-demo#goCreateEnvironment"
+                    data-landing-demo-stage-param="publish"
+                    data-action="landing-demo#goStage"
                   ><%= t("organizations.show.submit") %></button>
                 </div>
               </div>
@@ -234,7 +230,7 @@ JSON
       </div>
 
       <%# Beat 3: model schema only (no records) %>
-      <div id="landing-panel-model" data-landing-demo-target="modelPanel" class="landing-demo-panel flex flex-col gap-3 overflow-hidden p-4 sm:p-5" aria-hidden="true" inert>
+      <div data-landing-demo-target="modelPanel" class="landing-demo-panel flex flex-col gap-3 overflow-hidden p-4 sm:p-5" aria-hidden="true" inert>
         <p class="text-sm text-base-content/70"><%= t(".model_crumb") %></p>
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -275,7 +271,7 @@ JSON
         <div class="landing-demo-api-request">
           <div class="landing-demo-api-bar">
             <span class="landing-demo-api-method"><%= t(".api_method") %></span>
-            <div class="landing-demo-api-url" data-landing-cursor="apiUrl" title="<%= host_live %>"><%= host_live %></div>
+            <div class="landing-demo-api-url" title="<%= host_live %>"><%= host_live %></div>
             <span class="landing-demo-api-send" aria-hidden="true"><%= t(".api_send") %></span>
           </div>
 

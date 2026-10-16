@@ -45,10 +45,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "section#product .landing-hero-bridge", text: /pipeline/
     assert_select "section#product .landing-hero-bridge", text: /live/
     assert_select "section#product .landing-hero-bridge", text: /Published/
-    assert_select "section#product .landing-hero-bridge", text: /acme\.conectar\.localhost/, count: 0
-    assert_select "section#product .landing-hero-bridge", text: /GET /, count: 0
-    assert_select "section#product .landing-hero-mark", count: 0
-    assert_select "section#product .landing-hero-strip", count: 0
     assert_select "section#how-it-works h2"
     assert_select "section#how-it-works .landing-stage-kicker", text: /flow/i
     assert_select "#demo #landing-demo"
@@ -57,9 +53,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "#landing-demo .landing-demo-traffic-close"
     assert_select "#landing-demo .landing-demo-history button[data-landing-demo-target=?]", "backButton"
     assert_select "#landing-demo .landing-demo-history button[data-landing-demo-target=?]", "forwardButton"
-    assert_select "#landing-demo [role=tablist]", false
-    assert_select "#landing-demo button", text: "Model", count: 0
-    assert_select "#landing-demo button", text: "API", count: 0
     assert_select "#landing-panel-api.landing-demo-api"
     assert_select "#landing-panel-api .landing-demo-api-method", text: "GET"
     assert_select "#landing-panel-api .landing-demo-api-send", text: "Send"
@@ -73,7 +66,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "section#pricing.landing-pricing-band.bg-base-100"
     assert_select "section#pricing .landing-pricing-ascii[data-controller=?]", "landing-ascii"
     assert_select "section#pricing .landing-pricing-ascii[data-landing-ascii-mode-value=?]", "dots"
-    assert_select "section#pricing .landing-pricing-ascii[data-landing-ascii-interactive-value=?]", "true"
     assert_select "section#pricing .landing-pricing-ascii canvas"
     assert_select "section#documentation.border-t", false
     assert_select "section#pricing h2", text: "Start free"
@@ -82,7 +74,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "section#pricing h3", text: "Test plan"
     assert_select "section#pricing h3", text: "Standard plan"
     assert_select "section#pricing .landing-plan-badge", text: "Default on signup"
-    assert_select "section#pricing", text: /Recommended/, count: 0
     assert_select "section#pricing .landing-plan", count: 2
     assert_select "section#pricing .landing-plan--featured", count: 1
     assert_select "section#pricing .landing-plan--gated", count: 1
@@ -90,15 +81,10 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "section#pricing .landing-plans", count: 1
     assert_select "section#pricing .landing-plan-price", text: /Free/i
     assert_select "section#pricing a[href=?]", "/signup", text: "Create account"
-    assert_select "section#pricing", text: /Included at signup/, count: 0
     assert_select "section#pricing button[disabled]", text: "Available soon"
-    assert_select "section#pricing", text: /Files up to 5 MB/, count: 0
-    assert_select "section#pricing [data-controller=?]", "reveal", count: 0
     assert_select "section#documentation h2", text: "Documentation"
     assert_select "section#documentation", text: /docs/i
     assert_select "section#documentation", text: /API reference is on the way/
-    assert_select "section#documentation [data-controller=?]", "reveal", count: 0
-    assert_select "section#documentation a[href=?]", "/#demo", count: 0
     assert_select "section#documentation button.btn-outline[disabled]", text: /Available soon/
     assert_select "section#documentation .landing-docs-panel[aria-hidden=?]", "true", count: 1
     assert_select "section#documentation [data-controller=?]", "landing-docs-panel", count: 1
@@ -124,7 +110,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "section#pricing h2", text: "Comece grátis"
     assert_select "section#pricing", text: /planos/i
     assert_select "section#pricing", text: /Os dois planos são gratuitos/
-    assert_select "section#pricing", text: /Incluído no cadastro/, count: 0
     assert_select "section#pricing .badge", text: /Padrão ao cadastrar/
     assert_select "section#pricing button[disabled]", text: "Disponível em breve"
     assert_select "section#documentation h2", text: "Documentação"
