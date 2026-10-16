@@ -5,7 +5,9 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_response :success
-    assert_select "img[src=?][alt=?]", "/brand/full-logo-light.svg", "conectar"
+    assert_select "header img[src=?][alt=?]", "/brand/full-logo-light.svg", "conectar"
+    assert_select "footer img[src=?][alt=?]", "/brand/logo-light.svg", "conectar"
+    assert_select "section#documentation.bg-base-100"
     assert_select "nav a[href=?]", "/#how-it-works", text: "How it works"
     assert_select "nav a[href=?]", "/#pricing", text: "Plans"
     assert_select "nav a[href=?]", "/#documentation", text: "Documentation"

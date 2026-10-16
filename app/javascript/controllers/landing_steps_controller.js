@@ -29,8 +29,10 @@ export default class extends Controller {
   #seekTimer = null
   #onFonts = null
   #crossing = false
+  #slideIndex = 0
 
   connect() {
+    this.#slideIndex = Math.max(0, this.stagesValue.indexOf(this.activeValue))
     this.#apply()
     this.#syncDemo(this.activeValue, false)
     this.#setupMotion()
@@ -438,9 +440,15 @@ export default class extends Controller {
     return this.element.querySelector(".landing-steps")
   }
 
+  #stepItems(list) {
+    return [ ...list.querySelectorAll(":scope > .landing-step-item") ]
+  }
+
   #slideSteps(instant = false) {
     const list = this.#stepsList()
     if (!list) return
+
+    const items = this.#stepItems(list)
 
     if (!this.#mobilePin() || this.#reducedMotion()) {
       this.#clearStepSlide()
@@ -448,26 +456,51 @@ export default class extends Controller {
     }
 
     const index = Math.max(0, this.stagesValue.indexOf(this.activeValue))
-    const xPercent = -100 * index
+    const prev = this.#slideIndex
 
-    if (instant) {
-      gsap.set(list, { xPercent })
+    // Park inactive slides stacked (xPercent 0, hidden) so scrollWidth stays ~1× viewport.
+    // Only the previous/next pair translate during a transition.
+    if (instant || prev === index) {
+      items.forEach((item, i) => {
+        gsap.set(item, { xPercent: 0, autoAlpha: i === index ? 1 : 0 })
+      })
+      this.#slideIndex = index
       return
     }
 
-    gsap.to(list, {
-      xPercent,
-      duration: 0.4,
-      ease: "power2.inOut",
-      overwrite: "auto"
+    const dir = index > prev ? 1 : -1
+
+    items.forEach((item, i) => {
+      if (i === index) {
+        gsap.fromTo(
+          item,
+          { xPercent: dir * 100, autoAlpha: 1 },
+          { xPercent: 0, autoAlpha: 1, duration: 0.4, ease: "power2.inOut", overwrite: "auto" }
+        )
+      } else if (i === prev) {
+        gsap.to(item, {
+          xPercent: -dir * 100,
+          autoAlpha: 1,
+          duration: 0.4,
+          ease: "power2.inOut",
+          overwrite: "auto",
+          onComplete: () => gsap.set(item, { xPercent: 0, autoAlpha: 0 })
+        })
+      } else {
+        gsap.set(item, { xPercent: 0, autoAlpha: 0 })
+      }
     })
+
+    this.#slideIndex = index
   }
 
   #clearStepSlide() {
     const list = this.#stepsList()
     if (!list) return
-    gsap.killTweensOf(list)
-    gsap.set(list, { clearProps: "transform,xPercent" })
+    const items = this.#stepItems(list)
+    gsap.killTweensOf([ list, ...items ])
+    gsap.set([ list, ...items ], { clearProps: "transform,xPercent,opacity,visibility" })
+    this.#slideIndex = Math.max(0, this.stagesValue.indexOf(this.activeValue))
   }
 
   #mobilePin() {

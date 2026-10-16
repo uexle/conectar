@@ -1,6 +1,6 @@
 <% notice = kind == :notice %>
 <div
-  class="alert alert-soft flex! w-sm max-w-[calc(100vw-2rem)] items-center <%= notice ? "alert-success" : "alert-error" %>"
+  class="alert alert-soft flex! w-sm max-w-[calc(100%-2rem)] items-center <%= notice ? "alert-success" : "alert-error" %>"
   data-controller="toast"
   data-toast-delay-value="5000"
   data-flash="<%= notice ? "notice" : "alert" %>"
