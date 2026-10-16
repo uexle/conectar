@@ -78,8 +78,8 @@ export default class extends Controller {
     if (this.#raf || this.#reducedMotion() || this.#narrow()) return
     this.#start = performance.now()
     if (this.interactiveValue && !this.#onMove) this.#bindPointer()
-    this.#watchVisibility()
-    this.#watchIntersect()
+    if (!this.#onVis) this.#watchVisibility()
+    if (!this.#io) this.#watchIntersect()
     this.#loop()
   }
 

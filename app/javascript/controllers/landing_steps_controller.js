@@ -31,8 +31,15 @@ export default class extends Controller {
   #crossing = false
   #slideIndex = 0
   #setupRaf = null
+  #mqNarrow = null
+  #mqMotion = null
+  #mqDesktop = null
+  #mqPointer = null
+  #mqHover = null
+  #onLayoutMq = null
 
   connect() {
+    this.#bindMedia()
     this.#slideIndex = Math.max(0, this.#stages().indexOf(this.activeValue))
     this.#apply()
     this.#syncDemo(this.activeValue, false)
@@ -54,7 +61,6 @@ export default class extends Controller {
     this.#ctx = null
     this.#trigger = null
     this.#timeline = null
-    this.#crossing = false
     if (this.#onFonts) {
       document.fonts?.removeEventListener?.("loadingdone", this.#onFonts)
       this.#onFonts = null
@@ -62,6 +68,7 @@ export default class extends Controller {
     this.#hideGhost()
     this.#setSiteCrossing(false)
     this.#setSeeking(false)
+    this.#unbindMedia()
     document.documentElement.style.removeProperty("--landing-pin-top")
   }
 
@@ -128,13 +135,18 @@ export default class extends Controller {
         })
 
         return () => {
+          if (this.#setupRaf != null) {
+            cancelAnimationFrame(this.#setupRaf)
+            this.#setupRaf = null
+          }
           if (this.#onFonts) {
             document.fonts?.removeEventListener?.("loadingdone", this.#onFonts)
             this.#onFonts = null
           }
           this.#timeline = null
           this.#trigger = null
-          this.#crossing = false
+          this.#setSiteCrossing(false)
+          this.#hideGhost()
         }
       }
 
@@ -292,9 +304,9 @@ export default class extends Controller {
   }
 
   #canShowGhost() {
-    return window.matchMedia("(min-width: 1024px)").matches &&
-      window.matchMedia("(pointer: fine)").matches &&
-      window.matchMedia("(hover: hover)").matches &&
+    return Boolean(this.#mqDesktop?.matches) &&
+      Boolean(this.#mqPointer?.matches) &&
+      Boolean(this.#mqHover?.matches) &&
       !this.#reducedMotion()
   }
 
@@ -518,7 +530,7 @@ export default class extends Controller {
   }
 
   #mobilePin() {
-    return window.matchMedia("(max-width: 1023px)").matches
+    return this.#mqNarrow?.matches ?? window.matchMedia("(max-width: 1023px)").matches
   }
 
   #runwayVh() {
@@ -536,6 +548,30 @@ export default class extends Controller {
   }
 
   #reducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    return this.#mqMotion?.matches ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  }
+
+  #bindMedia() {
+    this.#mqNarrow = window.matchMedia("(max-width: 1023px)")
+    this.#mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    this.#mqDesktop = window.matchMedia("(min-width: 1024px)")
+    this.#mqPointer = window.matchMedia("(pointer: fine)")
+    this.#mqHover = window.matchMedia("(hover: hover)")
+    this.#onLayoutMq = () => this.#apply()
+    this.#mqNarrow.addEventListener?.("change", this.#onLayoutMq)
+    this.#mqMotion.addEventListener?.("change", this.#onLayoutMq)
+  }
+
+  #unbindMedia() {
+    if (this.#onLayoutMq) {
+      this.#mqNarrow?.removeEventListener?.("change", this.#onLayoutMq)
+      this.#mqMotion?.removeEventListener?.("change", this.#onLayoutMq)
+    }
+    this.#onLayoutMq = null
+    this.#mqNarrow = null
+    this.#mqMotion = null
+    this.#mqDesktop = null
+    this.#mqPointer = null
+    this.#mqHover = null
   }
 }

@@ -95,6 +95,7 @@ export default class extends Controller {
 
     window.scrollTo({ top, behavior })
     history.replaceState(null, "", `#${id}`)
+    this.#focusTarget(el)
 
     // Re-measure after paint — pin spacer / bridge can shift layout one frame later.
     const settle = () => {
@@ -111,6 +112,15 @@ export default class extends Controller {
       this.#raf(() => this.#raf(settle))
     } else {
       this.#settleTimer = window.setTimeout(settle, 450)
+    }
+  }
+
+  #focusTarget(el) {
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1")
+    try {
+      el.focus({ preventScroll: true })
+    } catch {
+      el.focus()
     }
   }
 

@@ -11,6 +11,7 @@ export default class extends Controller {
 
   #ctx = null
   #tl = null
+  #statusTl = null
   #cycleTimer = null
   #cycleIndex = 2
   #onScroll = null
@@ -46,6 +47,8 @@ export default class extends Controller {
     this.#unbindEarlyScroll()
     this.#unbindMedia()
     this.#stopCycle()
+    this.#statusTl?.kill()
+    this.#statusTl = null
     this.#tl = null
     this.#ctx?.revert()
     this.#ctx = null
@@ -115,13 +118,13 @@ export default class extends Controller {
 
     if (!this.#ctx) this.#ctx = gsap.context(() => {}, this.element)
 
-    // Timeline created inside ctx.add is reverted with the context
-    this.#ctx.add(() => {
-      gsap.timeline()
-        .to(el, { autoAlpha: 0, duration: 0.12 })
-        .add(() => { el.textContent = next })
-        .to(el, { autoAlpha: 1, duration: 0.18 })
+    this.#statusTl?.kill()
+    this.#statusTl = gsap.timeline({
+      onComplete: () => { this.#statusTl = null }
     })
+      .to(el, { autoAlpha: 0, duration: 0.12 })
+      .add(() => { el.textContent = next })
+      .to(el, { autoAlpha: 1, duration: 0.18 })
   }
 
   #stopCycle() {

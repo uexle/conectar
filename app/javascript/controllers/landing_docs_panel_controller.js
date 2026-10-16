@@ -64,14 +64,12 @@ export default class extends Controller {
   #start() {
     if (this.#running || this.#reducedMotion()) return
     this.#running = true
-    this.element.classList.add("is-playing")
     this.#clearTimers()
     this.#playScene(this.#sceneIndex)
   }
 
   #pause() {
     this.#running = false
-    this.element.classList.remove("is-playing")
     this.#clearTimers()
   }
 
@@ -168,14 +166,13 @@ export default class extends Controller {
   #typeLine(line, done) {
     const full = line.dataset.text || ""
     line.textContent = ""
-    line.classList.add("is-on", "is-typing")
+    line.classList.add("is-on")
     this.#showCaret(line)
 
     let i = 0
     const step = () => {
       if (!this.#running) return
       if (i >= full.length) {
-        line.classList.remove("is-typing")
         this.#hideCaret()
         done()
         return
