@@ -238,6 +238,12 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
+/* Programmatic focus targets (e.g. main and sections focused via in-page nav or skip link)
+   must not draw a focus ring. Interactive elements inside retain :focus-visible. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* daisyUI .toast uses max-width: 100vw — with a vertical scrollbar that is wider than
    the layout viewport and expands document scrollWidth (classic notebook x-scroll).
    % on fixed elements resolves against the layout viewport, not 100vw. */
@@ -264,6 +270,11 @@ html {
 .landing-stage {
   position: relative;
   z-index: 0;
+}
+
+/* Contain GSAP pin-spacer within layout viewport to prevent subpixel horizontal overflow */
+.pin-spacer {
+  max-width: 100% !important;
 }
 
 .landing-header-compact {

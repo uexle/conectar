@@ -105,6 +105,8 @@ export default class extends Controller {
             anticipatePin: mobile ? 0 : 1,
             invalidateOnRefresh: true,
             onRefresh: () => this.#syncPinTopVar(),
+            onEnter: () => this.#syncFromTimeline(),
+            onEnterBack: () => this.#syncFromTimeline(),
             onUpdate: () => this.#syncFromTimeline(),
             onLeave: () => {
               this.#hideGhost()
@@ -173,9 +175,15 @@ export default class extends Controller {
     // --- account ---
     tl.addLabel("accountEnter")
     if (ghostOk && ghost) {
-      tl.set(ghost, { xPercent: -20, yPercent: -10, scale: 1, autoAlpha: 1 }, "accountEnter")
-      this.#move(tl, ghost, "host", 0.01, "accountEnter")
-      this.#move(tl, ghost, "accountCard", 0.7, ">")
+      tl.set(ghost, {
+        x: () => this.#point("host")?.x ?? 40,
+        y: () => this.#point("host")?.y ?? 40,
+        xPercent: -20,
+        yPercent: -10,
+        scale: 1,
+        autoAlpha: 1
+      }, "accountEnter")
+      this.#move(tl, ghost, "accountCard", 0.7, "accountEnter")
       tl.to({}, { duration: 0.4 }, ">")
       tl.addLabel("accountNav")
       this.#move(tl, ghost, "navOrganization", 0.55, "accountNav")
@@ -296,6 +304,7 @@ export default class extends Controller {
     const ghost = demo.ghostTarget
     ghost.classList.remove("hidden")
     ghost.classList.add("is-visible")
+    gsap.set(ghost, { autoAlpha: 1 })
   }
 
   #point(name) {
