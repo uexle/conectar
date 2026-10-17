@@ -6,11 +6,13 @@ gsap.registerPlugin(ScrollTrigger)
 
 const DEFAULT_STAGES = [ "account", "environment", "publish", "api" ]
 const RUNWAY_VH_DESKTOP = 1.55
-const RUNWAY_VH_MOBILE = 1.2
+const RUNWAY_VH_MOBILE = 1.55
 const PIN_GAP_DESKTOP_PX = 16
 const PIN_GAP_MOBILE_PX = 4
+const MOBILE_STEP_NAV_GAP_PX = 20
 const SEEK_EPS = 0.02
-const SEEK_MAX_MS = 1600
+const SEEK_SCROLL_MS = 1500
+const SEEK_MAX_MS = 2400
 
 // How-it-works pin+scrub. Timeline owns ghost motion; stage/fade are derived from
 // playhead time (not tl.call) so scrub reverse maps to the previous beat cleanly.
@@ -26,7 +28,9 @@ export default class extends Controller {
   #trigger = null
   #timeline = null
   #seeking = false
+  #manualPublished = false
   #seekTimer = null
+  #seekRaf = null
   #onFonts = null
   #crossing = false
   #slideIndex = 0
@@ -52,6 +56,10 @@ export default class extends Controller {
 
   teardown() {
     clearTimeout(this.#seekTimer)
+    if (this.#seekRaf != null) {
+      cancelAnimationFrame(this.#seekRaf)
+      this.#seekRaf = null
+    }
     if (this.#setupRaf != null) {
       cancelAnimationFrame(this.#setupRaf)
       this.#setupRaf = null
@@ -73,17 +81,25 @@ export default class extends Controller {
   }
 
   select({ params: { stage }, currentTarget }) {
-    this.goToStage(stage)
+    this.goToStage(stage, { force: true })
     currentTarget?.focus?.({ preventScroll: true })
   }
 
   // Public API for the demo chrome / sidebar (back, forward, nav clicks)
-  goToStage(stage) {
+  goToStage(stage, { force = false } = {}) {
     if (!this.#stages().includes(stage)) return
-    if (stage === this.activeValue && stage !== "publish") return
+    if (!force && stage === this.activeValue && stage !== "publish") return
 
-    this.#commitStage(stage, this.#publishedFor(stage))
+    if (!this.#trigger || this.#reducedMotion()) {
+      this.#commitStage(stage, this.#publishedFor(stage))
+      return
+    }
+
     this.#seekToStage(stage)
+  }
+
+  markPublished() {
+    this.#manualPublished = true
   }
 
   #setupMotion() {
@@ -100,7 +116,7 @@ export default class extends Controller {
             trigger: this.stageTarget,
             pin: true,
             scrub: mobile ? 0.15 : 0.35,
-            start: () => `top top+=${this.#pinOffsetPx()}px`,
+            start: () => `top top+=${this.#pinStartOffsetPx()}px`,
             end: () => `+=${Math.round(window.innerHeight * this.#runwayVh())}`,
             invalidateOnRefresh: true,
             onRefresh: () => this.#syncPinTopVar(),
@@ -200,18 +216,16 @@ export default class extends Controller {
       this.#move(tl, ghost, "envSlug", 0.4, ">")
       tl.to({}, { duration: 0.2 }, ">")
       this.#move(tl, ghost, "envSubmit", 0.45, ">")
+      tl.addLabel("envSubmitReady")
+      tl.to({}, { duration: 0.14 }, ">")
       this.#click(tl, ghost, pulse, "envClick")
-      tl.to({}, { duration: 0.28 }, ">")
+      tl.to({}, { duration: 0.12 }, ">")
     } else {
       tl.to({}, { duration: 1.1 })
     }
 
-    // --- site cross: portal → tenant (fade window; stage flips at siteCrossSwap) ---
+    // --- site cross: begins after the create-environment click; stage flips at siteCrossSwap ---
     tl.addLabel("siteCross")
-    if (ghostOk && ghost) {
-      this.#move(tl, ghost, "host", 0.45, "siteCross")
-      this.#click(tl, ghost, pulse, "siteCrossClick")
-    }
     tl.to({}, { duration: 0.22 }, ">")
     tl.addLabel("siteCrossSwap")
     tl.to({}, { duration: 0.18 }, ">")
@@ -240,6 +254,7 @@ export default class extends Controller {
       this.#click(tl, ghost, pulse, "apiClick")
       tl.to({}, { duration: 0.45 }, ">")
       tl.to(ghost, { autoAlpha: 0, duration: 0.25 }, ">")
+      tl.to({}, { duration: 0.65 }, ">")
     } else {
       tl.to({}, { duration: 1.1 })
     }
@@ -247,16 +262,16 @@ export default class extends Controller {
 
   // Map playhead → beat + published + cross fade. Works identically forward and reverse.
   #syncFromTimeline() {
-    if (this.#seeking || !this.#timeline) return
+    if (!this.#timeline) return
 
     const t = this.#timeline.time()
     const labels = this.#timeline.labels
-    const envAt = labels.envEnter ?? 0
-    const crossAt = labels.siteCross ?? envAt
+    const organizationAt = labels.accountClick ?? labels.envEnter ?? 0
+    const crossAt = labels.siteCross ?? organizationAt
     const crossSwap = labels.siteCrossSwap ?? labels.publishEnter ?? crossAt
     const crossEnd = labels.siteCrossEnd ?? labels.publishEnter ?? crossSwap
     const publishedAt = labels.publishArmed ?? labels.publishEnter ?? crossSwap
-    const apiAt = labels.apiEnter ?? Number.POSITIVE_INFINITY
+    const apiAt = labels.apiClick ?? labels.apiEnter ?? Number.POSITIVE_INFINITY
 
     let stage = "account"
     let published = false
@@ -267,9 +282,14 @@ export default class extends Controller {
     } else if (t >= crossSwap) {
       stage = "publish"
       published = t >= publishedAt
-    } else if (t >= envAt) {
+    } else if (t >= organizationAt) {
       stage = "environment"
     }
+
+    if (stage !== "publish" && stage !== "api" && !this.#seeking) {
+      this.#manualPublished = false
+    }
+    published ||= this.#manualPublished
 
     this.#setSiteCrossing(t >= crossAt && t < crossEnd)
     this.#commitStage(stage, published)
@@ -361,21 +381,26 @@ export default class extends Controller {
     const L = tl.labels
     const t = (name, fallback) => (L[name] != null ? L[name] : fallback)
 
-    // Must match #syncFromTimeline boundaries (publish begins at siteCrossSwap).
+    // Card two stops at the create-environment button; its click advances to card three.
     const windows = {
-      account: [ t("accountEnter", 0), t("envEnter", dur * 0.25) ],
-      environment: [ t("envEnter", 0), t("siteCrossSwap", t("siteCross", t("publishEnter", dur * 0.5))) ],
+      account: [ t("accountEnter", 0), t("accountClick", t("envEnter", dur * 0.25)) ],
+      environment: [ t("accountClick", t("envEnter", dur * 0.25)), t("envSubmitReady", t("envClick", t("siteCrossSwap", t("publishEnter", dur * 0.5)))) ],
       publish: [
         t("siteCrossEnd", t("publishEnter", dur * 0.5)),
         t("publishArmed", t("apiEnter", dur * 0.75))
       ],
-      api: [ t("apiEnter", dur * 0.75), dur ]
+      api: [ t("apiClick", t("apiEnter", dur * 0.75)), dur ]
     }
 
     let [ start, end ] = windows[stage] || [ 0, dur ]
     if (!(end > start)) end = Math.min(dur, start + dur * 0.08)
 
-    return Math.min(0.98, Math.max(0.01, ((start + end) / 2) / dur))
+    const target = {
+      account: L.accountEnter,
+      environment: L.envSubmitReady
+    }[stage] ?? (start + end) / 2
+
+    return Math.min(0.98, Math.max(0, target / dur))
   }
 
   #seekToStage(stage) {
@@ -387,12 +412,30 @@ export default class extends Controller {
     const progress = this.#progressForStage(stage)
     const top = this.#trigger.start + (this.#trigger.end - this.#trigger.start) * progress
     this.#setSeeking(true)
-    window.scrollTo({ top, behavior: "smooth" })
 
     clearTimeout(this.#seekTimer)
+    if (this.#seekRaf != null) cancelAnimationFrame(this.#seekRaf)
     const started = performance.now()
+    const from = window.scrollY
+    const distance = top - from
     let previousScrollY = window.scrollY
     let stableTicks = 0
+
+    const scroll = (now) => {
+      const elapsed = now - started
+      const t = Math.min(1, elapsed / SEEK_SCROLL_MS)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+      window.scrollTo(0, from + distance * eased)
+
+      if (t < 1) {
+        this.#seekRaf = requestAnimationFrame(scroll)
+      } else {
+        this.#seekRaf = null
+        window.scrollTo(0, top)
+      }
+    }
+
+    this.#seekRaf = requestAnimationFrame(scroll)
 
     const settle = () => {
       const scrollY = window.scrollY
@@ -404,8 +447,9 @@ export default class extends Controller {
       const close = Math.abs(current - progress) <= SEEK_EPS
       const elapsed = performance.now() - started
       const timedOut = elapsed >= SEEK_MAX_MS
+      const scrubSettled = (reachedTarget && close) || (stableTicks >= 4 && elapsed >= SEEK_SCROLL_MS)
 
-      if (!(reachedTarget && close) && !(stableTicks >= 4 && elapsed >= 160) && !timedOut) {
+      if (this.#seekRaf != null || (!scrubSettled && !timedOut)) {
         this.#seekTimer = setTimeout(settle, 32)
         return
       }
@@ -548,6 +592,31 @@ export default class extends Controller {
     const header = document.querySelector("header")
     const gap = this.#mobilePin() ? PIN_GAP_MOBILE_PX : PIN_GAP_DESKTOP_PX
     return (header?.offsetHeight || 56) + gap
+  }
+
+  #pinStartOffsetPx() {
+    const pinTop = this.#pinOffsetPx()
+    const headerHeight = document.querySelector("header")?.offsetHeight || 56
+    const demo = this.stageTarget.querySelector(".landing-stage-demo")
+    const stageRect = this.stageTarget.getBoundingClientRect()
+    const demoRect = demo?.getBoundingClientRect()
+    const demoCenterInStage = demoRect
+      ? demoRect.top - stageRect.top + demoRect.height / 2
+      : stageRect.height / 2
+    const viewportCenter = (headerHeight + window.innerHeight) / 2
+    const centeredTop = viewportCenter - demoCenterInStage
+    const clearance = this.#mobilePin()
+      ? this.stageTarget.querySelector(".landing-steps-viewport")
+      : demo
+    const clearanceTopInStage = clearance
+      ? clearance.getBoundingClientRect().top - stageRect.top
+      : demoCenterInStage
+
+    if (this.#mobilePin()) {
+      return Math.round(pinTop - clearanceTopInStage + MOBILE_STEP_NAV_GAP_PX - PIN_GAP_MOBILE_PX)
+    }
+
+    return Math.round(Math.max(pinTop - clearanceTopInStage, centeredTop))
   }
 
   #syncPinTopVar() {

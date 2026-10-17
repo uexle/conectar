@@ -112,7 +112,7 @@ export default class extends Controller {
     }
 
     const header = document.querySelector("header.landing-header") || document.querySelector("header")
-    const offset = (header?.offsetHeight || 56) + 12
+    const offset = (header?.offsetHeight || 56) + (id === "documentation" ? 12 : 0)
     return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset))
   }
 }

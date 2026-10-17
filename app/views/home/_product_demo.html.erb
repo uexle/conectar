@@ -175,10 +175,10 @@ JSON
       </div>
 
       <%# Beat 2: organization create (mirrors organizations/show unrequested) %>
-      <%# max-sm: hide Status (vertical steps fight the pin). sm+: show horizontal steps. %>
-      <div data-landing-demo-target="environmentPanel" class="landing-demo-panel flex flex-col gap-4 overflow-hidden p-4 max-sm:overflow-hidden sm:overflow-y-auto sm:p-5" aria-hidden="true" inert>
+      <%# Hide workflow status below desktop to keep the pinned demo scroll-free. %>
+      <div data-landing-demo-target="environmentPanel" class="landing-demo-panel flex flex-col gap-4 overflow-hidden p-4 lg:overflow-y-auto lg:p-5" aria-hidden="true" inert>
         <div class="mx-auto flex w-full max-w-xl flex-col gap-4">
-          <section class="card card-border border-base-content/20 bg-base-200 max-sm:hidden">
+          <section class="card card-border border-base-content/20 bg-base-200 max-lg:hidden">
             <div class="card-body gap-3 py-4 sm:gap-4 sm:py-5">
               <h2 class="text-lg font-normal sm:text-xl"><%= t("organizations.show.status") %></h2>
               <ul class="steps w-full text-sm">

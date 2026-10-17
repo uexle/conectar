@@ -79,6 +79,7 @@ export default class extends Controller {
     if (this.stageValue === "account" || this.stageValue === "environment") return
     this.publishedValue = true
     this.stageValue = "publish"
+    if (this.hasLandingStepsOutlet) this.landingStepsOutlet.markPublished()
   }
 
   setStage({ params: { stage, published } }) {

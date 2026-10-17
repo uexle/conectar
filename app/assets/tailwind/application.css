@@ -371,14 +371,18 @@ html {
   }
 }
 
-.landing-section {
-  padding-block: 4.5rem; /* 72px — before and after content */
+:root {
+  --landing-section-space: 3rem;
 }
 
 @media (min-width: 1024px) {
-  .landing-section {
-    padding-block: 5.5rem; /* 88px */
+  :root {
+    --landing-section-space: 5.5rem;
   }
+}
+
+.landing-section {
+  padding-block: var(--landing-section-space);
 }
 
 /* Pricing — same Paper canvas as neighbors; sparse circular ASCII only (no darker band). */
@@ -406,7 +410,7 @@ html {
   align-items: stretch;
   box-sizing: border-box;
   width: 100%;
-  padding-top: 1rem;
+  padding-block: var(--landing-section-space);
   background-color: var(--color-base-100);
 }
 
@@ -421,7 +425,6 @@ html {
 @media (min-width: 1024px) {
   .landing-stage {
     align-items: center;
-    padding-block: 1.25rem;
   }
 
   /* Desktop: never keep the mobile 4× horizontal step track */
@@ -453,6 +456,10 @@ html {
 
 .landing-step .landing-step-body {
   display: none;
+}
+
+.landing-steps > .landing-step-item + .landing-step-item {
+  margin-block-start: 0.5rem;
 }
 
 /* Active beat: soft Paper-2 card (full hairline) — no inset rail */
@@ -568,17 +575,16 @@ html {
 
 /* Mobile / tablet: fill viewport under sticky header — equal top/bottom inset, no x-scroll */
 @media (max-width: 1023px) {
+  .landing-runway {
+    padding-bottom: var(--landing-section-space);
+  }
+
   .landing-runway,
   .landing-stage,
   .landing-stage-grid,
   .landing-stage-demo,
   .landing-demo {
     max-width: 100%;
-  }
-
-  /* Breathing room between demo window and pricing border after the pin */
-  .landing-runway {
-    padding-bottom: 2.5rem;
   }
 
   /* Carousel viewport — contain paint so brief ±100% slide transforms never widen the page */
@@ -592,7 +598,6 @@ html {
 
   .landing-stage {
     align-items: flex-start;
-    padding-top: 0;
     box-sizing: border-box;
   }
 
@@ -625,6 +630,40 @@ html {
     padding-block: 0.4rem;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-steps > .landing-step-item + .landing-step-item {
+      margin-block-start: 0;
+    }
+
+    .landing-stage {
+      height: calc(100svh - 1rem + var(--landing-section-space) + 0.25rem - var(--landing-pin-top));
+      padding-bottom: 0;
+    }
+
+    .landing-stage-grid {
+      min-height: 0;
+    }
+
+    .landing-steps-viewport {
+      height: 4.5rem;
+      flex: 0 0 4.5rem;
+    }
+
+    .landing-steps {
+      height: 100%;
+    }
+
+    .landing-steps > .landing-step-item {
+      height: 100%;
+      margin-block-start: 0;
+    }
+
+    .landing-step {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+
   /*
     Mobile step slide without a horizontal flex track.
     Active item stays in normal flow (sets height); others are absolute
@@ -635,7 +674,6 @@ html {
       display: block;
       position: relative;
       width: 100%;
-      margin-top: 0.25rem;
     }
 
     .landing-step-item {
@@ -665,6 +703,10 @@ html {
 
   /* Reduced-motion: stack, show all steps, no slide track */
   @media (prefers-reduced-motion: reduce) {
+    .landing-stage {
+      padding-bottom: 0;
+    }
+
     .landing-step-item:not(.is-active) {
       display: list-item;
     }
@@ -694,6 +736,13 @@ html {
     flex: 1 1 auto;
     min-height: 24rem;
     overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-stage-demo {
+      min-height: 0;
+      flex: 1 1 0%;
+    }
   }
 
   .landing-demo {
@@ -1081,8 +1130,7 @@ html {
   }
 }
 
-/* Manual step seek: kill fade/flash while DOM swaps */
-.landing-demo.is-seeking .landing-demo-panel,
+/* Manual seeks still crossfade the screens; only suppress the surface motion. */
 .landing-demo.is-seeking .landing-demo-surface {
   transition: none !important;
 }
