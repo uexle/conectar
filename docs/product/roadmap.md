@@ -37,7 +37,7 @@ O 10 é o que falta para fechar o 9. Os 11–14 são leftovers de 1–5 e da cas
 
 Ordem do núcleo: 0–1 → 2 → 3 → 4 → 5–7 → 8 → 9. Depois a fila restante, sem pular o convite para polimento da landing.
 
-Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, 2FA, denylist de JWT. Homes placeholder do dashboard/admin e `/pricing` na landing. Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
+Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, 2FA, denylist de JWT. Homes placeholder do dashboard/admin e rota dedicada `/pricing` (a secção `/#pricing` na landing já existe). Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
 
 ## Entregáveis
 

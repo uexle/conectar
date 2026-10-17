@@ -21,11 +21,13 @@ pt-BR:
     title: Sem acesso
     body: Você não tem acesso a esta página.
   layouts:
+    skip_to_content: Ir para o conteúdo
     portal_navbar:
-      product: Produto
+      how: Como funciona
       pricing: Planos
       documentation: Documentação
       download: Download
+      signup: Criar conta
       login: Entrar
       dashboard: Dashboard
       menu: Menu
@@ -43,7 +45,6 @@ pt-BR:
       staff: Equipe
       owner: Dono
       member: Membro
-      user: Usuário
       project: Projeto
     dashboard_sidebar:
       home: Início
@@ -189,14 +190,91 @@ pt-BR:
       separator: ","
   home:
     show:
-      headline: Modele seus dados, publique a API
-      lede: A conectar dá a cada organização um banco próprio e transforma os modelos que você publica em uma API REST.
-      modeling:
-        title: Modelagem
-        body: Defina projetos, entidades e relações no navegador. Publicar cria a tabela no banco da organização.
-      api:
-        title: API gerada
-        body: Todo modelo publicado ganha CRUD REST no host da organização, autenticado como usuário daquela organização.
+      headline_line1: Modele uma vez.
+      headline_line2: Publique REST.
+      lede: Defina atributos no navegador, publique a tabela e chame REST no host da organização.
+      try_sample: Ver como funciona
+      hero:
+        strip_label: Estado da publicação
+        strip_kicker: pipeline
+        strip_led_label: live
+        status_draft: Rascunho
+        status_modeling: Modelando
+        status_published: Publicado
+        status_api_live: API no ar
+      how:
+        kicker: fluxo
+        title: Como funciona
+        lede: Da conta ao REST no host da organização.
+        account:
+          title: Crie sua conta
+          body: Cadastre-se no portal. Dashboard primeiro, organização depois.
+        environment:
+          title: Abra o ambiente
+          body: Nome e slug. Criamos o banco e tornamos você o dono.
+        publish:
+          title: Modele e publique
+          body: Defina atributos e publique para criar a tabela.
+        api:
+          title: Use a API
+          body: Modelos publicados expõem REST no host da organização.
+      pricing:
+        kicker: planos
+        title: Comece grátis
+        lede: Os dois planos são gratuitos.
+        default_badge: Padrão ao cadastrar
+        cta: Criar conta
+        cta_soon: Disponível em breve
+      documentation:
+        kicker: docs
+        title: Documentação
+        lede: A referência da API está a caminho.
+        cta_soon: Disponível em breve
+        term_title: conectar
+        term_shell: zsh
+        get_command: "curl -s https://acme.conectar.localhost/api/projects/demo/customers/1"
+        get_status: "HTTP/1.1 200 OK"
+        get_body: '{"id":1,"name":"Ada"}'
+        post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
+        post_status: "HTTP/1.1 201 Created"
+        post_body: '{"id":1,"name":"Ada"}'
+      footer:
+        nav: Rodapé
+        back_to_top: Voltar ao início
+    product_demo:
+      nav_back: Voltar
+      nav_forward: Avançar
+      model_crumb: Modelos / Customers
+      model_name: Customers
+      model_lede: Atributos deste modelo
+      attributes_heading: Atributos
+      attr_builtin: embutido
+      status_draft: Rascunho
+      status_published: Publicado
+      publish: Publicar
+      attr_name: name
+      attr_name_type: texto
+      attr_status: status
+      attr_status_type: enumeração
+      api_method: GET
+      api_send: Enviar
+      api_request_tabs: Pedido
+      api_tab_auth: Autenticação
+      api_tab_headers: Cabeçalhos
+      api_auth_type: Tipo
+      api_auth_user: Usuário
+      api_status: 200 OK
+      api_latency: 14 ms
+      api_response: Resposta
+      copy_curl: Copiar curl
+      demo_account_name: Alex Owner
+      demo_account_caption: Dono
+      account_empty: Ainda não há nada aqui. Crie um ambiente para começar.
+      hint_account: Dashboard do portal, antes da organização.
+      hint_environment: Criando o banco da organização.
+      hint_publish: Publique o rascunho para criar a tabela.
+      hint_published: Modelo publicado. O schema está no ar.
+      hint_api: O mesmo recurso na API da organização.
   dashboards:
     show:
       title: Início

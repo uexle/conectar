@@ -16,10 +16,20 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   def sign_in_tenant(email = platform_users(:one).email)
     visit tenant_login_path
-    fill_in "Email", with: email
-    fill_in "Password", with: "password"
+    email_field = find_field("Email")
+    password_field = find_field("Password")
+    # Direct property set — fill_in occasionally leaves email empty under
+    # headless Chrome (HTML5 required then blocks submit on CI).
+    page.execute_script(
+      "arguments[0].value = arguments[2]; arguments[1].value = arguments[3];" \
+      "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));" \
+      "arguments[1].dispatchEvent(new Event('input', { bubbles: true }));",
+      email_field, password_field, email, "password"
+    )
+    assert_equal email, email_field.value
     page.execute_script("arguments[0].click()", find(:link_or_button, "Log in"))
     assert_no_field "Email"
+    assert_no_current_path tenant_login_path
   end
 
   def activate(name)
