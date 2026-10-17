@@ -1,10 +1,21 @@
+
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [ develop, deploy ]
+
   workflow_call:
+    inputs:
+      isolate_concurrency:
+        description: "Isolate this run from normal PR CI runs"
+        required: true
+        type: boolean
+
+# Pull requests: keep only the latest run for each PR.
+# CD calls: isolate each caller run from PR CI.
+concurrency:
+  group: ${{ inputs.isolate_concurrency == true && format('ci-call-{0}-{1}', github.workflow, github.run_id) || format('ci-{0}-{1}', github.workflow, github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: ${{ inputs.isolate_concurrency != true }}
 
 jobs:
   scan_ruby:
@@ -21,10 +32,10 @@ jobs:
 
       - name: Scan for common Rails security vulnerabilities using static analysis
         run: bin/brakeman --no-pager
-      
+
       - name: Scan for known security vulnerabilities in gems used
         run: bin/bundler-audit
-      
+
   scan_js:
     runs-on: ubuntu-latest
 
@@ -44,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -73,11 +85,12 @@ jobs:
     runs-on: ubuntu-latest
 
     # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    #   redis:
+    #     image: valkey/valkey:8
+    #     ports:
+    #       - 6379:6379
+    #     options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -98,11 +111,12 @@ jobs:
     runs-on: ubuntu-latest
 
     # services:
-    #  redis:
-    #    image: valkey/valkey:8
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    #   redis:
+    #     image: valkey/valkey:8
+    #     ports:
+    #       - 6379:6379
+    #     options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

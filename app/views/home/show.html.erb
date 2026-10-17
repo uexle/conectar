@@ -1,20 +1,214 @@
-<main>
-  <section id="product" class="mx-auto max-w-7xl px-6 py-24">
-    <h1 class="max-w-3xl text-4xl font-normal tracking-tight sm:text-5xl"><%= t(".headline") %></h1>
-    <p class="mt-6 max-w-2xl text-lg text-base-content/70"><%= t(".lede") %></p>
+<main id="main" tabindex="-1">
+  <%
+    landing_stages = %w[account environment publish api]
+    status_cycle = [
+      t(".hero.status_draft"),
+      t(".hero.status_modeling"),
+      t(".hero.status_published"),
+      t(".hero.status_api_live")
+    ]
+  %>
+  <section
+    id="product"
+    class="landing-hero relative flex scroll-mt-20 flex-col overflow-hidden bg-base-100"
+    data-controller="landing-hero"
+    data-landing-hero-statuses-value="<%= ERB::Util.html_escape(status_cycle.to_json) %>"
+  >
+    <%= render "hero_pipeline", status_cycle: status_cycle %>
   </section>
 
-  <section id="modeling" class="border-t border-base-300">
-    <div class="mx-auto max-w-7xl px-6 py-16">
-      <h2 class="text-xl font-normal"><%= t(".modeling.title") %></h2>
-      <p class="mt-3 max-w-2xl text-base-content/70"><%= t(".modeling.body") %></p>
+  <section
+    id="how-it-works"
+    class="landing-runway scroll-mt-28 border-t border-base-300"
+    data-controller="landing-steps"
+    data-landing-steps-landing-demo-outlet="#landing-demo"
+    data-landing-steps-active-value="account"
+    data-landing-steps-stages-value="<%= ERB::Util.html_escape(landing_stages.to_json) %>"
+  >
+    <div
+      class="landing-stage"
+      data-landing-steps-target="stage"
+    >
+      <div class="landing-stage-grid landing-shell mx-auto grid gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-stretch lg:gap-8">
+        <div class="landing-stage-copy flex min-h-0 flex-col">
+          <p class="landing-stage-kicker font-mono text-xs tracking-widest text-base-content/35 uppercase">
+            <%= t(".how.kicker") %>
+          </p>
+          <h2 class="landing-section-title mt-2 tracking-tight font-normal"><%= t(".how.title") %></h2>
+          <p class="landing-stage-lede mt-2 max-w-[15rem] text-base leading-snug text-base-content/65">
+            <%= t(".how.lede") %>
+          </p>
+          <div class="landing-stage-rule mt-5 h-px w-10 bg-base-content/12" aria-hidden="true"></div>
+          <div class="landing-steps-viewport mt-5 lg:mt-6">
+            <ol class="landing-steps" data-landing-steps-target="list">
+              <% landing_stages.each_with_index do |step, index| %>
+                <li class="landing-step-item <%= "is-active" if step == "account" %>">
+                  <button
+                    type="button"
+                    class="landing-step w-full rounded-box border border-transparent px-3.5 py-3 text-start transition-[border-color,background-color,color] duration-200 hover:bg-base-200/80 <%= "is-active" if step == "account" %>"
+                    data-landing-steps-target="step"
+                    data-landing-steps-stage-param="<%= step %>"
+                    data-action="landing-steps#select"
+                    <% if step == "account" %>aria-current="step"<% end %>
+                  >
+                    <p class="landing-step-num font-mono text-xs font-medium tabular-nums tracking-widest text-base-content/40">
+                      <%= format("%02d", index + 1) %>
+                    </p>
+                    <h3 class="mt-1 text-base font-normal sm:text-lg"><%= t(".how.#{step}.title") %></h3>
+                    <p class="landing-step-body mt-1.5 line-clamp-2 max-w-lg text-sm leading-snug text-base-content/65"><%= t(".how.#{step}.body") %></p>
+                  </button>
+                </li>
+              <% end %>
+            </ol>
+          </div>
+        </div>
+
+        <div id="demo" class="landing-stage-demo scroll-mt-28 min-w-0">
+          <%= render "product_demo", landing_stages: landing_stages %>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="documentation" class="border-t border-base-300">
-    <div class="mx-auto max-w-7xl px-6 py-16">
-      <h2 class="text-xl font-normal"><%= t(".api.title") %></h2>
-      <p class="mt-3 max-w-2xl text-base-content/70"><%= t(".api.body") %></p>
+  <section id="pricing" class="landing-pricing-band relative scroll-mt-28 overflow-hidden bg-base-100">
+    <div
+      class="landing-pricing-ascii pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden="true"
+      data-controller="landing-ascii"
+      data-landing-ascii-target="root"
+      data-landing-ascii-mode-value="dots"
+      data-landing-ascii-speed-value="0.22"
+      data-landing-ascii-alpha-light-value="0.09"
+      data-landing-ascii-alpha-dark-value="0.08"
+      data-landing-ascii-cell-value="20"
+    >
+      <canvas class="landing-ascii-canvas absolute inset-0 size-full" data-landing-ascii-target="canvas"></canvas>
+    </div>
+
+    <div class="landing-section landing-pricing landing-shell relative z-[1]">
+      <div class="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-8">
+        <div class="flex min-w-0 flex-col items-start">
+          <p class="font-mono text-xs tracking-widest text-base-content/35 uppercase">
+            <%= t(".pricing.kicker") %>
+          </p>
+          <h2 class="landing-section-title mt-2 tracking-tight font-normal"><%= t(".pricing.title") %></h2>
+          <p class="mt-2 text-base leading-snug text-base-content/65"><%= t(".pricing.lede") %></p>
+          <div class="mt-5 h-px w-10 bg-base-content/12" aria-hidden="true"></div>
+        </div>
+
+        <div class="landing-plans min-w-0">
+          <% Platform::Organization::PLANS.each do |plan| %>
+            <% featured = plan == Platform::Organization::DEFAULT_PLAN %>
+            <article
+              class="landing-plan flex flex-col rounded-box border transition-[border-color,transform,background-color] duration-200 <%= featured ? "landing-plan--featured border-base-content/25 bg-base-100" : "landing-plan--gated border-base-content/20 bg-base-200" %>"
+            >
+              <header class="px-6 pt-6 pb-3">
+                <div class="flex items-center justify-between gap-3">
+                  <h3 class="min-w-0 text-lg font-normal"><%= t("plans.show.#{plan}.name") %></h3>
+                  <% if featured %>
+                    <span class="landing-plan-badge badge shrink-0 font-normal"><%= t(".pricing.default_badge") %></span>
+                  <% end %>
+                </div>
+                <p class="landing-plan-price mt-2 text-3xl font-normal tracking-tight tabular-nums"><%= t("plans.show.free") %></p>
+                <%# Spacer keeps featured/gated card headers aligned (no period copy in v1). %>
+                <p class="landing-plan-period mt-1 text-sm leading-5" aria-hidden="true"></p>
+              </header>
+              <dl class="landing-plan-limits flex-1">
+                <% %i[projects models users].each do |feature| %>
+                  <div class="flex justify-between gap-4 border-t border-base-content/8 px-6 py-3.5">
+                    <dt class="text-sm text-base-content/55"><%= t("plans.show.features.#{feature}") %></dt>
+                    <dd class="text-sm font-medium tabular-nums text-base-content">
+                      <%= plan == Platform::Organization::STANDARD ? t("plans.show.unlimited") : t("plans.show.limits.#{feature}") %>
+                    </dd>
+                  </div>
+                <% end %>
+              </dl>
+              <footer class="landing-plan-footer <%= "landing-plan-footer--featured" if featured %>">
+                <% if authenticated? && featured %>
+                  <%= link_to plan_path, class: "btn h-10 min-h-10 gap-2 border-base-content bg-base-content font-normal text-base text-base-100 landing-cta" do %>
+                    <%= t("layouts.dashboard_sidebar.plan") %>
+                    <%= icon "arrow-up-right", class: "size-4 shrink-0" %>
+                  <% end %>
+                <% elsif featured %>
+                  <%= link_to signup_path, class: "btn h-10 min-h-10 gap-2 border-base-content bg-base-content font-normal text-base text-base-100 landing-cta" do %>
+                    <%= t(".pricing.cta") %>
+                    <%= icon "arrow-up-right", class: "size-4 shrink-0" %>
+                  <% end %>
+                <% else %>
+                  <button type="button" class="btn btn-ghost h-10 min-h-10 font-normal text-base" disabled>
+                    <%= t(".pricing.cta_soon") %>
+                  </button>
+                <% end %>
+              </footer>
+            </article>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="documentation" class="scroll-mt-28 bg-base-100">
+    <div class="landing-section landing-docs landing-shell">
+      <div class="grid min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-8">
+        <div class="flex min-w-0 flex-col items-start">
+          <p class="font-mono text-xs tracking-widest text-base-content/35 uppercase">
+            <%= t(".documentation.kicker") %>
+          </p>
+          <h2 class="landing-section-title mt-2 tracking-tight font-normal"><%= t(".documentation.title") %></h2>
+          <p class="mt-2 text-base leading-snug text-base-content/65"><%= t(".documentation.lede") %></p>
+          <div class="mt-5 h-px w-10 bg-base-content/12" aria-hidden="true"></div>
+          <button type="button" class="btn btn-outline mt-6 inline-flex h-10 min-h-10 items-center gap-2 font-normal text-base" disabled>
+            <%= t(".documentation.cta_soon") %>
+            <%= icon "arrow-up-right", class: "size-4 shrink-0 opacity-70" %>
+          </button>
+        </div>
+
+        <aside
+          class="landing-docs-panel landing-docs-term-shell flex min-h-0 min-w-0 flex-col overflow-hidden rounded-box"
+          aria-hidden="true"
+          data-controller="landing-docs-panel"
+        >
+          <div class="landing-docs-term-chrome flex items-center gap-3 px-3 py-2">
+            <%= render "landing_traffic" %>
+            <span class="min-w-0 truncate font-mono text-[0.625rem] tracking-wide"><%= t(".documentation.term_title") %></span>
+            <span class="ms-auto shrink-0 font-mono text-[0.625rem]"><%= t(".documentation.term_shell") %></span>
+          </div>
+
+          <div class="landing-docs-scenes" hidden>
+            <div data-landing-docs-panel-target="scene" data-scene-id="get" data-hold="2200">
+              <span data-line data-kind="command"><%= t(".documentation.get_command") %></span>
+              <span data-line data-kind="blank"></span>
+              <span data-line data-kind="output" data-tone="ok" data-delay="520"><%= t(".documentation.get_status") %></span>
+              <span data-line data-kind="output" data-tone="json" data-delay="480"><%= t(".documentation.get_body") %></span>
+            </div>
+            <div data-landing-docs-panel-target="scene" data-scene-id="post" data-hold="2800">
+              <span data-line data-kind="command"><%= t(".documentation.post_command") %></span>
+              <span data-line data-kind="blank"></span>
+              <span data-line data-kind="output" data-tone="ok" data-delay="520"><%= t(".documentation.post_status") %></span>
+              <span data-line data-kind="output" data-tone="json" data-delay="480"><%= t(".documentation.post_body") %></span>
+            </div>
+          </div>
+
+          <div class="landing-docs-term-body">
+            <div class="landing-docs-term-screen font-mono" data-landing-docs-panel-target="screen"></div>
+            <span class="landing-docs-caret" data-landing-docs-panel-target="caret" aria-hidden="true"></span>
+          </div>
+        </aside>
+      </div>
     </div>
   </section>
 </main>
+
+<footer class="border-t border-base-300">
+  <div class="landing-shell flex flex-col-reverse items-center gap-5 py-5 sm:flex-row sm:justify-between sm:gap-0">
+    <%= link_to root_path(anchor: "product"), class: "btn btn-ghost btn-sm h-8 min-h-8 w-fit gap-1.5 px-2 font-normal text-base-content/70" do %>
+      <%= icon "arrow-up", class: "size-4" %>
+      <%= t(".footer.back_to_top") %>
+    <% end %>
+    <nav class="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm" aria-label="<%= t(".footer.nav") %>">
+      <%= link_to t("layouts.portal_navbar.how"), root_path(anchor: "how-it-works"), class: "font-normal text-base-content/70" %>
+      <%= link_to t("layouts.portal_navbar.pricing"), root_path(anchor: "pricing"), class: "font-normal text-base-content/70" %>
+      <%= link_to t("layouts.portal_navbar.documentation"), root_path(anchor: "documentation"), class: "font-normal text-base-content/70" %>
+    </nav>
+  </div>
+</footer>
