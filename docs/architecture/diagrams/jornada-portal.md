@@ -20,4 +20,4 @@ flowchart TD
   Env -->|success| Ready
 ```
 
-Fora deste fluxo: página `/pricing`, docs, checkout, pedido do plano padrão, segundo ambiente, host `dashboard.`.
+Fora deste fluxo: páginas dedicadas `/pricing` e docs (a landing já tem teaser `/#pricing` + `/#documentation`), checkout, pedido do plano padrão, segundo ambiente, host `dashboard.`.

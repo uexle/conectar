@@ -10,6 +10,13 @@ function assignHtmlAttribute(name, value) {
   }
 }
 
+// Revert pin/scrub before Turbo caches the page (avoids snapshot with pin-spacer).
+document.addEventListener("turbo:before-cache", () => {
+  window.Stimulus?.controllers.forEach((controller) => {
+    if (typeof controller.teardown === "function") controller.teardown()
+  })
+})
+
 // Drive replaces <body> and merges <head>, leaving <html> in place. Copy the
 // incoming document's attributes so the server remains the source of truth.
 document.addEventListener("turbo:before-render", (event) => {
