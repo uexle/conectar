@@ -400,7 +400,7 @@ html {
   );
 }
 
-/* Pin runway — ScrollTrigger end creates scroll distance; keep section from collapsing */
+/* ScrollTrigger's pin-spacer provides the scrub runway. */
 .landing-stage {
   display: flex;
   align-items: stretch;
@@ -417,11 +417,10 @@ html {
   box-sizing: border-box;
 }
 
-/* Desktop: stage fills the fold under the sticky header while pinned (no 36rem cap) */
+/* Desktop: keep the demo at its content minimum rather than stretching to the viewport. */
 @media (min-width: 1024px) {
   .landing-stage {
     align-items: center;
-    min-height: calc(100dvh - var(--landing-pin-top));
     padding-block: 1.25rem;
   }
 
@@ -439,10 +438,6 @@ html {
     min-width: 0;
   }
 
-  .landing-stage-grid {
-    max-height: calc(100dvh - var(--landing-pin-top) - 2.5rem);
-  }
-
   .landing-stage-demo {
     display: flex;
     flex-direction: column;
@@ -451,7 +446,7 @@ html {
   }
 }
 
-/* Pin clearance — kept in sync by landing-steps (#pinOffsetPx) */
+/* Pin clearance — kept in sync with the portal navbar by landing-steps. */
 :root {
   --landing-pin-top: 4.5rem;
 }
@@ -597,10 +592,6 @@ html {
 
   .landing-stage {
     align-items: flex-start;
-    /* Symmetric inset: pin-top under header + same gap above next section / fold */
-    min-height: calc(100dvh - (2 * var(--landing-pin-top)));
-    height: calc(100dvh - (2 * var(--landing-pin-top)));
-    max-height: calc(100dvh - (2 * var(--landing-pin-top)));
     padding-top: 0;
     box-sizing: border-box;
   }
@@ -610,11 +601,6 @@ html {
     flex-direction: column;
     align-self: stretch;
     flex: 1 1 auto;
-    gap: 0.5rem;
-    height: 100%;
-    max-height: none;
-    padding-block: 0.25rem;
-    box-sizing: border-box;
   }
 
   .landing-stage-copy {
@@ -706,7 +692,7 @@ html {
 
   .landing-stage-demo {
     flex: 1 1 auto;
-    min-height: 0;
+    min-height: 24rem;
     overflow: hidden;
   }
 

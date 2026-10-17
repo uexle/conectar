@@ -4,11 +4,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 const HOME_IDS = new Set([ "how-it-works", "pricing", "documentation", "demo", "product", "main" ])
 
 // In-page anchors on the portal home. Native hash scroll breaks across the
-// how-it-works ScrollTrigger pin — jump to the measured document Y instead.
+// how-it-works ScrollTrigger pin, so use its measured document position.
 export default class extends Controller {
   #onClick = null
   #onLoad = null
-  #settleTimer = null
   #rafIds = []
 
   connect() {
@@ -28,10 +27,6 @@ export default class extends Controller {
   }
 
   #clearScheduled() {
-    if (this.#settleTimer != null) {
-      window.clearTimeout(this.#settleTimer)
-      this.#settleTimer = null
-    }
     this.#rafIds.forEach((id) => cancelAnimationFrame(id))
     this.#rafIds = []
   }
@@ -67,16 +62,14 @@ export default class extends Controller {
     if (window.location.pathname !== "/" && window.location.pathname !== "") return
 
     event.preventDefault()
-    // Instant jump near/through the how-it-works pin — smooth scroll drifts while pinned.
-    const nearPin = [ "how-it-works", "demo", "pricing", "documentation" ].includes(id)
-    this.#scrollToId(id, { instant: nearPin })
+    this.#scrollToId(id, { instant: false })
   }
 
   #scrollHash({ instant } = { instant: true }) {
     if (window.location.pathname !== "/" && window.location.pathname !== "") return
     const id = decodeURIComponent(window.location.hash.replace(/^#/, ""))
     if (!id || !HOME_IDS.has(id)) return
-    // Wait frames so ScrollTrigger pin-spacer + hero bridge exist before measuring
+    // Wait for Stimulus and the ScrollTrigger pin-spacer before measuring.
     this.#raf(() => {
       this.#raf(() => this.#scrollToId(id, { instant }))
     })
@@ -96,23 +89,6 @@ export default class extends Controller {
     window.scrollTo({ top, behavior })
     history.replaceState(null, "", `#${id}`)
     this.#focusTarget(el)
-
-    // Re-measure after paint — pin spacer / bridge can shift layout one frame later.
-    const settle = () => {
-      this.#settleTimer = null
-      ScrollTrigger.refresh()
-      const settled = this.#targetScrollY(id, el)
-      if (Math.abs(window.scrollY - settled) > 2) {
-        window.scrollTo({ top: settled, behavior: "auto" })
-      }
-      ScrollTrigger.update()
-    }
-
-    if (behavior === "auto") {
-      this.#raf(() => this.#raf(settle))
-    } else {
-      this.#settleTimer = window.setTimeout(settle, 450)
-    }
   }
 
   #focusTarget(el) {
@@ -124,13 +100,14 @@ export default class extends Controller {
     }
   }
 
-  // Prefer ScrollTrigger pin start for how-it-works / demo so we don't stop
-  // in the pre-pin gap (hero bridge still on screen, empty runway padding).
+  // Align the runway with the navbar so the hero status strip scrolls fully behind it.
   #targetScrollY(id, el) {
     if (id === "how-it-works" || id === "demo") {
-      const pin = ScrollTrigger.getAll().find((t) => t.pin && t.trigger?.classList?.contains("landing-stage"))
-      if (pin && Number.isFinite(pin.start)) {
-        return Math.max(0, Math.round(pin.start))
+      const runway = document.getElementById("how-it-works")
+      const header = document.querySelector("header.landing-header") || document.querySelector("header")
+      if (runway) {
+        const top = runway.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight || 56)
+        return Math.max(0, Math.round(top))
       }
     }
 

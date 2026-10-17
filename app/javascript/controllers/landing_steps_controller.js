@@ -10,7 +10,7 @@ const RUNWAY_VH_MOBILE = 1.2
 const PIN_GAP_DESKTOP_PX = 16
 const PIN_GAP_MOBILE_PX = 4
 const SEEK_EPS = 0.02
-const SEEK_MAX_MS = 500
+const SEEK_MAX_MS = 1600
 
 // How-it-works pin+scrub. Timeline owns ghost motion; stage/fade are derived from
 // playhead time (not tl.call) so scrub reverse maps to the previous beat cleanly.
@@ -102,7 +102,6 @@ export default class extends Controller {
             scrub: mobile ? 0.15 : 0.35,
             start: () => `top top+=${this.#pinOffsetPx()}px`,
             end: () => `+=${Math.round(window.innerHeight * this.#runwayVh())}`,
-            anticipatePin: mobile ? 0 : 1,
             invalidateOnRefresh: true,
             onRefresh: () => this.#syncPinTopVar(),
             onEnter: () => this.#syncFromTimeline(),
@@ -379,15 +378,6 @@ export default class extends Controller {
     return Math.min(0.98, Math.max(0.01, ((start + end) / 2) / dur))
   }
 
-  #scrollToProgress(progress) {
-    if (!this.#trigger || !this.#timeline) return
-    const top = this.#trigger.start + (this.#trigger.end - this.#trigger.start) * progress
-    window.scrollTo({ top, behavior: "auto" })
-    // Snap scrubbed playhead — numeric scrub otherwise eases toward scroll over ~0.15–0.35s
-    this.#timeline.progress(progress)
-    ScrollTrigger.update()
-  }
-
   #seekToStage(stage) {
     if (!this.#trigger || this.#reducedMotion()) {
       this.#setSeeking(false)
@@ -395,27 +385,35 @@ export default class extends Controller {
     }
 
     const progress = this.#progressForStage(stage)
+    const top = this.#trigger.start + (this.#trigger.end - this.#trigger.start) * progress
     this.#setSeeking(true)
-    this.#scrollToProgress(progress)
+    window.scrollTo({ top, behavior: "smooth" })
 
     clearTimeout(this.#seekTimer)
     const started = performance.now()
+    let previousScrollY = window.scrollY
+    let stableTicks = 0
 
     const settle = () => {
-      this.#scrollToProgress(progress)
+      const scrollY = window.scrollY
+      stableTicks = Math.abs(scrollY - previousScrollY) <= 1 ? stableTicks + 1 : 0
+      previousScrollY = scrollY
+
+      const reachedTarget = Math.abs(scrollY - top) <= 2
       const current = this.#timeline?.progress() ?? progress
       const close = Math.abs(current - progress) <= SEEK_EPS
-      const timedOut = performance.now() - started >= SEEK_MAX_MS
+      const elapsed = performance.now() - started
+      const timedOut = elapsed >= SEEK_MAX_MS
 
-      if (!close && !timedOut) {
+      if (!(reachedTarget && close) && !(stableTicks >= 4 && elapsed >= 160) && !timedOut) {
         this.#seekTimer = setTimeout(settle, 32)
         return
       }
 
       this.#setSeeking(false)
       this.#syncFromTimeline()
-      // Guarantee the clicked beat if scrub still undershot the window
-      if (this.activeValue !== stage) {
+      // Keep the selected beat only when its scroll target was reached.
+      if (reachedTarget && this.activeValue !== stage) {
         this.#commitStage(stage, this.#publishedFor(stage) ?? false)
       }
     }
