@@ -29,6 +29,8 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_select "header a.btn[href=?]", dashboard_path, text: "Dashboard"
+    assert_select "section#product a.btn[href=?]", "/#how-it-works", text: "See how it works"
+    assert_select "section#pricing a.btn[href=?]", plan_path, text: "Plans"
     assert_select "header a.btn[href=?]", signup_path, false
     assert_select "header a.btn[href=?]", login_path, false
   end

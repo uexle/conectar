@@ -125,8 +125,8 @@
               </dl>
               <footer class="landing-plan-footer <%= "landing-plan-footer--featured" if featured %>">
                 <% if authenticated? && featured %>
-                  <%= link_to dashboard_path, class: "btn h-10 min-h-10 gap-2 border-base-content bg-base-content font-normal text-base text-base-100 landing-cta" do %>
-                    <%= t("layouts.portal_navbar.dashboard") %>
+                  <%= link_to plan_path, class: "btn h-10 min-h-10 gap-2 border-base-content bg-base-content font-normal text-base text-base-100 landing-cta" do %>
+                    <%= t("layouts.dashboard_sidebar.plan") %>
                     <%= icon "arrow-up-right", class: "size-4 shrink-0" %>
                   <% end %>
                 <% elsif featured %>

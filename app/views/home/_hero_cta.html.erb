@@ -3,7 +3,7 @@
 
 <div class="<%= html_class %>">
   <% if authenticated? %>
-    <%= link_to t("layouts.portal_navbar.dashboard"), dashboard_path, class: "btn h-10 min-h-10 border-base-content bg-base-content px-5 font-normal text-base text-base-100 landing-cta" %>
+    <%= link_to t("home.show.try_sample"), root_path(anchor: "how-it-works"), class: "btn h-10 min-h-10 border-base-content bg-base-content px-5 font-normal text-base text-base-100 landing-cta" %>
   <% else %>
     <%= link_to t("home.show.try_sample"), root_path(anchor: "how-it-works"), class: "btn h-10 min-h-10 border-base-content bg-base-content px-5 font-normal text-base text-base-100 landing-cta" %>
   <% end %>
