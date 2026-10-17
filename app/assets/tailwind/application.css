@@ -238,9 +238,8 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
-/* Programmatic focus targets (e.g. main and sections focused via in-page nav or skip link)
-   must not draw a focus ring. Interactive elements inside retain :focus-visible. */
-[tabindex="-1"]:focus {
+/* Skip/hash focus targets: no ring for programmatic focus; keep :focus-visible for keyboard. */
+[tabindex="-1"]:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -809,7 +808,7 @@ html {
   align-items: stretch;
   overflow: hidden;
   flex: 1 1 auto;
-  min-height: 0;
+  /* min-height: below lg = 0 (mobile block); lg+ = 24rem (media above) — do not reset here */
 }
 
 .landing-demo-sidebar {

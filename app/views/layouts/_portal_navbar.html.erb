@@ -22,7 +22,7 @@
     <div class="flex flex-1 items-center justify-end gap-2 sm:gap-3">
       <% unless authenticated? %>
         <%= link_to t(".signup"), signup_path, class: "btn hidden h-8 min-h-8 shrink-0 border-base-content bg-base-content px-3 font-normal text-sm text-base-100 sm:inline-flex landing-cta" %>
-        <%= link_to access_label, access_path, class: "btn btn-outline hidden h-8 min-h-8 shrink-0 px-3 font-normal text-sm sm:inline-flex md:hidden lg:inline-flex landing-cta" %>
+        <%= link_to access_label, access_path, class: "btn btn-outline hidden h-8 min-h-8 shrink-0 px-3 font-normal text-sm sm:inline-flex landing-cta" %>
       <% else %>
         <%= link_to access_label, access_path, class: "btn hidden h-8 min-h-8 shrink-0 border-base-content bg-base-content px-3 font-normal text-sm text-base-100 sm:inline-flex landing-cta" %>
       <% end %>

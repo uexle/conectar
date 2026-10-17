@@ -55,11 +55,7 @@ export default class extends Controller {
   }
 
   teardown() {
-    clearTimeout(this.#seekTimer)
-    if (this.#seekRaf != null) {
-      cancelAnimationFrame(this.#seekRaf)
-      this.#seekRaf = null
-    }
+    this.#cancelSeek()
     if (this.#setupRaf != null) {
       cancelAnimationFrame(this.#setupRaf)
       this.#setupRaf = null
@@ -75,9 +71,18 @@ export default class extends Controller {
     }
     this.#hideGhost()
     this.#setSiteCrossing(false)
-    this.#setSeeking(false)
     this.#unbindMedia()
     document.documentElement.style.removeProperty("--landing-pin-top")
+  }
+
+  #cancelSeek() {
+    clearTimeout(this.#seekTimer)
+    this.#seekTimer = null
+    if (this.#seekRaf != null) {
+      cancelAnimationFrame(this.#seekRaf)
+      this.#seekRaf = null
+    }
+    this.#setSeeking(false)
   }
 
   select({ params: { stage }, currentTarget }) {
@@ -152,6 +157,7 @@ export default class extends Controller {
         })
 
         return () => {
+          this.#cancelSeek()
           if (this.#setupRaf != null) {
             cancelAnimationFrame(this.#setupRaf)
             this.#setupRaf = null
@@ -291,7 +297,7 @@ export default class extends Controller {
     }
     published ||= this.#manualPublished
 
-    this.#setSiteCrossing(t >= crossAt && t < crossEnd)
+    this.#setSiteCrossing(!this.#seeking && t >= crossAt && t < crossEnd)
     this.#commitStage(stage, published)
 
     if (stage !== "api") this.#showGhost()
