@@ -39,7 +39,6 @@ en:
       staff: Staff
       owner: Owner
       member: Member
-      user: User
       project: Project
     dashboard_sidebar:
       home: Home
