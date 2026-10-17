@@ -198,6 +198,7 @@
   width: min(91.666667%, calc(100% - 2rem));
   max-width: min(32rem, calc(100% - 2rem));
 }
+
 .modal-action {
   flex-wrap: wrap;
 }
@@ -230,4 +231,1155 @@
   top: anchor(bottom);
   left: anchor(left);
   width: anchor-size(width);
+}
+
+/* Portal landing */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+/* Landing skip/hash targets: no focus ring (any modality). */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* daisyUI .toast uses max-width: 100vw — with a vertical scrollbar that is wider than
+   the layout viewport and expands document scrollWidth (classic notebook x-scroll).
+   % on fixed elements resolves against the layout viewport, not 100vw. */
+.toast {
+  max-width: min(24rem, calc(100% - 2rem));
+}
+
+/* Shared content width — matches how-it-works stage grid (90rem) */
+.landing-shell {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  box-sizing: border-box;
+}
+
+.landing-header {
+  z-index: 40;
+  background-color: var(--color-base-100);
+}
+
+/* Keep pin runway below sticky portal header */
+.landing-runway,
+.landing-stage {
+  position: relative;
+  z-index: 0;
+}
+
+/* Contain GSAP pin-spacer within layout viewport to prevent subpixel horizontal overflow */
+.pin-spacer {
+  max-width: 100% !important;
+}
+
+.landing-header-compact {
+  border-bottom-color: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  background-color: var(--color-base-100);
+}
+
+/* Fluid ASCII — fade at top so sticky nav blends; denser mid field */
+.landing-ascii {
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 12%,
+    black 70%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 12%,
+    black 70%,
+    transparent 100%
+  );
+}
+
+.landing-ascii-canvas {
+  display: block;
+}
+
+.landing-hero-bridge {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.landing-hero-main {
+  flex: 1 1 auto;
+}
+
+/* Desktop: hero fills the fold under the sticky header; copy centers, bridge docks bottom */
+@media (min-width: 1024px) {
+  .landing-hero {
+    min-height: calc(100dvh - 3.5rem); /* portal navbar h-14 */
+  }
+
+  .landing-hero-main {
+    padding-block: 4.5rem;
+  }
+}
+
+.landing-hero-led-ping {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero-led-ping {
+    animation: landing-hero-led-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes landing-hero-led-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.landing-display {
+  font-size: 2.5rem; /* 40px — keeps two nowrap lines on ~390 */
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+@media (min-width: 640px) {
+  .landing-display {
+    font-size: 3.75rem; /* 60px */
+  }
+}
+
+.landing-section-title {
+  font-size: 1.5rem; /* 24px */
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+@media (min-width: 640px) {
+  .landing-section-title {
+    font-size: 1.875rem; /* 30px */
+  }
+}
+
+:root {
+  --landing-section-space: 3rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --landing-section-space: 5.5rem;
+  }
+}
+
+.landing-section {
+  padding-block: var(--landing-section-space);
+}
+
+/* Pricing — same Paper canvas as neighbors; sparse circular ASCII only (no darker band). */
+.landing-pricing-ascii {
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 18%,
+    black 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 18%,
+    black 82%,
+    transparent 100%
+  );
+}
+
+/* ScrollTrigger's pin-spacer provides the scrub runway. */
+.landing-stage {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: var(--landing-section-space);
+  background-color: var(--color-base-100);
+}
+
+.landing-stage-grid {
+  /* width/max-width come from .landing-shell on the same node */
+  min-width: 0;
+  align-self: center;
+  box-sizing: border-box;
+}
+
+/* Desktop: keep the demo at its content minimum rather than stretching to the viewport. */
+@media (min-width: 1024px) {
+  .landing-stage {
+    align-items: center;
+  }
+
+  /* Desktop: never keep the mobile 4× horizontal step track */
+  .landing-steps {
+    display: block;
+    width: auto;
+    transform: none;
+  }
+
+  .landing-step-item {
+    display: list-item;
+    flex: unset;
+    width: auto;
+    min-width: 0;
+  }
+
+  .landing-stage-demo {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+}
+
+/* Pin clearance — kept in sync with the portal navbar by landing-steps. */
+:root {
+  --landing-pin-top: 4.5rem;
+}
+
+.landing-step .landing-step-body {
+  display: none;
+}
+
+.landing-steps > .landing-step-item + .landing-step-item {
+  margin-block-start: 0.5rem;
+}
+
+/* Active beat: soft Paper-2 card (full hairline) — no inset rail */
+.landing-step.is-active {
+  border-color: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  background-color: var(--color-base-200);
+  box-shadow: none;
+}
+
+.landing-step.is-active .landing-step-body {
+  display: block;
+}
+
+.landing-step.is-active .landing-step-num {
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+.landing-step.is-active h3 {
+  font-weight: 500;
+  color: var(--color-base-content);
+}
+
+.landing-step:not(.is-active) h3 {
+  color: color-mix(in oklab, var(--color-base-content) 68%, transparent);
+}
+
+.landing-step:not(.is-active) .landing-step-num {
+  color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
+}
+
+/*
+  Shared Graphite/Night term tokens for demo chrome + docs terminal.
+  Docs adds prompt/ok/string/caret; each shell sets its own border/bg.
+*/
+.landing-demo-chrome,
+.landing-docs-term-shell {
+  --term-bg: #0d0d0d;
+  --term-chrome: #161616;
+  --term-border: #2a2a2a;
+  --term-fg: #c9c9c9;
+  --term-dim: #6b6b6b;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="conectar-dark"]) .landing-demo-chrome,
+  :root:not([data-theme="conectar-dark"]) .landing-docs-term-shell {
+    --term-bg: #2a2b2a;
+    --term-chrome: #333533;
+    --term-border: #454645;
+    --term-fg: #c4c5c1;
+    --term-dim: #8a8b87;
+  }
+
+  :root:not([data-theme="conectar-dark"]) .landing-docs-term-shell {
+    --term-prompt: #6bb890;
+    --term-ok: #6bb890;
+    --term-string: #b89a62;
+    --term-caret: #c4c5c1;
+    box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
+  }
+}
+
+[data-theme="conectar"] .landing-demo-chrome,
+[data-theme="conectar"] .landing-docs-term-shell {
+  --term-bg: #2a2b2a;
+  --term-chrome: #333533;
+  --term-border: #454645;
+  --term-fg: #c4c5c1;
+  --term-dim: #8a8b87;
+}
+
+[data-theme="conectar"] .landing-docs-term-shell {
+  --term-prompt: #6bb890;
+  --term-ok: #6bb890;
+  --term-string: #b89a62;
+  --term-caret: #c4c5c1;
+  box-shadow: 0 1px 0 rgb(32 33 32 / 0.08);
+}
+
+.landing-demo-chrome {
+  border-bottom-color: var(--term-border);
+  background-color: var(--term-chrome);
+  color: var(--term-dim);
+}
+
+.landing-demo-chrome .btn {
+  color: var(--term-dim);
+}
+
+.landing-demo-chrome .btn:hover {
+  background-color: color-mix(in oklab, var(--term-fg) 10%, transparent);
+  color: var(--term-fg);
+}
+
+/* Omnibox inset on dark chrome */
+.landing-demo-address {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-field, 0.25rem);
+  border: 1px solid var(--term-border);
+  background-color: var(--term-bg);
+  color: var(--term-fg);
+}
+
+.landing-demo-address .landing-demo-host {
+  width: 100%;
+  color: var(--term-dim);
+}
+
+/* Mobile / tablet: fill viewport under sticky header — equal top/bottom inset, no x-scroll */
+@media (max-width: 1023px) {
+  .landing-runway {
+    padding-bottom: var(--landing-section-space);
+  }
+
+  .landing-runway,
+  .landing-stage,
+  .landing-stage-grid,
+  .landing-stage-demo,
+  .landing-demo {
+    max-width: 100%;
+  }
+
+  /* Carousel viewport — contain paint so brief ±100% slide transforms never widen the page */
+  .landing-steps-viewport {
+    position: relative;
+    overflow: hidden;
+    contain: paint;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .landing-stage {
+    align-items: flex-start;
+    box-sizing: border-box;
+  }
+
+  .landing-stage-grid {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    flex: 1 1 auto;
+  }
+
+  .landing-stage-copy {
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+
+  .landing-stage-copy .landing-section-title,
+  .landing-stage-copy .landing-stage-kicker,
+  .landing-stage-copy .landing-stage-lede,
+  .landing-stage-copy .landing-stage-rule,
+  .landing-stage-copy > p {
+    display: none;
+  }
+
+  /* Title only on scrub — body steals demo height under the pin */
+  .landing-step.is-active .landing-step-body {
+    display: none;
+  }
+
+  .landing-step {
+    padding-block: 0.4rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-steps > .landing-step-item + .landing-step-item {
+      margin-block-start: 0;
+    }
+
+    .landing-stage {
+      height: calc(100svh - 1rem + var(--landing-section-space) + 0.25rem - var(--landing-pin-top));
+      padding-bottom: 0;
+    }
+
+    .landing-stage-grid {
+      min-height: 0;
+    }
+
+    .landing-steps-viewport {
+      height: 4.5rem;
+      flex: 0 0 4.5rem;
+    }
+
+    .landing-steps {
+      height: 100%;
+    }
+
+    .landing-steps > .landing-step-item {
+      height: 100%;
+      margin-block-start: 0;
+    }
+
+    .landing-step {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+
+  /*
+    Mobile step slide without a horizontal flex track.
+    Active item stays in normal flow (sets height); others are absolute
+    so the list never becomes 4× viewport wide (root cause of page x-scroll).
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-steps {
+      display: block;
+      position: relative;
+      width: 100%;
+    }
+
+    .landing-step-item {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding-inline: 1px;
+    }
+
+    .landing-step-item.is-active {
+      position: relative;
+    }
+
+    .landing-step-item:not(.is-active) {
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .landing-step-item:not(.is-active) .landing-step {
+      pointer-events: none;
+    }
+  }
+
+  /* Reduced-motion: stack, show all steps, no slide track */
+  @media (prefers-reduced-motion: reduce) {
+    .landing-stage {
+      padding-bottom: 0;
+    }
+
+    .landing-step-item:not(.is-active) {
+      display: list-item;
+    }
+
+    .landing-stage-copy {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .landing-stage-copy .landing-section-title,
+    .landing-stage-copy .landing-stage-kicker,
+    .landing-stage-copy .landing-stage-lede,
+    .landing-stage-copy > p {
+      display: block;
+    }
+
+    .landing-stage-copy .landing-stage-rule {
+      display: block;
+    }
+
+    .landing-step.is-active .landing-step-body {
+      display: block;
+    }
+  }
+
+  .landing-stage-demo {
+    flex: 1 1 auto;
+    min-height: 24rem;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-stage-demo {
+      min-height: 0;
+      flex: 1 1 0%;
+    }
+  }
+
+  .landing-demo {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .landing-demo-chrome {
+    min-width: 0;
+  }
+
+  .landing-demo-host {
+    min-width: 0;
+  }
+
+  .landing-demo-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  /* Contain long monospace samples inside the frame */
+  .landing-demo-panel pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+.landing-demo {
+  display: flex;
+  flex-direction: column;
+}
+
+/* macOS traffic lights — demo window chrome only (not brand palette) */
+.landing-demo-traffic-close {
+  background-color: #ff5f57;
+}
+
+.landing-demo-traffic-min {
+  background-color: #febc2e;
+}
+
+.landing-demo-traffic-max {
+  background-color: #28c840;
+}
+
+@media (min-width: 1024px) {
+  .landing-demo {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 32rem;
+  }
+
+  .landing-demo-body {
+    flex: 1 1 auto;
+    min-height: 24rem;
+  }
+}
+
+.landing-demo-body {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  flex: 1 1 auto;
+  /* min-height: below lg = 0 (mobile block); lg+ = 24rem (media above) — do not reset here */
+}
+
+.landing-demo-sidebar {
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 10rem;
+  max-width: 10rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  /* Same tone as the old inset ring, only on the content edge */
+  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--color-base-content) 15%, transparent);
+}
+
+.landing-demo-sidebar .menu {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.landing-demo-sidebar img {
+  display: block;
+  height: 1.5rem;
+  width: auto;
+  max-width: 6.5rem;
+}
+
+.landing-demo-surface {
+  display: grid;
+  grid-template: 1fr / 1fr;
+}
+
+.landing-demo-panel {
+  grid-area: 1 / 1;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.landing-demo-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* Beat 4 — simplified API client (Postman/Insomnia). Classes live here so
+   arbitrary Tailwind grids/opacities cannot be purged out of the demo. */
+.landing-demo-api {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-base-100);
+}
+
+.landing-demo-api-request {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.landing-demo-api-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.landing-demo-api-method {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.25rem;
+  padding-inline: 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--color-success) 35%, transparent);
+  border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
+  color: var(--color-success);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.landing-demo-api-url {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent);
+  border-radius: var(--radius-field);
+  background: var(--color-base-200);
+  padding-inline: 0.85rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-base-content);
+  border-radius: var(--radius-field);
+  background: var(--color-base-content);
+  padding-inline: 0.9rem;
+  color: var(--color-base-100);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.landing-demo-api-method,
+.landing-demo-api-url,
+.landing-demo-api-send {
+  height: 2.25rem; /* 36px — shared control row */
+}
+
+.landing-demo-api-tabs {
+  display: flex;
+  gap: 1rem;
+  padding-inline: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.landing-demo-api-tab {
+  padding-block: 0.45rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+}
+
+.landing-demo-api-tab.is-active {
+  border-bottom-color: var(--color-base-content);
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 22rem;
+  margin: 0;
+  padding: 0.75rem 0.75rem 1.5rem; /* air above fields + more before Response */
+}
+
+.landing-demo-api-auth-row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 1.35rem;
+}
+
+.landing-demo-api-auth-row dt {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+}
+
+.landing-demo-api-auth-row dd {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  min-height: 1.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  border-radius: var(--radius-field);
+  background: var(--color-base-100);
+  padding: 0.15rem 0.65rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-response {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: var(--color-base-200);
+}
+
+.landing-demo-api-response-bar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  background: var(--color-base-100);
+}
+
+.landing-demo-api-response-label {
+  margin: 0;
+  margin-inline-end: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-status {
+  margin: 0;
+  border-radius: var(--radius-field);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
+  padding: 0.1rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.landing-demo-api-latency {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+.landing-demo-api-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  padding: 0.25rem 0.45rem;
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  font-size: 0.75rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.landing-demo-api-copy:hover {
+  background: color-mix(in oklab, var(--color-base-content) 6%, transparent);
+  color: var(--color-base-content);
+}
+
+.landing-demo-api-body {
+  margin: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.75rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  white-space: pre;
+  color: var(--color-base-content);
+}
+
+@media (min-width: 640px) {
+  .landing-demo-api-url,
+  .landing-demo-api-body {
+    font-size: 0.8125rem;
+  }
+
+  .landing-demo-api-auth-row dd {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-demo-panel {
+    transition:
+      opacity 240ms ease,
+      visibility 240ms;
+  }
+
+  .landing-demo-surface {
+    transition:
+      opacity 220ms ease,
+      transform 220ms ease;
+  }
+
+  .landing-demo.is-site-crossing .landing-demo-surface {
+    opacity: 0.4;
+    transform: scale(0.985);
+  }
+
+  .landing-demo-host.is-swapping {
+    animation: landing-host-swap 420ms ease;
+  }
+
+  @keyframes landing-host-swap {
+    0%,
+    100% {
+      opacity: 1;
+      letter-spacing: normal;
+    }
+    35% {
+      opacity: 0.35;
+    }
+    55% {
+      opacity: 1;
+      filter: brightness(1.25);
+    }
+  }
+}
+
+/* Manual seeks still crossfade the screens; only suppress the surface motion. */
+.landing-demo.is-seeking .landing-demo-surface {
+  transition: none !important;
+}
+
+.landing-runway.is-seeking .landing-step {
+  transition: none !important;
+}
+
+.landing-demo-publish-pulse {
+  outline: 2px solid color-mix(in oklab, var(--color-base-content) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.landing-ghost {
+  top: 0;
+  left: 0;
+  color: var(--color-base-content);
+}
+
+.landing-ghost.is-visible {
+  display: block;
+  will-change: transform;
+}
+
+.landing-demo.is-user-driving .landing-ghost {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-runway {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Motion: H1/CTA never start at opacity 0 — only a short rise (style.md). */
+  .landing-hero-support {
+    animation: landing-hero-support 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 60ms;
+  }
+
+  .landing-cta {
+    transition: transform 150ms ease, filter 150ms ease, outline-color 150ms ease;
+  }
+
+  .landing-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .landing-cta:active {
+    transform: scale(0.98);
+  }
+
+  .landing-cta:focus,
+  .landing-cta:focus-visible {
+    outline: none;
+  }
+
+  .landing-plan--featured:hover {
+    border-color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .landing-plan--gated:hover {
+    border-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+    transform: none;
+  }
+
+  @keyframes landing-hero-support {
+    from {
+      opacity: 1;
+      transform: translateY(0.4rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Padding lives here — do not rely on Tailwind pt-* utilities (easy to miss in the build). */
+.landing-plan-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 4.75rem;
+  padding: 1rem 1.5rem 1.5rem; /* 16 top / 24 x / 24 bottom — equal visual air around the CTA */
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+.landing-plan-footer--featured {
+  background-color: color-mix(in oklab, var(--color-base-200) 55%, var(--color-base-100));
+  border-bottom-left-radius: var(--radius-box);
+  border-bottom-right-radius: var(--radius-box);
+}
+
+.landing-plan-period {
+  min-height: 1.25rem;
+}
+
+.landing-plan-badge.badge {
+  height: auto;
+  min-height: 0;
+  padding-block: 0.2rem;
+  padding-inline: 0.55rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.625rem; /* 10px */
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background-color: var(--color-base-200);
+  border-color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  color: var(--color-base-content);
+}
+
+.landing-plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .landing-plans {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.landing-docs-term-shell {
+  --term-prompt: #3dd68c;
+  --term-ok: #3dd68c;
+  --term-string: #c4a35a;
+  --term-caret: #c9c9c9;
+  border: 1px solid var(--term-border);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
+}
+
+.landing-docs-term-chrome {
+  border-bottom: 1px solid var(--term-border);
+  background: var(--term-chrome);
+  color: var(--term-dim);
+}
+
+.landing-docs-term-body {
+  min-height: 12rem;
+  padding: 0.85rem 0.9rem 1rem;
+}
+
+.landing-docs-term-screen {
+  font-size: 0.6875rem;
+  line-height: 1.55;
+  color: var(--term-fg);
+  transition: opacity 280ms ease;
+}
+
+.landing-docs-term-screen.is-clearing {
+  opacity: 0;
+}
+
+.landing-docs-term-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.4rem;
+  align-items: start;
+}
+
+.landing-docs-term-prompt {
+  color: var(--term-prompt);
+  user-select: none;
+}
+
+.landing-docs-term-line {
+  min-height: 1.15em;
+  opacity: 0;
+  transform: translateY(0.15rem);
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.landing-docs-term-line.is-on,
+.landing-docs-term-shell.is-final .landing-docs-term-line {
+  opacity: 1;
+  transform: none;
+}
+
+.landing-docs-term-blank {
+  min-height: 0.55em;
+}
+
+.landing-docs-term-line--command {
+  color: var(--term-fg);
+}
+
+.landing-docs-term-line--ok {
+  color: var(--term-ok);
+}
+
+.landing-docs-term-line--json {
+  color: var(--term-string);
+}
+
+.landing-docs-caret {
+  display: none;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--term-caret);
+  animation: landing-docs-caret 900ms steps(1, end) infinite;
+}
+
+.landing-docs-caret.is-on {
+  display: inline-block;
+}
+
+@keyframes landing-docs-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-docs-term-screen,
+  .landing-docs-term-line,
+  .landing-docs-caret {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .landing-docs-term-line {
+    opacity: 1;
+    transform: none;
+  }
+
+  .landing-docs-caret {
+    display: none !important;
+  }
 }

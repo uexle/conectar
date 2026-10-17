@@ -21,7 +21,7 @@ Um monolito, **três hosts**, **dois bancos de identidade**. O “dashboard” �
 
 | Host | Superfície | Banco |
 | --- | --- | --- |
-| `app.com` (apex; `www` redireciona) | Público: landing, pricing/docs **depois**, cadastro/login. Autenticado: dashboard (conta, planos, o ambiente) | Plano de controle |
+| `app.com` (apex; `www` redireciona) | Público: landing (how-it-works, planos, docs teaser), cadastro/login. Autenticado: dashboard (conta, planos, o ambiente) | Plano de controle |
 | `admin.app.com` | Staff: orgs, metadados, ganchos de plano/pagamento | Plano de controle |
 | `{slug}.app.com` | Produto: projetos, modelos, registros, RBAC, API gerada | SQLite daquele tenant |
 
