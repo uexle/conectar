@@ -1,5 +1,6 @@
-# Proves ownership of the account email with a one-time code. Included only by the portal and
-# tenant account controllers (staff keeps the read-only email). Not MFA: see docs/architecture/decisions/0001.
+# Proves ownership of the account email with a one-time code: `create` sends it, `update` checks it.
+# Included only by the portal and tenant email code controllers (staff keeps the read-only email);
+# each defines account_user, account_settings_path and email_code_path. Not MFA: see docs/architecture/decisions/0001.
 module EmailVerification
   extend ActiveSupport::Concern
 
@@ -8,12 +9,12 @@ module EmailVerification
 
   included do
     helper_method :email_code_path
-    before_action :require_mail_configured, only: %i[ send_email_code verify_email_code ]
-    before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :send_email_code
-    before_action -> { throttle_by_ip :email_code_verify, to: 20 }, only: :verify_email_code
+    before_action :require_mail_configured, only: %i[ create update ]
+    before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :create
+    before_action -> { throttle_by_ip :email_code_verify, to: 20 }, only: :update
   end
 
-  def send_email_code
+  def create
     user = account_user
     return respond_email_code(:notice, :email_verified) if user.email_verified?
     return respond_email_code(:alert, :rate_limited, status: :too_many_requests) if email_code_throttled?(user)
@@ -22,7 +23,7 @@ module EmailVerification
     respond_email_code(:notice, :email_code_sent)
   end
 
-  def verify_email_code
+  def update
     if account_user.verify_email_with_code(params.expect(:code))
       respond_email_code(:notice, :email_verified)
     else
@@ -31,11 +32,8 @@ module EmailVerification
   end
 
   private
-  # Without mail in production the card disappears and Account keeps the read-only email.
-  def email_verification_available? = Mailer.configured?
-
   def require_mail_configured
-    head :not_found unless Mailer.configured?
+    head :not_found unless ApplicationMailer.configured?
   end
 
   # Same cache and window style as the sign-in limits; Rails.cache is read at request time.

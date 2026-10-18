@@ -1,10 +1,10 @@
 module MailTestHelper
   def with_mail_unconfigured
-    original = Mailer.method(:configured?)
-    Mailer.define_singleton_method(:configured?) { false }
+    original = ApplicationMailer.method(:configured?)
+    ApplicationMailer.define_singleton_method(:configured?) { false }
     yield
   ensure
-    Mailer.define_singleton_method(:configured?, original)
+    ApplicationMailer.define_singleton_method(:configured?, original)
   end
 
   # The 6-digit code of the last delivered mail (the only place it ever appears).

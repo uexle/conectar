@@ -7,7 +7,7 @@ class AuthMailerTest < ActionMailer::TestCase
     mail = AuthMailer.code(@user, "123456")
 
     assert_equal [ @user.email ], mail.to
-    assert_equal Mailer.from, mail[:from].to_s
+    assert_equal ApplicationMailer.sender, mail[:from].to_s
     assert_equal "Your verification code", mail.subject
     assert_no_match "123456", mail.subject
     assert_match "123456", mail.text_part.body.to_s

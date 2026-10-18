@@ -12,7 +12,6 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     sign_out
     destroy_tenant "acme"
     Platform::Organization.delete_all
-    Platform::EmailCode.delete_all
   end
 
   test "requires authentication" do
@@ -153,86 +152,6 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#account-email .input", text: "one@example.com"
     assert_select "#account-email form[action=?]", tenant_account_email_code_path, count: 2
     assert_select "#account-email input[name=code][autocomplete=one-time-code]"
-  end
-
-  test "hides the card and refuses the endpoints without configured mail" do
-    sign_in_tenant
-
-    with_mail_unconfigured do
-      get tenant_account_url(host: tenant_host)
-      assert_select "#account-email", false
-      assert_select "#account-settings .input", text: "one@example.com"
-
-      post tenant_account_email_code_url(host: tenant_host)
-      assert_response :not_found
-    end
-  end
-
-  test "sends a code that verifies the tenant email once" do
-    sign_in_tenant
-
-    perform_enqueued_jobs { post tenant_account_email_code_url(host: tenant_host) }
-    assert_redirected_to tenant_account_url(host: tenant_host)
-    mail = ActionMailer::Base.deliveries.last
-    assert_equal [ platform_users(:one).email ], mail.to
-    assert_no_match(/\d{6}/, mail.subject)
-    code = delivered_code
-
-    patch tenant_account_email_code_url(host: tenant_host), params: { code: }
-    assert_redirected_to tenant_account_url(host: tenant_host)
-    follow_redirect!
-    assert_select ".toast [data-flash=notice]", /Email verified/
-    assert_select "#account-email .badge", text: "Verified"
-    Tenancy::Record.with_tenant("acme") do
-      assert_predicate tenant_user, :email_verified?
-      assert_not_nil Organizations::EmailCode.last.consumed_at
-    end
-    assert_not_predicate platform_users(:one).reload, :email_verified?
-  end
-
-  test "a wrong code counts an attempt and does not verify" do
-    sign_in_tenant
-    code = Tenancy::Record.with_tenant("acme") { tenant_user.issue_email_code(purpose: :verify_email) }
-    wrong = code == "000000" ? "000001" : "000000"
-
-    patch tenant_account_email_code_url(host: tenant_host), params: { code: wrong }
-
-    follow_redirect!
-    assert_select ".toast [data-flash=alert]", /invalid or has expired/
-    Tenancy::Record.with_tenant("acme") do
-      assert_not_predicate tenant_user, :email_verified?
-      assert_equal 1, Organizations::EmailCode.last.attempts
-    end
-  end
-
-  test "a portal code does not verify the tenant email" do
-    sign_in_tenant
-    code = Platform::EmailCode.issue(platform_users(:one), purpose: :verify_email)
-
-    patch tenant_account_email_code_url(host: tenant_host), params: { code: }
-
-    Tenancy::Record.with_tenant("acme") { assert_not_predicate tenant_user, :email_verified? }
-  end
-
-  test "the cooldown blocks a second request within a minute" do
-    with_rate_limit_cache do
-      sign_in_tenant
-
-      assert_enqueued_emails(1) { post tenant_account_email_code_url(host: tenant_host) }
-      assert_no_enqueued_emails { post tenant_account_email_code_url(host: tenant_host) }
-      follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Try again later/
-    end
-  end
-
-  test "does not accept a portal session on the email code endpoints" do
-    host! "conectar.localhost"
-    sign_in_as platform_users(:one)
-
-    post tenant_account_email_code_url(host: tenant_host)
-    assert_redirected_to tenant_login_url(host: tenant_host)
-    patch tenant_account_email_code_url(host: tenant_host), params: { code: "123456" }
-    assert_redirected_to tenant_login_url(host: tenant_host)
   end
 
   private
