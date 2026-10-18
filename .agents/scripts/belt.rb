@@ -27,6 +27,7 @@ PLAYBOOK = {
   "blocked" => nil,
   "done" => nil
 }.freeze
+RESUMABLE_STATUSES = %w[inbox specifying ready].freeze
 LEARN_PENDING = "learn:pending"
 MERGE_OK = "merge:ok"
 REVISE = "revise"
@@ -44,11 +45,11 @@ def usage
     ruby .agents/scripts/belt.rb next [--agent ID]
     ruby .agents/scripts/belt.rb show N
     ruby .agents/scripts/belt.rb board
-    ruby .agents/scripts/belt.rb create --title TITLE [--type feature] [--priority p1] [--intent TEXT]
+    ruby .agents/scripts/belt.rb create --title TITLE [--type feature] [--priority p1] [--intent TEXT] [--blocked-by N,N] [--resume-status inbox]
     ruby .agents/scripts/belt.rb claim N --agent ID [--stage STATUS]
     ruby .agents/scripts/belt.rb release N --agent ID
     ruby .agents/scripts/belt.rb set-status N STATUS
-    ruby .agents/scripts/belt.rb set N [--pr URL] [--branch NAME] [--would-auto yes|no] [--developed-by ID] [--solo true|false]
+    ruby .agents/scripts/belt.rb set N [--pr URL] [--branch NAME] [--would-auto yes|no] [--developed-by ID] [--solo true|false] [--blocked-by N,N] [--resume-status inbox]
     ruby .agents/scripts/belt.rb log N TEXT
     ruby .agents/scripts/belt.rb edit-body N   # markdown no stdin; preserva belt-meta
     ruby .agents/scripts/belt.rb learn-queue
@@ -85,7 +86,9 @@ def default_meta
     "would_auto" => "",
     "human_reasons" => [],
     "developed_by" => "",
-    "human_at" => ""
+    "human_at" => "",
+    "blocked_by" => [],
+    "resume_status" => "inbox"
   }
 end
 
@@ -183,6 +186,56 @@ def claim_hash(issue)
   return {} unless raw.is_a?(Hash)
 
   raw
+end
+
+def blocked_by(issue)
+  Array(issue["_meta"]["blocked_by"]).map(&:to_i).select(&:positive?).uniq
+end
+
+def parse_numbers(text)
+  text.to_s.split(/[,\s]+/).map(&:to_i).select(&:positive?).uniq
+end
+
+def resume_status_for(issue)
+  status = issue["_meta"]["resume_status"].to_s
+  RESUMABLE_STATUSES.include?(status) ? status : "inbox"
+end
+
+# Uma dependência só conta como resolvida se a issue fechou como concluída
+# (merge com Closes #n ou set-status done). Fechada como "not planned", inexistente
+# ou ilegível não desbloqueia: o dependente continua `blocked` até alguém decidir.
+def blocker_done?(number, open_numbers)
+  return false if open_numbers.include?(number)
+
+  out, _err, status = Open3.capture3("gh", "issue", "view", number.to_s, "--json", "state,stateReason")
+  return false unless status.success?
+
+  data = JSON.parse(out)
+  data["state"] == "CLOSED" && data["stateReason"].to_s.casecmp?("completed")
+rescue JSON::ParserError
+  false
+end
+
+# `blocked` com `blocked_by` volta sozinho a `resume_status` quando todas as dependências
+# fecham. `blocked` sem `blocked_by` é decisão humana e nunca é tocado aqui.
+def release_resolved_blocks(list)
+  open_numbers = list.map { |issue| issue["number"].to_i }
+  list.each do |issue|
+    meta = issue["_meta"]
+    next unless meta["status"].to_s == "blocked"
+
+    deps = blocked_by(issue)
+    next if deps.empty?
+    next unless deps.all? { |number| blocker_done?(number, open_numbers) }
+
+    resume = resume_status_for(issue)
+    meta["status"] = resume
+    meta["blocked_by"] = []
+    save_body(issue["number"], meta, issue["_markdown"])
+    sync_status_labels(issue["number"], issue, resume)
+    gh("issue", "comment", issue["number"].to_s,
+       "--body", "belt: desbloqueada — #{deps.map { |n| "##{n}" }.join(", ")} concluída(s). status → #{resume}")
+  end
 end
 
 def parse_time(value)
@@ -507,6 +560,7 @@ def cmd_next(args)
     sleep 1
     list = list_open
   end
+  release_resolved_blocks(list)
   fresh_developing = list.count { |issue| issue["_meta"]["status"] == "developing" && claimed?(issue) }
 
   pick = lambda do |status, allow_claimed: false, only_stale: false|
@@ -573,6 +627,7 @@ def cmd_show(number)
   puts "developed_by: #{meta['developed_by']}" unless meta["developed_by"].to_s.empty?
   puts "would_auto: #{meta['would_auto']}" unless meta["would_auto"].to_s.empty?
   puts "solo: #{meta['solo']}"
+  puts "blocked_by: #{blocked_by(issue).map { |n| "##{n}" }.join(', ')} (resume: #{resume_status_for(issue)})" if blocked_by(issue).any?
   puts "---"
   puts issue["_markdown"]
 end
@@ -602,7 +657,8 @@ def cmd_board
       else
         " @#{claim['by']}"
       end
-      puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['title']}#{mark} #{issue['url']}"
+      waiting = blocked_by(issue).any? ? " espera #{blocked_by(issue).map { |n| "##{n}" }.join(', ')}" : ""
+      puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['title']}#{mark}#{waiting} #{issue['url']}"
     end
   end
   unfinalized = list_closed_unfinalized
@@ -659,12 +715,20 @@ def cmd_create(args)
   abort "invalid type" unless TYPES.include?(type)
   abort "invalid priority" unless PRIORITIES.include?(priority)
 
-  meta = default_meta.merge("type" => type, "priority" => priority, "status" => "inbox")
+  blockers = parse_numbers(flag(args, "--blocked-by"))
+  resume = flag(args, "--resume-status") || "inbox"
+  abort "invalid --resume-status #{resume}" unless RESUMABLE_STATUSES.include?(resume)
+
+  status = blockers.empty? ? "inbox" : "blocked"
+  meta = default_meta.merge(
+    "type" => type, "priority" => priority, "status" => status,
+    "blocked_by" => blockers, "resume_status" => resume
+  )
   body = join_meta(meta, issue_template(flag(args, "--intent")))
   tempfile = Tempfile.new(["belt-create", ".md"])
   tempfile.write(body)
   tempfile.close
-  labels = ["belt", "status:inbox", "priority:#{priority}", TYPE_LABEL[type]].join(",")
+  labels = ["belt", "status:#{status}", "priority:#{priority}", TYPE_LABEL[type]].join(",")
   url = gh("issue", "create", "--title", title, "--label", labels, "--body-file", tempfile.path).strip
   puts "url: #{url}"
   puts "issue: #{url[/\d+\z/]}"
@@ -744,6 +808,14 @@ def cmd_set(number, args)
   meta["solo"] = %w[true yes 1].include?(solo.to_s) unless solo.nil?
   reasons = flag(args, "--human-reasons")
   meta["human_reasons"] = reasons.split(",") unless reasons.nil?
+  blockers = flag(args, "--blocked-by")
+  meta["blocked_by"] = parse_numbers(blockers) unless blockers.nil?
+  resume = flag(args, "--resume-status")
+  unless resume.nil?
+    abort "invalid --resume-status #{resume}" unless RESUMABLE_STATUSES.include?(resume)
+
+    meta["resume_status"] = resume
+  end
   save_body(number, meta, issue["_markdown"])
   puts "updated: ##{number}"
 end

@@ -41,7 +41,7 @@ Uma invocação = **uma etapa** de **uma** issue. A mesma issue não tem dois cl
 5. `developing` com claim stale (> 4 h)
 6. `ready`
 7. `inbox` / `specifying`
-8. `human` sem autorização nem bounce / `blocked` — não entram no `next`
+8. `human` sem autorização nem bounce / `blocked` — não entram no `next` (`blocked` com `blocked_by` volta sozinho a `resume_status` quando as dependências fecham como concluídas)
 
 Nunca puxar `inbox`/`ready` se existir `review` ou `revising` livre. Teto: 2 `developing` com claim fresco.
 

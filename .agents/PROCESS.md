@@ -53,8 +53,14 @@ inbox ──► specifying ──► ready ──► developing ──► review
 | `ready` / `developing` / `revising` | [playbooks/belt-develop.md](./playbooks/belt-develop.md) |
 | `review` | [playbooks/belt-review.md](./playbooks/belt-review.md) |
 | `human` (PR mergeada / autorizada) | [playbooks/belt-human.md](./playbooks/belt-human.md) |
-| `blocked` | — (você) |
+| `blocked` | — (você; com `blocked_by`, sai sozinha quando as dependências fecham) |
 | `done` | — (fecha a issue; learn é outro gatilho) |
+
+### Dependências e programas
+
+Uma fatia que precisa de outra nasce `blocked` com `blocked_by` (números) e `resume_status` (`inbox` por omissão): `belt.rb create --blocked-by 12,13` ou `set N --blocked-by 12,13`. O `next` devolve a issue a `resume_status` (comentário no log) quando **todas** as dependências fecharam como *concluídas* (merge com `Closes #n` ou `done`). Fechada como *not planned*, inexistente ou ilegível **não** desbloqueia. `blocked` sem `blocked_by` é decisão humana e nunca é tocado. A ordem entre fatias vem das dependências, não da prioridade nem da data.
+
+**Programa** (âncora): issue que só descreve o conjunto e aponta as filhas. Fica `blocked` (sem `blocked_by`) para o `next` não a especificar de novo; fecha-se à mão quando as filhas fecharem. Cada filha traz `Programa: #n` no corpo.
 
 ## 5. Prioridade
 
