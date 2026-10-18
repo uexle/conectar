@@ -97,10 +97,7 @@ class TenantRecordsController < TenantController
   def set_published_model
     return if performed?
 
-    @schema_model = @project.models.includes(:project, :model_attributes).find_by!(
-      identifier: params[:model_identifier],
-      publication_status: "published"
-    )
+    @schema_model = @project.models.live.includes(:project, :model_attributes).find_by!(identifier: params[:model_identifier])
   end
 
   def set_entry_class
@@ -188,7 +185,7 @@ class TenantRecordsController < TenantController
   end
 
   def load_inverse_choices
-    source = @project.models.find_by!(identifier: params[:source_identifier], publication_status: "published")
+    source = @project.models.live.find_by!(identifier: params[:source_identifier])
     attribute = inverse_attribute(source)
     return head :not_found unless attribute
 

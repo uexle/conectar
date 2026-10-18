@@ -530,6 +530,25 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal 0, notes_class(project).count }
   end
 
+  test "serves a published model while its republish is running or failed" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      assert model.publish_later
+      extra.update_columns(required: true)
+      model.apply_publication!
+      assert model.reload.publication_error?
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :success
+    get tenant_project_url(project, host: tenant_host)
+    assert_response :success
+    assert_select "a[href=?]", tenant_records_path(project, "notes")
+  end
+
   private
   def assert_listing_toolbar_on_collection(collection, member:)
     assert_response :success
