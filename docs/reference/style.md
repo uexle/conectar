@@ -150,9 +150,51 @@ Quando o mesmo markup servir **várias telas**, extrair partial ou layout. Casca
 
 Não extrair: uso único, variação que só existe numa tela, três linhas parecidas, wrapper genérico de campo de formulário. O trecho repetido visível vale mais que um helper que esconde diferenças.
 
+## Direção visual (produto)
+
+A landing do portal (PR #135) **cristalizou** a voz da marca no ecrã: Paper contínuo, Ink quente, chrome Graphite, um cromático por tema, Outfit 400, mono para o que a máquina “imprime”, hairline em vez de sombra, CTA invertido (não cromático). Isto já batia com a casca autenticada; a landing tornou-o explícito e testável. Esta secção fixa a direção e o que **sobe** para a plataforma inteira. Specs de marketing que não entram no app ficam só em [Portal landing](#portal-landing).
+
+### Referências próximas (não copiar tokens)
+
+Família **developer-tool / warm paper** — canvas creme, ink quente, hairlines 1 px, mono em kickers/metadata, display sans em peso baixo, um único voltage cromático, mock do produto no primeiro ecrã. Referências úteis para calibrar (a paleta e o tipo **conectar** continuam os desta folha):
+
+| Referência | O que aproxima | O que **não** importar |
+| --- | --- | --- |
+| [Style Gallery — Developer Tool](https://style.gallery/library/expression/directions/developer-tool/) | Hairline, mono labels, mock interactivo, CTA invertido (texto↔fundo), accent = live/focus | Inter/Geist genéricos; accent Linear/Clerk |
+| Cursor (marketing) | Paper quente, ink quente, hairlines, display ~400, mono metadata | Cursor Orange; tipografia CursorGothic |
+| [Stash `DESIGN.md`](https://github.com/Fergana-Labs/stash/blob/main/www/DESIGN.md) | Mono kicker, dots esparsos, escuro só em terminal | Space Grotesk / JetBrains Mono; brand orange |
+| Windsurf (marketing) | Canvas warm sand, mono kickers, CTA único como voltage | Mint-aqua; aurora holográfica |
+
+Longe desta família: landings purple-glow, glassmorphism, cards densos com sombra multi-camada, hero com badge flutuante.
+
+### Princípios (toda a plataforma)
+
+1. **Canvas contínuo.** Preferir `base-100` fluido entre zonas irmãs; banda `base-200` só quando a secção é mesmo um bloco (card de settings, toolbar Graphite). Evitar “faixas” decorativas só para separar marketing-like empty states.
+2. **Hairline > sombra.** Divisórias e caixas: `border` / `outline` em `base-content/12–20%`. Sem `shadow-lg` no chrome. Listagens já seguem isto (`outline` no panel).
+3. **CTA padrão = invertido.** Preenchido `bg-base-content text-base-100`. Cromático (`btn-primary`) só quando o layout pedir. Confirma [Ações](#ações-cor-do-tema-alerta-links).
+4. **Cromático ≈ 10%.** Foco, toggle, LED/live, chip de estado — Accent no claro, Mustard no escuro. Nunca os dois na mesma tela.
+5. **Mono = voz de máquina.** Kickers de secção, hosts, códigos HTTP, badges técnicos, prompts de terminal: `font-mono`, uppercase ou tracking largo quando for label. Outfit fica para leitura humana (títulos, corpo, botões).
+6. **Produto na moldura.** Empty states, demos e teasers de API devem espelhar o chrome real (sidebar Graphite, omnibox, traffic lights opcionais) — não um card genérico de marketing. Pack partilhado demo/docs: `--term-chrome` / `--term-bg` (Graphite no claro, quase-preto no escuro).
+7. **Activo = Paper-2 + hairline.** Item seleccionado (passo, nav interna de demo): `bg-base-200` + borda `base-content/16` — sem rail cromático. Reutilizar em steppers e listas densas quando o activo precisar de cartão.
+8. **Motion só explica o produto.** Preferir transform/opacity curtos; `prefers-reduced-motion` corta ciclo e scrub. Na **app** autenticada manter anéis de foco teclado; na landing pública o outline de marketing pode ficar omitido (skip continua com caixa border/bg).
+9. **Largura de leitura.** Shell / tela padrão `max-w-[90rem]` (~1440) alinhado ao `.landing-shell`. Gestão continua `max-w-4xl`.
+
+### Melhorias a levar da landing → casca (backlog visual, não contrato de URL)
+
+Priorizar quando tocar nessas superfícies — não abrir PR só de polish:
+
+| Onde | Aplicar |
+| --- | --- |
+| Empty states (dashboard, tenant home, listagens) | Copy curta + moldura que lembre o produto (chrome Graphite ou card Paper-2), não ilustração genérica |
+| Superfícies de código / API (settings de access, futuros docs in-app) | Pack `--term-*` ou Graphite inset; typewriter só se for teaser, não em formulários |
+| Kickers / labels de máquina | Formalizar `font-mono text-xs tracking-widest uppercase text-base-content/35` onde hoje há label Outfit muted |
+| Steppers e “o que falta” (org status, jobs) | Activo = card Paper-2 + hairline (como `.landing-step.is-active`); idle quieto |
+| Continuidade de canvas | Evitar `border-t` + banda só para separar blocos irmãos no mesmo host |
+| CTAs em viewports apertadas | Um botão primário visível; secundário no menu ou a partir de `lg` (padrão da navbar da landing em `md`–`lg`) |
+
 ## Portal landing
 
-Excepções só na home pública do portal (`/`). Tokens globais (raio 4 px, Outfit, paleta, botão neutro) mantêm-se.
+Excepções e specs **só** na home pública do portal (`/`). Tokens globais (raio 4 px, Outfit, paleta, botão neutro) e a [direção visual](#direção-visual-produto) mantêm-se; abaixo o que é exclusivo do marketing.
 
 | Papel | Spec |
 | --- | --- |
@@ -166,6 +208,7 @@ Excepções só na home pública do portal (`/`). Tokens globais (raio 4 px, Out
 | Pricing | Ritmo split alinhado ao stage (`lg`: `24rem` \| `1fr`); pad vertical padrão `.landing-section` (`--landing-section-space`); superfície `base-100` contínua (sem banda Paper-2); ASCII `dots` esparso/fluido (glyphs ` ·•○`, silk-like + bloom no pointer, cell 20, alpha ~0.08–0.09; máscara fade topo/base; sem `border-t` para docs); esquerda kicker/título/lede/hairline; direita grelha featured-scale; Test = `bg-base-100` + borda `/25` + footer banda + badge mono; Standard = `bg-base-200` + CTA `btn-ghost` disabled “Available soon”; CTAs centrados; preço `text-3xl tracking-tight`; limites `dt` quieto / `dd` medium; mobile stack |
 | Docs teaser | Superfície `base-100` contínua com pricing (sem `border-t`); mesmo split e pad vertical que pricing (`.landing-section`); esquerda kicker/título/lede/hairline + `btn-outline` disabled + `arrow-up-right`; direita terminal (`.landing-docs-term-shell`): no escuro preto/#0d0d0d; no claro Graphite/Night-3 suavizado (`#2a2b2a` + acentos muted) para menos contraste no Paper; titlebar traffic lights + `conectar` / `zsh`; ciclo GET→POST; `aria-hidden`; sem reveal; sem `#demo`; mobile stack |
 | Motion | GSAP ScrollTrigger só no scrub how-it-works; hero = mask H1 (≤0,5 s) + ciclo de status (crossfade ~2,8 s) + LED ping; ASCII silk (hero) / dots (pricing) rAF ≤30 fps com pause offscreen; H1/CTA nunca `opacity: 0`; RM e `<1024` → ASCII estático e status sem ciclo animado; pricing = hover lift só no featured + CTA brightness/press (sem reveal); docs terminal = typewriter GET/POST + soft clear via Stimulus + IO (pause offscreen), RM → snapshot POST |
+| Foco / navbar | Sem outline de focus na landing (skip = caixa border/bg; alvos `tabindex="-1"` e `.landing-cta` sem ring). Visitante: Criar conta desde `sm`; Entrar desde `sm` excepto `md`–`lg` (só Criar conta junto ao Download); autenticado: Dashboard desde `sm` |
 
 ## Front no monolito
 
