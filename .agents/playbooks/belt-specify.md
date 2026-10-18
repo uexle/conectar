@@ -1,4 +1,3 @@
-
 # Specify
 
 Critérios: [criteria/specify.md](../criteria/specify.md). Não escrevas código de produto. Não cries ficheiro de card.

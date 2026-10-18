@@ -1,4 +1,3 @@
-
 # Intake
 
 Entrada **manual**. A demanda fica na issue, não no git. Não implementes. Specify a fundo só se a pessoa pedir nesta mensagem.

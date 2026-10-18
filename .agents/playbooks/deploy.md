@@ -1,4 +1,3 @@
-
 # Deploy
 
 Contrato das branches: [docs/guides/infra.md](../../docs/guides/infra.md). Este playbook é o procedimento. Se um passo aqui pedir push em `main` ou commit em `deploy`/`main`, o guia vence e o passo não se faz.

@@ -1,6 +1,6 @@
 # Testes
 
-Seguir [docs/reference/testing.md](../docs/reference/testing.md). O que deve existir (negativos, banca, API): [docs/product/behavior.md](../docs/product/behavior.md) § Testes.
+Seguir [docs/reference/testing.md](docs/reference/testing.md). O que deve existir (negativos, banca, API): [docs/product/behavior.md](docs/product/behavior.md) § Testes.
 
 - Espelho 1:1 com `app/` — sem arquivo novo para “outro comportamento” do mesmo unit.
 - Model/job = domínio; controller = HTTP/authz/host; system = só jornada da banca.

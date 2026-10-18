@@ -1,4 +1,3 @@
-
 # Learn (lote, manual)
 
 Critérios: [criteria/learn.md](../criteria/learn.md). **Não** entra no loop `/belt`. Você dispara quando quiser documentar o que acumulou desde a última run.

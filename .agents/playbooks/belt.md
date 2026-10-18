@@ -1,4 +1,3 @@
-
 # Esteira
 
 Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo: [`.agents/PROCESS.md`](../PROCESS.md).

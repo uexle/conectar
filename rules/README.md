@@ -1,15 +1,15 @@
 # Regras do repositório
 
-Orientação **agnóstica de ferramenta**. Entrada: [AGENTS.md](../AGENTS.md).
+Orientação **agnóstica de ferramenta**. Entrada: [AGENTS.md](AGENTS.md).
 
 ## Política
 
 1. **Regras primeiro.** O que deve aplicar-se com fiabilidade (invariantes, domínio, gatilhos) vive em `rules/*.md` ou em `AGENTS.md`.
-2. **Playbooks** (procedimentos por etapa) em [`.agents/playbooks/`](../.agents/playbooks/) — não em skills de IDE.
-3. **Docs de produto** em [`docs/`](../docs/) — intenção, contratos, restrições. Como escrever: [`docs/guides/documentation.md`](../docs/guides/documentation.md).
-4. **Skills de projecto:** só com justificação explícita neste README (progressive disclosure indispensável, formato [Agent Skills](https://agentskills.io) sob `.agents/skills/`). **Nenhuma skill activa nesta fase.** Catálogo daisyUI = [`.agents/references/daisyui/`](../.agents/references/daisyui/).
+2. **Playbooks** (procedimentos por etapa) em [`.agents/playbooks/`](.agents/playbooks/) — não em skills de IDE.
+3. **Docs de produto** em [`docs/`](docs/) — intenção, contratos, restrições. Como escrever: [`docs/guides/documentation.md`](docs/guides/documentation.md).
+4. **Skills de projecto:** só com justificação explícita neste README (progressive disclosure indispensável, formato [Agent Skills](https://agentskills.io) sob `.agents/skills/`). **Nenhuma skill activa nesta fase.** Catálogo daisyUI = [`.agents/references/daisyui/`](.agents/references/daisyui/).
 
-Adaptadores finos (não são fonte de verdade): `.cursor/rules/*.mdc`, `CLAUDE.md`, `.github/copilot-instructions.md`.
+Adaptadores: `CLAUDE.md` e `.github/copilot-instructions.md` são pontes curtas. `.cursor/rules/*.mdc` repetem o corpo de `rules/*.md` (o Cursor injeta o `.mdc`, não segue links) com frontmatter `alwaysApply`/`globs` — ao editar uma regra, actualizar **os dois** ficheiros.
 
 ## Inventário
 

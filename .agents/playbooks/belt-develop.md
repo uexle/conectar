@@ -1,4 +1,3 @@
-
 # Develop
 
 Critérios: [criteria/develop.md](../criteria/develop.md). Rails/testing/infra/style/daisyUI/`behavior.md` como nas outras PRs. Não faz merge. Não substitui `/belt-review`.

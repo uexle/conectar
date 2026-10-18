@@ -1,4 +1,3 @@
-
 # Review
 
 Critérios: [criteria/review.md](../criteria/review.md) e [human.md](../criteria/human.md). Recusa se `developed_by` for o teu `--agent`, excepto `solo: true`.

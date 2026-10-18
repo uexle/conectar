@@ -39,20 +39,8 @@ Em conflito entre ficheiros:
 
 Código + testes = comportamento já shipado. Docs = intenção, contratos, restrições e o que ainda falta. Um facto, um arquivo canónico.
 
-Actualize docs **só** se a PR mudar intenção, contrato estável, restrição ou estado do roadmap — não o “como ficou o código”. Detalhe (WHAT / HOW / Verify): [guides/documentation.md](./guides/documentation.md).
+Actualize docs **só** se a PR mudar intenção, contrato estável, restrição ou estado do roadmap — não o “como ficou o código”.
 
-| Mudança | Arquivo |
-| --- | --- |
-| Checkpoint concluído / próximo passo | [product/roadmap.md](./product/roadmap.md) |
-| Invariante de host, identidade ou stack | [architecture/](./architecture/) (ADR em `architecture/decisions/` se grande e estável) |
-| Comportamento / URL / API do v1 | [product/behavior.md](./product/behavior.md) |
-| Convenção de código reutilizável | [reference/rails.md](./reference/rails.md) |
-| Convenção de testes | [reference/testing.md](./reference/testing.md) |
-| Token, chrome ou marca | [reference/style.md](./reference/style.md) (+ preview se visual) |
-| Processo git, CI, Kamal ou setup | [guides/infra.md](./guides/infra.md) / [guides/setup.md](./guides/setup.md) |
-| Contrato da esteira de agentes | [guides/agents.md](./guides/agents.md) + [../.agents/](../.agents/) |
-| Endpoint `/api` | `behavior.md` + [postman/](../postman/) na mesma fatia |
-| Implementação alinhada à spec já escrita | **Nada** em `docs/` |
-| Agente errou o mesmo erro duas vezes | Uma linha em `AGENTS.md` ou [../rules/](../rules/) (esteira: `learn:pending` + playbook `belt-learn`) |
+Tabela WHAT/WHEN completa, formato e Verify: [guides/documentation.md](./guides/documentation.md).
 
 Não pertence a `docs/`: changelog de PR, catálogo daisyUI (`.agents/references/daisyui/`), tutoriais genéricos de Rails, o que RuboCop/CI já garantem.

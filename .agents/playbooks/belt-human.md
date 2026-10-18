@@ -1,4 +1,3 @@
-
 # Human (merge e fecho)
 
 Critérios: [criteria/human.md](../criteria/human.md). Tu autorizas; o bot executa. **Uma** acção por tick (`pr_action`). Base **só** `develop`. Nunca `main` nem `deploy`. Sem `--admin`, sem `--force` para `main`/`deploy`. Bounce humano (Request changes / `revise`) **não** é este playbook — o `next` imprime `belt-develop`.
