@@ -7,7 +7,7 @@ class Organizations::User < Tenancy::Record
 
   PLAN_LIMIT = 15
 
-  shown_by :id, :first_name, :last_name, :email
+  shown_by :id, :first_name, :last_name, :email, :password_status, :email_status
   edited_by :first_name, :last_name, :email, :password, :password_confirmation
   created_with :first_name, :last_name, :email, :password, :password_confirmation
 

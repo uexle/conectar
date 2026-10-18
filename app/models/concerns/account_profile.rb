@@ -10,10 +10,16 @@ module AccountProfile
     validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
     validates :appearance, inclusion: { in: APPEARANCES }
     validates :password_confirmation, presence: true, if: -> { persisted? && password.present? }
-    validates :password_challenge, presence: true, if: -> { persisted? && password.present? }, on: :account
+    validates :password_challenge, presence: true, if: -> { persisted? && password.present? && password_digest_in_database.present? }, on: :account
+    # Until re-authentication exists, an account without a password cannot set its first one from Account.
+    validate :password_not_first_set, if: -> { persisted? && password.present? && password_digest_in_database.blank? }, on: :account
   end
 
   private
+  def password_not_first_set
+    errors.add(:password, :first_password_unavailable)
+  end
+
   def assign_default_appearance
     self.appearance = DEFAULT_APPEARANCE if appearance.blank?
   end

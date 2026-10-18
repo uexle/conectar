@@ -152,6 +152,18 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal digest, @platform_user.reload.password_digest
   end
 
+  test "refuses to set the first password for an account without one" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    sign_in_as user
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "" }
+    }
+
+    assert_response :unprocessable_entity
+    assert_nil user.reload.password_digest
+  end
+
   test "rejects a taken email" do
     sign_in_as @platform_user
 

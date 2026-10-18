@@ -1,6 +1,6 @@
 class Organizations::Seed
-  def self.call(email:, first_name:, last_name:, password_digest:, project_name:)
-    new(email:, first_name:, last_name:, password_digest:, project_name:).call
+  def self.call(email:, first_name:, last_name:, password_digest:, project_name:, email_verified_at: nil)
+    new(email:, first_name:, last_name:, password_digest:, project_name:, email_verified_at:).call
   end
 
   def self.ensure_member_baseline!
@@ -16,11 +16,12 @@ class Organizations::Seed
     end
   end
 
-  def initialize(email:, first_name:, last_name:, password_digest:, project_name:)
+  def initialize(email:, first_name:, last_name:, password_digest:, project_name:, email_verified_at: nil)
     @email = email
     @first_name = first_name
     @last_name = last_name
     @password_digest = password_digest
+    @email_verified_at = email_verified_at
     @project_name = project_name
   end
 
@@ -41,7 +42,7 @@ class Organizations::Seed
   end
 
   private
-  attr_reader :email, :first_name, :last_name, :password_digest, :project_name
+  attr_reader :email, :first_name, :last_name, :password_digest, :project_name, :email_verified_at
 
   def clone_owner(owners)
     owner = Organizations::User.new(
@@ -51,6 +52,7 @@ class Organizations::Seed
       skip_default_group: true
     )
     owner.password_digest = password_digest
+    owner.email_verified_at = email_verified_at
     owner.save!
     owner.memberships.create!(group: owners)
   end

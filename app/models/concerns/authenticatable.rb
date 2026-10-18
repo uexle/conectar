@@ -2,13 +2,76 @@ module Authenticatable
   extend ActiveSupport::Concern
 
   included do
-    has_secure_password
+    # A nil digest is a valid state (account without a password), so the "password required"
+    # validation is dropped; the challenge, length and confirmation rules are kept.
+    has_secure_password validations: false
     generates_token_for :password_reset, expires_in: 15.minutes
     normalizes :email, with: ->(e) { e.strip.downcase }
+    validate :password_challenge_matches
+    validate :password_within_bcrypt_limit
+    validates_confirmation_of :password, allow_nil: true
     after_update :revoke_html_sessions_after_password_change, if: :saved_change_to_password_digest?
   end
 
+  class_methods do
+    # authenticate_by skips bcrypt for a nil digest, so a faster answer would reveal an account
+    # without a password. Pay the same cost with a dummy comparison.
+    def authenticate_by(attributes)
+      user = super
+      return user if user
+
+      credentials = attributes.to_h.with_indifferent_access
+      account = find_by(email: credentials[:email]) if credentials[:email].present?
+      if account && !account.password_set? && credentials[:password].present?
+        Authenticatable.dummy_password_check(credentials[:password])
+      end
+      nil
+    end
+  end
+
+  def self.dummy_password_check(password)
+    cost = ActiveModel::SecurePassword.min_cost ? BCrypt::Engine::MIN_COST : BCrypt::Engine.cost
+    @dummy_digests ||= {}
+    digest = @dummy_digests[cost] ||= BCrypt::Password.create(SecureRandom.hex(16), cost:)
+    digest.is_password?(password.to_s)
+  end
+
+  def password_set?
+    password_digest.present?
+  end
+
+  def email_verified?
+    email_verified_at.present?
+  end
+
+  # Read-only values for the Formable record view (translated in listings.catalogs).
+  def password_status
+    password_set? ? "set" : "unset"
+  end
+
+  def email_status
+    email_verified? ? "verified" : "unverified"
+  end
+
+  def verify_email!(at: Time.current)
+    update!(email_verified_at: at) unless email_verified?
+    self
+  end
+
   private
+  def password_challenge_matches
+    return if password_challenge.nil?
+    return if password_digest_was.present? && BCrypt::Password.new(password_digest_was).is_password?(password_challenge)
+
+    errors.add(:password_challenge)
+  end
+
+  def password_within_bcrypt_limit
+    return unless password.present? && password.bytesize > ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
+
+    errors.add(:password, :password_too_long)
+  end
+
   def revoke_html_sessions_after_password_change
     keep = Current.session
     if keep && sessions.exists?(id: keep.id)

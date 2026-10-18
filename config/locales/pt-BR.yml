@@ -158,6 +158,14 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+          password_status: Situação da senha
+          email_status: Situação do e-mail
+        password_status:
+          set: Definida
+          unset: Não definida
+        email_status:
+          verified: Verificado
+          unverified: Não verificado
       organizations/user:
         columns:
           id: ID
@@ -166,6 +174,14 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+          password_status: Situação da senha
+          email_status: Situação do e-mail
+        password_status:
+          set: Definida
+          unset: Não definida
+        email_status:
+          verified: Verificado
+          unverified: Não verificado
       organizations/model:
         columns:
           id: ID
@@ -667,6 +683,7 @@ pt-BR:
         taken: já está em uso
         content_type: não é um tipo de arquivo aceito
         file_too_large: ultrapassa 5 MB
+        first_password_unavailable: ainda não pode ser definida aqui, pois esta conta não tem senha
       models:
         platform/user:
           attributes:

@@ -62,7 +62,7 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`. |
 | Grupo `owners` / papel `owner` | Seed do tenant: acesso total naquele ambiente (`manage` em `*` em todos os projetos, escopo `all`). O comprador entra nesse grupo. |
 | Grupo `members` | Seed do tenant: papel mínimo para entrar e usar o tenant depois de convite/criação. |
-| Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome e `password_digest` do `Platform::User` para um `Organizations::User` novo. Depois as senhas **divergem**. |
+| Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome, `password_digest` (nulo ou não) e `email_verified_at` do `Platform::User` para um `Organizations::User` novo. Depois as senhas **divergem**. |
 | Authorization | Namespace: `Checker`, `Graph`, `Authorizable`. Sem classe, sem catálogo de recursos, sem tabela. Overlay: `applies?`. Persistências em `Platform` e `Organizations`. |
 | API gerada | `{slug}.app.com/api/projects/:project_identifier/:model_identifier`. `Organizations::User` via JWT e/ou Basic (esquemas **do tenant**). |
 

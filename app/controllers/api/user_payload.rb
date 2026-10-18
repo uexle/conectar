@@ -6,6 +6,8 @@ module Api::UserPayload
       "first_name" => user.first_name,
       "last_name" => user.last_name,
       "email" => user.email,
+      "password_set" => user.password_set?,
+      "email_verified" => user.email_verified?,
       "group_identifiers" => user.groups.sort_by(&:identifier).map(&:identifier)
     }
     if account

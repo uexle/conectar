@@ -63,6 +63,25 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :conflict
   end
 
+  test "creates a user without a password and reports the credential booleans" do
+    headers = owner_headers
+
+    post "/api/users",
+         params: { data: { first_name: "Nop", last_name: "Ass", email: "nopass@example.com" } },
+         headers: headers, as: :json
+    assert_response :created
+    assert_equal false, json_data["password_set"]
+    assert_equal false, json_data["email_verified"]
+
+    get "/api/users/#{json_data["id"]}", headers: headers, as: :json
+    assert_equal false, json_data["password_set"]
+
+    get "/api/users", headers: headers, as: :json
+    owner_row = json_data.find { |row| row["email"] == platform_users(:one).email }
+    assert_equal true, owner_row["password_set"]
+    assert_equal false, owner_row["email_verified"]
+  end
+
   test "forbids members without users and refuses last owner self-delete and plan limit" do
     ids = Tenancy::Record.with_tenant("acme") do
       member = Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
