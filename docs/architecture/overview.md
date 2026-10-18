@@ -3,9 +3,10 @@
 O que a plataforma é, o glossário e as decisões de stack que valem até o fim do v1. Índice: [../README.md](../README.md).
 
 - Hosts, identidades e módulos: [hosts-and-modules.md](./hosts-and-modules.md)
-- Diagramas: [diagrams/](./diagrams/)
+- Diagramas (jornada, provisionamento, acesso): [diagrams/](./diagrams/)
 - Comportamento e contratos de produto: [../product/behavior.md](../product/behavior.md)
 - Roadmap: [../product/roadmap.md](../product/roadmap.md)
+- ADRs: [decisions/](./decisions/)
 
 Na spec, `app.com` é o placeholder dos três hosts. Dev: `conectar.localhost`. Produção: `$APP_HOST`.
 
@@ -13,20 +14,14 @@ Na spec, `app.com` é o placeholder dos três hosts. Dev: `conectar.localhost`. 
 
 SaaS em que uma organização (tenant) modela dados no navegador, publica esses modelos como tabelas no SQLite do tenant — particionadas por projeto — e gerencia registros pela UI e por uma API REST gerada, com controle de acesso por papéis.
 
-CRUD de API ainda é trabalho repetitivo. Geradores estáticos exigem novo ciclo a cada mudança de modelo. Equipes pequenas precisam de backend utilizável, isolamento entre clientes e permissões explícitas.
+Dois caminhos (detalhe visual: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams/provisionamento.md](./diagrams/provisionamento.md)):
 
-Dois caminhos de acesso:
+1. **Novo cliente** — `app.com` → cadastro (Platform::User) → dashboard → cria **o** ambiente → provisiona SQLite + Organizations::User *owner* → link `{slug}.app.com`.
+2. **Tenant já existente** — login direto em `{slug}.app.com`. Colegas do tenant não passam pelo portal.
 
-1. **Novo cliente** — landing em `app.com` → cadastro (Platform::User: nome, sobrenome, e-mail, senha) → dashboard no mesmo host → cria **o** ambiente (nome + slug; plano **teste** atribuído, sem escolha) → a plataforma provisiona o SQLite e um Organizations::User *owner* clonando os dados básicos do portal → o dashboard oferece o link para `{slug}.app.com` (nova aba).
-2. **Tenant já existente** — login direto em `{slug}.app.com` (Organizations::User). Colegas convidados ou criados no tenant não passam pelo portal.
+No tenant: projetos, modelos, publicação, CRUD UI + API REST (JWT/Basic), RBAC aditivo, anexos. Sem webhooks de saída. Portal = landing/cadastro/dashboard (não o produto). Staff só em `admin.app.com`. Identidades portal ≠ tenant.
 
-No ambiente do tenant o usuário define projetos, entidades/atributos/relações, publica o modelo e imediatamente lista/cria/edita/exclui registros na UI (`en` e `pt-BR`) e na API REST (JWT e/ou HTTP Basic, credenciais do Organizations::User), restringe ações via usuários, grupos e papéis (permissão aditiva, negada por padrão) e anexa arquivos quando o modelo tiver esse atributo.
-
-Não há webhooks: o cliente consome a API. O portal não é o produto: é landing (inclui planos e docs teaser), cadastro, dashboard da conta/ambiente; pagamentos ficam **depois**. Staff opera em `admin.app.com` (só pela URL). Usuários do portal **não** são os usuários do tenant.
-
-Público inicial: demonstração do TCC e equipes que prototipam um backend CRUD isolado por cliente.
-
-Resultado esperado: aplicação no ar + código + testes que mostrem os três hosts, o cadastro que depois provisiona tenant + owner, modelagem dinâmica, API gerada, UI de registros, RBAC e um SQLite por organização num monolito Rails.
+Público inicial: TCC e protótipos CRUD isolados por cliente. Resultado esperado: três hosts, provisionamento, modelagem dinâmica, API gerada, RBAC, SQLite por org num monolito Rails.
 
 ## Stack
 

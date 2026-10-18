@@ -1,14 +1,3 @@
----
-name: belt-intake
-description: >-
-  Creates a conectar belt GitHub issue (spec, bug, feature, chore, docs)
-  with labels belt/status/priority. Use when the user files work, says nova
-  demanda, abre uma issue, or /belt-intake. Does not write demand files
-  into the repo.
-icon: plus
-color: cyan
-disable-model-invocation: true
----
 
 # Intake
 

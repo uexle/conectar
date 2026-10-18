@@ -6,6 +6,17 @@ RuboCop omakase formata. Sem regras extras em `.rubocop.yml`. Sem `frozen_string
 
 O app **já existe**. Não seguir o `rails new` de um template genérico. Não copiar RSpec, Devise, FactoryBot, Redis ou GHCR “porque o exemplo usava”.
 
+## Mapa de leitura
+
+| Tarefa | Secções |
+| --- | --- |
+| O que não usar (Devise, RSpec, …) | § O que não entra no código |
+| Estilo Ruby / conditionals | § Ruby |
+| Controllers, Formable, Turbo | § Controllers (e afins no índice do ficheiro) |
+| Models, Authorization, multi-DB | § Models / Authorization (conforme headings) |
+| Jobs, mailers, Active Storage | secções correspondentes mais abaixo |
+| Testes (só ponte) | § Testes → [testing.md](./testing.md) |
+
 ## Princípio
 
 Código mais simples que resolve o problema. Custo de runtime baixo. Sem feature especulativa. Sem abstração para uso único. Sem teto rígido de linhas: extrair concern ou classe quando aparecer **segunda responsabilidade**. Três linhas parecidas valem mais que um framework interno. Gem só quando o problema não cabe em ~20 linhas de Ruby.

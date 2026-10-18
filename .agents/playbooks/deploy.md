@@ -1,19 +1,7 @@
----
-name: deploy
-description: >-
-  Promove origin/develop até produção neste repositório: abre a PR develop →
-  deploy, espera o CI desse SHA (mesmo com merge recente ou teste ainda
-  rodando), confere segurança e risco de deploy, e só depois de uma
-  confirmação explícita abre a PR deploy → main e acompanha o workflow CD até
-  o fim. Se falhar, lê o log e o artefato, reproduz o teste, propõe a
-  correção e, depois da confirmação, revisa a PR (segurança, padrões,
-  regressão) antes de mergear e retomar. Use quando o usuário pedir deploy, subir para
-  produção, promover develop, release, ou disser que pode subir.
----
 
 # Deploy
 
-Contrato das branches: [docs/guides/infra.md](../../../docs/guides/infra.md). Esta skill é o procedimento. Se um passo aqui pedir push em `main` ou commit em `deploy`/`main`, o guia vence e o passo não se faz.
+Contrato das branches: [docs/guides/infra.md](../../docs/guides/infra.md). Este playbook é o procedimento. Se um passo aqui pedir push em `main` ou commit em `deploy`/`main`, o guia vence e o passo não se faz.
 
 Produção começa no push em `main`. Esse push só existe pelo merge da PR `deploy` → `main`. Não rodar `bin/kamal deploy` na máquina local. Não disparar `workflow_dispatch`. Não fazer `git push` para `main`. Não commitar em `deploy` nem em `main`.
 
@@ -191,7 +179,7 @@ Esse sim autoriza a correção e retomar o deploy. Iterar até o CI e a revisão
 4. `gh pr checks <n> --watch` nesse SHA. Falhou: voltar ao início de **Falha** com o log novo.
 5. Revisar o diff, além do CI:
    - Segurança: authz, segredo, dado de tenant, escaping
-   - Padrões: [docs/reference/rails.md](../../../docs/reference/rails.md); view segue [docs/reference/style.md](../../../docs/reference/style.md); teste segue [docs/reference/testing.md](../../../docs/reference/testing.md)
+   - Padrões: [docs/reference/rails.md](../../docs/reference/rails.md); view segue [docs/reference/style.md](../../docs/reference/style.md); teste segue [docs/reference/testing.md](../../docs/reference/testing.md)
    - Regressão: o que mais o diff altera (outro New, outro formulário, outro teste)
 6. Problema na revisão: ajustar, testar de novo, atualizar a PR. Não mergear.
 7. CI verde nesse SHA e revisão sem pendência: `gh pr merge --merge --match-head-commit <sha>`.

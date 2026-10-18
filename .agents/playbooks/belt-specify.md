@@ -1,18 +1,7 @@
----
-name: belt-specify
-description: >-
-  Specifies a conectar belt GitHub issue until it is implementable without
-  prior chat: acceptance, out of scope, test plan, PR slice. Writes the
-  issue body via belt.rb, never a repo file. Use when status is
-  inbox/specifying or /belt-specify.
-icon: book-open
-color: purple
-disable-model-invocation: true
----
 
 # Specify
 
-Critérios: [`.agents/criteria/specify.md`](../../../.agents/criteria/specify.md). Não escrevas código de produto. Não cries ficheiro de card.
+Critérios: [criteria/specify.md](../criteria/specify.md). Não escrevas código de produto. Não cries ficheiro de card.
 
 ## Passos
 

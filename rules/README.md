@@ -1,0 +1,29 @@
+# Regras do repositório
+
+Orientação **agnóstica de ferramenta**. Entrada: [AGENTS.md](../AGENTS.md).
+
+## Política
+
+1. **Regras primeiro.** O que deve aplicar-se com fiabilidade (invariantes, domínio, gatilhos) vive em `rules/*.md` ou em `AGENTS.md`.
+2. **Playbooks** (procedimentos por etapa) em [`.agents/playbooks/`](../.agents/playbooks/) — não em skills de IDE.
+3. **Docs de produto** em [`docs/`](../docs/) — intenção, contratos, restrições. Como escrever: [`docs/guides/documentation.md`](../docs/guides/documentation.md).
+4. **Skills de projecto:** só com justificação explícita neste README (progressive disclosure indispensável, formato [Agent Skills](https://agentskills.io) sob `.agents/skills/`). **Nenhuma skill activa nesta fase.** Catálogo daisyUI = [`.agents/references/daisyui/`](../.agents/references/daisyui/).
+
+Adaptadores finos (não são fonte de verdade): `.cursor/rules/*.mdc`, `CLAUDE.md`, `.github/copilot-instructions.md`.
+
+## Inventário
+
+| Ficheiro | Quando carregar |
+| --- | --- |
+| [core.md](./core.md) | Sempre (com AGENTS.md) |
+| [product.md](./product.md) | Produto, hosts, API, roadmap |
+| [rails.md](./rails.md) | Ruby/Rails sob `app/`, `test/`, `config/`, … |
+| [testing.md](./testing.md) | Ficheiros sob `test/` |
+| [style.md](./style.md) | Views, assets, helpers, `public/brand/` |
+| [api.md](./api.md) | Controllers `/api`, `routes`, `postman/` |
+| [infra.md](./infra.md) | Git, CI, Kamal, deploy, PRs |
+| [agents.md](./agents.md) | Esteira (`belt`), intake, review, learn |
+
+## Compactar
+
+Ao acrescentar uma regra: remover ou fundir stale na mesma mudança (add-on-drift + compact-on-add).

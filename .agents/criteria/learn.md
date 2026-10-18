@@ -23,11 +23,12 @@ Quem limpa (`clear-learn {n}`): o lote `/belt-learn`, depois da PR (ou depois de
 | Tipo de lição | Destino |
 | --- | --- |
 | Processo da esteira | `.agents/PROCESS.md` ou `criteria/*.md` |
-| Skill de etapa | `.cursor/skills/belt-*/SKILL.md` (ou reference ao lado) |
+| Playbook de etapa | `.agents/playbooks/belt-*.md` |
 | Convenção Rails reutilizável | `docs/reference/rails.md` (só se for convenção, não um caso) |
 | Convenção de teste | `docs/reference/testing.md` |
-| “Não inventar” / git | `AGENTS.md` ou rule já existente |
-| daisyUI / chrome | skill `daisyui` ou `style.md` se for identidade |
+| “Não inventar” / git | `AGENTS.md` ou `rules/` já existente |
+| daisyUI / chrome | `.agents/references/daisyui/` ou `docs/reference/style.md` se for identidade |
+| Como documentar | `docs/guides/documentation.md` |
 
 Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI já barram. Não criar inbox no git.
 
@@ -42,7 +43,7 @@ Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI j�
 ## O que promover
 
 - Restrição ou ponto de atenção reutilizável (“toolbar da listagem aponta à index, nunca a `request.path`”)
-- Destino = o doc/skill onde essa decisão já vive
+- Destino = o doc/playbook/rule onde essa decisão já vive
 
 ## O que não promover
 

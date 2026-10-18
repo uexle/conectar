@@ -1,6 +1,17 @@
 # Produto — comportamento e contratos
 
-Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigidos. Arquitetura: [../architecture/overview.md](../architecture/overview.md), [hosts-and-modules.md](../architecture/hosts-and-modules.md). Roadmap: [roadmap.md](./roadmap.md).
+Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigidos. Arquitetura: [../architecture/overview.md](../architecture/overview.md), [hosts-and-modules.md](../architecture/hosts-and-modules.md). Roadmap: [roadmap.md](./roadmap.md). Como documentar: [../guides/documentation.md](../guides/documentation.md).
+
+## Mapa de leitura
+
+| Tarefa | Secções |
+| --- | --- |
+| Portal / landing / dashboard | § Comportamento → Portal; § URLs |
+| Tenant UI / RBAC / settings | § Comportamento → Tenant; § Isolamento |
+| Admin / staff | § Comportamento → Admin |
+| API JSON / tokens / envelope | § API (e contratos de status) |
+| Schema / publicação / jobs | § Schema e jobs |
+| O que testar (negativos, banca) | § Testes (+ [testing.md](../reference/testing.md) para *como*) |
 
 ## Comportamento
 

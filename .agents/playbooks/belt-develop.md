@@ -1,18 +1,7 @@
----
-name: belt-develop
-description: >-
-  Implements one conectar belt GitHub issue against its acceptance
-  criteria; opens a PR to develop; hands off to review on the issue. Use
-  for status ready/developing/revising or /belt-develop. Does not store
-  the spec in git.
-icon: code
-color: green
-disable-model-invocation: true
----
 
 # Develop
 
-Critérios: [`.agents/criteria/develop.md`](../../../.agents/criteria/develop.md). Rails/testing/infra/style/daisyUI/`behavior.md` como nas outras PRs. Não faz merge. Não substitui `/belt-review`.
+Critérios: [criteria/develop.md](../criteria/develop.md). Rails/testing/infra/style/daisyUI/`behavior.md` como nas outras PRs. Não faz merge. Não substitui `/belt-review`.
 
 ## Passos
 
