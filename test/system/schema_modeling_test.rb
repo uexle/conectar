@@ -67,9 +67,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
       select "Relation", from: "Type"
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
-      junction = find_field("Auxiliary model name", disabled: false)
-      junction.set("Consulta")
-      assert_equal "Consulta", junction.value
+      assert_field "Auxiliary model name", disabled: false
+      fill_labeled "Auxiliary model name", with: "Consulta"
     end
     submit_open_dialog "Add attribute"
 
