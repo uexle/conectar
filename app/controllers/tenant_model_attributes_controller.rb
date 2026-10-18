@@ -7,6 +7,7 @@ class TenantModelAttributesController < TenantController
   def create
     @attribute = @model.model_attributes.new(attribute_params)
     if @attribute.save
+      toast_created!
       redirect_to tenant_model_path(@project, @model)
     else
       prepare_editor
@@ -17,6 +18,7 @@ class TenantModelAttributesController < TenantController
   def update
     @attribute = @model.model_attributes.find(params[:id])
     if @attribute.update(attribute_params)
+      toast_updated!
       redirect_to tenant_model_path(@project, @model)
     else
       prepare_editor
@@ -27,12 +29,15 @@ class TenantModelAttributesController < TenantController
   def destroy
     @attribute = @model.model_attributes.find(params[:id])
     unless @attribute.destroy
-      redirect_to tenant_model_path(@project, @model), alert: @attribute.errors.full_messages
+      toast_alert!(@attribute.errors.full_messages)
+      redirect_to tenant_model_path(@project, @model)
       return
     end
 
+    toast_deleted!
     redirect_to tenant_model_path(@project, @model)
   end
+
 
   private
   def attribute_params

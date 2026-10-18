@@ -39,9 +39,11 @@ class StaffRolesController < StaffController
 
     if ok
       if formable_modal_submission?
+        toast_updated!(now: true)
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_updated!
         redirect_to staff_role_path(@role)
       end
     elsif formable_modal?
@@ -61,9 +63,11 @@ class StaffRolesController < StaffController
   def destroy
     @role = Platform::Role.find(params[:id])
     if @role.destroy
+      toast_deleted!
       redirect_to staff_roles_path
     else
-      redirect_to staff_role_path(@role), alert: @role.errors.full_messages
+      toast_alert!(@role.errors.full_messages)
+      redirect_to staff_role_path(@role)
     end
   end
 
@@ -71,9 +75,11 @@ class StaffRolesController < StaffController
     @role = Platform::Role.new(created_role_params)
     if @role.save
       if formable_modal_submission?
+        toast_created!(now: true)
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_created!
         redirect_to staff_role_path(@role)
       end
     else
