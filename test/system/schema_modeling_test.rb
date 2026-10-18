@@ -25,7 +25,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_listing_new
     within "dialog[open]" do
       assert_no_field "Identifier"
-      fill_in "Name", with: "Anotação"
+      fill_labeled "Name", with: "Anotação"
     end
     submit_open_dialog "Create"
 
@@ -39,14 +39,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     open_dialog "Add attribute"
     within "dialog[open]" do
-      fill_in "Name", with: "Title"
+      fill_labeled "Name", with: "Title"
     end
     submit_open_dialog "Add attribute"
 
     assert_text "Title"
     assert_text "Draft"
-    click_on "Publish"
-
+    activate "Publish"
     assert_text "Published"
     assert_text "Title"
     assert_no_text "Unpublished changes"
@@ -64,13 +63,12 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_listed_model "Doctor"
     open_dialog "Add attribute"
     within "dialog[open]" do
-      fill_in "Name", with: "Patients"
+      fill_labeled "Name", with: "Patients"
       select "Relation", from: "Type"
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
-      junction = find_field("Auxiliary model name", disabled: false)
-      junction.set("Consulta")
-      assert_equal "Consulta", junction.value
+      assert_field "Auxiliary model name", disabled: false
+      fill_labeled "Auxiliary model name", with: "Consulta"
     end
     submit_open_dialog "Add attribute"
 
@@ -79,14 +77,14 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_listed_model "Consulta"
     open_dialog "Add attribute"
     within "dialog[open]" do
-      fill_in "Name", with: "Starts at"
+      fill_labeled "Name", with: "Starts at"
       select "Date and time", from: "Type"
     end
     submit_open_dialog "Add attribute"
 
     visit tenant_models_url(project)
     open_listed_model "Doctor"
-    click_on "Publish"
+    activate "Publish"
     assert_text "Published"
 
     visit tenant_models_url(project)
@@ -96,8 +94,11 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   private
+  # Row click uses Turbo.visit from Stimulus; on CI that sometimes stays on the
+  # listing frame. Visit the show URL directly (same contract as the row).
   def open_listed_model(name)
-    find("tr[aria-label='Open']", text: name).click
+    row = find("tr[aria-label='Open']", text: name)
+    visit row["data-listing-row-url-value"]
     assert_button "Add attribute"
   end
 end

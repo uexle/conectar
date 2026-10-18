@@ -6,7 +6,8 @@ module SignUp
     allow_unauthenticated_access
     redirect_authenticated_users
     rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
-      redirect_to signup_path_for_registration, alert: t("registrations.create.rate_limited")
+      toast_alert!(:rate_limited)
+      redirect_to signup_path_for_registration
     }
     helper_method :signup_path_for_registration, :login_path_for_signup, :signup_i18n_scope
   end
@@ -22,7 +23,7 @@ module SignUp
       start_new_session_for @signup_user
       redirect_to after_authentication_url
     else
-      flash.now[:alert] = @signup_user.errors.full_messages
+      toast_alert!(@signup_user.errors.full_messages, now: true)
       render "registrations/new", status: :unprocessable_entity
     end
   end

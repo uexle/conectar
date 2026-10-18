@@ -17,19 +17,20 @@ module AccountSettings
     updated = @account_user.save(context: :account)
     if updated
       I18n.locale = @account_user.locale if @account_user.locale.present?
-      flash.now[:notice] = t("accounts.update.updated")
     else
-      flash.now[:alert] = @account_user.errors.full_messages
+      toast_alert!(@account_user.errors.full_messages, now: true)
     end
 
     respond_to do |format|
       format.turbo_stream do
+        toast_account_updated!(now: true) if updated
         prepare_account_show
         render "accounts/update", status: (updated ? :ok : :unprocessable_entity)
       end
       format.html do
         if updated
-          redirect_to account_settings_path, notice: t("accounts.update.updated")
+          toast_account_updated!
+          redirect_to account_settings_path
         else
           prepare_account_show
           render "accounts/show", status: :unprocessable_entity

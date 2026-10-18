@@ -27,9 +27,11 @@ class StaffUsersController < StaffController
     @user = Platform::User.find(params[:id])
     if @user.update(update_user_params)
       if formable_modal_submission?
+        toast_updated!(now: true)
         @listing = users_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_updated!
         redirect_to staff_user_path(@user)
       end
     else
@@ -43,9 +45,11 @@ class StaffUsersController < StaffController
   def destroy
     @user = Platform::User.find(params[:id])
     if @user.remove(actor: current_platform_user)
+      toast_deleted!
       redirect_to staff_users_path
     else
-      redirect_to staff_user_path(@user), alert: @user.errors.full_messages
+      toast_alert!(@user.errors.full_messages)
+      redirect_to staff_user_path(@user)
     end
   end
 
@@ -53,9 +57,11 @@ class StaffUsersController < StaffController
     @user = Platform::User.new(create_user_params)
     if @user.save
       if formable_modal_submission?
+        toast_created!(now: true)
         @listing = users_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_created!
         redirect_to staff_user_path(@user)
       end
     else
