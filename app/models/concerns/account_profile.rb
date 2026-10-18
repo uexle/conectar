@@ -11,9 +11,14 @@ module AccountProfile
     validates :appearance, inclusion: { in: APPEARANCES }
     validates :password_confirmation, presence: true, if: -> { persisted? && password.present? }
     validates :password_challenge, presence: true, if: -> { persisted? && password.present? }, on: :account
+    validate :email_unchanged, if: -> { persisted? && email_changed? }
   end
 
   private
+  def email_unchanged
+    errors.add(:email, :immutable)
+  end
+
   def assign_default_appearance
     self.appearance = DEFAULT_APPEARANCE if appearance.blank?
   end

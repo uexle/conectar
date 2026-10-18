@@ -21,7 +21,8 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", staff_account_path, count: 1
     assert_select "input[name=?][value=?]", "platform_user[first_name]", "Staff"
-    assert_select "input[name=?][value=?]", "platform_user[email]", "staff@example.com"
+    assert_select "input[name=?]", "platform_user[email]", false
+    assert_select "#account-settings .input", text: "staff@example.com"
     assert_select "aside a[href=?][aria-current=page]", staff_account_path, text: /Account/
     assert_select "aside a[href=?]", staff_root_path, text: /Home/
     assert_select "aside a[href=?]", staff_organizations_path, text: /Organizations/
@@ -41,6 +42,19 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action=update][target=chrome-account-name]", text: "Ada Admin"
     assert_equal "Ada", platform_users(:staff).reload.first_name
+  end
+
+  test "ignores a forged email next to the name" do
+    sign_in_as platform_users(:staff)
+
+    patch staff_account_url, params: {
+      platform_user: { first_name: "Ops", email: "other@example.com" }
+    }
+
+    assert_response :redirect
+    staff = platform_users(:staff).reload
+    assert_equal "Ops", staff.first_name
+    assert_equal "staff@example.com", staff.email
   end
 
   test "updates appearance in place over turbo stream" do
