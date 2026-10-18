@@ -9,7 +9,7 @@ A spec está `ready` só se um agente que nunca viu o chat conseguir implementar
 - Links para o mínimo de `docs/` — overview/hosts/behavior/rails/testing/style/infra conforme o domínio. Não “ler tudo”
 - Aceite em factos observáveis (request, ecrã, teste), não “melhorar X”
 - Fora de escopo explícito (o que fica para outra issue)
-- Uma fatia de PR: um assunto. Se forem dois assuntos, duas issues (a segunda `blocked` na primeira se houver dependência)
+- Uma fatia de PR: um assunto. Se forem dois assuntos, duas issues; a segunda nasce `blocked` com `blocked_by` na primeira (`create --blocked-by N`), e sai sozinha quando a primeira fechar
 - Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; sem gémeos HTML/turbo; system só jornada. Se tocar HTML: o develop anexa prints da jornada **na PR** (sem isso não há handoff a review)
 - Se tocar `/api`: contrato (status, envelope, omit vs `[]`) e nota Postman
 - Se tocar HTML: host, papel, jornada, viewports desktop e estreito, e o ecrã irmão (mesma casca: card, `gap`, RelationList vs picker)
