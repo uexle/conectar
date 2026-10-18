@@ -158,6 +158,14 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+          password_status: Situação da senha
+          email_status: Situação do e-mail
+        password_status:
+          set: Definida
+          unset: Não definida
+        email_status:
+          verified: Verificado
+          unverified: Não verificado
       organizations/user:
         columns:
           id: ID
@@ -166,6 +174,14 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+          password_status: Situação da senha
+          email_status: Situação do e-mail
+        password_status:
+          set: Definida
+          unset: Não definida
+        email_status:
+          verified: Verificado
+          unverified: Não verificado
       organizations/model:
         columns:
           id: ID
@@ -378,7 +394,7 @@ pt-BR:
       last_name: Sobrenome
       last_name_placeholder: Digite seu sobrenome
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
+      email_hint: Seu e-mail não pode ser alterado.
       password: Senha
       new_password: Nova senha
       password_placeholder: Digite a nova senha
@@ -667,6 +683,8 @@ pt-BR:
         taken: já está em uso
         content_type: não é um tipo de arquivo aceito
         file_too_large: ultrapassa 5 MB
+        first_password_unavailable: ainda não pode ser definida aqui, pois esta conta não tem senha
+        immutable: não pode ser alterado
       models:
         platform/user:
           attributes:

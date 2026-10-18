@@ -81,6 +81,49 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "creates a user without a password and shows the credential states on the record" do
+    sign_in_tenant
+
+    post tenant_users_url(host: tenant_host),
+      params: {
+        organizations_user: {
+          first_name: "Ada", last_name: "Lovelace", email: "nopass-tenant@example.com",
+          password: "", password_confirmation: ""
+        },
+        formable_surface: "modal"
+      },
+      as: :turbo_stream
+    assert_response :success
+
+    user = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: "nopass-tenant@example.com") }
+    assert_nil user.password_digest
+    get tenant_user_url(id: user.id, host: tenant_host)
+    assert_select "span", text: "Password status"
+    assert_select "div", text: "Not set"
+    assert_select "div", text: "Not verified"
+
+    owner = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email) }
+    get tenant_user_url(id: owner.id, host: tenant_host)
+    assert_select "div", text: "Set"
+  end
+
+  test "defining a password for a user without one revokes that user's sessions" do
+    sign_in_tenant
+    user, session = Tenancy::Record.with_tenant("acme") do
+      created = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass-edit@example.com")
+      [ created, created.sessions.create! ]
+    end
+
+    patch tenant_user_url(id: user.id, host: tenant_host),
+      params: { organizations_user: { password: "new-password", password_confirmation: "new-password" } }
+
+    assert_redirected_to tenant_user_url(id: user.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert user.reload.authenticate("new-password")
+      assert_not Organizations::Session.exists?(session.id)
+    end
+  end
+
   test "modal update listing toolbar stays on the collection" do
     sign_in_tenant
     user = Tenancy::Record.with_tenant("acme") do
@@ -217,6 +260,30 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h2", text: "Groups", count: 0
+  end
+
+  test "edit shows the email read-only and ignores a forged email on update" do
+    sign_in_tenant
+    user = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.find_by!(email: platform_users(:one).email)
+    end
+
+    get edit_tenant_user_url(id: user.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "input[name=?]", "organizations_user[first_name]"
+    assert_select "input[name=?]", "organizations_user[email]", false
+    assert_select ".input", text: "one@example.com"
+
+    patch tenant_user_url(id: user.id, host: tenant_host),
+      params: { organizations_user: { first_name: "Ada", email: "ada-forged@example.com" } }
+
+    assert_redirected_to tenant_user_url(id: user.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      user.reload
+      assert_equal "Ada", user.first_name
+      assert_equal "one@example.com", user.email
+    end
   end
 
   test "refuses to destroy the last owner or the current user" do

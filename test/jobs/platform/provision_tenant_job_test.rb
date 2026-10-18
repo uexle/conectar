@@ -32,6 +32,21 @@ class Platform::ProvisionTenantJobTest < ActiveJob::TestCase
     end
   end
 
+  test "clones a verified email and a missing password to the owner" do
+    verified_at = Time.zone.parse("2026-10-18 09:00:00")
+    platform_user = Platform::User.create!(first_name: "Nop", last_name: "Ass", email: "nopass@example.com", email_verified_at: verified_at)
+    organization = register(platform_user, "alphaorg")
+
+    Platform::ProvisionTenantJob.perform_now(organization)
+
+    assert organization.reload.success?
+    Tenancy::Record.with_tenant("alphaorg") do
+      owner = Organizations::User.find_by!(email: "nopass@example.com")
+      assert_nil owner.password_digest
+      assert_equal verified_at, owner.email_verified_at
+    end
+  end
+
   test "cancels when the request was marked canceling" do
     organization = register(platform_users(:one), "acme")
     organization.cancel

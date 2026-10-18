@@ -44,7 +44,8 @@ class Platform::ProvisionTenantJob < ApplicationJob
       email: platform_user.email,
       first_name: platform_user.first_name,
       last_name: platform_user.last_name,
-      password_digest: platform_user.password_digest
+      password_digest: platform_user.password_digest,
+      email_verified_at: platform_user.email_verified_at
     }
   end
 

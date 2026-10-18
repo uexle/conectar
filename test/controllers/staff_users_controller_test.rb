@@ -33,6 +33,59 @@ class StaffUsersControllerTest < ActionDispatch::IntegrationTest
     assert user.authenticate("password")
   end
 
+  test "creates a user without a password and shows the credential states on the record" do
+    assert_difference -> { Platform::User.count }, +1 do
+      post staff_users_url(host: "admin.conectar.localhost"), params: {
+        platform_user: {
+          first_name: "Ada", last_name: "Lovelace", email: "nopass-staff@example.com",
+          password: "", password_confirmation: ""
+        },
+        formable_surface: "modal"
+      }, as: :turbo_stream
+    end
+
+    user = Platform::User.find_by!(email: "nopass-staff@example.com")
+    assert_nil user.password_digest
+    get staff_user_url(user, host: "admin.conectar.localhost")
+    assert_select "div", text: "Not set"
+    assert_select "div", text: "Not verified"
+
+    get staff_user_url(platform_users(:one), host: "admin.conectar.localhost")
+    assert_select "div", text: "Set"
+  end
+
+  test "defining a password for a user without one revokes that user's sessions" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass-edit@example.com")
+    session = user.sessions.create!
+
+    patch staff_user_url(user, host: "admin.conectar.localhost"), params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password" }
+    }
+
+    assert_redirected_to staff_user_url(user, host: "admin.conectar.localhost")
+    assert user.reload.authenticate("new-password")
+    assert_not Platform::Session.exists?(session.id)
+  end
+
+  test "edit shows the email read-only and ignores a forged email on update" do
+    user = platform_users(:one)
+
+    get edit_staff_user_url(user, host: "admin.conectar.localhost")
+
+    assert_response :success
+    assert_select "input[name=?]", "platform_user[first_name]"
+    assert_select "input[name=?]", "platform_user[email]", false
+    assert_select ".input", text: user.email
+
+    patch staff_user_url(user, host: "admin.conectar.localhost"), params: {
+      platform_user: { first_name: "Ada", email: "ada-forged@example.com" }
+    }
+
+    assert_redirected_to staff_user_url(user, host: "admin.conectar.localhost")
+    assert_equal "Ada", user.reload.first_name
+    assert_equal "one@example.com", user.email
+  end
+
   test "updates the name and keeps the password" do
     user = platform_users(:one)
 

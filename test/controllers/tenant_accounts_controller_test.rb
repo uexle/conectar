@@ -33,7 +33,8 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", tenant_account_path, count: 1
     assert_select "input[name=?][value=?]", "organizations_user[first_name]", "One"
-    assert_select "input[name=?][value=?]", "organizations_user[email]", "one@example.com"
+    assert_select "input[name=?]", "organizations_user[email]", false
+    assert_select "#account-settings .input", text: "one@example.com"
     assert_select "select[name=?]", "organizations_user[locale]"
     assert_select "select[name=?]", "organizations_user[appearance]"
     assert_select "h2", text: "Groups"
@@ -49,6 +50,22 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=dashboard]", false
   end
 
+  test "refuses to set the first password for a tenant account without one" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.find_by!(email: platform_users(:one).email).update_column(:password_digest, nil)
+    end
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "" }
+    }
+
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") do
+      assert_nil Organizations::User.find_by!(email: platform_users(:one).email).password_digest
+    end
+  end
+
   test "updates the name in place over turbo stream" do
     sign_in_tenant
 
@@ -60,6 +77,21 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=update][target=chrome-account-name]", text: "Ada Lovelace"
     Tenancy::Record.with_tenant("acme") do
       assert_equal "Ada", Organizations::User.find_by!(email: platform_users(:one).email).first_name
+    end
+  end
+
+  test "ignores a forged email next to the name" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { first_name: "Ada", email: "ada@example.com" }
+    }
+
+    assert_response :redirect
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.find_by!(email: platform_users(:one).email)
+      assert_equal "Ada", user.first_name
+      assert_equal "one@example.com", user.email
     end
   end
 

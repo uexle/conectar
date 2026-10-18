@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -113,11 +113,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
     t.string "first_name", null: false
     t.string "last_name", null: false
     t.string "email", null: false
-    t.string "password_digest", null: false
+    t.string "password_digest"
     t.string "locale"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "appearance", default: "system", null: false
+    t.datetime "email_verified_at"
     t.index ["email"], name: "index_platform_users_on_email", unique: true
   end
 

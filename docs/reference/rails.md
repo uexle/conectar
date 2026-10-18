@@ -261,7 +261,7 @@ end
 
 ### ActiveRecord moderno
 
-- `has_secure_password`.
+- `has_secure_password validations: false` no concern `Authenticatable` (digest nulo é válido; ver behavior.md § Credencial). Todo `authenticate*` novo iguala o custo de bcrypt quando o digest é nulo.
 - `normalizes :email, with: -> { _1.strip.downcase }`.
 - `generates_token_for :password_reset, expires_in: 15.minutes` no reset **daquela** superfície.
 - Sem `encrypts` para 2FA (fora do v1).

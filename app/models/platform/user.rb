@@ -5,8 +5,8 @@ class Platform::User < ApplicationRecord
   include Formable::Presentable
   include Formable::Queryable
 
-  shown_by :id, :first_name, :last_name, :email
-  edited_by :first_name, :last_name, :email, :password, :password_confirmation
+  shown_by :id, :first_name, :last_name, :email, :password_status, :email_status
+  edited_by :first_name, :last_name, :password, :password_confirmation
   created_with :first_name, :last_name, :email, :password, :password_confirmation
 
   listed_by columns: %w[id first_name last_name email],
@@ -27,7 +27,7 @@ class Platform::User < ApplicationRecord
   after_create :assign_default_group, unless: :skip_default_group
 
   validates :first_name, :last_name, :email, presence: true
-  validates :email, uniqueness: true
+  validates :email, uniqueness: true, if: :new_record?
 
   def admin?
     groups.merge(Platform::Group.restricted).exists?

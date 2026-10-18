@@ -33,7 +33,7 @@ module FormableHelper
     name = attribute.to_s
     if name == "password" || name == "password_confirmation"
       return form.password_field attribute,
-        required: form.object.new_record?,
+        required: false,
         autocomplete: "new-password",
         maxlength: 72,
         class: "input w-full bg-base-100",

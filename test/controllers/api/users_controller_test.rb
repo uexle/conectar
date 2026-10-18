@@ -50,6 +50,25 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
           headers: headers, as: :json
     assert_response :success
     assert_equal "Augusta", json_data["first_name"]
+
+    patch "/api/users/#{id}",
+          params: { data: { first_name: "Augusta", email: "ada@example.com" } },
+          headers: headers, as: :json
+    assert_response :success
+    assert_equal "ada@example.com", json_data["email"]
+
+    patch "/api/users/#{id}",
+          params: { data: { email: "other@example.com" } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+    assert_includes json_error.dig("fields", "email"), "cannot be changed"
+
+    patch "/api/users/#{id}",
+          params: { data: { email: platform_users(:one).email } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal [ "cannot be changed" ], json_error.dig("fields", "email")
     Tenancy::Record.with_tenant("acme") do
       assert Organizations::User.find(id).authenticate("password")
     end
@@ -61,6 +80,25 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
          } },
          headers: headers, as: :json
     assert_response :conflict
+  end
+
+  test "creates a user without a password and reports the credential booleans" do
+    headers = owner_headers
+
+    post "/api/users",
+         params: { data: { first_name: "Nop", last_name: "Ass", email: "nopass@example.com" } },
+         headers: headers, as: :json
+    assert_response :created
+    assert_equal false, json_data["password_set"]
+    assert_equal false, json_data["email_verified"]
+
+    get "/api/users/#{json_data["id"]}", headers: headers, as: :json
+    assert_equal false, json_data["password_set"]
+
+    get "/api/users", headers: headers, as: :json
+    owner_row = json_data.find { |row| row["email"] == platform_users(:one).email }
+    assert_equal true, owner_row["password_set"]
+    assert_equal false, owner_row["email_verified"]
   end
 
   test "forbids members without users and refuses last owner self-delete and plan limit" do
