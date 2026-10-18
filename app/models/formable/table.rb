@@ -44,6 +44,17 @@ class Formable::Table
   def new? = page_new? || create?
   def show? = show_path.present?
   def row_actions? = edit_path.present? || destroy_path.present?
+
+  def row_action_urls(record)
+    (@row_action_urls ||= {})[record] ||= {
+      edit: edit_path&.call(record).presence,
+      destroy: destroy_path&.call(record).presence
+    }
+  end
+
+  def row_actions_visible?
+    records.any? { |record| row_action_urls(record).values.any? }
+  end
   def toolbar? = search? || filter? || sort? || new?
   def form_frame_id = "#{id}-form"
   def model_class = catalog.model
@@ -103,7 +114,7 @@ class Formable::Table
   end
 
   def label(attribute, value)
-    I18n.t(value_i18n_key(attribute, value))
+    I18n.t(value_i18n_key(attribute, value), default: catalog_filter_fallback(attribute, value))
   end
 
   def cell(record, column)
@@ -140,6 +151,14 @@ class Formable::Table
       I18n.exists?(value_i18n_key(column, value))
     else
       false
+    end
+  end
+
+  def catalog_filter_fallback(attribute, value)
+    if catalog.rule_for(attribute)&.dig(:kind) == "boolean"
+      value.to_s == "true" ? I18n.t("listings.yes") : I18n.t("listings.no")
+    else
+      value.to_s
     end
   end
 end

@@ -66,6 +66,67 @@ module TenantRecordsHelper
     rails_blob_path(attachment, expires_in: Organizations::Model::Entry::FILE_URL_TTL)
   end
 
+  def record_display(record, column, rule: record.class.try(:catalog_rule_for, column))
+    unless rule
+      value = record.public_send(column)
+      return "—" if value.nil?
+
+      return value
+    end
+
+    value = rule[:kind] == "relation" ? record_related(record, rule) : record.public_send(column)
+    return "—" if record_display_empty?(rule, value)
+
+    case rule[:kind]
+    when "boolean"
+      value ? t("listings.yes") : t("listings.no")
+    when "integer"
+      number_with_delimiter(value)
+    when "decimal"
+      number_with_precision(
+        value,
+        precision: 10,
+        strip_insignificant_zeros: true,
+        delimiter: I18n.t("number.format.delimiter"),
+        separator: I18n.t("number.format.separator")
+      )
+    when "date"
+      l(value.to_date)
+    when "datetime"
+      l(value)
+    when "enumeration"
+      key = "listings.catalogs.#{record.class.model_name.i18n_key}.#{column}.#{value}"
+      I18n.exists?(key) ? I18n.t(key) : value
+    when "relation"
+      return value.name if value.respond_to?(:name) && rule[:related_model_id].blank?
+
+      record_label(value)
+    when "file"
+      value.filename.to_s
+    else
+      value
+    end
+  end
+
+  def listings_file_cell(record, column)
+    attachment = record.public_send(column)
+    return "—" unless attachment.respond_to?(:attached?) && attachment.attached?
+
+    name = attachment.filename.to_s
+    return name unless attachment.image?
+
+    tag.span(class: "inline-flex items-center gap-2") do
+      safe_join([
+        image_tag(
+          record_file_url(attachment),
+          alt: "",
+          class: "size-8 shrink-0 rounded-field object-cover"
+        ),
+        name
+      ])
+    end
+  end
+
   def record_relation_display(record, rule)
     related = record_related(record, rule)
     return "—" unless related
@@ -96,6 +157,17 @@ module TenantRecordsHelper
   end
 
   private
+  def record_display_empty?(rule, value)
+    case rule[:kind]
+    when "boolean", "integer", "decimal", "date", "datetime", "relation"
+      value.nil?
+    when "file"
+      !value.respond_to?(:attached?) || !value.attached?
+    else
+      value.nil? || value.to_s.strip.empty?
+    end
+  end
+
   def record_related(record, rule)
     if record.class.reflect_on_association(rule[:identifier])
       return record.public_send(rule[:identifier])

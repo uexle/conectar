@@ -1,6 +1,6 @@
 # Processo da esteira
 
-A fila **não** está no repositório. Issue GitHub com label `belt` = demanda. Skills e critérios neste diretório ensinam o agente; não guardam o trabalho.
+A fila **não** está no repositório. Issue GitHub com label `belt` = demanda. Playbooks e critérios neste diretório ensinam o agente; não guardam o trabalho.
 
 ## 1. Pedido
 
@@ -22,7 +22,7 @@ Merge de produto: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orques
 | Quem está na etapa (claim) | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`) |
 | Log das etapas | comentários da issue (`belt.rb log`) |
 | Código | git / PR para `develop` (não leva spec) |
-| Como trabalhar | `.agents/` e `.cursor/skills/belt*` |
+| Como trabalhar | `.agents/` (PROCESS, criteria, [playbooks/](./playbooks/)) · [rules/agents.md](../rules/agents.md) |
 
 `ruby .agents/scripts/belt.rb next --agent {id}` lê **só** o GitHub. A branch de produto é irrelevante para a fila.
 
@@ -47,12 +47,12 @@ inbox ──► specifying ──► ready ──► developing ──► review
            blocked
 ```
 
-| Status | Skill |
+| Status | Playbook |
 | --- | --- |
-| `inbox` / `specifying` | `belt-specify` |
-| `ready` / `developing` / `revising` | `belt-develop` |
-| `review` | `belt-review` |
-| `human` (PR mergeada / autorizada) | `belt-human` |
+| `inbox` / `specifying` | [playbooks/belt-specify.md](./playbooks/belt-specify.md) |
+| `ready` / `developing` / `revising` | [playbooks/belt-develop.md](./playbooks/belt-develop.md) |
+| `review` | [playbooks/belt-review.md](./playbooks/belt-review.md) |
+| `human` (PR mergeada / autorizada) | [playbooks/belt-human.md](./playbooks/belt-human.md) |
 | `blocked` | — (você) |
 | `done` | — (fecha a issue; learn é outro gatilho) |
 
@@ -60,7 +60,7 @@ inbox ──► specifying ──► ready ──► developing ──► review
 
 1. PR mergeada por finalizar (`done`) ou `human` com PR autorizada (`merge` / conflitos)
 2. `review` sem claim, e `developed_by` ≠ este `--agent` (salvo `solo`)
-3. `human` com bounce (Request changes / `revise` / comentário `revise`) — skill `belt-develop`
+3. `human` com bounce (Request changes / `revise` / comentário `revise`) — playbook `belt-develop`
 4. `revising` sem claim
 5. `developing` stale (> 4 h)
 6. `ready`
@@ -70,7 +70,7 @@ inbox ──► specifying ──► ready ──► developing ──► review
 
 ## 6. Paralelismo
 
-- Um tick `/belt` = uma etapa. A skill rearma o wake; **não** encadear specify→develop no mesmo tick.
+- Um tick `/belt` = uma etapa. O playbook rearma o wake; **não** encadear specify→develop no mesmo tick.
 - Dois Cloud Agents: o A pode specify `#12` enquanto o B develop `#13`; ou o A termina specify `#12`, liberta, o B puxa develop `#12`.
 - Código em paralelo: `git worktree add .agents/worktrees/{n} -b tipo/{n}-… origin/develop` se o working tree estiver sujo ou já houver outro develop.
 - Subagentes Task só *dentro* da etapa. Não substituem `/belt-review`.
@@ -104,7 +104,7 @@ Nada disto é commit. Não criar ficheiros em `.agents/board/`. Não abrir PR s�
 
 ## 10. Loop
 
-Padrão da skill `/belt`: depois de cada tick, arma o próximo wake (timer Cloud ou shell local). A pessoa não configura intervalo.
+Padrão do playbook `/belt`: depois de cada tick, arma o próximo wake (timer Cloud ou shell local). A pessoa não configura intervalo.
 
 | Este tick | Espera |
 | --- | --- |
@@ -119,7 +119,7 @@ Id de sessão: no primeiro `/belt` desta conversa, gera um id curto (`belt-` + 8
 ## 11. O que a esteira não faz
 
 - Guardar spec, status ou log no git
-- Merge para `develop` sem Approve, `merge:ok`, ou a PR já mergeada por ti (deploy continua a skill `deploy`; nunca `main`)
+- Merge para `develop` sem Approve, `merge:ok`, ou a PR já mergeada por ti (deploy continua o playbook `deploy`; nunca `main`)
 - Tratar um comentário qualquer em `human` (ou o chat da implementação) como bounce — só Request changes, label `revise`, ou primeira linha `revise`
 - Inventar stack / host / Node / SPA
 - Tratar `.planning/` como fila

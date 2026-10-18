@@ -18,9 +18,10 @@ class OrganizationsController < PortalController
       slug: organization_params[:slug]
     )
     if @organization.errors.empty? && @organization.requested?
+      toast_organization_requested!
       redirect_to organization_path
     else
-      flash.now[:alert] = @organization.errors.full_messages
+      toast_alert!(@organization.errors.full_messages, now: true)
       render :show, status: :unprocessable_entity
     end
   end
@@ -28,8 +29,10 @@ class OrganizationsController < PortalController
   def cancel
     organization = current_platform_user.organization
     organization&.cancel
+    toast_organization_canceled!
     redirect_to organization_path
   end
+
 
   private
   def organization_params

@@ -1,4 +1,4 @@
-<% notices = Array(flash[:notice]).flatten.compact_blank %>
-<% alerts = Array(flash[:alert]).flatten.compact_blank %>
-<%= render partial: "layouts/toast", collection: notices, as: :message, locals: { kind: :notice } %>
-<%= render partial: "layouts/toast", collection: alerts, as: :message, locals: { kind: :alert } %>
+<% FlashToast::TOAST_KINDS.each do |kind| %>
+  <% messages = Array(flash[kind]).flatten.compact_blank %>
+  <%= render partial: "layouts/toast", collection: messages, as: :message, locals: { kind: kind } %>
+<% end %>

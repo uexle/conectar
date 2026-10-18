@@ -101,7 +101,7 @@ class Api::ProjectsController < Api::BaseController
       "kind" => attribute.kind,
       "required" => attribute.required?,
       "unique" => attribute.unique?,
-      "enum_values" => attribute.enum_values,
+      "enum_values" => attribute.enum_value_names.presence,
       "cardinality" => attribute.cardinality,
       "related_identifier" => attribute.related_model&.identifier,
       "junction_identifier" => attribute.junction_model&.identifier

@@ -73,10 +73,14 @@ module Organizations::AttachmentDownloadAuthentication
     token = cookies.signed[:session_token]
     return :absent if token.blank?
 
-    session = Organizations::Session.find_signed(token)
-    return :unauthorized unless session
+    session = Organizations::Session.live_from_signed_id(token)
+    unless session
+      cookies.delete(:session_token)
+      return :unauthorized
+    end
 
     Current.session = session
+    session.record_activity!
     session.organizations_user
   end
 

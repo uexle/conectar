@@ -8,10 +8,23 @@
           <%= form.label attribute, formable_label(formable.record, attribute), class: "label font-normal" %>
           <%= formable_input(form, attribute) %>
         <% else %>
+          <% rule = formable.record.class.try(:catalog_rule_for, attribute) %>
           <span class="label font-normal"><%= formable_label(formable.record, attribute) %></span>
-          <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
-            <%= formable_value(formable.record, attribute).presence || "—" %>
-          </div>
+          <% if rule && rule[:kind] == "enumeration" %>
+            <% raw = formable.record.public_send(attribute) %>
+            <% text = formable_value(formable.record, attribute) %>
+            <div class="input flex w-full cursor-default items-center border-base-content/10 bg-base-300 pointer-events-none">
+              <% if text.blank? %>
+                <span class="text-base-content/55">—</span>
+              <% else %>
+                <%= enum_badge(text, rule.dig(:enum_colors, raw.to_s)) %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
+              <%= formable_value(formable.record, attribute).presence || "—" %>
+            </div>
+          <% end %>
         <% end %>
       </div>
     <% end %>

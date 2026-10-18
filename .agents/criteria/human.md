@@ -1,6 +1,6 @@
 # Critérios — revisão humana
 
-`human_merge: required` em todas as issues. A review **classifica** `would_auto` no meta; **não** faz merge. O merge para `develop` (e o `done`) é a skill `belt-human`, depois da tua autorização.
+`human_merge: required` em todas as issues. A review **classifica** `would_auto` no meta; **não** faz merge. O merge para `develop` (e o `done`) é o playbook `belt-human`, depois da tua autorização.
 
 ## A tua autorização (uma chega)
 
@@ -35,7 +35,7 @@ Nunca `main` nem `deploy`. `would_auto` não autoriza merge.
 - CI, Kamal, branches `deploy`/`main`, secrets, hooks de git
 - Destruição de dados, migration irreversível, mudança de PK/identifier
 - Novo host, nova identidade, nova persistência
-- A própria esteira (skills, PROCESS, always-apply rules)
+- A própria esteira (playbooks, PROCESS, rules)
 
 ## `would_auto: no` também se (base para avaliar depois)
 

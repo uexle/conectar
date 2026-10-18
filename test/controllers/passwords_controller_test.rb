@@ -49,14 +49,19 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "update" do
+    @platform_user.sessions.create!
+    @platform_user.sessions.create!
+
     assert_changes -> { @platform_user.reload.password_digest } do
       put update_password_url(@platform_user.password_reset_token), params: { password: "new", password_confirmation: "new" }
       assert_redirected_to login_url
     end
 
+    assert_equal 0, @platform_user.sessions.count
     follow_redirect!
     assert_select ".toast.toast-top.toast-center [data-flash=notice]", /Password has been reset/
   end
+
 
   test "redirects an authenticated user away from the reset flow" do
     sign_in_as(@platform_user)

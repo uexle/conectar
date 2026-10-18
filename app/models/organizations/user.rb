@@ -12,6 +12,7 @@ class Organizations::User < Tenancy::Record
   created_with :first_name, :last_name, :email, :password, :password_confirmation
 
   listed_by columns: %w[id first_name last_name email],
+            types: { id: :integer, first_name: :text, last_name: :text, email: :text },
             search: %w[first_name last_name email],
             sorts: %w[id email],
             default_sort: "id"
@@ -49,14 +50,6 @@ class Organizations::User < Tenancy::Record
 
   def name
     "#{first_name} #{last_name}"
-  end
-
-  def chrome_role
-    identifiers = groups.pluck(:identifier)
-    return "owner" if identifiers.include?("owners")
-    return "member" if identifiers.include?(Organizations::Group::DEFAULT_IDENTIFIER)
-
-    "user"
   end
 
   def permitted_project_identifiers(**context)

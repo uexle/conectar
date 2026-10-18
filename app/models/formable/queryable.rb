@@ -6,18 +6,24 @@ module Formable::Queryable
   end
 
   class_methods do
-    def listed_by(columns:, search: [], filters: {}, sorts: [], default_sort: nil, default_dir: "asc", includes: [])
+    def listed_by(columns:, types: {}, search: [], equals: [], filters: {}, sorts: [], default_sort: nil, default_dir: "asc", includes: [])
       sort_names = Array(sorts).map(&:to_s)
       self.listing_catalog = Formable::Catalog.new(
         model: self,
         columns: Array(columns).map(&:to_s),
+        types:,
         search: Array(search).map(&:to_s),
+        equals: Array(equals).map(&:to_s),
         filters: filters.stringify_keys.transform_values { |values| Array(values).map(&:to_s) },
         sorts: sort_names,
         default_sort: (default_sort || sort_names.first).to_s,
         default_dir: default_dir.to_s == "desc" ? "desc" : "asc",
         includes: Array(includes)
       )
+    end
+
+    def catalog_rule_for(name)
+      listing_catalog&.rule_for(name)
     end
 
     def listing(q: nil, filter: nil, sort: nil, dir: nil)

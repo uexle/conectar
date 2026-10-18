@@ -111,6 +111,28 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert @platform_user.reload.authenticate("new-password")
   end
 
+  test "password change keeps the current session and revokes siblings" do
+    sign_in_as @platform_user
+    current = Current.session
+    sibling = @platform_user.sessions.create!
+
+    patch account_url, params: {
+      platform_user: {
+        password: "new-password",
+        password_confirmation: "new-password",
+        password_challenge: "password"
+      }
+    }
+
+    assert_redirected_to account_url
+    assert Platform::Session.exists?(current.id)
+    refute Platform::Session.exists?(sibling.id)
+
+    get dashboard_url
+    assert_response :success
+  end
+
+
   test "keeps the password when another section is updated" do
     sign_in_as @platform_user
     digest = @platform_user.password_digest

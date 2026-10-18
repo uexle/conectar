@@ -1,10 +1,14 @@
 class Formable::Catalog
-  attr_reader :model, :columns, :search, :filters, :sorts, :default_sort, :default_dir, :includes
+  ENUM_COLORS = %w[ ghost info success warning error neutral primary ].freeze
 
-  def initialize(model:, columns:, search:, filters:, sorts:, default_sort:, default_dir:, includes:)
+  attr_reader :model, :columns, :types, :search, :equals, :filters, :sorts, :default_sort, :default_dir, :includes
+
+  def initialize(model:, columns:, search:, filters:, sorts:, default_sort:, default_dir:, includes:, equals: [], types: {})
     @model = model
     @columns = columns
+    @types = normalize_types(types)
     @search = search
+    @equals = equals
     @filters = filters
     @sorts = sorts
     @default_sort = default_sort
@@ -25,13 +29,59 @@ class Formable::Catalog
   def filter_attribute = filters.keys.first
   def filter_values = filters[filter_attribute] || []
 
-  private
-  def apply_search(scope, q)
-    return scope if q.blank? || search.empty?
+  def rule_for(column)
+    types[column.to_s]
+  end
 
-    pattern = "%#{model.sanitize_sql_like(q.strip)}%"
-    clauses = search.map { |column| "#{model.quoted_table_name}.#{model.connection.quote_column_name(column)} LIKE ?" }
-    scope.where(clauses.join(" OR "), *Array.new(clauses.size, pattern))
+  private
+  def normalize_types(types)
+    types.to_h.stringify_keys.to_h { |column, spec| [ column, normalize_type(spec, column) ] }
+  end
+
+  def normalize_type(spec, column)
+    spec = { kind: spec } unless spec.is_a?(Hash)
+    spec = spec.to_h.symbolize_keys
+    kind = spec[:kind].to_s
+    rule = {
+      column: (spec[:column] || column).to_s,
+      identifier: (spec[:identifier] || spec[:column] || column).to_s,
+      kind:,
+      cardinality: spec[:cardinality]&.to_s,
+      related_model_id: spec[:related_model_id],
+      junction_model_id: spec[:junction_model_id]
+    }
+    if kind == "enumeration"
+      colors = (spec[:enum_colors] || spec[:colors] || {}).to_h.stringify_keys.transform_values(&:to_s)
+      rule[:enum_values] = Array(spec[:enum_values] || spec[:values]).map(&:to_s)
+      rule[:enum_colors] = colors.transform_values { |color| ENUM_COLORS.include?(color) ? color : "ghost" }
+    end
+    rule.compact
+  end
+
+  def apply_search(scope, q)
+    q = q.to_s.strip
+    return scope if q.blank?
+
+    table = model.quoted_table_name
+    connection = model.connection
+    clauses = []
+    binds = []
+    if search.present?
+      pattern = "%#{model.sanitize_sql_like(q)}%"
+      search.each do |column|
+        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ?"
+        binds << pattern
+      end
+    end
+    if equals.present? && q.match?(/\A-?\d+\z/)
+      equals.each do |column|
+        clauses << "#{table}.#{connection.quote_column_name(column)} = ?"
+        binds << q.to_i
+      end
+    end
+    return scope if clauses.empty?
+
+    scope.where(clauses.join(" OR "), *binds)
   end
 
   def apply_filter(scope, filter)

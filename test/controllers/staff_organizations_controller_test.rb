@@ -24,6 +24,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: /New/, count: 0
     assert_select "table"
     assert_select "thead th", text: "Name"
+    assert_select "th[aria-label=?]", "Actions", false
     assert_select "tbody tr", false
     assert_select "footer p", text: "0–0"
     assert_select "footer p", text: "0 results found"
@@ -44,11 +45,14 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Acme"
     assert_select "td", text: "acme"
     assert_select "td", text: "Ready"
+    assert_select "span.badge-success", text: "Ready"
     assert_select "td", text: "One User"
     assert_select "td", text: "Beta"
     assert_select "td", text: "Error"
+    assert_select "span.badge-error", text: "Error"
     assert_select "td", text: "Two User"
     assert_select "td", text: "Test", count: 2
+    assert_select "span.badge-info", text: "Test", count: 2
     assert_select "footer p", text: "1–2"
     assert_select "footer p", text: "2 results found"
     assert_select "header.bg-neutral"
@@ -69,6 +73,8 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     organization = Platform::Organization.find_by!(slug: "acme")
     assert_select "tr[aria-label=?][tabindex=0][data-listing-row-url-value=?]", "Open", staff_organization_path(organization)
     assert_select "a[aria-label=?]", "Open", count: 0
+    assert_select "th[aria-label=?]", "Actions", false
+    assert_select "tbody td.sticky", false
 
     assert_select "a[href*='acme.conectar']", false
   end
