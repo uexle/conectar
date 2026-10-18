@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Instruções para agentes de código neste repositório. Humanos: [README.md](./README.md). Docs (mapa e quando atualizar): [docs/README.md](./docs/README.md).
+Instruções para agentes de código neste repositório. Humanos: [README.md](./README.md). Docs: [docs/README.md](./docs/README.md). Como documentar: [docs/guides/documentation.md](./docs/guides/documentation.md).
 
 ## Projeto
 
-SaaS Rails 8 (Hotwire + SQLite por organização), nome interno `projeto-api`, marca **conectar**. Três hosts: portal (`app.com` / `conectar.localhost`), admin (`admin.*`), tenant (`{slug}.*`). Não inventar stack, host, identidade ou feature fora dos docs canônicos.
+SaaS Rails 8 (Hotwire + SQLite por organização), nome interno `projeto-api`, marca **conectar**. Três hosts: portal (`app.com` / `conectar.localhost`), admin (`admin.*`), tenant (`{slug}.*`). Não inventar stack, host, identidade ou feature fora dos docs canónicos.
 
 ## Comandos
 
@@ -23,23 +23,25 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 
 | Precisa de | Leia |
 | --- | --- |
+| Regras de domínio (gatilhos) | [rules/](./rules/) |
 | Visão, stack, glossário | [docs/architecture/overview.md](./docs/architecture/overview.md) |
 | Hosts, módulos, Authorization | [docs/architecture/hosts-and-modules.md](./docs/architecture/hosts-and-modules.md) |
 | Comportamento, URLs, API, testes exigidos | [docs/product/behavior.md](./docs/product/behavior.md) |
-| Checkpoint atual | [docs/product/roadmap.md](./docs/product/roadmap.md) |
+| Checkpoint actual | [docs/product/roadmap.md](./docs/product/roadmap.md) |
 | Convenções Ruby/Rails | [docs/reference/rails.md](./docs/reference/rails.md) |
 | Como escrever testes | [docs/reference/testing.md](./docs/reference/testing.md) |
 | Marca / casca | [docs/reference/style.md](./docs/reference/style.md) |
-| Views HTML (daisyUI) | skill `.cursor/skills/daisyui/` |
+| Classes daisyUI (views) | [.agents/references/daisyui/](./.agents/references/daisyui/) |
 | Git, CI, Kamal, commits, PRs | [docs/guides/infra.md](./docs/guides/infra.md) |
-| Deploy (develop → produção) | skill `.cursor/skills/deploy/` |
+| Deploy (develop → produção) | [.agents/playbooks/deploy.md](./.agents/playbooks/deploy.md) |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |
+| O que / como / quando documentar | [docs/guides/documentation.md](./docs/guides/documentation.md) |
 | Coleção Postman da API | [postman/](./postman/) |
-| Esteira de agentes (fila, estados, skills) | [.agents/README.md](./.agents/README.md) · [docs/guides/agents.md](./docs/guides/agents.md) |
+| Esteira (fila, estados, playbooks) | [.agents/README.md](./.agents/README.md) · [.agents/playbooks/belt.md](./.agents/playbooks/belt.md) |
 
-Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira.
+Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira. Precedência de docs: [docs/README.md](./docs/README.md) § Precedência.
 
-Trabalho de produto na esteira: uma GitHub Issue `belt` (spec e estado **fora** do git), uma etapa por sessão (`/belt` puxa o próximo). Ajuste pontual fora da fila ainda obedece às rules; se for mais do que isso, `/belt-intake`. Validar uma PR sem issue `belt`: critérios de `belt-review` **sem** claim nem `/belt`. PR de uma issue: **`Closes #n`** no corpo. Merge para `develop`: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orquestra e põe `status:done`. No fecho apaga worktree e branch da demanda (nunca `develop` / `deploy` / `main`). Com a esteira parada, o merge no GitHub não chega: falta `finalize`. Devolver da revisão humana: Request changes, label `revise`, ou comentário `revise` no GitHub — o chat da implementação não devolve a issue. Aprendizado em lote: `/belt-learn` (label `learn:pending`), não no loop.
+Trabalho de produto na esteira: uma GitHub Issue `belt` (spec e estado **fora** do git), uma etapa por sessão (playbook `belt` / gatilho `/belt`). Ajuste pontual fora da fila ainda obedece às rules; se for mais do que isso, playbook `belt-intake`. Validar uma PR sem issue `belt`: critérios de `belt-review` **sem** claim nem loop. PR de uma issue: **`Closes #n`** no corpo. Merge para `develop`: tu autorizas (Approve, `merge:ok`, ou merge teu); o bot orquestra e põe `status:done`. No fecho apaga worktree e branch da demanda (nunca `develop` / `deploy` / `main`). Com a esteira parada, o merge no GitHub não chega: falta `finalize`. Devolver da revisão humana: Request changes, label `revise`, ou comentário `revise` no GitHub. Aprendizado em lote: playbook `belt-learn` (label `learn:pending`), não no loop.
 
 Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas = recurso; variáveis no environment local).
 
@@ -53,25 +55,24 @@ Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas 
 
 ## Git, commits e PRs (sempre)
 
-Detalhe canônico: [docs/guides/infra.md](./docs/guides/infra.md) (secções Git / Labels / Corpo / Commits).
+Detalhe canónico: [docs/guides/infra.md](./docs/guides/infra.md) (secções Git / Labels / Corpo / Commits).
 
 - Branch a partir de `develop` (`feat/…`, `fix/…`, `chore/…`).
-- PR de trabalho **sempre** para `develop`. Nunca `git push` para `main` (direto ou `--force`). Não commitar direto em `main` nem `deploy`.
-- Commits: [Conventional Commits](https://www.conventionalcommits.org/), inglês, imperativo, sem ponto final. Tipos: `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`, `style`. Um assunto por commit e por PR.
-- PR: título em inglês (verbo no início: `Add`, `Fix`, `Update`, `Remove`). Corpo em português no template [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md) (Why / What / Check / Notes). Label de tipo + assignee do autor **na criação** (`gh pr create --label … --assignee @me`).
-- Labels de trabalho: `enhancement`, `bug`, `documentation`, `dependencies`, `github_actions`, `ruby`, `accessibility`.
+- PR de trabalho **sempre** para `develop`. Nunca `git push` para `main` (direto ou `--force`). Não commitar directo em `main` nem `deploy`.
+- Commits: [Conventional Commits](https://www.conventionalcommits.org/), inglês, imperativo, sem ponto final. Tipos: `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`, `style`.
+- PR: título em inglês (verbo no início). Corpo em português no template [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md). Label de tipo + assignee do autor **na criação**.
 
 ## Manutenção de docs
 
-Siga a secção “Quando atualizar” em [docs/README.md](./docs/README.md). PR de feature **não** atualiza docs só porque o código mudou — só se mudar intenção, contrato, restrição ou estado do roadmap.
+Seguir [docs/guides/documentation.md](./docs/guides/documentation.md) e a secção “Quando actualizar” em [docs/README.md](./docs/README.md). PR de feature **não** actualiza docs só porque o código mudou — só se mudar intenção, contrato, restrição ou estado do roadmap. Ao acrescentar uma regra/doc: compactar stale na mesma mudança.
 
 ## Segurança
 
-Não ler nem expor secrets do ambiente do usuário. Não logar `password_digest`, JWT nem header `Authorization`.
+Não ler nem expor secrets do ambiente do utilizador. Não logar `password_digest`, JWT nem header `Authorization`.
 
-## Cursor Cloud specific instructions
+## Ambiente cloud (agentes hospedados)
 
-- Ruby 4.0.6, Bundler 2.7.2, Foreman, SQLite, libvips, and Google Chrome are already on the image. `bin/setup --skip-server` then `bin/rails tailwindcss:build` refreshes gems, SQLite, and CSS. Both are safe to run again.
-- Development and `bin/rails test` do not need `config/master.key`. Do not generate or commit one.
-- The environment start script runs `bin/dev` on port 3000 (Puma and the Tailwind watcher). If `http://127.0.0.1:3000/up` is already 200, do not start a second server.
-- `/etc/hosts` maps `conectar.localhost`, `admin.conectar.localhost`, and `acme.conectar.localhost` to `127.0.0.1`. A tenant host returns 404 until that organization exists. System tests use headless Chrome (`google-chrome`).
+- Ruby 4.0.6, Bundler 2.7.2, Foreman, SQLite, libvips e Google Chrome costumam já estar na imagem. `bin/setup --skip-server` e `bin/rails tailwindcss:build` refrescam gems, SQLite e CSS; são seguros a repetir.
+- Desenvolvimento e `bin/rails test` não precisam de `config/master.key`. Não gerar nem commitir uma.
+- O arranque típico corre `bin/dev` na porta 3000. Se `http://127.0.0.1:3000/up` já for 200, não iniciar segundo servidor.
+- `/etc/hosts` mapeia `conectar.localhost`, `admin.conectar.localhost` e `acme.conectar.localhost` para `127.0.0.1`. Host de tenant devolve 404 até a organização existir. System tests usam Chrome headless (`google-chrome`).

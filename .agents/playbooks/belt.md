@@ -1,22 +1,8 @@
----
-name: belt
-description: >-
-  Picks the next conectar agent-belt GitHub issue, runs exactly one stage,
-  then keeps looping on its own until the user says stop. Use when the user
-  says esteira, próxima demanda, /belt, work the board, or starts Cloud
-  Agents on the belt. Do not wait for the user to type /loop. Do not use
-  for deploy, for validating an existing PR that has no belt issue
-  (that is belt-review criteria without claiming), or for product
-  coding already scoped unless they also want the belt.
-icon: git-branch
-color: blue
----
-
 # Esteira
 
-Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo: [`.agents/PROCESS.md`](../../../.agents/PROCESS.md).
+Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo: [`.agents/PROCESS.md`](../PROCESS.md).
 
-**Um tick = uma etapa.** O loop é o comportamento padrão desta skill: não peças `/loop` à pessoa. Dois Cloud Agents com `/belt` partilham a mesma fila.
+**Um tick = uma etapa.** O loop é o comportamento padrão deste playbook: não peças `/loop` à pessoa. Dois Cloud Agents com `/belt` partilham a mesma fila.
 
 ## Passos (cada tick)
 
@@ -27,12 +13,12 @@ Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo:
    (`stage:` do `next`; em bounce humano é `revising` mesmo se `status:` ainda for `human`.)
    Lost race / already claimed: não encadeies outra issue neste tick. Vai a **Armar o loop** (intervalo curto).
 5. `ruby .agents/scripts/belt.rb show {issue}` — contexto. Não continues a etapa anterior pelo chat.
-6. Abre **só** a skill em `skill:` (não `belt-learn` — isso é manual, `/belt-learn`):
-   - `belt-specify` → [../belt-specify/SKILL.md](../belt-specify/SKILL.md)
-   - `belt-develop` → [../belt-develop/SKILL.md](../belt-develop/SKILL.md)
-   - `belt-review` → [../belt-review/SKILL.md](../belt-review/SKILL.md)
-   - `belt-human` → [../belt-human/SKILL.md](../belt-human/SKILL.md)
-   - `next` com `reason: human requested changes` → [../belt-develop/SKILL.md](../belt-develop/SKILL.md) (`--stage revising`)
+6. Abre **só** o playbook em `playbook:` (não `belt-learn` — isso é manual, `/belt-learn`):
+   - `belt-specify` → [belt-specify.md](./belt-specify.md)
+   - `belt-develop` → [belt-develop.md](./belt-develop.md)
+   - `belt-review` → [belt-review.md](./belt-review.md)
+   - `belt-human` → [belt-human.md](./belt-human.md)
+   - `next` com `reason: human requested changes` → [belt-develop.md](./belt-develop.md) (`--stage revising`)
 7. Handoff: `log`, `release --agent {id}`, `set-status`. Não encadeies a etapa seguinte no mesmo tick.
 8. **Armar o loop** (sempre, excepto **Parar**).
 

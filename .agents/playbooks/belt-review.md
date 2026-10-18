@@ -1,18 +1,6 @@
----
-name: belt-review
-description: >-
-  Independent review and test of a conectar belt GitHub issue another
-  agent developed. Reads the issue and the PR, not git board files; never
-  merges. Use when status is review or /belt-review. Also for a PR with
-  no belt issue: same criteria, no claim.
-icon: beaker
-color: orange
-disable-model-invocation: true
----
-
 # Review
 
-Critérios: [`.agents/criteria/review.md`](../../../.agents/criteria/review.md) e [human.md](../../../.agents/criteria/human.md). Recusa se `developed_by` for o teu `--agent`, excepto `solo: true`.
+Critérios: [criteria/review.md](../criteria/review.md) e [human.md](../criteria/human.md). Recusa se `developed_by` for o teu `--agent`, excepto `solo: true`.
 
 ## Fora da esteira
 

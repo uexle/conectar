@@ -1,18 +1,6 @@
----
-name: belt-human
-description: >-
-  After review, ships a conectar belt GitHub issue whose PR is merged
-  or approved (Approve or merge:ok): merge to develop, resolve
-  conflicts with origin/develop, then set-status done. Use when /belt
-  next prints skill belt-human or pr_action finalize|merge|conflicts.
-icon: git-merge
-color: purple
-disable-model-invocation: true
----
-
 # Human (merge e fecho)
 
-Critérios: [`.agents/criteria/human.md`](../../../.agents/criteria/human.md). Tu autorizas; o bot executa. **Uma** acção por tick (`pr_action`). Base **só** `develop`. Nunca `main` nem `deploy`. Sem `--admin`, sem `--force` para `main`/`deploy`. Bounce humano (Request changes / `revise`) **não** é esta skill — o `next` imprime `belt-develop`.
+Critérios: [criteria/human.md](../criteria/human.md). Tu autorizas; o bot executa. **Uma** acção por tick (`pr_action`). Base **só** `develop`. Nunca `main` nem `deploy`. Sem `--admin`, sem `--force` para `main`/`deploy`. Bounce humano (Request changes / `revise`) **não** é este playbook — o `next` imprime `belt-develop`.
 
 ## Passos
 
@@ -52,4 +40,4 @@ Não merges neste tick. Worktree `.agents/worktrees/{n}` na branch da PR (cria s
 - Merge sem `pr_action merge` ou `finalize`
 - Aprovar a PR no GitHub em teu nome (o autor não consegue; isso é a label `merge:ok` ou o Approve da pessoa)
 - Encadear review ou develop no mesmo tick
-- Deploy (`/deploy` é outra skill)
+- Deploy (`/deploy` é outro playbook)

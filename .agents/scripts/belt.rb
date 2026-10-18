@@ -16,7 +16,7 @@ META_CLOSE = "-->"
 STATUSES = %w[inbox specifying ready developing review revising human blocked done].freeze
 PRIORITIES = %w[p0 p1 p2].freeze
 TYPES = %w[feature bug chore docs].freeze
-NEXT_SKILL = {
+PLAYBOOK = {
   "inbox" => "belt-specify",
   "specifying" => "belt-specify",
   "ready" => "belt-develop",
@@ -224,7 +224,7 @@ end
 
 def print_pick(issue, reason)
   meta = issue["_meta"]
-  skill = issue["_skill"] || NEXT_SKILL[meta["status"].to_s]
+  playbook = issue["_playbook"] || issue["_skill"] || PLAYBOOK[meta["status"].to_s]
   stage = issue["_stage"] || meta["status"]
   pr = issue["_pr"] || {}
   puts "issue: #{issue['number']}"
@@ -233,7 +233,8 @@ def print_pick(issue, reason)
   puts "status: #{meta['status']}"
   puts "stage: #{stage}"
   puts "priority: #{meta['priority']}"
-  puts "skill: #{skill}"
+  puts "playbook: #{playbook}"
+  puts "playbook_path: .agents/playbooks/#{playbook}.md" if playbook
   puts "reason: #{reason}"
   puts "pr: #{meta['pr']}" unless meta["pr"].to_s.empty?
   puts "pr_action: #{pr['action']}" unless pr["action"].to_s.empty?
@@ -371,7 +372,7 @@ def pick_human_revise(list)
   picked = candidates.min_by { |issue| [priority_rank(issue), created_at(issue)] }
   return unless picked
 
-  picked.merge("_skill" => "belt-develop", "_stage" => "revising")
+  picked.merge("_playbook" => "belt-develop", "_stage" => "revising")
 end
 
 def clear_revise_label(issue)
@@ -467,7 +468,7 @@ def pick_ship_ready(open_list)
     snap = pr_snapshot(issue)
     next unless shippable?(issue, snap)
 
-    issue.merge("_pr" => snap, "_skill" => "belt-human")
+    issue.merge("_pr" => snap, "_playbook" => "belt-human")
   end
   ready.min_by do |issue|
     [PR_ACTION_RANK[issue["_pr"]["action"]], priority_rank(issue), created_at(issue)]
@@ -563,7 +564,7 @@ def cmd_show(number)
   puts "title: #{issue['title']}"
   puts "status: #{meta['status']}"
   puts "priority: #{meta['priority']}"
-  puts "skill: #{NEXT_SKILL[meta['status'].to_s]}"
+  puts "playbook: #{PLAYBOOK[meta['status'].to_s]}"
   puts "claimed: #{claimed?(issue)}"
   puts "claim.by: #{claim['by']}" unless claim["by"].to_s.empty?
   puts "claim.stage: #{claim['stage']}" unless claim["stage"].to_s.empty?
