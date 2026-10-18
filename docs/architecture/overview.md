@@ -59,7 +59,8 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Registro | Linha da tabela de um modelo publicado. |
 | Modelo com dono | Flag no modelo: cada registro ganha `Organizations::User` dono na criação. Sem permissão de escopo `all`, a pessoa só vê/lista/relaciona os **seus**. |
 | Publicar | Materializa/atualiza a tabela e passa a expor UI e API. Só mudanças não destrutivas no v1. |
-| Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`. |
+| Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, `emails`. |
+| Registro de e-mail | Metadados de cada envio (nunca corpo, link ou código), na persistência de quem enviou: `platform_mail_deliveries` ou `organizations_mail_deliveries`. `sent` = aceite pelo SMTP, não “chegou”. Lista somente leitura em `/emails` (admin e tenant); retenção de 90 dias. |
 | Grupo `owners` / papel `owner` | Seed do tenant: acesso total naquele ambiente (`manage` em `*` em todos os projetos, escopo `all`). O comprador entra nesse grupo. |
 | Grupo `members` | Seed do tenant: papel mínimo para entrar e usar o tenant depois de convite/criação. |
 | Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome, `password_digest` (nulo ou não) e `email_verified_at` do `Platform::User` para um `Organizations::User` novo. Depois as senhas **divergem**. |

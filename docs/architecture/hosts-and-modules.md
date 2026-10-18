@@ -190,7 +190,7 @@ Recursos **não** são do núcleo. Cada persistência valida o que pode gravar n
 
 | | Portal (`Platform::Permission`) | Org (`Organizations::Permission`, CP4) |
 | --- | --- | --- |
-| O que é um recurso | conjunto **fechado** (`organizations`, `platform_users`, `billing`, `groups`, `roles`) | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api` **e** identifier de modelo publicado |
+| O que é um recurso | conjunto **fechado** (`organizations`, `platform_users`, `billing`, `groups`, `roles`, `emails`) | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, `emails` **e** identifier de modelo publicado |
 | Onde mora | constante no model que valida (`RESOURCES`) | dado do Schema, não constante |
 
 Constante no portal porque o plano de controle não ganha recurso novo quando alguém publica um modelo. Na org isso acontece o tempo todo: a lista muda por projeto. Authorization reutilizado **não** pode ter essa lista.
@@ -210,11 +210,11 @@ Seeds: `users`/`admins` (portal) e `owners`/`members` (tenant, CP4).
 | | `Platform` | `Organizations` |
 | --- | --- | --- |
 | User | `Platform::User` | `Organizations::User` |
-| Recurso | `organizations`, `platform_users`, `billing`, `groups`, `roles` | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, identifier de modelo |
+| Recurso | `organizations`, `platform_users`, `billing`, `groups`, `roles`, `emails` | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, `emails`, identifier de modelo |
 | Recorte | — | `project` (`*` ou identifier), `scope` (`own` \| `all`) |
 | v1 | Seed + UI de grupos/papéis em `admin.*`. Host staff = grupo restrito (`admin?`). Portal: ownership do ambiente; recurso `organizations` só no admin | Seed + UI no checkpoint de RBAC |
 
-Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `users` / `groups` / `roles` / `schema` = o addon correspondente.
+Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `users` / `groups` / `roles` / `schema` = o addon correspondente. `emails` = a lista de e-mails enviados daquela persistência (só `read`; no tenant fica em `project: "*"`, escopo `all`; no portal o papel do grupo `admins` ganha `emails:read` por migration).
 
 Diagrama: [diagrams/acesso.md](./diagrams/acesso.md).
 

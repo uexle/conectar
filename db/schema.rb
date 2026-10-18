@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_150100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -56,6 +56,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
     t.boolean "restricted", default: false, null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_platform_groups_on_identifier", unique: true
+  end
+
+  create_table "platform_mail_deliveries", force: :cascade do |t|
+    t.string "mailer", null: false
+    t.string "subject"
+    t.string "to_address", null: false
+    t.string "status", null: false
+    t.string "error_class"
+    t.text "error_message"
+    t.string "message_id"
+    t.string "request_id"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_platform_mail_deliveries_on_created_at"
+    t.index ["status"], name: "index_platform_mail_deliveries_on_status"
   end
 
   create_table "platform_memberships", force: :cascade do |t|

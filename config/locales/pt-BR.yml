@@ -64,6 +64,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
       account: Conta
     tenant_sidebar:
       home: Início
@@ -72,6 +73,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
       settings: Configurações
       account: Conta
   listings:
@@ -125,6 +127,34 @@ pt-BR:
         plan:
           test: Teste
           standard: Padrão
+      platform/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
+      organizations/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
       organizations/project:
         columns:
           id: ID
@@ -341,6 +371,12 @@ pt-BR:
     index:
       title: Organizações
       empty: As organizações vão aparecer aqui.
+  staff_emails:
+    index:
+      title: E-mails
+  tenant_emails:
+    index:
+      title: E-mails
   staff_users:
     index:
       title: Usuários
@@ -360,7 +396,7 @@ pt-BR:
       title: Papéis
       empty: Os papéis vão aparecer aqui.
     general: Geral
-    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing. Acesso ao host é membership em grupo restrito.
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing e e-mails enviados. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       title: Planos
@@ -540,7 +576,7 @@ pt-BR:
     permissions: Permissões
     permissions_empty: Este papel ainda não tem permissões.
     general: Geral
-    general_hint: Acesso do tenant — grupos, papéis, lista de projetos e gate da API. Use * para tudo no ambiente.
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados e gate da API. Use * para tudo no ambiente.
     project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
     project: Projeto
     resource: Recurso
@@ -616,6 +652,8 @@ pt-BR:
       organizations/role: Papel
       organizations/user: Usuário
       platform/organization: Organização
+      platform/mail_delivery: E-mail
+      organizations/mail_delivery: E-mail
       platform/user: Usuário
       platform/group: Grupo
       platform/role: Papel

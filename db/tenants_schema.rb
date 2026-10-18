@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_150000) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
@@ -34,6 +34,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
     t.datetime "updated_at", null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_organizations_groups_on_identifier", unique: true
+  end
+
+  create_table "organizations_mail_deliveries", force: :cascade do |t|
+    t.string "mailer", null: false
+    t.string "subject"
+    t.string "to_address", null: false
+    t.string "status", null: false
+    t.string "error_class"
+    t.text "error_message"
+    t.string "message_id"
+    t.string "request_id"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_organizations_mail_deliveries_on_created_at"
+    t.index ["status"], name: "index_organizations_mail_deliveries_on_status"
   end
 
   create_table "organizations_memberships", force: :cascade do |t|

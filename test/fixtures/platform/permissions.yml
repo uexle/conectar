@@ -22,3 +22,8 @@ staff_roles_manage:
   role: staff
   resource: roles
   action: manage
+
+staff_emails_read:
+  role: staff
+  resource: emails
+  action: read

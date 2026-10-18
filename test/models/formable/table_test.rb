@@ -82,4 +82,14 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_not listing.create?
     assert_equal "/organizations/new", listing.new_path
   end
+
+  test "applies the catalog default direction unless the params set one" do
+    older = Platform::MailDelivery.create!(mailer: "PasswordsMailer#reset", to_address: "a@example.com", status: "sent")
+    newer = Platform::MailDelivery.create!(mailer: "PasswordsMailer#reset", to_address: "b@example.com", status: "sent")
+    Platform::MailDelivery.where(id: older.id).update_all(created_at: 1.day.ago)
+
+    assert_equal [ newer.id, older.id ], Formable::Table.for(Platform::MailDelivery, {}).records.map(&:id)
+    assert_equal [ older.id, newer.id ], Formable::Table.for(Platform::MailDelivery, { dir: "asc" }).records.map(&:id)
+    assert_equal [ newer.id, older.id ], Formable::Table.for(Platform::MailDelivery, { dir: "bogus" }).records.map(&:id)
+  end
 end
