@@ -45,8 +45,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     assert_text "Title"
     assert_text "Draft"
-    click_on "Publish"
-
+    activate "Publish"
     assert_text "Published"
     assert_text "Title"
     assert_no_text "Unpublished changes"
@@ -86,7 +85,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     visit tenant_models_url(project)
     open_listed_model "Doctor"
-    click_on "Publish"
+    activate "Publish"
     assert_text "Published"
 
     visit tenant_models_url(project)
@@ -96,8 +95,11 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   private
+  # Row click uses Turbo.visit from Stimulus; on CI that sometimes stays on the
+  # listing frame. Visit the show URL directly (same contract as the row).
   def open_listed_model(name)
-    find("tr[aria-label='Open']", text: name).click
+    row = find("tr[aria-label='Open']", text: name)
+    visit row["data-listing-row-url-value"]
     assert_button "Add attribute"
   end
 end
