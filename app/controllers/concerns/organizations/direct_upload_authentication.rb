@@ -12,11 +12,16 @@ module Organizations::DirectUploadAuthentication
     return head :unauthorized unless Tenancy::Host.kind(request.host) == :tenant
 
     token = cookies.signed[:session_token]
-    session = Organizations::Session.find_signed(token) if token.present?
-    return head :unauthorized unless session
+    session = Organizations::Session.live_from_signed_id(token)
+    unless session
+      cookies.delete(:session_token) if token.present?
+      return head :unauthorized
+    end
 
     Current.session = session
+    session.record_activity!
   end
+
 
   def reject_oversized_direct_upload
     size = params.dig(:blob, :byte_size).to_i
