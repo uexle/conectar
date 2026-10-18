@@ -50,6 +50,25 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
           headers: headers, as: :json
     assert_response :success
     assert_equal "Augusta", json_data["first_name"]
+
+    patch "/api/users/#{id}",
+          params: { data: { first_name: "Augusta", email: "ada@example.com" } },
+          headers: headers, as: :json
+    assert_response :success
+    assert_equal "ada@example.com", json_data["email"]
+
+    patch "/api/users/#{id}",
+          params: { data: { email: "other@example.com" } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+    assert_includes json_error.dig("fields", "email"), "cannot be changed"
+
+    patch "/api/users/#{id}",
+          params: { data: { email: platform_users(:one).email } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal [ "cannot be changed" ], json_error.dig("fields", "email")
     Tenancy::Record.with_tenant("acme") do
       assert Organizations::User.find(id).authenticate("password")
     end

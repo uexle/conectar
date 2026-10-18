@@ -67,6 +67,25 @@ class StaffUsersControllerTest < ActionDispatch::IntegrationTest
     assert_not Platform::Session.exists?(session.id)
   end
 
+  test "edit shows the email read-only and ignores a forged email on update" do
+    user = platform_users(:one)
+
+    get edit_staff_user_url(user, host: "admin.conectar.localhost")
+
+    assert_response :success
+    assert_select "input[name=?]", "platform_user[first_name]"
+    assert_select "input[name=?]", "platform_user[email]", false
+    assert_select ".input", text: user.email
+
+    patch staff_user_url(user, host: "admin.conectar.localhost"), params: {
+      platform_user: { first_name: "Ada", email: "ada-forged@example.com" }
+    }
+
+    assert_redirected_to staff_user_url(user, host: "admin.conectar.localhost")
+    assert_equal "Ada", user.reload.first_name
+    assert_equal "one@example.com", user.email
+  end
+
   test "updates the name and keeps the password" do
     user = platform_users(:one)
 

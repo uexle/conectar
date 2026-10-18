@@ -43,13 +43,29 @@ class Api::AccountsControllerTest < ActionDispatch::IntegrationTest
     refute json_data.key?("password_challenge")
 
     patch "/api/account",
-          params: { data: { first_name: "Memb", email: "memb@example.com", locale: "pt-BR" } },
+          params: { data: { first_name: "Memb", email: "member@example.com", locale: "pt-BR" } },
           headers: headers, as: :json
     assert_response :success
     assert_equal "Memb", json_data["first_name"]
-    assert_equal "memb@example.com", json_data["email"]
+    assert_equal "member@example.com", json_data["email"]
     assert_equal "pt-BR", json_data["locale"]
     assert_equal "Ber", json_data["last_name"]
+  end
+
+  test "refuses a different email and keeps it when omitted" do
+    headers = bearer_header(issue_token(platform_users(:one).email))
+
+    patch "/api/account",
+          params: { data: { first_name: "Same", email: "another@example.com" } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+    assert_includes json_error.dig("fields", "email"), "cannot be changed"
+
+    patch "/api/account", params: { data: { first_name: "Same" } }, headers: headers, as: :json
+    assert_response :success
+    assert_equal platform_users(:one).email, json_data["email"]
+    assert_equal "Same", json_data["first_name"]
   end
 
   test "requires password_challenge to change password and keeps it when omitted" do

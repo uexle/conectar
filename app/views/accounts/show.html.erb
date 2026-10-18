@@ -18,8 +18,9 @@
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <%= form.label :email, t(".email"), class: "font-normal" %>
-            <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t(".email_placeholder"), class: "input w-full bg-base-100" %>
+            <span class="font-normal"><%= t(".email") %></span>
+            <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none"><%= @account_user.email %></div>
+            <p class="text-sm text-base-content/60"><%= t(".email_hint") %></p>
           </div>
 
           <div class="flex flex-col gap-3 border-t border-base-content/10 pt-6">

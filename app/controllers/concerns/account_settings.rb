@@ -47,7 +47,7 @@ module AccountSettings
 
   def account_params
     values = params.expect(account_user.model_name.param_key.to_sym => [
-      :first_name, :last_name, :email, :password, :password_confirmation, :password_challenge, :locale, :appearance
+      :first_name, :last_name, :password, :password_confirmation, :password_challenge, :locale, :appearance
     ])
     return values unless values[:password].blank?
 

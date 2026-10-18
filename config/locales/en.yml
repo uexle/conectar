@@ -395,7 +395,7 @@ en:
       last_name: Last name
       last_name_placeholder: Enter your last name
       email: Email
-      email_placeholder: Enter your email address
+      email_hint: Your email cannot be changed.
       password: Password
       new_password: New password
       password_placeholder: Enter a new password
@@ -679,6 +679,7 @@ en:
         content_type: is not an accepted file type
         file_too_large: is larger than 5 MB
         first_password_unavailable: cannot be set here yet because this account has no password
+        immutable: cannot be changed
       models:
         platform/user:
           attributes:

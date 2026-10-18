@@ -17,7 +17,8 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", account_path, count: 3
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", account_path, count: 1
-    assert_select "input[name=?][value=?]", "platform_user[email]", "one@example.com"
+    assert_select "input[name=?]", "platform_user[email]", false
+    assert_select "#account-settings .input", text: "one@example.com"
     assert_select "a[href*=admin]", false
   end
 
@@ -46,15 +47,17 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Ada", @platform_user.reload.first_name
   end
 
-  test "updates the email" do
+  test "ignores a forged email next to the name" do
     sign_in_as @platform_user
 
     patch account_url, params: {
-      platform_user: { email: "ada@example.com" }
+      platform_user: { first_name: "Ada", email: "ada@example.com" }
     }
 
     assert_redirected_to account_url
-    assert_equal "ada@example.com", @platform_user.reload.email
+    @platform_user.reload
+    assert_equal "Ada", @platform_user.first_name
+    assert_equal "one@example.com", @platform_user.email
   end
 
   test "updates the locale" do
@@ -164,14 +167,14 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_nil user.reload.password_digest
   end
 
-  test "rejects a taken email" do
+  test "refuses a forged email-only update" do
     sign_in_as @platform_user
 
     patch account_url, params: {
       platform_user: { email: platform_users(:two).email }
     }
 
-    assert_response :unprocessable_entity
+    assert_response :bad_request
     assert_equal "one@example.com", @platform_user.reload.email
   end
 

@@ -20,6 +20,46 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert_equal "downcased@example.com", platform_user.email
   end
 
+  test "email is writable on create and immutable afterwards" do
+    user = Platform::User.create!(
+      first_name: "Ada", last_name: "Lovelace", email: " ADA@Example.com ", password: "password"
+    )
+    assert_equal "ada@example.com", user.email
+    user = user.class.find(user.id)
+
+    assert user.update(first_name: "Augusta")
+    assert user.update(email: " ADA@EXAMPLE.COM ")
+
+    assert_not user.update(email: "other@example.com")
+    assert_equal [ "cannot be changed" ], user.errors[:email]
+    assert_equal "ada@example.com", user.reload.email
+  end
+
+  test "changing the email to a taken one reports only immutability" do
+    user = platform_users(:one)
+
+    assert_not user.update(email: platform_users(:two).email)
+    assert_equal [ "cannot be changed" ], user.errors[:email]
+  end
+
+  test "email immutability message is translated" do
+    user = platform_users(:one)
+    user.email = "other@example.com"
+
+    I18n.with_locale(:"pt-BR") do
+      user.validate
+      assert_equal [ "não pode ser alterado" ], user.errors[:email]
+    end
+  end
+
+  test "email immutability also applies in the account context" do
+    user = platform_users(:one)
+    user.email = "other@example.com"
+
+    assert_not user.save(context: :account)
+    assert user.errors.of_kind?(:email, :immutable)
+  end
+
   test "joins the default group on create" do
     platform_user = Platform::User.create!(
       first_name: "Ada",
