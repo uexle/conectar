@@ -19,7 +19,8 @@ module SignUp
 
   def create
     @signup_user = user_class.new(registration_params)
-    if @signup_user.save
+    # :signup requires a password (optional elsewhere); :create keeps the on: :create validations.
+    if @signup_user.save(context: [ :create, :signup ])
       start_new_session_for @signup_user
       redirect_to after_authentication_url
     else

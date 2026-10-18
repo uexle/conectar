@@ -50,6 +50,21 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".toast [data-controller=toast] button[data-action='toast#dismiss']"
   end
 
+  test "create without a password creates no user and no session" do
+    [ nil, "" ].each do |password|
+      params = { first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com" }
+      params[:password] = password unless password.nil?
+
+      assert_no_difference [ -> { Platform::User.count }, -> { Platform::Session.count } ] do
+        post signup_url, params: { platform_user: params }
+      end
+
+      assert_response :unprocessable_entity
+      assert_select ".toast.toast-top.toast-center [data-flash=alert]", /Password can't be blank/
+      assert_nil cookies[:session_token].presence
+    end
+  end
+
   test "create with multiple errors renders a toast per message" do
     post signup_url, headers: { "Accept-Language" => "pt-BR" }, params: {
       platform_user: {

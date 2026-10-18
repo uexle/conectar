@@ -10,6 +10,8 @@ module Authenticatable
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
     validates_confirmation_of :password, allow_nil: true
+    validates :password, presence: true, on: :signup
+    validate :password_not_removed
     after_update :revoke_html_sessions_after_password_change, if: :saved_change_to_password_digest?
   end
 
@@ -64,6 +66,13 @@ module Authenticatable
     return if password_digest_was.present? && BCrypt::Password.new(password_digest_was).is_password?(password_challenge)
 
     errors.add(:password_challenge)
+  end
+
+  # An account that had a password never goes back to none through a nil assignment.
+  def password_not_removed
+    return unless password_digest_was.present? && password_digest.blank?
+
+    errors.add(:password, :blank)
   end
 
   def password_within_bcrypt_limit

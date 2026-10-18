@@ -49,6 +49,22 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=dashboard]", false
   end
 
+  test "refuses to set the first password for a tenant account without one" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.find_by!(email: platform_users(:one).email).update_column(:password_digest, nil)
+    end
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "" }
+    }
+
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") do
+      assert_nil Organizations::User.find_by!(email: platform_users(:one).email).password_digest
+    end
+  end
+
   test "updates the name in place over turbo stream" do
     sign_in_tenant
 

@@ -143,6 +143,34 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert_not platform_users(:one).email_verified?
   end
 
+  test "requires a password only in the signup context" do
+    user = Platform::User.new(first_name: "Ada", last_name: "Lovelace", email: "signup@example.com")
+
+    assert user.valid?
+    assert_not user.valid?(:signup)
+    assert user.errors.of_kind?(:password, :blank)
+    assert_no_difference -> { Platform::User.count } do
+      assert_not user.save(context: [ :create, :signup ])
+    end
+  end
+
+  test "refuses to clear the password of an account that has one" do
+    user = platform_users(:one)
+    digest = user.password_digest
+
+    assert_not user.update(password: nil)
+    assert user.errors.of_kind?(:password, :blank)
+    assert_equal digest, user.reload.password_digest
+  end
+
+  test "keeps an account without a password valid when other attributes change" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass2@example.com")
+
+    assert user.update(first_name: "Grace")
+    assert user.update(password: nil)
+    assert_nil user.reload.password_digest
+  end
+
   test "rejects a password longer than 72 bytes and a mismatched confirmation on create" do
     user = Platform::User.new(first_name: "Ada", last_name: "Lovelace", email: "long@example.com", password: "a" * 73)
     assert_not user.valid?
