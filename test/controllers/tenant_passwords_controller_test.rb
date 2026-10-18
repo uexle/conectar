@@ -55,6 +55,15 @@ class TenantPasswordsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "update verifies the tenant email only" do
+    token = Tenancy::Record.with_tenant("acme") { @tenant_user.password_reset_token }
+
+    put update_tenant_password_url(token), params: { password: "new", password_confirmation: "new" }
+
+    Tenancy::Record.with_tenant("acme") { assert_predicate @tenant_user.reload, :email_verified? }
+    assert_not_predicate platform_users(:one).reload, :email_verified?
+  end
+
   test "redirects an authenticated user to the tenant home" do
     post tenant_login_url, params: { email: @tenant_user.email, password: "password" }
 

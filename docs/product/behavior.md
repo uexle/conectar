@@ -113,7 +113,17 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 - Todo `authenticate_by` com digest nulo devolve `nil` **com custo de bcrypt igualado** (comparação fictícia): nenhuma resposta mais rápida revela conta sem senha. Login HTML, `POST /api/tokens`, Basic em `/api` e Basic no download de anexo respondem como credencial inválida.
 - Account: `password_challenge` só é exigido quando **já havia** senha. Conta sem senha **não** define a primeira senha pela tela de Account (nem por `PATCH /api/account`) até existir reautenticação. Quem tem `users` pode definir a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
 - Provisionamento copia `password_digest` (nulo ou não) e `email_verified_at` do `Platform::User` para o owner.
-- Nenhuma tela ou fluxo de verificação existe ainda; `email_verified_at` só é lido.
+- Prova de posse do e-mail: o código da secção abaixo (Account) ou a conclusão de um reset de senha (`verify_email!`, portal e tenant). Verificar quem já está verificado é no-op.
+
+### Código por e-mail e verificação
+
+Primitiva de **código de uso único** (`platform_email_codes` no banco da plataforma, `organizations_email_codes` em cada tenant; um concern partilhado, sem tabela polimórfica entre bancos). Esta fatia só o usa para `verify_email`; entrar com o código vem depois.
+
+- 6 dígitos (CSPRNG), TTL 10 min, guardado só como HMAC ligado a tabela, usuário, purpose e e-mail; comparação em tempo constante. Máx. 5 tentativas (contadas de forma atómica; a 5.ª errada queima o código), uso único, e emitir de novo para o mesmo (usuário, purpose) apaga os anteriores. Código de outro usuário, purpose ou tenant nunca valida.
+- `AuthMailer#code`: o código vai **só no corpo** (texto + HTML, `en` e `pt-BR`), nunca no assunto, sem link; informa a validade e "ignore se não foi você". Envio por `deliver_later`. O código nunca vai para o log: `filter_parameters` (`code`, `code_digest`), argumentos do job de e-mail não são logados e o log de mail não imprime a mensagem.
+- Limites (`rate_limiting` + `Rails.cache`): 1 pedido a cada 60 s e 5 por hora por e-mail; 10 pedidos e 20 verificações a cada 3 min por IP. Excedido: toast `rate_limited` (429 em Turbo Stream), nada é enviado.
+- Account (portal e tenant; **não** staff): o e-mail aparece só leitura com o estado verificado/não verificado. Não verificado: **Enviar código** (`POST …/account/email_code`) e campo para digitá-lo (`PATCH …/account/email_code`); sucesso grava `email_verified_at` e dá toast. Sem `ApplicationMailer.configured?` o cartão some e os endpoints respondem 404.
+- **Não é MFA.** O código por e-mail é factor único, equivalente ao reset de senha: não eleva o nível da senha nem se vende como segundo fator. Decisões e alternativas: [ADR 0001](../architecture/decisions/0001-codigo-por-email.md).
 
 ### Sessão HTML
 
@@ -152,7 +162,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
-| `/dashboard/account` | nome, sobrenome, e-mail (só leitura), senha, locale, aparência |
+| `/dashboard/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha, locale, aparência |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -176,7 +186,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | --- | --- |
 | `/login` | sessão Organizations::User |
 | `/password` | reset de senha do **tenant** |
-| `/account` | nome, sobrenome, e-mail (só leitura), senha, locale, aparência |
+| `/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha, locale, aparência |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
 | `/users` | Organizations::User (criar com e-mail e senha opcional, e-mail só leitura na edição; a ficha mostra senha e e-mail verificado; teto 15 no plano teste) |
@@ -337,7 +347,7 @@ Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, process
 
 Como escrever e organizar: [../reference/testing.md](../reference/testing.md). CI: `bin/rails test` e `bin/rails test:system`.
 
-Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
+Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, código de e-mail de outro usuário/tenant/expirado/consumido, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
 
 System test só nos fluxos da banca (cadastrar → dashboard → criar ambiente → projeto → publicar modelo → CRUD de registro), não em cada flash. A API genérica tem testes de integração por verbo HTTP e código de status.
 

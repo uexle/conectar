@@ -5,7 +5,7 @@ class PasswordsMailerTest < ActionMailer::TestCase
     mail = PasswordsMailer.reset(platform_users(:one), "http://conectar.localhost/password/token/edit")
 
     assert_equal [ "no-reply@conectar.localhost" ], mail.from
-    assert_equal Mailer.from, mail[:from].to_s
+    assert_equal ApplicationMailer.sender, mail[:from].to_s
   end
 
   test "reset is delivered through the logging job" do

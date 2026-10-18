@@ -17,6 +17,7 @@ class Platform::User < ApplicationRecord
 
   has_many :sessions, class_name: "Platform::Session", foreign_key: :platform_user_id,
            dependent: :destroy, inverse_of: :platform_user
+  has_many :email_codes, class_name: "Platform::EmailCode", dependent: :delete_all, inverse_of: :user
   has_many :memberships, foreign_key: :platform_user_id, dependent: :destroy, inverse_of: :platform_user
   has_many :groups, through: :memberships
   has_one :organization, class_name: "Platform::Organization",
