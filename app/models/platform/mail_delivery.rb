@@ -1,3 +1,3 @@
 class Platform::MailDelivery < ApplicationRecord
-  include MailDeliveryRecord
+  include SentMailLog
 end

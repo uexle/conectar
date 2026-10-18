@@ -94,6 +94,6 @@ class Formable::Catalog
   def apply_sort(scope, sort, dir)
     column = sorts.include?(sort.to_s) ? sort.to_s : default_sort
     direction = (%w[ asc desc ].include?(dir.to_s) ? dir.to_s : default_dir) == "desc" ? :desc : :asc
-    scope.order(column => direction, id: :asc)
+    scope.order(column => direction, id: direction)
   end
 end

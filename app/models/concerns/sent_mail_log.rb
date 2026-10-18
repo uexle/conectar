@@ -4,7 +4,7 @@
 #
 # Included by Platform::MailDelivery and Organizations::MailDelivery: same
 # shape, one per persistence.
-module MailDeliveryRecord
+module SentMailLog
   extend ActiveSupport::Concern
 
   STATUSES = %w[ sent failed ].freeze

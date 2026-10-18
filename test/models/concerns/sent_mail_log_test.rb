@@ -1,6 +1,6 @@
 require "test_helper"
 
-class MailDeliveryRecordTest < ActiveSupport::TestCase
+class SentMailLogTest < ActiveSupport::TestCase
   test "accepts only sent and failed" do
     assert build_delivery(status: "sent").valid?
     assert build_delivery(status: "failed").valid?
@@ -43,10 +43,10 @@ class MailDeliveryRecordTest < ActiveSupport::TestCase
     old = build_delivery.tap(&:save!)
     boundary = build_delivery.tap(&:save!)
     fresh = build_delivery.tap(&:save!)
-    old.class.where(id: old.id).update_all(created_at: (MailDeliveryRecord::RETENTION + 1.day).ago)
-    old.class.where(id: boundary.id).update_all(created_at: (MailDeliveryRecord::RETENTION - 1.hour).ago)
+    old.class.where(id: old.id).update_all(created_at: (SentMailLog::RETENTION + 1.day).ago)
+    old.class.where(id: boundary.id).update_all(created_at: (SentMailLog::RETENTION - 1.hour).ago)
 
-    assert_equal 90.days, MailDeliveryRecord::RETENTION
+    assert_equal 90.days, SentMailLog::RETENTION
     assert_equal 1, Platform::MailDelivery.purge_expired(batch_size: 1)
     assert_equal [ boundary.id, fresh.id ].sort, Platform::MailDelivery.pluck(:id).sort
   end
@@ -61,6 +61,13 @@ class MailDeliveryRecordTest < ActiveSupport::TestCase
     assert_equal [ older.id ], Platform::MailDelivery.listing(q: "Welcome").pluck(:id)
     assert_equal [ newer.id ], Platform::MailDelivery.listing(q: "PasswordsMailer").pluck(:id)
     assert_equal [ newer.id ], Platform::MailDelivery.listing(filter: "failed").pluck(:id)
+  end
+
+  test "breaks ties on the same instant from the newest to the oldest" do
+    moment = Time.current.change(usec: 0)
+    first, second, third = 3.times.map { build_delivery.tap { |delivery| delivery.created_at = moment }.tap(&:save!) }
+
+    assert_equal [ third.id, second.id, first.id ], Platform::MailDelivery.listing.pluck(:id)
   end
 
   private

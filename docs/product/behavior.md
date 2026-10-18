@@ -114,7 +114,7 @@ Cada envio de `ApplicationMailer` grava **só metadados** na persistência de qu
 - Falha de envio: `failed` com classe e mensagem; a excepção é **relançada** e o `MailDeliveryJob` continua a registrá-la no log. Falha ao gravar o registro é reportada (`Rails.error`) e não impede o envio nem esconde o erro original.
 - O admin lê só os e-mails da plataforma; os de cada tenant só aparecem no próprio `/emails` (o staff não abre o SQLite do tenant).
 - Telas: lista com data, status, destinatário, assunto e mailer; filtro por status; busca em destinatário, assunto e mailer; ordenação por data (mais recente primeiro); ficha com o erro. Sem filtro por intervalo de datas, reenvio, exportação nem alertas.
-- **Retenção de 90 dias** (`MailDeliveryRecord::RETENTION`): `PurgeMailDeliveriesJob` corre todo dia (recurring em produção), em lotes, no plano de controle e em cada tenant (`Tenancy::Record.with_each_tenant`); a falha de um tenant não para os outros.
+- **Retenção de 90 dias** (`SentMailLog::RETENTION`): um job recorrente por persistência, todo dia (recurring em produção), em lotes: `Platform::PurgeMailDeliveriesJob` no plano de controle e `Organizations::PurgeMailDeliveriesJob` em cada tenant (`Tenancy::Record.tenants`, cada um no seu SQLite); a falha de um tenant (inclusive ao abri-lo) não para os outros, e a do plano de controle não impede os tenants.
 
 ### Credencial (senha e e-mail verificado)
 
