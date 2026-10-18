@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
@@ -128,10 +128,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
     t.string "email", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
-    t.string "password_digest", null: false
+    t.string "password_digest"
     t.datetime "updated_at", null: false
     t.string "locale"
     t.string "appearance", default: "system", null: false
+    t.datetime "email_verified_at"
     t.index ["email"], name: "index_organizations_users_on_email", unique: true
   end
 

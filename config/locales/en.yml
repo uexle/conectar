@@ -159,6 +159,14 @@ en:
           email: Email
           password: Password
           password_confirmation: Password confirmation
+          password_status: Password status
+          email_status: Email status
+        password_status:
+          set: Set
+          unset: Not set
+        email_status:
+          verified: Verified
+          unverified: Not verified
       organizations/user:
         columns:
           id: ID
@@ -167,6 +175,14 @@ en:
           email: Email
           password: Password
           password_confirmation: Password confirmation
+          password_status: Password status
+          email_status: Email status
+        password_status:
+          set: Set
+          unset: Not set
+        email_status:
+          verified: Verified
+          unverified: Not verified
       organizations/model:
         columns:
           id: ID
@@ -662,6 +678,7 @@ en:
       messages:
         content_type: is not an accepted file type
         file_too_large: is larger than 5 MB
+        first_password_unavailable: cannot be set here yet because this account has no password
         immutable: cannot be changed
       models:
         platform/user:

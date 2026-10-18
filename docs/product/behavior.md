@@ -30,7 +30,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Login/logout e reset de senha **deste host**, contra Organizations::User.
 - Quem já tem tenant entra **direto** nesta URL.
-- Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` informa a senha. Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
+- Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` pode informar a senha (opcional: sem senha, a conta nasce sem senha e não verificada). Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
 - Home do tenant (`/`): com projeto atual, redireciona para `/{identifier}`. Sem projeto acessível: Open Projects se tiver `projects`; senão copy de sem acesso. Não lista projetos. O item Home da sidebar (e o lockup) aponta para o projeto atual quando existe.
 - Home do projeto (`/{identifier}`): a home visível. Título com o nome do projeto; modelos publicados visíveis como destinos, na mesma lista que o catálogo Models se tiver `schema` (com a quantidade de rascunhos, quando houver). Vazio: uma linha com o lede; o catálogo Models continua na lista se `schema`.
 - Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Settings, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
@@ -105,6 +105,16 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
+### Credencial (senha e e-mail verificado)
+
+`Platform::User` e `Organizations::User` guardam `password_digest` (**pode ser nulo**) e `email_verified_at` (nulo = não verificado). Linhas existentes seguem com senha e não verificadas.
+
+- Conta **sem senha** é estado válido: criar sem `password` funciona (cadastro público e login de staff **não mudam**: continuam a exigir senha). Com `password` presente valem confirmação e o limite de 72 bytes.
+- Todo `authenticate_by` com digest nulo devolve `nil` **com custo de bcrypt igualado** (comparação fictícia): nenhuma resposta mais rápida revela conta sem senha. Login HTML, `POST /api/tokens`, Basic em `/api` e Basic no download de anexo respondem como credencial inválida.
+- Account: `password_challenge` só é exigido quando **já havia** senha. Conta sem senha **não** define a primeira senha pela tela de Account (nem por `PATCH /api/account`) até existir reautenticação. Quem tem `users` pode definir a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
+- Provisionamento copia `password_digest` (nulo ou não) e `email_verified_at` do `Platform::User` para o owner.
+- Nenhuma tela ou fluxo de verificação existe ainda; `email_verified_at` só é lido.
+
 ### Sessão HTML
 
 Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
@@ -156,7 +166,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/settings` | parametrizações do plano de controle (flags; secções futuras) |
 | `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
 | `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
-| `/users` | Platform::User (lista/criar/editar; e-mail só na criação; senha em branco na edição mantém a atual) |
+| `/users` | Platform::User (lista/criar/editar; e-mail só na criação; senha opcional na criação; senha em branco na edição mantém a atual; a ficha mostra senha definida/não e e-mail verificado/não) |
 | `/groups` | grupos do plano de controle (membros e papéis) |
 | `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
 
@@ -169,7 +179,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/account` | nome, sobrenome, e-mail (só leitura), senha, locale, aparência |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
-| `/users` | Organizations::User (criar com e-mail e senha, e-mail só leitura na edição; teto 15 no plano teste) |
+| `/users` | Organizations::User (criar com e-mail e senha opcional, e-mail só leitura na edição; a ficha mostra senha e e-mail verificado; teto 15 no plano teste) |
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
@@ -221,9 +231,9 @@ Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEO
 | Método | Caminho | Ação |
 | --- | --- | --- |
 | POST | `/api/tokens` | emitir JWT (`email`/`password`; sem envelope `data`) |
-| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`); `email` igual ao actual = no-op, diferente = 422 |
+| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`); traz `password_set` e `email_verified`; `email` igual ao actual = no-op, diferente = 422 |
 | GET, PATCH | `/api/access` | flags JWT/Basic; PATCH exige `api:update`; omitir chave = manter |
-| GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`) |
+| GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`); `password` opcional no POST; o usuário traz `password_set` e `email_verified` (booleans) |
 | GET, PATCH, DELETE | `/api/users/{id}` | id numérico; PATCH: `email` imutável (igual = no-op, diferente = 422) |
 | GET, POST | `/api/projects` | ficha; POST só `name` |
 | GET, PATCH, DELETE | `/api/projects/{identifier}` | GET inclui `models[]` publicados (descoberta) |
@@ -248,7 +258,7 @@ Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são 
 
 ### Autenticação (por tenant)
 
-Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão ao criar o tenant: **os dois esquemas ligados** (`Access::Setting`). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
+Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Conta sem senha nunca autentica (401 igual a credencial inválida). `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão ao criar o tenant: **os dois esquemas ligados** (`Access::Setting`). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
 
 | Esquema | Header / fluxo |
 | --- | --- |

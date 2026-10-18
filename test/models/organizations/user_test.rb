@@ -65,6 +65,40 @@ class Organizations::UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "is valid without a password and starts unverified" do
+    Tenancy::Record.create_tenant("userorg") do
+      user = Organizations::User.new(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com", skip_default_group: true)
+      user.save!
+
+      assert_nil user.reload.password_digest
+      assert_not user.password_set?
+      assert_not user.email_verified?
+      assert_nil Organizations::User.authenticate_by(email: "nopass@example.com", password: "password")
+    end
+  end
+
+  test "refuses to clear the password of an account that has one" do
+    Tenancy::Record.create_tenant("userorg") do
+      user = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "keep@example.com",
+                                         password: "password", skip_default_group: true)
+      digest = user.password_digest
+
+      assert_not user.update(password: nil)
+      assert user.errors.of_kind?(:password, :blank)
+      assert_equal digest, user.reload.password_digest
+    end
+  end
+
+  test "keeps an account without a password valid when other attributes change" do
+    Tenancy::Record.create_tenant("userorg") do
+      user = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass3@example.com",
+                                         skip_default_group: true)
+
+      assert user.update(first_name: "Grace")
+      assert user.update(password: nil)
+    end
+  end
+
   test "defaults appearance to system" do
     assert_equal "system", Organizations::User.new.appearance
   end

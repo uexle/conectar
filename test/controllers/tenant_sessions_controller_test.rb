@@ -28,6 +28,21 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", tenant_login_path
   end
 
+  test "create with an account that has no password fails like a wrong password" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    end
+
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "wrong" }
+    wrong_password = flash.to_hash
+
+    post tenant_login_url, params: { email: "nopass@example.com", password: "wrong" }
+
+    assert_redirected_to tenant_login_url
+    assert_equal wrong_password, flash.to_hash
+    assert_nil cookies[:session_token]
+  end
+
   test "create with cloned credentials" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
 
