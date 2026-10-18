@@ -2,7 +2,7 @@ module AccountSettings
   extend ActiveSupport::Concern
 
   included do
-    helper_method :account_settings_path
+    helper_method :account_settings_path, :email_verification_available?
   end
 
   def show
@@ -41,6 +41,7 @@ module AccountSettings
 
   private
   def account_user = current_platform_user
+  def email_verification_available? = false
 
   def prepare_account_show
   end

@@ -27,6 +27,8 @@ Rails.application.routes.draw do
     get "dashboard/account" => "accounts#show", as: :account
     patch "dashboard/account" => "accounts#update"
     put "dashboard/account" => "accounts#update"
+    post "dashboard/account/email_code" => "accounts#send_email_code", as: :account_email_code
+    patch "dashboard/account/email_code" => "accounts#verify_email_code"
 
     root "home#show"
   end
@@ -132,6 +134,8 @@ Rails.application.routes.draw do
     get "account" => "tenant_accounts#show", as: :tenant_account
     patch "account" => "tenant_accounts#update"
     put "account" => "tenant_accounts#update"
+    post "account/email_code" => "tenant_accounts#send_email_code", as: :tenant_account_email_code
+    patch "account/email_code" => "tenant_accounts#verify_email_code"
 
     get "settings" => "tenant_settings#show", as: :tenant_settings
     patch "settings" => "tenant_settings#update"

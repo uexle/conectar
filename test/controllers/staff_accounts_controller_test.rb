@@ -32,6 +32,24 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=dashboard]", false
   end
 
+  test "staff keeps the read-only email without the verification card" do
+    sign_in_as platform_users(:staff)
+    get staff_account_url
+
+    assert_select "#account-email", false
+    assert_select "input[name=code]", false
+    assert_select "#account-settings .input", text: "staff@example.com"
+  end
+
+  test "staff has no email code endpoints" do
+    sign_in_as platform_users(:staff)
+
+    post "http://admin.conectar.localhost/account/email_code"
+    assert_response :not_found
+    patch "http://admin.conectar.localhost/account/email_code", params: { code: "123456" }
+    assert_response :not_found
+  end
+
   test "updates the name in place over turbo stream" do
     sign_in_as platform_users(:staff)
 

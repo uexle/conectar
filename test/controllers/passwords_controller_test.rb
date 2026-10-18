@@ -63,6 +63,20 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
+  test "update verifies the email" do
+    assert_not_predicate @platform_user, :email_verified?
+
+    put update_password_url(@platform_user.password_reset_token), params: { password: "new", password_confirmation: "new" }
+
+    assert_predicate @platform_user.reload, :email_verified?
+  end
+
+  test "update that fails keeps the email unverified" do
+    put update_password_url(@platform_user.password_reset_token), params: { password: "no", password_confirmation: "match" }
+
+    assert_not_predicate @platform_user.reload, :email_verified?
+  end
+
   test "redirects an authenticated user away from the reset flow" do
     sign_in_as(@platform_user)
     token = @platform_user.password_reset_token
