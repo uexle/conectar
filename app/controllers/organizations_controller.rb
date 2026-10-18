@@ -18,7 +18,7 @@ class OrganizationsController < PortalController
       slug: organization_params[:slug]
     )
     if @organization.errors.empty? && @organization.requested?
-      notice_organization_requested!
+      toast_organization_requested!
       redirect_to organization_path
     else
       flash.now[:alert] = @organization.errors.full_messages
@@ -29,7 +29,7 @@ class OrganizationsController < PortalController
   def cancel
     organization = current_platform_user.organization
     organization&.cancel
-    notice_organization_canceled!
+    toast_organization_canceled!
     redirect_to organization_path
   end
 

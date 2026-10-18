@@ -1,7 +1,7 @@
 class ApplicationController < ActionController::Base
   include Platform::Authentication
   include Localizable
-  include PersistFlash
+  include SuccessToast
 
   prepend_before_action :redirect_www_host
 

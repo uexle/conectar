@@ -42,11 +42,11 @@ class TenantGroupsController < TenantController
 
     if ok
       if formable_modal_submission?
-        notice_updated!(now: true)
+        toast_updated!(now: true)
         @listing = groups_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
-        notice_updated!
+        toast_updated!
         redirect_to tenant_group_path(id: @group.id)
       end
     elsif formable_modal?
@@ -66,7 +66,7 @@ class TenantGroupsController < TenantController
   def destroy
     @group = visible_group(:delete)
     if @group.destroy
-      notice_deleted!
+      toast_deleted!
       redirect_to tenant_groups_path
     else
       redirect_to tenant_group_path(id: @group.id), alert: @group.errors.full_messages
@@ -99,11 +99,11 @@ class TenantGroupsController < TenantController
     @group = Organizations::Group.new(created_group_params)
     if @group.save
       if formable_modal_submission?
-        notice_created!(now: true)
+        toast_created!(now: true)
         @listing = groups_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
-        notice_created!
+        toast_created!
         redirect_to tenant_group_path(id: @group.id)
       end
     else

@@ -6,7 +6,7 @@ class TenantModelPublicationsController < TenantController
 
   def create
     if @model.publish_later
-      notice_published!
+      toast_published!
       redirect_to tenant_model_path(@project, @model)
 
     else

@@ -31,7 +31,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_selector :link_or_button, "Open sidebar"
     toggle_labeled "HTTP Basic"
     submit_form "Save"
-    assert_text "Settings updated."
+    assert_text "Settings updated"
     assert_field "HTTP Basic", checked: false
     page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-mobile.png"))
     activate_nav "Close"
@@ -47,7 +47,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
     toggle_labeled "HTTP Basic"
     toggle_labeled "JWT"
     submit_form "Save"
-    assert_text "Settings updated."
+    assert_text "Settings updated"
     assert_field "JWT", checked: false
     assert_field "HTTP Basic", checked: true
     visit tenant_settings_path
@@ -55,7 +55,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
 
     toggle_labeled "JWT"
     submit_form "Save"
-    assert_text "Settings updated."
+    assert_text "Settings updated"
     assert_field "JWT", checked: true
 
     Tenancy::Record.with_tenant("acme") do

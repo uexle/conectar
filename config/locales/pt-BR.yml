@@ -1,12 +1,17 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
   flash:
-    created: Criado.
-    updated: Atualizado.
-    deleted: Excluído.
-    published: Publicação iniciada.
-    organization_requested: Ambiente solicitado.
-    organization_canceled: Solicitação cancelada.
+    created: Criado
+    updated: Atualizado
+    deleted: Excluído
+    published: Publicação iniciada
+    organization_requested: Ambiente solicitado
+    organization_canceled: Solicitação cancelada
+    account_updated: Conta atualizada
+    settings_updated: Configurações atualizadas
+    password_reset_sent: Instruções de redefinição enviadas (se existir uma conta com esse e-mail)
+    password_reset: A senha foi redefinida
+    password_reset_invalid: O link de redefinição é inválido ou expirou
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -390,8 +395,6 @@ pt-BR:
       appearance_dark: Escura
       groups: Grupos
       groups_empty: Você ainda não pertence a nenhum grupo.
-    update:
-      updated: Conta atualizada.
   sessions:
     new:
       title: Entrar
@@ -544,8 +547,6 @@ pt-BR:
       jwt: JWT
       basic: HTTP Basic
       save: Salvar
-    update:
-      updated: Configurações atualizadas.
   tenant_project_homes:
     show:
       empty: Nenhum modelo publicado ainda.
@@ -581,7 +582,6 @@ pt-BR:
       login_prompt: Já possui uma conta?
       login_action: Entrar
     create:
-      sent: Instruções de redefinição enviadas (se existir uma conta com esse e-mail).
       rate_limited: Tente de novo mais tarde.
     edit:
       title: Escolha uma nova senha
@@ -591,9 +591,6 @@ pt-BR:
       password_confirmation: Repetir nova senha
       password_confirmation_placeholder: Repita a nova senha
       submit: Salvar
-      invalid: O link de redefinição é inválido ou expirou.
-    update:
-      reset: A senha foi redefinida.
   passwords_mailer:
     reset:
       subject: Redefinir sua senha

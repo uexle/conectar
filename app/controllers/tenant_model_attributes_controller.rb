@@ -7,7 +7,7 @@ class TenantModelAttributesController < TenantController
   def create
     @attribute = @model.model_attributes.new(attribute_params)
     if @attribute.save
-      notice_created!
+      toast_created!
       redirect_to tenant_model_path(@project, @model)
     else
       prepare_editor
@@ -18,7 +18,7 @@ class TenantModelAttributesController < TenantController
   def update
     @attribute = @model.model_attributes.find(params[:id])
     if @attribute.update(attribute_params)
-      notice_updated!
+      toast_updated!
       redirect_to tenant_model_path(@project, @model)
     else
       prepare_editor
@@ -33,7 +33,7 @@ class TenantModelAttributesController < TenantController
       return
     end
 
-    notice_deleted!
+    toast_deleted!
     redirect_to tenant_model_path(@project, @model)
   end
 

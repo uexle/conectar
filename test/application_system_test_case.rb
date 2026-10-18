@@ -51,6 +51,19 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_field name, checked: wanted
   end
 
+  # Direct property set — fill_in occasionally leaves required fields empty under
+  # headless Chrome (HTML5 validation then blocks submit on CI).
+  def fill_labeled(name, with:)
+    field = find_field(name)
+    page.execute_script(
+      "arguments[0].focus(); arguments[0].value = arguments[1];" \
+      "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));" \
+      "arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
+      field, with
+    )
+    assert_field name, with: with
+  end
+
   # requestSubmit without waiting for the control to leave (settings Save stays).
   def submit_form(name)
     control = find("main").find(:link_or_button, name)
@@ -65,7 +78,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # visible text, and a slow POST still shows the form.
   def submit_main(name)
     submit_form(name)
-    assert_no_selector :link_or_button, name
+    within("main") { assert_no_selector :link_or_button, name }
   end
 
   def open_listing_new

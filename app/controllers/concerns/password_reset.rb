@@ -20,7 +20,8 @@ module PasswordReset
     user = user_class.find_by(email: params.expect(:email))
     PasswordsMailer.reset(user, edit_password_url_for(user)).deliver_later if user
 
-    redirect_to password_request_path, notice: t("passwords.create.sent")
+    toast_password_reset_sent!
+    redirect_to password_request_path
   end
 
   def edit
@@ -30,7 +31,8 @@ module PasswordReset
   def update
     if @reset_user.update(password_params)
       @reset_user.sessions.destroy_all
-      redirect_to password_login_path, notice: t("passwords.update.reset")
+      toast_password_reset!
+      redirect_to password_login_path
     else
       redirect_to password_edit_path, alert: @reset_user.errors.full_messages
     end
@@ -40,7 +42,7 @@ module PasswordReset
   def set_reset_user_by_token
     @reset_user = user_class.find_by_password_reset_token!(params[:token])
   rescue ActiveSupport::MessageVerifier::InvalidSignature
-    redirect_to password_request_path, alert: t("passwords.edit.invalid")
+    redirect_to password_request_path, alert: t("flash.password_reset_invalid")
   end
 
   def password_params

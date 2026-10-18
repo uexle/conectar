@@ -25,7 +25,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_listing_new
     within "dialog[open]" do
       assert_no_field "Identifier"
-      fill_in "Name", with: "Anotação"
+      fill_labeled "Name", with: "Anotação"
     end
     submit_open_dialog "Create"
 
@@ -39,7 +39,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     open_dialog "Add attribute"
     within "dialog[open]" do
-      fill_in "Name", with: "Title"
+      fill_labeled "Name", with: "Title"
     end
     submit_open_dialog "Add attribute"
 
@@ -64,7 +64,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_listed_model "Doctor"
     open_dialog "Add attribute"
     within "dialog[open]" do
-      fill_in "Name", with: "Patients"
+      fill_labeled "Name", with: "Patients"
       select "Relation", from: "Type"
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
@@ -79,7 +79,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_listed_model "Consulta"
     open_dialog "Add attribute"
     within "dialog[open]" do
-      fill_in "Name", with: "Starts at"
+      fill_labeled "Name", with: "Starts at"
       select "Date and time", from: "Type"
     end
     submit_open_dialog "Add attribute"

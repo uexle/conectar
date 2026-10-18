@@ -2,12 +2,17 @@
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
   flash:
-    created: Created.
-    updated: Updated.
-    deleted: Deleted.
-    published: Publication started.
-    organization_requested: Environment requested.
-    organization_canceled: Request canceled.
+    created: Created
+    updated: Updated
+    deleted: Deleted
+    published: Publication started
+    organization_requested: Environment requested
+    organization_canceled: Request canceled
+    account_updated: Account updated
+    settings_updated: Settings updated
+    password_reset_sent: Password reset instructions sent (if a user with that email address exists)
+    password_reset: Password has been reset
+    password_reset_invalid: Password reset link is invalid or has expired
   api:
     errors:
       unauthorized: Authentication failed.
@@ -391,8 +396,6 @@ en:
       appearance_dark: Dark
       groups: Groups
       groups_empty: You do not belong to any group yet.
-    update:
-      updated: Account updated.
   sessions:
     new:
       title: Log in
@@ -545,8 +548,6 @@ en:
       jwt: JWT
       basic: HTTP Basic
       save: Save
-    update:
-      updated: Settings updated.
   tenant_project_homes:
     show:
       empty: No published models yet.
@@ -582,7 +583,6 @@ en:
       login_prompt: Already have an account?
       login_action: Log in
     create:
-      sent: Password reset instructions sent (if a user with that email address exists).
       rate_limited: Try again later.
     edit:
       title: Choose a new password
@@ -592,9 +592,6 @@ en:
       password_confirmation: Repeat new password
       password_confirmation_placeholder: Repeat the new password
       submit: Save
-      invalid: Password reset link is invalid or has expired.
-    update:
-      reset: Password has been reset.
   passwords_mailer:
     reset:
       subject: Reset your password
