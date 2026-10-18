@@ -21,6 +21,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Landing / home. Navbar: Como funciona (`/#how-it-works`), Planos (`/#pricing`), Documentação (`/#documentation` — secção na home; página dedicada **depois**), Download (placeholder desabilitado; PWA/instalador **depois**). How-it-works: runway com pin+scrub (GSAP ScrollTrigger) — demo e copy do beat activo no mesmo stage (conta→ambiente→publicar→API); click seek alinha o scroll; `prefers-reduced-motion` cai em passos clicáveis sem pin. Chrome contínuo da demo (sem painéis formulário vazios). Planos: visitante — Teste com CTA Criar conta; autenticado — Teste com CTA Planos (`/dashboard/plan`); Padrão com CTA desabilitado “Available soon” / “Disponível em breve” (upgrade real fica **depois**; o dashboard ainda mostra Solicitar desabilitado). Hero: Ver como funciona (`/#how-it-works`, visitante ou autenticado); visitante — Criar conta na navbar desde `sm`, Entrar também desde `sm` excepto em `md`–`lg` (só Criar conta, por espaço com Download); autenticado — Dashboard na navbar. v1: home + cadastro/login + dashboard.
 - Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
+- **E-mail imutável** (portal, tenant e staff): o e-mail só se grava na criação da conta. Account o mostra em texto (só leitura); `/users` (tenant e admin) o mostra só leitura na edição; a API recusa valor diferente do actual com `422` (`fields.email`), e aceita o igual (no-op). Consequência assumida: caixa perdida ou e-mail digitado errado = conta inacessível; não há troca nem recuperação de e-mail neste programa. O e-mail do staff vem do env (`CONNECTAR_STAFF_EMAIL`) e não é editável.
 - Login/logout e reset de senha **só deste host**.
 - Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
 - Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
@@ -141,7 +142,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
-| `/dashboard/account` | nome, sobrenome, e-mail, senha, locale, aparência |
+| `/dashboard/account` | nome, sobrenome, e-mail (só leitura), senha, locale, aparência |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -155,7 +156,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/settings` | parametrizações do plano de controle (flags; secções futuras) |
 | `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
 | `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
-| `/users` | Platform::User (lista/criar/editar; senha em branco na edição mantém a atual) |
+| `/users` | Platform::User (lista/criar/editar; e-mail só na criação; senha em branco na edição mantém a atual) |
 | `/groups` | grupos do plano de controle (membros e papéis) |
 | `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
 
@@ -165,10 +166,10 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | --- | --- |
 | `/login` | sessão Organizations::User |
 | `/password` | reset de senha do **tenant** |
-| `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
+| `/account` | nome, sobrenome, e-mail (só leitura), senha, locale, aparência |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
-| `/users` | Organizations::User (criar com senha; teto 15 no plano teste) |
+| `/users` | Organizations::User (criar com e-mail e senha, e-mail só leitura na edição; teto 15 no plano teste) |
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
@@ -220,10 +221,10 @@ Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEO
 | Método | Caminho | Ação |
 | --- | --- | --- |
 | POST | `/api/tokens` | emitir JWT (`email`/`password`; sem envelope `data`) |
-| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`) |
+| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`); `email` igual ao actual = no-op, diferente = 422 |
 | GET, PATCH | `/api/access` | flags JWT/Basic; PATCH exige `api:update`; omitir chave = manter |
 | GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`) |
-| GET, PATCH, DELETE | `/api/users/{id}` | id numérico |
+| GET, PATCH, DELETE | `/api/users/{id}` | id numérico; PATCH: `email` imutável (igual = no-op, diferente = 422) |
 | GET, POST | `/api/projects` | ficha; POST só `name` |
 | GET, PATCH, DELETE | `/api/projects/{identifier}` | GET inclui `models[]` publicados (descoberta) |
 | GET, POST | `/api/groups` | tenant-wide (`groups`, `project: "*"`) |

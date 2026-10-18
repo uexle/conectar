@@ -219,6 +219,30 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Groups", count: 0
   end
 
+  test "edit shows the email read-only and ignores a forged email on update" do
+    sign_in_tenant
+    user = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.find_by!(email: platform_users(:one).email)
+    end
+
+    get edit_tenant_user_url(id: user.id, host: tenant_host)
+
+    assert_response :success
+    assert_select "input[name=?]", "organizations_user[first_name]"
+    assert_select "input[name=?]", "organizations_user[email]", false
+    assert_select ".input", text: "one@example.com"
+
+    patch tenant_user_url(id: user.id, host: tenant_host),
+      params: { organizations_user: { first_name: "Ada", email: "ada-forged@example.com" } }
+
+    assert_redirected_to tenant_user_url(id: user.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      user.reload
+      assert_equal "Ada", user.first_name
+      assert_equal "one@example.com", user.email
+    end
+  end
+
   test "refuses to destroy the last owner or the current user" do
     sign_in_tenant
     owner_id = Tenancy::Record.with_tenant("acme") do
