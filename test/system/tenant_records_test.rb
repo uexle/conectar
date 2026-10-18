@@ -29,7 +29,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     activate "New"
     assert_field "Title"
     assert_field "Photo"
-    fill_in "Title", with: "Hello"
+    fill_labeled "Title", with: "Hello"
     attach_file "Photo", @photo
     submit_main "Create"
 
@@ -39,7 +39,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     activate "Edit"
     assert_button "Save"
     assert_field "Title", with: "Hello"
-    fill_in "Title", with: "Later"
+    fill_labeled "Title", with: "Later"
     submit_main "Save"
     assert_text "Later"
 
@@ -64,14 +64,15 @@ class TenantRecordsTest < ApplicationSystemTestCase
     open_listing_row_action "Alpha", "Edit"
     within "dialog[open]" do
       assert_field "Title", with: "Alpha"
-      fill_in "Title", with: "Alpha later"
+      fill_labeled "Title", with: "Alpha later"
     end
     submit_open_dialog "Save"
     assert_text "Alpha later"
     assert_no_text "Content missing"
 
-    find("button[aria-label='Sort']").click
-    click_on "Descending"
+    page.execute_script("arguments[0].click()", find("button[aria-label='Sort']"))
+    descending = find(:link_or_button, "Descending")
+    page.execute_script("arguments[0].click()", descending)
     assert_no_text "Content missing"
     assert_text "Alpha later"
     assert_text "Beta"

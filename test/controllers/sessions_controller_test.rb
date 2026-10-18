@@ -67,4 +67,38 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "expired absolute ttl clears the cookie and redirects to login" do
+    sign_in_as(@platform_user)
+    session = Current.session
+    session.update_columns(created_at: 15.days.ago, last_seen_at: Time.current)
+
+    get dashboard_url
+
+    assert_redirected_to login_url
+    assert_empty cookies[:session_token]
+    assert_nil Platform::Session.find_by(id: session.id)
+  end
+
+  test "expired idle clears the cookie and redirects to login" do
+    sign_in_as(@platform_user)
+    Current.session.update_columns(created_at: 1.day.ago, last_seen_at: 8.days.ago)
+
+    get dashboard_url
+
+    assert_redirected_to login_url
+    assert_empty cookies[:session_token]
+  end
+
+  test "live session records activity" do
+    sign_in_as(@platform_user)
+    session = Current.session
+    session.update_columns(last_seen_at: 2.minutes.ago)
+    before = session.last_seen_at
+
+    get dashboard_url
+
+    assert_response :success
+    assert session.reload.last_seen_at > before
+  end
 end

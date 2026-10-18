@@ -17,9 +17,11 @@ class TenantModelsController < TenantController
     @model = @project.models.new(created_model_params)
     if @model.save
       if formable_modal_submission?
+        toast_created!(now: true)
         @listing = models_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_created!
         redirect_to tenant_model_path(@project, @model)
       end
     else
@@ -30,6 +32,7 @@ class TenantModelsController < TenantController
 
   def update
     if @model.update(editable_model_params)
+      toast_updated!
       redirect_to tenant_model_path(@project, @model)
     else
       prepare_editor
@@ -39,9 +42,11 @@ class TenantModelsController < TenantController
 
   def destroy
     if @model.remove
+      toast_deleted!
       redirect_to tenant_models_path(@project)
     else
-      redirect_to tenant_model_path(@project, @model), alert: @model.errors.full_messages
+      toast_alert!(@model.errors.full_messages)
+      redirect_to tenant_model_path(@project, @model)
     end
   end
 

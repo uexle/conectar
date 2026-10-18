@@ -3,6 +3,9 @@ description: Arquitetura e requisitos de produto (hosts, módulos, comportamento
 alwaysApply: false
 ---
 
-# Produto e arquitetura
+# Produto e arquitectura
+
+
+<!-- Canónico: rules/product.md — manter .mdc alinhado ao editar. -->
 
 Checkpoint: [docs/product/roadmap.md](docs/product/roadmap.md). Contrato: [docs/product/behavior.md](docs/product/behavior.md). Hosts e módulos: [docs/architecture/hosts-and-modules.md](docs/architecture/hosts-and-modules.md). Visão: [docs/architecture/overview.md](docs/architecture/overview.md).

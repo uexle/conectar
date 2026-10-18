@@ -28,6 +28,7 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_models_url(project, host: tenant_host)
     assert_response :success
+    assert_select "th[aria-label=?]", "Actions", false
 
     post tenant_models_url(project, host: tenant_host),
       params: { organizations_model: { name: "Anotação" }, formable_surface: "modal" },
@@ -39,6 +40,12 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
       assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
       assert model.publication_draft?
     end
+
+    get tenant_models_url(project, host: tenant_host)
+    assert_response :success
+    assert_select "span.badge-ghost", text: "Draft"
+    assert_select "th[aria-label=?]", "Actions"
+    assert_select "tbody td.sticky.bg-inherit"
   end
 
   test "shows a model editor" do

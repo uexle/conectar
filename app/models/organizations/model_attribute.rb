@@ -1,6 +1,7 @@
 class Organizations::ModelAttribute < Tenancy::Record
   KINDS = %w[ text integer decimal boolean date datetime enumeration file relation ].freeze
   CARDINALITIES = %w[ n_to_one one_to_one n_to_n ].freeze
+  ENUM_COLORS = Formable::Catalog::ENUM_COLORS
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
   APPLIED_SHAPE = %w[ identifier kind required unique related_model_id cardinality junction_model_id ].freeze
@@ -31,6 +32,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   validate :optional_when_model_published
   validate :relation_configuration
   validate :enumeration_values
+  validate :applied_enum_values_stay
 
   def column_name
     kind == "relation" ? "#{identifier}_id" : identifier
@@ -46,6 +48,18 @@ class Organizations::ModelAttribute < Tenancy::Record
 
   def n_to_n?
     kind == "relation" && cardinality == "n_to_n"
+  end
+
+  def enum_entries
+    Array(enum_values).filter_map { |item| parse_enum_entry(item) }
+  end
+
+  def enum_value_names
+    enum_entries.map { |entry| entry["value"] }
+  end
+
+  def enum_color_map
+    enum_entries.to_h { |entry| [ entry["value"], entry["color"] ] }
   end
 
   def junction_endpoint?
@@ -143,13 +157,45 @@ class Organizations::ModelAttribute < Tenancy::Record
 
   def enumeration_values
     return unless kind == "enumeration"
-    return if enum_entries.any?
 
-    errors.add(:enum_values, :blank)
+    names = enum_value_names
+    if names.empty?
+      errors.add(:enum_values, :blank)
+    elsif names.uniq.size != names.size
+      errors.add(:enum_values, :taken)
+    end
   end
 
-  def enum_entries
-    Array(enum_values).map { |value| value.to_s.strip }.reject(&:blank?)
+  def applied_enum_values_stay
+    return if new_record? || applied_at.blank? || kind != "enumeration"
+    return unless will_save_change_to_enum_values?
+
+    previous = Array(attribute_in_database("enum_values"))
+    old_names = previous.filter_map { |item| parse_enum_entry(item)&.fetch("value") }
+    return if old_names == enum_value_names
+
+    errors.add(:enum_values, :immutable)
+  end
+
+  def parse_enum_entry(item)
+    if item.respond_to?(:to_unsafe_h) || item.is_a?(Hash)
+      item = item.to_unsafe_h if item.respond_to?(:to_unsafe_h)
+      item = item.stringify_keys
+      value = item["value"].to_s.strip
+      return if value.blank?
+
+      { "value" => value, "color" => sanitize_enum_color(item["color"]) }
+    else
+      value = item.to_s.strip
+      return if value.blank?
+
+      { "value" => value, "color" => "ghost" }
+    end
+  end
+
+  def sanitize_enum_color(color)
+    color = color.to_s
+    ENUM_COLORS.include?(color) ? color : "ghost"
   end
 
   def provision_junction

@@ -42,9 +42,11 @@ class StaffGroupsController < StaffController
 
     if ok
       if formable_modal_submission?
+        toast_updated!(now: true)
         @listing = groups_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_updated!
         redirect_to staff_group_path(@group)
       end
     elsif formable_modal?
@@ -64,9 +66,11 @@ class StaffGroupsController < StaffController
   def destroy
     @group = Platform::Group.find(params[:id])
     if @group.destroy
+      toast_deleted!
       redirect_to staff_groups_path
     else
-      redirect_to staff_group_path(@group), alert: @group.errors.full_messages
+      toast_alert!(@group.errors.full_messages)
+      redirect_to staff_group_path(@group)
     end
   end
 
@@ -101,9 +105,11 @@ class StaffGroupsController < StaffController
     @group = Platform::Group.new(created_group_params)
     if @group.save
       if formable_modal_submission?
+        toast_created!(now: true)
         @listing = groups_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_created!
         redirect_to staff_group_path(@group)
       end
     else

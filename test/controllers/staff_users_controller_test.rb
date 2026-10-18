@@ -47,9 +47,11 @@ class StaffUsersControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_redirected_to staff_user_url(user, host: "admin.conectar.localhost")
+    assert_equal I18n.t("flash.updated"), flash[:notice]
     assert_equal "Ada", user.reload.first_name
     assert user.authenticate("password")
   end
+
 
   test "refuses to destroy a user who still has an organization" do
     organization = Platform::Organization.register(

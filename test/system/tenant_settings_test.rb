@@ -21,20 +21,21 @@ class TenantSettingsTest < ApplicationSystemTestCase
   test "owner toggles a scheme and member does not see settings" do
     sign_in_tenant
     page.current_window.resize_to(1280, 800)
-    click_on "Settings"
+    activate_nav "Settings"
     assert_text "API access"
     assert_field "JWT", checked: true
     assert_field "HTTP Basic", checked: true
     page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-desktop.png"))
 
     page.current_window.resize_to(390, 844)
-    find("label", text: "HTTP Basic").click
-    click_on "Save"
-    assert_text "Settings updated."
+    assert_selector :link_or_button, "Open sidebar"
+    toggle_labeled "HTTP Basic"
+    submit_form "Save"
+    assert_text "Settings updated"
     assert_field "HTTP Basic", checked: false
     page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-mobile.png"))
-    click_on "Close"
-    click_on "Open sidebar"
+    activate_nav "Close"
+    activate_nav "Open sidebar"
     assert_link "Settings"
     page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-mobile-nav.png"))
     visit tenant_account_path
@@ -42,19 +43,19 @@ class TenantSettingsTest < ApplicationSystemTestCase
     page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/account-mobile.png"))
 
     page.current_window.resize_to(1280, 800)
-    click_on "Settings"
-    find("label", text: "HTTP Basic").click
-    find("label", text: "JWT").click
-    click_on "Save"
-    assert_text "Settings updated."
+    activate_nav "Settings"
+    toggle_labeled "HTTP Basic"
+    toggle_labeled "JWT"
+    submit_form "Save"
+    assert_text "Settings updated"
     assert_field "JWT", checked: false
     assert_field "HTTP Basic", checked: true
     visit tenant_settings_path
     assert_field "JWT", checked: false
 
-    find("label", text: "JWT").click
-    click_on "Save"
-    assert_text "Settings updated."
+    toggle_labeled "JWT"
+    submit_form "Save"
+    assert_text "Settings updated"
     assert_field "JWT", checked: true
 
     Tenancy::Record.with_tenant("acme") do
@@ -62,7 +63,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
         first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password"
       )
     end
-    click_on "Log out"
+    activate_nav "Log out"
     sign_in_tenant "member@example.com"
 
     assert_current_path tenant_root_path

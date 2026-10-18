@@ -27,9 +27,11 @@ class TenantUsersController < TenantController
     @user = visible_user(:update)
     if @user.update(update_user_params)
       if formable_modal_submission?
+        toast_updated!(now: true)
         @listing = users_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_updated!
         redirect_to tenant_user_path(id: @user.id)
       end
     else
@@ -43,9 +45,11 @@ class TenantUsersController < TenantController
   def destroy
     @user = visible_user(:delete)
     if @user.remove(actor: current_tenant_user)
+      toast_deleted!
       redirect_to tenant_users_path
     else
-      redirect_to tenant_user_path(id: @user.id), alert: @user.errors.full_messages
+      toast_alert!(@user.errors.full_messages)
+      redirect_to tenant_user_path(id: @user.id)
     end
   end
 
@@ -53,9 +57,11 @@ class TenantUsersController < TenantController
     @user = Organizations::User.new(create_user_params)
     if @user.save
       if formable_modal_submission?
+        toast_created!(now: true)
         @listing = users_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
+        toast_created!
         redirect_to tenant_user_path(id: @user.id)
       end
     else

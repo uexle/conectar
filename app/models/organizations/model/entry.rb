@@ -193,6 +193,25 @@ class Organizations::Model::Entry < Tenancy::Record
     ).order(:id).limit(limit)
   end
 
+  def self.link_counts_for(records, rule, actor:)
+    ids = Array(records).map(&:id)
+    return {} if ids.empty?
+
+    columns = junction_columns(rule)
+    return {} if columns.empty?
+
+    this_col, = columns
+    junction = Organizations::Model.find_by(id: rule[:junction_model_id])
+    return {} unless junction&.publication_published?
+
+    self.for(junction)
+      .visible_to(actor, junction, action: :read)
+      .where(this_col => ids)
+      .group(this_col)
+      .count
+      .transform_keys(&:to_i)
+  end
+
   def self.inverse_choices(source, column, actor:, record:, q: nil, limit: CHOICE_LIMIT)
     return none unless record&.persisted?
     return none unless source&.publication_published?
@@ -303,9 +322,16 @@ class Organizations::Model::Entry < Tenancy::Record
     associate_relations(relations)
     associate_files(files)
 
-    columns = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
+    columns = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier), *links.map(&:identifier) ]
+    columns << "owned_by" if owned_column?(schema_model)
     search = scalars.select { |attribute| attribute.kind.in?(%w[ text enumeration ]) }.map(&:column_name)
-    listed_by columns:, search:, sorts: columns, default_sort: "id"
+    sorts = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
+    relation_includes = relations.map(&:identifier).select { |name| reflect_on_association(name) }
+    relation_includes << :owned_by if owned_column?(schema_model) && reflect_on_association(:owned_by)
+    labels["owned_by"] = I18n.t("tenant_models.show.built_in.owned_by") if owned_column?(schema_model)
+    listed_by columns:, types: listing_types(scalars, relations, files, links, schema_model),
+              search:, equals: listing_equals(scalars), filters: listing_filters(scalars),
+              sorts:, default_sort: "id", includes: relation_includes
 
     shown = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier) ]
     shown << "owned_by" if owned_column?(schema_model)
@@ -455,7 +481,8 @@ class Organizations::Model::Entry < Tenancy::Record
       kind: attribute.kind,
       required: attribute.required?,
       unique: attribute.unique?,
-      enum_values: Array(attribute.enum_values).map(&:to_s),
+      enum_values: attribute.enum_value_names,
+      enum_colors: attribute.enum_color_map,
       cardinality: attribute.cardinality,
       related_model_id: attribute.related_model_id,
       junction_model_id: attribute.junction_model_id
@@ -477,6 +504,38 @@ class Organizations::Model::Entry < Tenancy::Record
     schema_model.owned? && column_names.include?("owned_by_id")
   end
   private_class_method :owned_column?
+
+  def self.listing_types(scalars, relations, files, links, schema_model)
+    types = {}
+    (scalars + relations + files).each do |attribute|
+      rule = rule_for(attribute)
+      types[rule[:column]] = rule
+    end
+    links.each do |attribute|
+      types[attribute.identifier] = rule_for(attribute).merge(column: attribute.identifier)
+    end
+    if owned_column?(schema_model)
+      types["owned_by"] = { kind: "relation", identifier: "owned_by", column: "owned_by" }
+    end
+    types
+  end
+  private_class_method :listing_types
+
+  def self.listing_equals(scalars)
+    [ "id", *scalars.filter_map { |attribute| attribute.column_name if attribute.kind == "integer" } ]
+  end
+  private_class_method :listing_equals
+
+  def self.listing_filters(scalars)
+    enumeration = scalars.find { |attribute| attribute.kind == "enumeration" && attribute.enum_value_names.any? }
+    return { enumeration.column_name => enumeration.enum_value_names } if enumeration
+
+    flag = scalars.find { |attribute| attribute.kind == "boolean" }
+    return { flag.column_name => %w[ true false ] } if flag
+
+    {}
+  end
+  private_class_method :listing_filters
 
   def self.associate_owner
     return if reflect_on_association(:owned_by)

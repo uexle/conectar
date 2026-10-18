@@ -58,7 +58,10 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     project = Tenancy::Record.with_tenant("acme") { Organizations::Project.find_by!(name: "Shop") }
     assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
     assert_response :success
+    assert_equal I18n.t("flash.created"), flash[:notice]
+    assert_select "[data-flash=notice]", text: I18n.t("flash.created")
   end
+
 
   test "shows a project record at the numeric id" do
     sign_in_tenant
@@ -78,6 +81,8 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     patch tenant_project_show_url(id: project.id, host: tenant_host), params: { organizations_project: { name: "Shop" } }
 
     assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+    assert_equal I18n.t("flash.updated"), flash[:notice]
+
     Tenancy::Record.with_tenant("acme") { assert_equal "Shop", project.reload.name }
   end
 
@@ -99,8 +104,11 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     delete tenant_project_show_url(id: extra.id, host: tenant_host)
 
     assert_redirected_to tenant_projects_url(host: tenant_host)
+    assert_equal I18n.t("flash.deleted"), flash[:notice]
     Tenancy::Record.with_tenant("acme") { assert_not Organizations::Project.exists?(extra.id) }
   end
+
+
 
   test "hides new at the test plan cap and keeps it on standard" do
     sign_in_tenant

@@ -54,9 +54,22 @@
       </div>
     <% end %>
   </div>
-  <div class="flex flex-col gap-1.5" data-schema-attribute-target="enumeration">
+  <div class="flex flex-col gap-1.5" data-controller="schema-enum" data-schema-attribute-target="enumeration">
     <%= form.label :enum_values, class: "label font-normal" %>
-    <%= form.text_area :enum_values, value: schema_enum_text(attribute), rows: 4, class: "textarea w-full bg-base-100", disabled: locked, data: { schema_locked: locked } %>
+    <div class="flex flex-col gap-3" data-schema-enum-target="list">
+      <% schema_enum_entries(attribute).each_with_index do |entry, index| %>
+        <%= render "tenant_models/enum_value_row", entry:, index:, locked: %>
+      <% end %>
+    </div>
+    <% unless locked %>
+      <template data-schema-enum-target="template">
+        <%= render "tenant_models/enum_value_row", entry: { "value" => "", "color" => "ghost" }, index: "__INDEX__", locked: false %>
+      </template>
+      <button type="button" class="btn btn-sm h-8 min-h-8 w-fit gap-1.5 font-normal border-base-content/20 bg-base-100" data-action="schema-enum#add">
+        <%= icon "plus", class: "size-3.5" %>
+        <%= t("tenant_models.show.add_enum_value") %>
+      </button>
+    <% end %>
     <p class="text-base-content/60"><%= t("tenant_models.show.enum_hint") %></p>
   </div>
   <div class="flex flex-wrap items-center gap-2">

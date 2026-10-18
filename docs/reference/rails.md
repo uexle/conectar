@@ -6,6 +6,17 @@ RuboCop omakase formata. Sem regras extras em `.rubocop.yml`. Sem `frozen_string
 
 O app **já existe**. Não seguir o `rails new` de um template genérico. Não copiar RSpec, Devise, FactoryBot, Redis ou GHCR “porque o exemplo usava”.
 
+## Mapa de leitura
+
+| Tarefa | Secções |
+| --- | --- |
+| O que não usar (Devise, RSpec, …) | § O que não entra no código |
+| Estilo Ruby / conditionals | § Ruby |
+| Controllers, Formable, Turbo | § Controllers (e afins no índice do ficheiro) |
+| Models, Authorization, multi-DB | § Models / Authorization (conforme headings) |
+| Jobs, mailers, Active Storage | secções correspondentes mais abaixo |
+| Testes (só ponte) | § Testes → [testing.md](./testing.md) |
+
 ## Princípio
 
 Código mais simples que resolve o problema. Custo de runtime baixo. Sem feature especulativa. Sem abstração para uso único. Sem teto rígido de linhas: extrair concern ou classe quando aparecer **segunda responsabilidade**. Três linhas parecidas valem mais que um framework interno. Gem só quando o problema não cabe em ~20 linhas de Ruby.
@@ -210,7 +221,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície. Login (`SignIn`), cadastro (`SignUp`) e reset (`PasswordReset`) seguem o mesmo desenho: o concern faz o fluxo, a view é uma, e o controlador só declara a classe de usuário, os paths e o que a tela mostra a mais (cadastro, link de senha, exigência de `admin?`). O texto continua no namespace da superfície. Cadastro público, hoje, só no apex. Conta autenticada reutiliza `AccountSettings`.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície. Login (`SignIn`), cadastro (`SignUp`) e reset (`PasswordReset`) seguem o mesmo desenho: o concern faz o fluxo, a view é uma, e o controlador só declara a classe de usuário, os paths e o que a tela mostra a mais (cadastro, link de senha, exigência de `admin?`). O texto continua no namespace da superfície. Cadastro público, hoje, só no apex. Conta autenticada reutiliza `AccountSettings`. Toast HTML: `FlashToast` no `ApplicationController` — `toast_notice!` / `toast_alert!` / `toast_warning!` (chave em `flash.*` ou mensagem/`full_messages`); atalhos de sucesso (`toast_created!` etc.). Sem `flash[:notice]=` / `redirect_to …, alert:` soltos na superfície HTML.
 
 Apex e `admin` compartilham o overlay. Telas autenticadas do portal: `PortalController` (layout dashboard, `Permission`, `permission_user` = `current_platform_user`). Telas staff: `StaffController` com layout da casca e `admin?` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home, Projects, Groups, Roles, Settings, Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`. Parametrizações do produto: `/settings` no `{slug}` (padrão Account, um card por secção; primeira secção JWT/Basic). Settings do admin: `/settings` no `admin.*` (plano de controle; depois do CP8). Sem o staff abrir o SQLite do tenant. Ficha do projeto: `/projects/{id}`. Recurso de produto: `/{project_identifier}/…`. Transversal (`/`, `/projects`, `/users`, `/groups`, `/roles`, `/settings`, `/account`) sem identifier. A sidebar aceita um seletor de contexto entre lockup e busca (`layouts/_chrome_context`); no v1 só o tenant preenche a lista. Portal e admin omitem. O concern `Organizations::ProjectContext` só grava o cookie e expõe `current_project` / `accessible_projects`; a lista vem do Checker (`User#accessible_projects`). Autorização na URL do produto: identifier + `permitted_project?`.
 
@@ -473,13 +484,20 @@ Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
 
 ### Listagens
 
-Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `Formable::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
+Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `types:` declara o `kind` de cada coluna (os mesmos do catálogo publicado: texto, inteiro, decimal, boolean, data, enumeração, arquivo, relação). A view formata pelo tipo (`listings_cell` / `record_display`); enumeração usa `enum_badge` e pode trazer `values` + `colors` (tons em `Formable::Catalog::ENUM_COLORS`). A coluna de relação na lista de modelo publicado continua a FK (`*_id`) para ordenar; arquivo e N:N (contagem) entram nas colunas mas não no `sorts`; modelo com dono lista `owned_by`; o funil usa a primeira enumeração (senão o primeiro boolean); `equals` casa `id` e inteiros quando a busca é um número; `false` e `0` não são vazio. `Formable::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
   include Formable::Queryable
 
   listed_by columns: %w[name slug status plan created_by],
+            types: {
+              name: :text,
+              slug: :text,
+              status: { kind: :enumeration, values: STATUSES, colors: { success: "success", error: "error" } },
+              plan: { kind: :enumeration, values: PLANS },
+              created_by: :relation
+            },
             search: %w[name slug],
             filters: { status: STATUSES },
             sorts: %w[name slug status plan],

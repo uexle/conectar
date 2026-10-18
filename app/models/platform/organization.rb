@@ -13,6 +13,25 @@ class Platform::Organization < ApplicationRecord
   RETRY_AFTER = 1.hour
 
   listed_by columns: %w[id name slug status plan created_by],
+            types: {
+              id: :integer,
+              name: :text,
+              slug: :text,
+              status: {
+                kind: :enumeration,
+                values: STATUSES,
+                colors: {
+                  requested: "info",
+                  canceling: "warning",
+                  processing: "info",
+                  success: "success",
+                  error: "error",
+                  canceled: "neutral"
+                }
+              },
+              plan: { kind: :enumeration, values: PLANS, colors: { test: "info", standard: "primary" } },
+              created_by: :relation
+            },
             search: %w[name slug],
             filters: { status: STATUSES },
             sorts: %w[id name slug status plan],

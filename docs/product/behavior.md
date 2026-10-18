@@ -1,6 +1,17 @@
 # Produto — comportamento e contratos
 
-Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigidos. Arquitetura: [../architecture/overview.md](../architecture/overview.md), [hosts-and-modules.md](../architecture/hosts-and-modules.md). Roadmap: [roadmap.md](./roadmap.md).
+Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigidos. Arquitetura: [../architecture/overview.md](../architecture/overview.md), [hosts-and-modules.md](../architecture/hosts-and-modules.md). Roadmap: [roadmap.md](./roadmap.md). Como documentar: [../guides/documentation.md](../guides/documentation.md).
+
+## Mapa de leitura
+
+| Tarefa | Secções |
+| --- | --- |
+| Portal / landing / dashboard | § Comportamento → Portal; § URLs |
+| Tenant UI / RBAC / settings | § Comportamento → Tenant; § Isolamento |
+| Admin / staff | § Comportamento → Admin |
+| API JSON / tokens / envelope | § API (e contratos de status) |
+| Schema / publicação / jobs | § Schema e jobs |
+| O que testar (negativos, banca) | § Testes (+ [testing.md](../reference/testing.md) para *como*) |
 
 ## Comportamento
 
@@ -8,7 +19,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 ### Portal (`app.com`)
 
-- Landing / home. A navbar diz Planos/Plans mas aponta para `/#pricing` (secção ainda não existe). Página `/pricing` e docs **depois**; v1 só a home + cadastro/login + dashboard.
+- Landing / home. Navbar: Como funciona (`/#how-it-works`), Planos (`/#pricing`), Documentação (`/#documentation` — secção na home; página dedicada **depois**), Download (placeholder desabilitado; PWA/instalador **depois**). How-it-works: runway com pin+scrub (GSAP ScrollTrigger) — demo e copy do beat activo no mesmo stage (conta→ambiente→publicar→API); click seek alinha o scroll; `prefers-reduced-motion` cai em passos clicáveis sem pin. Chrome contínuo da demo (sem painéis formulário vazios). Planos: visitante — Teste com CTA Criar conta; autenticado — Teste com CTA Planos (`/dashboard/plan`); Padrão com CTA desabilitado “Available soon” / “Disponível em breve” (upgrade real fica **depois**; o dashboard ainda mostra Solicitar desabilitado). Hero: Ver como funciona (`/#how-it-works`, visitante ou autenticado); visitante — Criar conta na navbar desde `sm`, Entrar também desde `sm` excepto em `md`–`lg` (só Criar conta, por espaço com Download); autenticado — Dashboard na navbar. v1: home + cadastro/login + dashboard.
 - Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
 - Login/logout e reset de senha **só deste host**.
 - Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
@@ -52,7 +63,7 @@ Quem tem `schema` no projeto (tenant owners têm):
 
 - Cria modelo pelo **nome de exibição**. O **identifier** é gerado (slug do nome + sufixo aleatório, p.ex. `anotacao_ab12cd`). Teto de publicados no plano teste; sem teto no padrão.
 - Identifier do modelo e de cada atributo: `[a-z][a-z0-9_]*`, 2–64 caracteres. O do modelo é automático e só se edita internamente; o do atributo é a normalização do nome (com `_2` em colisão). Único no projeto (modelo) ou no modelo (atributo). O identifier do modelo entra em `/{project}/{model}` e `/api/projects/{project}/{model}`; o do atributo é a coluna SQLite e a chave JSON. Identifiers reservados do modelo: `models`, `new`, `edit`, `publication`, `attributes`. Do atributo: `id`, `created_at`, `updated_at`, `owned_by_id` — esses campos já existem na tabela física na publicação e **não** se cadastram no catálogo.
-- Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação.
+- Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação. Enumeração: cada valor tem uma cor de estado do tema (`ghost`, `info`, `success`, `warning`, `error`, `neutral`, `primary`). Depois de aplicar o atributo, os nomes ficam; a cor ainda edita. A API de descoberta continua a listar só os nomes. Modelos Formable (não publicados) declaram o mesmo `kind` e, em enumeração, as cores em `listed_by types:`.
 - Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1**, **1:1** (N:1 + unique na FK) e **N:N**. Não há “1:N dono da chave” — o inverso aparece na leitura/UI.
 - Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N herdam a flag do modelo principal. Teto 30 conta modelos `published` + `publishing` **exceto** auxiliares N:N.
 - Um CTA no editor: **Save** com alterações de ficha ainda não persistidas; **Publish** quando o rascunho ou atributos/dono já gravados ainda não foram aplicados. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API de **registros** (CRUD é o checkpoint seguinte; a sidebar Models abre o catálogo, não a lista de registros). A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Recusa no publish, não no create.
@@ -93,8 +104,21 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
+### Sessão HTML
+
+Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
+
+- TTL absoluto **14 dias** desde `created_at`; idle **7 dias** desde a última actividade na Session.
+- Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
+- Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
+- Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
+- Logout destrói só a Session do cookie actual.
+
+JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
+
 ### Transversal
 
+- Mutação HTML bem-sucedida (create/update/destroy de listagens Formable, publish de modelo, pedir/cancelar ambiente no portal) mostra toast de sucesso; falha continua em toast/alert ou erros no form/modal. Sem toast de sucesso em login/logout.
 - Query de negócio de um tenant nunca lê o SQLite de outro.
 - Sem contexto de tenant, não há query tenantada.
 - Projetos no mesmo tenant isolam-se por identifier / prefixo de tabela / RBAC.

@@ -12,6 +12,7 @@ class Platform::Group < ApplicationRecord
   created_with :name
 
   listed_by columns: %w[id name identifier],
+            types: { id: :integer, name: :text, identifier: :text },
             search: %w[name],
             sorts: %w[id name identifier],
             default_sort: "name"
