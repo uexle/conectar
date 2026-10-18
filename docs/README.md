@@ -16,7 +16,7 @@ Mapa do que ler e quando atualizar. Agentes: [../AGENTS.md](../AGENTS.md).
 | Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |
 | Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
 | Como escrever testes | [reference/testing.md](./reference/testing.md) |
-| Marca e casca | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
+| Marca, casca e direção visual (incl. o que a landing sobe à plataforma) | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
 
 ## Quando atualizar
 
