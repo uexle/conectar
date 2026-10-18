@@ -73,7 +73,8 @@ class TenantRecordsController < TenantController
       toast_deleted!
       redirect_to collection_path
     else
-      redirect_to member_path(record), alert: record.errors.full_messages
+      toast_alert!(record.errors.full_messages)
+      redirect_to member_path(record)
     end
   end
 

@@ -48,7 +48,8 @@ class StaffUsersController < StaffController
       toast_deleted!
       redirect_to staff_users_path
     else
-      redirect_to staff_user_path(@user), alert: @user.errors.full_messages
+      toast_alert!(@user.errors.full_messages)
+      redirect_to staff_user_path(@user)
     end
   end
 

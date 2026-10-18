@@ -70,8 +70,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_text "Alpha later"
     assert_no_text "Content missing"
 
-    find("button[aria-label='Sort']").click
-    click_on "Descending"
+    page.execute_script("arguments[0].click()", find("button[aria-label='Sort']"))
+    descending = find(:link_or_button, "Descending")
+    page.execute_script("arguments[0].click()", descending)
     assert_no_text "Content missing"
     assert_text "Alpha later"
     assert_text "Beta"

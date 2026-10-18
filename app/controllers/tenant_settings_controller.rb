@@ -11,7 +11,7 @@ class TenantSettingsController < TenantController
       toast_settings_updated!
       redirect_to tenant_settings_path
     else
-      flash.now[:alert] = @setting.errors.full_messages
+      toast_alert!(@setting.errors.full_messages, now: true)
       render :show, status: :unprocessable_content
     end
   end

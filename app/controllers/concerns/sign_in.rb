@@ -6,7 +6,8 @@ module SignIn
     allow_unauthenticated_access only: %i[ new create ]
     redirect_authenticated_users only: %i[ new create ]
     rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
-      redirect_to login_path_for_session, alert: t("sessions.create.rate_limited")
+      toast_alert!(:rate_limited)
+      redirect_to login_path_for_session
     }
     helper_method :login_path_for_session, :signup_path_for_session, :password_path_for_session,
       :session_home_path, :session_i18n_scope
@@ -22,7 +23,8 @@ module SignIn
       start_new_session_for user
       redirect_to after_authentication_url
     else
-      redirect_to login_path_for_session, alert: t("sessions.create.invalid")
+      toast_alert!(:invalid_credentials)
+      redirect_to login_path_for_session
     end
   end
 

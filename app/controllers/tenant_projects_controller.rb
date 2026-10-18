@@ -47,7 +47,8 @@ class TenantProjectsController < TenantController
       toast_deleted!
       redirect_to tenant_projects_path
     else
-      redirect_to tenant_project_show_path(id: @project.id), alert: @project.errors.full_messages
+      toast_alert!(@project.errors.full_messages)
+      redirect_to tenant_project_show_path(id: @project.id)
     end
   end
 

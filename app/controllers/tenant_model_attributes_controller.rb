@@ -29,7 +29,8 @@ class TenantModelAttributesController < TenantController
   def destroy
     @attribute = @model.model_attributes.find(params[:id])
     unless @attribute.destroy
-      redirect_to tenant_model_path(@project, @model), alert: @attribute.errors.full_messages
+      toast_alert!(@attribute.errors.full_messages)
+      redirect_to tenant_model_path(@project, @model)
       return
     end
 

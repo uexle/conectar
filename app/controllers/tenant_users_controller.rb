@@ -48,7 +48,8 @@ class TenantUsersController < TenantController
       toast_deleted!
       redirect_to tenant_users_path
     else
-      redirect_to tenant_user_path(id: @user.id), alert: @user.errors.full_messages
+      toast_alert!(@user.errors.full_messages)
+      redirect_to tenant_user_path(id: @user.id)
     end
   end
 

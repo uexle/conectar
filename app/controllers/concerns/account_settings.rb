@@ -18,7 +18,7 @@ module AccountSettings
     if updated
       I18n.locale = @account_user.locale if @account_user.locale.present?
     else
-      flash.now[:alert] = @account_user.errors.full_messages
+      toast_alert!(@account_user.errors.full_messages, now: true)
     end
 
     respond_to do |format|

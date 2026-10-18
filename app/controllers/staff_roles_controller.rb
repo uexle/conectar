@@ -66,7 +66,8 @@ class StaffRolesController < StaffController
       toast_deleted!
       redirect_to staff_roles_path
     else
-      redirect_to staff_role_path(@role), alert: @role.errors.full_messages
+      toast_alert!(@role.errors.full_messages)
+      redirect_to staff_role_path(@role)
     end
   end
 

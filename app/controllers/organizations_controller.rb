@@ -21,7 +21,7 @@ class OrganizationsController < PortalController
       toast_organization_requested!
       redirect_to organization_path
     else
-      flash.now[:alert] = @organization.errors.full_messages
+      toast_alert!(@organization.errors.full_messages, now: true)
       render :show, status: :unprocessable_entity
     end
   end

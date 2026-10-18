@@ -12,6 +12,8 @@ pt-BR:
     password_reset_sent: Instruções de redefinição enviadas (se existir uma conta com esse e-mail)
     password_reset: A senha foi redefinida
     password_reset_invalid: O link de redefinição é inválido ou expirou
+    rate_limited: Tente de novo mais tarde
+    invalid_credentials: Tente outro e-mail ou senha
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -408,9 +410,6 @@ pt-BR:
       signup: Criar conta
       forgot_prompt: Esqueceu a senha?
       forgot_action: Redefinir
-    create:
-      invalid: Tente outro e-mail ou senha.
-      rate_limited: Tente de novo mais tarde.
   staff_sessions:
     new:
       title: Entrar
@@ -570,8 +569,6 @@ pt-BR:
       submit: Criar conta
       login_prompt: Já possui uma conta?
       login_action: Entrar
-    create:
-      rate_limited: Tente de novo mais tarde.
   passwords:
     new:
       title: Redefina sua senha
@@ -581,8 +578,6 @@ pt-BR:
       submit: Enviar instruções
       login_prompt: Já possui uma conta?
       login_action: Entrar
-    create:
-      rate_limited: Tente de novo mais tarde.
     edit:
       title: Escolha uma nova senha
       lede: O banco continua seu.

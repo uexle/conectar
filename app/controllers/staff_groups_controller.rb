@@ -69,7 +69,8 @@ class StaffGroupsController < StaffController
       toast_deleted!
       redirect_to staff_groups_path
     else
-      redirect_to staff_group_path(@group), alert: @group.errors.full_messages
+      toast_alert!(@group.errors.full_messages)
+      redirect_to staff_group_path(@group)
     end
   end
 

@@ -45,7 +45,8 @@ class TenantModelsController < TenantController
       toast_deleted!
       redirect_to tenant_models_path(@project)
     else
-      redirect_to tenant_model_path(@project, @model), alert: @model.errors.full_messages
+      toast_alert!(@model.errors.full_messages)
+      redirect_to tenant_model_path(@project, @model)
     end
   end
 

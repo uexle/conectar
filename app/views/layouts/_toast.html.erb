@@ -1,13 +1,19 @@
-<% notice = kind == :notice %>
+<%
+  toast = {
+    notice: { css: "alert-success", icon: "check", role: "status", flash: "notice" },
+    alert: { css: "alert-error", icon: "warning-circle", role: "alert", flash: "alert" },
+    warning: { css: "alert-warning", icon: "warning", role: "status", flash: "warning" }
+  }.fetch(kind.to_sym)
+%>
 <div
-  class="alert alert-soft flex! w-sm max-w-[calc(100%-2rem)] items-center gap-3 shadow-sm <%= notice ? "alert-success" : "alert-error" %>"
+  class="alert alert-soft flex! w-sm max-w-[calc(100%-2rem)] items-center gap-3 shadow-sm <%= toast[:css] %>"
   data-controller="toast"
   data-toast-delay-value="5000"
-  data-flash="<%= notice ? "notice" : "alert" %>"
+  data-flash="<%= toast[:flash] %>"
   data-action="mouseenter->toast#pause mouseleave->toast#resume"
-  role="<%= notice ? "status" : "alert" %>"
+  role="<%= toast[:role] %>"
 >
-  <%= icon notice ? "check" : "warning-circle", class: "size-5 shrink-0" %>
+  <%= icon toast[:icon], class: "size-5 shrink-0" %>
   <span class="min-w-0 flex-1 text-sm font-medium leading-snug"><%= message %></span>
   <button type="button" class="btn btn-ghost btn-square btn-xs shrink-0 text-inherit!" data-action="toast#dismiss" aria-label="<%= t("layouts.toast.close") %>">
     <%= icon "x", class: "size-4" %>

@@ -66,7 +66,8 @@ class TenantRolesController < TenantController
       toast_deleted!
       redirect_to tenant_roles_path
     else
-      redirect_to tenant_role_path(id: @role.id), alert: @role.errors.full_messages
+      toast_alert!(@role.errors.full_messages)
+      redirect_to tenant_role_path(id: @role.id)
     end
   end
 

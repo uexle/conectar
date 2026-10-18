@@ -6,7 +6,8 @@ module PasswordReset
     allow_unauthenticated_access
     redirect_authenticated_users
     rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
-      redirect_to password_request_path, alert: t("passwords.create.rate_limited")
+      toast_alert!(:rate_limited)
+      redirect_to password_request_path
     }
     before_action :set_reset_user_by_token, only: %i[ edit update ]
     helper_method :password_request_path, :password_update_path, :password_login_path
@@ -34,7 +35,8 @@ module PasswordReset
       toast_password_reset!
       redirect_to password_login_path
     else
-      redirect_to password_edit_path, alert: @reset_user.errors.full_messages
+      toast_alert!(@reset_user.errors.full_messages)
+      redirect_to password_edit_path
     end
   end
 
@@ -42,7 +44,8 @@ module PasswordReset
   def set_reset_user_by_token
     @reset_user = user_class.find_by_password_reset_token!(params[:token])
   rescue ActiveSupport::MessageVerifier::InvalidSignature
-    redirect_to password_request_path, alert: t("flash.password_reset_invalid")
+    toast_alert!(:password_reset_invalid)
+    redirect_to password_request_path
   end
 
   def password_params

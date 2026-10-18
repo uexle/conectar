@@ -69,7 +69,8 @@ class TenantGroupsController < TenantController
       toast_deleted!
       redirect_to tenant_groups_path
     else
-      redirect_to tenant_group_path(id: @group.id), alert: @group.errors.full_messages
+      toast_alert!(@group.errors.full_messages)
+      redirect_to tenant_group_path(id: @group.id)
     end
   end
 
