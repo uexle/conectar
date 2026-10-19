@@ -27,7 +27,7 @@ Uma classe ou módulo por arquivo. Nome CamelCase. Comentário só no “porquê
 
 | Em vez de | Aqui |
 | --- | --- |
-| Devise | `Authenticatable` + `Authentication` (concerns) × duas tabelas: `Platform::User` e `Organizations::User` |
+| Devise | `Authentication::Authenticatable` + `Authentication` (concerns) × duas tabelas: `Platform::User` e `Organizations::User` |
 | `User` / `Current.user` único | duas identidades, dois schemas, cookie **host-only** |
 | Pundit / CanCanCan | `Authorization::Checker` + catálogo no `Permission` de cada persistência |
 | jbuilder | `render json:` + erro comum |
@@ -221,7 +221,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície. Login (`SignIn`), cadastro (`SignUp`) e reset (`PasswordReset`) seguem o mesmo desenho: o concern faz o fluxo, a view é uma, e o controlador só declara a classe de usuário, os paths e o que a tela mostra a mais (cadastro, link de senha, exigência de `admin?`). O texto continua no namespace da superfície. Cadastro público, hoje, só no apex. Código por e-mail: `EmailCodeEntry` (tela, pedido neutro, verificação; cookie de vínculo em `BrowserBoundCode`, limites em `EmailCodeDelivery`) é incluído por `CodeSignIn` (`SessionEmailCodesController` no portal, `TenantSessionEmailCodesController` no tenant) e por `RegistrationEmailCodesController`; nomes de capacidade, rotas como recurso (`resource :session_email_code`), nunca no `admin.*`. O código é emitido e enviado dentro de `EmailCodeJob`, nunca como argumento de job. Conta autenticada reutiliza `AccountSettings` (partilhado por portal, tenant e staff: capacidade por superfície, método sobrescrito no controller, nunca `if staff` espalhado). Google no portal: `Platform::Identity` (tabela `platform_identities`; `Platform::Identity::Profile` lê o hash do OmniAuth), callback `IdentitySessionsController`, falha `IdentityFailuresController`, desconexão `AccountIdentitiesController`; o middleware vive em `config/initializers/omniauth.rb` e só atende o apex com credentials. Sem módulo `Google`/`OmniAuth` nem concern com nome de provedor. Reautenticação é recurso (`Reauthentication`, `ReauthenticationCodeRequest`), com controllers `Reauthentications`/`ReauthenticationCodes` no portal e `Tenant*` no tenant. Toast HTML: `FlashToast` no `ApplicationController` — `toast_notice!` / `toast_alert!` / `toast_warning!` (chave em `flash.*` ou mensagem/`full_messages`); atalhos de sucesso (`toast_created!` etc.). Sem `flash[:notice]=` / `redirect_to …, alert:` soltos na superfície HTML.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. O namespace `Authentication` também guarda o que o fluxo de credenciais partilha (como `Authorization` guarda `Graph`): controller em `app/controllers/concerns/authentication/`, model em `app/models/concerns/authentication/` (`Authenticatable`, `SessionLifecycle`, `OneTimeCode`), job em `app/jobs/authentication/` (`EmailCodeJob`); constante sempre qualificada (`Authentication::SignIn`; dentro de `Platform::` ou `Organizations::` escreva `::Authentication` se houver dúvida, porque os overlays têm o mesmo nome). Fica fora do namespace o que não é autenticação: `AccountSettings` (tela Account), `AccountProfile` (perfil/aparência), `SentMailLog` (registo de e-mails). `allow_unauthenticated_access` por ação pública da **aquela** superfície. Login (`Authentication::SignIn`), cadastro (`Authentication::SignUp`) e reset (`Authentication::PasswordReset`) seguem o mesmo desenho: o concern faz o fluxo, a view é uma, e o controlador só declara a classe de usuário, os paths e o que a tela mostra a mais (cadastro, link de senha, exigência de `admin?`). O texto continua no namespace da superfície. Cadastro público, hoje, só no apex. Código por e-mail: `Authentication::EmailCodeEntry` (tela, pedido neutro, verificação; cookie de vínculo em `Authentication::BrowserBoundCode`, limites em `Authentication::EmailCodeDelivery`) é incluído por `Authentication::CodeSignIn` (`SessionEmailCodesController` no portal, `TenantSessionEmailCodesController` no tenant) e por `RegistrationEmailCodesController`; nomes de capacidade, rotas como recurso (`resource :session_email_code`), nunca no `admin.*`. O código é emitido e enviado dentro de `Authentication::EmailCodeJob`, nunca como argumento de job. Conta autenticada reutiliza `AccountSettings` (partilhado por portal, tenant e staff: capacidade por superfície, método sobrescrito no controller, nunca `if staff` espalhado). Google no portal: `Platform::Identity` (tabela `platform_identities`; `Platform::Identity::Profile` lê o hash do OmniAuth), callback `IdentitySessionsController`, falha `IdentityFailuresController`, desconexão `AccountIdentitiesController`; o middleware vive em `config/initializers/omniauth.rb` e só atende o apex com credentials. Sem módulo `Google`/`OmniAuth` nem concern com nome de provedor. Reautenticação (senha ou código por e-mail; **o Google não é método de reautenticação**) é recurso (`Authentication::Reauthentication`, `Authentication::ReauthenticationCodeRequest`), com controllers `Reauthentications`/`ReauthenticationCodes` no portal e `Tenant*` no tenant. Toast HTML: `FlashToast` no `ApplicationController` — `toast_notice!` / `toast_alert!` / `toast_warning!` (chave em `flash.*` ou mensagem/`full_messages`); atalhos de sucesso (`toast_created!` etc.). Sem `flash[:notice]=` / `redirect_to …, alert:` soltos na superfície HTML.
 
 Apex e `admin` compartilham o overlay. Telas autenticadas do portal: `PortalController` (layout dashboard, `Permission`, `permission_user` = `current_platform_user`). Telas staff: `StaffController` com layout da casca e `admin?` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home, Projects, Groups, Roles, Settings, Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`. Parametrizações do produto: `/settings` no `{slug}` (padrão Account, um card por secção; primeira secção JWT/Basic). Settings do admin: `/settings` no `admin.*` (plano de controle; depois do CP8). Sem o staff abrir o SQLite do tenant. Ficha do projeto: `/projects/{id}`. Recurso de produto: `/{project_identifier}/…`. Transversal (`/`, `/projects`, `/users`, `/groups`, `/roles`, `/settings`, `/account`) sem identifier. A sidebar aceita um seletor de contexto entre lockup e busca (`layouts/_chrome_context`); no v1 só o tenant preenche a lista. Portal e admin omitem. O concern `Organizations::ProjectContext` só grava o cookie e expõe `current_project` / `accessible_projects`; a lista vem do Checker (`User#accessible_projects`). Autorização na URL do produto: identifier + `permitted_project?`.
 
@@ -237,7 +237,7 @@ API do tenant (`Api::BaseController` < `ActionController::API`): overlay `Api::A
 
 ## Models
 
-Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`AccountProfile`, `Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
+Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`AccountProfile`, `Authentication::Authenticatable`, `Authorization::Authorizable`; `SentMailLog`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
 
 Corpo do model: includes → associações → callbacks → scopes → `delegate` → validações → métodos públicos → private.
 
@@ -261,7 +261,7 @@ end
 
 ### ActiveRecord moderno
 
-- `has_secure_password validations: false` no concern `Authenticatable` (digest nulo é válido; ver behavior.md § Credencial). Todo `authenticate*` novo iguala o custo de bcrypt quando o digest é nulo.
+- `has_secure_password validations: false` no concern `Authentication::Authenticatable` (digest nulo é válido; ver behavior.md § Credencial). Todo `authenticate*` novo iguala o custo de bcrypt quando o digest é nulo.
 - `normalizes :email, with: -> { _1.strip.downcase }`.
 - `generates_token_for :password_reset, expires_in: 15.minutes` no reset **daquela** superfície.
 - Sem `encrypts` para 2FA (fora do v1).
@@ -397,6 +397,8 @@ end
 ```
 
 Organizar por namespace se o volume pedir: `app/jobs/organization/provision_job.rb` → `Organization::ProvisionJob`.
+
+Dono do job = módulo que o enfileira (`Platform::`, `Organizations::`, `Authentication::EmailCodeJob`). Os transversais de propósito ficam no topo ou duplicados por persistência, e dizem porquê: `MailDeliveryJob` é o `delivery_job` do `ApplicationMailer` (um para os dois bancos e para qualquer mailer); `Platform::PurgeMailDeliveriesJob` e `Organizations::PurgeMailDeliveriesJob` são um por persistência, de modo que a falha de um tenant não para a varredura do plano de controle. Mailers (`ApplicationMailer`, `AuthMailer`, `IdentityMailer`, `PasswordsMailer`) ficam planos: o nome do mailer entra no i18n (`auth_mailer.code.subject`), na pasta de views e na coluna `mailer` do registo, então namespace por módulo é custo sem ganho. Concern partilhado pelas duas persistências não repete o nome da classe que o inclui: nome de capacidade (`Authenticatable`) ou `Namespace::Nome` (`Authentication::OneTimeCode`, como `Authorization::Graph`); sem módulo de e-mail (`Mail` é a gem), `SentMailLog` fica em `models/concerns/`.
 
 Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Cancelar a solicitação não remove o job. Falha ou cancelamento: retry após 1 hora.
 
@@ -644,11 +646,13 @@ app/
   controllers/api/                  # ActionController::API; overlay Api::Authentication
   models/formable/             # Catalog, Page, Queryable, Table, Presentable, Form
   controllers/concerns/formable/ # Screen (show/edit genéricos)
-  models/concerns/             # Authenticatable
+  models/concerns/             # AccountProfile, SentMailLog
+  models/concerns/authentication/ # Authenticatable, SessionLifecycle, OneTimeCode
+  controllers/concerns/authentication/ # SignIn, SignUp, PasswordReset, CodeSignIn, Reauthentication, …
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model
   javascript/controllers/      # Stimulus
-  jobs/
+  jobs/                        # platform/, organizations/, authentication/ + MailDeliveryJob
   mailers/ helpers/ views/
 config/
   initializers/                # um assunto por arquivo; sem initializer “deus” (>50 linhas)

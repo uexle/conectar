@@ -81,6 +81,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - Identidade única portal ↔ tenant (SSO entre `app.com` e `{slug}.app.com`)
 - SSO, OAuth, SAML, 2FA/MFA (**gancho:** emissão de Session **por superfície**). Já entraram o código de uso único por e-mail (verificar o e-mail, entrar e reautenticar; factor único, equivalente ao reset de senha; **não** é 2FA, [ADR 0001](./decisions/0001-codigo-por-email.md)) e o **Google (OpenID Connect) no portal**, ligado por `sub`. Continuam fora: Google no tenant e no admin, outros provedores, TOTP/recovery codes, MFA obrigatório, SAML e o SSO entre hosts
+- Google no `{slug}` / SSO portal ↔ tenant (**gancho**). Desenho para quando entrar: **um único OAuth client** com callback fixo no apex (o Google exige redirect URIs exatas, sem curinga por slug), que ao concluir devolve ao `{slug}` um **redirecionamento assinado de uma só utilização** (curta duração, preso ao tenant e ao navegador que pediu); o tenant o consome e inicia a própria Session (`start_new_session_for`, cookie host-only). A identidade é a do tenant: **tabela de identidades por tenant** (`organizations_identities`, `sub` único), nunca a `platform_identities`. O Google não vira método de reautenticação.
 - Convite de Platform::User como “membro da org” para usar o produto
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
 - Telefone, notificações por conta

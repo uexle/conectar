@@ -126,7 +126,11 @@ Web              hosts, layouts, Current (um user por superfície). Sem regra de
 Identidade       não é um módulo de persistência. Portal e staff: `Platform::User` / `Platform::Session`.
                  Org (CP4): `Organizations::User` / `Organizations::Session`.
                  Cookie: concern `Authentication` + overlay `Platform::Authentication`
-                 (apex e admin; depois `Organizations::Authentication`). Model: `Authenticatable`.
+                 (apex e admin; depois `Organizations::Authentication`).
+                 `Authentication` também é o namespace do que o fluxo de credenciais partilha
+                 (como `Authorization`): model `Authentication::Authenticatable`, `SessionLifecycle`,
+                 `OneTimeCode`; controller `SignIn`, `SignUp`, `PasswordReset`, `CodeSignIn`,
+                 `Reauthentication`, …; job `Authentication::EmailCodeJob`. Sem tabela própria.
 Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
                  sem catálogo, sem tabela. Overlay no Checker: `applies?`.
 Tenancy          gem, slugs reservados, current_tenant só no slug.

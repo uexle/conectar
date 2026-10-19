@@ -25,6 +25,10 @@ Agente **sem** o chat de quem implementou. Objectivo: achar buraco, não reescre
 - **Usabilidade (UI):** controlo óbvio, erro visível, item activo na nav, teclado/label, sem `btn-primary` inventado, Outfit/raios/ícone Phosphor já no repo. Chrome vazio (rodapé/faixa sem conteúdo) não passa. Gancho desabilitado = `<button disabled>` nativo (referência daisyUI), não `span` + `btn`. O marcador “atual” segue o valor persistido, não um default só de UI
 - **Visual:** coerente com `style.md` e com ecrãs irmãos do mesmo host (ficha do grupo vs ficha do usuário; extras em card). Hover/foco no controlo que mudou, não só screenshot — não “pixel perfect” de biblioteca genérica
 - **Postman:** endpoint `/api` visível sem request na coleção
+- **Segredo em fila:** código, token, digest ou senha como argumento de job (vai para `solid_queue_jobs.arguments` e `failed_executions`): emitir/derivar dentro do `perform`; `log_arguments = false` quando o argumento for sensível
+- **Primitiva de uso único** (código, token, link, nonce): teste de concorrência (duas threads/consumos simultâneos, um só vence) e do limite de tentativas, sem depender de ordem de execução
+- **OAuth/OpenID externo:** `state` verificado e fora do log (`filter_parameters`), `iss`/`aud`/`exp` do ID token, `email_verified` por tipo (ausente ou string conta como falso), ligação por `sub` e nunca por e-mail, `scope` e `redirect_uri` fixos no servidor, sem parâmetro do pedido
+- **Suite com 2 workers:** CI roda poucos workers; validar também com `PARALLEL_WORKERS=2 bin/rails test`. Teste não transacional que cria estado do plano de controle limpa no teardown (vazamento só aparece em paralelo)
 
 ## Pode / não pode
 
