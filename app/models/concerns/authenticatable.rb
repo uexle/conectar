@@ -60,6 +60,19 @@ module Authenticatable
     self
   end
 
+  def issue_email_code(purpose:, ip_address: nil)
+    email_codes.klass.issue(self, purpose:, ip_address:)
+  end
+
+  # Idempotent: an already verified email passes without touching the code.
+  def verify_email_with_code(code)
+    return true if email_verified?
+    return false unless email_codes.klass.verify(self, purpose: :verify_email, code:)
+
+    verify_email!
+    true
+  end
+
   private
   def password_challenge_matches
     return if password_challenge.nil?

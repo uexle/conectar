@@ -28,7 +28,7 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Account · conectar"
     assert_select "h1", false
-    assert_select ".card.card-border.bg-base-200", count: 4
+    assert_select ".card.card-border.bg-base-200", count: 5
     assert_select "form[action=?]", tenant_account_path, count: 3
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", tenant_account_path, count: 1
@@ -144,12 +144,24 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "shows the email card unverified with the code forms" do
+    sign_in_tenant
+    get tenant_account_url(host: tenant_host)
+
+    assert_select "#account-email .badge", text: "Not verified"
+    assert_select "#account-email .input", text: "one@example.com"
+    assert_select "#account-email form[action=?]", tenant_account_email_code_path, count: 2
+    assert_select "#account-email input[name=code][autocomplete=one-time-code]"
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 
   def sign_in_tenant
     post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
   end
+
+  def tenant_user = Organizations::User.find_by!(email: platform_users(:one).email)
 
   def seeded_project
     Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }

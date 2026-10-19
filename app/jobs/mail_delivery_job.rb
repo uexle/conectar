@@ -1,4 +1,7 @@
 class MailDeliveryJob < ActionMailer::MailDeliveryJob
+  # Arguments may carry a one-time code; Active Job would print them when enqueuing and running.
+  self.log_arguments = false
+
   rescue_from StandardError, with: :log_and_handle_failure
 
   before_perform { Current.request_id = @request_id if @request_id }

@@ -14,6 +14,9 @@ pt-BR:
     password_reset_invalid: O link de redefinição é inválido ou expirou
     rate_limited: Tente de novo mais tarde
     invalid_credentials: Tente outro e-mail ou senha
+    email_code_sent: Código de verificação enviado
+    email_code_invalid: O código é inválido ou expirou
+    email_verified: E-mail verificado
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -431,6 +434,13 @@ pt-BR:
       last_name_placeholder: Digite seu sobrenome
       email: E-mail
       email_hint: Seu e-mail não pode ser alterado.
+      email_verified: Verificado
+      email_unverified: Não verificado
+      email_verification_hint: Enviaremos um código de 6 dígitos para este endereço.
+      send_code: Enviar código
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      verify_code: Verificar
       password: Senha
       new_password: Nova senha
       password_placeholder: Digite a nova senha
@@ -638,6 +648,14 @@ pt-BR:
       password_confirmation: Repetir nova senha
       password_confirmation_placeholder: Repita a nova senha
       submit: Salvar
+  auth_mailer:
+    code:
+      subject: Seu código de verificação
+      intro: "Use este código para verificar seu e-mail:"
+      validity:
+        one: Ele vale por %{count} minuto e só pode ser usado uma vez.
+        other: Ele vale por %{count} minutos e só pode ser usado uma vez.
+      ignore: Se você não pediu, ignore esta mensagem.
   passwords_mailer:
     reset:
       subject: Redefinir sua senha

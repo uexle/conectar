@@ -18,6 +18,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_150000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "organizations_email_codes", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "purpose", null: false
+    t.string "email", null: false
+    t.string "code_digest", null: false
+    t.json "payload", default: {}, null: false
+    t.datetime "expires_at", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "consumed_at"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["user_id", "purpose"], name: "index_organizations_email_codes_on_user_id_and_purpose"
+  end
+
   create_table "organizations_group_roles", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "group_id", null: false
@@ -201,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_150000) do
     t.index ["owned_by_id"], name: "index_p48_teste_rccpw2_on_owned_by_id"
   end
 
+  add_foreign_key "organizations_email_codes", "organizations_users", column: "user_id"
   add_foreign_key "organizations_group_roles", "organizations_groups", column: "group_id"
   add_foreign_key "organizations_group_roles", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_memberships", "organizations_groups", column: "group_id"

@@ -228,4 +228,25 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "shows the email card with the unverified state and the code forms" do
+    sign_in_as @platform_user
+    get account_url
+
+    assert_select "#account-email .badge", text: "Not verified"
+    assert_select "#account-email .input", text: "one@example.com"
+    assert_select "#account-email form[action=?][method=post]", account_email_code_path, count: 2
+    assert_select "#account-email input[name=_method][value=patch]"
+    assert_select "#account-email input[name=code][inputmode=numeric][autocomplete=one-time-code]"
+    assert_select "#account-settings form[action=?] .input", account_path, text: "one@example.com", count: 0
+  end
+
+  test "shows the verified state without the code forms" do
+    @platform_user.verify_email!
+    sign_in_as @platform_user
+    get account_url
+
+    assert_select "#account-email .badge", text: "Verified"
+    assert_select "#account-email form", false
+  end
 end
