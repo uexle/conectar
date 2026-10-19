@@ -4,9 +4,10 @@ const COLLAPSED_COOKIE = "chrome_collapsed"
 const NAV_SCROLL_KEY = "chrome_nav_scroll"
 const RECENT_NAV_COOKIE = "recent_nav"
 const RECENT_NAV_LIMIT = 5
+const NAV_SECTIONS_COOKIE = "chrome_nav_sections"
 
 export default class extends Controller {
-  static targets = [ "query", "item", "project", "projectTrigger", "nav" ]
+  static targets = [ "query", "item", "project", "projectTrigger", "nav", "sectionToggle" ]
   static values = {
     collapsed: { type: Boolean, default: false },
     mode: { type: String, default: "desktop" }
@@ -95,10 +96,16 @@ export default class extends Controller {
   }
 
   filter() {
-    const query = this.queryTarget.value.trim().toLowerCase()
-    this.itemTargets.forEach((item) => {
-      item.hidden = query !== "" && !(item.dataset.label || "").includes(query)
-    })
+    this.#applyVisibility()
+  }
+
+  toggleSection(event) {
+    const key = event.currentTarget.dataset.section
+    const open = !this.#sectionOpen(key)
+    const fromRail = event.currentTarget.closest("[data-section-rail]") !== null
+    this.#setSectionOpen(key, open)
+    this.#persistSection(key, open)
+    if (open && fromRail) this.#focusFirstLeaf(key)
   }
 
   openSearch() {
@@ -130,6 +137,55 @@ export default class extends Controller {
     } catch {
       this.projectTarget.showPopover()
     }
+  }
+
+  // Sem texto na busca, os leaves de uma secção fechada ficam ocultos; com texto, só conta o que casa.
+  #applyVisibility() {
+    const query = this.hasQueryTarget ? this.queryTarget.value.trim().toLowerCase() : ""
+    const shown = new Set()
+    this.itemTargets.forEach((item) => {
+      const section = item.dataset.section
+      item.hidden = query !== ""
+        ? !(item.dataset.label || "").includes(query)
+        : Boolean(section) && !this.#sectionOpen(section)
+      if (section && !item.hidden) shown.add(section)
+    })
+    this.element.querySelectorAll("[data-section-part]").forEach((part) => {
+      part.hidden = query !== "" && !shown.has(part.dataset.sectionPart)
+    })
+  }
+
+  #sectionOpen(key) {
+    const toggle = this.sectionToggleTargets.find((target) => target.dataset.section === key)
+    return toggle ? toggle.getAttribute("aria-expanded") === "true" : true
+  }
+
+  #setSectionOpen(key, open) {
+    this.sectionToggleTargets
+      .filter((target) => target.dataset.section === key)
+      .forEach((target) => target.setAttribute("aria-expanded", String(open)))
+    this.element.querySelectorAll(`[data-section-rail="${CSS.escape(key)}"]`).forEach((rail) => {
+      rail.dataset.open = String(open)
+    })
+    this.#applyVisibility()
+    this.#syncNavOverflow()
+  }
+
+  #focusFirstLeaf(key) {
+    const leaf = this.itemTargets.find((item) => item.dataset.section === key && !item.hidden)
+    leaf?.querySelector("a")?.focus()
+  }
+
+  #persistSection(key, open) {
+    let state = {}
+    try {
+      const parsed = JSON.parse(this.#readCookie(NAV_SECTIONS_COOKIE))
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) state = parsed
+    } catch { /* cookie ausente ou inválido: recomeça vazio */ }
+    state[key] = open
+    const secure = window.isSecureContext ? "; Secure" : ""
+    const value = encodeURIComponent(JSON.stringify(state))
+    document.cookie = `${NAV_SECTIONS_COOKIE}=${value}; Path=/; SameSite=Lax; Max-Age=31536000${secure}`
   }
 
   #armDismissGuard() {

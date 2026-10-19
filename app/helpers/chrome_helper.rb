@@ -42,6 +42,44 @@ module ChromeHelper
     end
   end
 
+# Secções da nav (só o tenant tem): `{ chave => { collapsible:, default_open:, icon: } }`.
+def chrome_nav_sections
+  chrome_host_kind == :tenant ? tenant_nav_sections : {}
+end
+
+# Agrupa os itens contíguos da mesma secção; o resto segue como item solto.
+# `current` é o item activo: a secção dele abre mesmo que o cookie a feche.
+def chrome_nav_entries(items, current)
+  sections = chrome_nav_sections
+  state = chrome_nav_sections_state
+  entries = []
+  items.each do |item|
+    config = sections[item[:section]]
+    if config.nil?
+      entries << { item: item }
+    elsif entries.last&.fetch(:section, nil) == item[:section]
+      entries.last[:items] << item
+    else
+      entries << config.merge(section: item[:section], items: [ item ])
+    end
+  end
+  entries.each do |entry|
+    next unless entry[:section]
+
+    entry[:open] = !entry[:collapsible] ||
+      entry[:items].any? { |item| current && item[:path] == current[:path] } ||
+      state.fetch(entry[:section].to_s, entry[:default_open])
+  end
+end
+
+# Cookie `chrome_nav_sections`: JSON só com as secções que a pessoa alternou. O servidor só lê.
+def chrome_nav_sections_state
+  state = JSON.parse(cookies[:chrome_nav_sections].to_s)
+  state.is_a?(Hash) ? state.select { |_, open| open == true || open == false } : {}
+rescue JSON::ParserError
+  {}
+end
+
   def chrome_i18n_scope
     case chrome_host_kind
     when :admin then "layouts.staff_sidebar"

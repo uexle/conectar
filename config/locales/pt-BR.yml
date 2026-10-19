@@ -91,6 +91,9 @@ pt-BR:
       emails: E-mails
       settings: Configurações
       account: Conta
+      sections:
+        models: Modelos
+        access: Acesso
   listings:
     search: Buscar
     filters: Filtros

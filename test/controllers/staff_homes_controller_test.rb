@@ -21,6 +21,7 @@ class StaffHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside a[href=?][aria-current=page]", staff_root_path, text: /Home/
     assert_select "aside a[href=?]", staff_organizations_path, text: /Organizations/
     assert_select "aside a[href=?]", staff_account_path, text: /Account/
+    assert_select "aside [data-section-part], aside [data-section-rail], aside [data-section]", false
     assert_select "aside a#chrome-sidebar-lockup[href=?]", staff_root_path
     assert_select "form[action=?] button[aria-label=?]", staff_logout_path, "Log out"
     assert_select ".breadcrumbs", text: /Home/

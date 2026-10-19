@@ -151,6 +151,52 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "groups the sidebar into a collapsible Models section and a static Access section" do
+    sign_in_tenant
+    project = seeded_project
+
+    get tenant_project_url(project, host: tenant_host)
+
+    assert_response :success
+    assert_select "aside button[aria-expanded=true][aria-controls~=?][data-section=models]", "chrome-nav-item-models", count: 2
+    assert_select "aside li[data-section=models][hidden]", false
+    assert_select "aside li[data-section-rail=models][data-open=true]"
+    assert_select "aside li.menu-title", text: "Access"
+    assert_select "aside button[data-section=access]", false
+    assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
+    assert_select "aside li[role=separator][data-section-part]", count: 2
+  end
+
+  test "renders a closed section from the cookie and opens it for the active item" do
+    sign_in_tenant
+    project = seeded_project
+    cookies[:chrome_nav_sections] = { models: false }.to_json
+
+    get tenant_project_url(project, host: tenant_host)
+
+    assert_select "aside button[aria-expanded=false][data-section=models]", count: 2
+    assert_select "aside li[data-section=models][hidden]", count: 1
+    assert_select "aside li[data-section-rail=models][data-open=false]"
+    assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
+
+    get tenant_models_url(project, host: tenant_host)
+
+    assert_select "aside button[aria-expanded=true][data-section=models]", count: 2
+    assert_select "aside li[data-section=models][hidden]", false
+    assert_select "aside a[href=?][aria-current=page]", tenant_models_path(project)
+    assert_equal({ models: false }.to_json, cookies[:chrome_nav_sections])
+  end
+
+  test "survives a corrupted sections cookie" do
+    sign_in_tenant
+    cookies[:chrome_nav_sections] = "{"
+
+    get tenant_project_url(seeded_project, host: tenant_host)
+
+    assert_response :success
+    assert_select "aside button[aria-expanded=true][data-section=models]", count: 2
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 

@@ -9,20 +9,28 @@ module TenantHelper
       { key: :projects, path: tenant_projects_path, icon: "folders", resource: "projects" },
       tenant_models_nav_item,
       *tenant_published_model_nav_items,
-      { key: :users, path: tenant_users_path, icon: "user-list", resource: "users" },
-      { key: :groups, path: tenant_groups_path, icon: "users-three", resource: "groups" },
-      { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles" },
+      { key: :users, path: tenant_users_path, icon: "user-list", resource: "users", section: :access },
+      { key: :groups, path: tenant_groups_path, icon: "users-three", resource: "groups", section: :access },
+      { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles", section: :access },
       { key: :emails, path: tenant_emails_path, icon: "envelope-simple", resource: "emails" },
       { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api" },
       { key: :account, path: tenant_account_path, icon: "user" }
     ].compact
   end
 
+  # Secções da sidebar: as chaves de `section:` do catálogo. Só o tenant as usa.
+  def tenant_nav_sections
+    {
+      models: { collapsible: true, default_open: true, icon: "stack" },
+      access: { collapsible: false }
+    }
+  end
+
   def tenant_models_nav_item
     project = current_nav_project
     return unless project
 
-    { key: :models, path: tenant_models_path(project), icon: "stack", resource: "schema", project: project.identifier }
+    { key: :models, path: tenant_models_path(project), icon: "stack", resource: "schema", project: project.identifier, section: :models }
   end
 
   def tenant_published_model_nav_items
@@ -36,7 +44,8 @@ module TenantHelper
         icon: "stack-simple",
         resource: model.identifier,
         project: project.identifier,
-        label: model.name
+        label: model.name,
+        section: :models
       }
     end
   end

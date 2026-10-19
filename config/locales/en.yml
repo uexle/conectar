@@ -92,6 +92,9 @@ en:
       emails: Emails
       settings: Settings
       account: Account
+      sections:
+        models: Models
+        access: Access
   listings:
     search: Search
     filters: Filters
