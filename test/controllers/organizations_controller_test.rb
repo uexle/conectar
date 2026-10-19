@@ -32,6 +32,45 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert platform_users(:one).reload.organization.requested?
   end
 
+  test "a user without a password creates the environment when the code login is available" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    sign_in_as user
+
+    assert_enqueued_with(job: Platform::ProvisionTenantJob) do
+      post organization_url, params: { platform_organization: { name: "Acme", slug: "acme" } }
+    end
+
+    assert_redirected_to organization_url
+  end
+
+  test "a user without a password cannot create the environment without mail" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    sign_in_as user
+
+    with_mail_unconfigured do
+      get organization_url
+      assert_select "form[action=?]", organization_path, false
+      assert_select "#organization-password-required", /Set a password/
+
+      assert_no_enqueued_jobs only: Platform::ProvisionTenantJob do
+        post organization_url, params: { platform_organization: { name: "Acme", slug: "acme" } }
+      end
+      assert_response :unprocessable_entity
+      assert_select "[data-flash=alert]", /Set a password/
+    end
+    assert_nil user.reload.organization
+  end
+
+  test "a user with a password creates the environment without mail" do
+    sign_in_as platform_users(:one)
+
+    with_mail_unconfigured do
+      assert_enqueued_with(job: Platform::ProvisionTenantJob) do
+        post organization_url, params: { platform_organization: { name: "Acme", slug: "acme" } }
+      end
+    end
+  end
+
   test "cancels a requested organization" do
     sign_in_as platform_users(:one)
     Platform::Organization.register(platform_user: platform_users(:one), name: "Acme", slug: "acme")

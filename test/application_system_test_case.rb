@@ -32,6 +32,32 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_no_current_path tenant_login_path
   end
 
+  # Page.click on the control through JS (the shell overlay swallows native clicks on CI).
+  def press(name)
+    page.execute_script("arguments[0].click()", find(:link_or_button, name))
+  end
+
+  # Enters through the email code, reading it from the delivered mail. Needs the inline queue
+  # (EmailCodeJob runs in the server thread), as the callers set up.
+  def sign_in_with_email_code(email, link: "Sign in with a code")
+    ActionMailer::Base.deliveries.clear
+    press link
+    assert_selector "form[action$='/login/code']"
+    fill_labeled "Email", with: email
+    press "Send code"
+    assert_text "6-digit code sent to"
+    fill_labeled "Code", with: wait_for_code
+    press "Continue"
+    assert_no_text "6-digit code sent to"
+  end
+
+  def wait_for_code
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.05 until ActionMailer::Base.deliveries.any?
+    end
+    ActionMailer::Base.deliveries.last.text_part.body.to_s[/\b\d{6}\b/]
+  end
+
   def activate(name)
     page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
   end
