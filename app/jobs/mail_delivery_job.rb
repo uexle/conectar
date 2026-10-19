@@ -1,6 +1,4 @@
 class MailDeliveryJob < ActionMailer::MailDeliveryJob
-  EMAIL = /[^\s<>"',;]+@[^\s<>"',;]+/
-
   rescue_from StandardError, with: :log_and_handle_failure
 
   before_perform { Current.request_id = @request_id if @request_id }
@@ -19,7 +17,7 @@ class MailDeliveryJob < ActionMailer::MailDeliveryJob
   # Sem destinatário nem corpo: a mensagem do SMTP pode citar o endereço.
   def log_and_handle_failure(exception)
     mailer, action = arguments
-    detail = exception.message.gsub(EMAIL, "[email]")
+    detail = exception.message.gsub(SentMailLog::EMAIL, "[email]")
     Rails.logger.error("[mail] delivery failed mailer=#{mailer} action=#{action} error=#{exception.class}: #{detail}")
     handle_exception_with_mailer_class(exception)
   end

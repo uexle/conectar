@@ -6,7 +6,7 @@ class Organizations::MailDeliveryTest < ActiveSupport::TestCase
   test "persists in the tenant table with the same shape as the platform one" do
     assert_equal "organizations_mail_deliveries", Organizations::MailDelivery.table_name
     assert_includes Organizations::MailDelivery.ancestors, SentMailLog
-    assert_equal Platform::MailDelivery.column_names.sort, Organizations::MailDelivery.column_names.sort
+    assert_equal Platform::MailDelivery.column_names.sort, tenant_column_names(Organizations::MailDelivery).sort
   end
 
   test "purge_expired only touches the current tenant" do

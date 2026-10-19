@@ -18,6 +18,14 @@ module ActiveSupport
       end
     end
 
+    # A tenanted model only connects inside a tenant: never ask it for its schema untenanted.
+    def tenant_column_names(model, slug: "schemacols")
+      Tenancy::Record.create_tenant(slug)
+      Tenancy::Record.with_tenant(slug) { model.column_names }
+    ensure
+      destroy_tenant slug
+    end
+
     def provision_organization(platform_user, slug)
       organization = Platform::Organization.register(platform_user:, name: "Acme", slug:)
       Platform::ProvisionTenantJob.perform_now(organization)

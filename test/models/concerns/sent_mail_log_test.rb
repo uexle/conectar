@@ -36,7 +36,7 @@ class SentMailLogTest < ActiveSupport::TestCase
     forbidden = %w[ body html text content headers url link token code ]
 
     assert_empty Platform::MailDelivery.column_names & forbidden
-    assert_empty Organizations::MailDelivery.column_names & forbidden
+    assert_empty tenant_column_names(Organizations::MailDelivery) & forbidden
   end
 
   test "purge_expired removes only records past the retention in batches" do

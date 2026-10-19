@@ -10,6 +10,7 @@ module SentMailLog
   STATUSES = %w[ sent failed ].freeze
   RETENTION = 90.days
   PURGE_BATCH_SIZE = 1000
+  EMAIL = /[^\s<>"',;]+@[^\s<>"',;]+/
 
   included do
     include Formable::Presentable
@@ -32,7 +33,7 @@ module SentMailLog
               default_dir: "desc"
 
     # The SMTP error may quote the recipient; the address already has its own column.
-    normalizes :error_message, with: ->(message) { message.gsub(MailDeliveryJob::EMAIL, "[email]").truncate(500) }
+    normalizes :error_message, with: ->(message) { message.gsub(EMAIL, "[email]").truncate(500) }
     normalizes :subject, :to_address, with: ->(value) { value.truncate(255) }
 
     validates :mailer, presence: true

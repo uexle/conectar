@@ -42,7 +42,7 @@ class ApplicationMailerTest < ActionMailer::TestCase
       assert_no_match "You can reset your password", stored
       assert_equal %w[ created_at error_class error_message id mailer message_id request_id status subject to_address ],
         Platform::MailDelivery.column_names.sort
-      assert_equal Platform::MailDelivery.column_names.sort, Organizations::MailDelivery.column_names.sort
+      assert_equal Platform::MailDelivery.column_names.sort, tenant_column_names(Organizations::MailDelivery).sort
     end
   end
 
