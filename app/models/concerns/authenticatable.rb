@@ -16,7 +16,7 @@ module Authenticatable
     validate :password_within_bcrypt_limit
     validates_confirmation_of :password, allow_nil: true
     validate :password_not_removed
-    after_update :revoke_html_sessions_after_password_change, if: :saved_change_to_password_digest?
+    after_update :revoke_html_sessions, if: :saved_change_to_password_digest?
   end
 
   class_methods do
@@ -72,6 +72,15 @@ module Authenticatable
     email_codes.klass.verify(self, purpose:, code:)
   end
 
+  # Ends every HTML Session but the one in use (all of them if that one is not this user's).
+  def revoke_html_sessions(keep: Current.session)
+    if keep && sessions.exists?(id: keep.id)
+      sessions.where.not(id: keep.id).destroy_all
+    else
+      sessions.destroy_all
+    end
+  end
+
   # Idempotent: an already verified email passes without touching the code.
   def verify_email_with_code(code)
     return true if email_verified?
@@ -108,14 +117,5 @@ module Authenticatable
     return unless password.present? && password.bytesize > ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
 
     errors.add(:password, :password_too_long)
-  end
-
-  def revoke_html_sessions_after_password_change
-    keep = Current.session
-    if keep && sessions.exists?(id: keep.id)
-      sessions.where.not(id: keep.id).destroy_all
-    else
-      sessions.destroy_all
-    end
   end
 end

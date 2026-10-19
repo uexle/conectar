@@ -5,7 +5,7 @@ module AccountSettings
   included do
     helper_method :account_settings_path, :email_code_path, :email_verification_available?,
       :password_definition_available?, :active_sessions_available?, :active_session_path,
-      :other_sessions_path
+      :other_sessions_path, :identities_available?
     before_action :require_recent_authentication, only: :update, if: :defining_password?
   end
 
@@ -50,9 +50,11 @@ module AccountSettings
   def email_verification_available? = false
   def password_definition_available? = false
   def active_sessions_available? = false
+  def identities_available? = false
 
   def prepare_account_show
     @account_sessions = account_user.sessions.live.by_activity.to_a if active_sessions_available?
+    @account_identities = account_user.identities.to_a if identities_available?
   end
 
   # An account without a password has none to confirm, so setting the first one needs a recent

@@ -8,6 +8,8 @@ class AccountsController < PortalController
   def email_verification_available? = ApplicationMailer.configured?
   def password_definition_available? = true
   def active_sessions_available? = true
+  # Connected accounts exist only on the portal and only while the provider has credentials.
+  def identities_available? = Platform::Identity.google_configured?
   def active_session_path(session) = account_session_path(session)
   def other_sessions_path = account_other_sessions_path
   def reauthentication_form_path(**params) = new_account_reauthentication_path(**params)

@@ -1,0 +1,4 @@
+<%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
+<%= button_to label, path, method: :post, form: { data: { turbo: false } },
+      class: local_assigns.fetch(:css, "btn btn-outline btn-block font-normal text-base"),
+      form_class: local_assigns.fetch(:form_css, "w-full") %>
