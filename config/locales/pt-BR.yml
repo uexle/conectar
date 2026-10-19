@@ -17,6 +17,8 @@ pt-BR:
     email_code_sent: Código de verificação enviado
     email_code_invalid: O código é inválido ou expirou
     email_verified: E-mail verificado
+    email_code_exhausted: Muitos códigos errados. Peça um novo
+    organization_password_required: Defina uma senha antes de criar um ambiente
     reauthentication_required: Confirme sua identidade para continuar
     sessions_revoked:
       one: Sessão encerrada
@@ -71,6 +73,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
       account: Conta
     tenant_sidebar:
       home: Início
@@ -79,6 +82,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
       settings: Configurações
       account: Conta
   listings:
@@ -132,6 +136,34 @@ pt-BR:
         plan:
           test: Teste
           standard: Padrão
+      platform/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
+      organizations/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
       organizations/project:
         columns:
           id: ID
@@ -331,6 +363,7 @@ pt-BR:
       step_outcome: Pronto
       step_error: Erro
       step_canceled: Cancelado
+      password_required: Defina uma senha para criar um ambiente. Sem envio de e-mail, a senha é a única forma de entrar.
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
       hint_requested: Sua solicitação está na fila. Ainda é possível cancelar.
       hint_canceling: Cancelando a solicitação. A criação não vai começar.
@@ -348,6 +381,12 @@ pt-BR:
     index:
       title: Organizações
       empty: As organizações vão aparecer aqui.
+  staff_emails:
+    index:
+      title: E-mails
+  tenant_emails:
+    index:
+      title: E-mails
   staff_users:
     index:
       title: Usuários
@@ -367,7 +406,7 @@ pt-BR:
       title: Papéis
       empty: Os papéis vão aparecer aqui.
     general: Geral
-    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing. Acesso ao host é membership em grupo restrito.
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing e e-mails enviados. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       title: Planos
@@ -453,6 +492,7 @@ pt-BR:
       password_placeholder: Digite sua senha
       submit: Entrar
       or: ou
+      code: Entrar com um código
       signup: Criar conta
       forgot_prompt: Esqueceu a senha?
       forgot_action: Redefinir
@@ -474,8 +514,29 @@ pt-BR:
       password: Senha
       password_placeholder: Digite sua senha
       submit: Entrar
+      or: ou
+      code: Entrar com um código
       forgot_prompt: Esqueceu sua senha?
       forgot_action: Redefinir
+  session_email_codes:
+    new:
+      title: Entrar com um código
+      lede: Vamos enviar um código de 6 dígitos para o seu e-mail.
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      submit: Enviar código
+      password_prompt: Prefere usar a senha?
+      password_action: Entrar
+  email_code_entries:
+    show:
+      title: Digite o código
+      lede: "Digite o código de 6 dígitos enviado para %{email}."
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      submit: Continuar
+      or: ou
+      resend: Enviar um novo código
+      restart: Usar outro e-mail
   tenant_homes:
     show:
       title: Início
@@ -570,7 +631,7 @@ pt-BR:
     permissions: Permissões
     permissions_empty: Este papel ainda não tem permissões.
     general: Geral
-    general_hint: Acesso do tenant — grupos, papéis, lista de projetos e gate da API. Use * para tudo no ambiente.
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados e gate da API. Use * para tudo no ambiente.
     project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
     project: Projeto
     resource: Recurso
@@ -609,12 +670,13 @@ pt-BR:
       email: E-mail
       email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Escolha uma senha
+      password_placeholder: Opcional, para entrar sem código
       password_confirmation: Confirmar senha
       password_confirmation_placeholder: Repita a senha
       submit: Criar conta
       login_prompt: Já possui uma conta?
       login_action: Entrar
+      unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
   reauthentications:
     new:
       title: Confirme sua identidade
@@ -650,7 +712,7 @@ pt-BR:
   auth_mailer:
     code:
       subject: Seu código de verificação
-      intro: "Use este código para verificar seu e-mail:"
+      intro: "Use este código para continuar:"
       validity:
         one: Ele vale por %{count} minuto e só pode ser usado uma vez.
         other: Ele vale por %{count} minutos e só pode ser usado uma vez.
@@ -672,6 +734,8 @@ pt-BR:
       organizations/role: Papel
       organizations/user: Usuário
       platform/organization: Organização
+      platform/mail_delivery: E-mail
+      organizations/mail_delivery: E-mail
       platform/user: Usuário
       platform/group: Grupo
       platform/role: Papel

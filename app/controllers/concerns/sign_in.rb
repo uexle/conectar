@@ -10,7 +10,7 @@ module SignIn
       redirect_to login_path_for_session
     }
     helper_method :login_path_for_session, :signup_path_for_session, :password_path_for_session,
-      :session_home_path, :session_i18n_scope
+      :code_path_for_session, :session_home_path, :session_i18n_scope
   end
 
   def new
@@ -54,6 +54,10 @@ module SignIn
   end
 
   def password_path_for_session
+  end
+
+  # Only the surfaces that offer the email code define it (never staff); hidden without mail.
+  def code_path_for_session
   end
 
   def session_home_path

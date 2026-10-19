@@ -1,16 +1,20 @@
 module Authenticatable
   extend ActiveSupport::Concern
 
+  # One address only: no comma, semicolon, space or line break. The email is mailed as typed
+  # (codes), so a list would relay the mail to every recipient.
+  EMAIL_FORMAT = URI::MailTo::EMAIL_REGEXP
+
   included do
     # A nil digest is a valid state (account without a password), so the "password required"
     # validation is dropped; the challenge, length and confirmation rules are kept.
     has_secure_password validations: false
     generates_token_for :password_reset, expires_in: 15.minutes
     normalizes :email, with: ->(e) { e.strip.downcase }
+    validates :email, format: { with: EMAIL_FORMAT }, allow_blank: true, if: :email_changed?
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
     validates_confirmation_of :password, allow_nil: true
-    validates :password, presence: true, on: :signup
     validate :password_not_removed
     after_update :revoke_html_sessions_after_password_change, if: :saved_change_to_password_digest?
   end
@@ -60,8 +64,8 @@ module Authenticatable
     self
   end
 
-  def issue_email_code(purpose:, ip_address: nil)
-    email_codes.klass.issue(self, purpose:, ip_address:)
+  def issue_email_code(purpose:, ip_address: nil, nonce: nil)
+    email_codes.klass.issue(self, purpose:, ip_address:, nonce:)
   end
 
   def verify_email_code(purpose:, code:)
@@ -72,6 +76,14 @@ module Authenticatable
   def verify_email_with_code(code)
     return true if email_verified?
     return false unless verify_email_code(purpose: :verify_email, code:)
+
+    verify_email!
+    true
+  end
+
+  # Entering with the code proves the mailbox: the email gets verified and the password, if any, stays.
+  def sign_in_with_email_code(code, nonce:)
+    return false unless email_codes.klass.verify(self, purpose: :sign_in, code:, nonce:)
 
     verify_email!
     true

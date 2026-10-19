@@ -13,10 +13,36 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Non-transactional tests commit what they create; a mail they deliver is recorded on the
+    # control plane (platform_mail_deliveries) and must not leak into the next test of the worker.
+    teardown { Platform::MailDelivery.delete_all unless self.class.use_transactional_tests }
+
     def destroy_tenant(*slugs)
       slugs.each do |slug|
         Tenancy::Record.destroy_tenant(slug) if Tenancy::Record.tenant_exist?(slug)
       end
+    end
+
+    # Transactional tests share one connection between threads: each statement is atomic and the
+    # threads interleave between them, which is what the single-use guards must survive.
+    def concurrently(count)
+      start = Queue.new
+      threads = Array.new(count) do
+        Thread.new do
+          start.pop
+          yield
+        end
+      end
+      count.times { start << true }
+      threads.map(&:value)
+    end
+
+    # A tenanted model only connects inside a tenant: never ask it for its schema untenanted.
+    def tenant_column_names(model, slug: "schemacols")
+      Tenancy::Record.create_tenant(slug)
+      Tenancy::Record.with_tenant(slug) { model.column_names }
+    ensure
+      destroy_tenant slug
     end
 
     def provision_organization(platform_user, slug)

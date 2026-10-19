@@ -18,6 +18,8 @@ en:
     email_code_sent: Verification code sent
     email_code_invalid: The code is invalid or has expired
     email_verified: Email verified
+    email_code_exhausted: Too many wrong codes. Ask for a new one
+    organization_password_required: Set a password before creating an environment
     reauthentication_required: Confirm your identity to continue
     sessions_revoked:
       one: Session ended
@@ -72,6 +74,7 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
       account: Account
     tenant_sidebar:
       home: Home
@@ -80,6 +83,7 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
       settings: Settings
       account: Account
   listings:
@@ -133,6 +137,34 @@ en:
         plan:
           test: Test
           standard: Standard
+      platform/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
+      organizations/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
       organizations/project:
         columns:
           id: ID
@@ -332,6 +364,7 @@ en:
       step_outcome: Ready
       step_error: Error
       step_canceled: Canceled
+      password_required: Set a password to create an environment. Without email delivery, a password is the only way to log in.
       hint_unrequested: Request an environment. You can cancel until creation starts.
       hint_requested: Your request is queued. You can still cancel.
       hint_canceling: Canceling this request. Creation will not start.
@@ -349,6 +382,12 @@ en:
     index:
       title: Organizations
       empty: Organizations will appear here.
+  staff_emails:
+    index:
+      title: Emails
+  tenant_emails:
+    index:
+      title: Emails
   staff_users:
     index:
       title: Users
@@ -368,7 +407,7 @@ en:
       title: Roles
       empty: Roles will appear here.
     general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
+    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, and sent emails. Host access is membership in a restricted group.
   plans:
     show:
       title: Plans
@@ -454,6 +493,7 @@ en:
       password_placeholder: Enter your password
       submit: Log in
       or: or
+      code: Sign in with a code
       signup: Create account
       forgot_prompt: Forgot your password?
       forgot_action: Reset
@@ -475,8 +515,29 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+      or: or
+      code: Sign in with a code
       forgot_prompt: Forgot your password?
       forgot_action: Reset
+  session_email_codes:
+    new:
+      title: Sign in with a code
+      lede: We will email you a 6-digit code.
+      email: Email
+      email_placeholder: Enter your email address
+      submit: Send code
+      password_prompt: Prefer your password?
+      password_action: Log in
+  email_code_entries:
+    show:
+      title: Enter your code
+      lede: "Enter the 6-digit code sent to %{email}."
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      submit: Continue
+      or: or
+      resend: Send a new code
+      restart: Use another email
   tenant_homes:
     show:
       title: Home
@@ -571,7 +632,7 @@ en:
     permissions: Permissions
     permissions_empty: This role has no permissions yet.
     general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, and API gate. Use * for everything in the environment.
     project_hint: Product access for this project — schema and published models. Use * for every resource here.
     project: Project
     resource: Resource
@@ -610,12 +671,13 @@ en:
       email: Email
       email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Choose a password
+      password_placeholder: Optional, to log in without a code
       password_confirmation: Confirm password
       password_confirmation_placeholder: Repeat your password
       submit: Create account
       login_prompt: Already have an account?
       login_action: Log in
+      unavailable: Sign up is unavailable right now because email delivery is not set up. Log in if you already have an account.
   reauthentications:
     new:
       title: Confirm your identity
@@ -651,7 +713,7 @@ en:
   auth_mailer:
     code:
       subject: Your verification code
-      intro: "Use this code to verify your email address:"
+      intro: "Use this code to continue:"
       validity:
         one: It is valid for %{count} minute and can be used once.
         other: It is valid for %{count} minutes and can be used once.
@@ -673,6 +735,8 @@ en:
       organizations/role: Role
       organizations/user: User
       platform/organization: Organization
+      platform/mail_delivery: Email
+      organizations/mail_delivery: Email
       platform/user: User
       platform/group: Group
       platform/role: Role

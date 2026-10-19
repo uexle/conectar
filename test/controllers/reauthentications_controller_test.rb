@@ -92,6 +92,15 @@ class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the reauthentication code never travels as a job argument" do
+    sign_in_as @passwordless
+
+    perform_enqueued_jobs { post account_reauthentication_code_url }
+
+    assert_equal 1, performed_jobs.size
+    assert_no_match delivered_code, performed_jobs.map { |job| job[:args] }.inspect
+  end
+
   test "an emailed code reauthenticates once" do
     sign_in_as @passwordless
     Current.session.update_columns(authenticated_at: 1.hour.ago)
@@ -149,8 +158,8 @@ class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_in_as @passwordless
 
-      assert_enqueued_emails(1) { post account_reauthentication_code_url }
-      assert_no_enqueued_emails { post account_reauthentication_code_url }
+      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_reauthentication_code_url }
+      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_reauthentication_code_url }
       follow_redirect!
       assert_select ".toast [data-flash=alert]", /Try again later/
     end
@@ -161,10 +170,10 @@ class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_in_as @passwordless
 
-      assert_enqueued_emails(1) { post account_email_code_url }
-      assert_enqueued_emails(1) { post account_reauthentication_code_url }
-      assert_no_enqueued_emails { post account_email_code_url }
-      assert_no_enqueued_emails { post account_reauthentication_code_url }
+      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_email_code_url }
+      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_reauthentication_code_url }
+      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_email_code_url }
+      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_reauthentication_code_url }
     end
   end
 

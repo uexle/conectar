@@ -20,30 +20,32 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 ### Portal (`app.com`)
 
 - Landing / home. Navbar: Como funciona (`/#how-it-works`), Planos (`/#pricing`), Documentação (`/#documentation` — secção na home; página dedicada **depois**), Download (placeholder desabilitado; PWA/instalador **depois**). How-it-works: runway com pin+scrub (GSAP ScrollTrigger) — demo e copy do beat activo no mesmo stage (conta→ambiente→publicar→API); click seek alinha o scroll; `prefers-reduced-motion` cai em passos clicáveis sem pin. Chrome contínuo da demo (sem painéis formulário vazios). Planos: visitante — Teste com CTA Criar conta; autenticado — Teste com CTA Planos (`/dashboard/plan`); Padrão com CTA desabilitado “Available soon” / “Disponível em breve” (upgrade real fica **depois**; o dashboard ainda mostra Solicitar desabilitado). Hero: Ver como funciona (`/#how-it-works`, visitante ou autenticado); visitante — Criar conta na navbar desde `sm`, Entrar também desde `sm` excepto em `md`–`lg` (só Criar conta, por espaço com Download); autenticado — Dashboard na navbar. v1: home + cadastro/login + dashboard.
-- Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
+- Cadastro público (v1 grátis): nome, sobrenome, e-mail e senha **opcional**. **Nada é criado antes do código** enviado por e-mail: o pedido valida os dados (e-mail repetido recusa como antes), guarda nome/e-mail e, se houver senha, **só o digest bcrypt** no `payload` de um código `sign_up` (nunca a senha), envia o código e abre a tela "digite o código" (`/signup/code`). Só ao acertar cria o `Platform::User` (verificado, grupo padrão `users`, papel `member` sem permissões de catálogo staff, com ou sem senha) e inicia a Session. Sem `ApplicationMailer.configured?` o cadastro fica indisponível (a tela explica; `POST` responde 404) e o login por senha segue.
+- Métodos de login: **portal** senha ou código por e-mail; **tenant** senha ou código; **staff (`admin.*`)** só e-mail e senha (rotas do código respondem 404 e não há botão). Detalhes do código na secção abaixo.
 - **E-mail imutável** (portal, tenant e staff): o e-mail só se grava na criação da conta. Account o mostra em texto (só leitura); `/users` (tenant e admin) o mostra só leitura na edição; a API recusa valor diferente do actual com `422` (`fields.email`), e aceita o igual (no-op). Consequência assumida: caixa perdida ou e-mail digitado errado = conta inacessível; não há troca nem recuperação de e-mail neste programa. O e-mail do staff vem do env (`CONNECTAR_STAFF_EMAIL`) e não é editável.
 - Login/logout e reset de senha **só deste host**.
-- Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
+- Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Usuário **sem senha** só cria o ambiente se o login por código estiver disponível (o owner do tenant nasce sem senha e entra por código); senão a tela recusa e pede para definir uma senha (a ação de definir chega com a reautenticação). Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
 - Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
 
 ### Tenant (`{slug}.app.com`)
 
-- Login/logout e reset de senha **deste host**, contra Organizations::User.
+- Login/logout e reset de senha **deste host**, contra Organizations::User. O login também aceita o código por e-mail (`/login/code`, mesmo desenho do portal; o cookie de vínculo é host-only deste `{slug}`).
 - Quem já tem tenant entra **direto** nesta URL.
 - Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` pode informar a senha (opcional: sem senha, a conta nasce sem senha e não verificada). Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
 - Home do tenant (`/`): com projeto atual, redireciona para `/{identifier}`. Sem projeto acessível: Open Projects se tiver `projects`; senão copy de sem acesso. Não lista projetos. O item Home da sidebar (e o lockup) aponta para o projeto atual quando existe.
 - Home do projeto (`/{identifier}`): a home visível. Título com o nome do projeto; modelos publicados visíveis como destinos, na mesma lista que o catálogo Models se tiver `schema` (com a quantidade de rascunhos, quando houver). Vazio: uma linha com o lede; o catálogo Models continua na lista se `schema`.
-- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Settings, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
+- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Emails, Settings, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
 - Projetos: página própria (`/projects`), item da sidebar **abaixo de Home**.
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
 - API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
+- **E-mails enviados** (`/emails`, permissão `emails`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos envios **deste tenant** (ver § E-mails enviados). O item “Emails” aparece com `emails:read`.
 - **Settings** (`/settings`): menu transversal de parametrização do **produto** (casca tenant, padrão Account — um card por secção). Primeira secção: ligar/desligar JWT e Basic (`Access::Setting`; gravar exige `api:update`; o item de nav aparece com `api:read`). A API JSON destas flags continua em `/api/access`. Secções futuras (API keys, etc.) entram nesta página, cada uma com a própria permissão. Isto **não** é a conta (`/account`) nem o dashboard do portal. O admin tem `/settings` próprio no `admin.*` (plano de controle); abrir as settings de um tenant a partir do admin fica para depois.
 
 ### Admin (`admin.app.com`)
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
 - Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
-- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), e-mails enviados pela plataforma (`/emails`, recurso `emails`, só `read`; ver § E-mails enviados), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
 - Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
 
 ### Projeto
@@ -105,11 +107,21 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
+### E-mails enviados
+
+Cada envio de `ApplicationMailer` grava **só metadados** na persistência de quem enviou: `platform_mail_deliveries` (sem tenant corrente: plano de controle) ou `organizations_mail_deliveries` (com tenant corrente: o SQLite daquele tenant). Colunas: `mailer` (`PasswordsMailer#reset`), `subject`, `to_address`, `status` (`sent`/`failed`), `error_class`, `error_message` (truncada, endereços mascarados), `message_id`, `request_id`, `created_at`. **Nunca** corpo, headers, link com token nem código: o link de reset e o código de login são credenciais. Só se acrescenta; não há rota nem método público de edição ou exclusão.
+
+- **“Enviado” = o servidor SMTP aceitou a mensagem.** Não significa que chegou na caixa de entrada; bounce, abertura e clique não existem no v1. A UI não promete entrega.
+- Falha de envio: `failed` com classe e mensagem; a excepção é **relançada** e o `MailDeliveryJob` continua a registrá-la no log. Falha ao gravar o registro é reportada (`Rails.error`) e não impede o envio nem esconde o erro original.
+- O admin lê só os e-mails da plataforma; os de cada tenant só aparecem no próprio `/emails` (o staff não abre o SQLite do tenant).
+- Telas: lista com data, status, destinatário, assunto e mailer; filtro por status; busca em destinatário, assunto e mailer; ordenação por data (mais recente primeiro); ficha com o erro. Sem filtro por intervalo de datas, reenvio, exportação nem alertas.
+- **Retenção de 90 dias** (`SentMailLog::RETENTION`): um job recorrente por persistência, todo dia (recurring em produção), em lotes: `Platform::PurgeMailDeliveriesJob` no plano de controle e `Organizations::PurgeMailDeliveriesJob` em cada tenant (`Tenancy::Record.tenants`, cada um no seu SQLite); a falha de um tenant (inclusive ao abri-lo) não para os outros, e a do plano de controle não impede os tenants.
+
 ### Credencial (senha e e-mail verificado)
 
 `Platform::User` e `Organizations::User` guardam `password_digest` (**pode ser nulo**) e `email_verified_at` (nulo = não verificado). Linhas existentes seguem com senha e não verificadas.
 
-- Conta **sem senha** é estado válido: criar sem `password` funciona (cadastro público e login de staff **não mudam**: continuam a exigir senha). Com `password` presente valem confirmação e o limite de 72 bytes.
+- Conta **sem senha** é estado válido: criar sem `password` funciona (login de staff **não muda**: continua a exigir senha; o cadastro público aceita senha opcional, ver Portal). Com `password` presente valem confirmação e o limite de 72 bytes.
 - Todo `authenticate_by` com digest nulo devolve `nil` **com custo de bcrypt igualado** (comparação fictícia): nenhuma resposta mais rápida revela conta sem senha. Login HTML, `POST /api/tokens`, Basic em `/api` e Basic no download de anexo respondem como credencial inválida.
 - Account por estado da credencial (portal e tenant): **com senha** ⇒ trocar (nova + confirmação + **senha actual**, sempre, mesmo com autenticação recente); **sem senha** ⇒ "Definir senha" (nova + confirmação, **sem** campo de senha actual), que exige **autenticação recente**, senão redireciona à reautenticação. Definir mantém a Session actual e revoga as outras. `password_challenge` só vale quando **já havia** senha. O staff (`admin.*`) mantém o Account de hoje (só trocar, sem reautenticação nem códigos): `AccountSettings` expõe capacidades por superfície. `PATCH /api/account` não define a primeira senha: quem chega à API já tem senha (Basic/JWT), então a actual segue obrigatória. Quem tem `users` pode definir a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
 - Reset de senha (`/password`, portal e tenant) serve a "esqueci" e a "definir": conta sem senha recebe o mesmo link; assunto, texto do e-mail e título da tela de escolha adaptam-se ao estado (Redefinir/Definir). A resposta continua neutra (mesmo toast, sem revelar se o e-mail existe). Concluir verifica o e-mail e revoga todas as Sessions.
@@ -118,12 +130,14 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 
 ### Código por e-mail e verificação
 
-Primitiva de **código de uso único** (`platform_email_codes` no banco da plataforma, `organizations_email_codes` em cada tenant; um concern partilhado, sem tabela polimórfica entre bancos). Hoje serve a `verify_email` e `reauthenticate`; entrar com o código vem depois.
+Primitiva de **código de uso único** (`platform_email_codes` no banco da plataforma, `organizations_email_codes` em cada tenant; um concern partilhado, sem tabela polimórfica entre bancos). Usos (`purpose`): `verify_email` e `reauthenticate` (Account), `sign_in` (login por código, portal e tenant) e `sign_up` (cadastro do portal; sem `user_id`, o código é chaveado pelo e-mail e leva a conta em `payload`).
 
 - 6 dígitos (CSPRNG), TTL 10 min, guardado só como HMAC ligado a tabela, usuário, purpose e e-mail; comparação em tempo constante. Máx. 5 tentativas (contadas de forma atómica; a 5.ª errada queima o código), uso único, e emitir de novo para o mesmo (usuário, purpose) apaga os anteriores. Código de outro usuário, purpose ou tenant nunca valida.
-- `AuthMailer#code`: o código vai **só no corpo** (texto + HTML, `en` e `pt-BR`), nunca no assunto, sem link; informa a validade e "ignore se não foi você". Envio por `deliver_later`. O código nunca vai para o log: `filter_parameters` (`code`, `code_digest`), argumentos do job de e-mail não são logados e o log de mail não imprime a mensagem.
+- `AuthMailer#code`: o código vai **só no corpo** (texto + HTML, `en` e `pt-BR`), nunca no assunto, sem link; informa a validade e "ignore se não foi você". O código **nunca viaja como argumento de job**: o pedido enfileira `EmailCodeJob` com classe do usuário, e-mail, purpose, IP e o vínculo (e, no cadastro, o `payload` com nome e digest); o código nasce dentro do `perform` (`issue` + `AuthMailer.code(...).deliver_now`), então `solid_queue_jobs.arguments` e `failed_executions` não o guardam. O job recebe o e-mail (não o usuário) e procura a conta ele mesmo: existindo ou não, o pedido faz o mesmo trabalho e o tempo de resposta é igual. O código nunca vai para o log: `filter_parameters` (`code`, `code_digest`), argumentos do job não são logados e o log de mail não imprime a mensagem. Linhas expiradas há mais de 1 dia são apagadas ao emitir. O código só vale se o `email` da linha ainda for o do usuário.
 - Limites (`rate_limiting` + `Rails.cache`): 1 pedido a cada 60 s e 5 por hora por e-mail; 10 pedidos e 20 verificações a cada 3 min por IP. Excedido: toast `rate_limited` (429 em Turbo Stream), nada é enviado.
 - Account (portal e tenant; **não** staff): o e-mail aparece só leitura com o estado verificado/não verificado. Não verificado: **Enviar código** (`POST …/account/email_code`) e campo para digitá-lo (`PATCH …/account/email_code`); sucesso grava `email_verified_at` e dá toast. Sem `ApplicationMailer.configured?` o cartão some e os endpoints respondem 404.
+- **Login por código** (portal `/login/code`, tenant `/login/code`; nunca `admin.*`): a tela de login tem a ação "Entrar com código" (oculta sem `ApplicationMailer.configured?`; os endpoints respondem 404). Pedir (`POST`) aceita **qualquer** e-mail e responde **igual** (redirect para a tela do código, sem diferença de status, corpo ou enfileiramento); o código só é enviado se a conta existe. Cookie assinado `sign_in_code` (`httponly`, host-only, expira em 10 min) guarda e-mail, um nonce aleatório (entra no HMAC do código) e as tentativas erradas: outro navegador, outro host ou cookie ausente falha como código errado (ausente volta ao pedido). 5 erros no navegador (ou 5 na linha) voltam ao pedido, igual para e-mail inexistente. Reenvio (`POST` sem e-mail, usa o cookie) e "usar outro e-mail" respeitam os limites acima. Código certo ⇒ `email_verified_at` preenchido (a senha, se houver, fica) ⇒ `start_new_session_for` ⇒ destino normal pós-login. Conta de staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
+- **Cadastro com código** (`/signup/code`, só portal): `GET` tela do código, `POST` reenvia (a conta guardada vem do `payload` do código anterior; sem ela volta ao `/signup`), `PATCH` confere e cria a conta. Mesmo cookie (`sign_up_code`) e mesmos limites.
 - **Não é MFA.** O código por e-mail é factor único, equivalente ao reset de senha: não eleva o nível da senha nem se vende como segundo fator. Decisões e alternativas: [ADR 0001](../architecture/decisions/0001-codigo-por-email.md).
 
 ### Sessão HTML
@@ -133,6 +147,7 @@ Cookie host-only `session_token` (permanente no cliente; a política vive no ser
 - TTL absoluto **14 dias** desde `created_at`; idle **7 dias** desde a última actividade na Session.
 - Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
 - Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
+- Todo login HTML (senha, código, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
 - Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
 - Logout destrói só a Session do cookie actual.
 - **Sessões activas** (card em Account do portal e do tenant; staff não tem): lista as Sessions vivas (dentro do TTL e do idle) do próprio usuário com criada, última actividade, navegador/sistema derivados do `user_agent` (só nomes conhecidos; o header cru nunca é mostrado) e IP, e marca a actual. `last_seen_at` avança no máximo uma vez por minuto. Revogar uma Session (`DELETE …/account/sessions/:id`) destrói a linha e o cookie dela deixa de valer; revogar a actual equivale a sair (confirmação em modal, sem toast). "Sair de todos os outros" (`DELETE …/account/other_sessions`) exige autenticação recente (redireciona à reautenticação) e mantém a actual. Id de outro usuário, de outro ambiente ou de Session expirada: 404. Toast de sucesso nas revogações.
@@ -184,6 +199,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/users` | Platform::User (lista/criar/editar; e-mail só na criação; senha opcional na criação; senha em branco na edição mantém a atual; a ficha mostra senha definida/não e e-mail verificado/não) |
 | `/groups` | grupos do plano de controle (membros e papéis) |
 | `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
+| `/emails` | e-mails enviados pela plataforma (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
 
 ### Tenant — `{slug}.app.com`
 
@@ -198,6 +214,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/users` | Organizations::User (criar com e-mail e senha opcional, e-mail só leitura na edição; a ficha mostra senha e e-mail verificado; teto 15 no plano teste) |
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
+| `/emails` | e-mails enviados por este tenant (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
 | `/{identifier}` | home do projeto atual (conteúdo depois) |
 | `/{identifier}/models` | modelagem |
@@ -347,7 +364,7 @@ Registro de modelo com dono: coluna/associação de plataforma para o Organizati
 
 Solid Queue (e Solid Cache / Cable) no SQLite da app. Em produção inicial, `SOLID_QUEUE_IN_PUMA=true`. Redis/Sidekiq só se aparecer requisito que o Solid não cubra — aí é decisão nova em [../architecture/overview.md](../architecture/overview.md).
 
-Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Não para o request de login. Job de provisionamento corre o lock e a finalização (`processing` → `success` / `canceled` / `error`); o model só responde status e updates simples. **Não** logar `password_digest`. Se a org estiver `canceling`, o job grava `canceled` e para. Falha marca `error`. Nova tentativa 1 hora depois de `error` ou `canceled`. A tela do dashboard lê o status no request; o relógio de retry recarrega a página ao zerar.
+Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Recorrente: purge dos registros de e-mail com mais de 90 dias (`config/recurring.yml`). Não para o request de login. Job de provisionamento corre o lock e a finalização (`processing` → `success` / `canceled` / `error`); o model só responde status e updates simples. **Não** logar `password_digest`. Se a org estiver `canceling`, o job grava `canceled` e para. Falha marca `error`. Nova tentativa 1 hora depois de `error` ou `canceled`. A tela do dashboard lê o status no request; o relógio de retry recarrega a página ao zerar.
 
 ## Testes
 

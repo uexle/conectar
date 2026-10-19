@@ -1,5 +1,11 @@
+# Public sign up: nothing is created before the email code. `create` validates, stages the
+# account in the code (names and the bcrypt digest, never the password) and sends the code;
+# RegistrationEmailCodesController creates the user when the code is right.
 module SignUp
   extend ActiveSupport::Concern
+
+  include BrowserBoundCode
+  include EmailCodeDelivery
 
   included do
     layout "auth"
@@ -9,7 +15,8 @@ module SignUp
       toast_alert!(:rate_limited)
       redirect_to signup_path_for_registration
     }
-    helper_method :signup_path_for_registration, :login_path_for_signup, :signup_i18n_scope
+    before_action :require_mail_configured, only: :create
+    helper_method :signup_path_for_registration, :login_path_for_signup, :signup_i18n_scope, :signup_available?
   end
 
   def new
@@ -19,17 +26,37 @@ module SignUp
 
   def create
     @signup_user = user_class.new(registration_params)
-    # :signup requires a password (optional elsewhere); :create keeps the on: :create validations.
-    if @signup_user.save(context: [ :create, :signup ])
-      start_new_session_for @signup_user
-      redirect_to after_authentication_url
+    return render_invalid_registration unless @signup_user.valid?
+
+    if email_code_throttled?(@signup_user.email, code_purpose)
+      toast_alert!(:rate_limited)
+      redirect_to signup_path_for_registration
     else
-      toast_alert!(@signup_user.errors.full_messages, now: true)
-      render "registrations/new", status: :unprocessable_entity
+      send_signup_code(@signup_user)
+      redirect_to registration_email_code_path
     end
   end
 
   private
+  def code_purpose
+    :sign_up
+  end
+
+  def render_invalid_registration
+    toast_alert!(@signup_user.errors.full_messages, now: true)
+    render "registrations/new", status: :unprocessable_entity
+  end
+
+  def send_signup_code(user)
+    nonce = remember_code_request(user.email)
+    payload = { first_name: user.first_name, last_name: user.last_name, password_digest: user.password_digest }.compact
+    EmailCodeJob.perform_later(user_class, user.email, code_purpose, request.remote_ip, nonce:, payload:)
+  end
+
+  def signup_available?
+    ApplicationMailer.configured?
+  end
+
   def registration_params
     params.expect(user_class.model_name.param_key => [ :first_name, :last_name, :email, :password, :password_confirmation ])
   end

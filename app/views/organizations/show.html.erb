@@ -82,7 +82,14 @@
     </section>
   <% end %>
 
-  <% if status == "unrequested" %>
+  <% if status == "unrequested" && sign_in_method_missing? %>
+    <section id="organization-password-required" class="card card-border bg-base-200 border-base-content/20">
+      <div class="card-body">
+        <h2 class="text-xl font-normal"><%= t(".create") %></h2>
+        <p class="text-base-content/70"><%= t(".password_required") %></p>
+      </div>
+    </section>
+  <% elsif status == "unrequested" %>
     <section class="card card-border bg-base-200 border-base-content/20">
       <div class="card-body">
         <h2 class="text-xl font-normal"><%= t(".create") %></h2>
