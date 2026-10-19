@@ -7,15 +7,15 @@ module EmailCodeEntry
   extend ActiveSupport::Concern
 
   include BrowserBoundCode
-  include EmailCodeLimits
+  include EmailCodeDelivery
 
   included do
     layout "auth"
     allow_unauthenticated_access
     redirect_authenticated_users
     before_action :require_mail_configured
-    before_action -> { limit_by_ip :email_code_request, to: 10, with: -> { code_rate_limited } }, only: :create
-    before_action -> { limit_by_ip :email_code_verify, to: 20, with: -> { code_rate_limited } }, only: :update
+    before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :create
+    before_action -> { throttle_by_ip :email_code_verify, to: 20 }, only: :update
     before_action :require_code_request, only: %i[ show update ]
     helper_method :entry_path, :restart_path, :pending_email
   end
@@ -27,7 +27,7 @@ module EmailCodeEntry
   def create
     email = normalized_email(params[:email] || code_request&.fetch("email"))
     return redirect_to restart_path if email.nil?
-    return code_rate_limited if email_code_throttled?(email)
+    return respond_rate_limited if email_code_throttled?(email, code_purpose)
 
     if deliver_code(email, remember_code_request(email))
       redirect_to entry_path
@@ -75,7 +75,7 @@ module EmailCodeEntry
     end
   end
 
-  def code_rate_limited
+  def respond_rate_limited
     toast_alert!(:rate_limited)
     redirect_to(code_request ? entry_path : restart_path)
   end

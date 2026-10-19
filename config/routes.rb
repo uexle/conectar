@@ -31,6 +31,9 @@ Rails.application.routes.draw do
     put "dashboard/account" => "accounts#update"
     post "dashboard/account/email_code" => "account_email_codes#create", as: :account_email_code
     patch "dashboard/account/email_code" => "account_email_codes#update"
+    get "dashboard/account/reauthentication/new" => "reauthentications#new", as: :new_account_reauthentication
+    post "dashboard/account/reauthentication" => "reauthentications#create", as: :account_reauthentication
+    post "dashboard/account/reauthentication/code" => "reauthentication_codes#create", as: :account_reauthentication_code
 
     root "home#show"
   end
@@ -139,6 +142,9 @@ Rails.application.routes.draw do
     put "account" => "tenant_accounts#update"
     post "account/email_code" => "tenant_account_email_codes#create", as: :tenant_account_email_code
     patch "account/email_code" => "tenant_account_email_codes#update"
+    get "account/reauthentication/new" => "tenant_reauthentications#new", as: :new_tenant_account_reauthentication
+    post "account/reauthentication" => "tenant_reauthentications#create", as: :tenant_account_reauthentication
+    post "account/reauthentication/code" => "tenant_reauthentication_codes#create", as: :tenant_account_reauthentication_code
 
     get "settings" => "tenant_settings#show", as: :tenant_settings
     patch "settings" => "tenant_settings#update"

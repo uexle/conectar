@@ -50,20 +50,54 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=dashboard]", false
   end
 
-  test "refuses to set the first password for a tenant account without one" do
+  test "a tenant account without a password shows the set form and sets it after a recent authentication" do
     sign_in_tenant
-    Tenancy::Record.with_tenant("acme") do
-      Organizations::User.find_by!(email: platform_users(:one).email).update_column(:password_digest, nil)
-    end
+    remove_tenant_password
+    get tenant_account_url(host: tenant_host)
+
+    assert_select "#account-password", text: /Set a password/
+    assert_select "#account-password input[name=?]", "organizations_user[password_challenge]", false
 
     patch tenant_account_url(host: tenant_host), params: {
-      organizations_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "" }
+      organizations_user: { password: "new-password", password_confirmation: "new-password" }
+    }
+
+    assert_redirected_to tenant_account_url(host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert tenant_user.authenticate("new-password") }
+  end
+
+  test "setting the first tenant password without a recent authentication goes to reauthentication" do
+    sign_in_tenant
+    remove_tenant_password
+    Tenancy::Record.with_tenant("acme") { Organizations::Session.update_all(authenticated_at: 11.minutes.ago) }
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { password: "new-password", password_confirmation: "new-password" }
+    }
+
+    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path)
+    Tenancy::Record.with_tenant("acme") { assert_nil tenant_user.password_digest }
+  end
+
+  test "a malformed tenant account body is a bad request" do
+    sign_in_tenant
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: "foo" }
+    assert_response :bad_request
+
+    remove_tenant_password
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: "foo" }
+    assert_response :bad_request
+  end
+
+  test "changing a tenant password still asks the current one" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: {
+      organizations_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
     assert_response :unprocessable_entity
-    Tenancy::Record.with_tenant("acme") do
-      assert_nil Organizations::User.find_by!(email: platform_users(:one).email).password_digest
-    end
+    Tenancy::Record.with_tenant("acme") { assert tenant_user.authenticate("password") }
   end
 
   test "updates the name in place over turbo stream" do
@@ -159,6 +193,10 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
 
   def sign_in_tenant
     post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+  end
+
+  def remove_tenant_password
+    Tenancy::Record.with_tenant("acme") { tenant_user.update_column(:password_digest, nil) }
   end
 
   def tenant_user = Organizations::User.find_by!(email: platform_users(:one).email)

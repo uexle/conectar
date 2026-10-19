@@ -5,7 +5,7 @@ module SignUp
   extend ActiveSupport::Concern
 
   include BrowserBoundCode
-  include EmailCodeLimits
+  include EmailCodeDelivery
 
   included do
     layout "auth"
@@ -28,7 +28,7 @@ module SignUp
     @signup_user = user_class.new(registration_params)
     return render_invalid_registration unless @signup_user.valid?
 
-    if email_code_throttled?(@signup_user.email)
+    if email_code_throttled?(@signup_user.email, code_purpose)
       toast_alert!(:rate_limited)
       redirect_to signup_path_for_registration
     else

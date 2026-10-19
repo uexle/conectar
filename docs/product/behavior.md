@@ -112,13 +112,14 @@ Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: 
 
 - Conta **sem senha** é estado válido: criar sem `password` funciona (login de staff **não muda**: continua a exigir senha; o cadastro público aceita senha opcional, ver Portal). Com `password` presente valem confirmação e o limite de 72 bytes.
 - Todo `authenticate_by` com digest nulo devolve `nil` **com custo de bcrypt igualado** (comparação fictícia): nenhuma resposta mais rápida revela conta sem senha. Login HTML, `POST /api/tokens`, Basic em `/api` e Basic no download de anexo respondem como credencial inválida.
-- Account: `password_challenge` só é exigido quando **já havia** senha. Conta sem senha **não** define a primeira senha pela tela de Account (nem por `PATCH /api/account`) até existir reautenticação. Quem tem `users` pode definir a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
+- Account por estado da credencial (portal e tenant): **com senha** ⇒ trocar (nova + confirmação + **senha actual**, sempre, mesmo com autenticação recente); **sem senha** ⇒ "Definir senha" (nova + confirmação, **sem** campo de senha actual), que exige **autenticação recente**, senão redireciona à reautenticação. Definir mantém a Session actual e revoga as outras. `password_challenge` só vale quando **já havia** senha. O staff (`admin.*`) mantém o Account de hoje (só trocar, sem reautenticação nem códigos): `AccountSettings` expõe capacidades por superfície. `PATCH /api/account` não define a primeira senha: quem chega à API já tem senha (Basic/JWT), então a actual segue obrigatória. Quem tem `users` pode definir a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
+- Reset de senha (`/password`, portal e tenant) serve a "esqueci" e a "definir": conta sem senha recebe o mesmo link; assunto, texto do e-mail e título da tela de escolha adaptam-se ao estado (Redefinir/Definir). A resposta continua neutra (mesmo toast, sem revelar se o e-mail existe). Concluir verifica o e-mail e revoga todas as Sessions.
 - Provisionamento copia `password_digest` (nulo ou não) e `email_verified_at` do `Platform::User` para o owner.
 - Prova de posse do e-mail: o código da secção abaixo (Account) ou a conclusão de um reset de senha (`verify_email!`, portal e tenant). Verificar quem já está verificado é no-op.
 
 ### Código por e-mail e verificação
 
-Primitiva de **código de uso único** (`platform_email_codes` no banco da plataforma, `organizations_email_codes` em cada tenant; um concern partilhado, sem tabela polimórfica entre bancos). Usos (`purpose`): `verify_email` (Account), `sign_in` (login por código, portal e tenant) e `sign_up` (cadastro do portal; sem `user_id`, o código é chaveado pelo e-mail e leva a conta em `payload`).
+Primitiva de **código de uso único** (`platform_email_codes` no banco da plataforma, `organizations_email_codes` em cada tenant; um concern partilhado, sem tabela polimórfica entre bancos). Usos (`purpose`): `verify_email` e `reauthenticate` (Account), `sign_in` (login por código, portal e tenant) e `sign_up` (cadastro do portal; sem `user_id`, o código é chaveado pelo e-mail e leva a conta em `payload`).
 
 - 6 dígitos (CSPRNG), TTL 10 min, guardado só como HMAC ligado a tabela, usuário, purpose e e-mail; comparação em tempo constante. Máx. 5 tentativas (contadas de forma atómica; a 5.ª errada queima o código), uso único, e emitir de novo para o mesmo (usuário, purpose) apaga os anteriores. Código de outro usuário, purpose ou tenant nunca valida.
 - `AuthMailer#code`: o código vai **só no corpo** (texto + HTML, `en` e `pt-BR`), nunca no assunto, sem link; informa a validade e "ignore se não foi você". O código **nunca viaja como argumento de job**: o pedido enfileira `EmailCodeJob` com classe do usuário, e-mail, purpose, IP e o vínculo (e, no cadastro, o `payload` com nome e digest); o código nasce dentro do `perform` (`issue` + `AuthMailer.code(...).deliver_now`), então `solid_queue_jobs.arguments` e `failed_executions` não o guardam. O job recebe o e-mail (não o usuário) e procura a conta ele mesmo: existindo ou não, o pedido faz o mesmo trabalho e o tempo de resposta é igual. O código nunca vai para o log: `filter_parameters` (`code`, `code_digest`), argumentos do job não são logados e o log de mail não imprime a mensagem. Linhas expiradas há mais de 1 dia são apagadas ao emitir. O código só vale se o `email` da linha ainda for o do usuário.
@@ -138,6 +139,8 @@ Cookie host-only `session_token` (permanente no cliente; a política vive no ser
 - Todo login HTML (senha, código, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
 - Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
 - Logout destrói só a Session do cookie actual.
+- **Autenticação recente:** `platform_sessions` e `organizations_sessions` têm `authenticated_at`, preenchido ao criar a Session (todo login passa por `start_new_session_for`) e actualizado numa reautenticação. "Recente" = até **10 minutos**. Ações sensíveis sem senha actual a confirmar (hoje: definir a primeira senha) redirecionam para a página de reautenticação quando vencida.
+- **Reautenticação** (portal `GET /dashboard/account/reauthentication/new`, tenant `GET /account/reauthentication/new`; `POST …/reauthentication` confere; `POST …/reauthentication/code` envia o código): oferece **senha** (se a conta tiver) e **código por e-mail** (se `ApplicationMailer.configured?`; código de purpose próprio, mesmos limites e TTL do código de verificação, não é MFA). Sem nenhum método a tela diz isso; sem mail os endpoints do código respondem 404. Sucesso volta ao `return_to`, aceito só se for path interno (sem host, esquema nem `//`); senão vai para Account. Staff não tem esta página.
 
 JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 
@@ -166,7 +169,8 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
-| `/dashboard/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha, locale, aparência |
+| `/dashboard/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha (trocar, ou definir se não houver), locale, aparência |
+| `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -190,7 +194,8 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | --- | --- |
 | `/login` | sessão Organizations::User |
 | `/password` | reset de senha do **tenant** |
-| `/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha, locale, aparência |
+| `/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha (trocar, ou definir se não houver), locale, aparência |
+| `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
 | `/users` | Organizations::User (criar com e-mail e senha opcional, e-mail só leitura na edição; a ficha mostra senha e e-mail verificado; teto 15 no plano teste) |

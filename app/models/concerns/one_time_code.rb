@@ -9,7 +9,8 @@ module OneTimeCode
   STALE_AFTER = 1.day
 
   included do
-    enum :purpose, { verify_email: "verify_email", sign_in: "sign_in", sign_up: "sign_up" }, validate: true
+    enum :purpose, { verify_email: "verify_email", reauthenticate: "reauthenticate", sign_in: "sign_in", sign_up: "sign_up" },
+      validate: true
 
     validates :email, :code_digest, :expires_at, presence: true
 

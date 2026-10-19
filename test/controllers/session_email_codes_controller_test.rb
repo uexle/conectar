@@ -108,6 +108,14 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     assert_equal digest, @user.password_digest
   end
 
+  test "entering by code stamps the session as freshly authenticated" do
+    request_code @user.email
+
+    patch session_email_code_url, params: { code: delivered_code }
+
+    assert_predicate @user.sessions.last, :recently_authenticated?
+  end
+
   test "the right code returns to the page that required the login" do
     get organization_url
     request_code @user.email

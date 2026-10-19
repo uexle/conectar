@@ -48,35 +48,8 @@ class EmailCodeSignInTest < ApplicationSystemTestCase
 
     Capybara.app_host = "http://#{SLUG}.conectar.localhost"
     self.default_url_options = { host: "#{SLUG}.conectar.localhost" }
-    ActionMailer::Base.deliveries.clear
     visit tenant_login_path
-    press "Sign in with a code"
-    assert_current_path new_tenant_session_email_code_path
-    fill_labeled "Email", with: EMAIL
-    press "Send code"
-
-    assert_text "6-digit code sent to"
-    fill_labeled "Code", with: wait_for_code
-    press "Continue"
-
-    assert_no_text "6-digit code sent to"
+    sign_in_with_email_code EMAIL
     assert_no_current_path %r{/login}
-  end
-
-  private
-  def press(name)
-    page.execute_script("arguments[0].click()", find(:link_or_button, name))
-  end
-
-  # The server thread runs the job inline: the mail shows up as soon as the submit is handled.
-  def wait_for_code
-    Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 0.05 until ActionMailer::Base.deliveries.any?
-    end
-    delivered_code
-  end
-
-  def delivered_code
-    ActionMailer::Base.deliveries.last.text_part.body.to_s[/\b\d{6}\b/]
   end
 end

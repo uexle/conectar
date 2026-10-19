@@ -74,6 +74,16 @@ class TenantSessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "entering by code stamps the tenant session as freshly authenticated" do
+    request_code "one@example.com"
+
+    patch tenant_session_email_code_path, params: { code: delivered_code }
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_predicate Organizations::Session.last, :recently_authenticated?
+    end
+  end
+
   test "the owner of an environment created without a password enters by code" do
     destroy_tenant "acme"
     Platform::Organization.delete_all

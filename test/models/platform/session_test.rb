@@ -9,6 +9,26 @@ class Platform::SessionTest < ActiveSupport::TestCase
     assert_not_nil session.last_seen_at
   end
 
+  test "sets authenticated_at on create and counts it as recent" do
+    session = @user.sessions.create!
+
+    assert_not_nil session.authenticated_at
+    assert_predicate session, :recently_authenticated?
+  end
+
+  test "recent authentication boundary sits at ten minutes" do
+    assert_predicate @user.sessions.create!(authenticated_at: 9.minutes.ago + 59.seconds), :recently_authenticated?
+    assert_not_predicate @user.sessions.create!(authenticated_at: 10.minutes.ago - 1.second), :recently_authenticated?
+  end
+
+  test "reauthenticate! makes an old authentication recent again" do
+    session = @user.sessions.create!(authenticated_at: 1.hour.ago)
+
+    session.reauthenticate!
+
+    assert_predicate session.reload, :recently_authenticated?
+  end
+
   test "expired when past absolute ttl" do
     session = @user.sessions.create!(created_at: 15.days.ago, last_seen_at: Time.current)
 

@@ -4,9 +4,8 @@
 module EmailVerification
   extend ActiveSupport::Concern
 
-  include EmailCodeLimits
-
   included do
+    include EmailCodeDelivery
     helper_method :email_code_path
     before_action :require_mail_configured, only: %i[ create update ]
     before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :create
@@ -16,7 +15,7 @@ module EmailVerification
   def create
     user = account_user
     return respond_email_code(:notice, :email_verified) if user.email_verified?
-    return respond_email_code(:alert, :rate_limited, status: :too_many_requests) if email_code_throttled?(user.email)
+    return respond_rate_limited if email_code_throttled?(user.email, :verify_email)
 
     EmailCodeJob.perform_later(user.class, user.email, :verify_email, request.remote_ip)
     respond_email_code(:notice, :email_code_sent)
@@ -31,8 +30,8 @@ module EmailVerification
   end
 
   private
-  def throttle_by_ip(name, to:)
-    limit_by_ip(name, to:, with: -> { respond_email_code(:alert, :rate_limited, status: :too_many_requests) })
+  def respond_rate_limited
+    respond_email_code(:alert, :rate_limited, status: :too_many_requests)
   end
 
   def respond_email_code(kind, message, status: :ok)

@@ -315,15 +315,21 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert_equal platform_users(:one), Platform::User.authenticate_by(email: "one@example.com", password: "password")
   end
 
-  test "account context refuses the first password and asks no challenge for it" do
+  test "account context asks no current password for the first one" do
     user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
     user.password = "new-password"
     user.password_confirmation = "new-password"
 
+    assert user.valid?(:account)
+  end
+
+  test "account context still asks the current password to change an existing one" do
+    user = platform_users(:one)
+    user.password = "new-password"
+    user.password_confirmation = "new-password"
+
     assert_not user.valid?(:account)
-    assert user.errors.of_kind?(:password, :first_password_unavailable)
-    assert_not user.errors.of_kind?(:password_challenge, :blank)
-    assert user.valid?
+    assert user.errors.of_kind?(:password_challenge, :blank)
   end
 
   test "setting a password on a passwordless account revokes its sessions" do
