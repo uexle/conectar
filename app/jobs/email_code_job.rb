@@ -27,7 +27,7 @@ class EmailCodeJob < ApplicationJob
   private
   # Without recipient, code or payload: the SMTP message may quote the address.
   def log_failure(exception)
-    detail = exception.message.gsub(MailDeliveryJob::EMAIL, "[email]")
+    detail = exception.message.gsub(SentMailLog::EMAIL, "[email]")
     Rails.logger.error("[mail] code delivery failed error=#{exception.class}: #{detail}")
   end
 end

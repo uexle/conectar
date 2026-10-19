@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
   include FlashToast
 
   prepend_before_action :redirect_www_host
+  before_action { Current.request_id = request.request_id }
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern

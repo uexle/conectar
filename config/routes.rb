@@ -75,6 +75,9 @@ Rails.application.routes.draw do
     put "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
     delete "roles/:id" => "staff_roles#destroy", constraints: { id: /\d+/ }
 
+    get "emails" => "staff_emails#index", as: :staff_emails
+    get "emails/:id" => "staff_emails#show", as: :staff_email, constraints: { id: /\d+/ }
+
     get "account" => "staff_accounts#show", as: :staff_account
     patch "account" => "staff_accounts#update"
     put "account" => "staff_accounts#update"
@@ -193,6 +196,9 @@ Rails.application.routes.draw do
     delete "roles/:id" => "tenant_roles#destroy", constraints: { id: /\d+/ }
     get "roles/:id" => "tenant_roles#show", as: :tenant_role,
         constraints: { id: /\d+/ }
+
+    get "emails" => "tenant_emails#index", as: :tenant_emails
+    get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
       resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
