@@ -172,7 +172,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 - Sem contexto de tenant, não há query tenantada.
 - Projetos no mesmo tenant isolam-se por identifier / prefixo de tabela / RBAC.
 - Toda ação em recurso de projeto é autorizada no servidor.
-- Logs sem senha, token JWT nem header `Authorization`.
+- Logs sem senha, token JWT nem header `Authorization`. Linhas de request levam `request_id`, superfície, tenant e (depois de autenticado) o id do ator, nunca e-mail; falhas de `Rails.error.report` viram uma linha estruturada.
 - Id numérico de registro não é único na plataforma. URLs levam host (slug) + identifier de projeto.
 - Cache, jobs e GlobalID carregam o tenant (gem). Teste deve falhar se um job vazar para outro tenant.
 

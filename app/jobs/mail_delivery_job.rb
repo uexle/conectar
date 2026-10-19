@@ -4,18 +4,6 @@ class MailDeliveryJob < ActionMailer::MailDeliveryJob
 
   rescue_from StandardError, with: :log_and_handle_failure
 
-  before_perform { Current.request_id = @request_id if @request_id }
-
-  # The delivery record keeps the request that enqueued the mail.
-  def serialize
-    super.merge("request_id" => Current.request_id)
-  end
-
-  def deserialize(job_data)
-    super
-    @request_id = job_data["request_id"]
-  end
-
   private
   # Sem destinatário nem corpo: a mensagem do SMTP pode citar o endereço.
   def log_and_handle_failure(exception)

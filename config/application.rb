@@ -28,6 +28,9 @@ module ProjetoApi
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Request id, surface and tenant on every request log line (the actor is added by LogContext::Formatter).
+    config.log_tags = [ :request_id, ->(request) { LogContext.surface_tag(request) }, ->(request) { LogContext.tenant_tag(request) } ]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
