@@ -13,6 +13,10 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Non-transactional tests commit what they create; a mail they deliver is recorded on the
+    # control plane (platform_mail_deliveries) and must not leak into the next test of the worker.
+    teardown { Platform::MailDelivery.delete_all unless self.class.use_transactional_tests }
+
     def destroy_tenant(*slugs)
       slugs.each do |slug|
         Tenancy::Record.destroy_tenant(slug) if Tenancy::Record.tenant_exist?(slug)
