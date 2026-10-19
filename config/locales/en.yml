@@ -69,6 +69,7 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
       account: Account
     tenant_sidebar:
       home: Home
@@ -77,6 +78,7 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
       settings: Settings
       account: Account
   listings:
@@ -130,6 +132,34 @@ en:
         plan:
           test: Test
           standard: Standard
+      platform/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
+      organizations/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
       organizations/project:
         columns:
           id: ID
@@ -346,6 +376,12 @@ en:
     index:
       title: Organizations
       empty: Organizations will appear here.
+  staff_emails:
+    index:
+      title: Emails
+  tenant_emails:
+    index:
+      title: Emails
   staff_users:
     index:
       title: Users
@@ -365,7 +401,7 @@ en:
       title: Roles
       empty: Roles will appear here.
     general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
+    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, and sent emails. Host access is membership in a restricted group.
   plans:
     show:
       title: Plans
@@ -554,7 +590,7 @@ en:
     permissions: Permissions
     permissions_empty: This role has no permissions yet.
     general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, and API gate. Use * for everything in the environment.
     project_hint: Product access for this project — schema and published models. Use * for every resource here.
     project: Project
     resource: Resource
@@ -656,6 +692,8 @@ en:
       organizations/role: Role
       organizations/user: User
       platform/organization: Organization
+      platform/mail_delivery: Email
+      organizations/mail_delivery: Email
       platform/user: User
       platform/group: Group
       platform/role: Role

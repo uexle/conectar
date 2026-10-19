@@ -10,6 +10,7 @@ module StaffHelper
       { key: :users, path: staff_users_path, icon: "user-list", resource: "platform_users" },
       { key: :groups, path: staff_groups_path, icon: "users-three", resource: "groups" },
       { key: :roles, path: staff_roles_path, icon: "key", resource: "roles" },
+      { key: :emails, path: staff_emails_path, icon: "envelope-simple", resource: "emails" },
       { key: :account, path: staff_account_path, icon: "user" }
     ]
   end
