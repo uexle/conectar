@@ -28,7 +28,7 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Account · conectar"
     assert_select "h1", false
-    assert_select ".card.card-border.bg-base-200", count: 5
+    assert_select ".card.card-border.bg-base-200", count: 6
     assert_select "form[action=?]", tenant_account_path, count: 3
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", tenant_account_path, count: 1
