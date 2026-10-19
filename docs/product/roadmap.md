@@ -31,13 +31,17 @@ Mesmo padrão. Só o que [behavior.md](./behavior.md) já pede ou a casca já ex
 | 11 | Settings do admin (`admin.*`) | pendente |
 | 12 | Arquivar projeto (nunca o último) | pendente |
 | 13 | Casca: heading, forbidden, overlay, erros | pendente |
-| 14 | SMTP em produção (reset e convite) | pendente |
+| 14 | SMTP em produção (reset, códigos e convite) | parcial |
 
 O 10 é o que falta para fechar o 9. Os 11–14 são leftovers de 1–5 e da casca, não antecipam cobrança nem SSO.
 
 Ordem do núcleo: 0–1 → 2 → 3 → 4 → 5–7 → 8 → 9. Depois a fila restante, sem pular o convite para polimento da landing.
 
-Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, 2FA, denylist de JWT. Homes placeholder do dashboard/admin e rota dedicada `/pricing` (a secção `/#pricing` na landing já existe). Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
+Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, denylist de JWT, TOTP/MFA. Homes placeholder do dashboard/admin e rota dedicada `/pricing` (a secção `/#pricing` na landing já existe). Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
+
+### Programas fora da fila numerada
+
+**Autenticação e e-mail (#137, #165, #168).** Entregue no código: e-mail verificado e imutável, conta sem senha, cadastro e login por código, reautenticação, Google no portal, sessões activas, registro de e-mails, organização em `Authentication::`. Trilha de decisões: [ADRs 0001–0004](../architecture/decisions/). Falta: o passo humano do 14 (SMTP) e criar o OAuth client do Google com credentials em produção. A auditoria de ações sensíveis (#145) é programa à parte e ainda não existe.
 
 ## Entregáveis
 
@@ -47,7 +51,7 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **2 — Dependências de UI + I18n + home.** [style.md](../reference/style.md): daisyUI no tema da paleta, Outfit, Phosphor (regular), tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
 
-**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
+**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha opcional; e-mail provado por código) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
 **4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `requested` → job → `processing` → SQLite + seed (`owners`/`members`) + clone → `success` + link em nova aba. Cancelar só antes do job começar (`canceling` → `canceled`). Erro ou cancelado: nova tentativa após 1 h. Recusa segundo ambiente em voo e slug reservado. Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B. Reset de senha neste host (`/password`) **já existe**; o envio do e-mail em produção é o 14.
 
@@ -59,7 +63,7 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (`/api/access` + HTML `/settings`); permissão `api`; envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. Falta (fora da fila, não bloqueia o 9): OpenAPI se barato; API keys (gancho). JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
 
-**9 — RBAC.** Feito: grupos e papéis em `/groups` e `/roles`; usuários em `/users` (senha na criação); permissão `(projeto × recurso × ação × escopo)`; `own`/`all`; `members` mínimo; anti-escalada (`covered_by?`); mesmo `Checker` na UI e na API; picker N:N na edição do grupo; show do usuário lista os grupos visíveis; no admin, CRUD de usuários/grupos/papéis (`platform_users` / `groups` / `roles`, catálogo fechado). O portal usa ownership no ambiente, não o recurso `organizations`. Falta: **convite** (e-mail; o colega define a senha) — é o 10. Sem isso o owner continua a inventar a senha do colega.
+**9 — RBAC.** Feito: grupos e papéis em `/groups` e `/roles`; usuários em `/users` (senha na criação); permissão `(projeto × recurso × ação × escopo)`; `own`/`all`; `members` mínimo; anti-escalada (`covered_by?`); mesmo `Checker` na UI e na API; picker N:N na edição do grupo; show do usuário lista os grupos visíveis; no admin, CRUD de usuários/grupos/papéis (`platform_users` / `groups` / `roles`, catálogo fechado). O portal usa ownership no ambiente, não o recurso `organizations`. Falta: **convite** (e-mail; o colega define a senha) — é o 10. Sem isso o owner cria a conta do colega (com senha, ou sem senha para ele entrar por código).
 
 **10 — Convite.** Quem tem `users` convida por e-mail no `{slug}`; o colega define a senha; **não** ganha `Platform::User`. Token de convite ≠ reset. Sem SSO (fora do v1).
 
@@ -69,4 +73,4 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **13 — Casca.** Heading visível nas telas de auth (`h1`); forbidden autenticado com saída; overlay da sidebar com `aria-expanded` e foco; erros Formable com `role="alert"`; cadastro nome/sobrenome empilha abaixo de `sm`. Alinha [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) (teclado, heading, alvo) à casca que `style.md` já descreve — sem novo token de marca.
 
-**14 — SMTP.** Credentials de correio em produção para o reset que já existe e para o 10. Sem SMTP o fluxo de senha no VPS falha em silêncio.
+**14 — SMTP.** Código pronto: remetente e credentials de correio, falha de envio visível, registro de e-mails ([ADR 0004](../architecture/decisions/0004-registro-de-emails-enviados.md)). Falta (passo humano): cadastrar `smtp` nas credentials de produção ([infra.md](../guides/infra.md)) e confirmar um reset real. Sem isso o cadastro público e as opções por código ficam ocultos no VPS e o reset não envia.

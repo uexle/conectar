@@ -3,7 +3,7 @@
 # It takes the address, not a user: the request does the same work whether or not the
 # account exists, which keeps the response (and its time) neutral. The tenant is captured by
 # activerecord-tenanted when the job is enqueued from a tenant host.
-class EmailCodeJob < ApplicationJob
+class Authentication::EmailCodeJob < ApplicationJob
   # nonce and payload (staged sign_up account) are not for the log either.
   self.log_arguments = false
 
@@ -11,7 +11,7 @@ class EmailCodeJob < ApplicationJob
 
   def perform(user_class, email, purpose, ip_address, nonce: nil, payload: {})
     # The request already answered; a malformed address (a list of recipients) is never mailed.
-    return unless email.to_s.match?(Authenticatable::EMAIL_FORMAT)
+    return unless email.to_s.match?(Authentication::EmailVerifiable::EMAIL_FORMAT)
 
     user = user_class.find_by(email:)
     code =
@@ -27,7 +27,7 @@ class EmailCodeJob < ApplicationJob
   private
   # Without recipient, code or payload: the SMTP message may quote the address.
   def log_failure(exception)
-    detail = exception.message.gsub(SentMailLog::EMAIL, "[email]")
+    detail = SentMailLog.mask_emails(exception.message)
     Rails.logger.error("[mail] code delivery failed error=#{exception.class}: #{detail}")
   end
 end

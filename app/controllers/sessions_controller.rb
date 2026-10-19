@@ -1,5 +1,5 @@
 class SessionsController < ApplicationController
-  include SignIn
+  include Authentication::SignIn
 
   private
   def user_class

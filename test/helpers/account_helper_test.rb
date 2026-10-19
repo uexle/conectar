@@ -28,4 +28,13 @@ class AccountHelperTest < ActionView::TestCase
 
     assert_equal "Unknown device", session_device(Platform::Session.new(user_agent: agent))
   end
+
+  test "code inputs share the attributes and accept overrides" do
+    options = code_input_options(placeholder: "000000", maxlength: 7)
+
+    assert_equal 7, options[:maxlength]
+    assert_equal "one-time-code", options[:autocomplete]
+    assert_equal "numeric", options[:inputmode]
+    assert_equal Authentication::OneTimeCode::LENGTH, code_input_options[:maxlength]
+  end
 end

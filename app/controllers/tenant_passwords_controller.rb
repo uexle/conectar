@@ -1,5 +1,5 @@
 class TenantPasswordsController < TenantController
-  include PasswordReset
+  include Authentication::PasswordReset
 
   private
   def user_class

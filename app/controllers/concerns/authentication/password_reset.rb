@@ -1,4 +1,4 @@
-module PasswordReset
+module Authentication::PasswordReset
   extend ActiveSupport::Concern
 
   included do

@@ -2,7 +2,7 @@
 # (OmniAuth) and ends in IdentitySessionsController. Both need a recent authentication and end
 # the other Sessions.
 class AccountIdentitiesController < PortalController
-  include RecentAuthentication
+  include Authentication::RecentAuthentication
 
   before_action :require_recent_authentication
 
@@ -16,8 +16,4 @@ class AccountIdentitiesController < PortalController
     end
     redirect_to account_path, status: :see_other
   end
-
-  private
-  def account_settings_path = account_path
-  def reauthentication_form_path(**params) = new_account_reauthentication_path(**params)
 end

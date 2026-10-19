@@ -1,5 +1,5 @@
 class TenantSessionEmailCodesController < TenantController
-  include CodeSignIn
+  include Authentication::CodeSignIn
 
   private
   def user_class = Organizations::User

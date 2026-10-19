@@ -51,6 +51,20 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_token]
   end
 
+  test "linking sends no notice when mail is not configured" do
+    mock_google(sub: "sub-1", email: @user.email)
+
+    with_mail_unconfigured do
+      assert_no_enqueued_emails do
+        assert_difference -> { @user.identities.count }, 1 do
+          google_callback
+        end
+      end
+    end
+
+    assert_redirected_to dashboard_url
+  end
+
   test "the notice carries no code and no secret" do
     mock_google(sub: "sub-1", email: @user.email)
     perform_enqueued_jobs { google_callback }

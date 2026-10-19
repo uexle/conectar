@@ -179,7 +179,7 @@ class Platform::EmailCodeTest < ActiveSupport::TestCase
     results = concurrently(12) { Platform::EmailCode.verify(@user, purpose: :sign_in, code: wrong) }
 
     assert results.none?
-    assert_equal OneTimeCode::MAX_ATTEMPTS, Platform::EmailCode.last.attempts
+    assert_equal Authentication::OneTimeCode::MAX_ATTEMPTS, Platform::EmailCode.last.attempts
     assert_not Platform::EmailCode.verify(@user, purpose: :sign_in, code:)
   end
 

@@ -2,7 +2,7 @@
 # address, a random nonce (part of the code digest) and the wrong attempts so far. A code typed
 # in another browser, on another host or on a relayed page has no cookie, or the wrong nonce, and
 # fails like any wrong code. The including controller defines #code_purpose.
-module BrowserBoundCode
+module Authentication::BrowserBoundCode
   extend ActiveSupport::Concern
 
   MAX_EMAIL_LENGTH = 254
@@ -19,7 +19,7 @@ module BrowserBoundCode
       httponly: true,
       same_site: :lax,
       secure: Rails.env.production?,
-      expires: OneTimeCode::TTL.from_now
+      expires: Authentication::OneTimeCode::TTL.from_now
     }
     nonce
   end

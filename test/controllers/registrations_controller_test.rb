@@ -28,7 +28,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "create with a password creates nothing until the code is confirmed" do
     assert_no_difference [ -> { Platform::User.count }, -> { Platform::Session.count } ] do
-      assert_enqueued_with(job: EmailCodeJob) do
+      assert_enqueued_with(job: Authentication::EmailCodeJob) do
         post signup_url, params: { platform_user: signup_params(password: "password", password_confirmation: "password") }
       end
     end
@@ -44,7 +44,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
       params[:password] = password unless password.nil?
 
       assert_no_difference -> { Platform::User.count } do
-        assert_enqueued_with(job: EmailCodeJob) { post signup_url, params: { platform_user: params } }
+        assert_enqueued_with(job: Authentication::EmailCodeJob) { post signup_url, params: { platform_user: params } }
       end
 
       assert_redirected_to registration_email_code_url
@@ -98,7 +98,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "the email limit applies to the sign up request" do
     with_rate_limit_cache do
       post signup_url, params: { platform_user: signup_params }
-      assert_no_enqueued_jobs only: EmailCodeJob do
+      assert_no_enqueued_jobs only: Authentication::EmailCodeJob do
         post signup_url, params: { platform_user: signup_params }
       end
 

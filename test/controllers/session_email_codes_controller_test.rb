@@ -62,7 +62,7 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
   test "an existing and an unknown email enqueue the same single job" do
     [ @user.email, "nobody@example.com" ].each do |email|
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post session_email_code_url, params: { email: } }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: } }
     end
   end
 
@@ -238,13 +238,13 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
   test "resend respects the cooldown and the hourly limit" do
     with_rate_limit_cache do
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post session_email_code_url }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post session_email_code_url }
       follow_redirect!
       assert_select ".toast [data-flash=alert]", /Try again later/
 
       travel 61.seconds do
-        assert_enqueued_jobs(1, only: EmailCodeJob) { post session_email_code_url }
+        assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url }
         assert_redirected_to session_email_code_url
       end
     end
@@ -253,7 +253,7 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   test "the limit is the same for an unknown email" do
     with_rate_limit_cache do
       post session_email_code_url, params: { email: "nobody@example.com" }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post session_email_code_url, params: { email: "nobody@example.com" } }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: "nobody@example.com" } }
       assert_redirected_to session_email_code_url
     end
   end
@@ -262,7 +262,7 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       Tenancy::Record.without_tenant { Rails.cache.write("rate-limit:session_email_codes:email_code_request:127.0.0.1", 10, expires_in: 3.minutes) }
 
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
       assert_redirected_to new_session_email_code_url
     end
   end

@@ -1,5 +1,5 @@
 class RegistrationsController < ApplicationController
-  include SignUp
+  include Authentication::SignUp
 
   private
   def user_class

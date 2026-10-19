@@ -52,7 +52,7 @@ v1: um Platform::User tem **no máximo uma** organização (`created_by_platform
 Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams/provisionamento.md](./diagrams/provisionamento.md).
 
 1. Landing apresenta o produto. CTA único para o dashboard: se houver sessão no apex, `/dashboard`; senão `/login` (atalho para cadastro).
-2. Cadastro público: **nome, sobrenome, e-mail, senha**. Cria Platform::User no grupo `users`. Não pede slug. E-mail já existente: recusa.
+2. Cadastro público: **nome, sobrenome, e-mail e senha opcional**; a conta só nasce depois de o código enviado por e-mail ser confirmado ([ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md)). Cria Platform::User no grupo `users`. Não pede slug. E-mail já existente: recusa.
 3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`, aparência `system` / `light` / `dark`). Telefone e notificações: fora. Aparência omissa = sistema (`prefers-color-scheme`); uma escolha explícita prevalece ([style.md](../reference/style.md)).
 4. Plano: a org nasce no **teste** (`plan=test`; ninguém escolhe na criação). O **padrão** (`standard`) não tem tetos de contagem; neste slice não há pedido nem editor staff — só o gancho na UI. Pago / página `/pricing` / gateway = **depois**. Não implementar checkout. Os tetos de usuários, projetos e modelos publicados lêem `Platform::Organization.plan` no plano de controle pelo slug do tenant (`limited_for?`). Sem coluna de plano no SQLite do cliente e sem módulo Billing.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
@@ -89,7 +89,7 @@ Falha ou cancelamento: `error` / `canceled`, nova tentativa só após 1 hora. Sl
 ### O que cada superfície não faz
 
 - Portal: não abre projetos, não faz CRUD de registros, não emite token da API gerada. Não aponta para `admin`.
-- Admin: não é o backoffice do cliente; não lê o SQLite do tenant para CRUD de negócio nem “entra no tenant como admin”. Staff não se cadastra no fluxo público.
+- Admin: não é o backoffice do cliente; não lê o SQLite do tenant para CRUD de negócio nem “entra no tenant como admin”. Sobre e-mails vê só os da plataforma ([ADR 0004](./decisions/0004-registro-de-emails-enviados.md)). Staff não se cadastra no fluxo público e entra só com senha.
 - Apex e `admin` nunca ativam o middleware tenanted. `Platform` não autentica `{slug}.app.com`.
 
 ### Implicações (não reabrir)
@@ -124,9 +124,13 @@ Núcleo (existe antes dos addons):
 ```
 Web              hosts, layouts, Current (um user por superfície). Sem regra de negócio.
 Identidade       não é um módulo de persistência. Portal e staff: `Platform::User` / `Platform::Session`.
-                 Org (CP4): `Organizations::User` / `Organizations::Session`.
-                 Cookie: concern `Authentication` + overlay `Platform::Authentication`
-                 (apex e admin; depois `Organizations::Authentication`). Model: `Authenticatable`.
+                 Org: `Organizations::User` / `Organizations::Session`.
+                 Cookie: concern `Authentication` + overlay por superfície (`Platform::Authentication`
+                 no apex e admin; `Organizations::Authentication` no tenant).
+                 `Authentication::` é também o namespace do que os fluxos de credencial partilham
+                 (login, cadastro, reset, código por e-mail, e-mail verificado, reautenticação, sessões),
+                 como `Authorization::` para o acesso. Sem tabela própria; onde cada arquivo mora:
+                 [rails.md § Onde colocar um concern novo](../reference/rails.md).
 Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
                  sem catálogo, sem tabela. Overlay no Checker: `applies?`.
 Tenancy          gem, slugs reservados, current_tenant só no slug.
@@ -170,7 +174,7 @@ Web + Identidade + Authorization + Tenancy
 ```
 
 - `GeneratedApi` e `Records` não conhecem `Platform`. `Schema` não chama `GeneratedApi`.
-- `Platform` não consulta tabela de negócio do tenant. `Access` não lê `Platform::User`. Sem classe com nome de módulo e sem módulo solto com nome de classe (`Platform::Authentication`, não `Authentication`).
+- `Platform` não consulta tabela de negócio do tenant. `Access` não lê `Platform::User`. Sem classe com nome de módulo e sem módulo solto com nome de classe (um concern não repete o nome do model que o inclui). Namespace de capacidade (`Authentication`, `Authorization`) é código sem tabela, não módulo de domínio. Não há módulo de e-mail: `ApplicationMailer` mais um registro por persistência.
 - `Projects` não guarda JWT/Basic. `Billing` não entra em Records.
 
 | Onde persiste | Quem |
@@ -214,7 +218,7 @@ Seeds: `users`/`admins` (portal) e `owners`/`members` (tenant, CP4).
 | Recorte | — | `project` (`*` ou identifier), `scope` (`own` \| `all`) |
 | v1 | Seed + UI de grupos/papéis em `admin.*`. Host staff = grupo restrito (`admin?`). Portal: ownership do ambiente; recurso `organizations` só no admin | Seed + UI no checkpoint de RBAC |
 
-Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `users` / `groups` / `roles` / `schema` = o addon correspondente. `emails` = a lista de e-mails enviados daquela persistência (só `read`; no tenant fica em `project: "*"`, escopo `all`; no portal o papel do grupo `admins` ganha `emails:read` por migration).
+Ações: `read | create | update | delete` (`manage` = as quatro). `read` = listar e ver. `all` = ver tudo em modelo com dono. `api` = JWT/Basic. `projects` / `users` / `groups` / `roles` / `schema` = o addon correspondente. `emails` = a lista de e-mails enviados daquela persistência (só `read`; no tenant fica em `project: "*"`, escopo `all`).
 
 Diagrama: [diagrams/acesso.md](./diagrams/acesso.md).
 

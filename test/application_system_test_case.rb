@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  include MailTestHelper
+
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
 
   # Icon buttons and join fields expose a name only via aria-label.
@@ -38,7 +40,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   # Enters through the email code, reading it from the delivered mail. Needs the inline queue
-  # (EmailCodeJob runs in the server thread), as the callers set up.
+  # (Authentication::EmailCodeJob runs in the server thread), as the callers set up.
   def sign_in_with_email_code(email, link: "Sign in with a code")
     ActionMailer::Base.deliveries.clear
     press link
@@ -55,7 +57,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     Timeout.timeout(Capybara.default_max_wait_time) do
       sleep 0.05 until ActionMailer::Base.deliveries.any?
     end
-    ActionMailer::Base.deliveries.last.text_part.body.to_s[/\b\d{6}\b/]
+    delivered_code
   end
 
   def activate(name)

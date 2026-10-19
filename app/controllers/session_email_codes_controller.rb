@@ -1,5 +1,5 @@
 class SessionEmailCodesController < ApplicationController
-  include CodeSignIn
+  include Authentication::CodeSignIn
 
   private
   def user_class = Platform::User

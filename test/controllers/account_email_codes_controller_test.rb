@@ -91,7 +91,7 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     @platform_user.verify_email!
     sign_in_as @platform_user
 
-    assert_no_enqueued_jobs(only: EmailCodeJob) { post account_email_code_url }
+    assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url }
     assert_equal 0, Platform::EmailCode.count
   end
 
@@ -107,14 +107,14 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_in_as @platform_user
 
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_email_code_url }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_email_code_url, as: :turbo_stream }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url, as: :turbo_stream }
 
       assert_response :too_many_requests
       assert_select "turbo-stream[action=update][target=toasts]", text: /Try again later/
 
       travel 61.seconds do
-        assert_enqueued_jobs(1, only: EmailCodeJob) { post account_email_code_url }
+        assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
       end
     end
   end
@@ -124,15 +124,15 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       sign_in_as @platform_user
 
       5.times do
-        assert_enqueued_jobs(1, only: EmailCodeJob) { post account_email_code_url }
+        assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
         travel 61.seconds
       end
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_email_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url }
       follow_redirect!
       assert_select ".toast [data-flash=alert]", /Try again later/
 
       travel 1.hour do
-        assert_enqueued_jobs(1, only: EmailCodeJob) { post account_email_code_url }
+        assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
       end
     end
   end
@@ -142,7 +142,7 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       sign_in_as @platform_user
       Tenancy::Record.without_tenant { Rails.cache.write("rate-limit:account_email_codes:email_code_request:127.0.0.1", 10, expires_in: 3.minutes) }
 
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_email_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url }
       assert_equal 0, Platform::EmailCode.count
     end
   end

@@ -1,9 +1,9 @@
 # Sign in with an email code on the portal and on the tenant (never on admin.*: no route there).
 # The including controller defines user_class, entry_path, restart_path and login_return_path.
-module CodeSignIn
+module Authentication::CodeSignIn
   extend ActiveSupport::Concern
 
-  include EmailCodeEntry
+  include Authentication::EmailCodeEntry
 
   included do
     helper_method :login_return_path
@@ -19,7 +19,7 @@ module CodeSignIn
   end
 
   def deliver_code(email, nonce)
-    EmailCodeJob.perform_later(user_class, email, code_purpose, request.remote_ip, nonce:)
+    enqueue_email_code(user_class, email, code_purpose, nonce:)
   end
 
   def complete_code(code, request)

@@ -24,7 +24,7 @@ Em conflito entre ficheiros:
 | Critérios / playbooks da esteira | [../.agents/criteria/](../.agents/criteria/) · [../.agents/playbooks/](../.agents/playbooks/) |
 | Visão, stack, glossário | [architecture/overview.md](./architecture/overview.md) |
 | Hosts, identidades, módulos | [architecture/hosts-and-modules.md](./architecture/hosts-and-modules.md) |
-| ADRs (decisões grandes) | [architecture/decisions/](./architecture/decisions/) |
+| ADRs (decisões grandes: o porquê e o que não “corrigir”) | [architecture/decisions/](./architecture/decisions/) |
 | Diagramas de invariantes | [architecture/diagrams/](./architecture/diagrams/) |
 | Checkpoint / o que falta no v1 | [product/roadmap.md](./product/roadmap.md) |
 | Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |

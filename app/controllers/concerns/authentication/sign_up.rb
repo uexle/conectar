@@ -1,11 +1,11 @@
 # Public sign up: nothing is created before the email code. `create` validates, stages the
 # account in the code (names and the bcrypt digest, never the password) and sends the code;
 # RegistrationEmailCodesController creates the user when the code is right.
-module SignUp
+module Authentication::SignUp
   extend ActiveSupport::Concern
 
-  include BrowserBoundCode
-  include EmailCodeDelivery
+  include Authentication::BrowserBoundCode
+  include Authentication::EmailCodeDelivery
 
   included do
     layout "auth"
@@ -51,7 +51,7 @@ module SignUp
   def send_signup_code(user)
     nonce = remember_code_request(user.email)
     payload = { first_name: user.first_name, last_name: user.last_name, password_digest: user.password_digest }.compact
-    EmailCodeJob.perform_later(user_class, user.email, code_purpose, request.remote_ip, nonce:, payload:)
+    enqueue_email_code(user_class, user.email, code_purpose, nonce:, payload:)
   end
 
   def signup_available?

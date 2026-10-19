@@ -31,7 +31,7 @@ Rails.application.routes.draw do
     put "dashboard/account" => "accounts#update"
     post "dashboard/account/email_code" => "account_email_codes#create", as: :account_email_code
     patch "dashboard/account/email_code" => "account_email_codes#update"
-    delete "dashboard/account/sessions/:id" => "account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }
+    delete "dashboard/account/sessions/:id" => "account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
     delete "dashboard/account/other_sessions" => "account_other_sessions#destroy", as: :account_other_sessions
     get "dashboard/account/reauthentication/new" => "reauthentications#new", as: :new_account_reauthentication
     post "dashboard/account/reauthentication" => "reauthentications#create", as: :account_reauthentication
@@ -44,7 +44,7 @@ Rails.application.routes.draw do
           constraints: { provider: /google_oauth2/ }
       get "auth/failure" => "identity_failures#show", as: :identity_failure
       delete "dashboard/account/identities/:id" => "account_identities#destroy", as: :account_identity,
-             constraints: { id: /\d+/ }
+             constraints: { id: /\d+/ }, format: false
     end
 
     root "home#show"
@@ -157,7 +157,7 @@ Rails.application.routes.draw do
     put "account" => "tenant_accounts#update"
     post "account/email_code" => "tenant_account_email_codes#create", as: :tenant_account_email_code
     patch "account/email_code" => "tenant_account_email_codes#update"
-    delete "account/sessions/:id" => "tenant_account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }
+    delete "account/sessions/:id" => "tenant_account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
     delete "account/other_sessions" => "tenant_account_other_sessions#destroy", as: :tenant_account_other_sessions
     get "account/reauthentication/new" => "tenant_reauthentications#new", as: :new_tenant_account_reauthentication
     post "account/reauthentication" => "tenant_reauthentications#create", as: :tenant_account_reauthentication

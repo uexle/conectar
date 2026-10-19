@@ -136,6 +136,22 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
+  test "changing the password over turbo stream refreshes the sessions card without the revoked ones" do
+    sign_in_as @platform_user
+    sibling = @platform_user.sessions.create!(ip_address: "203.0.113.77")
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "password" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    refute Platform::Session.exists?(sibling.id)
+    assert_select "turbo-stream[action=replace][target=account-sessions]" do
+      assert_select "li", count: 1
+      assert_select "li", text: /203\.0\.113\.77/, count: 0
+    end
+  end
+
   test "keeps the password when another section is updated" do
     sign_in_as @platform_user
     digest = @platform_user.password_digest

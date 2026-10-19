@@ -12,6 +12,9 @@ module SentMailLog
   PURGE_BATCH_SIZE = 1000
   EMAIL = /[^\s<>"',;]+@[^\s<>"',;]+/
 
+  # SMTP errors and job logs may quote the recipient: every place that records or logs one masks it.
+  def self.mask_emails(text) = text.to_s.gsub(EMAIL, "[email]")
+
   included do
     include Formable::Presentable
     include Formable::Queryable
@@ -33,7 +36,7 @@ module SentMailLog
               default_dir: "desc"
 
     # The SMTP error may quote the recipient; the address already has its own column.
-    normalizes :error_message, with: ->(message) { message.gsub(EMAIL, "[email]").truncate(500) }
+    normalizes :error_message, with: ->(message) { SentMailLog.mask_emails(message).truncate(500) }
     normalizes :subject, :to_address, with: ->(value) { value.truncate(255) }
 
     validates :mailer, presence: true

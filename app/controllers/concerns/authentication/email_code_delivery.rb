@@ -1,6 +1,6 @@
 # Availability and abuse limits for endpoints that send or check a one-time code by email.
 # The includer defines respond_rate_limited (what to answer when a limit is hit).
-module EmailCodeDelivery
+module Authentication::EmailCodeDelivery
   extend ActiveSupport::Concern
 
   COOLDOWN = 60.seconds
@@ -15,6 +15,20 @@ module EmailCodeDelivery
   def throttle_by_ip(name, to:)
     rate_limiting(to:, within: 3.minutes, by: -> { request.remote_ip }, store: Rails.cache, name:, scope: controller_path,
       with: -> { respond_rate_limited })
+  end
+
+  # Mails a code to the signed-in user: false if the address is throttled for this purpose (nothing
+  # is sent), true once the job is queued. The includer only chooses the answer.
+  def send_account_code(user, purpose)
+    return false if email_code_throttled?(user.email, purpose)
+
+    enqueue_email_code(user.class, user.email, purpose)
+    true
+  end
+
+  # The one place a request hands a code to the job queue (the code itself is issued in the job).
+  def enqueue_email_code(user_class, email, purpose, **options)
+    Authentication::EmailCodeJob.perform_later(user_class, email, purpose, request.remote_ip, **options)
   end
 
   # At most one request per COOLDOWN and HOURLY_LIMIT per hour for each address and purpose (asking

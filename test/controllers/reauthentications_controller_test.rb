@@ -158,8 +158,8 @@ class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_in_as @passwordless
 
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_reauthentication_code_url }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_reauthentication_code_url }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       follow_redirect!
       assert_select ".toast [data-flash=alert]", /Try again later/
     end
@@ -170,10 +170,10 @@ class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_in_as @passwordless
 
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_email_code_url }
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post account_reauthentication_code_url }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_email_code_url }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post account_reauthentication_code_url }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
     end
   end
 

@@ -26,7 +26,7 @@ class Platform::Identity::Profile
 
   def valid?
     Platform::Identity::PROVIDERS.include?(provider) && uid.present? && @claims["sub"].to_s == uid &&
-      email.match?(Authenticatable::EMAIL_FORMAT)
+      email.match?(Authentication::EmailVerifiable::EMAIL_FORMAT)
   end
 
   private

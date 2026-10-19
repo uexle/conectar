@@ -1,7 +1,7 @@
 # Confirms a public sign up: the account is only created once the code is right. The first code
-# is asked for by RegistrationsController (SignUp); here the browser resends it and types it.
+# is asked for by RegistrationsController (Authentication::SignUp); here the browser resends it and types it.
 class RegistrationEmailCodesController < ApplicationController
-  include EmailCodeEntry
+  include Authentication::EmailCodeEntry
 
   private
   def code_purpose = :sign_up
@@ -14,7 +14,7 @@ class RegistrationEmailCodesController < ApplicationController
     staged = Platform::EmailCode.sign_up.where(user_id: nil, email:).order(:id).last
     return unless staged
 
-    EmailCodeJob.perform_later(Platform::User, email, code_purpose, request.remote_ip, nonce:, payload: staged.payload)
+    enqueue_email_code(Platform::User, email, code_purpose, nonce:, payload: staged.payload)
   end
 
   def complete_code(code, request)

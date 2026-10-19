@@ -35,12 +35,14 @@
                   <td><%= resource %></td>
                   <% catalog.ui_actions.each do |action| %>
                     <td class="text-center">
-                      <%= check_box_tag "permissions[#{section.fetch(:id)}][#{resource}][actions][]",
-                            action,
-                            cell[:actions].include?(action),
-                            id: "perm_#{section.fetch(:id)}_#{resource}_#{action}",
-                            class: "checkbox",
-                            aria: { label: "#{section.fetch(:label)} #{resource} #{action}" } %>
+                      <% if catalog.ui_actions_for(resource).include?(action) %>
+                        <%= check_box_tag "permissions[#{section.fetch(:id)}][#{resource}][actions][]",
+                              action,
+                              cell[:actions].include?(action),
+                              id: "perm_#{section.fetch(:id)}_#{resource}_#{action}",
+                              class: "checkbox",
+                              aria: { label: "#{section.fetch(:label)} #{resource} #{action}" } %>
+                      <% end %>
                     </td>
                   <% end %>
                   <% if catalog.scopes.any? %>

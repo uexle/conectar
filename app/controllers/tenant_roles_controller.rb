@@ -116,7 +116,7 @@ class TenantRolesController < TenantController
     tuples = []
     raw.each do |project, resources|
       resources.each do |resource, attrs|
-        actions = Array(attrs[:actions]).map(&:to_s) & Authorization::Catalog.ui_actions
+        actions = Array(attrs[:actions]).map(&:to_s) & Authorization::Catalog.ui_actions_for(resource)
         scope = attrs[:scope].to_s.presence || "own"
         next if actions.empty?
 
