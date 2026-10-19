@@ -161,7 +161,7 @@ Não misturar. Cada um responde uma pergunta.
 
 Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máquina do deploy → `.kamal/secrets` → variável no container → Rails decifra `credentials.yml.enc`.
 
-SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem essas chaves o deploy sobe, mas `ApplicationMailer.configured?` é `false` (precisa de `address` **e** `from`) e o e-mail não sai: a falha de envio não é engolida (`raise_delivery_errors` ligado; o job registra `mailer`, `action` e erro no log, sem destinatário nem corpo). Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
+SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem `address` **e** `from`, `ApplicationMailer.configured?` é `false`: o deploy sobe, o e-mail não sai (a falha não é engolida) e as opções que dependem dele somem (cadastro público, login e reautenticação por código, verificação de e-mail); a senha segue valendo. Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
 
 Staff padrão: Variable `CONNECTAR_STAFF_EMAIL` + Secret `CONNECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
 
@@ -204,7 +204,7 @@ google:
 
 `address` é hostname, sem esquema. `from` é o remetente (nome e endereço). Porta 587 e autenticação `plain` já estão no código. O domínio do remetente precisa de SPF, DKIM e DMARC; sem isso reset e códigos caem em spam.
 
-`google` é opcional (entrar com o Google no portal; também `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`). Sem as duas chaves o botão, o card e as rotas `/auth/…` não existem. O OAuth client (tipo web) é criado no Google Cloud com a URI de redirecionamento `https://<apex>/auth/google_oauth2/callback` por ambiente (em desenvolvimento, `http://conectar.localhost:3000/auth/google_oauth2/callback`).
+`google` é opcional (também `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`); sem as duas chaves o Google some ([ADR 0003](../architecture/decisions/0003-google-no-portal.md)). Passo humano por ambiente: criar um OAuth client (tipo web) no Google Cloud com a URI de redirecionamento `https://<apex>/auth/google_oauth2/callback` (em desenvolvimento, `http://conectar.localhost:3000/auth/google_oauth2/callback`).
 
 Sem `CONNECTAR_STAFF_PASSWORD` no container, o seed na primeira criação gera uma senha aleatória e não a guarda; boots seguintes não alteram a senha.
 
