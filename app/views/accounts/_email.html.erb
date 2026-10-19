@@ -25,7 +25,7 @@
           <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex flex-col gap-1.5 sm:flex-1">
               <%= label_tag :code, t("accounts.show.code"), class: "font-normal" %>
-              <%= text_field_tag :code, nil, required: true, maxlength: Authentication::OneTimeCode::LENGTH, inputmode: "numeric", pattern: "[0-9 ]*", autocomplete: "one-time-code", placeholder: t("accounts.show.code_placeholder"), class: "input w-full bg-base-100" %>
+              <%= text_field_tag :code, nil, code_input_options(placeholder: t("accounts.show.code_placeholder"), class: "input w-full bg-base-100") %>
             </div>
             <%= button_tag type: :submit, class: "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto", data: { form_loading_target: "button" } do %>
               <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>

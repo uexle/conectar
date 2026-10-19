@@ -22,8 +22,13 @@ module Authentication::EmailCodeDelivery
   def send_account_code(user, purpose)
     return false if email_code_throttled?(user.email, purpose)
 
-    Authentication::EmailCodeJob.perform_later(user.class, user.email, purpose, request.remote_ip)
+    enqueue_email_code(user.class, user.email, purpose)
     true
+  end
+
+  # The one place a request hands a code to the job queue (the code itself is issued in the job).
+  def enqueue_email_code(user_class, email, purpose, **options)
+    Authentication::EmailCodeJob.perform_later(user_class, email, purpose, request.remote_ip, **options)
   end
 
   # At most one request per COOLDOWN and HOURLY_LIMIT per hour for each address and purpose (asking

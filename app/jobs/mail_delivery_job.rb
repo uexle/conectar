@@ -20,7 +20,7 @@ class MailDeliveryJob < ActionMailer::MailDeliveryJob
   # Sem destinatário nem corpo: a mensagem do SMTP pode citar o endereço.
   def log_and_handle_failure(exception)
     mailer, action = arguments
-    detail = exception.message.gsub(SentMailLog::EMAIL, "[email]")
+    detail = SentMailLog.mask_emails(exception.message)
     Rails.logger.error("[mail] delivery failed mailer=#{mailer} action=#{action} error=#{exception.class}: #{detail}")
     handle_exception_with_mailer_class(exception)
   end

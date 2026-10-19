@@ -44,7 +44,6 @@ module AccountSettings
   end
 
   private
-  def account_user = current_platform_user
   # Capabilities per surface. Staff keeps the read-only email and the password-only Account;
   # portal and tenant turn the email card and the "define password" path on.
   def email_verification_available? = false

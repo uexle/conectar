@@ -15,4 +15,8 @@ class StaffController < ApplicationController
   def permission_user
     current_platform_user
   end
+
+  # Account is password-only here: no reauthentication page.
+  def account_user = current_platform_user
+  def account_settings_path = staff_account_path
 end

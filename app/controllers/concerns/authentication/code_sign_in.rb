@@ -19,7 +19,7 @@ module Authentication::CodeSignIn
   end
 
   def deliver_code(email, nonce)
-    Authentication::EmailCodeJob.perform_later(user_class, email, code_purpose, request.remote_ip, nonce:)
+    enqueue_email_code(user_class, email, code_purpose, nonce:)
   end
 
   def complete_code(code, request)

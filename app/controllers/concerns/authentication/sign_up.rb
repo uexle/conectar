@@ -51,7 +51,7 @@ module Authentication::SignUp
   def send_signup_code(user)
     nonce = remember_code_request(user.email)
     payload = { first_name: user.first_name, last_name: user.last_name, password_digest: user.password_digest }.compact
-    Authentication::EmailCodeJob.perform_later(user_class, user.email, code_purpose, request.remote_ip, nonce:, payload:)
+    enqueue_email_code(user_class, user.email, code_purpose, nonce:, payload:)
   end
 
   def signup_available?
