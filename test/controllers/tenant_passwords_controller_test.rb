@@ -55,6 +55,20 @@ class TenantPasswordsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a tenant account without a password gets the set-password mail and form" do
+    Tenancy::Record.with_tenant("acme") { @tenant_user.update_column(:password_digest, nil) }
+
+    perform_enqueued_jobs { post tenant_password_url, params: { email: @tenant_user.email } }
+    assert_equal "Set your password", ActionMailer::Base.deliveries.last.subject
+
+    token = Tenancy::Record.with_tenant("acme") { @tenant_user.password_reset_token }
+    get edit_tenant_password_url(token, host: "acme.conectar.localhost")
+    assert_select "title", text: "Set your password · conectar"
+
+    put update_tenant_password_url(token, host: "acme.conectar.localhost"), params: { password: "new", password_confirmation: "new" }
+    Tenancy::Record.with_tenant("acme") { assert @tenant_user.reload.authenticate("new") }
+  end
+
   test "update verifies the tenant email only" do
     token = Tenancy::Record.with_tenant("acme") { @tenant_user.password_reset_token }
 

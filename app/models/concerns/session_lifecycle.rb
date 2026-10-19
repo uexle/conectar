@@ -3,9 +3,11 @@ module SessionLifecycle
 
   ABSOLUTE_TTL = 14.days
   IDLE_TTL = 7.days
+  RECENT_AUTHENTICATION_WINDOW = 10.minutes
 
   included do
     before_create { self.last_seen_at ||= Time.current }
+    before_create { self.authenticated_at ||= Time.current }
   end
 
   class_methods do
@@ -31,6 +33,16 @@ module SessionLifecycle
 
   def activity_at
     last_seen_at || created_at
+  end
+
+  # Sensitive actions without a current password to confirm ask for a fresh proof of identity
+  # (password or email code): see Reauthentication.
+  def recently_authenticated?
+    authenticated_at > RECENT_AUTHENTICATION_WINDOW.ago
+  end
+
+  def reauthenticate!
+    update_column(:authenticated_at, Time.current)
   end
 
   def record_activity!

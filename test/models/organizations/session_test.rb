@@ -17,6 +17,18 @@ class Organizations::SessionTest < ActiveSupport::TestCase
   end
 
 
+  test "recent authentication window" do
+    Tenancy::Record.with_tenant(@slug) do
+      fresh = @user.sessions.create!
+      stale = @user.sessions.create!(authenticated_at: 11.minutes.ago)
+
+      assert_predicate fresh, :recently_authenticated?
+      assert_not_predicate stale, :recently_authenticated?
+      stale.reauthenticate!
+      assert_predicate stale.reload, :recently_authenticated?
+    end
+  end
+
   test "expired when past absolute ttl" do
     Tenancy::Record.with_tenant(@slug) do
       session = @user.sessions.create!(created_at: 15.days.ago, last_seen_at: Time.current)

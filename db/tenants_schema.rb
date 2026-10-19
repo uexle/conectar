@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_150000) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
@@ -134,6 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
     t.datetime "updated_at", null: false
     t.string "user_agent"
     t.datetime "last_seen_at", null: false
+    t.datetime "authenticated_at", null: false
     t.index ["organizations_user_id"], name: "index_organizations_sessions_on_organizations_user_id"
   end
 

@@ -1,2 +1,2 @@
-<%= t(".body") %>
+<%= t(@user.password_set? ? ".body" : ".body_set") %>
 <%= @edit_url %>
