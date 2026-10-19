@@ -33,4 +33,9 @@
   <p class="mt-8 text-center text-base font-normal text-base-content/70"><%= t("#{signup_i18n_scope}.unavailable") %></p>
 <% end %>
 
+<% if identity_path_for_signup %>
+  <div class="divider before:h-px after:h-px font-normal"><%= t("#{signup_i18n_scope}.or") %></div>
+  <%= render "identity_button", path: identity_path_for_signup, label: t("#{signup_i18n_scope}.identity") %>
+<% end %>
+
 <%= render "auth_prompt", prompt: t("#{signup_i18n_scope}.login_prompt"), label: t("#{signup_i18n_scope}.login_action"), url: login_path_for_signup %>

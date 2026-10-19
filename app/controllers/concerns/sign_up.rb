@@ -16,7 +16,8 @@ module SignUp
       redirect_to signup_path_for_registration
     }
     before_action :require_mail_configured, only: :create
-    helper_method :signup_path_for_registration, :login_path_for_signup, :signup_i18n_scope, :signup_available?
+    helper_method :signup_path_for_registration, :login_path_for_signup, :signup_i18n_scope, :signup_available?,
+      :identity_path_for_signup
   end
 
   def new
@@ -71,6 +72,10 @@ module SignUp
 
   def login_path_for_signup
     login_path
+  end
+
+  # Only the portal offers the identity provider; Google signs up without the email code.
+  def identity_path_for_signup
   end
 
   def signup_i18n_scope

@@ -4,6 +4,7 @@ require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/api_test_helper"
 require_relative "test_helpers/mail_test_helper"
+require_relative "test_helpers/google_test_helper"
 
 module ActiveSupport
   class TestCase
@@ -15,7 +16,13 @@ module ActiveSupport
 
     # Non-transactional tests commit what they create; a mail they deliver is recorded on the
     # control plane (platform_mail_deliveries) and must not leak into the next test of the worker.
-    teardown { Platform::MailDelivery.delete_all unless self.class.use_transactional_tests }
+    # An identity left behind would also break the next fixture load (foreign key to platform_users).
+    teardown do
+      unless self.class.use_transactional_tests
+        Platform::MailDelivery.delete_all
+        Platform::Identity.delete_all
+      end
+    end
 
     def destroy_tenant(*slugs)
       slugs.each do |slug|

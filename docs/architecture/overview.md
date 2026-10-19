@@ -80,7 +80,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - Identidade única portal ↔ tenant (SSO entre `app.com` e `{slug}.app.com`)
-- SSO, OAuth, SAML, 2FA/MFA (**gancho:** emissão de Session **por superfície**). Já entrou o código de uso único por e-mail, só para **verificar o e-mail** (factor único, equivalente ao reset de senha; **não** é 2FA, [ADR 0001](./decisions/0001-codigo-por-email.md)). Continuam fora: entrar com o código, TOTP/recovery codes, MFA obrigatório, Google, SAML
+- SSO, OAuth, SAML, 2FA/MFA (**gancho:** emissão de Session **por superfície**). Já entraram o código de uso único por e-mail (verificar o e-mail, entrar e reautenticar; factor único, equivalente ao reset de senha; **não** é 2FA, [ADR 0001](./decisions/0001-codigo-por-email.md)) e o **Google (OpenID Connect) no portal**, ligado por `sub`. Continuam fora: Google no tenant e no admin, outros provedores, TOTP/recovery codes, MFA obrigatório, SAML e o SSO entre hosts
 - Convite de Platform::User como “membro da org” para usar o produto
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
 - Telefone, notificações por conta

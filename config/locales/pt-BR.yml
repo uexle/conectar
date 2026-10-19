@@ -20,6 +20,12 @@ pt-BR:
     email_code_exhausted: Muitos códigos errados. Peça um novo
     organization_password_required: Defina uma senha antes de criar um ambiente
     reauthentication_required: Confirme sua identidade para continuar
+    identity_failed: Não foi possível entrar com o Google. Tente de novo ou use outro método
+    identity_refused: Não foi possível entrar com o Google. Entre de outra forma e conecte o Google em Conta
+    identity_unavailable: Não é possível conectar esta conta Google
+    identity_connected: Google conectado
+    identity_disconnected: Google desconectado
+    identity_last_method: Defina uma senha ou verifique seu e-mail antes de desconectar o Google
     sessions_revoked:
       one: Sessão encerrada
       other: Sessões encerradas
@@ -482,6 +488,16 @@ pt-BR:
       confirm_sign_out: Sair desta sessão?
       revoke: Encerrar sessão
       revoke_others: Sair de todas as outras sessões
+    identities:
+      title: Contas conectadas
+      hint: Entre com contas de outros provedores. Conectar ou desconectar encerra suas outras sessões.
+      google: Google
+      connected: Conectado
+      not_connected: Não conectado
+      connect: Conectar Google
+      confirm_to_connect: Confirme sua identidade para conectar
+      disconnect: Desconectar
+      last_method_hint: Para desconectar o Google, defina uma senha ou verifique seu e-mail antes.
   sessions:
     new:
       title: Entrar
@@ -493,6 +509,7 @@ pt-BR:
       submit: Entrar
       or: ou
       code: Entrar com um código
+      identity: Continuar com o Google
       signup: Criar conta
       forgot_prompt: Esqueceu a senha?
       forgot_action: Redefinir
@@ -674,6 +691,8 @@ pt-BR:
       password_confirmation: Confirmar senha
       password_confirmation_placeholder: Repita a senha
       submit: Criar conta
+      or: ou
+      identity: Continuar com o Google
       login_prompt: Já possui uma conta?
       login_action: Entrar
       unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
@@ -717,6 +736,11 @@ pt-BR:
         one: Ele vale por %{count} minuto e só pode ser usado uma vez.
         other: Ele vale por %{count} minutos e só pode ser usado uma vez.
       ignore: Se você não pediu, ignore esta mensagem.
+  identity_mailer:
+    connected:
+      subject: O Google foi conectado à sua conta
+      body: O Google foi conectado à sua conta conectar. Agora você pode entrar com ele.
+      warning: Se não foi você, defina uma nova senha e encerre suas outras sessões em Conta.
   passwords_mailer:
     reset:
       subject: Redefinir sua senha
@@ -737,6 +761,7 @@ pt-BR:
       platform/mail_delivery: E-mail
       organizations/mail_delivery: E-mail
       platform/user: Usuário
+      platform/identity: Conta conectada
       platform/group: Grupo
       platform/role: Papel
     attributes:
@@ -805,6 +830,10 @@ pt-BR:
         file_too_large: ultrapassa 5 MB
         immutable: não pode ser alterado
       models:
+        platform/identity:
+          attributes:
+            base:
+              last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
         platform/user:
           attributes:
             email:

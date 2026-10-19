@@ -101,6 +101,27 @@ class TenantSessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the owner of an environment created by a Google-only user enters by code" do
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+    profile = Platform::Identity::Profile.from(OmniAuth::AuthHash.new(
+      provider: "google_oauth2", uid: "sub-g",
+      extra: { id_info: { sub: "sub-g", email: "gonly@example.com", email_verified: true, given_name: "Grace", family_name: "Hopper" } }
+    ))
+    user = Platform::Identity.resolve(profile).user
+    provision_organization(user, "acme")
+    request_code user.email
+
+    patch tenant_session_email_code_path, params: { code: delivered_code }
+
+    assert_redirected_to "http://acme.conectar.localhost/"
+    Tenancy::Record.with_tenant("acme") do
+      owner = Organizations::User.find_by!(email: user.email)
+      assert_not_predicate owner, :password_set?
+      assert_predicate owner, :email_verified?
+    end
+  end
+
   test "an unverified member created by the owner verifies the email and keeps the password" do
     digest = Tenancy::Record.with_tenant("acme") do
       Organizations::User.create!(first_name: "Bob", last_name: "Legacy", email: "bob@example.com", password: "secret123").password_digest

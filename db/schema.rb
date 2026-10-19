@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_160000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -71,6 +71,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_150100) do
     t.boolean "restricted", default: false, null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_platform_groups_on_identifier", unique: true
+  end
+
+  create_table "platform_identities", force: :cascade do |t|
+    t.integer "platform_user_id", null: false
+    t.string "provider", null: false
+    t.string "uid", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["platform_user_id"], name: "index_platform_identities_on_platform_user_id"
+    t.index ["provider", "uid"], name: "index_platform_identities_on_provider_and_uid", unique: true
   end
 
   create_table "platform_mail_deliveries", force: :cascade do |t|
@@ -157,6 +167,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_150100) do
   add_foreign_key "platform_email_codes", "platform_users", column: "user_id"
   add_foreign_key "platform_group_roles", "platform_groups", column: "group_id"
   add_foreign_key "platform_group_roles", "platform_roles", column: "role_id"
+  add_foreign_key "platform_identities", "platform_users"
   add_foreign_key "platform_memberships", "platform_groups", column: "group_id"
   add_foreign_key "platform_memberships", "platform_users"
   add_foreign_key "platform_organizations", "platform_users", column: "created_by_platform_user_id"
