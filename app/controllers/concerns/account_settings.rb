@@ -2,7 +2,9 @@ module AccountSettings
   extend ActiveSupport::Concern
 
   included do
-    helper_method :account_settings_path, :email_code_path, :email_verification_available?
+    helper_method :account_settings_path, :email_code_path, :email_verification_available?,
+      :password_definition_available?
+    before_action :require_recent_authentication, only: :update, if: :defining_password?
   end
 
   def show
@@ -41,17 +43,34 @@ module AccountSettings
 
   private
   def account_user = current_platform_user
-  # Staff keeps the read-only email; portal and tenant turn the card on.
+  # Capabilities per surface. Staff keeps the read-only email and the password-only Account;
+  # portal and tenant turn the email card and the "define password" path on.
   def email_verification_available? = false
+  def password_definition_available? = false
 
   def prepare_account_show
+  end
+
+  # An account without a password has none to confirm, so setting the first one needs a recent
+  # authentication (password change keeps asking for the current password).
+  def defining_password?
+    password_definition_available? && !account_user.password_set? &&
+      params.dig(account_user.model_name.param_key, :password).present?
+  end
+
+  def require_recent_authentication
+    return if Current.session.recently_authenticated?
+
+    toast_warning!(:reauthentication_required)
+    redirect_to reauthentication_form_path(return_to: account_settings_path), status: :see_other
   end
 
   def account_params
     values = params.expect(account_user.model_name.param_key.to_sym => [
       :first_name, :last_name, :password, :password_confirmation, :password_challenge, :locale, :appearance
     ])
-    return values unless values[:password].blank?
+    values = values.except(:password_challenge) unless account_user.password_set?
+    return values if values[:password].present? && (account_user.password_set? || password_definition_available?)
 
     values.except(:password, :password_confirmation, :password_challenge)
   end

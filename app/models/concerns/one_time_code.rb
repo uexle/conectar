@@ -8,7 +8,7 @@ module OneTimeCode
   MAX_ATTEMPTS = 5
 
   included do
-    enum :purpose, { verify_email: "verify_email" }, validate: true
+    enum :purpose, { verify_email: "verify_email", reauthenticate: "reauthenticate" }, validate: true
 
     validates :email, :code_digest, :expires_at, presence: true
 

@@ -18,6 +18,7 @@ en:
     email_code_sent: Verification code sent
     email_code_invalid: The code is invalid or has expired
     email_verified: Email verified
+    reauthentication_required: Confirm your identity to continue
   api:
     errors:
       unauthorized: Authentication failed.
@@ -414,6 +415,8 @@ en:
       current_password: Current password
       current_password_placeholder: Enter your current password
       password_hint: Leave blank to keep your current password.
+      set_password: Set a password
+      set_password_hint: This account has no password yet. We will ask you to confirm your identity before saving.
       save: Save
       locale: Language
       locale_en: English
@@ -596,6 +599,20 @@ en:
       submit: Create account
       login_prompt: Already have an account?
       login_action: Log in
+  reauthentications:
+    new:
+      title: Confirm your identity
+      lede: This action needs a recent confirmation. Choose how to confirm.
+      password: Password
+      password_placeholder: Enter your password
+      code_hint: We will send a 6-digit code to your email address.
+      send_code: Send code
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      confirm: Confirm
+      verify_code: Verify
+      or: or
+      unavailable: No confirmation method is available right now. Try again later.
   passwords:
     new:
       title: Reset your password
@@ -607,6 +624,7 @@ en:
       login_action: Log in
     edit:
       title: Choose a new password
+      title_set: Set your password
       lede: The database stays yours.
       password: New password
       password_placeholder: Enter a new password
@@ -624,8 +642,11 @@ en:
   passwords_mailer:
     reset:
       subject: Reset your password
+      subject_set: Set your password
       body: You can reset your password within the next 15 minutes on
+      body_set: You can set a password for your account within the next 15 minutes on
       link: this password reset page
+      link_set: this page
   activerecord:
     models:
       organizations/project: Project
@@ -696,7 +717,6 @@ en:
       messages:
         content_type: is not an accepted file type
         file_too_large: is larger than 5 MB
-        first_password_unavailable: cannot be set here yet because this account has no password
         immutable: cannot be changed
       models:
         platform/user:
