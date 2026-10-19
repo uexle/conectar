@@ -21,7 +21,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Landing / home. Navbar: Como funciona (`/#how-it-works`), Planos (`/#pricing`), Documentação (`/#documentation` — secção na home; página dedicada **depois**), Download (placeholder desabilitado; PWA/instalador **depois**). How-it-works: runway com pin+scrub (GSAP ScrollTrigger) — demo e copy do beat activo no mesmo stage (conta→ambiente→publicar→API); click seek alinha o scroll; `prefers-reduced-motion` cai em passos clicáveis sem pin. Chrome contínuo da demo (sem painéis formulário vazios). Planos: visitante — Teste com CTA Criar conta; autenticado — Teste com CTA Planos (`/dashboard/plan`); Padrão com CTA desabilitado “Available soon” / “Disponível em breve” (upgrade real fica **depois**; o dashboard ainda mostra Solicitar desabilitado). Hero: Ver como funciona (`/#how-it-works`, visitante ou autenticado); visitante — Criar conta na navbar desde `sm`, Entrar também desde `sm` excepto em `md`–`lg` (só Criar conta, por espaço com Download); autenticado — Dashboard na navbar. v1: home + cadastro/login + dashboard.
 - Cadastro público (v1 grátis): nome, sobrenome, e-mail e senha **opcional**. **Nada é criado antes do código** enviado por e-mail: o pedido valida os dados (e-mail repetido recusa como antes), guarda nome/e-mail e, se houver senha, **só o digest bcrypt** no `payload` de um código `sign_up` (nunca a senha), envia o código e abre a tela "digite o código" (`/signup/code`). Só ao acertar cria o `Platform::User` (verificado, grupo padrão `users`, papel `member` sem permissões de catálogo staff, com ou sem senha) e inicia a Session. Sem `ApplicationMailer.configured?` o cadastro fica indisponível (a tela explica; `POST` responde 404) e o login por senha segue.
-- Métodos de login: **portal** senha ou código por e-mail; **tenant** senha ou código; **staff (`admin.*`)** só e-mail e senha (rotas do código respondem 404 e não há botão). Detalhes do código na secção abaixo.
+- Métodos de login: **portal** senha, código por e-mail ou Google; **tenant** senha ou código; **staff (`admin.*`)** só e-mail e senha (rotas do código respondem 404 e não há botão). Detalhes do código na secção abaixo.
 - **E-mail imutável** (portal, tenant e staff): o e-mail só se grava na criação da conta. Account o mostra em texto (só leitura); `/users` (tenant e admin) o mostra só leitura na edição; a API recusa valor diferente do actual com `422` (`fields.email`), e aceita o igual (no-op). Consequência assumida: caixa perdida ou e-mail digitado errado = conta inacessível; não há troca nem recuperação de e-mail neste programa. O e-mail do staff vem do env (`CONNECTAR_STAFF_EMAIL`) e não é editável.
 - Login/logout e reset de senha **só deste host**.
 - Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Usuário **sem senha** só cria o ambiente se o login por código estiver disponível (o owner do tenant nasce sem senha e entra por código); senão a tela recusa e pede para definir uma senha (a ação de definir chega com a reautenticação). Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
@@ -140,6 +140,16 @@ Primitiva de **código de uso único** (`platform_email_codes` no banco da plata
 - **Cadastro com código** (`/signup/code`, só portal): `GET` tela do código, `POST` reenvia (a conta guardada vem do `payload` do código anterior; sem ela volta ao `/signup`), `PATCH` confere e cria a conta. Mesmo cookie (`sign_up_code`) e mesmos limites.
 - **Não é MFA.** O código por e-mail é factor único, equivalente ao reset de senha: não eleva o nível da senha nem se vende como segundo fator. Decisões e alternativas: [ADR 0001](../architecture/decisions/0001-codigo-por-email.md).
 
+### Google (portal)
+
+OpenID Connect pelo fluxo de código (`omniauth-google-oauth2` + `omniauth-rails_csrf_protection`), **só no apex**: nos hosts `admin.*` e `{slug}` os caminhos `/auth/…` respondem 404 e o login do tenant e do staff não tem o botão. O Google não autentica o `{slug}` nem o `admin.*`: o owner do tenant, criado sem senha, entra por código.
+
+- **Disponibilidade:** credentials `google.client_id` e `google.client_secret` (ou `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`). Sem elas não há botão, card, middleware nem rotas (404). A URI de redirecionamento registrada no Google é `https://<apex>/auth/google_oauth2/callback` (em desenvolvimento, `http://conectar.localhost:3000/auth/google_oauth2/callback`).
+- **Fluxo:** o botão "Continuar com o Google" (login e cadastro) faz `POST /auth/google_oauth2` com o token CSRF do Rails (GET responde 404); `state` validado pela gem; `iss`, `aud` e `exp` do ID token verificados; `scope` fixo (`openid email profile`), sem `state`, `scope` ou `redirect_uri` vindos do pedido. A identidade é o `sub` (`uid`), nunca o e-mail. Falha do provedor, consentimento negado ou `state` inválido: redirect ao login com **uma** mensagem genérica (o motivo fica só no log).
+- **Tabela `platform_identities`:** `platform_user_id`, `provider`, `uid`, únicos `(provider, uid)`. Uma identidade por provedor e conta. Só o portal as tem.
+- **Callback sem sessão:** (1) identidade existente ⇒ entra como o usuário dela; (2) sem identidade e sem conta com esse e-mail ⇒ se o Google diz `email_verified`, cria o `Platform::User` (verificado, **sem senha**, nome do perfil, grupo padrão) e entra, sem o código de e-mail (o Google é a prova); (3) conta local com e-mail **verificado** e Google `email_verified` ⇒ vincula, entra e envia o aviso `IdentityMailer#connected` (job; sem código nem segredo); (4) conta não verificada, ou `email_verified` falso **ou ausente** ⇒ recusa com mensagem para entrar por outro método e conectar o Google em Account. Entra sempre por `start_new_session_for`.
+- **Account → Contas conectadas** (portal): **conectar** (`POST /auth/google_oauth2` com a Session logada) e **desconectar** (`DELETE /dashboard/account/identities/:id`) exigem autenticação recente (senão vão à reautenticação) e revogam as outras Sessions. O e-mail da conta não muda (é imutável) e o do Google pode ser outro. Um `sub` já ligado a outra conta é recusado. Desconectar só é permitido se sobrar outro método: senha definida **ou** e-mail verificado com `ApplicationMailer.configured?` (login por código); senão a recusa explica.
+
 ### Sessão HTML
 
 Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
@@ -147,7 +157,7 @@ Cookie host-only `session_token` (permanente no cliente; a política vive no ser
 - TTL absoluto **14 dias** desde `created_at`; idle **7 dias** desde a última actividade na Session.
 - Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
 - Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
-- Todo login HTML (senha, código, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
+- Todo login HTML (senha, código, Google, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
 - Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
 - Logout destrói só a Session do cookie actual.
 - **Sessões activas** (card em Account do portal e do tenant; staff não tem): lista as Sessions vivas (dentro do TTL e do idle) do próprio usuário com criada, última actividade, navegador/sistema derivados do `user_agent` (só nomes conhecidos; o header cru nunca é mostrado) e IP, e marca a actual. `last_seen_at` avança no máximo uma vez por minuto. Revogar uma Session (`DELETE …/account/sessions/:id`) destrói a linha e o cookie dela deixa de valer; revogar a actual equivale a sair (confirmação em modal, sem toast). "Sair de todos os outros" (`DELETE …/account/other_sessions`) exige autenticação recente (redireciona à reautenticação) e mantém a actual. Id de outro usuário, de outro ambiente ou de Session expirada: 404. Toast de sucesso nas revogações.
@@ -177,11 +187,13 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/pricing` | estático, **depois**; v1 pode 404 ou omitir |
 | `/signup` | cadastro Platform::User (sem slug) |
 | `/login` | sessão Platform::User |
+| `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal; só com credentials, 404 sem elas |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
 | `/dashboard/account` | nome, sobrenome, e-mail (só leitura, verificado/não e código de verificação), senha (trocar, ou definir se não houver), locale, aparência |
+| `/dashboard/account/identities/:id` (`DELETE`) | desconectar uma conta conectada (Google) |
 | `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.

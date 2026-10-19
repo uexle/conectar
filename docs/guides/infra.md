@@ -197,9 +197,14 @@ smtp:
   user_name: usuario
   password: senha
   from: "conectar <no-reply@example.com>"
+google:
+  client_id: 123-abc.apps.googleusercontent.com
+  client_secret: segredo
 ```
 
 `address` é hostname, sem esquema. `from` é o remetente (nome e endereço). Porta 587 e autenticação `plain` já estão no código. O domínio do remetente precisa de SPF, DKIM e DMARC; sem isso reset e códigos caem em spam.
+
+`google` é opcional (entrar com o Google no portal; também `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`). Sem as duas chaves o botão, o card e as rotas `/auth/…` não existem. O OAuth client (tipo web) é criado no Google Cloud com a URI de redirecionamento `https://<apex>/auth/google_oauth2/callback` por ambiente (em desenvolvimento, `http://conectar.localhost:3000/auth/google_oauth2/callback`).
 
 Sem `CONNECTAR_STAFF_PASSWORD` no container, o seed na primeira criação gera uma senha aleatória e não a guarda; boots seguintes não alteram a senha.
 
