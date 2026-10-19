@@ -1,5 +1,6 @@
 class Platform::User < ApplicationRecord
   include AccountProfile
+  include Audit::Auditable
   include Authentication::Authenticatable
   include Authentication::EmailVerifiable
   include Authorization::Authorizable
@@ -25,6 +26,8 @@ class Platform::User < ApplicationRecord
   has_many :groups, through: :memberships
   has_one :organization, class_name: "Platform::Organization",
           foreign_key: :created_by_platform_user_id, inverse_of: :created_by, dependent: :restrict_with_exception
+
+  audited store: :platform
 
   attr_accessor :skip_default_group
 
@@ -52,6 +55,8 @@ class Platform::User < ApplicationRecord
   def name
     "#{first_name} #{last_name}"
   end
+
+  def audit_label = "#{name} (#{email})"
 
   def removable?(actor: nil)
     return false if actor && actor.id == id

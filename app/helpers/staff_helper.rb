@@ -11,6 +11,7 @@ module StaffHelper
       { key: :groups, path: staff_groups_path, icon: "users-three", resource: "groups" },
       { key: :roles, path: staff_roles_path, icon: "key", resource: "roles" },
       { key: :emails, path: staff_emails_path, icon: "envelope-simple", resource: "emails" },
+      { key: :audit, path: staff_audit_index_path, icon: "clock-counter-clockwise", resource: "audit" },
       { key: :account, path: staff_account_path, icon: "user" }
     ]
   end

@@ -1,4 +1,5 @@
 class Platform::Organization < ApplicationRecord
+  include Audit::Auditable
   include Formable::Presentable
   include Formable::Queryable
 
@@ -41,6 +42,8 @@ class Platform::Organization < ApplicationRecord
   belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
              inverse_of: :organization
 
+  audited store: :platform, except: %w[ retry_available_at ]
+
   after_create_commit :provision_later
 
   normalizes :slug, with: ->(slug) { slug.to_s.strip.downcase }
@@ -79,6 +82,8 @@ class Platform::Organization < ApplicationRecord
 
   def provision_later = Platform::ProvisionTenantJob.perform_later(self)
 
+  def audit_label = "#{name} (#{slug})"
+
   def cancel
     return false unless requested?
 
@@ -115,6 +120,15 @@ class Platform::Organization < ApplicationRecord
   end
 
   private
+  def audit_organization_id = id
+
+  def audit_update_action(changes)
+    if changes.key?("status") then "status_changed"
+    elsif changes.key?("plan") then "plan_changed"
+    else "updated"
+    end
+  end
+
   def slug_is_not_reserved
     return if slug.blank?
     return unless Tenancy::Host::RESERVED.include?(slug)

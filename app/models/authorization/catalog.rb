@@ -7,8 +7,8 @@ class Authorization::Catalog
   TENANT_RESOURCES = %w[ * users groups roles projects api emails ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
-  # Resources the app only reads (the email log): the role editors offer no other action.
-  READ_ONLY_RESOURCES = %w[ emails ].freeze
+  # Resources the app only reads (the email log, the audit trail): the role editors offer no other action.
+  READ_ONLY_RESOURCES = %w[ emails audit ].freeze
 
   # Tenant-wide resources (no project id). Excludes "*" — that covers product too.
   def self.tenant_wide_resources

@@ -1,4 +1,5 @@
 class Platform::Group < ApplicationRecord
+  include Audit::Auditable
   include Authorization::Graph
   include Tenancy::Identifier
   include Formable::Presentable
@@ -6,6 +7,7 @@ class Platform::Group < ApplicationRecord
 
   has_identifier
   protect_identifiers "users", "admins"
+  audited store: :platform
 
   shown_by :id, :name, :identifier
   edited_by :name
@@ -54,6 +56,7 @@ class Platform::Group < ApplicationRecord
     end
 
     transaction do
+      before = memberships.pluck(:platform_user_id)
       memberships.where.not(platform_user_id: ids).find_each(&:destroy!)
       ids.each do |id|
         next if memberships.exists?(platform_user_id: id)
@@ -64,6 +67,7 @@ class Platform::Group < ApplicationRecord
           memberships.create!(platform_user_id: id)
         end
       end
+      audit_replacement("group.members_changed", before, ids, actor:, labels: Platform::User.where(id: before | ids).index_by(&:id).transform_values(&:audit_label))
     end
     true
   end
@@ -95,8 +99,10 @@ class Platform::Group < ApplicationRecord
     end
 
     transaction do
+      before = group_role_ids_snapshot
       group_roles.where.not(role_id: ids).find_each(&:destroy!)
       ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
+      audit_replacement("group.roles_changed", before, ids, actor:, labels: Platform::Role.where(id: before | ids).index_by(&:id).transform_values(&:name))
     end
     true
   rescue ActiveRecord::RecordInvalid
@@ -109,6 +115,8 @@ class Platform::Group < ApplicationRecord
   end
 
   private
+  def group_role_ids_snapshot = group_roles.pluck(:role_id)
+
   def default_group_is_open
     return unless restricted?
     return unless identifier == DEFAULT_IDENTIFIER

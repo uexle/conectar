@@ -5,7 +5,8 @@ class Platform::Seed
     "billing" => %w[ manage ],
     "groups" => %w[ manage ],
     "roles" => %w[ manage ],
-    "emails" => %w[ read ]
+    "emails" => %w[ read ],
+    "audit" => %w[ read ]
   }.freeze
 
   def self.call(email: Platform::StaffCredentials.email)

@@ -1,10 +1,12 @@
 class Platform::Role < ApplicationRecord
+  include Audit::Auditable
   include Tenancy::Identifier
   include Formable::Presentable
   include Formable::Queryable
 
   has_identifier
   protect_identifiers "member", "staff"
+  audited store: :platform
 
   shown_by :id, :name, :identifier
   edited_by :name
@@ -34,8 +36,11 @@ class Platform::Role < ApplicationRecord
     return false unless permissions_grantable?(normalized, actor)
 
     transaction do
+      before = permissions.map { |permission| "#{permission.resource}:#{permission.action}" }
       permissions.destroy_all
       normalized.each { |tuple| permissions.create!(tuple) }
+      after = normalized.map { |tuple| "#{tuple[:resource]}:#{tuple[:action]}" }
+      audit_replacement("role.permissions_replaced", before, after, actor:)
     end
     true
   rescue ActiveRecord::RecordInvalid => error

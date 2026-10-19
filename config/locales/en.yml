@@ -81,6 +81,7 @@ en:
       groups: Groups
       roles: Roles
       emails: Emails
+      audit: Activity
       account: Account
     tenant_sidebar:
       home: Home
@@ -157,6 +158,63 @@ en:
         status:
           sent: Sent
           failed: Failed
+      platform/audit_event:
+        columns:
+          created_at: Date
+          outcome: Outcome
+          action: Action
+          actor_label: Actor
+          subject_label: Subject
+          category: Category
+          source: Source
+          ip_address: IP address
+          request_id: Request ID
+          diff: Changes
+        outcome:
+          success: Success
+          failure: Failure
+          denied: Denied
+        category:
+          user: User
+          group: Group
+          role: Role
+          organization: Organization
+          project: Project
+          model: Model
+          setting: Setting
+          session: Session
+          password: Password
+          token: Token
+          account: Account
+          email: Email
+          request: Request
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: System
+        action:
+          user:
+            created: User created
+            updated: User updated
+            destroyed: User deleted
+          group:
+            created: Group created
+            updated: Group updated
+            destroyed: Group deleted
+            members_changed: Group members changed
+            roles_changed: Group roles changed
+          role:
+            created: Role created
+            updated: Role updated
+            destroyed: Role deleted
+            permissions_replaced: Role permissions changed
+          organization:
+            created: Organization created
+            updated: Organization updated
+            status_changed: Organization status changed
+            plan_changed: Organization plan changed
+            destroyed: Organization deleted
       organizations/mail_delivery:
         columns:
           created_at: Date
@@ -391,6 +449,16 @@ en:
   staff_emails:
     index:
       title: Emails
+  audit:
+    fields:
+      attribute: Attribute
+      from: From
+      to: To
+      added: Added
+      removed: Removed
+  staff_audit:
+    index:
+      title: Activity
   tenant_emails:
     index:
       title: Emails
@@ -413,7 +481,7 @@ en:
       title: Roles
       empty: Roles will appear here.
     general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, and sent emails. Host access is membership in a restricted group.
+    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, sent emails, and the audit trail. Host access is membership in a restricted group.
   plans:
     show:
       title: Plans
@@ -760,6 +828,7 @@ en:
       organizations/user: User
       platform/organization: Organization
       platform/mail_delivery: Email
+      platform/audit_event: Activity
       organizations/mail_delivery: Email
       platform/user: User
       platform/identity: Connected account

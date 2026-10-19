@@ -1,0 +1,126 @@
+require "test_helper"
+
+class Audit::AuditableTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  setup do
+    @staff = platform_users(:staff)
+    Current.session = @staff.sessions.create!
+    Current.source = "web"
+    Platform::AuditEvent.delete_all
+  end
+
+  teardown { Current.reset }
+
+  test "create, update and destroy of a user become events with the actor and a filtered diff" do
+    user = Platform::User.create!(first_name: "Ana", last_name: "Silva", email: "ana@example.com", password: "password", password_confirmation: "password")
+    created = Platform::AuditEvent.find_by!(action: "user.created")
+    assert_equal user.id, created.subject_id
+    assert_equal "Ana Silva (ana@example.com)", created.subject_label
+    assert_equal "Staff Admin (staff@example.com)", created.actor_label
+    assert_equal "[FILTERED]", created.diff["password_digest"]
+    assert_equal [ nil, "ana@example.com" ], created.diff["email"]
+    assert_not created.diff.key?("created_at")
+
+    user.update!(first_name: "Anna")
+    updated = Platform::AuditEvent.find_by!(action: "user.updated")
+    assert_equal({ "first_name" => [ "Ana", "Anna" ] }, updated.diff)
+
+    user.destroy!
+    destroyed = Platform::AuditEvent.find_by!(action: "user.destroyed")
+    assert_equal "Anna Silva (ana@example.com)", destroyed.subject_label
+    assert_equal "[FILTERED]", destroyed.diff["password_digest"]
+  end
+
+  test "a save that changes nothing leaves no event" do
+    user = platform_users(:one)
+
+    user.save!
+    user.touch
+
+    assert_empty Platform::AuditEvent.all
+  end
+
+  test "roles and groups are audited like users" do
+    role = Platform::Role.create!(name: "Auditor")
+    group = Platform::Group.create!(name: "Night shift")
+    role.update!(name: "Chief auditor")
+    group.update!(name: "Day shift")
+
+    assert_equal %w[ group.created group.updated role.created role.updated ], Platform::AuditEvent.order(:action).pluck(:action).uniq
+    assert_equal({ "name" => [ "Auditor", "Chief auditor" ] }, Platform::AuditEvent.find_by!(action: "role.updated").diff)
+  end
+
+  test "organization events carry the organization and name the transition" do
+    organization = Platform::Organization.register(platform_user: platform_users(:one), name: "Acme", slug: "acme")
+    created = Platform::AuditEvent.find_by!(action: "organization.created")
+    assert_equal organization.id, created.organization_id
+    assert_equal "Acme (acme)", created.subject_label
+
+    organization.update!(status: "processing")
+    organization.update!(plan: "standard")
+    organization.update!(name: "Acme Ltd")
+    organization.update!(retry_available_at: 1.hour.from_now)
+
+    assert_equal %w[ organization.created organization.status_changed organization.plan_changed organization.updated ],
+      Platform::AuditEvent.where(organization_id: organization.id).order(:id).pluck(:action)
+    assert_equal({ "status" => [ "requested", "processing" ] }, Platform::AuditEvent.find_by!(action: "organization.status_changed").diff)
+  end
+
+  test "replace_permissions! is one event with the added and removed permissions" do
+    role = Platform::Role.create!(name: "Auditor")
+    Platform::AuditEvent.delete_all
+
+    assert role.replace_permissions!([ { resource: "emails", action: "read" }, { resource: "roles", action: "read" } ], actor: @staff)
+    assert role.replace_permissions!([ { resource: "emails", action: "read" }, { resource: "groups", action: "read" } ], actor: @staff)
+
+    events = Platform::AuditEvent.order(:id)
+    assert_equal %w[ role.permissions_replaced ] * 2, events.pluck(:action)
+    assert_equal({ "added" => [ "emails:read", "roles:read" ] }, events.first.diff)
+    assert_equal({ "added" => [ "groups:read" ], "removed" => [ "roles:read" ] }, events.last.diff)
+    assert_equal "Staff Admin (staff@example.com)", events.last.actor_label
+  end
+
+  test "replace_permissions! leaves no event when nothing changes or when it is refused" do
+    role = Platform::Role.create!(name: "Auditor")
+    role.replace_permissions!([ { resource: "emails", action: "read" } ], actor: @staff)
+    Platform::AuditEvent.delete_all
+
+    assert role.replace_permissions!([ { resource: "emails", action: "read" } ], actor: @staff)
+    assert_not role.replace_permissions!([ { resource: "emails", action: "read" }, { resource: "billing", action: "manage" } ], actor: platform_users(:two))
+    assert_not role.replace_permissions!([ { resource: "nonsense", action: "read" } ], actor: @staff)
+
+    assert_empty Platform::AuditEvent.all
+  end
+
+  test "replace_members! and replace_roles! are one event each, with readable names" do
+    group = Platform::Group.create!(name: "Night shift")
+    ana = platform_users(:one)
+    bob = platform_users(:two)
+    Platform::AuditEvent.delete_all
+
+    assert group.replace_members!([ ana.id, bob.id ], actor: @staff)
+    assert group.replace_members!([ bob.id ], actor: @staff)
+    role = Platform::Role.find_by!(identifier: "member")
+    assert group.replace_roles!([ role.id ], actor: @staff)
+
+    members = Platform::AuditEvent.where(action: "group.members_changed").order(:id)
+    assert_equal({ "added" => [ ana.audit_label, bob.audit_label ] }, members.first.diff)
+    assert_equal({ "removed" => [ ana.audit_label ] }, members.last.diff)
+    assert_equal({ "added" => [ role.name ] }, Platform::AuditEvent.find_by!(action: "group.roles_changed").diff)
+    assert_equal 3, Platform::AuditEvent.count, "membership and group role rows have no event of their own"
+  end
+
+  test "an audit that cannot be written undoes the change" do
+    role = Platform::Role.create!(name: "Auditor")
+    Platform::AuditEvent.singleton_class.define_method(:create!) { |*| raise "disk full" }
+
+    assert_raises(RuntimeError) { role.update!(name: "Renamed") }
+    assert_equal "Auditor", role.reload.name
+
+    assert_raises(RuntimeError) { role.replace_permissions!([ { resource: "emails", action: "read" } ], actor: @staff) }
+    assert_empty role.permissions.reload
+  ensure
+    Platform::AuditEvent.singleton_class.remove_method(:create!)
+  end
+end
