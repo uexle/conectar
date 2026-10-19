@@ -7,6 +7,8 @@ class Authorization::Catalog
   TENANT_RESOURCES = %w[ * users groups roles projects api emails ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
+  # Resources the app only reads (the email log): the role editors offer no other action.
+  READ_ONLY_RESOURCES = %w[ emails ].freeze
 
   # Tenant-wide resources (no project id). Excludes "*" — that covers product too.
   def self.tenant_wide_resources
@@ -60,6 +62,10 @@ class Authorization::Catalog
   def self.actions = Authorization::Checker::ACTIONS.keys
   def self.scopes = Organizations::Permission::SCOPES
   def self.ui_actions = UI_ACTIONS
+
+  def self.ui_actions_for(resource)
+    READ_ONLY_RESOURCES.include?(resource.to_s) ? %w[ read ] : UI_ACTIONS
+  end
 
   def self.valid_tuple?(tuple)
     project = tuple[:project].to_s

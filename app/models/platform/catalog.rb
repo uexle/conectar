@@ -22,6 +22,7 @@ class Platform::Catalog
 
   def self.actions = Authorization::Checker::ACTIONS.keys
   def self.ui_actions = UI_ACTIONS
+  def self.ui_actions_for(resource) = Authorization::Catalog.ui_actions_for(resource)
   def self.scopes = [].freeze
 
   def self.valid_tuple?(tuple)

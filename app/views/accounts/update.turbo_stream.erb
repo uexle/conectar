@@ -26,6 +26,13 @@
   <% end %>
 <% end %>
 
+<%# A new password ends the other Sessions: the card must not keep listing (and offering to end) them. %>
+<% if active_sessions_available? && @account_user.saved_change_to_password_digest? %>
+  <%= turbo_stream.replace "account-sessions" do %>
+    <%= render "accounts/sessions" %>
+  <% end %>
+<% end %>
+
 <% if @account_user.saved_change_to_first_name? || @account_user.saved_change_to_last_name? %>
   <%= turbo_stream.update "chrome-account-initial", @account_user.first_name[0] %>
   <%= turbo_stream.update "chrome-account-name", @account_user.name %>

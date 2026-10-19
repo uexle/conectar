@@ -77,10 +77,22 @@ class AccountSessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "staff has no sessions card" do
-    sign_in_as @user
     host! "admin.conectar.localhost"
+    sign_in_as platform_users(:staff)
     get staff_account_url
 
+    assert_response :success
+    assert_select "#account-password"
     assert_select "#account-sessions", false
+  end
+
+  test "a session id with a format suffix does not match" do
+    sign_in_as @user
+
+    assert_no_difference -> { Platform::Session.count } do
+      delete "/dashboard/account/sessions/#{@other.id}.5"
+    end
+    assert_response :not_found
+    assert Platform::Session.exists?(@other.id)
   end
 end

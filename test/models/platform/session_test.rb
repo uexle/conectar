@@ -21,6 +21,12 @@ class Platform::SessionTest < ActiveSupport::TestCase
     assert_not_predicate @user.sessions.create!(authenticated_at: 10.minutes.ago - 1.second), :recently_authenticated?
   end
 
+  test "keeps only the readable part of a huge user agent" do
+    session = @user.sessions.create!(user_agent: "a" * 5000)
+
+    assert_equal Authentication::SessionLifecycle::USER_AGENT_LIMIT, session.reload.user_agent.length
+  end
+
   test "reauthenticate! makes an old authentication recent again" do
     session = @user.sessions.create!(authenticated_at: 1.hour.ago)
 

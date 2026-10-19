@@ -54,4 +54,9 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
       assert_not Authorization::Catalog.valid_tuple?(project: project.identifier, resource: "emails", action: "read", scope: "all")
     end
   end
+
+  test "the email log only offers read in the editors" do
+    assert_equal %w[ read ], Authorization::Catalog.ui_actions_for("emails")
+    assert_equal Authorization::Catalog.ui_actions, Authorization::Catalog.ui_actions_for("users")
+  end
 end

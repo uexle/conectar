@@ -67,6 +67,24 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "the role editor offers only read on emails and ignores other actions" do
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "input[type=checkbox][name=?]", "permissions[*][emails][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][users][actions][]", count: 4
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor" },
+      permissions: { "*" => { "emails" => { actions: %w[read create update delete], scope: "all" } } }
+    }
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ "read" ], role.reload.permissions.where(resource: "emails").pluck(:action)
+    end
+  end
+
   test "rejects permission escalation from a limited editor" do
     sign_in_tenant
     role_id = Tenancy::Record.with_tenant("acme") do
