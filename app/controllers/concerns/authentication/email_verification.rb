@@ -15,9 +15,8 @@ module Authentication::EmailVerification
   def create
     user = account_user
     return respond_email_code(:notice, :email_verified) if user.email_verified?
-    return respond_rate_limited if email_code_throttled?(user.email, :verify_email)
+    return respond_rate_limited unless send_account_code(user, :verify_email)
 
-    Authentication::EmailCodeJob.perform_later(user.class, user.email, :verify_email, request.remote_ip)
     respond_email_code(:notice, :email_code_sent)
   end
 

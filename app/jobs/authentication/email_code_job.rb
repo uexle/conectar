@@ -11,7 +11,7 @@ class Authentication::EmailCodeJob < ApplicationJob
 
   def perform(user_class, email, purpose, ip_address, nonce: nil, payload: {})
     # The request already answered; a malformed address (a list of recipients) is never mailed.
-    return unless email.to_s.match?(Authentication::Authenticatable::EMAIL_FORMAT)
+    return unless email.to_s.match?(Authentication::EmailVerifiable::EMAIL_FORMAT)
 
     user = user_class.find_by(email:)
     code =

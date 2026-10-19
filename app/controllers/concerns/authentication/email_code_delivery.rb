@@ -17,6 +17,15 @@ module Authentication::EmailCodeDelivery
       with: -> { respond_rate_limited })
   end
 
+  # Mails a code to the signed-in user: false if the address is throttled for this purpose (nothing
+  # is sent), true once the job is queued. The includer only chooses the answer.
+  def send_account_code(user, purpose)
+    return false if email_code_throttled?(user.email, purpose)
+
+    Authentication::EmailCodeJob.perform_later(user.class, user.email, purpose, request.remote_ip)
+    true
+  end
+
   # At most one request per COOLDOWN and HOURLY_LIMIT per hour for each address and purpose (asking
   # for a verification code does not use up the reauthentication one), whether or not an account
   # exists. The cooldown uses unless_exist so blocked requests do not extend it.

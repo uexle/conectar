@@ -1,6 +1,7 @@
 class Organizations::User < Tenancy::Record
   include AccountProfile
   include Authentication::Authenticatable
+  include Authentication::EmailVerifiable
   include Authorization::Authorizable
   include Formable::Presentable
   include Formable::Queryable

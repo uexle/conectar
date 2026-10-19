@@ -128,8 +128,8 @@ Identidade       não é um módulo de persistência. Portal e staff: `Platform:
                  Cookie: concern `Authentication` + overlay `Platform::Authentication`
                  (apex e admin; depois `Organizations::Authentication`).
                  `Authentication` também é o namespace do que o fluxo de credenciais partilha
-                 (como `Authorization`): model `Authentication::Authenticatable`, `SessionLifecycle`,
-                 `OneTimeCode`; controller `SignIn`, `SignUp`, `PasswordReset`, `CodeSignIn`,
+                 (como `Authorization`): model `Authentication::Authenticatable`, `EmailVerifiable`,
+                 `SessionLifecycle`, `OneTimeCode`; controller `SignIn`, `SignUp`, `PasswordReset`, `CodeSignIn`,
                  `Reauthentication`, …; job `Authentication::EmailCodeJob`. Sem tabela própria.
 Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
                  sem catálogo, sem tabela. Overlay no Checker: `applies?`.
