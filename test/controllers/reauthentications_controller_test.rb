@@ -156,6 +156,28 @@ class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "asking for a verification code does not use up the reauthentication cooldown" do
+    @passwordless.update_column(:email_verified_at, nil)
+    with_rate_limit_cache do
+      sign_in_as @passwordless
+
+      assert_enqueued_emails(1) { post account_email_code_url }
+      assert_enqueued_emails(1) { post account_reauthentication_code_url }
+      assert_no_enqueued_emails { post account_email_code_url }
+      assert_no_enqueued_emails { post account_reauthentication_code_url }
+    end
+  end
+
+  test "a reauthentication code does not verify the email" do
+    sign_in_as @passwordless.tap { |user| user.update_column(:email_verified_at, nil) }
+    code = Platform::EmailCode.issue(@passwordless, purpose: :reauthenticate)
+
+    post account_reauthentication_url, params: { code: }
+
+    assert_predicate Current.session.reload, :recently_authenticated?
+    assert_not_predicate @passwordless.reload, :email_verified?
+  end
+
   test "does not serve the reauthentication on a tenant host" do
     sign_in_as @platform_user
     get "http://acme.conectar.localhost/dashboard/account/reauthentication/new"

@@ -79,6 +79,16 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_nil tenant_user.password_digest }
   end
 
+  test "a malformed tenant account body is a bad request" do
+    sign_in_tenant
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: "foo" }
+    assert_response :bad_request
+
+    remove_tenant_password
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: "foo" }
+    assert_response :bad_request
+  end
+
   test "changing a tenant password still asks the current one" do
     sign_in_tenant
 

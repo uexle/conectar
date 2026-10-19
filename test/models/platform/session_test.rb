@@ -16,10 +16,9 @@ class Platform::SessionTest < ActiveSupport::TestCase
     assert_predicate session, :recently_authenticated?
   end
 
-  test "is no longer recently authenticated after ten minutes" do
-    session = @user.sessions.create!(authenticated_at: 11.minutes.ago)
-
-    assert_not_predicate session, :recently_authenticated?
+  test "recent authentication boundary sits at ten minutes" do
+    assert_predicate @user.sessions.create!(authenticated_at: 9.minutes.ago + 59.seconds), :recently_authenticated?
+    assert_not_predicate @user.sessions.create!(authenticated_at: 10.minutes.ago - 1.second), :recently_authenticated?
   end
 
   test "reauthenticate! makes an old authentication recent again" do

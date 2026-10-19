@@ -54,8 +54,11 @@ module AccountSettings
   # An account without a password has none to confirm, so setting the first one needs a recent
   # authentication (password change keeps asking for the current password).
   def defining_password?
-    password_definition_available? && !account_user.password_set? &&
-      params.dig(account_user.model_name.param_key, :password).present?
+    return false unless password_definition_available? && !account_user.password_set?
+
+    # A malformed body (a string instead of the form hash) falls through to params.expect: 400.
+    values = params[account_user.model_name.param_key]
+    values.respond_to?(:key?) && values[:password].present?
   end
 
   def require_recent_authentication

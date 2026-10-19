@@ -15,7 +15,7 @@ module EmailVerification
   def create
     user = account_user
     return respond_email_code(:notice, :email_verified) if user.email_verified?
-    return respond_rate_limited if email_code_throttled?(user)
+    return respond_rate_limited if email_code_throttled?(user, :verify_email)
 
     AuthMailer.code(user, user.issue_email_code(purpose: :verify_email, ip_address: request.remote_ip)).deliver_later
     respond_email_code(:notice, :email_code_sent)

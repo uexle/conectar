@@ -11,7 +11,7 @@ module ReauthenticationCodeRequest
 
   def create
     user = account_user
-    return respond_rate_limited if email_code_throttled?(user)
+    return respond_rate_limited if email_code_throttled?(user, :reauthenticate)
 
     AuthMailer.code(user, user.issue_email_code(purpose: :reauthenticate, ip_address: request.remote_ip)).deliver_later
     toast_notice!(:email_code_sent)

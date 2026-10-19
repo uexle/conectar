@@ -215,6 +215,16 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_nil user.reload.password_digest
   end
 
+  test "a malformed account body is a bad request" do
+    sign_in_as @platform_user
+    patch account_url, params: { platform_user: "foo" }
+    assert_response :bad_request
+
+    sign_in_as passwordless_user
+    patch account_url, params: { platform_user: "foo" }
+    assert_response :bad_request
+  end
+
   test "a forged current password for an account without one does not block setting the first" do
     user = passwordless_user
     sign_in_as user
