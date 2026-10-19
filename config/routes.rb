@@ -9,9 +9,11 @@ Rails.application.routes.draw do
     get "login" => "sessions#new", as: :login
     post "login" => "sessions#create"
     delete "logout" => "sessions#destroy", as: :logout
+    resource :session_email_code, path: "login/code", only: %i[ new create show update ]
 
     get "signup" => "registrations#new", as: :signup
     post "signup" => "registrations#create"
+    resource :registration_email_code, path: "signup/code", only: %i[ show create update ]
 
     get "password" => "passwords#new", as: :new_password
     post "password" => "passwords#create", as: :password
@@ -124,6 +126,7 @@ Rails.application.routes.draw do
     get "login" => "tenant_sessions#new", as: :tenant_login
     post "login" => "tenant_sessions#create"
     delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
+    resource :tenant_session_email_code, path: "login/code", only: %i[ new create show update ]
 
     get "password" => "tenant_passwords#new", as: :new_tenant_password
     post "password" => "tenant_passwords#create", as: :tenant_password

@@ -18,6 +18,8 @@ en:
     email_code_sent: Verification code sent
     email_code_invalid: The code is invalid or has expired
     email_verified: Email verified
+    email_code_exhausted: Too many wrong codes. Ask for a new one
+    organization_password_required: Set a password before creating an environment
   api:
     errors:
       unauthorized: Authentication failed.
@@ -328,6 +330,7 @@ en:
       step_outcome: Ready
       step_error: Error
       step_canceled: Canceled
+      password_required: Set a password to create an environment. Without email delivery, a password is the only way to log in.
       hint_unrequested: Request an environment. You can cancel until creation starts.
       hint_requested: Your request is queued. You can still cancel.
       hint_canceling: Canceling this request. Creation will not start.
@@ -434,6 +437,7 @@ en:
       password_placeholder: Enter your password
       submit: Log in
       or: or
+      code: Sign in with a code
       signup: Create account
       forgot_prompt: Forgot your password?
       forgot_action: Reset
@@ -455,8 +459,29 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+      or: or
+      code: Sign in with a code
       forgot_prompt: Forgot your password?
       forgot_action: Reset
+  session_email_codes:
+    new:
+      title: Sign in with a code
+      lede: We will email you a 6-digit code.
+      email: Email
+      email_placeholder: Enter your email address
+      submit: Send code
+      password_prompt: Prefer your password?
+      password_action: Log in
+  email_code_entries:
+    show:
+      title: Enter your code
+      lede: "Enter the 6-digit code sent to %{email}."
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      submit: Continue
+      or: or
+      resend: Send a new code
+      restart: Use another email
   tenant_homes:
     show:
       title: Home
@@ -590,12 +615,13 @@ en:
       email: Email
       email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Choose a password
+      password_placeholder: Optional, to log in without a code
       password_confirmation: Confirm password
       password_confirmation_placeholder: Repeat your password
       submit: Create account
       login_prompt: Already have an account?
       login_action: Log in
+      unavailable: Sign up is unavailable right now because email delivery is not set up. Log in if you already have an account.
   passwords:
     new:
       title: Reset your password
@@ -616,7 +642,7 @@ en:
   auth_mailer:
     code:
       subject: Your verification code
-      intro: "Use this code to verify your email address:"
+      intro: "Use this code to continue:"
       validity:
         one: It is valid for %{count} minute and can be used once.
         other: It is valid for %{count} minutes and can be used once.

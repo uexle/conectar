@@ -4,7 +4,7 @@ class AuthMailerTest < ActionMailer::TestCase
   setup { @user = platform_users(:one) }
 
   test "code keeps the code out of the subject and in both bodies" do
-    mail = AuthMailer.code(@user, "123456")
+    mail = AuthMailer.code(@user.email, "123456")
 
     assert_equal [ @user.email ], mail.to
     assert_equal ApplicationMailer.sender, mail[:from].to_s
@@ -19,7 +19,7 @@ class AuthMailerTest < ActionMailer::TestCase
   end
 
   test "code is translated to pt-BR" do
-    mail = I18n.with_locale(:"pt-BR") { AuthMailer.code(@user, "123456").message }
+    mail = I18n.with_locale(:"pt-BR") { AuthMailer.code(@user.email, "123456").message }
 
     assert_equal "Seu código de verificação", mail.subject
     assert_match "10 minutos", mail.text_part.body.to_s
@@ -28,7 +28,7 @@ class AuthMailerTest < ActionMailer::TestCase
 
   test "code is delivered through the logging job" do
     assert_enqueued_with(job: MailDeliveryJob) do
-      AuthMailer.code(@user, "123456").deliver_later
+      AuthMailer.code(@user.email, "123456").deliver_later
     end
   end
 end

@@ -10,7 +10,6 @@ module Authenticatable
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
     validates_confirmation_of :password, allow_nil: true
-    validates :password, presence: true, on: :signup
     validate :password_not_removed
     after_update :revoke_html_sessions_after_password_change, if: :saved_change_to_password_digest?
   end
@@ -60,14 +59,22 @@ module Authenticatable
     self
   end
 
-  def issue_email_code(purpose:, ip_address: nil)
-    email_codes.klass.issue(self, purpose:, ip_address:)
+  def issue_email_code(purpose:, ip_address: nil, nonce: nil)
+    email_codes.klass.issue(self, purpose:, ip_address:, nonce:)
   end
 
   # Idempotent: an already verified email passes without touching the code.
   def verify_email_with_code(code)
     return true if email_verified?
     return false unless email_codes.klass.verify(self, purpose: :verify_email, code:)
+
+    verify_email!
+    true
+  end
+
+  # Entering with the code proves the mailbox: the email gets verified and the password, if any, stays.
+  def sign_in_with_email_code(code, nonce:)
+    return false unless email_codes.klass.verify(self, purpose: :sign_in, code:, nonce:)
 
     verify_email!
     true

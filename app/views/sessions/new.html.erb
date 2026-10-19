@@ -14,9 +14,16 @@
   <%= form.submit t("#{session_i18n_scope}.submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
 <% end %>
 
-<% if signup_path_for_session %>
+<% if code_path_for_session || signup_path_for_session %>
   <div class="divider before:h-px after:h-px font-normal"><%= t("#{session_i18n_scope}.or") %></div>
-  <%= link_to t("#{session_i18n_scope}.signup"), signup_path_for_session, class: "btn btn-outline btn-block font-normal text-base" %>
+  <div class="flex flex-col gap-3">
+    <% if code_path_for_session %>
+      <%= link_to t("#{session_i18n_scope}.code"), code_path_for_session, class: "btn btn-outline btn-block font-normal text-base" %>
+    <% end %>
+    <% if signup_path_for_session %>
+      <%= link_to t("#{session_i18n_scope}.signup"), signup_path_for_session, class: "btn btn-outline btn-block font-normal text-base" %>
+    <% end %>
+  </div>
 <% end %>
 
 <% if password_path_for_session %>

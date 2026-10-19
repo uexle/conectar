@@ -183,15 +183,44 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert_not platform_users(:one).email_verified?
   end
 
-  test "requires a password only in the signup context" do
-    user = Platform::User.new(first_name: "Ada", last_name: "Lovelace", email: "signup@example.com")
+  test "signs up with the code: verified, default group, with or without a password" do
+    digest = BCrypt::Password.create("secret123", cost: 4)
+    code = Platform::EmailCode.issue(purpose: :sign_up, email: "ada@example.com", nonce: "n",
+      payload: { "first_name" => "Ada", "last_name" => "Lovelace", "password_digest" => digest })
 
-    assert user.valid?
-    assert_not user.valid?(:signup)
-    assert user.errors.of_kind?(:password, :blank)
+    user = Platform::User.sign_up_with_email_code(email: "ada@example.com", code:, nonce: "n")
+
+    assert_predicate user, :persisted?
+    assert_predicate user, :email_verified?
+    assert user.authenticate("secret123")
+    assert user.groups.exists?(identifier: "users")
+
+    code = Platform::EmailCode.issue(purpose: :sign_up, email: "bob@example.com", nonce: "n",
+      payload: { "first_name" => "Bob", "last_name" => "Nopass" })
+    user = Platform::User.sign_up_with_email_code(email: "bob@example.com", code:, nonce: "n")
+
+    assert_predicate user, :persisted?
+    assert_not user.password_set?
+    assert_predicate user, :email_verified?
+  end
+
+  test "signing up with a wrong code or another browser nonce creates nothing" do
+    code = Platform::EmailCode.issue(purpose: :sign_up, email: "ada@example.com", nonce: "n",
+      payload: { "first_name" => "Ada", "last_name" => "Lovelace" })
+
     assert_no_difference -> { Platform::User.count } do
-      assert_not user.save(context: [ :create, :signup ])
+      assert_nil Platform::User.sign_up_with_email_code(email: "ada@example.com", code: "000000", nonce: "n")
+      assert_nil Platform::User.sign_up_with_email_code(email: "ada@example.com", code:, nonce: "other")
     end
+  end
+
+  test "signing up with an email that now has an account does not persist" do
+    code = Platform::EmailCode.issue(purpose: :sign_up, email: platform_users(:one).email, nonce: "n",
+      payload: { "first_name" => "Ada", "last_name" => "Lovelace" })
+
+    user = Platform::User.sign_up_with_email_code(email: platform_users(:one).email, code:, nonce: "n")
+
+    assert_not user.persisted?
   end
 
   test "refuses to clear the password of an account that has one" do

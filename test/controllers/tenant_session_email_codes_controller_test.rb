@@ -1,0 +1,163 @@
+require "test_helper"
+
+class TenantSessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! "acme.conectar.localhost"
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+    Platform::EmailCode.delete_all
+  end
+
+  test "the login page offers the code and hides it without configured mail" do
+    get tenant_login_path
+    assert_select "a[href=?]", new_tenant_session_email_code_path, text: "Sign in with a code"
+    assert_select "a[href*=signup]", false
+
+    with_mail_unconfigured do
+      get tenant_login_path
+      assert_select "a[href=?]", new_tenant_session_email_code_path, false
+      get new_tenant_session_email_code_path
+      assert_response :not_found
+      post tenant_session_email_code_path, params: { email: "one@example.com" }
+      assert_response :not_found
+    end
+  end
+
+  test "asking for a code answers the same for a member and for a stranger" do
+    answers = [ "one@example.com", "nobody@example.com" ].map do |email|
+      reset!
+      host! "acme.conectar.localhost"
+      post tenant_session_email_code_path, params: { email: }
+      status, location = response.status, response.location
+      follow_redirect!
+      [ status, location, response.status, response.body.gsub(email, "EMAIL").gsub(/nonce="[^"]*"|csp-nonce" content="[^"]*"/, "") ]
+    end
+
+    assert_equal answers.first, answers.last
+    assert_equal "http://acme.conectar.localhost/login/code", answers.first[1]
+  end
+
+  test "the code signs in to the tenant and verifies the cloned email" do
+    request_code "one@example.com"
+
+    assert_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Session.count } }, +1 do
+      patch tenant_session_email_code_path, params: { code: delivered_code }
+    end
+
+    assert_redirected_to "http://acme.conectar.localhost/"
+    assert cookies[:session_token]
+    assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
+    Tenancy::Record.with_tenant("acme") do
+      assert_predicate Organizations::User.find_by!(email: "one@example.com"), :email_verified?
+    end
+  end
+
+  test "the owner of an environment created without a password enters by code" do
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    provision_organization(user, "acme")
+    request_code user.email
+
+    patch tenant_session_email_code_path, params: { code: delivered_code }
+
+    assert_redirected_to "http://acme.conectar.localhost/"
+    Tenancy::Record.with_tenant("acme") do
+      owner = Organizations::User.find_by!(email: user.email)
+      assert_not_predicate owner, :password_set?
+      assert owner.groups.exists?(identifier: "owners")
+    end
+  end
+
+  test "an unverified member created by the owner verifies the email and keeps the password" do
+    digest = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Bob", last_name: "Legacy", email: "bob@example.com", password: "secret123").password_digest
+    end
+    request_code "bob@example.com"
+
+    patch tenant_session_email_code_path, params: { code: delivered_code }
+
+    assert cookies[:session_token]
+    Tenancy::Record.with_tenant("acme") do
+      bob = Organizations::User.find_by!(email: "bob@example.com")
+      assert_predicate bob, :email_verified?
+      assert_equal digest, bob.password_digest
+    end
+  end
+
+  test "a wrong code does not sign in" do
+    request_code "one@example.com"
+
+    patch tenant_session_email_code_path, params: { code: delivered_code == "000000" ? "000001" : "000000" }
+
+    assert_redirected_to tenant_session_email_code_path
+    assert_nil cookies[:session_token].presence
+  end
+
+  test "the portal cookie of the same flow does not work on the tenant" do
+    host! "conectar.localhost"
+    perform_enqueued_jobs { post session_email_code_url, params: { email: "one@example.com" } }
+    portal_code = delivered_code
+    portal_cookie = cookies["sign_in_code"]
+    host! "acme.conectar.localhost"
+    reset!
+    host! "acme.conectar.localhost"
+    cookies["sign_in_code"] = portal_cookie
+
+    patch tenant_session_email_code_path, params: { code: portal_code }
+
+    assert_nil cookies[:session_token].presence
+  end
+
+  test "a code requested on the tenant does not work on the portal" do
+    request_code "one@example.com"
+    code = delivered_code
+    cookie = cookies["sign_in_code"]
+
+    host! "conectar.localhost"
+    reset!
+    host! "conectar.localhost"
+    cookies["sign_in_code"] = cookie
+    patch session_email_code_url, params: { code: }
+
+    assert_nil cookies[:session_token].presence
+  end
+
+  test "the portal session cookie does not authenticate the tenant" do
+    sign_in_as platform_users(:one)
+
+    get tenant_account_path
+
+    assert_redirected_to tenant_login_path(host: "acme.conectar.localhost")
+  end
+
+  test "the api ignores the email code" do
+    request_code "one@example.com"
+
+    post "/api/tokens", params: { email: "one@example.com", password: delivered_code }, as: :json
+
+    assert_response :unauthorized
+  end
+
+  test "the cooldown applies to resend" do
+    with_rate_limit_cache do
+      assert_enqueued_jobs(1, only: EmailCodeJob) { post tenant_session_email_code_path, params: { email: "one@example.com" } }
+      assert_no_enqueued_jobs(only: EmailCodeJob) { post tenant_session_email_code_path }
+      assert_redirected_to tenant_session_email_code_path
+    end
+  end
+
+  private
+  def request_code(email)
+    perform_enqueued_jobs { post tenant_session_email_code_path, params: { email: } }
+  end
+end

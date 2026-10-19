@@ -1,0 +1,11 @@
+<%= render "auth_heading", title: t(".title"), lede: t(".lede"), home_path: login_return_path %>
+
+<%= form_with url: entry_path, class: "mt-8" do |form| %>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :email, t(".email"), class: "label font-normal" %>
+    <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t(".email_placeholder"), value: params[:email], class: "input w-full bg-base-200" %>
+  </div>
+  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+<% end %>
+
+<%= render "auth_prompt", prompt: t(".password_prompt"), label: t(".password_action"), url: login_return_path %>

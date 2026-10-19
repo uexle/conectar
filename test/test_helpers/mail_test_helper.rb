@@ -12,6 +12,15 @@ module MailTestHelper
     ActionMailer::Base.deliveries.last.text_part.body.to_s[/\b\d{6}\b/]
   end
 
+  # Makes the next codes deterministic (the CSPRNG draw) so a test never depends on a collision.
+  def with_fixed_code(number)
+    original = SecureRandom.method(:random_number)
+    SecureRandom.define_singleton_method(:random_number) { |*| number }
+    yield
+  ensure
+    SecureRandom.define_singleton_method(:random_number, original)
+  end
+
   def capture_debug_logs
     io = StringIO.new
     logger = ActiveSupport::Logger.new(io)

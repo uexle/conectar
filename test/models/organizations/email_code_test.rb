@@ -28,6 +28,26 @@ class Organizations::EmailCodeTest < ActiveSupport::TestCase
     end
   end
 
+  test "a tenant has no sign up codes" do
+    Tenancy::Record.with_tenant(@slug) do
+      assert_raises(ActiveRecord::RecordInvalid) do
+        Organizations::EmailCode.issue(purpose: :sign_up, email: "new@example.com")
+      end
+    end
+  end
+
+  test "a sign in code is bound to the nonce and redeems once" do
+    Tenancy::Record.with_tenant(@slug) do
+      user = Organizations::User.find_by!(email: platform_users(:one).email)
+      code = user.issue_email_code(purpose: :sign_in, nonce: "browser-a")
+
+      assert_not user.sign_in_with_email_code(code, nonce: "browser-b")
+      assert user.sign_in_with_email_code(code, nonce: "browser-a")
+      assert_not user.sign_in_with_email_code(code, nonce: "browser-a")
+      assert_predicate user.reload, :email_verified?
+    end
+  end
+
   test "five wrong attempts burn the code" do
     Tenancy::Record.with_tenant(@slug) do
       user = Organizations::User.find_by!(email: platform_users(:one).email)

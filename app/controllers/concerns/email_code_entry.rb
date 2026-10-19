@@ -1,0 +1,82 @@
+# The code screen: `create` asks for a code (and resends it), `show` is the "type the code" page,
+# `update` checks it. Asking answers the same whether or not an account exists; the code is issued
+# and mailed by EmailCodeJob. Not MFA: see docs/architecture/decisions/0001.
+# The including controller defines code_purpose, code_user_class, entry_path, restart_path,
+# deliver_code(email, nonce) and complete_code(code, request).
+module EmailCodeEntry
+  extend ActiveSupport::Concern
+
+  include BrowserBoundCode
+  include EmailCodeLimits
+
+  included do
+    layout "auth"
+    allow_unauthenticated_access
+    redirect_authenticated_users
+    before_action :require_mail_configured
+    before_action -> { limit_by_ip :email_code_request, to: 10, with: -> { code_rate_limited } }, only: :create
+    before_action -> { limit_by_ip :email_code_verify, to: 20, with: -> { code_rate_limited } }, only: :update
+    before_action :require_code_request, only: %i[ show update ]
+    helper_method :entry_path, :restart_path, :pending_email
+  end
+
+  def show
+    render "email_code_entries/show"
+  end
+
+  def create
+    email = normalized_email(params[:email] || code_request&.fetch("email"))
+    return redirect_to restart_path if email.nil?
+    return code_rate_limited if email_code_throttled?(email)
+
+    if deliver_code(email, remember_code_request(email))
+      redirect_to entry_path
+    else
+      forget_code_request
+      redirect_to restart_path
+    end
+  end
+
+  def update
+    user = complete_code(params.expect(:code), code_request)
+    if user
+      start_new_session_for user
+      forget_code_request
+      redirect_to after_authentication_url
+    else
+      reject_code
+    end
+  end
+
+  private
+  def require_code_request
+    return if code_request
+
+    toast_alert!(:email_code_invalid)
+    redirect_to restart_path
+  end
+
+  def pending_email
+    code_request["email"]
+  end
+
+  # Every wrong code counts here too, so the screen behaves the same for an address without an
+  # account; the row's own attempts (atomic) are the real limit.
+  def reject_code
+    attempts = code_request["attempts"].to_i + 1
+    if attempts >= OneTimeCode::MAX_ATTEMPTS
+      forget_code_request
+      toast_alert!(:email_code_exhausted)
+      redirect_to restart_path
+    else
+      remember_code_request(pending_email, nonce: code_request["nonce"], attempts:)
+      toast_alert!(:email_code_invalid)
+      redirect_to entry_path
+    end
+  end
+
+  def code_rate_limited
+    toast_alert!(:rate_limited)
+    redirect_to(code_request ? entry_path : restart_path)
+  end
+end

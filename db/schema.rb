@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_140000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -40,7 +40,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
   end
 
   create_table "platform_email_codes", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.integer "user_id"
     t.string "purpose", null: false
     t.string "email", null: false
     t.string "code_digest", null: false
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_130000) do
     t.datetime "consumed_at"
     t.string "ip_address"
     t.datetime "created_at", null: false
+    t.index ["email", "purpose"], name: "index_platform_email_codes_on_email_and_purpose"
     t.index ["user_id", "purpose"], name: "index_platform_email_codes_on_user_id_and_purpose"
   end
 

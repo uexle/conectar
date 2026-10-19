@@ -30,6 +30,16 @@ class Platform::User < ApplicationRecord
   validates :first_name, :last_name, :email, presence: true
   validates :email, uniqueness: true, if: :new_record?
 
+  # Creates the staged account once the sign_up code is right: verified, default group, with or
+  # without a password (the payload holds only the bcrypt digest). Returns nil for a wrong code.
+  def self.sign_up_with_email_code(email:, code:, nonce:)
+    record = Platform::EmailCode.verify(purpose: :sign_up, email:, code:, nonce:)
+    return unless record
+
+    create(email:, email_verified_at: Time.current,
+      **record.payload.symbolize_keys.slice(:first_name, :last_name, :password_digest))
+  end
+
   def admin?
     groups.merge(Platform::Group.restricted).exists?
   end
