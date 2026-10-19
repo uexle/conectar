@@ -1,4 +1,4 @@
 <p>
-  <%= t(".body") %>
-  <%= link_to t(".link"), @edit_url %>.
+  <%= t(@user.password_set? ? ".body" : ".body_set") %>
+  <%= link_to t(@user.password_set? ? ".link" : ".link_set"), @edit_url %>.
 </p>

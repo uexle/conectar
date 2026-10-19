@@ -64,10 +64,14 @@ module Authenticatable
     email_codes.klass.issue(self, purpose:, ip_address:)
   end
 
+  def verify_email_code(purpose:, code:)
+    email_codes.klass.verify(self, purpose:, code:)
+  end
+
   # Idempotent: an already verified email passes without touching the code.
   def verify_email_with_code(code)
     return true if email_verified?
-    return false unless email_codes.klass.verify(self, purpose: :verify_email, code:)
+    return false unless verify_email_code(purpose: :verify_email, code:)
 
     verify_email!
     true

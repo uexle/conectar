@@ -134,6 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_150100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "last_seen_at", null: false
+    t.datetime "authenticated_at", null: false
     t.index ["platform_user_id"], name: "index_platform_sessions_on_platform_user_id"
   end
 

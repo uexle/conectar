@@ -26,6 +26,42 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".toast [data-controller=toast] button[data-action='toast#dismiss']"
   end
 
+  test "create for an account without a password sends the set-password link and answers the same" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com", email_verified_at: Time.current)
+
+    perform_enqueued_jobs { post password_url, params: { email: user.email } }
+
+    assert_redirected_to new_password_url
+    mail = ActionMailer::Base.deliveries.last
+    assert_equal [ user.email ], mail.to
+    assert_equal "Set your password", mail.subject
+    assert_match %r{/password/.+/edit}, mail.body.encoded
+    follow_redirect!
+    assert_select ".toast [data-flash=notice]", /reset instructions sent/
+  end
+
+  test "edit for an account without a password is the set-password form" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+
+    get edit_password_url(user.password_reset_token)
+
+    assert_select "title", text: "Set your password · conectar"
+    get edit_password_url(@platform_user.password_reset_token)
+    assert_select "title", text: "Choose a new password · conectar"
+  end
+
+  test "update sets the first password, verifies the email and revokes sessions" do
+    user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    user.sessions.create!
+
+    put update_password_url(user.password_reset_token), params: { password: "new-password", password_confirmation: "new-password" }
+
+    assert_redirected_to login_url
+    assert user.reload.authenticate("new-password")
+    assert_predicate user, :email_verified?
+    assert_equal 0, user.sessions.count
+  end
+
   test "create for an unknown user redirects but sends no mail" do
     post password_url, params: { email: "missing-user@example.com" }
     assert_enqueued_emails 0

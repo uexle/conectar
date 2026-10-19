@@ -105,4 +105,27 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "staff keeps the password change form with the current password and has no reauthentication page" do
+    sign_in_as platform_users(:staff)
+    get staff_account_url
+
+    assert_select "#account-password input[name=?]", "platform_user[password_challenge]"
+
+    get "http://admin.conectar.localhost/account/reauthentication/new"
+    assert_response :not_found
+  end
+
+  test "a staff account without a password cannot define one from Account" do
+    staff = platform_users(:staff)
+    staff.update_column(:password_digest, nil)
+    sign_in_as staff
+    get staff_account_url
+
+    assert_select "#account-password", false
+
+    patch staff_account_url, params: { platform_user: { password: "new-password", password_confirmation: "new-password" } }
+
+    assert_nil staff.reload.password_digest
+  end
 end

@@ -17,6 +17,7 @@ pt-BR:
     email_code_sent: Código de verificação enviado
     email_code_invalid: O código é inválido ou expirou
     email_verified: E-mail verificado
+    reauthentication_required: Confirme sua identidade para continuar
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -449,6 +450,8 @@ pt-BR:
       current_password: Senha atual
       current_password_placeholder: Digite a senha atual
       password_hint: Deixe em branco para manter a senha atual.
+      set_password: Definir senha
+      set_password_hint: Esta conta ainda não tem senha. Pediremos que você confirme sua identidade antes de salvar.
       save: Salvar
       locale: Idioma
       locale_en: English
@@ -631,6 +634,20 @@ pt-BR:
       submit: Criar conta
       login_prompt: Já possui uma conta?
       login_action: Entrar
+  reauthentications:
+    new:
+      title: Confirme sua identidade
+      lede: Esta ação pede uma confirmação recente. Escolha como confirmar.
+      password: Senha
+      password_placeholder: Digite sua senha
+      code_hint: Enviaremos um código de 6 dígitos para o seu e-mail.
+      send_code: Enviar código
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      confirm: Confirmar
+      verify_code: Verificar
+      or: ou
+      unavailable: Nenhum método de confirmação está disponível agora. Tente de novo mais tarde.
   passwords:
     new:
       title: Redefina sua senha
@@ -642,6 +659,7 @@ pt-BR:
       login_action: Entrar
     edit:
       title: Escolha uma nova senha
+      title_set: Defina sua senha
       lede: O banco continua seu.
       password: Nova senha
       password_placeholder: Digite a nova senha
@@ -659,8 +677,11 @@ pt-BR:
   passwords_mailer:
     reset:
       subject: Redefinir sua senha
+      subject_set: Definir sua senha
       body: Você pode redefinir sua senha nos próximos 15 minutos em
+      body_set: Você pode definir uma senha para sua conta nos próximos 15 minutos em
       link: esta página de redefinição de senha
+      link_set: esta página
   activerecord:
     models:
       organizations/project: Projeto
@@ -739,7 +760,6 @@ pt-BR:
         taken: já está em uso
         content_type: não é um tipo de arquivo aceito
         file_too_large: ultrapassa 5 MB
-        first_password_unavailable: ainda não pode ser definida aqui, pois esta conta não tem senha
         immutable: não pode ser alterado
       models:
         platform/user:
