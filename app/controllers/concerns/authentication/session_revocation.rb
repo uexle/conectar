@@ -1,7 +1,7 @@
 # Ends HTML Sessions of the signed-in user (never anyone else's): the including controller defines
 # account_user, account_settings_path and sessions_to_revoke. Ending the current one is signing
 # out; any other one just stops honouring its cookie.
-module SessionRevocation
+module Authentication::SessionRevocation
   extend ActiveSupport::Concern
 
   def destroy

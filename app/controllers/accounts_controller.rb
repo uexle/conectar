@@ -1,5 +1,6 @@
 class AccountsController < PortalController
   include AccountSettings
+  helper_method :email_code_path
 
   private
   def account_settings_path = account_path

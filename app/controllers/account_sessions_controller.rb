@@ -1,5 +1,5 @@
 class AccountSessionsController < PortalController
-  include SessionRevocation
+  include Authentication::SessionRevocation
 
   private
   def account_user = current_platform_user

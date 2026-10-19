@@ -2,7 +2,7 @@
 # (OmniAuth) and ends in IdentitySessionsController. Both need a recent authentication and end
 # the other Sessions.
 class AccountIdentitiesController < PortalController
-  include RecentAuthentication
+  include Authentication::RecentAuthentication
 
   before_action :require_recent_authentication
 

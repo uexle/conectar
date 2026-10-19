@@ -3,7 +3,7 @@ class AuthMailer < ApplicationMailer
   # Takes the address, not a user: a sign_up code is sent before the account exists.
   def code(email, code)
     @code = code
-    @minutes = OneTimeCode::TTL.in_minutes.to_i
+    @minutes = Authentication::OneTimeCode::TTL.in_minutes.to_i
     mail subject: t(".subject"), to: email
   end
 end

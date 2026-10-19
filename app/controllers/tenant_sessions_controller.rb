@@ -1,5 +1,5 @@
 class TenantSessionsController < TenantController
-  include SignIn
+  include Authentication::SignIn
 
   private
   def user_class

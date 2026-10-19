@@ -1,5 +1,5 @@
 class TenantAccountSessionsController < TenantController
-  include SessionRevocation
+  include Authentication::SessionRevocation
 
   private
   def account_user = current_tenant_user

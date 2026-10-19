@@ -110,7 +110,7 @@ class RegistrationEmailCodesControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_up
 
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post registration_email_code_url }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post registration_email_code_url }
       assert_redirected_to registration_email_code_url
     end
   end
@@ -119,7 +119,7 @@ class RegistrationEmailCodesControllerTest < ActionDispatch::IntegrationTest
     sign_up
     Platform::EmailCode.delete_all
 
-    assert_no_enqueued_jobs(only: EmailCodeJob) { post registration_email_code_url }
+    assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post registration_email_code_url }
 
     assert_redirected_to signup_url
   end

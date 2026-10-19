@@ -8,12 +8,11 @@ module AccountHelper
     /Windows/ => "Windows", /Android/ => "Android", /iPhone|iPad|iPod/ => "iOS",
     /Mac OS X|Macintosh/ => "macOS", /CrOS/ => "ChromeOS", /Linux|X11/ => "Linux"
   }.freeze
-  USER_AGENT_LIMIT = 512
 
   # "Chrome on macOS" from the client-supplied User-Agent. Only names from the lists above are ever
   # shown, never the raw header.
   def session_device(session)
-    agent = session.user_agent.to_s.first(USER_AGENT_LIMIT)
+    agent = session.user_agent.to_s.first(Authentication::SessionLifecycle::USER_AGENT_LIMIT)
     browser = BROWSERS.find { |pattern, _| agent.match?(pattern) }&.last
     system = SYSTEMS.find { |pattern, _| agent.match?(pattern) }&.last
 

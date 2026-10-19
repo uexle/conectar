@@ -1,11 +1,11 @@
 # Proves ownership of the account email with a one-time code: `create` sends it, `update` checks it.
 # Included only by the portal and tenant email code controllers (staff keeps the read-only email);
 # each defines account_user, account_settings_path and email_code_path. Not MFA: see docs/architecture/decisions/0001.
-module EmailVerification
+module Authentication::EmailVerification
   extend ActiveSupport::Concern
 
   included do
-    include EmailCodeDelivery
+    include Authentication::EmailCodeDelivery
     helper_method :email_code_path
     before_action :require_mail_configured, only: %i[ create update ]
     before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :create
@@ -17,7 +17,7 @@ module EmailVerification
     return respond_email_code(:notice, :email_verified) if user.email_verified?
     return respond_rate_limited if email_code_throttled?(user.email, :verify_email)
 
-    EmailCodeJob.perform_later(user.class, user.email, :verify_email, request.remote_ip)
+    Authentication::EmailCodeJob.perform_later(user.class, user.email, :verify_email, request.remote_ip)
     respond_email_code(:notice, :email_code_sent)
   end
 

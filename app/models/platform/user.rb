@@ -1,6 +1,6 @@
 class Platform::User < ApplicationRecord
   include AccountProfile
-  include Authenticatable
+  include Authentication::Authenticatable
   include Authorization::Authorizable
   include Formable::Presentable
   include Formable::Queryable

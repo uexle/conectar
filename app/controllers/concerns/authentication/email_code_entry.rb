@@ -1,13 +1,13 @@
 # The code screen: `create` asks for a code (and resends it), `show` is the "type the code" page,
 # `update` checks it. Asking answers the same whether or not an account exists; the code is issued
-# and mailed by EmailCodeJob. Not MFA: see docs/architecture/decisions/0001.
+# and mailed by Authentication::EmailCodeJob. Not MFA: see docs/architecture/decisions/0001.
 # The including controller defines code_purpose, entry_path, restart_path,
 # deliver_code(email, nonce) and complete_code(code, request).
-module EmailCodeEntry
+module Authentication::EmailCodeEntry
   extend ActiveSupport::Concern
 
-  include BrowserBoundCode
-  include EmailCodeDelivery
+  include Authentication::BrowserBoundCode
+  include Authentication::EmailCodeDelivery
 
   included do
     layout "auth"
@@ -64,7 +64,7 @@ module EmailCodeEntry
   # account; the row's own attempts (atomic) are the real limit.
   def reject_code
     attempts = code_request["attempts"].to_i + 1
-    if attempts >= OneTimeCode::MAX_ATTEMPTS
+    if attempts >= Authentication::OneTimeCode::MAX_ATTEMPTS
       forget_code_request
       toast_alert!(:email_code_exhausted)
       redirect_to restart_path

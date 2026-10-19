@@ -1,9 +1,9 @@
 module AccountSettings
   extend ActiveSupport::Concern
-  include RecentAuthentication
+  include Authentication::RecentAuthentication
 
   included do
-    helper_method :account_settings_path, :email_code_path, :email_verification_available?,
+    helper_method :account_settings_path, :email_verification_available?,
       :password_definition_available?, :active_sessions_available?, :active_session_path,
       :other_sessions_path, :identities_available?
     before_action :require_recent_authentication, only: :update, if: :defining_password?

@@ -1,5 +1,6 @@
 class TenantAccountsController < TenantController
   include AccountSettings
+  helper_method :email_code_path
 
   private
   def account_user = current_tenant_user

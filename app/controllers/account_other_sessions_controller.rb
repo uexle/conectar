@@ -1,6 +1,6 @@
 class AccountOtherSessionsController < PortalController
-  include RecentAuthentication
-  include SessionRevocation
+  include Authentication::RecentAuthentication
+  include Authentication::SessionRevocation
 
   before_action :require_recent_authentication
 

@@ -1,4 +1,4 @@
-module Authenticatable
+module Authentication::Authenticatable
   extend ActiveSupport::Concern
 
   # One address only: no comma, semicolon, space or line break. The email is mailed as typed
@@ -29,7 +29,7 @@ module Authenticatable
       credentials = attributes.to_h.with_indifferent_access
       account = find_by(email: credentials[:email]) if credentials[:email].present?
       if account && !account.password_set? && credentials[:password].present?
-        Authenticatable.dummy_password_check(credentials[:password])
+        Authentication::Authenticatable.dummy_password_check(credentials[:password])
       end
       nil
     end

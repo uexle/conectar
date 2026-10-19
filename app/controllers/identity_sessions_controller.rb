@@ -2,7 +2,7 @@
 # signs in, signs up or links by the provider's `sub`; signed in, it connects the identity to the
 # current account. Every refusal says the same thing and never quotes the provider.
 class IdentitySessionsController < ApplicationController
-  include RecentAuthentication
+  include Authentication::RecentAuthentication
 
   allow_unauthenticated_access
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> {

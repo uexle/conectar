@@ -1,5 +1,5 @@
 class TenantAccountEmailCodesController < TenantController
-  include EmailVerification
+  include Authentication::EmailVerification
 
   private
   def account_user = current_tenant_user

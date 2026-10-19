@@ -1,7 +1,7 @@
 # Sensitive account actions without a current password to confirm go through a fresh proof of
-# identity (see Reauthentication): the including controller defines account_settings_path and
+# identity (see Authentication::Reauthentication): the including controller defines account_settings_path and
 # reauthentication_form_path.
-module RecentAuthentication
+module Authentication::RecentAuthentication
   private
   def require_recent_authentication
     return if Current.session.recently_authenticated?

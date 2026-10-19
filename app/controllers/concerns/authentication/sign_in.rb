@@ -1,4 +1,4 @@
-module SignIn
+module Authentication::SignIn
   extend ActiveSupport::Concern
 
   included do

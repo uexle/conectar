@@ -194,8 +194,8 @@ class TenantSessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
   test "the cooldown applies to resend" do
     with_rate_limit_cache do
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post tenant_session_email_code_path, params: { email: "one@example.com" } }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post tenant_session_email_code_path }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post tenant_session_email_code_path, params: { email: "one@example.com" } }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post tenant_session_email_code_path }
       assert_redirected_to tenant_session_email_code_path
     end
   end

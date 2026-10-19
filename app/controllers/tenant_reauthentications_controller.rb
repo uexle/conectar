@@ -1,5 +1,5 @@
 class TenantReauthenticationsController < TenantController
-  include Reauthentication
+  include Authentication::Reauthentication
 
   private
   def account_user = current_tenant_user

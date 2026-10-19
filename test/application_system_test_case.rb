@@ -38,7 +38,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   # Enters through the email code, reading it from the delivered mail. Needs the inline queue
-  # (EmailCodeJob runs in the server thread), as the callers set up.
+  # (Authentication::EmailCodeJob runs in the server thread), as the callers set up.
   def sign_in_with_email_code(email, link: "Sign in with a code")
     ActionMailer::Base.deliveries.clear
     press link

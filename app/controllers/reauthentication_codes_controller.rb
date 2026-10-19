@@ -1,5 +1,5 @@
 class ReauthenticationCodesController < PortalController
-  include ReauthenticationCodeRequest
+  include Authentication::ReauthenticationCodeRequest
 
   private
   def account_user = current_platform_user

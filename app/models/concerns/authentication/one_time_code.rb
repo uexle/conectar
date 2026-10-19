@@ -1,6 +1,6 @@
 # One-time code sent by email, stored only as an HMAC. Included by Platform::EmailCode and
 # Organizations::EmailCode: each persistence keeps its own table (no polymorphic table across databases).
-module OneTimeCode
+module Authentication::OneTimeCode
   extend ActiveSupport::Concern
 
   LENGTH = 6

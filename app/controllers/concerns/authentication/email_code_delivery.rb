@@ -1,6 +1,6 @@
 # Availability and abuse limits for endpoints that send or check a one-time code by email.
 # The includer defines respond_rate_limited (what to answer when a limit is hit).
-module EmailCodeDelivery
+module Authentication::EmailCodeDelivery
   extend ActiveSupport::Concern
 
   COOLDOWN = 60.seconds

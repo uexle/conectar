@@ -1,5 +1,5 @@
 class AccountEmailCodesController < PortalController
-  include EmailVerification
+  include Authentication::EmailVerification
 
   private
   def account_user = current_platform_user

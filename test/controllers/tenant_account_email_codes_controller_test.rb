@@ -78,8 +78,8 @@ class TenantAccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     with_rate_limit_cache do
       sign_in_tenant
 
-      assert_enqueued_jobs(1, only: EmailCodeJob) { post tenant_account_email_code_url(host: tenant_host) }
-      assert_no_enqueued_jobs(only: EmailCodeJob) { post tenant_account_email_code_url(host: tenant_host) }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post tenant_account_email_code_url(host: tenant_host) }
+      assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post tenant_account_email_code_url(host: tenant_host) }
       follow_redirect!
       assert_select ".toast [data-flash=alert]", /Try again later/
     end

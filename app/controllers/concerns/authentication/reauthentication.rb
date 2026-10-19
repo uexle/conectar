@@ -2,11 +2,11 @@
 # the first password): `new` shows the methods this user has, `create` checks one of them and
 # stamps the Session. Included by the portal and tenant reauthentication controllers; each defines
 # account_user, account_settings_path, and the paths below. Staff has no such page (password only).
-module Reauthentication
+module Authentication::Reauthentication
   extend ActiveSupport::Concern
 
   included do
-    include EmailCodeDelivery
+    include Authentication::EmailCodeDelivery
     helper_method :reauthentication_path, :reauthentication_form_path, :reauthentication_code_path,
       :reauthentication_methods, :reauthentication_return_to
     before_action :require_mail_configured, only: :create, if: -> { params.key?(:code) }
