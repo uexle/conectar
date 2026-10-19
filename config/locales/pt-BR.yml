@@ -20,6 +20,9 @@ pt-BR:
     email_code_exhausted: Muitos códigos errados. Peça um novo
     organization_password_required: Defina uma senha antes de criar um ambiente
     reauthentication_required: Confirme sua identidade para continuar
+    sessions_revoked:
+      one: Sessão encerrada
+      other: Sessões encerradas
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -465,6 +468,20 @@ pt-BR:
       appearance_dark: Escura
       groups: Grupos
       groups_empty: Você ainda não pertence a nenhum grupo.
+    sessions:
+      title: Sessões
+      hint: Dispositivos com acesso a esta conta. Encerre os que você não reconhece.
+      device: "%{browser} em %{system}"
+      unknown_device: Dispositivo desconhecido
+      current: Esta sessão
+      ip: Endereço IP
+      unknown: Desconhecido
+      created: Entrada
+      last_activity: Última atividade
+      sign_out: Sair
+      confirm_sign_out: Sair desta sessão?
+      revoke: Encerrar sessão
+      revoke_others: Sair de todas as outras sessões
   sessions:
     new:
       title: Entrar

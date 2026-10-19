@@ -21,6 +21,9 @@ en:
     email_code_exhausted: Too many wrong codes. Ask for a new one
     organization_password_required: Set a password before creating an environment
     reauthentication_required: Confirm your identity to continue
+    sessions_revoked:
+      one: Session ended
+      other: Sessions ended
   api:
     errors:
       unauthorized: Authentication failed.
@@ -466,6 +469,20 @@ en:
       appearance_dark: Dark
       groups: Groups
       groups_empty: You do not belong to any group yet.
+    sessions:
+      title: Sessions
+      hint: Devices signed in to this account. End the ones you do not recognize.
+      device: "%{browser} on %{system}"
+      unknown_device: Unknown device
+      current: This session
+      ip: IP address
+      unknown: Unknown
+      created: Signed in
+      last_activity: Last activity
+      sign_out: Sign out
+      confirm_sign_out: Sign out of this session?
+      revoke: End session
+      revoke_others: Sign out of all other sessions
   sessions:
     new:
       title: Log in

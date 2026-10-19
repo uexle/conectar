@@ -63,4 +63,21 @@ class Platform::SessionTest < ActiveSupport::TestCase
 
     assert session.reload.last_seen_at > before
   end
+
+  test "live excludes sessions past the absolute ttl or idle window and orders by activity" do
+    fresh = @user.sessions.create!(last_seen_at: 1.hour.ago)
+    recent = @user.sessions.create!(last_seen_at: 1.minute.ago)
+    @user.sessions.create!(created_at: 15.days.ago, last_seen_at: Time.current)
+    @user.sessions.create!(last_seen_at: 8.days.ago)
+
+    assert_equal [ recent, fresh ], @user.sessions.live.by_activity.to_a
+  end
+
+  test "revoking a session does not touch another user's" do
+    other = platform_users(:two).sessions.create!
+
+    @user.sessions.create!.destroy
+
+    assert Platform::Session.exists?(other.id)
+  end
 end

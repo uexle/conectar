@@ -1,9 +1,11 @@
 module AccountSettings
   extend ActiveSupport::Concern
+  include RecentAuthentication
 
   included do
     helper_method :account_settings_path, :email_code_path, :email_verification_available?,
-      :password_definition_available?
+      :password_definition_available?, :active_sessions_available?, :active_session_path,
+      :other_sessions_path
     before_action :require_recent_authentication, only: :update, if: :defining_password?
   end
 
@@ -47,8 +49,10 @@ module AccountSettings
   # portal and tenant turn the email card and the "define password" path on.
   def email_verification_available? = false
   def password_definition_available? = false
+  def active_sessions_available? = false
 
   def prepare_account_show
+    @account_sessions = account_user.sessions.live.by_activity.to_a if active_sessions_available?
   end
 
   # An account without a password has none to confirm, so setting the first one needs a recent
@@ -59,13 +63,6 @@ module AccountSettings
     # A malformed body (a string instead of the form hash) falls through to params.expect: 400.
     values = params[account_user.model_name.param_key]
     values.respond_to?(:key?) && values[:password].present?
-  end
-
-  def require_recent_authentication
-    return if Current.session.recently_authenticated?
-
-    toast_warning!(:reauthentication_required)
-    redirect_to reauthentication_form_path(return_to: account_settings_path), status: :see_other
   end
 
   def account_params

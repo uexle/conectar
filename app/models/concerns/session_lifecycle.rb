@@ -8,6 +8,9 @@ module SessionLifecycle
   included do
     before_create { self.last_seen_at ||= Time.current }
     before_create { self.authenticated_at ||= Time.current }
+
+    scope :live, -> { where("created_at > ? AND last_seen_at > ?", ABSOLUTE_TTL.ago, IDLE_TTL.ago) }
+    scope :by_activity, -> { order(last_seen_at: :desc, id: :desc) }
   end
 
   class_methods do

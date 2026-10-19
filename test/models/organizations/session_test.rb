@@ -46,4 +46,14 @@ class Organizations::SessionTest < ActiveSupport::TestCase
       assert_nil Organizations::Session.find_by(id: session.id)
     end
   end
+
+  test "live excludes sessions past the absolute ttl or idle window" do
+    Tenancy::Record.with_tenant(@slug) do
+      live = @user.sessions.create!(last_seen_at: 1.hour.ago)
+      @user.sessions.create!(created_at: 15.days.ago, last_seen_at: Time.current)
+      @user.sessions.create!(last_seen_at: 8.days.ago)
+
+      assert_equal [ live ], @user.sessions.live.to_a
+    end
+  end
 end

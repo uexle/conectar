@@ -66,6 +66,8 @@
 
   <%= render "accounts/email" if email_verification_available? %>
 
+  <%= render "accounts/sessions" if active_sessions_available? %>
+
   <% if @account_groups %>
     <%= render "formable/relation_list",
           relation_list: Formable::RelationList.new(
