@@ -19,6 +19,14 @@ class EmailCodeJobTest < ActiveJob::TestCase
     end
   end
 
+  test "a malformed address or a list of recipients is never mailed" do
+    [ "#{platform_users(:one).email}, other@example.com", "x@example.com;y@example.com", "bad" ].each do |email|
+      assert_no_difference [ -> { ActionMailer::Base.deliveries.size }, -> { Platform::EmailCode.count } ] do
+        EmailCodeJob.perform_now(Platform::User, email, :sign_up, "10.0.0.1", nonce: "n", payload: {})
+      end
+    end
+  end
+
   test "stages a sign up code with its payload for an email without account" do
     payload = { "first_name" => "Ada", "last_name" => "Lovelace", "password_digest" => "digest" }
 

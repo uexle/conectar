@@ -205,19 +205,4 @@ class Platform::EmailCodeTest < ActiveSupport::TestCase
     assert @user.verify_email_with_code("anything")
     assert_equal verified_at, @user.reload.email_verified_at
   end
-
-  private
-  # Transactional tests share one connection between threads: each statement is atomic and the
-  # threads interleave between them, which is what the single-use guards must survive.
-  def concurrently(count)
-    start = Queue.new
-    threads = Array.new(count) do
-      Thread.new do
-        start.pop
-        yield
-      end
-    end
-    count.times { start << true }
-    threads.map(&:value)
-  end
 end

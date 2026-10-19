@@ -214,6 +214,44 @@ class Platform::UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "accepts a single address only: no list of recipients" do
+    %w[ a@example.com first.last+tag@example.co ].each do |email|
+      assert Platform::User.new(first_name: "A", last_name: "B", email:).valid?, email
+    end
+
+    [ "a@example.com, b@example.com", "a@example.com;b@example.com", "a@example.com b@example.com",
+      "a@example.com\r\nBcc: b@example.com", "<a@example.com>", "a@example.com,b@example.com,c@example.com" ].each do |email|
+      user = Platform::User.new(first_name: "A", last_name: "B", email:)
+
+      assert_not user.valid?, email.inspect
+      assert user.errors.of_kind?(:email, :invalid)
+    end
+  end
+
+  test "two concurrent confirmations of the same sign up code create one account" do
+    code = Platform::EmailCode.issue(purpose: :sign_up, email: "ada@example.com", nonce: "n",
+      payload: { "first_name" => "Ada", "last_name" => "Lovelace" })
+
+    users = concurrently(2) { Platform::User.sign_up_with_email_code(email: "ada@example.com", code:, nonce: "n") }
+
+    assert_equal 1, users.compact.count(&:persisted?)
+    assert_equal 1, Platform::User.where(email: "ada@example.com").count
+  end
+
+  test "a unique index violation while signing up is an email already taken" do
+    code = Platform::EmailCode.issue(purpose: :sign_up, email: "ada@example.com", nonce: "n",
+      payload: { "first_name" => "Ada", "last_name" => "Lovelace" })
+    original = Platform::User.method(:create)
+    Platform::User.define_singleton_method(:create) { |*, **| raise ActiveRecord::RecordNotUnique }
+
+    user = Platform::User.sign_up_with_email_code(email: "ada@example.com", code:, nonce: "n")
+
+    assert_not user.persisted?
+    assert user.errors.of_kind?(:email, :taken)
+  ensure
+    Platform::User.define_singleton_method(:create, original)
+  end
+
   test "signing up with an email that now has an account does not persist" do
     code = Platform::EmailCode.issue(purpose: :sign_up, email: platform_users(:one).email, nonce: "n",
       payload: { "first_name" => "Ada", "last_name" => "Lovelace" })

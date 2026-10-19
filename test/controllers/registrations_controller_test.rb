@@ -66,6 +66,28 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "s3cret-pass", performed_jobs.map { |job| job[:args] }.inspect
   end
 
+  test "create refuses anything but a single address and sends nothing" do
+    [ "ada@example.com, bob@example.com", "ada@example.com;bob@example.com", "ada@example.com bob@example.com",
+      "ada@example.com\r\nBcc: bob@example.com" ].each do |email|
+      assert_no_enqueued_jobs do
+        post signup_url, params: { platform_user: signup_params(email:) }
+      end
+
+      assert_response :unprocessable_entity
+      assert_select ".toast [data-flash=alert]", /Email is invalid/
+      assert_nil cookies["sign_up_code"].presence
+    end
+    assert_equal 0, Platform::EmailCode.count
+  end
+
+  test "create refuses a list of addresses in pt-BR" do
+    post signup_url, headers: { "Accept-Language" => "pt-BR" },
+      params: { platform_user: signup_params(email: "ada@example.com, bob@example.com") }
+
+    assert_response :unprocessable_entity
+    assert_select "[data-flash=alert]", /E-mail não é válido/
+  end
+
   test "create without configured mail is not found" do
     with_mail_unconfigured do
       assert_no_enqueued_jobs { post signup_url, params: { platform_user: signup_params } }

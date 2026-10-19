@@ -38,6 +38,8 @@ class Platform::User < ApplicationRecord
 
     create(email:, email_verified_at: Time.current,
       **record.payload.symbolize_keys.slice(:first_name, :last_name, :password_digest))
+  rescue ActiveRecord::RecordNotUnique
+    new(email:).tap { |user| user.errors.add(:email, :taken) }
   end
 
   def admin?

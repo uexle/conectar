@@ -66,6 +66,20 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a malformed or multiple address answers like an unknown one and mails nothing" do
+    reference = answer_for("nobody@example.com")
+
+    [ "#{@user.email}, other@example.com", "#{@user.email};other@example.com", "#{@user.email} other@example.com",
+      "#{@user.email}\r\nBcc: other@example.com" ].each do |email|
+      reset!
+      host! "conectar.localhost"
+      assert_no_difference -> { ActionMailer::Base.deliveries.size } do
+        assert_equal reference, answer_for(email)
+      end
+    end
+    assert_equal 0, Platform::EmailCode.count
+  end
+
   test "mails the code only when the account exists and never queues it" do
     assert_difference -> { ActionMailer::Base.deliveries.size }, +1 do
       perform_enqueued_jobs { post session_email_code_url, params: { email: @user.email.upcase } }
@@ -293,6 +307,13 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   private
   def request_code(email)
     perform_enqueued_jobs { post session_email_code_url, params: { email: } }
+  end
+
+  def answer_for(email)
+    perform_enqueued_jobs { post session_email_code_url, params: { email: } }
+    status, location = response.status, response.location
+    follow_redirect!
+    [ status, location, response.status ]
   end
 
   def wrong_code

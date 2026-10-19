@@ -1,7 +1,7 @@
 # The code screen: `create` asks for a code (and resends it), `show` is the "type the code" page,
 # `update` checks it. Asking answers the same whether or not an account exists; the code is issued
 # and mailed by EmailCodeJob. Not MFA: see docs/architecture/decisions/0001.
-# The including controller defines code_purpose, code_user_class, entry_path, restart_path,
+# The including controller defines code_purpose, entry_path, restart_path,
 # deliver_code(email, nonce) and complete_code(code, request).
 module EmailCodeEntry
   extend ActiveSupport::Concern

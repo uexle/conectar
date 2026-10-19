@@ -10,6 +10,9 @@ class EmailCodeJob < ApplicationJob
   rescue_from StandardError, with: :log_failure
 
   def perform(user_class, email, purpose, ip_address, nonce: nil, payload: {})
+    # The request already answered; a malformed address (a list of recipients) is never mailed.
+    return unless email.to_s.match?(Authenticatable::EMAIL_FORMAT)
+
     user = user_class.find_by(email:)
     code =
       if purpose.to_s == "sign_up"

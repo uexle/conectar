@@ -19,6 +19,20 @@ module ActiveSupport
       end
     end
 
+    # Transactional tests share one connection between threads: each statement is atomic and the
+    # threads interleave between them, which is what the single-use guards must survive.
+    def concurrently(count)
+      start = Queue.new
+      threads = Array.new(count) do
+        Thread.new do
+          start.pop
+          yield
+        end
+      end
+      count.times { start << true }
+      threads.map(&:value)
+    end
+
     def provision_organization(platform_user, slug)
       organization = Platform::Organization.register(platform_user:, name: "Acme", slug:)
       Platform::ProvisionTenantJob.perform_now(organization)

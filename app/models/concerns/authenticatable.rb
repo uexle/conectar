@@ -1,12 +1,17 @@
 module Authenticatable
   extend ActiveSupport::Concern
 
+  # One address only: no comma, semicolon, space or line break. The email is mailed as typed
+  # (codes), so a list would relay the mail to every recipient.
+  EMAIL_FORMAT = URI::MailTo::EMAIL_REGEXP
+
   included do
     # A nil digest is a valid state (account without a password), so the "password required"
     # validation is dropped; the challenge, length and confirmation rules are kept.
     has_secure_password validations: false
     generates_token_for :password_reset, expires_in: 15.minutes
     normalizes :email, with: ->(e) { e.strip.downcase }
+    validates :email, format: { with: EMAIL_FORMAT }, allow_blank: true, if: :email_changed?
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
     validates_confirmation_of :password, allow_nil: true

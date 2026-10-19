@@ -46,6 +46,19 @@ class TenantSessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "http://acme.conectar.localhost/login/code", answers.first[1]
   end
 
+  test "a list of addresses is never mailed and answers like a stranger" do
+    post tenant_session_email_code_path, params: { email: "nobody@example.com" }
+    reference = [ response.status, response.location ]
+
+    reset!
+    host! "acme.conectar.localhost"
+    assert_no_difference -> { ActionMailer::Base.deliveries.size } do
+      perform_enqueued_jobs { post tenant_session_email_code_path, params: { email: "one@example.com, other@example.com" } }
+    end
+
+    assert_equal reference, [ response.status, response.location ]
+  end
+
   test "the code signs in to the tenant and verifies the cloned email" do
     request_code "one@example.com"
 
