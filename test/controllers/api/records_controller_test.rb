@@ -133,6 +133,34 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal member_id, json_data["owned_by_id"]
   end
 
+  test "a relaxed required field is still required in the API until the publication" do
+    project = seeded_project
+    ticket = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Ticket", identifier: "tickets")
+      model.model_attributes.create!(name: "Subject", identifier: "subject", kind: "text", required: true)
+      model.model_attributes.create!(name: "Body", identifier: "body", kind: "text")
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    Tenancy::Record.with_tenant("acme") { ticket.model_attributes.find_by!(identifier: "subject").update!(required: false) }
+
+    post records_path(project, "tickets"), params: { data: { body: "no subject" } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    subject = json_data["models"].find { |model| model["identifier"] == "tickets" }["attributes"].find { |attribute| attribute["identifier"] == "subject" }
+    assert_equal true, subject["required"]
+
+    Tenancy::Record.with_tenant("acme") { publish_model(ticket.reload) }
+
+    post records_path(project, "tickets"), params: { data: { body: "no subject" } }, headers: headers, as: :json
+    assert_response :created
+    assert_nil json_data["subject"]
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    subject = json_data["models"].find { |model| model["identifier"] == "tickets" }["attributes"].find { |attribute| attribute["identifier"] == "subject" }
+    assert_equal false, subject["required"]
+  end
+
   test "accepts a visible relation rejects an invisible one and conflicts on restrict" do
     project = seeded_project
     ids = Tenancy::Record.with_tenant("acme") do

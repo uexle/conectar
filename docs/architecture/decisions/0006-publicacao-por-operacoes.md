@@ -14,6 +14,8 @@ Publicar um modelo já publicado só sabia criar a tabela e acrescentar colunas 
 - **Uma transação.** Todas as operações de uma publicação e a gravação de `applied_shape`/`applied_at` ficam numa só transação (o DDL do SQLite é transacional): uma falha na 2.ª operação desfaz a 1.ª. O modelo segue no ar (`live?`, decisão da #169); só o estado do último erro muda.
 - **Nulidade: `ALTER COLUMN … SET/DROP NOT NULL` nativo (SQLite ≥ 3.53).** Medido no SQLite 3.54 do gem `sqlite3` 2.10: o comando muda a coluna no lugar, valida os dados (aborta com `constraint failed` se houver `NULL`, o que a pré-checagem deve contar antes) e **mantém** os índices únicos, a chave de `owned_by_id` e o `PRAGMA foreign_key_check` vazio. O `change_column_null` do Rails (reconstrói a tabela) obtém o mesmo resultado e fica como **fallback** para um SQLite mais antigo; ambos os caminhos têm teste. Um teste exige `SQLITE_VERSION >= 3.53`, para um downgrade do gem falhar alto. Esta decisão não expõe nenhuma operação de nulidade ainda: fica para as fatias que a usam (#161, #163).
 
+- **Afrouxar (#161).** `DropNotNull` usa o `ALTER COLUMN … DROP NOT NULL` nativo (fallback `change_column_null`) e `DropUniqueIndex` larga só o índice único de **uma** coluna (índices compostos e a FK ficam). `Publication` deriva as operações do instantâneo (`applied_shape`) contra o desejado; apertar é recusado na validação do atributo. O que a aplicação lê (`Entry`, API, descoberta) vem de `applied_required?`/`applied_unique?`/`applied_cardinality`, não do desejado: o contrato muda na publicação.
+
 ## Consequências
 
 - Uma operação nova nasce como classe em `publication/` e entra em `Publication#build_operations`; não se acrescenta lógica de tabela dentro de `Publication`.

@@ -479,11 +479,11 @@ class Organizations::Model::Entry < Tenancy::Record
       column: attribute.column_name,
       identifier: attribute.identifier,
       kind: attribute.kind,
-      required: attribute.required?,
-      unique: attribute.unique?,
+      required: attribute.applied_required?,
+      unique: attribute.applied_unique?,
       enum_values: attribute.enum_value_names,
       enum_colors: attribute.enum_color_map,
-      cardinality: attribute.cardinality,
+      cardinality: attribute.applied_cardinality,
       related_model_id: attribute.related_model_id,
       junction_model_id: attribute.junction_model_id
     }

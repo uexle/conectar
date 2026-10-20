@@ -5,6 +5,8 @@ class Organizations::ModelAttribute < Tenancy::Record
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
   APPLIED_SHAPE = %w[ identifier kind required unique related_model_id cardinality junction_model_id ].freeze
+  # Depois de aplicado só se afrouxa: obrigatório → opcional, único → não único, 1:1 → N:1.
+  RELAXABLE_SHAPE = %w[ required unique cardinality ].freeze
 
   attr_accessor :junction_name
 
@@ -33,7 +35,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   validate :optional_when_model_published
   validate :relation_configuration
   validate :enumeration_values
-  validate :applied_enum_values_stay
+  validate :applied_enum_values_only_grow
 
   def column_name
     kind == "relation" ? "#{identifier}_id" : identifier
@@ -56,6 +58,27 @@ class Organizations::ModelAttribute < Tenancy::Record
 
   def shape_pending?
     applied_shape.present? && applied_shape != desired_shape
+  end
+
+  # O que está na tabela, não o que o editor já pede: o contrato (Entry, API) só muda na publicação.
+  def applied_value(key)
+    applied_shape.present? ? applied_shape[key] : attribute_in_database(key)
+  end
+
+  def applied_required? = applied_value("required") ? true : false
+  def applied_unique? = applied_value("unique") ? true : false
+  def applied_cardinality = applied_value("cardinality")
+
+  def relaxable_required?
+    applied? && applied_required? && !junction_endpoint?
+  end
+
+  def relaxable_unique?
+    applied? && applied_unique? && !n_to_n? && applied_cardinality != "one_to_one"
+  end
+
+  def relaxable_cardinality?
+    applied? && kind == "relation" && applied_cardinality == "one_to_one"
   end
 
   def desired_shape
@@ -137,6 +160,11 @@ class Organizations::ModelAttribute < Tenancy::Record
 
   def apply_one_to_one_unique
     self.unique = true if kind == "relation" && cardinality == "one_to_one"
+    self.unique = false if relaxing_to_many?
+  end
+
+  def relaxing_to_many?
+    persisted? && applied? && kind == "relation" && applied_cardinality == "one_to_one" && cardinality == "n_to_one"
   end
 
   def identifier_not_reserved
@@ -149,11 +177,16 @@ class Organizations::ModelAttribute < Tenancy::Record
   def applied_shape_stays
     return if new_record? || applied_at.blank?
 
-    APPLIED_SHAPE.each do |attribute|
+    (APPLIED_SHAPE - RELAXABLE_SHAPE).each do |attribute|
       next unless will_save_change_to_attribute?(attribute)
 
       errors.add(attribute, :immutable)
     end
+    errors.add(:required, :immutable) if required? && !applied_required?
+    errors.add(:required, :immutable) if !required? && applied_required? && !relaxable_required?
+    errors.add(:unique, :immutable) if unique? && !applied_unique?
+    errors.add(:unique, :immutable) if !unique? && applied_unique? && !relaxable_unique? && !relaxing_to_many?
+    errors.add(:cardinality, :immutable) if cardinality != applied_cardinality && !relaxing_to_many?
   end
 
   def optional_when_model_published
@@ -190,15 +223,15 @@ class Organizations::ModelAttribute < Tenancy::Record
     end
   end
 
-  def applied_enum_values_stay
+  def applied_enum_values_only_grow
     return if new_record? || applied_at.blank? || kind != "enumeration"
     return unless will_save_change_to_enum_values?
 
     previous = Array(attribute_in_database("enum_values"))
     old_names = previous.filter_map { |item| parse_enum_entry(item)&.fetch("value") }
-    return if old_names == enum_value_names
+    return if enum_value_names.first(old_names.size) == old_names
 
-    errors.add(:enum_values, :immutable)
+    errors.add(:enum_values, :append_only)
   end
 
   def parse_enum_entry(item)

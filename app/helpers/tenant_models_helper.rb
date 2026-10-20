@@ -11,9 +11,10 @@ module TenantModelsHelper
     t("tenant_models.cardinalities.#{cardinality}")
   end
 
-  def schema_cardinality_options(model = @model)
+  def schema_cardinality_options(model = @model, only: nil)
     cardinalities = Organizations::ModelAttribute::CARDINALITIES
     cardinalities = cardinalities.excluding("n_to_n") if model&.junction?
+    cardinalities &= only if only
     cardinalities.map { |cardinality| [ schema_cardinality_label(cardinality), cardinality ] }
   end
 
