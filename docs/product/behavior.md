@@ -132,7 +132,7 @@ Registro de **quem fez o quê, quando e com que resultado**, uma tabela por pers
 - **Só acréscimo:** sem rota nem método de editar ou apagar; expira por idade (365 dias).
 - **Segredos:** `password_digest`, token, `authorization` e afins aparecem como `[FILTERED]`; o e-mail não (é a identidade auditada).
 - **Falha de gravação:** numa mudança de dado, a mudança **reverte** junto (mesma transação); um evento de autenticação, quando existir, é best-effort e nunca bloqueia o fluxo.
-- **Tela (admin):** `/audit`, permissão `audit` (só `read`; o grupo `admins` a recebe por migration), lista mais recente primeiro com filtro por categoria e busca em ação, ator, registro e resultado; a ficha mostra os campos e o diff legível. O admin **não** vê eventos de dentro de um tenant.
+- **Tela (admin):** `/audit`, permissão `audit` (só `read`; o grupo `admins` a recebe por migration), lista mais recente primeiro com filtro por categoria e busca em ação, ator, registro e resultado; a ficha mostra os campos e o diff legível. O admin **não** vê eventos de dentro de um tenant. A ficha de uma organização (`/organizations/{id}`) mostra um card **Audit** com os **20** últimos eventos daquela organização (data, ação, ator, resultado; cada um abre `/audit/{id}`), só para quem tem `audit:read` além de `organizations`; sem a permissão a ficha vem sem o card e sem a consulta.
 
 ### Credencial (senha e e-mail verificado)
 
