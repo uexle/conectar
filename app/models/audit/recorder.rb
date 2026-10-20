@@ -3,7 +3,7 @@
 # sempre explícito em `store:`. Não é log de aplicação (stdout) nem substitui o registro de e-mails.
 class Audit::Recorder
   STORES = {
-    platform: { event: "Platform::AuditEvent", actor: -> { Current.platform_user } }
+    platform: { event: -> { Platform::AuditEvent }, actor: -> { Current.platform_user } }
   }.freeze
 
   # Segredos que nunca chegam ao diff. O e-mail fica de fora de propósito: é a identidade que se
@@ -18,7 +18,7 @@ class Audit::Recorder
     actor = config[:actor].call if actor == :current
 
     begin
-      config[:event].constantize.create!(
+      config[:event].call.create!(
         action:, outcome:, organization_id:,
         source: Current.source || "system", request_id: Current.request_id, ip_address: Current.ip_address,
         actor_type: actor&.class&.name, actor_id: actor&.id, actor_label: actor ? actor.audit_label : "system",
