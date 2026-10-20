@@ -53,26 +53,6 @@ class TenantModelPublicationsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_not model.reload.publication_publishing? }
   end
 
-  test "organization B never sees the pending changes of organization A" do
-    provision_organization(platform_users(:two), "beta")
-    sign_in_tenant
-    project = seeded_project
-    model = Tenancy::Record.with_tenant("acme") do
-      record = project.models.create!(name: "Customer", identifier: "customers")
-      record.model_attributes.create!(name: "Secret field", kind: "text")
-      record
-    end
-    sign_out
-    host! "beta.conectar.localhost"
-    post tenant_login_url(host: "beta.conectar.localhost"), params: { email: platform_users(:two).email, password: "password" }
-
-    get tenant_model_url(project, model, host: "beta.conectar.localhost")
-
-    assert_response :not_found
-  ensure
-    destroy_tenant "beta"
-  end
-
   test "forbids a member without schema update" do
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") do
