@@ -217,6 +217,9 @@ Rails.application.routes.draw do
     get "emails" => "tenant_emails#index", as: :tenant_emails
     get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
+    get "audit" => "tenant_audit_events#index", as: :tenant_audit_events
+    get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
+
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
       resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
         resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]

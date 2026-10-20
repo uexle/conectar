@@ -10,12 +10,34 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_150050) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_20_120000) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "organizations_audit_events", force: :cascade do |t|
+    t.string "action", null: false
+    t.string "category", null: false
+    t.string "outcome", default: "success", null: false
+    t.string "source"
+    t.string "actor_type"
+    t.integer "actor_id"
+    t.string "actor_label"
+    t.string "auditable_type"
+    t.integer "auditable_id"
+    t.string "auditable_label"
+    t.json "diff"
+    t.json "metadata"
+    t.string "request_id"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["action", "created_at"], name: "index_organizations_audit_events_on_action_and_created_at"
+    t.index ["actor_type", "actor_id"], name: "index_organizations_audit_events_on_actor_type_and_actor_id"
+    t.index ["auditable_type", "auditable_id"], name: "index_organizations_audit_events_on_auditable"
+    t.index ["created_at"], name: "index_organizations_audit_events_on_created_at"
   end
 
   create_table "organizations_email_codes", force: :cascade do |t|

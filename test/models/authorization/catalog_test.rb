@@ -20,7 +20,7 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
       general = sections.first
       assert_equal "*", general.fetch(:id)
       assert_equal :tenant, general.fetch(:kind)
-      assert_equal %w[* users groups roles projects api emails], general.fetch(:resources)
+      assert_equal %w[* users groups roles projects api emails audit], general.fetch(:resources)
 
       project_section = sections.find { |section| section.fetch(:id) == project.identifier }
       assert_equal :project, project_section.fetch(:kind)

@@ -18,4 +18,16 @@ class Access::SettingTest < ActiveSupport::TestCase
       assert setting.errors.added?(:base, :all_disabled)
     end
   end
+
+  test "turning a scheme off is an audit event" do
+    Tenancy::Record.with_tenant("setorg") do
+      Organizations::AuditEvent.delete_all
+
+      Access::Setting.current.update!(jwt_enabled: false)
+
+      event = Organizations::AuditEvent.find_by!(action: "setting.updated")
+      assert_equal({ "jwt_enabled" => [ true, false ] }, event.diff)
+      assert_equal "Access::Setting", event.auditable_type
+    end
+  end
 end

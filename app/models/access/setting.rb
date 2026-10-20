@@ -1,4 +1,8 @@
 class Access::Setting < Tenancy::Record
+  include Audit::Auditable
+
+  audited trail: Organizations::AuditEvent
+
   validates :jwt_enabled, :basic_enabled, inclusion: { in: [ true, false ] }
   validate :at_least_one_scheme
   validate :single_row, on: :create
@@ -10,6 +14,8 @@ class Access::Setting < Tenancy::Record
   def self.ensure!
     create!(jwt_enabled: true, basic_enabled: true) unless exists?
   end
+
+  def audit_label = self.class.model_name.human
 
   private
   def at_least_one_scheme

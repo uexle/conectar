@@ -114,4 +114,19 @@ class Organizations::ProjectTest < ActiveSupport::TestCase
       )
     end
   end
+
+  test "create, update and destroy of a project become audit events" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("projorg") do
+      Organizations::AuditEvent.delete_all
+      project = Organizations::Project.create!(name: "Billing")
+      project.update!(name: "Invoices")
+      project.destroy!
+
+      assert_equal %w[ project.created project.destroyed project.updated ], Organizations::AuditEvent.order(:action).pluck(:action)
+      assert_equal({ "name" => [ "Billing", "Invoices" ] }, Organizations::AuditEvent.find_by!(action: "project.updated").diff)
+      assert_equal "Invoices", Organizations::AuditEvent.find_by!(action: "project.destroyed").auditable_label
+    end
+  end
 end

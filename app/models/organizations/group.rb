@@ -1,4 +1,5 @@
 class Organizations::Group < Tenancy::Record
+  include Audit::Auditable
   include Authorization::Graph
   include Formable::Presentable
   include Formable::Queryable
@@ -19,6 +20,8 @@ class Organizations::Group < Tenancy::Record
 
   has_many :organizations_users, through: :memberships, source: :organizations_user,
            class_name: "Organizations::User"
+
+  audited trail: Organizations::AuditEvent
 
   normalizes :name, with: ->(value) { value.to_s.strip }
   validates :name, presence: true
@@ -55,8 +58,10 @@ class Organizations::Group < Tenancy::Record
     end
 
     transaction do
+      before = memberships.pluck(:organizations_user_id)
       memberships.where.not(organizations_user_id: ids).find_each(&:destroy!)
       ids.each { |id| memberships.find_or_create_by!(organizations_user_id: id) }
+      audit_replacement("group.members_changed", before, ids, actor:, labels: Organizations::User.where(id: before | ids).index_by(&:id).transform_values(&:audit_label))
     end
     true
   end
@@ -80,8 +85,10 @@ class Organizations::Group < Tenancy::Record
     end
 
     transaction do
+      before = group_roles.pluck(:role_id)
       group_roles.where.not(role_id: ids).find_each(&:destroy!)
       ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
+      audit_replacement("group.roles_changed", before, ids, actor:, labels: Organizations::Role.where(id: before | ids).index_by(&:id).transform_values(&:name))
     end
     true
   end

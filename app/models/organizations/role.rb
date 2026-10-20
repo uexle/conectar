@@ -1,4 +1,5 @@
 class Organizations::Role < Tenancy::Record
+  include Audit::Auditable
   include Formable::Presentable
   include Formable::Queryable
 
@@ -18,6 +19,8 @@ class Organizations::Role < Tenancy::Record
   has_many :group_roles, dependent: :destroy, inverse_of: :role
   has_many :groups, through: :group_roles
   has_many :permissions, dependent: :destroy, inverse_of: :role
+
+  audited trail: Organizations::AuditEvent
 
   normalizes :name, with: ->(value) { value.to_s.strip }
   validates :name, presence: true
@@ -55,8 +58,10 @@ class Organizations::Role < Tenancy::Record
     return false unless permissions_grantable?(normalized, actor)
 
     transaction do
+      before = permissions.map { |permission| audit_permission(permission.attributes.symbolize_keys) }
       permissions.destroy_all
       normalized.each { |tuple| permissions.create!(tuple) }
+      audit_replacement("role.permissions_replaced", before, normalized.map { |tuple| audit_permission(tuple) }, actor:)
     end
     true
   rescue ActiveRecord::RecordInvalid => error
@@ -90,6 +95,14 @@ class Organizations::Role < Tenancy::Record
   end
 
   private
+  # `recurso:ação`, com o projeto e o escopo só quando fogem do padrão (`*` e `all`).
+  def audit_permission(attributes)
+    label = "#{attributes[:resource]}:#{attributes[:action]}"
+    label += " [#{attributes[:project]}]" unless attributes[:project] == "*"
+    label += " (#{attributes[:scope]})" unless attributes[:scope] == "all"
+    label
+  end
+
   def normalize_permission_tuples(tuples)
     Array(tuples).filter_map do |tuple|
       attrs = tuple.to_h.symbolize_keys.slice(:project, :resource, :action, :scope)
