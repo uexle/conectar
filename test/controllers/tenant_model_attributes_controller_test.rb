@@ -124,6 +124,36 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "saves a default value, clears it when the type has none and reopens the dialog on a bad one" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Points", kind: "integer", default_value: "5" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    attribute = Tenancy::Record.with_tenant("acme") { model.model_attributes.sole }
+    assert_equal "5", attribute.default_value
+
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, attribute)}'] input[name='organizations_model_attribute[default_value]'][value='5']"
+    assert_select "#add-schema-attribute"
+
+    patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Points", kind: "integer", default_value: "abc" } }
+    assert_response :unprocessable_entity
+    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "li", text: /Default value does not fit the type/
+
+    patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Points", kind: "datetime", default_value: "5" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal "datetime", attribute.reload.kind
+      assert_nil attribute.default_value
+    end
+  end
+
   test "forbids a member without schema permission" do
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") do

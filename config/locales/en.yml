@@ -745,6 +745,7 @@ en:
       add_attribute: Add attribute
       edit_attribute: Edit attribute
       enum_hint: Pick a status color for each value. Neutral is the default.
+      default_value_hint: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
       enum_value_placeholder: Value
       enum_color: Color
       add_enum_value: Add value
@@ -966,6 +967,7 @@ en:
         cardinality: Relation
         enum_values: Values
         junction_name: Auxiliary model name
+        default_value: Default value
       organizations/group:
         identifier: Identifier
         name: Name
@@ -1070,6 +1072,10 @@ en:
               immutable: cannot change after publish
             enum_values:
               immutable: cannot change after publish
+            default_value:
+              not_allowed: is not available for this type
+              unique_conflict: cannot be set on a unique attribute
+              invalid_for_kind: does not fit the type or is not one of the values
             base:
               applied: A published attribute stays.
               junction_endpoint: An auxiliary relation stays.

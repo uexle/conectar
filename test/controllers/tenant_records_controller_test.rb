@@ -549,7 +549,55 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", tenant_records_path(project, "notes")
   end
 
+  test "the new form is pre-filled with the defaults, create fills omitted fields, edit and update never reapply them" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_backlog(project) }
+
+    get new_tenant_record_url(project, "backlog", host: tenant_host)
+    assert_response :success
+    assert_select "input[name='record[priority]'][value='3']"
+    assert_select "select[name='record[status]'] option[selected][value=open]"
+    assert_select "input[type=checkbox][name='record[urgent]'][checked]"
+    assert_select "input[name='record[title]']:not([value])"
+
+    post tenant_records_url(project, "backlog", host: tenant_host), params: { record: { title: "Only title" } }
+    assert_response :redirect
+    row = Tenancy::Record.with_tenant("acme") { backlog_class(project).sole }
+    assert_equal [ 3, "open", true ], [ row.priority, row.status, row.urgent ]
+
+    post tenant_records_url(project, "backlog", host: tenant_host), params: { record: { title: "Explicit", priority: "9", status: "closed", urgent: "0" } }
+    explicit = Tenancy::Record.with_tenant("acme") { backlog_class(project).find_by!(title: "Explicit") }
+    assert_equal [ 9, "closed", false ], [ explicit.priority, explicit.status, explicit.urgent ]
+
+    Tenancy::Record.with_tenant("acme") { row.update_columns(priority: nil, status: nil) }
+    get edit_tenant_record_url(project, "backlog", row.id, host: tenant_host)
+    assert_select "input[name='record[priority]']:not([value])"
+    assert_select "select[name='record[status]'] option[selected]", count: 0
+    patch tenant_record_url(project, "backlog", row.id, host: tenant_host), params: { record: { title: "Renamed" } }
+    Tenancy::Record.with_tenant("acme") do
+      row.reload
+      assert_equal "Renamed", row.title
+      assert_nil row.priority
+      assert_nil row.status
+    end
+  end
+
   private
+  def publish_backlog(project)
+    model = project.models.create!(name: "Backlog", identifier: "backlog")
+    model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+    model.model_attributes.create!(name: "Priority", identifier: "priority", kind: "integer", default_value: "3")
+    model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ], default_value: "open")
+    model.model_attributes.create!(name: "Urgent", identifier: "urgent", kind: "boolean", default_value: "true")
+    assert model.publish_later
+    model.apply_publication!
+  end
+
+  def backlog_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "backlog"))
+  end
+
   def assert_listing_toolbar_on_collection(collection, member:)
     assert_response :success
     assert_includes response.body, "#{collection}?dir=desc"
