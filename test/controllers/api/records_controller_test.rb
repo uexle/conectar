@@ -337,6 +337,21 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
+  test "the records of a published model leave no audit event" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    baseline = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.count }
+    headers = owner_headers
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open", amount: 2 } }, headers: headers, as: :json
+    id = json_data["id"]
+    patch records_path(project, "notes", id), params: { data: { title: "Later" } }, headers: headers, as: :json
+    delete records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :no_content
+
+    assert_equal baseline, Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.count }
+  end
+
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))

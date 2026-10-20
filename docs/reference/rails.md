@@ -692,6 +692,7 @@ Decisão e contrato: [ADR 0005](../architecture/decisions/0005-trilha-de-auditor
 3. Rótulos: `audit_label` no model se `name` não bastar; `audit_extra` para colunas que só aquela trilha tem; `audit_update_action(diff)` para nomear a transição (`status_changed`).
 4. I18n da categoria e das ações em `activerecord.attributes.<trilha>.category` / `.action`, `en` e `pt-BR`.
 5. Operação que apaga e recria linhas (`replace_*`): `audit_replacement`, um evento com `{added, removed}`.
+6. Só alguns momentos (o ciclo de publicação de `Organizations::Model`): sem `audited`; o model implementa `audit_label` e chama `Audit::Recorder.record(trail:, action:, auditable: self)` onde o fato acontece, dentro da transação.
 
 Uma trilha nova (outra persistência) é uma classe com `include Audit::Trail`, `audit_catalog` e `def self.current_actor`, mais a tabela com as colunas de `platform_audit_events`.
 

@@ -4,7 +4,7 @@
 # a project id (or "*" for all projects). Published model identifiers are appended
 # in +project_resources+ — the role editor already iterates +sections+.
 class Authorization::Catalog
-  TENANT_RESOURCES = %w[ * users groups roles projects api emails ].freeze
+  TENANT_RESOURCES = %w[ * users groups roles projects api emails audit ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
   # Resources the app only reads (the email log, the audit trail): the role editors offer no other action.
