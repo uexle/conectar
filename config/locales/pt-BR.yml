@@ -506,6 +506,9 @@ pt-BR:
     index:
       title: Organizações
       empty: As organizações vão aparecer aqui.
+    audit_timeline:
+      title: Auditoria
+      empty: Nenhum evento de auditoria para esta organização ainda.
   staff_emails:
     index:
       title: E-mails
