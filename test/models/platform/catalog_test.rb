@@ -12,6 +12,12 @@ class Platform::CatalogTest < ActiveSupport::TestCase
 
   test "valid_tuple? accepts known resource and action pairs" do
     assert Platform::Catalog.valid_tuple?(resource: "groups", action: "manage")
+    assert Platform::Catalog.valid_tuple?(resource: "emails", action: "read")
     assert_not Platform::Catalog.valid_tuple?(resource: "projects", action: "read")
+  end
+
+  test "the email log only offers read in the editors" do
+    assert_equal %w[ read ], Platform::Catalog.ui_actions_for("emails")
+    assert_equal Platform::Catalog.ui_actions, Platform::Catalog.ui_actions_for("groups")
   end
 end

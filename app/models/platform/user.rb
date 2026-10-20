@@ -1,6 +1,7 @@
 class Platform::User < ApplicationRecord
   include AccountProfile
-  include Authenticatable
+  include Authentication::Authenticatable
+  include Authentication::EmailVerifiable
   include Authorization::Authorizable
   include Formable::Presentable
   include Formable::Queryable
@@ -17,6 +18,9 @@ class Platform::User < ApplicationRecord
 
   has_many :sessions, class_name: "Platform::Session", foreign_key: :platform_user_id,
            dependent: :destroy, inverse_of: :platform_user
+  has_many :identities, class_name: "Platform::Identity", foreign_key: :platform_user_id,
+           dependent: :destroy, inverse_of: :user
+  has_many :email_codes, class_name: "Platform::EmailCode", dependent: :delete_all, inverse_of: :user
   has_many :memberships, foreign_key: :platform_user_id, dependent: :destroy, inverse_of: :platform_user
   has_many :groups, through: :memberships
   has_one :organization, class_name: "Platform::Organization",
@@ -28,6 +32,18 @@ class Platform::User < ApplicationRecord
 
   validates :first_name, :last_name, :email, presence: true
   validates :email, uniqueness: true, if: :new_record?
+
+  # Creates the staged account once the sign_up code is right: verified, default group, with or
+  # without a password (the payload holds only the bcrypt digest). Returns nil for a wrong code.
+  def self.sign_up_with_email_code(email:, code:, nonce:)
+    record = Platform::EmailCode.verify(purpose: :sign_up, email:, code:, nonce:)
+    return unless record
+
+    create(email:, email_verified_at: Time.current,
+      **record.payload.symbolize_keys.slice(:first_name, :last_name, :password_digest))
+  rescue ActiveRecord::RecordNotUnique
+    new(email:).tap { |user| user.errors.add(:email, :taken) }
+  end
 
   def admin?
     groups.merge(Platform::Group.restricted).exists?

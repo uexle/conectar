@@ -116,7 +116,7 @@ class StaffRolesController < StaffController
     tuples = []
     raw.each do |_section, resources|
       resources.each do |resource, attrs|
-        actions = Array(attrs[:actions]).map(&:to_s) & Platform::Catalog.ui_actions
+        actions = Array(attrs[:actions]).map(&:to_s) & Platform::Catalog.ui_actions_for(resource)
         next if actions.empty?
 
         action = actions.sort == Platform::Catalog.ui_actions.sort ? "manage" : nil

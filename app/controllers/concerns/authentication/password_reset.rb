@@ -1,4 +1,4 @@
-module PasswordReset
+module Authentication::PasswordReset
   extend ActiveSupport::Concern
 
   included do
@@ -31,6 +31,7 @@ module PasswordReset
 
   def update
     if @reset_user.update(password_params)
+      @reset_user.verify_email!
       @reset_user.sessions.destroy_all
       toast_password_reset!
       redirect_to password_login_path

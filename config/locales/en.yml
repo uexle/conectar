@@ -15,6 +15,21 @@ en:
     password_reset_invalid: Password reset link is invalid or has expired
     rate_limited: Try again later
     invalid_credentials: Try another email address or password
+    email_code_sent: Verification code sent
+    email_code_invalid: The code is invalid or has expired
+    email_verified: Email verified
+    email_code_exhausted: Too many wrong codes. Ask for a new one
+    organization_password_required: Set a password before creating an environment
+    reauthentication_required: Confirm your identity to continue
+    identity_failed: We could not sign you in with Google. Try again or use another method
+    identity_refused: We could not sign you in with Google. Sign in another way and connect Google in Account
+    identity_unavailable: This Google account cannot be connected
+    identity_connected: Google connected
+    identity_disconnected: Google disconnected
+    identity_last_method: Set a password or verify your email before disconnecting Google
+    sessions_revoked:
+      one: Session ended
+      other: Sessions ended
   api:
     errors:
       unauthorized: Authentication failed.
@@ -65,6 +80,7 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
       account: Account
     tenant_sidebar:
       home: Home
@@ -73,6 +89,7 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
       settings: Settings
       account: Account
   listings:
@@ -126,6 +143,34 @@ en:
         plan:
           test: Test
           standard: Standard
+      platform/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
+      organizations/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
       organizations/project:
         columns:
           id: ID
@@ -325,6 +370,7 @@ en:
       step_outcome: Ready
       step_error: Error
       step_canceled: Canceled
+      password_required: Set a password to create an environment. Without email delivery, a password is the only way to log in.
       hint_unrequested: Request an environment. You can cancel until creation starts.
       hint_requested: Your request is queued. You can still cancel.
       hint_canceling: Canceling this request. Creation will not start.
@@ -342,6 +388,12 @@ en:
     index:
       title: Organizations
       empty: Organizations will appear here.
+  staff_emails:
+    index:
+      title: Emails
+  tenant_emails:
+    index:
+      title: Emails
   staff_users:
     index:
       title: Users
@@ -361,7 +413,7 @@ en:
       title: Roles
       empty: Roles will appear here.
     general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
+    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, and sent emails. Host access is membership in a restricted group.
   plans:
     show:
       title: Plans
@@ -396,6 +448,13 @@ en:
       last_name_placeholder: Enter your last name
       email: Email
       email_hint: Your email cannot be changed.
+      email_verified: Verified
+      email_unverified: Not verified
+      email_verification_hint: We will send a 6-digit code to this address.
+      send_code: Send code
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      verify_code: Verify
       password: Password
       new_password: New password
       password_placeholder: Enter a new password
@@ -404,6 +463,8 @@ en:
       current_password: Current password
       current_password_placeholder: Enter your current password
       password_hint: Leave blank to keep your current password.
+      set_password: Set a password
+      set_password_hint: This account has no password yet. We will ask you to confirm your identity before saving.
       save: Save
       locale: Language
       locale_en: English
@@ -414,6 +475,30 @@ en:
       appearance_dark: Dark
       groups: Groups
       groups_empty: You do not belong to any group yet.
+    sessions:
+      title: Sessions
+      hint: Devices signed in to this account. End the ones you do not recognize.
+      device: "%{browser} on %{system}"
+      unknown_device: Unknown device
+      current: This session
+      ip: IP address
+      unknown: Unknown
+      created: Signed in
+      last_activity: Last activity
+      sign_out: Sign out
+      confirm_sign_out: Sign out of this session?
+      revoke: End session
+      revoke_others: Sign out of all other sessions
+    identities:
+      title: Connected accounts
+      hint: Sign in with accounts from other providers. Connecting or disconnecting ends your other sessions.
+      google: Google
+      connected: Connected
+      not_connected: Not connected
+      connect: Connect Google
+      confirm_to_connect: Confirm your identity to connect
+      disconnect: Disconnect
+      last_method_hint: To disconnect Google, set a password or verify your email first.
   sessions:
     new:
       title: Log in
@@ -424,6 +509,8 @@ en:
       password_placeholder: Enter your password
       submit: Log in
       or: or
+      code: Sign in with a code
+      identity: Continue with Google
       signup: Create account
       forgot_prompt: Forgot your password?
       forgot_action: Reset
@@ -445,8 +532,29 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+      or: or
+      code: Sign in with a code
       forgot_prompt: Forgot your password?
       forgot_action: Reset
+  session_email_codes:
+    new:
+      title: Sign in with a code
+      lede: We will email you a 6-digit code.
+      email: Email
+      email_placeholder: Enter your email address
+      submit: Send code
+      password_prompt: Prefer your password?
+      password_action: Log in
+  email_code_entries:
+    show:
+      title: Enter your code
+      lede: "Enter the 6-digit code sent to %{email}."
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      submit: Continue
+      or: or
+      resend: Send a new code
+      restart: Use another email
   tenant_homes:
     show:
       title: Home
@@ -541,7 +649,7 @@ en:
     permissions: Permissions
     permissions_empty: This role has no permissions yet.
     general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, and API gate. Use * for everything in the environment.
     project_hint: Product access for this project — schema and published models. Use * for every resource here.
     project: Project
     resource: Resource
@@ -580,12 +688,29 @@ en:
       email: Email
       email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Choose a password
+      password_placeholder: Optional, to log in without a code
       password_confirmation: Confirm password
       password_confirmation_placeholder: Repeat your password
       submit: Create account
+      or: or
+      identity: Continue with Google
       login_prompt: Already have an account?
       login_action: Log in
+      unavailable: Sign up is unavailable right now because email delivery is not set up. Log in if you already have an account.
+  reauthentications:
+    new:
+      title: Confirm your identity
+      lede: This action needs a recent confirmation. Choose how to confirm.
+      password: Password
+      password_placeholder: Enter your password
+      code_hint: We will send a 6-digit code to your email address.
+      send_code: Send code
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      confirm: Confirm
+      verify_code: Verify
+      or: or
+      unavailable: No confirmation method is available right now. Try again later.
   passwords:
     new:
       title: Reset your password
@@ -597,17 +722,34 @@ en:
       login_action: Log in
     edit:
       title: Choose a new password
+      title_set: Set your password
       lede: The database stays yours.
       password: New password
       password_placeholder: Enter a new password
       password_confirmation: Repeat new password
       password_confirmation_placeholder: Repeat the new password
       submit: Save
+  auth_mailer:
+    code:
+      subject: Your verification code
+      intro: "Use this code to continue:"
+      validity:
+        one: It is valid for %{count} minute and can be used once.
+        other: It is valid for %{count} minutes and can be used once.
+      ignore: If you did not request it, ignore this message.
+  identity_mailer:
+    connected:
+      subject: Google was connected to your account
+      body: Google was connected to your conectar account. You can now sign in with it.
+      warning: If this was not you, set a new password and sign out of your other sessions in Account.
   passwords_mailer:
     reset:
       subject: Reset your password
+      subject_set: Set your password
       body: You can reset your password within the next 15 minutes on
+      body_set: You can set a password for your account within the next 15 minutes on
       link: this password reset page
+      link_set: this page
   activerecord:
     models:
       organizations/project: Project
@@ -617,7 +759,10 @@ en:
       organizations/role: Role
       organizations/user: User
       platform/organization: Organization
+      platform/mail_delivery: Email
+      organizations/mail_delivery: Email
       platform/user: User
+      platform/identity: Connected account
       platform/group: Group
       platform/role: Role
     attributes:
@@ -678,9 +823,12 @@ en:
       messages:
         content_type: is not an accepted file type
         file_too_large: is larger than 5 MB
-        first_password_unavailable: cannot be set here yet because this account has no password
         immutable: cannot be changed
       models:
+        platform/identity:
+          attributes:
+            base:
+              last_method: Set a password or verify your email before disconnecting.
         platform/user:
           attributes:
             base:

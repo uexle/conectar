@@ -1,4 +1,4 @@
-module Authenticatable
+module Authentication::Authenticatable
   extend ActiveSupport::Concern
 
   included do
@@ -10,9 +10,8 @@ module Authenticatable
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
     validates_confirmation_of :password, allow_nil: true
-    validates :password, presence: true, on: :signup
     validate :password_not_removed
-    after_update :revoke_html_sessions_after_password_change, if: :saved_change_to_password_digest?
+    after_update :revoke_html_sessions, if: :saved_change_to_password_digest?
   end
 
   class_methods do
@@ -25,7 +24,7 @@ module Authenticatable
       credentials = attributes.to_h.with_indifferent_access
       account = find_by(email: credentials[:email]) if credentials[:email].present?
       if account && !account.password_set? && credentials[:password].present?
-        Authenticatable.dummy_password_check(credentials[:password])
+        Authentication::Authenticatable.dummy_password_check(credentials[:password])
       end
       nil
     end
@@ -42,22 +41,18 @@ module Authenticatable
     password_digest.present?
   end
 
-  def email_verified?
-    email_verified_at.present?
-  end
-
-  # Read-only values for the Formable record view (translated in listings.catalogs).
+  # Read-only value for the Formable record view (translated in listings.catalogs).
   def password_status
     password_set? ? "set" : "unset"
   end
 
-  def email_status
-    email_verified? ? "verified" : "unverified"
-  end
-
-  def verify_email!(at: Time.current)
-    update!(email_verified_at: at) unless email_verified?
-    self
+  # Ends every HTML Session but the one in use (all of them if that one is not this user's).
+  def revoke_html_sessions(keep: Current.session)
+    if keep && sessions.exists?(id: keep.id)
+      sessions.where.not(id: keep.id).destroy_all
+    else
+      sessions.destroy_all
+    end
   end
 
   private
@@ -79,14 +74,5 @@ module Authenticatable
     return unless password.present? && password.bytesize > ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
 
     errors.add(:password, :password_too_long)
-  end
-
-  def revoke_html_sessions_after_password_change
-    keep = Current.session
-    if keep && sessions.exists?(id: keep.id)
-      sessions.where.not(id: keep.id).destroy_all
-    else
-      sessions.destroy_all
-    end
   end
 end

@@ -1,6 +1,7 @@
 require "test_helper"
 
 class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
+  include GoogleTestHelper
   self.use_transactional_tests = false
 
   setup do
@@ -92,5 +93,21 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     get tenant_login_url
 
     assert_response :not_found
+  end
+
+  test "the tenant does not offer or run Google sign-in" do
+    configure_google
+    mock_google(sub: "sub-1", email: platform_users(:one).email)
+
+    get tenant_login_url
+    assert_select "form[action='/auth/google_oauth2']", false
+    post "/auth/google_oauth2"
+    assert_response :not_found
+    get "/auth/google_oauth2/callback"
+    assert_response :not_found
+    get "/auth/failure"
+    assert_response :not_found
+    get "/api/account"
+    assert_response :unauthorized
   end
 end

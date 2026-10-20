@@ -14,6 +14,21 @@ pt-BR:
     password_reset_invalid: O link de redefinição é inválido ou expirou
     rate_limited: Tente de novo mais tarde
     invalid_credentials: Tente outro e-mail ou senha
+    email_code_sent: Código de verificação enviado
+    email_code_invalid: O código é inválido ou expirou
+    email_verified: E-mail verificado
+    email_code_exhausted: Muitos códigos errados. Peça um novo
+    organization_password_required: Defina uma senha antes de criar um ambiente
+    reauthentication_required: Confirme sua identidade para continuar
+    identity_failed: Não foi possível entrar com o Google. Tente de novo ou use outro método
+    identity_refused: Não foi possível entrar com o Google. Entre de outra forma e conecte o Google em Conta
+    identity_unavailable: Não é possível conectar esta conta Google
+    identity_connected: Google conectado
+    identity_disconnected: Google desconectado
+    identity_last_method: Defina uma senha ou verifique seu e-mail antes de desconectar o Google
+    sessions_revoked:
+      one: Sessão encerrada
+      other: Sessões encerradas
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -64,6 +79,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
       account: Conta
     tenant_sidebar:
       home: Início
@@ -72,6 +88,7 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
       settings: Configurações
       account: Conta
   listings:
@@ -125,6 +142,34 @@ pt-BR:
         plan:
           test: Teste
           standard: Padrão
+      platform/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
+      organizations/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
       organizations/project:
         columns:
           id: ID
@@ -324,6 +369,7 @@ pt-BR:
       step_outcome: Pronto
       step_error: Erro
       step_canceled: Cancelado
+      password_required: Defina uma senha para criar um ambiente. Sem envio de e-mail, a senha é a única forma de entrar.
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
       hint_requested: Sua solicitação está na fila. Ainda é possível cancelar.
       hint_canceling: Cancelando a solicitação. A criação não vai começar.
@@ -341,6 +387,12 @@ pt-BR:
     index:
       title: Organizações
       empty: As organizações vão aparecer aqui.
+  staff_emails:
+    index:
+      title: E-mails
+  tenant_emails:
+    index:
+      title: E-mails
   staff_users:
     index:
       title: Usuários
@@ -360,7 +412,7 @@ pt-BR:
       title: Papéis
       empty: Os papéis vão aparecer aqui.
     general: Geral
-    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing. Acesso ao host é membership em grupo restrito.
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing e e-mails enviados. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       title: Planos
@@ -395,6 +447,13 @@ pt-BR:
       last_name_placeholder: Digite seu sobrenome
       email: E-mail
       email_hint: Seu e-mail não pode ser alterado.
+      email_verified: Verificado
+      email_unverified: Não verificado
+      email_verification_hint: Enviaremos um código de 6 dígitos para este endereço.
+      send_code: Enviar código
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      verify_code: Verificar
       password: Senha
       new_password: Nova senha
       password_placeholder: Digite a nova senha
@@ -403,6 +462,8 @@ pt-BR:
       current_password: Senha atual
       current_password_placeholder: Digite a senha atual
       password_hint: Deixe em branco para manter a senha atual.
+      set_password: Definir senha
+      set_password_hint: Esta conta ainda não tem senha. Pediremos que você confirme sua identidade antes de salvar.
       save: Salvar
       locale: Idioma
       locale_en: English
@@ -413,6 +474,30 @@ pt-BR:
       appearance_dark: Escura
       groups: Grupos
       groups_empty: Você ainda não pertence a nenhum grupo.
+    sessions:
+      title: Sessões
+      hint: Dispositivos com acesso a esta conta. Encerre os que você não reconhece.
+      device: "%{browser} em %{system}"
+      unknown_device: Dispositivo desconhecido
+      current: Esta sessão
+      ip: Endereço IP
+      unknown: Desconhecido
+      created: Entrada
+      last_activity: Última atividade
+      sign_out: Sair
+      confirm_sign_out: Sair desta sessão?
+      revoke: Encerrar sessão
+      revoke_others: Sair de todas as outras sessões
+    identities:
+      title: Contas conectadas
+      hint: Entre com contas de outros provedores. Conectar ou desconectar encerra suas outras sessões.
+      google: Google
+      connected: Conectado
+      not_connected: Não conectado
+      connect: Conectar Google
+      confirm_to_connect: Confirme sua identidade para conectar
+      disconnect: Desconectar
+      last_method_hint: Para desconectar o Google, defina uma senha ou verifique seu e-mail antes.
   sessions:
     new:
       title: Entrar
@@ -423,6 +508,8 @@ pt-BR:
       password_placeholder: Digite sua senha
       submit: Entrar
       or: ou
+      code: Entrar com um código
+      identity: Continuar com o Google
       signup: Criar conta
       forgot_prompt: Esqueceu a senha?
       forgot_action: Redefinir
@@ -444,8 +531,29 @@ pt-BR:
       password: Senha
       password_placeholder: Digite sua senha
       submit: Entrar
+      or: ou
+      code: Entrar com um código
       forgot_prompt: Esqueceu sua senha?
       forgot_action: Redefinir
+  session_email_codes:
+    new:
+      title: Entrar com um código
+      lede: Vamos enviar um código de 6 dígitos para o seu e-mail.
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      submit: Enviar código
+      password_prompt: Prefere usar a senha?
+      password_action: Entrar
+  email_code_entries:
+    show:
+      title: Digite o código
+      lede: "Digite o código de 6 dígitos enviado para %{email}."
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      submit: Continuar
+      or: ou
+      resend: Enviar um novo código
+      restart: Usar outro e-mail
   tenant_homes:
     show:
       title: Início
@@ -540,7 +648,7 @@ pt-BR:
     permissions: Permissões
     permissions_empty: Este papel ainda não tem permissões.
     general: Geral
-    general_hint: Acesso do tenant — grupos, papéis, lista de projetos e gate da API. Use * para tudo no ambiente.
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados e gate da API. Use * para tudo no ambiente.
     project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
     project: Projeto
     resource: Recurso
@@ -579,12 +687,29 @@ pt-BR:
       email: E-mail
       email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Escolha uma senha
+      password_placeholder: Opcional, para entrar sem código
       password_confirmation: Confirmar senha
       password_confirmation_placeholder: Repita a senha
       submit: Criar conta
+      or: ou
+      identity: Continuar com o Google
       login_prompt: Já possui uma conta?
       login_action: Entrar
+      unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
+  reauthentications:
+    new:
+      title: Confirme sua identidade
+      lede: Esta ação pede uma confirmação recente. Escolha como confirmar.
+      password: Senha
+      password_placeholder: Digite sua senha
+      code_hint: Enviaremos um código de 6 dígitos para o seu e-mail.
+      send_code: Enviar código
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      confirm: Confirmar
+      verify_code: Verificar
+      or: ou
+      unavailable: Nenhum método de confirmação está disponível agora. Tente de novo mais tarde.
   passwords:
     new:
       title: Redefina sua senha
@@ -596,17 +721,34 @@ pt-BR:
       login_action: Entrar
     edit:
       title: Escolha uma nova senha
+      title_set: Defina sua senha
       lede: O banco continua seu.
       password: Nova senha
       password_placeholder: Digite a nova senha
       password_confirmation: Repetir nova senha
       password_confirmation_placeholder: Repita a nova senha
       submit: Salvar
+  auth_mailer:
+    code:
+      subject: Seu código de verificação
+      intro: "Use este código para continuar:"
+      validity:
+        one: Ele vale por %{count} minuto e só pode ser usado uma vez.
+        other: Ele vale por %{count} minutos e só pode ser usado uma vez.
+      ignore: Se você não pediu, ignore esta mensagem.
+  identity_mailer:
+    connected:
+      subject: O Google foi conectado à sua conta
+      body: O Google foi conectado à sua conta conectar. Agora você pode entrar com ele.
+      warning: Se não foi você, defina uma nova senha e encerre suas outras sessões em Conta.
   passwords_mailer:
     reset:
       subject: Redefinir sua senha
+      subject_set: Definir sua senha
       body: Você pode redefinir sua senha nos próximos 15 minutos em
+      body_set: Você pode definir uma senha para sua conta nos próximos 15 minutos em
       link: esta página de redefinição de senha
+      link_set: esta página
   activerecord:
     models:
       organizations/project: Projeto
@@ -616,7 +758,10 @@ pt-BR:
       organizations/role: Papel
       organizations/user: Usuário
       platform/organization: Organização
+      platform/mail_delivery: E-mail
+      organizations/mail_delivery: E-mail
       platform/user: Usuário
+      platform/identity: Conta conectada
       platform/group: Grupo
       platform/role: Papel
     attributes:
@@ -683,9 +828,12 @@ pt-BR:
         taken: já está em uso
         content_type: não é um tipo de arquivo aceito
         file_too_large: ultrapassa 5 MB
-        first_password_unavailable: ainda não pode ser definida aqui, pois esta conta não tem senha
         immutable: não pode ser alterado
       models:
+        platform/identity:
+          attributes:
+            base:
+              last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
         platform/user:
           attributes:
             email:

@@ -32,6 +32,24 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=dashboard]", false
   end
 
+  test "staff keeps the read-only email without the verification card" do
+    sign_in_as platform_users(:staff)
+    get staff_account_url
+
+    assert_select "#account-email", false
+    assert_select "input[name=code]", false
+    assert_select "#account-settings .input", text: "staff@example.com"
+  end
+
+  test "staff has no email code endpoints" do
+    sign_in_as platform_users(:staff)
+
+    post "http://admin.conectar.localhost/account/email_code"
+    assert_response :not_found
+    patch "http://admin.conectar.localhost/account/email_code", params: { code: "123456" }
+    assert_response :not_found
+  end
+
   test "updates the name in place over turbo stream" do
     sign_in_as platform_users(:staff)
 
@@ -86,5 +104,28 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     get "http://conectar.localhost/account"
 
     assert_response :not_found
+  end
+
+  test "staff keeps the password change form with the current password and has no reauthentication page" do
+    sign_in_as platform_users(:staff)
+    get staff_account_url
+
+    assert_select "#account-password input[name=?]", "platform_user[password_challenge]"
+
+    get "http://admin.conectar.localhost/account/reauthentication/new"
+    assert_response :not_found
+  end
+
+  test "a staff account without a password cannot define one from Account" do
+    staff = platform_users(:staff)
+    staff.update_column(:password_digest, nil)
+    sign_in_as staff
+    get staff_account_url
+
+    assert_select "#account-password", false
+
+    patch staff_account_url, params: { platform_user: { password: "new-password", password_confirmation: "new-password" } }
+
+    assert_nil staff.reload.password_digest
   end
 end

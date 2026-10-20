@@ -10,12 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_18_150050) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "organizations_email_codes", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "purpose", null: false
+    t.string "email", null: false
+    t.string "code_digest", null: false
+    t.json "payload", default: {}, null: false
+    t.datetime "expires_at", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "consumed_at"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["user_id", "purpose"], name: "index_organizations_email_codes_on_user_id_and_purpose"
   end
 
   create_table "organizations_group_roles", force: :cascade do |t|
@@ -34,6 +48,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
     t.datetime "updated_at", null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_organizations_groups_on_identifier", unique: true
+  end
+
+  create_table "organizations_mail_deliveries", force: :cascade do |t|
+    t.string "mailer", null: false
+    t.string "subject"
+    t.string "to_address", null: false
+    t.string "status", null: false
+    t.string "error_class"
+    t.text "error_message"
+    t.string "message_id"
+    t.string "request_id"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_organizations_mail_deliveries_on_created_at"
+    t.index ["status"], name: "index_organizations_mail_deliveries_on_status"
   end
 
   create_table "organizations_memberships", force: :cascade do |t|
@@ -120,6 +148,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
     t.datetime "updated_at", null: false
     t.string "user_agent"
     t.datetime "last_seen_at", null: false
+    t.datetime "authenticated_at", null: false
     t.index ["organizations_user_id"], name: "index_organizations_sessions_on_organizations_user_id"
   end
 
@@ -187,6 +216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_120000) do
     t.index ["owned_by_id"], name: "index_p48_teste_rccpw2_on_owned_by_id"
   end
 
+  add_foreign_key "organizations_email_codes", "organizations_users", column: "user_id"
   add_foreign_key "organizations_group_roles", "organizations_groups", column: "group_id"
   add_foreign_key "organizations_group_roles", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_memberships", "organizations_groups", column: "group_id"
