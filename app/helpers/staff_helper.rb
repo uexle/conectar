@@ -18,7 +18,7 @@ module StaffHelper
   # Mesmo vocabulário do tenant (style.md § Sidebar); `platform` é só do admin.
   def staff_nav_sections
     {
-      platform: { collapsible: true, default_open: true, icon: "buildings" },
+      platform: { collapsible: true, default_open: true, icon: "squares-four" },
       access: { collapsible: true, default_open: true, icon: "shield-check" },
       activity: { collapsible: true, default_open: true, icon: "pulse" },
       settings: { collapsible: true, default_open: true, icon: "sliders-horizontal" }
