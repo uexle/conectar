@@ -81,6 +81,11 @@ pt-BR:
       roles: Papéis
       emails: E-mails
       account: Conta
+      sections:
+        platform: Plataforma
+        access: Acesso
+        activity: Atividade
+        settings: Configuração
     tenant_sidebar:
       home: Início
       projects: Projetos
@@ -91,6 +96,11 @@ pt-BR:
       emails: E-mails
       settings: Configurações
       account: Conta
+      sections:
+        models: Modelos
+        access: Acesso
+        activity: Atividade
+        settings: Configuração
   listings:
     search: Buscar
     filters: Filtros

@@ -60,7 +60,7 @@ inbox ──► specifying ──► ready ──► developing ──► review
 
 Uma fatia que precisa de outra nasce `blocked` com `blocked_by` (números) e `resume_status` (`inbox` por omissão): `belt.rb create --blocked-by 12,13` ou `set N --blocked-by 12,13`. O `next` devolve a issue a `resume_status` (comentário no log) quando **todas** as dependências fecharam como *concluídas* (merge com `Closes #n` ou `done`). Fechada como *not planned*, inexistente ou ilegível **não** desbloqueia. `blocked` sem `blocked_by` é decisão humana e nunca é tocado. A ordem entre fatias vem das dependências, não da prioridade nem da data.
 
-**Programa** (âncora): issue que só descreve o conjunto e aponta as filhas. Fica `blocked` (sem `blocked_by`) para o `next` não a especificar de novo; fecha-se à mão quando as filhas fecharem. Cada filha traz `Programa: #n` no corpo.
+**Programa** (âncora): issue que só descreve o conjunto e aponta as filhas. Fica `blocked` (sem `blocked_by`) para o `next` não a especificar de novo. Cada filha traz `Programa: #n` no corpo. **Quem fecha a última filha fecha a âncora** (passo do `finalize` em [belt-human](./playbooks/belt-human.md)); sem esse gatilho a âncora fica aberta para sempre.
 
 ## 5. Prioridade
 

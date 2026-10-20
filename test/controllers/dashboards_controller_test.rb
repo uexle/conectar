@@ -47,6 +47,8 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "kbd", text: "K"
     assert_select "kbd", text: "Ctrl", count: 0
     assert_select "[role=separator]", count: 3
+    assert_select "aside [data-section-part], aside [data-section-rail], aside [data-section], #chrome-flyout-models", false
+    assert_select "aside li[data-key=organization] a[data-rail-label][aria-label]"
     assert_select ".divider", false
     assert_select "aside a[href=?][aria-current=page]", dashboard_path, text: /Home/
     assert_select "aside a[href=?]", organization_path, text: /Organization/

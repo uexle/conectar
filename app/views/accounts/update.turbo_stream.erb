@@ -11,6 +11,9 @@
   <%= turbo_stream.update "chrome-nav-items" do %>
     <%= render "layouts/chrome_nav_items", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
   <% end %>
+  <%= turbo_stream.update "chrome-nav-flyouts" do %>
+    <%= render "layouts/chrome_nav_flyouts", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
+  <% end %>
   <%= turbo_stream.replace "chrome-breadcrumbs" do %>
     <%= render "layouts/chrome_breadcrumbs", items: chrome_nav_items, i18n_scope: chrome_i18n_scope, trail: chrome_trail(chrome_nav_items) %>
   <% end %>

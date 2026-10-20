@@ -177,7 +177,7 @@ module TenantRecordsHelper
     return if id.blank?
 
     target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return unless target&.publication_published?
+    return unless target&.live?
 
     Organizations::Model::Entry.for(target).find_by(id:)
   end
@@ -189,7 +189,7 @@ module TenantRecordsHelper
   def record_n_to_n_picker(formable, rule)
     record = formable.record
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return unless junction&.publication_published?
+    return unless junction&.live?
 
     extras = record.class.junction_has_extras?(rule)
     return if extras && record.new_record?
@@ -215,10 +215,10 @@ module TenantRecordsHelper
 
     record.class.link_rules.filter_map do |rule|
       junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-      next unless junction&.publication_published?
+      next unless junction&.live?
 
       target = record.class.link_target_model(rule)
-      next unless target&.publication_published?
+      next unless target&.live?
 
       {
         title: record.class.human_attribute_name(rule[:identifier]),
@@ -255,7 +255,7 @@ module TenantRecordsHelper
 
     attributes.filter_map do |attribute|
       source = attribute.model
-      next unless source&.publication_published? && source.project_id == @schema_model.project_id
+      next unless source&.live? && source.project_id == @schema_model.project_id
       next if source.junction?
       next unless current_tenant_user.allow?(source.identifier, :read, project: @project.identifier, scope: :own)
 
