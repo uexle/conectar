@@ -635,6 +635,19 @@ en:
     index:
       title: Projects
       empty: Projects will appear here.
+  publication:
+    operations:
+      create_table:
+        one: Create the table with %{count} field
+        other: Create the table with %{count} fields
+      add_column: Add column %{name}
+      add_owner_column: Add the owner column
+      publish_junction: Create the table of the relation %{name}
+    blocks:
+      plan_limit: The plan limit of published models was reached.
+      required_after_publish:
+        one: "%{sample} must be optional: a field added after publishing cannot be required."
+        other: "%{count} fields must be optional (%{sample}): a field added after publishing cannot be required."
   tenant_models:
     index:
       title: Models
@@ -642,6 +655,8 @@ en:
       publishing: Publishing this model. This page refreshes when it is ready.
       publish_failed: Publishing failed.
       publish: Publish
+      pending: Pending changes
+      pending_blocked: Publishing is blocked until this is fixed.
       plan_usage: "%{count} of %{limit} published models"
       identifier_readonly: Assigned from the name. Used in URLs and the API.
       owner_hint: New records store the user who created them.

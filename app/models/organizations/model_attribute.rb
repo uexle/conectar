@@ -13,6 +13,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   belongs_to :junction_model, class_name: "Organizations::Model", optional: true, inverse_of: :junction_links
 
   before_validation :assign_position, on: :create
+  before_create :snapshot_applied_shape, if: -> { applied_at.present? && applied_shape.blank? }
   before_validation :assign_identifier
   before_validation :normalize_type_extras
   before_validation :apply_one_to_one_unique
@@ -42,8 +43,27 @@ class Organizations::ModelAttribute < Tenancy::Record
     kind != "file" && !n_to_n?
   end
 
+  # O que está na tabela: `applied_at` marca quando e `applied_shape` o que ficou aplicado. Sem
+  # instantâneo (linha anterior à coluna, `applied_at` posto à mão) vale o estado actual.
+  def applied?
+    applied_at.present?
+  end
+
+  # Falta aplicar: nunca aplicado, ou o estado desejado já não é o que está na tabela.
   def unpublished?
-    applied_at.blank?
+    !applied? || shape_pending?
+  end
+
+  def shape_pending?
+    applied_shape.present? && applied_shape != desired_shape
+  end
+
+  def desired_shape
+    { "required" => required?, "unique" => unique?, "cardinality" => cardinality }
+  end
+
+  def mark_applied!(time = Time.current)
+    update_columns(applied_at: time, applied_shape: desired_shape)
   end
 
   def n_to_n?
@@ -69,6 +89,10 @@ class Organizations::ModelAttribute < Tenancy::Record
   end
 
   private
+  def snapshot_applied_shape
+    self.applied_shape = desired_shape
+  end
+
   def assign_position
     return if model.blank?
     return if position.present? && position.positive?

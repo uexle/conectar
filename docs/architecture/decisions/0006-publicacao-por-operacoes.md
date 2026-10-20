@@ -1,0 +1,27 @@
+# 0006 — Publicação por operações e nulidade nativa no SQLite
+
+Programa #158; fatia #159. Contrato observável: [behavior.md § Modelagem](../../product/behavior.md).
+
+## Contexto
+
+Publicar um modelo já publicado só sabia criar a tabela e acrescentar colunas opcionais. As capacidades seguintes (obrigatório depois de publicar, valor padrão, chaves compostas, enumeração) precisam de um mesmo esqueleto: comparar o que está **desejado** com o que está **aplicado**, listar o que falta como passos legíveis e aplicá-los sem deixar o modelo no ar pela metade. O SQLite (um arquivo por tenant) limita o `ALTER TABLE`: sem `ALTER COLUMN` até a 3.53, `ADD COLUMN` com `NOT NULL` exige default, `ADD COLUMN` não aceita `UNIQUE`.
+
+## Decisão
+
+- **Estado aplicado por atributo.** `organizations_model_attributes.applied_shape` (json) guarda o que ficou na tabela (`required`, `unique`, `cardinality`), gravado junto com `applied_at` (`ModelAttribute#mark_applied!`). Um atributo está pendente (`unpublished?`) se nunca foi aplicado **ou** o estado desejado difere do instantâneo. Uma linha com `applied_at` e sem instantâneo vale como em dia; a migration de `db/tenants_migrate` preenche as já aplicadas em todos os tenants.
+- **Operações tipadas.** `Organizations::Model::Publication` compõe uma lista de operações (`CreateTable`, `AddColumn`, `AddOwnerColumn`, `PublishJunction`, uma classe por arquivo em `publication/`). Cada uma tem `preflight` (bloqueios `{ code:, count:, sample: }`), `description` (a linha da lista de pendências) e `apply!`. A publicação é válida se nenhuma operação bloqueia.
+- **Pré-checagem dupla.** Corre no clique em Publish (a mensagem sai na tela e nada é enfileirado) e de novo dentro da transação do job (`apply!` levanta se houver bloqueio). O resultado do pedido é só UX: o job não confia nele.
+- **Uma transação.** Todas as operações de uma publicação e a gravação de `applied_shape`/`applied_at` ficam numa só transação (o DDL do SQLite é transacional): uma falha na 2.ª operação desfaz a 1.ª. O modelo segue no ar (`live?`, decisão da #169); só o estado do último erro muda.
+- **Nulidade: `ALTER COLUMN … SET/DROP NOT NULL` nativo (SQLite ≥ 3.53).** Medido no SQLite 3.54 do gem `sqlite3` 2.10: o comando muda a coluna no lugar, valida os dados (aborta com `constraint failed` se houver `NULL`, o que a pré-checagem deve contar antes) e **mantém** os índices únicos, a chave de `owned_by_id` e o `PRAGMA foreign_key_check` vazio. O `change_column_null` do Rails (reconstrói a tabela) obtém o mesmo resultado e fica como **fallback** para um SQLite mais antigo; ambos os caminhos têm teste. Um teste exige `SQLITE_VERSION >= 3.53`, para um downgrade do gem falhar alto. Esta decisão não expõe nenhuma operação de nulidade ainda: fica para as fatias que a usam (#161, #163).
+
+## Consequências
+
+- Uma operação nova nasce como classe em `publication/` e entra em `Publication#build_operations`; não se acrescenta lógica de tabela dentro de `Publication`.
+- Uma operação que reescreve a tabela corre na transação, com o `preflight` **dentro** dela. Não se desliga `foreign_keys` nem se recria a tabela à mão enquanto o caminho nativo existir.
+- O instantâneo é a fonte do que está na tabela: quem muda o estado desejado de um atributo aplicado (fatias seguintes) também decide o que entra em `applied_shape`; nunca se grava `applied_at` sem ele, a não ser por `update_columns` de teste.
+- `Entry.for` guarda uma classe por tabela: depois de mudar o esquema o catálogo precisa recarregar (já vale para o `AddColumn`).
+
+## Alternativas rejeitadas
+
+- Derivar o estado aplicado do próprio esquema do SQLite (`PRAGMA table_info`) em vez de um instantâneo: não distingue `unique` por índice de `unique` por restrição da relação 1:1, e custa uma leitura de esquema por atributo a cada render do editor.
+- Reconstruir sempre a tabela (`change_column_null` do Rails): funciona, mas copia a tabela inteira e exige cuidar das chaves; o nativo faz a mesma coisa sem isso.
