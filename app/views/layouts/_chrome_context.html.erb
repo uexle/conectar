@@ -17,13 +17,13 @@
     <%= icon "folder-open", variant: :duotone, class: "chrome-folder-open size-5 shrink-0" %>
     <span class="min-w-0 flex-1 truncate"><%= context[:current].name %></span>
   </button>
-  <ul class="dropdown menu menu-sm max-h-60 overflow-y-auto overscroll-contain rounded-box border-0! bg-neutral! p-1 text-neutral-content ring-1 ring-base-content/15"
+  <ul class="dropdown menu menu-md max-h-60 overflow-y-auto overscroll-contain rounded-box border-0! bg-neutral! p-1 text-neutral-content ring-1 ring-base-content/15"
       popover="auto"
       id="chrome-project-menu"
       data-sidebar-target="project">
     <% context[:items].each do |project| %>
       <li>
-        <%= link_to project.name, tenant_project_path(project), class: ("bg-neutral-content/10" if project.id == context[:current].id) %>
+        <%= link_to project.name, tenant_project_path(project), class: [ "min-h-10 items-center", ("bg-neutral-content/10" if project.id == context[:current].id) ] %>
       </li>
     <% end %>
   </ul>

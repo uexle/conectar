@@ -276,6 +276,12 @@ button[aria-expanded="false"] > .chrome-caret {
   position-anchor: --chrome-project-menu;
 }
 
+/* Sem fade de saída: ao minimizar, o gatilho vira display:none a meio do fade e o menu, preso à âncora
+   (largura e posição), perderia a âncora e encolheria à vista. Fecha de uma vez. */
+#chrome-project-menu:not(:popover-open) {
+  transition: none;
+}
+
 #chrome-project-menu:popover-open {
   position-area: unset;
   inset: unset;

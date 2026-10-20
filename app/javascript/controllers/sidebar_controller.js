@@ -85,6 +85,7 @@ export default class extends Controller {
   collapsedValueChanged() {
     if (this.#ready) this.#rememberNavScroll()
     this.#railHide()
+    this.#closeProjectMenu()
     this.#syncDom()
     if (this.#ready) this.#alignNav()
   }
@@ -92,6 +93,7 @@ export default class extends Controller {
   modeValueChanged() {
     if (this.#ready) this.#rememberNavScroll()
     this.#railHide()
+    this.#closeProjectMenu()
     this.#syncDom()
     if (this.#ready) this.#alignNav()
   }
@@ -144,6 +146,11 @@ export default class extends Controller {
     this.collapsedValue = false
     this.#persist()
     this.#revealProjectMenu()
+  }
+
+  // O menu vive preso ao gatilho, que some ao minimizar: fecha antes de o layout mudar.
+  #closeProjectMenu() {
+    if (this.hasProjectTarget && this.projectTarget.matches(":popover-open")) this.projectTarget.hidePopover()
   }
 
   #revealProjectMenu(tries = 0) {
