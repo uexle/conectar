@@ -1,6 +1,8 @@
 <% add_attribute = schema_new_attribute %>
 <% editor_status = schema_editor_status(@model) %>
 <% nested_draft = @model.junction? && @model.published_at.blank? %>
+<% can_update = current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
+<% publication = Organizations::Model::Publication.new(@model) if can_update && !nested_draft && !@model.publication_publishing? && @model.unpublished_changes? %>
 <% breadcrumb @model.name %>
 <% content_for :title, "#{@model.name} · conectar" %>
 <main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
@@ -49,7 +51,7 @@
           <% end %>
           <% if current_tenant_user.allow?(:schema, :update, project: @project.identifier) && !@model.publication_publishing? && !nested_draft %>
             <%= tag.div hidden: !@model.unpublished_changes?, data: { schema_commit_target: "publish" } do %>
-              <%= button_to t(".publish"), tenant_model_publication_path(@project, @model), method: :post, class: formable_action_class_primary %>
+              <%= button_to t(".publish"), tenant_model_publication_path(@project, @model), method: :post, class: formable_action_class_primary, disabled: publication&.blocks&.any? %>
             <% end %>
           <% end %>
           <% if @model.published_at.blank? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) %>
@@ -118,6 +120,31 @@
       <% end %>
     </div>
   </section>
+
+  <% if publication&.operations&.any? %>
+    <section class="card card-border bg-base-200 border-base-content/20" id="pending-changes">
+      <div class="card-body gap-4">
+        <h2 class="text-xl font-normal"><%= t(".pending") %></h2>
+        <% if publication.blocks.any? %>
+          <div role="alert" class="alert alert-soft alert-warning">
+            <div class="flex flex-col gap-1">
+              <span><%= t(".pending_blocked") %></span>
+              <ul class="flex flex-col gap-1">
+                <% publication.blocks.each do |block| %>
+                  <li><%= Organizations::Model::Publication.message_for(block) %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+        <ul class="flex flex-col gap-2" role="list">
+          <% publication.operations.each do |operation| %>
+            <li class="input h-10 w-full cursor-default items-center border-base-content/10 bg-base-300 text-base-content/70 pointer-events-none"><%= operation.description %></li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  <% end %>
 
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body gap-4">
@@ -196,7 +223,7 @@
                         </dialog>
                       </div>
                     <% end %>
-                    <% if attribute.unpublished? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) && !@model.publication_publishing? %>
+                    <% if !attribute.applied? && current_tenant_user.allow?(:schema, :delete, project: @project.identifier) && !@model.publication_publishing? %>
                       <div data-controller="dialog">
                         <button type="button" class="<%= listings_row_action_class %>" data-action="dialog#open" aria-label="<%= t("listings.destroy") %>">
                           <%= icon "trash", class: "size-4" %>

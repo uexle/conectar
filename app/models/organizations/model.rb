@@ -165,7 +165,7 @@ class Organizations::Model < Tenancy::Record
       transaction do
         publication.apply!
         now = Time.current
-        model_attributes.where(applied_at: nil).update_all(applied_at: now)
+        model_attributes.each { |attribute| attribute.mark_applied!(now) if attribute.unpublished? }
         update!(
           publication_status: "published",
           published_at: published_at || now,

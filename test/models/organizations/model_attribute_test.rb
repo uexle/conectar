@@ -278,6 +278,70 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
     end
   end
 
+  test "publishing stores what was applied and an attribute is unpublished until it matches" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", unique: true)
+      assert code.unpublished?
+      assert_nil code.applied_shape
+
+      assert model.publish_later
+      model.apply_publication!
+      code.reload
+
+      assert_equal({ "required" => false, "unique" => true, "cardinality" => nil }, code.applied_shape)
+      assert_not code.unpublished?
+
+      code.update_columns(required: true)
+      assert code.shape_pending?
+      assert code.unpublished?
+      assert code.applied?, "a pending change is not a never applied attribute"
+      assert model.reload.unpublished_changes?
+    end
+  end
+
+  test "a row applied without a snapshot counts as up to date" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      legacy = model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      legacy.update_columns(applied_at: Time.current, applied_shape: nil)
+
+      assert_not legacy.unpublished?
+
+      born_applied = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text", applied_at: Time.current)
+      assert_equal({ "required" => false, "unique" => false, "cardinality" => nil }, born_applied.applied_shape)
+    end
+  end
+
+  test "the migration fills the snapshot of what is already applied" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      other = project.models.create!(name: "Company", identifier: "companies")
+      model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", unique: true)
+      model.model_attributes.create!(name: "Company", identifier: "company", kind: "relation", cardinality: "n_to_one", related_model: other)
+      assert model.publish_later
+      model.apply_publication!
+      pending = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
+
+      connection = Organizations::ModelAttribute.connection
+      connection.remove_column(:organizations_model_attributes, :applied_shape)
+      load Rails.root.join("db/tenants_migrate/20261020130000_add_applied_shape_to_organizations_model_attributes.rb")
+      ActiveRecord::Migration.suppress_messages { AddAppliedShapeToOrganizationsModelAttributes.new.exec_migration(connection, :up) }
+      Organizations::ModelAttribute.reset_column_information
+
+      assert_equal({ "required" => false, "unique" => true, "cardinality" => nil }, model.model_attributes.find_by!(identifier: "code").applied_shape)
+      assert_equal({ "required" => false, "unique" => false, "cardinality" => "n_to_one" }, model.model_attributes.find_by!(identifier: "company").applied_shape)
+      assert_nil pending.reload.applied_shape, "an attribute that was never applied has no snapshot"
+      assert_not model.model_attributes.find_by!(identifier: "code").unpublished?
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)

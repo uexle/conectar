@@ -1,0 +1,47 @@
+# Um passo de uma publicação. Cada operação diz se pode correr (`preflight`: bloqueios
+# `{ code:, count:, sample: }`), descreve-se para a lista de pendências e aplica-se. Corre dentro da
+# transação da publicação; o `preflight` corre de novo lá dentro, o do pedido é só UX.
+class Organizations::Model::Publication::Operation
+  def initialize(model)
+    @model = model
+  end
+
+  def preflight = []
+
+  def description
+    raise NotImplementedError, "#{self.class.name} must define #description"
+  end
+
+  def apply!
+    raise NotImplementedError, "#{self.class.name} must define #apply!"
+  end
+
+  private
+  def table_name = @model.assigned_table_name
+
+  def connection = @model.class.connection
+
+  def add_unique_index(attribute)
+    return unless attribute.unique?
+
+    connection.add_index(table_name, attribute.column_name, unique: true)
+  end
+
+  def column_type(attribute)
+    case attribute.kind
+    when "text" then :text
+    when "integer" then :integer
+    when "decimal" then :decimal
+    when "boolean" then :boolean
+    when "date" then :date
+    when "datetime" then :datetime
+    when "enumeration" then :string
+    when "relation" then :integer
+    end
+  end
+
+  def add_owner_foreign_key
+    connection.add_index(table_name, :owned_by_id)
+    connection.add_foreign_key(table_name, "organizations_users", column: "owned_by_id")
+  end
+end

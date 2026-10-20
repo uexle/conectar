@@ -80,6 +80,8 @@ N:N gera um **modelo auxiliar** (flag `junction`) na mesma listagem, distinguido
 
 Regras v1: identifier do modelo imutável após a primeira publicação; identifier único por projeto; publicar só aceita mudanças **não destrutivas** (modelo novo, atributo opcional novo, relação N:1, 1:1 ou N:N nova). Proibido: remover atributo ou modelo, renomear identifier, mudar tipo, tornar obrigatório um campo que já tem nulos, unique em coluna com duplicatas.
 
+Publicar é **comparar o desejado com o aplicado** e aplicar a lista de operações que falta (criar a tabela, acrescentar coluna, coluna do dono, tabela de junção; [ADR 0006](../architecture/decisions/0006-publicacao-por-operacoes.md)). Cada atributo guarda o que está aplicado (`applied_shape`); o editor mostra, antes de Publish, **uma linha por operação** pendente. Uma operação que não pode correr (por exemplo, campo obrigatório acrescentado a um modelo já publicado, ou o limite de modelos do plano) **bloqueia**: a lista traz o motivo com a contagem, o botão Publish fica desabilitado e um POST direto responde 422 sem enfileirar. A pré-checagem corre de novo dentro da transação do job; todas as operações e o registro do que ficou aplicado são uma só transação (falha numa desfaz as anteriores) e o modelo publicado segue no ar.
+
 Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 
 ### CRUD web

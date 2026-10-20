@@ -700,6 +700,19 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
+  publication:
+    operations:
+      create_table:
+        one: Criar a tabela com %{count} campo
+        other: Criar a tabela com %{count} campos
+      add_column: Adicionar a coluna %{name}
+      add_owner_column: Adicionar a coluna do dono
+      publish_junction: Criar a tabela da relação %{name}
+    blocks:
+      plan_limit: O limite de modelos publicados do plano foi atingido.
+      required_after_publish:
+        one: "%{sample} precisa ser opcional: um campo acrescentado depois de publicar não pode ser obrigatório."
+        other: "%{count} campos precisam ser opcionais (%{sample}): um campo acrescentado depois de publicar não pode ser obrigatório."
   tenant_models:
     index:
       title: Modelos
@@ -707,6 +720,8 @@ pt-BR:
       publishing: Publicando este modelo. Esta página atualiza quando estiver pronto.
       publish_failed: A publicação falhou.
       publish: Publicar
+      pending: Alterações pendentes
+      pending_blocked: A publicação fica bloqueada até isto ser corrigido.
       plan_usage: "%{count} de %{limit} modelos publicados"
       identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
       owner_hint: Novos registros guardam o usuário que os criou.
