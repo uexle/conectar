@@ -88,7 +88,7 @@ Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`cr
 
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
 
-Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada.
+Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada. **Teste de sistema não salva imagem** (`save_screenshot`, nem para o PR): roda no CI e não prova nada; o print é manual, tirado ao validar a tela (`gh pr edit --attach`), com um script descartável fora do repositório se precisar de automação. A imagem de falha que o Capybara grava sozinha em `tmp/screenshots` não é código nosso.
 
 ```ruby
 class ProjectsTest < ApplicationSystemTestCase
