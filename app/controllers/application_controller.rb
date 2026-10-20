@@ -1,14 +1,10 @@
 class ApplicationController < ActionController::Base
+  include RequestContext
   include Platform::Authentication
   include Localizable
   include FlashToast
 
   prepend_before_action :redirect_www_host
-  before_action do
-    Current.request_id = request.request_id
-    Current.source = "web"
-    Current.ip_address = request.remote_ip
-  end
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern

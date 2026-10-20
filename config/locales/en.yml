@@ -164,7 +164,7 @@ en:
           outcome: Outcome
           action: Action
           actor_label: Actor
-          subject_label: Subject
+          auditable_label: Record
           category: Category
           source: Source
           ip_address: IP address
@@ -179,15 +179,6 @@ en:
           group: Group
           role: Role
           organization: Organization
-          project: Project
-          model: Model
-          setting: Setting
-          session: Session
-          password: Password
-          token: Token
-          account: Account
-          email: Email
-          request: Request
         source:
           web: Web
           api: API
@@ -449,14 +440,14 @@ en:
   staff_emails:
     index:
       title: Emails
-  audit:
+  audit_events:
     fields:
       attribute: Attribute
       from: From
       to: To
       added: Added
       removed: Removed
-  staff_audit:
+  staff_audit_events:
     index:
       title: Activity
   tenant_emails:

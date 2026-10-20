@@ -8,7 +8,7 @@ module AuditHelper
     if (diff.keys - %w[ added removed ]).empty?
       [ :set, diff.symbolize_keys.select { |_side, values| values.present? } ]
     else
-      owner = event.subject_type.to_s.safe_constantize
+      owner = event.auditable_type.to_s.safe_constantize
       rows = diff.map do |attribute, (from, to)|
         { label: owner&.human_attribute_name(attribute) || attribute.humanize, from: audit_value(from), to: audit_value(to) }
       end

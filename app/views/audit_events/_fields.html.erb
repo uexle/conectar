@@ -25,7 +25,7 @@
         <div class="<%= field %> flex-col items-start gap-1">
           <% changes.each do |side, values| %>
             <% values.each do |value| %>
-              <span class="min-w-0 whitespace-normal break-all"><span aria-hidden="true"><%= side == :added ? "+" : "−" %></span> <span class="sr-only"><%= t("audit.fields.#{side}") %></span><%= value %></span>
+              <span class="min-w-0 whitespace-normal break-all"><span aria-hidden="true"><%= side == :added ? "+" : "−" %></span> <span class="sr-only"><%= t("audit_events.fields.#{side}") %></span><%= value %></span>
             <% end %>
           <% end %>
         </div>
@@ -34,9 +34,9 @@
           <table class="table text-base [&_td]:py-2 [&_th]:py-2 [&_td]:text-base-content/80">
             <thead>
               <tr class="bg-base-200 text-base-content">
-                <th class="<%= listings_header_class %>"><%= t("audit.fields.attribute") %></th>
-                <th class="<%= listings_header_class %>"><%= t("audit.fields.from") %></th>
-                <th class="<%= listings_header_class %>"><%= t("audit.fields.to") %></th>
+                <th class="<%= listings_header_class %>"><%= t("audit_events.fields.attribute") %></th>
+                <th class="<%= listings_header_class %>"><%= t("audit_events.fields.from") %></th>
+                <th class="<%= listings_header_class %>"><%= t("audit_events.fields.to") %></th>
               </tr>
             </thead>
             <tbody>

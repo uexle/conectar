@@ -90,8 +90,8 @@ Rails.application.routes.draw do
     get "emails" => "staff_emails#index", as: :staff_emails
     get "emails/:id" => "staff_emails#show", as: :staff_email, constraints: { id: /\d+/ }
 
-    get "audit" => "staff_audit#index", as: :staff_audit_index
-    get "audit/:id" => "staff_audit#show", as: :staff_audit, constraints: { id: /\d+/ }
+    get "audit" => "staff_audit_events#index", as: :staff_audit_events
+    get "audit/:id" => "staff_audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
 
     get "account" => "staff_accounts#show", as: :staff_account
     patch "account" => "staff_accounts#update"

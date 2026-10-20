@@ -24,7 +24,7 @@ class Platform::AuditEventTest < ActiveSupport::TestCase
   test "keeps the labels of an actor that no longer exists" do
     ana = Platform::User.create!(first_name: "Ana", last_name: "Silva", email: "ana@example.com", password: "password", password_confirmation: "password")
     Current.session = ana.sessions.create!
-    event = Audit.record(store: :platform, action: "role.updated", subject: platform_roles(:staff))
+    event = Audit::Recorder.record(store: :platform, action: "role.updated", auditable: platform_roles(:staff))
     Current.reset
 
     ana.reload.destroy!
@@ -33,8 +33,8 @@ class Platform::AuditEventTest < ActiveSupport::TestCase
   end
 
   test "purge_expired removes only events past the retention, in batches" do
-    old = Platform::AuditEvent.create!(action: "user.created", created_at: (Audit::Event::RETENTION + 1.day).ago)
-    edge = Platform::AuditEvent.create!(action: "user.updated", created_at: (Audit::Event::RETENTION - 1.day).ago)
+    old = Platform::AuditEvent.create!(action: "user.created", created_at: (Audit::Trail::RETENTION + 1.day).ago)
+    edge = Platform::AuditEvent.create!(action: "user.updated", created_at: (Audit::Trail::RETENTION - 1.day).ago)
     fresh = Platform::AuditEvent.create!(action: "user.destroyed")
 
     Platform::AuditEvent.purge_expired(batch_size: 1)

@@ -125,11 +125,11 @@ Cada envio de `ApplicationMailer` registra **só metadados** (mailer, assunto, d
 Registro de **quem fez o quê, quando e com que resultado**, uma tabela por persistência ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)). Hoje existe o do **plano de controle** (`Platform::AuditEvent`); o do tenant, os eventos de autenticação e o job de retenção seguem o programa #145.
 
 - **O que grava (plano de controle):** create/update/destroy de usuários do portal, grupos, papéis e organizações (`user.created`, `organization.status_changed`, `organization.plan_changed`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`. Não grava leituras, sessões, e-mails (têm registro próprio) nem o CRUD dinâmico dos modelos publicados.
-- **Cada evento:** ação e categoria, resultado (`success`/`failure`/`denied`), origem (`web`/`api`/`job`/`system`), ator e sujeito (id + **rótulo copiado do momento**), diff, `request_id`, IP e, nos eventos de organização, o `organization_id`. Quem não é uma pessoa (job, seed) aparece como `system`.
+- **Cada evento:** ação e categoria, resultado (`success`/`failure`/`denied`), origem (`web`/`api`/`job`/`system`), ator e registro auditado (tipo, id e **rótulo copiado do momento**), diff, `request_id`, IP e, nos eventos de organização, o `organization_id`. Quem não é uma pessoa (job, seed) aparece como `system`.
 - **Só acréscimo:** sem rota nem método de editar ou apagar; expira por idade (365 dias).
 - **Segredos:** `password_digest`, token, `authorization` e afins aparecem como `[FILTERED]`; o e-mail não (é a identidade auditada).
 - **Falha de gravação:** numa mudança de dado, a mudança **reverte** junto (mesma transação); um evento de autenticação, quando existir, é best-effort e nunca bloqueia o fluxo.
-- **Tela (admin):** `/audit`, permissão `audit` (só `read`; o grupo `admins` a recebe por migration), lista mais recente primeiro com filtro por categoria e busca em ação, ator, sujeito e resultado; a ficha mostra os campos e o diff legível. O admin **não** vê eventos de dentro de um tenant.
+- **Tela (admin):** `/audit`, permissão `audit` (só `read`; o grupo `admins` a recebe por migration), lista mais recente primeiro com filtro por categoria e busca em ação, ator, registro e resultado; a ficha mostra os campos e o diff legível. O admin **não** vê eventos de dentro de um tenant.
 
 ### Credencial (senha e e-mail verificado)
 

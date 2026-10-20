@@ -163,7 +163,7 @@ pt-BR:
           outcome: Resultado
           action: Ação
           actor_label: Autor
-          subject_label: Alvo
+          auditable_label: Registro
           category: Categoria
           source: Origem
           ip_address: Endereço IP
@@ -178,15 +178,6 @@ pt-BR:
           group: Grupo
           role: Papel
           organization: Organização
-          project: Projeto
-          model: Modelo
-          setting: Configuração
-          session: Sessão
-          password: Senha
-          token: Token
-          account: Conta
-          email: E-mail
-          request: Pedido
         source:
           web: Web
           api: API
@@ -448,14 +439,14 @@ pt-BR:
   staff_emails:
     index:
       title: E-mails
-  audit:
+  audit_events:
     fields:
       attribute: Atributo
       from: De
       to: Para
       added: Adicionado
       removed: Removido
-  staff_audit:
+  staff_audit_events:
     index:
       title: Atividade
   tenant_emails:

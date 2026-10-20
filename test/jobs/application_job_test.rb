@@ -3,7 +3,7 @@ require "test_helper"
 class ApplicationJobTest < ActiveJob::TestCase
   class AuditingJob < ApplicationJob
     def perform
-      Audit.record(store: :platform, action: "organization.status_changed")
+      Audit::Recorder.record(store: :platform, action: "organization.status_changed")
     end
   end
 

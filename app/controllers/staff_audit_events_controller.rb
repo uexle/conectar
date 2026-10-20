@@ -1,4 +1,4 @@
-class StaffAuditController < StaffController
+class StaffAuditEventsController < StaffController
   include Formable::Screen
 
   require_permission "audit"
@@ -7,8 +7,8 @@ class StaffAuditController < StaffController
     @listing = Formable::Table.for(
       Platform::AuditEvent,
       params,
-      id: "staff-audit",
-      show_path: ->(event) { staff_audit_path(event) }
+      id: "staff-audit-events",
+      show_path: ->(event) { staff_audit_event_path(event) }
     )
   end
 

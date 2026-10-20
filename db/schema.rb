@@ -47,9 +47,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_100100) do
     t.string "actor_type"
     t.integer "actor_id"
     t.string "actor_label"
-    t.string "subject_type"
-    t.integer "subject_id"
-    t.string "subject_label"
+    t.string "auditable_type"
+    t.integer "auditable_id"
+    t.string "auditable_label"
     t.json "diff"
     t.json "metadata"
     t.string "request_id"
@@ -58,9 +58,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_100100) do
     t.datetime "created_at", null: false
     t.index ["action", "created_at"], name: "index_platform_audit_events_on_action_and_created_at"
     t.index ["actor_type", "actor_id"], name: "index_platform_audit_events_on_actor_type_and_actor_id"
+    t.index ["auditable_type", "auditable_id"], name: "index_platform_audit_events_on_auditable_type_and_auditable_id"
     t.index ["created_at"], name: "index_platform_audit_events_on_created_at"
     t.index ["organization_id"], name: "index_platform_audit_events_on_organization_id"
-    t.index ["subject_type", "subject_id"], name: "index_platform_audit_events_on_subject_type_and_subject_id"
   end
 
   create_table "platform_email_codes", force: :cascade do |t|

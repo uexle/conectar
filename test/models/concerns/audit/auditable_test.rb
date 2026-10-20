@@ -15,8 +15,8 @@ class Audit::AuditableTest < ActiveSupport::TestCase
   test "create, update and destroy of a user become events with the actor and a filtered diff" do
     user = Platform::User.create!(first_name: "Ana", last_name: "Silva", email: "ana@example.com", password: "password", password_confirmation: "password")
     created = Platform::AuditEvent.find_by!(action: "user.created")
-    assert_equal user.id, created.subject_id
-    assert_equal "Ana Silva (ana@example.com)", created.subject_label
+    assert_equal user.id, created.auditable_id
+    assert_equal "Ana Silva (ana@example.com)", created.auditable_label
     assert_equal "Staff Admin (staff@example.com)", created.actor_label
     assert_equal "[FILTERED]", created.diff["password_digest"]
     assert_equal [ nil, "ana@example.com" ], created.diff["email"]
@@ -28,7 +28,7 @@ class Audit::AuditableTest < ActiveSupport::TestCase
 
     user.destroy!
     destroyed = Platform::AuditEvent.find_by!(action: "user.destroyed")
-    assert_equal "Anna Silva (ana@example.com)", destroyed.subject_label
+    assert_equal "Anna Silva (ana@example.com)", destroyed.auditable_label
     assert_equal "[FILTERED]", destroyed.diff["password_digest"]
   end
 
@@ -55,7 +55,7 @@ class Audit::AuditableTest < ActiveSupport::TestCase
     organization = Platform::Organization.register(platform_user: platform_users(:one), name: "Acme", slug: "acme")
     created = Platform::AuditEvent.find_by!(action: "organization.created")
     assert_equal organization.id, created.organization_id
-    assert_equal "Acme (acme)", created.subject_label
+    assert_equal "Acme (acme)", created.auditable_label
 
     organization.update!(status: "processing")
     organization.update!(plan: "standard")
@@ -109,6 +109,59 @@ class Audit::AuditableTest < ActiveSupport::TestCase
     assert_equal({ "removed" => [ ana.audit_label ] }, members.last.diff)
     assert_equal({ "added" => [ role.name ] }, Platform::AuditEvent.find_by!(action: "group.roles_changed").diff)
     assert_equal 3, Platform::AuditEvent.count, "membership and group role rows have no event of their own"
+  end
+
+  # Mesma tabela e mesmo model, só a configuração de `audited` muda por subclasse.
+  class OnlyGroup < Platform::Group
+    audited store: :platform, only: %w[ name ]
+  end
+
+  class ExceptGroup < Platform::Group
+    audited store: :platform, except: %w[ name ]
+  end
+
+  class BothGroup < Platform::Group
+    audited store: :platform, only: %w[ name restricted ], except: %w[ restricted ]
+  end
+
+  class TypoGroup < Platform::Group
+    audited store: :platform, only: %w[ nmae ]
+  end
+
+  test "only audits the listed fields and ignores updates that touch none" do
+    group = OnlyGroup.create!(name: "Night shift")
+    assert_equal [ "name" ], Platform::AuditEvent.find_by!(action: "only_group.created").diff.keys
+
+    group.update!(name: "Day shift")
+    assert_equal({ "name" => [ "Night shift", "Day shift" ] }, Platform::AuditEvent.find_by!(action: "only_group.updated").diff)
+
+    Platform::AuditEvent.delete_all
+    group.update!(restricted: true)
+    assert_empty Platform::AuditEvent.all, "a field outside `only` never becomes an event"
+  end
+
+  test "except audits everything but the listed fields" do
+    group = ExceptGroup.create!(name: "Night shift")
+    diff = Platform::AuditEvent.find_by!(action: "except_group.created").diff
+    assert_not diff.key?("name")
+    assert_includes diff.keys, "identifier"
+
+    Platform::AuditEvent.delete_all
+    group.update!(name: "Day shift")
+    assert_empty Platform::AuditEvent.all, "an update that only touches an excluded field leaves no event"
+  end
+
+  test "only and except together: only first, then except" do
+    BothGroup.create!(name: "Night shift")
+
+    assert_equal [ "name" ], Platform::AuditEvent.find_by!(action: "both_group.created").diff.keys
+  end
+
+  test "a misspelled field fails at the first use instead of auditing nothing" do
+    error = assert_raises(ArgumentError) { TypoGroup.create!(name: "Night shift") }
+
+    assert_match(/nmae/, error.message)
+    assert_empty Platform::AuditEvent.all
   end
 
   test "an audit that cannot be written undoes the change" do

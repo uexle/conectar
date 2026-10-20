@@ -99,7 +99,7 @@ class Platform::Group < ApplicationRecord
     end
 
     transaction do
-      before = group_role_ids_snapshot
+      before = group_roles.pluck(:role_id)
       group_roles.where.not(role_id: ids).find_each(&:destroy!)
       ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
       audit_replacement("group.roles_changed", before, ids, actor:, labels: Platform::Role.where(id: before | ids).index_by(&:id).transform_values(&:name))
@@ -115,8 +115,6 @@ class Platform::Group < ApplicationRecord
   end
 
   private
-  def group_role_ids_snapshot = group_roles.pluck(:role_id)
-
   def default_group_is_open
     return unless restricted?
     return unless identifier == DEFAULT_IDENTIFIER

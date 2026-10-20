@@ -1,5 +1,6 @@
 module Api
   class BaseController < ActionController::API
+    include RequestContext
     include Api::Authentication
     include Api::Locale
 
@@ -12,11 +13,6 @@ module Api
     rescue_from SQLite3::BusyException, with: :render_unavailable
     rescue_from ActiveRecord::StatementInvalid, with: :render_unavailable_if_locked
 
-    before_action do
-      Current.request_id = request.request_id
-      Current.source = "api"
-      Current.ip_address = request.remote_ip
-    end
     before_action :reject_oversized_payload
     before_action :require_json_on_write
     before_action :isolate_from_cookie_session
@@ -25,6 +21,8 @@ module Api
     before_action :reject_without_api_permission!
 
     private
+    def request_source = "api"
+
     def reject_oversized_payload
       return unless request.post? || request.patch?
       return if request.content_length.to_i <= MAX_PAYLOAD

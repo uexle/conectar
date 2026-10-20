@@ -8,9 +8,9 @@ class CreatePlatformAuditEvents < ActiveRecord::Migration[8.1]
       t.string :actor_type
       t.integer :actor_id
       t.string :actor_label
-      t.string :subject_type
-      t.integer :subject_id
-      t.string :subject_label
+      t.string :auditable_type
+      t.integer :auditable_id
+      t.string :auditable_label
       t.json :diff
       t.json :metadata
       t.string :request_id
@@ -21,7 +21,7 @@ class CreatePlatformAuditEvents < ActiveRecord::Migration[8.1]
     add_index :platform_audit_events, :created_at
     add_index :platform_audit_events, [ :action, :created_at ]
     add_index :platform_audit_events, [ :actor_type, :actor_id ]
-    add_index :platform_audit_events, [ :subject_type, :subject_id ]
+    add_index :platform_audit_events, [ :auditable_type, :auditable_id ]
     add_index :platform_audit_events, :organization_id
   end
 end
