@@ -32,17 +32,18 @@ class Organizations::Model::Publication::CreateUniqueKey < Organizations::Model:
   end
 
   def duplicate_groups
-    connection.select_rows("#{grouped_sql} LIMIT #{SAMPLE_LIMIT}").map { |row| row.first(@key.columns.size) }
+    connection.select_rows(grouped.take(SAMPLE_LIMIT).to_sql).map { |row| row.first(@key.columns.size) }
   end
 
   def duplicate_count
-    connection.select_value("SELECT COUNT(*) FROM (#{grouped_sql})").to_i
+    counted = Arel::SelectManager.new.from(grouped.as("duplicate_groups")).project(Arel.star.count)
+    connection.select_value(counted.to_sql).to_i
   end
 
-  def grouped_sql
-    columns = @key.columns.map { |column| connection.quote_column_name(column) }
-    present = columns.map { |column| "#{column} IS NOT NULL" }.join(" AND ")
-    "SELECT #{columns.join(', ')}, COUNT(*) FROM #{connection.quote_table_name(table_name)} " \
-      "WHERE #{present} GROUP BY #{columns.join(', ')} HAVING COUNT(*) > 1 ORDER BY #{columns.join(', ')}"
+  def grouped
+    table = Arel::Table.new(table_name)
+    columns = @key.columns.map { |column| table[column] }
+    filled = columns.map { |column| column.not_eq(nil) }.reduce(:and)
+    table.project(*columns, Arel.star.count).where(filled).group(*columns).having(Arel.star.count.gt(1)).order(*columns)
   end
 end
