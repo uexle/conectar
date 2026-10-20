@@ -1,5 +1,5 @@
 <aside id="chrome-sidebar" class="fixed top-4 bottom-4 left-4 z-30 hidden w-16 min-w-0 flex-col items-center gap-2 overflow-visible rounded-box bg-neutral py-3 text-neutral-content shadow-lg ring-1 ring-base-content/15 md:flex lg:w-64 lg:items-stretch lg:group-data-[collapsed=true]:w-16 lg:group-data-[collapsed=true]:items-center group-data-[shell=overlay]:flex group-data-[shell=overlay]:items-stretch md:group-data-[shell=overlay]:w-64 max-md:group-data-[shell=overlay]:right-4 max-md:group-data-[shell=overlay]:w-auto group-data-[collapsed=true]:w-16 group-data-[collapsed=true]:items-center group-data-[motion=on]:transition-[width] group-data-[motion=on]:duration-200 group-data-[motion=on]:ease-out motion-reduce:transition-none [&_.btn]:text-neutral-content!">
-  <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-center px-3 group-data-[collapsed=true]:px-0 group-data-[collapsed=false]:justify-between">
+  <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-start px-3 group-data-[collapsed=false]:justify-between">
     <button type="button" class="btn btn-ghost btn-square btn-md hidden group-data-[collapsed=true]:inline-flex" data-action="sidebar#expand" aria-label="<%= t("layouts.chrome.open") %>">
       <%= render "layouts/mark", id: "chrome-sidebar-mark", alt: "" %>
     </button>
@@ -11,29 +11,29 @@
     </button>
   </div>
 
-  <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
+  <div class="mx-4 h-px w-8 shrink-0 self-start bg-neutral group-data-[collapsed=false]:mx-3 group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
 
   <% if local_assigns[:context].present? %>
     <%= render "layouts/chrome_context", context: %>
-    <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
+    <div class="mx-4 h-px w-8 shrink-0 self-start bg-neutral group-data-[collapsed=false]:mx-3 group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
   <% end %>
 
-  <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-center px-3 group-data-[collapsed=true]:px-0">
+  <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-start px-3">
     <button type="button" class="btn btn-ghost btn-square btn-md tooltip tooltip-right hidden group-data-[collapsed=true]:inline-flex" data-action="sidebar#openSearch" data-tip="<%= t("layouts.chrome.search") %>" aria-label="<%= t("layouts.chrome.search") %>">
       <%= icon "magnifying-glass", variant: :duotone, class: "size-5" %>
     </button>
     <%= render "layouts/chrome_search" %>
   </div>
 
-  <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
+  <div class="mx-4 h-px w-8 shrink-0 self-start bg-neutral group-data-[collapsed=false]:mx-3 group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
 
-  <ul id="chrome-nav-items" class="menu min-h-0 w-full min-w-0 grow flex-col flex-nowrap items-stretch overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-0 text-neutral-content group-data-[collapsed=true]:w-full group-data-[collapsed=true]:items-center group-data-[collapsed=true]:px-0" data-sidebar-target="nav">
+  <ul id="chrome-nav-items" class="menu min-h-0 w-full min-w-0 grow flex-col flex-nowrap items-stretch overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-0 text-neutral-content group-data-[collapsed=true]:w-full group-data-[collapsed=true]:items-start" data-sidebar-target="nav">
     <%= render "layouts/chrome_nav_items", items:, i18n_scope: %>
   </ul>
 
-  <div class="mx-3 h-px w-8 shrink-0 self-center bg-neutral-content/20 group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
+  <div class="mx-4 h-px w-8 shrink-0 self-start bg-neutral-content/20 group-data-[collapsed=false]:mx-3 group-data-[collapsed=false]:w-auto group-data-[collapsed=false]:self-stretch" role="separator"></div>
 
-  <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-center gap-2 px-3 group-data-[collapsed=true]:px-0 group-data-[collapsed=false]:justify-start">
+  <div class="flex h-10 w-full min-w-0 shrink-0 items-center justify-start gap-2 px-3">
     <div class="avatar avatar-placeholder hidden group-data-[collapsed=false]:flex">
       <div class="flex size-8 items-center justify-center rounded-full bg-neutral-content/20 text-sm">
         <span id="chrome-account-initial"><%= account.first_name[0] %></span>
