@@ -683,6 +683,18 @@ Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [ho
 
 Infraestrutura que não é de nenhum módulo de domínio (formatação de log, subscriber de erros) mora em `lib/<namespace>/`, no mesmo molde: o namespace é só o diretório (sem `lib/<namespace>.rb` com comportamento) e cada arquivo é uma classe ou módulo com uma responsabilidade (`LogContext::RequestTags`, `LogContext::Formatter`, `LogContext::ErrorSubscriber`, `LogContext::Job`). Teste espelho em `test/lib/`.
 
+### Auditar um model
+
+Decisão e contrato: [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md). Para auditar um model (da persistência que for):
+
+1. `include Audit::Auditable` e `audited trail: <Trilha>` (`Platform::AuditEvent`; a do tenant, `Organizations::AuditEvent`), com `only:` / `except:` quando nem todo campo deve entrar.
+2. Registrar a categoria (nome do model em snake_case) e as ações no `audit_catalog` **da trilha**; sem isso a escrita falha.
+3. Rótulos: `audit_label` no model se `name` não bastar; `audit_extra` para colunas que só aquela trilha tem; `audit_update_action(diff)` para nomear a transição (`status_changed`).
+4. I18n da categoria e das ações em `activerecord.attributes.<trilha>.category` / `.action`, `en` e `pt-BR`.
+5. Operação que apaga e recria linhas (`replace_*`): `audit_replacement`, um evento com `{added, removed}`.
+
+Uma trilha nova (outra persistência) é uma classe com `include Audit::Trail`, `audit_catalog` e `def self.current_actor`, mais a tabela com as colunas de `platform_audit_events`.
+
 Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
 
 ## Testes

@@ -1,5 +1,6 @@
 module Api
   class BaseController < ActionController::API
+    include RequestContext
     include Api::Authentication
     include Api::Locale
 
@@ -20,6 +21,8 @@ module Api
     before_action :reject_without_api_permission!
 
     private
+    def request_source = "api"
+
     def reject_oversized_payload
       return unless request.post? || request.patch?
       return if request.content_length.to_i <= MAX_PAYLOAD

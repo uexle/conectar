@@ -83,7 +83,7 @@ Todo item de nav do tenant e do admin, **exceto Home e Projects**, vive numa sec
 | `models` (Models / Modelos) | Modelagem e os destinos dos modelos publicados | Models, modelos publicados | — |
 | `platform` (Platform / Plataforma) | O plano de controle em si (só admin) | — | Organizations |
 | `access` (Access / Acesso) | Quem entra e o que pode fazer | Users, Groups, Roles | Users, Groups, Roles |
-| `activity` (Activity / Atividade) | O que aconteceu: registros somente leitura (e-mails enviados, auditoria) | Emails | Emails |
+| `activity` (Activity / Atividade) | O que aconteceu: registros somente leitura (e-mails enviados, auditoria) | Emails, Audit | Emails, Audit |
 | `settings` (Configuration / Configuração) | Parametrização do ambiente e da pessoa | Settings, Account | Account |
 
 Item sem permissão para a pessoa não aparece, e a secção sem item visível some. O catálogo do portal (`DashboardHelper`) não tem `section:`.

@@ -80,6 +80,7 @@ pt-BR:
       groups: Grupos
       roles: Papéis
       emails: E-mails
+      audit: Auditoria
       account: Conta
       sections:
         platform: Plataforma
@@ -166,6 +167,54 @@ pt-BR:
         status:
           sent: Enviado
           failed: Falhou
+      platform/audit_event:
+        columns:
+          created_at: Data
+          outcome: Resultado
+          action: Ação
+          actor_label: Autor
+          auditable_label: Registro
+          category: Categoria
+          source: Origem
+          ip_address: Endereço IP
+          request_id: ID do pedido
+          diff: Alterações
+        outcome:
+          success: Sucesso
+          failure: Falha
+          denied: Negado
+        category:
+          user: Usuário
+          group: Grupo
+          role: Papel
+          organization: Organização
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: Sistema
+        action:
+          user:
+            created: Usuário criado
+            updated: Usuário atualizado
+            destroyed: Usuário excluído
+          group:
+            created: Grupo criado
+            updated: Grupo atualizado
+            destroyed: Grupo excluído
+            members_changed: Membros do grupo alterados
+            roles_changed: Papéis do grupo alterados
+          role:
+            created: Papel criado
+            updated: Papel atualizado
+            destroyed: Papel excluído
+            permissions_replaced: Permissões do papel alteradas
+          organization:
+            created: Organização criada
+            updated: Organização atualizada
+            status_changed: Status da organização alterado
+            plan_changed: Plano da organização alterado
+            destroyed: Organização excluída
       organizations/mail_delivery:
         columns:
           created_at: Data
@@ -400,6 +449,16 @@ pt-BR:
   staff_emails:
     index:
       title: E-mails
+  audit_events:
+    fields:
+      attribute: Atributo
+      from: De
+      to: Para
+      added: Adicionado
+      removed: Removido
+  staff_audit_events:
+    index:
+      title: Auditoria
   tenant_emails:
     index:
       title: E-mails
@@ -422,7 +481,7 @@ pt-BR:
       title: Papéis
       empty: Os papéis vão aparecer aqui.
     general: Geral
-    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing e e-mails enviados. Acesso ao host é membership em grupo restrito.
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing, e-mails enviados e a trilha de auditoria. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       title: Planos
@@ -769,6 +828,7 @@ pt-BR:
       organizations/user: Usuário
       platform/organization: Organização
       platform/mail_delivery: E-mail
+      platform/audit_event: Auditoria
       organizations/mail_delivery: E-mail
       platform/user: Usuário
       platform/identity: Conta conectada

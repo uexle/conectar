@@ -14,12 +14,13 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Non-transactional tests commit what they create; a mail they deliver is recorded on the
-    # control plane (platform_mail_deliveries) and must not leak into the next test of the worker.
+    # Non-transactional tests commit what they create; a mail they deliver and the audit events of
+    # what they change are recorded on the control plane and must not leak into the next test of the worker.
     # An identity left behind would also break the next fixture load (foreign key to platform_users).
     teardown do
       unless self.class.use_transactional_tests
         Platform::MailDelivery.delete_all
+        Platform::AuditEvent.delete_all
         Platform::Identity.delete_all
       end
     end

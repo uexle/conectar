@@ -15,7 +15,7 @@ Invariantes do dia a dia continuam em [overview.md](../overview.md) e [hosts-and
 
 ## Índice
 
-Programa de autenticação e e-mail (#137, #165), na ordem em que as decisões se encadeiam:
+Programas de autenticação e e-mail (#137, #165) e de auditoria (#145), na ordem em que as decisões se encadeiam:
 
 | ADR | Decisão |
 | --- | --- |
@@ -23,5 +23,6 @@ Programa de autenticação e e-mail (#137, #165), na ordem em que as decisões s
 | [0002](./0002-credenciais-e-metodos-de-login.md) | Conta sem senha válida; e-mail verificado e imutável; toda criação prova o e-mail; métodos por superfície |
 | [0003](./0003-google-no-portal.md) | Google só no portal, por `sub`; vínculo com as duas pontas verificadas; não reautentica; extensão ao tenant |
 | [0004](./0004-registro-de-emails-enviados.md) | Registro de e-mails só com metadados, por persistência; o admin não lê o tenant; “enviado” ≠ “entregue” |
+| [0005](./0005-trilha-de-auditoria.md) | Auditoria: registro próprio por persistência, destino explícito, mudança na mesma transação, só acréscimo, segredos filtrados (programa #145) |
 
 Convenção de módulos e nomes do programa (`Authentication`, concern por capacidade): [hosts-and-modules.md § Módulos](../hosts-and-modules.md) e [rails.md § Onde colocar um concern novo](../../reference/rails.md).

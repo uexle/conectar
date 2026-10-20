@@ -131,6 +131,10 @@ Identidade       não é um módulo de persistência. Portal e staff: `Platform:
                  (login, cadastro, reset, código por e-mail, e-mail verificado, reautenticação, sessões),
                  como `Authorization::` para o acesso. Sem tabela própria; onde cada arquivo mora:
                  [rails.md § Onde colocar um concern novo](../reference/rails.md).
+Audit            namespace (`Audit::Recorder`, `Audit::Auditable`, `Audit::Trail`), como `Authorization::`:
+                 sem classe `Audit`, sem tabela própria. Trilha de ações sensíveis: uma tabela por
+                 persistência (`Platform::AuditEvent` no plano de controle; a do tenant vive no SQLite
+                 do tenant), destino sempre explícito em `trail:` (a classe da trilha). [ADR 0005].
 Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
                  sem catálogo, sem tabela. Overlay no Checker: `applies?`.
 Tenancy          gem, slugs reservados, current_tenant só no slug.
@@ -194,7 +198,7 @@ Recursos **não** são do núcleo. Cada persistência valida o que pode gravar n
 
 | | Portal (`Platform::Permission`) | Org (`Organizations::Permission`, CP4) |
 | --- | --- | --- |
-| O que é um recurso | conjunto **fechado** (`organizations`, `platform_users`, `billing`, `groups`, `roles`, `emails`) | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, `emails` **e** identifier de modelo publicado |
+| O que é um recurso | conjunto **fechado** (`organizations`, `platform_users`, `billing`, `groups`, `roles`, `emails`, `audit`) | `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, `emails` **e** identifier de modelo publicado |
 | Onde mora | constante no model que valida (`RESOURCES`) | dado do Schema, não constante |
 
 Constante no portal porque o plano de controle não ganha recurso novo quando alguém publica um modelo. Na org isso acontece o tempo todo: a lista muda por projeto. Authorization reutilizado **não** pode ter essa lista.

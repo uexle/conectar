@@ -11,6 +11,7 @@ Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigid
 | Admin / staff | § Comportamento → Admin |
 | Login, conta, e-mail, Google, sessões | § Credencial; § Código por e-mail; § Google; § Sessão HTML (+ [ADRs 0001–0004](../architecture/decisions/)) |
 | E-mails enviados | § E-mails enviados |
+| Auditoria | § Auditoria |
 | API JSON / tokens / envelope | § API (e contratos de status) |
 | Schema / publicação / jobs | § Schema e jobs |
 | O que testar (negativos, banca) | § Testes (+ [testing.md](../reference/testing.md) para *como*) |
@@ -48,7 +49,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
 - Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
-- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), e-mails enviados pela plataforma (`/emails`, recurso `emails`, só `read`; ver § E-mails enviados), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), e-mails enviados pela plataforma (`/emails`, recurso `emails`, só `read`; ver § E-mails enviados), auditoria da plataforma (`/audit`, item **Audit** na secção Activity, recurso `audit`, só `read`; ver § Auditoria), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
 - Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
 
 ### Projeto
@@ -119,6 +120,17 @@ Cada envio de `ApplicationMailer` registra **só metadados** (mailer, assunto, d
 - O admin lê só os e-mails da plataforma; os de cada tenant só aparecem no `/emails` dele (o staff não abre o SQLite do tenant).
 - Telas: lista (mais recente primeiro) com filtro por status e busca; ficha com o erro. Sem reenvio, exportação nem alertas.
 - **Retenção de 90 dias**, um job recorrente por persistência (plano de controle e cada tenant); a falha de um tenant (inclusive ao abri-lo) não para os outros nem o plano de controle.
+
+### Auditoria
+
+Registro de **quem fez o quê, quando e com que resultado**, uma tabela por persistência ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)). Hoje existe o do **plano de controle** (`Platform::AuditEvent`); o do tenant, os eventos de autenticação e o job de retenção seguem o programa #145.
+
+- **O que grava (plano de controle):** create/update/destroy de usuários do portal, grupos, papéis e organizações (`user.created`, `organization.status_changed`, `organization.plan_changed`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`. Não grava leituras, sessões, e-mails (têm registro próprio) nem o CRUD dinâmico dos modelos publicados.
+- **Cada evento:** ação e categoria, resultado (`success`/`failure`/`denied`), origem (`web`/`api`/`job`/`system`), ator e registro auditado (tipo, id e **rótulo copiado do momento**), diff, `request_id`, IP e, nos eventos de organização, o `organization_id`. Quem não é uma pessoa (job, seed) aparece como `system`.
+- **Só acréscimo:** sem rota nem método de editar ou apagar; expira por idade (365 dias).
+- **Segredos:** `password_digest`, token, `authorization` e afins aparecem como `[FILTERED]`; o e-mail não (é a identidade auditada).
+- **Falha de gravação:** numa mudança de dado, a mudança **reverte** junto (mesma transação); um evento de autenticação, quando existir, é best-effort e nunca bloqueia o fluxo.
+- **Tela (admin):** `/audit`, permissão `audit` (só `read`; o grupo `admins` a recebe por migration), lista mais recente primeiro com filtro por categoria e busca em ação, ator, registro e resultado; a ficha mostra os campos e o diff legível. O admin **não** vê eventos de dentro de um tenant.
 
 ### Credencial (senha e e-mail verificado)
 
@@ -213,6 +225,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/groups` | grupos do plano de controle (membros e papéis) |
 | `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
 | `/emails` | e-mails enviados pela plataforma (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
+| `/audit` | auditoria da plataforma (item "Audit" na secção Activity do admin) (somente leitura, recurso `audit`; `/audit/{id}` traz o diff; ver § Auditoria) |
 
 ### Tenant — `{slug}.app.com`
 
