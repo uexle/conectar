@@ -38,6 +38,10 @@ module Audit::Trail
     validates :source, inclusion: { in: SOURCES }, allow_nil: true
 
     def readonly? = persisted? || super
+
+    # `destroy` already raises for a read-only row; `delete` skips that guard, so it is closed here.
+    # The only way to remove events is `purge_expired`.
+    def delete = persisted? ? raise(ActiveRecord::ReadOnlyRecord, "#{self.class.name} is append only") : super
   end
 
   class_methods do

@@ -18,6 +18,9 @@ class Platform::AuditEventTest < ActiveSupport::TestCase
 
     assert_raises(ActiveRecord::ReadOnlyRecord) { event.update!(outcome: "failure") }
     assert_raises(ActiveRecord::ReadOnlyRecord) { event.destroy }
+    assert_raises(ActiveRecord::ReadOnlyRecord) { event.delete }
+    assert_raises(ActiveRecord::ReadOnlyRecord) { event.destroy! }
+    assert Platform::AuditEvent.exists?(event.id)
     assert_raises(ActiveRecord::ReadOnlyRecord) { event.update_column(:outcome, "failure") }
   end
 
