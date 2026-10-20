@@ -165,8 +165,8 @@
   background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
 }
 
-/* Caret das secções da sidebar: o mesmo desenho do `select` do seletor de projetos (daisyUI),
-   virado para a direita quando a secção está fechada. */
+/* Caret das secções da sidebar e do seletor de projetos: o desenho do `select` (daisyUI) como
+   elemento próprio, virado para a direita quando o `aria-expanded` do botão é false. */
 .chrome-caret {
   width: 8px;
   height: 4px;

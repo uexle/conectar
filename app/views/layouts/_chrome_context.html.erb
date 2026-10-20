@@ -9,21 +9,24 @@
   </button>
   <button type="button"
         id="chrome-project-trigger"
-        class="select h-10 min-h-10 w-full min-w-0 cursor-pointer justify-start border-neutral-content/20 bg-neutral text-start text-neutral-content group-data-[collapsed=true]:hidden"
+        class="select h-10 min-h-10 w-full gap-[0.8125rem] bg-none pe-3 min-w-0 cursor-pointer justify-start border-neutral-content/20 bg-neutral text-start text-neutral-content group-data-[collapsed=true]:hidden"
         popovertarget="chrome-project-menu"
+        aria-expanded="false"
         aria-label="<%= t("layouts.chrome.project") %>"
         data-sidebar-target="projectTrigger">
     <%= icon "folder", variant: :duotone, class: "chrome-folder size-5 shrink-0" %>
     <%= icon "folder-open", variant: :duotone, class: "chrome-folder-open size-5 shrink-0" %>
     <span class="min-w-0 flex-1 truncate"><%= context[:current].name %></span>
+    <span class="chrome-caret shrink-0" aria-hidden="true"></span>
   </button>
   <ul class="dropdown menu menu-md max-h-60 overflow-y-auto overscroll-contain rounded-box border-0! bg-neutral! p-1 text-neutral-content ring-1 ring-base-content/15"
       popover="auto"
       id="chrome-project-menu"
-      data-sidebar-target="project">
+      data-sidebar-target="project"
+      data-action="toggle->sidebar#projectToggled">
     <% context[:items].each do |project| %>
       <li>
-        <%= link_to project.name, tenant_project_path(project), class: [ "min-h-10 items-center", ("bg-neutral-content/10" if project.id == context[:current].id) ] %>
+        <%= link_to project.name, tenant_project_path(project), class: [ "min-h-10 content-center ps-[2.625rem]", ("bg-neutral-content/10" if project.id == context[:current].id) ] %>
       </li>
     <% end %>
   </ul>

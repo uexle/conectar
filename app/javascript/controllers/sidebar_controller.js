@@ -148,6 +148,11 @@ export default class extends Controller {
     this.#revealProjectMenu()
   }
 
+  // O popover não expõe aria-expanded no gatilho: espelha-se aqui, e o caret gira por esse atributo.
+  projectToggled(event) {
+    if (this.hasProjectTriggerTarget) this.projectTriggerTarget.setAttribute("aria-expanded", String(event.newState === "open"))
+  }
+
   // O menu vive preso ao gatilho, que some ao minimizar: fecha antes de o layout mudar.
   #closeProjectMenu() {
     if (this.hasProjectTarget && this.projectTarget.matches(":popover-open")) this.projectTarget.hidePopover()
