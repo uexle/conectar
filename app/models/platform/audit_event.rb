@@ -6,5 +6,7 @@ class Platform::AuditEvent < ApplicationRecord
                 "role" => %w[ created updated destroyed permissions_replaced ],
                 "organization" => %w[ created updated status_changed plan_changed destroyed ]
 
+  scope :for_organization, ->(organization) { where(organization_id: organization.id) }
+
   def self.current_actor = Current.platform_user
 end

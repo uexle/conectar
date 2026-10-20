@@ -1,0 +1,26 @@
+<%# locals: events (recent Platform::AuditEvent rows, newest first) %>
+<section class="card card-border bg-base-200 border-base-content/20" id="audit-timeline">
+  <div class="card-body gap-4">
+    <h2 class="text-xl font-normal"><%= t("staff_organizations.audit_timeline.title") %></h2>
+
+    <ul class="flex max-h-60 flex-col gap-2 overflow-y-auto" role="list">
+      <% if events.empty? %>
+        <li class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none">
+          <%= t("staff_organizations.audit_timeline.empty") %>
+        </li>
+      <% else %>
+        <% events.each do |event| %>
+          <li>
+            <%= link_to staff_audit_event_path(event),
+                  class: "flex min-h-10 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-field border border-base-content/10 bg-base-300 px-3 py-1.5 text-sm font-normal text-base-content/55 no-underline hover:underline sm:h-10 sm:flex-nowrap sm:py-0" do %>
+              <time class="order-3 shrink-0 tabular-nums sm:order-1" datetime="<%= event.created_at.iso8601 %>"><%= l(event.created_at) %></time>
+              <span class="order-1 min-w-0 grow text-base-content max-sm:basis-[calc(100%-5.5rem)] sm:order-2 sm:truncate"><%= formable_value(event, :action) %></span>
+              <span class="order-4 min-w-0 truncate sm:order-3 sm:max-w-48"><%= event.actor_label %></span>
+              <span class="order-2 shrink-0 sm:order-4"><%= enum_badge(formable_value(event, :outcome), Platform::AuditEvent.listing_catalog.rule_for(:outcome).dig(:enum_colors, event.outcome)) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+  </div>
+</section>

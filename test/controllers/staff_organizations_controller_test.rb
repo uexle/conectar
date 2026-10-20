@@ -136,6 +136,79 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main div.input", text: "Standard"
   end
 
+  test "shows the audit timeline of the organization, newest first, linking to each event" do
+    sign_in_as platform_users(:staff)
+    organization = create_organization("Acme", "acme", platform_users(:one), "success")
+    other = create_organization("Other", "other", platform_users(:two), "success")
+    Platform::AuditEvent.delete_all
+    older = audit_event("organization.created", organization, created_at: 2.days.ago)
+    newer = audit_event("organization.status_changed", organization, outcome: "failure", actor_label: "Ana Silva (ana@example.com)")
+    audit_event("organization.plan_changed", other)
+    audit_event("user.created", nil)
+
+    get staff_organization_url(organization)
+
+    assert_response :success
+    assert_select "section#audit-timeline h2", text: "Audit"
+    assert_select "section#audit-timeline li", count: 2
+    assert_select "section#audit-timeline li:first-child a[href=?]", staff_audit_event_path(newer), text: /Organization status changed/
+    assert_select "section#audit-timeline li:first-child", text: /Ana Silva/
+    assert_select "section#audit-timeline li:first-child .badge-error", text: "Failure"
+    assert_select "section#audit-timeline li:last-child a[href=?]", staff_audit_event_path(older), text: /Organization created/
+    assert_select "section#audit-timeline li:last-child .badge-success", text: "Success"
+    assert_select "section#audit-timeline", text: /Organization plan changed/, count: 0
+  end
+
+  test "shows the 20 latest events with a single query" do
+    sign_in_as platform_users(:staff)
+    organization = create_organization("Acme", "acme", platform_users(:one), "success")
+    Platform::AuditEvent.delete_all
+    25.times { |index| audit_event("organization.status_changed", organization, created_at: (index + 1).minutes.ago) }
+
+    queries = audit_queries { get staff_organization_url(organization) }
+
+    assert_equal 1, queries.size, queries.join("\n")
+    assert_select "section#audit-timeline li", count: 20
+  end
+
+  test "an organization without events shows an empty line" do
+    sign_in_as platform_users(:staff)
+    organization = create_organization("Acme", "acme", platform_users(:one), "success")
+    Platform::AuditEvent.delete_all
+
+    get staff_organization_url(organization)
+
+    assert_select "section#audit-timeline li", text: "No audit events for this organization yet."
+  end
+
+  test "staff without the audit permission sees the organization without the timeline or the query" do
+    user = platform_users(:one)
+    Platform::Membership.grant_restricted!(platform_user: user, group: platform_groups(:admins))
+    platform_roles(:staff).permissions.where(resource: "audit").delete_all
+    organization = create_organization("Acme", "acme", platform_users(:two), "success")
+    audit_event("organization.created", organization)
+    sign_in_as user
+
+    queries = audit_queries { get staff_organization_url(organization) }
+
+    assert_response :success
+    assert_select "main h2", text: "Organization #{organization.id}"
+    assert_select "section#audit-timeline", count: 0
+    assert_empty queries
+  end
+
+  test "forbids staff without the organizations permission, even with the audit permission" do
+    user = platform_users(:one)
+    Platform::Membership.grant_restricted!(platform_user: user, group: platform_groups(:admins))
+    platform_roles(:staff).permissions.where(resource: "organizations").delete_all
+    organization = create_organization("Acme", "acme", platform_users(:two), "success")
+    sign_in_as user
+
+    get staff_organization_url(organization)
+
+    assert_response :forbidden
+  end
+
   test "rejects a signed-in portal user" do
     sign_in_as platform_users(:one)
     get staff_organizations_url
@@ -156,6 +229,17 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+  def audit_event(action, organization, **attributes)
+    Platform::AuditEvent.create!({ action:, organization_id: organization&.id, actor_label: "Staff Admin (staff@example.com)" }.merge(attributes))
+  end
+
+  def audit_queries(&block)
+    queries = []
+    callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?("platform_audit_events") && payload[:sql].start_with?("SELECT") }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &block)
+    queries
+  end
+
   def create_organization(name, slug, created_by, status)
     Platform::Organization.create!(name:, slug:, created_by:, plan: "test", status:)
   end
