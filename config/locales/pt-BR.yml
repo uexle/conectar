@@ -95,6 +95,7 @@ pt-BR:
       groups: Grupos
       roles: Papéis
       emails: E-mails
+      audit: Auditoria
       settings: Configurações
       account: Conta
       sections:
@@ -179,6 +180,7 @@ pt-BR:
           ip_address: Endereço IP
           request_id: ID do pedido
           diff: Alterações
+          metadata: Detalhes
         outcome:
           success: Sucesso
           failure: Falha
@@ -215,6 +217,64 @@ pt-BR:
             status_changed: Status da organização alterado
             plan_changed: Plano da organização alterado
             destroyed: Organização excluída
+      organizations/audit_event:
+        columns:
+          created_at: Data
+          outcome: Resultado
+          action: Ação
+          actor_label: Autor
+          auditable_label: Registro
+          category: Categoria
+          source: Origem
+          ip_address: Endereço IP
+          request_id: ID do pedido
+          diff: Alterações
+          metadata: Detalhes
+        outcome:
+          success: Sucesso
+          failure: Falha
+          denied: Negado
+        category:
+          user: Usuário
+          group: Grupo
+          role: Papel
+          project: Projeto
+          setting: Acesso à API
+          model: Modelo
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: Sistema
+        action:
+          user:
+            created: Usuário criado
+            updated: Usuário atualizado
+            destroyed: Usuário excluído
+          group:
+            created: Grupo criado
+            updated: Grupo atualizado
+            destroyed: Grupo excluído
+            members_changed: Membros do grupo alterados
+            roles_changed: Papéis do grupo alterados
+          role:
+            created: Papel criado
+            updated: Papel atualizado
+            destroyed: Papel excluído
+            permissions_replaced: Permissões do papel alteradas
+          project:
+            created: Projeto criado
+            updated: Projeto atualizado
+            destroyed: Projeto excluído
+          setting:
+            created: Acesso à API criado
+            updated: Acesso à API atualizado
+            destroyed: Acesso à API excluído
+          model:
+            publish_requested: Publicação do modelo solicitada
+            published: Modelo publicado
+            publication_failed: Falha na publicação do modelo
+            deleted: Modelo excluído
       organizations/mail_delivery:
         columns:
           created_at: Data
@@ -465,6 +525,9 @@ pt-BR:
   tenant_emails:
     index:
       title: E-mails
+  tenant_audit_events:
+    index:
+      title: Auditoria
   staff_users:
     index:
       title: Usuários
@@ -720,7 +783,7 @@ pt-BR:
     permissions: Permissões
     permissions_empty: Este papel ainda não tem permissões.
     general: Geral
-    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados e gate da API. Use * para tudo no ambiente.
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados, a trilha de auditoria e gate da API. Use * para tudo no ambiente.
     project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
     project: Projeto
     resource: Recurso
@@ -823,6 +886,7 @@ pt-BR:
       link_set: esta página
   activerecord:
     models:
+      access/setting: Acesso à API
       organizations/project: Projeto
       organizations/model: Modelo
       organizations/model_attribute: Atributo
@@ -832,6 +896,7 @@ pt-BR:
       platform/organization: Organização
       platform/mail_delivery: E-mail
       platform/audit_event: Auditoria
+      organizations/audit_event: Auditoria
       organizations/mail_delivery: E-mail
       platform/user: Usuário
       platform/identity: Conta conectada

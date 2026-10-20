@@ -1,4 +1,5 @@
 class Organizations::Project < Tenancy::Record
+  include Audit::Auditable
   include Formable::Presentable
   include Formable::Queryable
 
@@ -17,6 +18,8 @@ class Organizations::Project < Tenancy::Record
             default_sort: "id"
 
   has_many :models, class_name: "Organizations::Model", inverse_of: :project, dependent: :destroy
+
+  audited trail: Organizations::AuditEvent
 
   normalizes :name, with: ->(name) { name.to_s.strip }
 

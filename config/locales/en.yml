@@ -96,6 +96,7 @@ en:
       groups: Groups
       roles: Roles
       emails: Emails
+      audit: Audit
       settings: Settings
       account: Account
       sections:
@@ -180,6 +181,7 @@ en:
           ip_address: IP address
           request_id: Request ID
           diff: Changes
+          metadata: Details
         outcome:
           success: Success
           failure: Failure
@@ -216,6 +218,64 @@ en:
             status_changed: Organization status changed
             plan_changed: Organization plan changed
             destroyed: Organization deleted
+      organizations/audit_event:
+        columns:
+          created_at: Date
+          outcome: Outcome
+          action: Action
+          actor_label: Actor
+          auditable_label: Record
+          category: Category
+          source: Source
+          ip_address: IP address
+          request_id: Request ID
+          diff: Changes
+          metadata: Details
+        outcome:
+          success: Success
+          failure: Failure
+          denied: Denied
+        category:
+          user: User
+          group: Group
+          role: Role
+          project: Project
+          setting: API access
+          model: Model
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: System
+        action:
+          user:
+            created: User created
+            updated: User updated
+            destroyed: User deleted
+          group:
+            created: Group created
+            updated: Group updated
+            destroyed: Group deleted
+            members_changed: Group members changed
+            roles_changed: Group roles changed
+          role:
+            created: Role created
+            updated: Role updated
+            destroyed: Role deleted
+            permissions_replaced: Role permissions changed
+          project:
+            created: Project created
+            updated: Project updated
+            destroyed: Project deleted
+          setting:
+            created: API access created
+            updated: API access updated
+            destroyed: API access deleted
+          model:
+            publish_requested: Model publication requested
+            published: Model published
+            publication_failed: Model publication failed
+            deleted: Model deleted
       organizations/mail_delivery:
         columns:
           created_at: Date
@@ -466,6 +526,9 @@ en:
   tenant_emails:
     index:
       title: Emails
+  tenant_audit_events:
+    index:
+      title: Audit
   staff_users:
     index:
       title: Users
@@ -721,7 +784,7 @@ en:
     permissions: Permissions
     permissions_empty: This role has no permissions yet.
     general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, and API gate. Use * for everything in the environment.
+    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, the audit trail, and API gate. Use * for everything in the environment.
     project_hint: Product access for this project — schema and published models. Use * for every resource here.
     project: Project
     resource: Resource
@@ -824,6 +887,7 @@ en:
       link_set: this page
   activerecord:
     models:
+      access/setting: API access
       organizations/project: Project
       organizations/model: Model
       organizations/model_attribute: Attribute
@@ -833,6 +897,7 @@ en:
       platform/organization: Organization
       platform/mail_delivery: Email
       platform/audit_event: Audit
+      organizations/audit_event: Audit
       organizations/mail_delivery: Email
       platform/user: User
       platform/identity: Connected account

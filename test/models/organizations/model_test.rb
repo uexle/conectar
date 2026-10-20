@@ -246,6 +246,72 @@ class Organizations::ModelTest < ActiveSupport::TestCase
   end
 
   private
+  test "the publication cycle is audited, a draft and its attributes are not" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      owner = Organizations::User.sole
+      Current.session = owner.sessions.create!
+      Current.source = "web"
+      Organizations::AuditEvent.delete_all
+
+      draft = project.models.create!(name: "Draft", identifier: "drafts")
+      draft.model_attributes.create!(name: "Title", kind: "text")
+      model = project.models.create!(name: "Invoices", identifier: "invoices")
+      assert_empty Organizations::AuditEvent.all, "drafts and attributes leave no event"
+
+      assert model.publish_later
+      requested = Organizations::AuditEvent.sole
+      assert_equal "model.publish_requested", requested.action
+      assert_equal [ "web", owner.audit_label, "Invoices" ], [ requested.source, requested.actor_label, requested.auditable_label ]
+
+      Current.reset
+      Organizations::PublishModelJob.perform_now(model)
+      published = Organizations::AuditEvent.find_by!(action: "model.published")
+      assert_equal [ "job", "system", nil ], [ published.source, published.actor_label, published.actor_id ]
+      assert_equal({ "requested_by" => owner.audit_label }, published.metadata)
+      assert_operator published.id, :>, requested.id
+
+      assert draft.remove
+      deleted = Organizations::AuditEvent.find_by!(action: "model.deleted")
+      assert_equal "Draft", deleted.auditable_label
+      assert_equal 3, Organizations::AuditEvent.count
+    ensure
+      Current.reset
+    end
+  end
+
+  test "a failed publication leaves a failure event with the error" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = publish_model("customers")
+      model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
+      model.update_columns(publication_status: "publishing")
+      model.model_attributes.find_by!(identifier: "notes").update_columns(required: true)
+      Organizations::AuditEvent.delete_all
+
+      assert_not model.apply_publication!
+
+      event = Organizations::AuditEvent.sole
+      assert_equal [ "model.publication_failed", "failure", "customers".capitalize ], [ event.action, event.outcome, event.auditable_label ]
+      assert_equal model.reload.publication_error, event.metadata["error"]
+    end
+  end
+
+  test "a published model that cannot be removed leaves no deletion event" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      published = publish_model("customers")
+      Organizations::AuditEvent.delete_all
+
+      assert_not published.remove
+
+      assert_empty Organizations::AuditEvent.all
+    end
+  end
+
   def seed_tenant
     creator = platform_users(:one)
     Tenancy::Record.create_tenant("modelorg") do

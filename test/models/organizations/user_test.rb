@@ -154,4 +154,25 @@ class Organizations::UserTest < ActiveSupport::TestCase
       assert extra.persisted?
     end
   end
+
+  test "create, update and destroy become audit events without the secrets" do
+    Tenancy::Record.create_tenant("userorg") do
+      Organizations::Group.provision_identifier!("members", name: "Members")
+      Organizations::AuditEvent.delete_all
+
+      user = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password")
+      created = Organizations::AuditEvent.find_by!(action: "user.created")
+      assert_equal [ "Organizations::User", user.id, "Ada Lovelace (ada@example.com)" ], [ created.auditable_type, created.auditable_id, created.auditable_label ]
+      assert_equal "[FILTERED]", created.diff["password_digest"]
+      assert_equal [ nil, "ada@example.com" ], created.diff["email"]
+
+      user = Organizations::User.find(user.id)
+      user.update!(first_name: "Augusta")
+      assert_equal({ "first_name" => [ "Ada", "Augusta" ] }, Organizations::AuditEvent.find_by!(action: "user.updated").diff)
+
+      user.destroy!
+      assert_equal "Augusta Lovelace (ada@example.com)", Organizations::AuditEvent.find_by!(action: "user.destroyed").auditable_label
+      assert_no_match(/password"?\s*:\s*"password"/, Organizations::AuditEvent.all.map(&:diff).to_json)
+    end
+  end
 end

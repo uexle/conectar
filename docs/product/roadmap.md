@@ -41,7 +41,7 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 ### Programas fora da fila numerada
 
-**Autenticação e e-mail (#137, #165, #168).** Entregue no código: e-mail verificado e imutável, conta sem senha, cadastro e login por código, reautenticação, Google no portal, sessões activas, registro de e-mails, organização em `Authentication::`. Trilha de decisões: [ADRs 0001–0004](../architecture/decisions/). Falta: o passo humano do 14 (SMTP) e criar o OAuth client do Google com credentials em produção. A auditoria de ações sensíveis (#145) é programa à parte: o núcleo e o plano de controle existem ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)); o tenant, os eventos de autenticação e a retenção seguem nas suas fatias.
+**Autenticação e e-mail (#137, #165, #168).** Entregue no código: e-mail verificado e imutável, conta sem senha, cadastro e login por código, reautenticação, Google no portal, sessões activas, registro de e-mails, organização em `Authentication::`. Trilha de decisões: [ADRs 0001–0004](../architecture/decisions/). Falta: o passo humano do 14 (SMTP) e criar o OAuth client do Google com credentials em produção. A auditoria de ações sensíveis (#145) é programa à parte: o núcleo, o plano de controle e o tenant existem ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)); os eventos de autenticação e a retenção seguem nas suas fatias.
 
 ## Entregáveis
 
