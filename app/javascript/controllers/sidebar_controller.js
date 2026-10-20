@@ -42,6 +42,8 @@ export default class extends Controller {
     }
     this.#syncDom()
     this.#ready = true
+    // Só anima as mudanças seguintes: o 1.º quadro já nasce no estado do cookie.
+    requestAnimationFrame(() => { this.element.dataset.motion = "on" })
     this.#rememberRecentVisit()
     this.#alignNav()
   }

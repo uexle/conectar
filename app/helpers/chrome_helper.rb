@@ -42,9 +42,13 @@ module ChromeHelper
     end
   end
 
-# Secções da nav (só o tenant tem): `{ chave => { collapsible:, default_open:, icon: } }`.
+# Secções da nav: `{ chave => { collapsible:, default_open:, icon: } }`. O portal não tem.
 def chrome_nav_sections
-  chrome_host_kind == :tenant ? tenant_nav_sections : {}
+  case chrome_host_kind
+  when :tenant then tenant_nav_sections
+  when :admin then staff_nav_sections
+  else {}
+  end
 end
 
 # Agrupa os itens contíguos da mesma secção; o resto segue como item solto.

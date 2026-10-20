@@ -12,17 +12,20 @@ module TenantHelper
       { key: :users, path: tenant_users_path, icon: "user-list", resource: "users", section: :access },
       { key: :groups, path: tenant_groups_path, icon: "users-three", resource: "groups", section: :access },
       { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles", section: :access },
-      { key: :emails, path: tenant_emails_path, icon: "envelope-simple", resource: "emails" },
-      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api" },
-      { key: :account, path: tenant_account_path, icon: "user" }
+      { key: :emails, path: tenant_emails_path, icon: "envelope-simple", resource: "emails", section: :activity },
+      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api", section: :settings },
+      { key: :account, path: tenant_account_path, icon: "user", section: :settings }
     ].compact
   end
 
-  # Secções da sidebar: as chaves de `section:` do catálogo. Só o tenant as usa.
+  # Secções da sidebar: as chaves de `section:` do catálogo. `collapsible: false` deixa a
+  # secção só com o rótulo. Vocabulário e regra de onde entra um item novo: style.md § Sidebar.
   def tenant_nav_sections
     {
       models: { collapsible: true, default_open: true, icon: "stack" },
-      access: { collapsible: false }
+      access: { collapsible: true, default_open: true, icon: "shield-check" },
+      activity: { collapsible: true, default_open: true, icon: "pulse" },
+      settings: { collapsible: true, default_open: true, icon: "sliders-horizontal" }
     }
   end
 

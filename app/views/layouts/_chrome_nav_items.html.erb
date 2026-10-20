@@ -11,11 +11,11 @@
     <% end %>
     <% if entry[:collapsible] %>
       <li class="w-full shrink-0 group-data-[collapsed=true]:hidden" data-section-part="<%= section %>">
-        <button type="button" class="group/kicker flex! h-8 min-h-8 w-full items-center justify-between gap-2 text-left <%= kicker %>"
+        <button type="button" class="flex! h-8 min-h-8 w-full items-center justify-between gap-2 text-left <%= kicker %>"
                 aria-expanded="<%= open %>" aria-controls="<%= controls %>"
                 data-action="sidebar#toggleSection" data-section="<%= section %>" data-sidebar-target="sectionToggle">
           <span><%= name %></span>
-          <%= icon "caret-right", variant: :duotone, class: "size-4 shrink-0 transition-transform group-aria-expanded/kicker:rotate-90" %>
+          <span class="chrome-caret shrink-0" aria-hidden="true"></span>
         </button>
       </li>
       <li class="hidden w-auto shrink-0 group-data-[collapsed=true]:data-[open=false]:flex" data-section-rail="<%= section %>" data-open="<%= open %>">

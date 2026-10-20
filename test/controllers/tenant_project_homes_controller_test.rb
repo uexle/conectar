@@ -151,20 +151,27 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "groups the sidebar into a collapsible Models section and a static Access section" do
+  test "puts every item but Home and Projects in a collapsible section" do
     sign_in_tenant
     project = seeded_project
 
     get tenant_project_url(project, host: tenant_host)
 
     assert_response :success
-    assert_select "aside button[aria-expanded=true][aria-controls~=?][data-section=models]", "chrome-nav-item-models", count: 2
-    assert_select "aside li[data-section=models][hidden]", false
-    assert_select "aside li[data-section-rail=models][data-open=true]"
-    assert_select "aside li.menu-title", text: "Access"
-    assert_select "aside button[data-section=access]", false
-    assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
-    assert_select "aside li[role=separator][data-section-part]", count: 2
+    %w[ models access activity settings ].each do |section|
+      assert_select "aside button[aria-expanded=true][data-section=?]", section, count: 2
+      assert_select "aside li[data-section-rail=?][data-open=true]", section
+    end
+    assert_select "aside li.menu-title", false
+    assert_select "aside li[data-section][hidden]", false
+    assert_select "aside li[role=separator][data-section-part]", count: 4
+    assert_select "aside li[data-key=home]:not([data-section])"
+    assert_select "aside li[data-key=projects]:not([data-section])"
+    assert_select "aside li[data-section=models] a[href=?]", tenant_models_path(project)
+    %w[ users groups roles ].each { |key| assert_select "aside li[data-section=access][data-key=?]", key }
+    assert_select "aside li[data-section=activity][data-key=emails]"
+    assert_select "aside li[data-section=settings][data-key=settings]"
+    assert_select "aside li[data-section=settings][data-key=account]"
   end
 
   test "renders a closed section from the cookie and opens it for the active item" do
@@ -178,6 +185,7 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside li[data-section=models][hidden]", count: 1
     assert_select "aside li[data-section-rail=models][data-open=false]"
     assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
+    assert_select "aside button[aria-expanded=true][data-section=access]", count: 2
 
     get tenant_models_url(project, host: tenant_host)
 

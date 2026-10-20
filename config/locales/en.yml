@@ -82,6 +82,11 @@ en:
       roles: Roles
       emails: Emails
       account: Account
+      sections:
+        platform: Platform
+        access: Access
+        activity: Activity
+        settings: Configuration
     tenant_sidebar:
       home: Home
       projects: Projects
@@ -95,6 +100,8 @@ en:
       sections:
         models: Models
         access: Access
+        activity: Activity
+        settings: Configuration
   listings:
     search: Search
     filters: Filters
