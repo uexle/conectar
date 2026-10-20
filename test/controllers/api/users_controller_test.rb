@@ -180,6 +180,22 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an API write is audited with the same action as the app and the api source" do
+    Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.delete_all }
+
+    post "/api/users",
+         params: { data: { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password", password_confirmation: "password" } },
+         headers: owner_headers, as: :json
+    assert_response :created
+
+    event = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.find_by!(action: "user.created") }
+    assert_equal "api", event.source
+    assert_equal "One User (one@example.com)", event.actor_label
+    assert_equal "Ada Lovelace (ada@example.com)", event.auditable_label
+    assert_equal "[FILTERED]", event.diff["password_digest"]
+    assert_no_match(/"password"/, event.to_json)
+  end
+
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))

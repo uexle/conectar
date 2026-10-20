@@ -43,6 +43,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
 - API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
 - **E-mails enviados** (`/emails`, permissão `emails`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos envios **deste tenant** (ver § E-mails enviados). O item “Emails” aparece com `emails:read`.
+- **Auditoria** (`/audit`, permissão `audit`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos eventos **deste tenant**, com filtro por categoria e busca (ver § Auditoria). O item “Audit” fica na secção Activity, ao lado de “Emails”, e aparece com `audit:read`.
 - **Settings** (`/settings`): menu transversal de parametrização do **produto** (casca tenant, padrão Account — um card por secção). Primeira secção: ligar/desligar JWT e Basic (`Access::Setting`; gravar exige `api:update`; o item de nav aparece com `api:read`). A API JSON destas flags continua em `/api/access`. Secções futuras (API keys, etc.) entram nesta página, cada uma com a própria permissão. Isto **não** é a conta (`/account`) nem o dashboard do portal. O admin tem `/settings` próprio no `admin.*` (plano de controle); abrir as settings de um tenant a partir do admin fica para depois.
 
 ### Admin (`admin.app.com`)
@@ -125,10 +126,11 @@ Cada envio de `ApplicationMailer` registra **só metadados** (mailer, assunto, d
 
 ### Auditoria
 
-Registro de **quem fez o quê, quando e com que resultado**, uma tabela por persistência ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)). Hoje existe o do **plano de controle** (`Platform::AuditEvent`); o do tenant, os eventos de autenticação e o job de retenção seguem o programa #145.
+Registro de **quem fez o quê, quando e com que resultado**, uma tabela por persistência ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)). Existem o do **plano de controle** (`Platform::AuditEvent`) e o de **cada tenant** (`Organizations::AuditEvent`, no SQLite do tenant); os eventos de autenticação e o job de retenção seguem o programa #145.
 
 - **O que grava (plano de controle):** create/update/destroy de usuários do portal, grupos, papéis e organizações (`user.created`, `organization.status_changed`, `organization.plan_changed`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`. Não grava leituras, sessões, e-mails (têm registro próprio) nem o CRUD dinâmico dos modelos publicados.
 - **Cada evento:** ação e categoria, resultado (`success`/`failure`/`denied`), origem (`web`/`api`/`job`/`system`), ator e registro auditado (tipo, id e **rótulo copiado do momento**), diff, `request_id`, IP e, nos eventos de organização, o `organization_id`. Quem não é uma pessoa (job, seed) aparece como `system`.
+- **O que grava (tenant):** create/update/destroy de usuários, grupos, papéis, projetos e do acesso à API (`user.created`, `project.updated`, `setting.updated`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`; o ciclo de publicação de um modelo (`model.publish_requested` com o ator e a origem do pedido; `model.published` e `model.publication_failed` no fim do job, origem `job`, sem ator e com `requested_by` nos detalhes; `model.deleted` ao excluir um rascunho). Rascunho de modelo e de atributo e os registros dos modelos publicados **não** geram evento. O provisionamento do tenant deixa os eventos iniciais (`system`). O mesmo `action` por HTML e por API, com `source` distinto.
 - **Só acréscimo:** sem rota nem método de editar ou apagar; expira por idade (365 dias).
 - **Segredos:** `password_digest`, token, `authorization` e afins aparecem como `[FILTERED]`; o e-mail não (é a identidade auditada).
 - **Falha de gravação:** numa mudança de dado, a mudança **reverte** junto (mesma transação); um evento de autenticação, quando existir, é best-effort e nunca bloqueia o fluxo.
@@ -243,6 +245,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
 | `/emails` | e-mails enviados por este tenant (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
+| `/audit` | auditoria deste tenant (somente leitura, recurso `audit`; `/audit/{id}` traz o diff e os detalhes; ver § Auditoria) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
 | `/{identifier}` | home do projeto atual (conteúdo depois) |
 | `/{identifier}/models` | modelagem |

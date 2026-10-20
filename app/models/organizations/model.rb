@@ -145,6 +145,7 @@ class Organizations::Model < Tenancy::Record
       end
 
       update!(publication_status: "publishing", publication_error: nil)
+      audit_publication("publish_requested")
     end
     Organizations::PublishModelJob.perform_later(self)
     true
@@ -171,6 +172,7 @@ class Organizations::Model < Tenancy::Record
           physical_table_name: assigned_table_name,
           publication_error: nil
         )
+        audit_publication("published", metadata: { requested_by: publication_requested_by }.compact)
       end
     end
     true
@@ -186,9 +188,11 @@ class Organizations::Model < Tenancy::Record
       return false
     end
 
-    destroy
+    transaction { audit_publication("deleted") if destroy }
     destroyed?
   end
+
+  def audit_label = name
 
   private
   def assign_identifier
@@ -257,5 +261,16 @@ class Organizations::Model < Tenancy::Record
 
   def mark_publication_error(message)
     update_columns(publication_status: "error", publication_error: message)
+    audit_publication("publication_failed", outcome: "failure", metadata: { error: message.to_s.truncate(500) }, strict: false)
+  end
+
+  # A trilha é manual aqui: rascunho e atributo não geram evento, só o ciclo de publicação.
+  def audit_publication(action, outcome: "success", metadata: nil, strict: true)
+    Audit::Recorder.record(trail: Organizations::AuditEvent, action: "model.#{action}", auditable: self, outcome:, metadata:, strict:)
+  end
+
+  # O job publica sem sessão (`system`): quem pediu fica no evento do pedido, não se inventa.
+  def publication_requested_by
+    Organizations::AuditEvent.where(action: "model.publish_requested", auditable_type: self.class.name, auditable_id: id).order(:id).last&.actor_label
   end
 end

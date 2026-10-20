@@ -96,6 +96,26 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
     end
   end
 
+  test "the publication events land in the tenant that ran the job, never in the control plane" do
+    provision("schemaalpha")
+    Platform::AuditEvent.delete_all
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      Organizations::AuditEvent.delete_all
+      model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+    end
+
+    perform_enqueued_jobs
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      assert_equal %w[ model.publish_requested model.published ], Organizations::AuditEvent.order(:id).pluck(:action)
+      assert_equal "job", Organizations::AuditEvent.find_by!(action: "model.published").source
+    end
+    assert_empty Platform::AuditEvent.where("action LIKE ?", "model.%")
+  end
+
   private
   def provision(slug)
     user = slug == "schemaalpha" ? platform_users(:one) : platform_users(:two)
