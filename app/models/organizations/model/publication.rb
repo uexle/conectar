@@ -43,7 +43,7 @@ class Organizations::Model::Publication
   end
 
   def build_operations
-    operations = []
+    operations = removed_keys.map { |key| DropUniqueKey.new(@model, key) }
     if @model.physical_table_name.blank?
       operations << CreateTable.new(@model, persistable_pending)
     else
@@ -51,7 +51,16 @@ class Organizations::Model::Publication
     end
     operations << AddOwnerColumn.new(@model) if @model.owned_column_pending?
     pending_junctions.each { |junction| operations << PublishJunction.new(junction) }
+    created_keys.each { |key| operations << CreateUniqueKey.new(@model, key) }
     operations
+  end
+
+  def removed_keys
+    unique_keys.select { |key| key.applied? && key.removal_pending? }
+  end
+
+  def created_keys
+    unique_keys.reject { |key| key.applied? || key.removal_pending? }
   end
 
   def merge(code, group)
@@ -67,6 +76,10 @@ class Organizations::Model::Publication
 
   def persistable_pending
     pending.select(&:persistable_column?)
+  end
+
+  def unique_keys
+    @unique_keys ||= @model.unique_key_records.to_a
   end
 
   def pending

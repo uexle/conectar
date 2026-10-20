@@ -223,6 +223,7 @@ Rails.application.routes.draw do
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
       resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
         resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]
+        resources :unique_keys, controller: "tenant_model_unique_keys", only: %i[ create update destroy ]
         resource :publication, controller: "tenant_model_publications", only: :create
       end
 
