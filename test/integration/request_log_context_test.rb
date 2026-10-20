@@ -7,7 +7,7 @@ class RequestLogContextTest < ActionDispatch::IntegrationTest
     provision_organization(platform_users(:one), "acme")
     @io = StringIO.new
     @previous = ActionController::Base.logger
-    ActionController::Base.logger = ActiveSupport::TaggedLogging.logger(@io).tap { |logger| LogContext.install(logger) }
+    ActionController::Base.logger = ActiveSupport::TaggedLogging.logger(@io).tap { |logger| LogContext::Formatter.install(logger) }
   end
 
   teardown do

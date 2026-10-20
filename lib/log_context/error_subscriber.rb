@@ -3,6 +3,7 @@
 class LogContext::ErrorSubscriber
   MESSAGE_LIMIT = 300
   BACKTRACE_FRAMES = 5
+  LEVELS = { warning: :warn, info: :info }.freeze
 
   def report(error, handled:, severity:, context:, source: nil)
     logger = Rails.logger
@@ -16,16 +17,18 @@ class LogContext::ErrorSubscriber
   end
 
   private
-  LEVELS = { warning: :warn, info: :info }.freeze
-
   def level(severity) = LEVELS.fetch(severity, :error)
 
   def message(error)
     SentMailLog.mask_emails(error.message).squish.truncate(MESSAGE_LIMIT)
   end
 
+  def filter(hash)
+    ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters).filter(hash)
+  end
+
   def context_fields(context)
-    fields = LogContext.filter(context.to_h.symbolize_keys)
+    fields = filter(context.to_h.symbolize_keys)
     tenant = Tenancy::Record.current_tenant
     fields[:tenant] ||= tenant if tenant
     fields
