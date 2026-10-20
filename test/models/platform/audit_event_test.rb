@@ -24,7 +24,7 @@ class Platform::AuditEventTest < ActiveSupport::TestCase
   test "keeps the labels of an actor that no longer exists" do
     ana = Platform::User.create!(first_name: "Ana", last_name: "Silva", email: "ana@example.com", password: "password", password_confirmation: "password")
     Current.session = ana.sessions.create!
-    event = Audit::Recorder.record(store: :platform, action: "role.updated", auditable: platform_roles(:staff))
+    event = Audit::Recorder.record(trail: Platform::AuditEvent, action: "role.updated", auditable: platform_roles(:staff))
     Current.reset
 
     ana.reload.destroy!

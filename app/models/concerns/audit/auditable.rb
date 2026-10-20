@@ -4,9 +4,13 @@
 #
 # Quais campos entram no diff, como na gem `audited`:
 #
-#   audited store: :platform                          # todos, menos created_at/updated_at
-#   audited store: :platform, only: %w[ name slug ]   # só estes
-#   audited store: :platform, except: %w[ locale ]    # todos, menos estes
+#   audited trail: Platform::AuditEvent                          # todos, menos created_at/updated_at
+#   audited trail: Platform::AuditEvent, only: %w[ name slug ]   # só estes
+#   audited trail: Platform::AuditEvent, except: %w[ locale ]    # todos, menos estes
+#
+# `trail:` é a classe de eventos da persistência do model (ver Audit::Trail). Hooks, todos
+# opcionais: `audit_label` (texto do registro no evento), `audit_extra` (colunas só daquela
+# trilha) e `audit_update_action(diff)` (nome da ação de um update, ex.: `status_changed`).
 #
 # `only` e `except` juntos: primeiro `only`, depois `except`. Um update sem campo auditado
 # alterado não gera evento. Segredos (`*_digest`, token…) nunca saem em claro, ver Audit::Recorder.
@@ -16,7 +20,7 @@ module Audit::Auditable
   TIMESTAMPS = %w[ created_at updated_at ].freeze
 
   included do
-    class_attribute :audit_store, instance_accessor: false
+    class_attribute :audit_trail, instance_accessor: false
     class_attribute :audit_only, instance_accessor: false
     class_attribute :audit_except, instance_accessor: false, default: [].freeze
 
@@ -26,8 +30,8 @@ module Audit::Auditable
   end
 
   class_methods do
-    def audited(store:, only: nil, except: [])
-      self.audit_store = store
+    def audited(trail:, only: nil, except: [])
+      self.audit_trail = trail
       self.audit_only = only && Array(only).map(&:to_s).freeze
       self.audit_except = Array(except).map(&:to_s).freeze
     end
@@ -56,7 +60,7 @@ module Audit::Auditable
   end
 
   def audit_update_action(_diff) = "updated"
-  def audit_organization_id = nil
+  def audit_extra = {}
 
   def audit_diff(changes)
     self.class.audit_check_fields!
@@ -66,8 +70,8 @@ module Audit::Auditable
 
   def audit_record(action, diff)
     Audit::Recorder.record(
-      store: self.class.audit_store, action: "#{self.class.name.demodulize.underscore}.#{action}",
-      auditable: self, diff:, organization_id: audit_organization_id
+      trail: self.class.audit_trail, action: "#{self.class.name.demodulize.underscore}.#{action}",
+      auditable: self, diff:, extra: audit_extra
     )
   end
 
@@ -80,9 +84,9 @@ module Audit::Auditable
 
     name = ->(value) { labels ? labels.fetch(value, value) : value }
     Audit::Recorder.record(
-      store: self.class.audit_store, action:, actor:, auditable: self,
+      trail: self.class.audit_trail, action:, actor:, auditable: self,
       diff: { added: added.map(&name), removed: removed.map(&name) }.reject { |_side, values| values.empty? },
-      organization_id: audit_organization_id
+      extra: audit_extra
     )
   end
 end

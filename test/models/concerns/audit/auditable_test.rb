@@ -111,57 +111,91 @@ class Audit::AuditableTest < ActiveSupport::TestCase
     assert_equal 3, Platform::AuditEvent.count, "membership and group role rows have no event of their own"
   end
 
+  # Uma segunda trilha, com catálogo e ator próprios: o concern não depende da do plano de controle.
   # Mesma tabela e mesmo model, só a configuração de `audited` muda por subclasse.
+  class SandboxTrail < ApplicationRecord
+    self.table_name = "platform_audit_events"
+    include Audit::Trail
+
+    audit_catalog "only_group" => %w[ created updated ], "except_group" => %w[ created updated ], "both_group" => %w[ created ],
+                  "typo_group" => %w[ created ], "free_group" => %w[ created updated ]
+
+    def self.current_actor = Current.platform_user
+  end
+
   class OnlyGroup < Platform::Group
-    audited store: :platform, only: %w[ name ]
+    audited trail: SandboxTrail, only: %w[ name ]
   end
 
   class ExceptGroup < Platform::Group
-    audited store: :platform, except: %w[ name ]
+    audited trail: SandboxTrail, except: %w[ name ]
   end
 
   class BothGroup < Platform::Group
-    audited store: :platform, only: %w[ name restricted ], except: %w[ restricted ]
+    audited trail: SandboxTrail, only: %w[ name restricted ], except: %w[ restricted ]
   end
 
   class TypoGroup < Platform::Group
-    audited store: :platform, only: %w[ nmae ]
+    audited trail: SandboxTrail, only: %w[ nmae ]
+  end
+
+  class FreeGroup < Platform::Group
+    audited trail: SandboxTrail
+  end
+
+  test "a model is audited into the trail it names, with that trail's actor" do
+    FreeGroup.create!(name: "Night shift")
+
+    assert_equal [ "free_group.created" ], SandboxTrail.pluck(:action)
+    assert_equal "Staff Admin (staff@example.com)", SandboxTrail.first.actor_label
+    assert_instance_of SandboxTrail, SandboxTrail.first
+  end
+
+  test "an action outside the catalog of the trail does not write, so a new model must register its category" do
+    assert_raises(ActiveRecord::RecordInvalid) { Audit::Recorder.record(trail: SandboxTrail, action: "unregistered.created") }
+  end
+
+  test "a trail without a current actor says so" do
+    bare = Class.new(ApplicationRecord) { self.table_name = "platform_audit_events" }
+    bare.include(Audit::Trail)
+
+    assert_raises(NotImplementedError) { bare.current_actor }
   end
 
   test "only audits the listed fields and ignores updates that touch none" do
     group = OnlyGroup.create!(name: "Night shift")
-    assert_equal [ "name" ], Platform::AuditEvent.find_by!(action: "only_group.created").diff.keys
+    assert_equal [ "name" ], SandboxTrail.find_by!(action: "only_group.created").diff.keys
 
     group.update!(name: "Day shift")
-    assert_equal({ "name" => [ "Night shift", "Day shift" ] }, Platform::AuditEvent.find_by!(action: "only_group.updated").diff)
+    assert_equal({ "name" => [ "Night shift", "Day shift" ] }, SandboxTrail.find_by!(action: "only_group.updated").diff)
 
-    Platform::AuditEvent.delete_all
+    SandboxTrail.delete_all
     group.update!(restricted: true)
-    assert_empty Platform::AuditEvent.all, "a field outside `only` never becomes an event"
+    assert_empty SandboxTrail.all, "a field outside `only` never becomes an event"
   end
 
   test "except audits everything but the listed fields" do
     group = ExceptGroup.create!(name: "Night shift")
-    diff = Platform::AuditEvent.find_by!(action: "except_group.created").diff
+    diff = SandboxTrail.find_by!(action: "except_group.created").diff
     assert_not diff.key?("name")
     assert_includes diff.keys, "identifier"
 
-    Platform::AuditEvent.delete_all
+    SandboxTrail.delete_all
     group.update!(name: "Day shift")
-    assert_empty Platform::AuditEvent.all, "an update that only touches an excluded field leaves no event"
+    assert_empty SandboxTrail.all, "an update that only touches an excluded field leaves no event"
   end
 
   test "only and except together: only first, then except" do
     BothGroup.create!(name: "Night shift")
 
-    assert_equal [ "name" ], Platform::AuditEvent.find_by!(action: "both_group.created").diff.keys
+    assert_equal [ "name" ], SandboxTrail.find_by!(action: "both_group.created").diff.keys
   end
 
   test "a misspelled field fails at the first use instead of auditing nothing" do
     error = assert_raises(ArgumentError) { TypoGroup.create!(name: "Night shift") }
 
     assert_match(/nmae/, error.message)
-    assert_empty Platform::AuditEvent.all
+    assert_empty SandboxTrail.all
   end
 
   test "an audit that cannot be written undoes the change" do

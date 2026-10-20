@@ -42,7 +42,7 @@ class Platform::Organization < ApplicationRecord
   belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
              inverse_of: :organization
 
-  audited store: :platform, except: %w[ retry_available_at ]
+  audited trail: Platform::AuditEvent, except: %w[ retry_available_at ]
 
   after_create_commit :provision_later
 
@@ -120,7 +120,7 @@ class Platform::Organization < ApplicationRecord
   end
 
   private
-  def audit_organization_id = id
+  def audit_extra = { organization_id: id }
 
   def audit_update_action(changes)
     if changes.key?("status") then "status_changed"

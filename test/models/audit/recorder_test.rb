@@ -21,7 +21,7 @@ class Audit::RecorderTest < ActiveSupport::TestCase
     Current.ip_address = "10.0.0.7"
     role = platform_roles(:staff)
 
-    event = Audit::Recorder.record(store: :platform, action: "role.updated", auditable: role, diff: { "name" => [ "A", "B" ] })
+    event = Audit::Recorder.record(trail: Platform::AuditEvent, action: "role.updated", auditable: role, diff: { "name" => [ "A", "B" ] })
 
     assert_equal "role.updated", event.action
     assert_equal "role", event.category
@@ -33,7 +33,7 @@ class Audit::RecorderTest < ActiveSupport::TestCase
   end
 
   test "outside a request there is no actor and the source is the system" do
-    event = Audit::Recorder.record(store: :platform, action: "organization.status_changed")
+    event = Audit::Recorder.record(trail: Platform::AuditEvent, action: "organization.status_changed")
 
     assert_equal "system", event.actor_label
     assert_nil event.actor_id
@@ -43,20 +43,27 @@ class Audit::RecorderTest < ActiveSupport::TestCase
   test "an explicit nil actor wins over the signed in session" do
     Current.session = platform_users(:staff).sessions.create!
 
-    event = Audit::Recorder.record(store: :platform, action: "user.created", actor: nil)
+    event = Audit::Recorder.record(trail: Platform::AuditEvent, action: "user.created", actor: nil)
 
     assert_nil event.actor_id
     assert_equal "system", event.actor_label
   end
 
-  test "the store is always explicit and known" do
-    assert_raises(ArgumentError) { Audit::Recorder.record(store: :nowhere, action: "user.created") }
+  test "the trail is always explicit and must be an audit trail" do
+    assert_raises(ArgumentError) { Audit::Recorder.record(trail: :platform, action: "user.created") }
+    assert_raises(ArgumentError) { Audit::Recorder.record(trail: Platform::User, action: "user.created") }
     assert_raises(ArgumentError) { Audit::Recorder.record(action: "user.created") }
+  end
+
+  test "extra carries the columns only that trail has" do
+    event = Audit::Recorder.record(trail: Platform::AuditEvent, action: "organization.status_changed", extra: { organization_id: 123 })
+
+    assert_equal 123, event.organization_id
   end
 
   test "secrets never reach the diff or the metadata, the email does" do
     event = Audit::Recorder.record(
-      store: :platform, action: "user.updated",
+      trail: Platform::AuditEvent, action: "user.updated",
       diff: { "password_digest" => [ "old-digest", "new-digest" ], "email" => [ "a@example.com", "b@example.com" ], "session_token" => [ nil, "tok" ] },
       metadata: { "authorization" => "Bearer abc", "note" => "ok", "nested" => { "api_key" => "k" } }
     )
@@ -71,14 +78,14 @@ class Audit::RecorderTest < ActiveSupport::TestCase
   end
 
   test "a strict event that cannot be written raises" do
-    assert_raises(ActiveRecord::RecordInvalid) { Audit::Recorder.record(store: :platform, action: "user.created", outcome: "bogus") }
+    assert_raises(ActiveRecord::RecordInvalid) { Audit::Recorder.record(trail: Platform::AuditEvent, action: "user.created", outcome: "bogus") }
   end
 
   test "a best effort event that cannot be written is reported and never raises" do
     reports = Reports.new
     Rails.error.subscribe(reports)
 
-    result = Audit::Recorder.record(store: :platform, action: "session.signed_in", outcome: "bogus", strict: false)
+    result = Audit::Recorder.record(trail: Platform::AuditEvent, action: "session.signed_in", outcome: "bogus", strict: false)
 
     assert_nil result
     assert_equal 1, reports.errors.size

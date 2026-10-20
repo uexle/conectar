@@ -680,6 +680,18 @@ Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [ho
 4. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
 5. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
 
+### Auditar um model
+
+Decisão e contrato: [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md). Para auditar um model (da persistência que for):
+
+1. `include Audit::Auditable` e `audited trail: <Trilha>` (`Platform::AuditEvent`; a do tenant, `Organizations::AuditEvent`), com `only:` / `except:` quando nem todo campo deve entrar.
+2. Registrar a categoria (nome do model em snake_case) e as ações no `audit_catalog` **da trilha**; sem isso a escrita falha.
+3. Rótulos: `audit_label` no model se `name` não bastar; `audit_extra` para colunas que só aquela trilha tem; `audit_update_action(diff)` para nomear a transição (`status_changed`).
+4. I18n da categoria e das ações em `activerecord.attributes.<trilha>.category` / `.action`, `en` e `pt-BR`.
+5. Operação que apaga e recria linhas (`replace_*`): `audit_replacement`, um evento com `{added, removed}`.
+
+Uma trilha nova (outra persistência) é uma classe com `include Audit::Trail`, `audit_catalog` e `def self.current_actor`, mais a tabela com as colunas de `platform_audit_events`.
+
 Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
 
 ## Testes

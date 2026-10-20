@@ -7,7 +7,7 @@ class Platform::Group < ApplicationRecord
 
   has_identifier
   protect_identifiers "users", "admins"
-  audited store: :platform
+  audited trail: Platform::AuditEvent
 
   shown_by :id, :name, :identifier
   edited_by :name

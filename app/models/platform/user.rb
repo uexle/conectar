@@ -27,7 +27,7 @@ class Platform::User < ApplicationRecord
   has_one :organization, class_name: "Platform::Organization",
           foreign_key: :created_by_platform_user_id, inverse_of: :created_by, dependent: :restrict_with_exception
 
-  audited store: :platform
+  audited trail: Platform::AuditEvent
 
   attr_accessor :skip_default_group
 

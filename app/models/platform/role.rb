@@ -6,7 +6,7 @@ class Platform::Role < ApplicationRecord
 
   has_identifier
   protect_identifiers "member", "staff"
-  audited store: :platform
+  audited trail: Platform::AuditEvent
 
   shown_by :id, :name, :identifier
   edited_by :name

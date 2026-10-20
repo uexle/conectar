@@ -134,7 +134,7 @@ Identidade       não é um módulo de persistência. Portal e staff: `Platform:
 Audit            namespace (`Audit::Recorder`, `Audit::Auditable`, `Audit::Trail`), como `Authorization::`:
                  sem classe `Audit`, sem tabela própria. Trilha de ações sensíveis: uma tabela por
                  persistência (`Platform::AuditEvent` no plano de controle; a do tenant vive no SQLite
-                 do tenant), destino sempre explícito em `store:`. [ADR 0005].
+                 do tenant), destino sempre explícito em `trail:` (a classe da trilha). [ADR 0005].
 Authorization    namespace (Checker, Graph, Authorizable). Sem classe Authorization,
                  sem catálogo, sem tabela. Overlay no Checker: `applies?`.
 Tenancy          gem, slugs reservados, current_tenant só no slug.
