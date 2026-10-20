@@ -186,6 +186,22 @@ button[aria-expanded="false"] > .chrome-caret {
   }
 }
 
+/* Menus e rótulos do trilho (popover na camada superior): entrada curta, sem animar com movimento reduzido. */
+.chrome-flyout:popover-open {
+  animation: chrome-flyout-in 120ms ease-out;
+}
+@keyframes chrome-flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-flyout:popover-open {
+    animation: none;
+  }
+}
+
 /* Nav list: one column, scroll when it overflows (expanded, overlay, and rail). Thumb hidden. */
 #chrome-nav-items {
   flex-wrap: nowrap;

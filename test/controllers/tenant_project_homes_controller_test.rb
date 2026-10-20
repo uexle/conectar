@@ -159,8 +159,9 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     %w[ models access activity settings ].each do |section|
-      assert_select "aside button[aria-expanded=true][data-section=?]", section, count: 2
-      assert_select "aside li[data-section-rail=?][data-open=true]", section
+      assert_select "aside button[aria-expanded=true][data-section=?]", section, count: 1
+      assert_select "aside li[data-section-rail=?] button[aria-haspopup=menu][aria-expanded=false][data-rail-flyout=?]", section, "chrome-flyout-#{section}"
+      assert_select "#chrome-flyout-#{section}[popover=manual][role=menu]"
     end
     assert_select "aside li.menu-title", false
     assert_select "aside li[data-section][hidden]", false
@@ -174,6 +175,39 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside li[data-section=settings][data-key=account]"
   end
 
+  test "the rail has one menu per section and only a name for the loose icons" do
+    sign_in_tenant
+    project = seeded_project
+
+    get tenant_project_url(project, host: tenant_host)
+
+    assert_select "#chrome-flyout-access a[role=menuitem]", count: 3
+    assert_select "#chrome-flyout-access a[href=?]", tenant_users_path, text: "Users"
+    assert_select "#chrome-flyout-access p", text: "Access"
+    assert_select "#chrome-flyout-models a[href=?]", tenant_models_path(project)
+    assert_select "#chrome-flyout-models a[aria-current=page]", false
+    assert_select "#chrome-rail-label[popover=manual][role=tooltip]"
+    assert_select "aside li[data-key=home] a[data-rail-label=Home][aria-label=Home]"
+    assert_select "aside li[data-key=projects] a[data-rail-label=Projects][aria-label=Projects]"
+    assert_select "aside button[data-rail-label=?]", "Search"
+    assert_select "aside button[data-rail-label=?]", "Open sidebar"
+    assert_select "aside button[data-rail-label=?]", "Project"
+    assert_select "aside button[data-rail-label=?]", "Log out"
+    assert_select "aside .tooltip", false
+    assert_select "aside [data-tip]", false
+  end
+
+  test "the rail trigger of the section that holds the current page is active" do
+    sign_in_tenant
+    project = seeded_project
+
+    get tenant_models_url(project, host: tenant_host)
+
+    assert_select "aside li[data-section-rail=models] button.btn-active"
+    assert_select "aside li[data-section-rail=access] button.btn-active", false
+    assert_select "#chrome-flyout-models a[aria-current=page][href=?]", tenant_models_path(project)
+  end
+
   test "renders a closed section from the cookie and opens it for the active item" do
     sign_in_tenant
     project = seeded_project
@@ -181,15 +215,15 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_project_url(project, host: tenant_host)
 
-    assert_select "aside button[aria-expanded=false][data-section=models]", count: 2
+    assert_select "aside button[aria-expanded=false][data-section=models]", count: 1
     assert_select "aside li[data-section=models][hidden]", count: 1
-    assert_select "aside li[data-section-rail=models][data-open=false]"
+    assert_select "aside li[data-section-rail=models] button[data-rail-flyout]"
     assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
-    assert_select "aside button[aria-expanded=true][data-section=access]", count: 2
+    assert_select "aside button[aria-expanded=true][data-section=access]", count: 1
 
     get tenant_models_url(project, host: tenant_host)
 
-    assert_select "aside button[aria-expanded=true][data-section=models]", count: 2
+    assert_select "aside button[aria-expanded=true][data-section=models]", count: 1
     assert_select "aside li[data-section=models][hidden]", false
     assert_select "aside a[href=?][aria-current=page]", tenant_models_path(project)
     assert_equal({ models: false }.to_json, cookies[:chrome_nav_sections])
@@ -202,7 +236,7 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_url(seeded_project, host: tenant_host)
 
     assert_response :success
-    assert_select "aside button[aria-expanded=true][data-section=models]", count: 2
+    assert_select "aside button[aria-expanded=true][data-section=models]", count: 1
   end
 
   private
