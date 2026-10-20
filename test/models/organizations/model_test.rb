@@ -201,6 +201,50 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps a published model live while republishing and after a failed republish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = publish_model("customers")
+      model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
+
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+
+      assert model.publish_later
+      assert model.reload.publication_publishing?
+      assert model.live?
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+      assert Organizations::Model::Entry.for(model)
+
+      model.update_columns(publication_status: "publishing")
+      model.model_attributes.find_by!(identifier: "notes").update_columns(required: true)
+      assert_not model.apply_publication!
+      assert model.reload.publication_error?
+      assert model.live?
+      assert model.unpublished_changes?
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+      assert Organizations::Model::Entry.for(model)
+      assert_includes Organizations::Model.counted_toward_plan_limit, model
+    end
+  end
+
+  test "keeps a never published model out of the live set" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Draft", identifier: "drafts")
+      model.update_columns(publication_status: "publishing")
+      assert_empty Organizations::Model.published_identifiers
+      assert_not model.live?
+      assert_includes Organizations::Model.counted_toward_plan_limit, model
+
+      model.update_columns(publication_status: "error")
+      assert_empty Organizations::Model.published_identifiers
+      assert_not_includes Organizations::Model.counted_toward_plan_limit, model
+      assert_raises(ArgumentError) { Organizations::Model::Entry.for(model) }
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)
