@@ -212,6 +212,12 @@ A máquina que dispara o Kamal (operador ou runner) precisa de Docker. O primeir
 
 Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em `/up`, página raiz mínima.
 
+### Logs
+
+A app escreve em STDOUT (`docker logs` / `bin/kamal app logs`). Cada linha de request leva `request_id`, `surface` (`portal`/`admin`/`tenant`/`api`) e `tenant`; depois de autenticado, `actor=<tipo>:<id>` (só id — nunca e-mail). Linhas de job levam `tenant` e `request_id` de quem enfileirou. As falhas relatadas com `Rails.error.report` saem em uma linha `[error] class=… handled=… message=…` (e-mail mascarado, segredos filtrados). Log de aplicação serve a operação; o histórico de ações de usuários é a auditoria.
+
+Retenção: `config/deploy.yml` não declara `logging:`, então o Kamal 2.12 aplica o padrão `--log-opt max-size=10m` (sem `max-file`): o Docker guarda um único arquivo de ~10 MB por contêiner, e o histórico mais antigo se perde na rotação. Se isso não bastar, a saída é `logging.options` (`max-size`, `max-file`) ou enviar os logs para fora do host — decisão de infra, não de código.
+
 ## Persistência
 
 | Papel | Tecnologia | Tenanted |

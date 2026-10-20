@@ -69,10 +69,7 @@ class Api::RecordsController < Api::BaseController
   def set_published_model
     return if performed?
 
-    @schema_model = @project.models.includes(:project, :model_attributes).find_by!(
-      identifier: params[:model_identifier],
-      publication_status: "published"
-    )
+    @schema_model = @project.models.live.includes(:project, :model_attributes).find_by!(identifier: params[:model_identifier])
   end
 
   def set_entry_class
@@ -191,7 +188,7 @@ class Api::RecordsController < Api::BaseController
 
       this_col, other_col = columns
       junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-      next unless junction&.publication_published?
+      next unless junction&.live?
 
       Organizations::Model::Entry.for(junction)
         .where(this_col => records.map(&:id))

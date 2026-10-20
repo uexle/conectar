@@ -27,7 +27,7 @@ class Organizations::Model::Entry < Tenancy::Record
   before_destroy :keep_referenced
 
   def self.for(schema_model)
-    reason = if !schema_model.publication_published?
+    reason = if !schema_model.live?
       "unpublished model"
     elsif schema_model.physical_table_name.blank?
       "missing physical table"
@@ -160,7 +160,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
   def self.search_choices(rule, actor:, record:, q: nil, exclude_ids: [], limit: CHOICE_LIMIT)
     target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return none unless target&.publication_published?
+    return none unless target&.live?
 
     klass = self.for(target)
     scope = choice_scope(rule, actor:, record:)
@@ -180,10 +180,10 @@ class Organizations::Model::Entry < Tenancy::Record
 
     this_col, other_col = columns
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return none unless junction&.publication_published?
+    return none unless junction&.live?
 
     target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return none unless target&.publication_published?
+    return none unless target&.live?
 
     klass = self.for(target)
     ids = self.for(junction).where(this_col => record.id).select(other_col)
@@ -202,7 +202,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
     this_col, = columns
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return {} unless junction&.publication_published?
+    return {} unless junction&.live?
 
     self.for(junction)
       .visible_to(actor, junction, action: :read)
@@ -214,7 +214,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
   def self.inverse_choices(source, column, actor:, record:, q: nil, limit: CHOICE_LIMIT)
     return none unless record&.persisted?
-    return none unless source&.publication_published?
+    return none unless source&.live?
 
     klass = self.for(source)
     klass.filter_choice_query(
@@ -225,7 +225,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
   def self.choice_scope(rule, actor:, record:)
     target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return none unless target&.publication_published?
+    return none unless target&.live?
 
     scope = self.for(target).visible_to(actor, target, action: :read)
     return scope unless rule[:cardinality] == "one_to_one"
@@ -262,7 +262,7 @@ class Organizations::Model::Entry < Tenancy::Record
     return none if columns.empty?
 
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return none unless junction&.publication_published?
+    return none unless junction&.live?
 
     klass = self.for(junction)
     klass.filter_choice_query(
@@ -421,7 +421,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
     this_col, other_col = columns
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return [] unless junction&.publication_published?
+    return [] unless junction&.live?
 
     self.class.for(junction).where(this_col => id).pluck(other_col)
   end
@@ -447,7 +447,7 @@ class Organizations::Model::Entry < Tenancy::Record
     type = attachment.record_type.to_s
     return unless type.start_with?("Organizations::Model::Entry::")
 
-    Organizations::Model.where(publication_status: "published").find_each do |schema_model|
+    Organizations::Model.live.find_each do |schema_model|
       next if schema_model.physical_table_name.blank?
 
       klass = self.for(schema_model)
@@ -549,7 +549,7 @@ class Organizations::Model::Entry < Tenancy::Record
       next if reflect_on_association(attribute.identifier)
 
       related = Organizations::Model.find_by(id: attribute.related_model_id)
-      next unless related&.publication_published? && related.physical_table_name.present?
+      next unless related&.live? && related.physical_table_name.present?
 
       belongs_to attribute.identifier.to_sym,
         class_name: self.for(related).name,
@@ -588,7 +588,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
     attributes.any? do |attribute|
       source = attribute.model
-      next false unless source&.publication_published? && source.physical_table_name.present?
+      next false unless source&.live? && source.physical_table_name.present?
 
       klass = self.class.for(source)
       scope = klass.where(attribute.column_name => id)
@@ -602,7 +602,7 @@ class Organizations::Model::Entry < Tenancy::Record
     return if columns.empty?
 
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return unless junction&.publication_published?
+    return unless junction&.live?
 
     [ self.class.for(junction), columns.first, columns.last, junction ]
   end
@@ -613,7 +613,7 @@ class Organizations::Model::Entry < Tenancy::Record
 
   def allowed_link_ids(rule, actor:, ids:)
     target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return [] unless target&.publication_published?
+    return [] unless target&.live?
 
     self.class.for(target).visible_to(actor, target, action: :read).where(id: ids).pluck(:id)
   end

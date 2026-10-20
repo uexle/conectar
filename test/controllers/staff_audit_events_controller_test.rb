@@ -17,9 +17,9 @@ class StaffAuditEventsControllerTest < ActionDispatch::IntegrationTest
     get staff_audit_events_url
 
     assert_response :success
-    assert_select "title", text: "Activity · conectar"
+    assert_select "title", text: "Audit · conectar"
     assert_select "turbo-frame#staff-audit-events"
-    assert_select "aside a[href=?][aria-current=page]", staff_audit_events_path, text: /Activity/
+    assert_select "aside a[href=?][aria-current=page]", staff_audit_events_path, text: /Audit/
     %w[ Date Outcome Action Actor Record ].each { |header| assert_select "thead th", text: header }
     assert_select "span.badge-error", text: "Failure"
     assert_select "span.badge", text: "User created"
@@ -56,7 +56,7 @@ class StaffAuditEventsControllerTest < ActionDispatch::IntegrationTest
     get staff_audit_event_url(event)
 
     assert_response :success
-    assert_select "main h2", text: "Activity #{event.id}"
+    assert_select "main h2", text: "Audit #{event.id}"
     assert_select "main", text: /10\.0\.0\.7/
     assert_select "main", text: /User updated/
     assert_select "main table td", text: "First name"

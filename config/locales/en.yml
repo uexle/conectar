@@ -81,8 +81,13 @@ en:
       groups: Groups
       roles: Roles
       emails: Emails
-      audit: Activity
+      audit: Audit
       account: Account
+      sections:
+        platform: Platform
+        access: Access
+        activity: Activity
+        settings: Configuration
     tenant_sidebar:
       home: Home
       projects: Projects
@@ -93,6 +98,11 @@ en:
       emails: Emails
       settings: Settings
       account: Account
+      sections:
+        models: Models
+        access: Access
+        activity: Activity
+        settings: Configuration
   listings:
     search: Search
     filters: Filters
@@ -449,7 +459,7 @@ en:
       removed: Removed
   staff_audit_events:
     index:
-      title: Activity
+      title: Audit
   tenant_emails:
     index:
       title: Emails
@@ -819,7 +829,7 @@ en:
       organizations/user: User
       platform/organization: Organization
       platform/mail_delivery: Email
-      platform/audit_event: Activity
+      platform/audit_event: Audit
       organizations/mail_delivery: Email
       platform/user: User
       platform/identity: Connected account

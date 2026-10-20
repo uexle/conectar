@@ -17,7 +17,7 @@ class TenantController < ApplicationController
   def reauthentication_form_path(**params) = new_tenant_account_reauthentication_path(**params)
 
   def published_models_for(project)
-    Organizations::Model.where(project_id: project.id, publication_status: "published").order(:name).select do |model|
+    Organizations::Model.live.where(project_id: project.id).order(:name).select do |model|
       current_tenant_user.allow?(model.identifier, :read, project: project.identifier, scope: :own)
     end
   end

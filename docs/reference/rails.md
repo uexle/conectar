@@ -664,6 +664,7 @@ app/
   javascript/controllers/      # Stimulus
   jobs/                        # um namespace por módulo dono (platform/, organizations/, authentication/)
   mailers/ helpers/ views/
+lib/                           # infraestrutura sem domínio (autoload_lib): `log_context/`; tarefas em lib/tasks
 config/
   initializers/                # um assunto por arquivo; sem initializer “deus” (>50 linhas)
   deploy.yml                   # Kamal — ver guides/infra.md
@@ -679,6 +680,8 @@ Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [ho
 3. É parte do **fluxo de credenciais** (senha, e-mail verificado, sessão, código de uso único) ⇒ namespace `Authentication::` (`models/concerns/authentication/`, `controllers/concerns/authentication/`, `jobs/authentication/`). Fica de fora o que só pertence à tela Account (`AccountSettings`, `AccountProfile`) e o registro de e-mails.
 4. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
 5. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
+
+Infraestrutura que não é de nenhum módulo de domínio (formatação de log, subscriber de erros) mora em `lib/<namespace>/`, no mesmo molde: o namespace é só o diretório (sem `lib/<namespace>.rb` com comportamento) e cada arquivo é uma classe ou módulo com uma responsabilidade (`LogContext::RequestTags`, `LogContext::Formatter`, `LogContext::ErrorSubscriber`, `LogContext::Job`). Teste espelho em `test/lib/`.
 
 ### Auditar um model
 

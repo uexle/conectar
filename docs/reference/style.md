@@ -68,10 +68,25 @@ daisyUI 5 no tema da paleta. Escala e espaço Tailwind (`4` = 16 px). Sombra mí
 | Tenant e admin | A mesma sidebar flutuante |
 | Seletor de contexto | Slot opcional da sidebar, **entre lockup e busca**, a mesma caixa da busca (`h-10`). Botão com Phosphor `folder` (duotone) e o nome do projeto; com o menu aberto, o ícone passa a `folder-open`. O menu é popover daisyUI na **largura do botão expandido**, fundo da sidebar (`bg-neutral`) e o mesmo anel (`ring-1 ring-base-content/15`). Com muitos projetos: `max-h-60` e o scrollbar fino do chrome Graphite. Clique navega para `/{identifier}`. Trilho colapsado: botão quadrado só com o ícone. O clique expande a sidebar, espera o select ter caixa, e abre o popover. A posição vem do âncora CSS (`inset: unset` + `anchor-size`) — `showPopover()` sem invocador deixa o UA em `inset: 0` e o menu vira a viewport. |
 | Sidebar | Graphite no light, Night-2 no dark |
+| Secções da sidebar (tenant e admin) | Um hairline (`bg-neutral-content/20`) e um kicker mono (`font-mono text-xs tracking-widest uppercase`, `neutral-content` a ~60%) separam blocos; o kicker **não** leva ícone de item. Hoje **toda** secção é colapsável (`collapsible: true`, aberta por omissão): o kicker é um botão de linha inteira com um caret pequeno à direita, o mesmo desenho do `select` do seletor de projetos (`aria-expanded`, `aria-controls`; vira para a direita quando fechada). O próprio seletor de projetos usa esse mesmo caret, como elemento separado que gira da mesma forma (`aria-expanded` espelhado do popover). A chave `collapsible: false` continua existindo: a secção fica só com o rótulo, sem caret, e os itens sempre visíveis. Disclosure independente (sem accordion). No trilho não há kicker, hairline nem o estado das secções: cada secção colapsável é **um só ícone** (o ícone da secção, `btn-active` se a página actual está nela) e os itens dela não aparecem. Passar o mouse sobre o ícone (com ~70 ms de intenção) abre à direita um **menu** (popover na camada superior, `bg-neutral`, o mesmo anel do menu de projetos) com o nome da secção em kicker mono e os itens (ícone + rótulo); o menu fecha ~160 ms depois de o mouse sair do ícone **e** do menu. Clique (ou Enter/Espaço) fixa o menu aberto até Escape, clique fora ou novo clique; com teclado o foco vai ao primeiro item e as setas percorrem. Os ícones **soltos** (Home, Projects, busca, seletor de projeto, abrir a sidebar, sair) mostram só o **nome** num rótulo no mesmo lugar, sem menu. O cookie `chrome_nav_sections` vale só para a sidebar expandida e o overlay; o trilho nunca o lê nem o grava (ver [behavior.md](../product/behavior.md)). **Home** (e **Projects** no tenant) ficam sempre fora de secção. O portal (`/dashboard`) não tem secções |
 | Conteúdo | Fundo do main **fluido**. Portal público (landing): miolo `.landing-shell` `max-w` 90 rem (~1440), alinhado ao stage da demo. Casca autenticada: miolo fluido, sem max-width. Tela padrão autenticada: `max-w-[90rem]` (~1440), centrada; uma tela pode ocupar a casca inteira. Breadcrumbs na largura da casca, sem centrar. Telas de gerenciamento, dashboard do portal, plano, home do admin e a forbidden in-app: coluna `max-w-4xl` centrada |
 | Densidade | Comfortable (padding 16, `text-base`) |
 | Raio | 4 px padrão (field, box, botão, alerta). Badge e chip: pílula |
 | Tema | Light e dark via `prefers-color-scheme`. Conta autenticada pode forçar claro ou escuro (`data-theme`); omissão = sistema |
+
+### Secções da sidebar: onde entra um item novo
+
+Todo item de nav do tenant e do admin, **exceto Home e Projects**, vive numa secção. Quem acrescenta um item escolhe a secção desta tabela; **secção nova só com decisão** (acrescentá-la aqui na mesma PR, com chave, rótulo em `en` e `pt-BR` e ícone duotone de `app/assets/svg/icons/phosphor/duotone/`). A chave `section:` do item do catálogo (`TenantHelper#tenant_nav_catalog`, `StaffHelper#staff_nav_catalog`) aponta para uma chave de `tenant_nav_sections` / `staff_nav_sections`; itens da mesma secção ficam contíguos no catálogo.
+
+| Chave (rótulo en / pt-BR) | O que cabe | Tenant hoje | Admin hoje |
+| --- | --- | --- | --- |
+| `models` (Models / Modelos) | Modelagem e os destinos dos modelos publicados | Models, modelos publicados | — |
+| `platform` (Platform / Plataforma) | O plano de controle em si (só admin) | — | Organizations |
+| `access` (Access / Acesso) | Quem entra e o que pode fazer | Users, Groups, Roles | Users, Groups, Roles |
+| `activity` (Activity / Atividade) | O que aconteceu: registros somente leitura (e-mails enviados, auditoria) | Emails, Audit | Emails, Audit |
+| `settings` (Configuration / Configuração) | Parametrização do ambiente e da pessoa | Settings, Account | Account |
+
+Item sem permissão para a pessoa não aparece, e a secção sem item visível some. O catálogo do portal (`DashboardHelper`) não tem `section:`.
 
 Lockup no chrome: top bar clara → `full-logo-light`. Superfície escura no tema claro (sidebar Graphite) → `full-logo-dark-monotone`. Superfície escura no tema escuro → `full-logo-dark`. Compacto no Graphite → `logo-dark-monotone` no claro, `logo-dark` no escuro, sem fundo.
 

@@ -80,8 +80,13 @@ pt-BR:
       groups: Grupos
       roles: Papéis
       emails: E-mails
-      audit: Atividade
+      audit: Auditoria
       account: Conta
+      sections:
+        platform: Plataforma
+        access: Acesso
+        activity: Atividade
+        settings: Configuração
     tenant_sidebar:
       home: Início
       projects: Projetos
@@ -92,6 +97,11 @@ pt-BR:
       emails: E-mails
       settings: Configurações
       account: Conta
+      sections:
+        models: Modelos
+        access: Acesso
+        activity: Atividade
+        settings: Configuração
   listings:
     search: Buscar
     filters: Filtros
@@ -448,7 +458,7 @@ pt-BR:
       removed: Removido
   staff_audit_events:
     index:
-      title: Atividade
+      title: Auditoria
   tenant_emails:
     index:
       title: E-mails
@@ -818,7 +828,7 @@ pt-BR:
       organizations/user: Usuário
       platform/organization: Organização
       platform/mail_delivery: E-mail
-      platform/audit_event: Atividade
+      platform/audit_event: Auditoria
       organizations/mail_delivery: E-mail
       platform/user: Usuário
       platform/identity: Conta conectada

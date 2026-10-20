@@ -165,6 +165,43 @@
   background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
 }
 
+/* Caret das secções da sidebar e do seletor de projetos: o desenho do `select` (daisyUI) como
+   elemento próprio, virado para a direita quando o `aria-expanded` do botão é false. */
+.chrome-caret {
+  width: 8px;
+  height: 4px;
+  opacity: 0.6;
+  background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, #0000 50%);
+  background-position: 0 0, 3.9px 0;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  transition: transform 150ms ease;
+}
+button[aria-expanded="false"] > .chrome-caret {
+  transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-caret {
+    transition: none;
+  }
+}
+
+/* Menus e rótulos do trilho (popover na camada superior): entrada curta, sem animar com movimento reduzido. */
+.chrome-flyout:popover-open {
+  animation: chrome-flyout-in 120ms ease-out;
+}
+@keyframes chrome-flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-flyout:popover-open {
+    animation: none;
+  }
+}
+
 /* Nav list: one column, scroll when it overflows (expanded, overlay, and rail). Thumb hidden. */
 #chrome-nav-items {
   flex-wrap: nowrap;
@@ -181,19 +218,34 @@
   height: 0;
   display: none;
 }
-#chrome-nav-items[data-overflow-end]:not([data-overflow-start]) {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+/* O fade das bordas com itens além da vista é uma máscara cujos comprimentos transitam:
+   some e volta suave, em vez de piscar quando o scroll chega ao fim. */
+@property --nav-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
-#chrome-nav-items[data-overflow-start]:not([data-overflow-end]) {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.5rem);
-  mask-image: linear-gradient(to bottom, transparent, #000 1.5rem);
+@property --nav-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
-#chrome-nav-items[data-overflow-start][data-overflow-end] {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+#chrome-nav-items {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--nav-fade-top), #000 calc(100% - var(--nav-fade-bottom)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--nav-fade-top), #000 calc(100% - var(--nav-fade-bottom)), transparent);
+  transition: --nav-fade-top 200ms ease, --nav-fade-bottom 200ms ease;
 }
-
+#chrome-nav-items[data-overflow-start] {
+  --nav-fade-top: 1.5rem;
+}
+#chrome-nav-items[data-overflow-end] {
+  --nav-fade-bottom: 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  #chrome-nav-items {
+    transition: none;
+  }
+}
 .modal-box {
   width: min(91.666667%, calc(100% - 2rem));
   max-width: min(32rem, calc(100% - 2rem));
@@ -222,6 +274,12 @@
 /* Popover UA style is inset: 0 (viewport). Named anchor only works after that is cleared. */
 #chrome-project-menu {
   position-anchor: --chrome-project-menu;
+}
+
+/* Sem fade de saída: ao minimizar, o gatilho vira display:none a meio do fade e o menu, preso à âncora
+   (largura e posição), perderia a âncora e encolheria à vista. Fecha de uma vez. */
+#chrome-project-menu:not(:popover-open) {
+  transition: none;
 }
 
 #chrome-project-menu:popover-open {
