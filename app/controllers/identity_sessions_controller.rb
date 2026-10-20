@@ -23,7 +23,7 @@ class IdentitySessionsController < ApplicationController
     return refuse_identity unless result
 
     notify_connected(result.user) if result.status == :linked
-    start_new_session_for result.user
+    start_new_session_for result.user, method: :google
     redirect_to after_authentication_url
   end
 

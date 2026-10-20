@@ -40,7 +40,7 @@ module Authentication::EmailCodeEntry
   def update
     user = complete_code(params.expect(:code), code_request)
     if user
-      start_new_session_for user
+      start_new_session_for user, method: :code
       forget_code_request
       redirect_to after_authentication_url
     else
@@ -63,6 +63,7 @@ module Authentication::EmailCodeEntry
   # Every wrong code counts here too, so the screen behaves the same for an address without an
   # account; the row's own attempts (atomic) are the real limit.
   def reject_code
+    audit_rejected_code
     attempts = code_request["attempts"].to_i + 1
     if attempts >= Authentication::OneTimeCode::MAX_ATTEMPTS
       forget_code_request
@@ -73,6 +74,15 @@ module Authentication::EmailCodeEntry
       toast_alert!(:email_code_invalid)
       redirect_to entry_path
     end
+  end
+
+  # The email only picks the target (account or fingerprint); the typed code is never recorded.
+  def audit_rejected_code
+    email = pending_email
+    audit_failed_attempt("session.sign_in_failed", email:, user: audit_code_user(email), metadata: { method: :code, purpose: code_purpose })
+  end
+
+  def audit_code_user(_email)
   end
 
   def respond_rate_limited

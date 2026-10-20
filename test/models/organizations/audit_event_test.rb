@@ -84,6 +84,6 @@ class Organizations::AuditEventTest < ActiveSupport::TestCase
 
     assert_equal "created_at", catalog.default_sort
     assert_equal "desc", catalog.default_dir
-    assert_equal %w[ user group role project setting model ], catalog.filter_values
+    assert_equal %w[ user group role project setting model session password email token request ], catalog.filter_values
   end
 end
