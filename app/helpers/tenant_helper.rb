@@ -29,7 +29,7 @@ module TenantHelper
     project = current_nav_project
     return [] unless project
 
-    Organizations::Model.where(project_id: project.id, publication_status: "published").order(:name).map do |model|
+    Organizations::Model.live.where(project_id: project.id).order(:name).map do |model|
       {
         key: :"model_#{model.id}",
         path: tenant_records_path(project, model.identifier),

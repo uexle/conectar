@@ -78,7 +78,7 @@ class Api::ProjectsController < Api::BaseController
 
   def published_models_for(project)
     project.models
-      .where(publication_status: "published")
+      .live
       .includes(model_attributes: [ :related_model, :junction_model ])
       .order(:identifier)
   end

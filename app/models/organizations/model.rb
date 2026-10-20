@@ -50,7 +50,7 @@ class Organizations::Model < Tenancy::Record
   validate :junction_owned_stays
 
   def self.published_identifiers(project_identifier: nil)
-    scope = where(publication_status: "published")
+    scope = live
     if project_identifier.present?
       scope = scope.joins(:project).where(organizations_projects: { identifier: project_identifier })
     end
@@ -61,8 +61,13 @@ class Organizations::Model < Tenancy::Record
     where(junction: false)
   end
 
+  # Já foi publicado: tabela, UI e API existem mesmo que um re-publish esteja em curso ou tenha falhado.
+  def self.live
+    where.not(published_at: nil)
+  end
+
   def self.counted_toward_plan_limit
-    catalog.where(publication_status: %w[ published publishing ])
+    catalog.live.or(catalog.where(publication_status: "publishing"))
   end
 
   def over_plan_limit?
@@ -72,6 +77,7 @@ class Organizations::Model < Tenancy::Record
     self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
 
+  def live? = published_at.present?
   def publication_draft? = publication_status == "draft"
   def publication_publishing? = publication_status == "publishing"
   def publication_published? = publication_status == "published"

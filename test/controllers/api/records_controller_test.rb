@@ -312,6 +312,31 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "serves a published model while its republish is running or failed" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      assert model.publish_later
+      extra.update_columns(required: true)
+    end
+    headers = owner_headers
+
+    get records_path(project, "notes"), headers: headers, as: :json
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") do
+      model = project.models.find_by!(identifier: "notes")
+      model.apply_publication!
+      assert model.reload.publication_error?
+    end
+
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    assert_includes response.parsed_body.dig("data", "models").map { |entry| entry["identifier"] }, "notes"
+    post records_path(project, "notes"), params: { data: { title: "Still open" } }, headers: headers, as: :json
+    assert_response :created
+  end
+
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))
