@@ -6,12 +6,22 @@ module StaffHelper
   def staff_nav_catalog
     [
       { key: :home, path: staff_root_path, icon: "house" },
-      { key: :organizations, path: staff_organizations_path, icon: "stack", resource: "organizations" },
-      { key: :users, path: staff_users_path, icon: "user-list", resource: "platform_users" },
-      { key: :groups, path: staff_groups_path, icon: "users-three", resource: "groups" },
-      { key: :roles, path: staff_roles_path, icon: "key", resource: "roles" },
-      { key: :emails, path: staff_emails_path, icon: "envelope-simple", resource: "emails" },
-      { key: :account, path: staff_account_path, icon: "user" }
+      { key: :organizations, path: staff_organizations_path, icon: "stack", resource: "organizations", section: :platform },
+      { key: :users, path: staff_users_path, icon: "user-list", resource: "platform_users", section: :access },
+      { key: :groups, path: staff_groups_path, icon: "users-three", resource: "groups", section: :access },
+      { key: :roles, path: staff_roles_path, icon: "key", resource: "roles", section: :access },
+      { key: :emails, path: staff_emails_path, icon: "envelope-simple", resource: "emails", section: :activity },
+      { key: :account, path: staff_account_path, icon: "user", section: :settings }
     ]
+  end
+
+  # Mesmo vocabulário do tenant (style.md § Sidebar); `platform` é só do admin.
+  def staff_nav_sections
+    {
+      platform: { collapsible: true, default_open: true, icon: "squares-four" },
+      access: { collapsible: true, default_open: true, icon: "shield-check" },
+      activity: { collapsible: true, default_open: true, icon: "pulse" },
+      settings: { collapsible: true, default_open: true, icon: "sliders-horizontal" }
+    }
   end
 end

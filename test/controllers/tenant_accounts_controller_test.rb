@@ -141,6 +141,10 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=update][target=chrome-nav-items]" do
       assert_select "a[href=?]", tenant_account_path, text: /Conta/
     end
+    assert_select "turbo-stream[action=update][target=chrome-nav-flyouts]" do
+      assert_select "p", text: "Acesso"
+      assert_select "a[href=?]", tenant_users_path, text: "Usuários"
+    end
     assert_select "turbo-stream[action=replace][target=account-settings]" do
       assert_select "label", text: "Idioma"
     end

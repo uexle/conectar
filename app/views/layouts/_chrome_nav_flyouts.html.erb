@@ -1,0 +1,18 @@
+<% current = chrome_current_item(items) %>
+<% chrome_nav_entries(items, current).each do |entry| %>
+  <% next unless entry[:section] && entry[:collapsible] %>
+  <% name = t("#{i18n_scope}.sections.#{entry[:section]}") %>
+  <div id="chrome-flyout-<%= entry[:section] %>" popover="manual" role="menu" aria-label="<%= name %>"
+       class="chrome-flyout fixed inset-auto m-0 min-w-52 overflow-visible rounded-box border-0 bg-neutral p-1 text-neutral-content shadow-lg ring-1 ring-base-content/15 before:absolute before:inset-y-0 before:-left-3 before:w-3 before:content-['']">
+    <p class="px-3 pt-2 pb-1 font-mono text-xs tracking-widest uppercase text-neutral-content/60"><%= name %></p>
+    <% entry[:items].each do |item| %>
+      <% active = current.present? && item[:path] == current[:path] %>
+      <%= link_to item[:path], role: "menuitem",
+            class: class_names("flex h-10 items-center gap-3 rounded-field px-3 text-neutral-content outline-none hover:bg-neutral-content/10 focus-visible:bg-neutral-content/10", "bg-neutral-content/12" => active),
+            aria: { current: (active ? "page" : nil) } do %>
+        <%= icon item[:icon], variant: :duotone, class: "size-5 shrink-0" %>
+        <span class="leading-none"><%= chrome_item_label(item, i18n_scope) %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
