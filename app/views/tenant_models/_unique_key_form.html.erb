@@ -1,0 +1,27 @@
+<%= form_with model: unique_key,
+      url: (unique_key.persisted? ? tenant_model_unique_key_path(@project, @model, unique_key) : tenant_model_unique_keys_path(@project, @model)),
+      method: (unique_key.persisted? ? :patch : :post),
+      class: "mt-4 flex flex-col gap-4" do |form| %>
+  <% if unique_key.errors.any? %>
+    <ul class="flex flex-col gap-1 text-error">
+      <% unique_key.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <fieldset class="flex flex-col gap-2">
+    <legend class="label font-normal"><%= t("tenant_models.show.unique_key_attributes") %></legend>
+    <% selected = unique_key.attribute_ids %>
+    <% schema_unique_key_candidates(@model).each do |candidate| %>
+      <label class="label cursor-pointer justify-start gap-3 font-normal">
+        <%= check_box_tag "organizations_model_unique_key[attribute_ids][]", candidate.id, selected.include?(candidate.id), id: nil, class: "checkbox" %>
+        <%= candidate.name %>
+      </label>
+    <% end %>
+    <p class="text-base-content/60"><%= t("tenant_models.show.unique_key_hint") %></p>
+  </fieldset>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= form.submit unique_key.persisted? ? t("listings.save") : t("tenant_models.show.add_unique_key"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
+    <button type="button" class="btn btn-outline font-normal text-base" data-action="dialog#close"><%= t("listings.cancel") %></button>
+  </div>
+<% end %>

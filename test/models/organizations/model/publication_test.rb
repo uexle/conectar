@@ -267,6 +267,112 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     end
   end
 
+  test "relaxing required and unique lists two operations and changes the table only on publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers", owned: true)
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", required: true, unique: true)
+      model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      publish(model)
+      klass = Organizations::Model::Entry.for(model)
+      klass.create!(code: "A", note: "keep")
+      klass.create!(code: "B", note: nil)
+      before = klass.order(:id).pluck(:id, :code, :note, :created_at, :updated_at)
+      table = model.assigned_table_name
+      connection = Organizations::Model.connection
+      other_indexes = connection.indexes(table).reject { |index| index.columns == [ "code" ] }.map(&:name).sort
+
+      assert code.reload.update(required: false, unique: false)
+      assert model.reload.unpublished_changes?
+      publication = Organizations::Model::Publication.new(model)
+      assert_equal [ "Make Code optional", "Remove uniqueness from Code" ], publication.operations.map(&:description)
+      assert publication.valid?
+
+      klass = Organizations::Model::Entry.for(model)
+      assert_not klass.new(code: nil).valid?, "the contract only changes after Publish"
+      assert klass.new(code: "A").tap(&:valid?).errors.of_kind?(:code, :taken)
+      assert_not connection.columns(table).find { |column| column.name == "code" }.null
+      assert connection.indexes(table).any? { |index| index.unique && index.columns == [ "code" ] }
+
+      publish(model)
+      assert connection.columns(table).find { |column| column.name == "code" }.null
+      assert connection.indexes(table).none? { |index| index.columns == [ "code" ] }
+      assert_equal other_indexes, connection.indexes(table).map(&:name).sort
+      assert_not model.unpublished_changes?
+      assert_not code.reload.shape_pending?
+      assert_not code.applied_required?
+
+      klass = Organizations::Model::Entry.for(model)
+      assert_equal before, klass.order(:id).pluck(:id, :code, :note, :created_at, :updated_at).first(2)
+      assert klass.create!(code: nil)
+      assert klass.create!(code: "A")
+    end
+  end
+
+  test "one-to-one to many-to-one drops only the unique index of the foreign key" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      company = project.models.create!(name: "Company", identifier: "companies")
+      publish(company)
+      model = project.models.create!(name: "Customer", identifier: "customers", owned: true)
+      relation = model.model_attributes.create!(name: "Company", identifier: "company", kind: "relation", cardinality: "one_to_one", related_model: company)
+      model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", unique: true)
+      publish(model)
+      table = model.assigned_table_name
+      connection = Organizations::Model.connection
+      kept = connection.indexes(table).reject { |index| index.columns == [ "company_id" ] }.map(&:name).sort
+      assert connection.indexes(table).any? { |index| index.unique && index.columns == [ "company_id" ] }
+
+      assert relation.reload.update(cardinality: "n_to_one")
+      assert_equal [ "Remove uniqueness from Company" ], Organizations::Model::Publication.new(model.reload).operations.map(&:description)
+      publish(model)
+
+      assert connection.column_exists?(table, "company_id")
+      assert connection.indexes(table).none? { |index| index.columns == [ "company_id" ] }
+      assert_equal kept, connection.indexes(table).map(&:name).sort
+      assert relation.reload.applied_unique? == false
+      klass = Organizations::Model::Entry.for(model)
+      assert klass.create!(company_id: company_row(company), code: "A")
+      assert klass.create!(company_id: company_row(company), code: "B")
+    end
+  end
+
+  test "a failed relaxation rolls back the ones before it" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", required: true, unique: true)
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text", required: true)
+      publish(model)
+      code.reload.update!(required: false)
+      note.reload.update!(required: false)
+      assert model.reload.publish_later
+
+      klass = Organizations::Model::Publication::DropNotNull
+      original = klass.instance_method(:apply!)
+      calls = 0
+      klass.define_method(:apply!) do
+        calls += 1
+        original.bind_call(self)
+        raise "forced failure" if calls == 2
+      end
+      begin
+        assert_not model.apply_publication!
+      ensure
+        klass.define_method(:apply!, original)
+      end
+
+      columns = Organizations::Model.connection.columns(model.assigned_table_name).index_by(&:name)
+      assert_not columns["code"].null
+      assert_not columns["note"].null
+      assert code.reload.applied_required?
+      assert model.reload.publication_error?
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)
@@ -279,6 +385,10 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
         project_name: "Model Org"
       )
     end
+  end
+
+  def company_row(company)
+    Organizations::Model::Entry.for(company.reload).create!.id
   end
 
   def project

@@ -748,11 +748,18 @@ en:
       add_column: Add column %{name}
       add_owner_column: Add the owner column
       publish_junction: Create the table of the relation %{name}
+      drop_not_null: Make %{name} optional
+      drop_unique_index: Remove uniqueness from %{name}
+      create_unique_key: Create the unique key %{name}
+      drop_unique_key: Remove the unique key %{name}
     blocks:
       plan_limit: The plan limit of published models was reached.
       required_after_publish:
         one: "%{sample} must be optional: a field added after publishing cannot be required."
         other: "%{count} fields must be optional (%{sample}): a field added after publishing cannot be required."
+      duplicate_keys:
+        one: "A record group already repeats a unique key and must be fixed first (%{sample})."
+        other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
   tenant_models:
     index:
       title: Models
@@ -784,6 +791,8 @@ en:
       add_attribute: Add attribute
       edit_attribute: Edit attribute
       enum_hint: Pick a status color for each value. Neutral is the default.
+      enum_locked_hint: After publishing you can only add values at the end and change colors. Renaming, removing or reordering would change what records already store.
+      cardinality_relax_hint: You can only go from one-to-one to many-to-one; the unique index on the foreign key is dropped on the next publication.
       default_value_hint: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
       enum_value_placeholder: Value
       enum_color: Color
@@ -791,6 +800,17 @@ en:
       remove_enum_value: Remove value
       file_column: Stored as a file. No database column.
       unique_pair: Unique pair
+      unique_keys: Unique keys
+      unique_keys_hint: Records cannot repeat the same combination of values. Records with an empty value in any of the attributes are not checked.
+      unique_key_attributes: Attributes
+      unique_key_state: Status
+      unique_key_states:
+        pending: Pending publication
+        applied: Applied
+        removal_pending: Removal pending publication
+      add_unique_key: Add unique key
+      edit_unique_key: Edit unique key
+      unique_key_hint: Pick two or more attributes. File and many-to-many attributes cannot be part of a key.
       junction_name_hint: Optional. Defaults to the two model names. Extra fields go on this auxiliary model.
       junction_publish_hint: Publishes when you publish the model that defines this relation.
     enum_colors:
@@ -946,6 +966,7 @@ en:
       organizations/project: Project
       organizations/model: Model
       organizations/model_attribute: Attribute
+      organizations/model_unique_key: Unique key
       organizations/group: Group
       organizations/role: Role
       organizations/user: User
@@ -1095,28 +1116,37 @@ en:
             kind:
               immutable: cannot change after publish
             required:
-              immutable: cannot change after publish
+              immutable: can only be turned off after publish
               optional_after_publish: must be optional after the model is published
             unique:
-              immutable: cannot change after publish
+              immutable: can only be turned off after publish
             related_model:
               different_project: must belong to the same project
               immutable: cannot change after publish
               junction: cannot be an auxiliary model
             cardinality:
-              immutable: cannot change after publish
+              immutable: can only change from one-to-one to many-to-one after publish
             related_model_id:
               immutable: cannot change after publish
             junction_model_id:
               immutable: cannot change after publish
             enum_values:
               immutable: cannot change after publish
+              append_only: only accepts new values at the end after publish; renaming, removing or reordering changes what records already store
             default_value:
               not_allowed: is not available for this type
               unique_conflict: cannot be set on a unique attribute
               invalid_for_kind: does not fit the type or is not one of the values
             base:
               applied: A published attribute stays.
+              unique_key_member: Remove the unique key that uses this attribute first.
+        organizations/model_unique_key:
+          attributes:
+            base:
+              too_few: Pick at least %{count} attributes.
+              ineligible: File or many-to-many attributes cannot be part of a key.
+              taken: A key with these attributes already exists.
+              immutable: The attributes of an applied key cannot change. Remove the key and create another.
               junction_endpoint: An auxiliary relation stays.
         organizations/group:
           last_owner: Keep at least one owner.
@@ -1140,3 +1170,4 @@ en:
           attributes:
             base:
               restrict_dependent: is still referenced by other records.
+              taken: "A record with the same %{attributes} already exists."

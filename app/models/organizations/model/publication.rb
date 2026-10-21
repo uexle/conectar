@@ -43,15 +43,25 @@ class Organizations::Model::Publication
   end
 
   def build_operations
-    operations = []
+    operations = removed_keys.map { |key| DropUniqueKey.new(@model, key) }
     if @model.physical_table_name.blank?
       operations << CreateTable.new(@model, persistable_pending)
     else
       persistable_pending.each { |attribute| operations << AddColumn.new(@model, attribute) }
+      relaxed_attributes.each { |attribute| operations.concat(relaxations_for(attribute)) }
     end
     operations << AddOwnerColumn.new(@model) if @model.owned_column_pending?
     pending_junctions.each { |junction| operations << PublishJunction.new(junction) }
+    created_keys.each { |key| operations << CreateUniqueKey.new(@model, key) }
     operations
+  end
+
+  def removed_keys
+    unique_keys.select { |key| key.applied? && key.removal_pending? }
+  end
+
+  def created_keys
+    unique_keys.reject { |key| key.applied? || key.removal_pending? }
   end
 
   def merge(code, group)
@@ -65,8 +75,24 @@ class Organizations::Model::Publication
     end
   end
 
+  # Só afrouxa: o que o instantâneo diz estar apertado e o desejado já não pede.
+  def relaxed_attributes
+    @model.model_attributes.select { |attribute| attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? }
+  end
+
+  def relaxations_for(attribute)
+    operations = []
+    operations << DropNotNull.new(@model, attribute) if attribute.applied_required? && !attribute.required?
+    operations << DropUniqueIndex.new(@model, attribute) if attribute.applied_unique? && !attribute.unique?
+    operations
+  end
+
   def persistable_pending
-    pending.select(&:persistable_column?)
+    pending.select(&:persistable_column?).reject(&:applied?)
+  end
+
+  def unique_keys
+    @unique_keys ||= @model.unique_key_records.to_a
   end
 
   def pending
