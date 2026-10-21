@@ -48,6 +48,7 @@ class Organizations::Model::Publication
       operations << CreateTable.new(@model, persistable_pending)
     else
       persistable_pending.each { |attribute| operations << AddColumn.new(@model, attribute) }
+      relaxed_attributes.each { |attribute| operations.concat(relaxations_for(attribute)) }
     end
     operations << AddOwnerColumn.new(@model) if @model.owned_column_pending?
     pending_junctions.each { |junction| operations << PublishJunction.new(junction) }
@@ -74,8 +75,20 @@ class Organizations::Model::Publication
     end
   end
 
+  # Só afrouxa: o que o instantâneo diz estar apertado e o desejado já não pede.
+  def relaxed_attributes
+    @model.model_attributes.select { |attribute| attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? }
+  end
+
+  def relaxations_for(attribute)
+    operations = []
+    operations << DropNotNull.new(@model, attribute) if attribute.applied_required? && !attribute.required?
+    operations << DropUniqueIndex.new(@model, attribute) if attribute.applied_unique? && !attribute.unique?
+    operations
+  end
+
   def persistable_pending
-    pending.select(&:persistable_column?)
+    pending.select(&:persistable_column?).reject(&:applied?)
   end
 
   def unique_keys

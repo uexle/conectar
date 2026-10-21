@@ -748,6 +748,8 @@ en:
       add_column: Add column %{name}
       add_owner_column: Add the owner column
       publish_junction: Create the table of the relation %{name}
+      drop_not_null: Make %{name} optional
+      drop_unique_index: Remove uniqueness from %{name}
       create_unique_key: Create the unique key %{name}
       drop_unique_key: Remove the unique key %{name}
     blocks:
@@ -789,6 +791,8 @@ en:
       add_attribute: Add attribute
       edit_attribute: Edit attribute
       enum_hint: Pick a status color for each value. Neutral is the default.
+      enum_locked_hint: After publishing you can only add values at the end and change colors. Renaming, removing or reordering would change what records already store.
+      cardinality_relax_hint: You can only go from one-to-one to many-to-one; the unique index on the foreign key is dropped on the next publication.
       default_value_hint: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
       enum_value_placeholder: Value
       enum_color: Color
@@ -1112,22 +1116,23 @@ en:
             kind:
               immutable: cannot change after publish
             required:
-              immutable: cannot change after publish
+              immutable: can only be turned off after publish
               optional_after_publish: must be optional after the model is published
             unique:
-              immutable: cannot change after publish
+              immutable: can only be turned off after publish
             related_model:
               different_project: must belong to the same project
               immutable: cannot change after publish
               junction: cannot be an auxiliary model
             cardinality:
-              immutable: cannot change after publish
+              immutable: can only change from one-to-one to many-to-one after publish
             related_model_id:
               immutable: cannot change after publish
             junction_model_id:
               immutable: cannot change after publish
             enum_values:
               immutable: cannot change after publish
+              append_only: only accepts new values at the end after publish; renaming, removing or reordering changes what records already store
             default_value:
               not_allowed: is not available for this type
               unique_conflict: cannot be set on a unique attribute
