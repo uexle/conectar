@@ -13,7 +13,7 @@ Critérios: [criteria/human.md](../criteria/human.md). O dono autoriza; o bot ex
 
 PR já em `MERGED`. `log {n}` uma linha (PR + SHA se houver). Se a issue tiver guardrail e faltar `learn:pending`, `mark-learn {n}`. `release`, `set-status {n} done`.
 
-Programa: se o corpo tem `Programa: #p` e todas as filhas listadas na âncora `#p` estão fechadas como *concluídas*, fecha também a âncora: confirma o "Aceite (programa)" no `develop` (suíte e lint verdes), marca as caixas com `edit-body`, `log #p` e `set-status #p done`. Se faltar prova ou for decisão do dono (revisão geral pedida por ele), `log #p` o que falta e deixa `blocked`: nunca em silêncio.
+Programa: se o corpo tem `Programa: #p` e todas as filhas listadas na âncora `#p` estão fechadas como *concluídas*, fecha também a âncora: confirma o "Aceite (programa)" no `develop` (suíte e lint verdes), marca as caixas com `edit-body`, `log #p` e `set-status #p done`. Se faltar prova ou for decisão do dono (revisão geral pedida por ele), `log #p` o que falta e deixa `blocked`: nunca em silêncio. Âncora de onda da revisão fechada → a coluna Estado da onda no roadmap vai para `feito` na PR do lote learn.
 
 Limpeza **sempre**, no fecho definitivo (da checkout principal, não de dentro da worktree):
 
