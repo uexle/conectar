@@ -4,6 +4,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   ENUM_COLORS = Formable::Catalog::ENUM_COLORS
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
+  DEFAULT_KINDS = %w[ text integer decimal boolean date enumeration ].freeze
   APPLIED_SHAPE = %w[ identifier kind required unique related_model_id cardinality junction_model_id ].freeze
   # Depois de aplicado só se afrouxa: obrigatório → opcional, único → não único, 1:1 → N:1.
   RELAXABLE_SHAPE = %w[ required unique cardinality ].freeze
@@ -26,6 +27,7 @@ class Organizations::ModelAttribute < Tenancy::Record
 
   normalizes :name, with: ->(name) { name.to_s.strip }
   normalizes :identifier, with: ->(identifier) { identifier.to_s.strip.downcase }
+  normalizes :default_value, with: ->(value) { value.to_s.strip.presence }
 
   validates :name, :identifier, :kind, presence: true
   validates :identifier, format: { with: IDENTIFIER_FORMAT }, uniqueness: { scope: :model_id }
@@ -36,6 +38,11 @@ class Organizations::ModelAttribute < Tenancy::Record
   validate :relation_configuration
   validate :enumeration_values
   validate :applied_enum_values_only_grow
+  validate :default_value_allowed
+
+  def accepts_default?
+    DEFAULT_KINDS.include?(kind) && !unique?
+  end
 
   def column_name
     kind == "relation" ? "#{identifier}_id" : identifier
@@ -221,6 +228,32 @@ class Organizations::ModelAttribute < Tenancy::Record
     elsif names.uniq.size != names.size
       errors.add(:enum_values, :taken)
     end
+  end
+
+  # Metadado: vale na hora para registros novos, sem publicação (não entra em `desired_shape`).
+  def default_value_allowed
+    return if default_value.blank?
+
+    if DEFAULT_KINDS.exclude?(kind)
+      errors.add(:default_value, :not_allowed)
+    elsif unique?
+      errors.add(:default_value, :unique_conflict)
+    elsif !default_value_fits_kind?
+      errors.add(:default_value, :invalid_for_kind)
+    end
+  end
+
+  def default_value_fits_kind?
+    case kind
+    when "integer" then /\A-?\d+\z/.match?(default_value)
+    when "decimal" then /\A-?\d+(\.\d+)?\z/.match?(default_value)
+    when "boolean" then %w[ true false ].include?(default_value)
+    when "date" then Date.iso8601(default_value) && true
+    when "enumeration" then enum_value_names.include?(default_value)
+    else true
+    end
+  rescue ArgumentError
+    false
   end
 
   def applied_enum_values_only_grow

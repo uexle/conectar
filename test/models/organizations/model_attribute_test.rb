@@ -372,6 +372,64 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
     end
   end
 
+  test "a default value must fit the type and is refused where it makes no sense" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      count = 0
+      build = ->(kind, default, **extra) { model.model_attributes.build(name: "Field #{count += 1}", kind:, default_value: default, **extra) }
+
+      [ [ "text", "hello" ], [ "integer", "-3" ], [ "decimal", "1.5" ], [ "boolean", "false" ], [ "date", "2026-10-21" ] ].each do |kind, default|
+        attribute = build.(kind, default); assert attribute.valid?, "#{kind} #{default} #{attribute.errors.full_messages}"
+      end
+      assert build.("enumeration", "open", enum_values: %w[ open closed ]).valid?
+      assert build.("text", "  ").tap(&:valid?).default_value.nil?
+
+      [ [ "integer", "1.5" ], [ "integer", "x" ], [ "decimal", "1,5" ], [ "boolean", "yes" ], [ "date", "21/10/2026" ], [ "date", "2026-13-40" ] ].each do |kind, default|
+        attribute = build.(kind, default)
+        assert_not attribute.valid?, "#{kind} #{default}"
+        assert attribute.errors.of_kind?(:default_value, :invalid_for_kind)
+      end
+      missing = build.("enumeration", "paused", enum_values: %w[ open closed ])
+      assert_not missing.valid?
+      assert missing.errors.of_kind?(:default_value, :invalid_for_kind)
+
+      %w[ datetime file ].each do |kind|
+        attribute = build.(kind, "2026-10-21")
+        assert_not attribute.valid?
+        assert attribute.errors.of_kind?(:default_value, :not_allowed)
+      end
+      relation = build.("relation", "1", cardinality: "n_to_one", related_model: model)
+      assert_not relation.valid?
+      assert relation.errors.of_kind?(:default_value, :not_allowed)
+
+      unique = build.("text", "hello", unique: true)
+      assert_not unique.valid?
+      assert unique.errors.of_kind?(:default_value, :unique_conflict)
+    end
+  end
+
+  test "changing the default is metadata: it needs no publication and old rows stay" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      points = model.model_attributes.create!(name: "Points", identifier: "points", kind: "integer")
+      assert model.publish_later
+      model.apply_publication!
+      model.reload
+      klass = Organizations::Model::Entry.for(model)
+      old = klass.create!
+
+      assert points.reload.update(default_value: "7")
+      assert_not model.reload.unpublished_changes?
+      assert_not points.shape_pending?
+      assert_equal 7, Organizations::Model::Entry.for(model).new_with_defaults.points
+      assert_nil old.reload.points
+    end
+  end
+
   test "publishing stores what was applied and an attribute is unpublished until it matches" do
     seed_tenant
 

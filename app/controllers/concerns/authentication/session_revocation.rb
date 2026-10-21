@@ -7,6 +7,7 @@ module Authentication::SessionRevocation
   def destroy
     current, others = sessions_to_revoke.partition { |session| session.id == Current.session.id }
     others.each(&:destroy)
+    audit_authentication("session.revoked", auditable: audit_trail.current_actor, metadata: { count: others.size, session_ids: others.map(&:id) }) if others.any?
 
     if current.any?
       terminate_session

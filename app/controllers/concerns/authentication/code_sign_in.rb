@@ -22,6 +22,10 @@ module Authentication::CodeSignIn
     enqueue_email_code(user_class, email, code_purpose, nonce:)
   end
 
+  def audit_code_user(email)
+    user_class.find_by(email:)
+  end
+
   def complete_code(code, request)
     user = user_class.find_by(email: request["email"])
     user if user&.sign_in_with_email_code(code, nonce: request["nonce"])
