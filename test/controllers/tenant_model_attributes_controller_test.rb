@@ -170,7 +170,9 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
     assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[required]'][disabled]"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[name='organizations_model_attribute[backfill_value]']"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[name='organizations_model_attribute[backfill_value]']", count: 0
     assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[unique]'][disabled]"
 
     patch tenant_model_attribute_url(project, model, code, host: tenant_host),
@@ -181,9 +183,9 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#pending-changes li", text: "Remove uniqueness from Code"
 
     patch tenant_model_attribute_url(project, model, note, host: tenant_host),
-      params: { organizations_model_attribute: { name: "Note", required: "1" } }
+      params: { organizations_model_attribute: { name: "Note", unique: "1" } }
     assert_response :unprocessable_entity
-    assert_select "li", text: /Required can only be turned off after publish/
+    assert_select "li", text: /Unique can only be turned off after publish/
   end
 
   test "an applied enumeration takes new values at the end and explains why it refuses the rest" do
@@ -206,6 +208,50 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "li", text: /only accepts new values at the end/
     Tenancy::Record.with_tenant("acme") { assert_equal %w[ open closed paused ], status.reload.enum_value_names }
+  end
+
+  test "a published model lets the editor ask for required, shows the blocks and publishes once they are solved" do
+    sign_in_tenant
+    project = seeded_project
+    model, note = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      Organizations::Model::Entry.for(model.reload).create!
+      [ model.reload, note ]
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_select "#add-schema-attribute"
+    assert_select "form[action='#{tenant_models_path(project)}/#{model.id}/attributes'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
+    assert_select "p", text: /After publishing, a required attribute needs every record to have a value/
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Region", kind: "text", required: "1" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    patch tenant_model_attribute_url(project, model, note, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Note", required: "1" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+
+    follow_redirect!
+    assert_select "#pending-changes li", text: "Make Note required"
+    assert_select "[role=alert] li", text: /Note \(1\) has empty records/
+    assert_select "[role=alert] li", text: /Region \(1\) is required and the table already has records/
+    assert_select "form[action=?] button[disabled]", tenant_model_publication_path(project, model), text: "Publish"
+
+    patch tenant_model_attribute_url(project, model, note, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Note", required: "1", backfill_value: "n/a" } }
+    Tenancy::Record.with_tenant("acme") do
+      region = model.model_attributes.find_by!(identifier: "region")
+      region.update!(default_value: "north")
+    end
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_select "#pending-changes li", text: "Make Note required, filling the empty ones with n/a"
+    assert_select "[role=alert]", count: 0
+
+    post tenant_model_publication_url(project, model, host: tenant_host)
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
   end
 
   test "forbids a member without schema permission" do

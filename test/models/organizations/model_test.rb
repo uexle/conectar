@@ -217,6 +217,7 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       assert Organizations::Model::Entry.for(model)
 
       model.update_columns(publication_status: "publishing")
+      Organizations::Model::Entry.for(model).create!
       model.model_attributes.find_by!(identifier: "notes").update_columns(required: true)
       assert_not model.apply_publication!
       assert model.reload.publication_error?
@@ -288,6 +289,7 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       model = publish_model("customers")
       model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
       model.update_columns(publication_status: "publishing")
+      Organizations::Model::Entry.for(model).create!
       model.model_attributes.find_by!(identifier: "notes").update_columns(required: true)
       Organizations::AuditEvent.delete_all
 

@@ -55,6 +55,7 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
 
     Tenancy::Record.with_tenant("schemaalpha") do
       model = Organizations::Model.find_by!(identifier: "customers")
+      Organizations::Model::Entry.for(model).create!(title: "keeps the table non-empty")
       extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
       assert model.publish_later
       extra.update_columns(required: true)

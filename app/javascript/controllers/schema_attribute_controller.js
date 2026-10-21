@@ -23,26 +23,27 @@ export default class extends Controller {
   }
 
   syncDefaultOptions() {
-    if (!this.hasDefaultEnumTarget || !this.hasEnumerationTarget) return
+    if (!this.hasEnumerationTarget) return
 
-    const select = this.defaultEnumTarget
-    const current = select.value
     const names = [ ...this.enumerationTarget.querySelectorAll("input[type='text']") ]
       .map((field) => field.value.trim())
       .filter((name, index, all) => name && all.indexOf(name) === index)
-    select.replaceChildren(new Option("", ""), ...names.map((name) => new Option(name, name)))
-    select.value = names.includes(current) ? current : ""
+    this.defaultEnumTargets.forEach((select) => {
+      const current = select.value
+      select.replaceChildren(new Option("", ""), ...names.map((name) => new Option(name, name)))
+      select.value = names.includes(current) ? current : ""
+    })
   }
 
   #syncDefault(kind) {
-    let shown = false
     this.defaultFieldTargets.forEach((field) => {
       const match = field.dataset.defaultKinds.split(" ").includes(kind)
       field.disabled = !match
       field.hidden = !match
-      shown ||= match
     })
-    if (this.hasDefaultValueTarget) this.defaultValueTarget.hidden = !shown
+    this.defaultValueTargets.forEach((group) => {
+      group.hidden = !group.querySelector("[data-default-kinds]:not([hidden])")
+    })
   }
 
   #toggle(element, show) {
