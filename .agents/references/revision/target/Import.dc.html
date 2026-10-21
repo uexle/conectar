@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Importar planilha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5030DE}a:hover{color:#4323D1}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="--bg:#FBFAF7;--surface:#FFFFFF;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;--shadow1:0 4px 12px rgba(28,29,27,.08); min-height: 900px; background: var(--bg); color: var(--text); font-family: Geist, system-ui, sans-serif; font-size: 14px; line-height: 20px; font-feature-settings: 'tnum' 1; display: flex; flex-direction: column">
+
+<header style="height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap">
+<img src="../../../../public/brand/logo-light.svg" alt="conectar" style="width: 22px; height: 22px">
+<h1 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Importar planilha</h1>
+<span style="font-size: 13px; color: var(--text3)">para Loja Aurora</span>
+<div style="flex: 1"></div>
+<ol aria-label="Etapas" style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap">
+<li style="display: flex; align-items: center; gap: 6px; color: var(--text2)"><span style="width: 20px; height: 20px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span>Enviar</li>
+<li aria-hidden="true" style="width: 20px; height: 1px; background: var(--border-strong)"></li>
+<li style="display: flex; align-items: center; gap: 6px; color: var(--text2)"><span style="width: 20px; height: 20px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span>Colunas</li>
+<li aria-hidden="true" style="width: 20px; height: 1px; background: var(--border-strong)"></li>
+<li aria-current="step" style="display: flex; align-items: center; gap: 6px; font-weight: 500"><span style="width: 20px; height: 20px; border-radius: 999px; background: var(--accent); color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center">3</span>Organizar</li>
+<li aria-hidden="true" style="width: 20px; height: 1px; background: var(--border-strong)"></li>
+<li style="display: flex; align-items: center; gap: 6px; color: var(--text3)"><span style="width: 20px; height: 20px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 11px; display: flex; align-items: center; justify-content: center">4</span>Revisar</li>
+<li aria-hidden="true" style="width: 20px; height: 1px; background: var(--border-strong)"></li>
+<li style="display: flex; align-items: center; gap: 6px; color: var(--text3)"><span style="width: 20px; height: 20px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 11px; display: flex; align-items: center; justify-content: center">5</span>Importar</li>
+</ol>
+<button aria-label="Fechar" style="width: 32px; height: 32px; border: 0; background: transparent; color: var(--text2); border-radius: 6px; font-size: 18px">×</button>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; max-width: 1440px; width: 100%; margin: 0 auto">
+
+<section style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2)"><span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--muted); color: var(--text)">vendas-2026.xlsx</span>aba Pedidos · 1.248 linhas · 12 colunas</div>
+<div>
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Encontramos 3 tabelas nesta planilha</h2>
+<p style="margin: 4px 0 0 0; color: var(--text2)">Colunas que se repetem juntas viram uma tabela própria, ligada por relação. Aceite ou mantenha tudo numa tabela só.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<article style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 14px; font-weight: 600; flex: 1">Pedidos</h3><span style="font-size: 12px; color: var(--text3)">principal</span></div>
+<p style="margin: 0; font-size: 13px; color: var(--text2)">1.248 registros, um por linha</p>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--muted)">Pedido</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--muted)">Data</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--muted)">Status</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--muted)">Total</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--muted)">Obs.</span></div>
+</article>
+<article style="background: var(--surface); border: 2px solid var(--accent); border-radius: 8px; padding: 13px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 14px; font-weight: 600; flex: 1">Clientes</h3><span style="font-size: 12px; color: var(--accent); font-weight: 500">sugerida</span></div>
+<p style="margin: 0; font-size: 13px; color: var(--text2)">412 clientes únicos; 836 repetições viram uma relação</p>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">Cliente</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">E-mail</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">Telefone</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">CPF/CNPJ</span></div>
+<div style="display: flex; gap: 6px; margin-top: 4px"><button style="height: 28px; padding: 0 10px; border: 0; background: var(--text); color: var(--bg); border-radius: 6px; font-size: 13px; font-weight: 500">Aceitar</button><button style="height: 28px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); border-radius: 6px; font-size: 13px">Manter junto</button></div>
+</article>
+<article style="background: var(--surface); border: 2px solid var(--accent); border-radius: 8px; padding: 13px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 14px; font-weight: 600; flex: 1">Produtos</h3><span style="font-size: 12px; color: var(--accent); font-weight: 500">sugerida · N:N</span></div>
+<p style="margin: 0; font-size: 13px; color: var(--text2)">“Produto 1, 2, 3” viram itens do pedido; 58 produtos únicos</p>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">Produto 1</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">Produto 2</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft)">Produto 3</span></div>
+<div style="display: flex; gap: 6px; margin-top: 4px"><button style="height: 28px; padding: 0 10px; border: 0; background: var(--text); color: var(--bg); border-radius: 6px; font-size: 13px; font-weight: 500">Aceitar</button><button style="height: 28px; padding: 0 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); border-radius: 6px; font-size: 13px">Manter junto</button></div>
+</article>
+</div>
+
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; min-width: 680px; font-size: 13px">
+<thead><tr style="text-align: left; color: var(--text2)"><th style="height: 34px; padding: 0 12px; border-bottom: 1px solid var(--border); font-weight: 500">Coluna da planilha</th><th style="padding: 0 12px; border-bottom: 1px solid var(--border); font-weight: 500">Exemplo</th><th style="padding: 0 12px; border-bottom: 1px solid var(--border); font-weight: 500">Tipo sugerido</th><th style="padding: 0 12px; border-bottom: 1px solid var(--border); font-weight: 500">Vai para</th></tr></thead>
+<tbody>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="9">
+<tr><td style="height: 36px; padding: 0 12px; border-bottom: 1px solid var(--border); font-weight: 500">{{c.name}}</td><td style="padding: 0 12px; border-bottom: 1px solid var(--border); color: var(--text2); font-family: 'Geist Mono', monospace; font-size: 12px">{{c.sample}}</td><td style="padding: 0 12px; border-bottom: 1px solid var(--border)"><span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px">{{c.type}} <span style="{{c.confStyle}}">{{c.conf}}</span></span></td><td style="padding: 0 12px; border-bottom: 1px solid var(--border); color: var(--text2)">{{c.dest}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<aside aria-label="Resultado da importação" style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Resultado</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; font-size: 13px">
+<dt style="color: var(--text2)">Pedidos</dt><dd style="margin: 0; font-weight: 500">1.248</dd>
+<dt style="color: var(--text2)">Clientes</dt><dd style="margin: 0; font-weight: 500">412</dd>
+<dt style="color: var(--text2)">Produtos</dt><dd style="margin: 0; font-weight: 500">58</dd>
+<dt style="color: var(--text2)">Itens de pedido</dt><dd style="margin: 0; font-weight: 500">2.903</dd>
+</dl>
+</div>
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">Para revisar</h2>
+<div style="display: flex; gap: 8px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--danger)"></span><span><strong style="font-weight: 500">2 CPFs inválidos</strong> <span style="color: var(--text2)">entram vazios; você corrige na próxima etapa</span></span></div>
+<div style="display: flex; gap: 8px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--warning)"></span><span><strong style="font-weight: 500">14 datas em outro formato</strong> <span style="color: var(--text2)">convertidas para dd/mm/aaaa</span></span></div>
+<div style="display: flex; gap: 8px"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--warning)"></span><span><strong style="font-weight: 500">“SP” e “São Paulo”</strong> <span style="color: var(--text2)">unificar em 37 linhas?</span> <a href="#" style="font-weight: 500; text-decoration: none">Ver</a></span></div>
+</div>
+<div style="padding: 12px; border-radius: 8px; background: var(--muted); font-size: 13px; color: var(--text2)">Antes de importar guardamos uma cópia do ambiente; dá para desfazer a importação inteira.</div>
+<div style="display: flex; gap: 8px"><button style="flex: 1; height: 40px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; font-size: 14px">Voltar</button><button style="flex: 2; height: 40px; border: 0; background: var(--text); color: var(--bg); border-radius: 6px; font-size: 14px; font-weight: 500">Continuar para revisão</button></div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tag = (c) => 'font-size: 11px; font-family: \'Geist Mono\', monospace; color: ' + c + ';';
+    const cols = [
+      ['Pedido', '1042', 'Inteiro', '100%', 'var(--text3)', 'Pedidos · número'],
+      ['Data', '18/10/2026', 'Data', '98%', 'var(--text3)', 'Pedidos · data'],
+      ['Status', 'Enviado', 'Enumeração · 5', '100%', 'var(--text3)', 'Pedidos · status'],
+      ['Total', 'R$ 1.240,00', 'Moeda (BRL)', '100%', 'var(--text3)', 'Pedidos · total'],
+      ['Cliente', 'Mariana Souza', 'Texto', '100%', 'var(--text3)', 'Clientes · nome'],
+      ['E-mail', 'mariana@…', 'E-mail', '99%', 'var(--text3)', 'Clientes · e-mail'],
+      ['Telefone', '(11) 98765-4321', 'Telefone', '97%', 'var(--text3)', 'Clientes · telefone'],
+      ['CPF/CNPJ', '123.456.789-09', 'CPF/CNPJ', '2 inválidos', 'var(--danger)', 'Clientes · documento'],
+      ['Produto 1, 2, 3', 'Bolo de fubá', 'Texto', 'N:N', 'var(--accent)', 'Produtos via Itens do pedido']
+    ].map((c) => ({ name: c[0], sample: c[1], type: c[2], conf: c[3], confStyle: tag(c[4]), dest: c[5] }));
+    return { cols: cols };
+  }
+}
+</script>
+</body>
+</html>

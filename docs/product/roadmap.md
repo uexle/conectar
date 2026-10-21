@@ -49,6 +49,8 @@ Fora desta fila (já recusado ou gancho em behavior.md): API keys (terceiro esqu
 
 Leva a plataforma do estado actual ao posicionamento “sua planilha vira um sistema”: primeiro a fundação do backend e da nova interface, depois as features de entrada e saída de dados. Quando o código diverge deste estado desejado, refatora-se o código, e a PR que muda um contrato actualiza o doc canónico dele.
 
+Origem (não canónica: achados, medições e o porquê de cada etapa; protótipo da visão alvo): [.agents/references/revision/](../../.agents/references/revision/).
+
 Cada onda tem três frentes (backend, interface, features) que andam em paralelo, uma por faixa da esteira. A onda fecha quando as três passaram nos seus critérios.
 
 | Onda | Backend | Interface | Features | Estado |
@@ -88,7 +90,8 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 **Como entra na esteira.**
 
 - Uma onda = um programa: âncora `blocked` com as fatias, filhas com `Programa: #n`. Só a onda corrente tem issues.
-- Quando a âncora fecha, o líder propõe o lote `belt-learn` e abre a onda seguinte com o dono (`belt-intake`), a partir das tabelas acima.
+- Quando a âncora fecha, o líder marca a onda `feito` na tabela, propõe o lote `belt-learn` e abre a onda seguinte com o dono (`belt-intake`), a partir das tabelas acima e das seções da origem. O lote da onda também acerta estas tabelas com o que mudou no caminho (nomes, etapas movidas).
+- Demanda nova fora de uma onda aberta entra na tabela da onda a que pertence, não como issue.
 - Dentro da onda, a fatia cujo spec depende do resultado de outra nasce quando essa fecha (ex.: as fatias da F1 depois do ADR da F0). A âncora lista essas fatias como “a criar”.
 - A decisão de uma onda vem antes dela. Sem resposta, a fatia espera em `blocked` com `question`, e as outras frentes andam.
 - O motivo é evitar specs velhas e fila cheia: uma spec escrita muito antes do código envelhece, porque R1–R2 mudam nomes e contratos. Dezenas de issues abertas também diluem prioridade e WIP.

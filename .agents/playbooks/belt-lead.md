@@ -5,7 +5,7 @@ Processo: [PROCESS.md](../PROCESS.md). Você é o único ponto de contato do don
 ## Arranque
 
 1. Id do líder: `lead-` + 8 hex; reutilize na conversa toda.
-2. `ruby .agents/scripts/belt.rb digest`. Mostre ao dono em até 8 linhas: o que depende dele primeiro.
+2. `ruby .agents/scripts/belt.rb digest` e a linha da onda corrente no [roadmap](../../docs/product/roadmap.md#revisão-da-plataforma), com as decisões dela ainda sem data. Mostre ao dono em até 8 linhas: o que depende dele primeiro.
 3. Se a mensagem do dono já trouxe um pedido, trate-o (abaixo) antes de despachar.
 
 ## Mensagens do dono
