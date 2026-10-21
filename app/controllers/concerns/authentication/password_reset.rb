@@ -18,8 +18,10 @@ module Authentication::PasswordReset
   end
 
   def create
-    user = user_class.find_by(email: params.expect(:email))
+    email = params.expect(:email)
+    user = user_class.find_by(email:)
     PasswordsMailer.reset(user, edit_password_url_for(user)).deliver_later if user
+    audit_reset_request(email, user)
 
     toast_password_reset_sent!
     redirect_to password_request_path
@@ -30,9 +32,12 @@ module Authentication::PasswordReset
   end
 
   def update
+    revoked = @reset_user.sessions.pluck(:id)
     if @reset_user.update(password_params)
       @reset_user.verify_email!
       @reset_user.sessions.destroy_all
+      audit_authentication("password.reset_completed", auditable: @reset_user, actor: @reset_user)
+      audit_authentication("session.revoked", auditable: @reset_user, actor: @reset_user, metadata: { reason: :password_reset, count: revoked.size, session_ids: revoked }) if revoked.any?
       toast_password_reset!
       redirect_to password_login_path
     else
@@ -42,6 +47,13 @@ module Authentication::PasswordReset
   end
 
   private
+  # Same work whether or not the account exists: one insert either way, so the answer and the time
+  # do not tell them apart. Without an account only the fingerprint of the typed email is kept.
+  def audit_reset_request(email, user)
+    audit_authentication("password.reset_requested", actor: nil, auditable: user,
+      metadata: (user ? {} : { email_hmac: Audit::Fingerprint.of(email) }))
+  end
+
   def set_reset_user_by_token
     @reset_user = user_class.find_by_password_reset_token!(params[:token])
   rescue ActiveSupport::MessageVerifier::InvalidSignature
