@@ -29,7 +29,7 @@ Implementar o aceite da issue. Simplicidade primeiro; escala sem infra nova.
 - [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB
 - [ ] Nenhuma secret em log, commit ou PR
 - [ ] Um assunto. Nada de “já que estamos aqui”
-- [ ] Se a fatia tem tela: teste manual da jornada e **prints no PR** (corpo ou comentário; `gh pr edit --attach` — a API de imagens da issue costuma 400/422). O chat da sessão não conta. Viewport 320: sem `captureBeyondViewport` se a navbar for sticky. Sem prints na PR → **não** `set-status review`
+- [ ] Se a fatia tem tela: teste manual da jornada e **prints no PR** (corpo ou comentário; `gh pr edit --attach` — a API de imagens da issue costuma 400/422). O chat da sessão não conta. Viewport 320: sem `captureBeyondViewport` se a navbar for sticky. Sem prints na PR → **não** `set-status review`. Os prints não vêm de `save_screenshot` dentro de um teste (teste de sistema não grava imagem): tira-se à parte, com um script descartável fora do repositório
 
 Em `revising`: se o meta já tem `branch`/`pr`, continua nessa PR. Briefing = log da review do agente; se o bounce veio da revisão humana, briefing = Request changes, threads e comentários `revise` depois de `human` — não o parecer do agente.
 

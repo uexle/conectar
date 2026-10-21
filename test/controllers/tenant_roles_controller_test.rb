@@ -51,6 +51,10 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_role_url(id: role.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       assert role.reload.permissions.exists?(project: "*", resource: "projects", action: "read", scope: "all")
+      event = Organizations::AuditEvent.where(action: "role.permissions_replaced").order(:id).last
+      assert_equal "Editor renamed", event.auditable_label
+      assert_equal({ "added" => [ "projects:read" ] }, event.diff)
+      assert_equal "One User (#{platform_users(:one).email})", event.actor_label
     end
 
     owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }

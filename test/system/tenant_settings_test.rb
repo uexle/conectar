@@ -7,7 +7,6 @@ class TenantSettingsTest < ApplicationSystemTestCase
     provision_organization(platform_users(:one), "acme")
     Capybara.app_host = "http://acme.conectar.localhost"
     self.default_url_options = { host: "acme.conectar.localhost" }
-    FileUtils.mkdir_p Rails.root.join("tmp/screenshots/cp8")
   end
 
   teardown do
@@ -25,7 +24,6 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_text "API access"
     assert_field "JWT", checked: true
     assert_field "HTTP Basic", checked: true
-    page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-desktop.png"))
 
     page.current_window.resize_to(390, 844)
     assert_selector :link_or_button, "Open sidebar"
@@ -33,14 +31,11 @@ class TenantSettingsTest < ApplicationSystemTestCase
     submit_form "Save"
     assert_text "Settings updated"
     assert_field "HTTP Basic", checked: false
-    page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-mobile.png"))
     activate_nav "Close"
     activate_nav "Open sidebar"
     assert_link "Settings"
-    page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/settings-mobile-nav.png"))
     visit tenant_account_path
     assert_text "Account"
-    page.save_screenshot(Rails.root.join("tmp/screenshots/cp8/account-mobile.png"))
 
     page.current_window.resize_to(1280, 800)
     activate_nav "Settings"
