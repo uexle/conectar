@@ -53,3 +53,22 @@ Pedido: a validação de UI falhou sem prints na PR, sem jornada independente, e
 - Develop: HTML sem prints na PR → não `set-status review`
 - Usabilidade: chrome vazio não passa; gancho desabilitado nativo; “atual” segue o persistido
 - `/belt` não valida PR sem issue `belt`
+
+## v7 (líder, faixas, revisão ancorada) — 2026-10-21
+
+Pedido: falar com um só agente que gere subagentes; vários em paralelo por subseção; procedimentos e critérios de desenvolvimento, validação e teste atualizados; estado otimizado e seguro; interação melhor com o dono.
+
+Diagnóstico (issues #145–#193): a review independente foi pulada na prática (merges com "revisão própria" e sem `## Review`); o loop dependia de timer/sleeper e esperava 3 min entre etapas e 15 min ocioso; as perguntas ao dono ficavam em `blocked` assíncrono; specs de fatias dependentes envelheciam antes da dependência mergear (#181 precisou de três notas de correção); o backlog learn chegou a 14; quase todas as regras eram prosa sem controle; texto de issue não era tratado como entrada não confiável.
+
+- Papel **líder** (`belt-lead`): único contato do dono; intake conversado (spec fechada na conversa nasce `ready`); despacha um trabalhador com contexto limpo por etapa; confere no GitHub; sem polling quando só falta o dono
+- **Faixas** `dominio` / `interface` / `plataforma` + seção "Toca": 1 construção por faixa, 3 no total (antes: 2 `developing` globais, sem noção de conflito)
+- **Portões no `belt.rb`**: `review` exige PR; `human` exige revisor ≠ construtor e `would_auto`; grava `reviewed_by`
+- **Revisão ancorada**: portões computacionais primeiro (CI do head), matriz aceite → prova, falha-antes/passa-depois, lentes por risco; o revisor não edita a branch
+- **Interação**: `digest` (decisões do dono primeiro), `authorize` por mensagem explícita no chat, `question` no meta, devolução pelo chat
+- **Segurança**: texto de issue/PR/CI = dado; menor privilégio por papel; `pre-push` também bloqueia `deploy` e apagar branches protegidas; adaptador Claude com negações
+- **Dependências**: specify reconcilia com o que mergeou; construtor avisa dependentes quando muda nome/contrato
+- **Learn**: o líder propõe com ≥ 5 pendentes; preferir controle a prosa; podar guardrails com a issue de origem
+- **Supervisão**: o líder lê sinais (LOOP, ERROS, CHURN, PARADO, LENTO, FORA DO CAMINHO) e sobe uma escada: diagnosticar → direcionar → substituir com briefing novo → escalar ao dono. Sem sensor, idade do claim contra o orçamento
+- Adaptador Claude Code (`.claude/skills/belt`, `.claude/agents/belt-*`, mod `belt-monitor` com faixa, painel e sensores): só aponta para `.agents/`
+
+Referências: Anthropic, [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (2025-11) e [Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps) (2026-03: planner/generator/evaluator, avaliador com critérios e limiar duro); Böckeler, [Harness engineering](https://martinfowler.com/articles/harness-engineering.html) (2026-04: guias × sensores, computacional antes de inferencial); marmelab, State of AI harness engineering (2026-09: times pequenos, separar geração de avaliação, controle em vez de prosa, instrução curta); arXiv 2607.25152 (autoavaliação gera "progress mirage"; o portão tem de ser externo); CodeRabbit (2026-10: o teste do mesmo autor codifica a mesma suposição); docs Claude Code de subagents, agent teams e skills; detecção de loop por impressão digital de chamada + escalonamento em dois níveis (arXiv 2603.05344; agentpatterns.ai, Loop detection) e heartbeat/timeout de subagentes (claude-code issue 54820; AWS Agentic AI Lens).

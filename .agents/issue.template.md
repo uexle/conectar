@@ -4,9 +4,11 @@ Uma frase: o problema ou a decisão.
 
 # Contexto
 
-Docs canónicos a ler (paths). O que já existe no código que isto toca.
+Docs canônicos a ler (paths). O que já existe no código que isto toca. Riscos (authz, tenant, dados, deploy).
 
 # Aceite
+
+Um fato observável e testável por item: cada um vira uma linha da matriz aceite → prova da review.
 
 - [ ]
 
@@ -15,6 +17,10 @@ Docs canónicos a ler (paths). O que já existe no código que isto toca.
 # Plano de teste
 
 # UI / API
+
+# Toca
+
+Áreas ou arquivos que a fatia deve mexer (faixa: dominio | interface | plataforma). Serve para não pôr duas construções no mesmo lugar.
 
 # Aprendizados candidatos
 

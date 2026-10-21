@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bloqueia push direto para main. Recusa o push se o job lint local falhar
+# Bloqueia push direto para main/deploy e apagar develop/deploy/main. Recusa o push se o job lint local falhar
 # (o mesmo que .github/workflows/ci.yml → lint: RuboCop + Herb).
 # Ativar: git config core.hooksPath .githooks  (bin/setup faz isso)
 
@@ -12,15 +12,26 @@ cd "$root" || exit 1
 
 run_lint=0
 while read -r _local_ref local_sha remote_ref _remote_sha; do
+  if [ "$local_sha" = "0000000000000000000000000000000000000000" ]; then
+    case "$remote_ref" in
+    refs/heads/develop | refs/heads/deploy | refs/heads/main)
+      echo "Apagar ${remote_ref#refs/heads/} é proibido." >&2
+      exit 1
+      ;;
+    esac
+    continue
+  fi
   case "$remote_ref" in
   refs/heads/main)
     echo "Push direto para main é proibido. Abra uma PR de deploy para main." >&2
     exit 1
     ;;
+  refs/heads/deploy)
+    echo "Push direto para deploy é proibido. Abra uma PR develop → deploy." >&2
+    exit 1
+    ;;
   esac
-  if [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
-    run_lint=1
-  fi
+  run_lint=1
 done
 
 if [ "$run_lint" -eq 1 ]; then

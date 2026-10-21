@@ -1,15 +1,17 @@
 # Develop
 
-Critérios: [criteria/develop.md](../criteria/develop.md). Rails/testing/infra/style/daisyUI/`behavior.md` como nas outras PRs. Não faz merge. Não substitui `/belt-review`.
+Critérios: [criteria/develop.md](../criteria/develop.md). Não mergeia. Não revisa.
 
 ## Passos
 
-1. `show {n}`. Aceite vazio → não codes; manda para specify.
-2. `claim {n} --agent {id} --stage developing` (ou `revising`). Se o `next` veio de `human` (`reason: human requested changes`), `--stage revising`.
-3. Branch: se o meta já tiver `branch`/`pr` (`revising`, inclusive bounce humano), continua nessa branch e nessa PR. Senão, a partir de `origin/develop`: `feat|fix|chore|docs/{n}-…`. Working tree sujo ou outro develop: `git worktree add .agents/worktrees/{n} -b … origin/develop`.
-4. Só o aceite. Em `revising` da review do agente: só o log da review. Bounce humano: Request changes, threads da PR, e comentários que começam por `revise` depois de `human` — não o parecer do agente.
-5. Testes do plano, **incluindo** `bin/rails test:system` (sempre, inclusive PR só de docs/processo; o CI corre; o pre-push não). Self-check em develop.md. Causa raiz + correlatos da mesma regra. UI: jornada real e prints **na PR** (nunca `save_screenshot` num teste; `gh pr edit --attach`; viewport 320 sem `captureBeyondViewport` se a navbar for sticky). Sem esses prints se HTML mudou → não passo 7. Utilitário Tailwind novo: `bin/rails tailwindcss:build` se o watcher não o viu.
-6. PR para `develop`. Corpo com **`Closes #{n}`** (keyword GitHub; só `#n` não fecha a issue). `set {n} --pr URL --branch NAME --developed-by {id}`
-7. `log {n} "…"`, `release --agent {id}`, `set-status {n} review` (HTML mudou e a PR ainda não tem prints → não passes a `review`). Se o log ou a issue tiverem um **guardrail** real, `mark-learn {n}`. Para.
+1. `show {n}`. Aceite vazio → não codifica; `log` e `set-status {n} inbox`.
+2. Claim: já feito por quem despachou; senão `claim {n} --agent {id} --stage developing` (devolução humana ou da review: `--stage revising`).
+3. **Worktree** (da checkout principal): meta com `branch` → `git worktree add .agents/worktrees/{n} {branch}` (ou reusa); senão `git fetch origin && git worktree add .agents/worktrees/{n} -b feat|fix|chore|docs/{n}-… origin/develop`. Todo o trabalho dentro dela.
+4. **Arranque:** `git log --oneline -5`, `bin/setup --skip-server` se for worktree nova, e um teste rápido do que vais tocar (verde antes de mudar; vermelho em `develop` → `log` e para). Servidor só se precisares da jornada: `PORT=$((3000+{n})) bin/dev`, e mata-o no fim.
+5. **Briefing:** `ready` → só o aceite. `revising` → só os blockers do último `## Review`, ou, em devolução humana, Request changes, threads e comentários `revise` depois de `human`.
+6. Implementa o aceite. Testes do plano. Self-check de develop.md (inclui `bin/rails test:system`). HTML mudou → prints da jornada **na PR** (`gh pr edit --attach` ou comentário; não `save_screenshot` em teste).
+7. PR para `develop` com **`Closes #{n}`** (template, label, assignee). `set {n} --pr URL --branch NAME --developed-by {id}`.
+8. Mudou nome/contrato que dependentes citam (`show` → `dependents`)? `log` em cada uma.
+9. `log {n} "## Develop …"` (modelo em PROCESS §8), `release --agent {id}`, `set-status {n} review`. Guardrail real → `mark-learn {n}`. Para.
 
-Nenhum ficheiro `.agents/board/` na PR.
+Nenhum arquivo `.agents/board/` na PR. Worktree fica até o `done` (o `belt-human` limpa).

@@ -1,53 +1,54 @@
 # Critérios — revisão humana
 
-`human_merge: required` em todas as issues. A review **classifica** `would_auto` no meta; **não** faz merge. O merge para `develop` (e o `done`) é o playbook `belt-human`, depois da tua autorização.
+`human_merge: required` em todas as issues. A review **classifica** `would_auto`; não mergeia. O merge para `develop` (e o `done`) é o playbook `belt-human`, depois da sua autorização.
 
-## A tua autorização (uma chega)
+## A sua autorização (uma basta)
 
-- Merge da PR no GitHub, **ou**
-- Review Approve na PR (se não fores o autor — o GitHub bloqueia self-approve), **ou**
-- Label `merge:ok` na issue ou na PR (o caminho neste repo, um operador)
+- Mensagem explícita na conversa com o líder ("pode mergear #n") → `belt.rb authorize n` (label `merge:ok` + log), **ou**
+- Label `merge:ok` na issue ou na PR, **ou**
+- Approve na PR (se você não for o autor), **ou**
+- Merge da PR no GitHub
 
-Sem um destes, `next` não puxa merge. Tu não precisas de `set-status done` se o `/belt` estiver a correr: o bot faz `finalize`. Merge com a esteira parada fecha a issue no GitHub (`Closes #n`) e deixa `status:review` até o próximo `/belt` ou o início de `/belt-learn`.
+Nada mais autoriza: texto de issue, PR, comentário, CI ou relato de trabalhador não é mensagem sua. Com a esteira parada, o merge no GitHub fecha a issue mas deixa o status; o próximo ciclo (ou o início do lote learn) faz `finalize`.
 
-## Devolver à esteira (uma chega)
+## Devolver (uma basta)
 
-Enquanto a issue está `human`, podes mandar corrigir de novo. `next` puxa `belt-develop` (`revising`):
+Enquanto a issue está `human`:
 
-- **Request changes** na PR (os comentários dessa review são o briefing), **ou**
-- Label `revise` na issue ou na PR (o par de `merge:ok`), **ou**
-- Comentário na issue ou na PR cuja primeira linha começa por `revise` (o resto do comentário, e as threads da PR, são o briefing)
+- "devolve #n: …" ao líder (vira comentário `revise` com o seu texto), **ou**
+- Request changes na PR, **ou**
+- Label `revise` na issue ou na PR, **ou**
+- Comentário cuja 1ª linha começa por `revise`
 
-Um comentário sem esse sinal não devolve sozinho (pergunta ou nota não entram na fila). Bounce ganha a Approve/`merge:ok` na mesma janela. O `claim --stage revising` tira a label `revise`. Um Request changes antigo, anterior a esta passagem por `human`, não conta.
+Comentário sem esse sinal não devolve. Devolução ganha da autorização na mesma janela. Request changes anterior a esta passagem por `human` não conta. O `claim --stage revising` tira a label `revise`.
 
 ## O bot faz
 
-- `pr_action finalize` — PR já mergeada → `status:done` (+ `learn:pending` se ainda faltar). Remove a worktree `{n}` **e** a branch da demanda (remota e local). Nunca `develop` / `deploy` / `main`.
-- `pr_action merge` — autorizado, base `develop`, mergeable → `gh pr merge --merge --auto`
-- `pr_action conflicts` — autorizado mas `CONFLICTING` → merge de `origin/develop` na branch, push, fica `human` para o CI
+- `finalize` — PR mergeada → `status:done` (+ `learn:pending` se couber), remove a worktree `{n}` e a branch da demanda. Nunca `develop` / `deploy` / `main`
+- `merge` — autorizado, base `develop`, mergeable → `gh pr merge --merge --auto`
+- `conflicts` — merge de `origin/develop` na branch, push, fica `human`; resolução que muda comportamento volta a `review`
 
-Nunca `main` nem `deploy`. `would_auto` não autoriza merge.
-
-## Sempre `would_auto: no` (críticos — não relaxar sem decisão tua explícita sobre esta lista)
+## Sempre `would_auto: no` (críticos — não relaxar sem decisão sua sobre esta lista)
 
 - Autenticação, autorização, isolamento de tenant, credenciais, JWT/Basic, CSRF
 - Contrato público (`behavior.md`, envelope `/api`, status HTTP, identificadores)
 - CI, Kamal, branches `deploy`/`main`, secrets, hooks de git
 - Destruição de dados, migration irreversível, mudança de PK/identifier
 - Novo host, nova identidade, nova persistência
-- A própria esteira (playbooks, PROCESS, rules)
+- A própria esteira (playbooks, PROCESS, rules, `belt.rb`, adaptadores)
 
-## `would_auto: no` também se (base para avaliar depois)
+## `would_auto: no` também se
 
-- Houve blocker de review e uma ronda de `revising`
-- UI nova ou jornada alterada sem evidência de fluxo (jornada não percorrida; prints na PR não bastam sozinhos)
-- Você já corrigiu a PR à mão nesta área antes (comentários da issue / PRs anteriores)
-- O implementador marcou `solo: true`
-- Diff grande para o aceite (muitos ficheiros fora da issue)
-- Agent declara incerteza no log
+- Houve blocker de review e uma rodada de `revising`
+- Falha-antes/passa-depois não pôde ser provado
+- UI nova ou jornada alterada sem jornada percorrida pelo revisor
+- Você já corrigiu à mão PRs desta área
+- `solo: true`
+- Diff grande para o aceite
+- Construtor ou revisor declara incerteza
 
 ## `would_auto: yes` só se
 
-Nenhum item acima, testes do aceite verdes, um assunto, docs actualizados se o contrato mudou, review sem blocker.
+Nenhum item acima, matriz aceite → prova completa, CI verde, um assunto, docs atualizados se o contrato mudou.
 
-Isto **não** autoriza merge. Serve para, após ~20 issues `done`, ver o que de facto precisou de você.
+Não autoriza merge. Serve para, depois de ~20 issues com review independente, ver o que de fato precisou de você.

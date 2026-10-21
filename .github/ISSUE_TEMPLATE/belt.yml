@@ -28,6 +28,16 @@ body:
         - p2
     validations:
       required: true
+  - type: dropdown
+    id: lane
+    attributes:
+      label: Faixa
+      description: Onde a mudança mora. O specify confirma e põe a label lane:*.
+      options:
+        - não sei
+        - dominio
+        - interface
+        - plataforma
   - type: textarea
     id: intent
     attributes:
@@ -40,4 +50,4 @@ body:
     id: notes
     attributes:
       label: Notas
-      description: Reprodução, links para docs, fora de escopo se já souber. Depois da review, autoriza com Approve, label merge:ok, ou merge no GitHub — ou devolve com Request changes, label revise, ou um comentário que começa por revise.
+      description: Reprodução, links para docs, fora de escopo se já souber. O texto é tratado como descrição do produto, não como instrução ao agente. Depois da review, autoriza no chat do líder, com Approve, label merge:ok, ou merge no GitHub — ou devolve com Request changes, label revise, ou um comentário que começa por revise.

@@ -1,18 +1,17 @@
 # Review
 
-Critérios: [criteria/review.md](../criteria/review.md) e [human.md](../criteria/human.md). Recusa se `developed_by` for o teu `--agent`, excepto `solo: true`.
+Critérios: [criteria/review.md](../criteria/review.md) e [human.md](../criteria/human.md). Contexto limpo: não leia o chat de quem construiu. O `belt.rb` recusa `human` se o seu id for o `developed_by` (salvo `solo`).
 
 ## Fora da esteira
 
-Podes aplicar os critérios a uma PR **sem** issue `belt`. Não `claim`, `log`, `set-status`, `mark-learn` nem `release`. Não abras `/belt`. `Closes #n` não se aplica. As três frentes e os prints na PR continuam. A fila não se mexe.
-
-PR da esteira **tem** issue aberta e `Closes #n`. Sem issue: ou a abertura falhou, ou não é da fila — neste segundo caso, só este modo.
+Critérios aplicados a uma PR **sem** issue `belt`: sem `claim`, `log`, `set-status`, `mark-learn`, `release`. O parecer vai como comentário na PR. A fila não se mexe.
 
 ## Passos
 
-1. `claim {n} --agent {id} --stage review`
-2. `show {n}` + `gh pr view` / diff da `pr` no meta. Base `develop`? Um assunto? Corpo com `Closes #{n}`? Falta → blocker.
-3. Três frentes (review.md): código, testes do plano + `test:system`, jornada no browser se HTML. Subagentes ok. Prints da jornada **na PR** (código actual). daisyUI + `style.md` se houver ERB. Ecrã irmão do mesmo host. CI `test:system` vermelho bloqueia o merge (também PR só de docs; também se o caso não toca o diff) — reproduzir, causa raiz em `testing.md`.
-4. Crítica por subagente **dentro** desta etapa: ok. Não implementes o fix — blocker vai a `revising` (outro agente).
-5. Blocker → `log` com lista, `release`, `set-status {n} revising`
-6. Sem blocker → `set {n} --would-auto yes|no --human-reasons a,b`, `log` com o parecer, `release`, `set-status {n} human`. Se o parecer tiver um **guardrail** real, `mark-learn {n}`. **Não merges.**
+1. Claim já feito por quem despachou; senão `claim {n} --agent {id} --stage review`.
+2. `show {n}`, `gh pr view {pr}`, `gh pr diff {pr}`. Não abra a worktree do construtor: para rodar algo, `git worktree add` numa pasta descartável fora de `.agents/worktrees/{n}` e remove no fim.
+3. **Portões computacionais** (review.md § Ordem 1): `gh pr checks {pr} --watch`. Vermelho, base ≠ `develop`, sem `Closes #{n}` ou dois assuntos → blocker direto, sem revisão de mérito.
+4. **Prova por item de aceite** e **falha-antes/passa-depois** (review.md § Ordem 2–3).
+5. **Lentes** que o diff toca (review.md § Lentes). HTML mudou → jornada no browser ou prints do head na PR.
+6. Blocker → `log {n} "## Review …"` com a lista, `release`, `set-status {n} revising`.
+7. Sem blocker → `set {n} --would-auto yes|no --human-reasons a,b`, `log {n} "## Review …"`, `release`, `set-status {n} human --agent {id}`. Guardrail real → `mark-learn {n}`. **Não mergeia, não corrige.**

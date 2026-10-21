@@ -1,13 +1,13 @@
 # Specify
 
-Critérios: [criteria/specify.md](../criteria/specify.md). Não escrevas código de produto. Não cries ficheiro de card.
+Critérios: [criteria/specify.md](../criteria/specify.md). Sem código de produto. Sem arquivo de card.
 
 ## Passos
 
-1. `show {n}` (ou `next` se `/belt` já claimou).
-2. `claim {n} --agent {id} --stage specifying` se ainda não houver claim teu.
-3. Docs **só** do domínio (`AGENTS.md` tabela).
-4. Corpo completo no stdin:
+1. `show {n}` (claim já feito por quem despachou; senão `claim {n} --agent {id} --stage specifying`).
+2. Docs **só** do domínio (tabela do `AGENTS.md`). Lê o código que a issue toca.
+3. Saída de `blocked` (dependências fecharam): lê as PRs mergeadas das dependências e os logs de nomes/contratos; a spec passa a citar o que **existe** em `develop`, não o que foi planejado.
+4. Corpo completo no stdin (modelo [issue.template.md](../issue.template.md)):
 
    ```bash
    ruby .agents/scripts/belt.rb edit-body {n} <<'MD'
@@ -16,5 +16,6 @@ Critérios: [criteria/specify.md](../criteria/specify.md). Não escrevas código
    MD
    ```
 
-5. Falta decisão humana → `log`, `release`, `set-status {n} blocked` (sem `blocked_by`). Para. Dependência de outra issue: `set {n} --blocked-by N,N` e `set-status {n} blocked`; a esteira desbloqueia quando fecharem.
-6. Barreira verde → `log`, `release --agent {id}`, `set-status {n} ready`. Para. Sem branch de produto.
+5. Faixa e "Toca": `set {n} --lane dominio|interface|plataforma`.
+6. Falta decisão do dono → `set {n} --question "…"`, `log {n} "## Pergunta …"`, `release`, `set-status {n} blocked`. Dependência de outra issue → `set {n} --blocked-by N,N`, `set-status {n} blocked`.
+7. Barreira verde → `log {n} "## Spec …"`, `release --agent {id}`, `set-status {n} ready`. Para.
