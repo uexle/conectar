@@ -16,7 +16,7 @@ module StaffHelper
     ]
   end
 
-  # Mesmo vocabulário do tenant (style.md § Sidebar); `platform` é só do admin.
+  # Mesmo vocabulário do tenant (legacy-shell.md § Secções da sidebar); `platform` é só do admin.
   def staff_nav_sections
     {
       platform: { collapsible: true, default_open: true, icon: "squares-four" },
