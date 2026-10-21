@@ -34,6 +34,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Segredo em fila: código, token, digest ou senha não vão como argumento de job (`solid_queue_jobs.arguments`); emitir no `perform`; `log_arguments = false` se sensível
 - Primitiva de uso único (código, token, link, nonce): teste de concorrência (dois consumos, um vence) e do limite de tentativas
 - OAuth/OpenID: `state` verificado e filtrado do log; `iss`/`aud`/`exp`; `email_verified` por tipo (ausente ou string = falso); ligação por `sub`, nunca por e-mail; `scope` e `redirect_uri` fixos no servidor
+- Recurso do próprio usuário (Session, identidade, código): busca pela coleção da identidade dona; id alheio ou expirado = 404, nunca 403
 
 **Dados** (migration, PK/identifier, destruição, tabelas dinâmicas) — crítica
 - Migration reversível ou irreversibilidade declarada; dados existentes cobertos por teste
