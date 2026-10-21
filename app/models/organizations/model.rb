@@ -29,6 +29,8 @@ class Organizations::Model < Tenancy::Record
             default_sort: "name"
 
   belongs_to :project, class_name: "Organizations::Project", inverse_of: :models
+  has_many :unique_keys, -> { includes(:members).order(:position, :id) }, class_name: "Organizations::ModelUniqueKey",
+           inverse_of: :model, dependent: :destroy
   has_many :model_attributes, -> { order(:position, :id) }, class_name: "Organizations::ModelAttribute",
            inverse_of: :model, dependent: :destroy
   has_many :junction_links, class_name: "Organizations::ModelAttribute", foreign_key: :junction_model_id,
@@ -87,8 +89,15 @@ class Organizations::Model < Tenancy::Record
     return false if publication_publishing?
     return true if published_at.blank? || publication_error?
     return true if model_attributes.any? { |attribute| attribute.persisted? && attribute.unpublished? }
+    return true if unique_key_records.any?(&:unpublished?)
 
     owned_column_pending?
+  end
+
+  # Consulta direta: o modelo pode ter vindo de uma coleção com `strict_loading`, que não deixa
+  # carregar a associação depois.
+  def unique_key_records
+    Organizations::ModelUniqueKey.where(model_id: id).includes(:members).order(:position, :id)
   end
 
   def owned_column_pending?

@@ -119,6 +119,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_224000) do
     t.index ["related_model_id"], name: "index_organizations_model_attributes_on_related_model_id"
   end
 
+  create_table "organizations_model_unique_key_members", force: :cascade do |t|
+    t.integer "unique_key_id", null: false
+    t.integer "model_attribute_id", null: false
+    t.integer "position", default: 0, null: false
+    t.index ["model_attribute_id"], name: "idx_unique_key_members_on_attribute"
+    t.index ["unique_key_id", "model_attribute_id"], name: "idx_unique_key_members_on_key_and_attribute", unique: true
+    t.index ["unique_key_id"], name: "idx_unique_key_members_on_key"
+  end
+
+  create_table "organizations_model_unique_keys", force: :cascade do |t|
+    t.integer "model_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "applied_at"
+    t.datetime "removal_requested_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["model_id"], name: "index_organizations_model_unique_keys_on_model_id"
+  end
+
   create_table "organizations_models", force: :cascade do |t|
     t.integer "project_id", null: false
     t.string "name", null: false
@@ -248,6 +267,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_224000) do
   add_foreign_key "organizations_model_attributes", "organizations_models", column: "junction_model_id"
   add_foreign_key "organizations_model_attributes", "organizations_models", column: "model_id"
   add_foreign_key "organizations_model_attributes", "organizations_models", column: "related_model_id"
+  add_foreign_key "organizations_model_unique_key_members", "organizations_model_attributes", column: "model_attribute_id"
+  add_foreign_key "organizations_model_unique_key_members", "organizations_model_unique_keys", column: "unique_key_id"
+  add_foreign_key "organizations_model_unique_keys", "organizations_models", column: "model_id"
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_sessions", "organizations_users"

@@ -116,4 +116,22 @@ module TenantModelsHelper
   def schema_edit_attribute(attribute)
     @attribute&.persisted? && @attribute.id == attribute.id ? @attribute : attribute
   end
+
+  def schema_new_unique_key
+    @unique_key&.new_record? ? @unique_key : Organizations::ModelUniqueKey.new(model_id: @model.id)
+  end
+
+  def schema_edit_unique_key(key)
+    @unique_key&.persisted? && @unique_key.id == key.id ? @unique_key : key
+  end
+
+  def schema_unique_key_state(key)
+    return "removal_pending" if key.removal_pending?
+
+    key.applied? ? "applied" : "pending"
+  end
+
+  def schema_unique_key_candidates(model)
+    model.model_attributes.select(&:persistable_column?)
+  end
 end

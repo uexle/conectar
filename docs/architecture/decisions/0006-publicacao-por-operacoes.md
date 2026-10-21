@@ -16,6 +16,8 @@ Publicar um modelo já publicado só sabia criar a tabela e acrescentar colunas 
 
 - **Afrouxar (#161).** `DropNotNull` usa só o `ALTER COLUMN … DROP NOT NULL` nativo e `DropUniqueIndex` larga só o índice único de **uma** coluna (índices compostos e a FK ficam). `Publication` deriva as operações do instantâneo (`applied_shape`) contra o desejado; apertar é recusado na validação do atributo. O que a aplicação lê (`Entry`, API, descoberta) vem de `applied_required?`/`applied_unique?`/`applied_cardinality`, não do desejado: o contrato muda na publicação.
 
+- **Chave única composta (#160).** `ModelUniqueKey` (+ `ModelUniqueKeyMember`, por id de atributo, com posição) segue o ciclo do atributo: `applied_at` quando o índice existe e `removal_requested_at` quando a remoção foi pedida e falta largar o índice. `CreateUniqueKey` confere os grupos repetidos (`GROUP BY … HAVING COUNT(*) > 1`, só linhas sem membro `NULL`) e cria o índice `unique_key_{id}`; `DropUniqueKey` larga o índice e apaga a chave. Cada operação marca a chave na mesma transação. As operações de remoção correm antes das de coluna, as de criação depois delas.
+
 ## Consequências
 
 - Uma operação nova nasce como classe em `publication/` e entra em `Publication#build_operations`; não se acrescenta lógica de tabela dentro de `Publication`.

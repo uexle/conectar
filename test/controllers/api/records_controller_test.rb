@@ -167,6 +167,35 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_nil json_data["points"]
   end
 
+  test "conflicts on a repeated composite key and lets empty members through" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Invoice", identifier: "invoices")
+      company = model.model_attributes.create!(name: "Company", identifier: "company", kind: "text")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      model.unique_keys.create!(attribute_ids: [ company.id, code.id ])
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    post records_path(project, "invoices"), params: { data: { company: "Acme", code: "A" } }, headers: headers, as: :json
+    assert_response :created
+    post records_path(project, "invoices"), params: { data: { company: "Acme", code: "A" } }, headers: headers, as: :json
+    assert_response :conflict
+    assert_equal "conflict", json_error["code"]
+    assert_equal [ "A record with the same Company and Code already exists." ], json_error.dig("fields", "base")
+
+    2.times do
+      post records_path(project, "invoices"), params: { data: { company: "Acme" } }, headers: headers, as: :json
+      assert_response :created
+    end
+
+    post records_path(project, "invoices"), params: { data: { company: "Acme", code: "B" } }, headers: headers, as: :json
+    assert_response :created
+    patch records_path(project, "invoices", json_data["id"]), params: { data: { code: "A" } }, headers: headers, as: :json
+    assert_response :conflict
+  end
+
   test "a relaxed required field is still required in the API until the publication" do
     project = seeded_project
     ticket = Tenancy::Record.with_tenant("acme") do
