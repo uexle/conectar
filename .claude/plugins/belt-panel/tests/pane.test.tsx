@@ -53,8 +53,11 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     expect(await ui.find({ type: 'Text', text: /Add the thing/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /CI verde/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /14 issues com aprendizado pendente/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^\+3 mais$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /10 fatias abertas, 6 à espera/ })).toBeDefined()
+    // Fila: uma issue por linha, o número e o título lado a lado.
+    expect(await ui.find({ type: 'Text', text: /^Issue 1$/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^Issue 30$/ })).toBeDefined()
     // Aprendizado vem logo depois do cabeçalho, antes das demais seções.
     const labels = (await ui.findAll({ type: 'Text', text: /^(APRENDIZADO|PARA VOCÊ|EM ANDAMENTO|FILA)/ })).map(t => t.text.split(' ')[0] + (t.text.startsWith('PARA') || t.text.startsWith('EM') ? ' ' + t.text.split(' ')[1] : ''))
     expect(labels.map(l => l.trim())).toEqual(['APRENDIZADO', 'PARA VOCÊ', 'EM ANDAMENTO', 'FILA'])
@@ -66,7 +69,7 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     }
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
-    expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: /^\+3 mais$/ })).toBeUndefined()
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
     await ui.press({ key: 'o-201-Autorizar' })
@@ -78,10 +81,10 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     if (surface === 'desktop') expect(await band.find({ type: 'Svg' })).toBeDefined()
     await band.unmount()
 
-    // Estreita, a barra deixa só pontos e números e o botão vira "›".
+    // Estreita, o resumo deixa só pontos e números; o botão mantém o texto.
     const narrow = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 40 }, surface })
     expect((await narrow.find({ type: 'Text', text: /●/ }))?.text).toMatch(/● 1 +10/)
-    expect((await narrow.find({ key: 'open' }))?.props.label).toBe('›')
+    expect((await narrow.find({ key: 'open' }))?.props.label).toBe('Abrir painel ›')
     await narrow.unmount()
   }
   expect(filled).toEqual(['pode mergear #201', 'pode mergear #201'])

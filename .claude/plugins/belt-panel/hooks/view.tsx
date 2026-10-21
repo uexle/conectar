@@ -36,8 +36,11 @@ export const QUEUE_CHIPS = 6
 // Abaixo disto (em colunas) a barra deixa só pontos e números.
 export const COMPACT_COLUMNS = 64
 
-// Largura dos traços em px: 8 por coluna, menos o respiro das laterais; o SVG se estica a ela.
-const lineWidth = (columns: number) => Math.max(80, columns * 8 - 32)
+// Largura útil em px: 8 por coluna, menos 8 que o app reserva, menos o respiro que o próprio desenho põe nas laterais.
+const lineWidth = (columns: number, pad: number) => Math.max(80, columns * 8 - 8 - pad)
+
+// O painel põe 1 coluna de respiro de cada lado; a barra deixa o do app e não soma o seu.
+const PANEL_PAD = 16
 
 const ago = (iso: string, now: number) => {
   const at = Date.parse(iso)
@@ -100,12 +103,13 @@ const stateOf = (c: Counts, error: string): { text: string; color: string; live:
 // ---------------------------------------------------------------------------
 // Traços: SVG no desktop, caracteres no terminal.
 
-function fio(els: Els, key: string, model: Model, columns: number) {
+function fio(els: Els, key: string, model: Model, columns: number, pad: number) {
   const { Box, Svg, Text } = els
   const list = pieces(model)
   if (Svg) {
     const alt = `Fila por etapa: ${FLOW.map((k, i) => ((list[i]?.n ?? 0) > 0 ? `${STAGE[k].label} ${list[i]?.n}` : '')).filter(Boolean).join(', ') || 'vazia'}`
-    return <Svg key={key} source={segmentBar(list)} alt={alt} width={lineWidth(columns)} height={3} />
+    const w = lineWidth(columns, pad)
+    return <Svg key={key} source={segmentBar(list, w)} alt={alt} width={w} height={3} />
   }
   const cells = segmentCells(list, Math.max(10, columns - 2))
   return (
@@ -116,8 +120,9 @@ function fio(els: Els, key: string, model: Model, columns: number) {
 }
 
 function meter(els: Els, key: string, ratio: number, color: string, columns: number) {
+  const w = lineWidth(columns, PANEL_PAD)
   const { Box, Svg, Text } = els
-  if (Svg) return <Svg key={key} source={progressBar(ratio, color)} alt={`${Math.round(Math.min(1, ratio) * 100)}% do orçamento de tempo`} width={lineWidth(columns)} height={3} />
+  if (Svg) return <Svg key={key} source={progressBar(ratio, color, w)} alt={`${Math.round(Math.min(1, ratio) * 100)}% do orçamento de tempo`} width={w} height={3} />
   const filled = Math.round(Math.max(0, Math.min(1, ratio)) * 20)
   return (
     <Box key={key} flexDirection="row">
@@ -293,7 +298,8 @@ const QUEUE_ROWS = [
   ['inbox', 'inbox'],
 ] as const
 
-// Uma linha por etapa: ponto na cor da etapa, nome, contagem; embaixo até QUEUE_CHIPS números e "+N".
+// Uma etapa: ponto na cor dela, nome e contagem; embaixo uma issue por linha (número e título alinhados),
+// até QUEUE_CHIPS, e "+N mais" para o resto.
 function queueRow(els: Els, key: string, stage: StageKey, label: string, items: BoardItem[], note?: (item: BoardItem) => string) {
   const { Box, Link, Text } = els
   const shown = items.slice(0, QUEUE_CHIPS)
@@ -304,13 +310,18 @@ function queueRow(els: Els, key: string, stage: StageKey, label: string, items: 
         <Text size="caption" weight="medium"><Text color={STAGE[stage].color}>● </Text>{label}</Text>
         <Text size="caption" dimColor tabular>{items.length}</Text>
       </Box>
-      <Box flexDirection="row" flexWrap="wrap" columnGap={2} rowGap="xs">
+      <Box flexDirection="column" gap="xs">
         {shown.map(item => (
-          <Text key={`qi-${key}-${item.issue}`} size="footnote" dimColor>
-            <Link key={`ql-${key}-${item.issue}`} href={item.url} label={`#${item.issue}`} />{note ? note(item) : ''}
-          </Text>
+          <Box key={`qi-${key}-${item.issue}`} flexDirection="row" alignItems="flex-start" columnGap={1}>
+            <Box minWidth={5} flexShrink={0}>
+              <Text size="footnote" dimColor><Link key={`ql-${key}-${item.issue}`} href={item.url} label={`#${item.issue}`} /></Text>
+            </Box>
+            <Box flexGrow={1} flexShrink={1}>
+              <Text size="footnote">{item.title}{note ? <Text dimColor>{note(item)}</Text> : null}</Text>
+            </Box>
+          </Box>
         ))}
-        {rest > 0 && <Text key={`qm-${key}`} size="footnote" dimColor>+{rest}</Text>}
+        {rest > 0 && <Text key={`qm-${key}`} size="caption" dimColor>+{rest} mais</Text>}
       </Box>
     </Box>
   )
@@ -337,7 +348,7 @@ function queue(els: Els, model: Model, columns: number) {
   }
   return (
     <Box flexDirection="column" gap="md">
-      {fio(els, 'fio', model, columns)}
+      {fio(els, 'fio', model, columns, PANEL_PAD)}
       {programs.map(item => programRow(els, item))}
       {rows.map(([key, stage]) => queueRow(els, key, stage, STAGE[stage].label, board.queue[key] ?? []))}
       {board.waiting.length > 0 && queueRow(els, 'waiting', 'waiting', 'Espera dependência', board.waiting, item => ` ← ${(item.blocked_by ?? []).map(n => `#${n}`).join(',')}`)}
@@ -357,15 +368,17 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
   return (
     <Box flexDirection="column" gap="lg" paddingX={1}>
       <Box flexDirection="column" gap="xs">
-        <Box flexDirection="row" justifyContent="space-between" alignItems="flex-start">
-          <Text size="heading" weight="semibold">Belt</Text>
-          <Text size="caption" color={state.color}>● {state.text}</Text>
+        <Box flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
+          <Box flexDirection="row" alignItems="center" columnGap={1}>
+            <Text size="heading" weight="semibold">Belt</Text>
+            <Text size="caption" color={state.color}>●</Text>
+          </Box>
+          <Box flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
+            <Text size="caption" dimColor>{board ? `atualizado ${ago(board.at, model.now)}` : 'lendo a fila…'}</Text>
+            <Button key="refresh" plain dimColor label="↻" onPress={() => actions.refresh()} />
+          </Box>
         </Box>
         {summary(els, c)}
-        <Box flexDirection="row" justifyContent="space-between" alignItems="center">
-          <Text size="caption" dimColor>{board ? `atualizado ${ago(board.at, model.now)}` : 'lendo a fila no GitHub…'}</Text>
-          <Button key="refresh" plain dimColor label="↻ Atualizar" onPress={() => actions.refresh()} />
-        </Box>
         {model.error !== '' && <Text color={DANGER} size="caption">Não deu para ler a fila: {model.error}</Text>}
       </Box>
       {c.learn > 0 && section({ ...base, id: 'learn', title: 'Aprendizado', count: c.learn, body: learnItem(els, model, actions) })}
@@ -417,12 +430,14 @@ export function Band({ els, model, actions }: { els: Els; model: Model; actions:
     </Text>
   )
   return (
-    <Box flexDirection="column" gap="xs" paddingX={1}>
-      {fio(els, 'band-fio', model, model.width)}
+    <Box flexDirection="column" gap="xs">
+      {fio(els, 'band-fio', model, model.width, 0)}
       <Box flexDirection="row" alignItems="center" columnGap={2} flexWrap="nowrap">
         <Text weight="semibold">Belt</Text>
         <Box flexGrow={1} flexShrink={1} overflow="hidden">{isCompact ? compact : wide}</Box>
-        <Button key="open" plain dimColor label={isCompact ? '›' : 'Abrir painel ›'} onPress={() => actions.openPane()} />
+        <Box flexShrink={0}>
+          <Button key="open" plain dimColor label="Abrir painel ›" onPress={() => actions.openPane()} />
+        </Box>
       </Box>
     </Box>
   )

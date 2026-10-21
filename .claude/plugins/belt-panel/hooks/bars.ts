@@ -1,36 +1,36 @@
-// Traços finos em SVG (o resto do painel é texto nativo). Largura 100% do espaço que o painel tiver:
-// o desenho não leva texto, então esticar na horizontal não distorce nada.
+// Traços finos em SVG (o resto do painel é texto nativo). Desenhados em pixels, na largura que o painel tem:
+// assim os cantos arredondados e os vãos não são esticados pelo app.
 export type Piece = { n: number; color: string }
 
-const wrap = (h: number, body: string, alt: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="${h}" viewBox="0 0 300 ${h}" preserveAspectRatio="none" role="img" aria-label="${alt.replace(/[&<>"]/g, '')}">${body}</svg>`
+const svg = (w: number, h: number, body: string, alt: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${alt.replace(/[&<>"]/g, '')}">${body}</svg>`
 
-const TRACK = '<rect width="300" height="H" rx="R" fill="#888780" fill-opacity="0.22"/>'
+const track = (w: number, h: number) => `<rect width="${w}" height="${h}" rx="${h / 2}" fill="#888780" fill-opacity="0.22"/>`
 
 // Fluxo inteiro num traço: um trecho por etapa, proporcional ao que há nela (mínimo visível), com vão entre eles.
-export function segmentBar(pieces: Piece[], h = 3): string {
+export function segmentBar(pieces: Piece[], w: number, h = 3): string {
   const used = pieces.filter(p => p.n > 0)
   const total = used.reduce((n, p) => n + p.n, 0)
-  if (total === 0) return wrap(h, TRACK.replace('H', String(h)).replace('R', String(h / 2)), 'fila vazia')
+  if (total === 0) return svg(w, h, track(w, h), 'fila vazia')
   const gap = 3
-  const room = 300 - gap * (used.length - 1)
-  const raw = used.map(p => Math.max(6, (p.n / total) * room))
+  const room = w - gap * (used.length - 1)
+  const raw = used.map(p => Math.max(8, (p.n / total) * room))
   const scale = room / raw.reduce((a, b) => a + b, 0)
   let x = 0
   const rects = used.map((p, i) => {
-    const w = (raw[i] ?? 0) * scale
-    const out = `<rect x="${x.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${p.color}"/>`
-    x += w + gap
+    const width = (raw[i] ?? 0) * scale
+    const out = `<rect x="${x.toFixed(1)}" width="${width.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${p.color}"/>`
+    x += width + gap
     return out
   })
-  return wrap(h, rects.join(''), `fila: ${used.length} etapas com trabalho`)
+  return svg(w, h, rects.join(''), `fila: ${used.length} etapas com trabalho`)
 }
 
 // Tempo gasto contra o orçamento: trilho esmaecido e preenchimento até `ratio` (1 = estourou).
-export function progressBar(ratio: number, color: string, h = 3): string {
+export function progressBar(ratio: number, color: string, w: number, h = 3): string {
   const r = Math.max(0, Math.min(1, ratio))
-  const w = Math.max(h, Math.round(300 * r))
-  return wrap(h, `${TRACK.replace('H', String(h)).replace('R', String(h / 2))}<rect width="${w}" height="${h}" rx="${h / 2}" fill="${color}"/>`, `${Math.round(r * 100)}% do orçamento de tempo`)
+  const fill = Math.max(h, Math.round(w * r))
+  return svg(w, h, `${track(w, h)}<rect width="${fill}" height="${h}" rx="${h / 2}" fill="${color}"/>`, `${Math.round(r * 100)}% do orçamento de tempo`)
 }
 
 // Mesma barra no terminal: `cells` caracteres, distribuídos pelo maior resto, nenhuma etapa com trabalho some.
