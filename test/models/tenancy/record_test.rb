@@ -7,7 +7,7 @@ class Tenancy::RecordTest < ActiveSupport::TestCase
       assert_match %r{test-tenants/acme/main\.sqlite3}, Tenancy::Record.connection_pool.db_config.database
     end
   ensure
-    Tenancy::Record.destroy_tenant("acme") if Tenancy::Record.tenant_exist?("acme")
+    destroy_tenant "acme"
   end
 
   test "tenanted connections raise without a tenant" do
@@ -45,6 +45,6 @@ class Tenancy::RecordTest < ActiveSupport::TestCase
       assert_nil seen
     end
   ensure
-    Tenancy::Record.destroy_tenant("acme") if Tenancy::Record.tenant_exist?("acme")
+    destroy_tenant "acme"
   end
 end
