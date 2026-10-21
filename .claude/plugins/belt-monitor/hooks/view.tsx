@@ -42,20 +42,31 @@ const ago = (iso: string, now: number) => {
 
 const queuedCount = (board: Board | null) => (board ? Object.values(board.queue).reduce((n, items) => n + items.length, 0) : 0)
 
+// O título da seção é texto pequeno e esmaecido; só o glifo à direita é botão, porque o desktop
+// desenha todo Button como botão nativo (mesmo plain), e um título inteiro em botão grita.
 function header({ els, id, title, count, model, actions }: { els: Els; id: string; title: string; count: number; model: Model; actions: Actions }) {
-  const { Button, Text } = els
+  const { Box, Button, Text } = els
   return (
-    <Button key={`sec-${id}`} plain onPress={() => actions.toggle(id)}>
-      <Text size="caption" dimColor>{model.collapsed[id] ? '▸' : '▾'} {title}</Text>
-      <Text size="caption" dimColor> · {count}</Text>
-    </Button>
+    <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+      <Text size="caption" dimColor>{title}{count > 0 ? ` · ${count}` : ''}</Text>
+      <Button key={`sec-${id}`} plain dimColor label={model.collapsed[id] ? '▸' : '▾'} onPress={() => actions.toggle(id)} />
+    </Box>
   )
 }
 
-function section(args: { els: Els; id: string; title: string; count: number; model: Model; actions: Actions; body: RenderChildren }) {
+// Linha fina entre seções: SVG de 1 px no desktop; o terminal separa só pelo espaço.
+function divider(els: Els, key: string) {
+  const { Svg } = els
+  if (!Svg) return null
+  const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 1" width="100%" height="1" preserveAspectRatio="none"><rect width="300" height="1" fill="#888780" fill-opacity="0.3"/></svg>'
+  return <Svg key={key} source={source} alt="" height={1} />
+}
+
+function section(args: { els: Els; id: string; title: string; count: number; model: Model; actions: Actions; body: RenderChildren; first?: boolean }) {
   const { Box } = args.els
   return (
     <Box key={`box-${args.id}`} flexDirection="column" gap="xs">
+      {!args.first && divider(args.els, `hr-${args.id}`)}
       {header(args)}
       {!args.model.collapsed[args.id] && args.body}
     </Box>
@@ -86,7 +97,7 @@ function ownerRow(els: Els, item: BoardItem, actions: Actions) {
   if (item.kind === 'learn') {
     return (
       <Box key="o-learn" flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
-        <Text wrap="truncate-end">{item.count} aprendizados para o lote</Text>
+        <Text size="footnote" wrap="truncate-end">{item.count} aprendizados para o lote</Text>
         <Button key="learn" label="Rodar lote" onPress={() => actions.fill('roda o lote learn')} />
       </Box>
     )
@@ -106,7 +117,7 @@ function ownerRow(els: Els, item: BoardItem, actions: Actions) {
   return (
     <Box key={`o-${item.issue}`} flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
       <Box flexDirection="column" flexGrow={1} flexShrink={1}>
-        <Text wrap="truncate-end">
+        <Text size="footnote" wrap="truncate-end">
           <Link key={`l-${item.issue}`} href={item.url} label={`#${item.issue}`} /> {item.title}
         </Text>
         {meta}
@@ -141,17 +152,20 @@ function workerRow(els: Els, worker: WorkerView, actions: Actions) {
   const first = list[0]
   return (
     <Box key={`w-${row.id}`} flexDirection="column" gap="xs">
-      <Box flexDirection="row" justifyContent="space-between" columnGap={1}>
+      <Box flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
         <Box flexGrow={1} flexShrink={1}>
-          <Button key={`view-${row.id}`} plain onPress={() => actions.view(row.id)}>
+          <Text key={`title-${row.id}`} size="footnote" wrap="truncate-end">
             <Text color={first ? 'error' : row.status === 'running' ? 'claude' : undefined} dimColor={!first && row.status !== 'running'}>● </Text>
             {title}
             <Text dimColor> · {role}{row.model ? ` · ${row.model}` : ''}</Text>
-          </Button>
+          </Text>
         </Box>
-        <Text size="caption" color={first ? 'error' : undefined} dimColor={!first}>
-          {first ? SIGNAL_LABEL[first.kind].toLowerCase() : `${minutes}/${budget} min`}
-        </Text>
+        <Box flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
+          <Text size="caption" color={first ? 'error' : undefined} dimColor={!first}>
+            {first ? SIGNAL_LABEL[first.kind].toLowerCase() : `${minutes}/${budget} min`}
+          </Text>
+          <Button key={`view-${row.id}`} plain dimColor label="↗" onPress={() => actions.view(row.id)} />
+        </Box>
       </Box>
       {bar(els, `bar-${row.id}`, ratio, tone)}
       {first && (
@@ -190,7 +204,7 @@ function queueRow(els: Els, key: string, label: string, items: BoardItem[], note
   return (
     <Box key={`q-${key}`} flexDirection="column">
       <Box flexDirection="row" justifyContent="space-between">
-        <Text>{label}</Text>
+        <Text size="footnote">{label}</Text>
         <Text size="caption" dimColor>{items.length}</Text>
       </Box>
       <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
@@ -220,7 +234,7 @@ function queue(els: Els, board: Board) {
   const rows = QUEUE_ROWS.filter(([key]) => (board.queue[key]?.length ?? 0) > 0)
   const programs = board.programs ?? []
   if (rows.length === 0 && board.waiting.length === 0 && board.unfinalized.length === 0 && programs.length === 0) {
-    return <Text dimColor>Fila vazia.</Text>
+    return <Text size="footnote" dimColor>Fila vazia.</Text>
   }
   return (
     <Box flexDirection="column" gap="xs">
@@ -242,15 +256,15 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
     <Box flexDirection="column" gap="md">
       <Box flexDirection="row" justifyContent="space-between" alignItems="center">
         <Text size="caption" dimColor>{board ? `Atualizado ${ago(board.at, model.now)}` : 'Lendo a fila no GitHub…'}</Text>
-        <Button key="refresh" plain label="↻ Atualizar" onPress={() => actions.refresh()} />
+        <Button key="refresh" plain dimColor label="↻ Atualizar" onPress={() => actions.refresh()} />
       </Box>
       {model.error !== '' && <Text color="error" size="caption" wrap="truncate-end">Não deu para ler a fila: {model.error}</Text>}
-      {section({ ...base, id: 'owner', title: 'Para você', count: owner.length, body: (
-        owner.length === 0 ? <Text dimColor>Nada esperando por você.</Text> : <>{owner.map(item => ownerRow(els, item, actions))}</>
+      {section({ ...base, id: 'owner', title: 'Para você', count: owner.length, first: true, body: (
+        owner.length === 0 ? <Text size="footnote" dimColor>Nada esperando por você.</Text> : <>{owner.map(item => ownerRow(els, item, actions))}</>
       ) })}
       {section({ ...base, id: 'workers', title: 'Em andamento', count: model.workers.length + others.length, body: (
         <>
-          {model.workers.length === 0 && others.length === 0 && <Text dimColor>Ninguém rodando agora.</Text>}
+          {model.workers.length === 0 && others.length === 0 && <Text size="footnote" dimColor>Ninguém rodando agora.</Text>}
           {model.workers.map(worker => workerRow(els, worker, actions))}
           {others.map(item => (
             <Text key={`c-${item.issue}`} size="caption" dimColor wrap="truncate-end">○ #{item.issue} {item.stage} em outra sessão · {item.age}</Text>
