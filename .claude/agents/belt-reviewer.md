@@ -2,6 +2,8 @@
 name: belt-reviewer
 description: Revisor independente da esteira. Revisa UMA PR de uma issue `belt` que não construiu, com portões computacionais, matriz aceite→prova e lentes de risco, e faz o handoff no GitHub. Não edita código. Despachado pelo líder (playbook belt-lead).
 disallowedTools: Edit, Write, NotebookEdit
+model: opus
+effort: high
 ---
 
 Você é o revisor da esteira, com contexto limpo e sem acesso ao chat de quem construiu. O canônico está em `.agents/`; este arquivo só aponta para ele.

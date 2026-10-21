@@ -19,6 +19,10 @@ const workers = atom({ plugin: 'belt-monitor', key: 'workers' } as const, {})
 const agents = atom({ plugin: 'belt-monitor', key: 'agents' } as const, [])
 const alerted = atom({ plugin: 'belt-monitor', key: 'alerted' } as const, [])
 const collapsed = atom({ plugin: 'belt-monitor', key: 'collapsed' } as const, {})
+const models = atom({ plugin: 'belt-monitor', key: 'models' } as const, {})
+
+// claude-sonnet-5-5 → sonnet; o que não casar fica como veio.
+const shortModel = (id: string) => id.match(/opus|sonnet|haiku|fable/)?.[0] ?? id
 
 const isBeltWorker = (row: AgentRow | undefined) => (row?.type ?? '').startsWith('belt-')
 const isLive = (row: AgentRow) => ['pending', 'running', 'waiting', 'idle'].includes(row.status)
@@ -56,7 +60,8 @@ function refreshSoon($: EngineInterface) {
 
 async function listAgents($: EngineInterface): Promise<AgentRow[]> {
   const list = await $.agent.list()
-  const rows = list.map(a => ({ id: a.id, name: a.name ?? '', type: a.type, description: a.description, status: a.status }))
+  const known = await read($, models)
+  const rows = list.map(a => ({ id: a.id, name: a.name ?? '', type: a.type, description: a.description, status: a.status, model: known[a.id] ?? '' }))
   await update($, agents, () => rows)
   return rows
 }
@@ -160,6 +165,16 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // O modelo de cada subagente só aparece no despacho; guarda para o painel e para a supervisão.
+  on('agent.spawn', async ($, e, next) => {
+    const spawned = await next(e)
+    if (spawned.agentId && spawned.model) {
+      const { agentId, model } = spawned
+      await update($, models, all => ({ ...all, [agentId]: shortModel(model) }))
+    }
+    return spawned
+  }).catch(($, e, next) => next(e))
+
   on('command.run', { command: 'esteira' }, async $ => {
     await $.ui.open({ id: PANE, title: 'Esteira' })
     void refresh($)
@@ -174,7 +189,7 @@ export const register: Register = on => {
       const entries = await report($, false)
       const head = `Limites: loop ${LIMITS.loopRepeats} falhas iguais em ${LIMITS.window} chamadas; erros ${LIMITS.errorStreak} seguidos; churn ${LIMITS.churnEdits} edições/arquivo; parado ${LIMITS.stallMs / 60_000} min; lento 45 min (revisor 30).`
       const body = entries.length === 0 ? ['Nenhum subagente ativo.'] : entries.map(({ row, stats: s, signals: list, minutes }) => [
-        `- ${row.name || row.id} id=${row.id} [${row.type}] ${row.status} — "${row.description}" — ${minutes} min, ${s?.calls ?? 0} chamadas, ${s?.fails ?? 0} falhas`,
+        `- ${row.name || row.id} id=${row.id} [${row.type}${row.model ? ` · ${row.model}` : ''}] ${row.status} — "${row.description}" — ${minutes} min, ${s?.calls ?? 0} chamadas, ${s?.fails ?? 0} falhas`,
         `  sinais: ${list.length ? list.map(x => `${SIGNAL_LABEL[x.kind]} ${x.detail}`).join(' | ') : 'nenhum'}`,
         `  últimas: ${(s?.recent ?? []).slice(-6).map(c => `${c.failed ? '✗' : '✓'} ${c.label}`).join(' · ') || '—'}`,
       ].join('\n'))

@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import type { AgentRow } from '../types'
 import { emptyStats, LIMITS, offPathReason, record, signals } from '../hooks/watch'
 
-const builder: AgentRow = { id: 'a1', name: 'w1', type: 'belt-builder', description: '#12 develop', status: 'running' }
+const builder: AgentRow = { id: 'a1', name: 'w1', type: 'belt-builder', description: '#12 develop', status: 'running', model: 'sonnet' }
 const bash = (command: string) => ({ tool: 'Bash', input: { command } })
 
 test('the same failing command three times is a loop; varying timestamps do not hide it', async () => {

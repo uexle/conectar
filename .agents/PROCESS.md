@@ -8,12 +8,26 @@ A fila **não** está no repositório. Issue GitHub com label `belt` = demanda. 
 | --- | --- | --- | --- |
 | **Dono** | você | Pede demandas, responde perguntas, autoriza ou devolve merges, aprova o lote learn | — |
 | **Líder** | uma sessão de agente, a única com quem você fala | Intake conversado, despacho e supervisão de trabalhadores (direcionar, substituir, escalar), verificação no GitHub, digest, merge autorizado | Código de produto; revisar o que despachou para construir |
-| **Construtor** | trabalhador com contexto limpo, uma issue | Specify ou develop de **uma** etapa, numa worktree própria | Revisar, mergear, tocar outra issue |
+| **Especificador** | trabalhador com contexto limpo, uma issue | Specify de **uma** issue: aceite, faixa, "Toca", perguntas | Código de produto, revisar, mergear |
+| **Construtor** | trabalhador com contexto limpo, uma issue | Develop ou revising de **uma** issue, numa worktree própria | Revisar, mergear, tocar outra issue |
 | **Revisor** | trabalhador com contexto limpo, nunca o construtor | Portões, matriz aceite→prova, lentes de risco, `would_auto` | Corrigir o código, mergear |
 
 Playbooks: líder [belt-lead](./playbooks/belt-lead.md); etapas [belt-intake](./playbooks/belt-intake.md), [belt-specify](./playbooks/belt-specify.md), [belt-develop](./playbooks/belt-develop.md), [belt-review](./playbooks/belt-review.md), [belt-human](./playbooks/belt-human.md), [belt-learn](./playbooks/belt-learn.md); trabalhador autônomo em loop [belt](./playbooks/belt.md).
 
 Cada etapa roda num contexto novo, que lê a issue, não o chat anterior. O líder não encadeia etapas no próprio contexto: despacha um trabalhador por etapa.
+
+### Nível de modelo por etapa
+
+Raciocínio caro onde um erro se multiplica; execução mais barata onde o caminho está traçado. Cada ferramenta mapeia os níveis para modelos concretos no seu adaptador.
+
+| Nível | Uso | Etapas |
+| --- | --- | --- |
+| **Raciocínio** (esforço alto) | Planejar, julgar, decidir | Specify; review; learn; develop com lente crítica (auth, tenant, dados/migração, contrato público, esteira) ou bug de causa desconhecida |
+| **Raciocínio** (esforço médio) | Orquestrar | Líder (intake, despacho, supervisão, merge) |
+| **Execução** (esforço médio) | Implementar com direção clara | Develop padrão; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; sessões do modo B |
+| **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes |
+
+Subida: um trabalhador de execução substituído pela supervisão volta no nível de raciocínio, não no mesmo nível. Raciocínio que trava de novo na mesma etapa escala ao dono. Medir depois de ~10 issues (rodadas de revising, subidas) e ajustar as regras.
 
 ## 2. Modos
 

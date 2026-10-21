@@ -17,8 +17,12 @@ Argumentos recebidos: $ARGUMENTS
 
 | No playbook | No Claude Code |
 | --- | --- |
-| Trabalhador construtor (specify, develop) | Agent tool, `subagent_type: belt-builder`, em segundo plano, com o prompt do trabalhador de `belt-lead.md` |
-| Trabalhador revisor | Agent tool, `subagent_type: belt-reviewer` (sem Edit/Write), em segundo plano |
+| Especificador (specify) | Agent tool, `subagent_type: belt-specifier` (Opus, esforço alto, sem Edit/Write), em segundo plano, com o prompt do trabalhador de `belt-lead.md` |
+| Construtor (develop, revising) | Agent tool, `subagent_type: belt-builder` (Sonnet, esforço médio), em segundo plano |
+| Revisor | Agent tool, `subagent_type: belt-reviewer` (Opus, esforço alto, sem Edit/Write), em segundo plano |
+| Nível de modelo (PROCESS § Nível de modelo por etapa) | Raciocínio = `opus`; execução = `sonnet`; leitura = `haiku` (subagente `Explore` dentro de uma etapa). Fable não entra na esteira |
+| Subir o construtor (lente crítica, bug de causa desconhecida, substituição pela supervisão) | No despacho do `belt-builder`, passe `model: opus` e `effort: high` no Agent tool |
+| Descer o revisor (docs/chore sem lente crítica) | No despacho do `belt-reviewer`, passe `model: sonnet` e `effort: medium` no Agent tool |
 | Esperar trabalhadores | Não faça polling: a conclusão de cada subagente chega como notificação |
 | Descrição da tarefa `#{n} {stage}` | `description` do Agent tool |
 | Sensor da supervisão | Ferramenta `mcp__belt-monitor__workers` (mod `belt-monitor`); avisos `[belt-monitor]` chegam como prompt automático |

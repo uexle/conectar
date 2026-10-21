@@ -47,6 +47,7 @@ export type AgentRow = {
   type: string
   description: string
   status: string
+  model: string
 }
 
 export type SignalKind = 'loop' | 'errors' | 'churn' | 'stall' | 'slow' | 'offpath'
@@ -62,6 +63,7 @@ declare module 'claude-code' {
       agents: AgentRow[]
       alerted: string[]
       collapsed: Record<string, boolean>
+      models: Record<string, string>
     }
   }
 }

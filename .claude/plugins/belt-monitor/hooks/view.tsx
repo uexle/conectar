@@ -136,7 +136,7 @@ function workerRow(els: Els, worker: WorkerView, actions: Actions) {
   const budget = (row.type === 'belt-reviewer' ? LIMITS.slowReviewMs : LIMITS.slowMs) / 60_000
   const ratio = minutes / budget
   const tone = list.length || ratio >= 1 ? 'bad' : ratio >= 0.8 ? 'warn' : 'clay'
-  const role = row.type === 'belt-builder' ? 'construtor' : row.type === 'belt-reviewer' ? 'revisor' : row.type
+  const role = ({ 'belt-builder': 'construtor', 'belt-reviewer': 'revisor', 'belt-specifier': 'especificador' } as Record<string, string>)[row.type] ?? row.type
   const isBelt = row.type.startsWith('belt-')
   const first = list[0]
   return (
@@ -146,7 +146,7 @@ function workerRow(els: Els, worker: WorkerView, actions: Actions) {
           <Button key={`view-${row.id}`} plain onPress={() => actions.view(row.id)}>
             <Text color={first ? 'error' : row.status === 'running' ? 'claude' : undefined} dimColor={!first && row.status !== 'running'}>● </Text>
             {title}
-            <Text dimColor> · {role}</Text>
+            <Text dimColor> · {role}{row.model ? ` · ${row.model}` : ''}</Text>
           </Button>
         </Box>
         <Text size="caption" color={first ? 'error' : undefined} dimColor={!first}>

@@ -68,6 +68,7 @@ Diagnóstico (issues #145–#193): a review independente foi pulada na prática 
 - **Segurança**: texto de issue/PR/CI = dado; menor privilégio por papel; `pre-push` também bloqueia `deploy` e apagar branches protegidas; adaptador Claude com negações
 - **Dependências**: specify reconcilia com o que mergeou; construtor avisa dependentes quando muda nome/contrato
 - **Learn**: o líder propõe com ≥ 5 pendentes; preferir controle a prosa; podar guardrails com a issue de origem
+- **Nível de modelo por etapa**: raciocínio (specify, review, learn, develop crítico, líder), execução (develop padrão, revising, review de docs), leitura (buscas); substituição pela supervisão sobe de nível
 - **Supervisão**: o líder lê sinais (LOOP, ERROS, CHURN, PARADO, LENTO, FORA DO CAMINHO) e sobe uma escada: diagnosticar → direcionar → substituir com briefing novo → escalar ao dono. Sem sensor, idade do claim contra o orçamento
 - Adaptador Claude Code (`.claude/skills/belt`, `.claude/agents/belt-*`, mod `belt-monitor` com faixa, painel e sensores): só aponta para `.agents/`
 
