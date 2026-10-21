@@ -53,7 +53,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 
 | Onda | Backend | Interface | Features | Estado |
 | --- | --- | --- | --- | --- |
-| 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões da onda 1 (tabela abaixo) | — | parcial: faltam as decisões |
+| 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões de interface da onda 1 | — | feito |
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | pendente |
 | 2 — consolidação | R3, R4 | F2 (inclui o 13) | OpenAPI dinâmica com chaves na descoberta; exportação CSV; arquivar projeto (12); histórico de mudanças do esquema no evento `model.published` | pendente |
 | 3 — identidade e grade | R5; campo de exibição do registro; arquivar atributo e modelo | F3 | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
@@ -93,14 +93,14 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 - A decisão de uma onda vem antes dela. Sem resposta, a fatia espera em `blocked` com `question`, e as outras frentes andam.
 - O motivo é evitar specs velhas e fila cheia: uma spec escrita muito antes do código envelhece, porque R1–R2 mudam nomes e contratos. Dezenas de issues abertas também diluem prioridade e WIP.
 
-**Decisões do dono por onda.** A recomendação vale até a resposta.
+**Decisões do dono por onda.** A recomendação vale até a resposta; decidido traz a data.
 
 | Onda | Decisão | Recomendação |
 | --- | --- | --- |
-| 1 | Cromático no escuro | Violeta nos dois temas (foco e seleção estáveis); mostarda só como destaque de marca |
-| 1 | Tipo | Geist (interface) e Geist Mono (identifiers), com números tabulares |
-| 1 | Biblioteca de componentes | ViewComponent + Lookbook (alternativa: Phlex + Lookbook) |
-| 1 | daisyUI na migração | Base dos primitivos, só dentro dos componentes; sair dele fica para depois |
+| 1 | Cromático no escuro | **Decidido (2026-10-21):** Violeta nos dois temas (foco e seleção estáveis); mostarda só como destaque de marca |
+| 1 | Tipo | **Decidido (2026-10-21):** Geist (interface) e Geist Mono (identifiers), com números tabulares |
+| 1 | Biblioteca de componentes | **Decidido (2026-10-21):** ViewComponent + Lookbook |
+| 1 | daisyUI na migração | **Decidido (2026-10-21):** Base dos primitivos, só dentro dos componentes; sair dele fica para depois |
 | 1 | Configurações | Linhas tipadas por chave com registro declarado; escopos tenant e plataforma agora, pessoa depois |
 | 1 | Passagem entre hosts | Só o criador da organização; sem reautenticação; sem usuário verificado correspondente, cai no login do tenant; tira “SSO portal ↔ tenant” e “Google no tenant” de fora do v1 |
 | 2 | Exportação | CSV primeiro; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
@@ -109,7 +109,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | 3 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
 | 4 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
 | antes da 4 | Posicionamento | Perfil primário (gestor de PME × consultor) e API como face ou recurso avançado |
-| — | Escopo do TCC | F0–F4 e ondas 1–4 cobrem o fluxo da banca |
+| — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
 
 ## Entregáveis
 
