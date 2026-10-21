@@ -20,7 +20,14 @@ class TestHelperTest < ActiveSupport::TestCase
     end
     assert_operator Platform::User.where.not(id: user.id).count, :>, 0
   ensure
-    Platform::User.where(email: "leak@example.com").destroy_all
+    leaked = Platform::User.where(email: "leak@example.com")
+    ActiveRecord::Base.connection.disable_referential_integrity do
+      Platform::Session.where(platform_user_id: leaked.select(:id)).delete_all
+      Platform::EmailCode.where(user_id: leaked.select(:id)).delete_all
+      Platform::Membership.where(platform_user_id: leaked.select(:id)).delete_all
+      Platform::Organization.where(slug: "leakcp").delete_all
+      leaked.delete_all
+    end
   end
 
   test "every primary table is a fixture table or is cleaned, derived at runtime" do
