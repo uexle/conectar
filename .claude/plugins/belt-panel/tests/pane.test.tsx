@@ -17,10 +17,10 @@ const BOARD = {
   learn_pending: 14,
 }
 
-const SITE = { title: 'Esteira', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} }
-const PANE = { plugin: 'belt-monitor', component: 'Pane', requestId: 'esteira', props: SITE } as const
+const SITE = { title: 'Belt', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} }
+const PANE = { plugin: 'belt-panel', component: 'Pane', requestId: 'belt-panel', props: SITE } as const
 const BAND = {
-  plugin: 'belt-monitor',
+  plugin: 'belt-panel',
   component: 'AbovePrompt',
   requestId: 'band',
   props: { hasSurvey: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} },
@@ -29,8 +29,8 @@ const BAND = {
 test('panel and band draw the board; a big queue is capped; Autorizar fills the prompt', async ($, on) => {
   const filled: string[] = []
   const clock = mock.clock(on)
-  on('command.register', () => ({ value: { command: 'esteira' } }))
-  on('tool.register', () => ({ value: { tool: 'mcp__belt-monitor__workers' } }))
+  on('command.register', () => ({ value: { command: 'belt-panel' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__belt-panel__workers' } }))
   on('fs.stat', () => ({ value: { isFile: true, isDirectory: false, size: 1, mtimeMs: 0 } }))
   on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(BOARD), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
   on('agent.list', () => ({ value: [] }))
@@ -49,31 +49,48 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
+    // O texto é nativo nos dois surfaces: quebra de linha é do app, nada vai cortado.
     expect(await ui.find({ type: 'Text', text: /Add the thing/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /CI verde/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /14 aprendizados/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /14 issues com aprendizado pendente/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /10 fatias abertas, 6 à espera/ })).toBeDefined()
+    // Aprendizado vem logo depois do cabeçalho, antes das demais seções.
+    const labels = (await ui.findAll({ type: 'Text', text: /^(APRENDIZADO|PARA VOCÊ|EM ANDAMENTO|FILA)/ })).map(t => t.text.split(' ')[0] + (t.text.startsWith('PARA') || t.text.startsWith('EM') ? ' ' + t.text.split(' ')[1] : ''))
+    expect(labels.map(l => l.trim())).toEqual(['APRENDIZADO', 'PARA VOCÊ', 'EM ANDAMENTO', 'FILA'])
+    if (surface === 'desktop') {
+      // Os traços finos são SVG; o resto é texto.
+      expect((await ui.findAll({ type: 'Svg' })).some(svg => /Fila por etapa: .*Pronta 9/.test(String(svg.props.alt)))).toBe(true)
+    } else {
+      expect(await ui.find({ type: 'Svg' })).toBeUndefined()
+    }
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
     expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeUndefined()
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
-    await ui.press({ key: 'ok-201' })
+    await ui.press({ key: 'o-201-Autorizar' })
     await ui.unmount()
 
     const band = await $.ui.mount({ ...BAND, surface })
-    const line = await band.find({ type: 'Text', text: /Esteira/ })
-    expect(line?.text).toMatch(/Esteira +● 2 suas +10 na fila/)
+    expect((await band.find({ type: 'Text', text: /para você/ }))?.text).toMatch(/1 para você · 10 na fila/)
+    expect(await band.find({ key: 'open' })).toBeDefined()
+    if (surface === 'desktop') expect(await band.find({ type: 'Svg' })).toBeDefined()
     await band.unmount()
+
+    // Estreita, a barra deixa só pontos e números e o botão vira "›".
+    const narrow = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 40 }, surface })
+    expect((await narrow.find({ type: 'Text', text: /●/ }))?.text).toMatch(/● 1 +10/)
+    expect((await narrow.find({ key: 'open' }))?.props.label).toBe('›')
+    await narrow.unmount()
   }
   expect(filled).toEqual(['pode mergear #201', 'pode mergear #201'])
 })
 
 test('a running worker shows as a row with a progress bar', async ($, on) => {
   const clock = mock.clock(on)
-  on('command.register', () => ({ value: { command: 'esteira' } }))
-  on('tool.register', () => ({ value: { tool: 'mcp__belt-monitor__workers' } }))
+  on('command.register', () => ({ value: { command: 'belt-panel' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__belt-panel__workers' } }))
   on('fs.stat', () => ({ value: { isFile: true, isDirectory: false, size: 1, mtimeMs: 0 } }))
   on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify({ ...BOARD, owner: [] }), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
   on('agent.list', () => ({ value: [{ id: 'a1', name: 'w1', type: 'belt-builder', description: '#212 develop', status: 'running' }] }))
@@ -93,10 +110,36 @@ test('a running worker shows as a row with a progress bar', async ($, on) => {
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /Ninguém/ }))?.text).toBeUndefined()
-    expect(await ui.find({ key: 'view-a1' })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /#212 develop · construtor · sonnet/ })).toBeDefined()
-    if (surface === 'desktop') expect(await ui.find({ type: 'Svg' })).toBeDefined()
-    else expect(await ui.find({ type: 'Text', text: /─{20}/ })).toBeDefined()
+    expect(await ui.find({ key: 'w-a1-Ver conversa ↗' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /construtor · sonnet/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /#212 develop/ })).toBeDefined()
+    if (surface === 'desktop') expect((await ui.findAll({ type: 'Svg' })).some(svg => /% do orçamento de tempo/.test(String(svg.props.alt)))).toBe(true)
+    else expect(await ui.find({ type: 'Text', text: /─{20}|━/ })).toBeDefined()
     await ui.unmount()
   }
+})
+
+test('outside a belt repo /esteira only says so, and the supervision tool is not offered', async ($, on) => {
+  const registered: string[] = []
+  const opened: string[] = []
+  on('command.register', () => ({ value: { command: 'belt-panel' } }))
+  on('tool.register', (_, e) => {
+    registered.push(e.name)
+    return { value: { tool: e.name } }
+  })
+  on('fs.stat', () => {
+    throw new Error('ENOENT')
+  })
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ran = await $.command.run({ command: 'belt-panel', args: '' })
+
+  expect(registered).toEqual([])
+  expect(opened).toEqual([])
+  expect(JSON.stringify(ran)).toContain('não tem a esteira')
 })
