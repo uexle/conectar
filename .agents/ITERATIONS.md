@@ -73,3 +73,14 @@ Diagnóstico (issues #145–#193): a review independente foi pulada na prática 
 - Adaptador Claude Code (`.claude/skills/belt`, `.claude/agents/belt-*`, mod `belt-monitor` com faixa, painel e sensores): só aponta para `.agents/`
 
 Referências: Anthropic, [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (2025-11) e [Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps) (2026-03: planner/generator/evaluator, avaliador com critérios e limiar duro); Böckeler, [Harness engineering](https://martinfowler.com/articles/harness-engineering.html) (2026-04: guias × sensores, computacional antes de inferencial); marmelab, State of AI harness engineering (2026-09: times pequenos, separar geração de avaliação, controle em vez de prosa, instrução curta); arXiv 2607.25152 (autoavaliação gera "progress mirage"; o portão tem de ser externo); CodeRabbit (2026-10: o teste do mesmo autor codifica a mesma suposição); docs Claude Code de subagents, agent teams e skills; detecção de loop por impressão digital de chamada + escalonamento em dois níveis (arXiv 2603.05344; agentpatterns.ai, Loop detection) e heartbeat/timeout de subagentes (claude-code issue 54820; AWS Agentic AI Lens).
+
+## v7.1 (menos rodadas) — 2026-10-21
+
+Diagnóstico (#203, PR #218, um chore de teste): 2h17 para três revisões. O claim ficou preso 70 min (`release` sem número; corrigido na #219). A 1ª rodada voltou só pela label de tipo, um portão mecânico julgado por um revisor de raciocínio. A 2ª voltou porque o falha-antes registrado era um NameError e depois um erro de `ensure`, não o assert. Cada re-revisão refazia a matriz inteira e a suíte com várias seeds para um delta de poucas linhas. Antes (#149, #165), o dono devolveu nomes e lugar de arquivo que a review não conferiu. No merge, a PR atrás de `develop` ficava parada no `--auto`.
+
+- `set-status review` recusa PR sem base `develop`, `Closes #n`, label de tipo ou assignee
+- Falha-antes vale só no assert do comportamento (develop e review)
+- Re-revisão: blockers anteriores + delta desde o head revisado; prova anterior citada; nível de execução se o delta não toca lente crítica
+- Review confere nome e lugar de arquivo novo; specify não inventa pasta de teste
+- `pr-state` mostra `merge_state`; `BEHIND` → `gh pr update-branch` antes do merge
+- Prompt do trabalhador: sem tarefa em segundo plano, uma suíte por vez

@@ -45,6 +45,8 @@ TYPE_LABEL = {
   "chore" => "documentation",
   "docs" => "documentation"
 }.freeze
+# Labels de tipo de PR (docs/guides/infra.md § Labels).
+PR_TYPE_LABELS = %w[enhancement bug documentation dependencies github_actions ruby accessibility].freeze
 
 def usage
   warn <<~TXT
@@ -376,7 +378,7 @@ end
 def pr_view(number)
   out, err, status = Open3.capture3(
     "gh", "pr", "view", number.to_s,
-    "--json", "number,url,state,mergeable,reviewDecision,baseRefName,labels,statusCheckRollup,isDraft"
+    "--json", "number,url,state,mergeable,mergeStateStatus,reviewDecision,baseRefName,labels,statusCheckRollup,isDraft"
   )
   return if out.to_s.strip.empty? || !status.success?
 
@@ -516,6 +518,7 @@ def pr_snapshot(issue)
   snap["number"] = pr["number"]
   snap["state"] = pr["state"]
   snap["mergeable"] = pr["mergeable"]
+  snap["merge_state"] = pr["mergeStateStatus"]
   snap["reviewDecision"] = pr["reviewDecision"]
   snap["base"] = pr["baseRefName"]
   snap["checks"] = checks_bucket(pr["statusCheckRollup"])
@@ -550,6 +553,9 @@ def pr_snapshot(issue)
   when "UNKNOWN"
     return snap.merge("reason" => "mergeable unknown")
   end
+
+  # O ruleset exige a branch em dia: o --auto não atualiza sozinho.
+  return snap.merge("action" => "merge", "reason" => "approved, behind develop (update-branch first)") if pr["mergeStateStatus"].to_s == "BEHIND"
 
   snap.merge("action" => "merge", "reason" => "approved and mergeable")
 end
@@ -593,7 +599,7 @@ def cmd_pr_state(number)
   puts "pr: #{snap['number']}"
   puts "action: #{snap['action']}"
   puts "reason: #{snap['reason']}"
-  %w[state mergeable reviewDecision base checks ok].each do |key|
+  %w[state mergeable merge_state reviewDecision base checks ok].each do |key|
     puts "#{key}: #{snap[key]}" unless snap[key].nil? || snap[key].to_s.empty?
   end
 end
@@ -824,11 +830,29 @@ end
 
 # Portões que a prosa não garante: review precisa de PR; human precisa de um revisor
 # diferente de quem construiu (salvo solo) e da classificação would_auto.
+# Portões mecânicos da PR no handoff para review: um label de tipo que faltava
+# custou uma rodada inteira de revising na #203 (PR #218).
+def pr_handoff_gaps(issue)
+  number = pr_number_from(issue)
+  return [ "meta pr is not a pull request URL" ] if number.nil?
+
+  pr = gh_json("pr", "view", number, "--json", "baseRefName,body,labels,assignees")
+  closes = /\b(close[sd]?|fix(e[sd])?|resolve[sd]?) ##{issue['number']}\b/i
+  gaps = []
+  gaps << "base is #{pr['baseRefName']}, not develop" unless pr["baseRefName"] == "develop"
+  gaps << "body lacks Closes ##{issue['number']}" unless pr["body"].to_s.match?(closes)
+  gaps << "no type label (#{PR_TYPE_LABELS.join(', ')})" if (Array(pr["labels"]).map { |label| label["name"] } & PR_TYPE_LABELS).empty?
+  gaps << "no assignee" if Array(pr["assignees"]).empty?
+  gaps
+end
+
 def gate_status!(issue, status, agent)
   meta = issue["_meta"]
   case status
   when "review"
     abort "review needs a PR in meta (set N --pr URL)" if meta["pr"].to_s.empty?
+    gaps = pr_handoff_gaps(issue)
+    abort "review needs the PR gates first: #{gaps.join('; ')}" unless gaps.empty?
   when "human"
     abort "human needs --agent (the reviewer id)" if agent.to_s.empty?
     developer = meta["developed_by"].to_s
