@@ -50,7 +50,9 @@ const ago = (iso: string, now: number) => {
   return min < 1 ? 'agora' : min < 60 ? `há ${min} min` : `há ${Math.round(min / 60)} h`
 }
 
-const queuedCount = (board: Board | null) => (board ? Object.values(board.queue).reduce((n, items) => n + items.length, 0) : 0)
+// Tudo o que a seção Fila lista: as etapas, as que esperam dependência e as por finalizar.
+const queuedCount = (board: Board | null) =>
+  board ? Object.values(board.queue).reduce((n, items) => n + items.length, 0) + board.waiting.length + board.unfinalized.length : 0
 
 const ROLE = { 'belt-builder': 'construtor', 'belt-reviewer': 'revisor', 'belt-specifier': 'especificador' } as Record<string, string>
 

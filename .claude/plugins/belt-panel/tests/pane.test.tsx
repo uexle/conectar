@@ -87,14 +87,14 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     await ui.unmount()
 
     const band = await $.ui.mount({ ...BAND, surface })
-    expect((await band.find({ type: 'Text', text: /para você/ }))?.text).toMatch(/2 para você · 10 na fila/)
+    expect((await band.find({ type: 'Text', text: /para você/ }))?.text).toMatch(/2 para você · 11 na fila/)
     expect(await band.find({ key: 'open' })).toBeDefined()
     if (surface === 'desktop') expect(await band.find({ type: 'Svg' })).toBeDefined()
     await band.unmount()
 
     // Estreita, o resumo deixa só pontos e números; o botão mantém o texto.
     const narrow = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 40 }, surface })
-    expect((await narrow.find({ type: 'Text', text: /●/ }))?.text).toMatch(/● 2 +10/)
+    expect((await narrow.find({ type: 'Text', text: /●/ }))?.text).toMatch(/● 2 +11/)
     expect((await narrow.find({ key: 'open' }))?.props.label).toBe('Abrir painel ›')
     await narrow.unmount()
   }
@@ -149,7 +149,7 @@ test('outside a belt repo /belt-panel only says so, and the supervision tool is 
 
 test('the band never ends in a dangling separator when a counter is missing', async ($, on) => {
   mock.clock(on)
-  inBeltRepo(on, { board: { ...BOARD, owner: [BOARD.owner[0]], queue: { review: [], revising: [], ready: [], specifying: [], inbox: [] } } })
+  inBeltRepo(on, { board: { ...BOARD, owner: [BOARD.owner[0]], waiting: [], queue: { review: [], revising: [], ready: [], specifying: [], inbox: [] } } })
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
 
   for (const surface of ['terminal', 'desktop'] as const) {
