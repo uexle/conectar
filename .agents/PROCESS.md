@@ -24,7 +24,7 @@ Raciocínio caro onde um erro se multiplica; execução mais barata onde o camin
 | --- | --- | --- |
 | **Raciocínio** (esforço alto) | Planejar, julgar, decidir | Specify; review; learn; develop com lente crítica (auth, tenant, dados/migração, contrato público, esteira) ou bug de causa desconhecida |
 | **Raciocínio** (esforço médio) | Orquestrar | Líder (intake, despacho, supervisão, merge) |
-| **Execução** (esforço médio) | Implementar com direção clara | Develop padrão; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; sessões do modo B |
+| **Execução** (esforço médio) | Implementar com direção clara | Develop padrão; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; re-revisão cujo delta não toca lente crítica; sessões do modo B |
 | **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes |
 
 Subida: um trabalhador de execução substituído pela supervisão volta no nível de raciocínio, não no mesmo nível. Raciocínio que trava de novo na mesma etapa escala ao dono. Medir depois de ~10 issues (rodadas de revising, subidas) e ajustar as regras.
@@ -65,7 +65,7 @@ inbox ──► specifying ──► ready ──► developing ──► review
 
 Portões que o `belt.rb` impõe (não dependem de prosa):
 
-- `set-status N review` exige `pr` no meta.
+- `set-status N review` exige `pr` no meta e a PR com base `develop`, `Closes #N`, label de tipo e assignee.
 - `set-status N human --agent ID` exige `ID` ≠ `developed_by` (salvo `solo: true`) e `would_auto` preenchido; grava `reviewed_by`.
 - `set-status` para uma etapa diferente da do claim fecha o claim; número de issue inválido aborta.
 - `next` não entrega `review` a quem construiu; não entrega `ready` com faixa cheia ou WIP global cheio.

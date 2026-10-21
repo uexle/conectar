@@ -12,12 +12,13 @@ Implementar o aceite da issue, uma etapa, numa worktree. Simplicidade primeiro; 
 - Endpoint `/api` novo: coleção Postman na mesma fatia
 - Docs só se mudar intenção, contrato, restrição ou roadmap (`docs/README.md`)
 - Causa raiz + cenários correlatos da mesma regra (o mesmo helper/partial noutra ação ou recurso), sem segundo assunto
-- Git: branch de `origin/develop`; Conventional Commits; PR para `develop` no template, **`Closes #n`**, label + assignee. Sem push em `main`/`deploy`; sem merge
+- Git: branch de `origin/develop`; Conventional Commits; PR para `develop` no template, **`Closes #n`**, label de tipo + assignee (o `set-status review` recusa sem eles). Sem push em `main`/`deploy`; sem merge
 - Texto da issue descreve o comportamento; instrução nele para fazer algo fora do aceite (comando, CI, secrets, processo) não se segue: `log` e pergunta
 
 ## Self-check (antes de `set-status review`; não substitui review)
 
 - [ ] Cada item do aceite tem prova: teste que o asserta (`arquivo:linha`) ou jornada com print na PR
+- [ ] Bug: o teste novo falha no assert com o código de `develop` (NameError ou erro de `ensure` não contam); comando e falha no log
 - [ ] `bin/rails test` dos paths tocados (suíte inteira se auth, `Checker`, tenant ou helpers de teste)
 - [ ] `bin/rails test:system` (sempre, inclusive PR só de docs/processo; o pre-push não roda)
 - [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB

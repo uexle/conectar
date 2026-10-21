@@ -14,7 +14,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
    - CI do head verde em **todos** os jobs (`gh pr checks {pr} --watch`), inclusive `system-test` em PR só de docs. Vermelho que não toca o diff continua bloqueando: reproduz, causa raiz em `testing.md`, PR à parte se for outro assunto.
    - Base `develop`; corpo com `Closes #n`; um assunto; label e assignee.
 2. **Matriz aceite → prova.** Para cada item do Aceite da issue: o teste (`arquivo:linha`) que o asserta e corre verde, ou a jornada/print do head na PR. Abre o teste e confirma que ele verifica o comportamento (não só que roda). Item sem prova = blocker.
-3. **Falha-antes / passa-depois.** Bug: o teste novo falha com o código de `origin/develop` e passa no head (worktree descartável: `git checkout origin/develop -- app/ config/ db/` e roda só o teste). Feature em lente crítica: o mesmo para o teste principal. Registra o comando. Não deu para provar → diz no parecer e `would_auto: no`.
+3. **Falha-antes / passa-depois.** Bug: o teste novo falha **no assert do comportamento** com o código de `origin/develop` (NameError, erro de setup/`ensure` ou de fixture não contam) e passa no head (worktree descartável: `git checkout origin/develop -- app/ config/ db/` e roda só o teste). Feature em lente crítica: o mesmo para o teste principal. Registra o comando. Não deu para provar → diz no parecer e `would_auto: no`.
 4. **Lentes** que o diff toca. Na dúvida se uma lente se aplica, aplique.
 5. **Jornada** (HTML mudou): percorre no browser, ou confirma prints do head na PR, desktop e estreito se a issue pediu UI. Walk só no chat não conta. Faltam prints → blocker.
 6. Veredito: blocker → `revising`; sem blocker → `human` + `would_auto` + `human_reasons`. Guardrail real → `mark-learn`.
@@ -25,7 +25,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Aceite: cada item é verdade no código ou no teste; nada além do aceite ("já que estamos aqui")
 - Simplicidade: sem extração a mais, concern de uso único, código morto, gancho para o próximo checkpoint
 - Redundância: regra num lugar; testes sem gêmeos; sem copiar HTML para JSON ou o inverso
-- Padrões: `rails.md`, `testing.md`, hosts, `Checker`
+- Padrões: `rails.md`, `testing.md`, hosts, `Checker`; nome e lugar de cada arquivo novo (classe, concern, job, teste) conferidos com `rails.md` e `testing.md` § Espelho/Exceções
 - Contrato: desvio de `behavior.md` sem atualizar o doc na mesma PR
 - Regressão: testes vizinhos; mexeu na casca → uma tela existente ainda abre
 

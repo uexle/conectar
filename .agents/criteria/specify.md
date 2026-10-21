@@ -11,7 +11,7 @@ A spec está `ready` só se um agente que nunca viu o chat consegue implementar 
 - Aceite em fatos observáveis e testáveis (request, tela, teste), um por item: cada um vira uma linha da matriz aceite → prova da review
 - Fora de escopo explícito
 - Uma fatia de PR, um assunto. Dois assuntos → duas issues; a segunda `blocked_by` a primeira
-- Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; bug começa pelo teste que falha
+- Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; bug começa pelo teste que falha; o arquivo de teste que a spec nomeia segue § Espelho/Exceções (sem pasta nova)
 - `/api`: contrato (status, envelope, omit vs `[]`) e nota Postman
 - HTML: host, papel, jornada, viewports desktop e estreito, tela irmã; prints na PR são condição de handoff
 - Riscos: authz, tenant, dados, deploy. Mudança de contrato → a PR atualiza `behavior.md`
