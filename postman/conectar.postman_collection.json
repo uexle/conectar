@@ -937,7 +937,7 @@
               }
             ],
             "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}",
-            "description": "Ajuste as chaves aos identifiers do modelo publicado. Grava `record_id`. `owned_by_id` na escrita \u00e9 ignorado. Unique ou chave composta repetida (`fields.base`) \u2192 409.",
+            "description": "Ajuste as chaves aos identifiers do modelo publicado. Grava `record_id`. `owned_by_id` na escrita \u00e9 ignorado. Unique ou chave composta repetida (`fields.base`) \u2192 409. Chave omitida usa o valor padr\u00e3o do atributo (se houver); `null` expl\u00edcito fica `null`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"data\": {\n    \"title\": \"Hello\",\n    \"status\": \"open\",\n    \"amount\": 2\n  }\n}",

@@ -190,6 +190,11 @@ pt-BR:
           group: Grupo
           role: Papel
           organization: Organização
+          session: Sessão
+          account: Conta
+          password: Senha
+          email: E-mail
+          request: Requisição
         source:
           web: Web
           api: API
@@ -217,6 +222,20 @@ pt-BR:
             status_changed: Status da organização alterado
             plan_changed: Plano da organização alterado
             destroyed: Organização excluída
+          session:
+            signed_in: Entrou
+            sign_in_failed: Falha ao entrar
+            signed_out: Saiu
+            revoked: Sessões encerradas
+          account:
+            signed_up: Conta criada
+          password:
+            reset_requested: Redefinição de senha pedida
+            reset_completed: Senha redefinida
+          email:
+            verified: E-mail verificado
+          request:
+            denied: Requisição negada
       organizations/audit_event:
         columns:
           created_at: Data
@@ -241,6 +260,11 @@ pt-BR:
           project: Projeto
           setting: Acesso à API
           model: Modelo
+          session: Sessão
+          password: Senha
+          email: E-mail
+          token: Token da API
+          request: Requisição
         source:
           web: Web
           api: API
@@ -275,6 +299,21 @@ pt-BR:
             published: Modelo publicado
             publication_failed: Falha na publicação do modelo
             deleted: Modelo excluído
+          session:
+            signed_in: Entrou
+            sign_in_failed: Falha ao entrar
+            signed_out: Saiu
+            revoked: Sessões encerradas
+          password:
+            reset_requested: Redefinição de senha pedida
+            reset_completed: Senha redefinida
+          email:
+            verified: E-mail verificado
+          token:
+            issued: Token da API emitido
+            failed: Token da API recusado
+          request:
+            denied: Requisição negada
       organizations/mail_delivery:
         columns:
           created_at: Data
@@ -749,6 +788,7 @@ pt-BR:
       add_attribute: Adicionar atributo
       edit_attribute: Editar atributo
       enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
+      default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
       enum_value_placeholder: Valor
       enum_color: Cor
       add_enum_value: Adicionar valor
@@ -982,6 +1022,7 @@ pt-BR:
         cardinality: Relação
         enum_values: Valores
         junction_name: Nome do modelo auxiliar
+        default_value: Valor padrão
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -1096,6 +1137,10 @@ pt-BR:
               immutable: não pode mudar depois de publicar
             enum_values:
               immutable: não pode mudar depois de publicar
+            default_value:
+              not_allowed: não existe para este tipo
+              unique_conflict: não pode ser definido em um atributo único
+              invalid_for_kind: não combina com o tipo ou não é um dos valores
             base:
               applied: Um atributo publicado permanece.
               unique_key_member: Remova antes a chave única que usa este atributo.

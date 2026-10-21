@@ -32,18 +32,17 @@ class Organizations::Model::Publication::CreateUniqueKey < Organizations::Model:
   end
 
   def duplicate_groups
-    connection.select_rows(grouped.take(SAMPLE_LIMIT).to_sql).map { |row| row.first(@key.columns.size) }
+    grouped.order(*@key.columns).limit(SAMPLE_LIMIT).pluck(*@key.columns)
   end
 
   def duplicate_count
-    counted = Arel::SelectManager.new.from(grouped.as("duplicate_groups")).project(Arel.star.count)
-    connection.select_value(counted.to_sql).to_i
+    entries.from(grouped.select(*@key.columns), :duplicate_groups).count
   end
 
   def grouped
-    table = Arel::Table.new(table_name)
-    columns = @key.columns.map { |column| table[column] }
-    filled = columns.map { |column| column.not_eq(nil) }.reduce(:and)
-    table.project(*columns, Arel.star.count).where(filled).group(*columns).having(Arel.star.count.gt(1)).order(*columns)
+    filled = @key.columns.reduce(entries) { |scope, column| scope.where.not(column => nil) }
+    filled.group(*@key.columns).having(Arel.star.count.gt(1))
   end
+
+  def entries = Organizations::Model::Entry.for(@model)
 end

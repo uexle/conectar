@@ -98,6 +98,21 @@ class StaffAuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Chief auditor/
   end
 
+  test "labels the authentication events and filters them by the session category" do
+    sign_in_as platform_users(:staff)
+    Platform::AuditEvent.delete_all
+    create_event(action: "session.sign_in_failed", outcome: "failure", actor_label: "system")
+    create_event(action: "request.denied", outcome: "denied")
+    create_event(action: "user.created")
+
+    get staff_audit_events_url, params: { filter: "session" }
+
+    assert_select "span.badge", text: "Sign-in failed"
+    assert_select "span.badge-error", text: "Failure"
+    assert_select "span.badge", text: "Request denied", count: 0
+    assert_select "footer p", text: "1 result found"
+  end
+
   test "has no route to create, edit or destroy an event" do
     sign_in_as platform_users(:staff)
     event = create_event

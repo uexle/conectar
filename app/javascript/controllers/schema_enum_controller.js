@@ -8,6 +8,7 @@ export default class extends Controller {
     this.listTarget.insertAdjacentHTML("beforeend", html)
     const row = this.listTarget.lastElementChild
     row?.querySelector("input[type='text']")?.focus()
+    this.dispatch("changed")
   }
 
   remove(event) {
@@ -20,15 +21,18 @@ export default class extends Controller {
       if (field) field.value = ""
       this.#syncRow(row)
       field?.focus()
+      this.dispatch("changed")
       return
     }
 
     row.remove()
+    this.dispatch("changed")
   }
 
   sync(event) {
     const row = event.target.closest("[data-schema-enum-target='row']")
     if (row) this.#syncRow(row)
+    this.dispatch("changed")
   }
 
   #syncRow(row) {

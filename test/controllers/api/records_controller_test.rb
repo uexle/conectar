@@ -133,6 +133,40 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal member_id, json_data["owned_by_id"]
   end
 
+  test "an omitted key takes the default, null stays null, required still refuses null and patch never applies it" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Chore", identifier: "chores")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true)
+      model.model_attributes.create!(name: "Points", identifier: "points", kind: "integer", default_value: "5")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo done ], default_value: "todo")
+      model.model_attributes.create!(name: "Level", identifier: "level", kind: "integer", required: true, default_value: "1")
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    post records_path(project, "chores"), params: { data: { title: "A" } }, headers: headers, as: :json
+    assert_response :created
+    assert_equal [ 5, "todo", 1 ], json_data.values_at("points", "stage", "level")
+    id = json_data["id"]
+
+    post records_path(project, "chores"), params: { data: { title: "B", points: nil, stage: nil } }, headers: headers, as: :json
+    assert_response :created
+    assert_nil json_data["points"]
+    assert_nil json_data["stage"]
+
+    post records_path(project, "chores"), params: { data: { title: "C", level: nil } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    patch records_path(project, "chores", id), params: { data: { points: nil } }, headers: headers, as: :json
+    assert_response :success
+    assert_nil json_data["points"]
+    assert_equal "todo", json_data["stage"]
+    patch records_path(project, "chores", id), params: { data: { title: "A2" } }, headers: headers, as: :json
+    assert_nil json_data["points"]
+  end
+
   test "conflicts on a repeated composite key and lets empty members through" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do
