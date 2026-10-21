@@ -1,0 +1,9 @@
+{
+  "name": "belt-monitor",
+  "version": "0.1.0",
+  "description": "Painel da esteira (belt) beside the chat: decisões do dono, workers, fila e sinais de supervisão para o líder",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "uexle"
+  }
+}
