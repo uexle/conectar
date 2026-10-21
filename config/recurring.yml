@@ -26,5 +26,5 @@ production:
     class: Platform::PurgeAuditEventsJob
     schedule: every day at 5am
   purge_organizations_audit_events:
-    class: Organizations::PurgeAuditEventsJob
+    command: "Tenancy::Record.with_each_tenant { Organizations::PurgeAuditEventsJob.perform_later }"
     schedule: every day at 5:30am
