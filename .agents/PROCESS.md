@@ -67,6 +67,7 @@ Portões que o `belt.rb` impõe (não dependem de prosa):
 
 - `set-status N review` exige `pr` no meta.
 - `set-status N human --agent ID` exige `ID` ≠ `developed_by` (salvo `solo: true`) e `would_auto` preenchido; grava `reviewed_by`.
+- `set-status` para uma etapa diferente da do claim fecha o claim; número de issue inválido aborta.
 - `next` não entrega `review` a quem construiu; não entrega `ready` com faixa cheia ou WIP global cheio.
 - Merge só com `pr_action` `merge`/`finalize` ([belt-human](./playbooks/belt-human.md)).
 
@@ -121,7 +122,7 @@ Ordem do `next` (WIP antes de novo):
 
 ## 8. Handoff e logs
 
-Ordem: `log` → `set` (meta) → `release` → `set-status`. Nada disso é commit. Logs com cabeçalho fixo, para o próximo contexto e o digest:
+Ordem: `log` → `set` (meta) → `release` → `set-status`. O `set-status` para outra etapa também fecha o claim, então um `release` que falhou não prende a issue. Nada disso é commit. Logs com cabeçalho fixo, para o próximo contexto e o digest:
 
 ```
 ## Spec        — o que mudou na spec; perguntas fechadas; faixa
