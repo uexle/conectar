@@ -1,11 +1,10 @@
-# Retention for the tenants' audit trails, each inside its own database. One tenant that cannot be
-# opened or purged does not stop the others.
+# Retention for the tenants' audit trails, each inside its own database. The recurring entry (no
+# argument) only fans out: one job per tenant, so each purge is queued, retried and reported on its
+# own and one tenant that cannot be opened or purged never holds back the others.
 class Organizations::PurgeAuditEventsJob < ApplicationJob
-  def perform
-    Tenancy::Record.tenants.each do |tenant|
-      Tenancy::Record.with_tenant(tenant) { Organizations::AuditEvent.purge_expired }
-    rescue StandardError => error
-      Rails.error.report(error, handled: true, context: { tenant: })
-    end
+  def perform(tenant = nil)
+    return Tenancy::Record.tenants.each { |slug| self.class.perform_later(slug) } if tenant.nil?
+
+    Tenancy::Record.with_tenant(tenant) { Organizations::AuditEvent.purge_expired }
   end
 end

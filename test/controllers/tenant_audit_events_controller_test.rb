@@ -22,10 +22,10 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists the tenant events newest first for an owner, read only" do
+    sign_in_tenant "acme", platform_users(:one)
     clear_events("acme")
     first = create_event("acme", action: "user.created", auditable_label: "Ana Silva (ana@example.com)", actor_label: "Ada Owner (owner@example.com)")
     create_event("acme", action: "group.members_changed", outcome: "failure", auditable_label: "Night shift")
-    sign_in_tenant "acme", platform_users(:one)
 
     get tenant_audit_events_url(host: host_for("acme"))
 

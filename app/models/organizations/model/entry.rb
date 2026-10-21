@@ -93,6 +93,11 @@ class Organizations::Model::Entry < Tenancy::Record
     @model_name ||= ActiveModel::Name.new(self, nil, "Record")
   end
 
+  # Registro novo com o valor padrão dos atributos que o têm (formulário *new*).
+  def self.new_with_defaults
+    new(catalog_rules.filter_map { |rule| [ rule[:column], rule[:default] ] if rule[:default] }.to_h)
+  end
+
   def self.catalog_rule_for(name)
     catalog_rules.find { |rule| rule[:column] == name.to_s || rule[:identifier] == name.to_s }
   end
@@ -399,7 +404,7 @@ class Organizations::Model::Entry < Tenancy::Record
       extras.each { |rule| errors.add(:base, :invalid) }
       return false
     end
-    return false unless assign_writable(payload, actor:, relations:, values:)
+    return false unless assign_writable(payload, actor:, relations:, values:, defaults: create)
 
     assign_owner(actor) if create
     return false unless attach_files(files, json: values == :json)
@@ -485,7 +490,8 @@ class Organizations::Model::Entry < Tenancy::Record
       enum_colors: attribute.enum_color_map,
       cardinality: attribute.cardinality,
       related_model_id: attribute.related_model_id,
-      junction_model_id: attribute.junction_model_id
+      junction_model_id: attribute.junction_model_id,
+      default: attribute.accepts_default? ? attribute.default_value : nil
     }
   end
   private_class_method :rule_for
@@ -618,7 +624,7 @@ class Organizations::Model::Entry < Tenancy::Record
     self.class.for(target).visible_to(actor, target, action: :read).where(id: ids).pluck(:id)
   end
 
-  def assign_writable(payload, actor:, relations:, values:)
+  def assign_writable(payload, actor:, relations:, values:, defaults: false)
     payload = payload.stringify_keys
     %w[ id owned_by_id created_at updated_at ].each { |key| payload.delete(key) }
 
@@ -627,7 +633,10 @@ class Organizations::Model::Entry < Tenancy::Record
       next if rule[:kind] == "file"
 
       key = writable_key(payload, rule)
-      next unless key
+      unless key
+        attrs[rule[:column]] = rule[:default] if defaults && rule[:default]
+        next
+      end
 
       value = payload[key]
       if values == :json

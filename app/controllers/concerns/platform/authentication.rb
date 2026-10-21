@@ -15,6 +15,10 @@ module Platform::Authentication
     Platform::Session
   end
 
+  def audit_trail
+    Platform::AuditEvent
+  end
+
   def unauthenticated_url
     staff_host? ? staff_login_path : login_path
   end

@@ -19,6 +19,9 @@ class RegistrationEmailCodesController < ApplicationController
 
   def complete_code(code, request)
     user = Platform::User.sign_up_with_email_code(email: request["email"], code:, nonce: request["nonce"])
-    user if user&.persisted?
+    return unless user&.persisted?
+
+    audit_authentication("account.signed_up", auditable: user, actor: user)
+    user
   end
 end

@@ -8,11 +8,24 @@ class Organizations::PurgeAuditEventsJobTest < ActiveJob::TestCase
     Tenancy::Record.create_tenant("purgeb")
     %w[ purgea purgeb ].each { |slug| Tenancy::Record.with_tenant(slug) { seed_events(slug) } }
 
-    Tenancy::Record.without_tenant { Organizations::PurgeAuditEventsJob.perform_now }
+    Tenancy::Record.without_tenant { perform_enqueued_jobs { Organizations::PurgeAuditEventsJob.perform_now } }
 
     %w[ purgea purgeb ].each do |slug|
       assert_equal [ "#{slug}-fresh" ], Tenancy::Record.with_tenant(slug) { Organizations::AuditEvent.pluck(:auditable_label) }
     end
+  end
+
+  test "the recurring entry only enqueues one job per tenant" do
+    Tenancy::Record.create_tenant("purgea")
+    Tenancy::Record.create_tenant("purgeb")
+    %w[ purgea purgeb ].each { |slug| Tenancy::Record.with_tenant(slug) { seed_events(slug) } }
+
+    assert_enqueued_jobs Tenancy::Record.tenants.size, only: Organizations::PurgeAuditEventsJob do
+      Tenancy::Record.without_tenant { Organizations::PurgeAuditEventsJob.perform_now }
+    end
+    assert_enqueued_with(job: Organizations::PurgeAuditEventsJob, args: [ "purgea" ])
+    assert_enqueued_with(job: Organizations::PurgeAuditEventsJob, args: [ "purgeb" ])
+    assert_equal 2, Tenancy::Record.with_tenant("purgea") { Organizations::AuditEvent.count }, "the fan-out itself purges nothing"
   end
 
   test "purging one tenant does not touch another" do
@@ -27,7 +40,7 @@ class Organizations::PurgeAuditEventsJobTest < ActiveJob::TestCase
     assert_equal 2, Tenancy::Record.with_tenant("purgeb") { Organizations::AuditEvent.count }
   end
 
-  test "an unavailable tenant does not stop the others" do
+  test "a tenant that fails raises in its own job and leaves the others purged" do
     Tenancy::Record.create_tenant("purgea")
     Tenancy::Record.create_tenant("purgeb")
     %w[ purgea purgeb ].each { |slug| Tenancy::Record.with_tenant(slug) { seed_events(slug) } }
@@ -39,9 +52,8 @@ class Organizations::PurgeAuditEventsJobTest < ActiveJob::TestCase
       original.call(*args, **options)
     end
 
-    assert_error_reported(ActiveRecord::StatementInvalid) do
-      Tenancy::Record.without_tenant { Organizations::PurgeAuditEventsJob.perform_now }
-    end
+    assert_raises(ActiveRecord::StatementInvalid) { Organizations::PurgeAuditEventsJob.perform_now("purgea") }
+    Organizations::PurgeAuditEventsJob.perform_now("purgeb")
 
     assert_equal 2, Tenancy::Record.with_tenant("purgea") { Organizations::AuditEvent.count }
     assert_equal 1, Tenancy::Record.with_tenant("purgeb") { Organizations::AuditEvent.count }
@@ -49,16 +61,15 @@ class Organizations::PurgeAuditEventsJobTest < ActiveJob::TestCase
     Organizations::AuditEvent.singleton_class.remove_method(:purge_expired)
   end
 
-  test "a tenant that cannot be opened does not stop the others" do
+  test "a tenant that cannot be opened raises in its own job and does not stop the others" do
     Tenancy::Record.create_tenant("purgea")
     Tenancy::Record.create_tenant("purgeb")
     %w[ purgea purgeb ].each { |slug| Tenancy::Record.with_tenant(slug) { seed_events(slug) } }
 
     corrupt_tenant_database("purgea")
 
-    assert_error_reported do
-      Tenancy::Record.without_tenant { Organizations::PurgeAuditEventsJob.perform_now }
-    end
+    assert_raises(ActiveRecord::StatementInvalid, ActiveRecord::Tenanted::TenantDoesNotExistError) { Organizations::PurgeAuditEventsJob.perform_now("purgea") }
+    Organizations::PurgeAuditEventsJob.perform_now("purgeb")
 
     assert_equal 1, Tenancy::Record.with_tenant("purgeb") { Organizations::AuditEvent.count }
   end
