@@ -1,10 +1,10 @@
 // Adaptador Claude Code da esteira: painel e faixa para o dono, sensores de supervisão para o líder.
 // O processo canônico está em .agents/ (belt-lead.md § Supervisão); aqui só se mede e se mostra.
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { ElementTable, EngineInterface, Register, RenderSurface } from 'claude-code'
 
 import type { AgentRow, Board, Signal } from '../types'
-import type { Actions, Model } from './view'
+import type { Actions, Els, Model } from './view'
 import { Band, Panel } from './view'
 import { emptyStats, failedResult, LIMITS, record, SIGNAL_LABEL, signals } from './watch'
 
@@ -121,6 +121,11 @@ async function viewModel($: EngineInterface, width: number, onlyBelt: boolean): 
   }
 }
 
+// O terminal não desenha Svg; a tabela pode responder ao nome mesmo assim, então decide-se pelo surface.
+function drawable(table: ElementTable, surface: RenderSurface): Els {
+  return surface === 'terminal' || !('Svg' in table) ? { ...table, Svg: undefined } : table
+}
+
 function actionsFor($: EngineInterface): Actions {
   return {
     fill: text => void $.prompt.fill({ text, mode: 'replace' }),
@@ -200,13 +205,13 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (!isBeltRepo || e.props.hasSurvey) return next(e)
-    const els = $.ui.resolve(e)
+    const els = drawable($.ui.resolve(e), e.surface)
     const data = await viewModel($, e.props.bodyColumns, true)
     return Band({ els, model: data, actions: actionsFor($) })
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const els = $.ui.resolve(e)
+    const els = drawable($.ui.resolve(e), e.surface)
     const data = await viewModel($, Math.max(24, e.props.bodyColumns), false)
     return Panel({ els, model: data, actions: actionsFor($) })
   })

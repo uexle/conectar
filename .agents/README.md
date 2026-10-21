@@ -16,7 +16,7 @@ Abra **uma** sessão de agente e diga `/belt` (ou "esteira"). Ela vira o **líde
 | "para" | Para de despachar; trabalhadores em curso terminam a etapa |
 | (nada) | Supervisiona: trabalhador em loop, com erros seguidos, parado, lento ou fora do caminho é direcionado, substituído ou escalado a você |
 
-Para acompanhar sem perguntar: no Claude Code, o mod `belt-monitor` mostra uma faixa acima do prompt (decisões suas, alertas, quantos rodam, botão **Abrir painel**) e o painel `/esteira` ao lado do chat: resumo, fluxo da esteira, cartões de decisão e trabalhadores com orçamento de tempo. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
+Para acompanhar sem perguntar: no Claude Code, o mod `belt-monitor` mostra uma faixa de uma linha acima do prompt (decisões suas, quantos rodam, alertas, fila e o botão **Abrir painel**) e o painel `/esteira` ao lado do chat: para você, em andamento (com barra de tempo contra o orçamento) e fila por etapa. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
 
 Pelo GitHub também vale: `merge:ok`, Approve ou merge seu; Request changes, label `revise` ou comentário `revise`. Sessões extras por faixa (modo B): `/belt --lane interface` numa outra sessão roda o loop autônomo [belt](./playbooks/belt.md) só nessa faixa.
 

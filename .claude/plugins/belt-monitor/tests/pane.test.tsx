@@ -1,26 +1,31 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+const issue = (n: number, lane = '') => ({ issue: n, title: `Issue ${n}`, url: `https://github.com/uexle/projeto-api/issues/${n}`, lane })
+
 const BOARD = {
   at: '2026-10-21T12:05:59-03:00',
   owner: [
-    { kind: 'merge', issue: 201, title: 'Add the thing', url: 'https://github.com/uexle/projeto-api/issues/1', lane: 'dominio', pr: 205, checks: 'pass', would_auto: 'no', human_reasons: ['auth'] },
+    { ...issue(201, 'dominio'), kind: 'merge', title: 'Add the thing', pr: 205, checks: 'pass', would_auto: 'no', human_reasons: ['auth'] },
     { kind: 'learn', count: 14 },
   ],
   running: [],
-  queue: { review: [], revising: [], ready: [{ issue: 7, title: 't', url: 'https://github.com/uexle/projeto-api/issues/1', lane: 'interface' }], specifying: [], inbox: [] },
+  // Fila grande: 9 prontas mostram 6 números e "+3"
+  queue: { review: [], revising: [], ready: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => issue(n, 'interface')), specifying: [], inbox: [issue(30)] },
   waiting: [],
   unfinalized: [],
   learn_pending: 14,
 }
 
-const PANE = {
+const SITE = { title: 'Esteira', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} }
+const PANE = { plugin: 'belt-monitor', component: 'Pane', requestId: 'esteira', props: SITE } as const
+const BAND = {
   plugin: 'belt-monitor',
-  component: 'Pane',
-  requestId: 'esteira',
-  props: { title: 'Esteira', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} },
+  component: 'AbovePrompt',
+  requestId: 'band',
+  props: { hasSurvey: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} },
 } as const
 
-test('the pane shows the owner decisions and the queue, and Autorizar fills the prompt', async ($, on) => {
+test('panel and band draw the board; a big queue is capped; Autorizar fills the prompt', async ($, on) => {
   const filled: string[] = []
   const clock = mock.clock(on)
   on('command.register', () => ({ value: { command: 'esteira' } }))
@@ -44,16 +49,48 @@ test('the pane shows the owner decisions and the queue, and Autorizar fills the 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Text', text: /Add the thing/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /14 aprendizados/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /CI verde/ })).toBeDefined()
-    if (surface === 'desktop') expect(await ui.find({ type: 'Svg' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /14 aprendizados/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeDefined()
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
-    expect(await ui.find({ type: 'Text', text: /^Pronta$/ })).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeUndefined()
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
     await ui.press({ key: 'ok-201' })
     await ui.unmount()
+
+    const band = await $.ui.mount({ ...BAND, surface })
+    const line = await band.find({ type: 'Text', text: /Esteira/ })
+    expect(line?.text).toMatch(/Esteira +● 2 suas +10 na fila/)
+    await band.unmount()
   }
   expect(filled).toEqual(['pode mergear #201', 'pode mergear #201'])
+})
+
+test('a running worker shows as a row with a progress bar', async ($, on) => {
+  const clock = mock.clock(on)
+  on('command.register', () => ({ value: { command: 'esteira' } }))
+  on('tool.register', () => ({ value: { tool: 'mcp__belt-monitor__workers' } }))
+  on('fs.stat', () => ({ value: { isFile: true, isDirectory: false, size: 1, mtimeMs: 0 } }))
+  on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify({ ...BOARD, owner: [] }), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
+  on('agent.list', () => ({ value: [{ id: 'a1', name: 'w1', type: 'belt-builder', description: '#212 develop', status: 'running' }] }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>engine</Text>
+  })
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await clock.advance(31_000)
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect((await ui.find({ type: 'Text', text: /Ninguém/ }))?.text).toBeUndefined()
+    expect(await ui.find({ key: 'view-a1' })).toBeDefined()
+    if (surface === 'desktop') expect(await ui.find({ type: 'Svg' })).toBeDefined()
+    else expect(await ui.find({ type: 'Text', text: /─{20}/ })).toBeDefined()
+    await ui.unmount()
+  }
 })
