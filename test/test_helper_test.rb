@@ -19,15 +19,6 @@ class TestHelperTest < ActiveSupport::TestCase
       assert_equal 0, connection.select_value("SELECT COUNT(*) FROM #{connection.quote_table_name(table)}"), "#{table} not cleaned"
     end
     assert_operator Platform::User.where.not(id: user.id).count, :>, 0
-  ensure
-    leaked = Platform::User.where(email: "leak@example.com")
-    ActiveRecord::Base.connection.disable_referential_integrity do
-      Platform::Session.where(platform_user_id: leaked.select(:id)).delete_all
-      Platform::EmailCode.where(user_id: leaked.select(:id)).delete_all
-      Platform::Membership.where(platform_user_id: leaked.select(:id)).delete_all
-      Platform::Organization.where(slug: "leakcp").delete_all
-      leaked.delete_all
-    end
   end
 
   test "every primary table is a fixture table or is cleaned, derived at runtime" do
