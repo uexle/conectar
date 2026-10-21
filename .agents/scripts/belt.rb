@@ -164,6 +164,8 @@ def list_open
 end
 
 def fetch(number)
+  abort "issue number expected, got #{number.inspect} (ex.: release 203 --agent ID)" unless number.to_s.match?(/\A\d+\z/)
+
   issue = gh_json(
     "issue", "view", number.to_s,
     "--json", "number,title,body,labels,createdAt,updatedAt,url,state"
@@ -850,6 +852,9 @@ def cmd_set_status(number, status, args = [])
     meta["reviewed_by"] = agent
   end
   meta["question"] = "" unless status.to_s == "blocked"
+  # Trocar de etapa encerra o claim da etapa anterior: um release esquecido (ou que falhou)
+  # não pode deixar a issue presa a um trabalhador que já fez o handoff.
+  meta["claim"] = {} if !claim_hash(issue)["by"].to_s.empty? && claim_hash(issue)["stage"] != status.to_s
   save_body(number, meta, issue["_markdown"])
   sync_status_labels(number, issue, status)
   if status == "done"
