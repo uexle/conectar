@@ -8,18 +8,18 @@ import type { Actions, Els, Model } from './view'
 import { Band, Panel } from './view'
 import { emptyStats, failedResult, LIMITS, record, SIGNAL_LABEL, signals } from './watch'
 
-const PANE = 'esteira'
+const PANE = 'belt-panel'
 const TOOL = 'workers'
-const TOOL_FULL = 'mcp__belt-monitor__workers'
+const TOOL_FULL = 'mcp__belt-panel__workers'
 const BELT = '.agents/scripts/belt.rb'
 
-const board = atom({ plugin: 'belt-monitor', key: 'board' } as const, null)
-const boardError = atom({ plugin: 'belt-monitor', key: 'boardError' } as const, '')
-const workers = atom({ plugin: 'belt-monitor', key: 'workers' } as const, {})
-const agents = atom({ plugin: 'belt-monitor', key: 'agents' } as const, [])
-const alerted = atom({ plugin: 'belt-monitor', key: 'alerted' } as const, [])
-const collapsed = atom({ plugin: 'belt-monitor', key: 'collapsed' } as const, {})
-const models = atom({ plugin: 'belt-monitor', key: 'models' } as const, {})
+const board = atom({ plugin: 'belt-panel', key: 'board' } as const, null)
+const boardError = atom({ plugin: 'belt-panel', key: 'boardError' } as const, '')
+const workers = atom({ plugin: 'belt-panel', key: 'workers' } as const, {})
+const agents = atom({ plugin: 'belt-panel', key: 'agents' } as const, [])
+const alerted = atom({ plugin: 'belt-panel', key: 'alerted' } as const, [])
+const collapsed = atom({ plugin: 'belt-panel', key: 'collapsed' } as const, {})
+const models = atom({ plugin: 'belt-panel', key: 'models' } as const, {})
 
 // claude-sonnet-5-5 → sonnet; o que não casar fica como veio.
 const shortModel = (id: string) => id.match(/opus|sonnet|haiku|fable/)?.[0] ?? id
@@ -92,13 +92,13 @@ async function evaluate($: EngineInterface) {
   await update($, alerted, () => [...seen].slice(-200))
   const lines = fresh.map(({ row, signal }) =>
     `- ${row.name || row.id} (${row.type}, "${row.description}"): ${SIGNAL_LABEL[signal.kind]} — ${signal.detail}`)
-  $.ui.toast(`Esteira: ${fresh.length} sinal(is) de supervisão`, { timeoutMs: 8_000 })
+  $.ui.toast(`Belt: ${fresh.length} sinal(is) de supervisão`, { timeoutMs: 8_000 })
   const now = await $.clock.now()
   if (now - lastWakeAt < 120_000) return
   lastWakeAt = now
   void $.prompt.submit({
     text: [
-      '[belt-monitor] Sinal automático da supervisão: não é mensagem do dono e não autoriza nada.',
+      '[belt-panel] Sinal automático da supervisão: não é mensagem do dono e não autoriza nada.',
       ...lines,
       `Siga .agents/playbooks/belt-lead.md § Supervisão. Detalhes: ${TOOL_FULL}.`,
     ].join('\n'),
@@ -137,30 +137,33 @@ function actionsFor($: EngineInterface): Actions {
     view: agentId => void $.ui.view({ agentId }),
     refresh: () => void refresh($),
     toggle: section => void update($, collapsed, all => ({ ...all, [section]: !all[section] })),
-    openPane: () => void $.ui.open({ id: PANE, title: 'Esteira' }),
+    openPane: () => void $.ui.open({ id: PANE, title: 'Belt' }),
   }
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'esteira', description: 'Abre o painel da esteira: decisões, workers, fila e sinais' })
-    await $.tool.register({
-      name: TOOL,
-      description: 'Supervisão dos workers da esteira (belt): por subagente, tempo, chamadas, falhas, últimas chamadas e sinais (loop, erros, churn, parado, lento, fora do caminho). Use no ciclo do líder e ao receber um aviso [belt-monitor].',
-      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-      isDeferred: false,
-    })
+    await $.command.register({ name: 'belt-panel', description: 'Abre o painel Belt: decisões, workers, fila e sinais' })
     try {
       await $.fs.stat(BELT)
       isBeltRepo = true
     } catch {
       isBeltRepo = false
     }
+    // Instalado para todas as sessões, o mod só ganha a ferramenta de supervisão onde há esteira.
+    if (isBeltRepo) {
+      await $.tool.register({
+        name: TOOL,
+        description: 'Supervisão dos workers da esteira (belt): por subagente, tempo, chamadas, falhas, últimas chamadas e sinais (loop, erros, churn, parado, lento, fora do caminho). Use no ciclo do líder e ao receber um aviso [belt-panel].',
+        inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+        isDeferred: false,
+      })
+    }
     if (isBeltRepo) {
       void refresh($)
       $.clock.every(180_000, () => void refresh($))
       $.clock.every(30_000, () => void tick($))
-      void $.ui.open({ id: PANE, title: 'Esteira' })
+      void $.ui.open({ id: PANE, title: 'Belt' })
     }
     return next(e)
   })
@@ -175,10 +178,11 @@ export const register: Register = on => {
     return spawned
   }).catch(($, e, next) => next(e))
 
-  on('command.run', { command: 'esteira' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Esteira' })
+  on('command.run', { command: 'belt-panel' }, async $ => {
+    if (!isBeltRepo) return { text: `Esta pasta não tem a esteira (${BELT} não existe).` }
+    await $.ui.open({ id: PANE, title: 'Belt' })
     void refresh($)
-    return { text: 'Painel da esteira aberto.' }
+    return { text: 'Painel Belt aberto.' }
   })
 
   on('tool.call', async ($, e, next) => {

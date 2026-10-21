@@ -59,7 +59,7 @@ export type Signal = { kind: SignalKind; detail: string }
 
 declare module 'claude-code' {
   interface PluginState {
-    'belt-monitor': {
+    'belt-panel': {
       board: Board | null
       boardError: string
       workers: Record<string, WorkerStats>
