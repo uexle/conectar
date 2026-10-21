@@ -78,3 +78,4 @@ Fim de cada ciclo sem decisão pendente que bloqueie tudo: agende o próximo cic
 - Uma pergunta por vez, com opções e a sua recomendação.
 - Fim de ciclo: o que avançou (1 linha por issue) + o que espera por ele.
 - `learn:pending` ≥ 5 ou programa fechado → proponha o lote [belt-learn](./belt-learn.md).
+- Programa de uma onda da [revisão da plataforma](../../docs/product/roadmap.md#revisão-da-plataforma) fechado → proponha abrir a onda seguinte ([belt-intake](./belt-intake.md)), com as decisões dela primeiro. Fatia “a criar” na âncora nasce quando a dependência dela fecha.
