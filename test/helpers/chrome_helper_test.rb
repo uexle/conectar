@@ -98,7 +98,7 @@ class ChromeHelperTest < ActionView::TestCase
         if loose.include?(item[:key])
           assert_nil item[:section], "#{kind} #{item[:key]} stays outside every section"
         else
-          assert_includes sections.keys, item[:section], "#{kind} #{item[:key]} needs a section (style.md § Sidebar)"
+          assert_includes sections.keys, item[:section], "#{kind} #{item[:key]} needs a section (legacy-shell.md § Secções da sidebar)"
         end
       end
     end

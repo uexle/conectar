@@ -20,7 +20,7 @@ module TenantHelper
   end
 
   # Secções da sidebar: as chaves de `section:` do catálogo. `collapsible: false` deixa a
-  # secção só com o rótulo. Vocabulário e regra de onde entra um item novo: style.md § Sidebar.
+  # secção só com o rótulo. Vocabulário e regra de onde entra um item novo: legacy-shell.md § Secções da sidebar.
   def tenant_nav_sections
     {
       models: { collapsible: true, default_open: true, icon: "stack" },

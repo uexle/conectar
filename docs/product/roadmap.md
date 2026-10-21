@@ -73,7 +73,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | R4 Configurações e backup | Modelo geral de configurações (migra `Access::Setting`, `/api/access` igual por fora); snapshot por tenant agendado e antes de operação em massa | Restaurar um tenant de teste a partir do snapshot |
 | R5 Passagem entre hosts | `Tenancy::Handoff`: emitido no apex, consumido no `{slug}`, uso único, validade curta, preso ao slug e ao navegador, auditado | Negativos: reutilizado, expirado, outro slug, outro navegador, usuário inexistente |
 
-**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. As logos ficam; o resto de [style.md](../reference/style.md) é reescrito ao longo das fases. As fases andam atrás de uma flag “nova interface” até a F8.
+**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); as telas migram fase a fase, atrás de uma flag “nova interface”, e a [casca atual](../reference/legacy-shell.md) sai na F8.
 
 | Fase | Escopo | Portão |
 | --- | --- | --- |
