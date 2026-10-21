@@ -16,7 +16,7 @@ Abra **uma** sessão de agente e diga `/belt` (ou "esteira"). Ela vira o **líde
 | "para" | Para de despachar; trabalhadores em curso terminam a etapa |
 | (nada) | Supervisiona: trabalhador em loop, com erros seguidos, parado, lento ou fora do caminho é direcionado, substituído ou escalado a você |
 
-Para acompanhar sem perguntar: no Claude Code, o mod `belt-monitor` mostra uma faixa de uma linha acima do prompt (decisões suas, quantos rodam, alertas, fila e o botão **Abrir painel**) e o painel `/esteira` ao lado do chat: para você, em andamento (com barra de tempo contra o orçamento) e fila por etapa. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
+Para acompanhar sem perguntar: no Claude Code, o mod `belt-panel` mostra uma barra acima do prompt (um traço fino com o fluxo por etapa e uma linha de resumo: decisões suas, quantos rodam, alertas, fila, e o botão **Abrir painel**) e o painel `/belt-panel` ao lado do chat: aprendizado pendente, para você, em andamento (barra de tempo contra o orçamento) e fila por etapa, cada etapa com a sua cor. O texto quebra de linha na largura do painel e nada é cortado. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
 
 Pelo GitHub também vale: `merge:ok`, Approve ou merge seu; Request changes, label `revise` ou comentário `revise`. Sessões extras por faixa (modo B): `/belt --lane interface` numa outra sessão roda o loop autônomo [belt](./playbooks/belt.md) só nessa faixa.
 
@@ -40,4 +40,4 @@ Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos.
 | Playbooks, critérios, `belt.rb`, adaptadores de ferramenta | Spec, aceite, status, faixa, claim, log, `would_auto` |
 | Código e PRs de produto | Issue `belt` + labels `status:*` / `priority:*` / `lane:*` / `learn:pending` / `merge:ok` / `revise` |
 
-Adaptadores (só apontam para cá, não duplicam procedimento): Claude Code em `.claude/skills/belt/`, `.claude/agents/` e `.claude/plugins/belt-monitor/`. Deploy: [playbooks/deploy.md](./playbooks/deploy.md), fora da esteira. Nunca `main`.
+Adaptadores (só apontam para cá, não duplicam procedimento): Claude Code em `.claude/skills/belt/`, `.claude/agents/` e `.claude/plugins/belt-panel/`. Deploy: [playbooks/deploy.md](./playbooks/deploy.md), fora da esteira. Nunca `main`.
