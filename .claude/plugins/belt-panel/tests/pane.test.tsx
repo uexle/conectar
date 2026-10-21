@@ -6,12 +6,13 @@ const BOARD = {
   at: '2026-10-21T12:05:59-03:00',
   owner: [
     { ...issue(201, 'dominio'), kind: 'merge', title: 'Add the thing', pr: 205, checks: 'pass', would_auto: 'no', human_reasons: ['auth'] },
+    { ...issue(198), kind: 'question', title: 'Paginação', question: 'Cursor ou página numerada?' },
     { kind: 'learn', count: 14 },
   ],
   running: [],
   // Fila grande: 9 prontas mostram 6 números e "+3"
   queue: { review: [], revising: [], ready: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => issue(n, 'interface')), specifying: [], inbox: [issue(30)] },
-  waiting: [],
+  waiting: [{ ...issue(60), blocked_by: [58] }],
   unfinalized: [],
   programs: [{ ...issue(205), open: 10, waiting: 6 }],
   learn_pending: 14,
@@ -58,6 +59,10 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     // Fila: uma issue por linha, o número e o título lado a lado.
     expect(await ui.find({ type: 'Text', text: /^Issue 1$/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^Issue 30$/ })).toBeDefined()
+    // A dependência fica numa linha própria, abaixo do título; entre dois itens de uma seção há um fio.
+    expect(await ui.find({ type: 'Text', text: /^espera #58$/ })).toBeDefined()
+    if (surface === 'desktop') expect((await ui.findAll({ type: 'Svg' })).filter(svg => svg.props.alt === '').length).toBe(1)
+    else expect((await ui.findAll({ type: 'Text', text: /^─{8,}$/ })).length).toBe(1)
     // Aprendizado vem logo depois do cabeçalho, antes das demais seções.
     const labels = (await ui.findAll({ type: 'Text', text: /^(APRENDIZADO|PARA VOCÊ|EM ANDAMENTO|FILA)/ })).map(t => t.text.split(' ')[0] + (t.text.startsWith('PARA') || t.text.startsWith('EM') ? ' ' + t.text.split(' ')[1] : ''))
     expect(labels.map(l => l.trim())).toEqual(['APRENDIZADO', 'PARA VOCÊ', 'EM ANDAMENTO', 'FILA'])
@@ -76,14 +81,14 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     await ui.unmount()
 
     const band = await $.ui.mount({ ...BAND, surface })
-    expect((await band.find({ type: 'Text', text: /para você/ }))?.text).toMatch(/1 para você · 10 na fila/)
+    expect((await band.find({ type: 'Text', text: /para você/ }))?.text).toMatch(/2 para você · 10 na fila/)
     expect(await band.find({ key: 'open' })).toBeDefined()
     if (surface === 'desktop') expect(await band.find({ type: 'Svg' })).toBeDefined()
     await band.unmount()
 
     // Estreita, o resumo deixa só pontos e números; o botão mantém o texto.
     const narrow = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 40 }, surface })
-    expect((await narrow.find({ type: 'Text', text: /●/ }))?.text).toMatch(/● 1 +10/)
+    expect((await narrow.find({ type: 'Text', text: /●/ }))?.text).toMatch(/● 2 +10/)
     expect((await narrow.find({ key: 'open' }))?.props.label).toBe('Abrir painel ›')
     await narrow.unmount()
   }

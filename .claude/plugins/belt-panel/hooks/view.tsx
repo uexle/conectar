@@ -179,11 +179,27 @@ function section({ els, model, actions, id, title, count, body }: { els: Els; mo
   )
 }
 
+// Fio entre dois itens da mesma seção: SVG de 1 px no desktop, traços esmaecidos no terminal.
+function divider(els: Els, key: string, columns: number) {
+  const { Svg, Text } = els
+  if (Svg) {
+    const w = lineWidth(columns, PANEL_PAD)
+    const source = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1" viewBox="0 0 ${w} 1"><rect width="${w}" height="1" fill="#888780" fill-opacity="0.28"/></svg>`
+    return <Svg key={key} source={source} alt="" width={w} height={1} />
+  }
+  return <Text key={key} dimColor>{'─'.repeat(Math.max(8, Math.min(60, columns - 4)))}</Text>
+}
+
+// Intercala um fio entre os itens (nunca antes do primeiro nem depois do último).
+function separated(els: Els, id: string, items: RenderChildren[], columns: number) {
+  return items.flatMap((item, i) => (i === 0 ? [item] : [divider(els, `hr-${id}-${i}`, columns), item]))
+}
+
 // Linha de ações de um item: a principal em tom cheio, as demais esmaecidas.
 function actionRow(els: Els, key: string, buttons: { label: string; fill?: string; onPress: () => void; main?: boolean }[]) {
   const { Box, Button } = els
   return (
-    <Box key={`act-${key}`} flexDirection="row" flexWrap="wrap" columnGap={1} rowGap="xs">
+    <Box key={`act-${key}`} flexDirection="row" flexWrap="wrap" columnGap={1} rowGap="xs" marginTop="sm">
       {buttons.map(b => (
         <Button key={`${key}-${b.label}`} plain dimColor={!b.main} label={b.label} onPress={b.onPress} />
       ))}
@@ -317,7 +333,10 @@ function queueRow(els: Els, key: string, stage: StageKey, label: string, items: 
               <Text size="footnote" dimColor><Link key={`ql-${key}-${item.issue}`} href={item.url} label={`#${item.issue}`} /></Text>
             </Box>
             <Box flexGrow={1} flexShrink={1}>
-              <Text size="footnote">{item.title}{note ? <Text dimColor>{note(item)}</Text> : null}</Text>
+              <Box flexDirection="column">
+                <Text size="footnote">{item.title}</Text>
+                {note ? <Text size="caption" dimColor>{note(item)}</Text> : null}
+              </Box>
             </Box>
           </Box>
         ))}
@@ -351,7 +370,7 @@ function queue(els: Els, model: Model, columns: number) {
       {fio(els, 'fio', model, columns, PANEL_PAD)}
       {programs.map(item => programRow(els, item))}
       {rows.map(([key, stage]) => queueRow(els, key, stage, STAGE[stage].label, board.queue[key] ?? []))}
-      {board.waiting.length > 0 && queueRow(els, 'waiting', 'waiting', 'Espera dependência', board.waiting, item => ` ← ${(item.blocked_by ?? []).map(n => `#${n}`).join(',')}`)}
+      {board.waiting.length > 0 && queueRow(els, 'waiting', 'waiting', 'Espera dependência', board.waiting, item => `espera ${(item.blocked_by ?? []).map(n => `#${n}`).join(', ')}`)}
       {board.unfinalized.length > 0 && queueRow(els, 'unfinalized', 'unfinalized', 'Por finalizar', board.unfinalized)}
     </Box>
   )
@@ -383,12 +402,12 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
       </Box>
       {c.learn > 0 && section({ ...base, id: 'learn', title: 'Aprendizado', count: c.learn, body: learnItem(els, model, actions) })}
       {section({ ...base, id: 'owner', title: 'Para você', count: owner.length, body: (
-        owner.length === 0 ? <Text size="footnote" dimColor>Nada esperando por você.</Text> : <>{owner.map(item => ownerItem(els, item, actions))}</>
+        owner.length === 0 ? <Text size="footnote" dimColor>Nada esperando por você.</Text> : <>{separated(els, 'owner', owner.map(item => ownerItem(els, item, actions)), model.width)}</>
       ) })}
       {section({ ...base, id: 'workers', title: 'Em andamento', count: model.workers.length + others.length, body: (
         <>
           {model.workers.length === 0 && others.length === 0 && <Text size="footnote" dimColor>Ninguém rodando agora.</Text>}
-          {model.workers.map(worker => workerItem(els, worker, actions, model.width))}
+          {separated(els, 'workers', model.workers.map(worker => workerItem(els, worker, actions, model.width)), model.width)}
           {others.map(item => (
             <Text key={`c-${item.issue}`} size="caption" dimColor>○ #{item.issue} {item.stage} em outra sessão · {item.age}</Text>
           ))}
@@ -430,7 +449,7 @@ export function Band({ els, model, actions }: { els: Els; model: Model; actions:
     </Text>
   )
   return (
-    <Box flexDirection="column" gap="xs">
+    <Box flexDirection="column" gap="sm">
       {fio(els, 'band-fio', model, model.width, 0)}
       <Box flexDirection="row" alignItems="center" columnGap={2} flexWrap="nowrap">
         <Text weight="semibold">Belt</Text>
