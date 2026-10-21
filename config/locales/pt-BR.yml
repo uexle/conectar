@@ -747,6 +747,7 @@ pt-BR:
       add_column: Adicionar a coluna %{name}
       add_owner_column: Adicionar a coluna do dono
       publish_junction: Criar a tabela da relação %{name}
+      create_unique_index: Tornar %{name} único
       drop_not_null: Tornar %{name} opcional
       require_attribute: Tornar %{name} obrigatório
       require_attribute_backfill: Tornar %{name} obrigatório, preenchendo os vazios com %{value}
@@ -774,6 +775,9 @@ pt-BR:
       required_new_unique:
         one: "%{sample} não pode ser único e obrigatório: a tabela já tem registros."
         other: "%{count} atributos não podem ser únicos e obrigatórios (%{sample}): a tabela já tem registros."
+      duplicate_values:
+        one: "%{count} valor se repete em %{records} registros e bloqueia a unicidade (%{sample}): corrija os registros e publique de novo."
+        other: "%{count} valores se repetem em %{records} registros e bloqueiam a unicidade (%{sample}): corrija os registros e publique de novo."
       duplicate_keys:
         one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
         other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
@@ -809,7 +813,8 @@ pt-BR:
       edit_attribute: Editar atributo
       enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
       enum_locked_hint: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
-      cardinality_relax_hint: Só dá para passar de um-para-um para muitos-para-um; o índice único da chave estrangeira cai na próxima publicação.
+      cardinality_relax_hint: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
+      unique_tighten_hint: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
       backfill_hint: "Usado uma única vez, quando este atributo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
       required_published_hint: "Depois de publicar, um atributo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um atributo novo, ou nenhum registro vazio para um já existente."
       default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.

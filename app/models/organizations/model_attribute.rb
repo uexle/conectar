@@ -98,6 +98,15 @@ class Organizations::ModelAttribute < Tenancy::Record
     applied? && applied_unique? && !n_to_n? && applied_cardinality != "one_to_one"
   end
 
+  # Opcional → único, ou N:1 → 1:1: a publicação confere os duplicados antes de criar o índice.
+  def tightenable_unique?
+    applied? && !applied_unique? && persistable_column?
+  end
+
+  def tightenable_cardinality?
+    applied? && kind == "relation" && applied_cardinality == "n_to_one"
+  end
+
   def relaxable_cardinality?
     applied? && kind == "relation" && applied_cardinality == "one_to_one"
   end
@@ -189,6 +198,10 @@ class Organizations::ModelAttribute < Tenancy::Record
     self.unique = false if relaxing_to_many?
   end
 
+  def tightening_to_one?
+    persisted? && tightenable_cardinality? && cardinality == "one_to_one"
+  end
+
   def relaxing_to_many?
     persisted? && applied? && kind == "relation" && applied_cardinality == "one_to_one" && cardinality == "n_to_one"
   end
@@ -210,9 +223,9 @@ class Organizations::ModelAttribute < Tenancy::Record
     end
     errors.add(:required, :immutable) if required? && !applied_required? && !tightenable_required?
     errors.add(:required, :immutable) if !required? && applied_required? && !relaxable_required?
-    errors.add(:unique, :immutable) if unique? && !applied_unique?
+    errors.add(:unique, :immutable) if unique? && !applied_unique? && !tightenable_unique?
     errors.add(:unique, :immutable) if !unique? && applied_unique? && !relaxable_unique? && !relaxing_to_many?
-    errors.add(:cardinality, :immutable) if cardinality != applied_cardinality && !relaxing_to_many?
+    errors.add(:cardinality, :immutable) if cardinality != applied_cardinality && !relaxing_to_many? && !tightening_to_one?
   end
 
   def relation_configuration
