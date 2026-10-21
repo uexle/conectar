@@ -11,7 +11,7 @@ class TenantRecordsController < TenantController
   end
 
   def new
-    new_record entry_class.new, create_path: collection_path, cancel_path: collection_path
+    new_record entry_class.new_with_defaults, create_path: collection_path, cancel_path: collection_path
   end
 
   def create

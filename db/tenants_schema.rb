@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_20_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_21_224000) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
@@ -112,6 +112,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_130000) do
     t.datetime "updated_at", null: false
     t.integer "junction_model_id"
     t.json "applied_shape"
+    t.string "default_value"
     t.index ["junction_model_id"], name: "index_organizations_model_attributes_on_junction_model_id"
     t.index ["model_id", "identifier"], name: "idx_on_model_id_identifier_6c6a35b9c0", unique: true
     t.index ["model_id"], name: "index_organizations_model_attributes_on_model_id"
