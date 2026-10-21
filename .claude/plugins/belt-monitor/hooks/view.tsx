@@ -48,27 +48,31 @@ function header({ els, id, title, count, model, actions }: { els: Els; id: strin
   const { Box, Button, Text } = els
   return (
     <Box flexDirection="row" justifyContent="space-between" alignItems="center">
-      <Text size="caption" dimColor>{title}{count > 0 ? ` · ${count}` : ''}</Text>
+      <Text size="caption" weight="medium" dimColor>{title}{count > 0 ? `  ${count}` : ''}</Text>
       <Button key={`sec-${id}`} plain dimColor label={model.collapsed[id] ? '▸' : '▾'} onPress={() => actions.toggle(id)} />
     </Box>
   )
 }
 
-// Linha fina entre seções: SVG de 1 px no desktop; o terminal separa só pelo espaço.
+// Linha fina entre seções, centrada numa faixa de 13 px que dá respiro acima e abaixo; o terminal separa só pelo espaço.
 function divider(els: Els, key: string) {
   const { Svg } = els
   if (!Svg) return null
-  const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 1" width="100%" height="1" preserveAspectRatio="none"><rect width="300" height="1" fill="#888780" fill-opacity="0.3"/></svg>'
-  return <Svg key={key} source={source} alt="" height={1} />
+  const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 13" width="100%" height="13" preserveAspectRatio="none"><rect y="6" width="300" height="1" fill="#888780" fill-opacity="0.45"/></svg>'
+  return <Svg key={key} source={source} alt="" height={13} />
 }
 
 function section(args: { els: Els; id: string; title: string; count: number; model: Model; actions: Actions; body: RenderChildren; first?: boolean }) {
   const { Box } = args.els
   return (
-    <Box key={`box-${args.id}`} flexDirection="column" gap="xs">
+    <Box key={`box-${args.id}`} flexDirection="column" gap="sm">
       {!args.first && divider(args.els, `hr-${args.id}`)}
       {header(args)}
-      {!args.model.collapsed[args.id] && args.body}
+      {!args.model.collapsed[args.id] && (
+        <Box flexDirection="column" gap="sm">
+          {args.body}
+        </Box>
+      )}
     </Box>
   )
 }
@@ -202,18 +206,18 @@ function queueRow(els: Els, key: string, label: string, items: BoardItem[], note
   const shown = items.slice(0, QUEUE_CHIPS)
   const rest = items.length - shown.length
   return (
-    <Box key={`q-${key}`} flexDirection="column">
+    <Box key={`q-${key}`} flexDirection="column" gap="xs">
       <Box flexDirection="row" justifyContent="space-between">
-        <Text size="footnote">{label}</Text>
-        <Text size="caption" dimColor>{items.length}</Text>
+        <Text size="caption" weight="medium">{label}</Text>
+        <Text size="caption" dimColor tabular>{items.length}</Text>
       </Box>
-      <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
+      <Box flexDirection="row" flexWrap="wrap" columnGap={2} rowGap="xs">
         {shown.map(item => (
-          <Text key={`qi-${key}-${item.issue}`} size="caption" dimColor>
+          <Text key={`qi-${key}-${item.issue}`} size="footnote" dimColor>
             <Link key={`ql-${key}-${item.issue}`} href={item.url} label={`#${item.issue}`} />{note ? note(item) : ''}
           </Text>
         ))}
-        {rest > 0 && <Text key={`qm-${key}`} size="caption" dimColor>+{rest}</Text>}
+        {rest > 0 && <Text key={`qm-${key}`} size="footnote" dimColor>+{rest}</Text>}
       </Box>
     </Box>
   )
@@ -237,7 +241,7 @@ function queue(els: Els, board: Board) {
     return <Text size="footnote" dimColor>Fila vazia.</Text>
   }
   return (
-    <Box flexDirection="column" gap="xs">
+    <Box flexDirection="column" gap="md">
       {programs.map(item => programRow(els, item))}
       {rows.map(([key, label]) => queueRow(els, key, label, board.queue[key] ?? []))}
       {board.waiting.length > 0 && queueRow(els, 'waiting', 'Espera dependência', board.waiting, item => ` ← ${(item.blocked_by ?? []).map(n => `#${n}`).join(',')}`)}
@@ -253,10 +257,10 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
   const others = board?.running.filter(item => !model.workers.some(w => w.row.description.includes(`#${item.issue}`))) ?? []
   const base = { els, model, actions }
   return (
-    <Box flexDirection="column" gap="md">
+    <Box flexDirection="column" gap="sm" paddingX={1}>
       <Box flexDirection="row" justifyContent="space-between" alignItems="center">
         <Text size="caption" dimColor>{board ? `Atualizado ${ago(board.at, model.now)}` : 'Lendo a fila no GitHub…'}</Text>
-        <Button key="refresh" plain dimColor label="↻ Atualizar" onPress={() => actions.refresh()} />
+        <Button key="refresh" plain dimColor label="↻" onPress={() => actions.refresh()} />
       </Box>
       {model.error !== '' && <Text color="error" size="caption" wrap="truncate-end">Não deu para ler a fila: {model.error}</Text>}
       {section({ ...base, id: 'owner', title: 'Para você', count: owner.length, first: true, body: (
