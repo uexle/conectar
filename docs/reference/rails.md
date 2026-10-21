@@ -389,7 +389,7 @@ after_update_commit :broadcast_if_needed
 
 Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o trabalho. Sem objeto de serviço à parte.
 
-Quando o trabalho tem dono no modelo: `<verb>_later` enfileira. O job de provisionamento trava a linha e grava o status (`processing` / `success` / `canceled` / `error`); o model não duplica esse fluxo.
+Quando o trabalho tem dono no modelo: `<verb>_later` enfileira. O job de provisionamento trava a linha e grava o status (`processing` / `success` / `canceled` / `error`); o model não duplica esse fluxo. Esse status é do ciclo da mudança, não diz se o recurso está disponível: disponibilidade tem coluna própria (ex. `published_at`) e é a que os leitores consultam.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
