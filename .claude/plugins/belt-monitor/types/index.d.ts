@@ -11,6 +11,8 @@ export type BoardItem = {
   reason?: string
   question?: string
   count?: number
+  open?: number
+  waiting?: number
   stage?: string
   by?: string
   age?: string
@@ -24,6 +26,7 @@ export type Board = {
   queue: Record<string, BoardItem[]>
   waiting: BoardItem[]
   unfinalized: BoardItem[]
+  programs?: BoardItem[]
   learn_pending: number
 }
 
