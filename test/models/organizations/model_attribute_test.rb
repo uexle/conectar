@@ -90,9 +90,7 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_not title.valid?
       assert title.errors.of_kind?(:identifier, :immutable)
 
-      pending = model.model_attributes.build(name: "Notes", identifier: "notes", kind: "text", required: true)
-      assert_not pending.valid?
-      assert pending.errors.of_kind?(:required, :optional_after_publish)
+      assert model.model_attributes.build(name: "Notes", identifier: "notes", kind: "text", required: true).valid?, "required on a new attribute is decided by the publication, not refused up front"
 
       extra = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
       extra.destroy
@@ -318,8 +316,10 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert code.update(required: true, unique: true), "going back to what is applied is not tightening"
 
       assert_not note.relaxable_required?
-      assert_not note.update(required: true)
-      assert note.errors.of_kind?(:required, :immutable)
+      assert note.tightenable_required?
+      assert note.update(required: true), "making it required is decided by the publication"
+      assert note.shape_pending?
+      assert_not note.applied_required?
       note.reload
       assert_not note.update(unique: true)
       assert note.errors.of_kind?(:unique, :immutable)

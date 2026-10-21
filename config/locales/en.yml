@@ -749,14 +749,32 @@ en:
       add_owner_column: Add the owner column
       publish_junction: Create the table of the relation %{name}
       drop_not_null: Make %{name} optional
+      require_attribute: Make %{name} required
+      require_attribute_backfill: Make %{name} required, filling the empty ones with %{value}
+      add_file: Add the file %{name}
       drop_unique_index: Remove uniqueness from %{name}
       create_unique_key: Create the unique key %{name}
       drop_unique_key: Remove the unique key %{name}
     blocks:
       plan_limit: The plan limit of published models was reached.
-      required_after_publish:
-        one: "%{sample} must be optional: a field added after publishing cannot be required."
-        other: "%{count} fields must be optional (%{sample}): a field added after publishing cannot be required."
+      required_blanks:
+        one: "%{sample} has empty records: fill them in, or set a value to fill the empty ones with, before making it required."
+        other: "%{count} attributes have empty records (%{sample}): fill them in, or set a value to fill the empty ones with, before making them required."
+      required_blanks_unfillable:
+        one: "%{sample} has empty records and this type cannot be filled in automatically: complete them first."
+        other: "%{count} attributes have empty records that cannot be filled in automatically (%{sample}): complete them first."
+      backfill_unique:
+        one: "%{sample} is unique and has empty records: one constant value cannot fill more than one."
+        other: "%{count} attributes are unique and have empty records (%{sample}): one constant value cannot fill more than one."
+      required_new_needs_default:
+        one: "%{sample} is required and the table already has records: set a default value so they can be filled."
+        other: "%{count} attributes are required and the table already has records (%{sample}): set a default value so they can be filled."
+      required_new_unfillable:
+        one: "%{sample} cannot be required: the table already has records and there is no value to fill them with."
+        other: "%{count} attributes cannot be required (%{sample}): the table already has records and there is no value to fill them with."
+      required_new_unique:
+        one: "%{sample} cannot be both unique and required: the table already has records."
+        other: "%{count} attributes cannot be both unique and required (%{sample}): the table already has records."
       duplicate_keys:
         one: "A record group already repeats a unique key and must be fixed first (%{sample})."
         other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
@@ -793,6 +811,8 @@ en:
       enum_hint: Pick a status color for each value. Neutral is the default.
       enum_locked_hint: After publishing you can only add values at the end and change colors. Renaming, removing or reordering would change what records already store.
       cardinality_relax_hint: You can only go from one-to-one to many-to-one; the unique index on the foreign key is dropped on the next publication.
+      backfill_hint: "Used only once, when this attribute becomes required after publishing, for the records that are empty. It never becomes the default value."
+      required_published_hint: "After publishing, a required attribute needs every record to have a value: a default value (or the table being empty) for a new one, or no empty records for an existing one."
       default_value_hint: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
       enum_value_placeholder: Value
       enum_color: Color
@@ -1028,6 +1048,7 @@ en:
         enum_values: Values
         junction_name: Auxiliary model name
         default_value: Default value
+        backfill_value: Fill the empty ones with
       organizations/group:
         identifier: Identifier
         name: Name
@@ -1116,8 +1137,7 @@ en:
             kind:
               immutable: cannot change after publish
             required:
-              immutable: can only be turned off after publish
-              optional_after_publish: must be optional after the model is published
+              immutable: cannot change on this attribute
             unique:
               immutable: can only be turned off after publish
             related_model:
@@ -1133,6 +1153,9 @@ en:
             enum_values:
               immutable: cannot change after publish
               append_only: only accepts new values at the end after publish; renaming, removing or reordering changes what records already store
+            backfill_value:
+              not_allowed: is not available for this type
+              invalid_for_kind: does not fit the type or is not one of the values
             default_value:
               not_allowed: is not available for this type
               unique_conflict: cannot be set on a unique attribute

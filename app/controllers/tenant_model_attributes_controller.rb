@@ -43,14 +43,17 @@ class TenantModelAttributesController < TenantController
   def attribute_params
     raw = params.require(:organizations_model_attribute)
     raw.permit(
-      :name, :kind, :required, :unique, :cardinality, :related_model_id, :junction_name, :default_value
+      :name, :kind, :required, :unique, :cardinality, :related_model_id, :junction_name, :default_value, :backfill_value
     ).tap do |attrs|
       attrs[:enum_values] = enum_values_from(raw[:enum_values]) if raw.key?(:enum_values)
       if attrs.key?(:related_model_id)
         attrs[:related_model_id] = attrs[:related_model_id].presence
       end
       attrs[:cardinality] = attrs[:cardinality].presence if attrs.key?(:cardinality)
-      attrs[:default_value] = nil if attrs.key?(:kind) && Organizations::ModelAttribute::DEFAULT_KINDS.exclude?(attrs[:kind])
+      if attrs.key?(:kind) && Organizations::ModelAttribute::DEFAULT_KINDS.exclude?(attrs[:kind])
+        attrs[:default_value] = nil
+        attrs[:backfill_value] = nil
+      end
       if attrs.key?(:required)
         attrs[:required] = ActiveModel::Type::Boolean.new.cast(attrs[:required])
       end

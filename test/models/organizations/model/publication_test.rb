@@ -35,7 +35,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     end
   end
 
-  test "adds an optional column later and refuses a required column on a live table" do
+  test "adds an optional column later and a required one needs a default once the table has records" do
     seed_tenant
 
     Tenancy::Record.with_tenant("modelorg") do
@@ -48,10 +48,11 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
       assert Organizations::Model.connection.column_exists?(model.assigned_table_name, "notes")
       assert notes.reload.applied_at
 
-      extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
-      extra.update_columns(required: true)
+      Organizations::Model::Entry.for(model.reload).create!(title: "first")
+      extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", required: true)
       publication = Organizations::Model::Publication.new(model.reload)
       assert_not publication.valid?
+      assert_equal [ :required_new_needs_default ], publication.blocks.map { |block| block[:code] }
     end
   end
 
@@ -167,12 +168,13 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       model = project.models.create!(name: "Customer", identifier: "customers")
       publish(model)
-      %w[ Code Region ].each { |name| model.model_attributes.create!(name:, kind: "text").update_columns(required: true) }
+      Organizations::Model::Entry.for(model.reload).create!
+      %w[ Code Region ].each { |name| model.model_attributes.create!(name:, kind: "text", required: true) }
       publication = Organizations::Model::Publication.new(model.reload)
 
       assert_not publication.valid?
-      assert_equal [ { code: :required_after_publish, count: 2, sample: %w[ Code Region ] } ], publication.blocks
-      assert_equal "2 fields must be optional (Code and Region): a field added after publishing cannot be required.", publication.error_message
+      assert_equal [ { code: :required_new_needs_default, count: 2, sample: [ "Code (1)", "Region (1)" ] } ], publication.blocks
+      assert_equal "2 attributes are required and the table already has records (Code (1) and Region (1)): set a default value so they can be filled.", publication.error_message
     end
   end
 
@@ -185,6 +187,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
       notes = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
       assert model.publish_later
 
+      Organizations::Model::Entry.for(model.reload).create!
       notes.update_columns(required: true)
 
       assert_not model.apply_publication!

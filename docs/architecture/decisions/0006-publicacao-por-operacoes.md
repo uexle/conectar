@@ -18,6 +18,8 @@ Publicar um modelo já publicado só sabia criar a tabela e acrescentar colunas 
 
 - **Chave única composta (#160).** `ModelUniqueKey` (+ `ModelUniqueKeyMember`, por id de atributo, com posição) segue o ciclo do atributo: `applied_at` quando o índice existe e `removal_requested_at` quando a remoção foi pedida e falta largar o índice. `CreateUniqueKey` confere os grupos repetidos (`GROUP BY … HAVING COUNT(*) > 1`, só linhas sem membro `NULL`) e cria o índice `unique_key_{id}`; `DropUniqueKey` larga o índice e apaga a chave. Cada operação marca a chave na mesma transação. As operações de remoção correm antes das de coluna, as de criação depois delas.
 
+- **Apertar o obrigatório (#163).** `RequireAttribute` (existente) conta os vazios, preenche com o `backfill_value` do atributo quando há e aplica o `ALTER COLUMN … SET NOT NULL` nativo; `AddColumn` com obrigatório nasce `NOT NULL DEFAULT valor` (tabela com registros) ou opcional + `SET NOT NULL` (tabela vazia; o SQLite recusa `ADD COLUMN NOT NULL` sem default mesmo vazia); `AddFile` só confere a tabela vazia, porque anexo não é coluna. Os anexos moram no banco do plano de controle, então a contagem de vazios de um arquivo são duas consultas, não um join. O preenchimento é um dado do pedido: `mark_applied!` o zera.
+
 ## Consequências
 
 - Uma operação nova nasce como classe em `publication/` e entra em `Publication#build_operations`; não se acrescenta lógica de tabela dentro de `Publication`.

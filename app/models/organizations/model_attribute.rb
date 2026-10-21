@@ -30,17 +30,18 @@ class Organizations::ModelAttribute < Tenancy::Record
   normalizes :name, with: ->(name) { name.to_s.strip }
   normalizes :identifier, with: ->(identifier) { identifier.to_s.strip.downcase }
   normalizes :default_value, with: ->(value) { value.to_s.strip.presence }
+  normalizes :backfill_value, with: ->(value) { value.to_s.strip.presence }
 
   validates :name, :identifier, :kind, presence: true
   validates :identifier, format: { with: IDENTIFIER_FORMAT }, uniqueness: { scope: :model_id }
   validates :kind, inclusion: { in: KINDS }
   validate :identifier_not_reserved
   validate :applied_shape_stays
-  validate :optional_when_model_published
   validate :relation_configuration
   validate :enumeration_values
   validate :applied_enum_values_only_grow
   validate :default_value_allowed
+  validate :backfill_value_allowed
 
   def accepts_default?
     DEFAULT_KINDS.include?(kind) && !unique?
@@ -82,6 +83,16 @@ class Organizations::ModelAttribute < Tenancy::Record
     applied? && applied_required? && !junction_endpoint?
   end
 
+  # Opcional → obrigatório depois de publicado: a publicação confere os vazios e, se há, preenche.
+  def tightenable_required?
+    applied? && !applied_required? && !n_to_n?
+  end
+
+  # Preencher os vazios só vale para um valor escrito de um tipo que aceita padrão.
+  def accepts_backfill?
+    DEFAULT_KINDS.include?(kind)
+  end
+
   def relaxable_unique?
     applied? && applied_unique? && !n_to_n? && applied_cardinality != "one_to_one"
   end
@@ -95,7 +106,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   end
 
   def mark_applied!(time = Time.current)
-    update_columns(applied_at: time, applied_shape: desired_shape)
+    update_columns(applied_at: time, applied_shape: desired_shape, backfill_value: nil)
   end
 
   def n_to_n?
@@ -191,19 +202,11 @@ class Organizations::ModelAttribute < Tenancy::Record
 
       errors.add(attribute, :immutable)
     end
-    errors.add(:required, :immutable) if required? && !applied_required?
+    errors.add(:required, :immutable) if required? && !applied_required? && !tightenable_required?
     errors.add(:required, :immutable) if !required? && applied_required? && !relaxable_required?
     errors.add(:unique, :immutable) if unique? && !applied_unique?
     errors.add(:unique, :immutable) if !unique? && applied_unique? && !relaxable_unique? && !relaxing_to_many?
     errors.add(:cardinality, :immutable) if cardinality != applied_cardinality && !relaxing_to_many?
-  end
-
-  def optional_when_model_published
-    return if model.blank? || model.published_at.blank?
-    return if applied_at.present?
-    return unless required?
-
-    errors.add(:required, :optional_after_publish)
   end
 
   def relation_configuration
@@ -245,13 +248,26 @@ class Organizations::ModelAttribute < Tenancy::Record
     end
   end
 
-  def default_value_fits_kind?
+  # Valor de preenchimento dos vazios: é do pedido de publicação, não do atributo (nunca vira padrão).
+  def backfill_value_allowed
+    return if backfill_value.blank?
+
+    if !accepts_backfill?
+      errors.add(:backfill_value, :not_allowed)
+    elsif !value_fits_kind?(backfill_value)
+      errors.add(:backfill_value, :invalid_for_kind)
+    end
+  end
+
+  def default_value_fits_kind? = value_fits_kind?(default_value)
+
+  def value_fits_kind?(value)
     case kind
-    when "integer" then /\A-?\d+\z/.match?(default_value)
-    when "decimal" then /\A-?\d+(\.\d+)?\z/.match?(default_value)
-    when "boolean" then %w[ true false ].include?(default_value)
-    when "date" then Date.iso8601(default_value) && true
-    when "enumeration" then enum_value_names.include?(default_value)
+    when "integer" then /\A-?\d+\z/.match?(value)
+    when "decimal" then /\A-?\d+(\.\d+)?\z/.match?(value)
+    when "boolean" then %w[ true false ].include?(value)
+    when "date" then Date.iso8601(value) && true
+    when "enumeration" then enum_value_names.include?(value)
     else true
     end
   rescue ArgumentError
