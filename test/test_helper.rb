@@ -14,14 +14,23 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Non-transactional tests commit what they create; a mail they deliver and the audit events of
-    # what they change are recorded on the control plane and must not leak into the next test of the worker.
-    # An identity left behind would also break the next fixture load (foreign key to platform_users).
+    # Non-transactional tests commit what they create. Fixture tables are reloaded by the next test,
+    # so the control-plane tables without fixture (mail, audit, sessions, organizations, ...) are the
+    # ones that leak, and a row pointing at a user the test created breaks the next fixture load (FK).
+    # The list comes from the schema: a new table is covered without anyone adding it here.
     teardown do
-      unless self.class.use_transactional_tests
-        Platform::MailDelivery.delete_all
-        Platform::AuditEvent.delete_all
-        Platform::Identity.delete_all
+      clean_control_plane_tables unless self.class.use_transactional_tests
+    end
+
+    def control_plane_tables_without_fixture
+      with_fixture = @loaded_fixtures.values.map(&:table_name)
+      ActiveRecord::Base.connection.tables - with_fixture - %w[schema_migrations ar_internal_metadata]
+    end
+
+    def clean_control_plane_tables
+      connection = ActiveRecord::Base.connection
+      connection.disable_referential_integrity do
+        control_plane_tables_without_fixture.each { |table| connection.delete("DELETE FROM #{connection.quote_table_name(table)}") }
       end
     end
 
