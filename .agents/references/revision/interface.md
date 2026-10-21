@@ -96,7 +96,7 @@ Os tokens abaixo são a proposta inicial, para validar no protótipo antes de ir
 | `sidebar` | `#F3F2EE` | `#0E0F0E` | Navegação (recuada) |
 | `muted` | `#EEEDE8` | `#222320` | *Hover*, linha selecionada sem foco, chips neutros |
 | `border` / `border-strong` | `#E4E2DC` / `#D3D1CA` | `#2A2B28` / `#3A3B37` | Hairlines e contornos de campo |
-| `text` / `text-2` / `text-3` | `#1C1D1B` / `#5C5D58` / `#``6B6C66` | `#EDECE8` / `#A9AAA4` / `#8A8B85` | Primário, secundário, terciário (todos ≥ 4,5:1 sobre `surface`, bg, sidebar e muted) |
+| `text` / `text-2` / `text-3` | `#1C1D1B` / `#5C5D58` / `#6B6C66` | `#EDECE8` / `#A9AAA4` / `#8A8B85` | Primário, secundário, terciário (todos ≥ 4,5:1 sobre `surface`, bg, sidebar e muted) |
 | `accent` / `accent-hover` | `#5030DE` / `#4323D1` | `#8B7CF6` / `#A195F8` | Foco, seleção, ação principal, link |
 | `accent-soft` | `#5030DE` a 10% | `#8B7CF6` a 16% | Fundo de seleção, célula ativa |
 | `brand` | `#E0AB51` | `#E0AB51` | Destaque de marca: “novo”, onboarding, ilustrações (nunca status; nunca como texto sobre fundo claro, 2,1:1; texto sobre ele = text, 8,2:1) |
