@@ -4,7 +4,7 @@
 import type { ElementTable, RenderChildren } from 'claude-code'
 
 import type { AgentRow, Board, BoardItem, Signal, WorkerStats } from '../types'
-import { progressBar, segmentBar, segmentCells } from './bars'
+import { hairline, progressBar, segmentBar, segmentCells } from './bars'
 import type { Piece } from './bars'
 import { DANGER, FLOW, IDLE, OK, STAGE, WARN } from './palette'
 import type { StageKey } from './palette'
@@ -31,10 +31,11 @@ export type Actions = {
   openPane: () => void
 }
 
-export const QUEUE_CHIPS = 6
+// Issues listadas por etapa da fila; o resto vira "+N mais".
+const QUEUE_SHOWN = 6
 
-// Abaixo disto (em colunas) a barra deixa só pontos e números.
-export const COMPACT_COLUMNS = 64
+// Abaixo disto (em colunas) o resumo da barra deixa só pontos e números.
+const COMPACT_COLUMNS = 64
 
 // Largura útil em px: 8 por coluna, menos 8 que o app reserva, menos o respiro que o próprio desenho põe nas laterais.
 const lineWidth = (columns: number, pad: number) => Math.max(80, columns * 8 - 8 - pad)
@@ -58,15 +59,17 @@ const budgetMinutes = (row: AgentRow) => (row.type === 'belt-reviewer' ? LIMITS.
 // Os que rodam em outra sessão: só o digest sabe deles.
 const otherRunning = (model: Model) => model.board?.running.filter(item => !model.workers.some(w => w.row.description.includes(`#${item.issue}`))) ?? []
 
+// O que espera pelo dono, sem o lote de aprendizado (que tem seção própria).
+const ownerItems = (model: Model) => (model.board?.owner ?? []).filter(item => item.kind !== 'learn')
+
 // ---------------------------------------------------------------------------
 // Números do momento: o painel e a barra leem os mesmos.
 
 type Counts = { owner: number; learn: number; running: number; alerts: number; queued: number }
 
 function counts(model: Model): Counts {
-  const owner = model.board?.owner ?? []
   return {
-    owner: owner.filter(item => item.kind !== 'learn').length,
+    owner: ownerItems(model).length,
     learn: model.board?.learn_pending ?? 0,
     running: model.workers.filter(w => w.row.status === 'running').length + otherRunning(model).length,
     alerts: model.workers.filter(w => w.signals.length > 0).length,
@@ -87,18 +90,15 @@ function pieces(model: Model): Piece[] {
     running: model.workers.length + otherRunning(model).length,
     revising: q('revising'),
     review: q('review'),
-    owner: board.owner.filter(item => item.kind !== 'learn').length,
+    owner: ownerItems(model).length,
     unfinalized: board.unfinalized.length,
   }
   return FLOW.map(key => ({ n: n[key], color: STAGE[key].color }))
 }
 
-const stateOf = (c: Counts, error: string): { text: string; color: string; live: boolean } =>
-  error !== '' ? { text: 'fila ilegível', color: DANGER, live: false }
-    : c.alerts > 0 ? { text: 'alerta', color: DANGER, live: true }
-    : c.owner > 0 ? { text: 'espera você', color: STAGE.owner.color, live: false }
-    : c.running > 0 ? { text: 'rodando', color: STAGE.running.color, live: true }
-    : { text: 'tudo em dia', color: OK, live: false }
+// A cor do LED do cabeçalho: o pior estado primeiro.
+const stateColor = (c: Counts, error: string) =>
+  error !== '' || c.alerts > 0 ? DANGER : c.owner > 0 ? STAGE.owner.color : c.running > 0 ? STAGE.running.color : OK
 
 // ---------------------------------------------------------------------------
 // Traços: SVG no desktop, caracteres no terminal.
@@ -135,7 +135,8 @@ function meter(els: Els, key: string, ratio: number, color: string, columns: num
 // ---------------------------------------------------------------------------
 // Estrutura: cabeçalho, seções com rótulo em caixa alta e o mesmo ritmo de item.
 
-function summary(els: Els, c: Counts) {
+// Os contadores que têm algo, na ordem em que o dono os lê; o painel e a barra os juntam com " · ".
+function counters(els: Els, c: Counts) {
   const { Text } = els
   const part = (key: string, n: number, color: string | undefined, word: string) => (
     <Text key={key}>
@@ -143,20 +144,25 @@ function summary(els: Els, c: Counts) {
       <Text dimColor> {word}</Text>
     </Text>
   )
-  const items = [
+  return [
     c.owner > 0 ? part('o', c.owner, STAGE.owner.color, 'para você') : null,
     c.running > 0 ? part('r', c.running, STAGE.running.color, 'rodando') : null,
     c.alerts > 0 ? part('a', c.alerts, DANGER, c.alerts === 1 ? 'alerta' : 'alertas') : null,
     c.queued > 0 ? part('q', c.queued, undefined, 'na fila') : null,
   ].filter(item => item !== null)
+}
+
+// Separador só entre itens: nunca sobra um " · " no fim.
+function joined(els: Els, items: RenderChildren[]) {
+  const { Text } = els
+  return items.map((item, i) => <Text key={`j-${i}`}>{i > 0 && <Text dimColor> · </Text>}{item}</Text>)
+}
+
+function summary(els: Els, c: Counts) {
+  const { Text } = els
+  const items = counters(els, c)
   if (items.length === 0) return <Text size="footnote" dimColor>tudo em dia</Text>
-  return (
-    <Text size="footnote">
-      {items.map((item, i) => (
-        <Text key={`s-${i}`}>{i > 0 && <Text dimColor> · </Text>}{item}</Text>
-      ))}
-    </Text>
-  )
+  return <Text size="footnote">{joined(els, items)}</Text>
 }
 
 // O rótulo é texto pequeno e esmaecido; só o glifo à direita é botão, porque o desktop desenha todo
@@ -184,8 +190,7 @@ function divider(els: Els, key: string, columns: number) {
   const { Svg, Text } = els
   if (Svg) {
     const w = lineWidth(columns, PANEL_PAD)
-    const source = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="1" viewBox="0 0 ${w} 1"><rect width="${w}" height="1" fill="#888780" fill-opacity="0.28"/></svg>`
-    return <Svg key={key} source={source} alt="" width={w} height={1} />
+    return <Svg key={key} source={hairline(w)} alt="" width={w} height={1} />
   }
   return <Text key={key} dimColor>{'─'.repeat(Math.max(8, Math.min(60, columns - 4)))}</Text>
 }
@@ -196,7 +201,7 @@ function separated(els: Els, id: string, items: RenderChildren[], columns: numbe
 }
 
 // Linha de ações de um item: a principal em tom cheio, as demais esmaecidas.
-function actionRow(els: Els, key: string, buttons: { label: string; fill?: string; onPress: () => void; main?: boolean }[]) {
+function actionRow(els: Els, key: string, buttons: { label: string; onPress: () => void; main?: boolean }[]) {
   const { Box, Button } = els
   return (
     <Box key={`act-${key}`} flexDirection="row" flexWrap="wrap" columnGap={1} rowGap="xs" marginTop="sm">
@@ -210,9 +215,8 @@ function actionRow(els: Els, key: string, buttons: { label: string; fill?: strin
 // ---------------------------------------------------------------------------
 // Seções.
 
-function learnItem(els: Els, model: Model, actions: Actions) {
+function learnItem(els: Els, n: number, actions: Actions) {
   const { Box, Text } = els
-  const n = model.board?.learn_pending ?? 0
   return (
     <Box key="learn" flexDirection="column" gap="xs">
       <Text size="footnote" weight="medium"><Text color={IDLE}>● </Text>Lote de aprendizados</Text>
@@ -306,24 +310,20 @@ function workerItem(els: Els, worker: WorkerView, actions: Actions, columns: num
   )
 }
 
-const QUEUE_ROWS = [
-  ['review', 'review'],
-  ['revising', 'revising'],
-  ['ready', 'ready'],
-  ['specifying', 'specifying'],
-  ['inbox', 'inbox'],
-] as const
+// Etapas da fila em ordem de prioridade (a primeira é a que o dono olha antes).
+const QUEUE_ROWS = ['review', 'revising', 'ready', 'specifying', 'inbox'] as const
 
 // Uma etapa: ponto na cor dela, nome e contagem; embaixo uma issue por linha (número e título alinhados),
-// até QUEUE_CHIPS, e "+N mais" para o resto.
-function queueRow(els: Els, key: string, stage: StageKey, label: string, items: BoardItem[], note?: (item: BoardItem) => string) {
+// até QUEUE_SHOWN, e "+N mais" para o resto.
+function queueRow(els: Els, stage: StageKey, items: BoardItem[], note?: (item: BoardItem) => string) {
+  const key = stage
   const { Box, Link, Text } = els
-  const shown = items.slice(0, QUEUE_CHIPS)
+  const shown = items.slice(0, QUEUE_SHOWN)
   const rest = items.length - shown.length
   return (
     <Box key={`q-${key}`} flexDirection="column" gap="xs">
       <Box flexDirection="row" justifyContent="space-between">
-        <Text size="caption" weight="medium"><Text color={STAGE[stage].color}>● </Text>{label}</Text>
+        <Text size="caption" weight="medium"><Text color={STAGE[stage].color}>● </Text>{STAGE[stage].label}</Text>
         <Text size="caption" dimColor tabular>{items.length}</Text>
       </Box>
       <Box flexDirection="column" gap="xs">
@@ -360,7 +360,7 @@ function queue(els: Els, model: Model, columns: number) {
   const { Box, Text } = els
   const board = model.board
   if (!board) return <Text dimColor>…</Text>
-  const rows = QUEUE_ROWS.filter(([key]) => (board.queue[key]?.length ?? 0) > 0)
+  const rows = QUEUE_ROWS.filter(key => (board.queue[key]?.length ?? 0) > 0)
   const programs = board.programs ?? []
   if (rows.length === 0 && board.waiting.length === 0 && board.unfinalized.length === 0 && programs.length === 0) {
     return <Text size="footnote" dimColor>Fila vazia.</Text>
@@ -369,9 +369,9 @@ function queue(els: Els, model: Model, columns: number) {
     <Box flexDirection="column" gap="md">
       {fio(els, 'fio', model, columns, PANEL_PAD)}
       {programs.map(item => programRow(els, item))}
-      {rows.map(([key, stage]) => queueRow(els, key, stage, STAGE[stage].label, board.queue[key] ?? []))}
-      {board.waiting.length > 0 && queueRow(els, 'waiting', 'waiting', 'Espera dependência', board.waiting, item => `espera ${(item.blocked_by ?? []).map(n => `#${n}`).join(', ')}`)}
-      {board.unfinalized.length > 0 && queueRow(els, 'unfinalized', 'unfinalized', 'Por finalizar', board.unfinalized)}
+      {rows.map(key => queueRow(els, key, board.queue[key] ?? []))}
+      {board.waiting.length > 0 && queueRow(els, 'waiting', board.waiting, item => `espera ${(item.blocked_by ?? []).map(n => `#${n}`).join(', ')}`)}
+      {board.unfinalized.length > 0 && queueRow(els, 'unfinalized', board.unfinalized)}
     </Box>
   )
 }
@@ -380,9 +380,8 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
   const { Box, Button, Text } = els
   const { board } = model
   const c = counts(model)
-  const state = stateOf(c, model.error)
   const others = otherRunning(model)
-  const owner = (board?.owner ?? []).filter(item => item.kind !== 'learn')
+  const owner = ownerItems(model)
   const base = { els, model, actions }
   return (
     <Box flexDirection="column" gap="lg" paddingX={1}>
@@ -390,7 +389,7 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
         <Box flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
           <Box flexDirection="row" alignItems="center" columnGap={1}>
             <Text size="heading" weight="semibold">Belt</Text>
-            <Text size="caption" color={state.color}>●</Text>
+            <Text size="caption" color={stateColor(c, model.error)}>●</Text>
           </Box>
           <Box flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
             <Text size="caption" dimColor>{board ? `atualizado ${ago(board.at, model.now)}` : 'lendo a fila…'}</Text>
@@ -400,7 +399,7 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
         {summary(els, c)}
         {model.error !== '' && <Text color={DANGER} size="caption">Não deu para ler a fila: {model.error}</Text>}
       </Box>
-      {c.learn > 0 && section({ ...base, id: 'learn', title: 'Aprendizado', count: c.learn, body: learnItem(els, model, actions) })}
+      {c.learn > 0 && section({ ...base, id: 'learn', title: 'Aprendizado', count: c.learn, body: learnItem(els, c.learn, actions) })}
       {section({ ...base, id: 'owner', title: 'Para você', count: owner.length, body: (
         owner.length === 0 ? <Text size="footnote" dimColor>Nada esperando por você.</Text> : <>{separated(els, 'owner', owner.map(item => ownerItem(els, item, actions)), model.width)}</>
       ) })}
@@ -423,24 +422,15 @@ export function Panel({ els, model, actions }: { els: Els; model: Model; actions
 export function Band({ els, model, actions }: { els: Els; model: Model; actions: Actions }) {
   const { Box, Button, Text } = els
   const c = counts(model)
-  const isIdle = c.owner + c.running + c.alerts + c.queued === 0 && model.error === ''
   const isCompact = model.width < COMPACT_COLUMNS
   const dotted = (key: string, n: number, color: string) => (
     <Text key={key} color={color}>● <Text weight="semibold">{n}</Text>  </Text>
   )
-  const wide = (
-    <Text wrap="truncate-end">
-      {isIdle && <Text dimColor>tudo em dia</Text>}
-      {c.owner > 0 && <Text><Text weight="semibold" color={STAGE.owner.color}>{c.owner}</Text><Text dimColor> para você · </Text></Text>}
-      {c.running > 0 && <Text><Text weight="semibold" color={STAGE.running.color}>{c.running}</Text><Text dimColor> rodando · </Text></Text>}
-      {c.alerts > 0 && <Text><Text weight="semibold" color={DANGER}>{c.alerts}</Text><Text dimColor> {c.alerts === 1 ? 'alerta' : 'alertas'} · </Text></Text>}
-      {c.queued > 0 && <Text><Text weight="semibold">{c.queued}</Text><Text dimColor> na fila</Text></Text>}
-      {model.error !== '' && <Text color={DANGER}>fila ilegível</Text>}
-    </Text>
-  )
+  const items = [...counters(els, c), ...(model.error !== '' ? [<Text key="e" color={DANGER}>fila ilegível</Text>] : [])]
+  const wide = <Text wrap="truncate-end">{items.length === 0 ? <Text dimColor>tudo em dia</Text> : joined(els, items)}</Text>
   const compact = (
     <Text wrap="truncate-end">
-      {isIdle && <Text dimColor>em dia</Text>}
+      {items.length === 0 && <Text dimColor>em dia</Text>}
       {c.owner > 0 && dotted('o', c.owner, STAGE.owner.color)}
       {c.running > 0 && dotted('r', c.running, STAGE.running.color)}
       {c.alerts > 0 && dotted('a', c.alerts, DANGER)}

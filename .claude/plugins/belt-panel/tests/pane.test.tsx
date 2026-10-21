@@ -27,23 +27,29 @@ const BAND = {
   props: { hasSurvey: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} },
 } as const
 
-test('panel and band draw the board; a big queue is capped; Autorizar fills the prompt', async ($, on) => {
-  const filled: string[] = []
-  const clock = mock.clock(on)
+// O que o engine devolveria numa sessão dentro do repositório da esteira: o digest, a lista de agentes e o resto mudo.
+type On = (name: string, fn: (...args: any[]) => unknown) => unknown
+function inBeltRepo(on: On, { board = BOARD, agents = [] }: { board?: unknown; agents?: unknown[] } = {}) {
   on('command.register', () => ({ value: { command: 'belt-panel' } }))
   on('tool.register', () => ({ value: { tool: 'mcp__belt-panel__workers' } }))
   on('fs.stat', () => ({ value: { isFile: true, isDirectory: false, size: 1, mtimeMs: 0 } }))
-  on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(BOARD), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
-  on('agent.list', () => ({ value: [] }))
+  on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(board), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
+  on('agent.list', () => ({ value: agents }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('ui.render', ($: any, e: any) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>engine</Text>
+  })
+}
+
+test('panel and band draw the board; a big queue is capped; Autorizar fills the prompt', async ($, on) => {
+  const filled: string[] = []
+  const clock = mock.clock(on)
+  inBeltRepo(on)
   on('prompt.fill', (_, e) => {
     filled.push(e.text)
     return { isFilled: true }
-  })
-  on('session.start', (_, e) => ({ cwd: e.cwd }))
-  on('ui.render', ($, e) => {
-    const { Text } = $.ui.resolve(e)
-    return <Text>engine</Text>
   })
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -64,8 +70,8 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     if (surface === 'desktop') expect((await ui.findAll({ type: 'Svg' })).filter(svg => svg.props.alt === '').length).toBe(1)
     else expect((await ui.findAll({ type: 'Text', text: /^─{8,}$/ })).length).toBe(1)
     // Aprendizado vem logo depois do cabeçalho, antes das demais seções.
-    const labels = (await ui.findAll({ type: 'Text', text: /^(APRENDIZADO|PARA VOCÊ|EM ANDAMENTO|FILA)/ })).map(t => t.text.split(' ')[0] + (t.text.startsWith('PARA') || t.text.startsWith('EM') ? ' ' + t.text.split(' ')[1] : ''))
-    expect(labels.map(l => l.trim())).toEqual(['APRENDIZADO', 'PARA VOCÊ', 'EM ANDAMENTO', 'FILA'])
+    const labels = (await ui.findAll({ type: 'Text', text: /^(APRENDIZADO|PARA VOCÊ|EM ANDAMENTO|FILA)/ })).map(t => t.text.replace(/\s+·.*/, ''))
+    expect(labels).toEqual(['APRENDIZADO', 'PARA VOCÊ', 'EM ANDAMENTO', 'FILA'])
     if (surface === 'desktop') {
       // Os traços finos são SVG; o resto é texto.
       expect((await ui.findAll({ type: 'Svg' })).some(svg => /Fila por etapa: .*Pronta 9/.test(String(svg.props.alt)))).toBe(true)
@@ -97,18 +103,7 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
 
 test('a running worker shows as a row with a progress bar', async ($, on) => {
   const clock = mock.clock(on)
-  on('command.register', () => ({ value: { command: 'belt-panel' } }))
-  on('tool.register', () => ({ value: { tool: 'mcp__belt-panel__workers' } }))
-  on('fs.stat', () => ({ value: { isFile: true, isDirectory: false, size: 1, mtimeMs: 0 } }))
-  on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify({ ...BOARD, owner: [] }), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
-  on('agent.list', () => ({ value: [{ id: 'a1', name: 'w1', type: 'belt-builder', description: '#212 develop', status: 'running' }] }))
-  on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('session.start', (_, e) => ({ cwd: e.cwd }))
-  on('ui.render', ($, e) => {
-    const { Text } = $.ui.resolve(e)
-    return <Text>engine</Text>
-  })
-
+  inBeltRepo(on, { board: { ...BOARD, owner: [] }, agents: [{ id: 'a1', name: 'w1', type: 'belt-builder', description: '#212 develop', status: 'running' }] })
   on('agent.spawn', () => ({ model: 'claude-sonnet-5-5', agentId: 'a1' }))
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -127,7 +122,7 @@ test('a running worker shows as a row with a progress bar', async ($, on) => {
   }
 })
 
-test('outside a belt repo /esteira only says so, and the supervision tool is not offered', async ($, on) => {
+test('outside a belt repo /belt-panel only says so, and the supervision tool is not offered', async ($, on) => {
   const registered: string[] = []
   const opened: string[] = []
   on('command.register', () => ({ value: { command: 'belt-panel' } }))
@@ -150,4 +145,16 @@ test('outside a belt repo /esteira only says so, and the supervision tool is not
   expect(registered).toEqual([])
   expect(opened).toEqual([])
   expect(JSON.stringify(ran)).toContain('não tem a esteira')
+})
+
+test('the band never ends in a dangling separator when a counter is missing', async ($, on) => {
+  mock.clock(on)
+  inBeltRepo(on, { board: { ...BOARD, owner: [BOARD.owner[0]], queue: { review: [], revising: [], ready: [], specifying: [], inbox: [] } } })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const band = await $.ui.mount({ ...BAND, surface })
+    expect((await band.find({ type: 'Text', text: /para você/ }))?.text).toBe('1 para você')
+    await band.unmount()
+  }
 })

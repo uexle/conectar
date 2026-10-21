@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { progressBar, segmentBar, segmentCells } from '../hooks/bars'
+import { hairline, progressBar, segmentBar, segmentCells } from '../hooks/bars'
 import { FLOW, STAGE } from '../hooks/palette'
 
 test('the flow strip draws one piece per stage that has work, in flow order, and an empty queue is just the track', () => {
@@ -44,4 +44,8 @@ test('each stage has its own color, and the flow lists every stage once', () => 
   const colors = FLOW.map(key => STAGE[key].color)
   expect(new Set(colors).size).toBe(colors.length)
   expect(new Set(FLOW).size).toBe(Object.keys(STAGE).length)
+})
+
+test('the hairline is one pixel tall and as wide as it is asked', () => {
+  expect(hairline(280)).toContain('viewBox="0 0 280 1"')
 })

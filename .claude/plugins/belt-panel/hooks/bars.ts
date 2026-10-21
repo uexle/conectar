@@ -33,6 +33,9 @@ export function progressBar(ratio: number, color: string, w: number, h = 3): str
   return svg(w, h, `${track(w, h)}<rect width="${fill}" height="${h}" rx="${h / 2}" fill="${color}"/>`, `${Math.round(r * 100)}% do orçamento de tempo`)
 }
 
+// Fio de 1 px entre itens de uma lista.
+export const hairline = (w: number) => svg(w, 1, `<rect width="${w}" height="1" fill="#888780" fill-opacity="0.28"/>`, '')
+
 // Mesma barra no terminal: `cells` caracteres, distribuídos pelo maior resto, nenhuma etapa com trabalho some.
 export function segmentCells(pieces: Piece[], cells: number): { color: string; width: number }[] {
   const used = pieces.filter(p => p.n > 0)
