@@ -28,6 +28,8 @@ class Organizations::AuditEventTest < ActiveSupport::TestCase
 
       assert_raises(ActiveRecord::ReadOnlyRecord) { event.update!(outcome: "failure") }
       assert_raises(ActiveRecord::ReadOnlyRecord) { event.destroy }
+      assert_raises(ActiveRecord::ReadOnlyRecord) { event.delete }
+      assert Organizations::AuditEvent.exists?(event.id)
     end
   end
 
@@ -84,6 +86,6 @@ class Organizations::AuditEventTest < ActiveSupport::TestCase
 
     assert_equal "created_at", catalog.default_sort
     assert_equal "desc", catalog.default_dir
-    assert_equal %w[ user group role project setting model ], catalog.filter_values
+    assert_equal %w[ user group role project setting model session password email token request ], catalog.filter_values
   end
 end

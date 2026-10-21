@@ -190,6 +190,11 @@ pt-BR:
           group: Grupo
           role: Papel
           organization: Organização
+          session: Sessão
+          account: Conta
+          password: Senha
+          email: E-mail
+          request: Requisição
         source:
           web: Web
           api: API
@@ -217,6 +222,20 @@ pt-BR:
             status_changed: Status da organização alterado
             plan_changed: Plano da organização alterado
             destroyed: Organização excluída
+          session:
+            signed_in: Entrou
+            sign_in_failed: Falha ao entrar
+            signed_out: Saiu
+            revoked: Sessões encerradas
+          account:
+            signed_up: Conta criada
+          password:
+            reset_requested: Redefinição de senha pedida
+            reset_completed: Senha redefinida
+          email:
+            verified: E-mail verificado
+          request:
+            denied: Requisição negada
       organizations/audit_event:
         columns:
           created_at: Data
@@ -241,6 +260,11 @@ pt-BR:
           project: Projeto
           setting: Acesso à API
           model: Modelo
+          session: Sessão
+          password: Senha
+          email: E-mail
+          token: Token da API
+          request: Requisição
         source:
           web: Web
           api: API
@@ -275,6 +299,21 @@ pt-BR:
             published: Modelo publicado
             publication_failed: Falha na publicação do modelo
             deleted: Modelo excluído
+          session:
+            signed_in: Entrou
+            sign_in_failed: Falha ao entrar
+            signed_out: Saiu
+            revoked: Sessões encerradas
+          password:
+            reset_requested: Redefinição de senha pedida
+            reset_completed: Senha redefinida
+          email:
+            verified: E-mail verificado
+          token:
+            issued: Token da API emitido
+            failed: Token da API recusado
+          request:
+            denied: Requisição negada
       organizations/mail_delivery:
         columns:
           created_at: Data
@@ -708,11 +747,18 @@ pt-BR:
       add_column: Adicionar a coluna %{name}
       add_owner_column: Adicionar a coluna do dono
       publish_junction: Criar a tabela da relação %{name}
+      drop_not_null: Tornar %{name} opcional
+      drop_unique_index: Remover a unicidade de %{name}
+      create_unique_key: Criar a chave única %{name}
+      drop_unique_key: Remover a chave única %{name}
     blocks:
       plan_limit: O limite de modelos publicados do plano foi atingido.
       required_after_publish:
         one: "%{sample} precisa ser opcional: um campo acrescentado depois de publicar não pode ser obrigatório."
         other: "%{count} campos precisam ser opcionais (%{sample}): um campo acrescentado depois de publicar não pode ser obrigatório."
+      duplicate_keys:
+        one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
+        other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
   tenant_models:
     index:
       title: Modelos
@@ -744,12 +790,26 @@ pt-BR:
       add_attribute: Adicionar atributo
       edit_attribute: Editar atributo
       enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
+      enum_locked_hint: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
+      cardinality_relax_hint: Só dá para passar de um-para-um para muitos-para-um; o índice único da chave estrangeira cai na próxima publicação.
+      default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
       enum_value_placeholder: Valor
       enum_color: Cor
       add_enum_value: Adicionar valor
       remove_enum_value: Remover valor
       file_column: Guardado como arquivo. Sem coluna no banco.
       unique_pair: Par único
+      unique_keys: Chaves de unicidade
+      unique_keys_hint: Os registros não podem repetir a mesma combinação de valores. Registros com valor vazio em algum dos atributos não são conferidos.
+      unique_key_attributes: Atributos
+      unique_key_state: Situação
+      unique_key_states:
+        pending: Aguardando publicação
+        applied: Aplicada
+        removal_pending: Remoção aguardando publicação
+      add_unique_key: Adicionar chave
+      edit_unique_key: Editar chave
+      unique_key_hint: Escolha dois ou mais atributos. Atributos de arquivo e muitos-para-muitos não entram em uma chave.
       junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
       junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
     enum_colors:
@@ -905,6 +965,7 @@ pt-BR:
       organizations/project: Projeto
       organizations/model: Modelo
       organizations/model_attribute: Atributo
+      organizations/model_unique_key: Chave única
       organizations/group: Grupo
       organizations/role: Papel
       organizations/user: Usuário
@@ -965,6 +1026,7 @@ pt-BR:
         cardinality: Relação
         enum_values: Valores
         junction_name: Nome do modelo auxiliar
+        default_value: Valor padrão
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -1063,24 +1125,37 @@ pt-BR:
             kind:
               immutable: não pode mudar depois de publicar
             required:
-              immutable: não pode mudar depois de publicar
+              immutable: só pode ser desligado depois de publicar
               optional_after_publish: precisa ser opcional depois que o modelo é publicado
             unique:
-              immutable: não pode mudar depois de publicar
+              immutable: só pode ser desligado depois de publicar
             related_model:
               different_project: precisa pertencer ao mesmo projeto
               immutable: não pode mudar depois de publicar
               junction: não pode ser um modelo auxiliar
             cardinality:
-              immutable: não pode mudar depois de publicar
+              immutable: só pode passar de um-para-um para muitos-para-um depois de publicar
             related_model_id:
               immutable: não pode mudar depois de publicar
             junction_model_id:
               immutable: não pode mudar depois de publicar
             enum_values:
               immutable: não pode mudar depois de publicar
+              append_only: só aceita valores novos no fim depois de publicar; renomear, remover ou reordenar muda o que os registros já guardam
+            default_value:
+              not_allowed: não existe para este tipo
+              unique_conflict: não pode ser definido em um atributo único
+              invalid_for_kind: não combina com o tipo ou não é um dos valores
             base:
               applied: Um atributo publicado permanece.
+              unique_key_member: Remova antes a chave única que usa este atributo.
+        organizations/model_unique_key:
+          attributes:
+            base:
+              too_few: Escolha pelo menos %{count} atributos.
+              ineligible: Atributos de arquivo ou muitos-para-muitos não entram em uma chave.
+              taken: Já existe uma chave com estes atributos.
+              immutable: Os atributos de uma chave aplicada não mudam. Remova a chave e crie outra.
               junction_endpoint: Uma relação auxiliar permanece.
         organizations/group:
           last_owner: Mantenha pelo menos um owner.
@@ -1104,6 +1179,7 @@ pt-BR:
           attributes:
             base:
               restrict_dependent: ainda é referenciado por outros registros.
+              taken: "Já existe um registro com o mesmo %{attributes}."
   errors:
     messages:
       blank: não pode ficar em branco

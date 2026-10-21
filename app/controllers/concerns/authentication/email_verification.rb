@@ -22,6 +22,7 @@ module Authentication::EmailVerification
 
   def update
     if account_user.verify_email_with_code(params.expect(:code))
+      audit_authentication("email.verified", auditable: account_user)
       respond_email_code(:notice, :email_verified)
     else
       respond_email_code(:alert, :email_code_invalid, status: :unprocessable_entity)

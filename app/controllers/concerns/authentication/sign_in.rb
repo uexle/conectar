@@ -23,6 +23,7 @@ module Authentication::SignIn
       start_new_session_for user
       redirect_to after_authentication_url
     else
+      audit_failed_attempt("session.sign_in_failed", email: session_params[:email], user: user || user_class.find_by(email: session_params[:email]), metadata: { method: :password })
       toast_alert!(:invalid_credentials)
       redirect_to login_path_for_session
     end

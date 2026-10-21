@@ -274,7 +274,159 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
 
       status.enum_values = [ { "value" => "open", "color" => "success" } ]
       assert_not status.valid?
-      assert status.errors.of_kind?(:enum_values, :immutable)
+      assert status.errors.of_kind?(:enum_values, :append_only)
+    end
+  end
+
+  test "an applied enumeration accepts new values at the end only" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      status = model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ])
+      status.update_columns(applied_at: Time.current)
+
+      assert status.update(enum_values: [ { "value" => "open", "color" => "ghost" }, { "value" => "closed", "color" => "ghost" }, { "value" => "paused", "color" => "warning" } ])
+      assert_equal %w[ open closed paused ], status.reload.enum_value_names
+      assert_equal "warning", status.enum_color_map["paused"]
+
+      [ %w[ closed open paused ], %w[ open shut paused ], %w[ open paused ], %w[ new open closed paused ] ].each do |names|
+        status.enum_values = names
+        assert_not status.valid?, names.inspect
+        assert status.errors.of_kind?(:enum_values, :append_only), names.inspect
+      end
+    end
+  end
+
+  test "an applied attribute can only be relaxed" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", required: true, unique: true)
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      publish(model)
+      code.reload
+      note.reload
+
+      assert code.relaxable_required?
+      assert code.relaxable_unique?
+      assert code.update(required: false, unique: false)
+      assert code.shape_pending?
+      assert code.applied_required?
+      assert code.applied_unique?
+      assert code.update(required: true, unique: true), "going back to what is applied is not tightening"
+
+      assert_not note.relaxable_required?
+      assert_not note.update(required: true)
+      assert note.errors.of_kind?(:required, :immutable)
+      note.reload
+      assert_not note.update(unique: true)
+      assert note.errors.of_kind?(:unique, :immutable)
+    end
+  end
+
+  test "one-to-one can become many-to-one but never the other way, and drops the unique flag" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      company = project.models.create!(name: "Company", identifier: "companies")
+      publish(company)
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      one = model.model_attributes.create!(name: "Company", identifier: "company", kind: "relation", cardinality: "one_to_one", related_model: company)
+      many = model.model_attributes.create!(name: "Parent", identifier: "parent", kind: "relation", cardinality: "n_to_one", related_model: company)
+      publish(model)
+      one.reload
+      many.reload
+
+      assert one.unique?
+      assert one.relaxable_cardinality?
+      assert_not one.relaxable_unique?, "a one-to-one is relaxed through its cardinality"
+      assert one.update(cardinality: "n_to_one")
+      assert_not one.unique?
+      assert_equal "one_to_one", one.applied_cardinality
+      assert one.applied_unique?
+
+      assert_not many.update(cardinality: "one_to_one")
+      assert many.errors.of_kind?(:cardinality, :immutable)
+    end
+  end
+
+  test "the ends of an auxiliary relation stay required" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(name: "Patients", identifier: "patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      publish(doctors)
+      junction = Organizations::Model.find(relation.junction_model_id).reload
+
+      endpoint = junction.junction_endpoints.first
+      assert endpoint.required?
+      assert_not endpoint.relaxable_required?
+      endpoint.required = false
+      assert_not endpoint.valid?
+      assert endpoint.errors.of_kind?(:required, :immutable)
+      assert_not relation.reload.relaxable_unique?
+    end
+  end
+
+  test "a default value must fit the type and is refused where it makes no sense" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      count = 0
+      build = ->(kind, default, **extra) { model.model_attributes.build(name: "Field #{count += 1}", kind:, default_value: default, **extra) }
+
+      [ [ "text", "hello" ], [ "integer", "-3" ], [ "decimal", "1.5" ], [ "boolean", "false" ], [ "date", "2026-10-21" ] ].each do |kind, default|
+        attribute = build.(kind, default); assert attribute.valid?, "#{kind} #{default} #{attribute.errors.full_messages}"
+      end
+      assert build.("enumeration", "open", enum_values: %w[ open closed ]).valid?
+      assert build.("text", "  ").tap(&:valid?).default_value.nil?
+
+      [ [ "integer", "1.5" ], [ "integer", "x" ], [ "decimal", "1,5" ], [ "boolean", "yes" ], [ "date", "21/10/2026" ], [ "date", "2026-13-40" ] ].each do |kind, default|
+        attribute = build.(kind, default)
+        assert_not attribute.valid?, "#{kind} #{default}"
+        assert attribute.errors.of_kind?(:default_value, :invalid_for_kind)
+      end
+      missing = build.("enumeration", "paused", enum_values: %w[ open closed ])
+      assert_not missing.valid?
+      assert missing.errors.of_kind?(:default_value, :invalid_for_kind)
+
+      %w[ datetime file ].each do |kind|
+        attribute = build.(kind, "2026-10-21")
+        assert_not attribute.valid?
+        assert attribute.errors.of_kind?(:default_value, :not_allowed)
+      end
+      relation = build.("relation", "1", cardinality: "n_to_one", related_model: model)
+      assert_not relation.valid?
+      assert relation.errors.of_kind?(:default_value, :not_allowed)
+
+      unique = build.("text", "hello", unique: true)
+      assert_not unique.valid?
+      assert unique.errors.of_kind?(:default_value, :unique_conflict)
+    end
+  end
+
+  test "changing the default is metadata: it needs no publication and old rows stay" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      points = model.model_attributes.create!(name: "Points", identifier: "points", kind: "integer")
+      assert model.publish_later
+      model.apply_publication!
+      model.reload
+      klass = Organizations::Model::Entry.for(model)
+      old = klass.create!
+
+      assert points.reload.update(default_value: "7")
+      assert_not model.reload.unpublished_changes?
+      assert_not points.shape_pending?
+      assert_equal 7, Organizations::Model::Entry.for(model).new_with_defaults.points
+      assert_nil old.reload.points
     end
   end
 
@@ -354,6 +506,13 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
         project_name: "Model Org"
       )
     end
+  end
+
+  def publish(model)
+    assert model.publish_later
+    model.apply_publication!
+    model.reload
+    assert model.publication_published?
   end
 
   def project

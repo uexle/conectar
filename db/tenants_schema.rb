@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_20_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_21_224000) do
   create_table "access_settings", force: :cascade do |t|
     t.boolean "jwt_enabled", default: true, null: false
     t.boolean "basic_enabled", default: true, null: false
@@ -112,10 +112,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_130000) do
     t.datetime "updated_at", null: false
     t.integer "junction_model_id"
     t.json "applied_shape"
+    t.string "default_value"
     t.index ["junction_model_id"], name: "index_organizations_model_attributes_on_junction_model_id"
     t.index ["model_id", "identifier"], name: "idx_on_model_id_identifier_6c6a35b9c0", unique: true
     t.index ["model_id"], name: "index_organizations_model_attributes_on_model_id"
     t.index ["related_model_id"], name: "index_organizations_model_attributes_on_related_model_id"
+  end
+
+  create_table "organizations_model_unique_key_members", force: :cascade do |t|
+    t.integer "unique_key_id", null: false
+    t.integer "model_attribute_id", null: false
+    t.integer "position", default: 0, null: false
+    t.index ["model_attribute_id"], name: "idx_unique_key_members_on_attribute"
+    t.index ["unique_key_id", "model_attribute_id"], name: "idx_unique_key_members_on_key_and_attribute", unique: true
+    t.index ["unique_key_id"], name: "idx_unique_key_members_on_key"
+  end
+
+  create_table "organizations_model_unique_keys", force: :cascade do |t|
+    t.integer "model_id", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "applied_at"
+    t.datetime "removal_requested_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["model_id"], name: "index_organizations_model_unique_keys_on_model_id"
   end
 
   create_table "organizations_models", force: :cascade do |t|
@@ -247,6 +267,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_130000) do
   add_foreign_key "organizations_model_attributes", "organizations_models", column: "junction_model_id"
   add_foreign_key "organizations_model_attributes", "organizations_models", column: "model_id"
   add_foreign_key "organizations_model_attributes", "organizations_models", column: "related_model_id"
+  add_foreign_key "organizations_model_unique_key_members", "organizations_model_attributes", column: "model_attribute_id"
+  add_foreign_key "organizations_model_unique_key_members", "organizations_model_unique_keys", column: "unique_key_id"
+  add_foreign_key "organizations_model_unique_keys", "organizations_models", column: "model_id"
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_sessions", "organizations_users"

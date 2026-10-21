@@ -133,6 +133,97 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal member_id, json_data["owned_by_id"]
   end
 
+  test "an omitted key takes the default, null stays null, required still refuses null and patch never applies it" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Chore", identifier: "chores")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true)
+      model.model_attributes.create!(name: "Points", identifier: "points", kind: "integer", default_value: "5")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo done ], default_value: "todo")
+      model.model_attributes.create!(name: "Level", identifier: "level", kind: "integer", required: true, default_value: "1")
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    post records_path(project, "chores"), params: { data: { title: "A" } }, headers: headers, as: :json
+    assert_response :created
+    assert_equal [ 5, "todo", 1 ], json_data.values_at("points", "stage", "level")
+    id = json_data["id"]
+
+    post records_path(project, "chores"), params: { data: { title: "B", points: nil, stage: nil } }, headers: headers, as: :json
+    assert_response :created
+    assert_nil json_data["points"]
+    assert_nil json_data["stage"]
+
+    post records_path(project, "chores"), params: { data: { title: "C", level: nil } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    patch records_path(project, "chores", id), params: { data: { points: nil } }, headers: headers, as: :json
+    assert_response :success
+    assert_nil json_data["points"]
+    assert_equal "todo", json_data["stage"]
+    patch records_path(project, "chores", id), params: { data: { title: "A2" } }, headers: headers, as: :json
+    assert_nil json_data["points"]
+  end
+
+  test "conflicts on a repeated composite key and lets empty members through" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Invoice", identifier: "invoices")
+      company = model.model_attributes.create!(name: "Company", identifier: "company", kind: "text")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      model.unique_keys.create!(attribute_ids: [ company.id, code.id ])
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    post records_path(project, "invoices"), params: { data: { company: "Acme", code: "A" } }, headers: headers, as: :json
+    assert_response :created
+    post records_path(project, "invoices"), params: { data: { company: "Acme", code: "A" } }, headers: headers, as: :json
+    assert_response :conflict
+    assert_equal "conflict", json_error["code"]
+    assert_equal [ "A record with the same Company and Code already exists." ], json_error.dig("fields", "base")
+
+    2.times do
+      post records_path(project, "invoices"), params: { data: { company: "Acme" } }, headers: headers, as: :json
+      assert_response :created
+    end
+
+    post records_path(project, "invoices"), params: { data: { company: "Acme", code: "B" } }, headers: headers, as: :json
+    assert_response :created
+    patch records_path(project, "invoices", json_data["id"]), params: { data: { code: "A" } }, headers: headers, as: :json
+    assert_response :conflict
+  end
+
+  test "a relaxed required field is still required in the API until the publication" do
+    project = seeded_project
+    ticket = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Ticket", identifier: "tickets")
+      model.model_attributes.create!(name: "Subject", identifier: "subject", kind: "text", required: true)
+      model.model_attributes.create!(name: "Body", identifier: "body", kind: "text")
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    Tenancy::Record.with_tenant("acme") { ticket.model_attributes.find_by!(identifier: "subject").update!(required: false) }
+
+    post records_path(project, "tickets"), params: { data: { body: "no subject" } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    subject = json_data["models"].find { |model| model["identifier"] == "tickets" }["attributes"].find { |attribute| attribute["identifier"] == "subject" }
+    assert_equal true, subject["required"]
+
+    Tenancy::Record.with_tenant("acme") { publish_model(ticket.reload) }
+
+    post records_path(project, "tickets"), params: { data: { body: "no subject" } }, headers: headers, as: :json
+    assert_response :created
+    assert_nil json_data["subject"]
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    subject = json_data["models"].find { |model| model["identifier"] == "tickets" }["attributes"].find { |attribute| attribute["identifier"] == "subject" }
+    assert_equal false, subject["required"]
+  end
+
   test "accepts a visible relation rejects an invisible one and conflicts on restrict" do
     project = seeded_project
     ids = Tenancy::Record.with_tenant("acme") do

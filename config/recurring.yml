@@ -22,3 +22,9 @@ production:
   purge_organizations_mail_deliveries:
     class: Organizations::PurgeMailDeliveriesJob
     schedule: every day at 4am
+  purge_platform_audit_events:
+    class: Platform::PurgeAuditEventsJob
+    schedule: every day at 5am
+  purge_organizations_audit_events:
+    command: "Tenancy::Record.with_each_tenant { Organizations::PurgeAuditEventsJob.perform_later }"
+    schedule: every day at 5:30am

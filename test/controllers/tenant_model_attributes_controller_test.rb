@@ -124,6 +124,90 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "saves a default value, clears it when the type has none and reopens the dialog on a bad one" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+
+    post tenant_model_attributes_url(project, model, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Points", kind: "integer", default_value: "5" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    attribute = Tenancy::Record.with_tenant("acme") { model.model_attributes.sole }
+    assert_equal "5", attribute.default_value
+
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, attribute)}'] input[name='organizations_model_attribute[default_value]'][value='5']"
+    assert_select "#add-schema-attribute"
+
+    patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Points", kind: "integer", default_value: "abc" } }
+    assert_response :unprocessable_entity
+    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "li", text: /Default value does not fit the type/
+
+    patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Points", kind: "datetime", default_value: "5" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal "datetime", attribute.reload.kind
+      assert_nil attribute.default_value
+    end
+  end
+
+  test "an applied attribute offers only the relaxations and queues them for the next publication" do
+    sign_in_tenant
+    project = seeded_project
+    model, code, note = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", required: true, unique: true)
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      [ model.reload, code, note ]
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_response :success
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[required]'][disabled]"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[unique]'][disabled]"
+
+    patch tenant_model_attribute_url(project, model, code, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Code", required: "0", unique: "0" } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    follow_redirect!
+    assert_select "#pending-changes li", text: "Make Code optional"
+    assert_select "#pending-changes li", text: "Remove uniqueness from Code"
+
+    patch tenant_model_attribute_url(project, model, note, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Note", required: "1" } }
+    assert_response :unprocessable_entity
+    assert_select "li", text: /Required can only be turned off after publish/
+  end
+
+  test "an applied enumeration takes new values at the end and explains why it refuses the rest" do
+    sign_in_tenant
+    project = seeded_project
+    model, status = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      status = model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ])
+      status.update_columns(applied_at: Time.current)
+      [ model, status ]
+    end
+
+    patch tenant_model_attribute_url(project, model, status, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Status", enum_values: { "0" => { value: "open", color: "ghost" }, "1" => { value: "closed", color: "ghost" }, "2" => { value: "paused", color: "warning" } } } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_equal %w[ open closed paused ], status.reload.enum_value_names }
+
+    patch tenant_model_attribute_url(project, model, status, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Status", enum_values: { "0" => { value: "closed", color: "ghost" }, "1" => { value: "open", color: "ghost" }, "2" => { value: "paused", color: "warning" } } } }
+    assert_response :unprocessable_entity
+    assert_select "li", text: /only accepts new values at the end/
+    Tenancy::Record.with_tenant("acme") { assert_equal %w[ open closed paused ], status.reload.enum_value_names }
+  end
+
   test "forbids a member without schema permission" do
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") do

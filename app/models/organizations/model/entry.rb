@@ -20,10 +20,12 @@ class Organizations::Model::Entry < Tenancy::Record
   class_attribute :attribute_labels, instance_accessor: false, default: {}
   class_attribute :catalog_rules, instance_accessor: false, default: []
   class_attribute :link_rules, instance_accessor: false, default: []
+  class_attribute :unique_key_rules, instance_accessor: false, default: []
   class_attribute :schema_display_name, instance_accessor: false
   class_attribute :schema_model_id, instance_accessor: false
 
   validate :catalog_values
+  validate :composite_keys
   before_destroy :keep_referenced
 
   def self.for(schema_model)
@@ -91,6 +93,11 @@ class Organizations::Model::Entry < Tenancy::Record
 
   def self.model_name
     @model_name ||= ActiveModel::Name.new(self, nil, "Record")
+  end
+
+  # Registro novo com o valor padrão dos atributos que o têm (formulário *new*).
+  def self.new_with_defaults
+    new(catalog_rules.filter_map { |rule| [ rule[:column], rule[:default] ] if rule[:default] }.to_h)
   end
 
   def self.catalog_rule_for(name)
@@ -317,6 +324,7 @@ class Organizations::Model::Entry < Tenancy::Record
     self.attribute_labels = labels
     self.catalog_rules = persistable.map { |attribute| rule_for(attribute) } + files.map { |attribute| rule_for(attribute) }
     self.link_rules = links.map { |attribute| rule_for(attribute) }
+    self.unique_key_rules = applied_unique_keys(schema_model, persistable)
 
     associate_owner if owned_column?(schema_model)
     associate_relations(relations)
@@ -399,7 +407,7 @@ class Organizations::Model::Entry < Tenancy::Record
       extras.each { |rule| errors.add(:base, :invalid) }
       return false
     end
-    return false unless assign_writable(payload, actor:, relations:, values:)
+    return false unless assign_writable(payload, actor:, relations:, values:, defaults: create)
 
     assign_owner(actor) if create
     return false unless attach_files(files, json: values == :json)
@@ -413,6 +421,9 @@ class Organizations::Model::Entry < Tenancy::Record
       persisted = saved
     end
     persisted
+  rescue ActiveRecord::RecordNotUnique => error
+    add_unique_violation(error)
+    false
   end
 
   def linked_ids(rule)
@@ -464,6 +475,18 @@ class Organizations::Model::Entry < Tenancy::Record
   end
   private_class_method :applied_persistable
 
+  # Chaves aplicadas valem enquanto o índice existe, mesmo com a remoção já pedida.
+  def self.applied_unique_keys(schema_model, persistable)
+    by_id = persistable.index_by(&:id)
+    Organizations::ModelUniqueKey.where(model_id: schema_model.id).where.not(applied_at: nil).order(:position, :id).filter_map do |key|
+      members = key.attribute_ids.filter_map { |id| by_id[id] }
+      next if members.size != key.attribute_ids.size
+
+      { columns: members.map(&:column_name), labels: members.map(&:name) }
+    end
+  end
+  private_class_method :applied_unique_keys
+
   def self.applied_links(schema_model)
     Organizations::ModelAttribute.where(model_id: schema_model.id, kind: "relation", cardinality: "n_to_n").where.not(applied_at: nil).order(:position, :id)
   end
@@ -479,13 +502,14 @@ class Organizations::Model::Entry < Tenancy::Record
       column: attribute.column_name,
       identifier: attribute.identifier,
       kind: attribute.kind,
-      required: attribute.required?,
-      unique: attribute.unique?,
+      required: attribute.applied_required?,
+      unique: attribute.applied_unique?,
       enum_values: attribute.enum_value_names,
       enum_colors: attribute.enum_color_map,
-      cardinality: attribute.cardinality,
+      cardinality: attribute.applied_cardinality,
       related_model_id: attribute.related_model_id,
-      junction_model_id: attribute.junction_model_id
+      junction_model_id: attribute.junction_model_id,
+      default: attribute.accepts_default? ? attribute.default_value : nil
     }
   end
   private_class_method :rule_for
@@ -618,7 +642,7 @@ class Organizations::Model::Entry < Tenancy::Record
     self.class.for(target).visible_to(actor, target, action: :read).where(id: ids).pluck(:id)
   end
 
-  def assign_writable(payload, actor:, relations:, values:)
+  def assign_writable(payload, actor:, relations:, values:, defaults: false)
     payload = payload.stringify_keys
     %w[ id owned_by_id created_at updated_at ].each { |key| payload.delete(key) }
 
@@ -627,7 +651,10 @@ class Organizations::Model::Entry < Tenancy::Record
       next if rule[:kind] == "file"
 
       key = writable_key(payload, rule)
-      next unless key
+      unless key
+        attrs[rule[:column]] = rule[:default] if defaults && rule[:default]
+        next
+      end
 
       value = payload[key]
       if values == :json
@@ -817,6 +844,30 @@ class Organizations::Model::Entry < Tenancy::Record
       return if value.blank?
 
       errors.add(rule[:column], :inclusion) unless rule[:enum_values].include?(value.to_s)
+    end
+  end
+
+  def composite_keys
+    self.class.unique_key_rules.each do |rule|
+      next unless new_record? || rule[:columns].any? { |column| will_save_change_to_attribute?(column) }
+
+      values = rule[:columns].map { |column| read_attribute(column) }
+      next if values.any? { |value| value.nil? || value == "" }
+
+      scope = self.class.where(rule[:columns].zip(values).to_h)
+      scope = scope.where.not(id:) if persisted?
+      errors.add(:base, :taken, attributes: rule[:labels].to_sentence) if scope.exists?
+    end
+  end
+
+  # A corrida entre a validação e o INSERT cai no índice: vira o mesmo `:taken`, nunca um 500.
+  def add_unique_violation(error)
+    columns = error.message[/UNIQUE constraint failed: ([\w., ]+)/, 1].to_s.split(",").map { |name| name.strip.split(".").last }
+    if columns.one? && self.class.catalog_rule_for(columns.first)
+      errors.add(columns.first, :taken)
+    else
+      labels = columns.map { |column| self.class.attribute_labels[column] || column }
+      errors.add(:base, :taken, attributes: labels.to_sentence)
     end
   end
 
