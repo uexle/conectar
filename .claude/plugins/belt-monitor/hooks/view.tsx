@@ -205,14 +205,26 @@ function queueRow(els: Els, key: string, label: string, items: BoardItem[], note
   )
 }
 
+// Âncora de programa: uma linha com o progresso das fatias, nunca uma pergunta ao dono.
+function programRow(els: Els, item: BoardItem) {
+  const { Link, Text } = els
+  return (
+    <Text key={`p-${item.issue}`} size="caption" dimColor wrap="truncate-end">
+      Programa <Link key={`pl-${item.issue}`} href={item.url} label={`#${item.issue}`} /> · {item.open} fatias abertas, {item.waiting} à espera
+    </Text>
+  )
+}
+
 function queue(els: Els, board: Board) {
   const { Box, Text } = els
   const rows = QUEUE_ROWS.filter(([key]) => (board.queue[key]?.length ?? 0) > 0)
-  if (rows.length === 0 && board.waiting.length === 0 && board.unfinalized.length === 0) {
+  const programs = board.programs ?? []
+  if (rows.length === 0 && board.waiting.length === 0 && board.unfinalized.length === 0 && programs.length === 0) {
     return <Text dimColor>Fila vazia.</Text>
   }
   return (
     <Box flexDirection="column" gap="xs">
+      {programs.map(item => programRow(els, item))}
       {rows.map(([key, label]) => queueRow(els, key, label, board.queue[key] ?? []))}
       {board.waiting.length > 0 && queueRow(els, 'waiting', 'Espera dependência', board.waiting, item => ` ← ${(item.blocked_by ?? []).map(n => `#${n}`).join(',')}`)}
       {board.unfinalized.length > 0 && queueRow(els, 'unfinalized', 'Por finalizar', board.unfinalized)}
