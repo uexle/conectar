@@ -15,7 +15,7 @@ module Organizations::ProductScope
   end
 
   def set_schema_model
-    @model = @project.models.includes(:junction_links, model_attributes: [ :related_model, :junction_model ]).find(schema_model_id)
+    @model = @project.models.includes(:junction_links, :unique_keys, model_attributes: [ :related_model, :junction_model ]).find(schema_model_id)
   end
 
   def schema_model_id

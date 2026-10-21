@@ -747,11 +747,16 @@ pt-BR:
       add_column: Adicionar a coluna %{name}
       add_owner_column: Adicionar a coluna do dono
       publish_junction: Criar a tabela da relação %{name}
+      create_unique_key: Criar a chave única %{name}
+      drop_unique_key: Remover a chave única %{name}
     blocks:
       plan_limit: O limite de modelos publicados do plano foi atingido.
       required_after_publish:
         one: "%{sample} precisa ser opcional: um campo acrescentado depois de publicar não pode ser obrigatório."
         other: "%{count} campos precisam ser opcionais (%{sample}): um campo acrescentado depois de publicar não pode ser obrigatório."
+      duplicate_keys:
+        one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
+        other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
   tenant_models:
     index:
       title: Modelos
@@ -790,6 +795,17 @@ pt-BR:
       remove_enum_value: Remover valor
       file_column: Guardado como arquivo. Sem coluna no banco.
       unique_pair: Par único
+      unique_keys: Chaves de unicidade
+      unique_keys_hint: Os registros não podem repetir a mesma combinação de valores. Registros com valor vazio em algum dos atributos não são conferidos.
+      unique_key_attributes: Atributos
+      unique_key_state: Situação
+      unique_key_states:
+        pending: Aguardando publicação
+        applied: Aplicada
+        removal_pending: Remoção aguardando publicação
+      add_unique_key: Adicionar chave
+      edit_unique_key: Editar chave
+      unique_key_hint: Escolha dois ou mais atributos. Atributos de arquivo e muitos-para-muitos não entram em uma chave.
       junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
       junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
     enum_colors:
@@ -945,6 +961,7 @@ pt-BR:
       organizations/project: Projeto
       organizations/model: Modelo
       organizations/model_attribute: Atributo
+      organizations/model_unique_key: Chave única
       organizations/group: Grupo
       organizations/role: Papel
       organizations/user: Usuário
@@ -1126,6 +1143,14 @@ pt-BR:
               invalid_for_kind: não combina com o tipo ou não é um dos valores
             base:
               applied: Um atributo publicado permanece.
+              unique_key_member: Remova antes a chave única que usa este atributo.
+        organizations/model_unique_key:
+          attributes:
+            base:
+              too_few: Escolha pelo menos %{count} atributos.
+              ineligible: Atributos de arquivo ou muitos-para-muitos não entram em uma chave.
+              taken: Já existe uma chave com estes atributos.
+              immutable: Os atributos de uma chave aplicada não mudam. Remova a chave e crie outra.
               junction_endpoint: Uma relação auxiliar permanece.
         organizations/group:
           last_owner: Mantenha pelo menos um owner.
@@ -1149,6 +1174,7 @@ pt-BR:
           attributes:
             base:
               restrict_dependent: ainda é referenciado por outros registros.
+              taken: "Já existe um registro com o mesmo %{attributes}."
   errors:
     messages:
       blank: não pode ficar em branco

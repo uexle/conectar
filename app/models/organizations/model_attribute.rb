@@ -12,6 +12,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   belongs_to :model, class_name: "Organizations::Model", inverse_of: :model_attributes
   belongs_to :related_model, class_name: "Organizations::Model", optional: true
   belongs_to :junction_model, class_name: "Organizations::Model", optional: true, inverse_of: :junction_links
+  has_many :unique_key_members, class_name: "Organizations::ModelUniqueKeyMember", inverse_of: :model_attribute
 
   before_validation :assign_position, on: :create
   before_create :snapshot_applied_shape, if: -> { applied_at.present? && applied_shape.blank? }
@@ -21,6 +22,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   after_create :provision_junction
   before_destroy :keep_applied
   before_destroy :keep_junction_endpoint
+  before_destroy :keep_unique_key_member
   after_destroy :remove_draft_junction
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -306,6 +308,14 @@ class Organizations::ModelAttribute < Tenancy::Record
     return unless junction_endpoint?
 
     errors.add(:base, :junction_endpoint)
+    throw :abort
+  end
+
+  def keep_unique_key_member
+    return if destroyed_by_association
+    return unless unique_key_members.exists?
+
+    errors.add(:base, :unique_key_member)
     throw :abort
   end
 
