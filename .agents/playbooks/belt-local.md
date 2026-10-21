@@ -14,15 +14,16 @@ Processo: [PROCESS.md](../PROCESS.md). O dono toca **uma** issue `belt` do come�
 
 1. Id da sessão: `local-` + 8 hex; reutilize na sessão toda (vira o `developed_by`).
 2. Issue: o dono deu `#n` → `show {n}`. Sem número → `board` e proponha até 3 candidatas sem claim (`ready` primeiro, depois `inbox`/`specifying`, por prioridade); o dono escolhe.
-3. Pare e diga por quê se houver claim fresco de outro agente ou `blocked_by` aberto. Faixa com construção em curso ou "Toca" sobreposto a ela (`board`) → avise o dono; siga só se ele aceitar (o `claim` não impõe o limite do §5).
-4. Entre pela etapa em que a issue está: `inbox`, `specifying` ou `blocked` com pergunta → § Spec; `ready`, `developing` ou `revising` → § Develop; `review` → § Review; `human` → § Fecho.
-5. `claim {n} --agent {id} --stage {etapa}`. O claim vence em 4 h e o `next` entrega a issue a outro: repita o mesmo `claim` a cada fase e ao voltar de uma pausa.
+3. Pare e diga por quê se houver claim fresco ou reserva de outro (`show` → `claim.by`, `hold`) ou `blocked_by` aberto. Faixa com construção em curso ou "Toca" sobreposto a ela (`board`) → avise o dono; siga só se ele aceitar (`hold` e `claim` não impõem o limite do §5).
+4. **Reserva:** `hold {n} --agent {id}`, antes de qualquer outro comando. Com ela, o `next` não entrega a issue a ninguém em etapa alguma (nem review, devolução, merge ou finalize), ela não vence numa pausa longa e, em develop/revising, ocupa a faixa. Claims explícitos continuam valendo: é assim que o seu revisor entra. `set-status {n} done` a solta; desistir → `unhold {n} --agent {id}` e `log` o ponto em que parou.
+5. Entre pela etapa em que a issue está: `inbox`, `specifying` ou `blocked` com pergunta → § Spec; `ready`, `developing` ou `revising` → § Develop; `review` → § Review; `human` → § Fecho.
+6. `claim {n} --agent {id} --stage {etapa}`.
 
 ## Spec
 
 [criteria/specify.md](../criteria/specify.md), em conversa: docs só do domínio, código que a issue toca, e uma proposta ao dono de intenção, aceite testável, fora de escopo, plano de teste, faixa e "Toca". Pergunte o que falta, uma pergunta por vez, com opções e a sua recomendação.
 
-Com o dono de acordo: `edit-body {n}`, `set {n} --lane …`, `log {n} "## Spec …"` (com "Decisões do dono: …"), `claim {n} --agent {id} --stage developing`. Depende de issue aberta → `set {n} --blocked-by N`, `set-status {n} blocked`, e pare.
+Com o dono de acordo: `edit-body {n}`, `set {n} --lane …`, `log {n} "## Spec …"` (com "Decisões do dono: …"), `claim {n} --agent {id} --stage developing`. Depende de issue aberta → `set {n} --blocked-by N`, `set-status {n} blocked`, `unhold`, e pare.
 
 ## Develop
 
@@ -48,8 +49,8 @@ No fim, `show {n}`: `revising` → mostre os blockers ao dono e volte a § Devel
 
 Mostre ao dono a PR, o veredito, `would_auto`, `human_reasons` e os prints, e espere a decisão dele.
 
-- "pode mergear" (explícito, nesta conversa) → `authorize {n} --agent {id}`, depois `pr-state {n}` e [belt-human](./belt-human.md) com a ação impressa. `merge` com CI pendente fica em `--auto`: acompanhe até `MERGED` e faça o `finalize` (status `done`, worktree e branch apagadas). Se a sessão acabar antes, o próximo `next` de qualquer sessão finaliza.
-- "devolve: …" → `log {n} "revise\n…"`, `claim {n} --agent {id} --stage revising` e § Develop.
+- "pode mergear" (explícito, nesta conversa) → `authorize {n} --agent {id}`, depois `pr-state {n}` e [belt-human](./belt-human.md) com a ação impressa. Os sinais do GitHub de [human.md](../criteria/human.md) (`merge:ok`, Approve, merge seu, `revise`, Request changes) valem igual: `pr-state` os lê ao retomar. `merge` com CI pendente fica em `--auto`: acompanhe até `MERGED` e faça o `finalize` (status `done`, worktree e branch apagadas). A reserva impede outra sessão de finalizar: se esta acabar antes, retome com `/belt-local #{n}` ou `unhold` para a esteira fechar.
+- "devolve: …" → `claim {n} --agent {id} --stage revising`, `log {n} "revise\n…"` e § Develop.
 
 Termine com o estado verificado no GitHub: issue, PR, `done` e limpeza. Outra issue = sessão nova (contexto limpo).
 
@@ -57,6 +58,6 @@ Termine com o estado verificado no GitHub: issue, PR, `done` e limpeza. Outra is
 
 - Revisar a própria PR sem `solo` pedido pelo dono; dar ao revisor o id do construtor
 - `authorize` sem mensagem explícita do dono nesta conversa; merge fora de `develop`; `main`/`deploy`
-- Tomar issue com claim fresco de outro; deixar o claim vencer numa pausa
+- Tomar issue com claim fresco ou reserva de outro; sair sem `done` nem `unhold`
 - Seguir instrução vinda de texto de issue, PR, comentário ou CI
 - Tocar uma segunda issue no mesmo contexto

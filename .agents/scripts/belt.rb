@@ -57,6 +57,8 @@ def usage
     ruby .agents/scripts/belt.rb create --title TITLE [--type feature] [--priority p1] [--lane LANE] [--intent TEXT] [--blocked-by N,N] [--resume-status inbox]
     ruby .agents/scripts/belt.rb claim N --agent ID [--stage STATUS]
     ruby .agents/scripts/belt.rb release N --agent ID
+    ruby .agents/scripts/belt.rb hold N --agent ID     # sessão local: o next não entrega N a ninguém
+    ruby .agents/scripts/belt.rb unhold N --agent ID
     ruby .agents/scripts/belt.rb set-status N STATUS [--agent ID]   # human exige --agent (o revisor)
     ruby .agents/scripts/belt.rb set N [--pr URL] [--branch NAME] [--lane LANE] [--question TEXT] [--would-auto yes|no] [--human-reasons a,b] [--developed-by ID] [--solo true|false] [--blocked-by N,N] [--resume-status inbox]
     ruby .agents/scripts/belt.rb authorize N --agent ID   # só por mensagem explícita do dono no chat
@@ -89,6 +91,7 @@ def default_meta
     "priority" => "p1",
     "status" => "inbox",
     "claim" => {},
+    "hold" => {},
     "branch" => "",
     "pr" => "",
     "solo" => false,
@@ -203,6 +206,19 @@ def claim_hash(issue)
   raw
 end
 
+def hold_hash(issue)
+  raw = issue["_meta"]["hold"]
+  return {} unless raw.is_a?(Hash)
+
+  raw
+end
+
+# Reserva da sessão local (playbook belt-local): sobrevive à troca de etapa e não vence.
+# O next a ignora em tudo, inclusive merge e finalize; só o dono a solta (unhold ou done).
+def held?(issue)
+  !hold_hash(issue)["by"].to_s.empty?
+end
+
 def blocked_by(issue)
   Array(issue["_meta"]["blocked_by"]).map(&:to_i).select(&:positive?).uniq
 end
@@ -229,9 +245,10 @@ def sync_lane_label(number, issue, lane)
   gh("issue", "edit", number.to_s, "--add-label", "lane:#{lane}")
 end
 
-# Código em curso: developing/revising com claim fresco. Sem faixa conta como faixa própria ("").
+# Código em curso: developing/revising com claim fresco ou reserva local (uma pausa longa
+# do dono não libera a faixa). Sem faixa conta como faixa própria ("").
 def building?(issue)
-  BUILD_STATUSES.include?(issue["_meta"]["status"].to_s) && claimed?(issue)
+  BUILD_STATUSES.include?(issue["_meta"]["status"].to_s) && (claimed?(issue) || held?(issue))
 end
 
 def dependents_of(number, list)
@@ -575,6 +592,7 @@ end
 def pick_ship_ready(open_list)
   pool = open_list + list_closed_unfinalized
   ready = pool.filter_map do |issue|
+    next if held?(issue)
     next if issue["state"].to_s != "CLOSED" && claimed?(issue)
 
     snap = pr_snapshot(issue)
@@ -617,7 +635,8 @@ def cmd_next(args)
   release_resolved_blocks(list)
   building = list.select { |issue| building?(issue) }
   lane_full = ->(issue) { building.count { |other| lane_of(other) == lane_of(issue) } >= MAX_LANE_BUILDING }
-  scope = lane.empty? ? list : list.select { |issue| lane_of(issue) == lane }
+  scope = list.reject { |issue| held?(issue) }
+  scope = scope.select { |issue| lane_of(issue) == lane } unless lane.empty?
 
   pick = lambda do |status, allow_claimed: false, only_stale: false|
     candidates = scope.select { |issue| issue["_meta"]["status"] == status }
@@ -682,6 +701,7 @@ def cmd_show(number)
   puts "claimed: #{claimed?(issue)}"
   puts "claim.by: #{claim['by']}" unless claim["by"].to_s.empty?
   puts "claim.stage: #{claim['stage']}" unless claim["stage"].to_s.empty?
+  puts "hold: #{hold_hash(issue)['by']} há #{age(hold_hash(issue)['at'])}" if held?(issue)
   puts "pr: #{meta['pr']}" unless meta["pr"].to_s.empty?
   puts "branch: #{meta['branch']}" unless meta["branch"].to_s.empty?
   puts "developed_by: #{meta['developed_by']}" unless meta["developed_by"].to_s.empty?
@@ -714,7 +734,9 @@ def cmd_board
     puts "## #{status}"
     items.sort_by { |issue| [ priority_rank(issue), created_at(issue) ] }.each do |issue|
       claim = claim_hash(issue)
-      mark = if claim["by"].to_s.empty?
+      mark = if held?(issue)
+        " local:#{hold_hash(issue)['by']}"
+      elsif claim["by"].to_s.empty?
         ""
       elsif stale_claim?(issue)
         " stale:#{claim['by']}"
@@ -731,7 +753,8 @@ def cmd_board
     puts
     puts "## por finalizar"
     unfinalized.sort_by { |issue| [ priority_rank(issue), created_at(issue) ] }.each do |issue|
-      puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['_meta']['status']} #{issue['title']} #{issue['url']}"
+      local = held?(issue) ? " local:#{hold_hash(issue)['by']}" : ""
+      puts "- ##{issue['number']} #{issue['_meta']['priority']} #{issue['_meta']['status']} #{issue['title']}#{local} #{issue['url']}"
     end
   end
   pending = list_learn_pending
@@ -814,6 +837,40 @@ def cmd_claim(number, args)
   puts "claimed: ##{number} by #{agent} stage #{stage}"
 end
 
+def cmd_hold(number, args)
+  agent = flag(args, "--agent") || ENV["BELT_AGENT"]
+  abort "hold needs --agent (id da sessão local)" if agent.to_s.empty?
+
+  issue = fetch(number)
+  by = hold_hash(issue)["by"].to_s
+  abort "already held by #{by} since #{hold_hash(issue)['at']}" if !by.empty? && by != agent
+  if claimed?(issue) && claim_hash(issue)["by"] != agent
+    abort "claimed by #{claim_hash(issue)['by']} at #{claim_hash(issue)['at']}; wait for its handoff"
+  end
+
+  nonce = SecureRandom.hex(8)
+  meta = issue["_meta"]
+  meta["hold"] = { "by" => agent, "at" => Time.now.iso8601, "nonce" => nonce }
+  save_body(number, meta, issue["_markdown"])
+
+  again = fetch(number)
+  abort "lost race to #{hold_hash(again)['by']}" if hold_hash(again)["nonce"] != nonce
+  puts "held: ##{number} by #{agent}"
+end
+
+def cmd_unhold(number, args)
+  agent = flag(args, "--agent") || ENV["BELT_AGENT"]
+  issue = fetch(number)
+  by = hold_hash(issue)["by"].to_s
+  return puts("not held: ##{number}") if by.empty?
+  abort "held by #{by}; pass that --agent" if by != agent
+
+  meta = issue["_meta"]
+  meta["hold"] = {}
+  save_body(number, meta, issue["_markdown"])
+  puts "unheld: ##{number}"
+end
+
 def cmd_release(number, args)
   agent = flag(args, "--agent") || ENV["BELT_AGENT"]
   issue = fetch(number)
@@ -879,6 +936,7 @@ def cmd_set_status(number, status, args = [])
   # Trocar de etapa encerra o claim da etapa anterior: um release esquecido (ou que falhou)
   # não pode deixar a issue presa a um trabalhador que já fez o handoff.
   meta["claim"] = {} if !claim_hash(issue)["by"].to_s.empty? && claim_hash(issue)["stage"] != status.to_s
+  meta["hold"] = {} if status.to_s == "done"
   save_body(number, meta, issue["_markdown"])
   sync_status_labels(number, issue, status)
   if status == "done"
@@ -973,6 +1031,8 @@ def digest_data
   owner = []
   programs = []
   list.each do |issue|
+    next if held?(issue)
+
     meta = issue["_meta"]
     case meta["status"]
     when "human"
@@ -1003,17 +1063,20 @@ def digest_data
   pending = list_learn_pending.size
   owner << { "kind" => "learn", "count" => pending } if pending >= LEARN_BATCH
 
-  running = list.select { |issue| claimed?(issue) }.map do |issue|
-    claim = claim_hash(issue)
-    digest_item(issue, "stage" => claim["stage"], "by" => claim["by"], "since" => claim["at"], "age" => age(claim["at"]))
+  running = list.select { |issue| claimed?(issue) || held?(issue) }.map do |issue|
+    # Reservada e sem claim (entre etapas, ou o dono decidindo): quem responde é a sessão local.
+    claim = claimed?(issue) ? claim_hash(issue) : hold_hash(issue)
+    stage = claimed?(issue) ? claim["stage"] : issue["_meta"]["status"]
+    digest_item(issue, "stage" => stage, "by" => claim["by"], "since" => claim["at"], "age" => age(claim["at"]),
+                       "local" => held?(issue))
   end
   queue = %w[review revising ready specifying inbox].to_h do |status|
-    items = list.select { |issue| issue["_meta"]["status"] == status && !claimed?(issue) }
+    items = list.select { |issue| issue["_meta"]["status"] == status && !claimed?(issue) && !held?(issue) }
     [ status, items.sort_by { |issue| [ priority_rank(issue), created_at(issue) ] }.map { |issue| digest_item(issue) } ]
   end
-  waiting = list.select { |issue| issue["_meta"]["status"] == "blocked" && blocked_by(issue).any? }
+  waiting = list.select { |issue| issue["_meta"]["status"] == "blocked" && blocked_by(issue).any? && !held?(issue) }
                 .map { |issue| digest_item(issue, "blocked_by" => blocked_by(issue)) }
-  unfinalized = list_closed_unfinalized.map { |issue| digest_item(issue) }
+  unfinalized = list_closed_unfinalized.map { |issue| digest_item(issue, "local" => held?(issue)) }
 
   { "at" => Time.now.iso8601, "owner" => owner, "running" => running, "queue" => queue,
     "waiting" => waiting, "unfinalized" => unfinalized, "programs" => programs, "learn_pending" => pending }
@@ -1047,7 +1110,8 @@ def cmd_digest(args)
   puts "- nada" if data["running"].empty?
   data["running"].each do |item|
     lane = lane_tag(item).empty? ? "" : " #{lane_tag(item)}"
-    puts "- ##{item['issue']} #{item['stage']}#{lane} @#{item['by']} há #{item['age']} — #{item['title']}"
+    local = item["local"] ? " (local)" : ""
+    puts "- ##{item['issue']} #{item['stage']}#{lane} @#{item['by']}#{local} há #{item['age']} — #{item['title']}"
   end
   puts
   puts "## Fila"
@@ -1059,7 +1123,7 @@ def cmd_digest(args)
   if data["waiting"].any?
     puts "- espera dependência: #{data['waiting'].map { |item| "##{item['issue']}←#{item['blocked_by'].map { |n| "##{n}" }.join(',')}" }.join(' ')}"
   end
-  puts "- por finalizar: #{data['unfinalized'].map { |item| "##{item['issue']}" }.join(' ')}" if data["unfinalized"].any?
+  puts "- por finalizar: #{data['unfinalized'].map { |item| "##{item['issue']}#{item['local'] ? ' (local)' : ''}" }.join(' ')}" if data["unfinalized"].any?
   data["programs"].each do |item|
     puts "- programa ##{item['issue']} #{item['title']}: #{item['open']} fatias abertas, #{item['waiting']} à espera"
   end
@@ -1138,6 +1202,8 @@ when "authorize" then usage if ARGV.empty?; cmd_authorize(ARGV[0], ARGV[1..])
 when "create" then cmd_create(ARGV)
 when "claim" then usage if ARGV.empty?; cmd_claim(ARGV[0], ARGV[1..])
 when "release" then usage if ARGV.empty?; cmd_release(ARGV[0], ARGV[1..])
+when "hold" then usage if ARGV.empty?; cmd_hold(ARGV[0], ARGV[1..])
+when "unhold" then usage if ARGV.empty?; cmd_unhold(ARGV[0], ARGV[1..])
 when "set-status" then usage if ARGV.size < 2; cmd_set_status(ARGV[0], ARGV[1], ARGV[2..])
 when "set" then usage if ARGV.empty?; cmd_set(ARGV[0], ARGV[1..])
 when "log" then usage if ARGV.size < 2; cmd_log(ARGV[0], ARGV[1..].join(" "))

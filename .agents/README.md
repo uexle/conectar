@@ -18,7 +18,7 @@ Abra **uma** sessão de agente e diga `/belt` (ou "esteira"). Ela vira o **líde
 
 Para acompanhar sem perguntar: no Claude Code, o mod `belt-panel` mostra uma barra acima do prompt (um traço fino com o fluxo por etapa e uma linha de resumo: decisões suas, quantos rodam, alertas, fila, e o botão **Abrir painel**) e o painel `/belt-panel` ao lado do chat: aprendizado pendente, para você, em andamento (barra de tempo contra o orçamento) e fila por etapa, cada etapa com a sua cor. O texto quebra de linha na largura do painel e nada é cortado. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
 
-Para tocar **uma** issue você mesmo, de ponta a ponta, sem o líder: `/belt-local #n` (ou "puxa a #n aqui") roda [belt-local](./playbooks/belt-local.md) na sua sessão. Spec e develop conversando com você, mesmos critérios e portões; a review continua com um revisor de contexto limpo, e o merge espera o seu "pode mergear".
+Para tocar **uma** issue você mesmo, de ponta a ponta, sem o líder: `/belt-local #n` (ou "puxa a #n aqui") roda [belt-local](./playbooks/belt-local.md) na sua sessão e reserva a issue (`hold`): com outros agentes rodando, nenhum a pega enquanto ela for sua. Spec e develop conversando com você, mesmos critérios e portões; a review continua com um revisor de contexto limpo, e o merge espera o seu "pode mergear".
 
 Pelo GitHub também vale: `merge:ok`, Approve ou merge seu; Request changes, label `revise` ou comentário `revise`. Sessões extras por faixa (modo B): `/belt --lane interface` numa outra sessão roda o loop autônomo [belt](./playbooks/belt.md) só nessa faixa.
 

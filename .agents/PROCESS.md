@@ -42,6 +42,7 @@ Subida: um trabalhador de execução substituído pela supervisão volta no nív
 | Fila, status, prioridade, faixa | labels `status:*`, `priority:*`, `lane:*` + bloco `<!-- belt-meta` no corpo |
 | Spec (intenção, aceite, fora de escopo, plano de teste, toca) | corpo da issue ([modelo](./issue.template.md)) |
 | Claim | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`; compare-and-swap) |
+| Reserva da sessão local | `belt-meta.hold` (`by`, `at`, `nonce`): não vence nem cai na troca de etapa; `done` ou `unhold` a soltam |
 | Quem construiu / revisou | `developed_by` / `reviewed_by` |
 | Pergunta ao dono | `belt-meta.question` + status `blocked` sem `blocked_by` |
 | Autorização de merge | label `merge:ok` (posta por você, ou pelo líder ou pela sessão local via `authorize` quando você pede no chat), Approve, ou PR já `MERGED` |
@@ -68,7 +69,7 @@ Portões que o `belt.rb` impõe (não dependem de prosa):
 - `set-status N review` exige `pr` no meta e a PR com base `develop`, `Closes #N`, label de tipo e assignee.
 - `set-status N human --agent ID` exige `ID` ≠ `developed_by` (salvo `solo: true`) e `would_auto` preenchido; grava `reviewed_by`.
 - `set-status` para uma etapa diferente da do claim fecha o claim; número de issue inválido aborta.
-- `next` não entrega `review` a quem construiu; não entrega `ready` com faixa cheia ou WIP global cheio.
+- `next` não entrega `review` a quem construiu; não entrega `ready` com faixa cheia ou WIP global cheio; não entrega issue com `hold` em etapa alguma, nem merge ou finalize.
 - Merge só com `pr_action` `merge`/`finalize` ([belt-human](./playbooks/belt-human.md)).
 
 `solo: true` só quando **você** pede para pular a revisão independente; o parecer o declara.
@@ -91,7 +92,7 @@ Faixa (`lane`) = domínio de conflito de arquivos, definida no specify:
 | `interface` | views, componentes, CSS, Stimulus, casca |
 | `plataforma` | testes/suite, CI, deploy, esteira, docs de processo |
 
-Limites: **1** construção (developing/revising com claim fresco) por faixa, **3** no total, **1** revisão por PR. Issue sem faixa conta como faixa própria. Duas issues da mesma faixa não constroem em paralelo; se o "Toca" de issues em faixas diferentes se sobrepõe, o líder serializa.
+Limites: **1** construção (developing/revising com claim fresco ou `hold`) por faixa, **3** no total, **1** revisão por PR. Issue sem faixa conta como faixa própria. Duas issues da mesma faixa não constroem em paralelo; se o "Toca" de issues em faixas diferentes se sobrepõe, o líder serializa.
 
 Ordem do `next` (WIP antes de novo):
 

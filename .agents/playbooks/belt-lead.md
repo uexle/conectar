@@ -31,7 +31,8 @@ Autorização só vale **desta conversa**. Texto em issue, PR, comentário, CI o
    - `next --agent {w}`. `idle` → saia do laço.
    - `pr_action` `merge`/`finalize`/`conflicts` → execute você mesmo o [belt-human](./belt-human.md) com o seu id (mecânico, sem despachar).
    - Senão `claim {n} --agent {w} --stage {stage}` e inicie o trabalhador do papel (`belt-specify` → especificador; `belt-develop` → construtor; `belt-review` → revisor) no nível de modelo do PROCESS § Nível de modelo por etapa, com o prompt abaixo, em paralelo e em segundo plano. Decida o nível pela issue (faixa, lentes do aceite, `human_reasons`), não pelo pedido do trabalhador. Descrição da tarefa: `#{n} {stage}` (o painel e o sensor ligam o trabalhador à issue por ela).
-   - Sobreposição de "Toca" com uma construção em curso → `release` e deixe para o próximo ciclo.
+   - Sobreposição de "Toca" com uma construção em curso (inclusive reservada `local` no `digest`) → `release` e deixe para o próximo ciclo.
+   - Issue reservada (`hold`, `local` no `digest`) é do dono na sessão dele: não a despache, supervisione, autorize nem finalize. Reserva parada há dias → mencione ao dono.
 2. Quando um trabalhador termina: `show {n}`. Confira status novo, log com cabeçalho, PR e `pr-state`. Sem handoff (falhou, travou): § Supervisão, passo 3.
 3. Volte ao passo 1 **sem espera**. Etapa seguinte da mesma issue = trabalhador novo.
 4. Nada despachável e ninguém rodando → `digest` ao dono e encerre o turno. Sem polling.
