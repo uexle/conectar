@@ -289,7 +289,7 @@ export function Band({ els, model, actions }: { els: Els; model: Model; actions:
   const queued = queuedCount(model.board)
   const idle = owner + running + flagged + queued === 0 && model.error === ''
   return (
-    <Box flexDirection="row" alignItems="center" columnGap={2} flexWrap="nowrap">
+    <Box flexDirection="row" alignItems="center" columnGap={2} flexWrap="nowrap" paddingLeft="sm">
       <Box flexGrow={1} flexShrink={1} overflow="hidden">
         <Text wrap="truncate-end">
           <Text weight="medium">Esteira</Text>
