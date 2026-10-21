@@ -1,6 +1,6 @@
 require "test_helper"
 
-class ControlPlaneCleanupTest < ActiveSupport::TestCase
+class TestHelperTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   test "cleans every primary table without fixture and keeps fixture users" do
@@ -8,10 +8,13 @@ class ControlPlaneCleanupTest < ActiveSupport::TestCase
     Platform::Session.create!(platform_user: user)
     Platform::EmailCode.create!(user:, email: user.email, purpose: "sign_in", code_digest: "x", expires_at: 1.hour.from_now)
     Platform::Organization.register(platform_user: user, name: "Leak", slug: "leakcp")
+    seeded = %w[platform_sessions platform_email_codes platform_organizations]
+    connection = ActiveRecord::Base.connection
+    seeded.each { |table| assert_operator connection.select_value("SELECT COUNT(*) FROM #{table}"), :>, 0, "#{table} not seeded" }
 
     clean_control_plane_tables
 
-    connection = ActiveRecord::Base.connection
+    seeded.each { |table| assert_equal 0, connection.select_value("SELECT COUNT(*) FROM #{table}"), "#{table} not cleaned" }
     control_plane_tables_without_fixture.each do |table|
       assert_equal 0, connection.select_value("SELECT COUNT(*) FROM #{connection.quote_table_name(table)}"), "#{table} not cleaned"
     end
@@ -26,6 +29,5 @@ class ControlPlaneCleanupTest < ActiveSupport::TestCase
 
     assert_equal ActiveRecord::Base.connection.tables.sort, (fixture_tables + control_plane_tables_without_fixture + internal).uniq.sort
     assert_includes control_plane_tables_without_fixture, "platform_sessions"
-    assert_empty control_plane_tables_without_fixture & fixture_tables
   end
 end

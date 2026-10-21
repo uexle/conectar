@@ -25,6 +25,7 @@ Não criar arquivo novo para “outro comportamento” do mesmo tipo — acresce
 | `test/integration/` | Host, locale, health e outros cortes transversais (não um controller só) |
 | `test/system/` | Só a jornada da banca (cadastrar → dashboard → ambiente → projeto → modelagem → CRUD), quando o checkpoint existir |
 | `test/config/` | Contrato de configuração (ex. Solid Cache) |
+| `test/test_helper_test.rb` | Helpers compartilhados do `test_helper` (ex. limpeza do plano de controle) |
 | Override de engine | Path do controller efetivo (ex. `test/controllers/active_storage/direct_uploads_controller_test.rb`) |
 
 Bases (`ApplicationController`, `PortalController`, `StaffController`, `TenantController`), concerns e pedaços internos do Formable **não** exigem arquivo próprio se a regra já estiver coberta no unit que a expõe.
