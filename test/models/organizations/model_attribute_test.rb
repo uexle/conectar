@@ -321,8 +321,16 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_not note.update(required: true)
       assert note.errors.of_kind?(:required, :immutable)
       note.reload
-      assert_not note.update(unique: true)
-      assert note.errors.of_kind?(:unique, :immutable)
+      assert note.tightenable_unique?
+      assert note.update(unique: true), "making it unique is decided by the publication"
+      assert note.shape_pending?
+      assert_not note.applied_unique?
+
+      photo = model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+      photo.update_columns(applied_at: Time.current, applied_shape: photo.desired_shape)
+      assert_not photo.tightenable_unique?
+      assert_not photo.update(unique: true)
+      assert photo.errors.of_kind?(:unique, :immutable)
     end
   end
 
@@ -347,7 +355,14 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_equal "one_to_one", one.applied_cardinality
       assert one.applied_unique?
 
-      assert_not many.update(cardinality: "one_to_one")
+      assert many.tightenable_cardinality?
+      assert many.update(cardinality: "one_to_one"), "N:1 to 1:1 is decided by the publication"
+      assert many.unique?
+      assert_equal "n_to_one", many.applied_cardinality
+      assert_not many.applied_unique?
+
+      many.reload
+      assert_not many.update(cardinality: "n_to_n")
       assert many.errors.of_kind?(:cardinality, :immutable)
     end
   end

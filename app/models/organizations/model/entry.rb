@@ -672,11 +672,17 @@ class Organizations::Model::Entry < Tenancy::Record
           return false
         end
       else
-        attrs[rule[:column]] = value
+        attrs[rule[:column]] = blank_as_null(rule, value)
       end
     end
     assign_attributes(attrs)
     errors.empty?
+  end
+
+  # Em campo único o vazio é NULL: o índice do banco não distingue `''` de outro `''` e a validação
+  # da aplicação ignora o vazio, então os dois têm de concordar.
+  def blank_as_null(rule, value)
+    rule[:unique] && value == "" ? nil : value
   end
 
   def writable_key(payload, rule)

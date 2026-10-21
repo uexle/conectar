@@ -224,6 +224,35 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal false, subject["required"]
   end
 
+  test "an attribute made unique after publishing conflicts with 409 and blanks stay NULL" do
+    project = seeded_project
+    badge = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Badge", identifier: "badges")
+      model.model_attributes.create!(name: "Tag", identifier: "tag", kind: "text")
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    2.times do
+      post records_path(project, "badges"), params: { data: { tag: nil } }, headers: headers, as: :json
+      assert_response :created
+    end
+
+    Tenancy::Record.with_tenant("acme") do
+      badge.model_attributes.find_by!(identifier: "tag").update!(unique: true)
+      publish_model(badge.reload)
+    end
+
+    post records_path(project, "badges"), params: { data: { tag: "" } }, headers: headers, as: :json
+    assert_response :created
+    assert_nil json_data["tag"]
+    post records_path(project, "badges"), params: { data: { tag: "X" } }, headers: headers, as: :json
+    assert_response :created
+    post records_path(project, "badges"), params: { data: { tag: "X" } }, headers: headers, as: :json
+    assert_response :conflict
+    assert_equal "conflict", json_error["code"]
+  end
+
   test "accepts a visible relation rejects an invisible one and conflicts on restrict" do
     project = seeded_project
     ids = Tenancy::Record.with_tenant("acme") do

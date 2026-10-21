@@ -31,7 +31,7 @@ class Organizations::Model::Publication
   end
 
   def self.message_for(block)
-    I18n.t("publication.blocks.#{block[:code]}", count: block[:count], sample: block[:sample].to_sentence)
+    I18n.t("publication.blocks.#{block[:code]}", count: block[:count], records: block[:records], sample: block[:sample].to_sentence)
   end
 
   private
@@ -49,6 +49,7 @@ class Organizations::Model::Publication
     else
       persistable_pending.each { |attribute| operations << AddColumn.new(@model, attribute) }
       relaxed_attributes.each { |attribute| operations.concat(relaxations_for(attribute)) }
+      uniqueness_tightened.each { |attribute| operations << CreateUniqueIndex.new(@model, attribute) }
     end
     operations << AddOwnerColumn.new(@model) if @model.owned_column_pending?
     pending_junctions.each { |junction| operations << PublishJunction.new(junction) }
@@ -65,7 +66,9 @@ class Organizations::Model::Publication
   end
 
   def merge(code, group)
-    { code:, count: group.sum { |block| block[:count] }, sample: group.flat_map { |block| block[:sample] } }
+    merged = { code:, count: group.sum { |block| block[:count] }, sample: group.flat_map { |block| block[:sample] } }
+    merged[:records] = group.sum { |block| block[:records] } if group.any? { |block| block.key?(:records) }
+    merged
   end
 
   def pending_junctions
@@ -78,6 +81,14 @@ class Organizations::Model::Publication
   # Só afrouxa: o que o instantâneo diz estar apertado e o desejado já não pede.
   def relaxed_attributes
     @model.model_attributes.select { |attribute| attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? }
+  end
+
+  # Aperta a unicidade: aplicado sem índice único que o editor já pede único (ou 1:1).
+  def uniqueness_tightened
+    @model.model_attributes.select do |attribute|
+      attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? &&
+        !attribute.applied_unique? && attribute.unique?
+    end
   end
 
   def relaxations_for(attribute)

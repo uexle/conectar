@@ -171,7 +171,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
     assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
     assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[required]'][disabled]"
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[unique]'][disabled]"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
 
     patch tenant_model_attribute_url(project, model, code, host: tenant_host),
       params: { organizations_model_attribute: { name: "Code", required: "0", unique: "0" } }
@@ -206,6 +206,31 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "li", text: /only accepts new values at the end/
     Tenancy::Record.with_tenant("acme") { assert_equal %w[ open closed paused ], status.reload.enum_value_names }
+  end
+
+  test "an applied attribute can be made unique and the repeated values block the publication with a report" do
+    sign_in_tenant
+    project = seeded_project
+    model, code = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      klass = Organizations::Model::Entry.for(model.reload)
+      3.times { klass.create!(code: "A") }
+      [ model.reload, code ]
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
+    assert_select "p", text: /On publication, repeated values block it/
+
+    patch tenant_model_attribute_url(project, model, code, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Code", unique: "1" } }
+    follow_redirect!
+    assert_select "#pending-changes li", text: "Make Code unique"
+    assert_select "[role=alert] li", text: "1 value is repeated in 3 records and blocks the unique constraint (Code: A (3)): fix the records and publish again."
+    assert_select "form[action=?] button[disabled]", tenant_model_publication_path(project, model), text: "Publish"
   end
 
   test "forbids a member without schema permission" do

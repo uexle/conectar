@@ -748,6 +748,7 @@ en:
       add_column: Add column %{name}
       add_owner_column: Add the owner column
       publish_junction: Create the table of the relation %{name}
+      create_unique_index: Make %{name} unique
       drop_not_null: Make %{name} optional
       drop_unique_index: Remove uniqueness from %{name}
       create_unique_key: Create the unique key %{name}
@@ -757,6 +758,9 @@ en:
       required_after_publish:
         one: "%{sample} must be optional: a field added after publishing cannot be required."
         other: "%{count} fields must be optional (%{sample}): a field added after publishing cannot be required."
+      duplicate_values:
+        one: "%{count} value is repeated in %{records} records and blocks the unique constraint (%{sample}): fix the records and publish again."
+        other: "%{count} values are repeated in %{records} records and block the unique constraint (%{sample}): fix the records and publish again."
       duplicate_keys:
         one: "A record group already repeats a unique key and must be fixed first (%{sample})."
         other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
@@ -792,7 +796,8 @@ en:
       edit_attribute: Edit attribute
       enum_hint: Pick a status color for each value. Neutral is the default.
       enum_locked_hint: After publishing you can only add values at the end and change colors. Renaming, removing or reordering would change what records already store.
-      cardinality_relax_hint: You can only go from one-to-one to many-to-one; the unique index on the foreign key is dropped on the next publication.
+      cardinality_relax_hint: "Going to many-to-one drops the unique index of the foreign key on the next publication. Going to one-to-one checks for repeated values then and is blocked while there are any."
+      unique_tighten_hint: "On publication, repeated values block it. Empty values become NULL and do not count."
       default_value_hint: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
       enum_value_placeholder: Value
       enum_color: Color
