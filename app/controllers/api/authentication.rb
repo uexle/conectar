@@ -1,6 +1,8 @@
 module Api::Authentication
   extend ActiveSupport::Concern
 
+  include Authentication::Auditing
+
   WINDOW = 3.minutes
   TOKENS_LIMIT = 10
   BASIC_FAIL_LIMIT = 10
@@ -17,6 +19,10 @@ module Api::Authentication
   end
 
   private
+  def audit_trail
+    Organizations::AuditEvent
+  end
+
   def isolate_from_cookie_session
     Current.session = nil
   end
@@ -53,6 +59,7 @@ module Api::Authentication
     user = Access::Token.verify(bearer_token)
     unless user
       api_rate_hit!(:jwt_invalid, by: request.remote_ip)
+      audit_failed_attempt("token.failed", metadata: { kind: :jwt })
       return render_unauthorized
     end
 
@@ -67,6 +74,7 @@ module Api::Authentication
     user = Organizations::User.authenticate_by(email:, password:)
     unless user
       api_rate_hit!(:basic_fail, by: request.remote_ip)
+      audit_failed_attempt("token.failed", email:, user: Organizations::User.find_by(email:), metadata: { kind: :basic })
       return render_unauthorized
     end
 

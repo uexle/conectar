@@ -191,6 +191,11 @@ en:
           group: Group
           role: Role
           organization: Organization
+          session: Session
+          account: Account
+          password: Password
+          email: Email
+          request: Request
         source:
           web: Web
           api: API
@@ -218,6 +223,20 @@ en:
             status_changed: Organization status changed
             plan_changed: Organization plan changed
             destroyed: Organization deleted
+          session:
+            signed_in: Signed in
+            sign_in_failed: Sign-in failed
+            signed_out: Signed out
+            revoked: Sessions ended
+          account:
+            signed_up: Account created
+          password:
+            reset_requested: Password reset requested
+            reset_completed: Password reset
+          email:
+            verified: Email verified
+          request:
+            denied: Request denied
       organizations/audit_event:
         columns:
           created_at: Date
@@ -242,6 +261,11 @@ en:
           project: Project
           setting: API access
           model: Model
+          session: Session
+          password: Password
+          email: Email
+          token: API token
+          request: Request
         source:
           web: Web
           api: API
@@ -276,6 +300,21 @@ en:
             published: Model published
             publication_failed: Model publication failed
             deleted: Model deleted
+          session:
+            signed_in: Signed in
+            sign_in_failed: Sign-in failed
+            signed_out: Signed out
+            revoked: Sessions ended
+          password:
+            reset_requested: Password reset requested
+            reset_completed: Password reset
+          email:
+            verified: Email verified
+          token:
+            issued: API token issued
+            failed: API token refused
+          request:
+            denied: Request denied
       organizations/mail_delivery:
         columns:
           created_at: Date
