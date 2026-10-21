@@ -41,7 +41,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Renomear/mover classe de job: instâncias já enfileiradas falham ao desserializar; aviso de deploy na PR
 
 **Suite e testes**
-- `PARALLEL_WORKERS=2 bin/rails test` quando o diff toca helpers de teste, tenants ou estado global; teste não transacional limpa o plano de controle no teardown
+- `PARALLEL_WORKERS=2 bin/rails test` quando o diff toca helpers de teste, tenants ou estado global; não acrescentar `delete_all` do plano de controle: o `test_helper` limpa as tabelas sem fixture
 - Sem chrome cosmético (`assert_select` de layout), sem FactoryBot/RSpec, system só jornada
 
 **UI** (ERB, CSS, Stimulus) — vale também para quem constrói
