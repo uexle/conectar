@@ -326,6 +326,27 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
     end
   end
 
+  test "a backfill value lives only while the request to make the attribute required does" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      note.reload
+
+      assert note.update(required: true, backfill_value: "none")
+      assert_equal "none", note.reload.backfill_value
+      assert note.update(required: false)
+      assert_nil note.reload.backfill_value, "undoing the request drops the value"
+
+      photo = model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+      photo.update_columns(applied_at: Time.current, applied_shape: photo.desired_shape)
+      assert_not photo.update(required: true, backfill_value: "x") && photo.reload.backfill_value.present?
+    end
+  end
+
   test "one-to-one can become many-to-one but never the other way, and drops the unique flag" do
     seed_tenant
 

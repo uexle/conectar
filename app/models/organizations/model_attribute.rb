@@ -20,6 +20,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   before_create :snapshot_applied_shape, if: -> { applied_at.present? && applied_shape.blank? }
   before_validation :assign_identifier
   before_validation :normalize_type_extras
+  before_validation :drop_stale_backfill
   before_validation :apply_one_to_one_unique
   after_create :provision_junction
   before_destroy :keep_applied
@@ -176,6 +177,11 @@ class Organizations::ModelAttribute < Tenancy::Record
     end
     self.enum_values = kind == "enumeration" ? enum_entries : nil
     self.required = false if n_to_n?
+  end
+
+  # O preenchimento só tem sentido enquanto o pedido é opcional → obrigatório; desfeito o pedido, sai.
+  def drop_stale_backfill
+    self.backfill_value = nil unless required? && tightenable_required?
   end
 
   def apply_one_to_one_unique

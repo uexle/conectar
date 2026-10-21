@@ -63,8 +63,8 @@ class Organizations::Model::PublicationRequiredTest < ActiveSupport::TestCase
       klass.create!(code: "A", points: 2)
       klass.insert!({ code: "", points: nil }.merge(timestamps))
       klass.insert!({ code: nil, points: nil }.merge(timestamps))
-      code.update!(required: true, backfill_value: "none")
-      points.update!(required: true, backfill_value: "0")
+      code.reload.update!(required: true, backfill_value: "none")
+      points.reload.update!(required: true, backfill_value: "0")
 
       assert_equal [ "Make Code required, filling the empty ones with none", "Make Points required, filling the empty ones with 0" ],
         Organizations::Model::Publication.new(model.reload).operations.map(&:description)
@@ -89,7 +89,7 @@ class Organizations::Model::PublicationRequiredTest < ActiveSupport::TestCase
       publish(model)
       klass = Organizations::Model::Entry.for(model.reload)
       2.times { klass.create! }
-      sku.update!(required: true, backfill_value: "X")
+      sku.reload.update!(required: true, backfill_value: "X")
 
       assert_equal [ :backfill_unique ], Organizations::Model::Publication.new(model.reload).blocks.map { |block| block[:code] }
 
@@ -154,8 +154,8 @@ class Organizations::Model::PublicationRequiredTest < ActiveSupport::TestCase
       publish(model)
       klass = Organizations::Model::Entry.for(model.reload)
       klass.insert!({ code: nil, points: nil }.merge(timestamps))
-      code.update!(required: true, backfill_value: "x")
-      points.update!(required: true, backfill_value: "1")
+      code.reload.update!(required: true, backfill_value: "x")
+      points.reload.update!(required: true, backfill_value: "1")
       assert model.publish_later
 
       operation = Organizations::Model::Publication::RequireAttribute
