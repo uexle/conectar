@@ -13,6 +13,7 @@ const BOARD = {
   queue: { review: [], revising: [], ready: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => issue(n, 'interface')), specifying: [], inbox: [issue(30)] },
   waiting: [],
   unfinalized: [],
+  programs: [{ ...issue(205), open: 10, waiting: 6 }],
   learn_pending: 14,
 }
 
@@ -52,6 +53,7 @@ test('panel and band draw the board; a big queue is capped; Autorizar fills the 
     expect(await ui.find({ type: 'Text', text: /CI verde/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /14 aprendizados/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /10 fatias abertas, 6 à espera/ })).toBeDefined()
     await ui.press({ key: 'sec-queue' })
     await clock.advance(500)
     expect(await ui.find({ type: 'Text', text: /^\+3$/ })).toBeUndefined()
@@ -91,7 +93,8 @@ test('a running worker shows as a row with a progress bar', async ($, on) => {
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /Ninguém/ }))?.text).toBeUndefined()
-    expect(JSON.stringify(await ui.find({ key: 'view-a1' }))).toContain('construtor · sonnet')
+    expect(await ui.find({ key: 'view-a1' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /#212 develop · construtor · sonnet/ })).toBeDefined()
     if (surface === 'desktop') expect(await ui.find({ type: 'Svg' })).toBeDefined()
     else expect(await ui.find({ type: 'Text', text: /─{20}/ })).toBeDefined()
     await ui.unmount()
