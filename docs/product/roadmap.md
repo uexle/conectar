@@ -41,6 +41,8 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 ### Programas fora da fila numerada
 
+**Auditoria (#145) e evolução de modelos publicados (#158).** Entregues no código: trilha de auditoria append-only por persistência (plano de controle e tenant), eventos de autenticação e retenção ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)); publicação por operações, chaves de unicidade compostas, afrouxar e apertar obrigatório/único, valor padrão e enumeração que só cresce ([ADR 0006](../architecture/decisions/0006-publicacao-por-operacoes.md); mapa em [modelagem.md](../architecture/diagrams/modelagem.md)). Falta a decisão do dono sobre o backlog da âncora #158 (arquivar/remover atributo, converter tipo…).
+
 **Autenticação e e-mail (#137, #165, #168).** Entregue no código: e-mail verificado e imutável, conta sem senha, cadastro e login por código, reautenticação, Google no portal, sessões activas, registro de e-mails, organização em `Authentication::`. Trilha de decisões: [ADRs 0001–0004](../architecture/decisions/). Falta: o passo humano do 14 (SMTP) e criar o OAuth client do Google com credentials em produção. A auditoria de ações sensíveis (#145) é programa à parte: o núcleo, o plano de controle e o tenant existem ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)); os eventos de autenticação e a retenção seguem nas suas fatias.
 
 ## Entregáveis
