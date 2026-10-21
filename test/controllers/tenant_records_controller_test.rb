@@ -535,6 +535,7 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do
       model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "keeps the table non-empty")
       extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
       assert model.publish_later
       extra.update_columns(required: true)

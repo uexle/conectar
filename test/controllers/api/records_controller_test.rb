@@ -224,6 +224,38 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal false, subject["required"]
   end
 
+  test "an attribute made required after publishing fills the old rows and answers 422 once published" do
+    project = seeded_project
+    gadget = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Gadget", identifier: "gadgets")
+      model.model_attributes.create!(name: "Label", identifier: "label", kind: "text")
+      publish_model(model)
+    end
+    headers = owner_headers
+
+    post records_path(project, "gadgets"), params: { data: { label: nil } }, headers: headers, as: :json
+    assert_response :created
+    old_id = json_data["id"]
+
+    Tenancy::Record.with_tenant("acme") do
+      gadget.model_attributes.find_by!(identifier: "label").update!(required: true, backfill_value: "unnamed")
+    end
+    post records_path(project, "gadgets"), params: { data: { label: nil } }, headers: headers, as: :json
+    assert_response :created, "optional until Publish"
+
+    Tenancy::Record.with_tenant("acme") { publish_model(gadget.reload) }
+
+    get records_path(project, "gadgets", old_id), headers: headers, as: :json
+    assert_equal "unnamed", json_data["label"]
+    post records_path(project, "gadgets"), params: { data: { label: nil } }, headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+    assert json_error["fields"].key?("label")
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    label = json_data["models"].find { |model| model["identifier"] == "gadgets" }["attributes"].find { |attribute| attribute["identifier"] == "label" }
+    assert_equal true, label["required"]
+  end
+
   test "an attribute made unique after publishing conflicts with 409 and blanks stay NULL" do
     project = seeded_project
     badge = Tenancy::Record.with_tenant("acme") do

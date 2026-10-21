@@ -27,6 +27,16 @@ class Organizations::Model::Publication::Operation
     connection.add_index(table_name, attribute.column_name, unique: true)
   end
 
+  # `ALTER COLUMN … SET/DROP NOT NULL` nativo (SQLite ≥ 3.53, ADR 0006): muda a coluna no lugar e
+  # valida os dados, então o chamador conta/preenche os vazios antes, na mesma transação.
+  def set_column_null(attribute, null:)
+    table = connection.quote_table_name(table_name)
+    column = connection.quote_column_name(attribute.column_name)
+    connection.execute("ALTER TABLE #{table} ALTER COLUMN #{column} #{null ? 'DROP' : 'SET'} NOT NULL")
+  end
+
+  def entries = Organizations::Model::Entry.for(@model)
+
   def column_type(attribute)
     case attribute.kind
     when "text" then :text

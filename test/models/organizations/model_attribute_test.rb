@@ -90,9 +90,7 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_not title.valid?
       assert title.errors.of_kind?(:identifier, :immutable)
 
-      pending = model.model_attributes.build(name: "Notes", identifier: "notes", kind: "text", required: true)
-      assert_not pending.valid?
-      assert pending.errors.of_kind?(:required, :optional_after_publish)
+      assert model.model_attributes.build(name: "Notes", identifier: "notes", kind: "text", required: true).valid?, "required on a new attribute is decided by the publication, not refused up front"
 
       extra = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
       extra.destroy
@@ -318,8 +316,10 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert code.update(required: true, unique: true), "going back to what is applied is not tightening"
 
       assert_not note.relaxable_required?
-      assert_not note.update(required: true)
-      assert note.errors.of_kind?(:required, :immutable)
+      assert note.tightenable_required?
+      assert note.update(required: true), "making it required is decided by the publication"
+      assert note.shape_pending?
+      assert_not note.applied_required?
       note.reload
       assert note.tightenable_unique?
       assert note.update(unique: true), "making it unique is decided by the publication"
@@ -331,6 +331,27 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_not photo.tightenable_unique?
       assert_not photo.update(unique: true)
       assert photo.errors.of_kind?(:unique, :immutable)
+    end
+  end
+
+  test "a backfill value lives only while the request to make the attribute required does" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      note.reload
+
+      assert note.update(required: true, backfill_value: "none")
+      assert_equal "none", note.reload.backfill_value
+      assert note.update(required: false)
+      assert_nil note.reload.backfill_value, "undoing the request drops the value"
+
+      photo = model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+      photo.update_columns(applied_at: Time.current, applied_shape: photo.desired_shape)
+      assert_not photo.update(required: true, backfill_value: "x") && photo.reload.backfill_value.present?
     end
   end
 

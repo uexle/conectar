@@ -37,6 +37,7 @@ class TenantModelPublicationsControllerTest < ActionDispatch::IntegrationTest
       record.model_attributes.create!(name: "Title", kind: "text")
       record.publish_later
       record.apply_publication!
+      Organizations::Model::Entry.for(record.reload).create!
       %w[ Code Region ].each { |name| record.model_attributes.create!(name:, kind: "text").update_columns(required: true) }
       record.reload
     end
@@ -46,7 +47,7 @@ class TenantModelPublicationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_select "[role=alert] li", text: "2 fields must be optional (Code and Region): a field added after publishing cannot be required."
+    assert_select "[role=alert] li", text: "2 attributes are required and the table already has records (Code (1) and Region (1)): set a default value so they can be filled."
     assert_select "#pending-changes li", text: "Add column Code"
     assert_select "#pending-changes li", text: "Add column Region"
     assert_select "form[action=?] button[disabled]", tenant_model_publication_path(project, model), text: "Publish"

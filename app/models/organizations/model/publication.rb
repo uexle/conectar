@@ -48,7 +48,9 @@ class Organizations::Model::Publication
       operations << CreateTable.new(@model, persistable_pending)
     else
       persistable_pending.each { |attribute| operations << AddColumn.new(@model, attribute) }
+      pending_files.each { |attribute| operations << AddFile.new(@model, attribute) }
       relaxed_attributes.each { |attribute| operations.concat(relaxations_for(attribute)) }
+      tightened_attributes.each { |attribute| operations << RequireAttribute.new(@model, attribute) }
       uniqueness_tightened.each { |attribute| operations << CreateUniqueIndex.new(@model, attribute) }
     end
     operations << AddOwnerColumn.new(@model) if @model.owned_column_pending?
@@ -89,6 +91,17 @@ class Organizations::Model::Publication
       attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? &&
         !attribute.applied_unique? && attribute.unique?
     end
+  end
+
+  # Só aperta o obrigatório: opcional aplicado que o editor já pede obrigatório.
+  def tightened_attributes
+    @model.model_attributes.select do |attribute|
+      attribute.persisted? && attribute.applied? && attribute.shape_pending? && !attribute.applied_required? && attribute.required?
+    end
+  end
+
+  def pending_files
+    pending.select { |attribute| attribute.kind == "file" && !attribute.applied? }
   end
 
   def relaxations_for(attribute)

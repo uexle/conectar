@@ -749,14 +749,32 @@ pt-BR:
       publish_junction: Criar a tabela da relação %{name}
       create_unique_index: Tornar %{name} único
       drop_not_null: Tornar %{name} opcional
+      require_attribute: Tornar %{name} obrigatório
+      require_attribute_backfill: Tornar %{name} obrigatório, preenchendo os vazios com %{value}
+      add_file: Adicionar o arquivo %{name}
       drop_unique_index: Remover a unicidade de %{name}
       create_unique_key: Criar a chave única %{name}
       drop_unique_key: Remover a chave única %{name}
     blocks:
       plan_limit: O limite de modelos publicados do plano foi atingido.
-      required_after_publish:
-        one: "%{sample} precisa ser opcional: um campo acrescentado depois de publicar não pode ser obrigatório."
-        other: "%{count} campos precisam ser opcionais (%{sample}): um campo acrescentado depois de publicar não pode ser obrigatório."
+      required_blanks:
+        one: "%{sample} tem registros vazios: preencha-os, ou informe um valor para preencher os vazios, antes de torná-lo obrigatório."
+        other: "%{count} atributos têm registros vazios (%{sample}): preencha-os, ou informe um valor para preencher os vazios, antes de torná-los obrigatórios."
+      required_blanks_unfillable:
+        one: "%{sample} tem registros vazios e este tipo não pode ser preenchido automaticamente: complete-os antes."
+        other: "%{count} atributos têm registros vazios que não podem ser preenchidos automaticamente (%{sample}): complete-os antes."
+      backfill_unique:
+        one: "%{sample} é único e tem registros vazios: um valor constante não preenche mais de um."
+        other: "%{count} atributos são únicos e têm registros vazios (%{sample}): um valor constante não preenche mais de um."
+      required_new_needs_default:
+        one: "%{sample} é obrigatório e a tabela já tem registros: defina um valor padrão para preenchê-los."
+        other: "%{count} atributos são obrigatórios e a tabela já tem registros (%{sample}): defina um valor padrão para preenchê-los."
+      required_new_unfillable:
+        one: "%{sample} não pode ser obrigatório: a tabela já tem registros e não há valor para preenchê-los."
+        other: "%{count} atributos não podem ser obrigatórios (%{sample}): a tabela já tem registros e não há valor para preenchê-los."
+      required_new_unique:
+        one: "%{sample} não pode ser único e obrigatório: a tabela já tem registros."
+        other: "%{count} atributos não podem ser únicos e obrigatórios (%{sample}): a tabela já tem registros."
       duplicate_values:
         one: "%{count} valor se repete em %{records} registros e bloqueia a unicidade (%{sample}): corrija os registros e publique de novo."
         other: "%{count} valores se repetem em %{records} registros e bloqueiam a unicidade (%{sample}): corrija os registros e publique de novo."
@@ -797,6 +815,8 @@ pt-BR:
       enum_locked_hint: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
       cardinality_relax_hint: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
       unique_tighten_hint: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
+      backfill_hint: "Usado uma única vez, quando este atributo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
+      required_published_hint: "Depois de publicar, um atributo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um atributo novo, ou nenhum registro vazio para um já existente."
       default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
       enum_value_placeholder: Valor
       enum_color: Cor
@@ -1032,6 +1052,7 @@ pt-BR:
         enum_values: Valores
         junction_name: Nome do modelo auxiliar
         default_value: Valor padrão
+        backfill_value: Preencher os vazios com
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -1130,8 +1151,7 @@ pt-BR:
             kind:
               immutable: não pode mudar depois de publicar
             required:
-              immutable: só pode ser desligado depois de publicar
-              optional_after_publish: precisa ser opcional depois que o modelo é publicado
+              immutable: não pode mudar neste atributo
             unique:
               immutable: só pode ser desligado depois de publicar
             related_model:
@@ -1147,6 +1167,9 @@ pt-BR:
             enum_values:
               immutable: não pode mudar depois de publicar
               append_only: só aceita valores novos no fim depois de publicar; renomear, remover ou reordenar muda o que os registros já guardam
+            backfill_value:
+              not_allowed: não existe para este tipo
+              invalid_for_kind: não combina com o tipo ou não é um dos valores
             default_value:
               not_allowed: não existe para este tipo
               unique_conflict: não pode ser definido em um atributo único

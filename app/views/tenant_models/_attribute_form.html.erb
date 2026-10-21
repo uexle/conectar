@@ -1,5 +1,5 @@
 <% locked = attribute.applied_at.present? %>
-<% required_locked = locked ? !attribute.relaxable_required? : @model.published_at.present? %>
+<% required_locked = locked && !(attribute.relaxable_required? || attribute.tightenable_required?) %>
 <% unique_locked = locked && !(attribute.relaxable_unique? || attribute.tightenable_unique?) %>
 <% cardinality_locked = locked && !(attribute.relaxable_cardinality? || attribute.tightenable_cardinality?) %>
 <%= form_with model: attribute,
@@ -34,6 +34,9 @@
     <%= form.check_box :required, class: "checkbox", disabled: required_locked, data: { schema_locked: required_locked } %>
     <%= t("activerecord.attributes.organizations/model_attribute.required") %>
   </label>
+  <% if @model.published_at.present? && !required_locked %>
+    <p class="-mt-2 text-base-content/60"><%= t("tenant_models.show.required_published_hint") %></p>
+  <% end %>
   <label class="label cursor-pointer justify-start gap-3 font-normal">
     <% unless unique_locked %>
       <%= form.hidden_field :unique, value: "0" %>
@@ -80,18 +83,10 @@
     </button>
     <p class="text-base-content/60"><%= t(locked ? "tenant_models.show.enum_locked_hint" : "tenant_models.show.enum_hint") %></p>
   </div>
-  <div class="flex flex-col gap-1.5" data-schema-attribute-target="defaultValue">
-    <% default_label = t("activerecord.attributes.organizations/model_attribute.default_value") %>
-    <%= form.label :default_value, default_label, class: "label font-normal", for: nil %>
-    <% field = { id: nil, aria: { label: default_label }, data: { schema_attribute_target: "defaultField" } } %>
-    <%= form.text_field :default_value, field.deep_merge(class: "input w-full bg-base-100", data: { default_kinds: "text" }) %>
-    <%= form.number_field :default_value, field.deep_merge(class: "input w-full bg-base-100", step: 1, data: { default_kinds: "integer" }) %>
-    <%= form.number_field :default_value, field.deep_merge(class: "input w-full bg-base-100", step: :any, data: { default_kinds: "decimal" }) %>
-    <%= form.date_field :default_value, field.deep_merge(class: "input w-full bg-base-100", data: { default_kinds: "date" }) %>
-    <%= form.select :default_value, [ [ "", "" ], [ t("tenant_models.show.yes"), "true" ], [ t("tenant_models.show.no"), "false" ] ], {}, field.deep_merge(class: "select w-full bg-base-100", data: { default_kinds: "boolean" }) %>
-    <%= form.select :default_value, attribute.enum_value_names, { include_blank: true }, field.deep_merge(class: "select w-full bg-base-100", data: { default_kinds: "enumeration", schema_attribute_target: "defaultField defaultEnum" }) %>
-    <p class="text-base-content/60"><%= t("tenant_models.show.default_value_hint") %></p>
-  </div>
+  <%= render "tenant_models/value_field", form:, attribute:, name: :default_value, hint: t("tenant_models.show.default_value_hint") %>
+  <% if attribute.tightenable_required? && attribute.accepts_backfill? %>
+    <%= render "tenant_models/value_field", form:, attribute:, name: :backfill_value, hint: t("tenant_models.show.backfill_hint") %>
+  <% end %>
   <div class="flex flex-wrap items-center gap-2">
     <%= form.submit attribute.persisted? ? t("listings.save") : t("tenant_models.show.add_attribute"), class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
     <button type="button" class="btn btn-outline font-normal text-base" data-action="dialog#close"><%= t("listings.cancel") %></button>
