@@ -4,7 +4,7 @@
 
 ## A sua autorização (uma basta)
 
-- Mensagem explícita na conversa com o líder ("pode mergear #n") → `belt.rb authorize n` (label `merge:ok` + log), **ou**
+- Mensagem explícita na conversa com o líder ou com a sessão [belt-local](../playbooks/belt-local.md) ("pode mergear #n") → `belt.rb authorize n` (label `merge:ok` + log), **ou**
 - Label `merge:ok` na issue ou na PR, **ou**
 - Approve na PR (se você não for o autor), **ou**
 - Merge da PR no GitHub

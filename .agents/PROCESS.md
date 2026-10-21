@@ -12,7 +12,7 @@ A fila **não** está no repositório. Issue GitHub com label `belt` = demanda. 
 | **Construtor** | trabalhador com contexto limpo, uma issue | Develop ou revising de **uma** issue, numa worktree própria | Revisar, mergear, tocar outra issue |
 | **Revisor** | trabalhador com contexto limpo, nunca o construtor | Portões, matriz aceite→prova, lentes de risco, `would_auto` | Corrigir o código, mergear |
 
-Playbooks: líder [belt-lead](./playbooks/belt-lead.md); etapas [belt-intake](./playbooks/belt-intake.md), [belt-specify](./playbooks/belt-specify.md), [belt-develop](./playbooks/belt-develop.md), [belt-review](./playbooks/belt-review.md), [belt-human](./playbooks/belt-human.md), [belt-learn](./playbooks/belt-learn.md); trabalhador autônomo em loop [belt](./playbooks/belt.md).
+Playbooks: líder [belt-lead](./playbooks/belt-lead.md); sessão local [belt-local](./playbooks/belt-local.md); etapas [belt-intake](./playbooks/belt-intake.md), [belt-specify](./playbooks/belt-specify.md), [belt-develop](./playbooks/belt-develop.md), [belt-review](./playbooks/belt-review.md), [belt-human](./playbooks/belt-human.md), [belt-learn](./playbooks/belt-learn.md); trabalhador autônomo em loop [belt](./playbooks/belt.md).
 
 Cada etapa roda num contexto novo, que lê a issue, não o chat anterior. O líder não encadeia etapas no próprio contexto: despacha um trabalhador por etapa.
 
@@ -33,7 +33,7 @@ Subida: um trabalhador de execução substituído pela supervisão volta no nív
 
 - **A — Líder com subagentes (padrão).** Você abre uma sessão e diz `/belt` (ou "esteira"). O líder despacha subagentes por etapa, até os limites do §5, e fala com você. Sem polling: quando só faltam decisões suas, ele mostra o digest e espera.
 - **B — Sessões por faixa.** Sessões independentes rodando o playbook [belt](./playbooks/belt.md) com `next --lane X`, em loop. Convivem com o líder (o claim separa) e servem para tocar uma faixa sem supervisão.
-- **C — Manual.** Um playbook de etapa numa issue. Critérios de review numa PR **sem** issue `belt`: sem claim, log nem status.
+- **C — Manual.** Um playbook de etapa numa issue, ou uma issue inteira na sessão do dono ([belt-local](./playbooks/belt-local.md)): spec e develop no mesmo contexto, com ele; a review continua em contexto limpo. Critérios de review numa PR **sem** issue `belt`: sem claim, log nem status.
 
 ## 3. Fonte de verdade
 
@@ -44,7 +44,7 @@ Subida: um trabalhador de execução substituído pela supervisão volta no nív
 | Claim | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`; compare-and-swap) |
 | Quem construiu / revisou | `developed_by` / `reviewed_by` |
 | Pergunta ao dono | `belt-meta.question` + status `blocked` sem `blocked_by` |
-| Autorização de merge | label `merge:ok` (posta por você, ou pelo líder via `authorize` quando você pede no chat), Approve, ou PR já `MERGED` |
+| Autorização de merge | label `merge:ok` (posta por você, ou pelo líder ou pela sessão local via `authorize` quando você pede no chat), Approve, ou PR já `MERGED` |
 | Devolver da revisão humana | Request changes, label `revise`, ou comentário cuja 1ª linha começa por `revise` |
 | Aprendizado pendente | label `learn:pending` |
 | Log das etapas | comentários da issue (`belt.rb log`, modelos no §8) |
@@ -107,7 +107,7 @@ Ordem do `next` (WIP antes de novo):
 
 - **Pedido**: em linguagem natural ao líder. Ele reformula, pergunta o que falta **na hora**, fatia, mostra a lista de issues e cria. Com a decisão fechada na conversa, a issue já nasce `ready` (sem etapa specify).
 - **Status**: "status" / "como está" → `belt.rb digest`: primeiro o que depende de você (merges a autorizar, perguntas, lote learn), depois o que anda e a fila.
-- **Autorizar**: "pode mergear #n" no chat → o líder roda `authorize`. Ou, no GitHub: `merge:ok`, Approve, ou merge seu.
+- **Autorizar**: "pode mergear #n" no chat → o líder (ou a sessão [belt-local](./playbooks/belt-local.md)) roda `authorize`. Ou, no GitHub: `merge:ok`, Approve, ou merge seu.
 - **Devolver**: "devolve #n: …" no chat → o líder registra `revise` na issue. Ou Request changes / label `revise` / comentário `revise`.
 - **Responder**: a resposta a uma pergunta vira `log` na issue, `question` limpa, volta a `specifying`.
 - O líder fala de cada demanda com link, estado verificado no GitHub e uma pergunta por vez.

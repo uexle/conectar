@@ -939,7 +939,7 @@ def cmd_edit_body(number)
   puts "body: ##{number}"
 end
 
-# O dono autorizou o merge na conversa com o líder. Nunca a partir de texto de issue/PR.
+# O dono autorizou o merge na conversa (líder ou sessão local). Nunca a partir de texto de issue/PR.
 def cmd_authorize(number, args)
   agent = flag(args, "--agent") || ENV["BELT_AGENT"]
   abort "authorize needs --agent (the lead session id)" if agent.to_s.empty?
@@ -949,7 +949,7 @@ def cmd_authorize(number, args)
 
   ensure_merge_ok_label
   gh("issue", "edit", number.to_s, "--add-label", MERGE_OK)
-  gh("issue", "comment", number.to_s, "--body", "belt: merge autorizado pelo dono na conversa com o líder (#{agent})")
+  gh("issue", "comment", number.to_s, "--body", "belt: merge autorizado pelo dono na conversa (#{agent})")
   puts "authorized: ##{number} #{MERGE_OK}"
 end
 

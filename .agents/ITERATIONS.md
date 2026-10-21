@@ -84,3 +84,12 @@ Diagnóstico (#203, PR #218, um chore de teste): 2h17 para três revisões. O cl
 - Review confere nome e lugar de arquivo novo; specify não inventa pasta de teste
 - `pr-state` mostra `merge_state`; `BEHIND` → `gh pr update-branch` antes do merge
 - Prompt do trabalhador: sem tarefa em segundo plano, uma suíte por vez
+
+## v7.2 (sessão local) — 2026-10-21
+
+Pedido: tocar uma issue inteira na sessão do dono, com interação, sem passar pelo líder, mas com os mesmos processos.
+
+- Playbook `belt-local` (modo C): spec e develop no mesmo contexto, com o dono decidindo na hora; worktree, self-check, PR e portões do `belt.rb` iguais
+- Review continua em contexto limpo (subagente ou outra sessão); `solo` só a pedido do dono, com `would_auto: no`
+- `authorize` vale também na conversa da sessão local; ela roda o `belt-human` e limpa
+- Claim renovado a cada fase: uma sessão interativa passa das 4 h e o `next` entregaria a issue a outro

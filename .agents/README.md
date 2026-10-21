@@ -18,6 +18,8 @@ Abra **uma** sessão de agente e diga `/belt` (ou "esteira"). Ela vira o **líde
 
 Para acompanhar sem perguntar: no Claude Code, o mod `belt-panel` mostra uma barra acima do prompt (um traço fino com o fluxo por etapa e uma linha de resumo: decisões suas, quantos rodam, alertas, fila, e o botão **Abrir painel**) e o painel `/belt-panel` ao lado do chat: aprendizado pendente, para você, em andamento (barra de tempo contra o orçamento) e fila por etapa, cada etapa com a sua cor. O texto quebra de linha na largura do painel e nada é cortado. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
 
+Para tocar **uma** issue você mesmo, de ponta a ponta, sem o líder: `/belt-local #n` (ou "puxa a #n aqui") roda [belt-local](./playbooks/belt-local.md) na sua sessão. Spec e develop conversando com você, mesmos critérios e portões; a review continua com um revisor de contexto limpo, e o merge espera o seu "pode mergear".
+
 Pelo GitHub também vale: `merge:ok`, Approve ou merge seu; Request changes, label `revise` ou comentário `revise`. Sessões extras por faixa (modo B): `/belt --lane interface` numa outra sessão roda o loop autônomo [belt](./playbooks/belt.md) só nessa faixa.
 
 ## Comandos
@@ -40,4 +42,4 @@ Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos.
 | Playbooks, critérios, `belt.rb`, adaptadores de ferramenta | Spec, aceite, status, faixa, claim, log, `would_auto` |
 | Código e PRs de produto | Issue `belt` + labels `status:*` / `priority:*` / `lane:*` / `learn:pending` / `merge:ok` / `revise` |
 
-Adaptadores (só apontam para cá, não duplicam procedimento): Claude Code em `.claude/skills/belt/`, `.claude/agents/` e `.claude/plugins/belt-panel/`. Deploy: [playbooks/deploy.md](./playbooks/deploy.md), fora da esteira. Nunca `main`.
+Adaptadores (só apontam para cá, não duplicam procedimento): Claude Code em `.claude/skills/belt/`, `.claude/skills/belt-local/`, `.claude/agents/` e `.claude/plugins/belt-panel/`. Deploy: [playbooks/deploy.md](./playbooks/deploy.md), fora da esteira. Nunca `main`.
