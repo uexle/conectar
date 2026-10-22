@@ -230,6 +230,19 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os usuários.
+  test "index query budget does not grow with the members" do
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
+    sign_in_tenant
+
+    assert_queries_count(13) { get tenant_groups_url(host: tenant_host) }
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
+    assert_queries_count(13) { get tenant_groups_url(host: tenant_host) }
+    assert_response :success
+  end
+
   private
     def tenant_host = "acme.conectar.localhost"
 
