@@ -52,7 +52,7 @@ Mostre ao dono a PR, o veredito, `would_auto`, `human_reasons` e os prints, e es
 - "pode mergear" (explícito, nesta conversa) → `authorize {n} --agent {id}`, depois `pr-state {n}` e [belt-human](./belt-human.md) com a ação impressa. Os sinais do GitHub de [human.md](../criteria/human.md) (`merge:ok`, Approve, merge seu, `revise`, Request changes) valem igual: `pr-state` os lê ao retomar. `merge` com CI pendente fica em `--auto`: acompanhe até `MERGED` e faça o `finalize` (status `done`, worktree e branch apagadas). A reserva impede outra sessão de finalizar: se esta acabar antes, retome com `/belt-local #{n}` ou `unhold` para a esteira fechar.
 - "devolve: …" → `claim {n} --agent {id} --stage revising`, `log {n} "revise\n…"` e § Develop.
 
-Termine com o estado verificado no GitHub: issue, PR, `done` e limpeza. Outra issue = sessão nova (contexto limpo).
+O `set-status {n} done` imprime `unblocked: #m` para cada issue cujas dependências fecharam: avise o dono, elas voltaram a `inbox` e o specify reconcilia a spec com o que foi mergeado. Termine com o estado verificado no GitHub: issue, PR, `done` e limpeza. Outra issue = sessão nova (contexto limpo).
 
 ## Não fazer
 
