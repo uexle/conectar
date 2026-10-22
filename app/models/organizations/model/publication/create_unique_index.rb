@@ -4,7 +4,6 @@
 # Sem isso a validação da aplicação ("vazio não conta") e o banco discordariam.
 class Organizations::Model::Publication::CreateUniqueIndex < Organizations::Model::Publication::Operation
   SAMPLE_LIMIT = 10
-  BLANK_STRING_KINDS = %w[ text enumeration ].freeze
 
   def initialize(model, attribute)
     super(model)
@@ -23,16 +22,18 @@ class Organizations::Model::Publication::CreateUniqueIndex < Organizations::Mode
   end
 
   def apply!
-    entries.where(column => "").update_all(column => nil) if BLANK_STRING_KINDS.include?(@attribute.kind)
+    entries.where(column => "").update_all(column => nil) if blank_string?
     connection.add_index(table_name, column, unique: true)
   end
 
   private
   def column = @attribute.column_name
 
+  def blank_string? = Organizations::AttributeKind.fetch(@attribute.kind).blank_string?
+
   def duplicate_groups
     filled = entries.where.not(column => nil)
-    filled = filled.where.not(column => "") if BLANK_STRING_KINDS.include?(@attribute.kind)
+    filled = filled.where.not(column => "") if blank_string?
     filled.group(column).having(Arel.star.count.gt(1)).order(column).pluck(column, Arel.star.count)
   end
 

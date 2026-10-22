@@ -37,18 +37,7 @@ class Organizations::Model::Publication::Operation
 
   def entries = Organizations::Model::Entry.fresh_for(@model)
 
-  def column_type(attribute)
-    case attribute.kind
-    when "text" then :text
-    when "integer" then :integer
-    when "decimal" then :decimal
-    when "boolean" then :boolean
-    when "date" then :date
-    when "datetime" then :datetime
-    when "enumeration" then :string
-    when "relation" then :integer
-    end
-  end
+  def column_type(attribute) = Organizations::AttributeKind.fetch(attribute.kind).column_type
 
   def add_owner_foreign_key
     connection.add_index(table_name, :owned_by_id)

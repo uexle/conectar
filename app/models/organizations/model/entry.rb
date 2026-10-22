@@ -106,9 +106,10 @@ class Organizations::Model::Entry < Tenancy::Record
     self.class.catalog_rules.each do |rule|
       next if rule[:kind] == "file"
 
+      kind = Organizations::AttributeKind.fetch(rule[:kind])
       value = read_attribute(rule[:column])
-      errors.add(rule[:column], :blank) if rule[:required] && rule[:kind] != "boolean" && value.blank?
-      validate_kind(rule, value)
+      errors.add(rule[:column], :blank) if rule[:required] && kind.presence_checked? && value.blank?
+      validate_kind(kind, rule)
       validate_uniqueness(rule, value)
     end
     validate_files
@@ -132,23 +133,9 @@ class Organizations::Model::Entry < Tenancy::Record
     end
   end
 
-  def validate_kind(rule, value)
-    case rule[:kind]
-    when "integer"
-      raw = read_attribute_before_type_cast(rule[:column])
-      return if raw.blank?
-
-      errors.add(rule[:column], :not_a_number) unless /\A-?\d+\z/.match?(raw.to_s.strip)
-    when "decimal"
-      raw = read_attribute_before_type_cast(rule[:column])
-      return if raw.blank?
-
-      errors.add(rule[:column], :not_a_number) unless /\A-?\d+(\.\d+)?\z/.match?(raw.to_s.strip)
-    when "enumeration"
-      return if value.blank?
-
-      errors.add(rule[:column], :inclusion) unless rule[:enum_values].include?(value.to_s)
-    end
+  def validate_kind(kind, rule)
+    error = kind.form_error(read_attribute_before_type_cast(rule[:column]), enum_values: rule[:enum_values])
+    errors.add(rule[:column], error) if error
   end
 
   def composite_keys

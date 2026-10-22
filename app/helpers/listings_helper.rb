@@ -16,29 +16,25 @@ module ListingsHelper
     rule = listings_rule_for(listing, column)
     return listing.cell(record, column) unless rule
 
-    case rule[:kind]
-    when "text"
+    kind = Organizations::AttributeKind.fetch(rule[:kind])
+    if kind.enumeration?
+      raw = record.public_send(column)
+      return "—" if kind.empty?(raw)
+
+      text = listing.respond_to?(:label) ? listing.label(column, raw.to_s) : raw.to_s
+      enum_badge(text, rule.dig(:enum_colors, raw.to_s))
+    elsif kind.file?
+      listings_file_cell(record, column)
+    elsif kind.relation? && rule[:cardinality] == "n_to_n"
+      listings_link_count(listing, record, rule)
+    elsif kind.wraps?
       text = record_display(record, column, rule:)
       return text if text == "—"
 
       tag.span(text, class: "line-clamp-2 max-w-48 whitespace-normal wrap-break-word", title: text)
-    when "boolean"
+    elsif kind.catalog_labeled? && listing.respond_to?(:label)
       value = record.public_send(column)
-      return "—" if value.nil?
-
-      listing.respond_to?(:label) ? listing.label(column, value.to_s) : record_display(record, column, rule:)
-    when "enumeration"
-      raw = record.public_send(column)
-      return "—" if raw.nil? || raw.to_s.strip.empty?
-
-      text = listing.respond_to?(:label) ? listing.label(column, raw.to_s) : raw.to_s
-      enum_badge(text, rule.dig(:enum_colors, raw.to_s))
-    when "file"
-      listings_file_cell(record, column)
-    when "relation"
-      return listings_link_count(listing, record, rule) if rule[:cardinality] == "n_to_n"
-
-      record_display(record, column, rule:)
+      value.nil? ? "—" : listing.label(column, value.to_s)
     else
       record_display(record, column, rule:)
     end
@@ -82,13 +78,11 @@ module ListingsHelper
     rule = listings_rule_for(listing, column)
     return if rule.blank?
 
-    case rule[:kind]
-    when "integer", "decimal"
+    kind = Organizations::AttributeKind.fetch(rule[:kind])
+    if kind.numeric? || (kind.relation? && rule[:cardinality] == "n_to_n")
       "text-end tabular-nums"
-    when "text"
+    elsif kind.wraps?
       "max-w-48 whitespace-normal"
-    when "relation"
-      "text-end tabular-nums" if rule[:cardinality] == "n_to_n"
     end
   end
 

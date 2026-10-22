@@ -118,44 +118,10 @@ module Organizations::Model::Entry::Payload
   end
 
   def cast_json_value(rule, value)
-    return nil if value.nil? || (value == "" && !rule[:required])
-    return value if value == ""
+    value = Organizations::AttributeKind.fetch(rule[:kind]).cast_json(value, required: rule[:required])
+    return value unless value.is_a?(Symbol)
 
-    case rule[:kind]
-    when "boolean"
-      return value if value == true || value == false
-
-      errors.add(rule[:column], :invalid)
-    when "integer"
-      return value if value.is_a?(Integer)
-
-      errors.add(rule[:column], :not_a_number)
-    when "decimal"
-      return value if value.is_a?(Numeric)
-      return value if value.is_a?(String) && /\A-?\d+(\.\d+)?\z/.match?(value)
-
-      errors.add(rule[:column], :not_a_number)
-    when "text", "enumeration"
-      return value if value.is_a?(String)
-
-      errors.add(rule[:column], :invalid)
-    when "date"
-      return Date.iso8601(value) if value.is_a?(String)
-
-      errors.add(rule[:column], :invalid)
-    when "datetime"
-      return Time.iso8601(value) if value.is_a?(String)
-
-      errors.add(rule[:column], :invalid)
-    when "relation"
-      return value if value.is_a?(Integer)
-
-      errors.add(rule[:column], :not_a_number)
-    else
-      value
-    end
-  rescue ArgumentError, TypeError
-    errors.add(rule[:column], :invalid)
+    errors.add(rule[:column], value)
     nil
   end
 
