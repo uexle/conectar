@@ -30,8 +30,8 @@ class Organizations::AttributeKind::RelationTest < ActiveSupport::TestCase
   end
 
   test "is empty only when nil" do
-    assert @kind.empty?(nil)
-    assert_not @kind.empty?(0)
+    assert @kind.empty_value?(nil)
+    assert_not @kind.empty_value?(0)
     assert_not @kind.numeric?
   end
 end

@@ -17,6 +17,16 @@ class Organizations::AttributeKindTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps the Ruby blank? and present? working on every kind" do
+    NAMES.each do |name|
+      kind = Organizations::AttributeKind.fetch(name)
+
+      assert_not kind.blank?
+      assert kind.present?
+      assert_same kind, kind.presence
+    end
+  end
+
   test "raises KeyError for an unknown kind" do
     assert_raises(KeyError) { Organizations::AttributeKind.fetch("x") }
     assert_raises(KeyError) { Organizations::AttributeKind.fetch(nil) }

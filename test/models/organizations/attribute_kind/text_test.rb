@@ -30,9 +30,9 @@ class Organizations::AttributeKind::TextTest < ActiveSupport::TestCase
   end
 
   test "treats blank strings as empty and wraps in the listing" do
-    assert @kind.empty?(nil)
-    assert @kind.empty?("  ")
-    assert_not @kind.empty?("a")
+    assert @kind.empty_value?(nil)
+    assert @kind.empty_value?("  ")
+    assert_not @kind.empty_value?("a")
     assert_equal "Hello", @kind.format("Hello")
     assert @kind.blank_string?
     assert @kind.wraps?

@@ -64,7 +64,7 @@ class Organizations::AttributeKind
   # Rótulo de um valor do filtro (vem como string do pedido).
   def filter_label(value) = value.to_s
 
-  def empty?(value) = value.nil?
+  def empty_value?(value) = value.nil?
 
   # Texto puro para exibir um valor não vazio.
   def format(value) = value

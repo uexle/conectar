@@ -27,9 +27,9 @@ class Organizations::AttributeKind::FileTest < ActiveSupport::TestCase
   end
 
   test "is empty without an attachment and formats the filename" do
-    assert @kind.empty?(nil)
-    assert @kind.empty?(Attached.new(nil))
-    assert_not @kind.empty?(Attached.new(Struct.new(:filename).new("doc.pdf")))
+    assert @kind.empty_value?(nil)
+    assert @kind.empty_value?(Attached.new(nil))
+    assert_not @kind.empty_value?(Attached.new(Struct.new(:filename).new("doc.pdf")))
     assert_equal "doc.pdf", @kind.format(Struct.new(:filename).new("doc.pdf"))
   end
 end

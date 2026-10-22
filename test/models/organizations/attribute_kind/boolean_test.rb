@@ -37,8 +37,8 @@ class Organizations::AttributeKind::BooleanTest < ActiveSupport::TestCase
     assert_equal %w[ true false ], @kind.filter_values
     assert @kind.catalog_labeled?
     assert_equal :check_box, @kind.input_field
-    assert_not @kind.empty?(false)
-    assert @kind.empty?(nil)
+    assert_not @kind.empty_value?(false)
+    assert @kind.empty_value?(nil)
     assert_equal "Yes", @kind.format(true)
     assert_equal "No", @kind.format(false)
     assert_equal "No", @kind.filter_label("false")

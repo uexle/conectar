@@ -19,7 +19,7 @@ module ListingsHelper
     kind = Organizations::AttributeKind.fetch(rule[:kind])
     if kind.enumeration?
       raw = record.public_send(column)
-      return "—" if kind.empty?(raw)
+      return "—" if kind.empty_value?(raw)
 
       text = listing.respond_to?(:label) ? listing.label(column, raw.to_s) : raw.to_s
       enum_badge(text, rule.dig(:enum_colors, raw.to_s))

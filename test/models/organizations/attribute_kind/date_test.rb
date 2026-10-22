@@ -35,7 +35,7 @@ class Organizations::AttributeKind::DateTest < ActiveSupport::TestCase
 
   test "formats with the locale" do
     assert_equal :date_field, @kind.input_field
-    assert @kind.empty?(nil)
+    assert @kind.empty_value?(nil)
     assert_equal "2026-10-22", @kind.format(Date.new(2026, 10, 22))
     I18n.with_locale(:"pt-BR") { assert_equal "22/10/2026", @kind.format(Time.utc(2026, 10, 22, 9)) }
   end

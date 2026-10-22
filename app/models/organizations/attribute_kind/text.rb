@@ -4,7 +4,7 @@ class Organizations::AttributeKind::Text < Organizations::AttributeKind
   def blank_string? = true
   def wraps? = true
 
-  def empty?(value) = value.nil? || value.to_s.strip.empty?
+  def empty_value?(value) = value.nil? || value.to_s.strip.empty?
 
   private
   def cast_json_value(value) = value.is_a?(::String) ? value : :invalid

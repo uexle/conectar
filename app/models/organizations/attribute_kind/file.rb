@@ -9,7 +9,7 @@ class Organizations::AttributeKind::File < Organizations::AttributeKind
     { rule[:identifier] => (attachment_json(attachment, url_options) if attachment.attached?) }
   end
 
-  def empty?(value) = !value.respond_to?(:attached?) || !value.attached?
+  def empty_value?(value) = !value.respond_to?(:attached?) || !value.attached?
 
   def format(value) = value.filename.to_s
 

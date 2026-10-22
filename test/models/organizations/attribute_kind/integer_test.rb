@@ -40,8 +40,8 @@ class Organizations::AttributeKind::IntegerTest < ActiveSupport::TestCase
     assert @kind.numeric?
     assert_nil @kind.filter_values
     assert_equal [ :number_field, { step: 1 } ], [ @kind.input_field, @kind.input_options ]
-    assert @kind.empty?(nil)
-    assert_not @kind.empty?(0)
+    assert @kind.empty_value?(nil)
+    assert_not @kind.empty_value?(0)
     assert_equal "1,234,567", @kind.format(1_234_567)
     I18n.with_locale(:"pt-BR") { assert_equal "1.234.567", @kind.format(1_234_567) }
   end

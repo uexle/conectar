@@ -39,7 +39,7 @@ class Organizations::AttributeKind::EnumerationTest < ActiveSupport::TestCase
     assert_nil @kind.filter_values(enum_values: [])
     assert_equal "open", @kind.filter_label(:open)
     assert @kind.blank_string?
-    assert @kind.empty?(" ")
+    assert @kind.empty_value?(" ")
     assert_equal "open", @kind.format("open")
     assert_equal :select, @kind.input_field
   end

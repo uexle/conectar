@@ -68,7 +68,7 @@ module TenantRecordsHelper
 
     kind = Organizations::AttributeKind.fetch(rule[:kind])
     value = kind.relation? ? record_related(record, rule) : record.public_send(column)
-    return "—" if kind.empty?(value)
+    return "—" if kind.empty_value?(value)
 
     if kind.relation?
       return value.name if value.respond_to?(:name) && rule[:related_model_id].blank?
