@@ -33,7 +33,7 @@ ruby .agents/scripts/belt.rb authorize 42 --agent {id-do-líder}
 ruby .agents/scripts/belt.rb learn-queue
 ```
 
-Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos.
+Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos. Custo e contexto das sessões (a cada ~10 issues): `ruby .agents/scripts/session_cost.rb` ([PROCESS.md](./PROCESS.md) § Contexto e custo).
 
 ## No git vs no GitHub
 
