@@ -1,6 +1,6 @@
 # 0003 — Entrar com Google (só no portal)
 
-Programa #137, fatia #152. Modelo de credenciais: [0002](./0002-credenciais-e-metodos-de-login.md). Contrato observável: [behavior.md § Google](../../product/behavior.md).
+Programa #137, fatia #152 (a extensão ao tenant: ver [0008](./0008-passagem-assinada-entre-hosts.md)). Modelo de credenciais: [0002](./0002-credenciais-e-metodos-de-login.md). Contrato observável: [behavior.md § Google](../../product/behavior.md).
 
 ## Contexto
 
@@ -21,16 +21,16 @@ Reduzir a barreira de entrada sem baixar a segurança. O risco clássico do logi
 - Um agente não deve vincular por e-mail sem as duas verificações, usar o e-mail como chave de identidade, tratar o Google como reautenticação, nem expor o botão no tenant/admin.
 - Passo humano por ambiente: criar o OAuth client e cadastrar credentials e a URI de redirecionamento ([infra.md](../../guides/infra.md)).
 
-## Extensão futura: Google no tenant (fora do v1)
+## Extensão futura: Google no tenant (onda 3 da revisão da plataforma)
 
 O Google exige redirect URIs exatas, sem curinga por slug, então um client por tenant não escala. Desenho para quando entrar:
 
 1. **Um único OAuth client** com callback fixo no apex.
-2. Ao concluir, o apex devolve ao `{slug}` um **redirecionamento assinado de uso único** (curto, preso ao tenant e ao navegador que pediu).
-3. O tenant o consome e abre a própria Session (cookie host-only).
+2. Ao concluir, o apex devolve ao `{slug}` uma **passagem assinada de uso único**, curta e presa ao tenant e ao navegador que pediu: a peça é a do [ADR 0008](./0008-passagem-assinada-entre-hosts.md), que também serve o login automático do dashboard.
+3. O tenant a consome e abre a própria Session (cookie host-only) por `start_new_session_for`.
 4. A identidade é a do tenant: **tabela de identidades por tenant**, `sub` único, nunca `platform_identities`.
 
-Fica fora do v1 porque exige o handoff entre hosts (a decisão de SSO portal ↔ tenant, também fora) e porque o owner já entra por código.
+Deixou de ser "fora do v1": a decisão do SSO portal ↔ tenant foi tomada no 0008. A fatia do Google no tenant ainda precisa do próprio ADR (vínculo por `sub`, e-mail sem conta no tenant, tabela de identidades); este texto só fixa o formato.
 
 ## Alternativas rejeitadas
 

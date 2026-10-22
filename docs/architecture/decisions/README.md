@@ -26,5 +26,6 @@ Programas de autenticação e e-mail (#137, #165), de auditoria (#145), de evolu
 | [0005](./0005-trilha-de-auditoria.md) | Auditoria: registro próprio por persistência, destino explícito, mudança na mesma transação, só acréscimo, segredos filtrados (programa #145) |
 | [0006](./0006-publicacao-por-operacoes.md) | Publicação por operações tipadas com pré-checagem dupla e uma transação; estado aplicado por atributo; nulidade nativa no SQLite ≥ 3.53 (programa #158) |
 | [0007](./0007-configuracoes.md) | Configurações: um mecanismo central (`Settings::Store`), uma classe por persistência (tenant e plataforma) que só declara secções e parâmetros; linhas tipadas por chave, padrão no código, recurso `settings`, auditoria por chave; sem `/api/access`; preferência de pessoa fica fora (programa #205) |
+| [0008](./0008-passagem-assinada-entre-hosts.md) | Passagem entre hosts: iniciada no tenant com verificador no navegador, token cifrado de 30 s, uso único no tenant, Session só por `start_new_session_for`, falha opaca e auditada nos dois lados (programa #205) |
 
 Convenção de módulos e nomes do programa (`Authentication`, concern por capacidade): [hosts-and-modules.md § Módulos](../hosts-and-modules.md) e [rails.md § Onde colocar um concern novo](../../reference/rails.md).
