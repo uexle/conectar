@@ -1,6 +1,7 @@
 # O modelo auxiliar de um N:N. Um N:N novo só nasce por `save_with_junction`, que cria numa transação
 # o atributo, o auxiliar, as duas pontas N:1 obrigatórias e, fora da auto-relação, o inverso já
 # aplicado no alvo. Apagar o N:N em rascunho leva o auxiliar junto; as pontas não se apagam sozinhas.
+# Mesmo em rascunho, um atributo não entra nem sai de N:N nem troca o alvo do auxiliar: apaga e cria outro.
 module Organizations::ModelAttribute::Junction
   extend ActiveSupport::Concern
 
@@ -8,6 +9,7 @@ module Organizations::ModelAttribute::Junction
     attr_accessor :junction_name
 
     validates :junction_model, presence: true, on: :create, if: :n_to_n?
+    validate :junction_shape_stays, on: :update
     before_destroy :keep_junction_endpoint
     after_destroy :remove_draft_junction
   end
@@ -79,6 +81,17 @@ module Organizations::ModelAttribute::Junction
       junction_model:,
       applied_at: Time.current
     )
+  end
+
+  # O aplicado já recusa pela `Shape`. Trocar o tipo limpa a cardinalidade, então cai no primeiro ramo.
+  def junction_shape_stays
+    return if applied?
+
+    if will_save_change_to_cardinality? && [ cardinality_in_database, cardinality ].include?("n_to_n")
+      errors.add(:cardinality, :n_to_n_fixed)
+    elsif junction_model_id.present? && will_save_change_to_related_model_id?
+      errors.add(:related_model, :n_to_n_fixed)
+    end
   end
 
   def keep_junction_endpoint

@@ -354,6 +354,28 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "a draft many-to-many refuses becoming many-to-one and reopens the dialog with the reason" do
+    sign_in_tenant
+    project = seeded_project
+    doctors, relation = Tenancy::Record.with_tenant("acme") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
+      [ doctors, relation ]
+    end
+
+    assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Model.where(junction: true).count } } do
+      patch tenant_model_attribute_url(project, doctors, relation, host: tenant_host),
+        params: { organizations_model_attribute: { name: "Patients", kind: "relation", cardinality: "n_to_one", related_model_id: relation.related_model_id } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "li", text: /cannot move into or out of many-to-many once created/
+    Tenancy::Record.with_tenant("acme") { assert relation.reload.n_to_n? }
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 

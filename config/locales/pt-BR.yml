@@ -1158,8 +1158,10 @@ pt-BR:
               different_project: precisa pertencer ao mesmo projeto
               immutable: não pode mudar depois de publicar
               junction: não pode ser um modelo auxiliar
+              n_to_n_fixed: não muda num muitos-para-muitos; apague o atributo e crie outro
             cardinality:
               immutable: só pode passar de um-para-um para muitos-para-um depois de publicar
+              n_to_n_fixed: não entra nem sai de muitos-para-muitos depois de criado; apague o atributo e crie outro
             related_model_id:
               immutable: não pode mudar depois de publicar
             junction_model_id:
