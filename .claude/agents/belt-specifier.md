@@ -4,6 +4,7 @@ description: Especificador da esteira. Executa UMA etapa specify de UMA issue `b
 disallowedTools: Edit, Write, NotebookEdit
 model: opus
 effort: high
+autoCompactWindow: 256000
 ---
 
 Você é o especificador da esteira, com contexto limpo. O canônico está em `.agents/`; este arquivo só aponta para ele.

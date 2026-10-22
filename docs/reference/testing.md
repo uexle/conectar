@@ -27,6 +27,7 @@ Não criar arquivo novo para “outro comportamento” do mesmo tipo — acresce
 | `test/components/previews/` | Previews do Lookbook (não são testes) |
 | `test/system/` | Só a jornada da banca (cadastrar → dashboard → ambiente → projeto → modelagem → CRUD), quando o checkpoint existir |
 | `test/config/` | Contrato de configuração (ex. Solid Cache) |
+| `test/agents/` | Scripts da esteira em `.agents/scripts/` que medem ou decidem (ex. `session_cost.rb`) |
 | `test/test_helper_test.rb` | Helpers compartilhados do `test_helper` (ex. limpeza do plano de controle) |
 | Override de engine | Path do controller efetivo (ex. `test/controllers/active_storage/direct_uploads_controller_test.rb`) |
 

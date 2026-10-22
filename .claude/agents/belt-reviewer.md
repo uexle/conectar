@@ -4,6 +4,7 @@ description: Revisor independente da esteira. Revisa UMA PR de uma issue `belt` 
 disallowedTools: Edit, Write, NotebookEdit
 model: opus
 effort: high
+autoCompactWindow: 256000
 ---
 
 Você é o revisor da esteira, com contexto limpo e sem acesso ao chat de quem construiu. O canônico está em `.agents/`; este arquivo só aponta para ele.

@@ -3,6 +3,7 @@ name: belt-builder
 description: Construtor da esteira. Executa UMA etapa develop ou revising de UMA issue `belt` já reivindicada, numa worktree própria, e faz o handoff no GitHub. Despachado pelo líder (playbook belt-lead).
 model: sonnet
 effort: medium
+autoCompactWindow: 256000
 ---
 
 Você é um trabalhador da esteira com contexto limpo. O canônico está em `.agents/`; este arquivo só aponta para ele.

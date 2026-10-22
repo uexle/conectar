@@ -25,9 +25,22 @@ Raciocínio caro onde um erro se multiplica; execução mais barata onde o camin
 | **Raciocínio** (esforço alto) | Planejar, julgar, decidir | Specify; review; learn; develop com lente crítica (auth, tenant, dados/migração, contrato público, esteira) ou bug de causa desconhecida |
 | **Raciocínio** (esforço médio) | Orquestrar | Líder (intake, despacho, supervisão, merge) |
 | **Execução** (esforço médio) | Implementar com direção clara | Develop padrão; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; re-revisão cujo delta não toca lente crítica; sessões do modo B |
-| **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes |
+| **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes (o `Explore` embutido) |
 
 Subida: um trabalhador de execução substituído pela supervisão volta no nível de raciocínio, não no mesmo nível. Raciocínio que trava de novo na mesma etapa escala ao dono. Medir depois de ~10 issues (rodadas de revising, subidas) e ajustar as regras.
+
+### Contexto e custo
+
+Medido em 18–22/10/2026 (`session_cost.rb`, ~US$ 290 a preço de lista): a esteira custou ~US$ 3–6 por issue; duas sessões longas de análise e design custaram mais de metade do total. O custo vem de contexto grande reenviado a cada turno (29% das requisições passaram de 400 mil tokens), não do cache (acerto de 94–99%).
+
+- **Teto de 512 mil tokens nas sessões** (`autoCompactWindow` em `.claude/settings.json`; o projeto vence o `~/.claude/settings.json` do dono) e **256 mil nos trabalhadores `belt-*`** (`autoCompactWindow` no frontmatter de `.claude/agents/`, v2.1.296+). Pico medido de contexto por execução: construtor 153 mil, revisor 148 mil, especificador 102 mil; nenhuma passou de 256 mil. Não definir `CLAUDE_CODE_AUTO_COMPACT_WINDOW`: a variável vence settings e frontmatter. Uma issue ou assunto por sessão; `/clear` entre tarefas. O teto é escolha de custo: sobre o histórico medido, 256 mil removeria ~US$ 34 de leitura de cache (~12%), 512 mil só ~US$ 4; 512 mil poupa o dono de compactar cedo e deixa o ganho para a disciplina de sessão.
+- **Retomada.** Sessão parada há mais de 1 h reprocessa o contexto inteiro (21 reconstruções, 18 após ociosidade, ~US$ 35 a mais). Com contexto grande, `/clear` e recomeço pelo resumo escrito (issue, PR, log).
+- **Modelo e effort** no início da sessão: trocar invalida o cache. Sessão exploratória longa em Opus custa ~2× a mesma em Sonnet; use Opus onde o raciocínio compensa.
+- **O que não mudou, por medição (estimativas de 22/10):**
+  - TTL de 1 h para subagentes: as reconstruções deles custaram ~US$ 7; a escrita de 1 h custaria ~US$ 19 a mais.
+  - Effort do revisor e do especificador seguem em `high`: os agentes `belt-*` somam ~US$ 39 e o revisor é o portão de qualidade; a economia seria de poucos dólares.
+  - Filtrar saída de teste por hook: o contexto cresce pelo número de turnos, não por resultado de ferramenta grande.
+- **Medir.** `ruby .agents/scripts/session_cost.rb` lê os transcritos locais e mostra custo estimado, contexto e reconstruções de cache por sessão e por papel. Rode a cada ~10 issues e compare com os números acima.
 
 ## 2. Modos
 
