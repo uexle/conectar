@@ -64,6 +64,8 @@ module ActiveSupport
 
     # Transactional tests share one connection between threads: each statement is atomic and the
     # threads interleave between them, which is what the single-use guards must survive.
+    # The side that observes repeats until it sees the other's effect, with a time cap (`repeat_until`),
+    # never a fixed number of iterations; the assertion judges the coherence of what it read, not timing.
     def concurrently(count)
       start = Queue.new
       threads = Array.new(count) do
@@ -74,6 +76,21 @@ module ActiveSupport
       end
       count.times { start << true }
       threads.map(&:value)
+    end
+
+    # Calls the block until it returns a truthy value and returns that value. Past `timeout` seconds
+    # (monotonic clock) without one, fails the test with `message`. Inside `concurrently` the failure
+    # reaches the test through the threads' values. `pause` leaves the other thread room: a hot loop
+    # starves it (a read loop starves the publication).
+    def repeat_until(timeout: 30, pause: 0.002, message: "the expected effect was never seen")
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+      loop do
+        value = yield
+        return value if value
+
+        flunk(message) if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+        sleep pause
+      end
     end
 
     # The new-interface flag is read from config at each use, so a test can flip it.

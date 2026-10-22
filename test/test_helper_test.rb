@@ -28,4 +28,26 @@ class TestHelperTest < ActiveSupport::TestCase
     assert_equal ActiveRecord::Base.connection.tables.sort, (fixture_tables + control_plane_tables_without_fixture + internal).uniq.sort
     assert_includes control_plane_tables_without_fixture, "platform_sessions"
   end
+
+  test "repeat_until returns the first truthy value and stops calling the block" do
+    calls = 0
+    value = repeat_until { (calls += 1) >= 3 ? :seen : nil }
+
+    assert_equal :seen, value
+    assert_equal 3, calls
+  end
+
+  test "repeat_until fails with the message after the timeout" do
+    started = Time.now
+    error = assert_raises(Minitest::Assertion) { repeat_until(timeout: 0.05, message: "nunca viu X") { false } }
+
+    assert_includes error.message, "nunca viu X"
+    assert_operator Time.now - started, :>=, 0.05
+  end
+
+  test "a repeat_until that times out inside concurrently raises in the test thread" do
+    assert_raises(Minitest::Assertion) do
+      concurrently(2) { repeat_until(timeout: 0.05, message: "nunca viu X") { false } }
+    end
+  end
 end
