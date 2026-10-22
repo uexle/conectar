@@ -33,7 +33,7 @@ Subida: um trabalhador de execução substituído pela supervisão volta no nív
 
 Medido em 18–22/10/2026 (`session_cost.rb`, ~US$ 290 a preço de lista): a esteira custou ~US$ 3–6 por issue; duas sessões longas de análise e design custaram mais de metade do total. O custo vem de contexto grande reenviado a cada turno (29% das requisições passaram de 400 mil tokens), não do cache (acerto de 94–99%).
 
-- **Teto de 256 mil tokens** (`autoCompactWindow` em `.claude/settings.json`). Uma issue ou assunto por sessão; `/clear` entre tarefas.
+- **Teto de 512 mil tokens nas sessões** (`autoCompactWindow` em `.claude/settings.json`; o projeto vence o `~/.claude/settings.json` do dono) e **256 mil nos trabalhadores `belt-*`** (`autoCompactWindow` no frontmatter de `.claude/agents/`, v2.1.296+). Pico medido de contexto por execução: construtor 153 mil, revisor 148 mil, especificador 102 mil; nenhuma passou de 256 mil. Não definir `CLAUDE_CODE_AUTO_COMPACT_WINDOW`: a variável vence settings e frontmatter. Uma issue ou assunto por sessão; `/clear` entre tarefas. O teto é escolha de custo: sobre o histórico medido, 256 mil removeria ~US$ 34 de leitura de cache (~12%), 512 mil só ~US$ 4; 512 mil poupa o dono de compactar cedo e deixa o ganho para a disciplina de sessão.
 - **Retomada.** Sessão parada há mais de 1 h reprocessa o contexto inteiro (21 reconstruções, 18 após ociosidade, ~US$ 35 a mais). Com contexto grande, `/clear` e recomeço pelo resumo escrito (issue, PR, log).
 - **Modelo e effort** no início da sessão: trocar invalida o cache. Sessão exploratória longa em Opus custa ~2× a mesma em Sonnet; use Opus onde o raciocínio compensa.
 - **O que não mudou, por medição (estimativas de 22/10):**

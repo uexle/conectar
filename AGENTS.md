@@ -68,9 +68,9 @@ Seguir [docs/guides/documentation.md](./docs/guides/documentation.md) e a secç�
 
 ## Contexto e custo
 
-Cada turno reenvia o contexto inteiro; sessões com mais de 256 mil tokens foram o maior gasto medido. Detalhe: [PROCESS.md](./.agents/PROCESS.md) § Contexto e custo.
+Cada turno reenvia o contexto inteiro; contexto grande foi o maior gasto medido. Detalhe: [PROCESS.md](./.agents/PROCESS.md) § Contexto e custo.
 
-- Teto de **256 mil tokens**: `autoCompactWindow` em `.claude/settings.json`. Uma issue ou assunto por sessão; `/clear` entre tarefas; `/compact` só em pausa natural.
+- Teto de contexto: **512 mil tokens** nas sessões (`autoCompactWindow` em `.claude/settings.json`, vale sobre o seu `~/.claude/settings.json` neste repo) e **256 mil** nos trabalhadores `belt-*` (`autoCompactWindow` no frontmatter de `.claude/agents/`). Uma issue ou assunto por sessão; `/clear` entre tarefas; `/compact` só em pausa natural.
 - Sessão parada há mais de 1 h e com contexto grande: não retome. `/clear` e recomece pelo resumo escrito (issue, PR, log), porque o cache expirou.
 - Modelo e effort se escolhem no início da sessão; trocar no meio refaz o cache.
 - Loop ou wakeup reenvia o contexto a cada disparo: prefira um trabalhador novo por etapa.
