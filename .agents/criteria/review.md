@@ -6,6 +6,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 
 - **A máquina mede, o revisor julga.** O que CI, lint e testes medem não se re-julga a olho: lê o resultado. O julgamento vai para o que nenhum sensor cobre (aceite, risco, design).
 - **Veredito ancorado.** Cada "ok" aponta para algo verificável fora da tua opinião: teste que corre, comando com saída, print do head, linha do diff.
+- **Blocker tem prova.** É o que quebra um item do aceite, um portão ou uma lente, apontado em `arquivo:linha`. Gosto de estilo, nome ou abstração a mais vai como nota e não devolve a PR; revisor que pede código fora do aceite gera `revising` e retrabalho.
 - **Profundidade por risco.** Lentes críticas (§ Lentes) exigem a suíte completa e `would_auto: no`; docs/chore de baixo risco ficam nos portões + aceite.
 
 ## Ordem
