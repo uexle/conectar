@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>"<% if (theme = html_theme) %> data-theme="<%= theme %>"<% end %>>
+<html lang="<%= I18n.locale %>"<% if (theme = html_theme) %> data-theme="<%= theme %>"<% end %><% if new_interface? %> data-ui<% end %>>
   <head>
     <title><%= content_for(:title) || "conectar" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,6 +17,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap">
+    <% if new_interface? %>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+    <% end %>
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>

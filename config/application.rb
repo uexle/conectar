@@ -46,5 +46,8 @@ module ProjetoApi
     config.i18n.available_locales = [ :en, :"pt-BR" ]
     config.i18n.default_locale = :en
     config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.yml")]
+
+    # New interface (tokens, Geist, Ui:: components): off unless NEW_INTERFACE=1. docs/reference/style.md.
+    config.x.new_interface = ENV["NEW_INTERFACE"] == "1"
   end
 end

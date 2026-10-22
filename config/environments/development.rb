@@ -47,6 +47,10 @@ Rails.application.configure do
   config.hosts << "conectar.localhost"
   config.hosts << ".conectar.localhost"
 
+  # Lookbook (/lookbook on the portal host): previews render in the new interface.
+  config.lookbook.project_name = "conectar"
+  config.view_component.previews.default_layout = "component_preview"
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 

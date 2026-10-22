@@ -1,0 +1,26 @@
+<%
+  tokens = {
+    "bg" => "Application canvas", "surface" => "Grid, panels, fields", "sidebar" => "Navigation",
+    "muted" => "Hover, chip, skeleton", "border" => "Hairlines", "border-strong" => "Field outline",
+    "text" => "Primary text", "text-2" => "Secondary text", "text-3" => "Tertiary text",
+    "accent" => "Focus, selection, link", "accent-hover" => "Accent hover", "accent-soft" => "Selection fill",
+    "on-accent" => "Text on accent", "brand" => "Brand highlight, never status",
+    "success" => "Status", "warning" => "Status", "danger" => "Status, error, destructive"
+  }
+%>
+<div class="grid gap-4 p-4 lg:grid-cols-2">
+  <% %w[light dark].each do |scheme| %>
+    <section style="color-scheme: <%= scheme %>" class="rounded-ui-lg border border-ui-border bg-ui-bg p-4 text-ui-text">
+      <h2 class="font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"><%= scheme %></h2>
+      <ul class="mt-3 grid gap-2">
+        <% tokens.each do |name, use| %>
+          <li class="flex items-center gap-3 text-ui-cell">
+            <span class="size-8 shrink-0 rounded-ui-md border border-ui-border" style="background: var(--ui-<%= name %>)"></span>
+            <code class="w-32 font-ui-mono text-ui-caption">--ui-<%= name %></code>
+            <span class="text-ui-text-2"><%= use %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>
