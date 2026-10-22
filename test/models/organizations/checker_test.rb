@@ -46,6 +46,33 @@ class Organizations::CheckerTest < ActiveSupport::TestCase
     end
   end
 
+  test "overlay and project identifiers read the permissions loaded on the first check" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("chkorg") do
+      project = Organizations::Project.create!(name: "Shop")
+      member = Organizations::User.create!(
+        first_name: "Mem",
+        last_name: "Ber",
+        email: "member@example.com",
+        password: "password"
+      )
+      project.grant_manage_to(member)
+      assert member.allow?(:groups, :read, scope: :own)
+
+      assert_no_queries do
+        assert_not member.allow?(:groups, :read, scope: :all)
+        assert member.allow?(:notes, :manage, project: project.identifier, scope: :all)
+        assert_not member.allow?(:notes, :read, project: "other")
+        assert_not member.allow?(:users, :read)
+        assert_equal [ project.identifier ], member.permitted_project_identifiers
+        assert_equal [ project.identifier ], member.permitted_project_identifiers(resource: "notes", action: :update)
+        assert member.permitted_project?(project.identifier)
+        assert_not member.permitted_project?("other")
+      end
+    end
+  end
+
   private
   def seed_tenant
     creator = platform_users(:one)

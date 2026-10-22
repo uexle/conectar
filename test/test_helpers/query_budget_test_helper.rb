@@ -1,6 +1,8 @@
 # Cenário fixo dos orçamentos de consultas (`assert_queries_count`) das telas de registros, acesso e
 # API. A contagem é exata e de propósito: a medição é determinística, e uma melhoria também quebra o
 # teste, para que a PR que reduz consultas (R1/R2) registre o número novo e prove o ganho.
+# No pedido, o cache de SQL do Rails já não conta uma consulta idêntica repetida; só conta o que muda
+# de SQL ou vem depois de uma escrita.
 # Os identificadores têm prefixo próprio: a classe de `Entry.for` vive no processo (tenant + tabela) e
 # só acumula associações, então um `doctors` com outra forma noutro teste herdaria a deste cenário.
 module QueryBudgetTestHelper
@@ -21,14 +23,39 @@ module QueryBudgetTestHelper
     publish_budget_model(doctors)
   end
 
-  # Cada doctor com o seu customer e 2 patients; devolve os ids criados.
-  def seed_budget_doctors(project, count)
-    entry = ->(identifier) { Organizations::Model::Entry.for(project.models.find_by!(identifier:)) }
-    customers, patients, doctors = entry.("budget_customers"), entry.("budget_patients"), entry.("budget_doctors")
+  # Surgeon: a forma do doctor com uma segunda N:N (clients → customers). Depois de `publish_budget_models`.
+  def publish_budget_surgeons(project)
+    customers = project.models.find_by!(identifier: "budget_customers")
+    patients = project.models.find_by!(identifier: "budget_patients")
+    surgeons = project.models.create!(name: "Surgeon", identifier: "budget_surgeons")
+    surgeons.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+    surgeons.model_attributes.create!(
+      name: "Customer", identifier: "customer", kind: "relation",
+      cardinality: "n_to_one", related_model: customers
+    )
+    surgeons.model_attributes.create!(
+      name: "Patients", identifier: "patients", kind: "relation",
+      cardinality: "n_to_n", related_model: patients
+    )
+    surgeons.model_attributes.create!(
+      name: "Clients", identifier: "clients", kind: "relation",
+      cardinality: "n_to_n", related_model: customers
+    )
+    publish_budget_model(surgeons)
+  end
+
+  # Cada doctor com o seu customer e 2 registros em cada N:N; devolve os ids criados.
+  def seed_budget_doctors(project, count, identifier: "budget_doctors")
+    entry = ->(model) { Organizations::Model::Entry.for(model) }
+    customers = entry.(project.models.find_by!(identifier: "budget_customers"))
+    doctors = entry.(project.models.find_by!(identifier:))
     actor = Organizations::User.order(:id).first
     Array.new(count) do |index|
       doctor = doctors.create!(name: "Doctor #{index}", customer_id: customers.create!.id)
-      doctor.replace_links!(doctors.link_rules.first, [ patients.create!.id, patients.create!.id ], actor:)
+      doctors.link_rules.each do |rule|
+        linked = entry.(Organizations::Model.find(rule[:related_model_id]))
+        doctor.replace_links!(rule, [ linked.create!.id, linked.create!.id ], actor:)
+      end
       doctor.id
     end
   end

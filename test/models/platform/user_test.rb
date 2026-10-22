@@ -342,6 +342,22 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert user.password_set?
   end
 
+  test "keeps the loaded permissions on the instance until reload" do
+    staff = platform_users(:staff)
+    assert staff.allow?(:organizations, :manage)
+
+    Platform::User.uncached do
+      assert_no_queries do
+        assert staff.allow?(:platform_users, :read)
+        assert staff.allow?(:billing, :update, project: "acme")
+      end
+    end
+
+    staff.memberships.destroy_all
+    assert staff.allow?(:organizations, :manage), "the same instance keeps what it loaded"
+    assert_not staff.reload.allow?(:organizations, :manage)
+  end
+
   private
   def bcrypt_calls
     before = BcryptCallCounter.calls

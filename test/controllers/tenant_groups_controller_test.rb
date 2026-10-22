@@ -231,16 +231,43 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os usuários.
+  # A #208 lê as permissões numa consulta só (13 → 10).
   test "index query budget does not grow with the members" do
     Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
     sign_in_tenant
 
-    assert_queries_count(13) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(10) { get tenant_groups_url(host: tenant_host) }
     assert_response :success
 
     Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
-    assert_queries_count(13) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(10) { get tenant_groups_url(host: tenant_host) }
     assert_response :success
+  end
+
+  test "the refreshed listing checks the editor's access after leaving the group" do
+    group_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Groups manager")
+      role.permissions.create!(project: "*", resource: "groups", action: "manage", scope: "all")
+      group = Organizations::Group.create!(name: "Group managers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Gro", last_name: "Ups", email: "groups@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      group.id
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "groups@example.com", password: "password" }
+    edit_path = "/groups/#{group_id}/edit"
+
+    get tenant_groups_url(host: tenant_host)
+    assert_includes response.body, edit_path
+
+    patch tenant_group_url(id: group_id, host: tenant_host),
+      params: { organizations_group: { name: "Group managers" }, member_ids: [ "" ], formable_surface: "modal" },
+      as: :turbo_stream
+    assert_response :success
+    assert_not_includes response.body, edit_path
   end
 
   private

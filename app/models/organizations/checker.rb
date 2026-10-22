@@ -7,7 +7,7 @@ class Organizations::Checker < Authorization::Checker
     needed = ACTIONS[action.to_s] if action
     identifiers = []
 
-    each_permission do |permission|
+    permissions.each do |permission|
       next if resource.nil? && TENANT_WIDE_RESOURCES.include?(permission.resource)
       next unless resource.nil? || resource_matches?(permission, resource)
       next unless resource.nil? || covers_tenant_wide?(permission, resource)
@@ -50,9 +50,5 @@ class Organizations::Checker < Authorization::Checker
     return true if scope.blank?
 
     permission.scope == "all" || permission.scope == scope.to_s
-  end
-
-  def each_permission(&)
-    @user.groups.includes(roles: :permissions).flat_map(&:roles).flat_map(&:permissions).each(&)
   end
 end

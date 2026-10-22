@@ -24,6 +24,7 @@ class Organizations::User < Tenancy::Record
   has_many :email_codes, class_name: "Organizations::EmailCode", dependent: :delete_all, inverse_of: :user
   has_many :memberships, foreign_key: :organizations_user_id, dependent: :destroy, inverse_of: :organizations_user
   has_many :groups, through: :memberships
+  has_many :permissions, through: :groups
 
   audited trail: Organizations::AuditEvent
 

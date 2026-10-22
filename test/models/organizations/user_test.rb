@@ -155,6 +155,33 @@ class Organizations::UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps the loaded permissions on the instance until reload" do
+    Tenancy::Record.create_tenant("userorg") do
+      role = Organizations::Role.create!(name: "Readers")
+      role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Readers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password",
+        skip_default_group: true
+      )
+      membership = user.memberships.create!(group:)
+      assert user.allow?(:projects, :read)
+
+      assert_no_queries do
+        assert user.allow?(:projects, :read, project: "*", scope: :all)
+        assert_not user.allow?(:projects, :update)
+        assert_equal :all, user.permitted_project_identifiers(resource: "projects", action: :read)
+        assert_equal [], user.permitted_project_identifiers
+        assert_not user.permitted_project?("shop")
+      end
+
+      membership.destroy!
+      assert user.allow?(:projects, :read), "the same instance keeps what it loaded"
+      assert_not user.reload.allow?(:projects, :read)
+    end
+  end
+
   test "create, update and destroy become audit events without the secrets" do
     Tenancy::Record.create_tenant("userorg") do
       Organizations::Group.provision_identifier!("members", name: "Members")

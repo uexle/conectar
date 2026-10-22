@@ -24,6 +24,7 @@ class Platform::User < ApplicationRecord
   has_many :email_codes, class_name: "Platform::EmailCode", dependent: :delete_all, inverse_of: :user
   has_many :memberships, foreign_key: :platform_user_id, dependent: :destroy, inverse_of: :platform_user
   has_many :groups, through: :memberships
+  has_many :permissions, through: :groups
   has_one :organization, class_name: "Platform::Organization",
           foreign_key: :created_by_platform_user_id, inverse_of: :created_by, dependent: :restrict_with_exception
 
