@@ -81,7 +81,7 @@ Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). 
 
 Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`.
 
-Concorrência: threads por `concurrently` do `test_helper`. O lado que observa roda até ver o efeito do outro (com limite de tempo), nunca um número fixo de iterações, e a asserção discrimina pela coerência do que leu, não pelo timing. Rodar o teste isolado várias vezes antes da PR.
+Concorrência: threads por `concurrently` do `test_helper`. O lado que observa roda até ver o efeito do outro (com limite de tempo), nunca um número fixo de iterações, e a asserção discrimina pela coerência do que leu, não pelo timing. Exemplo: `test/models/organizations/model/entry/catalog_cache_test.rb`. Rodar o teste isolado várias vezes antes da PR.
 
 ## System tests
 
