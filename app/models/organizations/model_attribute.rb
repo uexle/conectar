@@ -3,11 +3,11 @@ class Organizations::ModelAttribute < Tenancy::Record
   include Junction
   include Shape
 
-  KINDS = %w[ text integer decimal boolean date datetime enumeration file relation ].freeze
+  KINDS = Organizations::AttributeKind.names.freeze
   CARDINALITIES = %w[ n_to_one one_to_one n_to_n ].freeze
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
-  DEFAULT_KINDS = %w[ text integer decimal boolean date enumeration ].freeze
+  DEFAULT_KINDS = Organizations::AttributeKind.all.select(&:accepts_default?).map(&:name).freeze
 
   belongs_to :model, class_name: "Organizations::Model", inverse_of: :model_attributes
   belongs_to :related_model, class_name: "Organizations::Model", optional: true
@@ -146,16 +146,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   def default_value_fits_kind? = value_fits_kind?(default_value)
 
   def value_fits_kind?(value)
-    case kind
-    when "integer" then /\A-?\d+\z/.match?(value)
-    when "decimal" then /\A-?\d+(\.\d+)?\z/.match?(value)
-    when "boolean" then %w[ true false ].include?(value)
-    when "date" then Date.iso8601(value) && true
-    when "enumeration" then enum_value_names.include?(value)
-    else true
-    end
-  rescue ArgumentError
-    false
+    Organizations::AttributeKind.fetch(kind).literal_valid?(value, enum_values: enum_value_names)
   end
 
   def keep_applied

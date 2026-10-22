@@ -3,7 +3,6 @@
 module Organizations::Model::Entry::Schema
   extend ActiveSupport::Concern
 
-  SCALAR_KINDS = %w[ text integer decimal boolean date datetime enumeration ].freeze
   RELATION_CARDINALITIES = %w[ n_to_one one_to_one ].freeze
 
   included do
@@ -26,7 +25,7 @@ module Organizations::Model::Entry::Schema
     end
 
     def scalar_param_names
-      catalog_rules.filter_map { |rule| rule[:column] if SCALAR_KINDS.include?(rule[:kind]) }
+      catalog_rules.filter_map { |rule| rule[:column] if Organizations::AttributeKind.fetch(rule[:kind]).scalar? }
     end
 
     def relation_param_names
@@ -55,7 +54,7 @@ module Organizations::Model::Entry::Schema
       columns_hash
 
       persistable = applied_persistable(schema_model)
-      scalars = persistable.select { |attribute| SCALAR_KINDS.include?(attribute.kind) }
+      scalars = persistable.select { |attribute| attribute_kind(attribute).scalar? }
       relations = persistable.select { |attribute| relation_attribute?(attribute) }
       files = applied_files(schema_model)
       labels = persistable.to_h { |attribute| [ attribute.column_name, attribute.name ] }
@@ -74,7 +73,7 @@ module Organizations::Model::Entry::Schema
 
       columns = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier), *links.map(&:identifier) ]
       columns << "owned_by" if owned_column?(schema_model)
-      search = scalars.select { |attribute| attribute.kind.in?(%w[ text enumeration ]) }.map(&:column_name)
+      search = scalars.select { |attribute| attribute_kind(attribute).blank_string? }.map(&:column_name)
       sorts = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
       relation_includes = relations.map(&:identifier).select { |name| reflect_on_association(name) }
       relation_includes << :owned_by if owned_column?(schema_model) && reflect_on_association(:owned_by)
@@ -159,18 +158,20 @@ module Organizations::Model::Entry::Schema
     end
 
     def listing_equals(scalars)
-      [ "id", *scalars.filter_map { |attribute| attribute.column_name if attribute.kind == "integer" } ]
+      [ "id", *scalars.filter_map { |attribute| attribute.column_name if attribute_kind(attribute).exact_match? } ]
     end
 
+    # Um filtro só: a primeira enumeração com valores, senão o primeiro tipo que filtra.
     def listing_filters(scalars)
-      enumeration = scalars.find { |attribute| attribute.kind == "enumeration" && attribute.enum_value_names.any? }
-      return { enumeration.column_name => enumeration.enum_value_names } if enumeration
-
-      flag = scalars.find { |attribute| attribute.kind == "boolean" }
-      return { flag.column_name => %w[ true false ] } if flag
-
-      {}
+      filters = scalars.filter_map do |attribute|
+        values = attribute_kind(attribute).filter_values(enum_values: attribute.enum_value_names)
+        [ attribute, values ] if values
+      end
+      attribute, values = filters.find { |candidate, _| candidate.kind == "enumeration" } || filters.first
+      attribute ? { attribute.column_name => values } : {}
     end
+
+    def attribute_kind(attribute) = Organizations::AttributeKind.fetch(attribute.kind)
 
     def associate_owner
       return if reflect_on_association(:owned_by)

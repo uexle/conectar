@@ -27,51 +27,13 @@ class Organizations::Model::Entry::Serializer
       "updated_at" => record.updated_at.utc.iso8601
     }
     entry_class.catalog_rules.each do |rule|
-      data.merge!(attribute(record, rule))
+      data.merge!(Organizations::AttributeKind.fetch(rule[:kind]).serialize(record, rule, url_options:))
     end
     data["owned_by_id"] = record.owned_by_id if record.has_attribute?(:owned_by_id)
     entry_class.link_rules.each do |rule|
       data["#{rule[:identifier]}_ids"] = yield(rule)
     end
     data
-  end
-
-  def attribute(record, rule)
-    ident = rule[:identifier]
-    case rule[:kind]
-    when "file"
-      { ident => file(record.public_send(ident)) }
-    when "decimal"
-      { ident => decimal(record.read_attribute(rule[:column])) }
-    when "datetime"
-      { ident => record.read_attribute(rule[:column])&.utc&.iso8601 }
-    when "date"
-      { ident => record.read_attribute(rule[:column])&.iso8601 }
-    when "relation"
-      { "#{ident}_id" => record.read_attribute(rule[:column]) }
-    else
-      { ident => record.read_attribute(rule[:column]) }
-    end
-  end
-
-  def decimal(value)
-    return unless value
-    return value.to_s("F") if value.is_a?(BigDecimal)
-
-    value.to_s
-  end
-
-  def file(attachment)
-    return unless attachment.attached?
-
-    {
-      "filename" => attachment.filename.to_s,
-      "content_type" => attachment.content_type,
-      "byte_size" => attachment.byte_size,
-      "url" => Rails.application.routes.url_helpers.rails_blob_url(
-        attachment, expires_in: Organizations::Model::Entry::FILE_URL_TTL, **url_options
-      )
-    }
   end
 
   # Os modelos de junção carregam juntos; cada relação custa só a leitura da sua junção.

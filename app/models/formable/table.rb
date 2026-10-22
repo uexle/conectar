@@ -155,10 +155,9 @@ class Formable::Table
   end
 
   def catalog_filter_fallback(attribute, value)
-    if catalog.rule_for(attribute)&.dig(:kind) == "boolean"
-      value.to_s == "true" ? I18n.t("listings.yes") : I18n.t("listings.no")
-    else
-      value.to_s
-    end
+    rule = catalog.rule_for(attribute)
+    return value.to_s unless rule
+
+    Organizations::AttributeKind.fetch(rule[:kind]).filter_label(value)
   end
 end

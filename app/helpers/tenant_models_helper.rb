@@ -83,16 +83,16 @@ module TenantModelsHelper
   end
 
   def schema_attribute_extra(attribute)
-    case attribute.kind
-    when "relation"
+    kind = Organizations::AttributeKind.fetch(attribute.kind)
+    if kind.relation?
       [
         attribute.related_model&.name,
         schema_cardinality_label(attribute.cardinality),
         (attribute.junction_model&.name if attribute.n_to_n?)
       ].compact.join(" · ")
-    when "enumeration"
+    elsif kind.enumeration?
       attribute.enum_value_names.join(", ")
-    when "file"
+    elsif kind.file?
       t("tenant_models.show.file_column")
     end
   end

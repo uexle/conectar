@@ -37,7 +37,8 @@ class Organizations::Model::Publication::RequireAttribute < Organizations::Model
     return rows_without_attachment if @attribute.kind == "file"
 
     column = @attribute.column_name
-    %w[ text enumeration ].include?(@attribute.kind) ? entries.where(column => [ nil, "" ]) : entries.where(column => nil)
+    blank = Organizations::AttributeKind.fetch(@attribute.kind).blank_string? ? [ nil, "" ] : nil
+    entries.where(column => blank)
   end
 
   # Os anexos moram no banco do plano de controle, não no do tenant: dois bancos, duas consultas.
