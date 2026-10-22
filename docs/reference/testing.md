@@ -23,6 +23,8 @@ Não criar arquivo novo para “outro comportamento” do mesmo tipo — acresce
 | Pasta | Uso |
 | --- | --- |
 | `test/integration/` | Host, locale, health e outros cortes transversais (não um controller só) |
+| `test/views/` | Contrato de views e layouts: o lint de classes (`ui_class_lint_test.rb`, com baseline que só desce) e o layout com e sem a flag |
+| `test/components/previews/` | Previews do Lookbook (não são testes) |
 | `test/system/` | Só a jornada da banca (cadastrar → dashboard → ambiente → projeto → modelagem → CRUD), quando o checkpoint existir |
 | `test/config/` | Contrato de configuração (ex. Solid Cache) |
 | `test/test_helper_test.rb` | Helpers compartilhados do `test_helper` (ex. limpeza do plano de controle) |

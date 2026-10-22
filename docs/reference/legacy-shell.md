@@ -3,6 +3,7 @@
 Identidade e chrome das views de **hoje**, antes da [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma). A identidade oficial é a de [style.md](./style.md); esta folha vale só para manter as telas que ainda não migraram e sai de vez na F8, junto com a flag "nova interface".
 
 - Tela da casca atual (sem a flag) segue esta folha até a fase que a substitui: F2 casca e sidebar, F3 listagens e fichas, F5 gestão e configurações, F6 portal, landing e auth, F8 erros estáticos e o que restar.
+- A flag é `NEW_INTERFACE=1` ([ADR 0009](../architecture/decisions/0009-biblioteca-de-componentes.md)). Hoje ela só liga `html[data-ui]`, os tokens remapeando o tema daisyUI e Geist; nenhuma tela migrou, então com ela ligada as telas desta folha ficam com a paleta e o tipo novos, sem a casca nova (F2). O teste `test/views/ui_class_lint_test.rb` congela a contagem de classes de cor, borda, raio, tipo e daisyUI de cada view daqui: ela só desce.
 - Nada novo nasce nesta casca: tela nova ou reescrita entra atrás da flag, com os componentes `Ui::` e os tokens de [style.md](./style.md). Não misturar as duas numa tela.
 - A fase que migra uma parte apaga a secção correspondente daqui na mesma PR.
 - Logos, favicon e ícones (como acrescentar um): [style.md](./style.md). O espécime desta casca é a própria aplicação.
@@ -129,7 +130,7 @@ Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stac
 
 Quando o mesmo markup servir **várias telas**, extrair partial ou layout. Casca compartilhada vira layout; item repetido (toast, prompt+link, lockup) vira partial.
 
-Não extrair: uso único, variação que só existe numa tela, três linhas parecidas, wrapper genérico de campo de formulário. O trecho repetido visível vale mais que um helper que esconde diferenças.
+Não extrair: uso único, variação que só existe numa tela, três linhas parecidas, wrapper genérico de campo de formulário (na casca nova, `Ui::Field` é esse wrapper: [ADR 0009](../architecture/decisions/0009-biblioteca-de-componentes.md)). O trecho repetido visível vale mais que um helper que esconde diferenças.
 
 ## Direção visual (produto)
 
