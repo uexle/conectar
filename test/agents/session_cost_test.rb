@@ -12,15 +12,18 @@ class SessionCostTest < ActiveSupport::TestCase
 
   test "prices tokens at list price and attributes subagents to the parent title" do
     write("main.jsonl", title("Belt"), assistant("r1", "claude-sonnet-5-5", "2026-10-22T10:00:00Z", input: 100, out: 1000, read: 200_000, write1h: 10_000))
-    write("main/subagents/agent-a.jsonl", assistant("r2", "claude-opus-5-5", "2026-10-22T10:01:00Z", out: 1_000_000))
+    write("main/subagents/agent-a.jsonl", assistant("r2", "claude-opus-5-5", "2026-10-22T10:01:00Z", out: 1_000_000, read: 300_000))
     write("main/subagents/agent-a.meta.json", { agentType: "belt-reviewer", model: "opus", effort: "high" }.to_json)
 
     report = SessionCost.analyze(@dir)
 
     assert_in_delta 0.0002 + 0.01 + 0.02 + 0.04, report[:cost][:main], 1e-9
-    assert_in_delta 20.0, report[:cost][:sub], 1e-9
-    assert_in_delta 20.0, report[:sessions]["Belt"][:sub_cost], 1e-9
-    assert_equal 1, report[:roles]["belt-reviewer/opus/high"][:runs]
+    assert_in_delta 20.06, report[:cost][:sub], 1e-9
+    assert_in_delta 20.06, report[:sessions]["Belt"][:sub_cost], 1e-9
+    role = report[:roles]["belt-reviewer/opus/high"]
+    assert_equal 1, role[:runs]
+    assert_equal 300_000, role[:peak_context]
+    assert_equal 1, role[:over_ceiling]
   end
 
   test "counts a request copied into a resumed session once" do
@@ -43,17 +46,17 @@ class SessionCostTest < ActiveSupport::TestCase
     assert_equal({ "claude-unknown-9" => 1 }, report[:unpriced])
   end
 
-  test "flags a cache rebuild after an hour idle and requests over the ceiling" do
+  test "flags a cache rebuild after an hour idle and requests over the session ceiling" do
     write("a.jsonl",
-      assistant("r1", "claude-sonnet-5-5", "2026-10-22T10:00:00Z", read: 300_000),
-      assistant("r2", "claude-sonnet-5-5", "2026-10-22T12:00:00Z", write1h: 300_000))
+      assistant("r1", "claude-sonnet-5-5", "2026-10-22T10:00:00Z", read: 600_000),
+      assistant("r2", "claude-sonnet-5-5", "2026-10-22T12:00:00Z", write1h: 600_000))
 
     report = SessionCost.analyze(@dir)
 
     assert_equal 1, report[:rebuilds][:count]
     assert_equal 1, report[:rebuilds][:idle_count]
     assert_equal 2, report[:over_ceiling]
-    assert_equal 2, report[:buckets]["200-400k"][:requests]
+    assert_equal 2, report[:buckets][">400k"][:requests]
   end
 
   private

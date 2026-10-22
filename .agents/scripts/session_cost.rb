@@ -16,7 +16,9 @@ module SessionCost
     "claude-haiku-5-5" => [ 0.10, 0.125, 0.20, 0.01, 0.50 ]
   }.freeze
 
-  CEILING = 256_000
+  # Tetos de .claude/settings.json (sessões) e do frontmatter de .claude/agents/ (trabalhadores belt-*).
+  CEILING = 512_000
+  WORKER_CEILING = 256_000
   BUCKETS = { "<100k" => 100_000, "100-200k" => 200_000, "200-400k" => 400_000, ">400k" => Float::INFINITY }.freeze
   REBUILD_MIN_TOKENS = 60_000
   IDLE_SECONDS = 3600
@@ -68,7 +70,7 @@ module SessionCost
 
   def new_state
     { cost: { main: 0.0, sub: 0.0 }, sessions: Hash.new { |h, k| h[k] = { cost: 0.0, requests: 0, sub_cost: 0.0 } },
-      roles: Hash.new { |h, k| h[k] = { runs: 0, cost: 0.0, requests: 0 } }, buckets: Hash.new { |h, k| h[k] = { requests: 0, read_cost: 0.0 } },
+      roles: Hash.new { |h, k| h[k] = { runs: 0, cost: 0.0, requests: 0, peak_context: 0, over_ceiling: 0 } }, buckets: Hash.new { |h, k| h[k] = { requests: 0, read_cost: 0.0 } },
       over_ceiling: 0, main_requests: 0, rebuilds: { count: 0, idle_count: 0, extra: 0.0 }, unpriced: Hash.new(0), duplicates: 0 }
   end
 
@@ -115,6 +117,9 @@ module SessionCost
       role = state[:roles][file[:role]]
       role[:cost] += cost
       role[:requests] += 1
+      context = usage["input_tokens"].to_i + cache_read + usage["cache_creation_input_tokens"].to_i
+      role[:peak_context] = [ role[:peak_context], context ].max
+      role[:over_ceiling] += 1 if context > WORKER_CEILING
     else
       state[:sessions][key][:cost] += cost
       state[:sessions][key][:requests] += 1
@@ -160,7 +165,7 @@ module SessionCost
     lines << ""
     lines << "Subagentes por papel/modelo/effort:"
     report[:roles].sort_by { |_k, v| -v[:cost] }.each do |role, v|
-      lines << format("  %-34s %3d execuções  US$ %6.1f  %5d req  (US$ %.2f por execução)", role, v[:runs], v[:cost], v[:requests], v[:runs].zero? ? 0 : v[:cost] / v[:runs])
+      lines << format("  %-34s %3d execuções  US$ %6.1f  %5d req  (US$ %.2f por execução)  pico %dk, %d req acima de %dk", role, v[:runs], v[:cost], v[:requests], v[:runs].zero? ? 0 : v[:cost] / v[:runs], v[:peak_context] / 1000, v[:over_ceiling], WORKER_CEILING / 1000)
     end
     lines << ""
     lines << "Contexto por requisição das sessões principais (leitura de cache em US$):"
