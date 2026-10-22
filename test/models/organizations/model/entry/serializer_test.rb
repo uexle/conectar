@@ -188,9 +188,9 @@ class Organizations::Model::Entry::SerializerTest < ActiveSupport::TestCase
     doctors.model_attributes.create!(
       name: "Badge", identifier: "badge", kind: "relation", cardinality: "one_to_one", related_model: customers
     )
-    doctors.model_attributes.create!(
+    assert doctors.model_attributes.new(
       name: "Patients", identifier: "patients", kind: "relation", cardinality: "n_to_n", related_model: patients
-    )
+    ).save_with_junction
     [ publish(doctors), customers, patients ]
   end
 end

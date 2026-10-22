@@ -723,10 +723,11 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     doctors = project.models.create!(name: "Doctor", identifier: "doctors", owned: owned_doctors)
     patients = project.models.create!(name: "Patient", identifier: "patients", owned: owned_patients)
     publish_model(patients)
-    relation = doctors.model_attributes.create!(
+    relation = doctors.model_attributes.new(
       name: "Patients", identifier: "patients", kind: "relation",
       cardinality: "n_to_n", related_model: patients
     )
+    assert relation.save_with_junction
     junction = Organizations::Model.find(relation.junction_model_id)
     publish_model(doctors)
     [ doctors.reload, patients.reload, junction.reload ]

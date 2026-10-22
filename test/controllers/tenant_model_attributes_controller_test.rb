@@ -302,18 +302,20 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
         project.models.create!(name: "Patient", identifier: "patients") ]
     end
 
-    post tenant_model_attributes_url(project, doctors, host: tenant_host),
-      params: {
-        organizations_model_attribute: {
-          name: "Patients",
-          kind: "relation",
-          cardinality: "n_to_n",
-          related_model_id: patients.id,
-          junction_name: "Consulta",
-          required: "1",
-          unique: "0"
+    assert_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Model.where(junction: true).count } }, 1 do
+      post tenant_model_attributes_url(project, doctors, host: tenant_host),
+        params: {
+          organizations_model_attribute: {
+            name: "Patients",
+            kind: "relation",
+            cardinality: "n_to_n",
+            related_model_id: patients.id,
+            junction_name: "Consulta",
+            required: "1",
+            unique: "0"
+          }
         }
-      }
+    end
 
     assert_redirected_to tenant_model_url(project, doctors, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
@@ -331,6 +333,25 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     get tenant_model_url(project, junction, host: tenant_host)
     assert_response :success
     assert_select "button", text: "Publish", count: 0
+  end
+
+  test "an invalid many-to-many renders the form again and builds no junction" do
+    sign_in_tenant
+    project = seeded_project
+    doctors, foreign = Tenancy::Record.with_tenant("acme") do
+      [ project.models.create!(name: "Doctor", identifier: "doctors"),
+        Organizations::Project.create!(name: "Other").models.create!(name: "Invoice", identifier: "invoices") ]
+    end
+
+    assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Model.where(junction: true).count } },
+                         -> { Tenancy::Record.with_tenant("acme") { Organizations::ModelAttribute.count } } do
+      post tenant_model_attributes_url(project, doctors, host: tenant_host),
+        params: {
+          organizations_model_attribute: { name: "Invoices", kind: "relation", cardinality: "n_to_n", related_model_id: foreign.id }
+        }
+    end
+
+    assert_response :unprocessable_entity
   end
 
   private

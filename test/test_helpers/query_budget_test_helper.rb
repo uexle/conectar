@@ -16,10 +16,10 @@ module QueryBudgetTestHelper
       name: "Customer", identifier: "customer", kind: "relation",
       cardinality: "n_to_one", related_model: customers
     )
-    doctors.model_attributes.create!(
+    assert doctors.model_attributes.new(
       name: "Patients", identifier: "patients", kind: "relation",
       cardinality: "n_to_n", related_model: patients
-    )
+    ).save_with_junction
     publish_budget_model(doctors)
   end
 
@@ -33,14 +33,14 @@ module QueryBudgetTestHelper
       name: "Customer", identifier: "customer", kind: "relation",
       cardinality: "n_to_one", related_model: customers
     )
-    surgeons.model_attributes.create!(
+    assert surgeons.model_attributes.new(
       name: "Patients", identifier: "patients", kind: "relation",
       cardinality: "n_to_n", related_model: patients
-    )
-    surgeons.model_attributes.create!(
+    ).save_with_junction
+    assert surgeons.model_attributes.new(
       name: "Clients", identifier: "clients", kind: "relation",
       cardinality: "n_to_n", related_model: customers
-    )
+    ).save_with_junction
     publish_budget_model(surgeons)
   end
 

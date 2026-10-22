@@ -75,7 +75,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(
+      relation = doctors.model_attributes.new(
         name: "Patients",
         kind: "relation",
         cardinality: "n_to_n",
@@ -83,6 +83,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
         unique: true,
         junction_name: "Consulta"
       )
+      assert relation.save_with_junction
       junction = Organizations::Model.find(relation.junction_model_id)
       junction.model_attributes.create!(name: "Starts at", kind: "datetime")
       publish(doctors)
@@ -107,12 +108,13 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(
+      relation = doctors.model_attributes.new(
         name: "Patients",
         kind: "relation",
         cardinality: "n_to_n",
         related_model: patients
       )
+      assert relation.save_with_junction
       junction = Organizations::Model.find(relation.junction_model_id)
       publish(doctors)
 
@@ -154,7 +156,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients, junction_name: "Consulta")
+      assert doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients, junction_name: "Consulta").save_with_junction
 
       descriptions = Organizations::Model::Publication.new(doctors.reload).operations.map(&:description)
 
