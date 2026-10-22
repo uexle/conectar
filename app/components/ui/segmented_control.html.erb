@@ -1,0 +1,13 @@
+<div class="flex w-fit flex-col gap-1.5">
+  <%= tag.div(**group_attributes) do %>
+    <% @options.each do |text, value| %>
+      <label class="<%= class_names(option_class) %>">
+        <%= radio_button_tag @name, value, checked?(value), disabled: @disabled, class: "sr-only" %>
+        <%= text %>
+      </label>
+    <% end %>
+  <% end %>
+  <% if @error %>
+    <p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p>
+  <% end %>
+</div>

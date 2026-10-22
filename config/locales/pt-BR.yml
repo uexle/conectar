@@ -1,5 +1,10 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  ui:
+    button:
+      loading: Carregando
+    link:
+      external: "(abre em nova aba)"
   flash:
     created: Criado
     updated: Atualizado

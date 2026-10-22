@@ -1,0 +1,29 @@
+# Base of every Ui:: primitive. Extra HTML attributes (id, data, aria, title, form, name...) go to
+# the root element; `class:` and `style:` are refused, because variants are arguments and never
+# classes from outside (docs/reference/style.md, ADR 0009).
+module Ui
+  class Base < ViewComponent::Base
+    # 2 px accent ring, 2 px away, on keyboard focus only.
+    FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent"
+
+    def initialize(**html)
+      refused = html.keys & %i[class style]
+      raise ArgumentError, "#{self.class.name} does not accept #{refused.map { |key| "#{key}:" }.join(", ")}; use the variant arguments" if refused.any?
+
+      @html = html
+    end
+
+    private
+
+    # The component's own attributes win; nested aria/data hashes are merged with the caller's.
+    def root_attributes(own)
+      @html.deep_merge(own)
+    end
+
+    def choice!(name, value, allowed)
+      return value if allowed.include?(value)
+
+      raise ArgumentError, "#{name}: #{value.inspect} is not one of #{allowed.map(&:inspect).join(", ")}"
+    end
+  end
+end
