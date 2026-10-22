@@ -91,7 +91,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
 - Telefone, notificações por conta
 - Página de documentação no apex
-- Feature flags do plano de controle: gancho na HTML `/settings` do `admin.*` (**depois** do CP8). Não leem o SQLite do tenant. Staff abrir as `/settings` de um tenant: depois. Auditoria: registro próprio por persistência ([ADR 0005](decisions/0005-trilha-de-auditoria.md)); o plano de controle existe, o do tenant e os eventos de autenticação seguem no programa #145. Rollout percentual / experimento: fora.
+- Feature flags do plano de controle: gancho na HTML `/settings` do `admin.*` (**depois** do CP8), no modelo de configurações por escopo do [ADR 0007](decisions/0007-configuracoes-por-escopo.md). Não leem o SQLite do tenant. Staff abrir as `/settings` de um tenant: depois. Auditoria: registro próprio por persistência ([ADR 0005](decisions/0005-trilha-de-auditoria.md)); o plano de controle existe, o do tenant e os eventos de autenticação seguem no programa #145. Rollout percentual / experimento: fora.
 - API keys opacas (**gancho:** substituem ou somam ao Basic; tela no tenant; esquema `api_key` no tenant)
 - Webhooks HTTP de saída (**fora**, sem gancho)
 - OpenAPI (**desejável**, não prioridade)
