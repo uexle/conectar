@@ -505,6 +505,7 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros.
+  # O R1 (#207) tirou as consultas do `Entry.for` (26 → 18 no índice, 25 → 17 na ficha).
   # O N+1 conhecido é por regra N:N (Organizations::Model.find_by no laço), dívida do R1 (#208).
   test "index query budget does not grow with the records" do
     project = seeded_project
@@ -514,11 +515,11 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
     headers = owner_headers
 
-    assert_queries_count(26) { get records_path(project, "budget_doctors"), headers:, as: :json }
+    assert_queries_count(18) { get records_path(project, "budget_doctors"), headers:, as: :json }
     assert_equal 10, json_data.length
 
     Tenancy::Record.with_tenant("acme") { seed_budget_doctors(project, 10) }
-    assert_queries_count(26) { get records_path(project, "budget_doctors"), headers:, as: :json }
+    assert_queries_count(18) { get records_path(project, "budget_doctors"), headers:, as: :json }
     assert_equal 20, json_data.length
   end
 
@@ -530,7 +531,7 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
     headers = owner_headers
 
-    assert_queries_count(25) { get records_path(project, "budget_doctors", doctor_id), headers:, as: :json }
+    assert_queries_count(17) { get records_path(project, "budget_doctors", doctor_id), headers:, as: :json }
     assert_equal doctor_id, json_data["id"]
   end
 

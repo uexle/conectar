@@ -38,6 +38,7 @@ class Organizations::Model < Tenancy::Record
 
   before_validation :assign_identifier, on: :create
   after_save :sync_junction_owned, if: -> { saved_change_to_owned? && !junction? && !previously_new_record? }
+  after_save :bump_catalog_version, if: -> { (saved_change_to_name? || saved_change_to_owned?) && !previously_new_record? }
   before_destroy :keep_published
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -175,6 +176,7 @@ class Organizations::Model < Tenancy::Record
         publication.apply!
         now = Time.current
         model_attributes.each { |attribute| attribute.mark_applied!(now) if attribute.unpublished? }
+        bump_catalog_version
         update!(
           publication_status: "published",
           published_at: published_at || now,
@@ -199,6 +201,15 @@ class Organizations::Model < Tenancy::Record
 
     transaction { audit_publication("deleted") if destroy }
     destroyed?
+  end
+
+  # `Entry.for` guarda uma classe por versão: tudo o que o catálogo lê (publicação, nome, valores de
+  # enumeração, padrão) sobe a versão de todos os modelos do tenant, porque a classe de A guarda a de B
+  # nas relações. Roda na transação da mudança, então nenhum leitor vê a versão sem a mudança.
+  def bump_catalog_version
+    self.class.update_all("catalog_version = catalog_version + 1")
+    self.catalog_version = self.class.where(id:).pick(:catalog_version)
+    clear_attribute_change(:catalog_version)
   end
 
   def audit_label = name

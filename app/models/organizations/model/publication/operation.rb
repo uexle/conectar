@@ -35,7 +35,7 @@ class Organizations::Model::Publication::Operation
     connection.execute("ALTER TABLE #{table} ALTER COLUMN #{column} #{null ? 'DROP' : 'SET'} NOT NULL")
   end
 
-  def entries = Organizations::Model::Entry.for(@model)
+  def entries = Organizations::Model::Entry.fresh_for(@model)
 
   def column_type(attribute)
     case attribute.kind

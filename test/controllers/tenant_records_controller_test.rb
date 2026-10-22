@@ -584,7 +584,8 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros.
+  # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros. O R1 (#207)
+  # tirou as consultas do `Entry.for` por requisição (30 → 22 no índice, 38 → 27 na ficha).
   test "index query budget does not grow with the records" do
     sign_in_tenant
     project = seeded_project
@@ -593,11 +594,11 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
       seed_budget_doctors(project, 10)
     end
 
-    assert_queries_count(30) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_queries_count(22) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
     assert_response :success
 
     Tenancy::Record.with_tenant("acme") { seed_budget_doctors(project, 10) }
-    assert_queries_count(30) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_queries_count(22) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
     assert_response :success
   end
 
@@ -609,7 +610,7 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
       seed_budget_doctors(project, 10).first
     end
 
-    assert_queries_count(38) { get tenant_record_url(project, "budget_doctors", doctor_id, host: tenant_host) }
+    assert_queries_count(27) { get tenant_record_url(project, "budget_doctors", doctor_id, host: tenant_host) }
     assert_response :success
   end
 

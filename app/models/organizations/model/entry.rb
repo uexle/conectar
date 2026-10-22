@@ -5,10 +5,6 @@ class Organizations::Model::Entry < Tenancy::Record
   include Formable::Presentable
   include Formable::Queryable
 
-  # record_type lives on the untenanted primary DB; the constant includes the tenant
-  # slug so two SQLite files cannot share an Active Storage identity. for() reapplies
-  # the catalog every time so a republish or another tenant cannot leak columns.
-  MONITOR = Monitor.new
   SCALAR_KINDS = %w[ text integer decimal boolean date datetime enumeration ].freeze
   RELATION_CARDINALITIES = %w[ n_to_one one_to_one ].freeze
   FILE_CONTENT_TYPES = %w[ image/png image/jpeg image/webp application/pdf ].freeze
@@ -28,35 +24,22 @@ class Organizations::Model::Entry < Tenancy::Record
   validate :composite_keys
   before_destroy :keep_referenced
 
+  # record_type lives on the untenanted primary DB; the constant includes the tenant slug so two
+  # SQLite files cannot share an Active Storage identity. CatalogCache keeps one class per catalog
+  # version, so a republish or another tenant cannot leak columns.
   def self.for(schema_model)
-    reason = if !schema_model.live?
-      "unpublished model"
-    elsif schema_model.physical_table_name.blank?
-      "missing physical table"
-    elsif current_tenant.blank?
-      "no tenant"
-    end
-    raise ArgumentError, reason if reason
+    ensure_loadable!(schema_model)
 
-    name = class_name_for(schema_model)
-    MONITOR.synchronize do
-      base = Organizations::Model::Entry
-      klass = if base.const_defined?(name, false)
-        base.const_get(name, false)
-      else
-        base.const_set(name, Class.new(base))
-      end
-      klass.load_catalog!(schema_model) unless klass.catalog_loading?
-      klass
+    CatalogCache.fetch(current_tenant, schema_model, class_name_for(schema_model)) do |klass|
+      klass.load_catalog!(schema_model)
     end
   end
 
-  def self.catalog_loading?
-    @catalog_loading
-  end
+  # A classe do catálogo aplicado agora, fora do cache: a publicação lê no meio de uma transação.
+  def self.fresh_for(schema_model)
+    ensure_loadable!(schema_model)
 
-  def self.catalog_loading=(value)
-    @catalog_loading = value
+    CatalogCache.build(class_name_for(schema_model)).tap { |klass| klass.load_catalog!(schema_model) }
   end
 
   # The signed blob id is not permission. Callers still need a readable attachment.
@@ -306,11 +289,11 @@ class Organizations::Model::Entry < Tenancy::Record
   end
 
   def self.load_catalog!(schema_model)
-    self.catalog_loading = true
     self.table_name = schema_model.assigned_table_name
     self.schema_display_name = schema_model.name
     self.schema_model_id = schema_model.id
     reset_column_information
+    columns_hash
 
     persistable = applied_persistable(schema_model)
     scalars = persistable.select { |attribute| SCALAR_KINDS.include?(attribute.kind) }
@@ -347,8 +330,6 @@ class Organizations::Model::Entry < Tenancy::Record
     edited = scalars.map(&:column_name) + relations.map(&:column_name) + files.map(&:identifier)
     edited_by(*edited)
     created_with(*edited)
-  ensure
-    self.catalog_loading = false
   end
 
   def replace_links!(rule, ids, actor:)
@@ -441,6 +422,18 @@ class Organizations::Model::Entry < Tenancy::Record
     "#{current_tenant.camelize}#{schema_model.assigned_table_name.camelize}"
   end
   private_class_method :class_name_for
+
+  def self.ensure_loadable!(schema_model)
+    reason = if !schema_model.live?
+      "unpublished model"
+    elsif schema_model.physical_table_name.blank?
+      "missing physical table"
+    elsif current_tenant.blank?
+      "no tenant"
+    end
+    raise ArgumentError, reason if reason
+  end
+  private_class_method :ensure_loadable!
 
   def self.attachment_record_status(user, attachment)
     schema_model, record = entry_attachment(attachment)

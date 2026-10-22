@@ -89,7 +89,7 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
       )
       publish(orders)
 
-      customer_class = Organizations::Model::Entry.for(customers)
+      customer_class = Organizations::Model::Entry.for(customers.reload)
       order_class = Organizations::Model::Entry.for(orders)
       customer = customer_class.create!
       order = order_class.new(customer_id: customer.id)

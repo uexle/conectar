@@ -44,5 +44,5 @@ class Organizations::Model::Publication::CreateUniqueKey < Organizations::Model:
     filled.group(*@key.columns).having(Arel.star.count.gt(1))
   end
 
-  def entries = Organizations::Model::Entry.for(@model)
+  def entries = Organizations::Model::Entry.fresh_for(@model)
 end
