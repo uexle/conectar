@@ -233,11 +233,8 @@ class Organizations::Model::Entry::CatalogCacheTest < ActiveSupport::TestCase
           model.apply_publication!
           published << true
         else
-          deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 30
           sees_new = false
-          until sees_new && published.size.positive?
-            raise "the reader never saw the new version" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
-
+          repeat_until(message: "the reader never saw the new version") do
             klass = Organizations::Model::Entry.for(Organizations::Model.find(model_id))
             klass.limit(1).to_a
             snapshot = [ klass.column_names, klass.attribute_labels.keys, klass.catalog_rules.map { |rule| rule[:column] } ]
@@ -247,7 +244,7 @@ class Organizations::Model::Entry::CatalogCacheTest < ActiveSupport::TestCase
             seen[klass.object_id] = snapshot
             sees_new ||= snapshot.first.include?("extra")
             reading << true if reading.empty?
-            sleep 0.002 # leaves the writer room: a hot read loop starves the publication
+            sees_new && published.size.positive?
           end
         end
         :done

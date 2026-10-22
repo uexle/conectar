@@ -27,12 +27,14 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Redundância: regra num lugar; testes sem gêmeos; sem copiar HTML para JSON ou o inverso
 - Padrões: `rails.md`, `testing.md`, hosts, `Checker`; nome e lugar de cada arquivo novo (classe, concern, job, teste) conferidos com `rails.md` e `testing.md` § Espelho/Exceções
 - Contrato: desvio de `behavior.md` sem atualizar o doc na mesma PR
+- Doc/ADR: o que afirma do código que cita (helper, callback, coluna, permissão) bate com `origin/develop`; contradição é blocker
 - Regressão: testes vizinhos; mexeu na casca → uma tela existente ainda abre
 
 **Segurança** (authn/authz, tenant, credenciais, tokens, OAuth, CSRF, `/api`) — crítica
 - Authz pelo `Checker`; tenant por `current_tenant`, sem `unscoped`
 - Segredo em fila: código, token, digest ou senha não vão como argumento de job (`solid_queue_jobs.arguments`); emitir no `perform`; `log_arguments = false` se sensível
 - Primitiva de uso único (código, token, link, nonce): teste de concorrência (dois consumos, um vence) e do limite de tentativas
+- Regra ou migração que seleciona permissões por ação: cobre `manage` (= as quatro) e o curinga `*`, não só a ação simples
 - OAuth/OpenID: `state` verificado e filtrado do log; `iss`/`aud`/`exp`; `email_verified` por tipo (ausente ou string = falso); ligação por `sub`, nunca por e-mail; `scope` e `redirect_uri` fixos no servidor
 - Recurso do próprio usuário (Session, identidade, código): busca pela coleção da identidade dona; id alheio ou expirado = 404, nunca 403
 

@@ -40,7 +40,7 @@ Documentar quando a mudança for:
 4. Diagramas Mermaid em `architecture/diagrams/`; a prosa aponta para eles.
 5. **Compact-on-add:** ao acrescentar uma regra ou parágrafo, remover ou fundir o stale na mesma PR.
 6. Precedência: [docs/README.md](../README.md) § Precedência.
-7. **Decisão ≠ comportamento.** O *porquê* e o que foi recusado vão num ADR curto (contexto, decisão, consequências = o que um agente não deve “corrigir”, alternativas); a spec e os pareceres da issue da esteira ficam fora do git e se perdem, então o ADR é a trilha. Valores só ficam em docs se forem contrato ou invariante de segurança, **num** lugar (o ADR ou `behavior.md`), com o porquê.
+7. **Decisão ≠ comportamento.** O *porquê* e o que foi recusado vão num ADR curto (contexto, decisão, consequências = o que um agente não deve “corrigir”, alternativas); a spec e os pareceres da issue da esteira ficam fora do git e se perdem, então o ADR é a trilha. Valores só ficam em docs se forem contrato ou invariante de segurança, **num** lugar (o ADR ou `behavior.md`), com o porquê. O que o ADR afirma do código que cita (helper, callback, coluna, permissão) se confere em `origin/develop`; regra ou migração de permissão por ação cobre `manage` e `*`.
 8. Ficheiros grandes (`behavior.md`, `rails.md`): actualizar o **mapa de leitura** no topo se a estrutura mudar.
 
 ## WHEN — quando actualizar
