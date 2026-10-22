@@ -201,10 +201,10 @@ class Api::ProjectsControllerTest < ActionDispatch::IntegrationTest
     doctors = project.models.create!(name: "Doctor", identifier: "doctors")
     patients = project.models.create!(name: "Patient", identifier: "patients")
     publish_model(patients)
-    doctors.model_attributes.create!(
+    assert doctors.model_attributes.new(
       name: "Patients", identifier: "patients", kind: "relation",
       cardinality: "n_to_n", related_model: patients
-    )
+    ).save_with_junction
     publish_model(doctors)
   end
 

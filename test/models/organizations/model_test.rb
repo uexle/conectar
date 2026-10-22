@@ -155,7 +155,7 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       end
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients).save_with_junction
 
       assert doctors.publish_later
       doctors.apply_publication!
@@ -174,7 +174,8 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
       junction = Organizations::Model.find(relation.junction_model_id)
 
       doctors.update!(owned: true)
@@ -193,7 +194,8 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
       junction = Organizations::Model.find(relation.junction_model_id)
 
       assert_not junction.publish_later

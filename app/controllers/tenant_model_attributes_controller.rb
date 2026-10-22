@@ -6,7 +6,7 @@ class TenantModelAttributesController < TenantController
 
   def create
     @attribute = @model.model_attributes.new(attribute_params)
-    if @attribute.save
+    if @attribute.save_with_junction
       toast_created!
       redirect_to tenant_model_path(@project, @model)
     else
