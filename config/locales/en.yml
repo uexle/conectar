@@ -1149,8 +1149,10 @@ en:
               different_project: must belong to the same project
               immutable: cannot change after publish
               junction: cannot be an auxiliary model
+              n_to_n_fixed: cannot change on a many-to-many; delete the attribute and create another
             cardinality:
               immutable: can only change from one-to-one to many-to-one after publish
+              n_to_n_fixed: cannot move into or out of many-to-many once created; delete the attribute and create another
             related_model_id:
               immutable: cannot change after publish
             junction_model_id:

@@ -239,4 +239,97 @@ class Organizations::ModelAttribute::JunctionTest < ActiveSupport::TestCase
       assert_not relation.reload.relaxable_unique?
     end
   end
+
+  test "a draft many-to-many refuses leaving many-to-many and keeps its junction" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, relation = draft_many_to_many
+      junction_id = relation.junction_model_id
+
+      assert_no_difference -> { Organizations::Model.where(junction: true).count },
+                           -> { patients.model_attributes.where(cardinality: "n_to_n").count } do
+        assert_not relation.update(cardinality: "n_to_one")
+      end
+      assert relation.errors.of_kind?(:cardinality, :n_to_n_fixed)
+      relation.reload
+      assert_equal "n_to_n", relation.cardinality
+      assert_equal junction_id, relation.junction_model_id
+      assert_equal doctors.id, relation.model_id
+    end
+  end
+
+  test "a draft many-to-many refuses another target and gives it no inverse" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      _doctors, patients, relation = draft_many_to_many
+      nurses = project.models.create!(name: "Nurse", identifier: "nurses")
+
+      assert_no_difference -> { nurses.model_attributes.count } do
+        assert_not relation.update(related_model: nurses)
+      end
+      assert relation.errors.of_kind?(:related_model, :n_to_n_fixed)
+      assert_equal patients.id, relation.reload.related_model_id
+    end
+  end
+
+  test "a draft many-to-many refuses another kind and stays a many-to-many" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      _doctors, _patients, relation = draft_many_to_many
+      junction_id = relation.junction_model_id
+
+      assert_not relation.update(kind: "text")
+      assert relation.errors.of_kind?(:cardinality, :n_to_n_fixed)
+      relation.reload
+      assert relation.n_to_n?
+      assert_equal junction_id, relation.junction_model_id
+      assert Organizations::Model.exists?(junction_id)
+    end
+  end
+
+  test "a draft many-to-one refuses becoming a many-to-many without a junction" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      relation = doctors.model_attributes.create!(name: "Patient", kind: "relation", cardinality: "n_to_one", related_model: patients)
+
+      assert_no_difference -> { Organizations::Model.where(junction: true).count } do
+        assert_not relation.update(cardinality: "n_to_n")
+      end
+      assert relation.errors.of_kind?(:cardinality, :n_to_n_fixed)
+      assert_equal "n_to_one", relation.reload.cardinality
+      assert_nil relation.junction_model_id
+    end
+  end
+
+  test "edits that keep the shape still save on draft relations" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, relation = draft_many_to_many
+      nurses = project.models.create!(name: "Nurse", identifier: "nurses")
+      many_to_one = doctors.model_attributes.create!(name: "Patient", kind: "relation", cardinality: "n_to_one", related_model: patients)
+
+      assert relation.update(name: "Clients")
+      assert relation.update(unique: true)
+      assert relation.reload.unique?
+      assert many_to_one.update(cardinality: "one_to_one")
+      assert many_to_one.update(related_model: nurses)
+      assert_equal [ "one_to_one", nurses.id ], [ many_to_one.reload.cardinality, many_to_one.related_model_id ]
+    end
+  end
+
+  private
+  def draft_many_to_many
+    doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+    patients = project.models.create!(name: "Patient", identifier: "patients")
+    relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+    assert relation.save_with_junction
+    [ doctors, patients, relation ]
+  end
 end
