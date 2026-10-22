@@ -27,7 +27,7 @@ Publicar um modelo já publicado só sabia criar a tabela e acrescentar colunas 
 - Uma operação nova nasce como classe em `publication/` e entra em `Publication#build_operations`; não se acrescenta lógica de tabela dentro de `Publication`.
 - Uma operação que reescreve a tabela corre na transação, com o `preflight` **dentro** dela. Não se desliga `foreign_keys` nem se recria a tabela à mão enquanto o caminho nativo existir.
 - O instantâneo é a fonte do que está na tabela: quem muda o estado desejado de um atributo aplicado (fatias seguintes) também decide o que entra em `applied_shape`; nunca se grava `applied_at` sem ele, a não ser por `update_columns` de teste.
-- `Entry.for` guarda uma classe por tabela: depois de mudar o esquema o catálogo precisa recarregar (já vale para o `AddColumn`).
+- `Entry.for` guarda uma classe imutável por (tenant, modelo, `catalog_version`) e só a mais recente de cada modelo. A publicação aplicada, e o que o catálogo lê sem publicar (nome, valores de enumeração, padrão), sobe `catalog_version` em todos os modelos do tenant na mesma transação; a classe antiga segue com quem já a lê. As operações da publicação leem por `Entry.fresh_for` (sem cache), porque rodam numa transação que pode desfazer-se.
 
 ## Alternativas rejeitadas
 

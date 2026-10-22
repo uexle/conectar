@@ -23,6 +23,7 @@ class Organizations::ModelAttribute < Tenancy::Record
   before_validation :drop_stale_backfill
   before_validation :apply_one_to_one_unique
   after_create :provision_junction
+  after_save :bump_catalog_version, if: :applied?
   before_destroy :keep_applied
   before_destroy :keep_junction_endpoint
   before_destroy :keep_unique_key_member
@@ -142,6 +143,9 @@ class Organizations::ModelAttribute < Tenancy::Record
   end
 
   private
+  # Nome, valores de enumeração e padrão de um atributo aplicado valem sem publicação.
+  def bump_catalog_version = model.bump_catalog_version
+
   def snapshot_applied_shape
     self.applied_shape = desired_shape
   end

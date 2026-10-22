@@ -15,6 +15,12 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Transactional tests roll back, so the next test creates a model with the same id and version
+    # 0 and would read the previous test's class from the catalog cache.
+    setup do
+      Organizations::Model::Entry::CatalogCache.clear
+    end
+
     # Non-transactional tests commit what they create. Fixture tables are reloaded by the next test,
     # so the control-plane tables without fixture (mail, audit, sessions, organizations, ...) are the
     # ones that leak, and a row pointing at a user the test created breaks the next fixture load (FK).

@@ -36,5 +36,5 @@ class Organizations::Model::Publication::CreateUniqueIndex < Organizations::Mode
     filled.group(column).having(Arel.star.count.gt(1)).order(column).pluck(column, Arel.star.count)
   end
 
-  def entries = Organizations::Model::Entry.for(@model)
+  def entries = Organizations::Model::Entry.fresh_for(@model)
 end
