@@ -6,6 +6,7 @@ require_relative "test_helpers/api_test_helper"
 require_relative "test_helpers/mail_test_helper"
 require_relative "test_helpers/google_test_helper"
 require_relative "test_helpers/query_budget_test_helper"
+require_relative "test_helpers/entry_test_helper"
 
 module ActiveSupport
   class TestCase
