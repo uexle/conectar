@@ -2,8 +2,8 @@ class TenantRecordsController < TenantController
   include Formable::Screen
   include Organizations::ProductScope
 
-  before_action :set_published_model
-  before_action :set_entry_class
+  skip_before_action :set_product_project
+  before_action :set_record_scope
   before_action :enforce_record_permission
 
   def index
@@ -94,16 +94,16 @@ class TenantRecordsController < TenantController
   end
 
   private
-  def set_published_model
-    return if performed?
+  def set_record_scope
+    @record_scope = Organizations::RecordScope.new(
+      current_tenant_user,
+      project_identifier: params[:project_identifier],
+      model_identifier: params[:model_identifier]
+    )
+    @project = @record_scope.project
+    return render "forbidden", status: :forbidden unless @record_scope.permitted_project?
 
-    @schema_model = @project.models.live.includes(:project, :model_attributes).find_by!(identifier: params[:model_identifier])
-  end
-
-  def set_entry_class
-    return if performed?
-
-    @entry_class = Organizations::Model::Entry.for(@schema_model)
+    @schema_model = @record_scope.schema_model
   end
 
   def enforce_record_permission
@@ -112,11 +112,11 @@ class TenantRecordsController < TenantController
     enforce_permission(@schema_model.identifier)
   end
 
-  def entry_class = @entry_class
+  def entry_class = @record_scope.entry_class
 
   def records_listing
     Formable::Table.for(
-      visible_scope(:read).with_attached_files,
+      @record_scope.visible_scope(:read).with_attached_files,
       params,
       id: "tenant-records-#{@schema_model.identifier}",
       new_path: (new_tenant_record_path(@project, @schema_model.identifier) if permitted_records?(:create)),
@@ -127,11 +127,7 @@ class TenantRecordsController < TenantController
   end
 
   def visible_record(action)
-    entry_class.with_catalog_includes.merge(visible_scope(action)).find(params[:id])
-  end
-
-  def visible_scope(action)
-    entry_class.visible_to(current_tenant_user, @schema_model, action:)
+    @record_scope.visible_record(action, params[:id])
   end
 
   def persist_from_params(create:)
@@ -173,7 +169,7 @@ class TenantRecordsController < TenantController
     @choice_rule = pick_rule
     return head :not_found unless @choice_rule
 
-    @choice_record = visible_scope(:read).find(params[:record_id])
+    @choice_record = @record_scope.visible_scope(:read).find(params[:record_id])
     @choice_target = entry_class.link_target_model(@choice_rule)
     @choices = entry_class.linked_choices(
       @choice_rule,
@@ -189,7 +185,7 @@ class TenantRecordsController < TenantController
     attribute = inverse_attribute(source)
     return head :not_found unless attribute
 
-    @choice_record = visible_scope(:read).find(params[:record_id])
+    @choice_record = @record_scope.visible_scope(:read).find(params[:record_id])
     @choice_target = source
     @choices = Organizations::Model::Entry.inverse_choices(
       source,
@@ -223,7 +219,7 @@ class TenantRecordsController < TenantController
   def choice_owner_record
     return if params[:record_id].blank?
 
-    visible_scope(:update).find_by(id: params[:record_id])
+    @record_scope.visible_scope(:update).find_by(id: params[:record_id])
   end
 
   def permitted_records?(action)
