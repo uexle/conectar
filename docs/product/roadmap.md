@@ -70,7 +70,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | R1 Custo por pedido | Catálogo em cache por versão, com classe imutável; permissões carregadas uma vez por pedido; auxiliares N:N pré-carregados na API | `Entry.for` sem consulta com o catálogo inalterado; `allow?` repetido sem consulta; orçamentos do R0 reduzidos |
 | R2 Registros | `Entry` dividido por responsabilidade; `Entry::Serializer`; contexto comum de registros (web e API); registro de tipos de atributo; `ModelAttribute` em concerns | Nenhum arquivo de `Entry` acima de ~250 linhas; serialização fora dos controllers |
 | R3 Padrões | Concerns comuns a grupos/papéis de staff e tenant; guards `return if performed?` redundantes; jobs por tenant num padrão só; `Api::RateLimit`; teste que cruza models auditados com o catálogo | Pares staff/tenant diferem só no que é de cada persistência |
-| R4 Configurações e backup | Modelo geral de configurações (migra `Access::Setting`, `/api/access` igual por fora); snapshot por tenant agendado e antes de operação em massa | Restaurar um tenant de teste a partir do snapshot |
+| R4 Configurações e backup | Modelo geral de configurações ([ADR 0007](../architecture/decisions/0007-configuracoes.md); migra `Access::Setting` e remove `/api/access`); snapshot por tenant agendado e antes de operação em massa | Restaurar um tenant de teste a partir do snapshot |
 | R5 Passagem entre hosts | `Tenancy::Handoff`: emitido no apex, consumido no `{slug}`, uso único, validade curta, preso ao slug e ao navegador, auditado | Negativos: reutilizado, expirado, outro slug, outro navegador, usuário inexistente |
 
 **Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); as telas migram fase a fase, atrás de uma flag “nova interface”, e a [casca atual](../reference/legacy-shell.md) sai na F8.
@@ -104,7 +104,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | 1 | Tipo | **Decidido (2026-10-21):** Geist (interface) e Geist Mono (identifiers), com números tabulares |
 | 1 | Biblioteca de componentes | **Decidido (2026-10-21):** ViewComponent + Lookbook |
 | 1 | daisyUI na migração | **Decidido (2026-10-21):** Base dos primitivos, só dentro dos componentes; sair dele fica para depois |
-| 1 | Configurações | Linhas tipadas por chave com registro declarado; escopos tenant e plataforma agora, pessoa depois |
+| 1 | Configurações | **Decidido (2026-10-22, [ADR 0007](../architecture/decisions/0007-configuracoes.md)):** mecanismo central com uma classe por persistência (tenant e plataforma), linhas tipadas por chave com registro em secções; preferência de pessoa não é setting; sem `/api/access` |
 | 1 | Passagem entre hosts | Só o criador da organização; sem reautenticação; sem usuário verificado correspondente, cai no login do tenant; tira “SSO portal ↔ tenant” e “Google no tenant” de fora do v1 |
 | 2 | Exportação | CSV primeiro; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
 | 2 | Documentação da API | Só autenticada; página renderizada no servidor a partir do mesmo OpenAPI |
