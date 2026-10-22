@@ -334,6 +334,22 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "New"
   end
 
+  # Orçamento exato (test/test_helpers/query_budget_test_helper.rb). Hoje cresce com os usuários: cada
+  # linha chama `removable?` -> `sole_owner?` -> `memberships.exists?` (1 consulta por usuário da página
+  # que não é o atual; a página tem 20). Dívida do R1: a contagem deve deixar de depender dos membros.
+  test "index query budget grows with the members on the page" do
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
+    sign_in_tenant
+
+    assert_queries_count(25) { get tenant_users_url(host: tenant_host) }
+    assert_response :success
+
+    # +10 membros, mas só 9 cabem na página de 20 (dono + 19).
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
+    assert_queries_count(34) { get tenant_users_url(host: tenant_host) }
+    assert_response :success
+  end
+
   private
   def tenant_host = "acme.conectar.localhost"
 
