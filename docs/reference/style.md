@@ -4,7 +4,7 @@ Identidade oficial do **conectar**, decidida na [revisão da plataforma](../prod
 
 Fonte única dos SVG: [`public/brand/`](../../public/brand/). Não copiar para `docs/` nem para `app/assets`. Na UI e nas páginas estáticas, apontar para `/brand/…`.
 
-**Transição.** As views de hoje seguem a [casca atual](./legacy-shell.md) até a fase que as substitui (F2 a F8). Tela nova ou reescrita nasce atrás da flag "nova interface", só com os componentes `Ui::` e os tokens desta folha. As duas cascas não se misturam numa tela. A F0 leva os tokens ao CSS; até lá eles existem aqui e no espécime.
+**Transição.** As views de hoje seguem a [casca atual](./legacy-shell.md) até a fase que as substitui (F2 a F8). Tela nova ou reescrita nasce atrás da flag "nova interface", só com os componentes `Ui::` e os tokens desta folha. As duas cascas não se misturam numa tela. Os tokens já estão no CSS (`app/assets/tailwind/ui-tokens.css`) e um teste os mantém iguais a esta folha. A flag é a variável de ambiente `NEW_INTERFACE=1` (sem ela, nenhuma tela muda): a F2 inverte o padrão e a F8 a remove ([ADR 0009](../architecture/decisions/0009-biblioteca-de-componentes.md)). O catálogo dos fundamentos e, na F1, dos componentes fica em `/lookbook` no portal, só em development.
 
 ## Direção
 
@@ -39,7 +39,7 @@ As marcas reduzidas entram **sempre sem fundo**. Nunca um quadrado de cor atrás
 
 ## Cor
 
-Tokens `--ui-*` (a F0 os põe no `@theme` do Tailwind e no tema daisyUI). São a única fonte de cor das telas novas: sem hex nem classe de cor do Tailwind fora deles.
+Tokens `--ui-*` (em `ui-tokens.css`; alimentam os utilitários `bg-ui-*`, `text-ui-*` e, com a flag, o tema daisyUI). São a única fonte de cor das telas novas: sem hex nem classe de cor do Tailwind fora deles.
 
 | Token | Claro | Escuro | Uso |
 | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ No repositório ficam só os ícones em uso, em [`app/assets/svg/icons/phosphor/
 
 ## Componentes
 
-Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook (decisão de 2026-10-21; o ADR entra na F0). Telas compõem componentes e só usam utilitários Tailwind de layout (`flex`, `grid`, `gap-*`, larguras). Cor, tipo, borda, raio e estado ficam dentro dos componentes. daisyUI fica como base dos primitivos, só dentro de `app/components/`.
+Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../architecture/decisions/0009-biblioteca-de-componentes.md)). Telas compõem componentes e só usam utilitários Tailwind de layout (`flex`, `grid`, `gap-*`, larguras). Cor, tipo, borda, raio e estado ficam dentro dos componentes. daisyUI fica como base dos primitivos, só dentro de `app/components/`.
 
 | Componente | Especificação |
 | --- | --- |

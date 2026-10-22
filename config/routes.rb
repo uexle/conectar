@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   constraints Tenancy::HostConstraint.new(:apex) do
+    # Component catalog; the gem is in the development group only.
+    mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
+
     get "login" => "sessions#new", as: :login
     post "login" => "sessions#create"
     delete "logout" => "sessions#destroy", as: :logout
