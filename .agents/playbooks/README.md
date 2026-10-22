@@ -5,6 +5,7 @@ Procedimentos por etapa (agnósticos de IDE). Gatilho `/belt` ou “esteira” �
 | Playbook | Uso |
 | --- | --- |
 | [belt-lead.md](./belt-lead.md) | Líder: conversa com o dono, despacha trabalhadores, digest, merge autorizado |
+| [belt-local.md](./belt-local.md) | Uma issue de ponta a ponta na sessão do dono (sem líder) |
 | [belt.md](./belt.md) | Trabalhador autônomo em loop (modo B, por faixa) |
 | [belt-intake.md](./belt-intake.md) | Criar issue `belt` |
 | [belt-specify.md](./belt-specify.md) | Spec → `ready` |

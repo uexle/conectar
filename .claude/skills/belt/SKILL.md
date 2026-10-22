@@ -9,6 +9,7 @@ Este skill só traduz a esteira para ferramentas do Claude Code. O procedimento 
 ## Qual playbook
 
 - Sem argumento, `status`, ou conversa com o dono → você é o **líder**: leia `.agents/PROCESS.md` e siga `.agents/playbooks/belt-lead.md`.
+- Dono quer tocar uma issue inteira nesta sessão, sem despachar → skill `belt-local`.
 - `tick` ou `--lane X` → trabalhador autônomo: siga `.agents/playbooks/belt.md` com `next --lane X`.
 
 Argumentos recebidos: $ARGUMENTS
