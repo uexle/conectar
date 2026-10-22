@@ -209,57 +209,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_224100) do
     t.index ["email"], name: "index_organizations_users_on_email", unique: true
   end
 
-  create_table "p48_anexos", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.integer "owned_by_id"
-    t.index ["owned_by_id"], name: "index_p48_anexos_on_owned_by_id"
-  end
-
-  create_table "p48_anot", force: :cascade do |t|
-    t.text "nome", null: false
-    t.integer "ident"
-    t.integer "owned_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.date "novo"
-    t.index ["ident"], name: "index_p48_anot_on_ident", unique: true
-    t.index ["owned_by_id"], name: "index_p48_anot_on_owned_by_id"
-  end
-
-  create_table "p48_linhas", force: :cascade do |t|
-    t.integer "anot_id", null: false
-    t.integer "owned_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "enum"
-    t.index ["owned_by_id"], name: "index_p48_linhas_on_owned_by_id"
-  end
-
-  create_table "p48_link_gygn0h", force: :cascade do |t|
-    t.integer "pagina_id", null: false
-    t.integer "pagina_2_id", null: false
-    t.integer "owned_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["owned_by_id"], name: "index_p48_link_gygn0h_on_owned_by_id"
-  end
-
-  create_table "p48_pagina_dsbqfj", force: :cascade do |t|
-    t.integer "owned_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.text "nome"
-    t.index ["owned_by_id"], name: "index_p48_pagina_dsbqfj_on_owned_by_id"
-  end
-
-  create_table "p48_teste_rccpw2", force: :cascade do |t|
-    t.integer "owned_by_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["owned_by_id"], name: "index_p48_teste_rccpw2_on_owned_by_id"
-  end
-
   add_foreign_key "organizations_email_codes", "organizations_users", column: "user_id"
   add_foreign_key "organizations_group_roles", "organizations_groups", column: "group_id"
   add_foreign_key "organizations_group_roles", "organizations_roles", column: "role_id"
@@ -274,10 +223,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_224100) do
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_sessions", "organizations_users"
-  add_foreign_key "p48_anexos", "organizations_users", column: "owned_by_id"
-  add_foreign_key "p48_anot", "organizations_users", column: "owned_by_id"
-  add_foreign_key "p48_linhas", "organizations_users", column: "owned_by_id"
-  add_foreign_key "p48_link_gygn0h", "organizations_users", column: "owned_by_id"
-  add_foreign_key "p48_pagina_dsbqfj", "organizations_users", column: "owned_by_id"
-  add_foreign_key "p48_teste_rccpw2", "organizations_users", column: "owned_by_id"
 end
