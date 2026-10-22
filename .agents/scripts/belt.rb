@@ -288,10 +288,14 @@ rescue JSON::ParserError
 end
 
 # `blocked` com `blocked_by` volta sozinho a `resume_status` quando todas as dependências
-# fecham. `blocked` sem `blocked_by` é decisão humana e nunca é tocado aqui.
+# fecham. `blocked` sem `blocked_by` é decisão humana e nunca é tocado aqui. Quem fecha uma
+# issue (`set-status done`) e quem lê a fila (`next`, `board`, `digest`) a chama, para uma
+# sessão local, que nunca roda `next`, não deixar dependência cumprida como "espera #n".
+# Relê a issue antes de gravar: duas sessões lendo a fila ao mesmo tempo não a desbloqueiam duas vezes.
+# Devolve os números liberados (nada é impresso: `digest --json` precisa de stdout limpo).
 def release_resolved_blocks(list)
   open_numbers = list.map { |issue| issue["number"].to_i }
-  list.each do |issue|
+  list.filter_map do |issue|
     meta = issue["_meta"]
     next unless meta["status"].to_s == "blocked"
 
@@ -299,13 +303,17 @@ def release_resolved_blocks(list)
     next if deps.empty?
     next unless deps.all? { |number| blocker_done?(number, open_numbers) }
 
-    resume = resume_status_for(issue)
-    meta["status"] = resume
-    meta["blocked_by"] = []
-    save_body(issue["number"], meta, issue["_markdown"])
+    fresh = fetch(issue["number"])
+    next unless fresh["_meta"]["status"].to_s == "blocked" && blocked_by(fresh) == deps
+
+    resume = resume_status_for(fresh)
+    fresh["_meta"].merge!("status" => resume, "blocked_by" => [])
+    save_body(issue["number"], fresh["_meta"], fresh["_markdown"])
     sync_status_labels(issue["number"], issue, resume)
     gh("issue", "comment", issue["number"].to_s,
        "--body", "belt: desbloqueada — #{deps.map { |n| "##{n}" }.join(", ")} concluída(s). status → #{resume}")
+    meta.merge!("status" => resume, "blocked_by" => [])
+    issue["number"]
   end
 end
 
@@ -718,7 +726,9 @@ end
 
 def cmd_board
   grouped = STATUSES.to_h { |status| [ status, [] ] }
-  list_open.each do |issue|
+  list = list_open
+  release_resolved_blocks(list)
+  list.each do |issue|
     grouped[issue["_meta"]["status"].to_s] << issue if grouped.key?(issue["_meta"]["status"].to_s)
   end
   puts "Esteira (GitHub Issues label belt) — não versionado no git"
@@ -943,6 +953,9 @@ def cmd_set_status(number, status, args = [])
     gh("issue", "close", number.to_s, "--reason", "completed")
   end
   puts "status: ##{number} → #{status}"
+  return unless status == "done"
+
+  release_resolved_blocks(list_open).each { |released| puts "unblocked: ##{released}" }
 end
 
 def cmd_set(number, args)
@@ -1028,6 +1041,7 @@ end
 
 def digest_data
   list = list_open
+  release_resolved_blocks(list)
   owner = []
   programs = []
   list.each do |issue|

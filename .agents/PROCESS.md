@@ -76,7 +76,7 @@ Portões que o `belt.rb` impõe (não dependem de prosa):
 
 ### Dependências e programas
 
-Fatia que precisa de outra nasce `blocked` com `blocked_by` e `resume_status` (`inbox` por omissão). O `next` a devolve quando **todas** as dependências fecharam como concluídas; *not planned* não desbloqueia. `blocked` sem `blocked_by` = espera decisão sua (com `question`).
+Fatia que precisa de outra nasce `blocked` com `blocked_by` e `resume_status` (`inbox` por omissão). Volta ao `resume_status` quando **todas** as dependências fecharam como concluídas; *not planned* não desbloqueia. Quem faz isso é o `belt.rb` em `set-status done`, `next`, `board` e `digest`, para a sessão local (que nunca roda `next`) não deixar "espera #n" de dependência cumprida. `blocked` sem `blocked_by` = espera decisão sua (com `question`).
 
 Ao desbloquear, a spec foi escrita antes do código da dependência: o specify **reconcilia** com o que foi mergeado (nomes, contratos) antes de `ready`. Quem constrói uma dependência e muda nome ou contrato que as filhas citam deixa um `log` nelas (`show N` lista `dependents`).
 
