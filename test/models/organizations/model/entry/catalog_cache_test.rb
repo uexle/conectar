@@ -213,25 +213,41 @@ class Organizations::Model::Entry::CatalogCacheTest < ActiveSupport::TestCase
     assert_includes fresh.column_names, "body"
   end
 
-  test "a publication while another thread reads never breaks a read or mixes versions" do
+  test "a publication while another thread reads never breaks a read or changes a class already read" do
     seed_tenant("cacheorg")
     model_id = Tenancy::Record.with_tenant("cacheorg") { publish_notes.id }
     roles = Queue.new
     roles << :publisher << :reader
-    seen = Queue.new
+    reading = Queue.new
+    published = Queue.new
+    seen = {}
+    mixed = []
 
     outcomes = concurrently(2) do
       Tenancy::Record.with_tenant("cacheorg") do
         if roles.pop == :publisher
+          reading.pop
           model = Organizations::Model.find(model_id)
           model.model_attributes.create!(name: "Extra", identifier: "extra", kind: "text")
           assert model.publish_later
           model.apply_publication!
+          published << true
         else
-          60.times do
+          deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 30
+          sees_new = false
+          until sees_new && published.size.positive?
+            raise "the reader never saw the new version" if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
             klass = Organizations::Model::Entry.for(Organizations::Model.find(model_id))
             klass.limit(1).to_a
-            seen << [ klass.column_names.include?("extra"), klass.attribute_labels.key?("extra"), klass.catalog_rules.any? { |rule| rule[:column] == "extra" } ]
+            snapshot = [ klass.column_names, klass.attribute_labels.keys, klass.catalog_rules.map { |rule| rule[:column] } ]
+            mixed << snapshot unless snapshot.map { |names| names.include?("extra") }.uniq.size == 1
+            # A class already read never changes: the same object shows the same catalog every time.
+            mixed << snapshot if seen.fetch(klass.object_id, snapshot) != snapshot
+            seen[klass.object_id] = snapshot
+            sees_new ||= snapshot.first.include?("extra")
+            reading << true if reading.empty?
+            sleep 0.002 # leaves the writer room: a hot read loop starves the publication
           end
         end
         :done
@@ -239,13 +255,8 @@ class Organizations::Model::Entry::CatalogCacheTest < ActiveSupport::TestCase
     end
 
     assert_equal %i[ done done ], outcomes
-    reads = Array.new(seen.size) { seen.pop }
-    mixed = reads.reject { |read| read.uniq.size == 1 }
-    assert_empty mixed, "a read saw a class that mixes two catalogs"
-    assert_includes reads.flatten, true
-    Tenancy::Record.with_tenant("cacheorg") do
-      assert_includes Organizations::Model::Entry.for(Organizations::Model.find(model_id)).column_names, "extra"
-    end
+    assert_empty mixed, "a read saw a class that mixes two catalogs or that changed after it was read"
+    assert_operator seen.size, :>=, 2
   end
 
   private

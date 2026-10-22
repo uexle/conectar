@@ -314,6 +314,31 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "the catalog version of every model moves with what the catalog reads and not with a draft" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_model("notes")
+      other = publish_model("others")
+      title = notes.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      notes.publish_later
+      notes.apply_publication!
+      versions = -> { Organizations::Model.order(:id).pluck(:catalog_version) }
+      start = versions.call
+
+      notes.model_attributes.create!(name: "Draft", identifier: "draft", kind: "text")
+      assert_equal start, versions.call
+
+      title.reload.update!(default_value: "untitled")
+      assert_equal start.map(&:succ), versions.call
+
+      other.reload.update!(owned: true)
+      assert_equal start.map { |value| value + 2 }, versions.call
+
+      assert_equal versions.call[notes.id.pred], notes.reload.catalog_version
+    end
+  end
+
   def seed_tenant
     creator = platform_users(:one)
     Tenancy::Record.create_tenant("modelorg") do
