@@ -137,9 +137,9 @@ class Organizations::Model::Entry::SerializerTest < ActiveSupport::TestCase
 
       assert_equal single, serializer(klass).collection(rows)
       assert_equal [], serializer(klass).collection([])
-      # Junção (modelo, atributos, ligações), modelo vivo e um pluck: o mesmo para 1 ou 3 linhas.
-      assert_queries_count(5) { serializer(klass).collection(rows.first(1)) }
-      assert_queries_count(5) { serializer(klass).collection(rows) }
+      # Junções numa carga (modelos, atributos, ligações) e um pluck por relação: o mesmo para 1 ou 3 linhas.
+      assert_queries_count(4) { serializer(klass).collection(rows.first(1)) }
+      assert_queries_count(4) { serializer(klass).collection(rows) }
     end
   end
 

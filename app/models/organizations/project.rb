@@ -70,6 +70,7 @@ class Organizations::Project < Tenancy::Record
     group = Organizations::Group.create!(name: name)
     group.group_roles.create!(role:)
     user.memberships.create!(group:)
+    user.reload
   end
 
   private

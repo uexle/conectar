@@ -275,8 +275,9 @@ class Organizations::Model::Entry < Tenancy::Record
     Organizations::Model.find_by(id:)
   end
 
-  def self.junction_columns(rule)
-    junction = Organizations::Model.includes(:model_attributes, :junction_links).find_by(id: rule[:junction_model_id])
+  # `junction`: the rule's junction model, already loaded with `model_attributes` and `junction_links`.
+  def self.junction_columns(rule, junction = nil)
+    junction ||= Organizations::Model.includes(:model_attributes, :junction_links).find_by(id: rule[:junction_model_id])
     return [] unless junction
 
     endpoints = junction.junction_endpoints

@@ -505,8 +505,8 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros.
-  # O R1 (#207) tirou as consultas do `Entry.for` (26 → 18 no índice, 25 → 17 na ficha).
-  # O N+1 conhecido é por regra N:N (Organizations::Model.find_by no laço), dívida do R1 (#208).
+  # O R1 (#207) tirou as consultas do `Entry.for` (26 → 18 no índice, 25 → 17 na ficha); a #208 lê as
+  # permissões numa consulta só (18 → 15, 17 → 14).
   test "index query budget does not grow with the records" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do
@@ -515,11 +515,11 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
     headers = owner_headers
 
-    assert_queries_count(18) { get records_path(project, "budget_doctors"), headers:, as: :json }
+    assert_queries_count(15) { get records_path(project, "budget_doctors"), headers:, as: :json }
     assert_equal 10, json_data.length
 
     Tenancy::Record.with_tenant("acme") { seed_budget_doctors(project, 10) }
-    assert_queries_count(18) { get records_path(project, "budget_doctors"), headers:, as: :json }
+    assert_queries_count(15) { get records_path(project, "budget_doctors"), headers:, as: :json }
     assert_equal 20, json_data.length
   end
 
@@ -531,8 +531,41 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
     headers = owner_headers
 
-    assert_queries_count(17) { get records_path(project, "budget_doctors", doctor_id), headers:, as: :json }
+    assert_queries_count(14) { get records_path(project, "budget_doctors", doctor_id), headers:, as: :json }
     assert_equal doctor_id, json_data["id"]
+  end
+
+  # Os modelos de junção carregam juntos (#208): cada regra N:N a mais custa só a leitura da sua junção.
+  test "index query budget grows by one query per N:N rule" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_budget_models(project)
+      publish_budget_surgeons(project)
+      seed_budget_doctors(project, 5)
+      seed_budget_doctors(project, 5, identifier: "budget_surgeons")
+    end
+    headers = owner_headers
+
+    assert_queries_count(15) { get records_path(project, "budget_doctors"), headers:, as: :json }
+    assert_queries_count(16) { get records_path(project, "budget_surgeons"), headers:, as: :json }
+    assert_equal 5, json_data.length
+    assert json_data.all? { |row| row["patients_ids"].length == 2 && row["clients_ids"].length == 2 }
+  end
+
+  test "the next request checks the permissions again" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    headers = owner_headers
+
+    get records_path(project, "notes"), headers:, as: :json
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::Permission.where(role: Organizations::Role.find_by!(identifier: "owner")).delete_all
+    end
+
+    get records_path(project, "notes"), headers:, as: :json
+    assert_response :forbidden
   end
 
   private

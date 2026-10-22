@@ -74,17 +74,19 @@ class Organizations::Model::Entry::Serializer
     }
   end
 
+  # Os modelos de junção carregam juntos; cada relação custa só a leitura da sua junção.
   def linked_ids_by_record(records)
     map = Hash.new { |idents, ident| idents[ident] = Hash.new { |rows, id| rows[id] = [] } }
-    return map if records.empty?
+    return map if records.empty? || entry_class.link_rules.empty?
 
+    junctions = Organizations::Model.includes(:model_attributes, :junction_links)
+      .where(id: entry_class.link_rules.map { |rule| rule[:junction_model_id] }).index_by(&:id)
     entry_class.link_rules.each do |rule|
-      columns = entry_class.junction_columns(rule)
-      next if columns.empty?
-
-      this_col, other_col = columns
-      junction = Organizations::Model.find_by(id: rule[:junction_model_id])
+      junction = junctions[rule[:junction_model_id]]
       next unless junction&.live?
+
+      this_col, other_col = entry_class.junction_columns(rule, junction)
+      next unless this_col
 
       Organizations::Model::Entry.for(junction)
         .where(this_col => records.map(&:id))

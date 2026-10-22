@@ -43,6 +43,7 @@ class StaffGroupsController < StaffController
     if ok
       if formable_modal_submission?
         toast_updated!(now: true)
+        current_platform_user.reload # the update may change the actor's own access; the listing checks it again
         @listing = groups_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else

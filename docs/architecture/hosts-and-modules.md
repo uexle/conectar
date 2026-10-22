@@ -192,7 +192,7 @@ Web + Identidade + Authorization + Tenancy
 
 Um mecanismo, duas persistências. Sem classe `Authorization`: o namespace tem `Checker`, `Graph` e `Authorizable` (código, sem tabela). `Platform::Group` e `Organizations::Group` incluem o grafo; `Platform::User` e `Organizations::User` incluem `Authorizable`. A conexão AR não se mistura.
 
-O `Checker` não tem catálogo. Compara a string `resource` da permissão com a da ação (`allow?(:organizations, :read)`). Sem linha → negado. Não existe JSON `projeto_a.modelo_b.index`. Overlay da org: subclasse (ou o User aponta outro checker via `authorization_checker_class`) e sobrescreve `applies?` para `project`, `scope` e recurso `*`. `allow?` já aceita `**context`.
+O `Checker` não tem catálogo. Compara a string `resource` da permissão com a da ação (`allow?(:organizations, :read)`). Sem linha → negado. Não existe JSON `projeto_a.modelo_b.index`. Overlay da org: subclasse (ou o User aponta outro checker via `authorization_checker_class`) e sobrescreve `applies?` para `project`, `scope` e recurso `*`. `allow?` já aceita `**context`. As permissões carregam uma vez por instância do usuário (o checker memoizado no `Authorizable`) e vivem só no pedido; `reload` as descarta, e nada as guarda em classe, módulo ou `Rails.cache`.
 
 Recursos **não** são do núcleo. Cada persistência valida o que pode gravar na permissão:
 
