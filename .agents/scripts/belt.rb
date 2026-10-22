@@ -158,14 +158,24 @@ def hydrate(issue)
   issue.merge("_meta" => meta, "_markdown" => markdown)
 end
 
+# O filtro por label do `gh issue list` passa pelo índice de busca do GitHub, que às vezes responde
+# vazio com issues abertas. Uma repetição cobre isso para todo comando (board, digest, set-status...),
+# não só para o `next`. Fila de fato vazia paga 1 s a mais.
 def list_open
-  gh_json(
-    "issue", "list",
-    "--label", "belt",
-    "--state", "open",
-    "--limit", "100",
-    "--json", "number,title,body,labels,createdAt,updatedAt,url,state"
-  ).map { |issue| hydrate(issue) }
+  fetch_open = lambda do
+    gh_json(
+      "issue", "list",
+      "--label", "belt",
+      "--state", "open",
+      "--limit", "100",
+      "--json", "number,title,body,labels,createdAt,updatedAt,url,state"
+    ).to_a.map { |issue| hydrate(issue) }
+  end
+  list = fetch_open.call
+  return list unless list.empty?
+
+  sleep 1
+  fetch_open.call
 end
 
 def fetch(number)
@@ -636,10 +646,6 @@ def cmd_next(args)
   validate_lane!(lane)
   ensure_revise_label
   list = list_open
-  if list.empty?
-    sleep 1
-    list = list_open
-  end
   release_resolved_blocks(list)
   building = list.select { |issue| building?(issue) }
   lane_full = ->(issue) { building.count { |other| lane_of(other) == lane_of(issue) } >= MAX_LANE_BUILDING }
