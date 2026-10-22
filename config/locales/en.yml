@@ -1,6 +1,11 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  ui:
+    button:
+      loading: Loading
+    link:
+      external: "(opens in a new tab)"
   flash:
     created: Created
     updated: Updated

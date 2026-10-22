@@ -117,6 +117,10 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | Componente | Especificação |
 | --- | --- |
 | `Ui::Button` | Raio 6, peso 500, alturas 28/32/40. **Padrão**: preenchido neutro (fundo `text`, texto `bg`). **Cromático**: `accent` + `on-accent`, só quando o layout pede (publicar). **Secundário**: `surface` + hairline `border`. **Ghost**: sem fundo, texto `text-2`. **Perigo**: `surface` + hairline, texto `danger` |
+| `Ui::IconButton` | Só ícone, quadrado 28/32/40, ícone de 16 px; `label` vira `aria-label`. Mesmos tons do `Ui::Button`, padrão ghost |
+| `Ui::ButtonGroup` | Botões lado a lado com hairline entre eles, raio 6 só nas pontas, todos no tom secundário; `role="group"` com `aria-label` |
+| `Ui::SegmentedControl` | Escolha única de 2 a 5 opções, rádios nativos (submete sem JS). Trilho `surface` + hairline `border`, raio 8, folga 2 px; opção 28 px, raio 6, `text-2`; marcada `muted` + `text` 500. Erro: contorno `danger` e mensagem 12 px `danger` ligada por `aria-describedby` |
+| `Ui::Link` | `accent`, sem sublinhado, hover `accent-hover`. Externo: nova aba com aviso só para leitor de tela. Desabilitado: sem `href`, `text-3` |
 | `Ui::Field` | Rótulo 13 px `text-2` acima; controle 32 px, `surface`, contorno `border-strong`, raio 6; identifier e documento em mono. Erro: contorno `danger` e mensagem 12 px `danger` abaixo, ligada por `aria-describedby` |
 | `Ui::Status` | Ponto de 8 px + texto; a cor fica só no ponto |
 | `Ui::Chip` | Pílula de 22 px. Neutro: `bg` + hairline (valor de relação). Filtro: `accent-soft`, com remover. Marca: `brand` + `text` 500 ("Novo") |

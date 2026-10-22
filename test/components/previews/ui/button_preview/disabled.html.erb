@@ -1,0 +1,6 @@
+<div class="flex flex-wrap items-center gap-2 p-4">
+  <% %i[default accent secondary ghost danger].each do |variant| %>
+    <%= render(Ui::Button.new(variant: variant, disabled: true)) { variant.to_s.capitalize } %>
+  <% end %>
+  <%= render(Ui::Button.new(variant: :secondary, href: "/lookbook", disabled: true)) { "As link" } %>
+</div>

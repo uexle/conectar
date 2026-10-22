@@ -1,0 +1,7 @@
+<div class="p-4">
+  <%= render Ui::ButtonGroup.new(label: "Page actions") do |group| %>
+    <% group.with_button(icon: "plus") { "New" } %>
+    <% group.with_button(disabled: true) { "Import" } %>
+    <% group.with_icon_button(icon: "dots-three-vertical", label: "More") %>
+  <% end %>
+</div>

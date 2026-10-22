@@ -15,6 +15,7 @@ Cada unit de produção tem **um** arquivo de teste:
 | `app/jobs/foo/bar_job.rb` | `test/jobs/foo/bar_job_test.rb` |
 | `app/helpers/foo_helper.rb` | `test/helpers/foo_helper_test.rb` |
 | `app/mailers/foo_mailer.rb` | `test/mailers/foo_mailer_test.rb` |
+| `app/components/ui/foo.rb` | `test/components/ui/foo_test.rb` |
 
 Não criar arquivo novo para “outro comportamento” do mesmo tipo — acrescente cases no arquivo do unit. Negativos da lista em behavior.md vivem no arquivo do unit que guarda a regra (não em `*_access_test` solto).
 

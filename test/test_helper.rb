@@ -8,6 +8,7 @@ require_relative "test_helpers/google_test_helper"
 require_relative "test_helpers/query_budget_test_helper"
 require_relative "test_helpers/entry_test_helper"
 require_relative "test_helpers/model_attribute_test_helper"
+require_relative "test_helpers/component_test_helper"
 
 module ActiveSupport
   class TestCase
