@@ -15,7 +15,7 @@ Invariantes do dia a dia continuam em [overview.md](../overview.md) e [hosts-and
 
 ## Índice
 
-Programas de autenticação e e-mail (#137, #165), de auditoria (#145) e de evolução de modelos publicados (#158), na ordem em que as decisões se encadeiam:
+Programas de autenticação e e-mail (#137, #165), de auditoria (#145) e de evolução de modelos publicados (#158) e de revisão da plataforma (#205), na ordem em que as decisões se encadeiam:
 
 | ADR | Decisão |
 | --- | --- |
@@ -25,5 +25,6 @@ Programas de autenticação e e-mail (#137, #165), de auditoria (#145) e de evol
 | [0004](./0004-registro-de-emails-enviados.md) | Registro de e-mails só com metadados, por persistência; o admin não lê o tenant; “enviado” ≠ “entregue” |
 | [0005](./0005-trilha-de-auditoria.md) | Auditoria: registro próprio por persistência, destino explícito, mudança na mesma transação, só acréscimo, segredos filtrados (programa #145) |
 | [0006](./0006-publicacao-por-operacoes.md) | Publicação por operações tipadas com pré-checagem dupla e uma transação; estado aplicado por atributo; nulidade nativa no SQLite ≥ 3.53 (programa #158) |
+| [0008](./0008-passagem-assinada-entre-hosts.md) | Passagem entre hosts: iniciada no tenant com verificador no navegador, token cifrado de 30 s, uso único no tenant, Session só por `start_new_session_for`, falha opaca e auditada nos dois lados (programa #205) |
 
 Convenção de módulos e nomes do programa (`Authentication`, concern por capacidade): [hosts-and-modules.md § Módulos](../hosts-and-modules.md) e [rails.md § Onde colocar um concern novo](../../reference/rails.md).

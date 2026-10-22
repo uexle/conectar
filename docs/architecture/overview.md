@@ -85,7 +85,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - TOTP, recovery codes, MFA (obrigatório ou na API), SAML e outros provedores além do Google (**gancho:** emissão de Session **por superfície**). O código por e-mail **não** é MFA ([ADR 0001](./decisions/0001-codigo-por-email.md)); TOTP/MFA ficou fora por decisão do dono e, se voltar, é programa próprio
-- Google no `{slug}` e no `admin.*` (o portal já tem Google) e SSO portal ↔ tenant (**gancho**). Para quando entrar: um único OAuth client com callback fixo no apex, handoff assinado de uso único ao tenant e identidades por tenant ([ADR 0003](./decisions/0003-google-no-portal.md))
+- Google no `admin.*` (o portal já tem Google). O Google no `{slug}` e o login automático do dashboard no tenant **entram** na onda 3 da [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma) por uma passagem assinada de uso único ([ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)); o SSO que continua fora é o de cookie compartilhado entre hosts
 - Troca ou recuperação de e-mail (o e-mail é imutável, [ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md))
 - Convite de Platform::User como “membro da org” para usar o produto. O convite por e-mail de um colega no `{slug}` é o checkpoint 10 do [roadmap](../product/roadmap.md); hoje o owner cria a conta do colega (com ou sem senha) e ele entra por código ou senha
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
