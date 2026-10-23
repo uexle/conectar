@@ -34,7 +34,12 @@ export default class extends Controller {
     if (this.dismissibleValue && event.target === this.dialogTarget) this.close()
   }
 
+  // Chrome lets a second Esc through the `cancel` event, so the key itself is held back too.
   cancel(event) {
     if (!this.dismissibleValue) event.preventDefault()
+  }
+
+  keydown(event) {
+    if (event.key === "Escape" && !this.dismissibleValue) event.preventDefault()
   }
 }

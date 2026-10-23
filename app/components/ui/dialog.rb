@@ -48,7 +48,7 @@ module Ui
 
     def dialog_attributes
       { id: "#{@uid}-dialog", aria: { labelledby: title_id }, class: dialog_classes,
-        data: { "ui--dialog-target": "dialog", action: "click->ui--dialog#backdrop cancel->ui--dialog#cancel" } }
+        data: { "ui--dialog-target": "dialog", action: "click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown" } }
     end
   end
 end

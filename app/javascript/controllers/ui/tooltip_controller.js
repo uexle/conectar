@@ -22,7 +22,7 @@ export default class extends Controller {
   }
 
   enter(event) {
-    if (event.pointerType === "touch") return
+    if (event.pointerType === "touch" || !this.#control) return
 
     clearTimeout(this.#timer)
     if (!this.#shown) this.#timer = setTimeout(() => this.#show(), SHOW_DELAY)
