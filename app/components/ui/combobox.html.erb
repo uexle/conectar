@@ -1,0 +1,25 @@
+<%= tag.div(**wrapper_attributes) do %>
+  <div data-ui--combobox-target="values">
+    <% if @multiple %><%= hidden_field_tag values_name, "", id: nil, disabled: @disabled, data: { "ui--combobox-target": "value" } %><% end %>
+    <% (@multiple ? selected_values : [ selected_values.first.to_s ]).each do |value| %>
+      <%= hidden_field_tag(@multiple ? values_name : field_name, value, id: nil, disabled: @disabled, data: { "ui--combobox-target": "value" }) %>
+    <% end %>
+  </div>
+  <%= tag.div(class: [ BOX, BOX_SIZES.fetch(@size) ], data: { "ui--combobox-target": "box", action: "click->ui--combobox#focus" }) do %>
+    <% if @multiple %><% @selected.each do |label, value| %><%= chip_for(label, value) %><% end %><% end %>
+    <%# The input and the caret wrap together, so the caret never ends up alone on a line. %>
+    <div class="flex min-w-28 flex-1 items-center gap-1">
+      <%= tag.input(**input_attributes) %>
+      <%= helpers.icon("caret-down", class: "size-4 shrink-0 text-ui-text-2", "aria-hidden": "true", data: { "ui--combobox-target": "caret" }) %>
+      <span class="hidden size-4 shrink-0 rounded-full border-2 border-ui-border-strong border-t-ui-accent motion-safe:animate-spin" aria-hidden="true" data-ui--combobox-target="spinner"></span>
+    </div>
+  <% end %>
+  <div hidden class="<%= POPUP %>" data-ui--combobox-target="popup" data-action="mousedown->ui--combobox#keepFocus">
+    <%= tag.ul(id: listbox_id, role: "listbox", class: "max-h-60 overflow-y-auto", aria: listbox_aria.merge(multiselectable: (true if @multiple)), data: { "ui--combobox-target": "listbox", action: "click->ui--combobox#choose mousemove->ui--combobox#hover" }) do %>
+      <% listed_options.each_with_index do |(label, value), index| %><%= option_for(label, value, index) %><% end %>
+    <% end %>
+    <p hidden class="px-2 py-1.5 text-ui-cell text-ui-text-2" data-ui--combobox-target="message"></p>
+  </div>
+  <span class="sr-only" role="status" data-ui--combobox-target="status"></span>
+  <%= chip_template %>
+<% end %>

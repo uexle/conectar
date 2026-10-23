@@ -1,0 +1,17 @@
+<div class="flex max-w-lg flex-col gap-4 p-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render(Ui::Chip.new) { "Mariana Souza" } %>
+    <%= render(Ui::Chip.new(href: "#")) { "Padaria Bom Dia (link)" } %>
+    <%= render(Ui::Chip.new(variant: :filter, remove: { label: "Remove filter Status is Open", data: {} })) { "Status is Open" } %>
+    <%= render(Ui::Chip.new(variant: :filter, remove: { label: "Remove filter", href: "#" })) { "Removed by link" } %>
+    <%= render(Ui::Chip.new(variant: :brand)) { "New" } %>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render(Ui::Chip.new(tone: :neutral)) { "Draft" } %>
+    <%= render(Ui::Chip.new(tone: :accent)) { "Paid" } %>
+    <%= render(Ui::Chip.new(tone: :success)) { "Delivered" } %>
+    <%= render(Ui::Chip.new(tone: :warning)) { "Open" } %>
+    <%= render(Ui::Chip.new(tone: :danger)) { "Canceled" } %>
+  </div>
+  <div class="w-40"><%= render(Ui::Chip.new(remove: { label: "Remove", data: {} })) { "A very long relation value that gets cut" } %></div>
+</div>

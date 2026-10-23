@@ -27,6 +27,14 @@ en:
     date_input:
       placeholder: yyyy-mm-dd
       invalid: Enter a valid date
+    combobox:
+      empty: No results
+      loading: Searching…
+      error: Couldn't load the results
+      remove: "Remove %{name}"
+      count:
+        one: "%{count} result"
+        other: "%{count} results"
     file_drop:
       prompt: Drag a file or click to choose
       current: "Current: %{name}"

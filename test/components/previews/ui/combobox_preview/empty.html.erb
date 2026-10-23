@@ -1,0 +1,9 @@
+<% src = "/lookbook/preview/ui/combobox_results/results" %>
+<div class="grid max-w-md gap-6 p-4 pb-40">
+  <%= render Ui::Field.new(name: "owner", label: "Owner") do |field| %>
+    <% field.with_combobox(src:, placeholder: "Search people") %>
+  <% end %>
+  <%= render Ui::Field.new(name: "members", label: "Members (search with no result)") do |field| %>
+    <% field.with_combobox(src:, multiple: true, placeholder: "Add people", state: :empty, open: true) %>
+  <% end %>
+</div>

@@ -4,7 +4,7 @@ module Ui
   class Field < Base
     CONTROLS = {
       input: Input, textarea: Textarea, select: Select,
-      number_input: NumberInput, date_input: DateInput, file_drop: FileDrop
+      number_input: NumberInput, date_input: DateInput, file_drop: FileDrop, combobox: Combobox
     }.freeze
 
     renders_one :control, types: CONTROLS.to_h { |name, klass|

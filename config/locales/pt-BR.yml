@@ -26,6 +26,14 @@ pt-BR:
     date_input:
       placeholder: dd/mm/aaaa
       invalid: Informe uma data válida
+    combobox:
+      empty: Nenhum resultado
+      loading: Buscando…
+      error: Não foi possível carregar os resultados
+      remove: "Remover %{name}"
+      count:
+        one: "%{count} resultado"
+        other: "%{count} resultados"
     file_drop:
       prompt: Arraste um arquivo ou clique para escolher
       current: "Atual: %{name}"
