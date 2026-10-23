@@ -4,10 +4,10 @@ module Ui
   class Pagination < Base
     NAV = "font-ui"
     LIST = "flex items-center gap-1"
-    NUMBER = "inline-flex h-7 min-w-7 items-center justify-center rounded-ui-md px-1.5 text-ui-cell tabular-nums no-underline " \
+    NUMBER = "h-7 min-w-7 items-center justify-center rounded-ui-md px-1.5 text-ui-cell tabular-nums no-underline " \
              "transition-colors duration-[120ms] ease-ui #{FOCUS_RING}"
     IDLE = "hidden text-ui-text-2 hover:bg-ui-muted sm:inline-flex"
-    CURRENT = "bg-ui-muted font-medium text-ui-text"
+    CURRENT = "inline-flex bg-ui-muted font-medium text-ui-text"
     GAP = "hidden px-1 text-ui-cell text-ui-text-3 sm:inline"
 
     def initialize(page:, pages:, url:, label: nil, **html)
