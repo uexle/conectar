@@ -1,0 +1,4 @@
+<div class="grid max-w-md gap-3 p-4">
+  <%= render Ui::FileDrop.new(name: "document", current: "contract.pdf", "aria-label": "Document with a current file") %>
+  <%= render Ui::FileDrop.new(name: "other", "aria-label": "Document without a file") %>
+</div>

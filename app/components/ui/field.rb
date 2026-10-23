@@ -7,8 +7,8 @@ module Ui
       number_input: NumberInput, date_input: DateInput, file_drop: FileDrop
     }.freeze
 
-    renders_one :control, types: CONTROLS.transform_values { |klass|
-      { renders: ->(**args) { klass.new(**control_arguments(args)) } }
+    renders_one :control, types: CONTROLS.to_h { |name, klass|
+      [ name, { renders: ->(**args) { klass.new(**control_arguments(args)) }, as: name } ]
     }
 
     def initialize(label:, hint: nil, error: nil, form: nil, attribute: nil, name: nil, id: nil, **html)
