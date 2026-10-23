@@ -129,6 +129,11 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::Status` | Ponto de 8 px + texto; a cor fica só no ponto |
 | `Ui::Chip` | Pílula de 22 px. Neutro: `bg` + hairline (valor de relação). Filtro: `accent-soft`, com remover. Marca: `brand` + `text` 500 ("Novo") |
 | `Ui::Kbd` | Mono 11 px, hairline, raio 4 |
+| `Ui::Badge` | Contagem ao lado de um rótulo: 12 px `text-3`, tabular, formatada pelo locale; `max` mostra "99+". Sem fundo nem borda |
+| `Ui::Avatar` / `Ui::AvatarStack` | Iniciais em pílula 20/24/32 px, 600, `muted` + `text-2`; nome em `aria-label`. Pilha com sobreposição de 6 px e contorno de 2 px na cor `bg`; excedente vira "+N" com nome acessível |
+| `Ui::Code` | Inline: mono 12 px, `muted`, raio 4. Bloco: `surface` + hairline, raio 8, rolagem horizontal |
+| `Ui::CopyField` | Valor em mono 13 px num campo só de leitura de 32 px com botão de copiar; o ícone vira confirmação por 2 s e uma região `role="status"` avisa o resultado |
+| `Ui::Timestamp` | `<time>` com a data absoluta no `title`; relativo até 7 dias ("há 2 minutos"), depois a data do locale; tabular |
 | `Ui::Toast` | Invertido (fundo `text`, texto `bg`), raio 8, camada 2, ação em 600 ("Desfazer", 8 s). Confirmação neutra: `surface` + hairline + ponto de status |
 | `Ui::Skeleton` / `Ui::Progress` | Blocos `muted` no formato do conteúdo, raio 4. Barra de 6 px em pílula, preenchimento `accent`, com rótulo e contagem tabular |
 | `Ui::EmptyState` | Título 16/600, texto 13 `text-2`, ação padrão + secundária (ex.: "Importar planilha", "Criar fornecedor") |

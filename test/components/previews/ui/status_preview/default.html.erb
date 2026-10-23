@@ -1,0 +1,7 @@
+<div class="flex flex-col gap-2 p-4">
+  <%= render(Ui::Status.new(tone: :accent)) { "Em aberto" } %>
+  <%= render(Ui::Status.new(tone: :success)) { "Pago" } %>
+  <%= render(Ui::Status.new(tone: :warning)) { "Entregue" } %>
+  <%= render(Ui::Status.new(tone: :danger)) { "Cancelado" } %>
+  <%= render(Ui::Status.new) { "Rascunho" } %>
+</div>
