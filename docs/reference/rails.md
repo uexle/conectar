@@ -290,6 +290,7 @@ enum :status, { draft: 0, published: 1 }, prefix: true
 - `belongs_to :creator, default: -> { current_tenant_user }` só quando o default for da **superfície certa**.
 - `delegate :name, :email, to: :user, prefix: true` para não repetir getter.
 - Validar o que o banco não garante: regra de negócio, formato, presence, uniqueness (com índice único). Validator próprio se a regra se repetir entre models.
+- Restrição de forma de um atributo vale também para o rascunho quando a forma cria efeitos na gravação (auxiliar, pontas, inverso): `on: :create` sozinho deixa o `update` produzir um estado que a criação recusaria.
 
 ### Tipos de atributo
 
@@ -633,6 +634,8 @@ end
 - Solid Cache em produção: `config.solid_cache.connects_to = { database: { writing: :cache } }` (Symbol). Sem `database: cache` no `cache.yml` (vira shard e 500 no tenant). Sem `writing: cache` em YAML (String → `InvalidConfigurationError` no boot).
 - Índice em toda FK e em coluna que você filtra ou ordena. Composto quando a query usa várias juntas. Na mesma migration da coluna.
 - `pluck` para uma ou duas colunas; `select` para subset como record. `size` se a relation já carregou; `count` se não.
+- Cache de permissão vive só na instância do usuário do pedido; nunca em classe, módulo ou `Rails.cache`.
+- Orçamento de consultas é exato: PR que reduz consultas atualiza o número e registra antes → depois.
 
 Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` só quando a tela precisar.
 
