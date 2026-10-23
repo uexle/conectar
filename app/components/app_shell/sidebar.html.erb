@@ -1,0 +1,40 @@
+<%= content_tag root_tag, **root_attributes do %>
+  <% if @docked %>
+    <div class="flex h-8 shrink-0 items-center justify-between px-1">
+      <%= link_to @home_path, class: LOCKUP do %>
+        <%= helpers.render("layouts/lockup", surface: :light, html_class: "h-6 w-auto") %>
+      <% end %>
+      <%= render Ui::IconButton.new(icon: "sidebar-simple", label: toggle_label, **toggle_attributes) %>
+    </div>
+  <% end %>
+
+  <% if @project %>
+    <%= render AppShell::ProjectSwitcher.new(project: @project, projects: @projects) %>
+  <% end %>
+
+  <%= tag.nav(aria: { label: t("app_shell.navigation") }, class: "min-h-0 flex-1 overflow-y-auto overscroll-contain") do %>
+    <ul class="flex flex-col gap-0.5">
+      <% @entries.each_with_index do |entry, index| %>
+        <% if entry[:section] %>
+          <li class="mt-4 transition-[margin-top] duration-[220ms] ease-ui motion-reduce:transition-none group-data-[collapsed=true]/side:mt-0">
+            <div class="<%= ROW %> grid-rows-[0fr] group-data-[collapsed=true]/side:grid-rows-[1fr]">
+              <div class="min-h-0 overflow-hidden"><div role="separator" class="mx-2 my-2 h-px bg-ui-border"></div></div>
+            </div>
+            <div class="<%= ROW %> grid-rows-[1fr] group-data-[collapsed=true]/side:grid-rows-[0fr]">
+              <div class="min-h-0 overflow-hidden"><%= tag.p(entry[:section], id: section_label_id(index), class: KICKER) %></div>
+            </div>
+            <ul class="flex flex-col gap-0.5" aria-labelledby="<%= section_label_id(index) %>">
+              <% entry[:items].each do |item| %>
+                <%= render AppShell::NavItem.new(**item.slice(:key, :label, :path, :icon, :current)) %>
+              <% end %>
+            </ul>
+          </li>
+        <% else %>
+          <%= render AppShell::NavItem.new(**entry[:item].slice(:key, :label, :path, :icon, :current)) %>
+        <% end %>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= render AppShell::UserMenu.new(account: @account) %>
+<% end %>

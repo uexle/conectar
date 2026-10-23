@@ -50,6 +50,62 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=sidebar]"
   end
 
+  test "renders the new shell instead of the chrome with the flag on" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+    project = seeded_project
+    extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
+
+    with_new_interface(true) { get tenant_project_url(project, host: "acme.conectar.localhost") }
+
+    assert_response :success
+    assert_select "aside#app-shell-sidebar[data-collapsed=false] nav a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
+    assert_select "aside nav a[href=?]", tenant_projects_path, text: /Projects/
+    assert_select "aside nav a[data-nav-key=users][href=?]", tenant_users_path
+    assert_select "aside [role=menu][aria-label=Project] a[href=?][aria-current=true]", tenant_project_path(project), text: "Acme"
+    assert_select "aside [role=menu][aria-label=Project] a[href=?]", tenant_project_path(extra), text: "Shop"
+    assert_select "aside [role=menu][aria-label=Account] form[action=?]", tenant_logout_path
+    assert_select "aside button", text: /Owner/
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Home"
+    assert_select "main#main"
+    assert_select "#chrome-sidebar", false
+    assert_select "[data-controller=sidebar]", false
+  end
+
+  test "keeps the current chrome with the flag off" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+
+    get tenant_project_url(seeded_project, host: "acme.conectar.localhost")
+
+    assert_select "#chrome-sidebar"
+    assert_select "#app-shell-sidebar", false
+  end
+
+  test "the new shell starts in the rail when the cookie says so" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+    cookies[:chrome_collapsed] = "1"
+
+    with_new_interface(true) { get tenant_project_url(seeded_project, host: "acme.conectar.localhost") }
+
+    assert_select "aside#app-shell-sidebar[data-collapsed=true]"
+    assert_select "aside button[aria-expanded=false][aria-label=?]", "Expand sidebar"
+  end
+
+  test "the new shell hides what the person cannot read and drops the switcher without a project" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+    end
+    post tenant_login_url, params: { email: "member@example.com", password: "password" }
+
+    with_new_interface(true) { get tenant_root_url(host: "acme.conectar.localhost") }
+
+    assert_response :success
+    assert_select "aside nav a[data-nav-key=account]"
+    assert_select "aside nav a[data-nav-key=users]", false
+    assert_select "aside nav a[data-nav-key=projects]", false
+    assert_select "aside [aria-label=Project]", false
+    assert_select "aside button", text: /Member/
+  end
+
   test "does not list other projects on the project home" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
     extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }

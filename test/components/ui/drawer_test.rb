@@ -15,6 +15,14 @@ class Ui::DrawerTest < ViewComponent::TestCase
     assert_selector "[data-controller=ui--dialog]"
   end
 
+  test "docks to the left with side: left" do
+    render_inline(Ui::Drawer.new(title: "Menu", side: :left, id: "nav")) { "Body" }
+
+    assert_selector "dialog#nav-dialog.mr-auto.-translate-x-full.rounded-r-ui-xl", visible: :all
+    assert_no_selector "dialog.ml-auto", visible: :all
+    assert_raises(ArgumentError) { Ui::Drawer.new(title: "A", side: :top) }
+  end
+
   test "has no size and refuses the same things as the dialog" do
     assert_raises(ArgumentError) { Ui::Drawer.new(title: "A", size: :sm) }
     assert_raises(ArgumentError) { Ui::Drawer.new(title: "") }

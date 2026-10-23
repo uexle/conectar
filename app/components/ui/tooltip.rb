@@ -32,13 +32,13 @@ module Ui
     def anchor = "--#{@uid.gsub(/[^a-zA-Z0-9_-]/, "-")}"
 
     def wrapper_attributes
-      root_attributes(class: "inline-flex", style: "anchor-name: #{anchor}",
-                      data: { controller: "ui--tooltip", "ui--tooltip-open-value": (true if @open),
+      root_attributes(class: "inline-flex",
+                      data: { controller: "ui--tooltip", "ui--tooltip-open-value": (true if @open), "ui--tooltip-anchor-value": anchor,
                               action: "pointerenter->ui--tooltip#enter pointerleave->ui--tooltip#leave focusin->ui--tooltip#focus focusout->ui--tooltip#blur keydown->ui--tooltip#key" }.compact)
     end
 
     def tip
-      tag.span(@text, id: "#{@uid}-tip", role: "tooltip", popover: "manual", style: "position-anchor: #{anchor}",
+      tag.span(@text, id: "#{@uid}-tip", role: "tooltip", popover: "manual",
                class: [ TIP, PLACEMENTS.fetch(@placement) ], data: { "ui--tooltip-target": "tip" })
     end
   end

@@ -2,7 +2,7 @@ module Ui
   # A list of actions behind a trigger: a Popover whose panel is a role="menu". Items are buttons
   # (they carry `data:` for Stimulus) or links; ui--menu moves the focus with the arrow keys.
   class Menu < Popover
-    PANEL = "mx-0 my-1 inset-auto min-w-48 max-w-80 max-h-[60vh] overflow-auto rounded-ui-lg border border-ui-border bg-ui-surface " \
+    PANEL = "mx-0 my-1 inset-auto max-w-80 max-h-[60vh] overflow-auto rounded-ui-lg border border-ui-border bg-ui-surface " \
             "p-1 font-ui text-ui-body text-ui-text shadow-ui-1 #{FADE}"
 
     renders_many :entries, types: {
@@ -13,6 +13,8 @@ module Ui
     private
 
     def body? = entries.any?
+
+    def min_width = @match_width ? MATCH_WIDTH : "min-w-48"
 
     def haspopup = "menu"
 

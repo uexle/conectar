@@ -1,7 +1,8 @@
 module Ui
   # A floating panel tied to a trigger. The browser does the layering, light dismiss, Esc and focus
   # return (popover="auto"), and CSS anchor positioning does the placing and the flip; ui--popover
-  # only keeps the trigger's aria-expanded in step and shows the panel when `open:` asks for it.
+  # names the anchor (through the CSSOM: the CSP has no 'unsafe-inline', so a style="" is dropped),
+  # keeps the trigger's aria-expanded in step and shows the panel when `open:` asks for it.
   class Popover < Base
     PLACEMENTS = {
       bottom_start: "[position-area:bottom_span-right]",
@@ -14,6 +15,8 @@ module Ui
            "[&:popover-open]:opacity-100 starting:[&:popover-open]:opacity-0 motion-reduce:duration-[160ms]"
     # Next to the trigger, else on the opposite side, else mirrored, else both (a trigger in the corner).
     FLIP = "[position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
+    # `match_width:`: never narrower than the trigger (nor than 12rem, for a trigger that is a rail).
+    MATCH_WIDTH = "min-w-[max(anchor-size(width),12rem)]"
     PANEL = "mx-0 my-1 inset-auto w-max max-w-80 max-h-[60vh] overflow-auto rounded-ui-lg border border-ui-border bg-ui-surface " \
             "p-3 font-ui text-ui-body text-ui-text shadow-ui-1 #{FADE}"
 
@@ -22,18 +25,24 @@ module Ui
       icon ? IconButton.new(icon:, label:, **attributes) : Button.new(**attributes).with_content(label)
     }
 
-    def initialize(label:, placement: :bottom_start, open: false, **html)
+    # For a trigger that is not a Button (the project switcher, the account): the caller draws the
+    # element and points it at the panel with `popovertarget="<id>-panel"` and aria-haspopup.
+    renders_one :trigger_element
+
+    def initialize(label:, placement: :bottom_start, open: false, full_width: false, match_width: false, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
       @label = label
       @placement = choice!(:placement, placement, PLACEMENTS.keys)
       @open = choice!(:open, open, [ true, false ])
+      @full_width = choice!(:full_width, full_width, [ true, false ])
+      @match_width = choice!(:match_width, match_width, [ true, false ])
       @uid = (@html[:id].presence || "ui-popover-#{SecureRandom.hex(4)}").to_s
     end
 
     def before_render
-      raise ArgumentError, "#{self.class.name} needs a trigger (with_trigger)" unless trigger?
+      raise ArgumentError, "#{self.class.name} needs a trigger (with_trigger)" unless trigger? || trigger_element?
       raise ArgumentError, "#{self.class.name} needs content" unless body?
     end
 
@@ -45,6 +54,8 @@ module Ui
 
     def panel_body = content
 
+    def min_width = (MATCH_WIDTH if @match_width)
+
     def panel_id = "#{@uid}-panel"
 
     def anchor = "--#{@uid.gsub(/[^a-zA-Z0-9_-]/, "-")}"
@@ -52,13 +63,13 @@ module Ui
     def controllers = "ui--popover"
 
     def wrapper_attributes
-      root_attributes(class: "inline-flex", style: "anchor-name: #{anchor}", data: { controller: controllers, "ui--popover-open-value": (true if @open) }.compact)
+      root_attributes(class: (@full_width ? "flex w-full" : "inline-flex"), data: { controller: controllers, "ui--popover-open-value": (true if @open), "ui--popover-anchor-value": anchor }.compact)
     end
 
     # An open panel in the catalog is "manual": several can be open at once and none closes the others.
     def panel_attributes
-      { id: panel_id, popover: (@open ? "manual" : "auto"), role: "dialog", aria: { label: @label }, style: "position-anchor: #{anchor}",
-        class: [ self.class::PANEL, PLACEMENTS.fetch(@placement), FLIP ],
+      { id: panel_id, popover: (@open ? "manual" : "auto"), role: "dialog", aria: { label: @label },
+        class: [ self.class::PANEL, min_width, PLACEMENTS.fetch(@placement), FLIP ],
         data: { "ui--popover-target": "panel", action: "toggle->ui--popover#sync" } }
     end
   end

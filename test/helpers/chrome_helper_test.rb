@@ -39,6 +39,24 @@ class ChromeHelperTest < ActionView::TestCase
     end
   end
 
+  test "shell entries put the items under their section label and flag the page" do
+    items = [
+      { key: :home, path: "/a", icon: "house" },
+      { key: :models, path: "/a/models", icon: "stack", section: :models },
+      { key: :model_1, path: "/a/notes", icon: "stack-simple", label: "Notes", section: :models },
+      { key: :users, path: "/users", icon: "user-list", section: :access }
+    ]
+    self.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/a/notes/12", "HTTP_HOST" => "x.test")
+
+    entries = chrome_shell_entries(items, "layouts.tenant_sidebar")
+
+    assert_equal [ nil, "Models", "Access" ], entries.map { |entry| entry[:section] }
+    assert_equal({ key: "home", label: "Home", path: "/a", icon: "house", current: false }, entries.first[:item])
+    assert_equal [ "Models", "Notes" ], entries.second[:items].map { |item| item[:label] }
+    assert_equal [ false, true ], entries.second[:items].map { |item| item[:current] }
+    assert_equal [ false ], entries.third[:items].map { |item| item[:current] }
+  end
+
   test "a static section stays open whatever the cookie says" do
     self.sections = { models: { collapsible: true, default_open: true }, access: { collapsible: false } }
     cookies[:chrome_nav_sections] = { models: false, access: false }.to_json

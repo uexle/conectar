@@ -1,5 +1,15 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  app_shell:
+    skip: Ir para o conteúdo
+    navigation: Navegação
+    open: Abrir navegação
+    collapse: Recolher barra lateral
+    expand: Expandir barra lateral
+    project: Projeto
+    account_menu: Conta
+    account: Conta
+    logout: Sair
   ui:
     breadcrumb:
       label: Trilha

@@ -1,0 +1,14 @@
+<%= render(Ui::Menu.new(label: t("app_shell.account_menu"), id: @uid, placement: :top_start, full_width: true, match_width: true)) do |menu| %>
+  <% menu.with_trigger_element do %>
+    <%= tag.button(type: "button", class: TRIGGER, popovertarget: panel_id, aria: { label: "#{@account[:name]}, #{@account[:caption]}", haspopup: "menu", expanded: false }) do %>
+      <span aria-hidden="true"><%= render Ui::Avatar.new(name: @account[:name], size: :md) %></span>
+      <span class="<%= [ "min-w-0 flex-1", AppShell::RAIL_FADE ].join(" ") %>">
+        <span class="block truncate text-ui-cell font-medium text-ui-text"><%= @account[:name] %></span>
+        <span class="block truncate text-ui-caption text-ui-text-3"><%= @account[:caption] %></span>
+      </span>
+    <% end %>
+  <% end %>
+  <% menu.with_item(label: t("app_shell.account"), href: @account[:path], icon: "user") %>
+  <% menu.with_separator %>
+  <% menu.with_item(label: t("app_shell.logout"), href: @account[:logout_path], method: :delete, icon: "sign-out") %>
+<% end %>

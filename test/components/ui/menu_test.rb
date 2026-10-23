@@ -43,6 +43,28 @@ class Ui::MenuTest < ViewComponent::TestCase
     assert_selector "a[role=menuitem][aria-disabled=true]:not([href])", text: "Edit"
   end
 
+  test "current marks the item and a method makes it a form" do
+    menu do |m|
+      m.with_item(label: "Aurora", href: "/aurora", current: true)
+      m.with_item(label: "Log out", href: "/logout", method: :delete)
+    end
+
+    assert_selector "a[role=menuitem][aria-current=true][href='/aurora']", text: "Aurora"
+    assert_selector "a[aria-current=true] svg[aria-hidden=true]"
+    assert_no_selector "button[role=menuitem] svg", visible: :all
+    assert_selector "form[action='/logout'] input[name=_method][value=delete]", visible: :all
+    assert_selector "form[action='/logout'] button[role=menuitem]", text: "Log out", visible: :all
+  end
+
+  test "the panel is 12rem wide at least, or as wide as the trigger with match_width" do
+    menu { |m| m.with_item(label: "Edit", href: "/edit") }
+    assert_selector "[role=menu].min-w-48", visible: :all
+
+    menu(match_width: true) { |m| m.with_item(label: "Edit", href: "/edit") }
+    assert_no_selector "[role=menu].min-w-48", visible: :all
+    assert_selector "[role=menu].min-w-\\[max\\(anchor-size\\(width\\)\\,12rem\\)\\]", visible: :all
+  end
+
   test "a separator has its role" do
     menu do |m|
       m.with_item(label: "Edit", href: "/edit")

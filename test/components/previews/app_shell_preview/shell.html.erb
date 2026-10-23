@@ -1,0 +1,6 @@
+<div style="<%= "color-scheme: dark" if dark %>" class="h-dvh bg-ui-bg text-ui-text">
+  <%= render(shell) do |component| %>
+    <% component.with_actions { render(Ui::Button.new(size: :sm).with_content("New order")) } %>
+    <p class="text-ui-body">Page content</p>
+  <% end %>
+</div>

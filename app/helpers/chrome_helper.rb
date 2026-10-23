@@ -81,6 +81,20 @@ module ChromeHelper
     end
   end
 
+  # What AppShell takes: the items under their sections (static there, so the open state is ignored),
+  # labels resolved and the item of the page flagged.
+  def chrome_shell_entries(items, i18n_scope)
+    current = chrome_current_item(items)
+    shape = lambda do |item|
+      { key: item[:key].to_s, label: chrome_item_label(item, i18n_scope), path: item[:path], icon: item[:icon], current: current.present? && item[:path] == current[:path] }
+    end
+    chrome_nav_entries(items, current).map do |entry|
+      next { item: shape.(entry[:item]) } unless entry[:section]
+
+      { section: t("#{i18n_scope}.sections.#{entry[:section]}"), items: entry[:items].map(&shape) }
+    end
+  end
+
   # Cookie `chrome_nav_sections`: JSON só com as secções que a pessoa alternou. O servidor só lê.
   def chrome_nav_sections_state
     state = JSON.parse(cookies[:chrome_nav_sections].to_s)
