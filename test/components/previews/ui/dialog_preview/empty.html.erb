@@ -1,0 +1,6 @@
+<div class="p-8">
+  <%= render(Ui::Dialog.new(title: "Pick a supplier", open: true)) do |dialog| %>
+    <% dialog.with_trigger(label: "Pick a supplier") %>
+    <%= render(Ui::EmptyState.new(title: "No suppliers yet", description: "Create the first one to pick it here.", icon: "users-three")) %>
+  <% end %>
+</div>

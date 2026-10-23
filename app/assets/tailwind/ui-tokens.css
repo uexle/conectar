@@ -36,6 +36,7 @@
 
   --ui-shadow-1: 0 4px 12px light-dark(rgb(28 29 27 / 0.08), rgb(0 0 0 / 0.45));
   --ui-shadow-2: 0 16px 40px light-dark(rgb(28 29 27 / 0.14), rgb(0 0 0 / 0.55));
+  --ui-veil: light-dark(rgb(28 29 27 / 0.28), rgb(0 0 0 / 0.5));
 
   --ui-duration-fast: 120ms;
   --ui-duration-menu: 160ms;
@@ -62,6 +63,7 @@
   --color-ui-success: var(--ui-success);
   --color-ui-warning: var(--ui-warning);
   --color-ui-danger: var(--ui-danger);
+  --color-ui-veil: var(--ui-veil);
 
   --font-ui: var(--ui-font-sans);
   --font-ui-mono: var(--ui-font-mono);
