@@ -96,7 +96,7 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 | Camada 0 | Plano, com hairline `border` |
 | Camada 1 (menu, popover) | Hairline + `0 4px 12px rgba(28,29,27,.08)` (escuro: `rgba(0,0,0,.45)`) |
 | Camada 2 (diálogo, painel lateral, toast) | Hairline + `0 16px 40px rgba(28,29,27,.14)` (escuro: `rgba(0,0,0,.55)`) |
-| Foco | Anel de 2 px em `accent`, afastado 2 px; sempre visível com teclado |
+| Foco | Anel de 2 px em `accent`, afastado 2 px; sempre visível com teclado. Nos botões, links e abas o clique do mouse não o mostra (`:focus-visible`); nos campos de texto (`Input`, `Textarea`, `Select`, `NumberInput`, `DateInput`) o navegador também o mostra ao clicar, e isso é aceito |
 | Movimento | 120 ms hover e press; 160 ms menu e popover; 220 ms painel e diálogo; 250 ms troca de página; curva `cubic-bezier(.2,.8,.2,1)`. Com `prefers-reduced-motion`, só fade |
 | Layout | Sidebar 240 px (56 recolhida); topo 48 px; painel lateral 480 px redimensionável; telas de configuração em coluna de 720 px |
 
