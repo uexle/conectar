@@ -13,7 +13,7 @@ class Ui::FieldTest < ViewComponent::TestCase
   test "the label points at the id of the control in every slot" do
     {
       with_input: {}, with_textarea: {}, with_select: { options: [ [ "A", "a" ] ] },
-      with_number_input: {}, with_date_input: {}, with_file_drop: {}
+      with_number_input: {}, with_date_input: {}, with_file_drop: {}, with_combobox: { options: [ [ "A", "a" ] ] }
     }.each do |slot, args|
       render_inline(Ui::Field.new(name: "user[x]", label: "The label")) { |field| field.public_send(slot, **args) }
 

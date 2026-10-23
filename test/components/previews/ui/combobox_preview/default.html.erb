@@ -1,0 +1,15 @@
+<% people = [ [ "Ana Souza", "1" ], [ "Bruno Lima", "2" ], [ "Carla Mendes", "3" ], [ "Daniel Ávila", "4" ], [ "Elisa Prado", "5" ] ] %>
+<% src = "/lookbook/preview/ui/combobox_results/results" %>
+<div class="grid max-w-md gap-6 p-4 pb-64">
+  <div class="pb-56"><%= render Ui::Field.new(name: "owner", label: "Owner (options, single)", hint: "Type to filter; arrows and Enter to choose") do |field| %>
+    <% field.with_combobox(options: people, selected: [ [ "Bruno Lima", "2" ] ], placeholder: "Search people", open: true) %>
+  <% end %></div>
+  <%= render Ui::Field.new(name: "members", label: "Members (src, multiple)", hint: "Asks the server as you type") do |field| %>
+    <% field.with_combobox(src:, multiple: true, selected: [ [ "Ana Souza", "1" ], [ "Carla Mendes", "3" ] ], placeholder: "Add people") %>
+  <% end %>
+  <div class="grid gap-3">
+    <% %i[sm md lg].each do |size| %>
+      <%= render Ui::Combobox.new(name: "size_#{size}", options: people, size:, selected: [ [ "Ana Souza", "1" ] ], aria: { label: "Size #{size}" }) %>
+    <% end %>
+  </div>
+</div>
