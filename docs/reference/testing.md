@@ -49,6 +49,8 @@ Bases (`ApplicationController`, `PortalController`, `StaffController`, `TenantCo
 - Sem `assert_select` de chrome (classes daisyUI, contagem de cards, Stimulus, breadcrumbs) salvo se for o contrato da feature.
 - Sem gêmeos HTML/turbo idênticos — um path basta quando o comportamento é o mesmo.
 - Sem flash cosmético. Sem testar o Rails (rota existe, validação “roda”), getter trivial, private, SQL interno.
+- Componente com ícone tem teste que o renderiza: `Icons::IconNotFound` só aparece na renderização.
+- Comportamento de JS sem teste automatizado possível exige o aceite manual escrito passo a passo na issue, para o revisor repetir.
 
 ### Assertions úteis
 
