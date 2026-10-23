@@ -1,137 +1,125 @@
+# A publicação de um modelo: compara o que está desejado com o que está na tabela e compõe a lista de
+# operações para o igualar (`operations`). Cada operação diz se pode correr; os bloqueios juntos são
+# o `preflight` da publicação, que corre no clique (sem enfileirar) e de novo dentro da transação
+# do job, que não confia no resultado do pedido.
 class Organizations::Model::Publication
   def initialize(model)
     @model = model
   end
 
+  # `{ code:, count:, sample: }` por motivo, vazio se pode publicar.
+  def blocks
+    plan_limit_blocks + operations.flat_map(&:preflight).group_by { |block| block[:code] }.map { |code, group| merge(code, group) }
+  end
+
   def valid?
-    @messages = []
-    check_plan_limit
-    check_additive
-    @messages.empty?
+    blocks.empty?
   end
 
   def error_message
-    Array(@messages).to_sentence
+    blocks.map { |block| self.class.message_for(block) }.to_sentence
+  end
+
+  def operations
+    @operations ||= build_operations
   end
 
   def apply!
     raise ArgumentError, error_message unless valid?
 
-    if @model.physical_table_name.blank?
-      create_physical_table
-    else
-      add_pending_columns
-    end
-    add_owner_column if @model.owned_column_pending?
-    apply_junctions
+    operations.each(&:apply!)
+  end
+
+  def self.message_for(block)
+    I18n.t("publication.blocks.#{block[:code]}", count: block[:count], records: block[:records], sample: block[:sample].to_sentence)
   end
 
   private
-  def check_plan_limit
-    return if @model.published_at.present? || @model.junction?
-    return unless @model.over_plan_limit?
+  def plan_limit_blocks
+    return [] if @model.published_at.present? || @model.junction?
+    return [] unless @model.over_plan_limit?
 
-    @messages << I18n.t("activerecord.errors.models.organizations/model.plan_limit")
+    [ { code: :plan_limit, count: 1, sample: [] } ]
   end
 
-  def check_additive
-    pending.select(&:required?).each do |attribute|
-      next if @model.physical_table_name.blank?
-
-      @messages << I18n.t("activerecord.errors.models.organizations/model_attribute.attributes.required.optional_after_publish")
+  def build_operations
+    operations = removed_keys.map { |key| DropUniqueKey.new(@model, key) }
+    if @model.physical_table_name.blank?
+      operations << CreateTable.new(@model, persistable_pending)
+    else
+      persistable_pending.each { |attribute| operations << AddColumn.new(@model, attribute) }
+      pending_files.each { |attribute| operations << AddFile.new(@model, attribute) }
+      relaxed_attributes.each { |attribute| operations.concat(relaxations_for(attribute)) }
+      tightened_attributes.each { |attribute| operations << RequireAttribute.new(@model, attribute) }
+      uniqueness_tightened.each { |attribute| operations << CreateUniqueIndex.new(@model, attribute) }
     end
+    operations << AddOwnerColumn.new(@model) if @model.owned_column_pending?
+    pending_junctions.each { |junction| operations << PublishJunction.new(junction) }
+    created_keys.each { |key| operations << CreateUniqueKey.new(@model, key) }
+    operations
   end
 
-  def create_physical_table
-    connection.create_table(table_name) do |t|
-      persistable_pending.each { |attribute| define_column(t, attribute) }
-      t.integer :owned_by_id if @model.owned?
-      t.timestamps
-    end
-    add_owner_foreign_key if @model.owned?
-    persistable_pending.each { |attribute| add_unique_index(attribute) }
-    add_pair_unique_index
+  def removed_keys
+    unique_keys.select { |key| key.applied? && key.removal_pending? }
   end
 
-  def add_pending_columns
-    persistable_pending.each do |attribute|
-      connection.add_column(table_name, attribute.column_name, column_type(attribute))
-      add_unique_index(attribute)
-    end
+  def created_keys
+    unique_keys.reject { |key| key.applied? || key.removal_pending? }
   end
 
-  def add_owner_column
-    connection.add_column(table_name, :owned_by_id, :integer)
-    add_owner_foreign_key
+  def merge(code, group)
+    merged = { code:, count: group.sum { |block| block[:count] }, sample: group.flat_map { |block| block[:sample] } }
+    merged[:records] = group.sum { |block| block[:records] } if group.any? { |block| block.key?(:records) }
+    merged
   end
 
-  def add_owner_foreign_key
-    connection.add_index(table_name, :owned_by_id)
-    connection.add_foreign_key(table_name, "organizations_users", column: "owned_by_id")
-  end
-
-  def add_unique_index(attribute)
-    return unless attribute.unique?
-
-    connection.add_index(table_name, attribute.column_name, unique: true)
-  end
-
-  def add_pair_unique_index
-    return unless @model.junction_origin&.unique?
-
-    columns = @model.junction_endpoints.map(&:column_name)
-    return unless columns.size == 2
-
-    connection.add_index(table_name, columns, unique: true)
-  end
-
-  def apply_junctions
+  def pending_junctions
     ids = pending.select(&:n_to_n?).map(&:junction_model_id).compact.uniq
-    Organizations::Model.includes(:junction_links, :model_attributes).where(id: ids).each do |junction|
-      next if junction.physical_table_name.present? && !junction.unpublished_changes?
-
-      self.class.new(junction).apply!
-      now = Time.current
-      junction.model_attributes.where(applied_at: nil).update_all(applied_at: now)
-      junction.update_columns(
-        publication_status: "published",
-        published_at: junction.published_at || now,
-        physical_table_name: junction.assigned_table_name,
-        publication_error: nil
-      )
+    Organizations::Model.includes(:junction_links, :model_attributes).where(id: ids).reject do |junction|
+      junction.physical_table_name.present? && !junction.unpublished_changes?
     end
   end
 
-  def define_column(table, attribute)
-    table.column attribute.column_name, column_type(attribute), null: !attribute.required?
+  # Só afrouxa: o que o instantâneo diz estar apertado e o desejado já não pede.
+  def relaxed_attributes
+    @model.model_attributes.select { |attribute| attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? }
   end
 
-  def column_type(attribute)
-    case attribute.kind
-    when "text" then :text
-    when "integer" then :integer
-    when "decimal" then :decimal
-    when "boolean" then :boolean
-    when "date" then :date
-    when "datetime" then :datetime
-    when "enumeration" then :string
-    when "relation" then :integer
+  # Aperta a unicidade: aplicado sem índice único que o editor já pede único (ou 1:1).
+  def uniqueness_tightened
+    @model.model_attributes.select do |attribute|
+      attribute.persisted? && attribute.applied? && attribute.persistable_column? && attribute.shape_pending? &&
+        !attribute.applied_unique? && attribute.unique?
     end
+  end
+
+  # Só aperta o obrigatório: opcional aplicado que o editor já pede obrigatório.
+  def tightened_attributes
+    @model.model_attributes.select do |attribute|
+      attribute.persisted? && attribute.applied? && attribute.shape_pending? && !attribute.applied_required? && attribute.required?
+    end
+  end
+
+  def pending_files
+    pending.select { |attribute| attribute.kind == "file" && !attribute.applied? }
+  end
+
+  def relaxations_for(attribute)
+    operations = []
+    operations << DropNotNull.new(@model, attribute) if attribute.applied_required? && !attribute.required?
+    operations << DropUniqueIndex.new(@model, attribute) if attribute.applied_unique? && !attribute.unique?
+    operations
   end
 
   def persistable_pending
-    pending.select(&:persistable_column?)
+    pending.select(&:persistable_column?).reject(&:applied?)
+  end
+
+  def unique_keys
+    @unique_keys ||= @model.unique_key_records.to_a
   end
 
   def pending
-    @model.model_attributes.reject(&:applied_at)
-  end
-
-  def table_name
-    @model.assigned_table_name
-  end
-
-  def connection
-    @model.class.connection
+    @model.model_attributes.select(&:unpublished?)
   end
 end

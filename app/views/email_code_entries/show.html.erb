@@ -1,0 +1,15 @@
+<%= render "auth_heading", title: t(".title"), lede: t(".lede", email: pending_email) %>
+
+<%= form_with url: entry_path, method: :patch, class: "mt-8" do |form| %>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :code, t(".code"), class: "label font-normal" %>
+    <%= form.text_field :code, code_input_options(autofocus: true, maxlength: Authentication::OneTimeCode::LENGTH + 1, placeholder: t(".code_placeholder"), class: "input w-full bg-base-200") %>
+  </div>
+  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+<% end %>
+
+<div class="divider before:h-px after:h-px font-normal"><%= t(".or") %></div>
+<div class="flex flex-col gap-3">
+  <%= button_to t(".resend"), entry_path, method: :post, class: "btn btn-outline btn-block font-normal text-base", form_class: "w-full" %>
+  <%= link_to t(".restart"), restart_path, class: "btn btn-outline btn-block font-normal text-base" %>
+</div>

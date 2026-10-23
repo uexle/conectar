@@ -21,7 +21,7 @@ Documentar quando a mudança for:
 | Convenção reutilizável | Padrão Rails/teste/estilo que o próximo agente deve repetir |
 | Processo | Git/CI/Kamal, esteira (contrato), setup |
 
-**Não** documentar em `docs/`: changelog de PR, tutoriais genéricos de Rails, o que RuboCop/CI já garantem, catálogo daisyUI (fica em [`.agents/references/daisyui/`](../../.agents/references/daisyui/)), spec de issue da esteira (fica na issue GitHub).
+**Não** documentar em `docs/`: nome de classe, concern, helper ou chave de cache que o código já mostra; caminho de arquivo; assinatura de método; valor interno; passo a passo de implementação; microcomportamento coberto por teste; changelog de PR, tutoriais genéricos de Rails, o que RuboCop/CI já garantem, catálogo daisyUI (fica em [`.agents/references/daisyui/`](../../.agents/references/daisyui/)), spec de issue da esteira (fica na issue GitHub).
 
 ### Checklist de delta (doc PR ou fatia com contrato)
 
@@ -40,14 +40,16 @@ Documentar quando a mudança for:
 4. Diagramas Mermaid em `architecture/diagrams/`; a prosa aponta para eles.
 5. **Compact-on-add:** ao acrescentar uma regra ou parágrafo, remover ou fundir o stale na mesma PR.
 6. Precedência: [docs/README.md](../README.md) § Precedência.
-7. Ficheiros grandes (`behavior.md`, `rails.md`): actualizar o **mapa de leitura** no topo se a estrutura mudar.
+7. **Decisão ≠ comportamento.** O *porquê* e o que foi recusado vão num ADR curto (contexto, decisão, consequências = o que um agente não deve “corrigir”, alternativas); a spec e os pareceres da issue da esteira ficam fora do git e se perdem, então o ADR é a trilha. Valores só ficam em docs se forem contrato ou invariante de segurança, **num** lugar (o ADR ou `behavior.md`), com o porquê. O que o ADR afirma do código que cita (helper, callback, coluna, permissão) se confere em `origin/develop`; regra ou migração de permissão por ação cobre `manage` e `*`.
+8. Ficheiros grandes (`behavior.md`, `rails.md`): actualizar o **mapa de leitura** no topo se a estrutura mudar.
 
 ## WHEN — quando actualizar
 
 | Mudança | Arquivo |
 | --- | --- |
 | Checkpoint / próximo passo | [product/roadmap.md](../product/roadmap.md) |
-| Invariante de host, identidade ou stack | [architecture/](../architecture/) (ADR em `architecture/decisions/` só se a decisão for grande e estável) |
+| Invariante de host, identidade ou stack | [architecture/](../architecture/) |
+| Decisão grande e estável (modelo de credencial, fronteira de domínio, escolha de provedor) | ADR em [architecture/decisions/](../architecture/decisions/), na PR que decide |
 | Comportamento / URL / API do v1 | [product/behavior.md](../product/behavior.md) |
 | Convenção de código reutilizável | [reference/rails.md](../reference/rails.md) |
 | Convenção de testes | [reference/testing.md](../reference/testing.md) |

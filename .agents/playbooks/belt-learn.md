@@ -1,6 +1,6 @@
 # Learn (lote, manual)
 
-Critérios: [criteria/learn.md](../criteria/learn.md). **Não** entra no loop `/belt`. Você dispara quando quiser documentar o que acumulou desde a última run.
+Critérios: [criteria/learn.md](../criteria/learn.md). **Não** entra no loop. O líder propõe quando há ≥ 5 `learn:pending` ou um programa fecha; roda quando o dono aceita (ou pede).
 
 Fila = issues `belt` + `learn:pending` (abertas ou fechadas). Não leias `.agents/board/` nem `.agents/learnings/`.
 
@@ -14,6 +14,4 @@ Fila = issues `belt` + `learn:pending` (abertas ou fechadas). Não leias `.agent
 6. Branch a partir de `origin/develop`: `docs/belt-learn-{YYYYMMDD}`. Um assunto: só os guardrails do lote. Destino = o doc/playbook onde a decisão já vive.
 7. PR `documentation` para `develop`. Título em inglês; corpo no template (Why = lote desde a última run; What = bullets dos guardrails; Check = issues lidas; Notes = o que foi descartado e porquê). Label `documentation` + assignee na criação. Referir os `#n` no corpo.
 8. Para cada issue do lote: `clear-learn {n}` e `log {n}` com o URL da PR (ou “descartado: …” se não entrou no patch).
-9. **Não merges.** Não rearma `/belt`.
-
-Eventualmente isto vira rotina; hoje só corre quando pedires.
+9. A PR passa por review independente como qualquer outra (a esteira é crítica: `would_auto: no`). **Não merges.** Não rearma `/belt`.

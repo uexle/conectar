@@ -31,6 +31,8 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_records_url(project, "notes", host: tenant_host)
     assert_response :success
     assert_select "title", text: "Note · conectar"
+    assert_select ".breadcrumbs span", text: "Note", count: 1
+    assert_select ".breadcrumbs a", text: "Note", count: 0
   end
 
   test "index shows the attached file name" do
@@ -528,7 +530,106 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal 0, notes_class(project).count }
   end
 
+  test "serves a published model while its republish is running or failed" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "keeps the table non-empty")
+      extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      assert model.publish_later
+      extra.update_columns(required: true)
+      model.apply_publication!
+      assert model.reload.publication_error?
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :success
+    get tenant_project_url(project, host: tenant_host)
+    assert_response :success
+    assert_select "a[href=?]", tenant_records_path(project, "notes")
+  end
+
+  test "the new form is pre-filled with the defaults, create fills omitted fields, edit and update never reapply them" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_backlog(project) }
+
+    get new_tenant_record_url(project, "backlog", host: tenant_host)
+    assert_response :success
+    assert_select "input[name='record[priority]'][value='3']"
+    assert_select "select[name='record[status]'] option[selected][value=open]"
+    assert_select "input[type=checkbox][name='record[urgent]'][checked]"
+    assert_select "input[name='record[title]']:not([value])"
+
+    post tenant_records_url(project, "backlog", host: tenant_host), params: { record: { title: "Only title" } }
+    assert_response :redirect
+    row = Tenancy::Record.with_tenant("acme") { backlog_class(project).sole }
+    assert_equal [ 3, "open", true ], [ row.priority, row.status, row.urgent ]
+
+    post tenant_records_url(project, "backlog", host: tenant_host), params: { record: { title: "Explicit", priority: "9", status: "closed", urgent: "0" } }
+    explicit = Tenancy::Record.with_tenant("acme") { backlog_class(project).find_by!(title: "Explicit") }
+    assert_equal [ 9, "closed", false ], [ explicit.priority, explicit.status, explicit.urgent ]
+
+    Tenancy::Record.with_tenant("acme") { row.update_columns(priority: nil, status: nil) }
+    get edit_tenant_record_url(project, "backlog", row.id, host: tenant_host)
+    assert_select "input[name='record[priority]']:not([value])"
+    assert_select "select[name='record[status]'] option[selected]", count: 0
+    patch tenant_record_url(project, "backlog", row.id, host: tenant_host), params: { record: { title: "Renamed" } }
+    Tenancy::Record.with_tenant("acme") do
+      row.reload
+      assert_equal "Renamed", row.title
+      assert_nil row.priority
+      assert_nil row.status
+    end
+  end
+
+  # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros. O R1 (#207)
+  # tirou as consultas do `Entry.for` por requisição (30 → 22 no índice, 38 → 27 na ficha); a #208 lê as
+  # permissões numa consulta só (22 → 19, 27 → 24).
+  test "index query budget does not grow with the records" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_budget_models(project)
+      seed_budget_doctors(project, 10)
+    end
+
+    assert_queries_count(19) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") { seed_budget_doctors(project, 10) }
+    assert_queries_count(19) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_response :success
+  end
+
+  test "show query budget" do
+    sign_in_tenant
+    project = seeded_project
+    doctor_id = Tenancy::Record.with_tenant("acme") do
+      publish_budget_models(project)
+      seed_budget_doctors(project, 10).first
+    end
+
+    assert_queries_count(24) { get tenant_record_url(project, "budget_doctors", doctor_id, host: tenant_host) }
+    assert_response :success
+  end
+
   private
+  def publish_backlog(project)
+    model = project.models.create!(name: "Backlog", identifier: "backlog")
+    model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+    model.model_attributes.create!(name: "Priority", identifier: "priority", kind: "integer", default_value: "3")
+    model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ], default_value: "open")
+    model.model_attributes.create!(name: "Urgent", identifier: "urgent", kind: "boolean", default_value: "true")
+    assert model.publish_later
+    model.apply_publication!
+  end
+
+  def backlog_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "backlog"))
+  end
+
   def assert_listing_toolbar_on_collection(collection, member:)
     assert_response :success
     assert_includes response.body, "#{collection}?dir=desc"
@@ -622,10 +723,11 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     doctors = project.models.create!(name: "Doctor", identifier: "doctors", owned: owned_doctors)
     patients = project.models.create!(name: "Patient", identifier: "patients", owned: owned_patients)
     publish_model(patients)
-    relation = doctors.model_attributes.create!(
+    relation = doctors.model_attributes.new(
       name: "Patients", identifier: "patients", kind: "relation",
       cardinality: "n_to_n", related_model: patients
     )
+    assert relation.save_with_junction
     junction = Organizations::Model.find(relation.junction_model_id)
     publish_model(doctors)
     [ doctors.reload, patients.reload, junction.reload ]

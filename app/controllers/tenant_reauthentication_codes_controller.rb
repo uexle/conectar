@@ -1,0 +1,3 @@
+class TenantReauthenticationCodesController < TenantController
+  include Authentication::ReauthenticationCodeRequest
+end

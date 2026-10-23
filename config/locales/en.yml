@@ -1,6 +1,11 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  ui:
+    button:
+      loading: Loading
+    link:
+      external: "(opens in a new tab)"
   flash:
     created: Created
     updated: Updated
@@ -15,6 +20,21 @@ en:
     password_reset_invalid: Password reset link is invalid or has expired
     rate_limited: Try again later
     invalid_credentials: Try another email address or password
+    email_code_sent: Verification code sent
+    email_code_invalid: The code is invalid or has expired
+    email_verified: Email verified
+    email_code_exhausted: Too many wrong codes. Ask for a new one
+    organization_password_required: Set a password before creating an environment
+    reauthentication_required: Confirm your identity to continue
+    identity_failed: We could not sign you in with Google. Try again or use another method
+    identity_refused: We could not sign you in with Google. Sign in another way and connect Google in Account
+    identity_unavailable: This Google account cannot be connected
+    identity_connected: Google connected
+    identity_disconnected: Google disconnected
+    identity_last_method: Set a password or verify your email before disconnecting Google
+    sessions_revoked:
+      one: Session ended
+      other: Sessions ended
   api:
     errors:
       unauthorized: Authentication failed.
@@ -65,7 +85,14 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
+      audit: Audit
       account: Account
+      sections:
+        platform: Platform
+        access: Access
+        activity: Activity
+        settings: Configuration
     tenant_sidebar:
       home: Home
       projects: Projects
@@ -73,8 +100,15 @@ en:
       users: Users
       groups: Groups
       roles: Roles
+      emails: Emails
+      audit: Audit
       settings: Settings
       account: Account
+      sections:
+        models: Models
+        access: Access
+        activity: Activity
+        settings: Configuration
   listings:
     search: Search
     filters: Filters
@@ -126,6 +160,180 @@ en:
         plan:
           test: Test
           standard: Standard
+      platform/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
+      platform/audit_event:
+        columns:
+          created_at: Date
+          outcome: Outcome
+          action: Action
+          actor_label: Actor
+          auditable_label: Record
+          category: Category
+          source: Source
+          ip_address: IP address
+          request_id: Request ID
+          diff: Changes
+          metadata: Details
+        outcome:
+          success: Success
+          failure: Failure
+          denied: Denied
+        category:
+          user: User
+          group: Group
+          role: Role
+          organization: Organization
+          session: Session
+          account: Account
+          password: Password
+          email: Email
+          request: Request
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: System
+        action:
+          user:
+            created: User created
+            updated: User updated
+            destroyed: User deleted
+          group:
+            created: Group created
+            updated: Group updated
+            destroyed: Group deleted
+            members_changed: Group members changed
+            roles_changed: Group roles changed
+          role:
+            created: Role created
+            updated: Role updated
+            destroyed: Role deleted
+            permissions_replaced: Role permissions changed
+          organization:
+            created: Organization created
+            updated: Organization updated
+            status_changed: Organization status changed
+            plan_changed: Organization plan changed
+            destroyed: Organization deleted
+          session:
+            signed_in: Signed in
+            sign_in_failed: Sign-in failed
+            signed_out: Signed out
+            revoked: Sessions ended
+          account:
+            signed_up: Account created
+          password:
+            reset_requested: Password reset requested
+            reset_completed: Password reset
+          email:
+            verified: Email verified
+          request:
+            denied: Request denied
+      organizations/audit_event:
+        columns:
+          created_at: Date
+          outcome: Outcome
+          action: Action
+          actor_label: Actor
+          auditable_label: Record
+          category: Category
+          source: Source
+          ip_address: IP address
+          request_id: Request ID
+          diff: Changes
+          metadata: Details
+        outcome:
+          success: Success
+          failure: Failure
+          denied: Denied
+        category:
+          user: User
+          group: Group
+          role: Role
+          project: Project
+          setting: API access
+          model: Model
+          session: Session
+          password: Password
+          email: Email
+          token: API token
+          request: Request
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: System
+        action:
+          user:
+            created: User created
+            updated: User updated
+            destroyed: User deleted
+          group:
+            created: Group created
+            updated: Group updated
+            destroyed: Group deleted
+            members_changed: Group members changed
+            roles_changed: Group roles changed
+          role:
+            created: Role created
+            updated: Role updated
+            destroyed: Role deleted
+            permissions_replaced: Role permissions changed
+          project:
+            created: Project created
+            updated: Project updated
+            destroyed: Project deleted
+          setting:
+            created: API access created
+            updated: API access updated
+            destroyed: API access deleted
+          model:
+            publish_requested: Model publication requested
+            published: Model published
+            publication_failed: Model publication failed
+            deleted: Model deleted
+          session:
+            signed_in: Signed in
+            sign_in_failed: Sign-in failed
+            signed_out: Signed out
+            revoked: Sessions ended
+          password:
+            reset_requested: Password reset requested
+            reset_completed: Password reset
+          email:
+            verified: Email verified
+          token:
+            issued: API token issued
+            failed: API token refused
+          request:
+            denied: Request denied
+      organizations/mail_delivery:
+        columns:
+          created_at: Date
+          status: Status
+          to_address: Recipient
+          subject: Subject
+          mailer: Mailer
+          error_class: Error class
+          error_message: Error message
+          message_id: Message ID
+          request_id: Request ID
+        status:
+          sent: Sent
+          failed: Failed
       organizations/project:
         columns:
           id: ID
@@ -159,6 +367,14 @@ en:
           email: Email
           password: Password
           password_confirmation: Password confirmation
+          password_status: Password status
+          email_status: Email status
+        password_status:
+          set: Set
+          unset: Not set
+        email_status:
+          verified: Verified
+          unverified: Not verified
       organizations/user:
         columns:
           id: ID
@@ -167,6 +383,14 @@ en:
           email: Email
           password: Password
           password_confirmation: Password confirmation
+          password_status: Password status
+          email_status: Email status
+        password_status:
+          set: Set
+          unset: Not set
+        email_status:
+          verified: Verified
+          unverified: Not verified
       organizations/model:
         columns:
           id: ID
@@ -309,6 +533,7 @@ en:
       step_outcome: Ready
       step_error: Error
       step_canceled: Canceled
+      password_required: Set a password to create an environment. Without email delivery, a password is the only way to log in.
       hint_unrequested: Request an environment. You can cancel until creation starts.
       hint_requested: Your request is queued. You can still cancel.
       hint_canceling: Canceling this request. Creation will not start.
@@ -326,6 +551,28 @@ en:
     index:
       title: Organizations
       empty: Organizations will appear here.
+    audit_timeline:
+      title: Audit
+      empty: No audit events for this organization yet.
+  staff_emails:
+    index:
+      title: Emails
+  audit_events:
+    fields:
+      attribute: Attribute
+      from: From
+      to: To
+      added: Added
+      removed: Removed
+  staff_audit_events:
+    index:
+      title: Audit
+  tenant_emails:
+    index:
+      title: Emails
+  tenant_audit_events:
+    index:
+      title: Audit
   staff_users:
     index:
       title: Users
@@ -345,7 +592,7 @@ en:
       title: Roles
       empty: Roles will appear here.
     general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, and billing. Host access is membership in a restricted group.
+    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, sent emails, and the audit trail. Host access is membership in a restricted group.
   plans:
     show:
       title: Plans
@@ -379,7 +626,14 @@ en:
       last_name: Last name
       last_name_placeholder: Enter your last name
       email: Email
-      email_placeholder: Enter your email address
+      email_hint: Your email cannot be changed.
+      email_verified: Verified
+      email_unverified: Not verified
+      email_verification_hint: We will send a 6-digit code to this address.
+      send_code: Send code
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      verify_code: Verify
       password: Password
       new_password: New password
       password_placeholder: Enter a new password
@@ -388,6 +642,8 @@ en:
       current_password: Current password
       current_password_placeholder: Enter your current password
       password_hint: Leave blank to keep your current password.
+      set_password: Set a password
+      set_password_hint: This account has no password yet. We will ask you to confirm your identity before saving.
       save: Save
       locale: Language
       locale_en: English
@@ -398,6 +654,30 @@ en:
       appearance_dark: Dark
       groups: Groups
       groups_empty: You do not belong to any group yet.
+    sessions:
+      title: Sessions
+      hint: Devices signed in to this account. End the ones you do not recognize.
+      device: "%{browser} on %{system}"
+      unknown_device: Unknown device
+      current: This session
+      ip: IP address
+      unknown: Unknown
+      created: Signed in
+      last_activity: Last activity
+      sign_out: Sign out
+      confirm_sign_out: Sign out of this session?
+      revoke: End session
+      revoke_others: Sign out of all other sessions
+    identities:
+      title: Connected accounts
+      hint: Sign in with accounts from other providers. Connecting or disconnecting ends your other sessions.
+      google: Google
+      connected: Connected
+      not_connected: Not connected
+      connect: Connect Google
+      confirm_to_connect: Confirm your identity to connect
+      disconnect: Disconnect
+      last_method_hint: To disconnect Google, set a password or verify your email first.
   sessions:
     new:
       title: Log in
@@ -408,6 +688,8 @@ en:
       password_placeholder: Enter your password
       submit: Log in
       or: or
+      code: Sign in with a code
+      identity: Continue with Google
       signup: Create account
       forgot_prompt: Forgot your password?
       forgot_action: Reset
@@ -429,8 +711,29 @@ en:
       password: Password
       password_placeholder: Enter your password
       submit: Log in
+      or: or
+      code: Sign in with a code
       forgot_prompt: Forgot your password?
       forgot_action: Reset
+  session_email_codes:
+    new:
+      title: Sign in with a code
+      lede: We will email you a 6-digit code.
+      email: Email
+      email_placeholder: Enter your email address
+      submit: Send code
+      password_prompt: Prefer your password?
+      password_action: Log in
+  email_code_entries:
+    show:
+      title: Enter your code
+      lede: "Enter the 6-digit code sent to %{email}."
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      submit: Continue
+      or: or
+      resend: Send a new code
+      restart: Use another email
   tenant_homes:
     show:
       title: Home
@@ -442,6 +745,48 @@ en:
     index:
       title: Projects
       empty: Projects will appear here.
+  publication:
+    operations:
+      create_table:
+        one: Create the table with %{count} field
+        other: Create the table with %{count} fields
+      add_column: Add column %{name}
+      add_owner_column: Add the owner column
+      publish_junction: Create the table of the relation %{name}
+      create_unique_index: Make %{name} unique
+      drop_not_null: Make %{name} optional
+      require_attribute: Make %{name} required
+      require_attribute_backfill: Make %{name} required, filling the empty ones with %{value}
+      add_file: Add the file %{name}
+      drop_unique_index: Remove uniqueness from %{name}
+      create_unique_key: Create the unique key %{name}
+      drop_unique_key: Remove the unique key %{name}
+    blocks:
+      plan_limit: The plan limit of published models was reached.
+      required_blanks:
+        one: "%{sample} has empty records: fill them in, or set a value to fill the empty ones with, before making it required."
+        other: "%{count} attributes have empty records (%{sample}): fill them in, or set a value to fill the empty ones with, before making them required."
+      required_blanks_unfillable:
+        one: "%{sample} has empty records and this type cannot be filled in automatically: complete them first."
+        other: "%{count} attributes have empty records that cannot be filled in automatically (%{sample}): complete them first."
+      backfill_unique:
+        one: "%{sample} is unique and has empty records: one constant value cannot fill more than one."
+        other: "%{count} attributes are unique and have empty records (%{sample}): one constant value cannot fill more than one."
+      required_new_needs_default:
+        one: "%{sample} is required and the table already has records: set a default value so they can be filled."
+        other: "%{count} attributes are required and the table already has records (%{sample}): set a default value so they can be filled."
+      required_new_unfillable:
+        one: "%{sample} cannot be required: the table already has records and there is no value to fill them with."
+        other: "%{count} attributes cannot be required (%{sample}): the table already has records and there is no value to fill them with."
+      required_new_unique:
+        one: "%{sample} cannot be both unique and required: the table already has records."
+        other: "%{count} attributes cannot be both unique and required (%{sample}): the table already has records."
+      duplicate_values:
+        one: "%{count} value is repeated in %{records} records and blocks the unique constraint (%{sample}): fix the records and publish again."
+        other: "%{count} values are repeated in %{records} records and block the unique constraint (%{sample}): fix the records and publish again."
+      duplicate_keys:
+        one: "A record group already repeats a unique key and must be fixed first (%{sample})."
+        other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
   tenant_models:
     index:
       title: Models
@@ -449,6 +794,8 @@ en:
       publishing: Publishing this model. This page refreshes when it is ready.
       publish_failed: Publishing failed.
       publish: Publish
+      pending: Pending changes
+      pending_blocked: Publishing is blocked until this is fixed.
       plan_usage: "%{count} of %{limit} published models"
       identifier_readonly: Assigned from the name. Used in URLs and the API.
       owner_hint: New records store the user who created them.
@@ -471,12 +818,29 @@ en:
       add_attribute: Add attribute
       edit_attribute: Edit attribute
       enum_hint: Pick a status color for each value. Neutral is the default.
+      enum_locked_hint: After publishing you can only add values at the end and change colors. Renaming, removing or reordering would change what records already store.
+      cardinality_relax_hint: "Going to many-to-one drops the unique index of the foreign key on the next publication. Going to one-to-one checks for repeated values then and is blocked while there are any."
+      unique_tighten_hint: "On publication, repeated values block it. Empty values become NULL and do not count."
+      backfill_hint: "Used only once, when this attribute becomes required after publishing, for the records that are empty. It never becomes the default value."
+      required_published_hint: "After publishing, a required attribute needs every record to have a value: a default value (or the table being empty) for a new one, or no empty records for an existing one."
+      default_value_hint: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
       enum_value_placeholder: Value
       enum_color: Color
       add_enum_value: Add value
       remove_enum_value: Remove value
       file_column: Stored as a file. No database column.
       unique_pair: Unique pair
+      unique_keys: Unique keys
+      unique_keys_hint: Records cannot repeat the same combination of values. Records with an empty value in any of the attributes are not checked.
+      unique_key_attributes: Attributes
+      unique_key_state: Status
+      unique_key_states:
+        pending: Pending publication
+        applied: Applied
+        removal_pending: Removal pending publication
+      add_unique_key: Add unique key
+      edit_unique_key: Edit unique key
+      unique_key_hint: Pick two or more attributes. File and many-to-many attributes cannot be part of a key.
       junction_name_hint: Optional. Defaults to the two model names. Extra fields go on this auxiliary model.
       junction_publish_hint: Publishes when you publish the model that defines this relation.
     enum_colors:
@@ -525,7 +889,7 @@ en:
     permissions: Permissions
     permissions_empty: This role has no permissions yet.
     general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, and API gate. Use * for everything in the environment.
+    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, the audit trail, and API gate. Use * for everything in the environment.
     project_hint: Product access for this project — schema and published models. Use * for every resource here.
     project: Project
     resource: Resource
@@ -564,12 +928,29 @@ en:
       email: Email
       email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Choose a password
+      password_placeholder: Optional, to log in without a code
       password_confirmation: Confirm password
       password_confirmation_placeholder: Repeat your password
       submit: Create account
+      or: or
+      identity: Continue with Google
       login_prompt: Already have an account?
       login_action: Log in
+      unavailable: Sign up is unavailable right now because email delivery is not set up. Log in if you already have an account.
+  reauthentications:
+    new:
+      title: Confirm your identity
+      lede: This action needs a recent confirmation. Choose how to confirm.
+      password: Password
+      password_placeholder: Enter your password
+      code_hint: We will send a 6-digit code to your email address.
+      send_code: Send code
+      code: Code
+      code_placeholder: Enter the 6-digit code
+      confirm: Confirm
+      verify_code: Verify
+      or: or
+      unavailable: No confirmation method is available right now. Try again later.
   passwords:
     new:
       title: Reset your password
@@ -581,27 +962,51 @@ en:
       login_action: Log in
     edit:
       title: Choose a new password
+      title_set: Set your password
       lede: The database stays yours.
       password: New password
       password_placeholder: Enter a new password
       password_confirmation: Repeat new password
       password_confirmation_placeholder: Repeat the new password
       submit: Save
+  auth_mailer:
+    code:
+      subject: Your verification code
+      intro: "Use this code to continue:"
+      validity:
+        one: It is valid for %{count} minute and can be used once.
+        other: It is valid for %{count} minutes and can be used once.
+      ignore: If you did not request it, ignore this message.
+  identity_mailer:
+    connected:
+      subject: Google was connected to your account
+      body: Google was connected to your conectar account. You can now sign in with it.
+      warning: If this was not you, set a new password and sign out of your other sessions in Account.
   passwords_mailer:
     reset:
       subject: Reset your password
+      subject_set: Set your password
       body: You can reset your password within the next 15 minutes on
+      body_set: You can set a password for your account within the next 15 minutes on
       link: this password reset page
+      link_set: this page
   activerecord:
     models:
+      access/setting: API access
       organizations/project: Project
       organizations/model: Model
       organizations/model_attribute: Attribute
+      organizations/model_unique_key: Unique key
       organizations/group: Group
       organizations/role: Role
       organizations/user: User
       platform/organization: Organization
+      platform/mail_delivery: Email
+      platform/audit_event: Audit
+      organizations/audit_event: Audit
+      organizations/mail_delivery: Email
       platform/user: User
+      platform/identity: Connected account
       platform/group: Group
       platform/role: Role
     attributes:
@@ -652,6 +1057,8 @@ en:
         cardinality: Relation
         enum_values: Values
         junction_name: Auxiliary model name
+        default_value: Default value
+        backfill_value: Fill the empty ones with
       organizations/group:
         identifier: Identifier
         name: Name
@@ -662,7 +1069,12 @@ en:
       messages:
         content_type: is not an accepted file type
         file_too_large: is larger than 5 MB
+        immutable: cannot be changed
       models:
+        platform/identity:
+          attributes:
+            base:
+              last_method: Set a password or verify your email before disconnecting.
         platform/user:
           attributes:
             base:
@@ -735,24 +1147,41 @@ en:
             kind:
               immutable: cannot change after publish
             required:
-              immutable: cannot change after publish
-              optional_after_publish: must be optional after the model is published
+              immutable: cannot change on this attribute
             unique:
-              immutable: cannot change after publish
+              immutable: can only be turned off after publish
             related_model:
               different_project: must belong to the same project
               immutable: cannot change after publish
               junction: cannot be an auxiliary model
+              n_to_n_fixed: cannot change on a many-to-many; delete the attribute and create another
             cardinality:
-              immutable: cannot change after publish
+              immutable: can only change from one-to-one to many-to-one after publish
+              n_to_n_fixed: cannot move into or out of many-to-many once created; delete the attribute and create another
             related_model_id:
               immutable: cannot change after publish
             junction_model_id:
               immutable: cannot change after publish
             enum_values:
               immutable: cannot change after publish
+              append_only: only accepts new values at the end after publish; renaming, removing or reordering changes what records already store
+            backfill_value:
+              not_allowed: is not available for this type
+              invalid_for_kind: does not fit the type or is not one of the values
+            default_value:
+              not_allowed: is not available for this type
+              unique_conflict: cannot be set on a unique attribute
+              invalid_for_kind: does not fit the type or is not one of the values
             base:
               applied: A published attribute stays.
+              unique_key_member: Remove the unique key that uses this attribute first.
+        organizations/model_unique_key:
+          attributes:
+            base:
+              too_few: Pick at least %{count} attributes.
+              ineligible: File or many-to-many attributes cannot be part of a key.
+              taken: A key with these attributes already exists.
+              immutable: The attributes of an applied key cannot change. Remove the key and create another.
               junction_endpoint: An auxiliary relation stays.
         organizations/group:
           last_owner: Keep at least one owner.
@@ -776,3 +1205,4 @@ en:
           attributes:
             base:
               restrict_dependent: is still referenced by other records.
+              taken: "A record with the same %{attributes} already exists."

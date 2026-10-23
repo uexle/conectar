@@ -1,0 +1,32 @@
+<% delivery = formable.record %>
+<% rule = delivery.class.catalog_rule_for(:status) %>
+<div class="flex flex-col gap-4">
+  <% formable.field_names.each do |attribute| %>
+    <% next if attribute == "error_class" || attribute == "error_message" %>
+    <div class="flex flex-col gap-1.5">
+      <span class="label font-normal"><%= formable_label(delivery, attribute) %></span>
+      <div class="input h-auto min-h-10 w-full cursor-default items-center border-base-content/10 bg-base-300 py-2 text-base-content/55 pointer-events-none">
+        <% case attribute %>
+        <% when "created_at" %>
+          <%= l(delivery.created_at) %>
+        <% when "status" %>
+          <%= enum_badge(formable_value(delivery, attribute), rule.dig(:enum_colors, delivery.status)) %>
+        <% else %>
+          <span class="min-w-0 break-all"><%= formable_value(delivery, attribute).presence || "—" %></span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <% if delivery.error_class.present? || delivery.error_message.present? %>
+    <div class="flex flex-col gap-1.5">
+      <span class="label font-normal"><%= formable_label(delivery, "error_class") %></span>
+      <div class="input h-auto min-h-10 w-full cursor-default items-center border-base-content/10 bg-base-300 py-2 text-base-content/55 pointer-events-none">
+        <span class="min-w-0 break-all"><%= delivery.error_class.presence || "—" %></span>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <span class="label font-normal"><%= formable_label(delivery, "error_message") %></span>
+      <div class="w-full whitespace-pre-wrap break-words rounded-field border border-base-content/10 bg-base-300 px-3 py-2 text-base-content/55"><%= delivery.error_message.presence || "—" %></div>
+    </div>
+  <% end %>
+</div>

@@ -9,33 +9,47 @@ module TenantHelper
       { key: :projects, path: tenant_projects_path, icon: "folders", resource: "projects" },
       tenant_models_nav_item,
       *tenant_published_model_nav_items,
-      { key: :users, path: tenant_users_path, icon: "user-list", resource: "users" },
-      { key: :groups, path: tenant_groups_path, icon: "users-three", resource: "groups" },
-      { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles" },
-      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api" },
-      { key: :account, path: tenant_account_path, icon: "user" }
+      { key: :users, path: tenant_users_path, icon: "user-list", resource: "users", section: :access },
+      { key: :groups, path: tenant_groups_path, icon: "users-three", resource: "groups", section: :access },
+      { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles", section: :access },
+      { key: :emails, path: tenant_emails_path, icon: "envelope-simple", resource: "emails", section: :activity },
+      { key: :audit, path: tenant_audit_events_path, icon: "clock-counter-clockwise", resource: "audit", section: :activity },
+      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api", section: :settings },
+      { key: :account, path: tenant_account_path, icon: "user", section: :settings }
     ].compact
+  end
+
+  # Secções da sidebar: as chaves de `section:` do catálogo. `collapsible: false` deixa a
+  # secção só com o rótulo. Vocabulário e regra de onde entra um item novo: legacy-shell.md § Secções da sidebar.
+  def tenant_nav_sections
+    {
+      models: { collapsible: true, default_open: true, icon: "stack" },
+      access: { collapsible: true, default_open: true, icon: "shield-check" },
+      activity: { collapsible: true, default_open: true, icon: "pulse" },
+      settings: { collapsible: true, default_open: true, icon: "sliders-horizontal" }
+    }
   end
 
   def tenant_models_nav_item
     project = current_nav_project
     return unless project
 
-    { key: :models, path: tenant_models_path(project), icon: "stack", resource: "schema", project: project.identifier }
+    { key: :models, path: tenant_models_path(project), icon: "stack", resource: "schema", project: project.identifier, section: :models }
   end
 
   def tenant_published_model_nav_items
     project = current_nav_project
     return [] unless project
 
-    Organizations::Model.where(project_id: project.id, publication_status: "published").order(:name).map do |model|
+    Organizations::Model.live.where(project_id: project.id).order(:name).map do |model|
       {
         key: :"model_#{model.id}",
         path: tenant_records_path(project, model.identifier),
         icon: "stack-simple",
         resource: model.identifier,
         project: project.identifier,
-        label: model.name
+        label: model.name,
+        section: :models
       }
     end
   end

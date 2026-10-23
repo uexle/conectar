@@ -29,6 +29,8 @@ class Organizations::Model < Tenancy::Record
             default_sort: "name"
 
   belongs_to :project, class_name: "Organizations::Project", inverse_of: :models
+  has_many :unique_keys, -> { includes(:members).order(:position, :id) }, class_name: "Organizations::ModelUniqueKey",
+           inverse_of: :model, dependent: :destroy
   has_many :model_attributes, -> { order(:position, :id) }, class_name: "Organizations::ModelAttribute",
            inverse_of: :model, dependent: :destroy
   has_many :junction_links, class_name: "Organizations::ModelAttribute", foreign_key: :junction_model_id,
@@ -36,6 +38,7 @@ class Organizations::Model < Tenancy::Record
 
   before_validation :assign_identifier, on: :create
   after_save :sync_junction_owned, if: -> { saved_change_to_owned? && !junction? && !previously_new_record? }
+  after_save :bump_catalog_version, if: -> { (saved_change_to_name? || saved_change_to_owned?) && !previously_new_record? }
   before_destroy :keep_published
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -50,7 +53,7 @@ class Organizations::Model < Tenancy::Record
   validate :junction_owned_stays
 
   def self.published_identifiers(project_identifier: nil)
-    scope = where(publication_status: "published")
+    scope = live
     if project_identifier.present?
       scope = scope.joins(:project).where(organizations_projects: { identifier: project_identifier })
     end
@@ -61,8 +64,13 @@ class Organizations::Model < Tenancy::Record
     where(junction: false)
   end
 
+  # Já foi publicado: tabela, UI e API existem mesmo que um re-publish esteja em curso ou tenha falhado.
+  def self.live
+    where.not(published_at: nil)
+  end
+
   def self.counted_toward_plan_limit
-    catalog.where(publication_status: %w[ published publishing ])
+    catalog.live.or(catalog.where(publication_status: "publishing"))
   end
 
   def over_plan_limit?
@@ -72,6 +80,7 @@ class Organizations::Model < Tenancy::Record
     self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
 
+  def live? = published_at.present?
   def publication_draft? = publication_status == "draft"
   def publication_publishing? = publication_status == "publishing"
   def publication_published? = publication_status == "published"
@@ -81,8 +90,15 @@ class Organizations::Model < Tenancy::Record
     return false if publication_publishing?
     return true if published_at.blank? || publication_error?
     return true if model_attributes.any? { |attribute| attribute.persisted? && attribute.unpublished? }
+    return true if unique_key_records.any?(&:unpublished?)
 
     owned_column_pending?
+  end
+
+  # Consulta direta: o modelo pode ter vindo de uma coleção com `strict_loading`, que não deixa
+  # carregar a associação depois.
+  def unique_key_records
+    Organizations::ModelUniqueKey.where(model_id: id).includes(:members).order(:position, :id)
   end
 
   def owned_column_pending?
@@ -139,6 +155,7 @@ class Organizations::Model < Tenancy::Record
       end
 
       update!(publication_status: "publishing", publication_error: nil)
+      audit_publication("publish_requested")
     end
     Organizations::PublishModelJob.perform_later(self)
     true
@@ -158,13 +175,15 @@ class Organizations::Model < Tenancy::Record
       transaction do
         publication.apply!
         now = Time.current
-        model_attributes.where(applied_at: nil).update_all(applied_at: now)
+        model_attributes.each { |attribute| attribute.mark_applied!(now) if attribute.unpublished? }
+        bump_catalog_version
         update!(
           publication_status: "published",
           published_at: published_at || now,
           physical_table_name: assigned_table_name,
           publication_error: nil
         )
+        audit_publication("published", metadata: { requested_by: publication_requested_by }.compact)
       end
     end
     true
@@ -180,9 +199,20 @@ class Organizations::Model < Tenancy::Record
       return false
     end
 
-    destroy
+    transaction { audit_publication("deleted") if destroy }
     destroyed?
   end
+
+  # `Entry.for` guarda uma classe por versão: tudo o que o catálogo lê (publicação, nome, valores de
+  # enumeração, padrão) sobe a versão de todos os modelos do tenant, porque a classe de A guarda a de B
+  # nas relações. Roda na transação da mudança, então nenhum leitor vê a versão sem a mudança.
+  def bump_catalog_version
+    self.class.update_all("catalog_version = catalog_version + 1")
+    self.catalog_version = self.class.where(id:).pick(:catalog_version)
+    clear_attribute_change(:catalog_version)
+  end
+
+  def audit_label = name
 
   private
   def assign_identifier
@@ -251,5 +281,16 @@ class Organizations::Model < Tenancy::Record
 
   def mark_publication_error(message)
     update_columns(publication_status: "error", publication_error: message)
+    audit_publication("publication_failed", outcome: "failure", metadata: { error: message.to_s.truncate(500) }, strict: false)
+  end
+
+  # A trilha é manual aqui: rascunho e atributo não geram evento, só o ciclo de publicação.
+  def audit_publication(action, outcome: "success", metadata: nil, strict: true)
+    Audit::Recorder.record(trail: Organizations::AuditEvent, action: "model.#{action}", auditable: self, outcome:, metadata:, strict:)
+  end
+
+  # O job publica sem sessão (`system`): quem pediu fica no evento do pedido, não se inventa.
+  def publication_requested_by
+    Organizations::AuditEvent.where(action: "model.publish_requested", auditable_type: self.class.name, auditable_id: id).order(:id).last&.actor_label
   end
 end

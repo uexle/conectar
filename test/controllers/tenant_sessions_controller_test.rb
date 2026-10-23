@@ -1,6 +1,7 @@
 require "test_helper"
 
 class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
+  include GoogleTestHelper
   self.use_transactional_tests = false
 
   setup do
@@ -26,6 +27,21 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href*=signup]", false
     assert_select "a[href=?]", new_tenant_password_path, text: "Reset"
     assert_select "form[action=?]", tenant_login_path
+  end
+
+  test "create with an account that has no password fails like a wrong password" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+    end
+
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "wrong" }
+    wrong_password = flash.to_hash
+
+    post tenant_login_url, params: { email: "nopass@example.com", password: "wrong" }
+
+    assert_redirected_to tenant_login_url
+    assert_equal wrong_password, flash.to_hash
+    assert_nil cookies[:session_token]
   end
 
   test "create with cloned credentials" do
@@ -77,5 +93,21 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     get tenant_login_url
 
     assert_response :not_found
+  end
+
+  test "the tenant does not offer or run Google sign-in" do
+    configure_google
+    mock_google(sub: "sub-1", email: platform_users(:one).email)
+
+    get tenant_login_url
+    assert_select "form[action='/auth/google_oauth2']", false
+    post "/auth/google_oauth2"
+    assert_response :not_found
+    get "/auth/google_oauth2/callback"
+    assert_response :not_found
+    get "/auth/failure"
+    assert_response :not_found
+    get "/api/account"
+    assert_response :unauthorized
   end
 end

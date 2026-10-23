@@ -35,6 +35,19 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_token]
   end
 
+  test "create with an account that has no password fails like a wrong password" do
+    Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
+
+    post login_url, params: { email: @platform_user.email, password: "wrong" }
+    wrong_password = flash.to_hash
+
+    post login_url, params: { email: "nopass@example.com", password: "wrong" }
+
+    assert_redirected_to login_url
+    assert_equal wrong_password, flash.to_hash
+    assert_nil cookies[:session_token]
+  end
+
   test "destroy" do
     sign_in_as(@platform_user)
 

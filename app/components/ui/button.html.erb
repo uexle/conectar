@@ -1,0 +1,11 @@
+<%= content_tag tag_name, element_attributes do %>
+  <% if @loading %>
+    <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+  <% elsif @icon %>
+    <%= helpers.icon @icon, class: "size-4 shrink-0", "aria-hidden": "true" %>
+  <% end %>
+  <%= content %>
+  <% if @loading %>
+    <span class="sr-only"><%= t("ui.button.loading") %></span>
+  <% end %>
+<% end %>

@@ -1,0 +1,64 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<% breadcrumb t(".title") %>
+<% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
+<% button_class = "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto" %>
+<main id="reauthentication" class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
+  <section class="card card-border bg-base-200 border-base-content/20">
+    <div class="card-body gap-6 text-base">
+      <div class="flex flex-col gap-1">
+        <h2 class="text-xl font-normal"><%= t(".title") %></h2>
+        <p class="text-base-content/60"><%= t(".lede") %></p>
+      </div>
+
+      <% if reauthentication_methods.empty? %>
+        <p class="text-base-content/60"><%= t(".unavailable") %></p>
+      <% end %>
+
+      <% if reauthentication_methods.include?(:password) %>
+        <%= form_with url: reauthentication_path, method: :post, data: loading do %>
+          <%= hidden_field_tag :return_to, reauthentication_return_to, id: nil %>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div class="flex flex-col gap-1.5 sm:flex-1">
+              <%= label_tag :password, t(".password"), class: "font-normal" %>
+              <%= password_field_tag :password, nil, required: true, autofocus: true, autocomplete: "current-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-100" %>
+            </div>
+            <%= button_tag type: :submit, class: button_class, data: { form_loading_target: "button" } do %>
+              <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
+              <%= t(".confirm") %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if reauthentication_methods.include?(:password) && reauthentication_methods.include?(:code) %>
+        <p class="text-center text-base-content/60"><%= t(".or") %></p>
+      <% end %>
+
+      <% if reauthentication_methods.include?(:code) %>
+        <div class="flex flex-col gap-4">
+          <p class="text-base-content/60"><%= t(".code_hint") %></p>
+          <%= form_with url: reauthentication_code_path, method: :post, data: loading do %>
+            <%= hidden_field_tag :return_to, reauthentication_return_to, id: nil %>
+            <%= button_tag type: :submit, class: button_class, data: { form_loading_target: "button" } do %>
+              <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
+              <%= t(".send_code") %>
+            <% end %>
+          <% end %>
+          <%= form_with url: reauthentication_path, method: :post, data: loading do %>
+            <%= hidden_field_tag :return_to, reauthentication_return_to, id: nil %>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div class="flex flex-col gap-1.5 sm:flex-1">
+                <%= label_tag :code, t(".code"), class: "font-normal" %>
+                <%= text_field_tag :code, nil, code_input_options(placeholder: t(".code_placeholder"), class: "input w-full bg-base-100") %>
+              </div>
+              <%= button_tag type: :submit, class: button_class, data: { form_loading_target: "button" } do %>
+                <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
+                <%= t(".verify_code") %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</main>

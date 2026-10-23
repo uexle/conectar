@@ -8,6 +8,13 @@ class Platform::PermissionTest < ActiveSupport::TestCase
     assert permission.errors.added?(:resource, :invalid)
   end
 
+  test "audit is a platform resource and the role editor offers only read for it" do
+    assert Platform::Permission.new(role: platform_roles(:staff), resource: "audit", action: "read").valid?
+    assert_includes Platform::Catalog.resources, "audit"
+    assert_equal %w[ read ], Platform::Catalog.ui_actions_for("audit")
+    assert_equal %w[ read create update delete ], Platform::Catalog.ui_actions_for("roles")
+  end
+
   test "resource must be in the platform catalog" do
     permission = Platform::Permission.new(role: platform_roles(:member), resource: "invoices", action: "read")
 

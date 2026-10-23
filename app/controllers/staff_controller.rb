@@ -8,11 +8,16 @@ class StaffController < ApplicationController
   def require_staff
     return if current_platform_user&.admin?
 
-    terminate_session
+    audit_authentication("request.denied", outcome: "denied", metadata: { reason: :not_staff, path: request.path })
+    terminate_session(audit: false)
     redirect_to unauthenticated_url
   end
 
   def permission_user
     current_platform_user
   end
+
+  # Account is password-only here: no reauthentication page.
+  def account_user = current_platform_user
+  def account_settings_path = staff_account_path
 end

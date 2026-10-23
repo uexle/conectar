@@ -1,0 +1,138 @@
+/*
+  Tokens of the new interface: the only source of color, type, radius, layer and motion for
+  Ui:: components and the new shell. Values: docs/reference/style.md (a test keeps them equal).
+
+  `light-dark()` follows the color-scheme daisyUI sets for system, forced light and forced dark,
+  so each token is declared once. Nothing here reaches a screen without `html[data-ui]`
+  (NEW_INTERFACE=1); the rest of this file only feeds the Tailwind utilities (`bg-ui-surface`,
+  `text-ui-body`, `rounded-ui-md`) and the daisyUI theme under that attribute.
+*/
+:root {
+  --ui-bg: light-dark(#FBFAF7, #121311);
+  --ui-surface: light-dark(#FFFFFF, #181917);
+  --ui-sidebar: light-dark(#F3F2EE, #0E0F0E);
+  --ui-muted: light-dark(#EEEDE8, #222320);
+  --ui-border: light-dark(#E4E2DC, #2A2B28);
+  --ui-border-strong: light-dark(#D3D1CA, #3A3B37);
+  --ui-text: light-dark(#1C1D1B, #EDECE8);
+  --ui-text-2: light-dark(#5C5D58, #A9AAA4);
+  --ui-text-3: light-dark(#6B6C66, #8A8B85);
+  --ui-accent: light-dark(#5030DE, #8B7CF6);
+  --ui-accent-hover: light-dark(#4323D1, #A195F8);
+  --ui-accent-soft: light-dark(color-mix(in srgb, #5030DE 10%, transparent), color-mix(in srgb, #8B7CF6 16%, transparent));
+  --ui-on-accent: light-dark(#FFFFFF, #0E0F0E);
+  --ui-brand: light-dark(#E0AB51, #E0AB51);
+  --ui-success: light-dark(#1C7342, #4CBA72);
+  --ui-warning: light-dark(#B45309, #F59E0B);
+  --ui-danger: light-dark(#C53D34, #E86B64);
+
+  --ui-font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --ui-font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 6px;
+  --ui-radius-lg: 8px;
+  --ui-radius-xl: 12px;
+
+  --ui-shadow-1: 0 4px 12px light-dark(rgb(28 29 27 / 0.08), rgb(0 0 0 / 0.45));
+  --ui-shadow-2: 0 16px 40px light-dark(rgb(28 29 27 / 0.14), rgb(0 0 0 / 0.55));
+
+  --ui-duration-fast: 120ms;
+  --ui-duration-menu: 160ms;
+  --ui-duration-panel: 220ms;
+  --ui-duration-page: 250ms;
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@theme inline {
+  --color-ui-bg: var(--ui-bg);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-sidebar: var(--ui-sidebar);
+  --color-ui-muted: var(--ui-muted);
+  --color-ui-border: var(--ui-border);
+  --color-ui-border-strong: var(--ui-border-strong);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-2: var(--ui-text-2);
+  --color-ui-text-3: var(--ui-text-3);
+  --color-ui-accent: var(--ui-accent);
+  --color-ui-accent-hover: var(--ui-accent-hover);
+  --color-ui-accent-soft: var(--ui-accent-soft);
+  --color-ui-on-accent: var(--ui-on-accent);
+  --color-ui-brand: var(--ui-brand);
+  --color-ui-success: var(--ui-success);
+  --color-ui-warning: var(--ui-warning);
+  --color-ui-danger: var(--ui-danger);
+
+  --font-ui: var(--ui-font-sans);
+  --font-ui-mono: var(--ui-font-mono);
+
+  --text-ui-kicker: 0.6875rem;
+  --text-ui-kicker--line-height: 1rem;
+  --text-ui-caption: 0.75rem;
+  --text-ui-caption--line-height: 1rem;
+  --text-ui-cell: 0.8125rem;
+  --text-ui-cell--line-height: 1.25rem;
+  --text-ui-body: 0.875rem;
+  --text-ui-body--line-height: 1.25rem;
+  --text-ui-section: 1rem;
+  --text-ui-section--line-height: 1.5rem;
+  --text-ui-page: 1.25rem;
+  --text-ui-page--line-height: 1.75rem;
+  --text-ui-display: 1.5rem;
+  --text-ui-display--line-height: 2rem;
+
+  --radius-ui-sm: var(--ui-radius-sm);
+  --radius-ui-md: var(--ui-radius-md);
+  --radius-ui-lg: var(--ui-radius-lg);
+  --radius-ui-xl: var(--ui-radius-xl);
+
+  --shadow-ui-1: var(--ui-shadow-1);
+  --shadow-ui-2: var(--ui-shadow-2);
+
+  --ease-ui: var(--ui-ease);
+}
+
+/*
+  The daisyUI theme of the new interface: same variables, fed by the tokens. `html:root[data-ui]`
+  outranks the `:root:not([data-theme])` rule daisyUI emits for the system dark scheme.
+*/
+html:root[data-ui] {
+  --color-base-100: var(--ui-surface);
+  --color-base-200: var(--ui-bg);
+  --color-base-300: var(--ui-border);
+  --color-base-content: var(--ui-text);
+
+  --color-primary: var(--ui-accent);
+  --color-primary-content: var(--ui-on-accent);
+  --color-secondary: var(--ui-accent);
+  --color-secondary-content: var(--ui-on-accent);
+  --color-accent: var(--ui-accent);
+  --color-accent-content: var(--ui-on-accent);
+  --color-neutral: var(--ui-text);
+  --color-neutral-content: var(--ui-bg);
+
+  --color-info: var(--ui-text-2);
+  --color-info-content: var(--ui-bg);
+  --color-success: var(--ui-success);
+  --color-success-content: var(--ui-bg);
+  --color-warning: var(--ui-warning);
+  --color-warning-content: var(--ui-bg);
+  --color-error: var(--ui-danger);
+  --color-error-content: var(--ui-bg);
+
+  --radius-selector: 9999px;
+  --radius-field: var(--ui-radius-md);
+  --radius-box: var(--ui-radius-lg);
+
+  --font-sans: var(--ui-font-sans);
+  --font-mono: var(--ui-font-mono);
+  font-feature-settings: "tnum";
+}
+
+html:root[data-ui] body {
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--ui-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}

@@ -1,5 +1,6 @@
 module Api
   class BaseController < ActionController::API
+    include RequestContext
     include Api::Authentication
     include Api::Locale
 
@@ -20,6 +21,8 @@ module Api
     before_action :reject_without_api_permission!
 
     private
+    def request_source = "api"
+
     def reject_oversized_payload
       return unless request.post? || request.patch?
       return if request.content_length.to_i <= MAX_PAYLOAD
@@ -57,7 +60,15 @@ module Api
     end
 
     def render_forbidden
+      audit_denied_write
       render_api_error(status: :forbidden, code: "forbidden", messages: I18n.t("api.errors.forbidden"))
+    end
+
+    # Only a refused write: a refused read says nothing a log line does not.
+    def audit_denied_write
+      return unless request.post? || request.patch? || request.put? || request.delete?
+
+      audit_authentication("request.denied", outcome: "denied", metadata: { method: request.request_method, path: request.path })
     end
 
     def render_not_found

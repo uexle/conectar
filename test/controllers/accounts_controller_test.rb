@@ -17,7 +17,8 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", account_path, count: 3
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", account_path, count: 1
-    assert_select "input[name=?][value=?]", "platform_user[email]", "one@example.com"
+    assert_select "input[name=?]", "platform_user[email]", false
+    assert_select "#account-settings .input", text: "one@example.com"
     assert_select "a[href*=admin]", false
   end
 
@@ -46,15 +47,17 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Ada", @platform_user.reload.first_name
   end
 
-  test "updates the email" do
+  test "ignores a forged email next to the name" do
     sign_in_as @platform_user
 
     patch account_url, params: {
-      platform_user: { email: "ada@example.com" }
+      platform_user: { first_name: "Ada", email: "ada@example.com" }
     }
 
     assert_redirected_to account_url
-    assert_equal "ada@example.com", @platform_user.reload.email
+    @platform_user.reload
+    assert_equal "Ada", @platform_user.first_name
+    assert_equal "one@example.com", @platform_user.email
   end
 
   test "updates the locale" do
@@ -133,6 +136,22 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
+  test "changing the password over turbo stream refreshes the sessions card without the revoked ones" do
+    sign_in_as @platform_user
+    sibling = @platform_user.sessions.create!(ip_address: "203.0.113.77")
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "password" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    refute Platform::Session.exists?(sibling.id)
+    assert_select "turbo-stream[action=replace][target=account-sessions]" do
+      assert_select "li", count: 1
+      assert_select "li", text: /203\.0\.113\.77/, count: 0
+    end
+  end
+
   test "keeps the password when another section is updated" do
     sign_in_as @platform_user
     digest = @platform_user.password_digest
@@ -152,14 +171,120 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal digest, @platform_user.reload.password_digest
   end
 
-  test "rejects a taken email" do
+  test "an account with a password shows the change form with the current password" do
+    sign_in_as @platform_user
+    get account_url
+
+    assert_select "#account-password input[name=?]", "platform_user[password_challenge]"
+    assert_select "#account-password", text: /Set a password/, count: 0
+  end
+
+  test "an account without a password shows the set form without the current password" do
+    sign_in_as passwordless_user
+    get account_url
+
+    assert_select "#account-password", text: /Set a password/
+    assert_select "#account-password input[name=?]", "platform_user[password]"
+    assert_select "#account-password input[name=?]", "platform_user[password_confirmation]"
+    assert_select "#account-password input[name=?]", "platform_user[password_challenge]", false
+  end
+
+  test "sets the first password after a recent authentication, keeping this session and revoking the others" do
+    user = passwordless_user
+    sign_in_as user
+    current = Current.session
+    sibling = user.sessions.create!
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password" }
+    }
+
+    assert_redirected_to account_url
+    assert user.reload.authenticate("new-password")
+    assert Platform::Session.exists?(current.id)
+    assert_not Platform::Session.exists?(sibling.id)
+  end
+
+  test "setting the first password over turbo stream refreshes the card to the change form" do
+    sign_in_as passwordless_user
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password" }
+    }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=account-settings]" do
+      assert_select "input[name=?]", "platform_user[password_challenge]"
+    end
+  end
+
+  test "setting the first password without a recent authentication goes to reauthentication" do
+    user = passwordless_user
+    sign_in_as user
+    Current.session.update_columns(authenticated_at: 11.minutes.ago)
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password" }
+    }
+
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path)
+    assert_nil user.reload.password_digest
+  end
+
+  test "a malformed account body is a bad request" do
+    sign_in_as @platform_user
+    patch account_url, params: { platform_user: "foo" }
+    assert_response :bad_request
+
+    sign_in_as passwordless_user
+    patch account_url, params: { platform_user: "foo" }
+    assert_response :bad_request
+  end
+
+  test "a forged current password for an account without one does not block setting the first" do
+    user = passwordless_user
+    sign_in_as user
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "x" }
+    }
+
+    assert_redirected_to account_url
+    assert user.reload.authenticate("new-password")
+  end
+
+  test "changing an existing password still asks the current one even with a recent authentication" do
+    sign_in_as @platform_user
+    assert_predicate Current.session, :recently_authenticated?
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "wrong" }
+    }
+
+    assert_response :unprocessable_entity
+    assert @platform_user.reload.authenticate("password")
+  end
+
+  test "changing an existing password does not need a recent authentication" do
+    sign_in_as @platform_user
+    Current.session.update_columns(authenticated_at: 1.day.ago)
+
+    patch account_url, params: {
+      platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "password" }
+    }
+
+    assert_redirected_to account_url
+    assert @platform_user.reload.authenticate("new-password")
+  end
+
+  test "refuses a forged email-only update" do
     sign_in_as @platform_user
 
     patch account_url, params: {
       platform_user: { email: platform_users(:two).email }
     }
 
-    assert_response :unprocessable_entity
+    assert_response :bad_request
     assert_equal "one@example.com", @platform_user.reload.email
   end
 
@@ -212,5 +337,31 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     get "http://acme.conectar.localhost/dashboard/account"
 
     assert_response :not_found
+  end
+
+  test "shows the email card with the unverified state and the code forms" do
+    sign_in_as @platform_user
+    get account_url
+
+    assert_select "#account-email .badge", text: "Not verified"
+    assert_select "#account-email .input", text: "one@example.com"
+    assert_select "#account-email form[action=?][method=post]", account_email_code_path, count: 2
+    assert_select "#account-email input[name=_method][value=patch]"
+    assert_select "#account-email input[name=code][inputmode=numeric][autocomplete=one-time-code]"
+    assert_select "#account-settings form[action=?] .input", account_path, text: "one@example.com", count: 0
+  end
+
+  test "shows the verified state without the code forms" do
+    @platform_user.verify_email!
+    sign_in_as @platform_user
+    get account_url
+
+    assert_select "#account-email .badge", text: "Verified"
+    assert_select "#account-email form", false
+  end
+
+  private
+  def passwordless_user
+    Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com", email_verified_at: Time.current)
   end
 end

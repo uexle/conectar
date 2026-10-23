@@ -98,4 +98,25 @@ class Organizations::GroupTest < ActiveSupport::TestCase
       assert_not group.reload.roles.exists?(hidden.id)
     end
   end
+
+  test "replace_members! and replace_roles! leave one event each, not one per row" do
+    Tenancy::Record.with_tenant("acme") do
+      owner = Organizations::User.find_by!(email: platform_users(:one).email)
+      ana = Organizations::User.create!(first_name: "Ana", last_name: "Silva", email: "ana@example.com", password: "password", skip_default_group: true)
+      bob = Organizations::User.create!(first_name: "Bob", last_name: "Souza", email: "bob@example.com", password: "password", skip_default_group: true)
+      role = Organizations::Role.create!(name: "Reader")
+      group = Organizations::Group.create!(name: "Design")
+      Organizations::AuditEvent.delete_all
+
+      assert group.replace_members!([ ana.id, bob.id ], actor: owner)
+      assert group.replace_members!([ bob.id ], actor: owner)
+      assert group.replace_roles!([ role.id ], actor: owner)
+
+      members = Organizations::AuditEvent.where(action: "group.members_changed").order(:id)
+      assert_equal({ "added" => [ ana.audit_label, bob.audit_label ] }, members.first.diff)
+      assert_equal({ "removed" => [ ana.audit_label ] }, members.last.diff)
+      assert_equal({ "added" => [ "Reader" ] }, Organizations::AuditEvent.find_by!(action: "group.roles_changed").diff)
+      assert_equal 3, Organizations::AuditEvent.count, "membership and group role rows have no event of their own"
+    end
+  end
 end

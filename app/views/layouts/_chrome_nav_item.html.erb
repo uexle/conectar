@@ -1,0 +1,20 @@
+<% label = chrome_item_label(item, i18n_scope) %>
+<%= tag.li id: "chrome-nav-item-#{item[:key]}",
+      class: class_names("w-full shrink-0 group-data-[collapsed=true]:w-auto", "group-data-[collapsed=true]:hidden" => local_assigns[:rail_hidden]),
+      hidden: local_assigns[:hidden],
+      data: { sidebar_target: "item", key: item[:key], label: label.downcase, section: local_assigns[:section] } do %>
+  <%= link_to item[:path],
+        class: [
+          ("bg-neutral-content/12" if active),
+          "h-10 min-h-10 content-center items-center text-neutral-content! group-data-[collapsed=false]:py-0",
+          "group-data-[collapsed=true]:btn group-data-[collapsed=true]:btn-ghost group-data-[collapsed=true]:btn-square group-data-[collapsed=true]:btn-md",
+          # Sem border-color na transição: ao virar .btn a borda saía de currentColor (branca) e esmaecia.
+          "group-data-[collapsed=true]:transition-[color,background-color,box-shadow]",
+          ("group-data-[collapsed=true]:btn-active" if active)
+        ],
+        data: { rail_label: label },
+        aria: { label: label, current: (active ? "page" : nil) } do %>
+    <%= icon item[:icon], variant: :duotone, class: "size-5 shrink-0" %>
+    <span class="leading-none group-data-[collapsed=true]:hidden"><%= label %></span>
+  <% end %>
+<% end %>

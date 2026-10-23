@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Organizations::ModelAttributeTest < ActiveSupport::TestCase
+  include ModelAttributeTestHelper
+
   self.use_transactional_tests = false
 
   teardown { destroy_tenant "modelorg" }
@@ -76,223 +78,82 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
     end
   end
 
-  test "locks applied shape and optional new fields after publish" do
+  test "a backfill value lives only while the request to make the attribute required does" do
     seed_tenant
 
     Tenancy::Record.with_tenant("modelorg") do
       model = project.models.create!(name: "Customer", identifier: "customers")
-      title = model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
       assert model.publish_later
       model.apply_publication!
-      title.reload
+      note.reload
 
-      title.identifier = "heading"
-      assert_not title.valid?
-      assert title.errors.of_kind?(:identifier, :immutable)
+      assert note.update(required: true, backfill_value: "none")
+      assert_equal "none", note.reload.backfill_value
+      assert note.update(required: false)
+      assert_nil note.reload.backfill_value, "undoing the request drops the value"
 
-      pending = model.model_attributes.build(name: "Notes", identifier: "notes", kind: "text", required: true)
-      assert_not pending.valid?
-      assert pending.errors.of_kind?(:required, :optional_after_publish)
-
-      extra = model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
-      extra.destroy
-      assert extra.destroyed?
-      assert_not title.destroy
-      assert title.errors.of_kind?(:base, :applied)
+      photo = model.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+      photo.update_columns(applied_at: Time.current, applied_shape: photo.desired_shape)
+      assert_not photo.update(required: true, backfill_value: "x") && photo.reload.backfill_value.present?
     end
   end
 
-  test "requires enumeration values and one-to-one uniqueness" do
+  test "a default value must fit the type and is refused where it makes no sense" do
     seed_tenant
 
     Tenancy::Record.with_tenant("modelorg") do
       model = project.models.create!(name: "Customer", identifier: "customers")
-      empty = model.model_attributes.build(name: "Status", identifier: "status", kind: "enumeration")
-      filled = model.model_attributes.create!(
-        name: "Status",
-        identifier: "status",
-        kind: "enumeration",
-        enum_values: [ "open", "closed" ]
-      )
-      one_to_one = model.model_attributes.create!(
-        name: "Profile",
-        identifier: "profile",
-        kind: "relation",
-        cardinality: "one_to_one",
-        related_model: model
-      )
+      count = 0
+      build = ->(kind, default, **extra) { model.model_attributes.build(name: "Field #{count += 1}", kind:, default_value: default, **extra) }
 
-      duplicate = model.model_attributes.build(
-        name: "State",
-        identifier: "state",
-        kind: "enumeration",
-        enum_values: [ { "value" => "open", "color" => "success" }, { "value" => "open", "color" => "error" } ]
-      )
+      [ [ "text", "hello" ], [ "integer", "-3" ], [ "decimal", "1.5" ], [ "boolean", "false" ], [ "date", "2026-10-21" ] ].each do |kind, default|
+        attribute = build.(kind, default); assert attribute.valid?, "#{kind} #{default} #{attribute.errors.full_messages}"
+      end
+      assert build.("enumeration", "open", enum_values: %w[ open closed ]).valid?
+      assert build.("text", "  ").tap(&:valid?).default_value.nil?
 
-      assert_not empty.valid?
-      assert empty.errors.of_kind?(:enum_values, :blank)
-      assert_not duplicate.valid?
-      assert duplicate.errors.of_kind?(:enum_values, :taken)
-      assert_equal %w[ open closed ], filled.enum_value_names
-      assert_equal "ghost", filled.enum_color_map["open"]
+      [ [ "integer", "1.5" ], [ "integer", "x" ], [ "decimal", "1,5" ], [ "boolean", "yes" ], [ "date", "21/10/2026" ], [ "date", "2026-13-40" ] ].each do |kind, default|
+        attribute = build.(kind, default)
+        assert_not attribute.valid?, "#{kind} #{default}"
+        assert attribute.errors.of_kind?(:default_value, :invalid_for_kind)
+      end
+      missing = build.("enumeration", "paused", enum_values: %w[ open closed ])
+      assert_not missing.valid?
+      assert missing.errors.of_kind?(:default_value, :invalid_for_kind)
 
-      painted = model.model_attributes.create!(
-        name: "Tone",
-        identifier: "tone",
-        kind: "enumeration",
-        enum_values: [ { "value" => "live", "color" => "primary" }, { "value" => "idle", "color" => "neutral" } ]
-      )
-      assert_equal "primary", painted.enum_color_map["live"]
-      assert_equal "neutral", painted.enum_color_map["idle"]
-      assert one_to_one.unique?
+      %w[ datetime file ].each do |kind|
+        attribute = build.(kind, "2026-10-21")
+        assert_not attribute.valid?
+        assert attribute.errors.of_kind?(:default_value, :not_allowed)
+      end
+      relation = build.("relation", "1", cardinality: "n_to_one", related_model: model)
+      assert_not relation.valid?
+      assert relation.errors.of_kind?(:default_value, :not_allowed)
+
+      unique = build.("text", "hello", unique: true)
+      assert_not unique.valid?
+      assert unique.errors.of_kind?(:default_value, :unique_conflict)
     end
   end
 
-  test "provisions a named junction with an inverse" do
-    seed_tenant
-
-    Tenancy::Record.with_tenant("modelorg") do
-      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
-      patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(
-        name: "Patients",
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: patients,
-        required: true,
-        junction_name: "Consulta"
-      )
-      junction = Organizations::Model.find(relation.junction_model_id)
-      extra = junction.model_attributes.create!(name: "Starts at", kind: "datetime")
-      inverse = patients.model_attributes.find_by!(cardinality: "n_to_n")
-
-      assert_equal "Consulta", junction.name
-      assert junction.junction?
-      assert_equal doctors.owned?, junction.owned?
-      assert_not relation.reload.required?
-      assert_not relation.persistable_column?
-      assert_equal 2, junction.junction_endpoints.size
-      assert extra.persisted?
-      assert inverse.applied_at
-      assert_equal junction.id, inverse.junction_model_id
-    end
-  end
-
-  test "rejects nested many-to-many and a junction as the target" do
-    seed_tenant
-
-    Tenancy::Record.with_tenant("modelorg") do
-      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
-      patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(
-        name: "Patients",
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: patients
-      )
-      junction = Organizations::Model.find(relation.junction_model_id)
-      nested = junction.model_attributes.build(
-        name: "Other",
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: patients
-      )
-      pointed = patients.model_attributes.build(
-        name: "Link",
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: junction
-      )
-
-      assert_not nested.valid?
-      assert nested.errors.of_kind?(:cardinality, :inclusion)
-      assert_not pointed.valid?
-      assert pointed.errors.of_kind?(:related_model, :junction)
-    end
-  end
-
-  test "destroying a draft many-to-many removes the junction" do
-    seed_tenant
-
-    Tenancy::Record.with_tenant("modelorg") do
-      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
-      patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(
-        name: "Patients",
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: patients
-      )
-      junction_id = relation.junction_model_id
-      inverse = patients.model_attributes.find_by!(cardinality: "n_to_n")
-
-      assert relation.destroy
-      assert_not Organizations::Model.exists?(junction_id)
-      assert_not Organizations::ModelAttribute.exists?(inverse.id)
-    end
-  end
-
-  test "self many-to-many gets two foreign keys and no inverse" do
-    seed_tenant
-
-    Tenancy::Record.with_tenant("modelorg") do
-      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
-      relation = doctors.model_attributes.create!(
-        name: "Peers",
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: doctors
-      )
-      junction = Organizations::Model.find(relation.junction_model_id)
-      endpoints = junction.junction_endpoints
-
-      assert_equal 2, endpoints.size
-      assert_equal 1, doctors.model_attributes.where(cardinality: "n_to_n").count
-      assert_not endpoints.first.destroy
-      assert endpoints.first.errors.of_kind?(:base, :junction_endpoint)
-    end
-  end
-
-  test "keeps applied enumeration names and allows color changes" do
+  test "changing the default is metadata: it needs no publication and old rows stay" do
     seed_tenant
 
     Tenancy::Record.with_tenant("modelorg") do
       model = project.models.create!(name: "Customer", identifier: "customers")
-      status = model.model_attributes.create!(
-        name: "Status",
-        identifier: "status",
-        kind: "enumeration",
-        enum_values: [ { "value" => "open", "color" => "ghost" }, { "value" => "closed", "color" => "ghost" } ]
-      )
-      status.update_columns(applied_at: Time.current)
+      points = model.model_attributes.create!(name: "Points", identifier: "points", kind: "integer")
+      assert model.publish_later
+      model.apply_publication!
+      model.reload
+      klass = Organizations::Model::Entry.for(model)
+      old = klass.create!
 
-      assert status.update(enum_values: [
-        { "value" => "open", "color" => "success" },
-        { "value" => "closed", "color" => "error" }
-      ])
-      assert_equal "success", status.enum_color_map["open"]
-
-      status.enum_values = [ { "value" => "open", "color" => "success" } ]
-      assert_not status.valid?
-      assert status.errors.of_kind?(:enum_values, :immutable)
+      assert points.reload.update(default_value: "7")
+      assert_not model.reload.unpublished_changes?
+      assert_not points.shape_pending?
+      assert_equal 7, Organizations::Model::Entry.for(model).new_with_defaults.points
+      assert_nil old.reload.points
     end
-  end
-
-  private
-  def seed_tenant
-    creator = platform_users(:one)
-    Tenancy::Record.create_tenant("modelorg") do
-      Organizations::Seed.call(
-        email: creator.email,
-        first_name: creator.first_name,
-        last_name: creator.last_name,
-        password_digest: creator.password_digest,
-        project_name: "Model Org"
-      )
-    end
-  end
-
-  def project
-    Organizations::Project.order(:id).first
   end
 end

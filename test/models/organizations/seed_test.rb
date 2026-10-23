@@ -50,6 +50,25 @@ class Organizations::SeedTest < ActiveSupport::TestCase
     end
   end
 
+  test "clones an absent digest and the verification timestamp" do
+    verified_at = Time.zone.parse("2026-10-18 09:00:00")
+
+    Tenancy::Record.create_tenant("seedorg") do
+      Organizations::Seed.call(
+        email: "nopass@example.com",
+        first_name: "Nop",
+        last_name: "Ass",
+        password_digest: nil,
+        email_verified_at: verified_at,
+        project_name: "Seed Org"
+      )
+
+      owner = Organizations::User.find_by!(email: "nopass@example.com")
+      assert_nil owner.password_digest
+      assert_equal verified_at, owner.email_verified_at
+    end
+  end
+
   test "ensure_member_baseline! restores groups read own on the member role" do
     creator = platform_users(:one)
 

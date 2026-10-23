@@ -24,6 +24,10 @@ class Platform::SeedTest < ActiveSupport::TestCase
     assert staff_user.allow?(:organizations, :manage)
     assert staff_user.allow?(:groups, :manage)
     assert staff_user.allow?(:roles, :manage)
+    assert staff_user.allow?(:emails, :read)
+    assert_not staff_user.allow?(:emails, :create)
+    assert staff_user.allow?(:audit, :read)
+    assert_not staff_user.allow?(:audit, :update)
     assert_empty Platform::Role.find_by!(identifier: "member").permissions
     assert_not staff_role.permissions.exists?(resource: "admin")
     assert_includes staff_role.permissions.pluck(:resource), "groups"

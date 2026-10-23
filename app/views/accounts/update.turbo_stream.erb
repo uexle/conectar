@@ -11,11 +11,28 @@
   <%= turbo_stream.update "chrome-nav-items" do %>
     <%= render "layouts/chrome_nav_items", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
   <% end %>
+  <%= turbo_stream.update "chrome-nav-flyouts" do %>
+    <%= render "layouts/chrome_nav_flyouts", items: chrome_nav_items, i18n_scope: chrome_i18n_scope %>
+  <% end %>
   <%= turbo_stream.replace "chrome-breadcrumbs" do %>
     <%= render "layouts/chrome_breadcrumbs", items: chrome_nav_items, i18n_scope: chrome_i18n_scope, trail: chrome_trail(chrome_nav_items) %>
   <% end %>
   <%= turbo_stream.replace "account-settings" do %>
     <%= render template: "accounts/show", formats: [ :html ] %>
+  <% end %>
+<% end %>
+
+<%# The password card changes from "set" to "change" once the first password exists. %>
+<% if @account_user.saved_change_to_password_digest? && @account_user.saved_change_to_password_digest.first.nil? %>
+  <%= turbo_stream.replace "account-settings" do %>
+    <%= render template: "accounts/show", formats: [ :html ] %>
+  <% end %>
+<% end %>
+
+<%# A new password ends the other Sessions: the card must not keep listing (and offering to end) them. %>
+<% if active_sessions_available? && @account_user.saved_change_to_password_digest? %>
+  <%= turbo_stream.replace "account-sessions" do %>
+    <%= render "accounts/sessions" %>
   <% end %>
 <% end %>
 

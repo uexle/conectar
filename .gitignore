@@ -48,3 +48,7 @@
 
 # Esteira de agentes (checkouts locais; a fila está no GitHub)
 /.agents/worktrees/
+
+# Chaves de credentials por ambiente (nunca no git)
+/config/credentials/*.key
+

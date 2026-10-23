@@ -2,7 +2,7 @@ class Platform::Permission < ApplicationRecord
   # Closed control-plane catalog. Host access to admin.* is membership in a
   # restricted group (+admin?+), not a permission row. +organizations+ is the
   # staff directory on admin.* — the portal environment page uses ownership.
-  RESOURCES = %w[ organizations platform_users billing groups roles ].freeze
+  RESOURCES = %w[ organizations platform_users billing groups roles emails audit ].freeze
   # Resources allowed on roles linked to open (portal) groups. Empty: those
   # roles carry no catalog permissions (member seed); staff resources stay
   # on restricted groups only.

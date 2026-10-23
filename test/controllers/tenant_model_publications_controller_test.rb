@@ -29,6 +29,31 @@ class TenantModelPublicationsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert model.reload.publication_publishing? }
   end
 
+  test "a blocked publication answers 422 with the count, enqueues nothing and the editor disables Publish" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") do
+      record = project.models.create!(name: "Customer", identifier: "customers")
+      record.model_attributes.create!(name: "Title", kind: "text")
+      record.publish_later
+      record.apply_publication!
+      Organizations::Model::Entry.for(record.reload).create!
+      %w[ Code Region ].each { |name| record.model_attributes.create!(name:, kind: "text").update_columns(required: true) }
+      record.reload
+    end
+
+    assert_no_enqueued_jobs only: Organizations::PublishModelJob do
+      post tenant_model_publication_url(project, model, host: tenant_host)
+    end
+
+    assert_response :unprocessable_content
+    assert_select "[role=alert] li", text: "2 attributes are required and the table already has records (Code (1) and Region (1)): set a default value so they can be filled."
+    assert_select "#pending-changes li", text: "Add column Code"
+    assert_select "#pending-changes li", text: "Add column Region"
+    assert_select "form[action=?] button[disabled]", tenant_model_publication_path(project, model), text: "Publish"
+    Tenancy::Record.with_tenant("acme") { assert_not model.reload.publication_publishing? }
+  end
+
   test "forbids a member without schema update" do
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") do

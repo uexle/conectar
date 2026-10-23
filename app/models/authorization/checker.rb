@@ -20,8 +20,14 @@ class Authorization::Checker
   end
 
   private
+  # One query on the first check, kept for this checker's life. The checker lives on the user
+  # instance (Authorizable), which lives only in the request; `reload` drops it.
+  def permissions
+    @permissions ||= @user.permissions.to_a
+  end
+
   def granted_actions(resource, **context)
-    @user.groups.includes(roles: :permissions).flat_map(&:roles).flat_map(&:permissions).each_with_object([]) do |permission, granted|
+    permissions.each_with_object([]) do |permission, granted|
       next unless applies?(permission, resource, **context)
 
       granted.concat(ACTIONS.fetch(permission.action, []))

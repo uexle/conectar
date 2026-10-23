@@ -14,6 +14,8 @@ O app **já existe**. Não seguir o `rails new` de um template genérico. Não c
 | Estilo Ruby / conditionals | § Ruby |
 | Controllers, Formable, Turbo | § Controllers (e afins no índice do ficheiro) |
 | Models, Authorization, multi-DB | § Models / Authorization (conforme headings) |
+| Auth, fluxos de credencial | § Controllers → Before actions e concerns |
+| Onde colocar concern, job ou arquivo novo | § Organização de pastas → Onde colocar um concern novo |
 | Jobs, mailers, Active Storage | secções correspondentes mais abaixo |
 | Testes (só ponte) | § Testes → [testing.md](./testing.md) |
 
@@ -27,7 +29,7 @@ Uma classe ou módulo por arquivo. Nome CamelCase. Comentário só no “porquê
 
 | Em vez de | Aqui |
 | --- | --- |
-| Devise | `Authenticatable` + `Authentication` (concerns) × duas tabelas: `Platform::User` e `Organizations::User` |
+| Devise | concerns `Authentication` × duas tabelas: `Platform::User` e `Organizations::User` |
 | `User` / `Current.user` único | duas identidades, dois schemas, cookie **host-only** |
 | Pundit / CanCanCan | `Authorization::Checker` + catálogo no `Permission` de cada persistência |
 | jbuilder | `render json:` + erro comum |
@@ -221,7 +223,16 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 `before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
 
-Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície. Login (`SignIn`), cadastro (`SignUp`) e reset (`PasswordReset`) seguem o mesmo desenho: o concern faz o fluxo, a view é uma, e o controlador só declara a classe de usuário, os paths e o que a tela mostra a mais (cadastro, link de senha, exigência de `admin?`). O texto continua no namespace da superfície. Cadastro público, hoje, só no apex. Conta autenticada reutiliza `AccountSettings`. Toast HTML: `FlashToast` no `ApplicationController` — `toast_notice!` / `toast_alert!` / `toast_warning!` (chave em `flash.*` ou mensagem/`full_messages`); atalhos de sucesso (`toast_created!` etc.). Sem `flash[:notice]=` / `redirect_to …, alert:` soltos na superfície HTML.
+Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
+
+Fluxos de credencial (login, cadastro, reset, código por e-mail, reautenticação, sessões): o concern faz o fluxo, a view é uma, e o controller de cada host só declara a classe de usuário, os paths e o que a tela mostra a mais (o texto continua no namespace da superfície). O que o fluxo partilha mora no namespace `Authentication::` ([onde colocar](#onde-colocar-um-concern-novo)). Regras que se repetem:
+
+- **Ação nova de autenticação é recurso REST** (`resource :session_email_code`, `Reauthentication`), com nome de capacidade; nunca ação solta nem `if staff` espalhado. Capacidade por superfície é método sobrescrito no controller (`AccountSettings` é partilhado por portal, tenant e staff). Controllers de host levam `Tenant*` / `Staff*`; o portal fica sem prefixo.
+- Constante sempre qualificada (`Authentication::SignIn`); dentro de `Platform::` ou `Organizations::` escreva `::Authentication`, porque os overlays têm o mesmo nome.
+- Segredo de uso único (código, token) nunca é argumento de job: nasce dentro do `perform` ([ADR 0001](../architecture/decisions/0001-codigo-por-email.md)).
+- Provedor externo: sem módulo nem concern com nome de provedor; o model da identidade mora no módulo dono da tabela; o middleware OmniAuth fica em initializer, só no apex e só com credentials ([ADR 0003](../architecture/decisions/0003-google-no-portal.md)).
+
+Cadastro público, hoje, só no apex. Toast HTML: `FlashToast` no `ApplicationController` — `toast_notice!` / `toast_alert!` / `toast_warning!` (chave em `flash.*` ou mensagem/`full_messages`); atalhos de sucesso (`toast_created!` etc.). Sem `flash[:notice]=` / `redirect_to …, alert:` soltos na superfície HTML.
 
 Apex e `admin` compartilham o overlay. Telas autenticadas do portal: `PortalController` (layout dashboard, `Permission`, `permission_user` = `current_platform_user`). Telas staff: `StaffController` com layout da casca e `admin?` em todo pedido. Login/logout staff ficam no overlay, sem essa autorização, para não vazar quem é staff. Sem módulo `Admin`. Telas do tenant: `TenantController` com a mesma casca (`layouts/tenant` → `_chrome`; Home, Projects, Groups, Roles, Settings, Account). Conta reutiliza `AccountSettings` e as views de `accounts/` contra `Organizations::User`. Parametrizações do produto: `/settings` no `{slug}` (padrão Account, um card por secção; primeira secção JWT/Basic). Settings do admin: `/settings` no `admin.*` (plano de controle; depois do CP8). Sem o staff abrir o SQLite do tenant. Ficha do projeto: `/projects/{id}`. Recurso de produto: `/{project_identifier}/…`. Transversal (`/`, `/projects`, `/users`, `/groups`, `/roles`, `/settings`, `/account`) sem identifier. A sidebar aceita um seletor de contexto entre lockup e busca (`layouts/_chrome_context`); no v1 só o tenant preenche a lista. Portal e admin omitem. O concern `Organizations::ProjectContext` só grava o cookie e expõe `current_project` / `accessible_projects`; a lista vem do Checker (`User#accessible_projects`). Autorização na URL do produto: identifier + `permitted_project?`.
 
@@ -237,7 +248,7 @@ API do tenant (`Api::BaseController` < `ActionController::API`): overlay `Api::A
 
 ## Models
 
-Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/` (`AccountProfile`, `Authenticatable`, `Authorization::Authorizable`); específico do model em `app/models/<model>/`. Includes em ordem alfabética. Um concern, uma responsabilidade.
+Lógica no model e nos concerns do model, não no controller. Concern transversal em `app/models/concerns/`; específico do model em `app/models/<model>/` ([onde colocar](#onde-colocar-um-concern-novo)). Includes em ordem alfabética. Um concern, uma responsabilidade.
 
 Corpo do model: includes → associações → callbacks → scopes → `delegate` → validações → métodos públicos → private.
 
@@ -261,7 +272,7 @@ end
 
 ### ActiveRecord moderno
 
-- `has_secure_password`.
+- `has_secure_password` com `validations: false` onde o digest nulo é válido (behavior.md § Credencial). Todo `authenticate*` novo iguala o custo de bcrypt quando o digest é nulo.
 - `normalizes :email, with: -> { _1.strip.downcase }`.
 - `generates_token_for :password_reset, expires_in: 15.minutes` no reset **daquela** superfície.
 - Sem `encrypts` para 2FA (fora do v1).
@@ -279,6 +290,15 @@ enum :status, { draft: 0, published: 1 }, prefix: true
 - `belongs_to :creator, default: -> { current_tenant_user }` só quando o default for da **superfície certa**.
 - `delegate :name, :email, to: :user, prefix: true` para não repetir getter.
 - Validar o que o banco não garante: regra de negócio, formato, presence, uniqueness (com índice único). Validator próprio se a regra se repetir entre models.
+
+### Tipos de atributo
+
+O que um tipo de atributo de catálogo significa mora em `Organizations::AttributeKind` (PORO): `AttributeKind.fetch(nome)` (string ou símbolo; desconhecido → `KeyError`) devolve o objeto do tipo; `AttributeKind.names` dá a ordem. Regras e a coluna `kind` seguem com o nome em string; quem precisa do comportamento chama `fetch`, nunca `case`/`when "<tipo>"` nem lista literal de tipos fora do registro.
+
+- **Tipo novo:** classe em `app/models/organizations/attribute_kind/<tipo>.rb`, entrada na lista explícita de `attribute_kind.rb` (não `inherited` nem varrer a pasta: com `eager_load` desligado a subclasse sumiria), rótulo `tenant_models.kinds.<tipo>` nos dois locales, `test/models/organizations/attribute_kind/<tipo>_test.rb`.
+- **Interface** (padrão na base; a subclasse sobrescreve só o que difere): `column_type`; `scalar?`, `accepts_default?`, `blank_string?` (`''` é vazio e entra na busca), `presence_checked?`; `literal_valid?(valor, enum_values:)` (padrão e preenchimento); `form_error(bruto, enum_values:)` → símbolo ou `nil`; `cast_json(valor, required:)` → valor ou símbolo de erro; `serialize(record, rule, url_options:)` → `{ chave => valor }`; `exact_match?`, `filter_values(enum_values:)`, `filter_label(valor)`; `empty_value?(valor)`, `format(valor)`; `input_field`, `input_options`; `numeric?`, `wraps?`, `catalog_labeled?`; `relation?`, `file?`, `enumeration?`.
+- **Fronteira model/view:** o tipo não chama helper de view, `tag`, `link_to` nem `form.*` e não gera HTML (texto puro via `ActiveSupport::NumberHelper` e `I18n`). Os helpers perguntam ao tipo e desenham; ramificam só por `relation?`, `file?` e `enumeration?` (dados próprios: cardinalidade, anexo, valores e cores).
+- **Constantes do core:** dentro de `Organizations::AttributeKind` e subclasses, `Integer`, `Date` e `File` são tipos do registro; o core vai com `::` (`::Integer`, `::Date`, `::Time`, `::File`, `::BigDecimal`).
 
 ## ActiveRecord e queries
 
@@ -378,7 +398,7 @@ after_update_commit :broadcast_if_needed
 
 Solid Queue. `SOLID_QUEUE_IN_PUMA` em produção. Job raso: despacota e chama o trabalho. Sem objeto de serviço à parte.
 
-Quando o trabalho tem dono no modelo: `<verb>_later` enfileira. O job de provisionamento trava a linha e grava o status (`processing` / `success` / `canceled` / `error`); o model não duplica esse fluxo.
+Quando o trabalho tem dono no modelo: `<verb>_later` enfileira. O job de provisionamento trava a linha e grava o status (`processing` / `success` / `canceled` / `error`); o model não duplica esse fluxo. Esse status é do ciclo da mudança, não diz se o recurso está disponível: disponibilidade tem coluna própria (ex. `published_at`) e é a que os leitores consultam.
 
 ```ruby
 class Platform::Organization < ApplicationRecord
@@ -397,6 +417,8 @@ end
 ```
 
 Organizar por namespace se o volume pedir: `app/jobs/organization/provision_job.rb` → `Organization::ProvisionJob`.
+
+Dono do job = módulo que o enfileira (`Platform::`, `Organizations::`, `Authentication::`). Exceções, com porquê: `MailDeliveryJob` é o `delivery_job` do `ApplicationMailer` (um só para qualquer mailer e persistência) e fica no topo; varredura que toca uma persistência é **um job por persistência** (`Platform::PurgeMailDeliveriesJob`, `Organizations::PurgeMailDeliveriesJob`), para a falha de um tenant não parar o plano de controle. Mailers ficam planos: o nome entra no i18n, na pasta de views e no registro de e-mails, então namespace por módulo é custo sem ganho. Argumento de job vai para a fila e para `failed_executions`: dado sensível é derivado dentro do `perform`.
 
 Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Cancelar a solicitação não remove o job. Falha ou cancelamento: retry após 1 hora.
 
@@ -480,7 +502,7 @@ export default class extends Controller {
 }
 ```
 
-Modal: componente daisyUI ([style.md](./style.md)), não `<dialog>` solto.
+Modal: componente daisyUI ([legacy-shell.md](./legacy-shell.md)) na casca atual; diálogo `Ui::` ([style.md](./style.md#componentes)) na nova. Nunca `<dialog>` solto.
 
 ### Listagens
 
@@ -595,7 +617,7 @@ rescue ExternalAPI::ClientError => e
 end
 ```
 
-`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([style.md](./style.md)). API: JSON, sem diálogo nativo do browser.
+`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([legacy-shell.md](./legacy-shell.md#erros-não-tratados)). API: JSON, sem diálogo nativo do browser.
 
 ```ruby
 class ApplicationController < ActionController::Base
@@ -644,12 +666,14 @@ app/
   controllers/api/                  # ActionController::API; overlay Api::Authentication
   models/formable/             # Catalog, Page, Queryable, Table, Presentable, Form
   controllers/concerns/formable/ # Screen (show/edit genéricos)
-  models/concerns/             # Authenticatable
+  models/concerns/             # transversais; authentication/ = o que o fluxo de credenciais partilha
+  controllers/concerns/authentication/ # fluxos de credencial (SignIn, SignUp, …)
   models/authorization/        # Checker, Graph, Authorizable
   models/<model>/              # concern específico do model
   javascript/controllers/      # Stimulus
-  jobs/
+  jobs/                        # um namespace por módulo dono (platform/, organizations/, authentication/)
   mailers/ helpers/ views/
+lib/                           # infraestrutura sem domínio (autoload_lib): `log_context/`; tarefas em lib/tasks
 config/
   initializers/                # um assunto por arquivo; sem initializer “deus” (>50 linhas)
   deploy.yml                   # Kamal — ver guides/infra.md
@@ -657,6 +681,29 @@ config/
 test/controllers/ models/ system/ fixtures/
 ```
 Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [hosts-and-modules.md](../architecture/hosts-and-modules.md). `ActiveRecord` no módulo dono da tabela. Sem classe com o nome do módulo (`app/models/platform.rb` só o `table_name_prefix`; `app/models/platform/user.rb` é `Platform::User`). Autenticação: módulo `Authentication` (algoritmo) + overlay `Platform::Authentication`. Autorização: `Graph` / `Checker` / `Authorizable`; overlay em `applies?`. Catálogo de recursos no `Permission` da persistência, não no módulo `Platform` nem em `Authorization`. Classes **não** cruzam conexão. Um módulo não lê tabela do outro; passa por caso de uso. Sem lógica de aplicação em `lib/` (se importa model, mora em `app/`).
+
+### Onde colocar um concern novo
+
+1. Serve a **um** model ⇒ `app/models/<model>/<concern>.rb` (`<Model>::<Concern>`).
+2. Serve às **duas persistências** (`Platform::` e `Organizations::`) ⇒ `app/models/concerns/`, **sem repetir o nome da classe que o inclui**: nome de capacidade (`AccountProfile`, `SentMailLog`) ou `Namespace::Nome` (como `Authorization::Graph`). Módulo e classe nunca compartilham o nome.
+3. É parte do **fluxo de credenciais** (senha, e-mail verificado, sessão, código de uso único) ⇒ namespace `Authentication::` (`models/concerns/authentication/`, `controllers/concerns/authentication/`, `jobs/authentication/`). Fica de fora o que só pertence à tela Account (`AccountSettings`, `AccountProfile`) e o registro de e-mails.
+4. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
+5. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
+
+Infraestrutura que não é de nenhum módulo de domínio (formatação de log, subscriber de erros) mora em `lib/<namespace>/`, no mesmo molde: o namespace é só o diretório (sem `lib/<namespace>.rb` com comportamento) e cada arquivo é uma classe ou módulo com uma responsabilidade (`LogContext::RequestTags`, `LogContext::Formatter`, `LogContext::ErrorSubscriber`, `LogContext::Job`). Teste espelho em `test/lib/`.
+
+### Auditar um model
+
+Decisão e contrato: [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md). Para auditar um model (da persistência que for):
+
+1. `include Audit::Auditable` e `audited trail: <Trilha>` (`Platform::AuditEvent`; a do tenant, `Organizations::AuditEvent`), com `only:` / `except:` quando nem todo campo deve entrar.
+2. Registrar a categoria (nome do model em snake_case) e as ações no `audit_catalog` **da trilha**; sem isso a escrita falha.
+3. Rótulos: `audit_label` no model se `name` não bastar; `audit_extra` para colunas que só aquela trilha tem; `audit_update_action(diff)` para nomear a transição (`status_changed`).
+4. I18n da categoria e das ações em `activerecord.attributes.<trilha>.category` / `.action`, `en` e `pt-BR`.
+5. Operação que apaga e recria linhas (`replace_*`): `audit_replacement`, um evento com `{added, removed}`.
+6. Só alguns momentos (o ciclo de publicação de `Organizations::Model`): sem `audited`; o model implementa `audit_label` e chama `Audit::Recorder.record(trail:, action:, auditable: self)` onde o fato acontece, dentro da transação.
+
+Uma trilha nova (outra persistência) é uma classe com `include Audit::Trail`, `audit_catalog` e `def self.current_actor`, mais a tabela com as colunas de `platform_audit_events`.
 
 Stimulus: `<nome>_controller.js`. Concern de um model: `app/models/<model>/<concern>.rb` → `<Model>::<Concern>`. Rake: `lib/tasks/<namespace>.rake`.
 

@@ -28,6 +28,9 @@ module ProjetoApi
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Request id, surface and tenant on every request log line (the actor is added by LogContext::Formatter).
+    config.log_tags = [ :request_id, ->(request) { LogContext::RequestTags.for(request) } ]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
@@ -43,5 +46,8 @@ module ProjetoApi
     config.i18n.available_locales = [ :en, :"pt-BR" ]
     config.i18n.default_locale = :en
     config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.yml")]
+
+    # New interface (tokens, Geist, Ui:: components): off unless NEW_INTERFACE=1. docs/reference/style.md.
+    config.x.new_interface = ENV["NEW_INTERFACE"] == "1"
   end
 end

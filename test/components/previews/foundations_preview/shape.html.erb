@@ -1,0 +1,23 @@
+<div class="grid gap-4 p-4 lg:grid-cols-2">
+  <% %w[light dark].each do |scheme| %>
+    <section style="color-scheme: <%= scheme %>" class="rounded-ui-lg border border-ui-border bg-ui-bg p-4 text-ui-text">
+      <h2 class="font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"><%= scheme %></h2>
+
+      <h3 class="mt-4 text-ui-cell font-medium text-ui-text-2">Radius</h3>
+      <div class="mt-2 flex flex-wrap gap-3">
+        <div class="grid h-14 w-24 place-items-center rounded-ui-sm border border-ui-border-strong bg-ui-surface font-ui-mono text-ui-caption">4 kbd</div>
+        <div class="grid h-14 w-24 place-items-center rounded-ui-md border border-ui-border-strong bg-ui-surface font-ui-mono text-ui-caption">6 control</div>
+        <div class="grid h-14 w-24 place-items-center rounded-ui-lg border border-ui-border-strong bg-ui-surface font-ui-mono text-ui-caption">8 panel</div>
+        <div class="grid h-14 w-24 place-items-center rounded-ui-xl border border-ui-border-strong bg-ui-surface font-ui-mono text-ui-caption">12 dialog</div>
+        <div class="grid h-14 w-24 place-items-center rounded-full border border-ui-border-strong bg-ui-surface font-ui-mono text-ui-caption">pill</div>
+      </div>
+
+      <h3 class="mt-6 text-ui-cell font-medium text-ui-text-2">Elevation</h3>
+      <div class="mt-2 flex flex-wrap gap-4">
+        <div class="grid h-20 w-32 place-items-center rounded-ui-lg border border-ui-border bg-ui-surface font-ui-mono text-ui-caption">0 flat</div>
+        <div class="grid h-20 w-32 place-items-center rounded-ui-lg border border-ui-border bg-ui-surface font-ui-mono text-ui-caption shadow-ui-1">1 menu</div>
+        <div class="grid h-20 w-32 place-items-center rounded-ui-lg border border-ui-border bg-ui-surface font-ui-mono text-ui-caption shadow-ui-2">2 dialog</div>
+      </div>
+    </section>
+  <% end %>
+</div>

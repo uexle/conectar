@@ -6,12 +6,17 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   constraints Tenancy::HostConstraint.new(:apex) do
+    # Component catalog; the gem is in the development group only.
+    mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
+
     get "login" => "sessions#new", as: :login
     post "login" => "sessions#create"
     delete "logout" => "sessions#destroy", as: :logout
+    resource :session_email_code, path: "login/code", only: %i[ new create show update ]
 
     get "signup" => "registrations#new", as: :signup
     post "signup" => "registrations#create"
+    resource :registration_email_code, path: "signup/code", only: %i[ show create update ]
 
     get "password" => "passwords#new", as: :new_password
     post "password" => "passwords#create", as: :password
@@ -27,6 +32,23 @@ Rails.application.routes.draw do
     get "dashboard/account" => "accounts#show", as: :account
     patch "dashboard/account" => "accounts#update"
     put "dashboard/account" => "accounts#update"
+    post "dashboard/account/email_code" => "account_email_codes#create", as: :account_email_code
+    patch "dashboard/account/email_code" => "account_email_codes#update"
+    delete "dashboard/account/sessions/:id" => "account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
+    delete "dashboard/account/other_sessions" => "account_other_sessions#destroy", as: :account_other_sessions
+    get "dashboard/account/reauthentication/new" => "reauthentications#new", as: :new_account_reauthentication
+    post "dashboard/account/reauthentication" => "reauthentications#create", as: :account_reauthentication
+    post "dashboard/account/reauthentication/code" => "reauthentication_codes#create", as: :account_reauthentication_code
+
+    # Google sign-in: the request phase (POST /auth/google_oauth2) lives in the OmniAuth middleware;
+    # without credentials these routes do not exist (404), as on admin.* and the tenants.
+    constraints ->(_request) { Platform::Identity.google_configured? } do
+      get "auth/:provider/callback" => "identity_sessions#create", as: :identity_session,
+          constraints: { provider: /google_oauth2/ }
+      get "auth/failure" => "identity_failures#show", as: :identity_failure
+      delete "dashboard/account/identities/:id" => "account_identities#destroy", as: :account_identity,
+             constraints: { id: /\d+/ }, format: false
+    end
 
     root "home#show"
   end
@@ -67,6 +89,12 @@ Rails.application.routes.draw do
     patch "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
     put "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
     delete "roles/:id" => "staff_roles#destroy", constraints: { id: /\d+/ }
+
+    get "emails" => "staff_emails#index", as: :staff_emails
+    get "emails/:id" => "staff_emails#show", as: :staff_email, constraints: { id: /\d+/ }
+
+    get "audit" => "staff_audit_events#index", as: :staff_audit_events
+    get "audit/:id" => "staff_audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
 
     get "account" => "staff_accounts#show", as: :staff_account
     patch "account" => "staff_accounts#update"
@@ -122,6 +150,7 @@ Rails.application.routes.draw do
     get "login" => "tenant_sessions#new", as: :tenant_login
     post "login" => "tenant_sessions#create"
     delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
+    resource :tenant_session_email_code, path: "login/code", only: %i[ new create show update ]
 
     get "password" => "tenant_passwords#new", as: :new_tenant_password
     post "password" => "tenant_passwords#create", as: :tenant_password
@@ -132,6 +161,13 @@ Rails.application.routes.draw do
     get "account" => "tenant_accounts#show", as: :tenant_account
     patch "account" => "tenant_accounts#update"
     put "account" => "tenant_accounts#update"
+    post "account/email_code" => "tenant_account_email_codes#create", as: :tenant_account_email_code
+    patch "account/email_code" => "tenant_account_email_codes#update"
+    delete "account/sessions/:id" => "tenant_account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
+    delete "account/other_sessions" => "tenant_account_other_sessions#destroy", as: :tenant_account_other_sessions
+    get "account/reauthentication/new" => "tenant_reauthentications#new", as: :new_tenant_account_reauthentication
+    post "account/reauthentication" => "tenant_reauthentications#create", as: :tenant_account_reauthentication
+    post "account/reauthentication/code" => "tenant_reauthentication_codes#create", as: :tenant_account_reauthentication_code
 
     get "settings" => "tenant_settings#show", as: :tenant_settings
     patch "settings" => "tenant_settings#update"
@@ -181,9 +217,16 @@ Rails.application.routes.draw do
     get "roles/:id" => "tenant_roles#show", as: :tenant_role,
         constraints: { id: /\d+/ }
 
+    get "emails" => "tenant_emails#index", as: :tenant_emails
+    get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
+
+    get "audit" => "tenant_audit_events#index", as: :tenant_audit_events
+    get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
+
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
       resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
         resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]
+        resources :unique_keys, controller: "tenant_model_unique_keys", only: %i[ create update destroy ]
         resource :publication, controller: "tenant_model_publications", only: :create
       end
 

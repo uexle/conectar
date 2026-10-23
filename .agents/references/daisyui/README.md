@@ -7,7 +7,7 @@ Catalog of class names. This app already has daisyUI. Do not install it again.
 
 - Standalone files in `app/assets/tailwind/daisyui.js` and `daisyui-theme.js`. Tailwind 4 via `tailwindcss-rails`. **No Node, no `package.json`, no daisyUI CDN, no `npm i daisyui`.**
 - Themes `conectar` (light, default) and `conectar-dark` (`prefersdark`) are already in `app/assets/tailwind/application.css`. Do not add `light`/`dark` or invent tokens.
-- Paleta, tipo, raio, ícones e chrome: [docs/reference/style.md](../../../docs/reference/style.md). Isso manda sobre o default da biblioteca. Botão padrão: `btn` + `bg-base-content text-base-100`. Secundário: `btn-outline`. **`btn-primary` (cromático) só quando o layout ou o usuário pedir.**
+- Paleta, tipo, raio, ícones e chrome das views de hoje: [docs/reference/legacy-shell.md](../../../docs/reference/legacy-shell.md). Isso manda sobre o default da biblioteca. A identidade oficial ([style.md](../../../docs/reference/style.md)) entra pelos componentes `Ui::`, onde o daisyUI fica só como base. Botão padrão: `btn` + `bg-base-content text-base-100`. Secundário: `btn-outline`. **`btn-primary` (cromático) só quando o layout ou o usuário pedir.**
 - Views are ERB, not JSX. Phosphor via `<%= icon "name" %>` (`rails_icons`). New icon: download only that SVG into `app/assets/svg/icons/phosphor/regular/`.
 
 ## When to use
@@ -24,7 +24,7 @@ Do not use it to change identity, hosts, or stack. Do not follow the public inst
 4. Layouts that use `flex`/`grid` get responsive prefixes.
 5. Only current daisyUI class names or Tailwind utilities. No extra webfont. No placeholder images from picsum; brand lives in `/brand/`.
 6. Body already has `bg-base-100 text-base-content`. Do not repeat without a reason.
-7. Type scale and weights: [docs/reference/style.md](../../../docs/reference/style.md) (Outfit 16 px / 400 by default).
+7. Type scale and weights of today's views: [docs/reference/legacy-shell.md](../../../docs/reference/legacy-shell.md) (Outfit 16 px / 400 by default).
 8. Before writing a component, pick it from the list in [components.md](./components.md) by **function**, not by the user's exact word. Then obey that component's syntax and constraints.
 9. Extra numa ficha Formable (membros, papéis, grupos): `Formable::RelationList` / `card card-border bg-base-200`. Picker N:N de edição no mesmo card de gestão, não como field solto. `main` com extras: `gap-4` (show do grupo), não o `gap-6` da account.
 10. Utilitário Tailwind novo só depois do CSS compilado o incluir — o watcher pode não ver overlay (`left-0 w-full` já na folha vs `inset-x-0` que não saiu).
@@ -39,7 +39,7 @@ These names are for reference only. Do not put them in HTML.
 
 Use theme tokens with Tailwind color utilities and opacity: `bg-primary`, `border-base-300`, `text-base-content/70`. Radius tokens: `rounded-box`, `rounded-field`, `rounded-selector`.
 
-Do not define a new `@plugin "./daisyui-theme.js"` block unless the task is to change the palette in `application.css` to match docs/reference/style.md. Radius already comes from the theme (`rounded-box` / `rounded-field`).
+Do not define a new `@plugin "./daisyui-theme.js"` block unless the task is to change the palette in `application.css` (F0 brings the tokens of docs/reference/style.md). Radius already comes from the theme (`rounded-box` / `rounded-field`).
 
 ## Components
 
