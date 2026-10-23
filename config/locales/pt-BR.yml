@@ -5,6 +5,14 @@ pt-BR:
       loading: Carregando
     link:
       external: "(abre em nova aba)"
+    number_input:
+      invalid: Informe um número válido
+    date_input:
+      placeholder: dd/mm/aaaa
+      invalid: Informe uma data válida
+    file_drop:
+      prompt: Arraste um arquivo ou clique para escolher
+      current: "Atual: %{name}"
   flash:
     created: Criado
     updated: Atualizado
@@ -419,6 +427,13 @@ pt-BR:
     format:
       delimiter: "."
       separator: ","
+    currency:
+      format:
+        unit: "R$"
+        format: "%u %n"
+        precision: 2
+        delimiter: "."
+        separator: ","
   home:
     show:
       headline_line1: Modele uma vez.

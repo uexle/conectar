@@ -1,0 +1,16 @@
+module Ui
+  # An on/off that submits without JS: a checkbox drawn as a track and a thumb.
+  class Switch < Checkbox
+    CONTROL = "relative m-0 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full border border-ui-border-strong bg-ui-muted " \
+              "transition-colors duration-[120ms] ease-ui checked:border-ui-accent checked:bg-ui-accent " \
+              "before:absolute before:top-0.5 before:left-0.5 before:size-3.5 before:rounded-full before:bg-ui-text-3 " \
+              "before:transition-transform before:duration-[120ms] before:ease-ui checked:before:translate-x-4 checked:before:bg-ui-on-accent " \
+              "disabled:cursor-not-allowed #{FOCUS_RING}"
+
+    private
+
+    def control_class = CONTROL
+
+    def control_attributes = super.merge(role: :switch)
+  end
+end
