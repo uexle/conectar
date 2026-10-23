@@ -1,0 +1,6 @@
+<%= tag.div(**stack_attributes) do %>
+  <% shown.each do |avatar| %><%= avatar %><% end %>
+  <% if hidden_count > 0 %>
+    <span role="img" aria-label="<%= t("ui.avatar_stack.more", count: hidden_count) %>" class="<%= more_classes %>"><span aria-hidden="true">+<%= hidden_count %></span></span>
+  <% end %>
+<% end %>

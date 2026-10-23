@@ -1,0 +1,8 @@
+<%= tag.div(**field_attributes) do %>
+  <input type="text" readonly value="<%= @value %>" aria-label="<%= @label %>" class="<%= INPUT %>">
+  <%= render Ui::IconButton.new(icon: nil, label: t("ui.copy_field.copy", label: @label), disabled: @disabled, data: { action: "clipboard#copy" }) do %>
+    <span data-clipboard-target="idle"><%= helpers.icon "copy", class: "size-4", "aria-hidden": "true" %></span>
+    <span data-clipboard-target="done" class="hidden"><%= helpers.icon "check-circle", class: "size-4", "aria-hidden": "true" %></span>
+  <% end %>
+  <span role="status" aria-live="polite" class="sr-only" data-clipboard-target="status"></span>
+<% end %>

@@ -6,6 +6,17 @@ en:
       loading: Loading
     link:
       external: "(opens in a new tab)"
+    avatar_stack:
+      more:
+        one: "%{count} more"
+        other: "%{count} more"
+    copy_field:
+      copy: "Copy %{label}"
+      copied: Copied
+      failed: "Couldn't copy"
+    timestamp:
+      past: "%{distance} ago"
+      future: "in %{distance}"
   flash:
     created: Created
     updated: Updated

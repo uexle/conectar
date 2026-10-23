@@ -1,0 +1,9 @@
+<div class="flex flex-col gap-3 p-4">
+  <%= render Ui::AvatarStack.new(label: "Responsáveis") do |stack| %>
+    <% stack.with_avatar(name: "Ana Lima") %>
+    <% stack.with_avatar(name: "Bruno Costa") %>
+  <% end %>
+  <%= render Ui::AvatarStack.new(label: "Equipe", max: 3) do |stack| %>
+    <% ["Ana Lima", "Bruno Costa", "Carla Dias", "Davi Souza", "Eva Reis"].each { |name| stack.with_avatar(name: name) } %>
+  <% end %>
+</div>
