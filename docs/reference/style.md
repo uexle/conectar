@@ -96,7 +96,7 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 | Camada 0 | Plano, com hairline `border` |
 | Camada 1 (menu, popover) | Hairline + `0 4px 12px rgba(28,29,27,.08)` (escuro: `rgba(0,0,0,.45)`) |
 | Camada 2 (diálogo, painel lateral, toast) | Hairline + `0 16px 40px rgba(28,29,27,.14)` (escuro: `rgba(0,0,0,.55)`) |
-| Foco | Anel de 2 px em `accent`, afastado 2 px; sempre visível com teclado |
+| Foco | Anel de 2 px em `accent`, afastado 2 px; sempre visível com teclado. Nos botões, links e abas o clique do mouse não o mostra (`:focus-visible`); nos campos de texto (`Input`, `Textarea`, `Select`, `NumberInput`, `DateInput`) o navegador também o mostra ao clicar, e isso é aceito |
 | Movimento | 120 ms hover e press; 160 ms menu e popover; 220 ms painel e diálogo; 250 ms troca de página; curva `cubic-bezier(.2,.8,.2,1)`. Com `prefers-reduced-motion`, só fade |
 | Layout | Sidebar 240 px (56 recolhida); topo 48 px; painel lateral 480 px redimensionável; telas de configuração em coluna de 720 px |
 
@@ -125,7 +125,12 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::Pagination` | Anterior/próxima em `Ui::IconButton` ghost 28 px; números de 28 px, raio 6, 13 px `text-2` tabular, hover `muted`; atual `muted` + `text` 500 sem link. Janela: até 7 páginas todas, acima `1`, `página ± 2` e a última, com `…`. Estreito (< 640 px): só anterior, atual e próxima. Sem texto de intervalo |
 | `Ui::Stepper` | Passos só de leitura, `ol` 13 px. Marcador de 20 px em pílula, 11 px: feito `text` com `check` na cor `bg` (e "(concluída)" só para leitor de tela); atual `accent` + `on-accent`, rótulo `text` 500; futuro hairline `border-strong` e `text-3`. Conector 20 × 1 px `border-strong`. Estreito: quebra de linha |
 | `Ui::Link` | `accent`, sem sublinhado, hover `accent-hover`. Externo: nova aba com aviso só para leitor de tela. Desabilitado: sem `href`, `text-3` |
-| `Ui::Field` | Rótulo 13 px `text-2` acima; controle 32 px, `surface`, contorno `border-strong`, raio 6; identifier e documento em mono. Erro: contorno `danger` e mensagem 12 px `danger` abaixo, ligada por `aria-describedby` |
+| `Ui::Field` | Rótulo 13 px `text-2` acima; um controle por slot (`with_input`, `with_textarea`, `with_select`, `with_number_input`, `with_date_input`, `with_file_drop`); ajuda 12 px `text-3` e erro 12 px `danger` abaixo, ligados por `aria-describedby`. Erro: contorno `danger` no controle |
+| `Ui::Input` / `Ui::Textarea` / `Ui::Select` | Controle 28/32/40 (textarea em linhas), `surface`, contorno `border-strong`, raio 6, 14 px; identifier e documento em mono 13 px; placeholder `text-3`. `aria-invalid` → contorno `danger`. O `Select` troca a seta nativa por `caret-down` (16 px, a 10 px da borda direita) |
+| `Ui::Checkbox` / `Ui::RadioGroup` | Nativos de 16 px com `accent-color` `accent`, rótulo à direita 14 px `text`; o grupo é um `fieldset` com legenda 13 px `text-2`. Com formulário, o checkbox envia `"0"` desmarcado |
+| `Ui::Switch` | Checkbox nativo desenhado como trilho: desligado `muted`, ligado `accent`, transição 120 ms |
+| `Ui::NumberInput` / `Ui::DateInput` | Texto no formato do locale (`R$ 1.240,00`, `18/10/2026`), números tabulares, mascarado por Stimulus; um campo oculto leva o valor canônico (`1240.50`, `2026-10-18`). Sem JS, o oculto mantém o valor inicial. O número só aceita dígitos, um `-` no início, um separador decimal (o segundo é descartado) e milhar antes dele; o resto é descartado ao digitar ou colar |
+| `Ui::FileDrop` | Um arquivo: área `surface` com contorno `border-strong` sobre um `input[type=file]` nativo; arrastando → contorno `accent` e fundo `accent-soft`. Sem ícone |
 | `Ui::Status` | Ponto de 8 px + texto; a cor fica só no ponto |
 | `Ui::Chip` | Pílula de 22 px. Neutro: `bg` + hairline (valor de relação). Filtro: `accent-soft`, com remover. Marca: `brand` + `text` 500 ("Novo") |
 | `Ui::Kbd` | Mono 11 px, hairline, raio 4 |

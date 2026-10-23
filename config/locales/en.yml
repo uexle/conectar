@@ -16,6 +16,14 @@ en:
       loading: Loading
     link:
       external: "(opens in a new tab)"
+    number_input:
+      invalid: Enter a valid number
+    date_input:
+      placeholder: yyyy-mm-dd
+      invalid: Enter a valid date
+    file_drop:
+      prompt: Drag a file or click to choose
+      current: "Current: %{name}"
     avatar_stack:
       more:
         one: "%{count} more"

@@ -1,0 +1,10 @@
+<div class="grid max-w-sm gap-4 p-4">
+  <%= render(Ui::Field.new(name: "email", label: "Email", hint: "We never share it.")) { |field| field.with_input(type: :email, value: "ana@example.com") } %>
+  <%= render(Ui::Field.new(name: "notes", label: "Notes")) { |field| field.with_textarea(value: "Delivers on weekdays.") } %>
+  <%= render(Ui::Field.new(name: "status", label: "Status")) { |field| field.with_select(options: [ [ "Draft", "draft" ], [ "Published", "published" ] ], selected: "published") } %>
+  <% I18n.with_locale(:"pt-BR") do %>
+    <%= render(Ui::Field.new(name: "price", label: "Price")) { |field| field.with_number_input(format: :currency, value: "1240.5") } %>
+    <%= render(Ui::Field.new(name: "due", label: "Due date")) { |field| field.with_date_input(value: "2026-10-18") } %>
+  <% end %>
+  <%= render(Ui::Field.new(name: "document", label: "Document")) { |field| field.with_file_drop(current: "contract.pdf") } %>
+</div>

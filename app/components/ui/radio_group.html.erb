@@ -1,0 +1,11 @@
+<%= tag.fieldset(**group_attributes) do %>
+  <legend class="mb-1 p-0 text-ui-cell text-ui-text-2"><%= @label %></legend>
+  <% @options.each do |text, value| %>
+    <label class="flex w-fit cursor-pointer items-center gap-2 text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
+      <%= radio_button_tag field_name, value, checked?(value), id: nil, disabled: @disabled, class: RADIO %>
+      <%= text %>
+    </label>
+  <% end %>
+  <% if @hint %><p id="<%= hint_id %>" class="text-ui-caption text-ui-text-3"><%= @hint %></p><% end %>
+  <% if @error %><p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p><% end %>
+<% end %>

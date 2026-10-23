@@ -1,0 +1,4 @@
+<%= tag.div(**wrapper_attributes) do %>
+  <%= hidden_field_tag field_name, @date&.iso8601, id: nil, disabled: @disabled, data: { "ui--date-input-target": "hidden" } %>
+  <%= tag.input(**visible_attributes) %>
+<% end %>
