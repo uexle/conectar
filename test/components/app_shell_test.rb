@@ -76,6 +76,15 @@ class AppShellTest < ViewComponent::TestCase
     assert_selector "aside button[aria-haspopup=menu] span[aria-hidden=true] [role=img][aria-label='Loja Aurora']", visible: :all
   end
 
+  test "the switcher and the account buttons keep a name when the rail hides their text" do
+    [ false, true ].each do |collapsed|
+      shell(collapsed:)
+
+      assert_selector "aside button[aria-haspopup=menu][aria-label='Loja Aurora']", visible: :all
+      assert_selector "aside button[aria-haspopup=menu][aria-label='Ana Lima, Owner']", visible: :all
+    end
+  end
+
   test "without a project there is no switcher" do
     shell(project: nil, projects: [])
 

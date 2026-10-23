@@ -40,6 +40,8 @@ class TenantShellTest < ApplicationSystemTestCase
     find("aside button[aria-label='Collapse sidebar']").send_keys(:enter)
     assert_selector "aside[data-collapsed=true]"
     assert_selector "aside button[aria-expanded=false][aria-label='Expand sidebar']"
+    # The rail hides their text; the browser still names the buttons.
+    assert_equal [ "Shop", "One User, Owner" ], all("aside button[aria-haspopup=menu]").map { |button| button.native.accessible_name }
     assert_equal "1", page.driver.browser.manage.cookie_named("chrome_collapsed")[:value]
     visit tenant_project_path(@shop)
     assert_selector "aside[data-collapsed=true]"
