@@ -1,0 +1,3 @@
+<div class="p-4">
+  <%= render Ui::Pagination.new(page: 5, pages: 12, url: ->(number) { "#page-#{number}" }) %>
+</div>

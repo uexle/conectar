@@ -2,6 +2,16 @@
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
   ui:
+    breadcrumb:
+      label: Breadcrumb
+    pagination:
+      label: Pagination
+      previous: Previous page
+      next: Next page
+      page: "Page %{number}"
+    stepper:
+      label: Steps
+      done: "(done)"
     button:
       loading: Loading
     link:
@@ -14,6 +24,17 @@ en:
     file_drop:
       prompt: Drag a file or click to choose
       current: "Current: %{name}"
+    avatar_stack:
+      more:
+        one: "%{count} more"
+        other: "%{count} more"
+    copy_field:
+      copy: "Copy %{label}"
+      copied: Copied
+      failed: "Couldn't copy"
+    timestamp:
+      past: "%{distance} ago"
+      future: "in %{distance}"
   flash:
     created: Created
     updated: Updated

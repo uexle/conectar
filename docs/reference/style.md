@@ -120,6 +120,10 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::IconButton` | Só ícone, quadrado 28/32/40, ícone de 16 px; `label` vira `aria-label`. Mesmos tons do `Ui::Button`, padrão ghost |
 | `Ui::ButtonGroup` | Botões lado a lado com hairline entre eles, raio 6 só nas pontas, todos no tom secundário; `role="group"` com `aria-label` |
 | `Ui::SegmentedControl` | Escolha única de 2 a 5 opções, rádios nativos (submete sem JS). Trilho `surface` + hairline `border`, raio 8, folga 2 px; opção 28 px, raio 6, `text-2`; marcada `muted` + `text` 500. Erro: contorno `danger` e mensagem 12 px `danger` ligada por `aria-describedby` |
+| `Ui::Tabs` | Abas de navegação: cada aba é um link (sem JS, sem `role="tablist"`), `nav` com `aria-label`. Linha com hairline `border` embaixo, folga 16 px, intervalo 20 px; aba 40 px, 14 px `text-2`, hover `text`; atual `text` 500 com sublinhado de 2 px `text` e `aria-current="page"`. Contagem 12 px `text-3` tabular. Desabilitada: sem `href`, `text-3`. Estreito: rolagem horizontal só dentro do componente; a aba tem folga lateral e o `nav` folga vertical (sem alterar o ritmo) para o anel de foco não ser cortado |
+| `Ui::Breadcrumb` | `nav` com `ol`, 14 px, intervalo 6 px. Ancestrais `text-3` sem sublinhado (hover `text`), separador `/` `text-3` oculto do leitor; o último item é a página atual: texto sem link, `text` 500, `aria-current="page"`. Estreito: quebra de linha |
+| `Ui::Pagination` | Anterior/próxima em `Ui::IconButton` ghost 28 px; números de 28 px, raio 6, 13 px `text-2` tabular, hover `muted`; atual `muted` + `text` 500 sem link. Janela: até 7 páginas todas, acima `1`, `página ± 2` e a última, com `…`. Estreito (< 640 px): só anterior, atual e próxima. Sem texto de intervalo |
+| `Ui::Stepper` | Passos só de leitura, `ol` 13 px. Marcador de 20 px em pílula, 11 px: feito `text` com `check` na cor `bg` (e "(concluída)" só para leitor de tela); atual `accent` + `on-accent`, rótulo `text` 500; futuro hairline `border-strong` e `text-3`. Conector 20 × 1 px `border-strong`. Estreito: quebra de linha |
 | `Ui::Link` | `accent`, sem sublinhado, hover `accent-hover`. Externo: nova aba com aviso só para leitor de tela. Desabilitado: sem `href`, `text-3` |
 | `Ui::Field` | Rótulo 13 px `text-2` acima; um controle por slot (`with_input`, `with_textarea`, `with_select`, `with_number_input`, `with_date_input`, `with_file_drop`); ajuda 12 px `text-3` e erro 12 px `danger` abaixo, ligados por `aria-describedby`. Erro: contorno `danger` no controle |
 | `Ui::Input` / `Ui::Textarea` / `Ui::Select` | Controle 28/32/40 (textarea em linhas), `surface`, contorno `border-strong`, raio 6, 14 px; identifier e documento em mono 13 px; placeholder `text-3`. `aria-invalid` → contorno `danger` |
@@ -130,6 +134,11 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::Status` | Ponto de 8 px + texto; a cor fica só no ponto |
 | `Ui::Chip` | Pílula de 22 px. Neutro: `bg` + hairline (valor de relação). Filtro: `accent-soft`, com remover. Marca: `brand` + `text` 500 ("Novo") |
 | `Ui::Kbd` | Mono 11 px, hairline, raio 4 |
+| `Ui::Badge` | Contagem ao lado de um rótulo: 12 px `text-3`, tabular, formatada pelo locale; `max` mostra "99+". Sem fundo nem borda |
+| `Ui::Avatar` / `Ui::AvatarStack` | Iniciais em pílula 20/24/32 px, 600, `muted` + `text-2`; nome em `aria-label`. Pilha com sobreposição de 6 px e contorno de 2 px na cor `bg`; excedente vira "+N" com nome acessível |
+| `Ui::Code` | Inline: mono 12 px, `muted`, raio 4. Bloco: `surface` + hairline, raio 8, rolagem horizontal |
+| `Ui::CopyField` | Valor em mono 13 px num campo só de leitura de 32 px com botão de copiar; o ícone vira confirmação por 2 s e uma região `role="status"` avisa o resultado |
+| `Ui::Timestamp` | `<time>` com a data absoluta no `title`; relativo até 7 dias ("há 2 minutos"), depois a data do locale; tabular |
 | `Ui::Toast` | Invertido (fundo `text`, texto `bg`), raio 8, camada 2, ação em 600 ("Desfazer", 8 s). Confirmação neutra: `surface` + hairline + ponto de status |
 | `Ui::Skeleton` / `Ui::Progress` | Blocos `muted` no formato do conteúdo, raio 4. Barra de 6 px em pílula, preenchimento `accent`, com rótulo e contagem tabular |
 | `Ui::EmptyState` | Título 16/600, texto 13 `text-2`, ação padrão + secundária (ex.: "Importar planilha", "Criar fornecedor") |
