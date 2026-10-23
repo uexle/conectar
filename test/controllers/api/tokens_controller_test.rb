@@ -40,6 +40,20 @@ class Api::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_equal "unauthorized", json_error["code"]
   end
 
+  test "returns the same 401 for an account without a password" do
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.create!(first_name: "Nop", last_name: "Ass", email: "nopass@example.com")
+      grant_api!(user, %w[ read ])
+    end
+
+    post "/api/tokens", params: { email: "nopass@example.com", password: "password" }, as: :json
+
+    assert_response :unauthorized
+    assert_equal "unauthorized", json_error["code"]
+    assert_nil response.headers["WWW-Authenticate"]
+    assert_nil response.parsed_body["token"]
+  end
+
   test "returns 401 for staff credentials that exist only on the control plane" do
     post "/api/tokens", params: { email: platform_users(:staff).email, password: "password" }, as: :json
 

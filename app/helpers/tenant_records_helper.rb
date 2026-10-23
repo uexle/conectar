@@ -4,25 +4,17 @@ module TenantRecordsHelper
       class: "input w-full bg-base-100",
       aria: { label: formable_label(form.object, attribute) }
     }
-    options[:required] = true if rule[:required] && rule[:kind] != "boolean"
+    kind = Organizations::AttributeKind.fetch(rule[:kind])
+    options[:required] = true if rule[:required] && kind.presence_checked?
 
-    case rule[:kind]
-    when "integer"
-      form.number_field attribute, options.merge(step: 1)
-    when "decimal"
-      form.number_field attribute, options.merge(step: :any)
-    when "boolean"
-      form.check_box attribute, class: "checkbox", aria: { label: formable_label(form.object, attribute) }
-    when "date"
-      form.date_field attribute, options
-    when "datetime"
-      form.datetime_local_field attribute, options
-    when "enumeration"
+    if kind.enumeration?
       form.select attribute, rule[:enum_values],
         { include_blank: true },
         options.merge(class: "select w-full bg-base-100")
+    elsif kind.input_field == :check_box
+      form.check_box attribute, class: "checkbox", aria: { label: formable_label(form.object, attribute) }
     else
-      form.text_field attribute, options
+      form.public_send kind.input_field, attribute, options.merge(kind.input_options)
     end
   end
 
@@ -74,37 +66,19 @@ module TenantRecordsHelper
       return value
     end
 
-    value = rule[:kind] == "relation" ? record_related(record, rule) : record.public_send(column)
-    return "—" if record_display_empty?(rule, value)
+    kind = Organizations::AttributeKind.fetch(rule[:kind])
+    value = kind.relation? ? record_related(record, rule) : record.public_send(column)
+    return "—" if kind.empty_value?(value)
 
-    case rule[:kind]
-    when "boolean"
-      value ? t("listings.yes") : t("listings.no")
-    when "integer"
-      number_with_delimiter(value)
-    when "decimal"
-      number_with_precision(
-        value,
-        precision: 10,
-        strip_insignificant_zeros: true,
-        delimiter: I18n.t("number.format.delimiter"),
-        separator: I18n.t("number.format.separator")
-      )
-    when "date"
-      l(value.to_date)
-    when "datetime"
-      l(value)
-    when "enumeration"
-      key = "listings.catalogs.#{record.class.model_name.i18n_key}.#{column}.#{value}"
-      I18n.exists?(key) ? I18n.t(key) : value
-    when "relation"
+    if kind.relation?
       return value.name if value.respond_to?(:name) && rule[:related_model_id].blank?
 
       record_label(value)
-    when "file"
-      value.filename.to_s
+    elsif kind.enumeration?
+      key = "listings.catalogs.#{record.class.model_name.i18n_key}.#{column}.#{value}"
+      I18n.exists?(key) ? I18n.t(key) : value
     else
-      value
+      kind.format(value)
     end
   end
 
@@ -157,17 +131,6 @@ module TenantRecordsHelper
   end
 
   private
-  def record_display_empty?(rule, value)
-    case rule[:kind]
-    when "boolean", "integer", "decimal", "date", "datetime", "relation"
-      value.nil?
-    when "file"
-      !value.respond_to?(:attached?) || !value.attached?
-    else
-      value.nil? || value.to_s.strip.empty?
-    end
-  end
-
   def record_related(record, rule)
     if record.class.reflect_on_association(rule[:identifier])
       return record.public_send(rule[:identifier])
@@ -177,7 +140,7 @@ module TenantRecordsHelper
     return if id.blank?
 
     target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return unless target&.publication_published?
+    return unless target&.live?
 
     Organizations::Model::Entry.for(target).find_by(id:)
   end
@@ -189,7 +152,7 @@ module TenantRecordsHelper
   def record_n_to_n_picker(formable, rule)
     record = formable.record
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-    return unless junction&.publication_published?
+    return unless junction&.live?
 
     extras = record.class.junction_has_extras?(rule)
     return if extras && record.new_record?
@@ -215,10 +178,10 @@ module TenantRecordsHelper
 
     record.class.link_rules.filter_map do |rule|
       junction = Organizations::Model.find_by(id: rule[:junction_model_id])
-      next unless junction&.publication_published?
+      next unless junction&.live?
 
       target = record.class.link_target_model(rule)
-      next unless target&.publication_published?
+      next unless target&.live?
 
       {
         title: record.class.human_attribute_name(rule[:identifier]),
@@ -255,7 +218,7 @@ module TenantRecordsHelper
 
     attributes.filter_map do |attribute|
       source = attribute.model
-      next unless source&.publication_published? && source.project_id == @schema_model.project_id
+      next unless source&.live? && source.project_id == @schema_model.project_id
       next if source.junction?
       next unless current_tenant_user.allow?(source.identifier, :read, project: @project.identifier, scope: :own)
 

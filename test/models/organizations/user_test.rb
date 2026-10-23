@@ -14,6 +14,28 @@ class Organizations::UserTest < ActiveSupport::TestCase
     assert_equal "downcased@example.com", user.email
   end
 
+  test "email is writable on create and immutable afterwards" do
+    Tenancy::Record.create_tenant("userorg") do
+      Organizations::Group.provision_identifier!("members", name: "Members")
+      user = Organizations::User.create!(
+        first_name: "Ada", last_name: "Lovelace", email: " ADA@Example.com ", password: "password"
+      )
+      assert_equal "ada@example.com", user.email
+      user = user.class.find(user.id)
+
+      assert user.update(first_name: "Augusta")
+      assert user.update(email: " ADA@EXAMPLE.COM ")
+
+      assert_not user.update(email: "other@example.com")
+      assert_equal [ "cannot be changed" ], user.errors[:email]
+      assert_equal "ada@example.com", user.reload.email
+
+      user.email = "other@example.com"
+      assert_not user.save(context: :account)
+      assert user.errors.of_kind?(:email, :immutable)
+    end
+  end
+
   test "joins the default group on create" do
     Tenancy::Record.create_tenant("userorg") do
       Organizations::Group.provision_identifier!("members", name: "Members")
@@ -40,6 +62,40 @@ class Organizations::UserTest < ActiveSupport::TestCase
       user.save!
 
       assert_empty user.groups
+    end
+  end
+
+  test "is valid without a password and starts unverified" do
+    Tenancy::Record.create_tenant("userorg") do
+      user = Organizations::User.new(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com", skip_default_group: true)
+      user.save!
+
+      assert_nil user.reload.password_digest
+      assert_not user.password_set?
+      assert_not user.email_verified?
+      assert_nil Organizations::User.authenticate_by(email: "nopass@example.com", password: "password")
+    end
+  end
+
+  test "refuses to clear the password of an account that has one" do
+    Tenancy::Record.create_tenant("userorg") do
+      user = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "keep@example.com",
+                                         password: "password", skip_default_group: true)
+      digest = user.password_digest
+
+      assert_not user.update(password: nil)
+      assert user.errors.of_kind?(:password, :blank)
+      assert_equal digest, user.reload.password_digest
+    end
+  end
+
+  test "keeps an account without a password valid when other attributes change" do
+    Tenancy::Record.create_tenant("userorg") do
+      user = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass3@example.com",
+                                         skip_default_group: true)
+
+      assert user.update(first_name: "Grace")
+      assert user.update(password: nil)
     end
   end
 
@@ -96,6 +152,54 @@ class Organizations::UserTest < ActiveSupport::TestCase
       )
 
       assert extra.persisted?
+    end
+  end
+
+  test "keeps the loaded permissions on the instance until reload" do
+    Tenancy::Record.create_tenant("userorg") do
+      role = Organizations::Role.create!(name: "Readers")
+      role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Readers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password",
+        skip_default_group: true
+      )
+      membership = user.memberships.create!(group:)
+      assert user.allow?(:projects, :read)
+
+      assert_no_queries do
+        assert user.allow?(:projects, :read, project: "*", scope: :all)
+        assert_not user.allow?(:projects, :update)
+        assert_equal :all, user.permitted_project_identifiers(resource: "projects", action: :read)
+        assert_equal [], user.permitted_project_identifiers
+        assert_not user.permitted_project?("shop")
+      end
+
+      membership.destroy!
+      assert user.allow?(:projects, :read), "the same instance keeps what it loaded"
+      assert_not user.reload.allow?(:projects, :read)
+    end
+  end
+
+  test "create, update and destroy become audit events without the secrets" do
+    Tenancy::Record.create_tenant("userorg") do
+      Organizations::Group.provision_identifier!("members", name: "Members")
+      Organizations::AuditEvent.delete_all
+
+      user = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password")
+      created = Organizations::AuditEvent.find_by!(action: "user.created")
+      assert_equal [ "Organizations::User", user.id, "Ada Lovelace (ada@example.com)" ], [ created.auditable_type, created.auditable_id, created.auditable_label ]
+      assert_equal "[FILTERED]", created.diff["password_digest"]
+      assert_equal [ nil, "ada@example.com" ], created.diff["email"]
+
+      user = Organizations::User.find(user.id)
+      user.update!(first_name: "Augusta")
+      assert_equal({ "first_name" => [ "Ada", "Augusta" ] }, Organizations::AuditEvent.find_by!(action: "user.updated").diff)
+
+      user.destroy!
+      assert_equal "Augusta Lovelace (ada@example.com)", Organizations::AuditEvent.find_by!(action: "user.destroyed").auditable_label
+      assert_no_match(/password"?\s*:\s*"password"/, Organizations::AuditEvent.all.map(&:diff).to_json)
     end
   end
 end

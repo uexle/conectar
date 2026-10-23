@@ -1,0 +1,10 @@
+<div class="grid gap-4 p-4">
+  <% %i[sm md lg].each do |size| %>
+    <div class="flex flex-wrap items-center gap-2">
+      <% %i[default accent secondary ghost danger].each do |variant| %>
+        <%= render(Ui::Button.new(variant: variant, size: size)) { variant.to_s.capitalize } %>
+        <%= render(Ui::Button.new(variant: variant, size: size, icon: "plus")) { variant.to_s.capitalize } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

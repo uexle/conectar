@@ -45,10 +45,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     assert_text "Title"
     assert_text "Draft"
+    assert_text "Pending changes"
+    assert_text "Create the table with 1 field"
     activate "Publish"
     assert_text "Published"
     assert_text "Title"
     assert_no_text "Unpublished changes"
+    assert_no_text "Pending changes"
   end
 
   test "creating a many-to-many relation" do

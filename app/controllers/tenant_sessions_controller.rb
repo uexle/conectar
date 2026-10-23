@@ -1,5 +1,5 @@
 class TenantSessionsController < TenantController
-  include SignIn
+  include Authentication::SignIn
 
   private
   def user_class
@@ -8,6 +8,10 @@ class TenantSessionsController < TenantController
 
   def login_path_for_session
     tenant_login_path
+  end
+
+  def code_path_for_session
+    new_tenant_session_email_code_path if ApplicationMailer.configured?
   end
 
   def password_path_for_session

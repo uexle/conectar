@@ -1,6 +1,8 @@
 module Authentication
   extend ActiveSupport::Concern
 
+  include Authentication::Auditing
+
   included do
     before_action :require_authentication
     helper_method :authenticated?
@@ -54,9 +56,10 @@ module Authentication
     session.delete(:return_to_after_authenticating) || authenticated_root_url
   end
 
-  def start_new_session_for(user)
+  def start_new_session_for(user, method: :password)
     user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |auth_session|
       Current.session = auth_session
+      audit_authentication("session.signed_in", auditable: user, metadata: { method: })
       cookies.signed.permanent[:session_token] = {
         value: auth_session.signed_id,
         httponly: true,
@@ -66,7 +69,8 @@ module Authentication
     end
   end
 
-  def terminate_session
+  def terminate_session(audit: true)
+    audit_authentication("session.signed_out", auditable: audit_trail.current_actor) if audit
     Current.session.destroy
     cookies.delete(:session_token)
   end

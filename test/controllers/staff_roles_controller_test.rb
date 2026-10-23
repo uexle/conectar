@@ -47,6 +47,41 @@ class StaffRolesControllerTest < ActionDispatch::IntegrationTest
     assert_not role.permissions.exists?(resource: "billing", action: "manage")
   end
 
+  test "the role editor offers only read on emails and ignores other actions" do
+    sign_in_as platform_users(:staff)
+    role = platform_roles(:staff)
+
+    get edit_staff_role_url(role, host: admin_host)
+    assert_select "input[type=checkbox][name=?][value=read]", "permissions[*][emails][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][emails][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][groups][actions][]", count: 4
+
+    patch staff_role_url(role, host: admin_host),
+      params: {
+        platform_role: { name: "Staff" },
+        permissions: { "*" => { "emails" => { "actions" => %w[ read create update delete ] } } }
+      }
+
+    assert_equal [ [ "emails", "read" ] ], role.reload.permissions.where(resource: "emails").pluck(:resource, :action)
+  end
+
+  test "the role editor offers only read on audit and ignores other actions" do
+    sign_in_as platform_users(:staff)
+    role = platform_roles(:staff)
+
+    get edit_staff_role_url(role, host: admin_host)
+    assert_select "input[type=checkbox][name=?][value=read]", "permissions[*][audit][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][audit][actions][]", count: 1
+
+    patch staff_role_url(role, host: admin_host),
+      params: {
+        platform_role: { name: "Staff" },
+        permissions: { "*" => { "audit" => { "actions" => %w[ read create update delete ] } } }
+      }
+
+    assert_equal [ [ "audit", "read" ] ], role.reload.permissions.where(resource: "audit").pluck(:resource, :action)
+  end
+
   test "protects the staff seed role from destroy" do
     sign_in_as platform_users(:staff)
     staff_role = platform_roles(:staff)

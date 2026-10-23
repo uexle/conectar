@@ -4,6 +4,10 @@ module ApplicationHelper
     user&.appearance.presence || AccountProfile::DEFAULT_APPEARANCE
   end
 
+  def new_interface?
+    Rails.configuration.x.new_interface
+  end
+
   def html_theme
     case current_appearance
     when "light" then "conectar"

@@ -43,6 +43,35 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
     end
   end
 
+  test "a failed republish leaves the table intact and the model live" do
+    provision("schemaalpha")
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+    end
+    perform_enqueued_jobs
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      model = Organizations::Model.find_by!(identifier: "customers")
+      Organizations::Model::Entry.for(model).create!(title: "keeps the table non-empty")
+      extra = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      assert model.publish_later
+      extra.update_columns(required: true)
+    end
+    perform_enqueued_jobs
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      model = Organizations::Model.find_by!(identifier: "customers")
+      assert model.publication_error?
+      assert model.live?
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+      assert_not Organizations::Model.connection.column_exists?(model.assigned_table_name, "code")
+      assert model.publish_later || model.errors.any?
+    end
+  end
+
   test "does not write another tenant sqlite" do
     provision("schemaalpha")
     provision("schemabeta")
@@ -66,6 +95,26 @@ class Organizations::PublishModelJobTest < ActiveJob::TestCase
       assert Organizations::Model.find_by!(identifier: "customers").publication_published?
       assert Organizations::Model.connection.table_exists?(table_name)
     end
+  end
+
+  test "the publication events land in the tenant that ran the job, never in the control plane" do
+    provision("schemaalpha")
+    Platform::AuditEvent.delete_all
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      Organizations::AuditEvent.delete_all
+      model = Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+    end
+
+    perform_enqueued_jobs
+
+    Tenancy::Record.with_tenant("schemaalpha") do
+      assert_equal %w[ model.publish_requested model.published ], Organizations::AuditEvent.order(:id).pluck(:action)
+      assert_equal "job", Organizations::AuditEvent.find_by!(action: "model.published").source
+    end
+    assert_empty Platform::AuditEvent.where("action LIKE ?", "model.%")
   end
 
   private

@@ -40,6 +40,7 @@ class TenantRolesController < TenantController
     if ok
       if formable_modal_submission?
         toast_updated!(now: true)
+        current_tenant_user.reload # the update may change the actor's own access; the listing checks it again
         @listing = roles_listing
         render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
       else
@@ -116,7 +117,7 @@ class TenantRolesController < TenantController
     tuples = []
     raw.each do |project, resources|
       resources.each do |resource, attrs|
-        actions = Array(attrs[:actions]).map(&:to_s) & Authorization::Catalog.ui_actions
+        actions = Array(attrs[:actions]).map(&:to_s) & Authorization::Catalog.ui_actions_for(resource)
         scope = attrs[:scope].to_s.presence || "own"
         next if actions.empty?
 

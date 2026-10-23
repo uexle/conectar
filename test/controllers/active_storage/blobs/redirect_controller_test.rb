@@ -44,6 +44,20 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
     assert_response :unauthorized
   end
 
+  test "refuses basic credentials of an account without a password" do
+    url = uploaded_url
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.create!(first_name: "Nop", last_name: "Ass", email: "nopass@example.com")
+      grant_api!(user, %w[ read ])
+    end
+
+    get url, headers: basic_header(platform_users(:one).email, "password")
+    assert_response :redirect
+
+    get url, headers: basic_header("nopass@example.com", "password")
+    assert_response :unauthorized
+  end
+
   test "refuses the apex and the admin host" do
     url = uploaded_url
 

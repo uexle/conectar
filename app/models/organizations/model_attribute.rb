@@ -1,38 +1,43 @@
 class Organizations::ModelAttribute < Tenancy::Record
-  KINDS = %w[ text integer decimal boolean date datetime enumeration file relation ].freeze
+  include Enumeration
+  include Junction
+  include Shape
+
+  KINDS = Organizations::AttributeKind.names.freeze
   CARDINALITIES = %w[ n_to_one one_to_one n_to_n ].freeze
-  ENUM_COLORS = Formable::Catalog::ENUM_COLORS
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
-  APPLIED_SHAPE = %w[ identifier kind required unique related_model_id cardinality junction_model_id ].freeze
-
-  attr_accessor :junction_name
+  DEFAULT_KINDS = Organizations::AttributeKind.all.select(&:accepts_default?).map(&:name).freeze
 
   belongs_to :model, class_name: "Organizations::Model", inverse_of: :model_attributes
   belongs_to :related_model, class_name: "Organizations::Model", optional: true
   belongs_to :junction_model, class_name: "Organizations::Model", optional: true, inverse_of: :junction_links
+  has_many :unique_key_members, class_name: "Organizations::ModelUniqueKeyMember", inverse_of: :model_attribute
 
   before_validation :assign_position, on: :create
   before_validation :assign_identifier
   before_validation :normalize_type_extras
-  before_validation :apply_one_to_one_unique
-  after_create :provision_junction
-  before_destroy :keep_applied
-  before_destroy :keep_junction_endpoint
-  after_destroy :remove_draft_junction
+  after_save :bump_catalog_version, if: :applied?
+  # Antes da guarda das pontas do auxiliar (`Junction`): um atributo aplicado recusa como aplicado.
+  before_destroy :keep_applied, prepend: true
+  before_destroy :keep_unique_key_member
 
   normalizes :name, with: ->(name) { name.to_s.strip }
   normalizes :identifier, with: ->(identifier) { identifier.to_s.strip.downcase }
+  normalizes :default_value, with: ->(value) { value.to_s.strip.presence }
+  normalizes :backfill_value, with: ->(value) { value.to_s.strip.presence }
 
   validates :name, :identifier, :kind, presence: true
   validates :identifier, format: { with: IDENTIFIER_FORMAT }, uniqueness: { scope: :model_id }
   validates :kind, inclusion: { in: KINDS }
   validate :identifier_not_reserved
-  validate :applied_shape_stays
-  validate :optional_when_model_published
   validate :relation_configuration
-  validate :enumeration_values
-  validate :applied_enum_values_stay
+  validate :default_value_allowed
+  validate :backfill_value_allowed
+
+  def accepts_default?
+    DEFAULT_KINDS.include?(kind) && !unique?
+  end
 
   def column_name
     kind == "relation" ? "#{identifier}_id" : identifier
@@ -42,33 +47,14 @@ class Organizations::ModelAttribute < Tenancy::Record
     kind != "file" && !n_to_n?
   end
 
-  def unpublished?
-    applied_at.blank?
-  end
-
   def n_to_n?
     kind == "relation" && cardinality == "n_to_n"
   end
 
-  def enum_entries
-    Array(enum_values).filter_map { |item| parse_enum_entry(item) }
-  end
-
-  def enum_value_names
-    enum_entries.map { |entry| entry["value"] }
-  end
-
-  def enum_color_map
-    enum_entries.to_h { |entry| [ entry["value"], entry["color"] ] }
-  end
-
-  def junction_endpoint?
-    return false if id.blank?
-
-    model&.junction_endpoints&.any? { |attribute| attribute.id == id }
-  end
-
   private
+  # Nome, valores de enumeração e padrão de um atributo aplicado valem sem publicação.
+  def bump_catalog_version = model.bump_catalog_version
+
   def assign_position
     return if model.blank?
     return if position.present? && position.positive?
@@ -111,33 +97,11 @@ class Organizations::ModelAttribute < Tenancy::Record
     self.required = false if n_to_n?
   end
 
-  def apply_one_to_one_unique
-    self.unique = true if kind == "relation" && cardinality == "one_to_one"
-  end
-
   def identifier_not_reserved
     return if identifier.blank?
     return unless reserved_column?(identifier)
 
     errors.add(:identifier, :reserved)
-  end
-
-  def applied_shape_stays
-    return if new_record? || applied_at.blank?
-
-    APPLIED_SHAPE.each do |attribute|
-      next unless will_save_change_to_attribute?(attribute)
-
-      errors.add(attribute, :immutable)
-    end
-  end
-
-  def optional_when_model_published
-    return if model.blank? || model.published_at.blank?
-    return if applied_at.present?
-    return unless required?
-
-    errors.add(:required, :optional_after_publish)
   end
 
   def relation_configuration
@@ -155,85 +119,34 @@ class Organizations::ModelAttribute < Tenancy::Record
     end
   end
 
-  def enumeration_values
-    return unless kind == "enumeration"
+  # Metadado: vale na hora para registros novos, sem publicação (não entra em `desired_shape`).
+  def default_value_allowed
+    return if default_value.blank?
 
-    names = enum_value_names
-    if names.empty?
-      errors.add(:enum_values, :blank)
-    elsif names.uniq.size != names.size
-      errors.add(:enum_values, :taken)
+    if DEFAULT_KINDS.exclude?(kind)
+      errors.add(:default_value, :not_allowed)
+    elsif unique?
+      errors.add(:default_value, :unique_conflict)
+    elsif !default_value_fits_kind?
+      errors.add(:default_value, :invalid_for_kind)
     end
   end
 
-  def applied_enum_values_stay
-    return if new_record? || applied_at.blank? || kind != "enumeration"
-    return unless will_save_change_to_enum_values?
+  # Valor de preenchimento dos vazios: é do pedido de publicação, não do atributo (nunca vira padrão).
+  def backfill_value_allowed
+    return if backfill_value.blank?
 
-    previous = Array(attribute_in_database("enum_values"))
-    old_names = previous.filter_map { |item| parse_enum_entry(item)&.fetch("value") }
-    return if old_names == enum_value_names
-
-    errors.add(:enum_values, :immutable)
-  end
-
-  def parse_enum_entry(item)
-    if item.respond_to?(:to_unsafe_h) || item.is_a?(Hash)
-      item = item.to_unsafe_h if item.respond_to?(:to_unsafe_h)
-      item = item.stringify_keys
-      value = item["value"].to_s.strip
-      return if value.blank?
-
-      { "value" => value, "color" => sanitize_enum_color(item["color"]) }
-    else
-      value = item.to_s.strip
-      return if value.blank?
-
-      { "value" => value, "color" => "ghost" }
+    if !accepts_backfill?
+      errors.add(:backfill_value, :not_allowed)
+    elsif !value_fits_kind?(backfill_value)
+      errors.add(:backfill_value, :invalid_for_kind)
     end
   end
 
-  def sanitize_enum_color(color)
-    color = color.to_s
-    ENUM_COLORS.include?(color) ? color : "ghost"
-  end
+  def default_value_fits_kind? = value_fits_kind?(default_value)
 
-  def provision_junction
-    return unless n_to_n? && junction_model_id.blank? && model.present? && related_model.present?
-
-    name = junction_name.to_s.strip.presence || "#{model.name} #{related_model.name}"
-    junction = model.project.models.create!(name:, junction: true, owned: model.owned?)
-    taken = []
-    [ model, related_model ].each do |target|
-      identifier = Organizations::CatalogSlug.unique(
-        Organizations::CatalogSlug.from(target.name, fallback: "model"),
-        reserved: RESERVED_IDENTIFIERS,
-        taken: ->(candidate) { taken.include?(candidate) || reserved_column?(candidate) || junction.model_attributes.exists?(identifier: candidate) }
-      )
-      taken << identifier
-      junction.model_attributes.create!(
-        name: target.name,
-        identifier:,
-        kind: "relation",
-        cardinality: "n_to_one",
-        related_model: target,
-        required: true,
-        unique: false
-      )
-    end
-    unless model_id == related_model_id
-      related_model.model_attributes.create!(
-        name: model.name,
-        kind: "relation",
-        cardinality: "n_to_n",
-        related_model: model,
-        unique:,
-        required: false,
-        junction_model: junction,
-        applied_at: Time.current
-      )
-    end
-    update_columns(junction_model_id: junction.id)
+  def value_fits_kind?(value)
+    Organizations::AttributeKind.fetch(kind).literal_valid?(value, enum_values: enum_value_names)
   end
 
   def keep_applied
@@ -244,21 +157,11 @@ class Organizations::ModelAttribute < Tenancy::Record
     throw :abort
   end
 
-  def keep_junction_endpoint
+  def keep_unique_key_member
     return if destroyed_by_association
-    return unless junction_endpoint?
+    return unless unique_key_members.exists?
 
-    errors.add(:base, :junction_endpoint)
+    errors.add(:base, :unique_key_member)
     throw :abort
-  end
-
-  def remove_draft_junction
-    return unless n_to_n?
-    return if junction_model_id.blank?
-
-    junction = Organizations::Model.find_by(id: junction_model_id)
-    return if junction.blank? || junction.published_at.present?
-
-    junction.destroy
   end
 end

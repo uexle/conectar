@@ -1,0 +1,5 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<% content_for :chrome_fill, true %>
+<main class="flex min-h-0 flex-1 flex-col">
+  <%= render "listings/panel", listing: @listing %>
+</main>

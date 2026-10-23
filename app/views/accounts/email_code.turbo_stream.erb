@@ -1,0 +1,6 @@
+<%= turbo_stream.update "toasts" do %>
+  <%= render "layouts/flash_toasts" %>
+<% end %>
+<%= turbo_stream.replace "account-email" do %>
+  <%= render "accounts/email" %>
+<% end %>

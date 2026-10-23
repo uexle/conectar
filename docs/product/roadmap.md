@@ -19,25 +19,100 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** 10 (fecha o 9).
+**Próximo:** onda 1 da [revisão da plataforma](#revisão-da-plataforma). Os checkpoints 10–13 entram nas ondas 2 e 3.
 
 ### Fila restante (v1)
 
 Mesmo padrão. Só o que [behavior.md](./behavior.md) já pede ou a casca já exige; sem inventar stack. PR própria, quando couber.
 
-| # | Checkpoint | Estado |
-| --- | --- | --- |
-| 10 | Convite de usuário no tenant | pendente |
-| 11 | Settings do admin (`admin.*`) | pendente |
-| 12 | Arquivar projeto (nunca o último) | pendente |
-| 13 | Casca: heading, forbidden, overlay, erros | pendente |
-| 14 | SMTP em produção (reset e convite) | pendente |
+| # | Checkpoint | Estado | Onda |
+| --- | --- | --- | --- |
+| 10 | Convite de usuário no tenant | pendente | 3 |
+| 11 | Settings do admin (`admin.*`) | pendente | 3 |
+| 12 | Arquivar projeto (nunca o último) | pendente | 2 |
+| 13 | Casca: heading, forbidden, overlay, erros | pendente | 2 (F2) |
+| 14 | SMTP em produção (reset, códigos e convite) | parcial | passo humano, qualquer hora |
 
 O 10 é o que falta para fechar o 9. Os 11–14 são leftovers de 1–5 e da casca, não antecipam cobrança nem SSO.
 
-Ordem do núcleo: 0–1 → 2 → 3 → 4 → 5–7 → 8 → 9. Depois a fila restante, sem pular o convite para polimento da landing.
+Ordem do núcleo: 0–1 → 2 → 3 → 4 → 5–7 → 8 → 9. A fila restante segue a coluna **Onda**.
 
-Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for barato. API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, 2FA, denylist de JWT. Homes placeholder do dashboard/admin e rota dedicada `/pricing` (a secção `/#pricing` na landing já existe). Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
+Fora desta fila (já recusado ou gancho em behavior.md): API keys (terceiro esquema em `/settings`). Settings de **um tenant** vistas pelo admin. Cobrança, webhooks, SSO, host `dashboard.`, denylist de JWT, TOTP/MFA. Rota dedicada `/pricing` (a secção `/#pricing` na landing já existe). Dois planos gratuitos (`test` / `standard`) no dashboard; pedido e staff **depois**; pago continua fora.
+
+### Programas fora da fila numerada
+
+**Auditoria (#145) e evolução de modelos publicados (#158).** Entregues no código: trilha de auditoria append-only por persistência (plano de controle e tenant), eventos de autenticação e retenção ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)); publicação por operações, chaves de unicidade compostas, afrouxar e apertar obrigatório/único, valor padrão e enumeração que só cresce ([ADR 0006](../architecture/decisions/0006-publicacao-por-operacoes.md); mapa em [modelagem.md](../architecture/diagrams/modelagem.md)). O backlog da âncora #158 foi distribuído pelas ondas da revisão (decisão do dono, 2026-10-21).
+
+**Autenticação e e-mail (#137, #165, #168).** Entregue no código: e-mail verificado e imutável, conta sem senha, cadastro e login por código, reautenticação, Google no portal, sessões activas, registro de e-mails, organização em `Authentication::`. Trilha de decisões: [ADRs 0001–0004](../architecture/decisions/). Falta: o passo humano do 14 (SMTP) e criar o OAuth client do Google com credentials em produção.
+
+## Revisão da plataforma
+
+Leva a plataforma do estado actual ao posicionamento “sua planilha vira um sistema”: primeiro a fundação do backend e da nova interface, depois as features de entrada e saída de dados. Quando o código diverge deste estado desejado, refatora-se o código, e a PR que muda um contrato actualiza o doc canónico dele.
+
+Origem (não canónica: achados, medições e o porquê de cada etapa; protótipo da visão alvo): [.agents/references/revision/](../../.agents/references/revision/).
+
+Cada onda tem três frentes (backend, interface, features) que andam em paralelo, uma por faixa da esteira. A onda fecha quando as três passaram nos seus critérios.
+
+| Onda | Backend | Interface | Features | Estado |
+| --- | --- | --- | --- | --- |
+| 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões de interface da onda 1 | — | feito |
+| 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | pendente |
+| 2 — consolidação | R3, R4 | F2 (inclui o 13) | OpenAPI dinâmica com chaves na descoberta; exportação CSV; arquivar projeto (12); histórico de mudanças do esquema no evento `model.published` | pendente |
+| 3 — identidade e grade | R5; campo de exibição do registro; arquivar atributo e modelo | F3 | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
+| 4 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 (com modo de ensaio); F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
+| 5 — ampliação | mudança destrutiva: remover/renomear valor de enumeração, converter tipo, remover atributo; clonar e exportar modelo | F5, F6, F8 | visões salvas, kanban, formulário público, templates; histórico por registro (depois de ADR que revise o 0005) | pendente |
+
+**Backend.** Cada etapa mantém o comportamento observável: os testes existentes passam sem mudar asserções, e a etapa acrescenta os testes que fixam o ganho.
+
+| Etapa | Escopo | Pronto quando |
+| --- | --- | --- |
+| R0 Linha de base | Orçamento de consultas (`assert_queries_count`) na listagem e na ficha de registros, nas páginas de acesso e nos endpoints de registros da API | Orçamentos registrados; o teste falha se uma página passar do teto |
+| R1 Custo por pedido | Catálogo em cache por versão, com classe imutável; permissões carregadas uma vez por pedido; auxiliares N:N pré-carregados na API | `Entry.for` sem consulta com o catálogo inalterado; `allow?` repetido sem consulta; orçamentos do R0 reduzidos |
+| R2 Registros | `Entry` dividido por responsabilidade; `Entry::Serializer`; contexto comum de registros (web e API); registro de tipos de atributo; `ModelAttribute` em concerns | Nenhum arquivo de `Entry` acima de ~250 linhas; serialização fora dos controllers |
+| R3 Padrões | Concerns comuns a grupos/papéis de staff e tenant; guards `return if performed?` redundantes; jobs por tenant num padrão só; `Api::RateLimit`; teste que cruza models auditados com o catálogo | Pares staff/tenant diferem só no que é de cada persistência |
+| R4 Configurações e backup | Modelo geral de configurações ([ADR 0007](../architecture/decisions/0007-configuracoes.md); migra `Access::Setting` e remove `/api/access`); snapshot por tenant agendado e antes de operação em massa | Restaurar um tenant de teste a partir do snapshot |
+| R5 Passagem entre hosts | `Tenancy::Handoff`: emitido no apex, consumido no `{slug}`, uso único, validade curta, preso ao slug e ao navegador, auditado | Negativos: reutilizado, expirado, outro slug, outro navegador, usuário inexistente |
+
+**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); as telas migram fase a fase, atrás de uma flag “nova interface”, e a [casca atual](../reference/legacy-shell.md) sai na F8.
+
+| Fase | Escopo | Portão |
+| --- | --- | --- |
+| F0 Fundação | ADR da biblioteca de componentes; tokens claro/escuro; tipo; tema daisyUI remapeado; lint de classes nas views; flag | Catálogo de componentes no ar com os tokens nos dois temas |
+| F1 Primitivos | ~35 componentes `Ui::` (ação, entrada, escolha, exibição, camadas, navegação, estado, estrutura) | Cada um com estados padrão, vazio, carregando, erro, desabilitado e escuro; foco visível; rótulo acessível |
+| F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, homes em painel, proibido | Todo o tenant navegável só com teclado |
+| F3 Dados | Grade editável, barra de visão, painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
+| F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
+| F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |
+| F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões | Cadastro → ambiente pronto sem tela genérica |
+| F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público | De uma planilha a uma tabela com dados em menos de 10 min |
+| F8 Polimento | Transições, tema escuro, mobile, WCAG 2.2 AA, e-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes; flag removida |
+
+**Como entra na esteira.**
+
+- Uma onda = um programa: âncora `blocked` com as fatias, filhas com `Programa: #n`. Só a onda corrente tem issues.
+- Quando a âncora fecha, o líder marca a onda `feito` na tabela, propõe o lote `belt-learn` e abre a onda seguinte com o dono (`belt-intake`), a partir das tabelas acima e das seções da origem. O lote da onda também acerta estas tabelas com o que mudou no caminho (nomes, etapas movidas).
+- Demanda nova fora de uma onda aberta entra na tabela da onda a que pertence, não como issue.
+- Dentro da onda, a fatia cujo spec depende do resultado de outra nasce quando essa fecha (ex.: as fatias da F1 depois do ADR da F0). A âncora lista essas fatias como “a criar”.
+- A decisão de uma onda vem antes dela. Sem resposta, a fatia espera em `blocked` com `question`, e as outras frentes andam.
+- O motivo é evitar specs velhas e fila cheia: uma spec escrita muito antes do código envelhece, porque R1–R2 mudam nomes e contratos. Dezenas de issues abertas também diluem prioridade e WIP.
+
+**Decisões do dono por onda.** A recomendação vale até a resposta; decidido traz a data.
+
+| Onda | Decisão | Recomendação |
+| --- | --- | --- |
+| 1 | Cromático no escuro | **Decidido (2026-10-21):** Violeta nos dois temas (foco e seleção estáveis); mostarda só como destaque de marca |
+| 1 | Tipo | **Decidido (2026-10-21):** Geist (interface) e Geist Mono (identifiers), com números tabulares |
+| 1 | Biblioteca de componentes | **Decidido (2026-10-21):** ViewComponent + Lookbook |
+| 1 | daisyUI na migração | **Decidido (2026-10-21):** Base dos primitivos, só dentro dos componentes; sair dele fica para depois |
+| 1 | Configurações | **Decidido (2026-10-22, [ADR 0007](../architecture/decisions/0007-configuracoes.md)):** mecanismo central com uma classe por persistência (tenant e plataforma), linhas tipadas por chave com registro em secções; preferência de pessoa não é setting; sem `/api/access` |
+| 1 | Passagem entre hosts | Só o criador da organização; sem reautenticação; sem usuário verificado correspondente, cai no login do tenant; tira “SSO portal ↔ tenant” e “Google no tenant” de fora do v1 |
+| 2 | Exportação | CSV primeiro; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
+| 2 | Documentação da API | Só autenticada; página renderizada no servidor a partir do mesmo OpenAPI |
+| 2 | “Publicar” na casca nova | Escondido para mudanças aditivas, se o posicionamento for aprovado |
+| 3 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
+| 4 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
+| antes da 4 | Posicionamento | Perfil primário (gestor de PME × consultor) e API como face ou recurso avançado |
+| — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
 
 ## Entregáveis
 
@@ -47,7 +122,7 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **2 — Dependências de UI + I18n + home.** [style.md](../reference/style.md): daisyUI no tema da paleta, Outfit, Phosphor (regular), tema do sistema (favicons já feitos). `en` + `pt-BR` via `t()`, locale por `Accept-Language`. Home do apex mínima na identidade (navbar + miolo). Layout é da superfície: cada casca nasce no checkpoint que a usa.
 
-**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
+**3 — Portal.** `Platform::User` (nome, sobrenome, e-mail, senha opcional; e-mail provado por código) no apex. Cadastro **sem** slug/tenant. Login/logout/reset deste host. Cookie host-only. `/dashboard`, `/dashboard/organization` e `/dashboard/account`. Casca autenticada (portal e `admin.`). Seed `users`/`admins` (`Authorization`). Grupo padrão `users` no create; `admins` restrito. `admin.` só `admins`, UI pode ser placeholder. Sem link para o admin.
 
 **4 — Tenant.** Gem tenanted. Do dashboard: um ambiente (nome + slug) → `requested` → job → `processing` → SQLite + seed (`owners`/`members`) + clone → `success` + link em nova aba. Cancelar só antes do job começar (`canceling` → `canceled`). Erro ou cancelado: nova tentativa após 1 h. Recusa segundo ambiente em voo e slug reservado. Login `Organizations::User` no `{slug}`, com a mesma casca autenticada. Org A não lê B. Reset de senha neste host (`/password`) **já existe**; o envio do e-mail em produção é o 14.
 
@@ -57,9 +132,9 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível; N:N: seleção múltipla e CRUD do auxiliar. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
-**8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (`/api/access` + HTML `/settings`); permissão `api`; envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. Falta (fora da fila, não bloqueia o 9): OpenAPI se barato; API keys (gancho). JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
+**8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (`/api/access` + HTML `/settings`); permissão `api`; envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. OpenAPI dinâmica entra na onda 2 da revisão; API keys seguem gancho fora da fila. JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
 
-**9 — RBAC.** Feito: grupos e papéis em `/groups` e `/roles`; usuários em `/users` (senha na criação); permissão `(projeto × recurso × ação × escopo)`; `own`/`all`; `members` mínimo; anti-escalada (`covered_by?`); mesmo `Checker` na UI e na API; picker N:N na edição do grupo; show do usuário lista os grupos visíveis; no admin, CRUD de usuários/grupos/papéis (`platform_users` / `groups` / `roles`, catálogo fechado). O portal usa ownership no ambiente, não o recurso `organizations`. Falta: **convite** (e-mail; o colega define a senha) — é o 10. Sem isso o owner continua a inventar a senha do colega.
+**9 — RBAC.** Feito: grupos e papéis em `/groups` e `/roles`; usuários em `/users` (senha na criação); permissão `(projeto × recurso × ação × escopo)`; `own`/`all`; `members` mínimo; anti-escalada (`covered_by?`); mesmo `Checker` na UI e na API; picker N:N na edição do grupo; show do usuário lista os grupos visíveis; no admin, CRUD de usuários/grupos/papéis (`platform_users` / `groups` / `roles`, catálogo fechado). O portal usa ownership no ambiente, não o recurso `organizations`. Falta: **convite** (e-mail; o colega define a senha) — é o 10. Sem isso o owner cria a conta do colega (com senha, ou sem senha para ele entrar por código).
 
 **10 — Convite.** Quem tem `users` convida por e-mail no `{slug}`; o colega define a senha; **não** ganha `Platform::User`. Token de convite ≠ reset. Sem SSO (fora do v1).
 
@@ -69,4 +144,4 @@ Fora desta fila (já recusado ou gancho em behavior.md): OpenAPI se ainda for ba
 
 **13 — Casca.** Heading visível nas telas de auth (`h1`); forbidden autenticado com saída; overlay da sidebar com `aria-expanded` e foco; erros Formable com `role="alert"`; cadastro nome/sobrenome empilha abaixo de `sm`. Alinha [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) (teclado, heading, alvo) à casca que `style.md` já descreve — sem novo token de marca.
 
-**14 — SMTP.** Credentials de correio em produção para o reset que já existe e para o 10. Sem SMTP o fluxo de senha no VPS falha em silêncio.
+**14 — SMTP.** Código pronto: remetente e credentials de correio, falha de envio visível, registro de e-mails ([ADR 0004](../architecture/decisions/0004-registro-de-emails-enviados.md)). Falta (passo humano): cadastrar `smtp` nas credentials de produção ([infra.md](../guides/infra.md)) e confirmar um reset real. Sem isso o cadastro público e as opções por código ficam ocultos no VPS e o reset não envia.

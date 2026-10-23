@@ -20,7 +20,7 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
       general = sections.first
       assert_equal "*", general.fetch(:id)
       assert_equal :tenant, general.fetch(:kind)
-      assert_equal %w[* users groups roles projects api], general.fetch(:resources)
+      assert_equal %w[* users groups roles projects api emails audit], general.fetch(:resources)
 
       project_section = sections.find { |section| section.fetch(:id) == project.identifier }
       assert_equal :project, project_section.fetch(:kind)
@@ -43,5 +43,20 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
         project: project.identifier, resource: "unknown", action: "read", scope: "all"
       )
     end
+  end
+
+  test "emails is a tenant-wide resource that only fits project *" do
+    Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+
+      assert_includes Authorization::Catalog.tenant_wide_resources, "emails"
+      assert Authorization::Catalog.valid_tuple?(project: "*", resource: "emails", action: "read", scope: "all")
+      assert_not Authorization::Catalog.valid_tuple?(project: project.identifier, resource: "emails", action: "read", scope: "all")
+    end
+  end
+
+  test "the email log only offers read in the editors" do
+    assert_equal %w[ read ], Authorization::Catalog.ui_actions_for("emails")
+    assert_equal Authorization::Catalog.ui_actions, Authorization::Catalog.ui_actions_for("users")
   end
 end

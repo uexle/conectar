@@ -15,6 +15,7 @@ Cada unit de produção tem **um** arquivo de teste:
 | `app/jobs/foo/bar_job.rb` | `test/jobs/foo/bar_job_test.rb` |
 | `app/helpers/foo_helper.rb` | `test/helpers/foo_helper_test.rb` |
 | `app/mailers/foo_mailer.rb` | `test/mailers/foo_mailer_test.rb` |
+| `app/components/ui/foo.rb` | `test/components/ui/foo_test.rb` |
 
 Não criar arquivo novo para “outro comportamento” do mesmo tipo — acrescente cases no arquivo do unit. Negativos da lista em behavior.md vivem no arquivo do unit que guarda a regra (não em `*_access_test` solto).
 
@@ -23,8 +24,12 @@ Não criar arquivo novo para “outro comportamento” do mesmo tipo — acresce
 | Pasta | Uso |
 | --- | --- |
 | `test/integration/` | Host, locale, health e outros cortes transversais (não um controller só) |
+| `test/views/` | Contrato de views e layouts: o lint de classes (`ui_class_lint_test.rb`, com baseline que só desce) e o layout com e sem a flag |
+| `test/components/previews/` | Previews do Lookbook (não são testes) |
 | `test/system/` | Só a jornada da banca (cadastrar → dashboard → ambiente → projeto → modelagem → CRUD), quando o checkpoint existir |
 | `test/config/` | Contrato de configuração (ex. Solid Cache) |
+| `test/agents/` | Scripts da esteira em `.agents/scripts/` que medem ou decidem (ex. `session_cost.rb`) |
+| `test/test_helper_test.rb` | Helpers compartilhados do `test_helper` (ex. limpeza do plano de controle) |
 | Override de engine | Path do controller efetivo (ex. `test/controllers/active_storage/direct_uploads_controller_test.rb`) |
 
 Bases (`ApplicationController`, `PortalController`, `StaffController`, `TenantController`), concerns e pedaços internos do Formable **não** exigem arquivo próprio se a regra já estiver coberta no unit que a expõe.
@@ -74,9 +79,9 @@ alice:
   password_digest: <%= BCrypt::Password.create("password", cost: 4) %>
 ```
 
-Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown **só dos slugs que aquele teste criou**. Os arquivos em `storage/test-tenants/` são partilhados entre workers do `parallelize` — um teardown que apaga `beta` noutro caso da mesma classe (ou noutra) 404 no pedido do worker vizinho. Slug extra de isolamento: nome que mais ninguém use. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`.
+Tenant: `provision_organization(platform_user, slug)` + SQLite (`test_helper`). Em testes que tocam o arquivo do tenant, `self.use_transactional_tests = false` com `destroy_tenant` no teardown **só dos slugs que aquele teste criou**. Cada worker do `parallelize` tem os seus arquivos (`main.sqlite3_N`), mas o **pool de conexão** do slug vive no processo e `Tenancy::Record.destroy_tenant` pode deixá-lo para o teste seguinte, com a conexão aberta no arquivo apagado (o seed vê dados do teste anterior; "Email has already been taken", "database does not exist"). Por isso use sempre `destroy_tenant` do `test_helper` (apaga os arquivos **e** o pool, com o slug como string) e `provision_organization` (descarta o pool antes e falha alto, com o erro original, se o provisionamento não acabar em `success`); nunca `Tenancy::Record.destroy_tenant` direto. Slug extra de isolamento: nome que mais ninguém use. Queries de negócio sob `Tenancy::Record.with_tenant(slug)`. Teste não transacional não precisa de `delete_all` do plano de controle: o `test_helper` limpa no teardown as tabelas do primary sem fixture.
 
-Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`.
+Helpers: `sign_in_as` (portal) em `test/test_helpers/session_test_helper.rb`; tenant via `post` no login do host do slug. API: `test/test_helpers/api_test_helper.rb` (`as: :json`, `provision_organization`). Rate limit usa MemoryStore no teste (o `null_store` de `test.rb` apaga o teto) — o mesmo padrão do direct upload. Integration default: `host! "conectar.localhost"`. Concorrência: `concurrently` e `repeat_until` em `test/test_helper.rb`.
 
 ## System tests
 
@@ -88,7 +93,7 @@ Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`cr
 
 Só adicionar system test quando o fluxo da banca mudar. Chrome de sidebar/conta/tema não é jornada da banca — fica no controller se for contrato HTTP.
 
-Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada.
+Teste manual de UI: percorrer o fluxo e pôr os prints **no PR** (corpo ou comentário). Um screenshot no chat não conta; um screenshot também não substitui a jornada. **Teste de sistema não salva imagem** (`save_screenshot`, nem para o PR): roda no CI e não prova nada; o print é manual, tirado ao validar a tela (`gh pr edit --attach`), com um script descartável fora do repositório se precisar de automação. A imagem de falha que o Capybara grava sozinha em `tmp/screenshots` não é código nosso.
 
 ```ruby
 class ProjectsTest < ApplicationSystemTestCase

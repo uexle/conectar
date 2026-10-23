@@ -1,5 +1,5 @@
 class PasswordsController < ApplicationController
-  include PasswordReset
+  include Authentication::PasswordReset
 
   private
   def user_class

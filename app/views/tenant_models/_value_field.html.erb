@@ -1,0 +1,13 @@
+<%# Um valor do tipo do atributo (padrão ou preenchimento): todas as variantes saem e o JS deixa só a do tipo. %>
+<div class="flex flex-col gap-1.5" data-schema-attribute-target="defaultValue">
+  <% label = t("activerecord.attributes.organizations/model_attribute.#{name}") %>
+  <%= form.label name, label, class: "label font-normal", for: nil %>
+  <% field = { id: nil, aria: { label: label }, data: { schema_attribute_target: "defaultField" } } %>
+  <%= form.text_field name, field.deep_merge(class: "input w-full bg-base-100", data: { default_kinds: "text" }) %>
+  <%= form.number_field name, field.deep_merge(class: "input w-full bg-base-100", step: 1, data: { default_kinds: "integer" }) %>
+  <%= form.number_field name, field.deep_merge(class: "input w-full bg-base-100", step: :any, data: { default_kinds: "decimal" }) %>
+  <%= form.date_field name, field.deep_merge(class: "input w-full bg-base-100", data: { default_kinds: "date" }) %>
+  <%= form.select name, [ [ "", "" ], [ t("tenant_models.show.yes"), "true" ], [ t("tenant_models.show.no"), "false" ] ], {}, field.deep_merge(class: "select w-full bg-base-100", data: { default_kinds: "boolean" }) %>
+  <%= form.select name, attribute.enum_value_names, { include_blank: true }, field.deep_merge(class: "select w-full bg-base-100", data: { default_kinds: "enumeration", schema_attribute_target: "defaultField defaultEnum" }) %>
+  <p class="text-base-content/60"><%= hint %></p>
+</div>

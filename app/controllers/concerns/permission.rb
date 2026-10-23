@@ -25,6 +25,7 @@ module Permission
   def enforce_permission(resource)
     return if permission_user&.allow?(resource, ACTIONS.fetch(action_name), **permission_context)
 
+    audit_denied_request(resource)
     respond_to do |format|
       format.html { render "forbidden", status: :forbidden }
       format.any { head :forbidden }
@@ -33,6 +34,15 @@ module Permission
 
   def permission_context
     {}
+  end
+
+  # Only what matters: a refused write, or a read of the audit trail itself. A refused read of a
+  # list says nothing a log line does not.
+  def audit_denied_request(resource)
+    return unless request.request_method.in?(%w[ POST PATCH PUT DELETE ]) || resource.to_s == "audit"
+
+    audit_authentication("request.denied", outcome: "denied",
+      metadata: { resource: resource, action: ACTIONS.fetch(action_name), method: request.request_method, path: request.path })
   end
 
   def permission_user

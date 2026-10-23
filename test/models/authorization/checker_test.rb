@@ -24,6 +24,20 @@ class Authorization::CheckerTest < ActiveSupport::TestCase
     assert Authorization::Checker.new(platform_users(:staff)).allow?(:organizations, :read, project: "acme")
   end
 
+  # Sem o cache de SQL, que esconderia a repetição da carga.
+  test "loads the permissions on the first check and keeps them" do
+    Platform::User.uncached do
+      checker = Authorization::Checker.new(platform_users(:staff))
+      assert checker.allow?(:organizations, :manage)
+
+      assert_no_queries do
+        assert checker.allow?(:billing, :update)
+        assert checker.allow?(:platform_users, :read, project: "acme")
+        assert_not checker.allow?(:unknown, :read)
+      end
+    end
+  end
+
   test "subclass overlays applies?" do
     checker = Class.new(Authorization::Checker) do
       def applies?(*)

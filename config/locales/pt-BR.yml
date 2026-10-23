@@ -1,5 +1,10 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  ui:
+    button:
+      loading: Carregando
+    link:
+      external: "(abre em nova aba)"
   flash:
     created: Criado
     updated: Atualizado
@@ -14,6 +19,21 @@ pt-BR:
     password_reset_invalid: O link de redefinição é inválido ou expirou
     rate_limited: Tente de novo mais tarde
     invalid_credentials: Tente outro e-mail ou senha
+    email_code_sent: Código de verificação enviado
+    email_code_invalid: O código é inválido ou expirou
+    email_verified: E-mail verificado
+    email_code_exhausted: Muitos códigos errados. Peça um novo
+    organization_password_required: Defina uma senha antes de criar um ambiente
+    reauthentication_required: Confirme sua identidade para continuar
+    identity_failed: Não foi possível entrar com o Google. Tente de novo ou use outro método
+    identity_refused: Não foi possível entrar com o Google. Entre de outra forma e conecte o Google em Conta
+    identity_unavailable: Não é possível conectar esta conta Google
+    identity_connected: Google conectado
+    identity_disconnected: Google desconectado
+    identity_last_method: Defina uma senha ou verifique seu e-mail antes de desconectar o Google
+    sessions_revoked:
+      one: Sessão encerrada
+      other: Sessões encerradas
   api:
     errors:
       unauthorized: Autenticação falhou.
@@ -64,7 +84,14 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
+      audit: Auditoria
       account: Conta
+      sections:
+        platform: Plataforma
+        access: Acesso
+        activity: Atividade
+        settings: Configuração
     tenant_sidebar:
       home: Início
       projects: Projetos
@@ -72,8 +99,15 @@ pt-BR:
       users: Usuários
       groups: Grupos
       roles: Papéis
+      emails: E-mails
+      audit: Auditoria
       settings: Configurações
       account: Conta
+      sections:
+        models: Modelos
+        access: Acesso
+        activity: Atividade
+        settings: Configuração
   listings:
     search: Buscar
     filters: Filtros
@@ -125,6 +159,180 @@ pt-BR:
         plan:
           test: Teste
           standard: Padrão
+      platform/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
+      platform/audit_event:
+        columns:
+          created_at: Data
+          outcome: Resultado
+          action: Ação
+          actor_label: Autor
+          auditable_label: Registro
+          category: Categoria
+          source: Origem
+          ip_address: Endereço IP
+          request_id: ID do pedido
+          diff: Alterações
+          metadata: Detalhes
+        outcome:
+          success: Sucesso
+          failure: Falha
+          denied: Negado
+        category:
+          user: Usuário
+          group: Grupo
+          role: Papel
+          organization: Organização
+          session: Sessão
+          account: Conta
+          password: Senha
+          email: E-mail
+          request: Requisição
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: Sistema
+        action:
+          user:
+            created: Usuário criado
+            updated: Usuário atualizado
+            destroyed: Usuário excluído
+          group:
+            created: Grupo criado
+            updated: Grupo atualizado
+            destroyed: Grupo excluído
+            members_changed: Membros do grupo alterados
+            roles_changed: Papéis do grupo alterados
+          role:
+            created: Papel criado
+            updated: Papel atualizado
+            destroyed: Papel excluído
+            permissions_replaced: Permissões do papel alteradas
+          organization:
+            created: Organização criada
+            updated: Organização atualizada
+            status_changed: Status da organização alterado
+            plan_changed: Plano da organização alterado
+            destroyed: Organização excluída
+          session:
+            signed_in: Entrou
+            sign_in_failed: Falha ao entrar
+            signed_out: Saiu
+            revoked: Sessões encerradas
+          account:
+            signed_up: Conta criada
+          password:
+            reset_requested: Redefinição de senha pedida
+            reset_completed: Senha redefinida
+          email:
+            verified: E-mail verificado
+          request:
+            denied: Requisição negada
+      organizations/audit_event:
+        columns:
+          created_at: Data
+          outcome: Resultado
+          action: Ação
+          actor_label: Autor
+          auditable_label: Registro
+          category: Categoria
+          source: Origem
+          ip_address: Endereço IP
+          request_id: ID do pedido
+          diff: Alterações
+          metadata: Detalhes
+        outcome:
+          success: Sucesso
+          failure: Falha
+          denied: Negado
+        category:
+          user: Usuário
+          group: Grupo
+          role: Papel
+          project: Projeto
+          setting: Acesso à API
+          model: Modelo
+          session: Sessão
+          password: Senha
+          email: E-mail
+          token: Token da API
+          request: Requisição
+        source:
+          web: Web
+          api: API
+          job: Job
+          system: Sistema
+        action:
+          user:
+            created: Usuário criado
+            updated: Usuário atualizado
+            destroyed: Usuário excluído
+          group:
+            created: Grupo criado
+            updated: Grupo atualizado
+            destroyed: Grupo excluído
+            members_changed: Membros do grupo alterados
+            roles_changed: Papéis do grupo alterados
+          role:
+            created: Papel criado
+            updated: Papel atualizado
+            destroyed: Papel excluído
+            permissions_replaced: Permissões do papel alteradas
+          project:
+            created: Projeto criado
+            updated: Projeto atualizado
+            destroyed: Projeto excluído
+          setting:
+            created: Acesso à API criado
+            updated: Acesso à API atualizado
+            destroyed: Acesso à API excluído
+          model:
+            publish_requested: Publicação do modelo solicitada
+            published: Modelo publicado
+            publication_failed: Falha na publicação do modelo
+            deleted: Modelo excluído
+          session:
+            signed_in: Entrou
+            sign_in_failed: Falha ao entrar
+            signed_out: Saiu
+            revoked: Sessões encerradas
+          password:
+            reset_requested: Redefinição de senha pedida
+            reset_completed: Senha redefinida
+          email:
+            verified: E-mail verificado
+          token:
+            issued: Token da API emitido
+            failed: Token da API recusado
+          request:
+            denied: Requisição negada
+      organizations/mail_delivery:
+        columns:
+          created_at: Data
+          status: Status
+          to_address: Destinatário
+          subject: Assunto
+          mailer: Mailer
+          error_class: Classe do erro
+          error_message: Mensagem de erro
+          message_id: ID da mensagem
+          request_id: ID da requisição
+        status:
+          sent: Enviado
+          failed: Falhou
       organizations/project:
         columns:
           id: ID
@@ -158,6 +366,14 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+          password_status: Situação da senha
+          email_status: Situação do e-mail
+        password_status:
+          set: Definida
+          unset: Não definida
+        email_status:
+          verified: Verificado
+          unverified: Não verificado
       organizations/user:
         columns:
           id: ID
@@ -166,6 +382,14 @@ pt-BR:
           email: E-mail
           password: Senha
           password_confirmation: Confirmar senha
+          password_status: Situação da senha
+          email_status: Situação do e-mail
+        password_status:
+          set: Definida
+          unset: Não definida
+        email_status:
+          verified: Verificado
+          unverified: Não verificado
       organizations/model:
         columns:
           id: ID
@@ -308,6 +532,7 @@ pt-BR:
       step_outcome: Pronto
       step_error: Erro
       step_canceled: Cancelado
+      password_required: Defina uma senha para criar um ambiente. Sem envio de e-mail, a senha é a única forma de entrar.
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
       hint_requested: Sua solicitação está na fila. Ainda é possível cancelar.
       hint_canceling: Cancelando a solicitação. A criação não vai começar.
@@ -325,6 +550,28 @@ pt-BR:
     index:
       title: Organizações
       empty: As organizações vão aparecer aqui.
+    audit_timeline:
+      title: Auditoria
+      empty: Nenhum evento de auditoria para esta organização ainda.
+  staff_emails:
+    index:
+      title: E-mails
+  audit_events:
+    fields:
+      attribute: Atributo
+      from: De
+      to: Para
+      added: Adicionado
+      removed: Removido
+  staff_audit_events:
+    index:
+      title: Auditoria
+  tenant_emails:
+    index:
+      title: E-mails
+  tenant_audit_events:
+    index:
+      title: Auditoria
   staff_users:
     index:
       title: Usuários
@@ -344,7 +591,7 @@ pt-BR:
       title: Papéis
       empty: Os papéis vão aparecer aqui.
     general: Geral
-    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis e billing. Acesso ao host é membership em grupo restrito.
+    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing, e-mails enviados e a trilha de auditoria. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       title: Planos
@@ -378,7 +625,14 @@ pt-BR:
       last_name: Sobrenome
       last_name_placeholder: Digite seu sobrenome
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
+      email_hint: Seu e-mail não pode ser alterado.
+      email_verified: Verificado
+      email_unverified: Não verificado
+      email_verification_hint: Enviaremos um código de 6 dígitos para este endereço.
+      send_code: Enviar código
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      verify_code: Verificar
       password: Senha
       new_password: Nova senha
       password_placeholder: Digite a nova senha
@@ -387,6 +641,8 @@ pt-BR:
       current_password: Senha atual
       current_password_placeholder: Digite a senha atual
       password_hint: Deixe em branco para manter a senha atual.
+      set_password: Definir senha
+      set_password_hint: Esta conta ainda não tem senha. Pediremos que você confirme sua identidade antes de salvar.
       save: Salvar
       locale: Idioma
       locale_en: English
@@ -397,6 +653,30 @@ pt-BR:
       appearance_dark: Escura
       groups: Grupos
       groups_empty: Você ainda não pertence a nenhum grupo.
+    sessions:
+      title: Sessões
+      hint: Dispositivos com acesso a esta conta. Encerre os que você não reconhece.
+      device: "%{browser} em %{system}"
+      unknown_device: Dispositivo desconhecido
+      current: Esta sessão
+      ip: Endereço IP
+      unknown: Desconhecido
+      created: Entrada
+      last_activity: Última atividade
+      sign_out: Sair
+      confirm_sign_out: Sair desta sessão?
+      revoke: Encerrar sessão
+      revoke_others: Sair de todas as outras sessões
+    identities:
+      title: Contas conectadas
+      hint: Entre com contas de outros provedores. Conectar ou desconectar encerra suas outras sessões.
+      google: Google
+      connected: Conectado
+      not_connected: Não conectado
+      connect: Conectar Google
+      confirm_to_connect: Confirme sua identidade para conectar
+      disconnect: Desconectar
+      last_method_hint: Para desconectar o Google, defina uma senha ou verifique seu e-mail antes.
   sessions:
     new:
       title: Entrar
@@ -407,6 +687,8 @@ pt-BR:
       password_placeholder: Digite sua senha
       submit: Entrar
       or: ou
+      code: Entrar com um código
+      identity: Continuar com o Google
       signup: Criar conta
       forgot_prompt: Esqueceu a senha?
       forgot_action: Redefinir
@@ -428,8 +710,29 @@ pt-BR:
       password: Senha
       password_placeholder: Digite sua senha
       submit: Entrar
+      or: ou
+      code: Entrar com um código
       forgot_prompt: Esqueceu sua senha?
       forgot_action: Redefinir
+  session_email_codes:
+    new:
+      title: Entrar com um código
+      lede: Vamos enviar um código de 6 dígitos para o seu e-mail.
+      email: E-mail
+      email_placeholder: Digite seu endereço de e-mail
+      submit: Enviar código
+      password_prompt: Prefere usar a senha?
+      password_action: Entrar
+  email_code_entries:
+    show:
+      title: Digite o código
+      lede: "Digite o código de 6 dígitos enviado para %{email}."
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      submit: Continuar
+      or: ou
+      resend: Enviar um novo código
+      restart: Usar outro e-mail
   tenant_homes:
     show:
       title: Início
@@ -441,6 +744,48 @@ pt-BR:
     index:
       title: Projetos
       empty: Os projetos vão aparecer aqui.
+  publication:
+    operations:
+      create_table:
+        one: Criar a tabela com %{count} campo
+        other: Criar a tabela com %{count} campos
+      add_column: Adicionar a coluna %{name}
+      add_owner_column: Adicionar a coluna do dono
+      publish_junction: Criar a tabela da relação %{name}
+      create_unique_index: Tornar %{name} único
+      drop_not_null: Tornar %{name} opcional
+      require_attribute: Tornar %{name} obrigatório
+      require_attribute_backfill: Tornar %{name} obrigatório, preenchendo os vazios com %{value}
+      add_file: Adicionar o arquivo %{name}
+      drop_unique_index: Remover a unicidade de %{name}
+      create_unique_key: Criar a chave única %{name}
+      drop_unique_key: Remover a chave única %{name}
+    blocks:
+      plan_limit: O limite de modelos publicados do plano foi atingido.
+      required_blanks:
+        one: "%{sample} tem registros vazios: preencha-os, ou informe um valor para preencher os vazios, antes de torná-lo obrigatório."
+        other: "%{count} atributos têm registros vazios (%{sample}): preencha-os, ou informe um valor para preencher os vazios, antes de torná-los obrigatórios."
+      required_blanks_unfillable:
+        one: "%{sample} tem registros vazios e este tipo não pode ser preenchido automaticamente: complete-os antes."
+        other: "%{count} atributos têm registros vazios que não podem ser preenchidos automaticamente (%{sample}): complete-os antes."
+      backfill_unique:
+        one: "%{sample} é único e tem registros vazios: um valor constante não preenche mais de um."
+        other: "%{count} atributos são únicos e têm registros vazios (%{sample}): um valor constante não preenche mais de um."
+      required_new_needs_default:
+        one: "%{sample} é obrigatório e a tabela já tem registros: defina um valor padrão para preenchê-los."
+        other: "%{count} atributos são obrigatórios e a tabela já tem registros (%{sample}): defina um valor padrão para preenchê-los."
+      required_new_unfillable:
+        one: "%{sample} não pode ser obrigatório: a tabela já tem registros e não há valor para preenchê-los."
+        other: "%{count} atributos não podem ser obrigatórios (%{sample}): a tabela já tem registros e não há valor para preenchê-los."
+      required_new_unique:
+        one: "%{sample} não pode ser único e obrigatório: a tabela já tem registros."
+        other: "%{count} atributos não podem ser únicos e obrigatórios (%{sample}): a tabela já tem registros."
+      duplicate_values:
+        one: "%{count} valor se repete em %{records} registros e bloqueia a unicidade (%{sample}): corrija os registros e publique de novo."
+        other: "%{count} valores se repetem em %{records} registros e bloqueiam a unicidade (%{sample}): corrija os registros e publique de novo."
+      duplicate_keys:
+        one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
+        other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
   tenant_models:
     index:
       title: Modelos
@@ -448,6 +793,8 @@ pt-BR:
       publishing: Publicando este modelo. Esta página atualiza quando estiver pronto.
       publish_failed: A publicação falhou.
       publish: Publicar
+      pending: Alterações pendentes
+      pending_blocked: A publicação fica bloqueada até isto ser corrigido.
       plan_usage: "%{count} de %{limit} modelos publicados"
       identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
       owner_hint: Novos registros guardam o usuário que os criou.
@@ -470,12 +817,29 @@ pt-BR:
       add_attribute: Adicionar atributo
       edit_attribute: Editar atributo
       enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
+      enum_locked_hint: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
+      cardinality_relax_hint: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
+      unique_tighten_hint: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
+      backfill_hint: "Usado uma única vez, quando este atributo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
+      required_published_hint: "Depois de publicar, um atributo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um atributo novo, ou nenhum registro vazio para um já existente."
+      default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
       enum_value_placeholder: Valor
       enum_color: Cor
       add_enum_value: Adicionar valor
       remove_enum_value: Remover valor
       file_column: Guardado como arquivo. Sem coluna no banco.
       unique_pair: Par único
+      unique_keys: Chaves de unicidade
+      unique_keys_hint: Os registros não podem repetir a mesma combinação de valores. Registros com valor vazio em algum dos atributos não são conferidos.
+      unique_key_attributes: Atributos
+      unique_key_state: Situação
+      unique_key_states:
+        pending: Aguardando publicação
+        applied: Aplicada
+        removal_pending: Remoção aguardando publicação
+      add_unique_key: Adicionar chave
+      edit_unique_key: Editar chave
+      unique_key_hint: Escolha dois ou mais atributos. Atributos de arquivo e muitos-para-muitos não entram em uma chave.
       junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
       junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
     enum_colors:
@@ -524,7 +888,7 @@ pt-BR:
     permissions: Permissões
     permissions_empty: Este papel ainda não tem permissões.
     general: Geral
-    general_hint: Acesso do tenant — grupos, papéis, lista de projetos e gate da API. Use * para tudo no ambiente.
+    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados, a trilha de auditoria e gate da API. Use * para tudo no ambiente.
     project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
     project: Projeto
     resource: Recurso
@@ -563,12 +927,29 @@ pt-BR:
       email: E-mail
       email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Escolha uma senha
+      password_placeholder: Opcional, para entrar sem código
       password_confirmation: Confirmar senha
       password_confirmation_placeholder: Repita a senha
       submit: Criar conta
+      or: ou
+      identity: Continuar com o Google
       login_prompt: Já possui uma conta?
       login_action: Entrar
+      unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
+  reauthentications:
+    new:
+      title: Confirme sua identidade
+      lede: Esta ação pede uma confirmação recente. Escolha como confirmar.
+      password: Senha
+      password_placeholder: Digite sua senha
+      code_hint: Enviaremos um código de 6 dígitos para o seu e-mail.
+      send_code: Enviar código
+      code: Código
+      code_placeholder: Digite o código de 6 dígitos
+      confirm: Confirmar
+      verify_code: Verificar
+      or: ou
+      unavailable: Nenhum método de confirmação está disponível agora. Tente de novo mais tarde.
   passwords:
     new:
       title: Redefina sua senha
@@ -580,27 +961,51 @@ pt-BR:
       login_action: Entrar
     edit:
       title: Escolha uma nova senha
+      title_set: Defina sua senha
       lede: O banco continua seu.
       password: Nova senha
       password_placeholder: Digite a nova senha
       password_confirmation: Repetir nova senha
       password_confirmation_placeholder: Repita a nova senha
       submit: Salvar
+  auth_mailer:
+    code:
+      subject: Seu código de verificação
+      intro: "Use este código para continuar:"
+      validity:
+        one: Ele vale por %{count} minuto e só pode ser usado uma vez.
+        other: Ele vale por %{count} minutos e só pode ser usado uma vez.
+      ignore: Se você não pediu, ignore esta mensagem.
+  identity_mailer:
+    connected:
+      subject: O Google foi conectado à sua conta
+      body: O Google foi conectado à sua conta conectar. Agora você pode entrar com ele.
+      warning: Se não foi você, defina uma nova senha e encerre suas outras sessões em Conta.
   passwords_mailer:
     reset:
       subject: Redefinir sua senha
+      subject_set: Definir sua senha
       body: Você pode redefinir sua senha nos próximos 15 minutos em
+      body_set: Você pode definir uma senha para sua conta nos próximos 15 minutos em
       link: esta página de redefinição de senha
+      link_set: esta página
   activerecord:
     models:
+      access/setting: Acesso à API
       organizations/project: Projeto
       organizations/model: Modelo
       organizations/model_attribute: Atributo
+      organizations/model_unique_key: Chave única
       organizations/group: Grupo
       organizations/role: Papel
       organizations/user: Usuário
       platform/organization: Organização
+      platform/mail_delivery: E-mail
+      platform/audit_event: Auditoria
+      organizations/audit_event: Auditoria
+      organizations/mail_delivery: E-mail
       platform/user: Usuário
+      platform/identity: Conta conectada
       platform/group: Grupo
       platform/role: Papel
     attributes:
@@ -651,6 +1056,8 @@ pt-BR:
         cardinality: Relação
         enum_values: Valores
         junction_name: Nome do modelo auxiliar
+        default_value: Valor padrão
+        backfill_value: Preencher os vazios com
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -667,7 +1074,12 @@ pt-BR:
         taken: já está em uso
         content_type: não é um tipo de arquivo aceito
         file_too_large: ultrapassa 5 MB
+        immutable: não pode ser alterado
       models:
+        platform/identity:
+          attributes:
+            base:
+              last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
         platform/user:
           attributes:
             email:
@@ -744,24 +1156,41 @@ pt-BR:
             kind:
               immutable: não pode mudar depois de publicar
             required:
-              immutable: não pode mudar depois de publicar
-              optional_after_publish: precisa ser opcional depois que o modelo é publicado
+              immutable: não pode mudar neste atributo
             unique:
-              immutable: não pode mudar depois de publicar
+              immutable: só pode ser desligado depois de publicar
             related_model:
               different_project: precisa pertencer ao mesmo projeto
               immutable: não pode mudar depois de publicar
               junction: não pode ser um modelo auxiliar
+              n_to_n_fixed: não muda num muitos-para-muitos; apague o atributo e crie outro
             cardinality:
-              immutable: não pode mudar depois de publicar
+              immutable: só pode passar de um-para-um para muitos-para-um depois de publicar
+              n_to_n_fixed: não entra nem sai de muitos-para-muitos depois de criado; apague o atributo e crie outro
             related_model_id:
               immutable: não pode mudar depois de publicar
             junction_model_id:
               immutable: não pode mudar depois de publicar
             enum_values:
               immutable: não pode mudar depois de publicar
+              append_only: só aceita valores novos no fim depois de publicar; renomear, remover ou reordenar muda o que os registros já guardam
+            backfill_value:
+              not_allowed: não existe para este tipo
+              invalid_for_kind: não combina com o tipo ou não é um dos valores
+            default_value:
+              not_allowed: não existe para este tipo
+              unique_conflict: não pode ser definido em um atributo único
+              invalid_for_kind: não combina com o tipo ou não é um dos valores
             base:
               applied: Um atributo publicado permanece.
+              unique_key_member: Remova antes a chave única que usa este atributo.
+        organizations/model_unique_key:
+          attributes:
+            base:
+              too_few: Escolha pelo menos %{count} atributos.
+              ineligible: Atributos de arquivo ou muitos-para-muitos não entram em uma chave.
+              taken: Já existe uma chave com estes atributos.
+              immutable: Os atributos de uma chave aplicada não mudam. Remova a chave e crie outra.
               junction_endpoint: Uma relação auxiliar permanece.
         organizations/group:
           last_owner: Mantenha pelo menos um owner.
@@ -785,6 +1214,7 @@ pt-BR:
           attributes:
             base:
               restrict_dependent: ainda é referenciado por outros registros.
+              taken: "Já existe um registro com o mesmo %{attributes}."
   errors:
     messages:
       blank: não pode ficar em branco

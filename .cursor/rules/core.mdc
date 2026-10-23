@@ -28,4 +28,4 @@ Canónico: [docs/guides/infra.md](docs/guides/infra.md).
 
 Actualizar docs só conforme [docs/README.md](docs/README.md) e [docs/guides/documentation.md](docs/guides/documentation.md) — não a cada PR de implementação alinhada à spec.
 
-Esteira (issues GitHub `belt`, uma etapa por sessão): [.agents/README.md](.agents/README.md) · playbook [.agents/playbooks/belt.md](.agents/playbooks/belt.md).
+Esteira (issues GitHub `belt`; o dono fala com um líder que despacha uma etapa por trabalhador): [.agents/README.md](.agents/README.md) · playbook [.agents/playbooks/belt-lead.md](.agents/playbooks/belt-lead.md).

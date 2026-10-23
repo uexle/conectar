@@ -50,6 +50,25 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
           headers: headers, as: :json
     assert_response :success
     assert_equal "Augusta", json_data["first_name"]
+
+    patch "/api/users/#{id}",
+          params: { data: { first_name: "Augusta", email: "ada@example.com" } },
+          headers: headers, as: :json
+    assert_response :success
+    assert_equal "ada@example.com", json_data["email"]
+
+    patch "/api/users/#{id}",
+          params: { data: { email: "other@example.com" } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+    assert_includes json_error.dig("fields", "email"), "cannot be changed"
+
+    patch "/api/users/#{id}",
+          params: { data: { email: platform_users(:one).email } },
+          headers: headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal [ "cannot be changed" ], json_error.dig("fields", "email")
     Tenancy::Record.with_tenant("acme") do
       assert Organizations::User.find(id).authenticate("password")
     end
@@ -61,6 +80,25 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
          } },
          headers: headers, as: :json
     assert_response :conflict
+  end
+
+  test "creates a user without a password and reports the credential booleans" do
+    headers = owner_headers
+
+    post "/api/users",
+         params: { data: { first_name: "Nop", last_name: "Ass", email: "nopass@example.com" } },
+         headers: headers, as: :json
+    assert_response :created
+    assert_equal false, json_data["password_set"]
+    assert_equal false, json_data["email_verified"]
+
+    get "/api/users/#{json_data["id"]}", headers: headers, as: :json
+    assert_equal false, json_data["password_set"]
+
+    get "/api/users", headers: headers, as: :json
+    owner_row = json_data.find { |row| row["email"] == platform_users(:one).email }
+    assert_equal true, owner_row["password_set"]
+    assert_equal false, owner_row["email_verified"]
   end
 
   test "forbids members without users and refuses last owner self-delete and plan limit" do
@@ -140,6 +178,22 @@ class Api::UsersControllerTest < ActionDispatch::IntegrationTest
       singleton.alias_method :count, :count_without_limit
       singleton.remove_method :count_without_limit
     end
+  end
+
+  test "an API write is audited with the same action as the app and the api source" do
+    Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.delete_all }
+
+    post "/api/users",
+         params: { data: { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password", password_confirmation: "password" } },
+         headers: owner_headers, as: :json
+    assert_response :created
+
+    event = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.find_by!(action: "user.created") }
+    assert_equal "api", event.source
+    assert_equal "One User (one@example.com)", event.actor_label
+    assert_equal "Ada Lovelace (ada@example.com)", event.auditable_label
+    assert_equal "[FILTERED]", event.diff["password_digest"]
+    assert_no_match(/"password"/, event.to_json)
   end
 
   private

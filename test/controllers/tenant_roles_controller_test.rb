@@ -51,6 +51,10 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_role_url(id: role.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       assert role.reload.permissions.exists?(project: "*", resource: "projects", action: "read", scope: "all")
+      event = Organizations::AuditEvent.where(action: "role.permissions_replaced").order(:id).last
+      assert_equal "Editor renamed", event.auditable_label
+      assert_equal({ "added" => [ "projects:read" ] }, event.diff)
+      assert_equal "One User (#{platform_users(:one).email})", event.actor_label
     end
 
     owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
@@ -65,6 +69,24 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
     get tenant_roles_url(host: tenant_host)
     assert_response :forbidden
+  end
+
+  test "the role editor offers only read on emails and ignores other actions" do
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "input[type=checkbox][name=?]", "permissions[*][emails][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][users][actions][]", count: 4
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor" },
+      permissions: { "*" => { "emails" => { actions: %w[read create update delete], scope: "all" } } }
+    }
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ "read" ], role.reload.permissions.where(resource: "emails").pluck(:action)
+    end
   end
 
   test "rejects permission escalation from a limited editor" do
@@ -104,6 +126,65 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
       assert_not role.permissions.exists?(resource: "*")
       assert role.permissions.exists?(resource: "projects", action: "read")
     end
+  end
+
+  # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os usuários.
+  # A #208 lê as permissões numa consulta só (13 → 10).
+  test "index query budget does not grow with the members" do
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
+    sign_in_tenant
+
+    assert_queries_count(10) { get tenant_roles_url(host: tenant_host) }
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(10) }
+    assert_queries_count(10) { get tenant_roles_url(host: tenant_host) }
+    assert_response :success
+  end
+
+  test "the refreshed listing checks the editor's access after changing the editor's own role" do
+    role_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Roles manager")
+      role.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "all")
+      group = Organizations::Group.create!(name: "Roles managers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Rol", last_name: "Es", email: "roles@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      role.id
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "roles@example.com", password: "password" }
+    edit_path = "/roles/#{role_id}/edit"
+
+    get tenant_roles_url(host: tenant_host)
+    assert_includes response.body, edit_path
+
+    patch tenant_role_url(id: role_id, host: tenant_host),
+      params: {
+        organizations_role: { name: "Roles manager" },
+        permissions: { "*" => { "roles" => { actions: %w[read], scope: "all" } } },
+        formable_surface: "modal"
+      },
+      as: :turbo_stream
+    assert_response :success
+    assert_includes response.body, "Roles manager"
+    assert_not_includes response.body, edit_path
+  end
+
+  test "the next request checks the permissions again" do
+    sign_in_tenant
+
+    get tenant_roles_url(host: tenant_host)
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::Permission.where(role: Organizations::Role.find_by!(identifier: "owner")).delete_all
+    end
+
+    get tenant_roles_url(host: tenant_host)
+    assert_response :forbidden
   end
 
   private

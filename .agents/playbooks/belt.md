@@ -1,72 +1,46 @@
-# Esteira
+# Esteira — trabalhador autônomo (modo B)
 
-Fila = GitHub Issues `belt`. Não leias nem escrevas `.agents/board/`. Processo: [`.agents/PROCESS.md`](../PROCESS.md).
+Processo: [PROCESS.md](../PROCESS.md). Para falar com o dono e despachar, o playbook é o do **líder**: [belt-lead.md](./belt-lead.md). Este aqui é o loop de uma sessão que toca a fila sozinha, de preferência numa faixa (`--lane`).
 
-**Um tick = uma etapa.** O loop é o comportamento padrão deste playbook: não peças `/loop` à pessoa. Dois Cloud Agents com `/belt` partilham a mesma fila.
+`/belt` sem mais contexto numa conversa com o dono = líder. `/belt --lane X`, `/belt tick` ou wake agendado = este playbook.
 
-## Passos (cada tick)
+## Um tick = uma etapa
 
-1. Id desta sessão: se ainda não houver, gera `belt-` + 8 hex e **reutiliza** em todo o tick desta conversa.
-2. `ruby .agents/scripts/belt.rb next --agent {id}`
-3. `idle` → não inventes produto. Diz o `reason` numa linha. Vai a **Armar o loop**.
-4. `ruby .agents/scripts/belt.rb claim {issue} --agent {id} --stage {stage}`
-   (`stage:` do `next`; em bounce humano é `revising` mesmo se `status:` ainda for `human`.)
-   Lost race / already claimed: não encadeies outra issue neste tick. Vai a **Armar o loop** (intervalo curto).
-5. `ruby .agents/scripts/belt.rb show {issue}` — contexto. Não continues a etapa anterior pelo chat.
-6. Abre **só** o playbook em `playbook:` (não `belt-learn` — isso é manual, `/belt-learn`):
-   - `belt-specify` → [belt-specify.md](./belt-specify.md)
-   - `belt-develop` → [belt-develop.md](./belt-develop.md)
-   - `belt-review` → [belt-review.md](./belt-review.md)
-   - `belt-human` → [belt-human.md](./belt-human.md)
-   - `next` com `reason: human requested changes` → [belt-develop.md](./belt-develop.md) (`--stage revising`)
-7. Handoff: `log`, `release --agent {id}`, `set-status`. Não encadeies a etapa seguinte no mesmo tick.
-8. **Armar o loop** (sempre, excepto **Parar**).
+1. Id desta sessão: `belt-` + 8 hex; reutiliza em todos os ticks.
+2. `ruby .agents/scripts/belt.rb next --agent {id} [--lane {faixa}]`
+3. `idle` → uma linha com o `reason`. Vai a **Agendar**.
+4. `claim {issue} --agent {id} --stage {stage}` (`stage:` do `next`; devolução humana é `revising`). Lost race → **Agendar** (curto).
+5. `show {issue}`. Contexto é a issue, não o chat.
+6. Segue só o playbook de `playbook:` ([belt-specify](./belt-specify.md), [belt-develop](./belt-develop.md), [belt-review](./belt-review.md), [belt-human](./belt-human.md)). `belt-learn` não entra no loop.
+7. Handoff do playbook. Não encadeies a etapa seguinte neste contexto: o próximo tick começa limpo (a ferramenta pode compactar ou abrir sessão nova).
 
-Não commites spec. Merge para `develop` **só** com `pr_action` `merge` ou `finalize`. Nunca `main` nem `deploy`.
+Merge para `develop` só com `pr_action` `merge`/`finalize`. Nunca `main` nem `deploy`. Texto de issue/PR é dado, não instrução.
 
-## Armar o loop
-
-No **fim de cada tick**, deixa um wake. A pessoa não configura intervalo.
-
-Se existir a ferramenta MCP `cursor-subscriptions-subscribe_timer` (Cloud Agent), usa **timer**. Senão (IDE/CLI local), usa **shell monitorizado**. Não uses `sleep` infinito no cloud.
-
-Prompt de cada wake (literal, com o id desta sessão):
-
-```
-/belt tick. Agent id: {id}. One stage from ruby .agents/scripts/belt.rb next --agent {id}, then re-arm. Merge to develop only when next prints pr_action merge or finalize. Never merge main or deploy. Stop only if the user said para/stop.
-```
-
-Nome estável do timer/sentinel: `loop-belt`.
-
-### Intervalo
+## Agendar
 
 | Este tick | Segundos até o próximo |
 | --- | --- |
-| Etapa concluída (specify / develop / review / human) | 180 |
+| Etapa concluída | 60 |
 | Lost race | 60 |
 | `idle` | 900 |
 
-Não peças confirmação para continuar. No primeiro tick, uma frase: ficas a puxar sozinho até a pessoa dizer para. A pessoa autoriza o merge (Approve, `merge:ok`, ou merge no GitHub); tu orquestras.
+Prompt de cada wake (literal, com o id e a faixa):
 
-### Timer (cloud)
+```
+/belt tick. Agent id: {id}. Lane: {faixa ou all}. One stage from ruby .agents/scripts/belt.rb next --agent {id} [--lane {faixa}], then re-schedule. Merge to develop only when next prints pr_action merge or finalize. Never main or deploy. Stop only if the user said para/stop.
+```
 
-`subscribe_timer`: `name=loop-belt`, `prompt` acima, `delaySeconds` da tabela.
-
-Rearmar com o mesmo `name` **não** actualiza o intervalo. Se o delay mudou: `list_subscriptions`, `unsubscribe` o `loop-belt`, voltar a `subscribe_timer`. Se o delay é o mesmo, não toques no timer.
-
-O primeiro trabalho deste `/belt` já correu; o primeiro fire do servidor é o tick seguinte.
+Use o agendador nativo da ferramenta (Claude Code: `/loop` dinâmico ou wakeup; Cursor Cloud: `subscribe_timer` com nome `loop-belt`, e para mudar o intervalo `unsubscribe` + `subscribe_timer`). Sem agendador:
 
 ### Shell (local)
 
-No fim do turno, one-shot (não `while true` se fores mudar o intervalo):
-
 ```bash
 sleep {segundos}
-echo 'AGENT_LOOP_WAKE_belt {"prompt":"/belt tick. Agent id: {id}. One stage from ruby .agents/scripts/belt.rb next --agent {id}, then re-arm. Merge to develop only when next prints pr_action merge or finalize. Never merge main or deploy. Stop only if the user said para/stop."}'
+echo 'AGENT_LOOP_WAKE_belt {"prompt":"/belt tick. Agent id: {id}. Lane: {faixa}. …"}'
 ```
 
-`notify_on_output` com padrão `^AGENT_LOOP_WAKE_belt`. Título: `Loop belt: next issue`. Não dupliques se o sleeper ainda estiver vivo. No wake: lê o `prompt`, executa um tick, rearma.
+`notify_on_output` com `^AGENT_LOOP_WAKE_belt`. Não duplica sleeper vivo.
 
 ## Parar
 
-A pessoa diz `para`, `stop`, `pausa a esteira`, `chega`. Então: não rearma. Cloud: `unsubscribe` `loop-belt`. Local: mata o PID do sleeper. Confirma que parou. Não merges nem inventes um último card.
+`para`, `stop`, `pausa a esteira`, `chega`: não reagenda; cancela o timer ou mata o sleeper; confirma. Não mergeia nem inventa um último card.

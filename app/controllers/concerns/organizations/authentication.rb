@@ -14,6 +14,10 @@ module Organizations::Authentication
     Organizations::Session
   end
 
+  def audit_trail
+    Organizations::AuditEvent
+  end
+
   def unauthenticated_url
     tenant_login_path
   end

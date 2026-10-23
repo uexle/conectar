@@ -21,7 +21,8 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".join", false
     assert_select "form[action=?] button[type=submit]", staff_account_path, count: 1
     assert_select "input[name=?][value=?]", "platform_user[first_name]", "Staff"
-    assert_select "input[name=?][value=?]", "platform_user[email]", "staff@example.com"
+    assert_select "input[name=?]", "platform_user[email]", false
+    assert_select "#account-settings .input", text: "staff@example.com"
     assert_select "aside a[href=?][aria-current=page]", staff_account_path, text: /Account/
     assert_select "aside a[href=?]", staff_root_path, text: /Home/
     assert_select "aside a[href=?]", staff_organizations_path, text: /Organizations/
@@ -29,6 +30,24 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".breadcrumbs", text: /Account/
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false
+  end
+
+  test "staff keeps the read-only email without the verification card" do
+    sign_in_as platform_users(:staff)
+    get staff_account_url
+
+    assert_select "#account-email", false
+    assert_select "input[name=code]", false
+    assert_select "#account-settings .input", text: "staff@example.com"
+  end
+
+  test "staff has no email code endpoints" do
+    sign_in_as platform_users(:staff)
+
+    post "http://admin.conectar.localhost/account/email_code"
+    assert_response :not_found
+    patch "http://admin.conectar.localhost/account/email_code", params: { code: "123456" }
+    assert_response :not_found
   end
 
   test "updates the name in place over turbo stream" do
@@ -41,6 +60,19 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action=update][target=chrome-account-name]", text: "Ada Admin"
     assert_equal "Ada", platform_users(:staff).reload.first_name
+  end
+
+  test "ignores a forged email next to the name" do
+    sign_in_as platform_users(:staff)
+
+    patch staff_account_url, params: {
+      platform_user: { first_name: "Ops", email: "other@example.com" }
+    }
+
+    assert_response :redirect
+    staff = platform_users(:staff).reload
+    assert_equal "Ops", staff.first_name
+    assert_equal "staff@example.com", staff.email
   end
 
   test "updates appearance in place over turbo stream" do
@@ -72,5 +104,28 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     get "http://conectar.localhost/account"
 
     assert_response :not_found
+  end
+
+  test "staff keeps the password change form with the current password and has no reauthentication page" do
+    sign_in_as platform_users(:staff)
+    get staff_account_url
+
+    assert_select "#account-password input[name=?]", "platform_user[password_challenge]"
+
+    get "http://admin.conectar.localhost/account/reauthentication/new"
+    assert_response :not_found
+  end
+
+  test "a staff account without a password cannot define one from Account" do
+    staff = platform_users(:staff)
+    staff.update_column(:password_digest, nil)
+    sign_in_as staff
+    get staff_account_url
+
+    assert_select "#account-password", false
+
+    patch staff_account_url, params: { platform_user: { password: "new-password", password_confirmation: "new-password" } }
+
+    assert_nil staff.reload.password_digest
   end
 end

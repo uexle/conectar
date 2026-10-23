@@ -7,7 +7,8 @@ Orientação **agnóstica de ferramenta**. Entrada: [AGENTS.md](AGENTS.md).
 1. **Regras primeiro.** O que deve aplicar-se com fiabilidade (invariantes, domínio, gatilhos) vive em `rules/*.md` ou em `AGENTS.md`.
 2. **Playbooks** (procedimentos por etapa) em [`.agents/playbooks/`](.agents/playbooks/) — não em skills de IDE.
 3. **Docs de produto** em [`docs/`](docs/) — intenção, contratos, restrições. Como escrever: [`docs/guides/documentation.md`](docs/guides/documentation.md).
-4. **Skills de projecto:** só com justificação explícita neste README (progressive disclosure indispensável, formato [Agent Skills](https://agentskills.io) sob `.agents/skills/`). **Nenhuma skill activa nesta fase.** Catálogo daisyUI = [`.agents/references/daisyui/`](.agents/references/daisyui/).
+4. **Skills de projecto:** só com justificação explícita neste README (progressive disclosure indispensável, formato [Agent Skills](https://agentskills.io) sob `.agents/skills/`). Nenhuma skill canónica activa nesta fase. Catálogo daisyUI = [`.agents/references/daisyui/`](.agents/references/daisyui/).
+5. **Adaptadores de ferramenta** só apontam para o canónico, sem copiar procedimento: `.claude/skills/belt/` (gatilho `/belt` → `.agents/playbooks/belt-lead.md`), `.claude/agents/belt-*.md` (papéis especificador/construtor/revisor com modelo e ferramentas por papel), `.claude/plugins/belt-panel/` (mod: painel do dono e sensores de supervisão) e `.claude/settings.json` (negações que tornam reais as restrições de git e secrets). Justificação: o Claude Code só despacha subagentes e restringe ferramentas por esses ficheiros; mudou o playbook, o adaptador não muda.
 
 Adaptadores: `CLAUDE.md` e `.github/copilot-instructions.md` são pontes curtas. `.cursor/rules/*.mdc` repetem o corpo de `rules/*.md` (o Cursor injeta o `.mdc`, não segue links) com frontmatter `alwaysApply`/`globs` — ao editar uma regra, actualizar **os dois** ficheiros.
 

@@ -1,6 +1,9 @@
 # Portal "my environment" — gated by session + ownership, not the staff
 # +organizations+ catalog resource (that one is admin directory only).
 class OrganizationsController < PortalController
+  before_action :require_sign_in_method, only: :create
+  helper_method :sign_in_method_missing?
+
   def show
     @organization = current_platform_user.organization || Platform::Organization.new
   end
@@ -35,6 +38,20 @@ class OrganizationsController < PortalController
 
 
   private
+  # The owner of the environment is cloned without a password when the portal user has none and
+  # then enters the tenant by email code: without mail there would be no way in.
+  def sign_in_method_missing?
+    !current_platform_user.password_set? && !ApplicationMailer.configured?
+  end
+
+  def require_sign_in_method
+    return unless sign_in_method_missing?
+
+    @organization = current_platform_user.organization || Platform::Organization.new
+    toast_alert!(:organization_password_required, now: true)
+    render :show, status: :unprocessable_entity
+  end
+
   def organization_params
     params.expect(platform_organization: [ :name, :slug ])
   end

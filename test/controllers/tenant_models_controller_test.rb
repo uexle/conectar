@@ -103,6 +103,43 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Records"
   end
 
+  test "lists the pending changes of a published model, one line per operation" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") do
+      record = project.models.create!(name: "Customer", identifier: "customers")
+      record.model_attributes.create!(name: "Title", kind: "text")
+      record.publish_later
+      record.apply_publication!
+      record.model_attributes.create!(name: "Notes", kind: "text")
+      record.reload
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+
+    assert_select "section#pending-changes h2", text: "Pending changes"
+    assert_select "#pending-changes li", count: 1
+    assert_select "#pending-changes li", text: "Add column Notes"
+    assert_select "form[action=?] button:not([disabled])", tenant_model_publication_path(project, model), text: "Publish"
+    assert_select "#pending-changes [role=alert]", count: 0
+  end
+
+  test "a published model without pending changes shows no pending card" do
+    sign_in_tenant
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") do
+      record = project.models.create!(name: "Customer", identifier: "customers")
+      record.model_attributes.create!(name: "Title", kind: "text")
+      record.publish_later
+      record.apply_publication!
+      record.reload
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+
+    assert_select "#pending-changes", count: 0
+  end
+
   test "saves the editor without publishing" do
     sign_in_tenant
     project = seeded_project

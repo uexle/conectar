@@ -1,14 +1,16 @@
 class Organizations::User < Tenancy::Record
   include AccountProfile
-  include Authenticatable
+  include Audit::Auditable
+  include Authentication::Authenticatable
+  include Authentication::EmailVerifiable
   include Authorization::Authorizable
   include Formable::Presentable
   include Formable::Queryable
 
   PLAN_LIMIT = 15
 
-  shown_by :id, :first_name, :last_name, :email
-  edited_by :first_name, :last_name, :email, :password, :password_confirmation
+  shown_by :id, :first_name, :last_name, :email, :password_status, :email_status
+  edited_by :first_name, :last_name, :password, :password_confirmation
   created_with :first_name, :last_name, :email, :password, :password_confirmation
 
   listed_by columns: %w[id first_name last_name email],
@@ -19,15 +21,19 @@ class Organizations::User < Tenancy::Record
 
   has_many :sessions, class_name: "Organizations::Session", foreign_key: :organizations_user_id,
            dependent: :destroy, inverse_of: :organizations_user
+  has_many :email_codes, class_name: "Organizations::EmailCode", dependent: :delete_all, inverse_of: :user
   has_many :memberships, foreign_key: :organizations_user_id, dependent: :destroy, inverse_of: :organizations_user
   has_many :groups, through: :memberships
+  has_many :permissions, through: :groups
+
+  audited trail: Organizations::AuditEvent
 
   attr_accessor :skip_default_group
 
   after_create :assign_default_group, unless: :skip_default_group
 
   validates :first_name, :last_name, :email, presence: true
-  validates :email, uniqueness: true
+  validates :email, uniqueness: true, if: :new_record?
   validate :within_plan_limit, on: :create
 
   def self.plan_limit_reached?
@@ -51,6 +57,8 @@ class Organizations::User < Tenancy::Record
   def name
     "#{first_name} #{last_name}"
   end
+
+  def audit_label = "#{name} (#{email})"
 
   def permitted_project_identifiers(**context)
     authorization_checker.permitted_project_identifiers(**context)

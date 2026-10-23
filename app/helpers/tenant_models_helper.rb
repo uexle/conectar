@@ -11,9 +11,10 @@ module TenantModelsHelper
     t("tenant_models.cardinalities.#{cardinality}")
   end
 
-  def schema_cardinality_options(model = @model)
+  def schema_cardinality_options(model = @model, only: nil)
     cardinalities = Organizations::ModelAttribute::CARDINALITIES
     cardinalities = cardinalities.excluding("n_to_n") if model&.junction?
+    cardinalities &= only if only
     cardinalities.map { |cardinality| [ schema_cardinality_label(cardinality), cardinality ] }
   end
 
@@ -82,16 +83,16 @@ module TenantModelsHelper
   end
 
   def schema_attribute_extra(attribute)
-    case attribute.kind
-    when "relation"
+    kind = Organizations::AttributeKind.fetch(attribute.kind)
+    if kind.relation?
       [
         attribute.related_model&.name,
         schema_cardinality_label(attribute.cardinality),
         (attribute.junction_model&.name if attribute.n_to_n?)
       ].compact.join(" · ")
-    when "enumeration"
+    elsif kind.enumeration?
       attribute.enum_value_names.join(", ")
-    when "file"
+    elsif kind.file?
       t("tenant_models.show.file_column")
     end
   end
@@ -114,5 +115,23 @@ module TenantModelsHelper
 
   def schema_edit_attribute(attribute)
     @attribute&.persisted? && @attribute.id == attribute.id ? @attribute : attribute
+  end
+
+  def schema_new_unique_key
+    @unique_key&.new_record? ? @unique_key : Organizations::ModelUniqueKey.new(model_id: @model.id)
+  end
+
+  def schema_edit_unique_key(key)
+    @unique_key&.persisted? && @unique_key.id == key.id ? @unique_key : key
+  end
+
+  def schema_unique_key_state(key)
+    return "removal_pending" if key.removal_pending?
+
+    key.applied? ? "applied" : "pending"
+  end
+
+  def schema_unique_key_candidates(model)
+    model.model_attributes.select(&:persistable_column?)
   end
 end

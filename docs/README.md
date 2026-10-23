@@ -24,13 +24,13 @@ Em conflito entre ficheiros:
 | Critérios / playbooks da esteira | [../.agents/criteria/](../.agents/criteria/) · [../.agents/playbooks/](../.agents/playbooks/) |
 | Visão, stack, glossário | [architecture/overview.md](./architecture/overview.md) |
 | Hosts, identidades, módulos | [architecture/hosts-and-modules.md](./architecture/hosts-and-modules.md) |
-| ADRs (decisões grandes) | [architecture/decisions/](./architecture/decisions/) |
+| ADRs (decisões grandes: o porquê e o que não “corrigir”) | [architecture/decisions/](./architecture/decisions/) |
 | Diagramas de invariantes | [architecture/diagrams/](./architecture/diagrams/) |
 | Checkpoint / o que falta no v1 | [product/roadmap.md](./product/roadmap.md) |
 | Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |
 | Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
 | Como escrever testes | [reference/testing.md](./reference/testing.md) |
-| Marca, casca e direcção visual | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
+| Marca, identidade e direcção visual | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) · casca de hoje: [reference/legacy-shell.md](./reference/legacy-shell.md) |
 | Classes daisyUI | [../.agents/references/daisyui/](../.agents/references/daisyui/) |
 | Coleção Postman | [../postman/](../postman/) |
 | Regras de domínio (agentes) | [../rules/](../rules/) |

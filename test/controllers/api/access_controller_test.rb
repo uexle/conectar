@@ -24,6 +24,18 @@ class Api::AccessControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "refuses basic for an account without a password" do
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.create!(first_name: "Nop", last_name: "Ass", email: "nopass@example.com")
+      grant_api!(user, %w[ read ])
+    end
+
+    get "/api/access", headers: basic_header("nopass@example.com", "password"), as: :json
+
+    assert_response :unauthorized
+    assert_equal "unauthorized", json_error["code"]
+  end
+
   test "returns 401 without credentials and omits www-authenticate" do
     get "/api/access", as: :json
 

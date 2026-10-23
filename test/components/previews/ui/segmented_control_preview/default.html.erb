@@ -1,0 +1,4 @@
+<div class="grid gap-4 p-4">
+  <%= render Ui::SegmentedControl.new(name: "theme", label: "Theme", options: [ [ "System", "system" ], [ "Light", "light" ], [ "Dark", "dark" ] ], selected: "light") %>
+  <%= render Ui::SegmentedControl.new(name: "density", label: "Density", size: :md, options: [ [ "Compact", "compact" ], [ "Comfortable", "comfortable" ] ], selected: "compact") %>
+</div>

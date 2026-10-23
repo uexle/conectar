@@ -9,6 +9,9 @@ Requisitos de comportamento, URLs, isolamento, API, schema, jobs e testes exigid
 | Portal / landing / dashboard | § Comportamento → Portal; § URLs |
 | Tenant UI / RBAC / settings | § Comportamento → Tenant; § Isolamento |
 | Admin / staff | § Comportamento → Admin |
+| Login, conta, e-mail, Google, sessões | § Credencial; § Código por e-mail; § Google; § Sessão HTML (+ [ADRs 0001–0004](../architecture/decisions/)) |
+| E-mails enviados | § E-mails enviados |
+| Auditoria | § Auditoria |
 | API JSON / tokens / envelope | § API (e contratos de status) |
 | Schema / publicação / jobs | § Schema e jobs |
 | O que testar (negativos, banca) | § Testes (+ [testing.md](../reference/testing.md) para *como*) |
@@ -20,29 +23,34 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 ### Portal (`app.com`)
 
 - Landing / home. Navbar: Como funciona (`/#how-it-works`), Planos (`/#pricing`), Documentação (`/#documentation` — secção na home; página dedicada **depois**), Download (placeholder desabilitado; PWA/instalador **depois**). How-it-works: runway com pin+scrub (GSAP ScrollTrigger) — demo e copy do beat activo no mesmo stage (conta→ambiente→publicar→API); click seek alinha o scroll; `prefers-reduced-motion` cai em passos clicáveis sem pin. Chrome contínuo da demo (sem painéis formulário vazios). Planos: visitante — Teste com CTA Criar conta; autenticado — Teste com CTA Planos (`/dashboard/plan`); Padrão com CTA desabilitado “Available soon” / “Disponível em breve” (upgrade real fica **depois**; o dashboard ainda mostra Solicitar desabilitado). Hero: Ver como funciona (`/#how-it-works`, visitante ou autenticado); visitante — Criar conta na navbar desde `sm`, Entrar também desde `sm` excepto em `md`–`lg` (só Criar conta, por espaço com Download); autenticado — Dashboard na navbar. v1: home + cadastro/login + dashboard.
-- Cadastro público (v1 grátis): nome, sobrenome, e-mail, senha. Novo usuário entra no grupo padrão `users` (papel `member` sem permissões de catálogo staff).
+- Cadastro público (v1 grátis): nome, sobrenome, e-mail e senha **opcional**. **Nada é criado antes do código** enviado por e-mail (`/signup/code`): o pedido valida os dados e guarda, com o código pendente, só o digest bcrypt (nunca a senha). Ao acertar, cria o `Platform::User` (verificado, grupo padrão `users`, papel `member` sem permissões de catálogo staff, com ou sem senha) e inicia a Session. Sem e-mail configurado (`ApplicationMailer.configured?`) o cadastro fica indisponível (a tela explica; `POST` responde 404) e o login por senha segue.
+- Métodos de login: **portal** senha, código por e-mail ou Google; **tenant** senha ou código; **staff (`admin.*`)** só e-mail e senha (rotas do código respondem 404 e não há botão). Detalhes do código na secção abaixo.
+- **E-mail imutável** (portal, tenant e staff): grava-se só na criação da conta. Account e `/users` o mostram só leitura; a API recusa valor diferente do actual com `422` (`fields.email`) e aceita o igual (no-op). Caixa perdida ou e-mail errado = conta inacessível, risco aceito ([ADR 0002](../architecture/decisions/0002-credenciais-e-metodos-de-login.md)). O e-mail do staff vem do env (`CONNECTAR_STAFF_EMAIL`).
 - Login/logout e reset de senha **só deste host**.
-- Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
+- Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Usuário **sem senha** só cria o ambiente se o login por código estiver disponível (o owner do tenant nasce sem senha e entra por código); senão a tela recusa e pede para definir uma senha. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
 - Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
 
 ### Tenant (`{slug}.app.com`)
 
-- Login/logout e reset de senha **deste host**, contra Organizations::User.
+- Login/logout e reset de senha **deste host**, contra Organizations::User. O login também aceita o código por e-mail (`/login/code`).
 - Quem já tem tenant entra **direto** nesta URL.
-- Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` informa a senha. Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
+- Usuários em `/users` (permissão `users`): listar/criar/editar/excluir via Formable; na criação quem tem `users` pode informar a senha (opcional: sem senha, a conta nasce sem senha e não verificada). Convite (e-mail; o colega define a senha) fica para depois. O colega **não** ganha Platform::User. Se quiser um ambiente próprio, cadastra-se no portal à parte.
 - Home do tenant (`/`): com projeto atual, redireciona para `/{identifier}`. Sem projeto acessível: Open Projects se tiver `projects`; senão copy de sem acesso. Não lista projetos. O item Home da sidebar (e o lockup) aponta para o projeto atual quando existe.
 - Home do projeto (`/{identifier}`): a home visível. Título com o nome do projeto; modelos publicados visíveis como destinos, na mesma lista que o catálogo Models se tiver `schema` (com a quantidade de rascunhos, quando houver). Vazio: uma linha com o lede; o catálogo Models continua na lista se `schema`.
-- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Settings, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
+- Secções da sidebar (tenant e admin): todo item **exceto Home** (e **Projects**, no tenant) fica numa secção — tenant: **Models**, **Access**, **Activity**, **Configuration**; admin: **Platform**, **Access**, **Activity**, **Configuration**. Todas são colapsáveis e abertas por omissão (cada secção pode ser estática com `collapsible: false`). Vocabulário e regra para itens novos: [legacy-shell.md § Secções da sidebar](../reference/legacy-shell.md#secções-da-sidebar-onde-entra-um-item-novo). O estado fica no cookie host-only `chrome_nav_sections` (sem `Domain`), JSON só com as secções que a pessoa alternou (`{"models":false}`), lido no servidor; o servidor nunca o reescreve. O estado vale na sidebar expandida e no overlay; o **trilho não o usa**: mostra um ícone por secção e abre os itens num menu ao passar o mouse ou clicar (ver [legacy-shell.md](../reference/legacy-shell.md#chrome)), e os ícones soltos mostram o nome. A secção do item activo abre mesmo com o cookie fechado (sem o alterar); com texto na busca da sidebar, os itens que casam aparecem mesmo numa secção fechada. Secção sem item visível para o usuário não é renderizada. O portal (`/dashboard`) não tem secções.
+- Recentes na home: até 5 cards dos **menus** que a pessoa abriu (Projects, Models, modelos publicados, Users, Groups, Roles, Emails, Settings, Account). Cookie host-only `recent_nav` (sem `Domain`); o chrome grava quando a tela do menu aparece, a home lê. Nunca um registro (show/edit/new). Some o card se o menu deixar de ser visível.
 - Projetos: página própria (`/projects`), item da sidebar **abaixo de Home**.
 - Grupos e papéis são do **tenant** (transversais). Uma role declara permissões **por projeto**.
 - API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
+- **E-mails enviados** (`/emails`, permissão `emails`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos envios **deste tenant** (ver § E-mails enviados). O item “Emails” aparece com `emails:read`.
+- **Auditoria** (`/audit`, permissão `audit`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos eventos **deste tenant**, com filtro por categoria e busca (ver § Auditoria). O item “Audit” fica na secção Activity, ao lado de “Emails”, e aparece com `audit:read`.
 - **Settings** (`/settings`): menu transversal de parametrização do **produto** (casca tenant, padrão Account — um card por secção). Primeira secção: ligar/desligar JWT e Basic (`Access::Setting`; gravar exige `api:update`; o item de nav aparece com `api:read`). A API JSON destas flags continua em `/api/access`. Secções futuras (API keys, etc.) entram nesta página, cada uma com a própria permissão. Isto **não** é a conta (`/account`) nem o dashboard do portal. O admin tem `/settings` próprio no `admin.*` (plano de controle); abrir as settings de um tenant a partir do admin fica para depois.
 
 ### Admin (`admin.app.com`)
 
 - Slug reservado: o resolvedor **não** trata como tenant. Só URL direta.
 - Só membro de grupo **restrito** (`admin?`; seed `admins`). Login neste host; a sessão do apex não entra. Quem não é admin recebe a mesma recusa de credencial inválida. Telas autenticadas exigem `admin?` de novo a cada pedido. Acesso ao host **não** é uma permissão de catálogo.
-- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
+- v1: home, organizações (lista do registry — recurso `organizations`), usuários do portal (`/users`, `platform_users`), grupos e papéis (`/groups`, `/roles`), e-mails enviados pela plataforma (`/emails`, recurso `emails`, só `read`; ver § E-mails enviados), auditoria da plataforma (`/audit`, item **Audit** na secção Activity, recurso `audit`, só `read`; ver § Auditoria), conta do próprio staff, **Settings** (`/settings`). Detalhe de org mostra o plano (rótulo `test`/`standard`); editor de plano, logs: gancho. Settings do admin é a parametrização do **plano de controle** (feature flags, tetos, grupo padrão do portal — o TODO actual). Padrão Account: um card por secção. **Não** é a ficha de uma org e **não** abre o SQLite do tenant. Ver ou editar as `/settings` de um tenant a partir do admin fica para **depois**.
 - Não gerencia modelos/registros do cliente. Sem módulo `Admin`: é o mesmo `Platform::User` e o overlay de autenticação do plano de controle. Papéis com recursos de staff só em grupos restritos; o grupo aberto `users` não carrega permissões de catálogo (ambiente do portal = ownership).
 
 ### Projeto
@@ -63,14 +71,27 @@ Quem tem `schema` no projeto (tenant owners têm):
 
 - Cria modelo pelo **nome de exibição**. O **identifier** é gerado (slug do nome + sufixo aleatório, p.ex. `anotacao_ab12cd`). Teto de publicados no plano teste; sem teto no padrão.
 - Identifier do modelo e de cada atributo: `[a-z][a-z0-9_]*`, 2–64 caracteres. O do modelo é automático e só se edita internamente; o do atributo é a normalização do nome (com `_2` em colisão). Único no projeto (modelo) ou no modelo (atributo). O identifier do modelo entra em `/{project}/{model}` e `/api/projects/{project}/{model}`; o do atributo é a coluna SQLite e a chave JSON. Identifiers reservados do modelo: `models`, `new`, `edit`, `publication`, `attributes`. Do atributo: `id`, `created_at`, `updated_at`, `owned_by_id` — esses campos já existem na tabela física na publicação e **não** se cadastram no catálogo.
-- Atributos: nome; tipo; obrigatório; único. Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação. Enumeração: cada valor tem uma cor de estado do tema (`ghost`, `info`, `success`, `warning`, `error`, `neutral`, `primary`). Depois de aplicar o atributo, os nomes ficam; a cor ainda edita. A API de descoberta continua a listar só os nomes. Modelos Formable (não publicados) declaram o mesmo `kind` e, em enumeração, as cores em `listed_by types:`.
+- Atributos: nome; tipo; obrigatório; único; **valor padrão** (opcional). Tipos: texto, inteiro, decimal, booleano, data, data/hora, enumeração, arquivo, relação. Enumeração: cada valor tem uma cor de estado do tema (`ghost`, `info`, `success`, `warning`, `error`, `neutral`, `primary`). Depois de aplicar o atributo, os nomes ficam; a cor ainda edita. A API de descoberta continua a listar só os nomes. Modelos Formable (não publicados) declaram o mesmo `kind` e, em enumeração, as cores em `listed_by types:`.
 - Relação: aponta para **outro modelo** (não para um registro) e para o tipo. Só se configura no modelo que fica com a FK. v1: **N:1**, **1:1** (N:1 + unique na FK) e **N:N**. Não há “1:N dono da chave” — o inverso aparece na leitura/UI.
 - Flag **modelo com dono**: na criação do registro, preenche o Organizations::User dono. Modelos auxiliares N:N herdam a flag do modelo principal. Teto 30 conta modelos `published` + `publishing` **exceto** auxiliares N:N.
-- Um CTA no editor: **Save** com alterações de ficha ainda não persistidas; **Publish** quando o rascunho ou atributos/dono já gravados ainda não foram aplicados. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API de **registros** (CRUD é o checkpoint seguinte; a sidebar Models abre o catálogo, não a lista de registros). A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Recusa no publish, não no create.
+- Um CTA no editor: **Save** com alterações de ficha ainda não persistidas; **Publish** quando o rascunho ou atributos/dono já gravados ainda não foram aplicados. Status: `draft` → `publishing` (job) → `published` ou `error`. Só então existem tabela, UI e API de **registros** (CRUD é o checkpoint seguinte; a sidebar Models abre o catálogo, não a lista de registros). A primeira publicação bem-sucedida trava o identifier do modelo e grava `published_at`. Depois dela o modelo está **no ar** (`published_at` presente): um re-publish em curso ou que falhou aparece como `publishing`/`error` no editor, mas tabela, UI e API de registros, a sidebar e a descoberta continuam servindo o esquema anterior (a publicação roda numa transação; a falha desfaz tudo e dá para tentar de novo). O teto de modelos conta esses modelos no ar. Atributos aplicados (`applied_at`) não mudam identifier/tipo. Recusa no publish, não no create.
 
-N:N gera um **modelo auxiliar** (flag `junction`) na mesma listagem, distinguido como auxiliar; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal (ex. horário numa Consulta). Unique no atributo N:N significa **par único** opcional no auxiliar (desligado por omissão, para permitir várias linhas do mesmo par). Sem N:N aninhado no auxiliar. A tabela do auxiliar materializa na publicação do modelo que define a relação; depois disso o auxiliar publica mudanças aditivas como um modelo normal.
+**Obrigatório depois de publicar.** Dois casos, ambos resolvidos na publicação (uma transação; a contagem refaz-se dentro dela, então um registro vazio gravado entre o clique e o job é apanhado):
+- *Atributo existente, opcional → obrigatório:* a pré-checagem conta os registros vazios (`NULL`; texto e enumeração também `''`; boolean só `NULL`, `false` é valor; arquivo sem anexo). Zero ⇒ aplica. Com vazios ⇒ bloqueio com a contagem por atributo (`Código (3)`); o dono resolve completando os registros ou informando no diálogo do atributo o **valor de preenchimento** (texto, inteiro, decimal, booleano, data, enumeração), que preenche os vazios e aplica `NOT NULL` na mesma transação e depois é descartado — é do pedido, **não** vira padrão. Relação, arquivo e data/hora não têm preenchimento: só passam com zero vazios. Atributo `unique` com mais de um vazio recusa o preenchimento (um valor constante não é único).
+- *Atributo novo obrigatório num modelo já publicado:* tabela **vazia** ⇒ permitido sem padrão; com registros ⇒ exige **valor padrão** (#162) do tipo certo e a coluna nasce `NOT NULL DEFAULT valor`, as linhas existentes ficam com ele. Relação, arquivo, data/hora e `unique` com registros ficam recusados, com a razão no bloqueio.
+Antes do Publish o campo segue opcional em formulário e API; depois, 422 se faltar (sem endpoint novo).
 
-Regras v1: identifier do modelo imutável após a primeira publicação; identifier único por projeto; publicar só aceita mudanças **não destrutivas** (modelo novo, atributo opcional novo, relação N:1, 1:1 ou N:N nova). Proibido: remover atributo ou modelo, renomear identifier, mudar tipo, tornar obrigatório um campo que já tem nulos, unique em coluna com duplicatas.
+**Valor padrão.** Aceitam padrão texto, inteiro, decimal, booleano, data e enumeração (um dos valores); data/hora, arquivo, relação e N:N não, e um atributo `unique` também não. É guardado como texto (`default_value`) e conferido contra o tipo no model. Não é mudança estrutural: vale **na hora** para registros novos, sem Publish e fora das pendências (a aplicação decide, não há `DEFAULT` no banco). O formulário *new* de registros vem pré-preenchido; *edit* e `PATCH` nunca o reaplicam; registros existentes não mudam. Na API, `POST` com a chave **omitida** usa o padrão; chave presente com `null` fica `null` (422 se o atributo for obrigatório). A descoberta continua listando só nomes.
+
+N:N gera um **modelo auxiliar** (flag `junction`) na mesma listagem, distinguido como auxiliar; não grava FK em X e Y — os dois apontam para o auxiliar. O auxiliar aceita atributos extra como um modelo normal (ex. horário numa Consulta). Unique no atributo N:N significa **par único** opcional no auxiliar (desligado por omissão, para permitir várias linhas do mesmo par). Sem N:N aninhado no auxiliar. Mesmo em rascunho, um atributo não passa de/para N:N nem troca o alvo de um N:N (`n_to_n_fixed`): apaga e cria outro. A tabela do auxiliar materializa na publicação do modelo que define a relação; depois disso o auxiliar publica mudanças aditivas como um modelo normal.
+
+Regras v1: identifier do modelo imutável após a primeira publicação; identifier único por projeto; publicar só aceita mudanças **não destrutivas** (modelo novo, atributo novo, relação N:1, 1:1 ou N:N nova). Proibido: remover atributo ou modelo, renomear identifier, mudar tipo, tornar obrigatório um campo que ficaria com vazios sem preenchimento, unique em coluna com duplicatas.
+
+**Afrouxar é sempre permitido depois de publicar** (nunca perde dado): obrigatório → opcional, único → não único, 1:1 → N:1 (derruba só o índice único da FK; N:1 → 1:1 é apertar, outra fatia) e **acrescentar valores no fim** de uma enumeração (a cor continua editável). Renomear, remover ou reordenar valores segue recusado (`enum_values: append_only`). Cada afrouxamento de coluna entra na lista de pendências como operação (“Tornar X opcional”, “Remover a unicidade de X”) e **só vale depois de Publish**: até lá o formulário de registros, a API e a descoberta (`GET /api/projects/{id}`) seguem com o contrato aplicado. Seguem travados: extremos de um modelo auxiliar N:N (obrigatórios), o par único de um N:N e apertar o obrigatório (outra fatia). Nenhuma linha de registro é alterada pelo afrouxar.
+
+**Único depois de publicar.** Marcar *Único* num atributo aplicado, ou passar uma relação de N:1 para 1:1 (que cria o índice único da FK), entra na lista como “Tornar X único”. A pré-checagem agrupa os valores repetidos (NULL e `''` não contam) e, havendo, **bloqueia** com o número de grupos, o total de registros afetados e até 10 exemplos (`Código: A (3)`); o dono corrige os registros e publica de novo. Em campo único **vazio é NULL**: o índice do SQLite trata NULLs como distintos mas não `''`, então na publicação os `''` de texto e enumeração viram NULL (mesma transação do índice) e daí em diante o formulário e a API gravam NULL no lugar de `''` nesses atributos (a API já devolvia `null` para texto em branco; só o formulário gravava `''`). Duas gravações concorrentes caem no `RecordNotUnique` já tratado (422 no formulário, 409 na API). Arquivo e N:N não viram únicos (N:N segue com o par único do auxiliar). Antes do Publish a validação e a API seguem como estavam.
+**Chaves de unicidade compostas.** Um modelo declara, no card “Chaves de unicidade” do editor (abaixo de Atributos), conjuntos de **dois ou mais atributos distintos** que juntos não se repetem. Só entram atributos persistidos na tabela (texto, inteiro, decimal, booleano, data, data/hora, enumeração, relação N:1 e 1:1); arquivo e N:N não, e o mesmo conjunto não se declara duas vezes. Linhas com **algum membro vazio** (`NULL`) não entram na regra, como no índice único do SQLite. A chave nasce em rascunho (edita e apaga à vontade) e o índice único nasce na publicação: na primeira junto com a tabela; num modelo já publicado, depois de conferir que nenhum grupo de linhas a viola — se houver, a publicação **bloqueia** com `duplicate_keys` (contagem de grupos e até 10 exemplos) e o botão Publish fica desabilitado. Aplicada, a chave não muda de atributos: remove-se (pendência “Remover a chave única …” cumprida na próxima publicação, que larga o índice) e cria-se outra. Um atributo usado por uma chave não se apaga até a chave sair. Na gravação, a repetição vira erro `:taken` em `base` ("Já existe um registro com o mesmo Empresa e Código.") — 422 no formulário, **409** na API; a corrida entre a validação e o índice (`RecordNotUnique`) cai no mesmo erro, também para o `unique` simples de uma coluna, nunca em 500.
+Publicar é **comparar o desejado com o aplicado** e aplicar a lista de operações que falta (criar a tabela, acrescentar coluna, coluna do dono, tabela de junção, criar ou remover chave única composta; [ADR 0006](../architecture/decisions/0006-publicacao-por-operacoes.md)). Cada atributo guarda o que está aplicado (`applied_shape`); o editor mostra, antes de Publish, **uma linha por operação** pendente. Uma operação que não pode correr (por exemplo, campo obrigatório acrescentado a um modelo já publicado, ou o limite de modelos do plano) **bloqueia**: a lista traz o motivo com a contagem, o botão Publish fica desabilitado e um POST direto responde 422 sem enfileirar. A pré-checagem corre de novo dentro da transação do job; todas as operações e o registro do que ficou aplicado são uma só transação (falha numa desfaz as anteriores) e o modelo publicado segue no ar.
 
 Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 
@@ -104,6 +125,59 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
+### E-mails enviados
+
+Cada envio de `ApplicationMailer` registra **só metadados** (mailer, assunto, destinatário, status `sent`/`failed`, erro truncado com endereços mascarados) na persistência de quem enviou: o plano de controle (sem tenant corrente) ou o SQLite do tenant corrente. **Nunca** corpo, headers, link com token nem código: o link de reset e o código de login são credenciais. Só se acrescenta; não há rota nem método de edição ou exclusão. Decisões: [ADR 0004](../architecture/decisions/0004-registro-de-emails-enviados.md).
+
+- **“Enviado” = o servidor SMTP aceitou a mensagem**, não que chegou; bounce, abertura e clique não existem no v1 e a UI não promete entrega.
+- Falha de envio: `failed` com classe e mensagem; a excepção é **relançada** (continua visível no log do job). Falha ao gravar o registro é reportada (`Rails.error`) e não impede o envio nem esconde o erro original.
+- O admin lê só os e-mails da plataforma; os de cada tenant só aparecem no `/emails` dele (o staff não abre o SQLite do tenant).
+- Telas: lista (mais recente primeiro) com filtro por status e busca; ficha com o erro. Sem reenvio, exportação nem alertas.
+- **Retenção de 90 dias**, um job recorrente por persistência (plano de controle e cada tenant); a falha de um tenant (inclusive ao abri-lo) não para os outros nem o plano de controle.
+
+### Auditoria
+
+Registro de **quem fez o quê, quando e com que resultado**, uma tabela por persistência ([ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md)). Existem o do **plano de controle** (`Platform::AuditEvent`) e o de **cada tenant** (`Organizations::AuditEvent`, no SQLite do tenant); os eventos de autenticação e o job de retenção seguem o programa #145.
+
+- **O que grava (plano de controle):** create/update/destroy de usuários do portal, grupos, papéis e organizações (`user.created`, `organization.status_changed`, `organization.plan_changed`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`. Não grava leituras, sessões, e-mails (têm registro próprio) nem o CRUD dinâmico dos modelos publicados.
+- **Cada evento:** ação e categoria, resultado (`success`/`failure`/`denied`), origem (`web`/`api`/`job`/`system`), ator e registro auditado (tipo, id e **rótulo copiado do momento**), diff, `request_id`, IP e, nos eventos de organização, o `organization_id`. Quem não é uma pessoa (job, seed) aparece como `system`.
+- **O que grava (tenant):** create/update/destroy de usuários, grupos, papéis, projetos e do acesso à API (`user.created`, `project.updated`, `setting.updated`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`; o ciclo de publicação de um modelo (`model.publish_requested` com o ator e a origem do pedido; `model.published` e `model.publication_failed` no fim do job, origem `job`, sem ator e com `requested_by` nos detalhes; `model.deleted` ao excluir um rascunho). Rascunho de modelo e de atributo e os registros dos modelos publicados **não** geram evento. O provisionamento do tenant deixa os eventos iniciais (`system`). O mesmo `action` por HTML e por API, com `source` distinto.
+- **Autenticação (as duas trilhas):** `session.signed_in` (senha, código ou Google, em `metadata.method`), `session.sign_in_failed`, `session.signed_out`, `session.revoked` (as outras sessões, com a contagem e os ids), `account.signed_up`, `password.reset_requested` e `password.reset_completed`, `email.verified`, `token.issued` e `token.failed` (JWT e Basic; só o tenant) e `request.denied` (uma escrita recusada, ou a leitura da própria auditoria; não 404, não validação, não uma lista recusada). Portal e admin gravam na trilha da plataforma; o tenant e a API, na do tenant. São **best-effort**: se o evento não grava, o fluxo segue e o erro é reportado (`Rails.error`, contexto `audit`), sem segredo. Um login falhado com e-mail existente registra a conta; sem conta registra só o **HMAC** do que foi digitado (`metadata.email_hmac`), nunca o texto (pode ser uma senha no campo errado). Nunca entram `session_token`, JWT, `Authorization`, senha nem código, só ids. Falhas repetidas do mesmo IP e alvo na janela de 3 minutos viram poucos eventos (o 1.º, o 2.º, o 4.º, o 8.º… com o total em `metadata.count`). O evento não muda a resposta nem o tempo do fluxo (a redefinição de senha grava um evento para uma conta e para um e-mail sem conta).
+- **Só acréscimo:** sem rota nem método de editar ou apagar (`destroy` e `delete` levantam); expira por idade (365 dias), por um job recorrente em cada persistência (§ Jobs). Retenção configurável e apagar a pedido ficam fora.
+- **Segredos:** `password_digest`, token, `authorization` e afins aparecem como `[FILTERED]`; o e-mail não (é a identidade auditada).
+- **Falha de gravação:** numa mudança de dado, a mudança **reverte** junto (mesma transação); um evento de autenticação, quando existir, é best-effort e nunca bloqueia o fluxo.
+- **Tela (admin):** `/audit`, permissão `audit` (só `read`; o grupo `admins` a recebe por migration), lista mais recente primeiro com filtro por categoria e busca em ação, ator, registro e resultado; a ficha mostra os campos e o diff legível. O admin **não** vê eventos de dentro de um tenant. A ficha de uma organização (`/organizations/{id}`) mostra um card **Audit** com os **20** últimos eventos daquela organização (data, ação, ator, resultado; cada um abre `/audit/{id}`), só para quem tem `audit:read` além de `organizations`; sem a permissão a ficha vem sem o card e sem a consulta.
+
+### Credencial (senha e e-mail verificado)
+
+`password_digest` **pode ser nulo**; `email_verified_at` nulo = não verificado (linhas existentes seguem com senha e não verificadas). Modelo e porquê: [ADR 0002](../architecture/decisions/0002-credenciais-e-metodos-de-login.md).
+
+- Conta **sem senha** é válida. Staff continua a exigir senha; o cadastro público aceita senha opcional. Com `password` presente valem confirmação e o limite de 72 bytes.
+- Todo `authenticate_by` com digest nulo devolve `nil` **com custo de bcrypt igualado**: nenhuma resposta mais rápida revela conta sem senha. Login HTML, `POST /api/tokens`, Basic em `/api` e no download de anexo respondem como credencial inválida.
+- Account (portal e tenant) por estado: **com senha** ⇒ trocar (nova + confirmação + **senha actual**, sempre); **sem senha** ⇒ “Definir senha” (sem senha actual), que exige **autenticação recente**, senão vai à reautenticação. Definir mantém a Session actual e revoga as outras. O staff (`admin.*`) mantém o Account de hoje (só trocar). `PATCH /api/account` não define a primeira senha (quem chega à API já tem senha). Quem tem `users` define a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
+- Reset de senha (`/password`, portal e tenant) serve a “esqueci” e a “definir”; a resposta é neutra (não revela se o e-mail existe); concluir verifica o e-mail e revoga todas as Sessions.
+- Provas de posse do e-mail: o código de e-mail, o `email_verified` do Google ou a conclusão de um reset. Verificar quem já está verificado é no-op.
+
+### Código por e-mail e verificação
+
+Código de uso único para `verify_email` e `reauthenticate` (Account), `sign_in` (portal e tenant) e `sign_up` (portal). Formato, limites, tabelas e porquê: [ADR 0001](../architecture/decisions/0001-codigo-por-email.md); **não é MFA**.
+
+- Código de outro usuário, finalidade ou tenant, expirado ou já consumido nunca valida; tentativas são limitadas e atómicas. Só vale se o e-mail da conta não mudou desde o pedido.
+- O e-mail (`en` e `pt-BR`) leva o código **só no corpo**, nunca no assunto e sem link; informa a validade. O código **nunca é argumento de job** nem vai para o log.
+- Pedidos e verificações têm limite por e-mail e por IP; excedido: toast `rate_limited` (429 em Turbo Stream) e nada é enviado.
+- Account (portal e tenant; **não** staff): o e-mail aparece só leitura com o estado verificado/não. Não verificado: **Enviar código** (`POST …/account/email_code`) e campo para digitá-lo (`PATCH …/account/email_code`); sucesso grava `email_verified_at`. Sem `ApplicationMailer.configured?` o cartão some e os endpoints respondem 404.
+- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): a ação “Entrar com código” some sem `ApplicationMailer.configured?` (endpoints 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
+- **Cadastro com código** (`/signup/code`, só portal): `GET` tela, `POST` reenvia, `PATCH` confere e cria a conta; mesmo vínculo e limites. Sem conta pendente volta ao `/signup`.
+
+### Google (portal)
+
+Entrar com o Google (OpenID Connect) **só no apex**: em `admin.*` e `{slug}` os caminhos `/auth/…` respondem 404 e o login do tenant e do staff não tem o botão. Decisões, vínculo e extensão ao tenant: [ADR 0003](../architecture/decisions/0003-google-no-portal.md).
+
+- **Disponibilidade:** credentials `google.client_id` e `google.client_secret` (ver [infra.md](../guides/infra.md)). Sem elas não há botão, card nem rotas (404).
+- **Início:** `POST /auth/google_oauth2` com o token CSRF do Rails (GET responde 404). Qualquer falha do fluxo: redirect ao login com **uma** mensagem genérica.
+- **Callback sem sessão** (identidade pelo `sub`, nunca pelo e-mail): (1) identidade existente ⇒ entra como o usuário dela; (2) sem identidade nem conta com o e-mail, e `email_verified` ⇒ cria o `Platform::User` (verificado, **sem senha**, grupo padrão) e entra; (3) conta local com e-mail **verificado** e `email_verified` ⇒ vincula, entra e avisa por e-mail; (4) conta não verificada, ou `email_verified` falso **ou ausente** ⇒ recusa e pede para entrar por outro método e conectar o Google em Account.
+- **Account → Contas conectadas** (portal): **conectar** (`POST /auth/google_oauth2` com a Session logada) e **desconectar** (`DELETE /dashboard/account/identities/:id`) exigem autenticação recente e revogam as outras Sessions. Um `sub` já ligado a outra conta é recusado. Só se desconecta se sobrar outro método de entrada (senha, ou e-mail verificado com e-mail configurado).
+
 ### Sessão HTML
 
 Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
@@ -111,8 +185,12 @@ Cookie host-only `session_token` (permanente no cliente; a política vive no ser
 - TTL absoluto **14 dias** desde `created_at`; idle **7 dias** desde a última actividade na Session.
 - Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
 - Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
+- Todo login HTML (senha, código, Google, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
 - Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
 - Logout destrói só a Session do cookie actual.
+- **Sessões activas** (card em Account do portal e do tenant; staff não tem): lista as Sessions vivas do próprio usuário (navegador/sistema, IP, última actividade; o header cru nunca aparece) e marca a actual. Revogar uma (`DELETE …/account/sessions/:id`) invalida o cookie dela; revogar a actual equivale a sair. “Sair de todos os outros” (`DELETE …/account/other_sessions`) exige autenticação recente. Id de outro usuário, de outro ambiente ou de Session expirada: 404.
+- **Autenticação recente:** “recente” = até **10 minutos** desde o login ou da última reautenticação da Session. Ação sensível sem senha actual a confirmar (definir a primeira senha, conectar/desconectar Google, sair de todos os outros) redireciona à reautenticação quando vencida.
+- **Reautenticação** (portal `/dashboard/account/reauthentication/new`, tenant `/account/reauthentication/new`): por **senha** (se a conta tiver) ou **código por e-mail** (se `ApplicationMailer.configured?`; não é MFA). O Google **não** é método de reautenticação. Sem nenhum método a tela diz isso. Sucesso volta ao `return_to`, aceito só se for path interno (sem host, esquema nem `//`); senão vai para Account. Staff não tem esta página.
 
 JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 
@@ -123,7 +201,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 - Sem contexto de tenant, não há query tenantada.
 - Projetos no mesmo tenant isolam-se por identifier / prefixo de tabela / RBAC.
 - Toda ação em recurso de projeto é autorizada no servidor.
-- Logs sem senha, token JWT nem header `Authorization`.
+- Logs sem senha, token JWT nem header `Authorization`. Linhas de request levam `request_id`, superfície, tenant e (depois de autenticado) o id do ator, nunca e-mail; falhas de `Rails.error.report` viram uma linha estruturada.
 - Id numérico de registro não é único na plataforma. URLs levam host (slug) + identifier de projeto.
 - Cache, jobs e GlobalID carregam o tenant (gem). Teste deve falhar se um job vazar para outro tenant.
 
@@ -137,11 +215,15 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/pricing` | estático, **depois**; v1 pode 404 ou omitir |
 | `/signup` | cadastro Platform::User (sem slug) |
 | `/login` | sessão Platform::User |
+| `/signup/code`, `/login/code` | código por e-mail (cadastro e login); 404 sem e-mail configurado |
+| `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal; só com credentials, 404 sem elas |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
 | `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
-| `/dashboard/account` | nome, sobrenome, e-mail, senha, locale, aparência |
+| `/dashboard/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), contas conectadas, sessões activas, locale, aparência |
+| `/dashboard/account/identities/:id` (`DELETE`) | desconectar uma conta conectada (Google) |
+| `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -155,22 +237,27 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/settings` | parametrizações do plano de controle (flags; secções futuras) |
 | `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
 | `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
-| `/users` | Platform::User (lista/criar/editar; senha em branco na edição mantém a atual) |
+| `/users` | Platform::User (lista/criar/editar; e-mail só na criação; senha opcional; senha em branco na edição mantém a atual) |
 | `/groups` | grupos do plano de controle (membros e papéis) |
 | `/roles` | papéis e permissões do plano de controle (catálogo fechado; sem project/scope) |
+| `/emails` | e-mails enviados pela plataforma (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
+| `/audit` | auditoria da plataforma (item "Audit" na secção Activity do admin) (somente leitura, recurso `audit`; `/audit/{id}` traz o diff; ver § Auditoria) |
 
 ### Tenant — `{slug}.app.com`
 
 | Caminho | Uso |
 | --- | --- |
-| `/login` | sessão Organizations::User |
+| `/login`, `/login/code` | sessão Organizations::User (senha ou código) |
 | `/password` | reset de senha do **tenant** |
-| `/account` | nome, sobrenome, e-mail, senha, locale, aparência |
+| `/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), sessões activas, locale, aparência |
+| `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
-| `/users` | Organizations::User (criar com senha; teto 15 no plano teste) |
+| `/users` | Organizations::User (criar com e-mail e senha opcional; e-mail só leitura na edição; teto 15 no plano teste) |
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
+| `/emails` | e-mails enviados por este tenant (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
+| `/audit` | auditoria deste tenant (somente leitura, recurso `audit`; `/audit/{id}` traz o diff e os detalhes; ver § Auditoria) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
 | `/{identifier}` | home do projeto atual (conteúdo depois) |
 | `/{identifier}/models` | modelagem |
@@ -220,10 +307,10 @@ Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEO
 | Método | Caminho | Ação |
 | --- | --- | --- |
 | POST | `/api/tokens` | emitir JWT (`email`/`password`; sem envelope `data`) |
-| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`) |
+| GET, PATCH | `/api/account` | conta do ator (sem permissão `users`); traz `password_set` e `email_verified`; `email` igual ao actual = no-op, diferente = 422 |
 | GET, PATCH | `/api/access` | flags JWT/Basic; PATCH exige `api:update`; omitir chave = manter |
-| GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`) |
-| GET, PATCH, DELETE | `/api/users/{id}` | id numérico |
+| GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`); `password` opcional no POST; o usuário traz `password_set` e `email_verified` (booleans) |
+| GET, PATCH, DELETE | `/api/users/{id}` | id numérico; PATCH: `email` imutável (igual = no-op, diferente = 422) |
 | GET, POST | `/api/projects` | ficha; POST só `name` |
 | GET, PATCH, DELETE | `/api/projects/{identifier}` | GET inclui `models[]` publicados (descoberta) |
 | GET, POST | `/api/groups` | tenant-wide (`groups`, `project: "*"`) |
@@ -247,7 +334,7 @@ Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são 
 
 ### Autenticação (por tenant)
 
-Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão ao criar o tenant: **os dois esquemas ligados** (`Access::Setting`). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
+Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Conta sem senha nunca autentica (401 igual a credencial inválida). `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão ao criar o tenant: **os dois esquemas ligados** (`Access::Setting`). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
 
 | Esquema | Header / fluxo |
 | --- | --- |
@@ -285,7 +372,7 @@ Sem OAuth na API no v1.
 | 401 | sem credencial, inválida, JWT expirado, esquema desligado, tokens sem `api`, cookie só |
 | 403 | Bearer/Basic **aceitos** sem `api` ou sem o recurso |
 | 404 | modelo ou registro inexistente neste projeto (ou fora do escopo `own`) |
-| 409 | unique (`:taken`) ou FK restrita (`:restrict_dependent`) |
+| 409 | unique (`:taken`, inclusive chave composta em `fields.base`) ou FK restrita (`:restrict_dependent`) |
 | 413 | `Content-Length` > 8 MB |
 | 415 | escrita que não é JSON |
 | 422 | validação |
@@ -312,7 +399,7 @@ Teto: 5 MB; PNG, JPEG, WebP, PDF. Gateway de objeto (S3) pode substituir o disco
 
 Relações v1: N:1 e 1:1 (FK no modelo em que a relação foi configurada; 1:1 = unique). 1:N inverso na leitura/UI. N:N: modelo auxiliar (tabela de junção), sem FK em X/Y, atributos extra no auxiliar, unique de par opcional. Sem exigir migração destrutiva dos N:1 existentes.
 
-Evolução v1: só operações não destrutivas (modelo novo, atributo **opcional** novo, relação N:1, 1:1 ou N:N nova). Publicar o resto deve ser rejeitado. Dois projetos no mesmo tenant não compartilham o mesmo nome físico de tabela.
+Evolução v1: só operações não destrutivas (modelo novo, atributo novo — obrigatório só nas condições de § Modelagem —, relação N:1, 1:1 ou N:N nova). Publicar o resto deve ser rejeitado. Dois projetos no mesmo tenant não compartilham o mesmo nome físico de tabela.
 
 Registro de modelo com dono: coluna/associação de plataforma para o Organizations::User dono, não um atributo editável do catálogo.
 
@@ -320,13 +407,13 @@ Registro de modelo com dono: coluna/associação de plataforma para o Organizati
 
 Solid Queue (e Solid Cache / Cable) no SQLite da app. Em produção inicial, `SOLID_QUEUE_IN_PUMA=true`. Redis/Sidekiq só se aparecer requisito que o Solid não cubra — aí é decisão nova em [../architecture/overview.md](../architecture/overview.md).
 
-Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Não para o request de login. Job de provisionamento corre o lock e a finalização (`processing` → `success` / `canceled` / `error`); o model só responde status e updates simples. **Não** logar `password_digest`. Se a org estiver `canceling`, o job grava `canceled` e para. Falha marca `error`. Nova tentativa 1 hora depois de `error` ou `canceled`. A tela do dashboard lê o status no request; o relógio de retry recarrega a página ao zerar.
+Jobs para trabalho lento: provisionar SQLite do tenant, publicar schema, processar uploads. Recorrente (`config/recurring.yml`): purge dos registros de e-mail com mais de 90 dias e da **auditoria** com mais de 365 dias (`Platform::PurgeAuditEventsJob` e `Organizations::PurgeAuditEventsJob`, um por persistência, em horas próprias para não competir com os de e-mail pelo escritor único do SQLite; o IP sai com o evento). A auditoria do tenant não tem job que percorre tenants: a entrada recorrente enfileira um `Organizations::PurgeAuditEventsJob` dentro de cada tenant (`with_each_tenant`), o gem o serializa com o tenant e o executa dentro dele; cada purge corre, repete e falha sozinho, e um tenant que não abre ou falha não para os outros. Não para o request de login. Job de provisionamento corre o lock e a finalização (`processing` → `success` / `canceled` / `error`); o model só responde status e updates simples. **Não** logar `password_digest`. Se a org estiver `canceling`, o job grava `canceled` e para. Falha marca `error`. Nova tentativa 1 hora depois de `error` ou `canceled`. A tela do dashboard lê o status no request; o relógio de retry recarrega a página ao zerar.
 
 ## Testes
 
 Como escrever e organizar: [../reference/testing.md](../reference/testing.md). CI: `bin/rails test` e `bin/rails test:system`.
 
-Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
+Casos negativos obrigatórios: permissão negada, tenant errado, JSON 422, cookie do portal no host do tenant, código de e-mail de outro usuário/tenant/expirado/consumido, conta sem senha na API (401 igual), e-mail alterado (422), Google com `email_verified` ausente/falso ou `sub` de outra conta, corpo/link/código no registro de e-mails, slug reservado (`admin`, `dashboard`), staff sem tenanted, JWT expirado / tenant errado, Basic inválido, esquema de API desligado no tenant, sem permissão `api`, Platform::User na API = 401, cookie HTML em `/api`, segundo ambiente no mesmo Platform::User, job vazando tenant, publicação destrutiva, recorte `own` furado.
 
 System test só nos fluxos da banca (cadastrar → dashboard → criar ambiente → projeto → publicar modelo → CRUD de registro), não em cada flash. A API genérica tem testes de integração por verbo HTTP e código de status.
 

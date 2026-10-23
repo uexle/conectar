@@ -1,0 +1,66 @@
+<% event = formable.record %>
+<% rule = event.class.catalog_rule_for(:outcome) %>
+<% field = "input h-auto min-h-10 w-full cursor-default items-center border-base-content/10 bg-base-300 py-2 text-base-content/55 pointer-events-none" %>
+<div class="flex flex-col gap-4">
+  <% formable.field_names.each do |attribute| %>
+    <div class="flex flex-col gap-1.5">
+      <span class="label font-normal"><%= formable_label(event, attribute) %></span>
+      <div class="<%= field %>">
+        <% case attribute %>
+        <% when "created_at" %>
+          <%= l(event.created_at, format: :long) %>
+        <% when "outcome" %>
+          <%= enum_badge(formable_value(event, attribute), rule.dig(:enum_colors, event.outcome)) %>
+        <% else %>
+          <span class="min-w-0 whitespace-normal break-all"><%= formable_value(event, attribute).presence || "—" %></span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <% kind, changes = audit_diff(event) %>
+  <% if changes.present? %>
+    <div class="flex flex-col gap-1.5">
+      <span class="label font-normal"><%= formable_label(event, "diff") %></span>
+      <% if kind == :set %>
+        <div class="<%= field %> flex-col items-start gap-1">
+          <% changes.each do |side, values| %>
+            <% values.each do |value| %>
+              <span class="min-w-0 whitespace-normal break-all"><span aria-hidden="true"><%= side == :added ? "+" : "−" %></span> <span class="sr-only"><%= t("audit_events.fields.#{side}") %></span><%= value %></span>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="overflow-x-auto rounded-box bg-base-100 outline outline-1 outline-base-content/20">
+          <table class="table text-base [&_td]:py-2 [&_th]:py-2 [&_td]:text-base-content/80">
+            <thead>
+              <tr class="bg-base-200 text-base-content">
+                <th class="<%= listings_header_class %>"><%= t("audit_events.fields.attribute") %></th>
+                <th class="<%= listings_header_class %>"><%= t("audit_events.fields.from") %></th>
+                <th class="<%= listings_header_class %>"><%= t("audit_events.fields.to") %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% changes.each do |row| %>
+                <tr>
+                  <td><%= row[:label] %></td>
+                  <td class="min-w-24 break-words"><%= row[:from] %></td>
+                  <td class="min-w-24 break-words"><%= row[:to] %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <% if event.metadata.present? %>
+    <div class="flex flex-col gap-1.5">
+      <span class="label font-normal"><%= formable_label(event, "metadata") %></span>
+      <div class="<%= field %> flex-col items-start gap-1">
+        <% event.metadata.each do |key, value| %>
+          <span class="min-w-0 whitespace-normal break-all"><span class="text-base-content/70"><%= key.humanize %>:</span> <%= value %></span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

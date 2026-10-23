@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_19_100100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,6 +39,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "platform_audit_events", force: :cascade do |t|
+    t.string "action", null: false
+    t.string "category", null: false
+    t.string "outcome", default: "success", null: false
+    t.string "source"
+    t.string "actor_type"
+    t.integer "actor_id"
+    t.string "actor_label"
+    t.string "auditable_type"
+    t.integer "auditable_id"
+    t.string "auditable_label"
+    t.json "diff"
+    t.json "metadata"
+    t.string "request_id"
+    t.string "ip_address"
+    t.integer "organization_id"
+    t.datetime "created_at", null: false
+    t.index ["action", "created_at"], name: "index_platform_audit_events_on_action_and_created_at"
+    t.index ["actor_type", "actor_id"], name: "index_platform_audit_events_on_actor_type_and_actor_id"
+    t.index ["auditable_type", "auditable_id"], name: "index_platform_audit_events_on_auditable_type_and_auditable_id"
+    t.index ["created_at"], name: "index_platform_audit_events_on_created_at"
+    t.index ["organization_id"], name: "index_platform_audit_events_on_organization_id"
+  end
+
+  create_table "platform_email_codes", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "purpose", null: false
+    t.string "email", null: false
+    t.string "code_digest", null: false
+    t.json "payload", default: {}, null: false
+    t.datetime "expires_at", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "consumed_at"
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["email", "purpose"], name: "index_platform_email_codes_on_email_and_purpose"
+    t.index ["user_id", "purpose"], name: "index_platform_email_codes_on_user_id_and_purpose"
+  end
+
   create_table "platform_group_roles", force: :cascade do |t|
     t.integer "group_id", null: false
     t.integer "role_id", null: false
@@ -56,6 +95,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
     t.boolean "restricted", default: false, null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_platform_groups_on_identifier", unique: true
+  end
+
+  create_table "platform_identities", force: :cascade do |t|
+    t.integer "platform_user_id", null: false
+    t.string "provider", null: false
+    t.string "uid", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["platform_user_id"], name: "index_platform_identities_on_platform_user_id"
+    t.index ["provider", "uid"], name: "index_platform_identities_on_provider_and_uid", unique: true
+  end
+
+  create_table "platform_mail_deliveries", force: :cascade do |t|
+    t.string "mailer", null: false
+    t.string "subject"
+    t.string "to_address", null: false
+    t.string "status", null: false
+    t.string "error_class"
+    t.text "error_message"
+    t.string "message_id"
+    t.string "request_id"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_platform_mail_deliveries_on_created_at"
+    t.index ["status"], name: "index_platform_mail_deliveries_on_status"
   end
 
   create_table "platform_memberships", force: :cascade do |t|
@@ -106,6 +169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "last_seen_at", null: false
+    t.datetime "authenticated_at", null: false
     t.index ["platform_user_id"], name: "index_platform_sessions_on_platform_user_id"
   end
 
@@ -113,18 +177,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_120000) do
     t.string "first_name", null: false
     t.string "last_name", null: false
     t.string "email", null: false
-    t.string "password_digest", null: false
+    t.string "password_digest"
     t.string "locale"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "appearance", default: "system", null: false
+    t.datetime "email_verified_at"
     t.index ["email"], name: "index_platform_users_on_email", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "platform_email_codes", "platform_users", column: "user_id"
   add_foreign_key "platform_group_roles", "platform_groups", column: "group_id"
   add_foreign_key "platform_group_roles", "platform_roles", column: "role_id"
+  add_foreign_key "platform_identities", "platform_users"
   add_foreign_key "platform_memberships", "platform_groups", column: "group_id"
   add_foreign_key "platform_memberships", "platform_users"
   add_foreign_key "platform_organizations", "platform_users", column: "created_by_platform_user_id"

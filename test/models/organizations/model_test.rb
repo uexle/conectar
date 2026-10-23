@@ -155,7 +155,7 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       end
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients).save_with_junction
 
       assert doctors.publish_later
       doctors.apply_publication!
@@ -174,7 +174,8 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
       junction = Organizations::Model.find(relation.junction_model_id)
 
       doctors.update!(owned: true)
@@ -193,7 +194,8 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       doctors = project.models.create!(name: "Doctor", identifier: "doctors")
       patients = project.models.create!(name: "Patient", identifier: "patients")
-      relation = doctors.model_attributes.create!(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
       junction = Organizations::Model.find(relation.junction_model_id)
 
       assert_not junction.publish_later
@@ -201,7 +203,144 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps a published model live while republishing and after a failed republish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = publish_model("customers")
+      model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
+
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+
+      assert model.publish_later
+      assert model.reload.publication_publishing?
+      assert model.live?
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+      assert Organizations::Model::Entry.for(model)
+
+      model.update_columns(publication_status: "publishing")
+      Organizations::Model::Entry.for(model).create!
+      model.model_attributes.find_by!(identifier: "notes").update_columns(required: true)
+      assert_not model.apply_publication!
+      assert model.reload.publication_error?
+      assert model.live?
+      assert model.unpublished_changes?
+      assert_equal %w[ customers ], Organizations::Model.published_identifiers
+      assert Organizations::Model::Entry.for(model)
+      assert_includes Organizations::Model.counted_toward_plan_limit, model
+    end
+  end
+
+  test "keeps a never published model out of the live set" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Draft", identifier: "drafts")
+      model.update_columns(publication_status: "publishing")
+      assert_empty Organizations::Model.published_identifiers
+      assert_not model.live?
+      assert_includes Organizations::Model.counted_toward_plan_limit, model
+
+      model.update_columns(publication_status: "error")
+      assert_empty Organizations::Model.published_identifiers
+      assert_not_includes Organizations::Model.counted_toward_plan_limit, model
+      assert_raises(ArgumentError) { Organizations::Model::Entry.for(model) }
+    end
+  end
+
   private
+  test "the publication cycle is audited, a draft and its attributes are not" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      owner = Organizations::User.sole
+      Current.session = owner.sessions.create!
+      Current.source = "web"
+      Organizations::AuditEvent.delete_all
+
+      draft = project.models.create!(name: "Draft", identifier: "drafts")
+      draft.model_attributes.create!(name: "Title", kind: "text")
+      model = project.models.create!(name: "Invoices", identifier: "invoices")
+      assert_empty Organizations::AuditEvent.all, "drafts and attributes leave no event"
+
+      assert model.publish_later
+      requested = Organizations::AuditEvent.sole
+      assert_equal "model.publish_requested", requested.action
+      assert_equal [ "web", owner.audit_label, "Invoices" ], [ requested.source, requested.actor_label, requested.auditable_label ]
+
+      Current.reset
+      Organizations::PublishModelJob.perform_now(model)
+      published = Organizations::AuditEvent.find_by!(action: "model.published")
+      assert_equal [ "job", "system", nil ], [ published.source, published.actor_label, published.actor_id ]
+      assert_equal({ "requested_by" => owner.audit_label }, published.metadata)
+      assert_operator published.id, :>, requested.id
+
+      assert draft.remove
+      deleted = Organizations::AuditEvent.find_by!(action: "model.deleted")
+      assert_equal "Draft", deleted.auditable_label
+      assert_equal 3, Organizations::AuditEvent.count
+    ensure
+      Current.reset
+    end
+  end
+
+  test "a failed publication leaves a failure event with the error" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = publish_model("customers")
+      model.model_attributes.create!(name: "Notes", identifier: "notes", kind: "text")
+      model.update_columns(publication_status: "publishing")
+      Organizations::Model::Entry.for(model).create!
+      model.model_attributes.find_by!(identifier: "notes").update_columns(required: true)
+      Organizations::AuditEvent.delete_all
+
+      assert_not model.apply_publication!
+
+      event = Organizations::AuditEvent.sole
+      assert_equal [ "model.publication_failed", "failure", "customers".capitalize ], [ event.action, event.outcome, event.auditable_label ]
+      assert_equal model.reload.publication_error, event.metadata["error"]
+    end
+  end
+
+  test "a published model that cannot be removed leaves no deletion event" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      published = publish_model("customers")
+      Organizations::AuditEvent.delete_all
+
+      assert_not published.remove
+
+      assert_empty Organizations::AuditEvent.all
+    end
+  end
+
+  test "the catalog version of every model moves with what the catalog reads and not with a draft" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_model("notes")
+      other = publish_model("others")
+      title = notes.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      notes.publish_later
+      notes.apply_publication!
+      versions = -> { Organizations::Model.order(:id).pluck(:catalog_version) }
+      start = versions.call
+
+      notes.model_attributes.create!(name: "Draft", identifier: "draft", kind: "text")
+      assert_equal start, versions.call
+
+      title.reload.update!(default_value: "untitled")
+      assert_equal start.map(&:succ), versions.call
+
+      other.reload.update!(owned: true)
+      assert_equal start.map { |value| value + 2 }, versions.call
+
+      assert_equal versions.call[notes.id.pred], notes.reload.catalog_version
+    end
+  end
+
   def seed_tenant
     creator = platform_users(:one)
     Tenancy::Record.create_tenant("modelorg") do

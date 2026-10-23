@@ -22,6 +22,8 @@ gem "stimulus-rails"
 gem "tailwindcss-rails"
 # Inline SVG icons; Phosphor regular [https://github.com/Rails-Designer/rails_icons]
 gem "rails_icons"
+# UI components (Ui::) with previews in Lookbook (docs/architecture/decisions/0009-biblioteca-de-componentes.md)
+gem "view_component"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
@@ -71,6 +73,9 @@ group :development do
   # Herb Dev Server (bin/dev-herb).
   gem "reactionview"
 
+  # Component catalog at /lookbook (development only).
+  gem "lookbook"
+
   # Language server for Ruby. The Rails add-on is installed automatically.
   gem "ruby-lsp", require: false
 end
@@ -80,3 +85,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+gem "omniauth-google-oauth2", "~> 1.2"
+
+gem "omniauth-rails_csrf_protection", "~> 2.0"

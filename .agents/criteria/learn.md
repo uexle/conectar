@@ -4,11 +4,9 @@ Promover o que evita o **próximo** erro, não o relato deste. Mínimo: uma linh
 
 Pergunta antes de escrever: o próximo agente, neste destino, evitaria a classe de falha? Se o detalhe do incidente não for necessário para isso, descarta. Se for o único jeito de tornar o guardrail acionável, fica uma frase curta — não o passo a passo da correção.
 
-## Quando correr
+## Quando rodar
 
-**Manual** (hoje): `/belt-learn` quando pedires. Não entra no loop `/belt`. Depois podes tornar rotina.
-
-Não correr no `done` de cada issue.
+Fora do loop. O líder propõe o lote quando há ≥ 5 `learn:pending` ou um programa fecha; roda quando o dono aceita ou pede. Não rodar no `done` de cada issue.
 
 ## Fila
 
@@ -31,6 +29,12 @@ Quem limpa (`clear-learn {n}`): o lote `/belt-learn`, depois da PR (ou depois de
 | Como documentar | `docs/guides/documentation.md` |
 
 Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI já barram. Não criar inbox no git.
+
+**Preferir controle a prosa.** Se a lição pode virar teste, lint, portão do `belt.rb` ou hook, proponha isso (issue `plataforma`) em vez de mais uma linha de instrução. Prosa sem sensor é a última opção.
+
+## Podar
+
+Cada guardrail novo leva, nas Notes da PR, a issue de origem (`#n`), para poder ser removido depois. Em cada lote: se um guardrail antigo já é garantido por teste/lint/portão ou não se repetiu, remova-o na mesma PR (compact-on-add). Instrução que cresce sem poda piora o desempenho dos agentes.
 
 ## Como (lote)
 

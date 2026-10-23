@@ -161,7 +161,7 @@ Não misturar. Cada um responde uma pergunta.
 
 Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máquina do deploy → `.kamal/secrets` → variável no container → Rails decifra `credentials.yml.enc`.
 
-SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`), não `.env` e não Secret do GitHub. Sem essas chaves o deploy sobe; o reset de senha não envia e-mail.
+SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem `address` **e** `from`, `ApplicationMailer.configured?` é `false`: o deploy sobe, o e-mail não sai (a falha não é engolida) e as opções que dependem dele somem (cadastro público, login e reautenticação por código, verificação de e-mail); a senha segue valendo. Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
 
 Staff padrão: Variable `CONNECTAR_STAFF_EMAIL` + Secret `CONNECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
 
@@ -189,22 +189,34 @@ Secrets (o valor no GitHub é o conteúdo do arquivo; `.kamal/secrets` continua 
 | `PRIVATE_KEY_PEM` | o bloco de [origin-key.pem.example](../../.kamal/files/origin-key.pem.example) |
 | `CONNECTAR_STAFF_PASSWORD` | uma linha, a senha do staff padrão (obrigatório no CD; na máquina do operador: `.kamal/files/connectar_staff_password`) |
 
-Credentials (`bin/rails credentials:edit --environment production`):
+Credentials (`bin/rails credentials:edit`, arquivo padrão `config/credentials.yml.enc`, cifrado com `config/master.key`; sem `--environment`, que cria outra chave e o container não a recebe):
 
 ```yaml
 smtp:
   address: smtp.example.com
   user_name: usuario
   password: senha
+  from: "conectar <no-reply@example.com>"
+google:
+  client_id: 123-abc.apps.googleusercontent.com
+  client_secret: segredo
 ```
 
-`address` é hostname, sem esquema. Porta 587 e autenticação `plain` já estão no código.
+`address` é hostname, sem esquema. `from` é o remetente (nome e endereço). Porta 587 e autenticação `plain` já estão no código. O domínio do remetente precisa de SPF, DKIM e DMARC; sem isso reset e códigos caem em spam.
+
+`google` é opcional (também `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`); sem as duas chaves o Google some ([ADR 0003](../architecture/decisions/0003-google-no-portal.md)). Passo humano por ambiente: criar um OAuth client (tipo web) no Google Cloud com a URI de redirecionamento `https://<apex>/auth/google_oauth2/callback` (em desenvolvimento, `http://conectar.localhost:3000/auth/google_oauth2/callback`).
 
 Sem `CONNECTAR_STAFF_PASSWORD` no container, o seed na primeira criação gera uma senha aleatória e não a guarda; boots seguintes não alteram a senha.
 
 A máquina que dispara o Kamal (operador ou runner) precisa de Docker. O primeiro `bin/kamal setup` é nessa máquina (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
 
 Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em `/up`, página raiz mínima.
+
+### Logs
+
+A app escreve em STDOUT (`docker logs` / `bin/kamal app logs`). Cada linha de request leva `request_id`, `surface` (`portal`/`admin`/`tenant`/`api`) e `tenant`; depois de autenticado, `actor=<tipo>:<id>` (só id — nunca e-mail). Linhas de job levam `tenant` e `request_id` de quem enfileirou. As falhas relatadas com `Rails.error.report` saem em uma linha `[error] class=… handled=… message=…` (e-mail mascarado, segredos filtrados). Log de aplicação serve a operação; o histórico de ações de usuários é a auditoria.
+
+Retenção: `config/deploy.yml` não declara `logging:`, então o Kamal 2.12 aplica o padrão `--log-opt max-size=10m` (sem `max-file`): o Docker guarda um único arquivo de ~10 MB por contêiner, e o histórico mais antigo se perde na rotação. Se isso não bastar, a saída é `logging.options` (`max-size`, `max-file`) ou enviar os logs para fora do host — decisão de infra, não de código.
 
 ## Persistência
 
