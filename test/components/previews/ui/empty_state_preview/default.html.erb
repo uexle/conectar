@@ -1,0 +1,6 @@
+<div class="p-4">
+  <%= render Ui::EmptyState.new(title: "No suppliers yet", description: "Import a spreadsheet or create the first supplier.", icon: "users-three") do |state| %>
+    <% state.with_primary_action(href: "#") { "Import spreadsheet" } %>
+    <% state.with_secondary_action(href: "#") { "Create supplier" } %>
+  <% end %>
+</div>

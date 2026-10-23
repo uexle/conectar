@@ -12,6 +12,12 @@ en:
     stepper:
       label: Steps
       done: "(done)"
+    spinner:
+      label: Loading
+    skeleton:
+      label: Loading
+    description_list:
+      empty: No value
     button:
       loading: Loading
     link:

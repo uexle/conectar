@@ -1,0 +1,11 @@
+<div class="flex max-w-xl flex-col gap-6 p-4">
+  <%= render Ui::DescriptionList.new do |list| %>
+    <% list.with_item(term: "Supplier") { "Acme Parts" } %>
+    <% list.with_item(term: "Code", mono: true) { "SUP-0412" } %>
+  <% end %>
+  <%= render Ui::DescriptionList.new(layout: :inline) do |list| %>
+    <% list.with_item(term: "Supplier") { "Acme Parts" } %>
+    <% list.with_item(term: "Code", mono: true) { "SUP-0412" } %>
+    <% list.with_item(term: "Notes") %>
+  <% end %>
+</div>

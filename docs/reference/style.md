@@ -140,8 +140,15 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::CopyField` | Valor em mono 13 px num campo só de leitura de 32 px com botão de copiar; o ícone vira confirmação por 2 s e uma região `role="status"` avisa o resultado |
 | `Ui::Timestamp` | `<time>` com a data absoluta no `title`; relativo até 7 dias ("há 2 minutos"), depois a data do locale; tabular |
 | `Ui::Toast` | Invertido (fundo `text`, texto `bg`), raio 8, camada 2, ação em 600 ("Desfazer", 8 s). Confirmação neutra: `surface` + hairline + ponto de status |
-| `Ui::Skeleton` / `Ui::Progress` | Blocos `muted` no formato do conteúdo, raio 4. Barra de 6 px em pílula, preenchimento `accent`, com rótulo e contagem tabular |
-| `Ui::EmptyState` | Título 16/600, texto 13 `text-2`, ação padrão + secundária (ex.: "Importar planilha", "Criar fornecedor") |
+| `Ui::Spinner` | Anel de 16/20/32 px: trilho `border-strong`, arco `accent`; gira só sob `motion-safe`. `role="status"` com o rótulo (padrão "Carregando") só para leitor de tela |
+| `Ui::Skeleton` | Blocos `muted`, raio 4, pulso só sob `motion-safe`. Linhas de 12 px (1 a 8, larguras 70/90/50 % em ciclo) ou um bloco de 64/128/192 px; a largura nunca vem de fora. `role="status"` e `aria-busy`, blocos ocultos do leitor |
+| `Ui::Progress` | Barra de 6 px em pílula, trilho `muted`, preenchimento `accent` (`danger` no erro). Rótulo 13 px `text-2` à esquerda e contagem `NN%` tabular à direita; sem valor é indeterminada (40 % que pulsa sob `motion-safe`, sem contagem). `role="progressbar"` com `aria-valuemin/max/now` e o rótulo em `aria-label` |
+| `Ui::EmptyState` | Centralizado, 48 px de folga vertical. Ícone duotone opcional de 40 px `text-3`; título 16/600 (`h2` a `h4`), texto 13 `text-2` com no máximo 48 ch; ação padrão + secundária, lado a lado e em coluna no estreito (ex.: "Importar planilha", "Criar fornecedor"). A secundária exige a primária |
+| `Ui::Callout` | Mensagem de página ou bloco: `surface` + hairline `border`, raio 8, ícone de 16 px na cor do tom (`info` em `accent`, `success`, `warning`, `danger`) e texto sempre `text` / `text-2`; título 14 `text` 500 opcional. `danger` é `role="alert"`, os demais `role="note"`. Sem fechar nem ação própria |
+| `Ui::Card` | Bloco real com contorno: `surface` + hairline `border`, raio 8, camada 0 (sem sombra), folga 0/12/16/24 px (padrão 16). Não clicável. Título e ações são do `Ui::Section` dentro dele |
+| `Ui::Section` | `<section>` ligada ao título 16/600 (`h2` a `h4`); descrição 13 `text-2`, ações à direita do título (abaixo no estreito), corpo a 16 px. Sem fundo nem borda |
+| `Ui::Divider` | Hairline `border`: `<hr>` na horizontal, `role="separator"` na vertical. Com `label`, kicker mono 11 px `text-3` no meio, só na horizontal |
+| `Ui::DescriptionList` | `<dl>` de pares termo/valor. Empilhado: termo 12 px `text-2` sobre o valor 14 px `text`. Em linha: termo de 160 px em 13 px `text-2` e valor, hairline `border` entre linhas, empilha no estreito. Identifier em mono 13 px. Sem valor: travessão `text-3` que o leitor lê como "Sem valor" |
 
 Composições da casca (ver as capturas da visão alvo):
 
