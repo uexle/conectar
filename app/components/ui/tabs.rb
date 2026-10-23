@@ -1,0 +1,64 @@
+module Ui
+  # Navigation tabs: every tab is a URL (no JS, no tablist role). The current one is marked with
+  # aria-current; a Turbo Frame target goes on a tab as `data: { turbo_frame: ... }`.
+  class Tabs < Base
+    NAV = "flex gap-5 overflow-x-auto border-b border-ui-border px-4 font-ui text-ui-body"
+
+    class Tab < Base
+      # The nav scrolls horizontally, which clips an outline drawn outside the tab; so the ring is inset.
+      FOCUS_RING_INSET = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-accent"
+      LINK = "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-ui-body no-underline " \
+             "transition-colors duration-[120ms] ease-ui #{FOCUS_RING_INSET}"
+      CURRENT = "border-ui-text font-medium text-ui-text"
+      IDLE = "border-transparent text-ui-text-2 hover:text-ui-text"
+      DISABLED = "border-transparent text-ui-text-3 cursor-not-allowed"
+
+      def initialize(href:, current: false, count: nil, disabled: false, **html)
+        super(**html)
+        @href = href
+        @current = current
+        @count = count
+        @disabled = disabled
+      end
+
+      def current? = @current
+
+      def call
+        content_tag :a, link_attributes do
+          safe_join([ content, (tag.span(helpers.number_with_delimiter(@count), class: "text-ui-caption text-ui-text-3 tabular-nums") if @count) ].compact, " ")
+        end
+      end
+
+      private
+
+      def link_attributes
+        if @disabled
+          root_attributes(role: "link", aria: { disabled: true }, class: [ LINK, DISABLED ])
+        else
+          own = { href: @href, class: [ LINK, @current ? CURRENT : IDLE ] }
+          own[:aria] = { current: "page" } if @current
+          root_attributes(own)
+        end
+      end
+    end
+
+    renders_many :tabs, Tab
+
+    def initialize(label:, **html)
+      super(**html)
+      raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
+
+      @label = label
+    end
+
+    def before_render
+      raise ArgumentError, "#{self.class.name} accepts only one current tab" if tabs.count(&:current?) > 1
+    end
+
+    def render? = tabs.any?
+
+    private
+
+    def nav_attributes = root_attributes(aria: { label: @label }, class: NAV)
+  end
+end

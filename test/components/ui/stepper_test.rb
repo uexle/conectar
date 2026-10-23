@@ -1,0 +1,58 @@
+require "test_helper"
+
+class Ui::StepperTest < ViewComponent::TestCase
+  include ComponentTestHelper
+
+  STEPS = %w[One Two Three Four Five].freeze
+
+  test "renders an ordered list with a labelled item per step" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 3))
+
+    assert_selector "ol[aria-label=Steps] > li", count: 5
+  end
+
+  test "labels the list in pt-BR" do
+    I18n.with_locale(:"pt-BR") { render_inline(Ui::Stepper.new(steps: STEPS, current: 3)) }
+
+    assert_selector "ol[aria-label=Etapas]"
+    assert_selector "li:nth-child(1) .sr-only", text: "(concluída)"
+  end
+
+  test "marks the current step only" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 3))
+
+    assert_selector "li[aria-current=step]", count: 1, text: "Three"
+  end
+
+  test "done steps announce it and carry a hidden icon; the others do not" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 3))
+
+    [ 1, 2 ].each do |position|
+      assert_selector "li:nth-child(#{position}) .sr-only", text: "(done)"
+      assert_selector "li:nth-child(#{position}) svg[aria-hidden=true]"
+    end
+    [ 3, 4, 5 ].each do |position|
+      assert_no_selector "li:nth-child(#{position}) .sr-only"
+      assert_no_selector "li:nth-child(#{position}) svg"
+    end
+  end
+
+  test "renders nothing without steps" do
+    render_inline(Ui::Stepper.new(steps: [], current: 1))
+
+    assert_no_selector "ol"
+  end
+
+  test "refuses a current step outside the range" do
+    assert_raises(ArgumentError) { Ui::Stepper.new(steps: STEPS, current: 6) }
+    assert_raises(ArgumentError) { Ui::Stepper.new(steps: STEPS, current: 0) }
+  end
+
+  test "refuses class" do
+    assert_raises(ArgumentError) { Ui::Stepper.new(steps: STEPS, current: 1, class: "x") }
+  end
+
+  test "preview has the six scenarios" do
+    assert_preview_scenarios Ui::StepperPreview
+  end
+end

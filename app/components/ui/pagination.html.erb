@@ -1,0 +1,21 @@
+<%= tag.nav(**nav_attributes) do %>
+  <ul class="<%= LIST %>">
+    <li>
+      <%= render Ui::IconButton.new(icon: "caret-left", label: t("ui.pagination.previous"), size: :sm,
+            href: @url.call([ @page - 1, 1 ].max), disabled: @page == 1) %>
+    </li>
+    <% entries.each do |number| %>
+      <% if number.nil? %>
+        <li aria-hidden="true" class="<%= GAP %>">…</li>
+      <% elsif number == @page %>
+        <li><span aria-current="page" class="<%= class_names(NUMBER, CURRENT) %>"><%= number %></span></li>
+      <% else %>
+        <li><%= number_link(number) %></li>
+      <% end %>
+    <% end %>
+    <li>
+      <%= render Ui::IconButton.new(icon: "caret-right", label: t("ui.pagination.next"), size: :sm,
+            href: @url.call([ @page + 1, @pages ].min), disabled: @page == @pages) %>
+    </li>
+  </ul>
+<% end %>

@@ -1,6 +1,16 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
   ui:
+    breadcrumb:
+      label: Trilha
+    pagination:
+      label: Paginação
+      previous: Página anterior
+      next: Próxima página
+      page: "Página %{number}"
+    stepper:
+      label: Etapas
+      done: "(concluída)"
     button:
       loading: Carregando
     link:
