@@ -121,7 +121,12 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::ButtonGroup` | Botões lado a lado com hairline entre eles, raio 6 só nas pontas, todos no tom secundário; `role="group"` com `aria-label` |
 | `Ui::SegmentedControl` | Escolha única de 2 a 5 opções, rádios nativos (submete sem JS). Trilho `surface` + hairline `border`, raio 8, folga 2 px; opção 28 px, raio 6, `text-2`; marcada `muted` + `text` 500. Erro: contorno `danger` e mensagem 12 px `danger` ligada por `aria-describedby` |
 | `Ui::Link` | `accent`, sem sublinhado, hover `accent-hover`. Externo: nova aba com aviso só para leitor de tela. Desabilitado: sem `href`, `text-3` |
-| `Ui::Field` | Rótulo 13 px `text-2` acima; controle 32 px, `surface`, contorno `border-strong`, raio 6; identifier e documento em mono. Erro: contorno `danger` e mensagem 12 px `danger` abaixo, ligada por `aria-describedby` |
+| `Ui::Field` | Rótulo 13 px `text-2` acima; um controle por slot (`with_input`, `with_textarea`, `with_select`, `with_number_input`, `with_date_input`, `with_file_drop`); ajuda 12 px `text-3` e erro 12 px `danger` abaixo, ligados por `aria-describedby`. Erro: contorno `danger` no controle |
+| `Ui::Input` / `Ui::Textarea` / `Ui::Select` | Controle 28/32/40 (textarea em linhas), `surface`, contorno `border-strong`, raio 6, 14 px; identifier e documento em mono 13 px; placeholder `text-3`. `aria-invalid` → contorno `danger` |
+| `Ui::Checkbox` / `Ui::RadioGroup` | Nativos de 16 px com `accent-color` `accent`, rótulo à direita 14 px `text`; o grupo é um `fieldset` com legenda 13 px `text-2`. Com formulário, o checkbox envia `"0"` desmarcado |
+| `Ui::Switch` | Checkbox nativo desenhado como trilho: desligado `muted`, ligado `accent`, transição 120 ms |
+| `Ui::NumberInput` / `Ui::DateInput` | Texto no formato do locale (`R$ 1.240,00`, `18/10/2026`), números tabulares, mascarado por Stimulus; um campo oculto leva o valor canônico (`1240.50`, `2026-10-18`). Sem JS, o oculto mantém o valor inicial |
+| `Ui::FileDrop` | Um arquivo: área `surface` com contorno `border-strong` sobre um `input[type=file]` nativo; arrastando → contorno `accent` e fundo `accent-soft`. Sem ícone |
 | `Ui::Status` | Ponto de 8 px + texto; a cor fica só no ponto |
 | `Ui::Chip` | Pílula de 22 px. Neutro: `bg` + hairline (valor de relação). Filtro: `accent-soft`, com remover. Marca: `brand` + `text` 500 ("Novo") |
 | `Ui::Kbd` | Mono 11 px, hairline, raio 4 |
