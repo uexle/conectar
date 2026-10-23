@@ -11,7 +11,7 @@ export default class extends Controller {
     const text = this.#mask(digits)
     if (text !== this.visibleTarget.value) this.visibleTarget.value = text
 
-    if (!digits) return this.#set("", true)
+    if (!digits) return this.#set("", false)
 
     const iso = this.#iso(digits)
     this.#set(iso, !iso)
