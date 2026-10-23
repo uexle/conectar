@@ -15,14 +15,17 @@ export default class extends Controller {
   }
 
   input() {
-    const text = this.#sanitize(this.visibleTarget.value)
-    if (text !== this.visibleTarget.value) this.visibleTarget.value = text
+    const field = this.visibleTarget
+    const raw = field.value
+    const text = this.#sanitize(raw)
+    if (text !== raw) {
+      const caret = Math.max(0, (field.selectionStart ?? raw.length) - (raw.length - text.length))
+      field.value = text
+      field.setSelectionRange(caret, caret)
+    }
 
-    const parts = text.split(this.decimalValue)
-    if (parts.length > 2) return this.#set("", true)
-
-    const canonical = this.#canonical(parts)
-    this.#set(canonical, false)
+    const canonical = this.#canonical(text.split(this.decimalValue))
+    this.#set(canonical, Number.isNaN(Number(canonical)))
   }
 
   // Back to the editable text (no unit, no delimiters) when the person enters the field.
@@ -40,9 +43,16 @@ export default class extends Controller {
     this.visibleTarget.value = this.#display(whole, fraction)
   }
 
+  // Only what can still become a number: digits, one minus up front, one decimal separator, and
+  // thousands separators before it. Anything else is dropped as it is typed or pasted.
   #sanitize(raw) {
-    const allowed = new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", this.decimalValue, this.delimiterValue])
-    return Array.from(raw).filter((char, index) => allowed.has(char) || (char === "-" && index === 0)).join("")
+    let decimalSeen = false
+    return Array.from(raw).filter((char, index) => {
+      if (char === "-") return index === 0
+      if (char === this.decimalValue) return !decimalSeen && (decimalSeen = true)
+      if (char === this.delimiterValue) return !decimalSeen
+      return char >= "0" && char <= "9"
+    }).join("")
   }
 
   #canonical(parts) {
@@ -71,5 +81,17 @@ export default class extends Controller {
   #set(canonical, invalid) {
     this.hiddenTarget.value = canonical
     this.visibleTarget.setCustomValidity(invalid ? this.invalidValue : "")
+    this.#mark(invalid)
+  }
+
+  // Danger outline for a value this controller rejected; a server-side aria-invalid is left alone.
+  #mark(invalid) {
+    if (invalid) {
+      this.markedInvalid = true
+      this.visibleTarget.setAttribute("aria-invalid", "true")
+    } else if (this.markedInvalid) {
+      this.markedInvalid = false
+      this.visibleTarget.removeAttribute("aria-invalid")
+    }
   }
 }

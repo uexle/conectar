@@ -14,6 +14,13 @@ class Ui::SelectTest < ViewComponent::TestCase
     assert_no_selector "option[value=draft][selected]"
   end
 
+  test "draws its own caret instead of the native arrow" do
+    render_inline(Ui::Select.new(name: "status", options: OPTIONS))
+
+    assert_selector "span.relative > select.appearance-none"
+    assert_selector "span.relative > svg[aria-hidden=true]"
+  end
+
   test "include_blank adds an empty option first, with the given text" do
     render_inline(Ui::Select.new(name: "status", options: OPTIONS, include_blank: "Choose"))
 
