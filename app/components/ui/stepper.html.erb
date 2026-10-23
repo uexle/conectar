@@ -1,0 +1,21 @@
+<%= tag.ol(**list_attributes) do %>
+  <% @steps.each.with_index(1) do |step, number| %>
+    <% state = state(number) %>
+    <%= tag.li class: "inline-flex items-center gap-2", aria: { current: ("step" if state == :current) } do %>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="<%= class_names(MARKER, MARKERS.fetch(state)) %>">
+          <% if state == :done %>
+            <%= helpers.icon "check", class: "size-3", "aria-hidden": "true" %>
+          <% else %>
+            <%= number %>
+          <% end %>
+        </span>
+        <span class="<%= LABELS.fetch(state) %>"><%= step %></span>
+        <% if state == :done %><span class="sr-only"><%= t("ui.stepper.done") %></span><% end %>
+      </span>
+      <% unless number == @steps.size %>
+        <span aria-hidden="true" class="h-px w-5 bg-ui-border-strong"></span>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

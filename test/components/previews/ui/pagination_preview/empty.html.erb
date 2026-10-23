@@ -1,0 +1,4 @@
+<div class="p-4">
+  <%= render Ui::Pagination.new(page: 1, pages: 1, url: ->(number) { "#page-#{number}" }) %>
+  <p class="text-ui-caption text-ui-text-3">One page only: the pagination above renders nothing.</p>
+</div>
