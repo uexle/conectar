@@ -1,0 +1,5 @@
+<div class="flex max-w-xl flex-col gap-3 p-4">
+  <%= render(Ui::Callout.new(title: "Sync runs every hour")) { "Changes made in the sheet show up here within the hour." } %>
+  <%= render(Ui::Callout.new(tone: :success, title: "Import finished")) { "412 rows were added." } %>
+  <%= render(Ui::Callout.new(tone: :warning, title: "3 rows were skipped")) { "They have no supplier code." } %>
+</div>

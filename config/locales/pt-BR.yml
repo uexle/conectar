@@ -11,6 +11,12 @@ pt-BR:
     stepper:
       label: Etapas
       done: "(concluída)"
+    spinner:
+      label: Carregando
+    skeleton:
+      label: Carregando
+    description_list:
+      empty: Sem valor
     button:
       loading: Carregando
     link:
