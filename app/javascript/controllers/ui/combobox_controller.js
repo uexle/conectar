@@ -110,6 +110,12 @@ export default class extends Controller {
     this.inputTarget.focus()
   }
 
+  // A click anywhere else closes the list, even when the field never had the focus.
+  outside(event) {
+    // The path, not the target: a chip's remove button is already gone from the page by now.
+    if (this.openValue && !event.composedPath().includes(this.element)) this.#close()
+  }
+
   leave(event) {
     if (this.element.contains(event.relatedTarget)) return
 
@@ -265,7 +271,8 @@ export default class extends Controller {
     const button = chip.querySelector("button")
     button.setAttribute("aria-label", this.removeValue.replace("%{name}", label))
     button.setAttribute("data-ui--combobox-value-param", value)
-    this.inputTarget.before(chip)
+    // Before the input's wrapper, in the box, so the chips wrap and the caret stays with the input.
+    this.inputTarget.parentElement.before(chip)
 
     const hidden = document.createElement("input")
     hidden.type = "hidden"

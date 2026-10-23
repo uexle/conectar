@@ -59,7 +59,7 @@ module Ui
       values = { src: @src, multiple: @multiple, state: @state, open: (true if @open),
                  empty: t("ui.combobox.empty"), loading: t("ui.combobox.loading"), error: t("ui.combobox.error"),
                  remove: t("ui.combobox.remove", name: "%{name}"), "count-one": count[:one], "count-other": count[:other] }.compact
-      { class: "relative font-ui", data: { controller: "ui--combobox", action: "focusout->ui--combobox#leave" }.merge(values.transform_keys { |key| :"ui--combobox-#{key}-value" }) }
+      { class: "relative font-ui", data: { controller: "ui--combobox", action: "focusout->ui--combobox#leave click@window->ui--combobox#outside" }.merge(values.transform_keys { |key| :"ui--combobox-#{key}-value" }) }
     end
 
     def input_attributes
