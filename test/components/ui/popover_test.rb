@@ -72,6 +72,13 @@ class Ui::PopoverTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { Ui::Popover.new(label: "Pick", full_width: "yes") }
   end
 
+  test "match_width keeps the panel at least as wide as the trigger" do
+    popover(match_width: true)
+
+    assert_selector "div[popover].min-w-\\[max\\(anchor-size\\(width\\)\\,12rem\\)\\]", visible: :all
+    assert_raises(ArgumentError) { Ui::Popover.new(label: "A", match_width: "yes") }
+  end
+
   test "preview scenarios" do
     assert_preview_scenarios Ui::PopoverPreview
   end

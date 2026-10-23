@@ -2,6 +2,11 @@
 # resolved by the layout (labels, paths, which item is current), so it knows nothing of hosts or
 # authorization; the narrow-screen navigation is the same Sidebar inside a Ui::Drawer.
 class AppShell < ViewComponent::Base
+  # What the rail takes away fades out and drops from the accessibility tree at the end (visibility
+  # is discrete, so it stays until the opacity is done), while everything that stays keeps its place.
+  RAIL_FADE = "transition-[opacity,visibility] duration-[160ms] ease-ui motion-reduce:transition-none " \
+              "group-data-[collapsed=true]/side:invisible group-data-[collapsed=true]/side:opacity-0"
+
   renders_one :actions
 
   # entries: [ { section: "Models" | nil, items: [ { key:, label:, path:, icon:, current: } ] } ]

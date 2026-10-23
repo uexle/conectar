@@ -15,6 +15,8 @@ module Ui
            "[&:popover-open]:opacity-100 starting:[&:popover-open]:opacity-0 motion-reduce:duration-[160ms]"
     # Next to the trigger, else on the opposite side, else mirrored, else both (a trigger in the corner).
     FLIP = "[position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
+    # `match_width:`: never narrower than the trigger (nor than 12rem, for a trigger that is a rail).
+    MATCH_WIDTH = "min-w-[max(anchor-size(width),12rem)]"
     PANEL = "mx-0 my-1 inset-auto w-max max-w-80 max-h-[60vh] overflow-auto rounded-ui-lg border border-ui-border bg-ui-surface " \
             "p-3 font-ui text-ui-body text-ui-text shadow-ui-1 #{FADE}"
 
@@ -27,7 +29,7 @@ module Ui
     # element and points it at the panel with `popovertarget="<id>-panel"` and aria-haspopup.
     renders_one :trigger_element
 
-    def initialize(label:, placement: :bottom_start, open: false, full_width: false, **html)
+    def initialize(label:, placement: :bottom_start, open: false, full_width: false, match_width: false, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
@@ -35,6 +37,7 @@ module Ui
       @placement = choice!(:placement, placement, PLACEMENTS.keys)
       @open = choice!(:open, open, [ true, false ])
       @full_width = choice!(:full_width, full_width, [ true, false ])
+      @match_width = choice!(:match_width, match_width, [ true, false ])
       @uid = (@html[:id].presence || "ui-popover-#{SecureRandom.hex(4)}").to_s
     end
 
@@ -51,6 +54,8 @@ module Ui
 
     def panel_body = content
 
+    def min_width = (MATCH_WIDTH if @match_width)
+
     def panel_id = "#{@uid}-panel"
 
     def anchor = "--#{@uid.gsub(/[^a-zA-Z0-9_-]/, "-")}"
@@ -64,7 +69,7 @@ module Ui
     # An open panel in the catalog is "manual": several can be open at once and none closes the others.
     def panel_attributes
       { id: panel_id, popover: (@open ? "manual" : "auto"), role: "dialog", aria: { label: @label },
-        class: [ self.class::PANEL, PLACEMENTS.fetch(@placement), FLIP ],
+        class: [ self.class::PANEL, min_width, PLACEMENTS.fetch(@placement), FLIP ],
         data: { "ui--popover-target": "panel", action: "toggle->ui--popover#sync" } }
     end
   end

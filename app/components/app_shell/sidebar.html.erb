@@ -1,7 +1,7 @@
 <%= content_tag root_tag, **root_attributes do %>
   <% if @docked %>
-    <div class="flex h-8 shrink-0 items-center justify-between gap-2 px-1 group-data-[collapsed=true]/side:justify-center">
-      <%= link_to @home_path, class: "inline-flex items-center rounded-ui-sm group-data-[collapsed=true]/side:hidden #{Ui::Base::FOCUS_RING}" do %>
+    <div class="flex h-8 shrink-0 items-center justify-between px-1">
+      <%= link_to @home_path, class: LOCKUP do %>
         <%= helpers.render("layouts/lockup", surface: :light, html_class: "h-6 w-auto") %>
       <% end %>
       <%= render Ui::IconButton.new(icon: "sidebar-simple", label: toggle_label, **toggle_attributes) %>
@@ -16,9 +16,13 @@
     <ul class="flex flex-col gap-0.5">
       <% @entries.each_with_index do |entry, index| %>
         <% if entry[:section] %>
-          <li class="mt-4 group-data-[collapsed=true]/side:mt-0">
-            <div role="separator" class="mx-2 my-2 hidden h-px bg-ui-border group-data-[collapsed=true]/side:block"></div>
-            <%= tag.p(entry[:section], id: section_label_id(index), class: KICKER) %>
+          <li class="mt-4 transition-[margin-top] duration-[220ms] ease-ui motion-reduce:transition-none group-data-[collapsed=true]/side:mt-0">
+            <div class="<%= ROW %> grid-rows-[0fr] group-data-[collapsed=true]/side:grid-rows-[1fr]">
+              <div class="min-h-0 overflow-hidden"><div role="separator" class="mx-2 my-2 h-px bg-ui-border"></div></div>
+            </div>
+            <div class="<%= ROW %> grid-rows-[1fr] group-data-[collapsed=true]/side:grid-rows-[0fr]">
+              <div class="min-h-0 overflow-hidden"><%= tag.p(entry[:section], id: section_label_id(index), class: KICKER) %></div>
+            </div>
             <ul class="flex flex-col gap-0.5" aria-labelledby="<%= section_label_id(index) %>">
               <% entry[:items].each do |item| %>
                 <%= render AppShell::NavItem.new(**item.slice(:key, :label, :path, :icon, :current)) %>

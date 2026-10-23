@@ -56,6 +56,43 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "aside nav", text: "Users"
   end
 
+  test "collapsing keeps the icons where they are and the menus as wide as their buttons" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    # Sampled in the browser on every frame of the 220 ms collapse.
+    xs = page.evaluate_script(<<~JS.gsub("\n", " "))
+      new Promise((resolve) => {
+        const x = (selector) => Math.round(document.querySelector(selector).getBoundingClientRect().x);
+        const rows = [];
+        const start = performance.now();
+        document.querySelector("aside button[data-action='app-shell#toggle']").click();
+        const tick = () => {
+          rows.push([ x("a[data-nav-key=users] svg"), x("aside button[aria-haspopup=menu] [role=img]") ]);
+          performance.now() - start < 400 ? requestAnimationFrame(tick) : resolve(rows);
+        };
+        tick();
+      })
+    JS
+
+    assert_operator xs.length, :>, 10
+    assert_equal 1, xs.map(&:first).uniq.length, "the nav icon moved while collapsing"
+    assert_equal 1, xs.map(&:last).uniq.length, "the project avatar moved while collapsing"
+
+    find("aside button[aria-label='Expand sidebar']").send_keys(:enter)
+    assert_selector "aside[data-collapsed=false]"
+    wait_for_sidebar_width 240
+    widths = ->(button, menu) { page.evaluate_script("[ document.querySelector(\"#{button}\").getBoundingClientRect().width, document.querySelector(\"#{menu}\").getBoundingClientRect().width ].map(Math.round)") }
+    find("aside button[aria-haspopup=menu]", match: :first).send_keys(:down)
+    assert_selector "[role=menu][aria-label=Project] a:focus"
+    button, menu = widths.("aside button[aria-haspopup=menu]", "[role=menu][aria-label=Project]")
+    assert_equal button, menu
+    find("body").send_keys(:escape)
+    all("aside button[aria-haspopup=menu]").last.send_keys(:up)
+    assert_selector "[role=menu][aria-label=Account] [role=menuitem]:focus"
+    assert_equal button, widths.("aside button[aria-haspopup=menu]", "[role=menu][aria-label=Account]").last
+  end
+
   test "on a narrow screen the navigation is a drawer that gives the focus back" do
     sign_in_tenant
     page.current_window.resize_to(375, 800)
@@ -78,6 +115,13 @@ class TenantShellTest < ApplicationSystemTestCase
   private
     def press_key(*keys)
       page.driver.browser.action.send_keys(*keys).perform
+    end
+
+    # The width animates for 220 ms after `data-collapsed` flips.
+    def wait_for_sidebar_width(width)
+      page.document.synchronize do
+        raise Capybara::ExpectationNotMet, "sidebar is not #{width}px wide" unless page.evaluate_script("Math.round(document.querySelector('aside').getBoundingClientRect().width)") == width
+      end
     end
 
     def focused

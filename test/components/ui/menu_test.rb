@@ -56,6 +56,15 @@ class Ui::MenuTest < ViewComponent::TestCase
     assert_selector "form[action='/logout'] button[role=menuitem]", text: "Log out", visible: :all
   end
 
+  test "the panel is 12rem wide at least, or as wide as the trigger with match_width" do
+    menu { |m| m.with_item(label: "Edit", href: "/edit") }
+    assert_selector "[role=menu].min-w-48", visible: :all
+
+    menu(match_width: true) { |m| m.with_item(label: "Edit", href: "/edit") }
+    assert_no_selector "[role=menu].min-w-48", visible: :all
+    assert_selector "[role=menu].min-w-\\[max\\(anchor-size\\(width\\)\\,12rem\\)\\]", visible: :all
+  end
+
   test "a separator has its role" do
     menu do |m|
       m.with_item(label: "Edit", href: "/edit")

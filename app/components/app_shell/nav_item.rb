@@ -2,9 +2,9 @@ class AppShell
   # One link of the sidebar. The label is hidden in the rail and comes back as a tooltip there; the
   # link keeps it as its accessible name either way.
   class NavItem < ViewComponent::Base
-    LINK = "flex h-8 w-full items-center gap-2.5 rounded-ui-md px-2 text-ui-body text-ui-text-2 no-underline transition-colors duration-[120ms] ease-ui " \
-           "hover:bg-ui-muted aria-[current=page]:bg-ui-muted aria-[current=page]:font-medium aria-[current=page]:text-ui-text " \
-           "group-data-[collapsed=true]/side:justify-center group-data-[collapsed=true]/side:px-0 #{Ui::Base::FOCUS_RING}"
+    # px-2.5: the icon sits at the centre of the 56 px rail already, so it does not move while it collapses.
+    LINK = "flex h-8 w-full items-center gap-2.5 rounded-ui-md px-2.5 text-ui-body text-ui-text-2 no-underline transition-colors duration-[120ms] ease-ui " \
+           "hover:bg-ui-muted aria-[current=page]:bg-ui-muted aria-[current=page]:font-medium aria-[current=page]:text-ui-text #{Ui::Base::FOCUS_RING}"
 
     def initialize(key:, label:, path:, icon:, current: false)
       @key = key
@@ -25,7 +25,7 @@ class AppShell
     def link
       link_to @path, class: LINK, aria: { label: @label, current: (@current ? "page" : nil) }, data: { nav_key: @key } do
         safe_join([ helpers.icon(@icon, class: "size-5 shrink-0", "aria-hidden": "true"),
-                    tag.span(@label, class: "min-w-0 flex-1 truncate group-data-[collapsed=true]/side:hidden") ])
+                    tag.span(@label, class: [ "min-w-0 flex-1 truncate", AppShell::RAIL_FADE ]) ])
       end
     end
   end
