@@ -29,6 +29,8 @@ class Ui::MenuTest < ViewComponent::TestCase
     assert_selector "a[role=menuitem] svg[aria-hidden=true]"
     assert_selector "a[role=menuitem] kbd", text: "E"
     assert_selector "button[type=button][role=menuitem][data-action='x#y']", text: "Duplicate"
+    # tabindex -1 items lose any outline to a global rule unless the ring is important.
+    assert_selector "[role=menuitem].focus-visible\\:outline-2\\!.focus-visible\\:outline-ui-accent\\!"
   end
 
   test "danger tones the text and disabled takes the href away" do

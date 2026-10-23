@@ -18,6 +18,7 @@ class Ui::DialogTest < ViewComponent::TestCase
     assert_selector "dialog button[aria-label=Close][data-action='ui--dialog#close']", visible: :all
     assert_selector "button[aria-haspopup=dialog][data-action='ui--dialog#open']", text: "Rename"
     assert_selector "[data-ui--dialog-dismissible-value=true]"
+    assert_selector "dialog[data-action~='keydown->ui--dialog#keydown'][data-action~='cancel->ui--dialog#cancel']", visible: :all
   end
 
   test "dismissible: false has no close button" do
