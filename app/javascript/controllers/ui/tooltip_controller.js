@@ -8,10 +8,15 @@ const HIDE_DELAY = 100
 // hide it. The pointer can move onto the tip without it closing (WCAG 1.4.13), touch never opens it.
 export default class extends Controller {
   static targets = [ "tip" ]
-  static values = { open: Boolean }
+  static values = { open: Boolean, anchor: String }
   #timer = null
 
   connect() {
+    // Through the CSSOM: the CSP drops an inline style="" attribute.
+    if (this.anchorValue) {
+      this.element.style.setProperty("anchor-name", this.anchorValue)
+      this.tipTarget.style.setProperty("position-anchor", this.anchorValue)
+    }
     this.#control?.setAttribute("aria-describedby", this.tipTarget.id)
     if (this.openValue) this.#show()
   }

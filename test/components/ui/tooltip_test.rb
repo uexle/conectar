@@ -8,8 +8,8 @@ class Ui::TooltipTest < ViewComponent::TestCase
 
     assert_selector "span#del[data-controller=ui--tooltip] > button", text: "Delete"
     assert_selector "span#del-tip[role=tooltip][popover=manual]", text: "Delete", visible: :all
-    assert_selector "span#del[style*='anchor-name: --del']"
-    assert_selector "#del-tip[style*='position-anchor: --del']", visible: :all
+    assert_selector "span#del[data-ui--tooltip-anchor-value='--del']"
+    assert_no_selector "[style]", visible: :all
   end
 
   test "placement picks the area; open: asks the controller to show it" do

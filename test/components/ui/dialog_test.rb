@@ -54,6 +54,15 @@ class Ui::DialogTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { render_inline(Ui::Dialog.new(title: "A")) }
   end
 
+  test "an icon trigger is an icon button named by its label" do
+    render_inline(Ui::Dialog.new(title: "Menu")) do |component|
+      component.with_trigger(label: "Open menu", icon: "list", variant: :ghost)
+      "Body"
+    end
+
+    assert_selector "button[aria-label='Open menu'][aria-haspopup=dialog][data-action='ui--dialog#open'] svg"
+  end
+
   test "preview scenarios" do
     assert_preview_scenarios Ui::DialogPreview
   end

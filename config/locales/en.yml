@@ -1,6 +1,16 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  app_shell:
+    skip: Skip to content
+    navigation: Navigation
+    open: Open navigation
+    collapse: Collapse sidebar
+    expand: Expand sidebar
+    project: Project
+    account_menu: Account
+    account: Account
+    logout: Log out
   ui:
     breadcrumb:
       label: Breadcrumb

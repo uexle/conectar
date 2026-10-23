@@ -7,7 +7,7 @@ module Ui
              "aria-disabled:pointer-events-none aria-disabled:text-ui-text-3"
       TONES = { default: "text-ui-text", danger: "text-ui-danger" }.freeze
 
-      def initialize(label:, href: nil, data: nil, icon: nil, shortcut: nil, tone: :default, disabled: false, **html)
+      def initialize(label:, href: nil, data: nil, icon: nil, shortcut: nil, tone: :default, disabled: false, current: false, method: nil, **html)
         super(**html)
         raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
@@ -18,11 +18,16 @@ module Ui
         @shortcut = shortcut.presence
         @tone = choice!(:tone, tone, TONES.keys)
         @disabled = disabled
+        @current = current
+        @method = method
       end
 
       def call
         attributes = root_attributes(role: "menuitem", tabindex: -1, class: [ ROOT, TONES.fetch(@tone) ], data: @data)
         attributes[:aria] = (attributes[:aria] || {}).merge(disabled: true) if @disabled
+        attributes[:aria] = (attributes[:aria] || {}).merge(current: "true") if @current
+        # A form, so it works without JS (log out is a DELETE).
+        return helpers.button_to(@href, method: @method, form: { class: "contents" }, **attributes) { inner } if @href && @method && !@disabled
         return tag.a(inner, href: (@href unless @disabled), **attributes) if @href
 
         tag.button(inner, type: "button", **attributes)
@@ -31,7 +36,7 @@ module Ui
       private
 
       def inner
-        safe_join([ icon, tag.span(@label, class: "min-w-0 flex-1 truncate"), (render(Kbd.new) { @shortcut } if @shortcut) ])
+        safe_join([ icon, tag.span(@label, class: [ "min-w-0 flex-1 truncate", ("font-medium" if @current) ]), (render(Kbd.new) { @shortcut } if @shortcut), (helpers.icon("check", class: "size-4 shrink-0", "aria-hidden": "true") if @current) ])
       end
 
       # Items without an icon keep their text aligned with the ones that have it, by the caller giving all or none.

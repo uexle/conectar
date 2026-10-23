@@ -1,13 +1,31 @@
 <% content_for :content do %>
-  <%= render "layouts/chrome",
-        items: tenant_nav_items,
-        home_path: tenant_landing_path,
-        account: current_tenant_user,
-        account_caption: chrome_account_caption(current_tenant_user),
-        logout_url: tenant_logout_path,
-        i18n_scope: "layouts.tenant_sidebar",
-        context: (current_project && { current: current_project, items: accessible_projects }) do %>
-    <%= yield %>
+  <% if new_interface? %>
+    <% page = yield %>
+    <% items = tenant_nav_items %>
+    <%= render AppShell.new(
+          entries: chrome_shell_entries(items, "layouts.tenant_sidebar"),
+          home_path: tenant_landing_path,
+          trail: chrome_trail(items),
+          account: { name: current_tenant_user.name, caption: chrome_account_caption(current_tenant_user), path: tenant_account_path, logout_path: tenant_logout_path },
+          project: current_project && { name: current_project.name },
+          projects: current_project ? accessible_projects.map { |project| { name: project.name, path: tenant_project_path(project), current: project.id == current_project.id } } : [],
+          collapsed: chrome_collapsed?,
+          fill: content_for?(:chrome_fill),
+          wide: content_for?(:chrome_wide)) do |shell| %>
+      <% shell.with_actions { content_for(:page_actions) } if content_for?(:page_actions) %>
+      <%= page %>
+    <% end %>
+  <% else %>
+    <%= render "layouts/chrome",
+          items: tenant_nav_items,
+          home_path: tenant_landing_path,
+          account: current_tenant_user,
+          account_caption: chrome_account_caption(current_tenant_user),
+          logout_url: tenant_logout_path,
+          i18n_scope: "layouts.tenant_sidebar",
+          context: (current_project && { current: current_project, items: accessible_projects }) do %>
+      <%= yield %>
+    <% end %>
   <% end %>
 <% end %>
 <%= render template: "layouts/application" %>

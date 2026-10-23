@@ -1,0 +1,30 @@
+<div class="flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell">
+  <a href="#main" class="sr-only z-50 rounded-ui-md bg-ui-surface px-3 py-2 text-ui-text shadow-ui-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 <%= Ui::Base::FOCUS_RING %>"><%= t("app_shell.skip") %></a>
+
+  <%= render sidebar(docked: true) %>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex min-h-12 shrink-0 items-center gap-3 border-b border-ui-border px-4 py-1.5 md:px-6">
+      <div class="md:hidden">
+        <%= render(Ui::Drawer.new(title: t("app_shell.navigation"), side: :left)) do |drawer| %>
+          <% drawer.with_trigger(label: t("app_shell.open"), icon: "list", variant: :ghost) %>
+          <%= render sidebar(docked: false) %>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex-1">
+        <%= render(Ui::Breadcrumb.new) do |breadcrumb| %>
+          <% @trail.each do |crumb| %>
+            <% breadcrumb.with_item(href: crumb[:path]) { crumb[:label] } %>
+          <% end %>
+        <% end %>
+      </div>
+      <% if actions? %>
+        <div class="flex shrink-0 items-center gap-2"><%= actions %></div>
+      <% end %>
+    </header>
+
+    <%= tag.main(id: "main", tabindex: -1, class: main_classes) do %>
+      <%= tag.div(class: page_classes) { content } %>
+    <% end %>
+  </div>
+</div>

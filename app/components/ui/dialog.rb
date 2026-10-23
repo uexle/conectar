@@ -14,8 +14,9 @@ module Ui
              "motion-reduce:scale-100 motion-reduce:open:starting:scale-100"
     INNER = "flex max-h-[inherit] min-h-0 flex-col"
 
-    renders_one :trigger, ->(label:, variant: :secondary, size: :md, disabled: false) {
-      Button.new(variant:, size:, disabled:, aria: { haspopup: "dialog" }, data: { action: "ui--dialog#open" }).with_content(label)
+    renders_one :trigger, ->(label:, icon: nil, variant: :secondary, size: :md, disabled: false) {
+      attributes = { variant:, size:, disabled:, aria: { haspopup: "dialog" }, data: { action: "ui--dialog#open" } }
+      icon ? IconButton.new(icon:, label:, **attributes) : Button.new(**attributes).with_content(label)
     }
     renders_one :footer
 
