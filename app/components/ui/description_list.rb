@@ -6,6 +6,7 @@ module Ui
     # One pair. The row is a <div>, which HTML allows inside <dl> to group a <dt> with its <dd>.
     class Item < Base
       ROW = { stacked: "flex flex-col gap-0.5", inline: "grid gap-0.5 py-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4" }.freeze
+      TERM = { stacked: "text-ui-caption", inline: "text-ui-cell" }.freeze
 
       def initialize(term:, layout:, mono: false, **html)
         super(**html)
@@ -18,7 +19,7 @@ module Ui
 
       def call
         tag.div(**root_attributes(class: ROW.fetch(@layout))) do
-          safe_join([ tag.dt(@term, class: "text-ui-caption text-ui-text-2 sm:text-ui-cell"), tag.dd(value, class: value_classes) ])
+          safe_join([ tag.dt(@term, class: "#{TERM.fetch(@layout)} text-ui-text-2"), tag.dd(value, class: value_classes) ])
         end
       end
 

@@ -148,7 +148,7 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 | `Ui::Card` | Bloco real com contorno: `surface` + hairline `border`, raio 8, camada 0 (sem sombra), folga 0/12/16/24 px (padrão 16). Não clicável. Título e ações são do `Ui::Section` dentro dele |
 | `Ui::Section` | `<section>` ligada ao título 16/600 (`h2` a `h4`); descrição 13 `text-2`, ações à direita do título (abaixo no estreito), corpo a 16 px. Sem fundo nem borda |
 | `Ui::Divider` | Hairline `border`: `<hr>` na horizontal, `role="separator"` na vertical. Com `label`, kicker mono 11 px `text-3` no meio, só na horizontal |
-| `Ui::DescriptionList` | `<dl>` de pares termo/valor. Empilhado: termo 12 px `text-2` sobre o valor 14 px `text`. Em linha: termo de 160 px e valor, hairline `border` entre linhas, empilha no estreito. Identifier em mono 13 px. Sem valor: travessão `text-3` que o leitor lê como "Sem valor" |
+| `Ui::DescriptionList` | `<dl>` de pares termo/valor. Empilhado: termo 12 px `text-2` sobre o valor 14 px `text`. Em linha: termo de 160 px em 13 px `text-2` e valor, hairline `border` entre linhas, empilha no estreito. Identifier em mono 13 px. Sem valor: travessão `text-3` que o leitor lê como "Sem valor" |
 
 Composições da casca (ver as capturas da visão alvo):
 

@@ -20,6 +20,16 @@ class Ui::DescriptionListTest < ViewComponent::TestCase
     end
   end
 
+  test "sets the term at 12 px stacked and 13 px inline, at every width" do
+    list
+    assert_selector "dt.text-ui-caption", count: 2
+    assert_no_selector "dt[class*='text-ui-cell']"
+
+    list(layout: :inline)
+    assert_selector "dt.text-ui-cell", count: 2
+    assert_no_selector "dt.text-ui-caption"
+  end
+
   test "separates the rows with a hairline only inline" do
     list(layout: :inline)
     assert_selector "dl.divide-y.divide-ui-border"
