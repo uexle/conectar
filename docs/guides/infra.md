@@ -189,7 +189,7 @@ Secrets (o valor no GitHub é o conteúdo do arquivo; `.kamal/secrets` continua 
 | `PRIVATE_KEY_PEM` | o bloco de [origin-key.pem.example](../../.kamal/files/origin-key.pem.example) |
 | `CONNECTAR_STAFF_PASSWORD` | uma linha, a senha do staff padrão (obrigatório no CD; na máquina do operador: `.kamal/files/connectar_staff_password`) |
 
-Credentials (`bin/rails credentials:edit --environment production`):
+Credentials (`bin/rails credentials:edit`, arquivo padrão `config/credentials.yml.enc`, cifrado com `config/master.key`; sem `--environment`, que cria outra chave e o container não a recebe):
 
 ```yaml
 smtp:
