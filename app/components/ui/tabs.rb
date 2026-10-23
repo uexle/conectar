@@ -2,13 +2,14 @@ module Ui
   # Navigation tabs: every tab is a URL (no JS, no tablist role). The current one is marked with
   # aria-current; a Turbo Frame target goes on a tab as `data: { turbo_frame: ... }`.
   class Tabs < Base
-    NAV = "flex gap-5 overflow-x-auto border-b border-ui-border px-4 font-ui text-ui-body"
+    WRAP = "border-b border-ui-border"
+    # overflow-x: auto also clips vertically; the 4 px of padding (cancelled by the negative margin) leave room for the ring.
+    NAV = "-my-1 flex gap-5 overflow-x-auto px-4 py-1 font-ui text-ui-body"
 
     class Tab < Base
-      # The nav scrolls horizontally, which clips an outline drawn outside the tab; so the ring is inset.
-      FOCUS_RING_INSET = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-accent"
-      LINK = "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-ui-body no-underline " \
-             "transition-colors duration-[120ms] ease-ui #{FOCUS_RING_INSET}"
+      # px-1/-mx-1: side room so the ring (2 px offset + 2 px) is not clipped by the nav's overflow.
+      LINK = "-mx-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-1 text-ui-body no-underline " \
+             "transition-colors duration-[120ms] ease-ui #{FOCUS_RING}"
       CURRENT = "border-ui-text font-medium text-ui-text"
       IDLE = "border-transparent text-ui-text-2 hover:text-ui-text"
       DISABLED = "border-transparent text-ui-text-3 cursor-not-allowed"
