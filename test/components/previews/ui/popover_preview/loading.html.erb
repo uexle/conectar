@@ -1,0 +1,6 @@
+<div class="min-h-72 p-8">
+  <%= render(Ui::Popover.new(label: "Filters", open: true)) do |popover| %>
+    <% popover.with_trigger(label: "Filters") %>
+    <%= render(Ui::Skeleton.new(lines: 3)) %>
+  <% end %>
+</div>

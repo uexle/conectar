@@ -1,0 +1,19 @@
+<div class="flex gap-3 p-8">
+  <%# Only one dialog can be modal at a time: the medium one is open, the others open from their buttons. %>
+  <%= render(Ui::Dialog.new(title: "Rename the supplier", size: :md, open: true)) do |dialog| %>
+    <% dialog.with_trigger(label: "Medium") %>
+    <%= render(Ui::Field.new(name: "name", label: "Name")) { |field| field.with_input(value: "Padaria Bom Dia", autofocus: true) } %>
+    <% dialog.with_footer do %>
+      <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { "Cancel" } %>
+      <%= render(Ui::Button.new(type: :submit)) { "Save" } %>
+    <% end %>
+  <% end %>
+  <%= render(Ui::Dialog.new(title: "Small dialog", size: :sm)) do |dialog| %>
+    <% dialog.with_trigger(label: "Small") %>
+    A short message.
+  <% end %>
+  <%= render(Ui::Dialog.new(title: "Large dialog", size: :lg)) do |dialog| %>
+    <% dialog.with_trigger(label: "Large") %>
+    More room for a longer form.
+  <% end %>
+</div>

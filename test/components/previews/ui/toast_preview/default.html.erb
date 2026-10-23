@@ -1,0 +1,7 @@
+<%# duration: 0 so the catalog keeps them on screen. %>
+<div class="flex flex-col items-start gap-3 p-8">
+  <%= render(Ui::Toast.new(duration: 0, action: { label: "Undo", href: "#" })) { "3 orders deleted" } %>
+  <%= render(Ui::Toast.new(duration: 0)) { "Link copied" } %>
+  <%= render(Ui::Toast.new(variant: :neutral, tone: :success, duration: 0)) { "Field “Status” applied" } %>
+  <%= render(Ui::Toast.new(variant: :neutral, tone: :neutral, duration: 0, dismissible: false)) { "Saved" } %>
+</div>

@@ -1,0 +1,28 @@
+require "test_helper"
+
+class Ui::DrawerTest < ViewComponent::TestCase
+  include ComponentTestHelper
+
+  test "is the dialog markup docked to the right at 480 px" do
+    render_inline(Ui::Drawer.new(title: "Order", id: "order")) do |component|
+      component.with_trigger(label: "Open")
+      "Body"
+    end
+
+    assert_selector "dialog#order-dialog[aria-labelledby='order-title'].ml-auto.h-dvh.sm\\:w-\\[480px\\]", visible: :all
+    assert_selector "dialog button[aria-label=Close]", visible: :all
+    assert_selector "button[data-action='ui--dialog#open']", text: "Open"
+    assert_selector "[data-controller=ui--dialog]"
+  end
+
+  test "has no size and refuses the same things as the dialog" do
+    assert_raises(ArgumentError) { Ui::Drawer.new(title: "A", size: :sm) }
+    assert_raises(ArgumentError) { Ui::Drawer.new(title: "") }
+    assert_raises(ArgumentError) { Ui::Drawer.new(title: "A", class: "x") }
+    assert_raises(ArgumentError) { render_inline(Ui::Drawer.new(title: "A")) }
+  end
+
+  test "preview scenarios" do
+    assert_preview_scenarios Ui::DrawerPreview
+  end
+end

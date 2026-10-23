@@ -27,6 +27,10 @@ en:
     date_input:
       placeholder: yyyy-mm-dd
       invalid: Enter a valid date
+    dialog:
+      close: Close
+    toast:
+      dismiss: Dismiss
     combobox:
       empty: No results
       loading: Searching…

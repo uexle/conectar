@@ -1,0 +1,13 @@
+<div class="flex flex-col items-start gap-4 p-8">
+  <%= render(Ui::Drawer.new(title: "Order 1042")) do |drawer| %>
+    <% drawer.with_trigger(label: "Disabled trigger", disabled: true) %>
+    Never shown.
+  <% end %>
+  <%= render(Ui::Drawer.new(title: "Saving the order", dismissible: false)) do |drawer| %>
+    <% drawer.with_trigger(label: "Not dismissible") %>
+    Only the footer closes this panel.
+    <% drawer.with_footer do %>
+      <%= render(Ui::Button.new(data: { action: "ui--dialog#close" })) { "Done" } %>
+    <% end %>
+  <% end %>
+</div>

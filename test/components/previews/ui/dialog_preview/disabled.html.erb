@@ -1,0 +1,15 @@
+<div class="flex flex-col items-start gap-4 p-8">
+  <%= render(Ui::Dialog.new(title: "Unavailable")) do |dialog| %>
+    <% dialog.with_trigger(label: "Disabled trigger", disabled: true) %>
+    Never shown.
+  <% end %>
+  <%# Not dismissible: no x, Esc and the veil do nothing; only the footer closes it. %>
+  <%= render(Ui::Dialog.new(title: "Delete the table?", dismissible: false)) do |dialog| %>
+    <% dialog.with_trigger(label: "Not dismissible", variant: :danger) %>
+    This removes the table and its 1,240 records.
+    <% dialog.with_footer do %>
+      <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { "Keep" } %>
+      <%= render(Ui::Button.new(variant: :danger, data: { action: "ui--dialog#close" })) { "Delete" } %>
+    <% end %>
+  <% end %>
+</div>

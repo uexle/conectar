@@ -26,6 +26,10 @@ pt-BR:
     date_input:
       placeholder: dd/mm/aaaa
       invalid: Informe uma data válida
+    dialog:
+      close: Fechar
+    toast:
+      dismiss: Dispensar
     combobox:
       empty: Nenhum resultado
       loading: Buscando…

@@ -1,0 +1,4 @@
+<div class="flex flex-col items-start gap-3 p-8">
+  <%= render(Ui::Toast.new(variant: :neutral, tone: :danger, duration: 0)) { "Could not delete the order" } %>
+  <%= render(Ui::Toast.new(variant: :neutral, tone: :warning, duration: 0, action: { label: "Retry", href: "#" })) { "Sync is paused" } %>
+</div>
