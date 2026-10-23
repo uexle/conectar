@@ -1,0 +1,7 @@
+<div class="p-4">
+  <%= render Ui::Breadcrumb.new do |trail| %>
+    <% trail.with_item(href: "#projects") { "Projects" } %>
+    <% trail.with_item(href: "#suppliers") { "Suppliers" } %>
+    <% trail.with_item { "Acme Industrial" } %>
+  <% end %>
+</div>

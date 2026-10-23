@@ -1,0 +1,8 @@
+<div class="p-4">
+  <%= render Ui::Tabs.new(label: "Record sections") do |tabs| %>
+    <% tabs.with_tab(href: "#overview", current: true) { "Overview" } %>
+    <% tabs.with_tab(href: "#orders", count: 1234) { "Orders" } %>
+    <% tabs.with_tab(href: "#contacts", disabled: true) { "Contacts" } %>
+    <% tabs.with_tab(href: "#history") { "History" } %>
+  <% end %>
+</div>
