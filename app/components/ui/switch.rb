@@ -11,6 +11,8 @@ module Ui
 
     def control_class = CONTROL
 
+    def text_indent = "pl-11"
+
     def control_attributes = super.merge(role: :switch)
   end
 end

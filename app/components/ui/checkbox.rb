@@ -25,6 +25,9 @@ module Ui
 
     def control_class = CONTROL
 
+    # Control width plus the 8 px gap, so the hint and error line up with the label text.
+    def text_indent = "pl-6"
+
     def control_attributes
       describedby = [ (hint_id if @hint), (error_id if @error) ].compact.join(" ")
       own = { type: :checkbox, name: field_name, id: field_id, value: @checkbox_value, checked: checked? || nil,
