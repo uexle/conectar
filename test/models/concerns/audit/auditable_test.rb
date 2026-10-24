@@ -155,6 +155,19 @@ class Audit::AuditableTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordInvalid) { Audit::Recorder.record(trail: SandboxTrail, action: "unregistered.created") }
   end
 
+  test "every audited model of the app has its category and the actions the concern writes in its trail's catalog" do
+    Rails.application.eager_load!
+    models = ActiveRecord::Base.descendants.select { |model| model.try(:audit_trail) && app_model?(model) }
+
+    assert_includes models, Platform::Setting
+    assert_includes models, Organizations::Setting
+    assert_empty catalog_gaps(models)
+  end
+
+  test "the catalog check names a model whose trail misses an action the concern writes" do
+    assert_equal [ "#{OnlyGroup.name}: only_group.destroyed in #{SandboxTrail.name}" ], catalog_gaps([ OnlyGroup ])
+  end
+
   test "a trail without a current actor says so" do
     bare = Class.new(ApplicationRecord) { self.table_name = "platform_audit_events" }
     bare.include(Audit::Trail)
@@ -209,5 +222,20 @@ class Audit::AuditableTest < ActiveSupport::TestCase
     assert_empty role.permissions.reload
   ensure
     Platform::AuditEvent.singleton_class.remove_method(:create!)
+  end
+
+  private
+  # The actions a trail accepts are the ones its write validates against, so this checks the real gate.
+  def catalog_gaps(models)
+    models.flat_map do |model|
+      accepted = model.audit_trail.validators_on(:action).grep(ActiveModel::Validations::InclusionValidator).flat_map { |validator| validator.options[:in] }
+      %w[ created updated destroyed ].map { |name| "#{model.name.demodulize.underscore}.#{name}" }
+        .reject { |action| accepted.include?(action) }
+        .map { |action| "#{model.name}: #{action} in #{model.audit_trail.name}" }
+    end
+  end
+
+  def app_model?(model)
+    Object.const_source_location(model.name)&.first.to_s.start_with?(Rails.root.join("app/models").to_s)
   end
 end
