@@ -5,7 +5,7 @@
         <h2 class="text-xl font-normal"><%= formable.title %></h2>
         <div class="flex flex-wrap items-center gap-2">
           <% if formable.edit_path.present? %>
-            <%= link_to t("listings.edit"), formable.edit_path, class: formable_action_class, data: { turbo_frame: "_top" } %>
+            <%= link_to t("listings.edit"), formable.edit_path, class: formable_action_class, data: { turbo_frame: "_top", **command_attributes(t("listings.edit"), icon: "pencil-simple") } %>
           <% end %>
           <% if formable.destroy_path.present? %>
             <div data-controller="dialog">
