@@ -57,6 +57,14 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_current_path tenant_account_path
     assert_selector "aside#app-shell-sidebar"
     assert_selector "main#main"
+
+    tab_to("aside button[aria-haspopup=menu][aria-label*=Owner]")
+    press_key :down
+    assert_selector "[role=menu][aria-label=Account] [role=menuitem]:focus", text: "Account"
+    press_key :down
+    assert_selector "[role=menu][aria-label=Account] [role=menuitem]:focus", text: "Log out"
+    press_key :enter
+    assert_current_path tenant_login_path
   end
 
   test "keyboard only: skip link, switch project, collapse to the rail and open a menu" do
