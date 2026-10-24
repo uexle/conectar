@@ -99,7 +99,8 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     with_new_interface(true) { get tenant_root_url(host: "acme.conectar.localhost") }
 
     assert_response :success
-    assert_select "aside nav a[data-nav-key=account]"
+    assert_select "aside nav a[data-nav-key=account]", false
+    assert_select "aside a[href=?]", tenant_account_path, text: "Account"
     assert_select "aside nav a[data-nav-key=users]", false
     assert_select "aside nav a[data-nav-key=projects]", false
     assert_select "aside [aria-label=Project]", false

@@ -117,6 +117,95 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
   end
 
+  test "an action of the page runs, with its icon and shortcut, and what cannot be clicked is not offered" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    page.execute_script(<<~JS)
+      const main = document.querySelector("#main");
+      const add = (label, attributes = {}, wrapper = null) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.command = label;
+        Object.assign(button, attributes);
+        (wrapper || main).append(button);
+        return button;
+      };
+      const visible = add("Visible action");
+      visible.dataset.commandShortcut = "G";
+      visible.dataset.commandIcon = '<svg id="custom-icon" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"></circle></svg>';
+      visible.addEventListener("click", () => { window.ran = true });
+      add("Disabled action", { disabled: true });
+      add("Hidden action", {}, main.appendChild(Object.assign(document.createElement("div"), { hidden: true })));
+      add("Inert action", {}, main.appendChild(Object.assign(document.createElement("div"), { inert: true })));
+      add("Aria disabled action").setAttribute("aria-disabled", "true");
+    JS
+
+    shortcut
+    assert_selector "[role=option]", text: "Visible action"
+    assert_selector "[role=option] span svg#custom-icon"
+    assert_selector "[role=option] kbd", text: "G"
+    %w[ Disabled Hidden Inert ].each { |name| assert_no_selector "[role=option]", text: "#{name} action" }
+    assert_no_selector "[role=option]", text: "Aria disabled action"
+
+    type "visible"
+    key "Enter"
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+    assert page.evaluate_script("window.ran"), "the action was not clicked"
+  end
+
+  test "an action inside a dialog of the page leaves that dialog open" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    page.execute_script(<<~JS)
+      const dialog = document.createElement("dialog");
+      dialog.id = "page-dialog";
+      dialog.innerHTML = '<button type="button" data-command="Inner action">Inner</button>';
+      document.querySelector("#main").append(dialog);
+      dialog.showModal();
+    JS
+
+    shortcut
+    type "inner"
+    key "Enter"
+
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+    assert_selector "dialog#page-dialog[open]"
+  end
+
+  test "Edit on a record goes to its form" do
+    sign_in_tenant
+    visit tenant_record_path(@project, "notes", @record.id)
+
+    shortcut
+    type "edit"
+    assert_selector "[role=group] [role=option]", text: "Edit"
+    key "Enter"
+
+    assert_current_path edit_tenant_record_path(@project, "notes", @record.id)
+  end
+
+  test "a reader of the table gets neither New nor Edit, nor the records of the tables it cannot read" do
+    Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Note reader")
+      role.permissions.create!(project: @project.identifier, resource: "notes", action: "read", scope: "own")
+      group = Organizations::Group.create!(name: "Note readers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "reader@example.com", password: "password", skip_default_group: true)
+      user.memberships.create!(group:)
+    end
+    sign_in_tenant("reader@example.com")
+    visit tenant_records_path(@project, "notes")
+
+    shortcut
+    assert_selector "[role=option]", text: "Note"
+    type "new"
+    assert_selector "dialog[open] p", text: "Nothing found"
+    visit tenant_record_path(@project, "notes", @record.id)
+    shortcut
+    type "edit"
+    assert_selector "dialog[open] p", text: "Nothing found"
+  end
+
   private
 
   # Headless Chrome sometimes drops the keys and clicks it is sent (the other system tests press

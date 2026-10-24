@@ -22,7 +22,7 @@
     <% end %>
   </div>
 
-  <%= tag.nav(aria: { label: t("app_shell.navigation") }, class: "min-h-0 flex-1 overflow-y-auto overscroll-contain") do %>
+  <%= tag.nav(aria: { label: t("app_shell.navigation") }, class: "min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden") do %>
     <ul class="flex flex-col gap-0.5">
       <% @entries.each_with_index do |entry, index| %>
         <% if entry[:section] %>

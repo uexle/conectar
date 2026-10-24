@@ -89,12 +89,17 @@ export default class extends Controller {
     const row = event.target.closest("[role=option]")
     if (!row) return
 
-    // The drawer of the narrow screens is a dialog too: whatever is open closes before the row acts.
-    for (const dialog of this.element.querySelectorAll("dialog[open]")) dialog.close()
+    const source = row.dataset.source === undefined ? null : this.#sources[Number(row.dataset.source)]
+
+    // The drawer of the narrow screens is a dialog too: what is open closes before the row acts, except
+    // the dialog an action lives in, which the person is working in.
+    for (const dialog of this.element.querySelectorAll("dialog[open]")) {
+      if (!source || !dialog.contains(source)) dialog.close()
+    }
 
     if (row.dataset.source !== undefined) {
       event.preventDefault()
-      this.#sources[Number(row.dataset.source)]?.click()
+      source?.click()
     }
   }
 
@@ -161,14 +166,24 @@ export default class extends Controller {
       row.dataset.source = this.#sources.length
       row.dataset.search = normalize(`${element.dataset.command} ${element.dataset.commandKeywords || ""}`)
       row.querySelector("[data-label]").textContent = element.dataset.command
+      const icon = element.dataset.commandIcon && this.#svg(element.dataset.commandIcon)
+      if (icon) row.querySelector("[data-icon]").replaceChildren(icon)
       const shortcut = row.querySelector("[data-shortcut]")
       if (element.dataset.commandShortcut) {
         shortcut.textContent = element.dataset.commandShortcut
-        shortcut.classList.remove("hidden")
+        shortcut.hidden = false
       }
       this.actionsBodyTarget.append(row)
       this.#sources.push(element)
     }
+  }
+
+  // The icon of an action arrives as the markup ChromeHelper#command_attributes rendered for it.
+  #svg(markup) {
+    const template = document.createElement("template")
+    template.innerHTML = markup
+    const svg = template.content.firstElementChild
+    return svg instanceof SVGSVGElement ? svg : null
   }
 
   // Go to and Actions filter here, on every word of the query; Records are whatever the server sent.

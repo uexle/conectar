@@ -1,11 +1,20 @@
 require "test_helper"
 
 class CommandPaletteTest < ViewComponent::TestCase
-  ENTRIES = AppShellTest::ENTRIES
-  PROJECTS = AppShellTest::PROJECTS
+  ENTRIES = [
+    { item: { key: "home", label: "Home", path: "/acme", icon: "house", current: false } },
+    { item: { key: "projects", label: "Projects", path: "/projects", icon: "folders", current: false } },
+    { section: "Models", items: [
+      { key: "models", label: "Models", path: "/acme/models", icon: "stack", current: false },
+      { key: "model_1", label: "Orders", path: "/acme/orders", icon: "stack-simple", current: true }
+    ] },
+    { section: "Access", items: [ { key: "users", label: "Users", path: "/users", icon: "user-list", current: false } ] }
+  ].freeze
+  PROJECTS = [ { name: "Loja Aurora", path: "/aurora", current: true }, { name: "Clínica Vida", path: "/vida", current: false } ].freeze
+  ACCOUNT = { name: "Ana Lima", caption: "Owner", path: "/account", logout_path: "/logout" }.freeze
 
   def palette(**overrides)
-    render_inline(CommandPalette.new(entries: ENTRIES, projects: PROJECTS, records_path: "/palette/records?project=abc", **overrides))
+    render_inline(CommandPalette.new(entries: ENTRIES, projects: PROJECTS, account: ACCOUNT, records_path: "/palette/records?project=abc", **overrides))
   end
 
   test "is a named dialog around a search box that drives a listbox" do
@@ -18,14 +27,28 @@ class CommandPaletteTest < ViewComponent::TestCase
     assert_selector "dialog [role=status][aria-live=polite]", visible: :all
   end
 
-  test "go to lists the items of the sidebar with their section and the other projects" do
+  test "go to lists the items of the sidebar with their section, the account and the other projects" do
     palette
 
     links = page.all("dialog [role=option]", visible: :all)
-    assert_equal [ "/acme", "/projects", "/acme/models", "/acme/orders", "/users", "/vida" ], links.map { |link| link["href"] }
-    assert_equal [ "Home", "Projects", "Models Models", "Orders Models", "Users Access", "Switch to Clínica Vida Project" ], links.map { |link| link["data-search"] }
+    assert_equal [ "/acme", "/projects", "/acme/models", "/acme/orders", "/users", "/account", "/vida" ], links.map { |link| link["href"] }
+    assert_equal [ "Home", "Projects", "Models Models", "Orders Models", "Users Access", "Account", "Switch to Clínica Vida Project" ], links.map { |link| link["data-search"] }
     assert_selector "dialog [role=group] p", text: "Go to", visible: :all
     assert_no_selector "dialog [role=option]", text: "Switch to Loja Aurora", visible: :all
+  end
+
+  test "the account is not listed twice when the sidebar already has it" do
+    palette(entries: ENTRIES + [ { item: { key: "account", label: "Account", path: "/account", icon: "user", current: false } } ])
+
+    assert_selector "dialog [role=option][href='/account']", count: 1, visible: :all
+  end
+
+  test "every row has its icon in an outlined square, the actions too" do
+    palette
+
+    assert_selector "dialog [role=option] > span.border.rounded-ui-md > svg", count: 7, visible: :all
+    assert_selector "dialog template [role=option] > span[data-icon].border > svg", visible: :all
+    assert_selector "dialog template kbd[hidden][data-shortcut]", visible: :all
   end
 
   test "asks for records only when the shell gave it a path" do

@@ -8,21 +8,23 @@ class CommandPalette < ViewComponent::Base
            "scale-[.98] open:scale-100 open:starting:scale-[.98] motion-reduce:scale-100 motion-reduce:open:starting:scale-100"
   ROW = "flex h-9 w-full cursor-default items-center gap-2.5 rounded-ui-md px-2 text-left text-ui-body text-ui-text no-underline " \
         "aria-selected:bg-ui-muted"
-  ICON = "size-4 shrink-0 text-ui-text-3"
+  ICON = "inline-flex size-6 shrink-0 items-center justify-center rounded-ui-md border border-ui-border bg-ui-surface text-ui-text-2 [&>svg]:size-3.5"
   HINT = "shrink-0 text-ui-caption text-ui-text-3"
   KICKER = "px-2 pt-2 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"
   NOTE = "px-2 py-2 text-ui-cell text-ui-text-3"
 
-  # entries: AppShell's; projects: [ { name:, path:, current: } ]; records_path: where to ask for records (nil: no group).
-  def initialize(entries:, projects: [], records_path: nil)
+  # entries: AppShell's; projects: [ { name:, path:, current: } ]; account: AppShell's, which the sidebar leaves to the
+  # profile menu but a palette still goes to; records_path: where to ask for records (nil: no group).
+  def initialize(entries:, projects: [], account: nil, records_path: nil)
     @entries = entries
+    @account = account
     @projects = projects
     @records_path = records_path
     @uid = "command-palette-#{SecureRandom.hex(4)}"
   end
 
   def before_render
-    @destinations = destinations(@entries) + switches(@projects)
+    @destinations = destinations(@entries) + account_destination + switches(@projects)
   end
 
   private
@@ -33,6 +35,12 @@ class CommandPalette < ViewComponent::Base
 
       entry[:items].map { |item| item.merge(hint: entry[:section]) }
     end.map { |item| item.slice(:label, :path, :icon, :hint) }
+  end
+
+  def account_destination
+    return [] unless @account && destinations(@entries).none? { |destination| destination[:path] == @account[:path] }
+
+    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil } ]
   end
 
   def switches(projects)
