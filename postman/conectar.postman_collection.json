@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e1852e30-41a1-42fb-8752-63f6a7074812",
     "name": "conectar API",
-    "description": "API gerada do **tenant** conectar. S\u00f3 o host `{slug}` \u2014 apex e `admin` devolvem 404.\n\n## Importar\n1. Collection: `postman/conectar.postman_collection.json`\n2. Environment: `postman/conectar.local.postman_environment.json`\n3. No canto superior direito, seleccionar **conectar local**.\n4. Preencher `email` e `password` do *owner* (o mesmo do login em `{slug}.conectar.localhost`).\n5. `project_identifier`: 12 caracteres da ficha (Projects → Create/Show, ou `/projects` na UI). `model_identifier`: modelo **publicado**.\n\n## Ordem\n1. **Auth \u2192 Mint JWT** \u2014 grava `access_token`.\n2. O resto da cole\u00e7\u00e3o envia `Authorization: Bearer {{access_token}}`.\n3. **Auth \u2192 GET access (Basic)** usa e-mail/senha em vez do JWT.\n\nTokens: corpo **sem** `data`. Restantes escritas: `{ \"data\": { \u2026 } }`. Sem PUT.\n\nAo acrescentar endpoint `/api`, actualizar esta cole\u00e7\u00e3o na mesma fatia (pastas = recurso).",
+    "description": "API gerada do **tenant** conectar. S\u00f3 o host `{slug}` \u2014 apex e `admin` devolvem 404.\n\n## Importar\n1. Collection: `postman/conectar.postman_collection.json`\n2. Environment: `postman/conectar.local.postman_environment.json`\n3. No canto superior direito, seleccionar **conectar local**.\n4. Preencher `email` e `password` do *owner* (o mesmo do login em `{slug}.conectar.localhost`).\n5. `project_identifier`: 12 caracteres da ficha (Projects \u2192 Create/Show, ou `/projects` na UI). `model_identifier`: modelo **publicado**.\n\n## Ordem\n1. **Auth \u2192 Mint JWT** \u2014 grava `access_token`.\n2. O resto da cole\u00e7\u00e3o envia `Authorization: Bearer {{access_token}}`.\n3. **Auth \u2192 GET account (Basic)** usa e-mail/senha em vez do JWT.\n\nTokens: corpo **sem** `data`. Restantes escritas: `{ \"data\": { \u2026 } }`. Sem PUT.\n\nAo acrescentar endpoint `/api`, actualizar esta cole\u00e7\u00e3o na mesma fatia (pastas = recurso).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -114,7 +114,7 @@
           ]
         },
         {
-          "name": "GET access (Bearer)",
+          "name": "GET account (Bearer)",
           "id": "a6044d26-c3e7-4697-878e-6090ae7e1cd8",
           "request": {
             "method": "GET",
@@ -125,13 +125,13 @@
                 "type": "text"
               }
             ],
-            "url": "{{base_url}}/api/access",
-            "description": "Flags JWT/Basic do tenant. Usa o Bearer da cole\u00e7\u00e3o."
+            "url": "{{base_url}}/api/account",
+            "description": "Conta do ator. Usa o Bearer da cole\u00e7\u00e3o; confere a autentica\u00e7\u00e3o (JWT ligado nas configura\u00e7\u00f5es do tenant)."
           },
           "response": []
         },
         {
-          "name": "GET access (Basic)",
+          "name": "GET account (Basic)",
           "id": "368ef819-cac0-4e5c-a819-c50ae5fa6f36",
           "request": {
             "method": "GET",
@@ -142,7 +142,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{base_url}}/api/access",
+            "url": "{{base_url}}/api/account",
             "description": "Mesmo recurso com HTTP Basic (`email:password`). Split no primeiro `:`. Conta sem senha \u2192 401, igual a credencial inv\u00e1lida.",
             "auth": {
               "type": "basic",
@@ -158,61 +158,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Access",
-      "id": "1f3e7af4-049b-4348-976d-80c8fc947c90",
-      "description": "Flags JWT/Basic do tenant. PATCH exige `api:update`. Omitir uma chave mant\u00e9m o valor.",
-      "item": [
-        {
-          "name": "GET flags",
-          "id": "a02c4c3b-3654-430d-99c3-badc9b82a290",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": "{{base_url}}/api/access",
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "PATCH flags",
-          "id": "65aa7230-cc83-4977-9433-176b2e2144d7",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": "{{base_url}}/api/access",
-            "description": "Recusa os dois `false` (422). Omitir uma chave = manter.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"data\": {\n    \"jwt_enabled\": true,\n    \"basic_enabled\": true\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           },
           "response": []
@@ -611,7 +556,7 @@
     {
       "name": "Groups",
       "id": "d39e81e5-4192-4b8e-83ee-07f196967e54",
-      "description": "Identifier opaco na URL (seeds `owners`/`members`, sem constraint de 12 caracteres). Create só `name`. Update: `name`, `member_ids` e `role_identifiers` independentes (omitir = manter, `[]` = esvaziar). GET devolve todos os `member_ids` atuais. DELETE de seeds \u2192 422.",
+      "description": "Identifier opaco na URL (seeds `owners`/`members`, sem constraint de 12 caracteres). Create s\u00f3 `name`. Update: `name`, `member_ids` e `role_identifiers` independentes (omitir = manter, `[]` = esvaziar). GET devolve todos os `member_ids` atuais. DELETE de seeds \u2192 422.",
       "item": [
         {
           "name": "List groups",
