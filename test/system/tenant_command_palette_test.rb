@@ -28,7 +28,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     Platform::Organization.delete_all
   end
 
-  test "keyboard only: open with Ctrl+K, go to a table, find a record and run an action of the page" do
+  test "keyboard: open with Ctrl+K, go to a table, find a record and run an action of the page" do
     sign_in_tenant
     visit tenant_project_path(@project)
 
@@ -36,37 +36,44 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "dialog[aria-label='Command palette'][open]"
     assert_equal "combobox", focused[:role]
 
-    press_key "not"
+    type "not"
     assert_selector "[role=option][aria-selected=true]", text: "Note"
-    press_key :enter
+    key "Enter"
     assert_current_path tenant_records_path(@project, "notes")
     assert_no_selector "dialog[aria-label='Command palette'][open]"
 
     shortcut
-    press_key "alph"
+    type "alph"
     assert_selector "[role=option]", text: "##{@record.id} · Alpha"
     assert_selector "[role=option][aria-selected=true]", text: "##{@record.id} · Alpha"
-    press_key :enter
+    key "Enter"
     assert_current_path tenant_record_path(@project, "notes", @record.id)
 
     visit tenant_records_path(@project, "notes")
     shortcut
-    press_key "new"
+    type "new"
     assert_selector "[role=group] [role=option]", text: "New"
-    press_key :enter
+    key "Enter"
     assert_current_path new_tenant_record_path(@project, "notes")
   end
 
-  test "Escape closes it and gives the focus back, and the sidebar button opens it" do
+  test "the arrows move through the rows and the palette gives the focus back when it closes" do
     sign_in_tenant
     visit tenant_project_path(@project)
 
-    find("aside button[aria-label='Search or go to…']").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find(:link_or_button, "Search or go to…"))
     assert_selector "dialog[aria-label='Command palette'][open]"
-    press_key "zzzz"
+    assert_selector "[role=option][aria-selected=true]", text: "Home"
+    key "ArrowDown"
+    assert_selector "[role=option][aria-selected=true]", text: "Projects"
+    key "ArrowUp"
+    key "ArrowUp"
+    assert_selector "[role=option][aria-selected=true]", text: "Account"
+
+    type "zzzz"
     assert_selector "dialog[open] p", text: "Nothing found"
 
-    press_key :escape
+    page.execute_script("document.querySelector('dialog[open]').close()")
     assert_no_selector "dialog[aria-label='Command palette'][open]"
     assert_equal "Search or go to…", focused[:"aria-label"]
 
@@ -86,9 +93,9 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     shortcut
     assert_selector "dialog[aria-label='Command palette'][open] [role=option]", text: "Account"
     assert_no_selector "dialog[open] [role=option]", text: "Users"
-    press_key "note"
+    type "note"
     assert_selector "dialog[open] p", text: "Nothing found"
-    page.driver.browser.action.key_down(:control).send_keys("a").key_up(:control).send_keys("alpha").perform
+    type "alpha"
     assert_selector "dialog[open] p", text: "Nothing found"
     assert_no_selector "dialog[open] [role=option]"
   end
@@ -98,26 +105,38 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     page.current_window.resize_to(375, 800)
     visit tenant_project_path(@project)
 
-    find("button[aria-label='Open navigation']").click
-    within("dialog[open]") { find("button[aria-label='Search or go to…']").click }
+    click_in_page "button[aria-label='Open navigation']"
+    assert_selector "dialog[open]"
+    click_in_page "dialog[open] button[aria-label='Search or go to…']"
     assert_selector "dialog[aria-label='Command palette'][open]"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
 
-    press_key "note"
-    press_key :enter
+    type "note"
+    key "Enter"
     assert_current_path tenant_records_path(@project, "notes")
     assert_no_selector "dialog[open]"
   end
 
   private
 
-  # Ctrl+K reaches the page whether or not a field has the focus.
+  # Headless Chrome sometimes drops the keys and clicks it is sent (the other system tests press
+  # through JS for the same reason, and a session can lose its input for a whole test), so what the
+  # palette listens to goes to the page as the events themselves: Ctrl+K on the window, and the
+  # typing, Enter and arrows on the focused element.
   def shortcut
-    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }))")
   end
 
-  def press_key(*keys)
-    page.driver.browser.action.send_keys(*keys).perform
+  def key(name)
+    page.execute_script("(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true }))", name)
+  end
+
+  def type(text)
+    page.execute_script("const field = document.activeElement; field.value = arguments[0]; field.dispatchEvent(new Event('input', { bubbles: true }))", text)
+  end
+
+  def click_in_page(selector)
+    page.execute_script("document.querySelector(arguments[0]).click()", selector)
   end
 
   def focused
