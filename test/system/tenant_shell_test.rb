@@ -40,10 +40,13 @@ class TenantShellTest < ApplicationSystemTestCase
       tab_to("a[data-nav-key='#{key}']")
       assert_focus_visible
       label = focused["aria-label"]
+      # Home is already current on the first lap: wait for the new body, not for aria-current.
+      page.execute_script("document.body.dataset.stale = ''")
       press_key :enter
-      assert_selector "aside#app-shell-sidebar a[data-nav-key='#{key}'][aria-current=page]"
+      assert_no_selector "body[data-stale]", visible: :all
       # Turbo may show a cached preview first; a Tab pressed on it is lost when the page swaps in.
       assert_no_selector "html[data-turbo-preview]", visible: :all
+      assert_selector "aside#app-shell-sidebar a[data-nav-key='#{key}'][aria-current=page]"
       assert_selector "main", count: 1
       assert_selector "main#main"
       assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: label
