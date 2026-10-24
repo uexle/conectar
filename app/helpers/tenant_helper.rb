@@ -14,7 +14,7 @@ module TenantHelper
       { key: :roles, path: tenant_roles_path, icon: "key", resource: "roles", section: :access },
       { key: :emails, path: tenant_emails_path, icon: "envelope-simple", resource: "emails", section: :activity },
       { key: :audit, path: tenant_audit_events_path, icon: "clock-counter-clockwise", resource: "audit", section: :activity },
-      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "api", section: :settings },
+      { key: :settings, path: tenant_settings_path, icon: "gear", resource: "settings", section: :settings },
       { key: :account, path: tenant_account_path, icon: "user", section: :settings }
     ].compact
   end

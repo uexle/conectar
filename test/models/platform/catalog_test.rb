@@ -20,4 +20,12 @@ class Platform::CatalogTest < ActiveSupport::TestCase
     assert_equal %w[ read ], Platform::Catalog.ui_actions_for("emails")
     assert_equal Platform::Catalog.ui_actions, Platform::Catalog.ui_actions_for("groups")
   end
+
+  test "settings are read and updated, nothing else" do
+    assert_includes Platform::Permission::RESOURCES, "settings"
+    assert_equal %w[ read update ], Platform::Catalog.ui_actions_for("settings")
+    assert Platform::Catalog.valid_tuple?(resource: "settings", action: "update")
+    assert_not Platform::Catalog.valid_tuple?(resource: "settings", action: "delete")
+    assert_not Platform::Catalog.valid_tuple?(resource: "emails", action: "manage")
+  end
 end

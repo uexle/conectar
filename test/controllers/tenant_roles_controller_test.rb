@@ -89,6 +89,29 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the role editor offers read and update on settings and only read on api" do
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "input[type=checkbox][name=?]", "permissions[*][settings][actions][]", count: 2
+    assert_select "input[type=checkbox][name=?][value=update]", "permissions[*][settings][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][api][actions][]", count: 1
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor" },
+      permissions: { "*" => {
+        "settings" => { actions: %w[read create update delete], scope: "all" },
+        "api" => { actions: %w[read create update delete], scope: "all" }
+      } }
+    }
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal %w[ read update ], role.reload.permissions.where(resource: "settings").order(:action).pluck(:action)
+      assert_equal [ "read" ], role.permissions.where(resource: "api").pluck(:action)
+    end
+  end
+
   test "rejects permission escalation from a limited editor" do
     sign_in_tenant
     role_id = Tenancy::Record.with_tenant("acme") do

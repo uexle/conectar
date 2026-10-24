@@ -10,14 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
-  create_table "access_settings", force: :cascade do |t|
-    t.boolean "jwt_enabled", default: true, null: false
-    t.boolean "basic_enabled", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
+ActiveRecord::Schema[8.1].define(version: 2026_10_24_120100) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -195,6 +188,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
     t.datetime "last_seen_at", null: false
     t.datetime "authenticated_at", null: false
     t.index ["organizations_user_id"], name: "index_organizations_sessions_on_organizations_user_id"
+  end
+
+  create_table "organizations_settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.json "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_organizations_settings_on_key", unique: true
   end
 
   create_table "organizations_users", force: :cascade do |t|

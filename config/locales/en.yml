@@ -272,6 +272,7 @@ en:
           group: Group
           role: Role
           organization: Organization
+          setting: Setting
           session: Session
           account: Account
           password: Password
@@ -304,6 +305,9 @@ en:
             status_changed: Organization status changed
             plan_changed: Organization plan changed
             destroyed: Organization deleted
+          setting:
+            created: Setting created
+            updated: Setting updated
           session:
             signed_in: Signed in
             sign_in_failed: Sign-in failed
@@ -340,7 +344,7 @@ en:
           group: Group
           role: Role
           project: Project
-          setting: API access
+          setting: Setting
           model: Model
           session: Session
           password: Password
@@ -373,9 +377,9 @@ en:
             updated: Project updated
             destroyed: Project deleted
           setting:
-            created: API access created
-            updated: API access updated
-            destroyed: API access deleted
+            created: Setting created
+            updated: Setting updated
+            destroyed: Setting deleted
           model:
             publish_requested: Model publication requested
             published: Model published
@@ -984,8 +988,6 @@ en:
       title: Settings
       api: API access
       api_lede: Choose how clients authenticate. At least one method must stay on.
-      jwt: JWT
-      basic: HTTP Basic
       save: Save
   tenant_project_homes:
     show:
@@ -1066,9 +1068,21 @@ en:
       body_set: You can set a password for your account within the next 15 minutes on
       link: this password reset page
       link_set: this page
+  activemodel:
+    attributes:
+      organizations/setting/access:
+        jwt_enabled: JWT
+        basic_enabled: HTTP Basic
+    errors:
+      models:
+        organizations/setting/access:
+          attributes:
+            base:
+              all_disabled: Keep at least one authentication method.
   activerecord:
     models:
-      access/setting: API access
+      organizations/setting: Setting
+      platform/setting: Setting
       organizations/project: Project
       organizations/model: Model
       organizations/model_attribute: Attribute
@@ -1086,6 +1100,10 @@ en:
       platform/group: Group
       platform/role: Role
     attributes:
+      organizations/setting:
+        value: Value
+      platform/setting:
+        value: Value
       platform/user:
         first_name: First name
         last_name: Last name
@@ -1188,10 +1206,6 @@ en:
               protected: is protected
             base:
               protected: This record is protected.
-        access/setting:
-          attributes:
-            base:
-              all_disabled: Keep at least one authentication method.
         organizations/user:
           plan_limit: has reached the plan limit
           attributes:

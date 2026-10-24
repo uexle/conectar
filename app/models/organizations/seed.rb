@@ -35,7 +35,6 @@ class Organizations::Seed
     members.group_roles.find_or_create_by!(role: member_role)
     owner_role.permissions.find_or_create_by!(project: "*", resource: "*", action: "manage", scope: "all")
     self.class.ensure_member_baseline!
-    Access::Setting.ensure!
 
     clone_owner(owners)
     Organizations::Project.create!(name: project_name)

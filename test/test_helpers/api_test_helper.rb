@@ -25,13 +25,16 @@ module ApiTestHelper
     end
   end
 
-  def grant_api!(user, actions)
+  def grant_api!(user, actions) = grant_tenant!(user, "api", actions)
+
+  # A role with tenant-wide permissions on one resource (project "*", scope all), in a new group.
+  def grant_tenant!(user, resource, actions)
     suffix = SecureRandom.hex(4)
-    role = Organizations::Role.create!(name: "Api #{actions.join}-#{suffix}")
+    role = Organizations::Role.create!(name: "#{resource.capitalize} #{actions.join}-#{suffix}")
     actions.each do |action|
-      role.permissions.create!(project: "*", resource: "api", action: action, scope: "all")
+      role.permissions.create!(project: "*", resource:, action:, scope: "all")
     end
-    group = Organizations::Group.create!(name: "Api #{actions.join}-#{suffix}")
+    group = Organizations::Group.create!(name: "#{resource.capitalize} #{actions.join}-#{suffix}")
     group.group_roles.create!(role:)
     user.memberships.create!(group:)
   end

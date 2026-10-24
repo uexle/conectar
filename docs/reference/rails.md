@@ -238,7 +238,7 @@ Apex e `admin` compartilham o overlay. Telas autenticadas do portal: `PortalCont
 
 `Current` é por superfície: sessão do plano de controle **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
-API do tenant (`Api::BaseController` < `ActionController::API`): overlay `Api::Authentication` (JWT HS256 em `Access::Token` e/ou HTTP Basic). **Não** incluir o concern de cookie, `Localizable`, `TenantController` nem `allow_browser`. `Current.api_user` é o ator; `Current.session` fica `nil`. `Current.organizations_user` no `/api` é só `api_user`. Flags em `Access::Setting` (uma linha por tenant). Envelope `{ data }` / `{ error: { status, code, messages, fields? } }`.
+API do tenant (`Api::BaseController` < `ActionController::API`): overlay `Api::Authentication` (JWT HS256 em `Access::Token` e/ou HTTP Basic). **Não** incluir o concern de cookie, `Localizable`, `TenantController` nem `allow_browser`. `Current.api_user` é o ator; `Current.session` fica `nil`. `Current.organizations_user` no `/api` é só `api_user`. Esquemas ligados em `Organizations::Setting[:access]` (`Settings::Store`, [ADR 0007](../architecture/decisions/0007-configuracoes.md)). Envelope `{ data }` / `{ error: { status, code, messages, fields? } }`.
 
 ### Respostas
 

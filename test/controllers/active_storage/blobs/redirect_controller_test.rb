@@ -58,6 +58,23 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
     assert_response :unauthorized
   end
 
+  test "refuses the api scheme the tenant settings turned off" do
+    url = uploaded_url
+    token = issue_token(platform_users(:one).email)
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].update(jwt_enabled: false) }
+
+    get url, headers: bearer_header(token)
+    assert_response :unauthorized
+    get url, headers: basic_header(platform_users(:one).email, "password")
+    assert_response :redirect
+
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].update(jwt_enabled: true, basic_enabled: false) }
+    get url, headers: basic_header(platform_users(:one).email, "password")
+    assert_response :unauthorized
+    get url, headers: bearer_header(token)
+    assert_response :redirect
+  end
+
   test "refuses the apex and the admin host" do
     url = uploaded_url
 

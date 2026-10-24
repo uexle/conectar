@@ -44,7 +44,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - API gerada neste host, autenticando Organizations::User, se o tenant tiver o esquema ligado e a role tiver `api`.
 - **E-mails enviados** (`/emails`, permissão `emails`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos envios **deste tenant** (ver § E-mails enviados). O item “Emails” aparece com `emails:read`.
 - **Auditoria** (`/audit`, permissão `audit`, só `read`; o `owner` cobre pelo `manage *`, `members` não): lista somente leitura dos eventos **deste tenant**, com filtro por categoria e busca (ver § Auditoria). O item “Audit” fica na secção Activity, ao lado de “Emails”, e aparece com `audit:read`.
-- **Settings** (`/settings`): menu transversal de parametrização do **produto** (casca tenant, padrão Account — um card por secção). Primeira secção: ligar/desligar JWT e Basic (`Access::Setting`; gravar exige `api:update`; o item de nav aparece com `api:read`). A API JSON destas flags continua em `/api/access`. Secções futuras (API keys, etc.) entram nesta página, cada uma com a própria permissão. Isto **não** é a conta (`/account`) nem o dashboard do portal. O admin tem `/settings` próprio no `admin.*` (plano de controle); abrir as settings de um tenant a partir do admin fica para depois.
+- **Settings** (`/settings`): menu transversal de parametrização do **produto** (casca tenant, padrão Account — um card por secção). Primeira secção: ligar/desligar JWT e Basic (`Organizations::Setting`, secção `access`). Todas as secções usam o recurso `settings` (só `read` e `update`): o card e o item de nav aparecem com `settings:read`, salvar exige `settings:update` ([ADR 0007](../architecture/decisions/0007-configuracoes.md)). Configuração não aparece na API: não há endpoint para ler nem editar. Secções futuras (API keys, etc.) entram nesta página. Isto **não** é a conta (`/account`) nem o dashboard do portal. O admin tem `/settings` próprio no `admin.*` (plano de controle); abrir as settings de um tenant a partir do admin fica para depois.
 
 ### Admin (`admin.app.com`)
 
@@ -118,10 +118,10 @@ Organizations::User ── memberships ── Group ── group_roles ── Ro
 - Grupo `members`: papel mínimo — `groups` `read` com escopo `own` (ver os próprios grupos; sem papéis nem resto do produto). Tenants já provisionados recebem essa linha na migration tenant `EnsureMemberGroupsReadBaseline` (via `db:prepare`).
 - Owner (ou quem tem `users` / `groups` / `roles`) cria usuários, grupos e papéis. Permissões só allow.
 - Grupos e papéis têm **nome** (rótulo) e **identifier** opaco (`Tenancy::Identifier`, como em Project). Seeds usam identifiers fixos protegidos (`owners`/`members`, `owner`/`member`).
-- Recursos **transversais** (`users`, `groups`, `roles`, `projects`, `api`) só com `project: "*"` — não se amarram a um projeto. `api` é o gate JWT/Basic; o que a API pode fazer nos models segue as mesmas linhas de recurso da UI (`schema` / modelo / `*`).
+- Recursos **transversais** (`users`, `groups`, `roles`, `projects`, `api`, `emails`, `audit`, `settings`) só com `project: "*"` — não se amarram a um projeto. `api` é o gate JWT/Basic e só tem `read`; o que a API pode fazer nos models segue as mesmas linhas de recurso da UI (`schema` / modelo / `*`).
 - Escopo `own` em `users`: usuários que já pertencem a grupos que o ator pode ler (não o tenant inteiro). Em `groups`: só grupos em que o usuário é membro. Em `roles`: só papéis ligados a esses grupos. `all`: qualquer registro. Quem edita membros/papéis de um grupo precisa cobrir (`covered_by?`) todos os papéis daquele grupo — impede auto-escalada entrando num grupo mais poderoso. Não se apaga o último owner nem a própria conta na tela de usuários. A edição do grupo busca membros e papéis no servidor (o mesmo picker da relação N:N, no máximo 20) e grava a seleção em `member_ids` / `role_ids`. O show do grupo e a conta seguem `Formable::RelationList` só leitura. O show do usuário no tenant e no admin lista, nesse mesmo `RelationList` só leitura, os grupos dessa pessoa que o ator pode ler, com link para a ficha do grupo. A account do portal e a do admin seguem sem essa lista.
 - Recursos de **produto** (`schema`, identifiers publicados) vivem por projeto (ou `project: "*"` para todos). A matriz na UI separa Geral vs um card por projeto.
-- UI e API usam o mesmo `Authorization::Checker` (catálogo do Access). Permissões transversais (`users` / `groups` / `roles` / `projects` / `api` em `project: "*"`) **não** contam como acesso a todo identifier de projeto no seletor/`/{identifier}`.
+- UI e API usam o mesmo `Authorization::Checker` (catálogo do Access). Permissões transversais (`users` / `groups` / `roles` / `projects` / `api` / `settings`… em `project: "*"`) **não** contam como acesso a todo identifier de projeto no seletor/`/{identifier}`.
 
 Portal: Platform::User autenticado só vê a org em que é `created_by`. Admin: staff vê todas. Autenticado no tenant sem permissão no projeto → 403. Modelo inexistente para quem tem acesso → 404. Sessão do portal em `{slug}.app.com` → não autenticado. Cookie HTML não autentica `/api`. Platform::User não obtém JWT nem passa em Basic.
 
@@ -141,7 +141,7 @@ Registro de **quem fez o quê, quando e com que resultado**, uma tabela por pers
 
 - **O que grava (plano de controle):** create/update/destroy de usuários do portal, grupos, papéis e organizações (`user.created`, `organization.status_changed`, `organization.plan_changed`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`. Não grava leituras, sessões, e-mails (têm registro próprio) nem o CRUD dinâmico dos modelos publicados.
 - **Cada evento:** ação e categoria, resultado (`success`/`failure`/`denied`), origem (`web`/`api`/`job`/`system`), ator e registro auditado (tipo, id e **rótulo copiado do momento**), diff, `request_id`, IP e, nos eventos de organização, o `organization_id`. Quem não é uma pessoa (job, seed) aparece como `system`.
-- **O que grava (tenant):** create/update/destroy de usuários, grupos, papéis, projetos e do acesso à API (`user.created`, `project.updated`, `setting.updated`…); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`; o ciclo de publicação de um modelo (`model.publish_requested` com o ator e a origem do pedido; `model.published` e `model.publication_failed` no fim do job, origem `job`, sem ator e com `requested_by` nos detalhes; `model.deleted` ao excluir um rascunho). Rascunho de modelo e de atributo e os registros dos modelos publicados **não** geram evento. O provisionamento do tenant deixa os eventos iniciais (`system`). O mesmo `action` por HTML e por API, com `source` distinto.
+- **O que grava (tenant):** create/update/destroy de usuários, grupos, papéis e projetos, e cada parâmetro de configuração que muda, um evento por chave (`setting.created` na primeira escrita, `setting.updated` depois, diff `value: [antes, depois]`); troca de permissões de um papel, de membros e de papéis de um grupo como **um** evento com `{added, removed}`; o ciclo de publicação de um modelo (`model.publish_requested` com o ator e a origem do pedido; `model.published` e `model.publication_failed` no fim do job, origem `job`, sem ator e com `requested_by` nos detalhes; `model.deleted` ao excluir um rascunho). Rascunho de modelo e de atributo e os registros dos modelos publicados **não** geram evento. O provisionamento do tenant deixa os eventos iniciais (`system`). O mesmo `action` por HTML e por API, com `source` distinto.
 - **Autenticação (as duas trilhas):** `session.signed_in` (senha, código ou Google, em `metadata.method`), `session.sign_in_failed`, `session.signed_out`, `session.revoked` (as outras sessões, com a contagem e os ids), `account.signed_up`, `password.reset_requested` e `password.reset_completed`, `email.verified`, `token.issued` e `token.failed` (JWT e Basic; só o tenant) e `request.denied` (uma escrita recusada, ou a leitura da própria auditoria; não 404, não validação, não uma lista recusada). Portal e admin gravam na trilha da plataforma; o tenant e a API, na do tenant. São **best-effort**: se o evento não grava, o fluxo segue e o erro é reportado (`Rails.error`, contexto `audit`), sem segredo. Um login falhado com e-mail existente registra a conta; sem conta registra só o **HMAC** do que foi digitado (`metadata.email_hmac`), nunca o texto (pode ser uma senha no campo errado). Nunca entram `session_token`, JWT, `Authorization`, senha nem código, só ids. Falhas repetidas do mesmo IP e alvo na janela de 3 minutos viram poucos eventos (o 1.º, o 2.º, o 4.º, o 8.º… com o total em `metadata.count`). O evento não muda a resposta nem o tempo do fluxo (a redefinição de senha grava um evento para uma conta e para um e-mail sem conta).
 - **Só acréscimo:** sem rota nem método de editar ou apagar (`destroy` e `delete` levantam); expira por idade (365 dias), por um job recorrente em cada persistência (§ Jobs). Retenção configurável e apagar a pedido ficam fora.
 - **Segredos:** `password_digest`, token, `authorization` e afins aparecem como `[FILTERED]`; o e-mail não (é a identidade auditada).
@@ -273,7 +273,6 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | Caminho | Uso |
 | --- | --- |
 | `/api/tokens` | emitir JWT (e-mail/senha do Organizations::User) |
-| `/api/access` | flags JWT/Basic do tenant (`GET`; `PATCH` com `api:update`) |
 | `/api/projects/{identifier}/{model}` | coleção |
 | `/api/projects/{identifier}/{model}/{id}` | item |
 
@@ -310,7 +309,6 @@ Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEO
 | --- | --- | --- |
 | POST | `/api/tokens` | emitir JWT (`email`/`password`; sem envelope `data`) |
 | GET, PATCH | `/api/account` | conta do ator (sem permissão `users`); traz `password_set` e `email_verified`; `email` igual ao actual = no-op, diferente = 422 |
-| GET, PATCH | `/api/access` | flags JWT/Basic; PATCH exige `api:update`; omitir chave = manter |
 | GET, POST | `/api/users` | Organizations::User (`users`, `project: "*"`); `password` opcional no POST; o usuário traz `password_set` e `email_verified` (booleans) |
 | GET, PATCH, DELETE | `/api/users/{id}` | id numérico; PATCH: `email` imutável (igual = no-op, diferente = 422) |
 | GET, POST | `/api/projects` | ficha; POST só `name` |
@@ -336,14 +334,14 @@ Base: `/api/projects/{project_identifier}/{model_identifier}`. Identifiers são 
 
 ### Autenticação (por tenant)
 
-Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Conta sem senha nunca autentica (401 igual a credencial inválida). `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão ao criar o tenant: **os dois esquemas ligados** (`Access::Setting`). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
+Credenciais = Organizations::User (e-mail/senha) e, no Basic, o mesmo par. Conta sem senha nunca autentica (401 igual a credencial inválida). `Platform::User` e cookie HTML não valem. Cookie em `/api` não cria sessão; `Authorization` Bearer **ou** Basic (os dois no mesmo pedido → 400). Padrão: **os dois esquemas ligados** (`Organizations::Setting`, padrão no código; o tenant nasce sem linhas). Esquema desligado → 401 sem `authenticate_by` / sem verificar JWT. Flags no tenant, não no projeto.
 
 | Esquema | Header / fluxo |
 | --- | --- |
 | JWT | `POST /api/tokens` com e-mail e senha → `Authorization: Bearer <jwt>` |
 | HTTP Basic | `Authorization: Basic` + `base64(email:password)` em cada request; split no primeiro `:` |
 
-`POST /api/tokens` **sempre 401** se não emitir (esquema off, senha errada, user inexistente, sem `api:read`). Sem oráculo 403. Recurso: credencial aceita **depois** `allow?(:api, :read, project: "*")` — falta `api` → **403**. `PATCH /api/access` exige também `api:update`.
+`POST /api/tokens` **sempre 401** se não emitir (esquema off, senha errada, user inexistente, sem `api:read`). Sem oráculo 403. Recurso: credencial aceita **depois** `allow?(:api, :read, project: "*")` — falta `api` → **403**.
 
 API keys (token opaco no banco, tela de gestão): **gancho**. Quando existirem, entram como terceiro esquema no mesmo interruptor do tenant.
 
@@ -363,7 +361,7 @@ Sem OAuth na API no v1.
 - Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
 - Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite). O GET desse `url` expira em 10 minutos e exige a mesma credencial do GET do registro; o cookie de sessão do tenant também autoriza (é a leitura da show). Cookie do portal não. Sem credencial 401; sem permissão 403; fora de `own` 404. O corpo é o arquivo, com o `content_type` do blob.
 - Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
-- Item e tokens: `{ "data": { … } }`. Tokens (entrada sem `data`): `{ email, password }` → `{ token, token_type, expires_in }` (200). Access: `{ "data": { jwt_enabled, basic_enabled } }`; omitir chave = manter. Erro: `{ "error": { "status", "code", "messages", "fields?" } }`. `code` estável em inglês (`unauthorized`, `forbidden`, `validation`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `unavailable`, …).
+- Item e tokens: `{ "data": { … } }`. Tokens (entrada sem `data`): `{ email, password }` → `{ token, token_type, expires_in }` (200). Erro: `{ "error": { "status", "code", "messages", "fields?" } }`. `code` estável em inglês (`unauthorized`, `forbidden`, `validation`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `unavailable`, …).
 
 | Código | Quando |
 | --- | --- |
