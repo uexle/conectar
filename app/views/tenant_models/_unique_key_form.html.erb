@@ -3,7 +3,7 @@
       method: (unique_key.persisted? ? :patch : :post),
       class: "mt-4 flex flex-col gap-4" do |form| %>
   <% if unique_key.errors.any? %>
-    <ul class="flex flex-col gap-1 text-error">
+    <ul role="alert" class="flex flex-col gap-1 text-error">
       <% unique_key.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>

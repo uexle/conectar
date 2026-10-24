@@ -123,7 +123,12 @@ en:
       unavailable: Try again later.
   forbidden:
     title: Not allowed
-    body: You do not have access to this page.
+    body: You do not have permission to see this page. If you need it, ask whoever manages the account for access.
+  not_found:
+    title: Page not found
+    body: This address does not exist or the item was removed.
+  error_page:
+    back_home: Back to start
   layouts:
     skip_to_content: Skip to content
     portal_navbar:

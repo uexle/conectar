@@ -1,0 +1,6 @@
+<% content_for :title, "#{title} · conectar" %>
+<%= tag.public_send(app_shell? ? :div : :main, class: "mx-auto w-full max-w-4xl") do %>
+  <%= render Ui::EmptyState.new(title:, description:, icon:, level: 1) do |state| %>
+    <% state.with_primary_action(href: shell_home_path, icon: "house") { t("error_page.back_home") } %>
+  <% end %>
+<% end %>

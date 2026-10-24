@@ -15,7 +15,7 @@ module Ui
     INNER = "flex max-h-[inherit] min-h-0 flex-col"
 
     renders_one :trigger, ->(label:, icon: nil, variant: :secondary, size: :md, disabled: false) {
-      attributes = { variant:, size:, disabled:, aria: { haspopup: "dialog" }, data: { action: "ui--dialog#open" } }
+      attributes = { variant:, size:, disabled:, aria: { haspopup: "dialog", expanded: false }, data: { action: "ui--dialog#open", "ui--dialog-target": "trigger" } }
       icon ? IconButton.new(icon:, label:, **attributes) : Button.new(**attributes).with_content(label)
     }
     renders_one :footer
@@ -49,7 +49,7 @@ module Ui
 
     def dialog_attributes
       { id: "#{@uid}-dialog", aria: { labelledby: title_id }, class: dialog_classes,
-        data: { "ui--dialog-target": "dialog", action: "click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown" } }
+        data: { "ui--dialog-target": "dialog", action: "click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown close->ui--dialog#closed" } }
     end
   end
 end

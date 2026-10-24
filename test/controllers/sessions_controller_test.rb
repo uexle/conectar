@@ -6,6 +6,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "new" do
     get login_url
     assert_response :success
+    assert_select "h1", count: 1
     assert_select "form"
     assert_select "a[href=?]", signup_path
   end

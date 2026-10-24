@@ -9,7 +9,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav", false
     assert_select "img[alt=?]", "conectar"
     assert_select "title", text: "Reset your password · conectar"
-    assert_select "h1", false
+    assert_select "h1", count: 1, text: "Reset your password"
   end
 
   test "create" do
@@ -46,8 +46,10 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     get edit_password_url(user.password_reset_token)
 
     assert_select "title", text: "Set your password · conectar"
+    assert_select "h1", count: 1, text: "Set your password"
     get edit_password_url(@platform_user.password_reset_token)
     assert_select "title", text: "Choose a new password · conectar"
+    assert_select "h1", count: 1, text: "Choose a new password"
   end
 
   test "update sets the first password, verifies the email and revokes sessions" do

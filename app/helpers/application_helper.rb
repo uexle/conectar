@@ -8,6 +8,11 @@ module ApplicationHelper
     Rails.configuration.x.new_interface
   end
 
+  # The AppShell draws `main` itself; the legacy chrome leaves it to the page.
+  def app_shell?
+    new_interface? && controller.is_a?(TenantController)
+  end
+
   def html_theme
     case current_appearance
     when "light" then "conectar"

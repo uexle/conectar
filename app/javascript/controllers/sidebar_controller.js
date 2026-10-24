@@ -10,7 +10,7 @@ const RAIL_CLOSE_DELAY = 160
 const RAIL_GAP = 8
 
 export default class extends Controller {
-  static targets = [ "query", "item", "project", "projectTrigger", "nav", "sectionToggle", "railLabel" ]
+  static targets = [ "query", "item", "project", "projectTrigger", "nav", "sectionToggle", "railLabel", "overlayTrigger" ]
   static values = {
     collapsed: { type: Boolean, default: false },
     mode: { type: String, default: "desktop" }
@@ -26,6 +26,7 @@ export default class extends Controller {
   #boundRailClick
   #rail = null
   #railTimer = null
+  #overlayReturn = null
   #suppressDismiss = false
   #ready = false
 
@@ -384,10 +385,31 @@ export default class extends Controller {
   }
 
   #syncDom() {
+    const wasOverlay = this.element.dataset.shell === "overlay"
+    const overlay = this.#shell() === "overlay"
     this.element.dataset.collapsed = this.collapsedValue
     this.element.dataset.mode = this.modeValue
     this.element.dataset.shell = this.#shell()
-    document.body.classList.toggle("overflow-hidden", this.#shell() === "overlay")
+    document.body.classList.toggle("overflow-hidden", overlay)
+    for (const trigger of this.overlayTriggerTargets) trigger.setAttribute("aria-expanded", overlay)
+    if (!this.#ready || overlay === wasOverlay) return
+
+    if (overlay) this.#focusOverlay()
+    else this.#restoreOverlayFocus()
+  }
+
+  // The overlay takes the focus with it and gives it back to whatever opened it.
+  #focusOverlay() {
+    this.#overlayReturn = document.activeElement
+    const sidebar = this.element.querySelector("#chrome-sidebar")
+    const first = [ ...sidebar.querySelectorAll("a[href], button:not([disabled]), input:not([disabled])") ].find((element) => element.checkVisibility())
+    first?.focus()
+  }
+
+  #restoreOverlayFocus() {
+    const target = this.#overlayReturn
+    this.#overlayReturn = null
+    if (target?.isConnected && target.checkVisibility()) target.focus()
   }
 
   #preferredCollapsed() {

@@ -11,6 +11,8 @@ class PortalController < ApplicationController
     current_platform_user
   end
 
+  def shell_home_path = dashboard_path
+
   # Account and the flows hanging off it (reauthentication, codes, Sessions) share these.
   def account_user = current_platform_user
   def account_settings_path = account_path

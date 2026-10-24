@@ -22,7 +22,7 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav", false
     assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
     assert_select "title", text: "Log in · conectar"
-    assert_select "h1", false
+    assert_select "h1", count: 1, text: "Log in"
     assert_select "label", text: "Email"
     assert_select "a[href*=signup]", false
     assert_select "a[href=?]", new_tenant_password_path, text: "Reset"

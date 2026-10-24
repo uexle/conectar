@@ -11,6 +11,8 @@ class TenantController < ApplicationController
     current_tenant_user
   end
 
+  def shell_home_path = helpers.tenant_landing_path
+
   # Account and the flows hanging off it (reauthentication, codes, Sessions) share these.
   def account_user = current_tenant_user
   def account_settings_path = tenant_account_path

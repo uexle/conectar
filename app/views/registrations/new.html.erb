@@ -3,7 +3,7 @@
 <% if signup_available? %>
 <%= form_with model: @signup_user, url: signup_path_for_registration, class: "mt-8" do |form| %>
   <div class="space-y-4">
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div class="flex flex-col gap-1.5">
         <%= form.label :first_name, t("#{signup_i18n_scope}.first_name"), class: "label font-normal" %>
         <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t("#{signup_i18n_scope}.first_name_placeholder"), class: "input w-full bg-base-200" %>
