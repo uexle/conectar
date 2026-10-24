@@ -73,13 +73,13 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | R4 Configurações e backup | Modelo geral de configurações ([ADR 0007](../architecture/decisions/0007-configuracoes.md); migra `Access::Setting`, remove `/api/access` e `access_settings` numa PR só); snapshot por tenant agendado e antes de operação em massa | Restaurar um tenant de teste a partir do snapshot |
 | R5 Passagem entre hosts | `Tenancy::Handoff`: emitido no apex, consumido no `{slug}`, uso único, validade curta, preso ao slug e ao navegador, auditado | Negativos: reutilizado, expirado, outro slug, outro navegador, usuário inexistente |
 
-**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); as telas migram fase a fase, atrás de uma flag “nova interface”, e a [casca atual](../reference/legacy-shell.md) sai na F8.
+**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); as telas migram fase a fase; desde a F2 a casca nova é o padrão (`LEGACY_INTERFACE=1` volta à antiga) e a [casca atual](../reference/legacy-shell.md) sai na F8.
 
 | Fase | Escopo | Portão |
 | --- | --- | --- |
 | F0 Fundação | ADR da biblioteca de componentes; tokens claro/escuro; tipo; tema daisyUI remapeado; lint de classes nas views; flag | Catálogo de componentes no ar com os tokens nos dois temas |
 | F1 Primitivos | ~35 componentes `Ui::` (ação, entrada, escolha, exibição, camadas, navegação, estado, estrutura) | Cada um com estados padrão, vazio, carregando, erro, desabilitado e escuro; foco visível; rótulo acessível |
-| F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, proibido (as homes atuais dentro da casca nova) | Todo o tenant navegável só com teclado |
+| F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, proibido (as homes atuais dentro da casca nova) | Todo o tenant navegável só com teclado (feito: `test/system/tenant_shell_test.rb`, #275). O `h1` de cada tela fica para a fase que a revisa (F3–F6) |
 | F3 Dados | Grade editável, barra de visão, painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
 | F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |

@@ -4,7 +4,15 @@ module ChromeHelper
     nil
   end
 
+  # A page that is not a nav destination (the error pages) is the whole trail, not Home.
+  def breadcrumb_only(label)
+    @chrome_trail = [ { label: label } ]
+    nil
+  end
+
   def chrome_trail(items)
+    return @chrome_trail if @chrome_trail
+
     current = chrome_breadcrumb_items(items).last
     label = chrome_item_label(current)
     extras = @chrome_breadcrumbs || []
@@ -148,7 +156,8 @@ module ChromeHelper
     t("layouts.chrome.#{key}")
   end
 
+  # By path, not current_page?: that is false for a form re-rendered after a failed PATCH.
   def chrome_breadcrumb_current?(path)
-    current_page?(path) || (path.length > 1 && request.path.start_with?("#{path}/"))
+    request.path == path || (path.length > 1 && request.path.start_with?("#{path}/"))
   end
 end

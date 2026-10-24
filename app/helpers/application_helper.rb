@@ -13,6 +13,11 @@ module ApplicationHelper
     new_interface? && controller.is_a?(TenantController)
   end
 
+  # The page's landmark: a `div` inside the AppShell's `main#main`, so there is only one `main`.
+  def page_main(**options, &)
+    tag.public_send(app_shell? ? :div : :main, **options, &)
+  end
+
   def html_theme
     case current_appearance
     when "light" then "conectar"

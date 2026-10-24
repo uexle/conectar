@@ -20,13 +20,13 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
   end
 
-  test "redirects to the current project when signed in" do
+  test "redirects to the current project when signed in, in the legacy chrome" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
     follow_redirect!
     project = seeded_project
 
     assert_redirected_to tenant_project_url(project, host: "acme.conectar.localhost")
-    follow_redirect!
+    with_new_interface(false) { follow_redirect! }
 
     assert_response :success
     assert_select "h1", false
@@ -50,12 +50,12 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=sidebar]"
   end
 
-  test "renders the new shell instead of the chrome with the flag on" do
+  test "renders the new shell instead of the chrome by default" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
     project = seeded_project
     extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
 
-    with_new_interface(true) { get tenant_project_url(project, host: "acme.conectar.localhost") }
+    get tenant_project_url(project, host: "acme.conectar.localhost")
 
     assert_response :success
     assert_select "aside#app-shell-sidebar[data-collapsed=false] nav a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
@@ -71,10 +71,10 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=sidebar]", false
   end
 
-  test "keeps the current chrome with the flag off" do
+  test "keeps the current chrome with the legacy flag" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
 
-    get tenant_project_url(seeded_project, host: "acme.conectar.localhost")
+    with_new_interface(false) { get tenant_project_url(seeded_project, host: "acme.conectar.localhost") }
 
     assert_select "#chrome-sidebar"
     assert_select "#app-shell-sidebar", false
@@ -84,7 +84,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
     cookies[:chrome_collapsed] = "1"
 
-    with_new_interface(true) { get tenant_project_url(seeded_project, host: "acme.conectar.localhost") }
+    get tenant_project_url(seeded_project, host: "acme.conectar.localhost")
 
     assert_select "aside#app-shell-sidebar[data-collapsed=true]"
     assert_select "aside button[aria-expanded=false][aria-label=?]", "Expand sidebar"
@@ -96,7 +96,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     end
     post tenant_login_url, params: { email: "member@example.com", password: "password" }
 
-    with_new_interface(true) { get tenant_root_url(host: "acme.conectar.localhost") }
+    get tenant_root_url(host: "acme.conectar.localhost")
 
     assert_response :success
     assert_select "aside nav a[data-nav-key=account]", false
@@ -127,8 +127,8 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "aside p", text: "Member"
-    assert_select "aside p", text: "User", count: 0
+    assert_select "aside button[aria-haspopup=menu]", text: /Member/
+    assert_select "aside button[aria-haspopup=menu]", text: /User/, count: 0
     assert_select "p", text: "You do not have access to a project yet."
     assert_select "main a", text: "Open Projects", count: 0
     assert_select "main nav", count: 0
@@ -147,9 +147,9 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "aside p", text: "Member"
-    assert_select "aside p", text: "User", count: 0
-    assert_select "aside p", text: "Owner", count: 0
+    assert_select "aside button[aria-haspopup=menu]", text: /Member/
+    assert_select "aside button[aria-haspopup=menu]", text: /User/, count: 0
+    assert_select "aside button[aria-haspopup=menu]", text: /Owner/, count: 0
   end
 
   test "points a projects reader without a current project to the listing" do

@@ -26,13 +26,13 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_field "HTTP Basic", checked: true
 
     page.current_window.resize_to(390, 844)
-    assert_selector :link_or_button, "Open sidebar"
+    assert_selector :link_or_button, "Open navigation"
     toggle_labeled "HTTP Basic"
     submit_form "Save"
     assert_text "Settings updated"
     assert_field "HTTP Basic", checked: false
     activate_nav "Close"
-    activate_nav "Open sidebar"
+    activate_nav "Open navigation"
     assert_link "Settings"
     visit tenant_account_path
     assert_text "Account"
@@ -58,6 +58,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
         first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password"
       )
     end
+    find("aside button[aria-haspopup=menu]", text: "One User").click
     activate_nav "Log out"
     sign_in_tenant "member@example.com"
 

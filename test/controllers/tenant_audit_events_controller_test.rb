@@ -33,7 +33,7 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Audit · conectar"
     assert_select "turbo-frame#tenant-audit-events"
     assert_select "aside a[href=?][aria-current=page]", tenant_audit_events_path, text: /Audit/
-    assert_select "aside li[data-section=activity][data-key=audit]"
+    assert_select "aside a[data-nav-key=audit][aria-current=page]"
     %w[ Date Outcome Action Actor Record ].each { |header| assert_select "thead th", text: header }
     assert_select "span.badge-error", text: "Failure"
     assert_select "span.badge", text: "User created"
@@ -63,7 +63,7 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main table td", text: "Name"
     assert_select "main table td", text: "Reader"
     assert_select "main table td", text: "Writer"
-    assert_select ".breadcrumbs a", text: "Audit"
+    assert_select "nav[aria-label=Breadcrumb] a", text: "Audit"
 
     get tenant_audit_event_url(event, host: host_for("acme"))
     assert_select "main span.badge-error", text: "Failure"

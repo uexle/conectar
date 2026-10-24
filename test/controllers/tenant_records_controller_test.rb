@@ -31,8 +31,8 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_records_url(project, "notes", host: tenant_host)
     assert_response :success
     assert_select "title", text: "Note · conectar"
-    assert_select ".breadcrumbs span", text: "Note", count: 1
-    assert_select ".breadcrumbs a", text: "Note", count: 0
+    assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "Note", count: 1
+    assert_select "nav[aria-label=Breadcrumb] a", text: "Note", count: 0
   end
 
   test "index shows the attached file name" do

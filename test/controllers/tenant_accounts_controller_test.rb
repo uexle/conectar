@@ -39,13 +39,12 @@ class TenantAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name=?]", "organizations_user[appearance]"
     assert_select "h2", text: "Groups"
     assert_select "a[href=?]", tenant_group_path(id: owners_id), text: "Owners"
-    assert_select "aside a[href=?][aria-current=page]", tenant_account_path, text: /Account/
+    assert_select "aside [role=menu][aria-label=Account] a[href=?]", tenant_account_path, text: /Account/
     assert_select "aside a[href=?]", tenant_project_path(seeded_project), text: /Home/
     assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", organization_path, false
-    assert_select ".breadcrumbs a[href=?]", tenant_project_path(seeded_project)
-    assert_select ".breadcrumbs", text: /Account/
-    assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"
+    assert_select "nav[aria-label=Breadcrumb]", text: /Account/
+    assert_select "aside [role=menu][aria-label=Account] form[action=?]", tenant_logout_path, text: /Log out/
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false
   end

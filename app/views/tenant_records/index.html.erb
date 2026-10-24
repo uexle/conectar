@@ -1,5 +1,5 @@
 <% content_for :title, "#{@schema_model.name} · conectar" %>
 <% content_for :chrome_fill, true %>
-<main class="flex min-h-0 flex-1 flex-col">
+<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
   <%= render "listings/panel", listing: @listing %>
-</main>
+<% end %>

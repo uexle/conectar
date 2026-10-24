@@ -13,6 +13,10 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Home · conectar"
+    # The new interface reaches every host; admin and portal keep the legacy chrome until F6.
+    assert_select "html[data-ui]"
+    assert_select "#chrome"
+    assert_select "#app-shell-sidebar", false
     assert_select "h1", false
     assert_select "p", text: "A summary of what matters will appear here."
     assert_select ".card.card-border.bg-base-200", count: 1
