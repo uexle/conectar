@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** onda 2 da [revisão da plataforma](#revisão-da-plataforma) (programa #265). Os checkpoints 12 e 13 entram nela; 10 e 11, na onda 3.
+**Próximo:** fechar a onda 2 da [revisão da plataforma](#revisão-da-plataforma) (programa #265: R3 e R4) e migrar a interface nas ondas 3 e 4. As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -27,9 +27,9 @@ Mesmo padrão. Só o que [behavior.md](./behavior.md) já pede ou a casca já ex
 
 | # | Checkpoint | Estado | Onda |
 | --- | --- | --- | --- |
-| 10 | Convite de usuário no tenant | pendente | 3 |
-| 11 | Settings do admin (`admin.*`) | pendente | 3 |
-| 12 | Arquivar projeto (nunca o último) | pendente | 2 |
+| 10 | Convite de usuário no tenant | pendente | 6 |
+| 11 | Settings do admin (`admin.*`) | pendente | 6 |
+| 12 | Arquivar projeto (nunca o último) | pendente | 5 |
 | 13 | Casca: heading, forbidden, overlay, erros | feito | 2 (F2) |
 | 14 | SMTP em produção (reset, códigos e convite) | parcial | passo humano, qualquer hora |
 
@@ -51,16 +51,21 @@ Leva a plataforma do estado actual ao posicionamento “sua planilha vira um sis
 
 Origem (não canónica: achados, medições e o porquê de cada etapa; protótipo da visão alvo): [.agents/references/revision/](../../.agents/references/revision/).
 
-Cada onda tem três frentes (backend, interface, features) que andam em paralelo, uma por faixa da esteira. A onda fecha quando as três passaram nos seus critérios.
+Cada onda tem três frentes (backend, interface, features) que andam uma por faixa da esteira. A onda fecha quando as que têm conteúdo passaram nos seus critérios.
 
 | Onda | Backend | Interface | Features | Estado |
 | --- | --- | --- | --- | --- |
 | 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões de interface da onda 1 | — | feito |
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
-| 2 — consolidação | R3, R4 | F2 (inclui o 13) | OpenAPI dinâmica com chaves na descoberta; exportação CSV e XLSX (ADR da gem); arquivar projeto (12); histórico de mudanças do esquema no evento `model.published` | em curso (#265) |
-| 3 — identidade e grade | R5; campo de exibição do registro; arquivar atributo e modelo | F3 | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
-| 4 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 (com modo de ensaio); F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
-| 5 — ampliação | mudança destrutiva: remover/renomear valor de enumeração, converter tipo, remover atributo; clonar e exportar modelo | F5, F6, F8 | visões salvas, kanban, formulário público, templates; histórico por registro (depois de ADR que revise o 0005) | pendente |
+| 2 — consolidação | R3 (#266), R4 (#270) | F2 (feito, inclui o 13) | — | em curso (#265) |
+| 3 — dados e estrutura | campo de exibição do registro; lote e atualização ao vivo da grade; apresentação e namespaces (A11, A12, A14) | F3, F4 | — | pendente |
+| 4 — acesso, portal e fim da casca antiga | — | F5, F6, F8 | — | pendente |
+| 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
+| 6 — identidade | R5 | convite e settings do admin nas telas já migradas | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
+| 7 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 modo de ensaio; F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
+| 8 — ampliação | mudança destrutiva: remover/renomear valor de enumeração, converter tipo, remover atributo; clonar e exportar modelo | F7 restante: templates, onboarding, kanban, formulário público, homes em painel | visões salvas, kanban, formulário público, templates; histórico por registro (depois de ADR que revise o 0005) | pendente |
+
+**Ordem (decisão do dono, 2026-10-24).** Refatoração e migração de interface antes de feature. As ondas 2 a 4 só refatoram e migram, e a frente de features fica vazia; nenhuma feature nova começa antes de a onda 4 fechar, para nascer sobre a plataforma limpa (casca antiga removida, telas nos componentes `Ui::`, padrões de backend únicos). Exceção: o que a migração precisa para existir entra como habilitador, como o campo de exibição, que os chips de relação da F3 leem.
 
 **Backend.** Cada etapa mantém o comportamento observável: os testes existentes passam sem mudar asserções, e a etapa acrescenta os testes que fixam o ganho.
 
@@ -83,8 +88,8 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | F3 Dados | Grade editável, barra de visão, painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
 | F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |
-| F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões, homes do tenant e do projeto em painel | Cadastro → ambiente pronto sem tela genérica |
-| F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público | De uma planilha a uma tabela com dados em menos de 10 min |
+| F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões | Cadastro → ambiente pronto sem tela genérica |
+| F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público, homes do tenant e do projeto em painel | De uma planilha a uma tabela com dados em menos de 10 min |
 | F8 Polimento | Transições, tema escuro, mobile, WCAG 2.2 AA, e-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes; flag removida |
 
 **Como entra na esteira.**
@@ -106,13 +111,14 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | 1 | daisyUI na migração | **Decidido (2026-10-21):** Base dos primitivos, só dentro dos componentes; sair dele fica para depois |
 | 1 | Configurações | **Decidido (2026-10-22, [ADR 0007](../architecture/decisions/0007-configuracoes.md)):** mecanismo central com uma classe por persistência (tenant e plataforma), linhas tipadas por chave com registro em secções; preferência de pessoa não é setting; sem `/api/access` |
 | 1 | Passagem entre hosts | Só o criador da organização; sem reautenticação; sem usuário verificado correspondente, cai no login do tenant; tira “SSO portal ↔ tenant” e “Google no tenant” de fora do v1 |
-| 2 | Exportação | **Decidido (2026-10-23):** CSV e XLSX na onda 2, XLSX com ADR da gem antes do código; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
-| 2 | Documentação da API | **Decidido (2026-10-23):** só autenticada; página renderizada no servidor a partir do mesmo OpenAPI |
-| 2 | Homes em painel (tenant e projeto) | **Decidido (2026-10-24):** adiadas para a F6 (onda 5), quando as features existirem e der para decidir o que a home mostra; a casca nova entra com as homes atuais |
-| 4 | “Publicar” na casca nova | Adiado para a F4 (2026-10-23). Escondido para mudanças aditivas, se o posicionamento for aprovado |
-| 3 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
-| 4 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
-| antes da 4 | Posicionamento | Perfil primário (gestor de PME × consultor) e API como face ou recurso avançado |
+| 5 | Exportação | **Decidido (2026-10-23; movida da onda 2 para a 5 em 2026-10-24):** CSV e XLSX, XLSX com ADR da gem antes do código; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
+| 5 | Documentação da API | **Decidido (2026-10-23):** só autenticada; página renderizada no servidor a partir do mesmo OpenAPI |
+| 8 | Homes em painel (tenant e projeto) | **Decidido (2026-10-24):** adiadas para a F7 (onda 8), quando as features existirem e der para decidir o que a home mostra; a casca nova entra com as homes atuais |
+| 3 | “Publicar” na casca nova | Adiado para a F4 (2026-10-23). Escondido para mudanças aditivas, se o posicionamento for aprovado |
+| 6 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
+| 7 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
+| antes da 7 | Posicionamento | Perfil primário (gestor de PME × consultor) e API como face ou recurso avançado |
+| 2–4 | Refatorar antes de entregar feature | **Decidido (2026-10-24):** as features de #276–#283 (OpenAPI, exportação, arquivar projeto, histórico do esquema) saem da onda 2 e vão para a 5; nenhuma feature começa antes de a onda 4 fechar |
 | — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
 
 ## Entregáveis
@@ -133,7 +139,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 
 **7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível; N:N: seleção múltipla e CRUD do auxiliar. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
-**8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (HTML `/settings`, [ADR 0007](../architecture/decisions/0007-configuracoes.md)); permissão `api` (só `read`); envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. OpenAPI dinâmica entra na onda 2 da revisão; API keys seguem gancho fora da fila. JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
+**8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (HTML `/settings`, [ADR 0007](../architecture/decisions/0007-configuracoes.md)); permissão `api` (só `read`); envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. OpenAPI dinâmica entra na onda 5 da revisão; API keys seguem gancho fora da fila. JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
 
 **9 — RBAC.** Feito: grupos e papéis em `/groups` e `/roles`; usuários em `/users` (senha na criação); permissão `(projeto × recurso × ação × escopo)`; `own`/`all`; `members` mínimo; anti-escalada (`covered_by?`); mesmo `Checker` na UI e na API; picker N:N na edição do grupo; show do usuário lista os grupos visíveis; no admin, CRUD de usuários/grupos/papéis (`platform_users` / `groups` / `roles`, catálogo fechado). O portal usa ownership no ambiente, não o recurso `organizations`. Falta: **convite** (e-mail; o colega define a senha) — é o 10. Sem isso o owner cria a conta do colega (com senha, ou sem senha para ele entrar por código).
 
