@@ -45,4 +45,13 @@ class Platform::GroupTest < ActiveSupport::TestCase
     assert_not group.replace_members!([], actor:)
     assert group.errors.added?(:base, :last_admin)
   end
+
+  test "replace_members! refuses an actor without platform_users read" do
+    platform_permissions(:staff_platform_users_manage).destroy!
+    group = Platform::Group.create!(name: "Ops")
+
+    assert_not group.replace_members!([ platform_users(:one).id ], actor: platform_users(:staff))
+    assert group.errors.added?(:base, :escalation)
+    assert_empty group.reload.platform_users
+  end
 end

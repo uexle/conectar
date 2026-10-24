@@ -110,6 +110,16 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Aaa21 Pick"
   end
 
+  test "member choices list nobody without platform_users read" do
+    platform_permissions(:staff_platform_users_manage).destroy!
+    sign_in_as platform_users(:staff)
+    group = Platform::Group.create!(name: "Ops")
+
+    get staff_group_member_choices_url(group, host: admin_host), params: { q: platform_users(:one).email }
+    assert_response :success
+    assert_select "button", count: 0
+  end
+
   private
   def admin_host = "admin.conectar.localhost"
 end

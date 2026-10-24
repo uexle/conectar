@@ -270,6 +270,40 @@ class TenantGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, edit_path
   end
 
+  test "member choices leave out users outside the editor's visible groups" do
+    sign_in_tenant
+    group_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Crew lead")
+      role.permissions.create!(project: "*", resource: "groups", action: "manage", scope: "own")
+      role.permissions.create!(project: "*", resource: "users", action: "read", scope: "own")
+      group = Organizations::Group.create!(name: "Crew")
+      group.group_roles.create!(role:)
+      editor = Organizations::User.create!(
+        first_name: "Pick", last_name: "Er", email: "picker@example.com", password: "password",
+        skip_default_group: true
+      )
+      editor.memberships.create!(group:)
+      peer = Organizations::User.create!(
+        first_name: "Peer", last_name: "Mate", email: "peer@example.com", password: "password",
+        skip_default_group: true
+      )
+      peer.memberships.create!(group:)
+      Organizations::User.create!(first_name: "Out", last_name: "Sider", email: "out@example.com", password: "password")
+      group.id
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: "picker@example.com", password: "password" }
+
+    get tenant_group_member_choices_url(id: group_id, host: tenant_host), params: { q: "Peer" }
+    assert_response :success
+    assert_select "button", text: "Peer Mate"
+
+    get tenant_group_member_choices_url(id: group_id, host: tenant_host), params: { q: "Out" }
+    assert_response :success
+    assert_select "button", text: "Out Sider", count: 0
+  end
+
   private
     def tenant_host = "acme.conectar.localhost"
 
