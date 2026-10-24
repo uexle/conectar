@@ -79,11 +79,11 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | --- | --- | --- |
 | F0 Fundação | ADR da biblioteca de componentes; tokens claro/escuro; tipo; tema daisyUI remapeado; lint de classes nas views; flag | Catálogo de componentes no ar com os tokens nos dois temas |
 | F1 Primitivos | ~35 componentes `Ui::` (ação, entrada, escolha, exibição, camadas, navegação, estado, estrutura) | Cada um com estados padrão, vazio, carregando, erro, desabilitado e escuro; foco visível; rótulo acessível |
-| F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, homes em painel, proibido | Todo o tenant navegável só com teclado |
+| F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, proibido (as homes atuais dentro da casca nova) | Todo o tenant navegável só com teclado |
 | F3 Dados | Grade editável, barra de visão, painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
 | F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |
-| F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões | Cadastro → ambiente pronto sem tela genérica |
+| F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões, homes do tenant e do projeto em painel | Cadastro → ambiente pronto sem tela genérica |
 | F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público | De uma planilha a uma tabela com dados em menos de 10 min |
 | F8 Polimento | Transições, tema escuro, mobile, WCAG 2.2 AA, e-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes; flag removida |
 
@@ -108,6 +108,7 @@ Cada onda tem três frentes (backend, interface, features) que andam em paralelo
 | 1 | Passagem entre hosts | Só o criador da organização; sem reautenticação; sem usuário verificado correspondente, cai no login do tenant; tira “SSO portal ↔ tenant” e “Google no tenant” de fora do v1 |
 | 2 | Exportação | **Decidido (2026-10-23):** CSV e XLSX na onda 2, XLSX com ADR da gem antes do código; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
 | 2 | Documentação da API | **Decidido (2026-10-23):** só autenticada; página renderizada no servidor a partir do mesmo OpenAPI |
+| 2 | Homes em painel (tenant e projeto) | **Decidido (2026-10-24):** adiadas para a F6 (onda 5), quando as features existirem e der para decidir o que a home mostra; a casca nova entra com as homes atuais |
 | 4 | “Publicar” na casca nova | Adiado para a F4 (2026-10-23). Escondido para mudanças aditivas, se o posicionamento for aprovado |
 | 3 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
 | 4 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
