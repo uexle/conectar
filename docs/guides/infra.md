@@ -230,6 +230,6 @@ WAL e o tuning de produção que o Rails 8 gera devem permanecer. Active Storage
 
 `storage/` fora da imagem Docker. Sem isso, cada deploy apaga tenants, o plano de controle e os blobs.
 
-Backup: snapshot do volume. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve `Platform::User` nem o registry. Restore do plano de controle não reescreve `Organizations::User` nem senhas do produto.
+Backup: snapshot do volume e, por tenant, uma cópia semanal do SQLite (`Organizations::SnapshotJob` em `config/recurring.yml`, `VACUUM INTO`) em `storage/backups/tenants/{slug}/`, mesmo volume, as 4 mais recentes. Blobs ficam só no volume. Restaurar um tenant: `bin/rails tenants:restore SLUG=acme SNAPSHOT=storage/backups/tenants/acme/<timestamp>` (dentro do container); cópia de antes de uma migração pede `db:migrate` depois. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve `Platform::User` nem o registry. Restore do plano de controle não reescreve `Organizations::User` nem senhas do produto.
 
 Um arquivo por organização escala em número de clientes e em carga moderada por cliente. Não é analytics pesado nem vários hosts web compartilhando o mesmo SQLite.
