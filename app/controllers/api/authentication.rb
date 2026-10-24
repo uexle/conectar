@@ -35,8 +35,6 @@ module Api::Authentication
   end
 
   def authenticate_api!
-    return render_unavailable unless access_setting
-
     if bearer_token
       authenticate_bearer
     elsif basic_credentials
@@ -53,7 +51,7 @@ module Api::Authentication
   end
 
   def authenticate_bearer
-    return render_unauthorized unless access_setting.jwt_enabled?
+    return render_unauthorized unless access_settings.jwt_enabled
     return render_rate_limited if rate_limit_exceeded?(:jwt_invalid, by: request.remote_ip, to: JWT_INVALID_LIMIT)
 
     user = Access::Token.verify(bearer_token)
@@ -67,7 +65,7 @@ module Api::Authentication
   end
 
   def authenticate_basic
-    return render_unauthorized unless access_setting.basic_enabled?
+    return render_unauthorized unless access_settings.basic_enabled
     return render_rate_limited if rate_limit_exceeded?(:basic_fail, by: request.remote_ip, to: BASIC_FAIL_LIMIT)
 
     email, password = basic_credentials
@@ -89,10 +87,8 @@ module Api::Authentication
     apply_user_locale
   end
 
-  def access_setting
-    @access_setting ||= Access::Setting.current
-  rescue ActiveRecord::RecordNotFound
-    nil
+  def access_settings
+    @access_settings ||= Organizations::Setting[:access]
   end
 
   def bearer_token

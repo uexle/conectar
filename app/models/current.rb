@@ -4,6 +4,8 @@ class Current < ActiveSupport::CurrentAttributes
   attribute :request_id
   attribute :source
   attribute :ip_address
+  # Settings::Store: the rows loaded in this request or job, per class and tenant.
+  attribute :settings
 
   def platform_user
     session.try(:platform_user)

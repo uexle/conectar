@@ -82,6 +82,22 @@ class StaffRolesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "audit", "read" ] ], role.reload.permissions.where(resource: "audit").pluck(:resource, :action)
   end
 
+  test "the role editor offers read and update on settings" do
+    sign_in_as platform_users(:staff)
+    role = platform_roles(:staff)
+
+    get edit_staff_role_url(role, host: admin_host)
+    assert_select "input[type=checkbox][name=?]", "permissions[*][settings][actions][]", count: 2
+
+    patch staff_role_url(role, host: admin_host),
+      params: {
+        platform_role: { name: "Staff" },
+        permissions: { "*" => { "settings" => { "actions" => %w[ read create update delete ] } } }
+      }
+
+    assert_equal %w[ read update ], role.reload.permissions.where(resource: "settings").order(:action).pluck(:action)
+  end
+
   test "protects the staff seed role from destroy" do
     sign_in_as platform_users(:staff)
     staff_role = platform_roles(:staff)

@@ -108,8 +108,6 @@ Rails.application.routes.draw do
       post "tokens" => "tokens#create"
       get "account" => "accounts#show"
       patch "account" => "accounts#update"
-      get "access" => "access#show"
-      patch "access" => "access#update"
       get "users" => "users#index"
       post "users" => "users#create"
       get "users/:id" => "users#show", constraints: { id: /\d+/ }

@@ -271,6 +271,7 @@ pt-BR:
           group: Grupo
           role: Papel
           organization: Organização
+          setting: Configuração
           session: Sessão
           account: Conta
           password: Senha
@@ -303,6 +304,9 @@ pt-BR:
             status_changed: Status da organização alterado
             plan_changed: Plano da organização alterado
             destroyed: Organização excluída
+          setting:
+            created: Configuração criada
+            updated: Configuração atualizada
           session:
             signed_in: Entrou
             sign_in_failed: Falha ao entrar
@@ -339,7 +343,7 @@ pt-BR:
           group: Grupo
           role: Papel
           project: Projeto
-          setting: Acesso à API
+          setting: Configuração
           model: Modelo
           session: Sessão
           password: Senha
@@ -372,9 +376,9 @@ pt-BR:
             updated: Projeto atualizado
             destroyed: Projeto excluído
           setting:
-            created: Acesso à API criado
-            updated: Acesso à API atualizado
-            destroyed: Acesso à API excluído
+            created: Configuração criada
+            updated: Configuração atualizada
+            destroyed: Configuração excluída
           model:
             publish_requested: Publicação do modelo solicitada
             published: Modelo publicado
@@ -1026,8 +1030,6 @@ pt-BR:
       title: Configurações
       api: Acesso à API
       api_lede: Escolha como os clientes autenticam. Pelo menos um método deve permanecer ligado.
-      jwt: JWT
-      basic: HTTP Basic
       save: Salvar
   tenant_project_homes:
     show:
@@ -1108,9 +1110,21 @@ pt-BR:
       body_set: Você pode definir uma senha para sua conta nos próximos 15 minutos em
       link: esta página de redefinição de senha
       link_set: esta página
+  activemodel:
+    attributes:
+      organizations/setting/access:
+        jwt_enabled: JWT
+        basic_enabled: HTTP Basic
+    errors:
+      models:
+        organizations/setting/access:
+          attributes:
+            base:
+              all_disabled: Mantenha pelo menos um método de autenticação.
   activerecord:
     models:
-      access/setting: Acesso à API
+      organizations/setting: Configuração
+      platform/setting: Configuração
       organizations/project: Projeto
       organizations/model: Modelo
       organizations/model_attribute: Atributo
@@ -1128,6 +1142,10 @@ pt-BR:
       platform/group: Grupo
       platform/role: Papel
     attributes:
+      organizations/setting:
+        value: Valor
+      platform/setting:
+        value: Valor
       platform/user:
         first_name: Nome
         last_name: Sobrenome
@@ -1208,10 +1226,6 @@ pt-BR:
             base:
               restricted: Este usuário ainda tem uma organização.
               self: Você não pode excluir a própria conta aqui.
-        access/setting:
-          attributes:
-            base:
-              all_disabled: Mantenha pelo menos um método de autenticação.
         organizations/user:
           plan_limit: atingiu o limite do plano
           attributes:

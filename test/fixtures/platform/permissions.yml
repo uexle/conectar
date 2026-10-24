@@ -32,3 +32,13 @@ staff_audit_read:
   role: staff
   resource: audit
   action: read
+
+staff_settings_read:
+  role: staff
+  resource: settings
+  action: read
+
+staff_settings_update:
+  role: staff
+  resource: settings
+  action: update

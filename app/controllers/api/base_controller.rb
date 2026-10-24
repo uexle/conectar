@@ -158,11 +158,10 @@ module Api
 
     def www_authenticate
       return if request.authorization.blank?
-      return unless access_setting
 
       schemes = []
-      schemes << 'Bearer realm="conectar"' if access_setting.jwt_enabled?
-      schemes << 'Basic realm="conectar"' if access_setting.basic_enabled?
+      schemes << 'Bearer realm="conectar"' if access_settings.jwt_enabled
+      schemes << 'Basic realm="conectar"' if access_settings.basic_enabled
       schemes.join(", ").presence
     end
   end

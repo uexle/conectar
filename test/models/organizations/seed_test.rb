@@ -38,9 +38,9 @@ class Organizations::SeedTest < ActiveSupport::TestCase
       assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
       assert owner.allow?(:projects, :manage, project: "shop")
       assert owner.allow?(:api, :read)
-      setting = Access::Setting.current
-      assert setting.jwt_enabled?
-      assert setting.basic_enabled?
+      assert_empty Organizations::Setting.all
+      assert Organizations::Setting[:access].jwt_enabled
+      assert Organizations::Setting[:access].basic_enabled
       assert_includes members.roles.map(&:identifier), "member"
       assert_equal [ "members" ], member.groups.map(&:identifier)
       assert member.allow?(:groups, :read, scope: :own)

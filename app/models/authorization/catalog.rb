@@ -4,11 +4,18 @@
 # a project id (or "*" for all projects). Published model identifiers are appended
 # in +project_resources+ — the role editor already iterates +sections+.
 class Authorization::Catalog
-  TENANT_RESOURCES = %w[ * users groups roles projects api emails audit ].freeze
+  TENANT_RESOURCES = %w[ * users groups roles projects api emails audit settings ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
-  # Resources the app only reads (the email log, the audit trail): the role editors offer no other action.
-  READ_ONLY_RESOURCES = %w[ emails audit ].freeze
+  # Resources with fewer actions than the full set: the role editors offer only these and a
+  # permission with another action is invalid. The email log and the audit trail are only read;
+  # `api` is the API gate (ADR 0007); settings are declared in code, so they are read and updated.
+  LIMITED_ACTIONS = {
+    "emails" => %w[ read ],
+    "audit" => %w[ read ],
+    "api" => %w[ read ],
+    "settings" => %w[ read update ]
+  }.freeze
 
   # Tenant-wide resources (no project id). Excludes "*" — that covers product too.
   def self.tenant_wide_resources
@@ -64,7 +71,12 @@ class Authorization::Catalog
   def self.ui_actions = UI_ACTIONS
 
   def self.ui_actions_for(resource)
-    READ_ONLY_RESOURCES.include?(resource.to_s) ? %w[ read ] : UI_ACTIONS
+    LIMITED_ACTIONS.fetch(resource.to_s, UI_ACTIONS)
+  end
+
+  def self.action_allowed?(resource, action)
+    limited = LIMITED_ACTIONS[resource.to_s]
+    limited.nil? || limited.include?(action.to_s)
   end
 
   def self.valid_tuple?(tuple)
@@ -72,6 +84,7 @@ class Authorization::Catalog
     resource = tuple[:resource].to_s
 
     return false unless actions.include?(tuple[:action].to_s)
+    return false unless action_allowed?(resource, tuple[:action])
     return false unless scopes.include?(tuple[:scope].to_s)
     return false unless projects.include?(project)
 

@@ -26,6 +26,7 @@ class Platform::Catalog
   def self.scopes = [].freeze
 
   def self.valid_tuple?(tuple)
-    actions.include?(tuple[:action].to_s) && resources.include?(tuple[:resource].to_s)
+    actions.include?(tuple[:action].to_s) && resources.include?(tuple[:resource].to_s) &&
+      Authorization::Catalog.action_allowed?(tuple[:resource], tuple[:action])
   end
 end

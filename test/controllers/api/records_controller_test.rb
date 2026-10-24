@@ -104,7 +104,7 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
       model = publish_notes(project, owned: true)
       owner = Organizations::User.order(:id).first
       member = own_reader(model)
-      grant_api!(member, %w[ read create update ])
+      grant_api!(member, %w[ read ])
       klass = Organizations::Model::Entry.for(model)
       hidden = klass.create!(title: "Secret", status: "open", owned_by_id: owner.id)
       { hidden: hidden.id, member: member.email, owner: owner.id }
@@ -292,7 +292,7 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
       owner = Organizations::User.order(:id).first
       member = own_reader(orders, email: "clerk@example.com")
       own_reader(customers, user: member)
-      grant_api!(member, %w[ read create delete ])
+      grant_api!(member, %w[ read ])
       hidden = Organizations::Model::Entry.for(customers).create!(owned_by_id: owner.id)
       visible = Organizations::Model::Entry.for(customers).create!(owned_by_id: member.id)
       { hidden: hidden.id, visible: visible.id, member: member.email }
