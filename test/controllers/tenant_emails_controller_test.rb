@@ -61,7 +61,7 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main span.badge-error", text: "Failed"
     assert_select "main", text: /Net::SMTPFatalError/
     assert_select "main", text: /550 rejected \[email\]/
-    assert_select ".breadcrumbs a", text: "Emails"
+    assert_select "nav[aria-label=Breadcrumb] a", text: "Emails"
     assert_select "main a", text: "Edit", count: 0
   end
 

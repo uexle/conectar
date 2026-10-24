@@ -32,9 +32,8 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "No published models yet."
     assert_select "main a[href=?]", tenant_models_path(project), text: /Models/
     assert_select "aside a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
-    assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
-    assert_select "#chrome-project-trigger span", text: "Acme"
-    assert_select "#chrome-project-menu a", text: "Acme"
+    assert_select "aside button[aria-haspopup=menu]", text: /Acme/
+    assert_select "aside [role=menu][aria-label=Project] a[aria-current=true]", text: "Acme"
     assert cookies[:project_identifier]
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
   end
@@ -119,7 +118,7 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_record_path(project, "notes", note), count: 0
     assert_select "main nav[aria-label=Recent] a[href=?]", new_tenant_record_path(project, "notes"), count: 0
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_projects_path, count: 0
-    assert_select "aside li[data-key=account]"
+    assert_select "aside [role=menu][aria-label=Account] a[href=?]", tenant_account_path
   end
 
   test "does not record recents from a GET" do
@@ -138,7 +137,7 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_url("a" * 12, host: tenant_host)
     assert_response :not_found
     assert_select "title", text: "Page not found · conectar"
-    assert_select "aside#chrome-sidebar"
+    assert_select "aside#app-shell-sidebar"
     assert_select "main h1", text: "Page not found"
     assert_select "main p", text: "This address does not exist or the item was removed."
     assert_select "main a[href=?]", tenant_project_path(seeded_project), text: "Back to start"
@@ -151,106 +150,116 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     end
 
     post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
-    get tenant_project_url(project, host: tenant_host)
+    with_new_interface(false) { get tenant_project_url(project, host: tenant_host) }
 
     assert_response :forbidden
     assert_select "aside#chrome-sidebar"
     assert_select "main h1", text: "Not allowed"
     assert_select "main a[href=?]", tenant_root_path, text: "Back to start"
 
-    with_new_interface(true) { get tenant_project_url(project, host: tenant_host) }
+    get tenant_project_url(project, host: tenant_host)
     assert_response :forbidden
     assert_select "main#main h1", text: "Not allowed"
     assert_select "main main", count: 0
     assert_select "main#main a", text: "Back to start"
   end
 
-  test "puts every item but Home and Projects in a collapsible section" do
-    sign_in_tenant
-    project = seeded_project
+  test "in the legacy chrome, puts every item but Home and Projects in a collapsible section" do
+    with_new_interface(false) do
+      sign_in_tenant
+      project = seeded_project
 
-    get tenant_project_url(project, host: tenant_host)
+      get tenant_project_url(project, host: tenant_host)
 
-    assert_response :success
-    %w[ models access activity settings ].each do |section|
-      assert_select "aside button[aria-expanded=true][data-section=?]", section, count: 1
-      assert_select "aside li[data-section-rail=?] button[aria-haspopup=menu][aria-expanded=false][data-rail-flyout=?]", section, "chrome-flyout-#{section}"
-      assert_select "#chrome-flyout-#{section}[popover=manual][role=menu]"
+      assert_response :success
+      %w[ models access activity settings ].each do |section|
+        assert_select "aside button[aria-expanded=true][data-section=?]", section, count: 1
+        assert_select "aside li[data-section-rail=?] button[aria-haspopup=menu][aria-expanded=false][data-rail-flyout=?]", section, "chrome-flyout-#{section}"
+        assert_select "#chrome-flyout-#{section}[popover=manual][role=menu]"
+      end
+      assert_select "aside li.menu-title", false
+      assert_select "aside li[data-section][hidden]", false
+      assert_select "aside li[role=separator][data-section-part]", count: 4
+      assert_select "aside li[data-key=home]:not([data-section])"
+      assert_select "aside li[data-key=projects]:not([data-section])"
+      assert_select "aside li[data-section=models] a[href=?]", tenant_models_path(project)
+      %w[ users groups roles ].each { |key| assert_select "aside li[data-section=access][data-key=?]", key }
+      assert_select "aside li[data-section=activity][data-key=emails]"
+      assert_select "aside li[data-section=settings][data-key=settings]"
+      assert_select "aside li[data-section=settings][data-key=account]"
     end
-    assert_select "aside li.menu-title", false
-    assert_select "aside li[data-section][hidden]", false
-    assert_select "aside li[role=separator][data-section-part]", count: 4
-    assert_select "aside li[data-key=home]:not([data-section])"
-    assert_select "aside li[data-key=projects]:not([data-section])"
-    assert_select "aside li[data-section=models] a[href=?]", tenant_models_path(project)
-    %w[ users groups roles ].each { |key| assert_select "aside li[data-section=access][data-key=?]", key }
-    assert_select "aside li[data-section=activity][data-key=emails]"
-    assert_select "aside li[data-section=settings][data-key=settings]"
-    assert_select "aside li[data-section=settings][data-key=account]"
   end
 
-  test "the rail has one menu per section and only a name for the loose icons" do
-    sign_in_tenant
-    project = seeded_project
+  test "the legacy rail has one menu per section and only a name for the loose icons" do
+    with_new_interface(false) do
+      sign_in_tenant
+      project = seeded_project
 
-    get tenant_project_url(project, host: tenant_host)
+      get tenant_project_url(project, host: tenant_host)
 
-    assert_select "#chrome-flyout-access a[role=menuitem]", count: 3
-    assert_select "#chrome-flyout-access a[href=?]", tenant_users_path, text: "Users"
-    assert_select "#chrome-flyout-access p", text: "Access"
-    assert_select "#chrome-flyout-models a[href=?]", tenant_models_path(project)
-    assert_select "#chrome-flyout-models a[aria-current=page]", false
-    assert_select "#chrome-rail-label[popover=manual][role=tooltip]"
-    assert_select "aside li[data-key=home] a[data-rail-label=Home][aria-label=Home]"
-    assert_select "aside li[data-key=projects] a[data-rail-label=Projects][aria-label=Projects]"
-    assert_select "aside button[data-rail-label=?]", "Search"
-    assert_select "aside button[data-rail-label=?]", "Open sidebar"
-    assert_select "aside button[data-rail-label=?]", "Project"
-    assert_select "aside button[data-rail-label=?]", "Log out"
-    assert_select "aside .tooltip", false
-    assert_select "aside [data-tip]", false
+      assert_select "#chrome-flyout-access a[role=menuitem]", count: 3
+      assert_select "#chrome-flyout-access a[href=?]", tenant_users_path, text: "Users"
+      assert_select "#chrome-flyout-access p", text: "Access"
+      assert_select "#chrome-flyout-models a[href=?]", tenant_models_path(project)
+      assert_select "#chrome-flyout-models a[aria-current=page]", false
+      assert_select "#chrome-rail-label[popover=manual][role=tooltip]"
+      assert_select "aside li[data-key=home] a[data-rail-label=Home][aria-label=Home]"
+      assert_select "aside li[data-key=projects] a[data-rail-label=Projects][aria-label=Projects]"
+      assert_select "aside button[data-rail-label=?]", "Search"
+      assert_select "aside button[data-rail-label=?]", "Open sidebar"
+      assert_select "aside button[data-rail-label=?]", "Project"
+      assert_select "aside button[data-rail-label=?]", "Log out"
+      assert_select "aside .tooltip", false
+      assert_select "aside [data-tip]", false
+    end
   end
 
-  test "the rail trigger of the section that holds the current page is active" do
-    sign_in_tenant
-    project = seeded_project
+  test "the legacy rail trigger of the section that holds the current page is active" do
+    with_new_interface(false) do
+      sign_in_tenant
+      project = seeded_project
 
-    get tenant_models_url(project, host: tenant_host)
+      get tenant_models_url(project, host: tenant_host)
 
-    assert_select "aside li[data-section-rail=models] button.btn-active"
-    assert_select "aside li[data-section-rail=access] button.btn-active", false
-    assert_select "#chrome-flyout-models a[aria-current=page][href=?]", tenant_models_path(project)
+      assert_select "aside li[data-section-rail=models] button.btn-active"
+      assert_select "aside li[data-section-rail=access] button.btn-active", false
+      assert_select "#chrome-flyout-models a[aria-current=page][href=?]", tenant_models_path(project)
+    end
   end
 
-  test "renders a closed section from the cookie and opens it for the active item" do
-    sign_in_tenant
-    project = seeded_project
-    cookies[:chrome_nav_sections] = { models: false }.to_json
+  test "the legacy chrome renders a closed section from the cookie and opens it for the active item" do
+    with_new_interface(false) do
+      sign_in_tenant
+      project = seeded_project
+      cookies[:chrome_nav_sections] = { models: false }.to_json
 
-    get tenant_project_url(project, host: tenant_host)
+      get tenant_project_url(project, host: tenant_host)
 
-    assert_select "aside button[aria-expanded=false][data-section=models]", count: 1
-    assert_select "aside li[data-section=models][hidden]", count: 1
-    assert_select "aside li[data-section-rail=models] button[data-rail-flyout]"
-    assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
-    assert_select "aside button[aria-expanded=true][data-section=access]", count: 1
+      assert_select "aside button[aria-expanded=false][data-section=models]", count: 1
+      assert_select "aside li[data-section=models][hidden]", count: 1
+      assert_select "aside li[data-section-rail=models] button[data-rail-flyout]"
+      assert_select "aside li[data-section=access] a[href=?]", tenant_users_path
+      assert_select "aside button[aria-expanded=true][data-section=access]", count: 1
 
-    get tenant_models_url(project, host: tenant_host)
+      get tenant_models_url(project, host: tenant_host)
 
-    assert_select "aside button[aria-expanded=true][data-section=models]", count: 1
-    assert_select "aside li[data-section=models][hidden]", false
-    assert_select "aside a[href=?][aria-current=page]", tenant_models_path(project)
-    assert_equal({ models: false }.to_json, cookies[:chrome_nav_sections])
+      assert_select "aside button[aria-expanded=true][data-section=models]", count: 1
+      assert_select "aside li[data-section=models][hidden]", false
+      assert_select "aside a[href=?][aria-current=page]", tenant_models_path(project)
+      assert_equal({ models: false }.to_json, cookies[:chrome_nav_sections])
+    end
   end
 
-  test "survives a corrupted sections cookie" do
-    sign_in_tenant
-    cookies[:chrome_nav_sections] = "{"
+  test "the legacy chrome survives a corrupted sections cookie" do
+    with_new_interface(false) do
+      sign_in_tenant
+      cookies[:chrome_nav_sections] = "{"
 
-    get tenant_project_url(seeded_project, host: tenant_host)
+      get tenant_project_url(seeded_project, host: tenant_host)
 
-    assert_response :success
-    assert_select "aside button[aria-expanded=true][data-section=models]", count: 1
+      assert_response :success
+      assert_select "aside button[aria-expanded=true][data-section=models]", count: 1
+    end
   end
 
   private

@@ -15,12 +15,9 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
       model.apply_publication!
       [ project, Organizations::Model::Entry.for(model.reload).create!(title: "Alpha") ]
     end
-    @was = Rails.configuration.x.new_interface
-    Rails.configuration.x.new_interface = true
   end
 
   teardown do
-    Rails.configuration.x.new_interface = @was
     page.current_window.resize_to(1400, 1400)
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }

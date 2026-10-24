@@ -1,6 +1,6 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
-<main id="tenant-settings" class="mx-auto flex w-full max-w-4xl flex-col gap-8 pt-6 pb-8">
+<%= page_main(id: "tenant-settings", class: "mx-auto flex w-full max-w-4xl flex-col gap-8 pt-6 pb-8") do %>
   <section class="card card-border bg-base-200 border-base-content/20">
     <%= form_with model: @access, scope: :access, url: tenant_settings_path, method: :patch, data: loading do |form| %>
       <div class="card-body gap-0 p-0">
@@ -31,4 +31,4 @@
       </div>
     <% end %>
   </section>
-</main>
+<% end %>

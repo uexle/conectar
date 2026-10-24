@@ -5,7 +5,7 @@
 <% publication = Organizations::Model::Publication.new(@model) if can_update && !nested_draft && !@model.publication_publishing? && @model.unpublished_changes? %>
 <% breadcrumb @model.name %>
 <% content_for :title, "#{@model.name} · conectar" %>
-<main class="mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8">
+<%= page_main(class: "mx-auto flex w-full max-w-4xl flex-col gap-4 pt-6 pb-8") do %>
   <% if @model.errors.any? %>
     <div role="alert" class="alert alert-soft alert-error">
       <ul class="flex flex-col gap-1">
@@ -255,4 +255,4 @@
   <% unless @model.junction? %>
     <%= render "tenant_models/unique_keys" %>
   <% end %>
-</main>
+<% end %>

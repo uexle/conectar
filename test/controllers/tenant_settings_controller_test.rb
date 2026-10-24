@@ -34,7 +34,7 @@ class TenantSettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?][checked]", "access[basic_enabled]"
     assert_select ".btn-primary", false
     assert_select "aside a[href=?][aria-current=page]", tenant_settings_path, text: /Settings/
-    assert_select ".breadcrumbs", text: /Settings/
+    assert_select "nav[aria-label=Breadcrumb]", text: /Settings/
 
     patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "1" } }
 

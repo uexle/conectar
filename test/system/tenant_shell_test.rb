@@ -9,17 +9,54 @@ class TenantShellTest < ApplicationSystemTestCase
     self.default_url_options = { host: "acme.conectar.localhost" }
     @project = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
     @shop = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
-    @was = Rails.configuration.x.new_interface
-    Rails.configuration.x.new_interface = true
   end
 
   teardown do
-    Rails.configuration.x.new_interface = @was
     page.current_window.resize_to(1400, 1400)
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }
     destroy_tenant "acme"
     Platform::Organization.delete_all
+  end
+
+  test "F2 gate: every sidebar destination is reachable with the keyboard alone, inside the shell" do
+    Tenancy::Record.with_tenant("acme") do
+      model = @project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+    end
+    sign_in_tenant
+    visit tenant_root_path
+    assert_current_path tenant_project_path(@project)
+    assert_selector "aside#app-shell-sidebar"
+    keys = all("aside nav a[data-nav-key]").map { |link| link["data-nav-key"] }
+    assert_equal %w[ home projects models users groups roles emails audit settings ], keys.grep_v(/\Amodel_/)
+    assert keys.any? { |key| key.start_with?("model_") }, "the published model is missing from the sidebar"
+
+    keys.each do |key|
+      press_key :tab
+      assert_equal "Skip to content", focused.text
+      tab_to("a[data-nav-key='#{key}']")
+      assert_focus_visible
+      label = focused["aria-label"]
+      press_key :enter
+      assert_selector "aside#app-shell-sidebar a[data-nav-key='#{key}'][aria-current=page]"
+      # Turbo may show a cached preview first; a Tab pressed on it is lost when the page swaps in.
+      assert_no_selector "html[data-turbo-preview]", visible: :all
+      assert_selector "main", count: 1
+      assert_selector "main#main"
+      assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: label
+    end
+
+    tab_to("aside button[aria-haspopup=menu][aria-label*=Owner]")
+    assert_focus_visible
+    press_key :down
+    assert_selector "[role=menu][aria-label=Account] [role=menuitem]:focus", text: "Account"
+    press_key :enter
+    assert_current_path tenant_account_path
+    assert_selector "aside#app-shell-sidebar"
+    assert_selector "main#main"
   end
 
   test "keyboard only: skip link, switch project, collapse to the rail and open a menu" do
@@ -115,25 +152,26 @@ class TenantShellTest < ApplicationSystemTestCase
   end
 
   test "on a narrow screen the legacy sidebar overlay takes the focus and gives it back" do
-    Rails.configuration.x.new_interface = false
-    sign_in_tenant
-    page.current_window.resize_to(375, 800)
-    visit tenant_project_path(@project)
+    with_new_interface(false) do
+      sign_in_tenant
+      page.current_window.resize_to(375, 800)
+      visit tenant_project_path(@project)
 
-    find("button[aria-controls=chrome-sidebar][aria-expanded=false]").click
-    assert_selector "#chrome[data-shell=overlay]"
-    assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=true]", visible: :all
-    assert_selector "#chrome-sidebar :focus"
-    press_key :escape
-    assert_selector "#chrome[data-shell=bar]"
-    assert_equal "chrome-sidebar", focused["aria-controls"]
-    assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=false]"
+      find("button[aria-controls=chrome-sidebar][aria-expanded=false]").click
+      assert_selector "#chrome[data-shell=overlay]"
+      assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=true]", visible: :all
+      assert_selector "#chrome-sidebar :focus"
+      press_key :escape
+      assert_selector "#chrome[data-shell=bar]"
+      assert_equal "chrome-sidebar", focused["aria-controls"]
+      assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=false]"
 
-    find("button[aria-controls=chrome-sidebar]").click
-    assert_selector "#chrome-sidebar :focus"
-    page.driver.browser.action.move_to_location(360, 400).click.perform
-    assert_selector "#chrome[data-shell=bar]"
-    assert_equal "chrome-sidebar", focused["aria-controls"]
+      find("button[aria-controls=chrome-sidebar]").click
+      assert_selector "#chrome-sidebar :focus"
+      page.driver.browser.action.move_to_location(360, 400).click.perform
+      assert_selector "#chrome[data-shell=bar]"
+      assert_equal "chrome-sidebar", focused["aria-controls"]
+    end
   end
 
   private
@@ -150,5 +188,18 @@ class TenantShellTest < ApplicationSystemTestCase
 
     def focused
       page.driver.browser.switch_to.active_element
+    end
+
+    def tab_to(selector, limit: 60)
+      limit.times do
+        return if page.evaluate_script("document.activeElement.matches(#{selector.to_json})")
+        press_key :tab
+      end
+      flunk "Tab never reached #{selector}"
+    end
+
+    def assert_focus_visible
+      style = page.evaluate_script("(e => [ e.matches(':focus-visible'), getComputedStyle(e).outlineStyle ])(document.activeElement)")
+      assert_equal [ true, "solid" ], style, "the focused element shows no focus ring"
     end
 end
