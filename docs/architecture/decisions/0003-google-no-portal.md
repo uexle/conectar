@@ -21,7 +21,7 @@ Reduzir a barreira de entrada sem baixar a segurança. O risco clássico do logi
 - Um agente não deve vincular por e-mail sem as duas verificações, usar o e-mail como chave de identidade, tratar o Google como reautenticação, nem expor o botão no tenant/admin.
 - Passo humano por ambiente: criar o OAuth client e cadastrar credentials e a URI de redirecionamento ([infra.md](../../guides/infra.md)).
 
-## Extensão futura: Google no tenant (onda 3 da revisão da plataforma)
+## Extensão futura: Google no tenant (onda 6 da revisão da plataforma)
 
 O Google exige redirect URIs exatas, sem curinga por slug, então um client por tenant não escala. Desenho para quando entrar:
 
