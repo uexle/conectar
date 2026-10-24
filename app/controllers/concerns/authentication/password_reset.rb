@@ -5,7 +5,7 @@ module Authentication::PasswordReset
     layout "auth"
     allow_unauthenticated_access
     redirect_authenticated_users
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :password_reset, only: :create, with: -> {
       toast_alert!(:rate_limited)
       redirect_to password_request_path
     }

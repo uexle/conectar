@@ -6,7 +6,7 @@ module Authentication::ReauthenticationCodeRequest
   included do
     include Authentication::EmailCodeDelivery
     before_action :require_mail_configured
-    before_action -> { throttle_by_ip :reauthentication_code_request, to: 10 }
+    limit_rate :reauthentication_code_request, with: :respond_rate_limited
   end
 
   def create

@@ -8,8 +8,8 @@ module Authentication::EmailVerification
     include Authentication::EmailCodeDelivery
     helper_method :email_code_path
     before_action :require_mail_configured, only: %i[ create update ]
-    before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :create
-    before_action -> { throttle_by_ip :email_code_verify, to: 20 }, only: :update
+    limit_rate :email_code_request, only: :create, with: :respond_rate_limited
+    limit_rate :email_code_verify, only: :update, with: :respond_rate_limited
   end
 
   def create

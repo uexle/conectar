@@ -194,6 +194,21 @@ class Api::AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "rate limits the thirty first invalid jwt from the same ip" do
+    with_rate_limit_cache do
+      30.times do
+        get "/api/account", headers: bearer_header("nope"), as: :json
+        assert_response :unauthorized
+      end
+
+      get "/api/account", headers: bearer_header(issue_token(platform_users(:one).email)), as: :json
+
+      assert_response :too_many_requests
+      assert_equal "rate_limited", json_error["code"]
+      assert_equal "180", response.headers["Retry-After"]
+    end
+  end
+
   test "rate limits a valid jwt after three hundred requests" do
     token = issue_token(platform_users(:one).email)
 

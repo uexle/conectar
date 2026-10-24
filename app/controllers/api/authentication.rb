@@ -3,14 +3,6 @@ module Api::Authentication
 
   include Authentication::Auditing
 
-  WINDOW = 3.minutes
-  TOKENS_LIMIT = 10
-  BASIC_FAIL_LIMIT = 10
-  BASIC_OK_LIMIT = 120
-  JWT_INVALID_LIMIT = 30
-  JWT_VALID_LIMIT = 300
-  JSON_FILE_LIMIT = 30
-
   class_methods do
     def allow_unauthenticated_access(**options)
       skip_before_action :authenticate_api!, **options
@@ -52,37 +44,36 @@ module Api::Authentication
 
   def authenticate_bearer
     return render_unauthorized unless access_settings.jwt_enabled
-    return render_rate_limited if rate_limit_exceeded?(:jwt_invalid, by: request.remote_ip, to: JWT_INVALID_LIMIT)
+    return render_rate_limited if rate_limit_reached?(:api_jwt_invalid, by: request.remote_ip)
 
     user = Access::Token.verify(bearer_token)
     unless user
-      api_rate_hit!(:jwt_invalid, by: request.remote_ip)
+      hit_rate_limit!(:api_jwt_invalid, by: request.remote_ip)
       audit_failed_attempt("token.failed", metadata: { kind: :jwt })
       return render_unauthorized
     end
 
-    accept_api_user(user, bucket: :jwt_valid, to: JWT_VALID_LIMIT)
+    accept_api_user(user, limit: :api_jwt_valid)
   end
 
   def authenticate_basic
     return render_unauthorized unless access_settings.basic_enabled
-    return render_rate_limited if rate_limit_exceeded?(:basic_fail, by: request.remote_ip, to: BASIC_FAIL_LIMIT)
+    return render_rate_limited if rate_limit_reached?(:api_basic_fail, by: request.remote_ip)
 
     email, password = basic_credentials
     user = Organizations::User.authenticate_by(email:, password:)
     unless user
-      api_rate_hit!(:basic_fail, by: request.remote_ip)
+      hit_rate_limit!(:api_basic_fail, by: request.remote_ip)
       audit_failed_attempt("token.failed", email:, user: Organizations::User.find_by(email:), metadata: { kind: :basic })
       return render_unauthorized
     end
 
-    accept_api_user(user, bucket: :basic_ok, to: BASIC_OK_LIMIT)
+    accept_api_user(user, limit: :api_basic_ok)
   end
 
-  def accept_api_user(user, bucket:, to:)
-    return render_rate_limited if rate_limit_exceeded?(bucket, by: user.id, to:)
+  def accept_api_user(user, limit:)
+    return render_rate_limited if hit_rate_limit!(limit, by: user.id)
 
-    api_rate_hit!(bucket, by: user.id)
     Current.api_user = user
     apply_user_locale
   end
@@ -99,29 +90,5 @@ module Api::Authentication
     return unless request.authorization.to_s.match?(/\ABasic /i)
 
     ActionController::HttpAuthentication::Basic.user_name_and_password(request)
-  end
-
-  def rate_limit_token_mint
-    return render_rate_limited if rate_limit_exceeded?(:tokens, by: request.remote_ip, to: TOKENS_LIMIT)
-
-    api_rate_hit!(:tokens, by: request.remote_ip)
-  end
-
-  def rate_limit_exceeded?(name, by:, to:)
-    api_rate_count(name, by) >= to
-  end
-
-  def api_rate_hit!(name, by:)
-    key = api_rate_key(name, by)
-    Rails.cache.write(key, 0, expires_in: WINDOW, unless_exist: true)
-    Rails.cache.increment(key, 1, expires_in: WINDOW)
-  end
-
-  def api_rate_count(name, by)
-    Rails.cache.read(api_rate_key(name, by)).to_i
-  end
-
-  def api_rate_key(name, by)
-    [ "api", name, by ].join(":")
   end
 end

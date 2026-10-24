@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   include Platform::Authentication
   include Localizable
   include FlashToast
+  include RateLimits
 
   prepend_before_action :redirect_www_host
 

@@ -656,6 +656,7 @@ cookies.signed.permanent[:session_token] = {
 
 - Segredos: credentials ou env ([infra.md](../guides/infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
 - `allow_browser versions: :modern` já está em `ApplicationController`.
+- Limite de taxa: só pelo concern `RateLimits` (teto e janela no catálogo `LIMITS`; `limit_rate` no controller, contadores em duas etapas quando só um resultado conta). Sem `rate_limit` do Rails, `rate_limiting` nem contador em `Rails.cache` soltos.
 - CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap e no `style-src` (fora de `HERB_DEV`), sem `unsafe-inline` de script. O `style-src` não leva `'unsafe-inline'` para acomodar o `<style>` do Turbo; o nonce que o Turbo já copia é que autoriza essa folha. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
 
 ## Organização de pastas

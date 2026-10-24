@@ -107,8 +107,6 @@ class TenantRecordsController < TenantController
   end
 
   def enforce_record_permission
-    return if performed?
-
     enforce_permission(@schema_model.identifier)
   end
 

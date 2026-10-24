@@ -5,7 +5,7 @@ module Authentication::SignIn
     layout "auth"
     allow_unauthenticated_access only: %i[ new create ]
     redirect_authenticated_users only: %i[ new create ]
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :sign_in, only: :create, with: -> {
       toast_alert!(:rate_limited)
       redirect_to login_path_for_session
     }

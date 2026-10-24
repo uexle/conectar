@@ -1,6 +1,6 @@
 class Api::TokensController < Api::BaseController
   allow_unauthenticated_access
-  before_action :rate_limit_token_mint, only: :create
+  limit_rate :api_tokens, only: :create, with: :render_rate_limited
 
   def create
     return reject_token(:jwt_disabled) unless access_settings.jwt_enabled

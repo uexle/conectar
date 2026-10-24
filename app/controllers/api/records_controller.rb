@@ -3,7 +3,8 @@ class Api::RecordsController < Api::BaseController
 
   before_action :set_record_scope
   before_action :enforce_record_permission
-  before_action :rate_limit_json_files, only: %i[ create update ]
+  limit_rate :api_json_file, only: %i[ create update ], if: :json_file_write?, by: -> { Current.api_user.id },
+    with: :render_rate_limited
 
   def index
     scope = filtered_records
@@ -25,8 +26,6 @@ class Api::RecordsController < Api::BaseController
   def create
     @record = entry_class.new
     saved = persist_api_payload(create: true)
-    return if performed?
-
     if saved
       render_data(serializer.record(@record), status: :created)
     else
@@ -37,8 +36,6 @@ class Api::RecordsController < Api::BaseController
   def update
     @record = visible_record(:update)
     saved = persist_api_payload(create: false)
-    return if performed?
-
     if saved
       render_data(serializer.record(@record))
     else
@@ -69,7 +66,6 @@ class Api::RecordsController < Api::BaseController
   end
 
   def enforce_record_permission
-    return if performed?
     return if Current.api_user.allow?(
       @schema_model.identifier,
       Permission::ACTIONS.fetch(action_name),
@@ -89,11 +85,8 @@ class Api::RecordsController < Api::BaseController
   end
 
   def persist_api_payload(create:)
-    payload = record_payload
-    return false if performed?
-
     @record.persist_payload(
-      payload,
+      record_payload,
       actor: Current.api_user,
       create:,
       relations: :strict,
@@ -151,13 +144,6 @@ class Api::RecordsController < Api::BaseController
 
   def visible_record(action)
     @record_scope.visible_record(action, params[:id])
-  end
-
-  def rate_limit_json_files
-    return unless json_file_write?
-    return render_rate_limited if rate_limit_exceeded?(:json_file, by: Current.api_user.id, to: JSON_FILE_LIMIT)
-
-    api_rate_hit!(:json_file, by: Current.api_user.id)
   end
 
   def json_file_write?
