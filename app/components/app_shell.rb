@@ -11,14 +11,15 @@ class AppShell < ViewComponent::Base
 
   # entries: [ { section: "Models" | nil, items: [ { key:, label:, path:, icon:, current: } ] } ]
   # trail: [ { label:, path: } ] ending in the current page; project: { name: }; projects: [ { name:, path:, current: } ]
-  # account: { name:, caption:, path:, logout_path: }
-  def initialize(entries:, home_path:, trail:, account:, project: nil, projects: [], collapsed: false, fill: false, wide: false)
+  # account: { name:, caption:, path:, logout_path: }; records_path: where the palette asks for records (nil: it does not)
+  def initialize(entries:, home_path:, trail:, account:, project: nil, projects: [], records_path: nil, collapsed: false, fill: false, wide: false)
     @entries = entries
     @home_path = home_path
     @trail = trail
     @account = account
     @project = project
     @projects = projects
+    @records_path = records_path
     @collapsed = collapsed
     @fill = fill
     @wide = wide

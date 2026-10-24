@@ -10,6 +10,25 @@ pt-BR:
     account_menu: Conta
     account: Conta
     logout: Sair
+    search: Buscar ou ir para…
+    search_tip: Buscar ou ir para… (⌘ K)
+  command_palette:
+    title: Paleta de comandos
+    placeholder: Buscar tabelas, registros e ações…
+    results: Resultados
+    go_to: Ir para
+    records: Registros
+    actions: Ações
+    switch_project: "Trocar para %{name}"
+    empty: Nada encontrado
+    loading: Buscando registros…
+    error: Não foi possível buscar os registros
+    navigate: navegar
+    open: abrir
+    close: fechar
+    count:
+      one: "%{count} resultado"
+      other: "%{count} resultados"
   ui:
     breadcrumb:
       label: Trilha

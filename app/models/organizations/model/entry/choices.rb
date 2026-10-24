@@ -84,7 +84,7 @@ module Organizations::Model::Entry::Choices
         binds << q.to_i
       end
       Array(listing_catalog&.search).each do |column|
-        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ?"
+        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ? ESCAPE '\\'"
         binds << "%#{sanitize_sql_like(q)}%"
       end
       return scope.none if clauses.empty?

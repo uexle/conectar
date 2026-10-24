@@ -11,6 +11,25 @@ en:
     account_menu: Account
     account: Account
     logout: Log out
+    search: Search or go to…
+    search_tip: Search or go to… (⌘ K)
+  command_palette:
+    title: Command palette
+    placeholder: Search tables, records and actions…
+    results: Results
+    go_to: Go to
+    records: Records
+    actions: Actions
+    switch_project: "Switch to %{name}"
+    empty: Nothing found
+    loading: Searching records…
+    error: Couldn't search records
+    navigate: navigate
+    open: open
+    close: close
+    count:
+      one: "%{count} result"
+      other: "%{count} results"
   ui:
     breadcrumb:
       label: Breadcrumb

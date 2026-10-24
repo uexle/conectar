@@ -220,6 +220,8 @@ Rails.application.routes.draw do
     get "emails" => "tenant_emails#index", as: :tenant_emails
     get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
+    get "palette/records" => "tenant_palette_records#index", as: :tenant_palette_records
+
     get "audit" => "tenant_audit_events#index", as: :tenant_audit_events
     get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
 

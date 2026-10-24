@@ -130,6 +130,12 @@ class ChromeHelperTest < ActionView::TestCase
     end
   end
 
+  test "command_attributes declares a palette action" do
+    assert_equal({ command: "New" }, command_attributes("New"))
+    assert_equal({ command: "New", command_keywords: "add create", command_shortcut: "C" }, command_attributes("New", keywords: %w[ add create ], shortcut: "C"))
+    assert_raises(ArgumentError) { command_attributes("") }
+  end
+
   private
   def sectioned_items
     [

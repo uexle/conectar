@@ -69,7 +69,7 @@ class Formable::Catalog
     if search.present?
       pattern = "%#{model.sanitize_sql_like(q)}%"
       search.each do |column|
-        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ?"
+        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ? ESCAPE '\\'"
         binds << pattern
       end
     end

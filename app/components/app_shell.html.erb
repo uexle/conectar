@@ -1,4 +1,4 @@
-<div class="flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell">
+<div class="flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell command-palette" data-action="keydown@window->command-palette#shortcut">
   <a href="#main" class="sr-only z-50 rounded-ui-md bg-ui-surface px-3 py-2 text-ui-text shadow-ui-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 <%= Ui::Base::FOCUS_RING %>"><%= t("app_shell.skip") %></a>
 
   <%= render sidebar(docked: true) %>
@@ -27,4 +27,6 @@
       <%= tag.div(class: page_classes) { content } %>
     <% end %>
   </div>
+
+  <%= render CommandPalette.new(entries: @entries, projects: @projects, records_path: @records_path) %>
 </div>

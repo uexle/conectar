@@ -77,12 +77,12 @@
           <% end %>
         <% end %>
         <% if listing.page_new? %>
-          <%= link_to listing.new_path, class: "#{listings_new_button_class} ml-auto", data: { turbo: false } do %>
+          <%= link_to listing.new_path, class: "#{listings_new_button_class} ml-auto", data: { turbo: false, **command_attributes(t("listings.new")) } do %>
             <%= icon "plus", class: "size-3.5" %>
             <%= t("listings.new") %>
           <% end %>
         <% elsif listing.new? %>
-          <button type="button" class="<%= listings_new_button_class %> ml-auto" data-action="dialog#openCreate">
+          <button type="button" class="<%= listings_new_button_class %> ml-auto" data-action="dialog#openCreate" <%= tag.attributes(data: command_attributes(t("listings.new"))) %>>
             <%= icon "plus", class: "size-3.5" %>
             <%= t("listings.new") %>
           </button>

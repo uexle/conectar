@@ -196,6 +196,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 
 ### Transversal
 
+- Paleta de comandos (`⌘ K` / `Ctrl+K`, só no tenant com a casca nova): "Ir para" repete a sidebar (itens que o usuário vê e os outros projetos); "Registros" busca no servidor (≥ 2 caracteres, só tabelas publicadas com `read` e recorte `own`, 5 por tabela e 12 no total, `#id · primeiro texto pesquisável`); "Ações" são os elementos da tela com `data-command="Rótulo"` (opcionais `data-command-keywords`, `data-command-shortcut`; helper `command_attributes`), lidos do DOM a cada abertura e ativados por `click()`, então herdam a autorização da tela. Tela nova ganha ações marcando o elemento, sem mexer na paleta.
 - Mutação HTML bem-sucedida (create/update/destroy de listagens Formable, publish de modelo, pedir/cancelar ambiente no portal) mostra toast de sucesso; falha continua em toast/alert ou erros no form/modal. Sem toast de sucesso em login/logout.
 - Query de negócio de um tenant nunca lê o SQLite de outro.
 - Sem contexto de tenant, não há query tenantada.
@@ -257,6 +258,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/groups` | grupos do tenant (RBAC) |
 | `/roles` | papéis e permissões do tenant (RBAC) |
 | `/emails` | e-mails enviados por este tenant (somente leitura; `/emails/{id}` traz o erro quando `failed`) |
+| `/palette/records?project={identifier}&q=` | registros do projeto para a paleta ⌘ K (HTML parcial; ver § Transversal) |
 | `/audit` | auditoria deste tenant (somente leitura, recurso `audit`; `/audit/{id}` traz o diff e os detalhes; ver § Auditoria) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
 | `/{identifier}` | home do projeto atual (conteúdo depois) |
