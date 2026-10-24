@@ -43,12 +43,14 @@ class CommandPaletteTest < ViewComponent::TestCase
     assert_selector "dialog [role=option][href='/account']", count: 1, visible: :all
   end
 
-  test "every row has its icon in an outlined square, the actions too" do
+  test "only the actions carry their icon in an outlined square" do
     palette
 
-    assert_selector "dialog [role=option] > span.border.rounded-ui-md > svg", count: 7, visible: :all
-    assert_selector "dialog template [role=option] > span[data-icon].border > svg", visible: :all
-    assert_selector "dialog template kbd[hidden][data-shortcut]", visible: :all
+    assert_selector "dialog [role=option] > svg", count: 7, visible: :all
+    assert_no_selector "dialog [role=option] > span.border", visible: :all
+    action = Nokogiri::HTML.fragment(rendered_content[%r{<template.*?</template>}m])
+    assert action.at_css("[role=option] > span[data-icon].border > svg")
+    assert action.at_css("kbd[hidden][data-shortcut]")
   end
 
   test "asks for records only when the shell gave it a path" do

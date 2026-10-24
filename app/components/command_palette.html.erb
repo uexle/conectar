@@ -13,7 +13,7 @@
           <%= tag.p(t("command_palette.go_to"), id: "#{@uid}-go", class: KICKER) %>
           <% @destinations.each_with_index do |destination, index| %>
             <%= link_to destination[:path], role: "option", id: option_id(index), tabindex: -1, class: ROW, data: { search: search_text(destination) } do %>
-              <%= tag.span(helpers.icon(destination[:icon], "aria-hidden": "true"), class: ICON) %>
+              <%= helpers.icon destination[:icon], class: ICON, "aria-hidden": "true" %>
               <span class="min-w-0 flex-1 truncate"><%= destination[:label] %></span>
               <% if destination[:hint] %><span class="<%= HINT %>"><%= destination[:hint] %></span><% end %>
             <% end %>
@@ -48,7 +48,7 @@
 
   <template data-command-palette-target="actionTemplate">
     <%= tag.button(type: "button", role: "option", tabindex: -1, class: ROW) do %>
-      <%= tag.span(helpers.icon("arrow-up-right", "aria-hidden": "true"), class: ICON, data: { icon: true }) %>
+      <%= tag.span(helpers.icon("arrow-up-right", "aria-hidden": "true"), class: ACTION_ICON, data: { icon: true }) %>
       <span class="min-w-0 flex-1 truncate" data-label></span>
       <%= render Ui::Kbd.new(hidden: true, data: { shortcut: true }).with_content("⌘") %>
     <% end %>

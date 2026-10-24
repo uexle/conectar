@@ -135,7 +135,7 @@ class ChromeHelperTest < ActionView::TestCase
     assert_equal({ command: "New", command_keywords: "add create", command_shortcut: "C" }, command_attributes("New", keywords: %w[ add create ], shortcut: "C"))
     assert_raises(ArgumentError) { command_attributes("") }
 
-    with_icon = command_attributes("New", icon: "plus")
+    with_icon = view.command_attributes("New", icon: "plus")
     assert_match(/\A<svg/, with_icon[:command_icon])
     assert_match(/aria-hidden="true"/, with_icon[:command_icon])
   end
