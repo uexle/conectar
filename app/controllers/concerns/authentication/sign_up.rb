@@ -11,7 +11,7 @@ module Authentication::SignUp
     layout "auth"
     allow_unauthenticated_access
     redirect_authenticated_users
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :sign_up, only: :create, with: -> {
       toast_alert!(:rate_limited)
       redirect_to signup_path_for_registration
     }

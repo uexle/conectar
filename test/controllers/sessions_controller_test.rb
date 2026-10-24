@@ -35,6 +35,19 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_token]
   end
 
+  test "create refuses the eleventh attempt from the same ip" do
+    with_rate_limit_cache do
+      10.times { post login_url, params: { email: @platform_user.email, password: "wrong" } }
+
+      post login_url, params: { email: @platform_user.email, password: "password" }
+
+      assert_redirected_to login_url
+      assert_nil cookies[:session_token]
+      follow_redirect!
+      assert_select ".toast [data-flash=alert]", I18n.t("flash.rate_limited")
+    end
+  end
+
   test "create with an account that has no password fails like a wrong password" do
     Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com")
 

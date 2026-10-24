@@ -5,7 +5,7 @@ class IdentitySessionsController < ApplicationController
   include Authentication::RecentAuthentication
 
   allow_unauthenticated_access
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+  limit_rate :identity, only: :create, with: -> {
     toast_alert!(:rate_limited)
     redirect_to login_path
   }

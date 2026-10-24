@@ -447,6 +447,25 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert response.body.start_with?("\x89PNG".b)
   end
 
+  test "rejects a write without data and saves nothing" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    post records_path(project, "notes"), params: { data: { title: "Kept", status: "open" } }, headers: owner_headers, as: :json
+    id = json_data["id"]
+
+    post records_path(project, "notes"), params: { title: "Loose" }, headers: owner_headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    patch records_path(project, "notes", id), params: { data: "Later" }, headers: owner_headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ "Kept" ], Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes")).pluck(:title)
+    end
+  end
+
   test "returns forbidden without the model permission and not found for drafts" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do

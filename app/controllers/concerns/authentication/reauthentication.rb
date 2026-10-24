@@ -10,7 +10,7 @@ module Authentication::Reauthentication
     helper_method :reauthentication_path, :reauthentication_form_path, :reauthentication_code_path,
       :reauthentication_methods, :reauthentication_return_to
     before_action :require_mail_configured, only: :create, if: -> { params.key?(:code) }
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :reauthentication, only: :create, with: -> {
       toast_alert!(:rate_limited)
       redirect_to reauthentication_form_path(return_to: reauthentication_return_to)
     }

@@ -1,6 +1,7 @@
 module Api
   class BaseController < ActionController::API
     include RequestContext
+    include RateLimits
     include Api::Authentication
     include Api::Locale
 
@@ -89,7 +90,7 @@ module Api
     end
 
     def render_rate_limited
-      response.set_header("Retry-After", WINDOW.to_i.to_s)
+      response.set_header("Retry-After", RateLimits::WINDOW.to_i.to_s)
       render_api_error(status: :too_many_requests, code: "rate_limited", messages: I18n.t("api.errors.rate_limited"))
     end
 
