@@ -206,6 +206,33 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "dialog[open] p", text: "Nothing found"
   end
 
+  test "the records search says it is loading, says when it failed and never shows an answer that came late" do
+    sign_in_tenant
+    visit tenant_records_path(@project, "notes")
+    page.execute_script(<<~JS)
+      const row = (text) => `<a role="option" id="stub-${text}" href="#" tabindex="-1">${text}</a>`
+      window.fetch = (url) => new Promise((resolve, reject) => {
+        const q = new URL(url).searchParams.get("q")
+        if (q === "boom") reject(new TypeError("offline"))
+        else if (q === "ab") setTimeout(() => resolve(new Response(row("OLD"))), 900)
+        else resolve(new Response(row("NEW")))
+      })
+    JS
+
+    shortcut
+    type "boom"
+    assert_selector "dialog[open] p", text: "Couldn't search records"
+
+    type "ab"
+    assert_selector "dialog[open] p", text: "Searching records…"
+    sleep 0.4
+    type "abc"
+    assert_selector "dialog[open] [role=option]", text: "NEW"
+    sleep 1.2
+    assert_no_selector "dialog[open] [role=option]", text: "OLD"
+    assert_selector "dialog[open] [role=option]", text: "NEW"
+  end
+
   private
 
   # Headless Chrome sometimes drops the keys and clicks it is sent (the other system tests press
