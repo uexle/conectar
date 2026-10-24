@@ -37,8 +37,10 @@ class TenantShellTest < ApplicationSystemTestCase
     keys.each do |key|
       press_key :tab
       assert_equal "Skip to content", focused.text
+      assert_equal [ "12px", "8px" ], page.evaluate_script("(s => [ s.paddingLeft, s.paddingTop ])(getComputedStyle(document.activeElement))")
       tab_to("a[data-nav-key='#{key}']")
       assert_focus_visible
+      assert_ring_inside "aside#app-shell-sidebar nav"
       label = focused["aria-label"]
       # Home is already current on the first lap: wait for the new body, not for aria-current.
       page.execute_script("document.body.dataset.stale = ''")
@@ -207,6 +209,18 @@ class TenantShellTest < ApplicationSystemTestCase
         press_key :tab
       end
       flunk "Tab never reached #{selector}"
+    end
+
+    # The ring is 2 px wide and 2 px away: 4 px on each side must fit inside the clipping box.
+    def assert_ring_inside(box)
+      edges = page.evaluate_script(<<~JS.gsub("\n", " "))
+        (() => {
+          const ring = document.activeElement.getBoundingClientRect();
+          const clip = document.querySelector(#{box.to_json}).getBoundingClientRect();
+          return [ ring.left - 4 >= clip.left, ring.right + 4 <= clip.right, ring.top - 4 >= clip.top, ring.bottom + 4 <= clip.bottom ];
+        })()
+      JS
+      assert_equal [ true, true, true, true ], edges, "the focus ring is cut by #{box}"
     end
 
     def assert_focus_visible

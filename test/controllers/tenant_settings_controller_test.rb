@@ -55,6 +55,8 @@ class TenantSettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "input[name=?][checked]", "access[jwt_enabled]", count: 0
+    assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "Settings"
+    assert_select "aside a[data-nav-key=settings][aria-current=page]"
     Tenancy::Record.with_tenant("acme") do
       assert Organizations::Setting[:access].jwt_enabled
       assert Organizations::Setting[:access].basic_enabled
