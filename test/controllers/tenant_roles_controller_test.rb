@@ -210,6 +210,38 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "own-scoped role editor gets 404 on roles outside their groups" do
+    sign_in_tenant
+    own_id, hidden_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Own roles")
+      role.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "own")
+      group = Organizations::Group.create!(name: "Crew")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Lim", last_name: "Ited", email: "limited@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      [ role.id, Organizations::Role.create!(name: "Hidden").id ]
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: "limited@example.com", password: "password" }
+
+    get tenant_role_url(id: own_id, host: tenant_host)
+    assert_response :success
+
+    get tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    get edit_tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    patch tenant_role_url(id: hidden_id, host: tenant_host), params: { organizations_role: { name: "Taken" } }
+    assert_response :not_found
+    delete tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    Tenancy::Record.with_tenant("acme") { assert_equal "Hidden", Organizations::Role.find(hidden_id).name }
+  end
+
   private
     def tenant_host = "acme.conectar.localhost"
 

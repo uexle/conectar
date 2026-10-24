@@ -119,4 +119,27 @@ class Organizations::GroupTest < ActiveSupport::TestCase
       assert_equal 3, Organizations::AuditEvent.count, "membership and group role rows have no event of their own"
     end
   end
+
+  test "refuses a role the actor covers but cannot see" do
+    Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Crew editor")
+      role.permissions.create!(project: "*", resource: "groups", action: "manage", scope: "own")
+      role.permissions.create!(project: "*", resource: "roles", action: "read", scope: "own")
+      group = Organizations::Group.create!(name: "Crew")
+      group.group_roles.create!(role:)
+
+      editor = Organizations::User.create!(
+        first_name: "Ed", last_name: "Itor", email: "editor3@example.com", password: "password",
+        skip_default_group: true
+      )
+      editor.memberships.create!(group:)
+      hidden = Organizations::Role.create!(name: "Hidden reader")
+      hidden.permissions.create!(project: "*", resource: "groups", action: "read", scope: "own")
+      assert hidden.covered_by?(editor)
+
+      assert_not group.replace_roles!([ role.id, hidden.id ], actor: editor)
+      assert group.errors.of_kind?(:base, :escalation)
+      assert_not group.reload.roles.exists?(hidden.id)
+    end
+  end
 end
