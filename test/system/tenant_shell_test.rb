@@ -100,16 +100,40 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_no_selector "aside#app-shell-sidebar", visible: :visible
     assert_equal true, page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
-    find("header button[aria-label='Open navigation']").send_keys(:enter)
+    find("header button[aria-label='Open navigation'][aria-expanded=false]").send_keys(:enter)
     assert_selector "dialog[open] nav a[data-nav-key=users]"
+    assert_selector "header button[aria-label='Open navigation'][aria-expanded=true]"
     press_key :escape
     assert_no_selector "dialog[open]"
     assert_equal "Open navigation", focused["aria-label"]
+    assert_selector "header button[aria-label='Open navigation'][aria-expanded=false]"
 
     find("header button[aria-label='Open navigation']").send_keys(:enter)
     find("dialog[open] nav a[data-nav-key=users]").click
     assert_current_path tenant_users_path
     assert_no_selector "dialog[open]"
+  end
+
+  test "on a narrow screen the legacy sidebar overlay takes the focus and gives it back" do
+    Rails.configuration.x.new_interface = false
+    sign_in_tenant
+    page.current_window.resize_to(375, 800)
+    visit tenant_project_path(@project)
+
+    find("button[aria-controls=chrome-sidebar][aria-expanded=false]").click
+    assert_selector "#chrome[data-shell=overlay]"
+    assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=true]", visible: :all
+    assert_selector "#chrome-sidebar :focus"
+    press_key :escape
+    assert_selector "#chrome[data-shell=bar]"
+    assert_equal "chrome-sidebar", focused["aria-controls"]
+    assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=false]"
+
+    find("button[aria-controls=chrome-sidebar]").click
+    assert_selector "#chrome-sidebar :focus"
+    page.driver.browser.action.move_to_location(360, 400).click.perform
+    assert_selector "#chrome[data-shell=bar]"
+    assert_equal "chrome-sidebar", focused["aria-controls"]
   end
 
   private

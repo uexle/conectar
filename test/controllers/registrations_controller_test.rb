@@ -9,7 +9,9 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav", false
     assert_select "img[alt=?]", "conectar"
     assert_select "title", text: "Create your account · conectar"
-    assert_select "h1", false
+    assert_select "h1", count: 1, text: "Create your account"
+    assert_select "div.grid.grid-cols-1.sm\\:grid-cols-2 input[name=?]", "platform_user[first_name]"
+    assert_select "div.grid.grid-cols-1.sm\\:grid-cols-2 input[name=?]", "platform_user[last_name]"
     assert_select "label", text: "First name"
     assert_select "input[name=?][placeholder=?]", "platform_user[first_name]", "Enter your first name"
     assert_select "a[href=?]", login_path, text: "Log in"

@@ -1,6 +1,6 @@
 <div class="navbar fixed top-4 right-4 left-4 z-20 h-14 min-h-14 w-auto rounded-box bg-neutral px-2 text-neutral-content shadow-lg ring-1 ring-base-content/15 md:hidden group-data-[shell=overlay]:hidden">
   <div class="navbar-start">
-    <button type="button" class="btn btn-ghost btn-square btn-sm text-neutral-content" data-action="sidebar#expand" aria-controls="chrome-sidebar" aria-label="<%= t("layouts.chrome.open") %>">
+    <button type="button" class="btn btn-ghost btn-square btn-sm text-neutral-content" data-action="sidebar#expand" data-sidebar-target="overlayTrigger" aria-controls="chrome-sidebar" aria-expanded="false" aria-label="<%= t("layouts.chrome.open") %>">
       <%= icon "list", class: "size-5" %>
     </button>
   </div>

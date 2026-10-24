@@ -5,7 +5,7 @@ const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled):not([typ
 // Opens the native <dialog> as a modal: focus trap, Esc and focus return are the browser's. Here:
 // the open at load for the catalog, the click on the veil, and the non-dismissible case.
 export default class extends Controller {
-  static targets = [ "dialog", "body" ]
+  static targets = [ "dialog", "body", "trigger" ]
   static values = { open: Boolean, dismissible: { type: Boolean, default: true } }
 
   connect() {
@@ -20,6 +20,7 @@ export default class extends Controller {
     if (this.dialogTarget.open) return
 
     this.dialogTarget.showModal()
+    this.#expand(true)
     // The browser focuses the first thing in the markup, the close button; the body comes first
     // unless the content asked for a focus of its own with autofocus.
     if (!this.dialogTarget.querySelector("[autofocus]")) this.bodyTarget.querySelector(FOCUSABLE)?.focus()
@@ -27,6 +28,11 @@ export default class extends Controller {
 
   close() {
     this.dialogTarget.close()
+  }
+
+  // Esc, the veil and close() all end in the dialog's own `close` event.
+  closed() {
+    this.#expand(false)
   }
 
   // A click that lands on the dialog itself, not on its content, is a click on the veil.
@@ -41,5 +47,9 @@ export default class extends Controller {
 
   keydown(event) {
     if (event.key === "Escape" && !this.dismissibleValue) event.preventDefault()
+  }
+
+  #expand(expanded) {
+    if (this.hasTriggerTarget) this.triggerTarget.setAttribute("aria-expanded", expanded)
   }
 }

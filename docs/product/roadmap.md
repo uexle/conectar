@@ -30,7 +30,7 @@ Mesmo padrão. Só o que [behavior.md](./behavior.md) já pede ou a casca já ex
 | 10 | Convite de usuário no tenant | pendente | 3 |
 | 11 | Settings do admin (`admin.*`) | pendente | 3 |
 | 12 | Arquivar projeto (nunca o último) | pendente | 2 |
-| 13 | Casca: heading, forbidden, overlay, erros | pendente | 2 (F2) |
+| 13 | Casca: heading, forbidden, overlay, erros | feito | 2 (F2) |
 | 14 | SMTP em produção (reset, códigos e convite) | parcial | passo humano, qualquer hora |
 
 O 10 é o que falta para fechar o 9. Os 11–14 são leftovers de 1–5 e da casca, não antecipam cobrança nem SSO.

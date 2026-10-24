@@ -1,7 +1,7 @@
 module Ui
   # What to show where a list or a page has nothing yet: say what is missing and offer the way out.
   class EmptyState < Base
-    LEVELS = [ 2, 3, 4 ].freeze
+    LEVELS = [ 1, 2, 3, 4 ].freeze
 
     renders_one :primary_action, ->(**args) { Ui::Button.new(**args, variant: :default) }
     renders_one :secondary_action, ->(**args) { Ui::Button.new(**args, variant: :secondary) }

@@ -122,7 +122,12 @@ pt-BR:
       unavailable: Tente de novo mais tarde.
   forbidden:
     title: Sem acesso
-    body: Você não tem acesso a esta página.
+    body: Você não tem permissão para ver esta página. Se precisa dela, peça acesso a quem administra a conta.
+  not_found:
+    title: Página não encontrada
+    body: Este endereço não existe ou o item foi removido.
+  error_page:
+    back_home: Voltar ao início
   layouts:
     skip_to_content: Ir para o conteúdo
     portal_navbar:

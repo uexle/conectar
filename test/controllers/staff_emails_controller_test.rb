@@ -113,6 +113,9 @@ class StaffEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     get staff_email_url(delivery, host: admin_host)
     assert_response :forbidden
+    assert_select "aside#chrome-sidebar"
+    assert_select "main h1", text: "Not allowed"
+    assert_select "main a[href=?]", staff_root_path, text: "Back to start"
 
     get staff_root_url(host: admin_host)
     assert_select "aside a[href=?]", staff_emails_path, count: 0

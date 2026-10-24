@@ -63,6 +63,18 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
+  test "announces the form errors as an alert in the modal and on the page" do
+    sign_in_tenant
+
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" }, formable_surface: "modal" }
+    assert_response :unprocessable_entity
+    assert_select "ul[role=alert] li", minimum: 1
+
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "ul[role=alert] li", minimum: 1
+  end
+
   test "shows a project record at the numeric id" do
     sign_in_tenant
     project = seeded_project

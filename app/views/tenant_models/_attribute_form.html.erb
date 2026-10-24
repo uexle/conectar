@@ -13,7 +13,7 @@
         action: "schema-enum:changed->schema-attribute#syncDefaultOptions"
       } do |form| %>
   <% if attribute.errors.any? %>
-    <ul class="flex flex-col gap-1 text-error">
+    <ul role="alert" class="flex flex-col gap-1 text-error">
       <% attribute.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>

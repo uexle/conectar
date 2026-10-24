@@ -7,7 +7,6 @@ app/views/application/_auth_heading.html.erb: 3
 app/views/application/_auth_prompt.html.erb: 5
 app/views/application/_home_link_list.html.erb: 6
 app/views/application/_home_recent_cards.html.erb: 8
-app/views/application/forbidden.html.erb: 7
 app/views/audit_events/_fields.html.erb: 17
 app/views/dashboards/show.html.erb: 7
 app/views/email_code_entries/show.html.erb: 23

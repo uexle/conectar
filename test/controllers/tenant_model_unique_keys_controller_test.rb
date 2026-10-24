@@ -53,7 +53,7 @@ class TenantModelUniqueKeysControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "[data-dialog-auto-open-value=true]"
     assert_select "input[type=checkbox][value='#{company.id}'][checked]"
-    assert_select "li", text: "Pick at least 2 attributes."
+    assert_select "ul[role=alert] li", text: "Pick at least 2 attributes."
   end
 
   test "an applied key can only be removed, and the removal waits for the publication" do

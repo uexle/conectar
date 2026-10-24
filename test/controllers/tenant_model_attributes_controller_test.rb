@@ -40,7 +40,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "[data-dialog-auto-open-value=true]"
     assert_select "input[name='organizations_model_attribute[name]'][value=Status]"
-    assert_select "li", text: /Values/
+    assert_select "ul[role=alert] li", text: /Values/
   end
 
   test "creates an enumeration from a pasted list" do

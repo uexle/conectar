@@ -40,6 +40,7 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     get new_session_email_code_url
 
     assert_response :success
+    assert_select "h1", count: 1
     assert_select "form[action=?] input[name=email]", session_email_code_path
     assert_select "a[href=?]", login_path
   end

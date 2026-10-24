@@ -14,7 +14,13 @@ class Ui::EmptyStateTest < ViewComponent::TestCase
     render_inline(Ui::EmptyState.new(title: "Nothing", level: 3))
 
     assert_selector "h3", text: "Nothing"
-    assert_raises(ArgumentError) { Ui::EmptyState.new(title: "x", level: 1) }
+    assert_raises(ArgumentError) { Ui::EmptyState.new(title: "x", level: 5) }
+  end
+
+  test "is the page heading of an error page at level 1" do
+    render_inline(Ui::EmptyState.new(title: "Page not found", level: 1))
+
+    assert_selector "h1", text: "Page not found"
   end
 
   test "renders the actions as a default and a secondary button" do
