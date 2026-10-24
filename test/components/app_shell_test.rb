@@ -31,6 +31,15 @@ class AppShellTest < ViewComponent::TestCase
     assert_selector "aside nav ul[aria-labelledby]", count: 2
   end
 
+  test "offers the palette from a button with the shortcut and from the rail as a tooltip" do
+    shell
+
+    assert_selector "aside button[aria-label='Search or go to…'][aria-keyshortcuts='Meta+K Control+K'][data-action='command-palette#open']"
+    assert_selector "aside button kbd", text: "⌘ K", exact_text: true, visible: :all
+    assert_selector "aside [role=tooltip]", text: "Search or go to… (⌘ K)", visible: :all
+    assert_selector "[data-controller~='command-palette'] dialog[aria-label='Command palette']", visible: :all, count: 1
+  end
+
   test "flags only the item of the page as current" do
     shell
 
@@ -129,7 +138,7 @@ class AppShellTest < ViewComponent::TestCase
 
     assert_selector "a[href='#main']", text: "Skip to content", visible: :all
     assert_selector "main#main[tabindex='-1']", text: "Page"
-    assert_selector "[data-controller=app-shell]"
+    assert_selector "[data-controller~=app-shell]"
   end
 
   test "fill makes the page a column that does not scroll and wide drops the width limit" do

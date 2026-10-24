@@ -3,12 +3,13 @@
     <% page = yield %>
     <% items = tenant_nav_items %>
     <%= render AppShell.new(
-          entries: chrome_shell_entries(items, "layouts.tenant_sidebar"),
+          entries: chrome_shell_entries(items.reject { |item| item[:key] == :account }, "layouts.tenant_sidebar"),
           home_path: tenant_landing_path,
           trail: chrome_trail(items),
           account: { name: current_tenant_user.name, caption: chrome_account_caption(current_tenant_user), path: tenant_account_path, logout_path: tenant_logout_path },
           project: current_project && { name: current_project.name },
           projects: current_project ? accessible_projects.map { |project| { name: project.name, path: tenant_project_path(project), current: project.id == current_project.id } } : [],
+          records_path: (tenant_palette_records_path(project: current_project.identifier) if current_project),
           collapsed: chrome_collapsed?,
           fill: content_for?(:chrome_fill),
           wide: content_for?(:chrome_wide)) do |shell| %>

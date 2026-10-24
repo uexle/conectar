@@ -103,4 +103,11 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_equal tied.map(&:id).sort, ascending
     assert_equal tied.map(&:id).sort.reverse, descending
   end
+
+  test "searches for like wildcards as plain text" do
+    Platform::Group.order(:id).limit(2).zip([ "100% sure", "1000 sure" ]) { |group, name| group.update_columns(name:) }
+
+    assert_equal [ "100% sure" ], Formable::Table.for(Platform::Group, { q: "100%" }).records.map(&:name)
+    assert_equal [], Formable::Table.for(Platform::Group, { q: "1_0" }).records.map(&:name)
+  end
 end

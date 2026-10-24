@@ -127,6 +127,17 @@ module ChromeHelper
     Tenancy::Host.kind(request.host)
   end
 
+  # Declares a clickable element of the page as an action of the command palette: merge it into the
+  # element's `data:`. The palette reads the page when it opens and clicks the element, so what the
+  # view renders (and the user may do) is all it ever offers. `icon:` is the name of any icon of the
+  # set; it goes along as markup because the palette lists the actions in the browser.
+  def command_attributes(label, keywords: nil, shortcut: nil, icon: nil)
+    raise ArgumentError, "a command needs a label" if label.blank?
+
+    { command: label, command_keywords: Array(keywords).join(" ").presence, command_shortcut: shortcut.presence,
+      command_icon: (icon(icon, "aria-hidden": "true") if icon.present?) }.compact
+  end
+
   def chrome_collapsed?
     cookies[:chrome_collapsed] == "1"
   end

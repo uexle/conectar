@@ -124,30 +124,33 @@
   }
 }
 
-/* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--color-base-content) 22%, transparent) transparent;
-}
+/* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. In the base layer so a
+   utility (`scrollbar-none`) can override it: unlayered, `*` beats every utility. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-base-content) 22%, transparent) transparent;
+  }
 
-*::-webkit-scrollbar {
-  width: 0.5rem;
-  height: 0.5rem;
-}
+  *::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-*::-webkit-scrollbar-thumb {
-  background-color: color-mix(in oklab, var(--color-base-content) 22%, transparent);
-  border: 2px solid transparent;
-  border-radius: var(--radius-field);
-  background-clip: content-box;
-}
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+    border: 2px solid transparent;
+    border-radius: var(--radius-field);
+    background-clip: content-box;
+  }
 
-*::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in oklab, var(--color-base-content) 38%, transparent);
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--color-base-content) 38%, transparent);
+  }
 }
 
 /* Graphite / Night-2 chrome: Ink thumbs disappear on Graphite. Use Paper. */
