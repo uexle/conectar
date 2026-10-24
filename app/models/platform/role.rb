@@ -1,5 +1,6 @@
 class Platform::Role < ApplicationRecord
   include Audit::Auditable
+  include Authorization::RoleGrant
   include Tenancy::Identifier
   include Formable::Presentable
   include Formable::Queryable
@@ -7,6 +8,8 @@ class Platform::Role < ApplicationRecord
   has_identifier
   protect_identifiers "member", "staff"
   audited trail: Platform::AuditEvent
+
+  PERMISSION_KEYS = %i[ resource action ].freeze
 
   shown_by :id, :name, :identifier
   edited_by :name
@@ -25,74 +28,17 @@ class Platform::Role < ApplicationRecord
   normalizes :name, with: ->(value) { value.to_s.strip }
   validates :name, presence: true
 
-  def covered_by?(actor)
-    permissions.all? do |permission|
-      actor.allow?(permission.resource, permission.action)
-    end
-  end
+  def self.permission_catalog = Platform::Catalog
 
-  def replace_permissions!(tuples, actor:)
-    normalized = normalize_permission_tuples(tuples)
-    return false unless permissions_grantable?(normalized, actor)
-
-    transaction do
-      before = permissions.map { |permission| "#{permission.resource}:#{permission.action}" }
-      permissions.destroy_all
-      normalized.each { |tuple| permissions.create!(tuple) }
-      after = normalized.map { |tuple| "#{tuple[:resource]}:#{tuple[:action]}" }
-      audit_replacement("role.permissions_replaced", before, after, actor:)
-    end
-    true
-  rescue ActiveRecord::RecordInvalid => error
-    errors.merge!(error.record.errors)
-    false
-  end
-
-  def permission_matrix
-    permissions.each_with_object({}) do |permission, matrix|
-      key = [ "*", permission.resource ]
-      matrix[key] ||= { actions: [] }
-      matrix[key][:actions].concat(Authorization::Checker::ACTIONS.fetch(permission.action, []))
-      matrix[key][:actions].uniq!
-    end
-  end
-
-  def active_permission_sections
-    matrix = permission_matrix
-    Platform::Catalog.sections.filter_map do |section|
-      rows = section.fetch(:resources).filter_map do |resource|
-        cell = matrix[[ section.fetch(:id), resource ]]
-        next unless cell && cell[:actions].any?
-
-        { resource:, actions: cell[:actions] }
-      end
-      next if rows.empty?
-
-      section.merge(rows:)
-    end
+  # The control plane has no projects: one cell per resource.
+  def self.permission_matrix_cell(matrix, tuple)
+    matrix[[ "*", tuple[:resource] ]] ||= { actions: [] }
   end
 
   private
-  def normalize_permission_tuples(tuples)
-    Array(tuples).filter_map do |tuple|
-      attrs = tuple.to_h.symbolize_keys.slice(:resource, :action)
-      next if attrs.values.any?(&:blank?)
+  def grant_context(_tuple) = {}
 
-      attrs.transform_values!(&:to_s)
-    end.uniq
-  end
-
-  def permissions_grantable?(tuples, actor)
-    tuples.each do |tuple|
-      unless Platform::Catalog.valid_tuple?(tuple)
-        errors.add(:base, :invalid_permission)
-        return false
-      end
-      unless actor.allow?(tuple[:resource], tuple[:action])
-        errors.add(:base, :escalation)
-        return false
-      end
-    end
-    true
+  def audit_permission(attributes)
+    "#{attributes[:resource]}:#{attributes[:action]}"
   end
 end

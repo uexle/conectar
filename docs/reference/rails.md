@@ -691,8 +691,9 @@ Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [ho
 1. Serve a **um** model ⇒ `app/models/<model>/<concern>.rb` (`<Model>::<Concern>`).
 2. Serve às **duas persistências** (`Platform::` e `Organizations::`) ⇒ `app/models/concerns/`, **sem repetir o nome da classe que o inclui**: nome de capacidade (`AccountProfile`, `SentMailLog`) ou `Namespace::Nome` (como `Authorization::Graph`). Módulo e classe nunca compartilham o nome.
 3. É parte do **fluxo de credenciais** (senha, e-mail verificado, sessão, código de uso único) ⇒ namespace `Authentication::` (`models/concerns/authentication/`, `controllers/concerns/authentication/`, `jobs/authentication/`). Fica de fora o que só pertence à tela Account (`AccountSettings`, `AccountProfile`) e o registro de e-mails.
-4. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
-5. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
+4. Telas que staff e tenant repetem (grupos, papéis) ⇒ concern de controller no namespace do domínio (`app/controllers/concerns/authorization/`, `Authorization::GroupAdministration`) com as ações; o controller de cada superfície só define os ganchos da sua persistência (classe, busca por ação, escopo listado, paths, contexto do `allow?`), e o model, os da regra (`Authorization::GroupAssignment`, `RoleGrant`). Gancho não tem padrão: o que falta estoura, não cai numa permissão.
+5. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
+6. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
 
 Infraestrutura que não é de nenhum módulo de domínio (formatação de log, subscriber de erros) mora em `lib/<namespace>/`, no mesmo molde: o namespace é só o diretório (sem `lib/<namespace>.rb` com comportamento) e cada arquivo é uma classe ou módulo com uma responsabilidade (`LogContext::RequestTags`, `LogContext::Formatter`, `LogContext::ErrorSubscriber`, `LogContext::Job`). Teste espelho em `test/lib/`.
 
