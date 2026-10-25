@@ -1,13 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
+// The values of an enumeration in the inspector: add one at the end, remove one that is not applied,
+// and keep each row's dot in the color chosen (`dots`: the dot class of each color).
 export default class extends Controller {
-  static targets = [ "list", "template", "row", "preview" ]
+  static targets = [ "list", "template", "row" ]
+  static values = { dots: Object }
 
   add() {
     const html = this.templateTarget.innerHTML.replaceAll("__INDEX__", String(Date.now()))
     this.listTarget.insertAdjacentHTML("beforeend", html)
-    const row = this.listTarget.lastElementChild
-    row?.querySelector("input[type='text']")?.focus()
+    this.listTarget.lastElementChild?.querySelector("input[type='text']")?.focus()
     this.dispatch("changed")
   }
 
@@ -15,33 +17,24 @@ export default class extends Controller {
     const row = event.currentTarget.closest("[data-schema-enum-target='row']")
     if (!row) return
 
-    const rows = this.listTarget.querySelectorAll("[data-schema-enum-target='row']")
-    if (rows.length <= 1) {
+    if (this.rowTargets.length <= 1) {
       const field = row.querySelector("input[type='text']")
       if (field) field.value = ""
-      this.#syncRow(row)
       field?.focus()
-      this.dispatch("changed")
-      return
+    } else {
+      row.remove()
     }
-
-    row.remove()
     this.dispatch("changed")
   }
 
   sync(event) {
     const row = event.target.closest("[data-schema-enum-target='row']")
-    if (row) this.#syncRow(row)
+    const dot = row?.querySelector("[data-schema-enum-target='dot']")
+    const color = row?.querySelector("select")?.value
+    if (dot && color) {
+      Object.values(this.dotsValue).forEach((name) => dot.classList.remove(name))
+      dot.classList.add(this.dotsValue[color] || this.dotsValue.ghost)
+    }
     this.dispatch("changed")
-  }
-
-  #syncRow(row) {
-    const preview = row.querySelector("[data-schema-enum-target='preview']")
-    if (!preview) return
-
-    const field = row.querySelector("input[type='text']")
-    const selected = row.querySelector("input[type='radio']:checked")
-    preview.textContent = (field?.value || "").trim() || preview.dataset.placeholder || ""
-    preview.className = `badge badge-sm font-normal whitespace-nowrap ${selected?.dataset.badgeClass || "badge-ghost"}`
   }
 }

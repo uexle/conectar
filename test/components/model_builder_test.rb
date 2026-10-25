@@ -1,0 +1,99 @@
+require "test_helper"
+
+class ModelBuilderTest < ViewComponent::TestCase
+  test "lists the fields with their kind, a handle to reorder each and the field open marked" do
+    preview("enumeration")
+
+    assert_selector "h2#model-builder-fields", text: /Fields\s+4/
+    assert_selector "[data-controller=field-order][data-field-order-url-value='/loja00000001/models/1/attribute_order']"
+    assert_selector "ul[aria-label=Fields] li[draggable=true][data-field-order-target=item]", count: 4
+    assert_selector "ul[aria-label=Fields] li[data-id='11'] a", text: /Customer\s+Relation · Customers/
+    assert_selector "ul[aria-label=Fields] a[aria-current=page][href='/loja00000001/models/1?field=12']", text: /Status/
+    assert_selector "ul[aria-label=Fields] a[aria-current=page]", count: 1
+    assert_selector "button[aria-label='Move Status. Drag, or press Alt+Up or Alt+Down.'][data-action='keydown->field-order#key']"
+    assert_selector "p[aria-live=polite][data-field-order-target=status]"
+    assert_selector "a#add-schema-attribute[href='/loja00000001/models/1?field=new'][data-turbo-frame=field_inspector]", text: "Add field"
+  end
+
+  test "marks only the fields changed after the first publication" do
+    preview("enumeration")
+    assert_selector "li[data-id='14']", text: /Notes.*Not published yet/m
+    assert_no_selector "li[data-id='12']", text: /Not published yet/
+
+    preview("table")
+    assert_no_text "Not published yet"
+  end
+
+  test "shows the system fields, the owner among them, and the unique keys with a way to add one" do
+    preview("table")
+
+    assert_selector "#model-builder-system", text: "System fields"
+    %w[ ID Created\ at Updated\ at Owner ].each { |name| assert_selector "#model-builder-system ~ ul li", text: name }
+    assert_selector "#unique-keys h2", text: /Unique keys\s+0/
+    assert_selector "#unique-keys a#add-schema-unique-key[href='/loja00000001/models/1?key=new']"
+    assert_selector "#unique-keys p", text: /Records cannot repeat/
+  end
+
+  test "the pending changes of a draft come first, and the inspector sits in its frame" do
+    preview("table")
+
+    assert_selector "#pending-changes [role=note]", text: /Pending changes.*Create the table/m
+    assert_selector "turbo-frame#field_inspector[data-model-builder-target=frame] section[data-mode=table]"
+    assert_selector "template[data-model-builder-target=skeleton]", visible: :all
+    assert_selector "template[data-model-builder-target=error]", visible: :all
+  end
+
+  test "an empty model invites the first field" do
+    preview("empty")
+
+    assert_selector "h2#model-builder-fields", text: /Fields\s+0/
+    assert_text "No fields yet"
+    assert_no_selector "[data-controller=field-order]"
+  end
+
+  test "who cannot update the schema gets no handle, no reorder, no add and no pending list" do
+    preview("read_only")
+
+    assert_selector "ul[aria-label=Fields] li", count: 4
+    assert_no_selector "li[draggable]"
+    assert_no_selector "[data-controller=field-order]"
+    assert_no_selector "button[aria-label^=Move]"
+    assert_no_link "Add field"
+    assert_no_selector "#add-schema-unique-key"
+    assert_no_selector "#pending-changes"
+  end
+
+  test "status follows the publication" do
+    model = Organizations::Model.new(publication_status: "published", published_at: Time.current)
+    model.define_singleton_method(:unpublished_changes?) { true }
+    assert_equal "unpublished", ModelBuilder.status(model)
+
+    model.define_singleton_method(:unpublished_changes?) { false }
+    assert_equal "published", ModelBuilder.status(model)
+    assert_equal "draft", ModelBuilder.status(Organizations::Model.new(publication_status: "draft"))
+    assert_equal "publishing", ModelBuilder.status(Organizations::Model.new(publication_status: "publishing"))
+    assert_equal "error", ModelBuilder.status(Organizations::Model.new(publication_status: "error", published_at: Time.current))
+  end
+
+  test "each enumeration color has the dot of its grid cell" do
+    assert_equal "bg-ui-warning", ModelBuilder.dot_class("warning")
+    assert_equal "bg-ui-accent", ModelBuilder.dot_class("info")
+    assert_equal "bg-ui-text-3", ModelBuilder.dot_class("ghost")
+    assert_equal "bg-ui-text-3", ModelBuilder.dot_class("unknown")
+  end
+
+  test "the previews render" do
+    %w[ table enumeration new_relation error read_only missing empty dark ].each do |scenario|
+      preview(scenario)
+      assert_selector "turbo-frame#field_inspector section[aria-labelledby=field-inspector-title]"
+    end
+  end
+
+  private
+
+  # render_preview keeps the page of the previous render; this one starts afresh.
+  def preview(name)
+    render_preview(name, from: ModelBuilderPreview)
+    @page = nil
+  end
+end

@@ -1,0 +1,15 @@
+<div class="flex items-center gap-2" data-schema-enum-target="row">
+  <span class="size-2 shrink-0 rounded-full <%= ModelBuilder.dot_class(color) %>" aria-hidden="true" data-schema-enum-target="dot"></span>
+  <div class="min-w-0 flex-1">
+    <%= render Ui::Input.new(name: "#{prefix}[value]", id: nil, value: @entry["value"], readonly: (true if @locked), disabled: @disabled, autocomplete: "off",
+          placeholder: t("model_builder.enum_value_placeholder"), aria: { label: t("model_builder.enum_value") },
+          data: { action: "input->schema-enum#sync" }) %>
+  </div>
+  <div class="w-32 shrink-0">
+    <%= render Ui::Select.new(name: "#{prefix}[color]", id: nil, options: color_options, selected: color, disabled: @disabled, size: :md,
+          aria: { label: t("model_builder.enum_color") }, data: { action: "change->schema-enum#sync" }) %>
+  </div>
+  <% if removable? %>
+    <%= render Ui::IconButton.new(icon: "x", label: t("model_builder.remove_enum_value"), size: :sm, data: { action: "schema-enum#remove" }) %>
+  <% end %>
+</div>

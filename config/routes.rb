@@ -224,10 +224,11 @@ Rails.application.routes.draw do
     get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
 
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
-      resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
-        resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]
-        resources :unique_keys, controller: "tenant_model_unique_keys", only: %i[ create update destroy ]
-        resource :publication, controller: "tenant_model_publications", only: :create
+      resources :models, controller: "tenant/models", as: :tenant_models, only: %i[ index show create update destroy ] do
+        resources :attributes, controller: "tenant/models/attributes", only: %i[ create update destroy ]
+        resource :attribute_order, controller: "tenant/models/attribute_orders", only: :update
+        resources :unique_keys, controller: "tenant/models/unique_keys", only: %i[ create update destroy ]
+        resource :publication, controller: "tenant/models/publications", only: :create
       end
 
       scope ":model_identifier", constraints: { model_identifier: /[a-z][a-z0-9_]{1,63}/ } do

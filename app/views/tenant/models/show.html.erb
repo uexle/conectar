@@ -1,0 +1,18 @@
+<% can_update = current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
+<% can_read_records = @model.published_at.present? && current_tenant_user.allow?(@model.identifier, :read, project: @project.identifier, scope: :own) %>
+<% breadcrumb @model.name %>
+<% content_for :title, "#{@model.name} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% actions = ModelBuilder::Actions.new(model: @model, project: @project, current: :structure, can_update:,
+     data_path: (tenant_records_path(@project, @model.identifier) if can_read_records)) %>
+<% content_for :page_actions, render(actions) %>
+<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
+  <%# The legacy chrome has no header for the page's actions: they go above the builder. %>
+  <% unless app_shell? %>
+    <div class="flex justify-end px-4 pt-4"><%= content_for(:page_actions) %></div>
+  <% end %>
+  <%= render ModelBuilder.new(model: @model, project: @project, inspector: @inspector, related_models: @related_models, can_update:,
+        can_delete: current_tenant_user.allow?(:schema, :delete, project: @project.identifier)) %>
+<% end %>

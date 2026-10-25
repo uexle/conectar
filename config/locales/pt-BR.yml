@@ -42,6 +42,9 @@ pt-BR:
     id: ID
     open: "Abrir o registro %{id}"
   tenant:
+    models:
+      index:
+        title: Modelos
     records:
       index:
         empty:
@@ -970,64 +973,72 @@ pt-BR:
       duplicate_keys:
         one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
         other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
-  tenant_models:
-    index:
-      title: Modelos
-    show:
-      publishing: Publicando este modelo. Esta página atualiza quando estiver pronto.
-      publish_failed: A publicação falhou.
-      publish: Publicar
-      pending: Alterações pendentes
-      pending_blocked: A publicação fica bloqueada até isto ser corrigido.
-      plan_usage: "%{count} de %{limit} modelos publicados"
-      identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
-      owner_hint: Novos registros guardam o usuário que os criou.
-      display_attribute_default: Padrão (primeiro texto)
-      display_attribute_hint: Dá nome aos registros nas relações, no título e na busca. Vale na hora, sem publicar.
-      junction_owner_hint: Segue o modelo em que a relação muitos-para-muitos foi criada.
-      editor_status:
-        draft: Rascunho
-        unpublished: Alterações não publicadas
-        publishing: Publicando
-        published: Publicado
-        error: Erro
-      "yes": Sim
-      "no": Não
-      built_in:
-        id: ID
-        created_at: Criado em
-        updated_at: Atualizado em
-        owned_by: Dono
-      attributes: Atributos
-      records: Registros
-      add_attribute: Adicionar atributo
-      edit_attribute: Editar atributo
-      enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
-      enum_locked_hint: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
-      cardinality_relax_hint: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
-      unique_tighten_hint: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
-      backfill_hint: "Usado uma única vez, quando este atributo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
-      required_published_hint: "Depois de publicar, um atributo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um atributo novo, ou nenhum registro vazio para um já existente."
-      default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
-      enum_value_placeholder: Valor
-      enum_color: Cor
-      add_enum_value: Adicionar valor
-      remove_enum_value: Remover valor
-      file_column: Guardado como arquivo. Sem coluna no banco.
-      unique_pair: Par único
-      unique_keys: Chaves de unicidade
-      unique_keys_hint: Os registros não podem repetir a mesma combinação de valores. Registros com valor vazio em algum dos atributos não são conferidos.
-      unique_key_attributes: Atributos
-      unique_key_state: Situação
-      unique_key_states:
-        pending: Aguardando publicação
-        applied: Aplicada
-        removal_pending: Remoção aguardando publicação
-      add_unique_key: Adicionar chave
-      edit_unique_key: Editar chave
-      unique_key_hint: Escolha dois ou mais atributos. Atributos de arquivo e muitos-para-muitos não entram em uma chave.
-      junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
-      junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
+  model_builder:
+    fields: Campos
+    add_field: Adicionar campo
+    system_fields: Campos do sistema
+    unpublished: Ainda não publicado
+    empty:
+      title: Nenhum campo ainda
+      description: Adicione o primeiro campo. Os campos do sistema de toda tabela já estão aí.
+    order:
+      handle: "Mover %{name}. Arraste, ou use Alt+Seta para cima ou Alt+Seta para baixo."
+      moved: "%{name} foi para a posição %{position} de %{count}."
+      failed: A nova ordem não foi salva. A lista voltou ao que era.
+    views:
+      label: Dados ou estrutura
+      data: Dados
+      structure: Estrutura
+    status:
+      draft: Rascunho
+      unpublished: Alterações não publicadas
+      publishing: Publicando
+      published: Publicado
+      error: Erro
+    publish: Publicar
+    save_first: Salve ou descarte o campo antes de publicar.
+    publishing: Publicando este modelo. Esta página atualiza quando estiver pronto.
+    publish_failed: A publicação falhou.
+    pending: Alterações pendentes
+    pending_blocked: A publicação fica bloqueada até isto ser corrigido.
+    plan_usage: "%{count} de %{limit} modelos publicados"
+    display_default: Padrão (primeiro texto)
+    "yes": Sim
+    "no": Não
+    built_in:
+      id: ID
+      created_at: Criado em
+      updated_at: Atualizado em
+      owned_by: Dono
+    hints:
+      identifier: Gerado a partir do nome. Usado nas URLs e na API.
+      owner: Novos registros guardam o usuário que os criou.
+      junction_owner: Segue o modelo em que a relação muitos-para-muitos foi criada.
+      display_attribute: Dá nome aos registros nas relações, no título e na busca. Vale na hora, sem publicar.
+      junction_publish: Publica junto com o modelo em que a relação foi criada.
+      enum: Escolha uma cor de estado para cada valor. Neutro é o padrão.
+      enum_locked: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
+      cardinality_relax: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
+      unique_tighten: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
+      backfill: "Usado uma única vez, quando este campo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
+      required_published: "Depois de publicar, um campo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um campo novo, ou nenhum registro vazio para um já existente."
+      default_value: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
+      junction_name: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
+      unique_keys: Os registros não podem repetir a mesma combinação de valores. Adicione uma chave com dois ou mais campos.
+      unique_key: Escolha dois ou mais campos. Campos de arquivo e muitos-para-muitos não entram em uma chave. Registros com valor vazio em algum deles não são conferidos.
+    enum_value: Valor
+    enum_value_placeholder: Valor
+    enum_color: Cor
+    add_enum_value: Valor
+    remove_enum_value: Remover valor
+    unique_pair: Par único
+    unique_keys: Chaves de unicidade
+    add_unique_key: Chave
+    unique_key_attributes: Campos
+    unique_key_states:
+      pending: Aguardando publicação
+      applied: Aplicada
+      removal_pending: Remoção aguardando publicação
     enum_colors:
       ghost: Neutro
       info: Suave
@@ -1050,6 +1061,33 @@ pt-BR:
       n_to_one: Muitos para um
       one_to_one: Um para um
       n_to_n: Muitos para muitos
+  field_inspector:
+    kickers:
+      table: Tabela
+      field: Campo
+      key: Chave de unicidade
+      missing: Campo
+    new_field: Novo campo
+    new_key: Nova chave de unicidade
+    close: Fechar inspetor
+    loading: Carregando
+    errors: Não foi possível salvar
+    save: Salvar
+    create: Criar
+    discard: Descartar
+    cancel: Cancelar
+    missing:
+      title: Não encontrado
+      description: Este campo ou chave não está mais neste modelo.
+    error:
+      title: Não foi possível carregar
+      description: Confira a conexão e tente de novo.
+      retry: Tentar de novo
+    delete:
+      table: Apagar tabela
+      field: Apagar campo
+      key: Remover chave
+      body: "%{name} será removido. Não dá para desfazer."
   tenant_users:
     index:
       title: Usuários
@@ -1348,6 +1386,7 @@ pt-BR:
               published: Um modelo publicado permanece.
               publishing: A publicação já está em andamento.
               origin: Publique primeiro o modelo em que a relação foi criada.
+              attribute_order: Envie cada campo deste modelo uma vez, na ordem nova.
         organizations/model_attribute:
           attributes:
             identifier:

@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
+class Tenant::Models::AttributesControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -22,14 +22,14 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     post tenant_model_attributes_url(project, model, host: tenant_host),
       params: { organizations_model_attribute: { name: "Title", kind: "text", required: "0", unique: "0" } }
 
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       attribute = model.model_attributes.sole
       assert_equal "title", attribute.identifier
+      assert_redirected_to tenant_model_url(project, model, field: attribute.id, host: tenant_host)
     end
   end
 
-  test "reopens the attribute dialog with submitted values when invalid" do
+  test "shows the new field again in the inspector with submitted values when invalid" do
     sign_in_tenant
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
@@ -38,9 +38,9 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
       params: { organizations_model_attribute: { name: "Status", kind: "enumeration", required: "0", unique: "0" } }
 
     assert_response :unprocessable_entity
-    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "turbo-frame#field_inspector section[data-mode=field][data-selected=new]"
     assert_select "input[name='organizations_model_attribute[name]'][value=Status]"
-    assert_select "ul[role=alert] li", text: /Values/
+    assert_select "[role=alert] li", text: /Values/
   end
 
   test "creates an enumeration from a pasted list" do
@@ -51,9 +51,9 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     post tenant_model_attributes_url(project, model, host: tenant_host),
       params: { organizations_model_attribute: { name: "Status", kind: "enumeration", enum_values: "open\nclosed", required: "0", unique: "0" } }
 
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       attribute = model.model_attributes.sole
+      assert_redirected_to tenant_model_url(project, model, field: attribute.id, host: tenant_host)
       assert_equal "status", attribute.identifier
       assert_equal %w[ open closed ], attribute.enum_value_names
       assert_equal "ghost", attribute.enum_color_map["open"]
@@ -79,9 +79,9 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
         }
       }
 
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       attribute = model.model_attributes.sole
+      assert_redirected_to tenant_model_url(project, model, field: attribute.id, host: tenant_host)
       assert_equal(
         [ { "value" => "open", "color" => "success" }, { "value" => "closed", "color" => "error" } ],
         attribute.enum_entries
@@ -115,7 +115,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
         }
       }
 
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+assert_redirected_to tenant_model_url(project, model, field: attribute.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       attribute.reload
       assert_equal %w[ open closed ], attribute.enum_value_names
@@ -124,30 +124,30 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "saves a default value, clears it when the type has none and reopens the dialog on a bad one" do
+  test "saves a default value, clears it when the type has none and shows the error beside it on a bad one" do
     sign_in_tenant
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
 
     post tenant_model_attributes_url(project, model, host: tenant_host),
       params: { organizations_model_attribute: { name: "Points", kind: "integer", default_value: "5" } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
     attribute = Tenancy::Record.with_tenant("acme") { model.model_attributes.sole }
+    assert_redirected_to tenant_model_url(project, model, field: attribute.id, host: tenant_host)
     assert_equal "5", attribute.default_value
 
-    get tenant_model_url(project, model, host: tenant_host)
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, attribute)}'] input[name='organizations_model_attribute[default_value]'][value='5']"
+    get tenant_model_url(project, model, field: attribute.id, host: tenant_host)
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, attribute)}'] [data-default-kinds=integer] input[name='organizations_model_attribute[default_value]'][value='5']"
     assert_select "#add-schema-attribute"
 
     patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
       params: { organizations_model_attribute: { name: "Points", kind: "integer", default_value: "abc" } }
     assert_response :unprocessable_entity
-    assert_select "[data-dialog-auto-open-value=true]"
-    assert_select "li", text: /Default value does not fit the type/
+    assert_select "section[data-mode=field][data-selected='#{attribute.id}'] [data-schema-attribute-target=defaultValue] [role=alert]", text: /does not fit the type/
+    assert_select "[data-default-kinds=integer] input[value=abc]"
 
     patch tenant_model_attribute_url(project, model, attribute, host: tenant_host),
       params: { organizations_model_attribute: { name: "Points", kind: "datetime", default_value: "5" } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_redirected_to tenant_model_url(project, model, field: attribute.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       assert_equal "datetime", attribute.reload.kind
       assert_nil attribute.default_value
@@ -166,25 +166,28 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
       [ model.reload, code, note ]
     end
 
-    get tenant_model_url(project, model, host: tenant_host)
+    get tenant_model_url(project, model, field: code.id, host: tenant_host)
     assert_response :success
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[role=switch][name='organizations_model_attribute[required]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[role=switch][name='organizations_model_attribute[unique]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] select[name='organizations_model_attribute[kind]'][disabled]"
+    assert_select "input[name='organizations_model_attribute[backfill_value]']", count: 0
+
+    get tenant_model_url(project, model, field: note.id, host: tenant_host)
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[role=switch][name='organizations_model_attribute[required]']:not([disabled])"
     assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[name='organizations_model_attribute[backfill_value]']"
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[name='organizations_model_attribute[backfill_value]']", count: 0
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, note)}'] input[role=switch][name='organizations_model_attribute[unique]']:not([disabled])"
 
     patch tenant_model_attribute_url(project, model, code, host: tenant_host),
       params: { organizations_model_attribute: { name: "Code", required: "0", unique: "0" } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_redirected_to tenant_model_url(project, model, field: code.id, host: tenant_host)
     follow_redirect!
     assert_select "#pending-changes li", text: "Make Code optional"
     assert_select "#pending-changes li", text: "Remove uniqueness from Code"
 
     patch tenant_model_attribute_url(project, model, note, host: tenant_host),
       params: { organizations_model_attribute: { name: "Note", unique: "1" } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_redirected_to tenant_model_url(project, model, field: note.id, host: tenant_host)
     follow_redirect!
     assert_select "#pending-changes li", text: "Make Note unique"
   end
@@ -201,7 +204,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_model_attribute_url(project, model, status, host: tenant_host),
       params: { organizations_model_attribute: { name: "Status", enum_values: { "0" => { value: "open", color: "ghost" }, "1" => { value: "closed", color: "ghost" }, "2" => { value: "paused", color: "warning" } } } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_redirected_to tenant_model_url(project, model, field: status.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert_equal %w[ open closed paused ], status.reload.enum_value_names }
 
     patch tenant_model_attribute_url(project, model, status, host: tenant_host),
@@ -223,23 +226,23 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
       [ model.reload, note ]
     end
 
-    get tenant_model_url(project, model, host: tenant_host)
+    get tenant_model_url(project, model, field: "new", host: tenant_host)
     assert_select "#add-schema-attribute"
-    assert_select "form[action='#{tenant_models_path(project)}/#{model.id}/attributes'] input[type=checkbox][name='organizations_model_attribute[required]']:not([disabled])"
-    assert_select "p", text: /After publishing, a required attribute needs every record to have a value/
+    assert_select "form[action='#{tenant_models_path(project)}/#{model.id}/attributes'] input[role=switch][name='organizations_model_attribute[required]']:not([disabled])"
+    assert_select "p", text: /After publishing, a required field needs every record to have a value/
 
     post tenant_model_attributes_url(project, model, host: tenant_host),
       params: { organizations_model_attribute: { name: "Region", kind: "text", required: "1" } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_response :redirect
     patch tenant_model_attribute_url(project, model, note, host: tenant_host),
       params: { organizations_model_attribute: { name: "Note", required: "1" } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_redirected_to tenant_model_url(project, model, field: note.id, host: tenant_host)
 
     follow_redirect!
     assert_select "#pending-changes li", text: "Make Note required"
-    assert_select "[role=alert] li", text: /Note \(1\) has empty records/
-    assert_select "[role=alert] li", text: /Region \(1\) is required and the table already has records/
-    assert_select "form[action=?] button[disabled]", tenant_model_publication_path(project, model), text: "Publish"
+    assert_select "#pending-changes li", text: /Note \(1\) has empty records/
+    assert_select "#pending-changes li", text: /Region \(1\) is required and the table already has records/
+    assert_select "form[action=?] button#model-builder-publish[disabled][data-blocked]", tenant_model_publication_path(project, model), text: "Publish"
 
     patch tenant_model_attribute_url(project, model, note, host: tenant_host),
       params: { organizations_model_attribute: { name: "Note", required: "1", backfill_value: "n/a" } }
@@ -249,7 +252,8 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     end
     get tenant_model_url(project, model, host: tenant_host)
     assert_select "#pending-changes li", text: "Make Note required, filling the empty ones with n/a"
-    assert_select "[role=alert]", count: 0
+    assert_select "#pending-changes", text: /blocked/, count: 0
+    assert_select "#model-builder-publish:not([disabled])"
 
     post tenant_model_publication_url(project, model, host: tenant_host)
     assert_redirected_to tenant_model_url(project, model, host: tenant_host)
@@ -268,16 +272,16 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
       [ model.reload, code ]
     end
 
-    get tenant_model_url(project, model, host: tenant_host)
-    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[type=checkbox][name='organizations_model_attribute[unique]']:not([disabled])"
+    get tenant_model_url(project, model, field: code.id, host: tenant_host)
+    assert_select "form[action='#{tenant_model_attribute_path(project, model, code)}'] input[role=switch][name='organizations_model_attribute[unique]']:not([disabled])"
     assert_select "p", text: /On publication, repeated values block it/
 
     patch tenant_model_attribute_url(project, model, code, host: tenant_host),
       params: { organizations_model_attribute: { name: "Code", unique: "1" } }
     follow_redirect!
     assert_select "#pending-changes li", text: "Make Code unique"
-    assert_select "[role=alert] li", text: "1 value is repeated in 3 records and blocks the unique constraint (Code: A (3)): fix the records and publish again."
-    assert_select "form[action=?] button[disabled]", tenant_model_publication_path(project, model), text: "Publish"
+    assert_select "#pending-changes li", text: "1 value is repeated in 3 records and blocks the unique constraint (Code: A (3)): fix the records and publish again."
+    assert_select "form[action=?] button#model-builder-publish[disabled]", tenant_model_publication_path(project, model), text: "Publish"
   end
 
   test "forbids a member without schema permission" do
@@ -317,9 +321,9 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
         }
     end
 
-    assert_redirected_to tenant_model_url(project, doctors, host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       relation = doctors.model_attributes.find_by!(cardinality: "n_to_n")
+      assert_redirected_to tenant_model_url(project, doctors, field: relation.id, host: tenant_host)
       assert_equal "Consulta", Organizations::Model.find(relation.junction_model_id).name
       assert_not relation.required?
     end
@@ -354,7 +358,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "a draft many-to-many refuses becoming many-to-one and reopens the dialog with the reason" do
+  test "a draft many-to-many refuses becoming many-to-one and shows the reason in the inspector" do
     sign_in_tenant
     project = seeded_project
     doctors, relation = Tenancy::Record.with_tenant("acme") do
@@ -371,8 +375,7 @@ class TenantModelAttributesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select "[data-dialog-auto-open-value=true]"
-    assert_select "li", text: /cannot move into or out of many-to-many once created/
+    assert_select "section[data-mode=field][data-selected='#{relation.id}']", text: /cannot move into or out of many-to-many once created/
     Tenancy::Record.with_tenant("acme") { assert relation.reload.n_to_n? }
   end
 

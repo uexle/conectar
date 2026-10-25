@@ -1,0 +1,163 @@
+<%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface font-ui", aria: { labelledby: "field-inspector-title" },
+      data: { model_builder_target: "inspector", key:, mode: @mode, selected: selected_param.values.first, unsaved: ("" if unsaved?) }) do %>
+  <%# h-9, like the panel of a record: the kicker on the left, the identifier on the right. %>
+  <header class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-ui-border pr-2 pl-4">
+    <p class="min-w-0 truncate font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= kicker %></p>
+    <div class="flex min-w-0 items-center gap-2">
+      <% if identifier %>
+        <code class="min-w-0 truncate font-ui-mono text-ui-cell text-ui-text-3"><%= identifier %></code>
+      <% end %>
+      <% unless table? %>
+        <%= render Ui::IconButton.new(icon: "x", label: t("field_inspector.close"), size: :sm, href: close_url, data: { **advance, model_builder_target: "close" }) %>
+      <% end %>
+    </div>
+  </header>
+
+  <% if missing? %>
+    <div class="flex min-h-0 flex-1 items-center justify-center p-4">
+      <%= render Ui::EmptyState.new(title: t("field_inspector.missing.title"), description: t("field_inspector.missing.description"), icon: "magnifying-glass", level: 2) %>
+    </div>
+    <h2 id="field-inspector-title" class="sr-only" tabindex="-1" data-model-builder-target="title"><%= title %></h2>
+  <% else %>
+    <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+      <h2 id="field-inspector-title" tabindex="-1" class="break-words text-ui-section font-semibold text-ui-text outline-none" data-model-builder-target="title"><%= title %></h2>
+
+      <% if loose_errors.any? %>
+        <%= render Ui::Callout.new(tone: :danger, title: t("field_inspector.errors")) do %>
+          <ul class="flex flex-col gap-1">
+            <% loose_errors.each do |message| %><li><%= message %></li><% end %>
+          </ul>
+        <% end %>
+      <% end %>
+
+      <% form_attributes = { id: FORM, class: "flex flex-col gap-4", data: { **form_data, model_builder_target: "form" } } %>
+      <% if field? %>
+        <% form_attributes[:data].merge!(controller: "schema-attribute", action: "schema-enum:changed->schema-attribute#syncDefaultOptions turbo:morph@document->schema-attribute#sync",
+             schema_attribute_unique_value: t("activerecord.attributes.organizations/model_attribute.unique"),
+             schema_attribute_unique_pair_value: t("model_builder.unique_pair")) %>
+      <% end %>
+      <%= form_with(**form_options, **form_attributes) do |form| %>
+        <% if table? %>
+          <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
+            <% field.with_input(disabled: !@can_update, autocomplete: "off") %>
+          <% end %>
+          <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:identifier), name: "identifier", hint: t("model_builder.hints.identifier")) do |field| %>
+            <% field.with_input(value: @model.identifier, disabled: true, mono: true) %>
+          <% end %>
+          <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:display_attribute_id), hint: t("model_builder.hints.display_attribute"),
+                form:, attribute: :display_attribute_id) do |field| %>
+            <% field.with_select(options: display_options, disabled: !@can_update) %>
+          <% end %>
+          <%= render Ui::Switch.new(form:, attribute: :owned, label: t("activerecord.attributes.organizations/model.owned"), hint: owned_hint,
+                disabled: disabled?(owned_locked?)) %>
+          <% if nested_draft? %>
+            <p class="text-ui-caption text-ui-text-3"><%= t("model_builder.hints.junction_publish") %></p>
+          <% end %>
+          <% if plan_usage %>
+            <p class="text-ui-caption text-ui-text-3"><%= plan_usage %></p>
+          <% end %>
+        <% elsif field? %>
+          <%= render Ui::Field.new(label: Organizations::ModelAttribute.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
+            <% field.with_input(disabled: !@can_update, autocomplete: "off", autofocus: @attribute.new_record?) %>
+          <% end %>
+          <%= render Ui::Field.new(label: Organizations::ModelAttribute.human_attribute_name(:kind), form:, attribute: :kind) do |field| %>
+            <% field.with_select(options: kind_options, disabled: disabled?(locked?),
+                 data: { schema_attribute_target: "kind", action: "change->schema-attribute#sync", schema_locked: disabled?(locked?) }) %>
+          <% end %>
+
+          <div class="flex flex-col gap-4" data-schema-attribute-target="relation">
+            <%= render Ui::Field.new(label: t("activerecord.attributes.organizations/model_attribute.related_model"), form:, attribute: :related_model_id) do |field| %>
+              <% field.with_select(options: related_model_options.presence || [ [ "", "" ] ], include_blank: true, disabled: disabled?(locked?),
+                   data: { schema_locked: disabled?(locked?) }) %>
+            <% end %>
+            <%= render Ui::Field.new(label: Organizations::ModelAttribute.human_attribute_name(:cardinality), form:, attribute: :cardinality,
+                  hint: (t("model_builder.hints.cardinality_relax") if @attribute.relaxable_cardinality? || @attribute.tightenable_cardinality?)) do |field| %>
+              <% field.with_select(options: cardinality_options, include_blank: true, disabled: disabled?(cardinality_locked?),
+                   data: { schema_attribute_target: "cardinality", action: "change->schema-attribute#sync", schema_locked: disabled?(cardinality_locked?) }) %>
+            <% end %>
+            <% if @attribute.new_record? %>
+              <div data-schema-attribute-target="junction">
+                <%= render Ui::Field.new(label: t("activerecord.attributes.organizations/model_attribute.junction_name"), form:, attribute: :junction_name,
+                      hint: t("model_builder.hints.junction_name")) do |field| %>
+                  <% field.with_input(autocomplete: "off") %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+          <fieldset class="flex flex-col gap-2" data-controller="schema-enum" data-schema-attribute-target="enumeration"
+                    data-schema-enum-dots-value="<%= ModelBuilder.dot_classes.to_json %>">
+            <legend class="mb-1.5 text-ui-body font-medium text-ui-text"><%= Organizations::ModelAttribute.human_attribute_name(:enum_values) %></legend>
+            <div class="flex flex-col gap-2" data-schema-enum-target="list">
+              <% enum_entries.each_with_index do |entry, index| %>
+                <%= render FieldInspector::EnumValue.new(entry:, index:, locked: locked?, disabled: !@can_update) %>
+              <% end %>
+            </div>
+            <template data-schema-enum-target="template">
+              <%= render FieldInspector::EnumValue.new(entry: { "value" => "", "color" => "ghost" }, index: "__INDEX__", locked: false, disabled: false) %>
+            </template>
+            <% if @can_update %>
+              <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "plus", data: { action: "schema-enum#add" })) { t("model_builder.add_enum_value") } %>
+            <% end %>
+            <p class="text-ui-caption text-ui-text-3"><%= t(locked? ? "model_builder.hints.enum_locked" : "model_builder.hints.enum") %></p>
+          </fieldset>
+
+          <div data-schema-attribute-target="required">
+            <%= render Ui::Switch.new(form:, attribute: :required, label: Organizations::ModelAttribute.human_attribute_name(:required), hint: required_hint,
+                  disabled: disabled?(required_locked?), data: { schema_locked: disabled?(required_locked?) }) %>
+          </div>
+          <div data-schema-attribute-target="unique">
+            <%= render Ui::Switch.new(form:, attribute: :unique, label: Organizations::ModelAttribute.human_attribute_name(:unique), hint: unique_hint,
+                  disabled: disabled?(unique_locked?), data: { schema_locked: disabled?(unique_locked?) }) %>
+          </div>
+
+          <% [ [ :default_value, t("model_builder.hints.default_value") ], ([ :backfill_value, t("model_builder.hints.backfill") ] if backfill?) ].compact.each do |name, hint| %>
+            <% error = @attribute.errors[name].first %>
+            <div class="flex flex-col gap-1.5" data-schema-attribute-target="defaultValue">
+              <p class="text-ui-body font-medium text-ui-text"><%= t("activerecord.attributes.organizations/model_attribute.#{name}") %></p>
+              <% value_controls(name).each do |kind, control| %>
+                <%= tag.div(render(control), data: { default_kinds: kind, schema_attribute_target: kind == "enumeration" ? "defaultField defaultEnum" : "defaultField" }) %>
+              <% end %>
+              <p class="text-ui-caption text-ui-text-3"><%= hint %></p>
+              <% if error %><p class="text-ui-caption text-ui-danger" role="alert"><%= error %></p><% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <%= render Ui::Status.new(tone: key_state == "applied" ? :success : :warning) do %><%= t("model_builder.unique_key_states.#{key_state}") %><% end %>
+          <fieldset class="flex flex-col gap-2">
+            <legend class="mb-1.5 text-ui-body font-medium text-ui-text"><%= t("model_builder.unique_key_attributes") %></legend>
+            <%= hidden_field_tag "organizations_model_unique_key[attribute_ids][]", "", id: nil %>
+            <% selected = @unique_key.attribute_ids %>
+            <% key_candidates.each do |candidate| %>
+              <%= render Ui::Checkbox.new(name: "organizations_model_unique_key[attribute_ids][]", id: "unique_key_attribute_#{candidate.id}", value: candidate.id,
+                    checked: selected.include?(candidate.id), label: candidate.name, disabled: !editable?) %>
+            <% end %>
+            <p class="text-ui-caption text-ui-text-3"><%= t("model_builder.hints.unique_key") %></p>
+          </fieldset>
+        <% end %>
+      <% end %>
+
+      <% if deletable? %>
+        <div class="border-t border-ui-border pt-4">
+          <%= render Ui::Dialog.new(title: delete_label, size: :sm) do |dialog| %>
+            <% dialog.with_trigger(label: delete_label, icon: "trash", variant: :danger, size: :sm) %>
+            <p class="text-ui-body text-ui-text-2"><%= t("field_inspector.delete.body", name: title) %></p>
+            <% dialog.with_footer do %>
+              <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("field_inspector.cancel") } %>
+              <%= form_with url: delete_url, method: :delete, data: form_data do %>
+                <%= render(Ui::Button.new(variant: :danger, type: :submit)) { delete_label } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <% if editable? %>
+      <footer class="flex shrink-0 items-center justify-end gap-2 border-t border-ui-border px-4 py-3">
+        <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
+        <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
+      </footer>
+    <% end %>
+  <% end %>
+<% end %>

@@ -19,8 +19,9 @@ class SchemaModelingTest < ApplicationSystemTestCase
     Platform::Organization.delete_all
   end
 
-  test "publishing a model" do
+  test "publishing a model: three fields and a relation without leaving the builder" do
     sign_in_tenant
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers") }
     activate "Models"
     open_listing_new
     within "dialog[open]" do
@@ -30,28 +31,96 @@ class SchemaModelingTest < ApplicationSystemTestCase
     submit_open_dialog "Create"
 
     open_listed_model "Anotação"
-    assert_no_field "Identifier"
     assert_text(/anotacao_[a-z0-9]{6}/)
     assert_text "ID"
     assert_text "Created at"
     assert_text "Updated at"
     assert_text "Draft"
+    assert_text "No fields yet"
+    page.execute_script("window.builderVisit = 'same page'")
 
-    open_dialog "Add attribute"
-    within "dialog[open]" do
-      fill_labeled "Name", with: "Title"
+    add_field "Title"
+    add_field "Points", kind: "Integer"
+    add_field "Done", kind: "Boolean"
+    add_field("Customer", kind: "Relation") do
+      select "Customer", from: "Related model"
+      select "Many to one", from: "Relation"
     end
-    submit_open_dialog "Add attribute"
 
-    assert_text "Title"
-    assert_text "Draft"
+    within("ul[aria-label=Fields]") { assert_text(/Title.*Points.*Done.*Customer/m) }
+    assert_equal "same page", page.evaluate_script("window.builderVisit")
     assert_text "Pending changes"
-    assert_text "Create the table with 1 field"
-    activate "Publish"
+    assert_text "Create the table with 4 fields"
+    activate_nav "Publish"
     assert_text "Published"
-    assert_text "Title"
-    assert_no_text "Unpublished changes"
     assert_no_text "Pending changes"
+  end
+
+  test "editing a field in the inspector: error beside it, discard, close, reorder, a unique key and the records" do
+    sign_in_tenant
+    project, model = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Ticket", identifier: "tickets")
+      model.model_attributes.create!(name: "Title", kind: "text")
+      model.model_attributes.create!(name: "Code", kind: "integer")
+      model.publish_later
+      model.apply_publication!
+      [ project, model.reload ]
+    end
+
+    visit tenant_model_url(project, model)
+    open_field "Title"
+    assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Title"
+    assert_current_path(/field=/)
+
+    fill_labeled "Name", with: "Subject"
+    assert_selector "#model-builder-publish", count: 0
+    submit_form "Save"
+    within("ul[aria-label=Fields]") { assert_text "Subject" }
+    assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Subject"
+
+    open_field "Code"
+    fill_labeled "Default value", with: "abc"
+    submit_form "Save"
+    within("section[data-mode=field]") { assert_text "does not fit the type" }
+    # The error comes back as a morph of the same page: only the controls of an integer still show and submit.
+    assert_selector "[data-schema-attribute-target=relation]", visible: :hidden
+    assert_equal 1, page.evaluate_script("document.querySelectorAll('[name=\"organizations_model_attribute[default_value]\"]:not(:disabled)').length")
+    activate "Discard"
+    within("section[data-mode=field]") { assert_no_text "does not fit the type" }
+
+    find("body").send_keys(:escape)
+    assert_selector "section[data-mode=table]"
+    assert_no_selector "ul[aria-label=Fields] a[aria-current=page]"
+
+    find("button[aria-label^='Move Code']").send_keys([ :alt, :arrow_up ])
+    assert_selector "[data-field-order-target=status]", text: "Code moved to position 1 of 2.", visible: :all
+    within("ul[aria-label=Fields]") { assert_text(/Code.*Subject/m) }
+    visit tenant_model_url(project, model)
+    within("ul[aria-label=Fields]") { assert_text(/Code.*Subject/m) }
+
+    activate "Key"
+    assert_selector "section[data-mode=key]"
+    check "Subject"
+    check "Code"
+    within("section[data-mode=key]") { assert_text "New unique key" }
+    submit_form "Create"
+    within("#unique-keys") { assert_text "Code + Subject" }
+    assert_selector "#model-builder-publish:not([disabled])"
+
+    open_field "Code"
+    fill_labeled "Name", with: "Number"
+    assert_selector "#model-builder-publish[disabled]"
+    assert_text "Save or discard the field before publishing."
+    activate "Discard"
+    assert_field "Name", with: "Code"
+    assert_selector "#model-builder-publish:not([disabled])"
+    assert_no_text "Save or discard the field before publishing."
+
+    activate_nav "Data"
+    assert_current_path tenant_records_path(project, "tickets")
+    activate_nav "Structure"
+    assert_current_path tenant_model_path(project, model)
   end
 
   test "creating a many-to-many relation" do
@@ -64,30 +133,21 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     activate "Models"
     open_listed_model "Doctor"
-    open_dialog "Add attribute"
-    within "dialog[open]" do
-      fill_labeled "Name", with: "Patients"
-      select "Relation", from: "Type"
+    add_field("Patients", kind: "Relation") do
       select "Patient", from: "Related model"
       select "Many to many", from: "Relation"
       assert_field "Auxiliary model name", disabled: false
       fill_labeled "Auxiliary model name", with: "Consulta"
     end
-    submit_open_dialog "Add attribute"
 
     assert_text "Consulta"
     visit tenant_models_url(project)
     open_listed_model "Consulta"
-    open_dialog "Add attribute"
-    within "dialog[open]" do
-      fill_labeled "Name", with: "Starts at"
-      select "Date and time", from: "Type"
-    end
-    submit_open_dialog "Add attribute"
+    add_field "Starts at", kind: "Date and time"
 
     visit tenant_models_url(project)
     open_listed_model "Doctor"
-    activate "Publish"
+    activate_nav "Publish"
     assert_text "Published"
 
     visit tenant_models_url(project)
@@ -118,7 +178,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     visit tenant_models_url(project)
     open_listed_model "Customer"
     select "Code", from: "Display field"
-    activate "Save"
+    submit_form "Save"
     assert_select "Display field", selected: "Code"
     assert_text "Published"
     assert_no_text "Pending changes"
@@ -133,6 +193,23 @@ class SchemaModelingTest < ApplicationSystemTestCase
   def open_listed_model(name)
     row = find("tr[aria-label='Open']", text: name)
     visit row["data-listing-row-url-value"]
-    assert_button "Add attribute"
+    assert_link "Add field"
+  end
+
+  # Opens a field of the list in the inspector (a frame visit, the page stays).
+  def open_field(name)
+    page.execute_script("arguments[0].click()", find("ul[aria-label=Fields] a", text: name))
+    assert_selector "section[data-mode=field] h2", text: name
+  end
+
+  # "Add field", the inspector's form, Create; then the field is in the list and open.
+  def add_field(name, kind: nil)
+    activate "Add field"
+    assert_selector "section[data-mode=field][data-selected=new]"
+    fill_labeled "Name", with: name
+    select kind, from: "Type" if kind
+    yield if block_given?
+    submit_form "Create"
+    assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: name
   end
 end

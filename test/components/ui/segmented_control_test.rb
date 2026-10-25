@@ -40,6 +40,17 @@ class Ui::SegmentedControlTest < ViewComponent::TestCase
     assert_selector "input[type=radio][disabled]", count: 3
   end
 
+  test "navigation is a nav of links with the current one marked, and needs no name" do
+    render_inline(Ui::SegmentedControl.new(label: "Data or structure", navigation: true,
+                                           options: [ [ "Data", "/p/orders" ], [ "Structure", "/p/models/1" ] ], selected: "/p/models/1"))
+
+    assert_selector "nav[aria-label='Data or structure'] a", count: 2
+    assert_selector "a[href='/p/orders']:not([aria-current])", text: "Data"
+    assert_selector "a[href='/p/models/1'][aria-current=page]", text: "Structure"
+    assert_no_selector "input"
+    assert_raises(ArgumentError) { Ui::SegmentedControl.new(label: "T", options: OPTIONS) }
+  end
+
   test "needs 2 to 5 options and refuses class" do
     assert_raises(ArgumentError) { Ui::SegmentedControl.new(name: "t", label: "T", options: [ [ "A", "a" ] ]) }
     assert_raises(ArgumentError) { Ui::SegmentedControl.new(name: "t", label: "T", options: OPTIONS * 2) }

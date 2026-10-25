@@ -1,0 +1,17 @@
+<div class="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 font-ui">
+  <% if views %>
+    <%= render Ui::SegmentedControl.new(label: t("model_builder.views.label"), options: views, selected: selected_view, navigation: true) %>
+  <% end %>
+  <% if structure? %>
+    <%# Below sm the header has room for the switch and Publish only; the pending changes still say it. %>
+    <div class="max-sm:hidden">
+      <%= render Ui::Status.new(tone: ModelBuilder::STATUS_TONES.fetch(status), id: "model-builder-status") do %><%= t("model_builder.status.#{status}") %><% end %>
+    </div>
+    <% if publish? %>
+      <p id="<%= PUBLISH %>-hint" class="text-ui-caption text-ui-text-3" hidden><%= t("model_builder.save_first") %></p>
+      <%= form_with url: helpers.tenant_model_publication_path(@project, @model), method: :post, data: { turbo_frame: "_top" } do %>
+        <%= render(Ui::Button.new(type: :submit, size: :sm, id: PUBLISH, disabled: blocked?, data: { blocked: ("" if blocked?) }, aria: { describedby: "#{PUBLISH}-hint" })) { t("model_builder.publish") } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

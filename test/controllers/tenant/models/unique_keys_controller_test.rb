@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantModelUniqueKeysControllerTest < ActionDispatch::IntegrationTest
+class Tenant::Models::UniqueKeysControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -14,28 +14,34 @@ class TenantModelUniqueKeysControllerTest < ActionDispatch::IntegrationTest
     Platform::Organization.delete_all
   end
 
-  test "lists the keys card and creates, edits and removes a draft key" do
+  test "lists the keys and creates, edits and removes a draft key in the inspector" do
     sign_in_tenant
     project, model, company, code, note = draft_model
 
     get tenant_model_url(project, model, host: tenant_host)
     assert_response :success
-    assert_select "#unique-keys h2", text: "Unique keys"
-    assert_select "#unique-keys input[type=checkbox][name='organizations_model_unique_key[attribute_ids][]']", count: 3
+    assert_select "#unique-keys h2", text: /Unique keys/
+    assert_select "#unique-keys p", text: /Records cannot repeat the same combination/
+
+    get tenant_model_url(project, model, key: "new", host: tenant_host)
+    assert_select "section[data-mode=key] form[action=?][method=post]", tenant_model_unique_keys_path(project, model) do
+      assert_select "input[type=checkbox][name='organizations_model_unique_key[attribute_ids][]']", count: 3
+      assert_select "input[type=hidden][name='organizations_model_unique_key[attribute_ids][]'][value='']"
+    end
 
     post tenant_model_unique_keys_url(project, model, host: tenant_host),
-      params: { organizations_model_unique_key: { attribute_ids: [ company.id, code.id ] } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+      params: { organizations_model_unique_key: { attribute_ids: [ "", company.id, code.id ] } }
     key = Tenancy::Record.with_tenant("acme") { model.unique_keys.sole }
+    assert_redirected_to tenant_model_url(project, model, key: key.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert_equal [ company.id, code.id ], key.attribute_ids }
 
     follow_redirect!
-    assert_select "#unique-keys td", text: "Company + Code"
-    assert_select "#unique-keys td", text: "Pending publication"
+    assert_select "#unique-keys a[aria-current=page]", text: /Company \+ Code\s+Pending publication/
+    assert_select "section[data-mode=key] input[type=checkbox][checked]", count: 2
 
     patch tenant_model_unique_key_url(project, model, key, host: tenant_host),
-      params: { organizations_model_unique_key: { attribute_ids: [ code.id, note.id ] } }
-    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+      params: { organizations_model_unique_key: { attribute_ids: [ "", code.id, note.id ] } }
+    assert_redirected_to tenant_model_url(project, model, key: key.id, host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert_equal [ code.id, note.id ], key.reload.attribute_ids }
 
     delete tenant_model_unique_key_url(project, model, key, host: tenant_host)
@@ -43,7 +49,7 @@ class TenantModelUniqueKeysControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal 0, model.unique_keys.count }
   end
 
-  test "reopens the dialog with the picked attributes when the key is invalid" do
+  test "shows the new key again with the picked attributes when it is invalid" do
     sign_in_tenant
     project, model, company, = draft_model
 
@@ -51,9 +57,9 @@ class TenantModelUniqueKeysControllerTest < ActionDispatch::IntegrationTest
       params: { organizations_model_unique_key: { attribute_ids: [ company.id ] } }
 
     assert_response :unprocessable_entity
-    assert_select "[data-dialog-auto-open-value=true]"
+    assert_select "section[data-mode=key][data-selected=new]"
     assert_select "input[type=checkbox][value='#{company.id}'][checked]"
-    assert_select "ul[role=alert] li", text: "Pick at least 2 attributes."
+    assert_select "[role=alert] li", text: "Pick at least 2 attributes."
   end
 
   test "an applied key can only be removed, and the removal waits for the publication" do
@@ -66,16 +72,20 @@ class TenantModelUniqueKeysControllerTest < ActionDispatch::IntegrationTest
       created
     end
 
-    get tenant_model_url(project, model, host: tenant_host)
-    assert_select "#unique-keys td", text: "Applied"
-    assert_select "#unique-keys form[action='#{tenant_model_unique_key_path(project, model, key)}']", count: 1
+    get tenant_model_url(project, model, key: key.id, host: tenant_host)
+    assert_select "#unique-keys a", text: /Applied/
+    assert_select "section[data-mode=key]" do
+      assert_select "input[type=checkbox][disabled]", count: 3
+      assert_select "button[form=field-inspector-form]", false
+      assert_select "form[action='#{tenant_model_unique_key_path(project, model, key)}'] input[name=_method][value=delete]", count: 1
+    end
 
     delete tenant_model_unique_key_url(project, model, key, host: tenant_host)
     assert_redirected_to tenant_model_url(project, model, host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert key.reload.removal_pending? }
 
     follow_redirect!
-    assert_select "#unique-keys td", text: "Removal pending publication"
+    assert_select "#unique-keys a", text: /Removal pending publication/
     assert_select "#pending-changes li", text: "Remove the unique key Company + Code"
   end
 

@@ -1,4 +1,4 @@
-class TenantModelAttributesController < TenantController
+class Tenant::Models::AttributesController < TenantController
   include Organizations::ProductScope
 
   require_permission "schema"
@@ -8,10 +8,10 @@ class TenantModelAttributesController < TenantController
     @attribute = @model.model_attributes.new(attribute_params)
     if @attribute.save_with_junction
       toast_created!
-      redirect_to tenant_model_path(@project, @model)
+      redirect_to tenant_model_path(@project, @model, field: @attribute.id)
     else
       prepare_editor
-      render "tenant_models/show", status: :unprocessable_entity
+      render "tenant/models/show", status: :unprocessable_entity
     end
   end
 
@@ -19,10 +19,10 @@ class TenantModelAttributesController < TenantController
     @attribute = @model.model_attributes.find(params[:id])
     if @attribute.update(attribute_params)
       toast_updated!
-      redirect_to tenant_model_path(@project, @model)
+      redirect_to tenant_model_path(@project, @model, field: @attribute.id)
     else
       prepare_editor
-      render "tenant_models/show", status: :unprocessable_entity
+      render "tenant/models/show", status: :unprocessable_entity
     end
   end
 
@@ -30,14 +30,13 @@ class TenantModelAttributesController < TenantController
     @attribute = @model.model_attributes.find(params[:id])
     unless @attribute.destroy
       toast_alert!(@attribute.errors.full_messages)
-      redirect_to tenant_model_path(@project, @model)
+      redirect_to tenant_model_path(@project, @model, field: @attribute.id)
       return
     end
 
     toast_deleted!
     redirect_to tenant_model_path(@project, @model)
   end
-
 
   private
   def attribute_params
