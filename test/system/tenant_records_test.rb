@@ -136,6 +136,18 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "th[aria-sort=descending]", text: "Title"
     assert_equal %w[ Gamma Alpha ], grid_titles
 
+    find("tbody tr", text: "Gamma").click
+    within("#record_panel") { assert_selector "h2", text: "Gamma" }
+    find("tbody tr", text: "Alpha").click
+    within("#record_panel") { assert_selector "h2", text: "Alpha" }
+    go_back
+    within("#record_panel") { assert_selector "h2", text: "Gamma" }
+    assert_selector "tbody tr[aria-current=true]", text: "Gamma"
+    go_back
+    assert_no_current_path(/record=/)
+    assert_selector "#record_panel:empty", visible: :all
+    assert_no_selector "tbody tr[aria-current]"
+
     find("tbody tr", text: "Alpha").click
     within("#record_panel") { assert_selector "h2", text: "Alpha" }
     assert_current_path(/record=\d+/)

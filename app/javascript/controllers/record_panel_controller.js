@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // something else the focus goes to it (the first field with an error, the first field of a new
 // record, else the title) and the row is marked; when it closes the focus goes back to the row.
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
-// ⌘/Ctrl+Enter submits the form; in a new record's form it also asks for an empty form again.
+// After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
+// record's form it also asks for an empty form again.
 export default class extends Controller {
   static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "error"]
   #key = null
@@ -49,6 +50,21 @@ export default class extends Controller {
 
     const field = this.panelTarget.querySelector("[aria-invalid=true], [autofocus]")
     ;(field || (this.hasTitleTarget ? this.titleTarget : null))?.focus()
+  }
+
+  // A restored page (Back, Forward) can bring a snapshot whose panel is not the one of its address.
+  // The address wins: no record closes the panel, another record loads it.
+  sync() {
+    const wanted = new URL(window.location.href).searchParams.get("record")
+    if (!wanted) {
+      if (this.frameTarget.childElementCount > 0) this.frameTarget.replaceChildren()
+      this.settle()
+      return
+    }
+
+    const shown = this.hasPanelTarget ? this.panelTarget.dataset.recordId || (this.#panelKey.startsWith("new") ? "new" : null) : ""
+    if (shown !== null && shown !== wanted) this.frameTarget.src = window.location.href
+    else this.settle()
   }
 
   loading(event) {
