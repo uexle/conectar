@@ -1,6 +1,6 @@
 module Ui
   class Input < Control
-    TYPES = %i[text email password search tel url].freeze
+    TYPES = %i[text email password search tel url datetime-local].freeze
 
     def initialize(type: :text, size: :md, mono: false, **args)
       super(**args)

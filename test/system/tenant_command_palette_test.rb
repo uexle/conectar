@@ -51,7 +51,8 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     type "new"
     assert_selector "[role=group] [role=option]", text: "New"
     key "Enter"
-    assert_current_path new_tenant_record_path(@project, "notes")
+    assert_current_path tenant_records_path(@project, "notes", record: "new")
+    assert_selector "#record_panel h2", text: "New record"
   end
 
   test "the arrows move through the rows and the palette gives the focus back when it closes" do

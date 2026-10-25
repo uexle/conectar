@@ -1,40 +1,6 @@
 module TenantRecordsHelper
-  def record_input(form, attribute, rule)
-    options = {
-      class: "input w-full bg-base-100",
-      aria: { label: formable_label(form.object, attribute) }
-    }
-    kind = Organizations::AttributeKind.fetch(rule[:kind])
-    options[:required] = true if rule[:required] && kind.presence_checked?
-
-    if kind.enumeration?
-      form.select attribute, rule[:enum_values],
-        { include_blank: true },
-        options.merge(class: "select w-full bg-base-100")
-    elsif kind.input_field == :check_box
-      form.check_box attribute, class: "checkbox", aria: { label: formable_label(form.object, attribute) }
-    else
-      form.public_send kind.input_field, attribute, options.merge(kind.input_options)
-    end
-  end
-
   def record_field_rule(record, attribute)
     record.class.catalog_rule_for(attribute)
-  end
-
-  def record_file_input(form, attribute, rule)
-    record = form.object
-    attached = record.public_send(attribute)
-    options = {
-      class: "file-input w-full bg-base-100",
-      accept: Organizations::Model::Entry::FILE_ACCEPT,
-      aria: { label: formable_label(record, attribute) }
-    }
-    options[:required] = true if rule[:required] && !attached.attached?
-    parts = []
-    parts << tag.span(attached.filename.to_s, class: "text-sm text-base-content/70") if attached.attached?
-    parts << form.file_field(attribute, options)
-    safe_join(parts)
   end
 
   def record_file_display(record, attribute)
@@ -87,10 +53,14 @@ module TenantRecordsHelper
     return "—" unless related
 
     label = record_label(related)
-    target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return label unless target && record_related_readable?(target, related)
+    path = record_related_path(rule, related)
+    path ? link_to(label, path, class: "hover:underline") : label
+  end
 
-    link_to label, tenant_record_path(@project, target.identifier, related), class: "hover:underline"
+  # The page of a related record, when its model is live and the person may read the record.
+  def record_related_path(rule, related)
+    target = Organizations::Model.find_by(id: rule[:related_model_id]) if rule[:related_model_id]
+    tenant_record_path(@project, target.identifier, related) if target && record_related_readable?(target, related)
   end
 
   def record_relation_choices_url(rule, record, mode: "pick")
@@ -108,10 +78,21 @@ module TenantRecordsHelper
   end
 
   def record_show_lists(formable)
-    record_n_to_n_show_lists(formable) + record_inverse_lists(formable)
+    record_relation_tabs(formable.record).map { |tab| tab[:list].call }
   end
 
-  private
+  # One tab of the record panel per relation: the record's N:N links, then the relations of other
+  # models that point here. `key` goes in `?tab=`; `list` loads the rows, only for the tab shown.
+  def record_relation_tabs(record)
+    return [] unless record&.persisted?
+
+    taken = %w[fields files]
+    (record_n_to_n_tabs(record) + record_inverse_tabs(record)).each do |tab|
+      tab[:key] = "#{tab[:key]}-#{taken.size}" if taken.include?(tab[:key])
+      taken << tab[:key]
+    end
+  end
+
   def record_related(record, rule)
     if record.class.reflect_on_association(rule[:identifier])
       return record.public_send(rule[:identifier])
@@ -126,37 +107,28 @@ module TenantRecordsHelper
     Organizations::Model::Entry.for(target).find_by(id:)
   end
 
+  private
   def record_related_readable?(target, related)
     related.class.visible_to(current_tenant_user, target, action: :read).exists?(related.id)
   end
 
+  # An N:N the form edits: the junction is live and has no attributes of its own (that one is edited
+  # in its own table).
   def record_n_to_n_picker(formable, rule)
     record = formable.record
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
     return unless junction&.live?
+    return if record.class.junction_has_extras?(rule)
 
-    extras = record.class.junction_has_extras?(rule)
-    return if extras && record.new_record?
-
-    items = extras || !record.persisted? ? [] : record_linked_choice_items(record, rule)
     {
       rule:,
-      extras:,
       title: record.class.human_attribute_name(rule[:identifier]),
       pick_url: record_relation_choices_url(rule, record, mode: "pick"),
-      linked_url: (record_relation_choices_url(rule, record, mode: "linked") if record.persisted?),
-      items:,
-      original_ids: items.map { |item| item[:id] },
-      param_add: "record[#{rule[:identifier]}_add_ids][]",
-      param_remove: "record[#{rule[:identifier]}_remove_ids][]",
-      target: extras ? junction : record.class.link_target_model(rule)
+      items: record.persisted? ? record_linked_choice_items(record, rule) : []
     }
   end
 
-  def record_n_to_n_show_lists(formable)
-    record = formable.record
-    return [] unless record.persisted?
-
+  def record_n_to_n_tabs(record)
     record.class.link_rules.filter_map do |rule|
       junction = Organizations::Model.find_by(id: rule[:junction_model_id])
       next unless junction&.live?
@@ -164,12 +136,9 @@ module TenantRecordsHelper
       target = record.class.link_target_model(rule)
       next unless target&.live?
 
-      {
-        title: record.class.human_attribute_name(rule[:identifier]),
-        url: record_relation_choices_url(rule, record, mode: "linked"),
-        items: record_linked_choice_items(record, rule),
-        target:
-      }
+      title = record.class.human_attribute_name(rule[:identifier])
+      list = -> { { title:, url: record_relation_choices_url(rule, record, mode: "linked"), items: record_linked_choice_items(record, rule), target: } }
+      { key: rule[:identifier], title:, list: }
     end
   end
 
@@ -187,44 +156,49 @@ module TenantRecordsHelper
     }
   end
 
-  def record_inverse_lists(formable)
-    record = formable.record
-    return [] unless record.persisted?
-
+  # A model with two relations here (billing and shipping customer) names the attribute too.
+  def record_inverse_tabs(record)
     attributes = Organizations::ModelAttribute.where(
       kind: "relation",
       related_model_id: @schema_model.id,
       cardinality: Organizations::Model::Entry::RELATION_CARDINALITIES
-    ).where.not(applied_at: nil).includes(:model)
-
-    attributes.filter_map do |attribute|
+    ).where.not(applied_at: nil).includes(:model).select do |attribute|
       source = attribute.model
-      next unless source&.live? && source.project_id == @schema_model.project_id
-      next if source.junction?
-      next unless current_tenant_user.allow?(source.identifier, :read, project: @project.identifier, scope: :own)
-
-      items = Organizations::Model::Entry.inverse_choices(
-        source,
-        attribute.column_name,
-        actor: current_tenant_user,
-        record:,
-        limit: Organizations::Model::Entry::CHOICE_LIMIT
-      ).map { |row|
-        { id: row.id, label: record_label(row), path: tenant_record_path(@project, source.identifier, row) }
-      }
-      {
-        title: source.name,
-        url: tenant_record_relation_choices_path(
-          @project,
-          @schema_model.identifier,
-          mode: "inverse",
-          source_identifier: source.identifier,
-          column: attribute.column_name,
-          record_id: record.id
-        ),
-        items:,
-        target: source
-      }
+      source&.live? && source.project_id == @schema_model.project_id && !source.junction? &&
+        current_tenant_user.allow?(source.identifier, :read, project: @project.identifier, scope: :own)
     end
+    twice = attributes.map(&:model_id).tally.select { |_, count| count > 1 }.keys
+
+    attributes.map do |attribute|
+      source = attribute.model
+      title = twice.include?(source.id) ? "#{source.name} · #{attribute.name}" : source.name
+      key = twice.include?(source.id) ? "#{source.identifier}-#{attribute.identifier}" : source.identifier
+      { key:, title:, list: -> { record_inverse_list(record, source, attribute, title) } }
+    end
+  end
+
+  def record_inverse_list(record, source, attribute, title)
+    items = Organizations::Model::Entry.inverse_choices(
+      source,
+      attribute.column_name,
+      actor: current_tenant_user,
+      record:,
+      limit: Organizations::Model::Entry::CHOICE_LIMIT
+    ).map { |row|
+      { id: row.id, label: record_label(row), path: tenant_record_path(@project, source.identifier, row) }
+    }
+    {
+      title:,
+      url: tenant_record_relation_choices_path(
+        @project,
+        @schema_model.identifier,
+        mode: "inverse",
+        source_identifier: source.identifier,
+        column: attribute.column_name,
+        record_id: record.id
+      ),
+      items:,
+      target: source
+    }
   end
 end

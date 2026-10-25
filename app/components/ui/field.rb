@@ -11,13 +11,15 @@ module Ui
       [ name, { renders: ->(**args) { klass.new(**control_arguments(args)) }, as: name } ]
     }
 
-    def initialize(label:, hint: nil, error: nil, form: nil, attribute: nil, name: nil, id: nil, **html)
+    # `required:` marks the label and sets aria-required; the server still says what is missing.
+    def initialize(label:, hint: nil, error: nil, required: false, form: nil, attribute: nil, name: nil, id: nil, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
       raise ArgumentError, "#{self.class.name} needs form: and attribute:, or name:" unless (form && attribute) || name.present?
 
       @label = label
       @hint = hint.presence
+      @required = required
       @form = form
       @attribute = attribute
       @name = name
@@ -42,7 +44,7 @@ module Ui
 
     def control_arguments(args)
       describedby = [ (hint_id if @hint), (error_id if @error) ].compact.join(" ")
-      aria = { describedby: describedby.presence, invalid: (true if @error) }.compact
+      aria = { describedby: describedby.presence, invalid: (true if @error), required: (true if @required) }.compact
       args.merge(form: @form, attribute: @attribute, name: @name, id: @id).merge(aria: (args[:aria] || {}).merge(aria))
     end
   end

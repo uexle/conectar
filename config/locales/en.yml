@@ -8,6 +8,36 @@ en:
       add_filter: Filter
       remove_filter: "Remove the %{name} filter"
       reset: Clear filters
+  record_form:
+    groups:
+      fields: Fields
+      files: Files
+      links: Relations
+  record_panel:
+    cancel: Cancel
+    close: Close panel
+    continue_hint: saves and adds another
+    create: Create
+    delete: Delete
+    delete_body: "Delete %{name}? This cannot be undone."
+    delete_title: Delete record
+    edit: Edit
+    error:
+      description: Check the connection and try again.
+      retry: Try again
+      title: Could not open the record
+    fields: Fields
+    files: Files
+    loading: Loading record
+    missing:
+      description: It was deleted, or you cannot see it.
+      title: Record not found
+    new: "New %{model}"
+    new_title: New record
+    open_page: Open in its own page
+    save: Save
+    switch: "↑ ↓ switch records"
+    tabs: Record sections
   data_grid:
     id: ID
     open: "Open record %{id}"
@@ -216,6 +246,7 @@ en:
         settings: Configuration
   listings:
     search: Search
+    search_in: "Search %{name}"
     filters: Filters
     filter_all: All
     clear_filter: Clear filter

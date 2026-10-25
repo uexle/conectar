@@ -7,6 +7,36 @@ pt-BR:
       add_filter: Filtro
       remove_filter: "Remover o filtro %{name}"
       reset: Limpar filtros
+  record_form:
+    groups:
+      fields: Campos
+      files: Arquivos
+      links: Relações
+  record_panel:
+    cancel: Cancelar
+    close: Fechar painel
+    continue_hint: salva e cria outro
+    create: Criar
+    delete: Apagar
+    delete_body: "Apagar %{name}? Não dá para desfazer."
+    delete_title: Apagar registro
+    edit: Editar
+    error:
+      description: Confira a conexão e tente de novo.
+      retry: Tentar de novo
+      title: Não foi possível abrir o registro
+    fields: Campos
+    files: Arquivos
+    loading: Carregando o registro
+    missing:
+      description: Ele foi apagado ou você não tem acesso a ele.
+      title: Registro não encontrado
+    new: "Novo %{model}"
+    new_title: Novo registro
+    open_page: Abrir em página própria
+    save: Salvar
+    switch: "↑ ↓ trocam de registro"
+    tabs: Seções do registro
   data_grid:
     id: ID
     open: "Abrir o registro %{id}"
@@ -215,6 +245,7 @@ pt-BR:
         settings: Configuração
   listings:
     search: Buscar
+    search_in: "Buscar em %{name}"
     filters: Filtros
     filter_all: Todos
     clear_filter: Remover filtro

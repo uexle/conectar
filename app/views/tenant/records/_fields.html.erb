@@ -1,25 +1,12 @@
-<div class="flex flex-col gap-4">
-  <% formable.field_names.each do |attribute| %>
-    <% rule = record_field_rule(formable.record, attribute) %>
-    <div class="flex flex-col gap-1.5">
-      <% if rule && rule[:kind] == "boolean" && local_assigns[:form] && formable.editable?(attribute) %>
-        <label class="label cursor-pointer justify-start gap-3 font-normal">
-          <%= record_input(form, attribute, rule) %>
-          <%= formable_label(formable.record, attribute) %>
-        </label>
-      <% else %>
-        <% if local_assigns[:form] && formable.editable?(attribute) && rule && rule[:kind] != "relation" %>
-          <%= form.label attribute, formable_label(formable.record, attribute), class: "label font-normal" %>
-        <% else %>
-          <span class="label font-normal"><%= formable_label(formable.record, attribute) %></span>
-        <% end %>
-        <% if local_assigns[:form] && formable.editable?(attribute) && rule && rule[:kind] == "relation" %>
-          <%= render "tenant/records/relation_picker", form: form, attribute: attribute, rule: rule, record: formable.record %>
-        <% elsif local_assigns[:form] && formable.editable?(attribute) && rule && rule[:kind] == "file" %>
-          <%= record_file_input(form, attribute, rule) %>
-        <% elsif local_assigns[:form] && formable.editable?(attribute) && rule %>
-          <%= record_input(form, attribute, rule) %>
-        <% elsif rule && rule[:kind] == "file" %>
+<% if local_assigns[:form] %>
+  <%= render RecordForm.new(form:, formable:, choices_url: method(:record_relation_choices_url)) %>
+<% else %>
+  <div class="flex flex-col gap-4">
+    <% formable.field_names.each do |attribute| %>
+      <% rule = record_field_rule(formable.record, attribute) %>
+      <div class="flex flex-col gap-1.5">
+        <span class="label font-normal"><%= formable_label(formable.record, attribute) %></span>
+        <% if rule && rule[:kind] == "file" %>
           <%= record_file_display(formable.record, attribute) %>
         <% elsif rule && rule[:kind] == "enumeration" %>
           <% raw = formable.record.public_send(attribute) %>
@@ -40,22 +27,7 @@
             <%= record_display(formable.record, attribute) %>
           </div>
         <% end %>
-      <% end %>
-    </div>
-  <% end %>
-
-  <% if local_assigns[:form] %>
-    <% record_n_to_n_pickers(formable).each do |picker| %>
-      <% if picker[:extras] %>
-        <%= render "tenant/records/linked_list", list: {
-          title: picker[:title],
-          url: picker[:linked_url],
-          items: picker[:items],
-          target: picker[:target]
-        } %>
-      <% else %>
-        <%= render "tenant/records/link_picker", picker: picker %>
-      <% end %>
+      </div>
     <% end %>
-  <% end %>
-</div>
+  </div>
+<% end %>

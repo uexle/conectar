@@ -83,7 +83,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_records_url(project, "orders", host: tenant_host)
     assert_select "td", text: "Acme Ltd"
     get tenant_record_relation_choices_url(project, "orders", host: tenant_host, attribute: "customer", mode: "pick", q: "acme")
-    assert_select "button", text: /Acme Ltd/
+    assert_select "[role=option]", text: /Acme Ltd/
     get tenant_record_url(project, "customers", customer, host: tenant_host)
     assert_select "title", text: "Acme Ltd · conectar"
 
@@ -162,8 +162,9 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_select "th[data-column=status] a", text: "Status"
       assert_select "th[data-column=urgent] a", text: "Urgent"
       assert_select "th[data-column=id][aria-sort=ascending]"
-      assert_select "td a[href='#{tenant_record_path(project, "backlog", record)}']", text: record.id.to_s
-      assert_select "tr[data-listing-row-url-value='#{tenant_record_path(project, "backlog", record)}']"
+      panel = tenant_records_path(project, "backlog", record: record.id)
+      assert_select "td a[href='#{panel}'][data-turbo-frame=record_panel][data-turbo-action=advance]", text: record.id.to_s
+      assert_select "tr[data-listing-row-url-value='#{panel}']"
       assert_select "td.text-right", text: "1,234"
       assert_select "td", text: "open"
       assert_select "td", text: "No"
@@ -261,7 +262,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "table", 0
     assert_select "h2", text: "No Backlog records yet"
-    assert_select "a[href=?]", new_tenant_record_path(project, "backlog"), text: "New record", count: 1
+    assert_select "a[href=?][data-turbo-frame=record_panel]", tenant_records_path(project, "backlog", record: "new"), text: "New record", count: 1
 
     Tenancy::Record.with_tenant("acme") { backlog_class(project).create!(title: "Ship") }
     get tenant_records_url(project, "backlog", host: tenant_host), params: { q: "nothing" }
@@ -282,8 +283,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       get tenant_records_url(project, "backlog", host: tenant_host)
     end
     assert_response :success
-    assert_select "td a[href=?]", tenant_record_path(project, "backlog", record)
-    assert_select "a[href=?]", new_tenant_record_path(project, "backlog"), text: "New record"
+    assert_select "td a[href=?]", tenant_records_path(project, "backlog", record: record.id)
+    assert_select "a[href=?]", tenant_records_path(project, "backlog", record: "new"), text: "New record"
   end
 
   test "creates a record" do
@@ -425,7 +426,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     get new_tenant_record_url(project, "orders", host: tenant_host)
     assert_select "input[type=hidden][name='record[customer_id]']"
-    assert_select "input[type=search]"
+    assert_select "input[role=combobox]"
 
     post tenant_records_url(project, "orders", host: tenant_host),
       params: { record: { customer_id: ids[:customer] } }
@@ -436,7 +437,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: /Customer #{ids[:customer]}/
 
     get tenant_record_url(project, "customers", ids[:customer], host: tenant_host)
-    assert_select "h2", text: "Order"
+    assert_select "h3", text: "Order"
     assert_select "a", text: /Order #{order.id}/
   end
 
@@ -488,7 +489,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     get tenant_records_url(project, ids[:junction], host: tenant_host)
-    assert_select "a[href='#{new_tenant_record_path(project, ids[:junction])}']", text: "New record"
+    assert_select "a[href='#{tenant_records_path(project, ids[:junction], record: "new")}']", text: "New record"
 
     get new_tenant_record_url(project, ids[:junction], host: tenant_host)
     assert_select "input[type=hidden][name='record[doctor_id]']"
@@ -594,8 +595,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get edit_tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host),
       headers: { "Turbo-Frame" => "tenant-records-doctors-form" }
     assert_response :success
-    assert_select "input[type=search]"
-    assert_select "a", text: /Patient #{ids[:extra]}/, count: 0
+    assert_select "input[role=combobox]"
+    assert_select "[role=option]", text: /Patient #{ids[:extra]}/, count: 0
   end
 
   test "relation choices search hits the server and limits results" do
@@ -612,13 +613,13 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_record_relation_choices_url(project, "orders", host: tenant_host,
       attribute: "customer", mode: "pick", q: ids[:first].to_s)
     assert_response :success
-    assert_select "button", text: /Customer #{ids[:first]}/
-    assert_select "button", text: /Customer/, count: 1
+    assert_select "[role=option]", text: /Customer #{ids[:first]}/
+    assert_select "[role=option]", text: /Customer/, count: 1
 
     get tenant_record_relation_choices_url(project, "orders", host: tenant_host,
       attribute: "customer", mode: "pick", "exclude_ids[]": ids[:first])
     assert_response :success
-    assert_select "button", text: /Customer #{ids[:first]}/, count: 0
+    assert_select "[role=option]", text: /Customer #{ids[:first]}/, count: 0
   end
 
   test "attaches a png on create and shows the file" do
@@ -710,7 +711,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     Tenancy::Record.with_tenant("acme") { row.update_columns(priority: nil, status: nil) }
     get edit_tenant_record_url(project, "backlog", row.id, host: tenant_host)
-    assert_select "input[name='record[priority]']:not([value])"
+    assert_select "input[type=hidden][name='record[priority]'][value='']"
     assert_select "select[name='record[status]'] option[selected]", count: 0
     patch tenant_record_url(project, "backlog", row.id, host: tenant_host), params: { record: { title: "Renamed" } }
     Tenancy::Record.with_tenant("acme") do
@@ -719,6 +720,219 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_nil row.priority
       assert_nil row.status
     end
+  end
+
+  test "the panel opens a record beside the grid and keeps the query of the list" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      backlog_class(project).create!(title: "Ship", priority: 1, status: "closed", urgent: false)
+    end
+
+    get tenant_records_url(project, "backlog", host: tenant_host, sort: "title", record: record.id)
+    assert_response :success
+    assert_select "table"
+    assert_select "tr[data-record-id='#{record.id}'][aria-current=true]"
+    assert_select "turbo-frame#record_panel section[aria-labelledby=record-panel-title]" do
+      assert_select "p", text: "Backlog ##{record.id}"
+      assert_select "h2#record-panel-title", text: "Ship"
+      assert_select "a[href=?][aria-label='Open in its own page'][data-turbo-frame=_top]", tenant_record_path(project, "backlog", record)
+      assert_select "a[href=?][aria-label='Close panel'][data-turbo-frame=record_panel][data-turbo-action=advance]",
+        tenant_records_path(project, "backlog", sort: "title")
+      assert_select "a[href=?]", tenant_records_path(project, "backlog", sort: "title", record: record.id, edit: 1), text: "Edit"
+      assert_select "button", text: "Delete"
+      assert_select "dt", text: "Status"
+      assert_select "dd", text: "closed"
+      assert_select "dd", text: "Ship"
+      assert_select "a", text: "Related", count: 0
+    end
+
+    get tenant_records_url(project, "backlog", host: tenant_host, record: record.id, edit: 1)
+    assert_select "turbo-frame#record_panel form[action=?][data-turbo-frame=_top][data-turbo-action=replace]", tenant_record_path(project, "backlog", record) do
+      assert_select "input[name=surface][value=panel]"
+      assert_select "input[name='record[title]'][value=Ship]"
+      assert_select "legend", text: "Fields"
+      assert_select "a[href=?]", tenant_records_path(project, "backlog", record: record.id), text: "Cancel"
+    end
+
+    get tenant_records_url(project, "backlog", host: tenant_host)
+    assert_select "turbo-frame#record_panel:empty"
+    assert_select "tr[aria-current]", 0
+  end
+
+  test "the panel says not found for a missing record or one outside own, without its values" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      hidden = Organizations::Model::Entry.for(model).create!(title: "Secret", status: "open", owned_by_id: owner.id)
+      { hidden: hidden.id, member: member.email }
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host, record: 999_999)
+    assert_response :success
+    assert_select "turbo-frame#record_panel h2", text: "Record not found"
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+    get tenant_records_url(project, "notes", host: tenant_host, record: ids[:hidden])
+    assert_response :success
+    assert_select "turbo-frame#record_panel h2", text: "Record not found"
+    assert_no_match "Secret", response.body
+  end
+
+  test "the new form opens in the panel with the defaults and creates from it" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_backlog(project) }
+
+    get tenant_records_url(project, "backlog", host: tenant_host, sort: "title", record: "new")
+    assert_select "turbo-frame#record_panel header p", text: "New Backlog"
+    assert_select "turbo-frame#record_panel form[action=?][method=post]", tenant_records_path(project, "backlog", sort: "title") do
+      assert_select "input[name='record[title]'][autofocus]"
+      assert_select "input[type=hidden][name='record[priority]'][value='3']"
+      assert_select "select[name='record[status]'] option[selected][value=open]"
+      assert_select "input[type=checkbox][name='record[urgent]'][checked]"
+      assert_select "input[name=continue][value='']"
+      assert_select "kbd", text: "⌘"
+    end
+
+    post tenant_records_url(project, "backlog", host: tenant_host, sort: "title"),
+      params: { surface: "panel", record: { title: "First" } }
+    first = Tenancy::Record.with_tenant("acme") { backlog_class(project).find_by!(title: "First") }
+    assert_redirected_to tenant_records_url(project, "backlog", host: tenant_host, sort: "title", record: first.id)
+
+    post tenant_records_url(project, "backlog", host: tenant_host),
+      params: { surface: "panel", continue: "1", record: { title: "Second" } }
+    assert_redirected_to tenant_records_url(project, "backlog", host: tenant_host, record: "new")
+    assert_equal 2, Tenancy::Record.with_tenant("acme") { backlog_class(project).count }
+  end
+
+  test "a panel form that does not save answers 422 with the error beside the field" do
+    sign_in_tenant
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "Taken", status: "open")
+    end
+
+    post tenant_records_url(project, "notes", host: tenant_host, q: "ta"),
+      params: { surface: "panel", record: { title: "", amount: "7" } }
+    assert_response :unprocessable_entity
+    assert_select "table"
+    assert_select "turbo-frame#record_panel form[action=?]", tenant_records_path(project, "notes", q: "ta") do
+      assert_select "label", text: /Title/ do
+        assert_select "span[aria-hidden=true]", text: "*"
+      end
+      assert_select "input[name='record[title]'][aria-invalid=true][aria-required=true][aria-describedby=record_title-error]"
+      assert_select "p#record_title-error", text: "can't be blank"
+      assert_select "input[type=hidden][name='record[amount]'][value='7']"
+    end
+    assert_equal 1, Tenancy::Record.with_tenant("acme") { notes_class(project).count }
+
+    patch tenant_record_url(project, "notes", note, host: tenant_host),
+      params: { surface: "panel", record: { title: "Taken", amount: "1" } }
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, record: note.id)
+
+    other = Tenancy::Record.with_tenant("acme") { notes_class(project).create!(title: "Other", status: "open") }
+    patch tenant_record_url(project, "notes", other, host: tenant_host),
+      params: { surface: "panel", record: { title: "Taken" } }
+    assert_response :unprocessable_entity
+    assert_select "turbo-frame#record_panel input[name='record[title]'][aria-invalid=true][value=Taken]"
+    assert_select "turbo-frame#record_panel p#record_title-error"
+    assert_equal "Other", Tenancy::Record.with_tenant("acme") { other.reload.title }
+  end
+
+  test "the panel hides what the role cannot do and the server still refuses it" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      member = own_reader(model, action: "read", scope: "all")
+      note = Organizations::Model::Entry.for(model).create!(title: "Read me", status: "open")
+      { note: note.id, member: member.email }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+
+    get tenant_records_url(project, "notes", host: tenant_host, record: ids[:note], edit: 1)
+    assert_response :success
+    assert_select "turbo-frame#record_panel h2", text: "Read me"
+    assert_select "turbo-frame#record_panel form", 0
+    assert_select "a", text: "Edit", count: 0
+    assert_select "button", text: "Delete", count: 0
+    assert_select "a", text: "New record", count: 0
+
+    get tenant_records_url(project, "notes", host: tenant_host, record: "new")
+    assert_select "turbo-frame#record_panel:empty"
+
+    patch tenant_record_url(project, "notes", ids[:note], host: tenant_host), params: { surface: "panel", record: { title: "Changed" } }
+    assert_response :forbidden
+    delete tenant_record_url(project, "notes", ids[:note], host: tenant_host), params: { surface: "panel" }
+    assert_response :forbidden
+    assert_equal "Read me", Tenancy::Record.with_tenant("acme") { notes_class(project).find(ids[:note]).title }
+  end
+
+  test "deleting from the panel goes back to the same list without the record" do
+    sign_in_tenant
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "Gone", status: "open")
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host, record: note.id)
+    assert_select "dialog form[action=?][data-turbo-frame=_top]", tenant_record_path(project, "notes", note) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "input[name=surface][value=panel]"
+    end
+
+    delete tenant_record_url(project, "notes", note, host: tenant_host, sort: "title"), params: { surface: "panel" }
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+    assert_equal 0, Tenancy::Record.with_tenant("acme") { notes_class(project).count }
+  end
+
+  test "an N:N combobox adds and removes only what changed and keeps links the form did not show" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      shown, added, unseen = 3.times.map { Organizations::Model::Entry.for(patients).create! }
+      doctors_class = Organizations::Model::Entry.for(doctors)
+      assert doctor.persist_payload({ patients_add_ids: [ shown.id, unseen.id ] }, actor: Organizations::User.order(:id).first, create: false)
+      { doctor: doctor.id, shown: shown.id, added: added.id, unseen: unseen.id, junction: junction.identifier, doctors_class: }
+    end
+
+    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor], edit: 1)
+    assert_select "turbo-frame#record_panel" do
+      assert_select "legend", text: "Relations"
+      assert_select "input[type=hidden][name='record_links[patients][]'][value='#{ids[:shown]}']"
+      assert_select "input[type=hidden][name='record_links_shown[patients][]'][value='#{ids[:shown]}']"
+    end
+
+    patch tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host), params: {
+      surface: "panel",
+      record_links: { patients: [ "", ids[:added].to_s ] },
+      record_links_shown: { patients: [ ids[:shown].to_s ] }
+    }
+    assert_redirected_to tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor])
+    linked = Tenancy::Record.with_tenant("acme") do
+      ids[:doctors_class].find(ids[:doctor]).linked_ids(ids[:doctors_class].link_rules.first)
+    end
+    assert_equal [ ids[:added], ids[:unseen] ].sort, linked.sort
+
+    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor])
+    assert_select "turbo-frame#record_panel nav a[href*='tab=patients']", text: "Patients"
+    assert_select "turbo-frame#record_panel a", text: /Patient #{ids[:added]}/, count: 0
+
+    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor], tab: "patients")
+    assert_select "turbo-frame#record_panel nav a[aria-current=page]", text: "Patients"
+    assert_select "turbo-frame#record_panel a", text: /Patient #{ids[:added]}/
   end
 
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros. O R1 (#207)
@@ -816,13 +1030,13 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     Rack::Test::UploadedFile.new(path, content_type)
   end
 
-  def own_reader(model, email: "member@example.com", user: nil)
+  def own_reader(model, email: "member@example.com", user: nil, action: "manage", scope: "own")
     role = Organizations::Role.create!(name: "#{model.name} owner #{SecureRandom.hex(2)}")
     role.permissions.create!(
       project: model.project.identifier,
       resource: model.identifier,
-      action: "manage",
-      scope: "own"
+      action:,
+      scope:
     )
     group = Organizations::Group.create!(name: "#{model.name} owners #{SecureRandom.hex(2)}")
     group.group_roles.create!(role:)
