@@ -47,6 +47,12 @@ app/views/session_email_codes/new.html.erb: 11
 app/views/sessions/new.html.erb: 27
 app/views/staff_homes/show.html.erb: 7
 app/views/staff_organizations/_audit_timeline.html.erb: 22
+app/views/tenant/records/_choice_results.html.erb: 15
+app/views/tenant/records/_fields.html.erb: 18
+app/views/tenant/records/_link_picker.html.erb: 16
+app/views/tenant/records/_linked_list.html.erb: 11
+app/views/tenant/records/_relation_picker.html.erb: 8
+app/views/tenant/records/_selected_chip.html.erb: 1
 app/views/tenant_homes/show.html.erb: 14
 app/views/tenant_models/_attribute_form.html.erb: 49
 app/views/tenant_models/_enum_value_row.html.erb: 3
@@ -55,11 +61,5 @@ app/views/tenant_models/_unique_keys.html.erb: 64
 app/views/tenant_models/_value_field.html.erb: 15
 app/views/tenant_models/show.html.erb: 152
 app/views/tenant_project_homes/show.html.erb: 8
-app/views/tenant_records/_choice_results.html.erb: 15
-app/views/tenant_records/_fields.html.erb: 18
-app/views/tenant_records/_link_picker.html.erb: 16
-app/views/tenant_records/_linked_list.html.erb: 11
-app/views/tenant_records/_relation_picker.html.erb: 8
-app/views/tenant_records/_selected_chip.html.erb: 1
 app/views/tenant_roles/_permissions.html.erb: 31
 app/views/tenant_settings/show.html.erb: 32

@@ -2,7 +2,7 @@
 <% content_for :chrome_fill, true %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% url = ->(**changes) { listings_path_with(changes) } %>
-<% new_button = render(Ui::Button.new(href: @new_path, icon: "plus", size: :sm)) { t(".new") } if @new_path %>
+<% new_button = render(Ui::Button.new(href: @new_path, icon: "plus", size: :sm, data: command_attributes(t(".new"), icon: "plus"))) { t(".new") } if @new_path %>
 <% content_for :page_actions, new_button if new_button && app_shell? %>
 <%= page_main(class: "flex min-h-0 flex-1 flex-col gap-3", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
   <% if new_button && !app_shell? %><div class="flex justify-end"><%= new_button %></div><% end %>

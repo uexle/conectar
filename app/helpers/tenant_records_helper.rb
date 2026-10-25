@@ -82,25 +82,6 @@ module TenantRecordsHelper
     end
   end
 
-  def listings_file_cell(record, column)
-    attachment = record.public_send(column)
-    return "—" unless attachment.respond_to?(:attached?) && attachment.attached?
-
-    name = attachment.filename.to_s
-    return name unless attachment.image?
-
-    tag.span(class: "inline-flex items-center gap-2") do
-      safe_join([
-        image_tag(
-          record_file_url(attachment),
-          alt: "",
-          class: "size-8 shrink-0 rounded-field object-cover"
-        ),
-        name
-      ])
-    end
-  end
-
   def record_relation_display(record, rule)
     related = record_related(record, rule)
     return "—" unless related

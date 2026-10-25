@@ -6,7 +6,7 @@ class Cell::Base < ViewComponent::Base
     @column = column
   end
 
-  def call = value.nil? ? "" : display
+  def call = value.nil? ? "".html_safe : display
 
   private
 
@@ -18,5 +18,5 @@ class Cell::Base < ViewComponent::Base
     raw unless kind.empty_value?(raw)
   end
 
-  def display = kind.format(value).to_s
+  def display = tag.span(kind.format(value).to_s)
 end

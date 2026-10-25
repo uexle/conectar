@@ -1,6 +1,6 @@
 <div class="flex flex-wrap items-center gap-2">
   <% if @listing.search? %>
-    <%= form_with url: @path, method: :get, role: "search", class: "w-full sm:w-64",
+    <%= form_with url: @path, method: :get, html: { role: "search" }, class: "w-full sm:w-64",
           data: { turbo_action: "replace", collection_target: "form" } do %>
       <%= hidden_query %>
       <%= render Ui::Input.new(type: :search, name: "q", id: "collection-search", value: @listing.q, placeholder: @search_label,
