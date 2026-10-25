@@ -1,0 +1,19 @@
+<div class="contents" data-controller="record-panel"
+     data-action="keydown@document->record-panel#navigate turbo:frame-load->record-panel#settle turbo:morph@document->record-panel#settle turbo:before-fetch-request->record-panel#loading turbo:fetch-request-error->record-panel#failed turbo:frame-missing->record-panel#missing">
+  <%= tag.turbo_frame(id: RecordPanel::FRAME, class: FRAME, data: { record_panel_target: "frame" }) do %><%= render @panel if @panel %><% end %>
+  <template data-record-panel-target="skeleton">
+    <section class="flex h-full flex-col gap-4 p-4" aria-busy="true" aria-label="<%= t("record_panel.loading") %>">
+      <%= render Ui::Skeleton.new(lines: 1) %>
+      <%= render Ui::Skeleton.new(lines: 6) %>
+    </section>
+  </template>
+  <template data-record-panel-target="error">
+    <section class="flex h-full flex-col items-center justify-center gap-3 p-4" role="alert">
+      <%= render Ui::EmptyState.new(title: t("record_panel.error.title"), description: t("record_panel.error.description"), icon: "warning", level: 2) %>
+      <div class="flex gap-2">
+        <%= render(Ui::Button.new(variant: :secondary, icon: "arrow-clockwise", data: { action: "record-panel#retry" })) { t("record_panel.error.retry") } %>
+        <%= render(Ui::Button.new(variant: :ghost, data: { action: "record-panel#close" })) { t("record_panel.close") } %>
+      </div>
+    </section>
+  </template>
+</div>

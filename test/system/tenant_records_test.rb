@@ -22,30 +22,82 @@ class TenantRecordsTest < ApplicationSystemTestCase
     ActiveStorage::Blob.delete_all
   end
 
-  test "creating editing and deleting a published record" do
+  test "creating, editing and deleting records in the panel beside the grid" do
     sign_in_tenant
     activate "Note"
-    assert_selector :link_or_button, "New"
-    activate "New"
-    assert_field "Title"
-    assert_field "Photo"
-    fill_labeled "Title", with: "Hello"
-    attach_file "Photo", @photo
-    submit_main "Create"
+    activate "New record"
+    assert_current_path(/record=new/)
+    within "#record_panel" do
+      assert_selector "h2", text: "New record"
+      assert_equal "record_title", evaluate_script("document.activeElement.id")
+      fill_labeled "Title", with: "Hello"
+      attach_file "Photo", @photo, make_visible: true
+      find_field("Title").send_keys([ :control, :enter ])
+    end
+    assert_selector "tbody tr", text: "Hello"
+    within "#record_panel" do
+      assert_field "Title", with: ""
+      assert_equal "record_title", evaluate_script("document.activeElement.id")
+      fill_labeled "Title", with: "World"
+      click_on "Create"
+      assert_selector "h2", text: "World"
+    end
+    assert_selector "tbody tr[aria-current=true]", text: "World"
+    assert_current_path(/record=\d+/)
 
-    assert_text "Hello"
-    assert_text "photo.png"
+    within("#record_panel") { click_on "Edit" }
+    within "#record_panel" do
+      fill_labeled "Title", with: ""
+      click_on "Save"
+      assert_selector "p#record_title-error", text: "can't be blank"
+      assert_selector "input#record_title[aria-invalid=true]"
+      assert_equal "record_title", evaluate_script("document.activeElement.id")
+      fill_labeled "Title", with: "Later"
+      click_on "Save"
+      assert_selector "h2", text: "Later"
+    end
+    assert_selector "tbody tr[aria-current=true]", text: "Later"
 
-    activate "Edit"
-    assert_button "Save"
-    assert_field "Title", with: "Hello"
-    fill_labeled "Title", with: "Later"
-    submit_main "Save"
-    assert_text "Later"
+    keys :arrow_up
+    within("#record_panel") { assert_selector "h2", text: "Hello" }
+    assert_selector "tbody tr[aria-current=true]", text: "Hello"
+    within("#record_panel") { assert_text "photo.png" }
+    keys :arrow_down
+    within("#record_panel") { assert_selector "h2", text: "Later" }
 
-    activate "Delete"
+    within("#record_panel") { click_on "Delete" }
     submit_open_dialog "Delete"
-    assert_no_text "Later"
+    assert_no_selector "tbody tr", text: "Later"
+    assert_selector "#record_panel:empty", visible: :all
+    assert_no_current_path(/record=/)
+  end
+
+  test "choosing a relation in the combobox searches the server" do
+    Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      assert customers.publish_later
+      customers.apply_publication!
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation", cardinality: "n_to_one", related_model: customers.reload)
+      assert orders.publish_later
+      orders.apply_publication!
+      klass = Organizations::Model::Entry.for(customers.reload)
+      klass.create!(name: "Loja Aurora")
+      klass.create!(name: "Padaria Bom Dia")
+    end
+
+    sign_in_tenant
+    activate "Order"
+    activate "New record"
+    within "#record_panel" do
+      find("input[role=combobox]").send_keys("pada")
+      assert_selector "[role=option]", count: 1, text: "Padaria Bom Dia"
+      find("[role=option]", text: "Padaria Bom Dia").click
+      click_on "Create"
+      assert_selector "dd a", text: "Padaria Bom Dia"
+    end
   end
 
   test "searching, filtering and sorting the grid and opening a record" do
@@ -85,8 +137,19 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal %w[ Gamma Alpha ], grid_titles
 
     find("tbody tr", text: "Alpha").click
-    assert_current_path %r{\A#{tenant_records_path(project, "tasks")}/\d+\z}
-    assert_text "Alpha"
+    within("#record_panel") { assert_selector "h2", text: "Alpha" }
+    assert_current_path(/record=\d+/)
+    assert_current_path(/sort=title/)
+    assert_selector "tbody tr", count: 2
+
+    refresh
+    within("#record_panel") { assert_selector "h2", text: "Alpha" }
+    keys :escape
+    assert_selector "#record_panel:empty", visible: :all
+    assert_no_current_path(/record=/)
+    assert_current_path(/filter/)
+    assert_equal %w[ Gamma Alpha ], grid_titles
+    assert_equal "Alpha", evaluate_script("document.activeElement.closest('tr').querySelector('td:nth-child(2)').textContent").strip
   end
 
   private
@@ -102,6 +165,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
   end
 
   def grid_titles = all("tbody td:nth-child(2)").map(&:text)
+
+  # To the page, not to a field: the panel's ↑/↓ and Esc.
+  def keys(*keys) = page.driver.browser.action.send_keys(*keys).perform
 
   def mini_png
     [ "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082" ].pack("H*")

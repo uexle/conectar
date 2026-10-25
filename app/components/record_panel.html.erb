@@ -1,0 +1,101 @@
+<%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface font-ui", aria: { labelledby: "record-panel-title" },
+      data: { record_panel_target: "panel", key:, record_id: @record&.id }) do %>
+  <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-ui-border pr-2 pl-4">
+    <p class="min-w-0 truncate font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= kicker %></p>
+    <div class="flex shrink-0 items-center gap-1">
+      <% if @record&.persisted? %>
+        <span class="hidden items-center gap-0.5 pr-1 lg:inline-flex" title="<%= t("record_panel.switch") %>" aria-hidden="true">
+          <%= render(Ui::Kbd.new) { "↑" } %><%= render(Ui::Kbd.new) { "↓" } %>
+        </span>
+        <%= render Ui::IconButton.new(icon: "arrows-out", label: t("record_panel.open_page"), size: :sm, href: page_url, data: { turbo_frame: "_top" }) %>
+      <% end %>
+      <%= render Ui::IconButton.new(icon: "x", label: t("record_panel.close"), size: :sm, href: close_url, data: { **advance, record_panel_target: "close" }) %>
+    </div>
+  </header>
+
+  <% if missing? %>
+    <div class="flex min-h-0 flex-1 items-center justify-center p-4">
+      <%= render Ui::EmptyState.new(title: t("record_panel.missing.title"), description: t("record_panel.missing.description"), icon: "magnifying-glass", level: 2) %>
+    </div>
+    <%# The title the controller focuses; the empty state names the panel. %>
+    <h2 id="record-panel-title" class="sr-only" tabindex="-1" data-record-panel-target="title"><%= t("record_panel.missing.title") %></h2>
+  <% elsif show? %>
+    <div class="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3">
+      <h2 id="record-panel-title" tabindex="-1" class="break-words text-ui-section font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= title %></h2>
+      <% if @can_update || @can_delete %>
+        <div class="flex flex-wrap items-center gap-2">
+          <% if @can_update %>
+            <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "pencil-simple", href: panel_url(edit: 1))) { t("record_panel.edit") } %>
+          <% end %>
+          <% if @can_delete %>
+            <%= render Ui::Dialog.new(title: t("record_panel.delete_title"), size: :sm) do |dialog| %>
+              <% dialog.with_trigger(label: t("record_panel.delete"), icon: "trash", variant: :danger, size: :sm) %>
+              <p class="text-ui-body text-ui-text-2"><%= t("record_panel.delete_body", name: title) %></p>
+              <% dialog.with_footer do %>
+                <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("record_panel.cancel") } %>
+                <%= form_with url: member_url, method: :delete, data: form_data do %>
+                  <%= hidden_field_tag :surface, "panel", id: nil %>
+                  <%= render(Ui::Button.new(variant: :danger, type: :submit)) { t("record_panel.delete") } %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <% if related? %>
+      <%= render Ui::Tabs.new(label: t("record_panel.tabs")) do |tabs| %>
+        <% tabs.with_tab(href: panel_url, current: @tab == :fields) { t("record_panel.fields") } %>
+        <% tabs.with_tab(href: panel_url(tab: "related"), current: @tab == :related) { t("record_panel.related") } %>
+      <% end %>
+    <% end %>
+    <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <% if @tab == :related %>
+        <% lists = related_lists %>
+        <% if lists.empty? %>
+          <%= render Ui::EmptyState.new(title: t("record_panel.no_related"), icon: "stack", level: 3) %>
+        <% else %>
+          <div class="flex flex-col gap-6">
+            <% lists.each do |list| %><%= render "tenant/records/linked_list", list: %><% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="flex flex-col gap-6">
+          <% value_groups.each do |name, items| %>
+            <section class="flex flex-col gap-2" aria-label="<%= t("record_form.groups.#{name}") %>">
+              <h3 class="font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= t("record_form.groups.#{name}") %></h3>
+              <dl class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 gap-y-2 text-ui-body">
+                <% items.each do |rule| %>
+                  <dt class="min-w-0 break-words py-0.5 text-ui-text-2"><%= label(rule) %></dt>
+                  <dd class="min-w-0 py-0.5 text-ui-text"><%= value(rule) %></dd>
+                <% end %>
+              </dl>
+            </section>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <%= form_with model: @record, url: form_url, method: (@mode == :new ? :post : :patch), multipart: true,
+          class: "flex min-h-0 flex-1 flex-col", data: { **form_data, action: "keydown->record-panel#shortcut" } do |form| %>
+      <%= hidden_field_tag :surface, "panel", id: nil %>
+      <%= hidden_field_tag :continue, "", id: nil, data: { record_panel_target: "continue" } if @mode == :new %>
+      <%# relative: the file input, absolute and visually hidden, stays inside the scroll. %>
+      <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
+        <h2 id="record-panel-title" tabindex="-1" class="mb-4 break-words text-ui-section font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= title %></h2>
+        <%= render RecordForm.new(form:, formable:, choices_url: @choices_url, autofocus: @mode == :new) %>
+      </div>
+      <div class="flex shrink-0 flex-wrap items-center gap-2 border-t border-ui-border px-4 py-3">
+        <%= render(Ui::Button.new(type: :submit)) { @mode == :new ? t("record_panel.create") : t("record_panel.save") } %>
+        <% if @mode == :new %>
+          <%= render(Ui::Button.new(variant: :secondary, href: close_url, data: advance)) { t("record_panel.cancel") } %>
+          <p class="ml-auto hidden items-center gap-1 text-ui-caption text-ui-text-3 sm:flex">
+            <%= render(Ui::Kbd.new) { "⌘" } %><%= render(Ui::Kbd.new) { "Enter" } %> <%= t("record_panel.continue_hint") %>
+          </p>
+        <% else %>
+          <%= render(Ui::Button.new(variant: :secondary, href: panel_url)) { t("record_panel.cancel") } %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

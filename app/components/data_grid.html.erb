@@ -20,11 +20,11 @@
     <tbody>
       <% @records.each do |record| %>
         <% url = @row_url.call(record) %>
-        <%= tag.tr(class: ROW, data: { controller: "listing-row", listing_row_url_value: url, action: "click->listing-row#open" }) do %>
+        <%= tag.tr(class: ROW, aria: row_aria(record), data: { controller: "listing-row", listing_row_url_value: url, action: "click->listing-row#open", record_id: record.id }) do %>
           <% @columns.each_with_index do |column, index| %>
             <%= tag.td(class: [ CELL, align(column) ]) do %>
               <% if index.zero? %>
-                <%= link_to url, class: OPEN_LINK, data: { turbo_action: "advance" }, aria: { label: t("data_grid.open", id: record.id) } do %><%= render column.cell(record) %><% end %>
+                <%= link_to url, class: OPEN_LINK, data: open_data, aria: { label: t("data_grid.open", id: record.id) } do %><%= render column.cell(record) %><% end %>
               <% else %>
                 <%= render column.cell(record) %>
               <% end %>

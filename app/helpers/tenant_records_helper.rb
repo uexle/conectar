@@ -1,40 +1,6 @@
 module TenantRecordsHelper
-  def record_input(form, attribute, rule)
-    options = {
-      class: "input w-full bg-base-100",
-      aria: { label: formable_label(form.object, attribute) }
-    }
-    kind = Organizations::AttributeKind.fetch(rule[:kind])
-    options[:required] = true if rule[:required] && kind.presence_checked?
-
-    if kind.enumeration?
-      form.select attribute, rule[:enum_values],
-        { include_blank: true },
-        options.merge(class: "select w-full bg-base-100")
-    elsif kind.input_field == :check_box
-      form.check_box attribute, class: "checkbox", aria: { label: formable_label(form.object, attribute) }
-    else
-      form.public_send kind.input_field, attribute, options.merge(kind.input_options)
-    end
-  end
-
   def record_field_rule(record, attribute)
     record.class.catalog_rule_for(attribute)
-  end
-
-  def record_file_input(form, attribute, rule)
-    record = form.object
-    attached = record.public_send(attribute)
-    options = {
-      class: "file-input w-full bg-base-100",
-      accept: Organizations::Model::Entry::FILE_ACCEPT,
-      aria: { label: formable_label(record, attribute) }
-    }
-    options[:required] = true if rule[:required] && !attached.attached?
-    parts = []
-    parts << tag.span(attached.filename.to_s, class: "text-sm text-base-content/70") if attached.attached?
-    parts << form.file_field(attribute, options)
-    safe_join(parts)
   end
 
   def record_file_display(record, attribute)
@@ -87,10 +53,14 @@ module TenantRecordsHelper
     return "—" unless related
 
     label = record_label(related)
-    target = Organizations::Model.find_by(id: rule[:related_model_id])
-    return label unless target && record_related_readable?(target, related)
+    path = record_related_path(rule, related)
+    path ? link_to(label, path, class: "hover:underline") : label
+  end
 
-    link_to label, tenant_record_path(@project, target.identifier, related), class: "hover:underline"
+  # The page of a related record, when its model is live and the person may read the record.
+  def record_related_path(rule, related)
+    target = Organizations::Model.find_by(id: rule[:related_model_id]) if rule[:related_model_id]
+    tenant_record_path(@project, target.identifier, related) if target && record_related_readable?(target, related)
   end
 
   def record_relation_choices_url(rule, record, mode: "pick")
@@ -111,7 +81,6 @@ module TenantRecordsHelper
     record_n_to_n_show_lists(formable) + record_inverse_lists(formable)
   end
 
-  private
   def record_related(record, rule)
     if record.class.reflect_on_association(rule[:identifier])
       return record.public_send(rule[:identifier])
@@ -126,30 +95,24 @@ module TenantRecordsHelper
     Organizations::Model::Entry.for(target).find_by(id:)
   end
 
+  private
   def record_related_readable?(target, related)
     related.class.visible_to(current_tenant_user, target, action: :read).exists?(related.id)
   end
 
+  # An N:N the form edits: the junction is live and has no attributes of its own (that one is edited
+  # in its own table).
   def record_n_to_n_picker(formable, rule)
     record = formable.record
     junction = Organizations::Model.find_by(id: rule[:junction_model_id])
     return unless junction&.live?
+    return if record.class.junction_has_extras?(rule)
 
-    extras = record.class.junction_has_extras?(rule)
-    return if extras && record.new_record?
-
-    items = extras || !record.persisted? ? [] : record_linked_choice_items(record, rule)
     {
       rule:,
-      extras:,
       title: record.class.human_attribute_name(rule[:identifier]),
       pick_url: record_relation_choices_url(rule, record, mode: "pick"),
-      linked_url: (record_relation_choices_url(rule, record, mode: "linked") if record.persisted?),
-      items:,
-      original_ids: items.map { |item| item[:id] },
-      param_add: "record[#{rule[:identifier]}_add_ids][]",
-      param_remove: "record[#{rule[:identifier]}_remove_ids][]",
-      target: extras ? junction : record.class.link_target_model(rule)
+      items: record.persisted? ? record_linked_choice_items(record, rule) : []
     }
   end
 

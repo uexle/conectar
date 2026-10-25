@@ -5,11 +5,11 @@ class Tenant::RecordsController < TenantController
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
+  helper_method :listing_query
 
   def index
-    @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, params, id: "records")
-    @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
-    @new_path = (new_tenant_record_path(@project, @schema_model.identifier) if permitted_records?(:create))
+    load_grid
+    load_panel
   end
 
   def new
@@ -21,7 +21,9 @@ class Tenant::RecordsController < TenantController
     persist_from_params(create: true)
     if @persisted
       toast_created!
-      redirect_to member_path(@record)
+      redirect_to panel? ? collection_path(record: params[:continue].present? ? "new" : @record.id) : member_path(@record)
+    elsif panel?
+      render_panel_form :new
     else
       new_record @record, create_path: collection_path, cancel_path: collection_path, status: :unprocessable_entity
     end
@@ -45,7 +47,9 @@ class Tenant::RecordsController < TenantController
     persist_from_params(create: false)
     if @persisted
       toast_updated!
-      redirect_to member_path(@record)
+      redirect_to panel? ? collection_path(record: @record.id) : member_path(@record)
+    elsif panel?
+      render_panel_form :edit
     else
       edit_record @record,
         show_path: member_path(@record),
@@ -61,7 +65,7 @@ class Tenant::RecordsController < TenantController
       redirect_to collection_path
     else
       toast_alert!(record.errors.full_messages)
-      redirect_to member_path(record)
+      redirect_to panel? ? collection_path(record: record.id) : member_path(record)
     end
   end
 
@@ -81,6 +85,56 @@ class Tenant::RecordsController < TenantController
   end
 
   private
+  # The grid of the list: the page of records and its columns, by the query of the request.
+  def load_grid
+    @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, listing_params, id: "records")
+    @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
+    @new_path = (collection_path(record: "new") if permitted_records?(:create))
+  end
+
+  # `?record=` opens the panel beside the grid: an id (read, `edit=1` to edit), or `new`.
+  def load_panel
+    key = params[:record]
+    return unless key.is_a?(String)
+
+    if key == "new"
+      @panel = { record: entry_class.new_with_defaults, mode: :new } if permitted_records?(:create)
+    elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
+      can_update = permitted_records?(:update) && @record_scope.visible_scope(:update).exists?(record.id)
+      can_delete = permitted_records?(:delete) && @record_scope.visible_scope(:delete).exists?(record.id)
+      @panel = { record:, mode: params[:edit].present? && can_update ? :edit : :show, tab: params[:tab], related: related_lists?, can_update:, can_delete: }
+    else
+      @panel = { record: nil, mode: :missing }
+    end
+  end
+
+  # N:N links, or relations of other models that point here: the panel's Related tab.
+  def related_lists?
+    entry_class.link_rules.any? || Organizations::ModelAttribute.where(
+      kind: "relation", related_model_id: @schema_model.id, cardinality: Organizations::Model::Entry::RELATION_CARDINALITIES
+    ).where.not(applied_at: nil).exists?
+  end
+
+  # A form sent from the panel that did not save: the list again, the form with the errors beside
+  # the fields.
+  def render_panel_form(mode)
+    load_grid
+    @panel = { record: @record, mode: }
+    render :index, status: :unprocessable_entity
+  end
+
+  def panel? = params[:surface] == "panel"
+
+  # The query of the list (search, filters, sort, page) travels with the panel so closing it or
+  # saving lands on the same view. On a form post `record` is the payload, not the panel.
+  def listing_query
+    request.query_parameters.slice("q", "filter", "sort", "dir", "page")
+  end
+
+  def listing_params
+    request.get? ? params : ActionController::Parameters.new(listing_query)
+  end
+
   def set_record_scope
     @record_scope = Organizations::RecordScope.new(
       current_tenant_user,
@@ -113,14 +167,30 @@ class Tenant::RecordsController < TenantController
   end
 
   def record_payload
-    return {}.with_indifferent_access if params[:record].blank?
+    return link_changes.with_indifferent_access if params[:record].blank?
 
     keys = (entry_class.scalar_param_names + entry_class.relation_param_names + entry_class.file_param_names).map(&:to_sym)
     entry_class.link_rules.each do |rule|
       ident = rule[:identifier]
       keys << { "#{ident}_ids": [], "#{ident}_add_ids": [], "#{ident}_remove_ids": [] }
     end
-    params.expect(record: keys).to_h.with_indifferent_access
+    params.expect(record: keys).to_h.merge(link_changes).with_indifferent_access
+  end
+
+  # An N:N combobox sends the ids chosen (`record_links`) and the ids the form showed
+  # (`record_links_shown`). Only the difference is added or removed, so links the form did not load
+  # stay.
+  def link_changes
+    entry_class.link_rules.each_with_object({}) do |rule, changes|
+      ident = rule[:identifier]
+      chosen = params.dig(:record_links, ident)
+      next unless chosen.is_a?(Array)
+
+      chosen = chosen.compact_blank
+      shown = Array(params.dig(:record_links_shown, ident)).compact_blank
+      changes["#{ident}_add_ids"] = chosen - shown
+      changes["#{ident}_remove_ids"] = shown - chosen
+    end
   end
 
   def load_pick_choices
@@ -199,8 +269,8 @@ class Tenant::RecordsController < TenantController
     current_tenant_user.allow?(@schema_model.identifier, action, project: @project.identifier, scope: :own)
   end
 
-  def collection_path
-    tenant_records_path(@project, @schema_model.identifier)
+  def collection_path(**changes)
+    tenant_records_path(@project, @schema_model.identifier, **listing_query.symbolize_keys, **changes)
   end
 
   def member_path(record)

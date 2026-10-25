@@ -13,7 +13,11 @@ export default class extends Controller {
       return
     }
 
-    Turbo.visit(this.urlValue)
+    // A row whose link opens the record in a frame (the record panel) clicks that link, so the
+    // frame, the address and the history behave as for the link itself.
+    const link = this.element.querySelector("a[data-turbo-frame]")
+    if (link) link.click()
+    else Turbo.visit(this.urlValue)
   }
 
   openDestroy(event) {
