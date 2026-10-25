@@ -117,6 +117,8 @@ Biblioteca `Ui::` em ViewComponent, com catálogo no Lookbook ([ADR 0009](../arc
 
 Camada flutuante usa o que o navegador dá: `popover` e `<dialog>` já trazem topo de pilha, `Esc`, foco e restauração; o Stimulus só sincroniza `aria-*` e abre o estado de catálogo. Nada de `z-index`, armadilha de foco ou clique-fora à mão. O `anchor-name` é único por instância (derivado do `id`), senão dois `Ui::Popover` na página se ancoram um no outro. Estado que só existe no cliente (aberto, carregando, vazio, erro) entra por argumento inicial do componente, para o preview e o revisor o verem sem rede.
 
+Controle cujo texto visível some num estado (trilho recolhido, só ícone) leva `aria-label`: texto com `display:none` sai da árvore de acessibilidade e o botão fica sem nome. O teste asserta o nome nesse estado, não só no aberto.
+
 | Componente | Especificação |
 | --- | --- |
 | `Ui::Button` | Raio 6, peso 500, alturas 28/32/40. **Padrão**: preenchido neutro (fundo `text`, texto `bg`). **Cromático**: `accent` + `on-accent`, só quando o layout pede (publicar). **Secundário**: `surface` + hairline `border`. **Ghost**: sem fundo, texto `text-2`. **Perigo**: `surface` + hairline, texto `danger` |
