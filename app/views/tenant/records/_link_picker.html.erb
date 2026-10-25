@@ -26,14 +26,14 @@
   </div>
 
   <template data-record-picker-target="chipTemplate">
-    <%= render "tenant_records/selected_chip", item: { id: "", label: "" } %>
+    <%= render "tenant/records/selected_chip", item: { id: "", label: "" } %>
   </template>
 
   <ul class="field-surface max-h-60 w-full divide-y divide-base-content/20 overflow-y-auto rounded-field border border-base-content/20 bg-base-100"
       data-record-picker-target="selected"
       role="list">
     <% picker[:items].each do |item| %>
-      <%= render "tenant_records/selected_chip", item: item %>
+      <%= render "tenant/records/selected_chip", item: item %>
     <% end %>
   </ul>
 </div>

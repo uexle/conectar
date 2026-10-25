@@ -1,4 +1,4 @@
-class TenantRecordsController < TenantController
+class Tenant::RecordsController < TenantController
   include Formable::Screen
   include Organizations::ProductScope
 

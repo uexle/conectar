@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
