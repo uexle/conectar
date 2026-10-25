@@ -1,5 +1,25 @@
 <% content_for :title, "#{@schema_model.name} · conectar" %>
 <% content_for :chrome_fill, true %>
-<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
-  <%= render "listings/panel", listing: @listing %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% url = ->(**changes) { listings_path_with(changes) } %>
+<% new_button = render(Ui::Button.new(href: @new_path, icon: "plus", size: :sm)) { t(".new") } if @new_path %>
+<% content_for :page_actions, new_button if new_button && app_shell? %>
+<%= page_main(class: "flex min-h-0 flex-1 flex-col gap-3", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
+  <% if new_button && !app_shell? %><div class="flex justify-end"><%= new_button %></div><% end %>
+  <%= render Collection::Toolbar.new(listing: @listing, path: tenant_records_path(@project, @schema_model.identifier), url:,
+        labels: @columns.to_h { |column| [ column.key, column.label ] }, search_label: t(".search", model: @schema_model.name)) %>
+  <% if @listing.page.empty? && @listing.resettable? %>
+    <%= render Ui::EmptyState.new(title: t(".no_results.title"), description: t(".no_results.description"), icon: "magnifying-glass") do |empty| %>
+      <% empty.with_primary_action(href: url.call(q: nil, filter: nil, sort: nil, dir: nil, page: nil)) { t(".no_results.reset") } %>
+    <% end %>
+  <% elsif @listing.page.empty? %>
+    <%= render Ui::EmptyState.new(title: t(".empty.title", model: @schema_model.name), description: t(".empty.description"), icon: "table") do |empty| %>
+      <% empty.with_primary_action(href: @new_path, icon: "plus") { t(".new") } if @new_path %>
+    <% end %>
+  <% else %>
+    <%= render DataGrid.new(columns: @columns, records: @listing.records, sort: @listing.sort_value, dir: @listing.dir_value,
+          default_sort: @listing.catalog.default_sort, url:, row_url: ->(record) { tenant_record_path(@project, @schema_model.identifier, record) },
+          label: @schema_model.name) %>
+    <%= render Collection::Footer.new(page: @listing.page, url:) %>
+  <% end %>
 <% end %>

@@ -73,14 +73,13 @@ module Organizations::Model::Entry::Schema
       associate_relations(relations)
       associate_files(files)
 
-      columns = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier), *links.map(&:identifier) ]
-      columns << "owned_by" if owned_column?(schema_model)
       search = scalars.select { |attribute| attribute_kind(attribute).blank_string? }.map(&:column_name)
       sorts = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
       relation_includes = relations.map(&:identifier).select { |name| reflect_on_association(name) }
       relation_includes << :owned_by if owned_column?(schema_model) && reflect_on_association(:owned_by)
       labels["owned_by"] = I18n.t("tenant_models.show.built_in.owned_by") if owned_column?(schema_model)
-      listed_by columns:, types: listing_types(scalars, relations, files, links, schema_model),
+      # Só a consulta: as colunas da grade saem das regras (DataGrid::Column).
+      listed_by types: listing_types(scalars, relations, files, links, schema_model),
                 search:, equals: listing_equals(scalars), filters: listing_filters(scalars),
                 sorts:, default_sort: "id", includes: relation_includes
 
@@ -170,14 +169,14 @@ module Organizations::Model::Entry::Schema
       [ "id", *scalars.filter_map { |attribute| attribute.column_name if attribute_kind(attribute).exact_match? } ]
     end
 
-    # Um filtro só: a primeira enumeração com valores, senão o primeiro tipo que filtra.
+    # Todo atributo que filtra, as enumerações antes (a primeira é a do `filter=valor`).
     def listing_filters(scalars)
       filters = scalars.filter_map do |attribute|
         values = attribute_kind(attribute).filter_values(enum_values: attribute.enum_value_names)
         [ attribute, values ] if values
       end
-      attribute, values = filters.find { |candidate, _| candidate.kind == "enumeration" } || filters.first
-      attribute ? { attribute.column_name => values } : {}
+      filters.sort_by.with_index { |(attribute, _), index| [ attribute.kind == "enumeration" ? 0 : 1, index ] }
+             .to_h { |attribute, values| [ attribute.column_name, values ] }
     end
 
     def attribute_kind(attribute) = Organizations::AttributeKind.fetch(attribute.kind)

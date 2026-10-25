@@ -1,0 +1,34 @@
+<div class="flex flex-wrap items-center gap-2">
+  <% if @listing.search? %>
+    <%= form_with url: @path, method: :get, role: "search", class: "w-full sm:w-64",
+          data: { turbo_action: "replace", collection_target: "form" } do %>
+      <%= hidden_query %>
+      <%= render Ui::Input.new(type: :search, name: "q", id: "collection-search", value: @listing.q, placeholder: @search_label,
+            autocomplete: "off", aria: { label: @search_label }, data: { action: "input->collection#search" }) %>
+    <% end %>
+  <% end %>
+
+  <% filters.each do |attribute, values| %>
+    <%= render Ui::Chip.new(variant: :filter, data: { filter: attribute },
+          remove: { label: t("collection.toolbar.remove_filter", name: attribute_label(attribute)), href: without(attribute) }) do %>
+      <%= chip_text(attribute, values) %>
+    <% end %>
+  <% end %>
+
+  <% if @listing.filter? %>
+    <%= render Ui::Menu.new(label: t("collection.toolbar.add_filter")) do |menu| %>
+      <% menu.with_trigger(label: t("collection.toolbar.add_filter"), variant: :ghost, size: :sm) %>
+      <% @listing.catalog.filters.each_with_index do |(attribute, values), index| %>
+        <% menu.with_separator if index.positive? %>
+        <% values.each do |value| %>
+          <% menu.with_item(label: "#{attribute_label(attribute)}: #{value_label(attribute, value)}", href: toggle_url(attribute, value),
+                current: Array(filters[attribute]).include?(value)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if @listing.resettable? %>
+    <%= render Ui::Button.new(variant: :ghost, size: :sm, href: reset_url) do %><%= t("collection.toolbar.reset") %><% end %>
+  <% end %>
+</div>
