@@ -8,7 +8,7 @@ class Organizations::Model < Tenancy::Record
   PLAN_LIMIT = 30
 
   shown_by :id, :name, :identifier, :publication_status, :owned
-  edited_by :name, :owned
+  edited_by :name, :owned, :display_attribute_id
   created_with :name
 
   listed_by columns: %w[ id name identifier junction publication_status ],
@@ -33,12 +33,13 @@ class Organizations::Model < Tenancy::Record
            inverse_of: :model, dependent: :destroy
   has_many :model_attributes, -> { order(:position, :id) }, class_name: "Organizations::ModelAttribute",
            inverse_of: :model, dependent: :destroy
+  belongs_to :display_attribute, class_name: "Organizations::ModelAttribute", optional: true
   has_many :junction_links, class_name: "Organizations::ModelAttribute", foreign_key: :junction_model_id,
            inverse_of: :junction_model, dependent: :delete_all
 
   before_validation :assign_identifier, on: :create
   after_save :sync_junction_owned, if: -> { saved_change_to_owned? && !junction? && !previously_new_record? }
-  after_save :bump_catalog_version, if: -> { (saved_change_to_name? || saved_change_to_owned?) && !previously_new_record? }
+  after_save :bump_catalog_version, if: -> { (saved_change_to_name? || saved_change_to_owned? || saved_change_to_display_attribute_id?) && !previously_new_record? }
   before_destroy :keep_published
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -51,6 +52,7 @@ class Organizations::Model < Tenancy::Record
   validate :identifier_stays_after_publish
   validate :owned_stays_on_after_publish
   validate :junction_owned_stays
+  validate :display_attribute_eligible
 
   def self.published_identifiers(project_identifier: nil)
     scope = live
@@ -71,6 +73,11 @@ class Organizations::Model < Tenancy::Record
 
   def self.counted_toward_plan_limit
     catalog.live.or(catalog.where(publication_status: "publishing"))
+  end
+
+  # Campo de exibição: atributo aplicado, numa coluna, de um tipo que pode dar nome ao registro.
+  def display_attribute_choices
+    model_attributes.select { |attribute| display_attribute_choice?(attribute) }
   end
 
   def over_plan_limit?
@@ -259,6 +266,17 @@ class Organizations::Model < Tenancy::Record
     return unless will_save_change_to_owned?
 
     errors.add(:owned, :immutable)
+  end
+
+  def display_attribute_eligible
+    return if display_attribute_id.blank?
+    return if display_attribute&.model_id == id && display_attribute_choice?(display_attribute)
+
+    errors.add(:display_attribute_id, :inclusion)
+  end
+
+  def display_attribute_choice?(attribute)
+    attribute.applied? && Organizations::AttributeKind.fetch(attribute.kind).display_field?
   end
 
   def sync_junction_owned

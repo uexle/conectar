@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_24_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_24_150000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -145,6 +145,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_120100) do
     t.datetime "updated_at", null: false
     t.boolean "junction", default: false, null: false
     t.integer "catalog_version", default: 0, null: false
+    t.integer "display_attribute_id"
+    t.index ["display_attribute_id"], name: "index_organizations_models_on_display_attribute_id"
     t.index ["junction"], name: "index_organizations_models_on_junction"
     t.index ["project_id", "identifier"], name: "index_organizations_models_on_project_id_and_identifier", unique: true
     t.index ["project_id"], name: "index_organizations_models_on_project_id"
@@ -222,6 +224,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_120100) do
   add_foreign_key "organizations_model_unique_key_members", "organizations_model_attributes", column: "model_attribute_id"
   add_foreign_key "organizations_model_unique_key_members", "organizations_model_unique_keys", column: "unique_key_id"
   add_foreign_key "organizations_model_unique_keys", "organizations_models", column: "model_id"
+  add_foreign_key "organizations_models", "organizations_model_attributes", column: "display_attribute_id", on_delete: :nullify
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
   add_foreign_key "organizations_sessions", "organizations_users"

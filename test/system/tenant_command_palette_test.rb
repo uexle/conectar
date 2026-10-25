@@ -41,8 +41,8 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
     shortcut
     type "alph"
-    assert_selector "[role=option]", text: "##{@record.id} · Alpha"
-    assert_selector "[role=option][aria-selected=true]", text: "##{@record.id} · Alpha"
+    assert_selector "[role=option]", text: /\AAlpha\s+Note\z/
+    assert_selector "[role=option][aria-selected=true]", text: /\AAlpha\s+Note\z/
     key "Enter"
     assert_current_path tenant_record_path(@project, "notes", @record.id)
 

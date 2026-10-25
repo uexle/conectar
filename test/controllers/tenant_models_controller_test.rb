@@ -158,6 +158,64 @@ class TenantModelsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "offers the applied attributes that can name a record as display field" do
+    sign_in_tenant
+    project = seeded_project
+    model, draft = Tenancy::Record.with_tenant("acme") do
+      fresh = project.models.create!(name: "Draft", identifier: "drafts")
+      fresh.model_attributes.create!(name: "Title", kind: "text")
+      record = project.models.create!(name: "Customer", identifier: "customers")
+      record.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      record.model_attributes.create!(name: "Price", identifier: "price", kind: "decimal")
+      record.publish_later
+      record.apply_publication!
+      record.model_attributes.create!(name: "Pending", identifier: "pending", kind: "text")
+      [ record.reload, fresh ]
+    end
+
+    get tenant_model_url(project, model, host: tenant_host)
+    assert_select "label[for=organizations_model_display_attribute_id]", text: "Display field"
+    assert_select "select#organizations_model_display_attribute_id option", count: 2
+    assert_select "select#organizations_model_display_attribute_id option[value='']", text: "Default (first text)"
+    assert_select "select#organizations_model_display_attribute_id option", text: "Code"
+
+    get tenant_model_url(project, draft, host: tenant_host)
+    assert_select "select#organizations_model_display_attribute_id option", count: 1
+  end
+
+  test "saves the display field without publishing and refuses one that cannot name a record" do
+    sign_in_tenant
+    project = seeded_project
+    model, code, price = Tenancy::Record.with_tenant("acme") do
+      record = project.models.create!(name: "Customer", identifier: "customers")
+      code = record.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      price = record.model_attributes.create!(name: "Price", identifier: "price", kind: "decimal")
+      record.publish_later
+      record.apply_publication!
+      [ record.reload, code, price ]
+    end
+
+    assert_no_enqueued_jobs only: Organizations::PublishModelJob do
+      patch tenant_model_url(project, model, host: tenant_host),
+        params: { organizations_model: { name: "Customer", owned: "0", display_attribute_id: code.id } }
+    end
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal code.id, model.reload.display_attribute_id
+      assert model.publication_published?
+    end
+
+    patch tenant_model_url(project, model, host: tenant_host),
+      params: { organizations_model: { name: "Customer", owned: "0", display_attribute_id: price.id } }
+    assert_response :unprocessable_entity
+    assert_select "#organizations_model_display_attribute_id-error", text: /must be a published attribute/
+    Tenancy::Record.with_tenant("acme") { assert_equal code.id, model.reload.display_attribute_id }
+
+    patch tenant_model_url(project, model, host: tenant_host),
+      params: { organizations_model: { name: "Customer", owned: "0", display_attribute_id: "" } }
+    Tenancy::Record.with_tenant("acme") { assert_nil model.reload.display_attribute_id }
+  end
+
   test "returns not found for an unknown model when the project is allowed" do
     sign_in_tenant
 

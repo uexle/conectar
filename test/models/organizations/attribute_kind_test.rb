@@ -27,6 +27,12 @@ class Organizations::AttributeKindTest < ActiveSupport::TestCase
     end
   end
 
+  test "only text, integer, enumeration and date can name a record" do
+    named = NAMES.select { |name| Organizations::AttributeKind.fetch(name).display_field? }
+
+    assert_equal %w[ text integer date enumeration ], named
+  end
+
   test "raises KeyError for an unknown kind" do
     assert_raises(KeyError) { Organizations::AttributeKind.fetch("x") }
     assert_raises(KeyError) { Organizations::AttributeKind.fetch(nil) }

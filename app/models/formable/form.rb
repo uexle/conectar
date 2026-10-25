@@ -47,8 +47,8 @@ class Formable::Form
 
   def title
     return I18n.t("listings.new") if new?
+    return record.display_label if record.respond_to?(:display_label)
 
-    name = record.class.try(:schema_display_name).presence || record.model_name.human
-    "#{name} #{record.id}"
+    "#{record.model_name.human} #{record.id}"
   end
 end

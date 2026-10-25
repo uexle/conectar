@@ -884,6 +884,8 @@ en:
       plan_usage: "%{count} of %{limit} published models"
       identifier_readonly: Assigned from the name. Used in URLs and the API.
       owner_hint: New records store the user who created them.
+      display_attribute_default: Default (first text)
+      display_attribute_hint: Names the records in relations, titles and search. Applies right away, without publishing.
       junction_owner_hint: Follows the model where the many-to-many relation was created.
       editor_status:
         draft: Draft
@@ -1146,6 +1148,8 @@ en:
         identifier: Identifier
         publication_status: Status
         owned: Owned records
+        display_attribute: Display field
+        display_attribute_id: Display field
       organizations/model_attribute:
         name: Name
         identifier: Identifier
@@ -1230,6 +1234,8 @@ en:
               immutable: cannot change after publish
             owned:
               immutable: cannot be turned off after publish
+            display_attribute_id:
+              inclusion: must be a published attribute of this model (text, integer, enumeration or date)
             base:
               published: A published model stays.
               publishing: Publishing is already in progress.

@@ -87,6 +87,11 @@
           <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none"><%= @model.identifier %></div>
           <p class="text-base-content/60"><%= t(".identifier_readonly") %></p>
         </div>
+        <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:display_attribute_id),
+                                 hint: t(".display_attribute_hint"), form:, attribute: :display_attribute_id) do |field| %>
+          <% field.with_select(options: [ [ t(".display_attribute_default"), "" ], *@model.display_attribute_choices.map { |attribute| [ attribute.name, attribute.id ] } ],
+                               disabled: @model.publication_publishing?) %>
+        <% end %>
         <label class="label cursor-pointer justify-start gap-3 font-normal">
           <% if @model.junction? %>
             <%= form.hidden_field :owned, value: @model.owned? ? "1" : "0" %>

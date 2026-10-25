@@ -96,6 +96,37 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_text "Starts at"
   end
 
+  test "choosing the display field names related records without publishing" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+    order = Tenancy::Record.with_tenant("acme") do
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      customers.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      customers.publish_later
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation",
+                                      cardinality: "n_to_one", related_model: customers.reload)
+      orders.publish_later
+      customer = Organizations::Model::Entry.for(customers.reload).create!(name: "Acme Ltd", code: 1234)
+      Organizations::Model::Entry.for(orders.reload).create!(customer_id: customer.id)
+    end
+
+    visit tenant_record_url(project, "orders", order)
+    assert_link "Acme Ltd"
+
+    visit tenant_models_url(project)
+    open_listed_model "Customer"
+    select "Code", from: "Display field"
+    activate "Save"
+    assert_select "Display field", selected: "Code"
+    assert_text "Published"
+    assert_no_text "Pending changes"
+
+    visit tenant_record_url(project, "orders", order)
+    assert_link "1,234"
+  end
+
   private
   # Row click uses Turbo.visit from Stimulus; on CI that sometimes stays on the
   # listing frame. Visit the show URL directly (same contract as the row).
