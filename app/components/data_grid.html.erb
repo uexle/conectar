@@ -1,5 +1,7 @@
 <%= tag.div(class: "min-h-0 flex-1 overflow-auto bg-ui-surface transition-opacity duration-[120ms] aria-busy:opacity-60",
-      data: { collection_target: "grid" }) do %>
+      data: { collection_target: "grid", controller: "data-grid", data_grid_frame_value: @frame,
+               action: "keydown->data-grid#key focusin->data-grid#track focusout->data-grid#leave click->data-grid#click dblclick->data-grid#open " \
+                       "turbo:before-fetch-response->data-grid#answered turbo:fetch-request-error->data-grid#failed turbo:morph@document->data-grid#resync" }.compact) do %>
   <table class="w-max min-w-full border-collapse whitespace-nowrap">
     <caption class="sr-only"><%= @label %></caption>
     <thead>
@@ -19,19 +21,14 @@
     </thead>
     <tbody>
       <% @records.each do |record| %>
-        <% url = @row_url.call(record) %>
-        <%= tag.tr(class: ROW, aria: row_aria(record), data: { controller: "listing-row", listing_row_url_value: url, action: "click->listing-row#open", record_id: record.id }) do %>
+        <% update_url = @update_url&.call(record) %>
+        <%= tag.tr(class: ROW, aria: row_aria(record), data: { record_id: record.id }) do %>
           <% @columns.each_with_index do |column, index| %>
-            <%= tag.td(class: [ CELL, align(column) ]) do %>
-              <% if index.zero? %>
-                <%= link_to url, class: OPEN_LINK, data: open_data, aria: { label: t("data_grid.open", id: record.id) } do %><%= render column.cell(record) %><% end %>
-              <% else %>
-                <%= render column.cell(record) %>
-              <% end %>
-            <% end %>
+            <%= render cell(record, column, index, update_url) %>
           <% end %>
         <% end %>
       <% end %>
     </tbody>
   </table>
+  <template data-data-grid-target="failed"><%= render "layouts/toast", kind: :alert, message: t("data_grid.failed") %></template>
 <% end %>

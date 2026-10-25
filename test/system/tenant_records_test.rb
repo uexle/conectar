@@ -136,9 +136,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "th[aria-sort=descending]", text: "Title"
     assert_equal %w[ Gamma Alpha ], grid_titles
 
-    find("tbody tr", text: "Gamma").click
+    open_row "Gamma"
     within("#record_panel") { assert_selector "h2", text: "Gamma" }
-    find("tbody tr", text: "Alpha").click
+    open_row "Alpha"
     within("#record_panel") { assert_selector "h2", text: "Alpha" }
     go_back
     within("#record_panel") { assert_selector "h2", text: "Gamma" }
@@ -148,7 +148,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "#record_panel:empty", visible: :all
     assert_no_selector "tbody tr[aria-current]"
 
-    find("tbody tr", text: "Alpha").click
+    open_row "Alpha"
     within("#record_panel") { assert_selector "h2", text: "Alpha" }
     assert_current_path(/record=\d+/)
     assert_current_path(/sort=title/)
@@ -161,10 +161,153 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_current_path(/record=/)
     assert_current_path(/filter/)
     assert_equal %w[ Gamma Alpha ], grid_titles
-    assert_equal "Alpha", evaluate_script("document.activeElement.closest('tr').querySelector('td:nth-child(2)').textContent").strip
+    assert_selector "tbody tr:has(td:first-child a:focus) td:nth-child(2)", text: "Alpha"
+  end
+
+  test "editing values in place in the grid with the keyboard and the mouse" do
+    project, task = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true)
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo done ])
+      model.model_attributes.create!(name: "Done", identifier: "done", kind: "boolean")
+      model.model_attributes.create!(name: "Due", identifier: "due", kind: "date")
+      assert model.publish_later
+      model.apply_publication!
+      tasks = Organizations::Model::Entry.for(model.reload)
+      task = tasks.create!(title: "Alpha", stage: "todo", done: false)
+      tasks.create!(title: "Beta", stage: "done", done: true)
+      [ project, task ]
+    end
+    title = "td[data-cell='#{task.id}_title']"
+
+    sign_in_tenant
+    visit tenant_records_path(project, "tasks")
+    find(title).click
+    assert_focused title
+    assert_selector "#record_panel:empty", visible: :all
+
+    find(title).double_click
+    assert_selector "#{title} input:focus"
+    keys "Alpha 1", :enter
+    assert_answered title
+    assert_selector "#{title} [data-display]", text: "Alpha 1"
+    assert_no_selector "#{title} input"
+    assert_focused title
+    assert_no_current_path(/record=/)
+    assert_equal "Alpha 1", saved(project, task).title
+
+    keys :enter, "Nope", :escape
+    assert_selector "#{title} [data-display]", text: "Alpha 1"
+    assert_no_selector "#{title} input"
+    assert_focused title
+    assert_equal "Alpha 1", saved(project, task).title
+
+    keys :enter, "Alpha 2", :tab
+    assert_focused "td[data-cell='#{task.id}_stage']"
+    assert_answered title
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_equal "Alpha 2", saved(project, task).title
+
+    keys :left, :enter, [ :control, "a" ], :backspace, :enter
+    assert_selector "#{title} input[aria-invalid=true]:focus"
+    assert_selector "#{title} p", text: "can't be blank"
+    keys :escape
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_no_selector "#{title} p"
+    assert_equal "Alpha 2", saved(project, task).title
+
+    keys :right, :enter
+    find("td[data-cell='#{task.id}_stage'] select").select("done")
+    keys :enter
+    assert_answered "td[data-cell='#{task.id}_stage']"
+    assert_selector "td[data-cell='#{task.id}_stage'] [data-display]", text: "done"
+    assert_equal "done", saved(project, task).stage
+
+    keys :right, :space
+    assert_answered "td[data-cell='#{task.id}_done']"
+    assert_selector "td[data-cell='#{task.id}_done'] [data-display]", text: "Yes"
+    assert_focused "td[data-cell='#{task.id}_done']"
+    assert_equal true, saved(project, task).done
+
+    execute_script("window.realFetch = window.fetch; window.fetch = () => Promise.reject(new TypeError('offline'))")
+    keys :left, :left, :enter, "Offline", :enter
+    assert_selector "#toasts [role=alert]", text: "Could not save the value. Try again."
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_focused title
+    execute_script("window.fetch = () => Promise.resolve(new Response('boom', { status: 500, headers: { 'Content-Type': 'text/html' } }))")
+    keys :enter, "Broken", :enter
+    assert_selector "#toasts [role=alert]", count: 2
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_selector "th", text: "Title"
+    execute_script("window.fetch = window.realFetch")
+    assert_equal "Alpha 2", saved(project, task).title
+
+    keys :right, :right, :down
+    assert_focused "td[data-cell='#{task.id + 1}_done']"
+    keys :up, :right, :enter
+    within("#record_panel") { assert_field "Due" }
+    assert_current_path(/record=#{task.id}&edit=1|edit=1&record=#{task.id}/)
+    assert_selector "tbody tr[aria-current=true] #{title}"
+  end
+
+  test "an answer that lands as the person moves on keeps the focus, and Enter on a cell still saving waits for it" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      Organizations::Model::Entry.for(model.reload).create!(title: "Alpha", stage: "todo")
+      project
+    end
+    title = "tbody tr:first-child td:nth-child(2)"
+    stage = "tbody tr:first-child td:nth-child(3)"
+
+    sign_in_tenant
+    visit tenant_records_path(project, "tasks")
+    # As the stream is added (before the next frame) the focus moves to the next cell, as an arrow
+    # pressed while the answer arrives would.
+    execute_script(<<~JS, stage)
+      new MutationObserver((records, observer) => {
+        if (!records.some((record) => [ ...record.addedNodes ].some((node) => node.localName === "turbo-stream"))) return
+        observer.disconnect()
+        document.querySelector(arguments[0]).focus()
+      }).observe(document.documentElement, { childList: true })
+    JS
+    find(title).double_click
+    keys "Alpha 1", :enter
+    assert_no_selector "#{title} > form", visible: :all
+    frames = "requestAnimationFrame(() => requestAnimationFrame(() => arguments[1](document.activeElement.matches(arguments[0]))))"
+    assert evaluate_async_script(frames, stage)
+
+    # Enter on a cell still saving opens its editor when the answer arrives, with the value saved.
+    execute_script("window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    find(title).click
+    keys :enter, "Alpha 2", :enter, :enter
+    assert_no_selector "#{title} input"
+    execute_script("window.release(); window.fetch = window.realFetch")
+    assert_selector "#{title} input:focus"
+    assert_equal "Alpha 2", find("#{title} input").value
   end
 
   private
+  def open_row(text) = find("tbody tr", text:).find("td:first-child a").click
+
+  # The server's cell replaced the one saving (that one keeps its form, hidden, until the answer).
+  def assert_answered(cell)
+    assert_no_selector "#{cell} > form", visible: :all
+  end
+
+  def assert_focused(selector)
+    assert_selector "#{selector}:focus"
+  end
+
+  def saved(project, record)
+    Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "tasks")).find(record.id) }
+  end
+
   def publish_notes
     Tenancy::Record.with_tenant("acme") do
       project = Organizations::Project.order(:id).first

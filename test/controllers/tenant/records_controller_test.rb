@@ -144,7 +144,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "2"
   end
 
-  test "index is a read-only grid with a type icon per header and a cell per type" do
+  test "index is a grid with a type icon per header and a cell per type that edits in place" do
     sign_in_tenant
     project = seeded_project
     record = Tenancy::Record.with_tenant("acme") do
@@ -164,10 +164,15 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_select "th[data-column=id][aria-sort=ascending]"
       panel = tenant_records_path(project, "backlog", record: record.id)
       assert_select "td a[href='#{panel}'][data-turbo-frame=record_panel][data-turbo-action=advance]", text: record.id.to_s
-      assert_select "tr[data-listing-row-url-value='#{panel}']"
-      assert_select "td.text-right", text: "1,234"
-      assert_select "td", text: "open"
-      assert_select "td", text: "No"
+      assert_select "tbody tr[data-record-id='#{record.id}'] td[tabindex='0'][data-editor=open]", 1
+      assert_select "td[data-editor=inline] template form[action=?]", tenant_record_path(project, "backlog", record) do
+        assert_select "input[type=hidden][name=surface][value=cell]"
+        assert_select "input[name='record[title]']"
+      end
+      assert_select "td[data-editor=boolean] template form input[type=hidden][name='record[urgent]'][value=true]"
+      assert_select "td.text-right [data-display]", text: "1,234"
+      assert_select "td [data-display]", text: "open"
+      assert_select "td [data-display]", text: "No"
     end
     assert_select "[data-controller=collection] form[role=search] ~ div.ml-auto a", text: "New record"
     assert_select "nav[aria-label=Views] a", 1
@@ -938,6 +943,125 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros. O R1 (#207)
   # tirou as consultas do `Entry.for` por requisição (30 → 22 no índice, 38 → 27 na ficha); a #208 lê as
   # permissões numa consulta só (22 → 19, 27 → 24).
+  test "a cell saves one value in place and answers with the cell alone" do
+    sign_in_tenant
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "Draft", status: "open", amount: 1)
+    end
+    url = tenant_record_url(project, "notes", note, host: tenant_host)
+
+    patch url, params: { surface: "cell", column: "title", record: { title: "Final", amount: "9" } }, as: :turbo_stream
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{note.id}_title']"] template td[data-editor=inline]), 1 do
+      assert_select "[data-display]", text: "Final"
+      assert_select "template form[action=?]", tenant_record_path(project, "notes", note)
+    end
+    Tenancy::Record.with_tenant("acme") do
+      note.reload
+      assert_equal "Final", note.title
+      assert_equal 1, note.amount
+    end
+
+    patch url, params: { surface: "cell", column: "status", record: { status: "closed" } }, as: :turbo_stream
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{note.id}_status']"] [data-display]), text: "closed"
+    patch url, params: { surface: "cell", column: "amount", record: { amount: "1240" } }, as: :turbo_stream
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{note.id}_amount']"] td.text-right [data-display]), text: "1,240"
+    Tenancy::Record.with_tenant("acme") { assert_equal [ "closed", 1240 ], [ note.reload.status, note.amount ] }
+
+    patch url, params: { surface: "cell", column: "id", record: { id: "99" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+  end
+
+  test "a cell that does not save answers 422 with the form open and the message" do
+    sign_in_tenant
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "Taken", status: "open")
+      notes_class(project).create!(title: "Other", status: "open")
+    end
+    url = tenant_record_url(project, "notes", note, host: tenant_host)
+    cell = "data_grid_cell_#{note.id}_title"
+    stream = %(turbo-stream[targets="td[data-cell='#{note.id}_title']"])
+
+    patch url, params: { surface: "cell", column: "title", record: { title: "" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "#{stream} td" do
+      assert_select "form input[name='record[title]'][aria-invalid=true][aria-describedby=#{cell}_error][value='']"
+      assert_select "p##{cell}_error", text: "can't be blank"
+      assert_select "template", 0
+    end
+
+    patch url, params: { surface: "cell", column: "title", record: { title: "Taken" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "#{stream} p##{cell}_error", text: "has already been taken"
+    assert_select "#{stream} input[value=Taken]"
+    assert_equal "Other", Tenancy::Record.with_tenant("acme") { note.reload.title }
+  end
+
+  test "a yes or no cell toggles in place" do
+    sign_in_tenant
+    project = seeded_project
+    item = Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      backlog_class(project).create!(title: "Ship", urgent: true)
+    end
+
+    patch tenant_record_url(project, "backlog", item, host: tenant_host), params: { surface: "cell", column: "urgent", record: { urgent: "false" } }, as: :turbo_stream
+    assert_response :success
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{item.id}_urgent']"] td[data-editor=boolean]) do
+      assert_select "[data-display][data-toggle]", text: "No"
+      assert_select "template[data-label=Yes] input[name='record[urgent]'][value=true]"
+    end
+    Tenancy::Record.with_tenant("acme") { assert_equal false, item.reload.urgent }
+  end
+
+  test "cells edit in place only where the role edits the record, and the server still refuses the rest" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      klass = Organizations::Model::Entry.for(model)
+      theirs = klass.create!(title: "Theirs", status: "open", owned_by_id: owner.id)
+      mine = klass.create!(title: "Mine", status: "open", owned_by_id: member.id)
+      reader = own_reader(model, email: "reader@example.com", action: "read", scope: "all")
+      { theirs: theirs.id, mine: mine.id, member: member.email, reader: reader.email, owner: owner.id }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_select "tr[data-record-id='#{ids[:mine]}'] td[data-editor=inline]", 3
+    assert_select "tr[data-record-id='#{ids[:mine]}'] td[data-editor=panel]", 1
+    assert_select "tr[data-record-id='#{ids[:mine]}'] td[data-editor=panel][data-open-url*='edit']", 0
+    assert_select "tr[data-record-id='#{ids[:theirs]}']", 0
+
+    patch tenant_record_url(project, "notes", ids[:theirs], host: tenant_host), params: { surface: "cell", column: "title", record: { title: "Hijack" } }, as: :turbo_stream
+    assert_response :not_found
+    patch tenant_record_url(project, "notes", ids[:mine], host: tenant_host),
+      params: { surface: "cell", column: "title", record: { title: "Still mine", owned_by_id: ids[:owner] } }, as: :turbo_stream
+    assert_response :success
+    Tenancy::Record.with_tenant("acme") do
+      mine = notes_class(project).find(ids[:mine])
+      assert_equal "Still mine", mine.title
+      assert_not_equal ids[:owner], mine.owned_by_id
+      assert_equal "Theirs", notes_class(project).find(ids[:theirs]).title
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:reader], password: "password" }
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_select "td[data-editor=inline], td[data-editor=boolean], td template", 0
+    assert_select "tr[data-record-id='#{ids[:mine]}'] td[data-editor=panel][data-open-url=?]", tenant_records_path(project, "notes", record: ids[:mine])
+    patch tenant_record_url(project, "notes", ids[:mine], host: tenant_host), params: { surface: "cell", column: "title", record: { title: "Nope" } }, as: :turbo_stream
+    assert_response :forbidden
+  end
+
   test "index query budget does not grow with the records" do
     sign_in_tenant
     project = seeded_project
@@ -946,11 +1070,11 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       seed_budget_doctors(project, 10)
     end
 
-    assert_queries_count(19) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_queries_count(20) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
     assert_response :success
 
     Tenancy::Record.with_tenant("acme") { seed_budget_doctors(project, 10) }
-    assert_queries_count(19) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_queries_count(20) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
     assert_response :success
   end
 
