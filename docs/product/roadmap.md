@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** abrir a onda 3 da [revisão da plataforma](#revisão-da-plataforma) (dados e estrutura, F3 e F4) e migrar a interface nas ondas 3 e 4. As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
+**Próximo:** fechar a onda 3 da [revisão da plataforma](#revisão-da-plataforma) (programa #297: F3, F4, campo de exibição e lixeira) e migrar o resto da interface na onda 4. As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -58,8 +58,8 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões de interface da onda 1 | — | feito |
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
 | 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
-| 3 — dados e estrutura | campo de exibição do registro; lote e atualização ao vivo da grade; apresentação e namespaces (A11, A12, A14) | F3, F4 | — | pendente |
-| 4 — acesso, portal e fim da casca antiga | — | F5, F6, F8 | — | pendente |
+| 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | em curso (#297) |
+| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, F8 | — | pendente |
 | 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
 | 6 — identidade | R5 | convite e settings do admin nas telas já migradas | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
 | 7 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 modo de ensaio; F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
@@ -114,7 +114,10 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 5 | Exportação | **Decidido (2026-10-23; movida da onda 2 para a 5 em 2026-10-24):** CSV e XLSX, XLSX com ADR da gem antes do código; relação como rótulo + id; arquivo como link expirável; job acima de ~5.000 linhas |
 | 5 | Documentação da API | **Decidido (2026-10-23):** só autenticada; página renderizada no servidor a partir do mesmo OpenAPI |
 | 8 | Homes em painel (tenant e projeto) | **Decidido (2026-10-24):** adiadas para a F7 (onda 8), quando as features existirem e der para decidir o que a home mostra; a casca nova entra com as homes atuais |
-| 3 | “Publicar” na casca nova | Adiado para a F4 (2026-10-23). Escondido para mudanças aditivas, se o posicionamento for aprovado |
+| 3 | “Publicar” na casca nova | **Decidido (2026-10-24):** continua explícito na F4 (pendências + Publish, com progresso ao vivo); esconder no aditivo volta com o posicionamento, antes da onda 7 |
+| 3 | Apagar registro | **Decidido (2026-10-24):** imediato com Desfazer já na F3, com lixeira; o contrato vem num ADR antes do código |
+| 3 | Campo de exibição | **Decidido (2026-10-24):** o modelo marca um atributo (texto, inteiro, enumeração ou data); sem marca, o primeiro de texto; sem nenhum, “Modelo #id”; vale na hora, sem Publish; a API não muda nesta onda |
+| 3 | Canvas do projeto | **Decidido (2026-10-24):** layout automático no servidor, pan e zoom; nenhuma posição gravada |
 | 6 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
 | 7 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
 | antes da 7 | Posicionamento | Perfil primário (gestor de PME × consultor) e API como face ou recurso avançado |
