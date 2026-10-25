@@ -1,23 +1,26 @@
 module Ui
-  # A 22 px pill for a value: a relation (neutral, optionally a link), an enumeration (neutral with a
+  # A 22 px pill (32 px with `size: :md`, beside a control) for a value: a relation (neutral, optionally a link), an enumeration (neutral with a
   # colored dot), a filter (accent-soft, with a remove control) or a mark ("New"). The meaning is in
   # the text; the color of the dot never carries it alone.
   class Chip < Base
-    BASE = "inline-flex h-[22px] max-w-full items-center gap-1 rounded-full border px-2 font-ui text-ui-cell " \
+    BASE = "inline-flex max-w-full items-center gap-1 rounded-full border font-ui text-ui-cell " \
            "transition-colors duration-[120ms] ease-ui"
     VARIANTS = {
       neutral: "border-ui-border bg-ui-bg text-ui-text",
       filter: "border-transparent bg-ui-accent-soft text-ui-text",
       brand: "border-transparent bg-ui-brand text-ui-text font-medium"
     }.freeze
+    SIZES = { sm: "h-[22px] px-2", md: "h-8 px-3" }.freeze
     LINK = "min-w-0 truncate rounded-full no-underline hover:underline #{FOCUS_RING}"
-    REMOVE = "-my-px -mr-2 inline-flex size-[22px] shrink-0 items-center justify-center rounded-full text-ui-text-2 " \
+    REMOVE = "-my-px inline-flex shrink-0 items-center justify-center rounded-full text-ui-text-2 " \
              "transition-colors duration-[120ms] ease-ui hover:bg-ui-muted disabled:cursor-not-allowed disabled:text-ui-text-3 #{FOCUS_RING}"
+    REMOVE_SIZES = { sm: "-mr-2 size-[22px]", md: "-mr-1.5 size-6" }.freeze
     REMOVE_KEYS = %i[label href data].freeze
 
-    def initialize(variant: :neutral, tone: nil, href: nil, remove: nil, disabled: false, **html)
+    def initialize(variant: :neutral, size: :sm, tone: nil, href: nil, remove: nil, disabled: false, **html)
       super(**html)
       @variant = choice!(:variant, variant, VARIANTS.keys)
+      @size = choice!(:size, size, SIZES.keys)
       @tone = tone
       @href = href.presence
       @remove = remove
@@ -52,7 +55,7 @@ module Ui
 
     def link_only? = link? && !@remove
 
-    def classes(extra = nil) = [ BASE, VARIANTS.fetch(@variant), (@disabled ? "text-ui-text-3" : nil), extra ].compact
+    def classes(extra = nil) = [ BASE, SIZES.fetch(@size), VARIANTS.fetch(@variant), (@disabled ? "text-ui-text-3" : nil), extra ].compact
 
     def label = content
 
@@ -73,7 +76,7 @@ module Ui
       return unless @remove
 
       icon = helpers.icon("x", class: "size-3", "aria-hidden": "true")
-      attributes = { class: REMOVE, aria: { label: @remove[:label] }, data: @remove[:data] }
+      attributes = { class: [ REMOVE, REMOVE_SIZES.fetch(@size) ], aria: { label: @remove[:label] }, data: @remove[:data] }
       return tag.a(icon, href: @remove[:href], **attributes) if @remove[:href] && !@disabled
 
       tag.button(icon, type: "button", disabled: @disabled || nil, **attributes)

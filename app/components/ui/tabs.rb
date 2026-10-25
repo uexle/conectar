@@ -45,8 +45,10 @@ module Ui
 
     renders_many :tabs, Tab
 
-    def initialize(label:, **html)
+    # `bleed:` on an edge-to-edge page: the tabs line up with the page header (px-4, md:px-6).
+    def initialize(label:, bleed: false, **html)
       super(**html)
+      @bleed = bleed
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
       @label = label
@@ -60,6 +62,6 @@ module Ui
 
     private
 
-    def nav_attributes = root_attributes(aria: { label: @label }, class: NAV)
+    def nav_attributes = root_attributes(aria: { label: @label }, class: [ NAV, ("md:px-6" if @bleed) ])
   end
 end

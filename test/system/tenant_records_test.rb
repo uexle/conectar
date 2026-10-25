@@ -73,7 +73,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     find("input[name=q]").send_keys(*([ :backspace ] * 3))
     assert_selector "tbody tr", count: 3
 
-    activate "Add filter"
+    activate "Filter"
     activate "Stage: todo"
     assert_selector "[data-filter=stage]", text: "Stage: todo"
     assert_equal %w[ Alpha Gamma ], grid_titles

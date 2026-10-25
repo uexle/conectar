@@ -12,7 +12,7 @@ class AppShell < ViewComponent::Base
   # entries: [ { section: "Models" | nil, items: [ { key:, label:, path:, icon:, current: } ] } ]
   # trail: [ { label:, path: } ] ending in the current page; project: { name: }; projects: [ { name:, path:, current: } ]
   # account: { name:, caption:, path:, logout_path: }; records_path: where the palette asks for records (nil: it does not)
-  def initialize(entries:, home_path:, trail:, account:, project: nil, projects: [], records_path: nil, collapsed: false, fill: false, wide: false)
+  def initialize(entries:, home_path:, trail:, account:, project: nil, projects: [], records_path: nil, collapsed: false, fill: false, wide: false, bleed: false)
     @entries = entries
     @home_path = home_path
     @trail = trail
@@ -23,6 +23,7 @@ class AppShell < ViewComponent::Base
     @collapsed = collapsed
     @fill = fill
     @wide = wide
+    @bleed = bleed
   end
 
   private
@@ -31,7 +32,16 @@ class AppShell < ViewComponent::Base
     AppShell::Sidebar.new(entries: @entries, home_path: @home_path, account: @account, project: @project, projects: @projects, docked:, collapsed: @collapsed)
   end
 
-  def main_classes = [ "min-h-0 flex-1 px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto") ]
+  # `bleed:`: the page runs edge to edge (a collection: tabs, toolbar and grid as bands), no gutter nor width cap.
+  def main_classes
+    return "flex min-h-0 flex-1 flex-col overflow-hidden" if @bleed
 
-  def page_classes = [ @fill ? "flex min-h-0 flex-1 flex-col py-6" : "py-6", ("mx-auto w-full max-w-[90rem]" unless @wide) ]
+    [ "min-h-0 flex-1 px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto") ]
+  end
+
+  def page_classes
+    return "flex min-h-0 flex-1 flex-col" if @bleed
+
+    [ @fill ? "flex min-h-0 flex-1 flex-col py-6" : "py-6", ("mx-auto w-full max-w-[90rem]" unless @wide) ]
+  end
 end

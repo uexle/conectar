@@ -17,7 +17,7 @@ class Collection::ToolbarTest < ViewComponent::TestCase
   test "each active filter is a chip that removes itself, and the menu toggles every value" do
     render_toolbar(filter: { status: %w[ success error ] })
 
-    assert_selector "[data-filter=status]", text: "Status: Ready, Error"
+    assert_selector "[data-filter=status].h-8", text: "Status: Ready, Error"
     assert_selector "[data-filter=status] a[aria-label='Remove the Status filter'][href='/orgs']"
     assert_selector "[role=menu] a[role=menuitem][aria-current=true]", count: 2
     assert_selector "[role=menu] a[role=menuitem][href='/orgs?#{{ filter: { status: %w[ error ] } }.to_query}']", text: "Status: Ready"
@@ -30,7 +30,7 @@ class Collection::ToolbarTest < ViewComponent::TestCase
 
     assert_no_selector "[data-filter]"
     assert_no_text "Clear filters"
-    assert_selector "button", text: "Add filter"
+    assert_selector "button.border-dashed.rounded-full.h-8[aria-haspopup=menu][popovertarget=collection-filters-panel]", text: "Filter"
   end
 
   test "the previews render" do

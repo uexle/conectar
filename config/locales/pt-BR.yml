@@ -4,7 +4,7 @@ pt-BR:
     footer:
       range: "%{from}–%{to} de %{total}"
     toolbar:
-      add_filter: Adicionar filtro
+      add_filter: Filtro
       remove_filter: "Remover o filtro %{name}"
       reset: Limpar filtros
   data_grid:
@@ -16,12 +16,14 @@ pt-BR:
         empty:
           description: Os registros criados aqui ou pela API aparecem nesta tabela.
           title: "Ainda não há registros em %{model}"
+        all: "Todos os %{model}"
         new: Novo registro
         no_results:
           description: Tente outra busca ou remova um filtro.
           reset: Limpar filtros
           title: Nenhum registro encontrado
         search: "Buscar em %{model}"
+        views: Visões
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação

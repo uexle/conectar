@@ -169,6 +169,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_select "td", text: "No"
     end
     assert_select "a", text: "New record"
+    assert_select "nav[aria-label=Views] a", 1
+    assert_select "nav[aria-label=Views] a[aria-current=page][href='#{tenant_records_path(project, "backlog")}']", text: /\AAll /
     assert_select "#main dialog", 0
     assert_select "[data-listing-destroy]", 0
     assert_select "a[href*='/edit']", 0

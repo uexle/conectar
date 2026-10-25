@@ -5,7 +5,7 @@ en:
     footer:
       range: "%{from}–%{to} of %{total}"
     toolbar:
-      add_filter: Add filter
+      add_filter: Filter
       remove_filter: "Remove the %{name} filter"
       reset: Clear filters
   data_grid:
@@ -17,12 +17,14 @@ en:
         empty:
           description: Records created here or through the API show up in this table.
           title: "No %{model} records yet"
+        all: "All %{model}"
         new: New record
         no_results:
           description: Try another search or remove a filter.
           reset: Clear filters
           title: No records match
         search: "Search %{model}"
+        views: Views
   app_shell:
     skip: Skip to content
     navigation: Navigation

@@ -151,6 +151,14 @@ class AppShellTest < ViewComponent::TestCase
     assert_selector "main.overflow-y-auto > div.max-w-\\[90rem\\]"
   end
 
+  test "bleed runs the page edge to edge: no gutter, no width limit" do
+    shell(fill: true, bleed: true)
+
+    assert_selector "main.flex-col.overflow-hidden > div.flex-1"
+    assert_no_selector "main.px-6"
+    assert_no_selector "main div.max-w-\\[90rem\\]"
+  end
+
   test "the instances of the menus have their own ids" do
     shell
 

@@ -1,9 +1,15 @@
-# Over a collection: the search (instant: the form submits as you type), the active filters as
-# chips that remove themselves, "Add filter" with every value of every attribute that filters (a
-# value toggles: OR inside an attribute, AND across them) and the way back to the default view.
+# A band over a collection: the active filters as chips that remove themselves, "Add filter" (a
+# dashed pill) with every value of every attribute that filters (a
+# value toggles: OR inside an attribute, AND across them), the way back to the default view and, on
+# the right, the search (instant: the form submits as you type).
 # `listing` is a Formable::Table; `path` is the collection's; `url` maps query changes to a path;
 # `labels` names the attributes.
 class Collection::Toolbar < ViewComponent::Base
+  # The height of the search, so chips, this and the field line up.
+  ADD_FILTER = "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-dashed border-ui-border-strong " \
+               "px-3 font-ui text-ui-cell text-ui-text-2 transition-colors duration-[120ms] ease-ui hover:bg-ui-muted hover:text-ui-text " \
+               "#{Ui::Base::FOCUS_RING}"
+
   def initialize(listing:, path:, url:, labels:, search_label:)
     @listing = listing
     @path = path

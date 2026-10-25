@@ -11,6 +11,14 @@ class Ui::ChipTest < ViewComponent::TestCase
     assert_no_selector "button"
   end
 
+  test "size md is the height of a control, with a matching remove" do
+    render_inline(Ui::Chip.new(variant: :filter, size: :md, remove: { label: "Remove", href: "/x" })) { "Status: open" }
+
+    assert_selector "span.h-8.px-3.rounded-full", text: "Status: open"
+    assert_selector "a.size-6[aria-label=Remove]"
+    assert_no_selector ".h-\\[22px\\]"
+  end
+
   test "a tone adds a decorative dot with the tone's color, the same table as Status" do
     Ui::Status::TONES.each do |tone, color|
       render_inline(Ui::Chip.new(tone:)) { "Open" }
