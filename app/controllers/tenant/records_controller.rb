@@ -8,7 +8,7 @@ class Tenant::RecordsController < TenantController
   helper_method :listing_query
 
   def index
-    load_grid
+    load_grid(params)
     load_panel
   end
 
@@ -85,9 +85,9 @@ class Tenant::RecordsController < TenantController
   end
 
   private
-  # The grid of the list: the page of records and its columns, by the query of the request.
-  def load_grid
-    @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, listing_params, id: "records")
+  # The grid of the list: the page of records and its columns, by the query of the list.
+  def load_grid(query)
+    @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, query, id: "records")
     @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
     @new_path = (collection_path(record: "new") if permitted_records?(:create))
   end
@@ -118,7 +118,7 @@ class Tenant::RecordsController < TenantController
   # A form sent from the panel that did not save: the list again, the form with the errors beside
   # the fields.
   def render_panel_form(mode)
-    load_grid
+    load_grid(ActionController::Parameters.new(listing_query))
     @panel = { record: @record, mode: }
     render :index, status: :unprocessable_entity
   end
@@ -129,10 +129,6 @@ class Tenant::RecordsController < TenantController
   # saving lands on the same view. On a form post `record` is the payload, not the panel.
   def listing_query
     request.query_parameters.slice("q", "filter", "sort", "dir", "page")
-  end
-
-  def listing_params
-    request.get? ? params : ActionController::Parameters.new(listing_query)
   end
 
   def set_record_scope
