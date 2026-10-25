@@ -71,6 +71,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     visit tenant_model_url(project, model)
     open_field "Title"
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Title"
+    assert_focused "#organizations_model_attribute_name"
     assert_current_path(/field=/)
 
     fill_labeled "Name", with: "Subject"
@@ -83,6 +84,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     fill_labeled "Default value", with: "abc"
     submit_form "Save"
     within("section[data-mode=field]") { assert_text "does not fit the type" }
+    assert_focused "[data-default-kinds=integer] input[aria-invalid=true]"
     # The error comes back as a morph of the same page: only the controls of an integer still show and submit.
     assert_selector "[data-schema-attribute-target=relation]", visible: :hidden
     assert_equal 1, page.evaluate_script("document.querySelectorAll('[name=\"organizations_model_attribute[default_value]\"]:not(:disabled)').length")
@@ -194,6 +196,12 @@ class SchemaModelingTest < ApplicationSystemTestCase
     row = find("tr[aria-label='Open']", text: name)
     visit row["data-listing-row-url-value"]
     assert_link "Add field"
+  end
+
+  def assert_focused(css)
+    page.document.synchronize do
+      raise Capybara::ExpectationNotMet, "focus is not on #{css}" unless page.evaluate_script("document.activeElement.matches(#{css.to_json})")
+    end
   end
 
   # Opens a field of the list in the inspector (a frame visit, the page stays).

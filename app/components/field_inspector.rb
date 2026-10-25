@@ -178,12 +178,13 @@ class FieldInspector < ViewComponent::Base
 
   # One control per kind that takes a value, as [kind, control]; schema-attribute keeps only the one
   # of the kind chosen. Numbers stay text (what was typed comes back as typed on an error); a date
-  # shows in the locale's format when what is stored is one.
-  def value_controls(name)
+  # shows in the locale's format when what is stored is one. Each is tied to the hint and the error.
+  def value_controls(name, error: nil)
     value = @attribute.public_send(name)
     input_name = "organizations_model_attribute[#{name}]"
     label = t("activerecord.attributes.organizations/model_attribute.#{name}")
-    own = ->(kind, **extra) { { name: input_name, id: "organizations_model_attribute_#{name}_#{kind}", disabled: !@can_update, aria: { label: }, **extra } }
+    aria = { label:, describedby: [ value_hint_id(name), (value_error_id(name) if error) ].compact.join(" "), invalid: (true if error) }.compact
+    own = ->(kind, **extra) { { name: input_name, id: "organizations_model_attribute_#{name}_#{kind}", disabled: !@can_update, aria:, **extra } }
     date = Date.iso8601(value.to_s) rescue nil
     yes_no = [ [ t("model_builder.yes"), "true" ], [ t("model_builder.no"), "false" ] ]
     [
@@ -195,6 +196,10 @@ class FieldInspector < ViewComponent::Base
       [ "enumeration", Ui::Select.new(selected: value, options: enum_value_options, include_blank: true, **own.call("enumeration")) ]
     ]
   end
+
+  def value_hint_id(name) = "organizations_model_attribute_#{name}-hint"
+
+  def value_error_id(name) = "organizations_model_attribute_#{name}-error"
 
   # A select needs options; an enumeration without values yet gets the blank one only.
   def enum_value_options = @attribute.enum_value_names.presence || [ [ "", "" ] ]

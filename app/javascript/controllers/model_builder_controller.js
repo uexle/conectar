@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // The model builder (ModelBuilder): the list of fields and keys, and the inspector in its frame.
 // When the inspector shows something else the focus goes to it (the first control with an error,
-// else the title) and the list marks what is open; Esc closes a field or a key back to the table.
+// else its first control, else the title when it has none) and the list marks what is open; Esc closes a field or a key back to the table.
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
 // After Back/Forward the inspector follows the address. A change not saved in the inspector (or a
 // form back with errors) disables Publish in the page header until it is saved or discarded.
@@ -50,7 +50,7 @@ export default class extends Controller {
     this.#key = key
     if (!this.hasInspectorTarget) return
 
-    const field = this.inspectorTarget.querySelector("[aria-invalid=true], [autofocus]")
+    const field = this.inspectorTarget.querySelector("[aria-invalid=true]") || this.#firstControl
     ;(field || (this.hasTitleTarget ? this.titleTarget : null))?.focus()
   }
 
@@ -112,6 +112,14 @@ export default class extends Controller {
 
   get #unsaved() {
     return this.hasInspectorTarget && this.inspectorTarget.hasAttribute("data-unsaved")
+  }
+
+  // The first control that can take the focus: enabled and shown (schema-attribute hides the others).
+  get #firstControl() {
+    if (!this.hasFormTarget) return null
+
+    return Array.from(this.formTarget.querySelectorAll("input:not([type=hidden]), select, textarea"))
+      .find((control) => !control.disabled && control.getClientRects().length > 0) || null
   }
 
   get #inspectorKey() {

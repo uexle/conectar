@@ -82,6 +82,12 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       hour = junction.model_attributes.create!(name: "Hour", kind: "text")
       room = junction.model_attributes.create!(name: "Room", kind: "text")
 
+      junction.update_columns(publication_status: "publishing")
+      assert_not junction.reorder_attributes([ room.id, hour.id ])
+      assert_includes junction.errors[:base], "Publishing is already in progress."
+      junction.errors.clear
+      junction.update_columns(publication_status: "draft")
+
       assert_not junction.reorder_attributes([ room.id, hour.id, *ends.map(&:id) ])
       assert junction.reorder_attributes([ room.id, hour.id ])
       assert_equal [ *ends.map(&:id), room.id, hour.id ], junction.reload.model_attributes.map(&:id)

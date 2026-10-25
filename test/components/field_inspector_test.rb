@@ -42,6 +42,7 @@ class FieldInspectorTest < ViewComponent::TestCase
 
   test "a value per kind for the default, only one of them shown by schema-attribute" do
     preview("enumeration")
+    assert_selector "[data-default-kinds=text] input[aria-describedby='organizations_model_attribute_default_value-hint']:not([aria-invalid])", visible: :all
 
     within "[data-schema-attribute-target=defaultValue]" do
       %w[ text integer decimal date boolean enumeration ].each do |kind|
@@ -74,6 +75,11 @@ class FieldInspectorTest < ViewComponent::TestCase
       assert_selector "[role=alert]", text: /This could not be saved.*Pick a type that takes a default value/m
       assert_selector "[data-schema-attribute-target=defaultValue] [role=alert]", text: "is invalid"
       assert_selector "[data-default-kinds=text] input[value=soon]", visible: :all
+      %w[ text integer decimal date boolean enumeration ].each do |kind|
+        assert_selector "[data-default-kinds=#{kind}] [aria-invalid=true][aria-describedby='organizations_model_attribute_default_value-hint organizations_model_attribute_default_value-error']", visible: :all
+      end
+      assert_selector "p#organizations_model_attribute_default_value-hint", text: /Fills in new records/
+      assert_selector "p#organizations_model_attribute_default_value-error[role=alert]", text: "is invalid"
     end
   end
 

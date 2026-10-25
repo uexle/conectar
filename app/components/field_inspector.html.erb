@@ -115,11 +115,11 @@
             <% error = @attribute.errors[name].first %>
             <div class="flex flex-col gap-1.5" data-schema-attribute-target="defaultValue">
               <p class="text-ui-body font-medium text-ui-text"><%= t("activerecord.attributes.organizations/model_attribute.#{name}") %></p>
-              <% value_controls(name).each do |kind, control| %>
+              <% value_controls(name, error:).each do |kind, control| %>
                 <%= tag.div(render(control), data: { default_kinds: kind, schema_attribute_target: kind == "enumeration" ? "defaultField defaultEnum" : "defaultField" }) %>
               <% end %>
-              <p class="text-ui-caption text-ui-text-3"><%= hint %></p>
-              <% if error %><p class="text-ui-caption text-ui-danger" role="alert"><%= error %></p><% end %>
+              <p id="<%= value_hint_id(name) %>" class="text-ui-caption text-ui-text-3"><%= hint %></p>
+              <% if error %><p id="<%= value_error_id(name) %>" class="text-ui-caption text-ui-danger" role="alert"><%= error %></p><% end %>
             </div>
           <% end %>
         <% else %>

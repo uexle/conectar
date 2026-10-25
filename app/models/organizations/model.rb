@@ -207,6 +207,10 @@ class Organizations::Model < Tenancy::Record
     endpoints = junction_endpoints
     movable = model_attributes.reject { |attribute| endpoints.include?(attribute) }
     ids = Array(ids).map(&:to_s)
+    if publication_publishing?
+      errors.add(:base, :publishing)
+      return false
+    end
     unless ids.sort == movable.map { |attribute| attribute.id.to_s }.sort
       errors.add(:base, :attribute_order)
       return false
