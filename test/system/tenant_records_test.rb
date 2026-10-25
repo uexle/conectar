@@ -136,9 +136,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "th[aria-sort=descending]", text: "Title"
     assert_equal %w[ Gamma Alpha ], grid_titles
 
-    find("tbody tr", text: "Gamma").click
+    open_row "Gamma"
     within("#record_panel") { assert_selector "h2", text: "Gamma" }
-    find("tbody tr", text: "Alpha").click
+    open_row "Alpha"
     within("#record_panel") { assert_selector "h2", text: "Alpha" }
     go_back
     within("#record_panel") { assert_selector "h2", text: "Gamma" }
@@ -148,7 +148,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "#record_panel:empty", visible: :all
     assert_no_selector "tbody tr[aria-current]"
 
-    find("tbody tr", text: "Alpha").click
+    open_row "Alpha"
     within("#record_panel") { assert_selector "h2", text: "Alpha" }
     assert_current_path(/record=\d+/)
     assert_current_path(/sort=title/)
@@ -164,7 +164,100 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal "Alpha", evaluate_script("document.activeElement.closest('tr').querySelector('td:nth-child(2)').textContent").strip
   end
 
+  test "editing values in place in the grid with the keyboard and the mouse" do
+    project, task = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true)
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo done ])
+      model.model_attributes.create!(name: "Done", identifier: "done", kind: "boolean")
+      model.model_attributes.create!(name: "Due", identifier: "due", kind: "date")
+      assert model.publish_later
+      model.apply_publication!
+      tasks = Organizations::Model::Entry.for(model.reload)
+      task = tasks.create!(title: "Alpha", stage: "todo", done: false)
+      tasks.create!(title: "Beta", stage: "done", done: true)
+      [ project, task ]
+    end
+    title = "#data_grid_cell_#{task.id}_title"
+
+    sign_in_tenant
+    visit tenant_records_path(project, "tasks")
+    find(title).click
+    assert_focused title
+    assert_selector "#record_panel:empty", visible: :all
+
+    find(title).double_click
+    assert_selector "#{title} input:focus"
+    keys "Alpha 1", :enter
+    assert_selector "#{title} [data-display]", text: "Alpha 1"
+    assert_no_selector "#{title} input"
+    assert_focused title
+    assert_no_current_path(/record=/)
+    assert_equal "Alpha 1", saved(project, task).title
+
+    keys :enter, "Nope", :escape
+    assert_selector "#{title} [data-display]", text: "Alpha 1"
+    assert_no_selector "#{title} input"
+    assert_focused title
+    assert_equal "Alpha 1", saved(project, task).title
+
+    keys :enter, "Alpha 2", :tab
+    assert_focused "#data_grid_cell_#{task.id}_stage"
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_equal "Alpha 2", saved(project, task).title
+
+    keys :left, :enter, [ :control, "a" ], :backspace, :enter
+    assert_selector "#{title} input[aria-invalid=true]:focus"
+    assert_selector "#{title} p", text: "can't be blank"
+    keys :escape
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_no_selector "#{title} p"
+    assert_equal "Alpha 2", saved(project, task).title
+
+    keys :right, :enter
+    find("#data_grid_cell_#{task.id}_stage select").select("done")
+    keys :enter
+    assert_selector "#data_grid_cell_#{task.id}_stage [data-display]", text: "done"
+    assert_equal "done", saved(project, task).stage
+
+    keys :right, :space
+    assert_selector "#data_grid_cell_#{task.id}_done [data-display]", text: "Yes"
+    assert_focused "#data_grid_cell_#{task.id}_done"
+    assert_equal true, saved(project, task).done
+
+    execute_script("window.realFetch = window.fetch; window.fetch = () => Promise.reject(new TypeError('offline'))")
+    keys :left, :left, :enter, "Offline", :enter
+    assert_selector "#toasts [role=alert]", text: "Could not save the value. Try again."
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_focused title
+    execute_script("window.fetch = () => Promise.resolve(new Response('boom', { status: 500, headers: { 'Content-Type': 'text/html' } }))")
+    keys :enter, "Broken", :enter
+    assert_selector "#toasts [role=alert]", count: 2
+    assert_selector "#{title} [data-display]", text: "Alpha 2"
+    assert_selector "th", text: "Title"
+    execute_script("window.fetch = window.realFetch")
+    assert_equal "Alpha 2", saved(project, task).title
+
+    keys :right, :right, :down
+    assert_focused "#data_grid_cell_#{task.id + 1}_done"
+    keys :up, :right, :enter
+    within("#record_panel") { assert_field "Due" }
+    assert_current_path(/record=#{task.id}&edit=1|edit=1&record=#{task.id}/)
+    assert_selector "tbody tr[aria-current=true] #{title}"
+  end
+
   private
+  def open_row(text) = find("tbody tr", text:).find("td:first-child a").click
+
+  def assert_focused(selector)
+    assert_selector "#{selector}:focus"
+  end
+
+  def saved(project, record)
+    Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "tasks")).find(record.id) }
+  end
+
   def publish_notes
     Tenancy::Record.with_tenant("acme") do
       project = Organizations::Project.order(:id).first

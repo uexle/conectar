@@ -44,6 +44,8 @@ class Tenant::RecordsController < TenantController
 
   def update
     @record = visible_record(:update)
+    return update_cell if params[:surface] == "cell"
+
     persist_from_params(create: false)
     if @persisted
       toast_updated!
@@ -85,11 +87,31 @@ class Tenant::RecordsController < TenantController
   end
 
   private
+  # A value edited in the grid's cell: only that attribute, if the cell edits it in place; the
+  # answer is the cell, with the value saved or the form open with the error.
+  def update_cell
+    column = DataGrid::Column.for_entry(entry_class, records: [ @record ], actor: current_tenant_user).find { |c| c.key == params[:column] }
+    return head :unprocessable_entity unless column&.inline?
+
+    persisted = @record.persist_payload(params.expect(record: [ column.key ]), actor: current_tenant_user, create: false, relations: :silent)
+    error = (@record.errors[column.key] + @record.errors[column.rule[:identifier]] + @record.errors[:base]).first unless persisted
+    cell = DataGrid::Cell.new(record: @record, column:, update_url: member_path(@record), error:, submitted: params.dig(:record, column.key))
+    render turbo_stream: turbo_stream.replace(DataGrid::Cell.dom_id(@record, column), cell), status: persisted ? :ok : :unprocessable_entity
+  end
+
   # The grid of the list: the page of records and its columns, by the query of the list.
   def load_grid(query)
     @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, query, id: "records")
     @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
     @new_path = (collection_path(record: "new") if permitted_records?(:create))
+    @updatable_ids = updatable_ids(@listing.records)
+  end
+
+  # The records of the page the person may edit: their cells edit in place.
+  def updatable_ids(records)
+    return Set.new unless permitted_records?(:update)
+
+    @record_scope.visible_scope(:update).where(id: records.map(&:id)).pluck(:id).to_set
   end
 
   # `?record=` opens the panel beside the grid: an id (read, `edit=1` to edit), or `new`.

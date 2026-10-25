@@ -31,7 +31,9 @@
       <% else %>
         <%= render DataGrid.new(columns: @columns, records: @listing.records, sort: @listing.sort_value, dir: @listing.dir_value,
               default_sort: @listing.catalog.default_sort, url:, row_url: ->(record) { url.call(record: record.id) },
-              label: @schema_model.name, frame: RecordPanel::FRAME, current: (@panel[:record]&.id if @panel)) %>
+              label: @schema_model.name, frame: RecordPanel::FRAME, current: (@panel[:record]&.id if @panel),
+              update_url: ->(record) { tenant_record_path(@project, @schema_model.identifier, record) if @updatable_ids.include?(record.id) },
+              edit_url: ->(record) { url.call(record: record.id, edit: 1) }) %>
         <%= render Collection::Footer.new(page: @listing.page, url:) %>
       <% end %>
     </div>

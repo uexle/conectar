@@ -39,6 +39,7 @@ en:
     switch: "↑ ↓ switch records"
     tabs: Record sections
   data_grid:
+    failed: Could not save the value. Try again.
     id: ID
     open: "Open record %{id}"
   tenant:

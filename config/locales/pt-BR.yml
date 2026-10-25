@@ -38,6 +38,7 @@ pt-BR:
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
   data_grid:
+    failed: Não foi possível salvar o valor. Tente de novo.
     id: ID
     open: "Abrir o registro %{id}"
   tenant:
