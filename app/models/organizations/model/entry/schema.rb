@@ -12,6 +12,7 @@ module Organizations::Model::Entry::Schema
     class_attribute :unique_key_rules, instance_accessor: false, default: []
     class_attribute :schema_display_name, instance_accessor: false
     class_attribute :schema_model_id, instance_accessor: false
+    class_attribute :display_rule, instance_accessor: false
   end
 
   class_methods do
@@ -66,6 +67,7 @@ module Organizations::Model::Entry::Schema
       self.catalog_rules = persistable.map { |attribute| rule_for(attribute) } + files.map { |attribute| rule_for(attribute) }
       self.link_rules = links.map { |attribute| rule_for(attribute) }
       self.unique_key_rules = applied_unique_keys(schema_model, persistable)
+      self.display_rule = applied_display_rule(schema_model, scalars)
 
       associate_owner if owned_column?(schema_model)
       associate_relations(relations)
@@ -104,6 +106,13 @@ module Organizations::Model::Entry::Schema
 
         { columns: members.map(&:column_name), labels: members.map(&:name) }
       end
+    end
+
+    # O campo de exibição marcado; sem marca, o primeiro texto aplicado na ordem do catálogo.
+    def applied_display_rule(schema_model, scalars)
+      attribute = scalars.find { |candidate| candidate.id == schema_model.display_attribute_id && attribute_kind(candidate).display_field? } ||
+        scalars.find { |candidate| candidate.kind == "text" }
+      { column: attribute.column_name, kind: attribute.kind } if attribute
     end
 
     def applied_links(schema_model)

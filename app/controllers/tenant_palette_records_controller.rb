@@ -21,15 +21,9 @@ class TenantPaletteRecordsController < TenantController
     published_models_for(project).each do |model|
       klass = Organizations::Model::Entry.for(model)
       scope = klass.filter_choice_query(klass.visible_to(current_tenant_user, model, action: :read), query)
-      scope.order(:id).limit([ PER_MODEL, TOTAL - found.size ].min).each { |record| found << { model:, record:, label: label_for(klass, record) } }
+      scope.order(:id).limit([ PER_MODEL, TOTAL - found.size ].min).each { |record| found << { model:, record:, label: record.display_label } }
       break if found.size >= TOTAL
     end
     found
-  end
-
-  # `#id · first searchable value`: a model has no display field yet.
-  def label_for(klass, record)
-    text = Array(klass.listing_catalog&.search).filter_map { |column| record.read_attribute(column).presence }.first
-    [ "##{record.id}", text&.to_s&.truncate(60) ].compact.join(" · ")
   end
 end

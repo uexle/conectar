@@ -34,6 +34,49 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
     end
   end
 
+  test "names a record by the display field, the first applied text, or the model and id" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Visit", identifier: "visits")
+      model.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      model.model_attributes.create!(name: "Place", identifier: "place", kind: "text")
+      model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ])
+      model.model_attributes.create!(name: "On", identifier: "on", kind: "date")
+      publish(model)
+      model.model_attributes.create!(name: "Draft", identifier: "draft", kind: "text").update_column(:position, 0)
+      attributes = model.model_attributes.index_by(&:identifier)
+      klass = Organizations::Model::Entry.for(model)
+      row = klass.create!(code: 1234, place: "Lisbon", note: "Later", status: "open", on: Date.new(2026, 10, 24))
+      blank = klass.create!(code: 7, place: "  ")
+
+      assert_equal "Lisbon", row.display_label
+      assert_equal "Lisbon", Organizations::Model::Entry.fresh_for(model.reload).find(row.id).display_label
+      assert_equal "Visit #{blank.id}", blank.display_label
+
+      { "code" => "1,234", "status" => "open", "on" => I18n.l(Date.new(2026, 10, 24)), "note" => "Later" }.each do |identifier, label|
+        model.reload.update!(display_attribute_id: attributes.fetch(identifier).id)
+        assert_equal label, Organizations::Model::Entry.for(model).find(row.id).display_label, identifier
+      end
+      model.reload.update!(display_attribute_id: attributes.fetch("status").id)
+      assert_equal "Visit #{blank.id}", Organizations::Model::Entry.for(model).find(blank.id).display_label
+    end
+  end
+
+  test "falls back to the model name and id without an applied text field" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Counter", identifier: "counters")
+      model.model_attributes.create!(name: "Total", identifier: "total", kind: "integer")
+      publish(model)
+      row = Organizations::Model::Entry.for(model).create!(total: 3)
+
+      assert_equal "Counter #{row.id}", row.display_label
+    end
+  end
+
   test "validates required unique enumeration and integer fields" do
     seed_tenant
 

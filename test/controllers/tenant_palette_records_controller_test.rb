@@ -30,9 +30,27 @@ class TenantPaletteRecordsControllerTest < ActionDispatch::IntegrationTest
     get palette_url(project: project.identifier, q: "alph")
 
     assert_response :success
-    assert_select "a[role=option][href=?]", tenant_record_path(project, "notes", note.id), text: /##{note.id} · Alpha note\s+Note/
-    assert_select "a[role=option][href=?]", tenant_record_path(project, "tasks", task.id), text: /##{task.id} · Alpha task\s+Task/
+    assert_select "a[role=option][href=?]", tenant_record_path(project, "notes", note.id), text: /\AAlpha note\s+Note\z/
+    assert_select "a[role=option][href=?]", tenant_record_path(project, "tasks", task.id), text: /\AAlpha task\s+Task\z/
     assert_no_match(/<html/, response.body)
+  end
+
+  test "labels a record by its display field and still searches the text fields" do
+    sign_in_tenant
+    project = seeded_project
+    order = Tenancy::Record.with_tenant("acme") do
+      publish(project, "Order", "orders", "title")
+      model = Organizations::Model.find_by!(identifier: "orders")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      assert model.publish_later
+      model.apply_publication!
+      model.reload.update!(display_attribute_id: code.id)
+      Organizations::Model::Entry.for(model.reload).create!(title: "Alpha order", code: 4321)
+    end
+
+    get palette_url(project: project.identifier, q: "alpha")
+
+    assert_select "a[role=option][href=?]", tenant_record_path(project, "orders", order.id), text: /\A4,321\s+Order\z/
   end
 
   test "a short query finds nothing" do

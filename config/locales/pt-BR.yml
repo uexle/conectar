@@ -926,6 +926,8 @@ pt-BR:
       plan_usage: "%{count} de %{limit} modelos publicados"
       identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
       owner_hint: Novos registros guardam o usuário que os criou.
+      display_attribute_default: Padrão (primeiro texto)
+      display_attribute_hint: Dá nome aos registros nas relações, no título e na busca. Vale na hora, sem publicar.
       junction_owner_hint: Segue o modelo em que a relação muitos-para-muitos foi criada.
       editor_status:
         draft: Rascunho
@@ -1188,6 +1190,8 @@ pt-BR:
         identifier: Identifier
         publication_status: Status
         owned: Registros com dono
+        display_attribute: Campo de exibição
+        display_attribute_id: Campo de exibição
       organizations/model_attribute:
         name: Nome
         identifier: Identifier
@@ -1282,6 +1286,8 @@ pt-BR:
               immutable: não pode mudar depois de publicar
             owned:
               immutable: não pode ser desligado depois de publicar
+            display_attribute_id:
+              inclusion: deve ser um atributo publicado deste modelo (texto, inteiro, enumeração ou data)
             base:
               published: Um modelo publicado permanece.
               publishing: A publicação já está em andamento.

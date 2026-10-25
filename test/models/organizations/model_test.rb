@@ -341,6 +341,60 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "takes as display field only an applied attribute of its own with a kind that names records" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_model("notes")
+      %w[ text integer decimal boolean date datetime enumeration ].each do |kind|
+        notes.model_attributes.create!(name: "Field #{kind}", identifier: "field_#{kind}", kind:,
+                                       enum_values: kind == "enumeration" ? %w[ open ] : nil)
+      end
+      file = notes.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+      relation = notes.model_attributes.create!(name: "Parent", identifier: "parent", kind: "relation",
+                                                cardinality: "n_to_one", related_model: notes)
+      publish_now(notes)
+      draft = notes.model_attributes.create!(name: "Draft", identifier: "draft", kind: "text")
+      other = publish_model("others")
+      foreign = other.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      publish_now(other)
+      by_identifier = notes.reload.model_attributes.index_by(&:identifier)
+
+      assert_equal %w[ field_text field_integer field_date field_enumeration ].sort,
+        notes.display_attribute_choices.map(&:identifier).sort
+      %w[ field_text field_integer field_date field_enumeration ].each do |identifier|
+        assert notes.update(display_attribute_id: by_identifier.fetch(identifier).id), identifier
+      end
+      [ by_identifier.fetch("field_decimal"), by_identifier.fetch("field_boolean"), by_identifier.fetch("field_datetime"),
+        file, relation, draft, foreign ].each do |attribute|
+        assert_not notes.update(display_attribute_id: attribute.id), attribute.identifier
+        assert notes.errors.of_kind?(:display_attribute_id, :inclusion)
+        notes.reload
+      end
+      assert notes.update(display_attribute_id: nil)
+    end
+  end
+
+  test "a display field change applies at once and leaves nothing to publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_model("notes")
+      code = notes.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      publish_now(notes)
+      other = publish_model("others")
+      versions = -> { Organizations::Model.order(:id).pluck(:catalog_version) }
+      start = versions.call
+
+      assert notes.reload.update(display_attribute_id: code.id)
+
+      assert_equal start.map(&:succ), versions.call
+      assert notes.reload.publication_published?
+      assert_not notes.unpublished_changes?
+      assert_not other.reload.unpublished_changes?
+    end
+  end
+
   def seed_tenant
     creator = platform_users(:one)
     Tenancy::Record.create_tenant("modelorg") do
@@ -366,6 +420,12 @@ class Organizations::ModelTest < ActiveSupport::TestCase
   def publish_model(identifier, owned: false)
     model = project.models.create!(name: identifier.capitalize, identifier:, owned:)
     assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+
+  def publish_now(model)
+    assert model.reload.publish_later
     model.apply_publication!
     model.reload
   end

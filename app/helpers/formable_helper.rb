@@ -1,7 +1,8 @@
 module FormableHelper
   def record_label(record)
-    name = record.class.try(:schema_display_name).presence || record.model_name.human
-    [ name, record.id ].compact.join(" ")
+    return record.display_label if record.respond_to?(:display_label)
+
+    [ record.model_name.human, record.id ].compact.join(" ")
   end
 
   def formable_modal_frame_id

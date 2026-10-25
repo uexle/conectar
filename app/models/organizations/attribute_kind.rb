@@ -24,6 +24,8 @@ class Organizations::AttributeKind
 
   def scalar? = true
   def accepts_default? = false
+  # Pode dar nome ao registro (campo de exibição do modelo).
+  def display_field? = false
   # `''` conta como vazio (obrigatório, único) e o tipo entra na busca textual.
   def blank_string? = false
   # O obrigatório verifica vazio; falso quando o próprio valor nunca é vazio (`false` é um valor).

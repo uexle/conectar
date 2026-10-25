@@ -74,6 +74,17 @@ class Organizations::Model::Entry < Tenancy::Record
   end
   private_class_method :ensure_loadable!
 
+  # O nome do registro: o valor do campo de exibição, ou "Modelo 42" quando ele falta ou está vazio.
+  def display_label
+    if (rule = self.class.display_rule)
+      kind = Organizations::AttributeKind.fetch(rule[:kind])
+      value = read_attribute(rule[:column])
+      return kind.format(value).to_s unless kind.empty_value?(value)
+    end
+
+    [ self.class.schema_display_name, id ].compact.join(" ")
+  end
+
   private
   def keep_referenced
     return unless referenced?

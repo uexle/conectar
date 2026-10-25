@@ -65,6 +65,38 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "Customer #{customer.id}"
   end
 
+  test "names the record by the display field in chips, choices, title and breadcrumb" do
+    sign_in_tenant
+    project = seeded_project
+    customer, order, code = Tenancy::Record.with_tenant("acme") do
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      code = customers.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      publish_model(customers)
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation",
+                                      cardinality: "n_to_one", related_model: customers)
+      publish_model(orders)
+      row = Organizations::Model::Entry.for(customers).create!(name: "Acme Ltd", code: 1234)
+      [ row, orders_class(project).create!(customer_id: row.id), code ]
+    end
+
+    get tenant_records_url(project, "orders", host: tenant_host)
+    assert_select "td", text: "Acme Ltd"
+    get tenant_record_relation_choices_url(project, "orders", host: tenant_host, attribute: "customer", mode: "pick", q: "acme")
+    assert_select "button", text: /Acme Ltd/
+    get tenant_record_url(project, "customers", customer, host: tenant_host)
+    assert_select "title", text: "Acme Ltd · conectar"
+
+    Tenancy::Record.with_tenant("acme") { project.models.find_by!(identifier: "customers").update!(display_attribute_id: code.id) }
+
+    get tenant_record_url(project, "orders", order, host: tenant_host)
+    assert_select "a", text: "1,234"
+    get tenant_record_url(project, "customers", customer, host: tenant_host)
+    assert_select "title", text: "1,234 · conectar"
+    assert_select "nav li", text: "1,234"
+  end
+
   test "index filters enumeration and matches an exact integer" do
     sign_in_tenant
     project = seeded_project
