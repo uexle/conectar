@@ -14,6 +14,7 @@ export default class extends Controller {
   #selected = null
   #editing = null
   #refocus = null
+  #pending = null
   #before = new Map()
 
   cellTargetConnected(cell) {
@@ -24,6 +25,10 @@ export default class extends Controller {
     if (refocus) this.#refocus = null
     const invalid = cell.querySelector("form [aria-invalid=true]")
     if (!invalid) this.#before.delete(cell.dataset.cell)
+    if (cell.dataset.cell === this.#pending) {
+      this.#pending = null
+      return this.#activate(cell)
+    }
     if (!refocus) return
 
     // After the stream: Turbo then gives the focus back to the element of the same id (the cell).
@@ -135,7 +140,13 @@ export default class extends Controller {
     }
   }
 
+  // A cell still saving opens (or toggles) when its answer arrives, from the value saved.
   #activate(cell) {
+    if (cell.dataset.busy !== undefined) {
+      this.#pending = cell.dataset.cell
+      return
+    }
+
     switch (cell.dataset.editor) {
       case "open": cell.querySelector("a")?.click(); break
       case "boolean": this.#toggle(cell); break
@@ -176,6 +187,7 @@ export default class extends Controller {
       cell.focus()
     }
     form.classList.add("hidden")
+    cell.dataset.busy = ""
     form.requestSubmit()
   }
 
@@ -186,7 +198,7 @@ export default class extends Controller {
   }
 
   #toggle(cell) {
-    if (cell.dataset.busy !== undefined) return
+    if (cell.dataset.busy !== undefined) return this.#activate(cell)
 
     const template = cell.querySelector("template")
     this.#before.set(cell.dataset.cell, { html: cell.outerHTML })
@@ -238,6 +250,7 @@ export default class extends Controller {
     if (!cell) return
 
     if (cell.dataset.cell !== this.#refocus) this.#refocus = null
+    if (cell.dataset.cell !== this.#pending) this.#pending = null
     const previous = this.#selected && this.#find(this.#selected)
     if (previous && previous !== cell) previous.tabIndex = -1
     cell.tabIndex = 0

@@ -161,7 +161,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_current_path(/record=/)
     assert_current_path(/filter/)
     assert_equal %w[ Gamma Alpha ], grid_titles
-    assert_equal "Alpha", evaluate_script("document.activeElement.closest('tr').querySelector('td:nth-child(2)').textContent").strip
+    assert_selector "tbody tr:has(td:first-child a:focus) td:nth-child(2)", text: "Alpha"
   end
 
   test "editing values in place in the grid with the keyboard and the mouse" do
@@ -190,6 +190,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     find(title).double_click
     assert_selector "#{title} input:focus"
     keys "Alpha 1", :enter
+    assert_answered title
     assert_selector "#{title} [data-display]", text: "Alpha 1"
     assert_no_selector "#{title} input"
     assert_focused title
@@ -204,6 +205,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     keys :enter, "Alpha 2", :tab
     assert_focused "td[data-cell='#{task.id}_stage']"
+    assert_answered title
     assert_selector "#{title} [data-display]", text: "Alpha 2"
     assert_equal "Alpha 2", saved(project, task).title
 
@@ -218,10 +220,12 @@ class TenantRecordsTest < ApplicationSystemTestCase
     keys :right, :enter
     find("td[data-cell='#{task.id}_stage'] select").select("done")
     keys :enter
+    assert_answered "td[data-cell='#{task.id}_stage']"
     assert_selector "td[data-cell='#{task.id}_stage'] [data-display]", text: "done"
     assert_equal "done", saved(project, task).stage
 
     keys :right, :space
+    assert_answered "td[data-cell='#{task.id}_done']"
     assert_selector "td[data-cell='#{task.id}_done'] [data-display]", text: "Yes"
     assert_focused "td[data-cell='#{task.id}_done']"
     assert_equal true, saved(project, task).done
@@ -247,7 +251,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "tbody tr[aria-current=true] #{title}"
   end
 
-  test "an answer that lands as the person moves on does not take the focus back" do
+  test "an answer that lands as the person moves on keeps the focus, and Enter on a cell still saving waits for it" do
     project = Tenancy::Record.with_tenant("acme") do
       project = Organizations::Project.order(:id).first
       model = project.models.create!(name: "Task", identifier: "tasks")
@@ -277,10 +281,24 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_selector "#{title} > form", visible: :all
     frames = "requestAnimationFrame(() => requestAnimationFrame(() => arguments[1](document.activeElement.matches(arguments[0]))))"
     assert evaluate_async_script(frames, stage)
+
+    # Enter on a cell still saving opens its editor when the answer arrives, with the value saved.
+    execute_script("window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    find(title).click
+    keys :enter, "Alpha 2", :enter, :enter
+    assert_no_selector "#{title} input"
+    execute_script("window.release(); window.fetch = window.realFetch")
+    assert_selector "#{title} input:focus"
+    assert_equal "Alpha 2", find("#{title} input").value
   end
 
   private
   def open_row(text) = find("tbody tr", text:).find("td:first-child a").click
+
+  # The server's cell replaced the one saving (that one keeps its form, hidden, until the answer).
+  def assert_answered(cell)
+    assert_no_selector "#{cell} > form", visible: :all
+  end
 
   def assert_focused(selector)
     assert_selector "#{selector}:focus"
