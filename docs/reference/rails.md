@@ -221,7 +221,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 ### Before actions e concerns
 
-`before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
+`before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto. `return if performed?` só depois de um método chamado **dentro** da action que pode renderizar: um `before_action` que renderiza já para a cadeia, e helper que levanta não precisa de guard.
 
 Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 

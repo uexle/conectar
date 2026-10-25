@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** fechar a onda 2 da [revisão da plataforma](#revisão-da-plataforma) (programa #265: R3 e R4) e migrar a interface nas ondas 3 e 4. As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
+**Próximo:** abrir a onda 3 da [revisão da plataforma](#revisão-da-plataforma) (dados e estrutura, F3 e F4) e migrar a interface nas ondas 3 e 4. As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -57,7 +57,7 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | --- | --- | --- | --- | --- |
 | 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões de interface da onda 1 | — | feito |
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
-| 2 — consolidação | R3 (#266), R4 (#270) | F2 (feito, inclui o 13) | — | em curso (#265) |
+| 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
 | 3 — dados e estrutura | campo de exibição do registro; lote e atualização ao vivo da grade; apresentação e namespaces (A11, A12, A14) | F3, F4 | — | pendente |
 | 4 — acesso, portal e fim da casca antiga | — | F5, F6, F8 | — | pendente |
 | 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
