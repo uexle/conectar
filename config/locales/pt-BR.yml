@@ -26,15 +26,14 @@ pt-BR:
       retry: Tentar de novo
       title: Não foi possível abrir o registro
     fields: Campos
+    files: Arquivos
     loading: Carregando o registro
     missing:
       description: Ele foi apagado ou você não tem acesso a ele.
       title: Registro não encontrado
     new: "Novo %{model}"
     new_title: Novo registro
-    no_related: Nada relacionado ainda
     open_page: Abrir em página própria
-    related: Relacionados
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro

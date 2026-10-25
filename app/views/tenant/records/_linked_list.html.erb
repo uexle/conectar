@@ -1,6 +1,6 @@
-<%# locals: list %>
+<%# locals: list, heading (optional, true: the list names itself; false inside its own tab) %>
 <section class="flex flex-col gap-2 font-ui" data-controller="frame-search" data-frame-search-url-value="<%= list[:url] %>">
-  <h3 class="font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= list[:title] %></h3>
+  <% if local_assigns.fetch(:heading, true) %><h3 class="font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= list[:title] %></h3><% end %>
   <%= render Ui::Input.new(type: :search, name: "q", id: "linked-#{list[:title].parameterize}", autocomplete: "off",
         placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: list[:title]) },
         data: { frame_search_target: "query", action: "input->frame-search#search" }) %>

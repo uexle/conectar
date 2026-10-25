@@ -926,9 +926,12 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_equal [ ids[:added], ids[:unseen] ].sort, linked.sort
 
-    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor], tab: "related")
-    assert_select "turbo-frame#record_panel a[aria-current=page]", text: "Related"
-    assert_select "turbo-frame#record_panel h3", text: "Patients"
+    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor])
+    assert_select "turbo-frame#record_panel nav a[href*='tab=patients']", text: "Patients"
+    assert_select "turbo-frame#record_panel a", text: /Patient #{ids[:added]}/, count: 0
+
+    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor], tab: "patients")
+    assert_select "turbo-frame#record_panel nav a[aria-current=page]", text: "Patients"
     assert_select "turbo-frame#record_panel a", text: /Patient #{ids[:added]}/
   end
 

@@ -102,17 +102,10 @@ class Tenant::RecordsController < TenantController
     elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
       can_update = permitted_records?(:update) && @record_scope.visible_scope(:update).exists?(record.id)
       can_delete = permitted_records?(:delete) && @record_scope.visible_scope(:delete).exists?(record.id)
-      @panel = { record:, mode: params[:edit].present? && can_update ? :edit : :show, tab: params[:tab], related: related_lists?, can_update:, can_delete: }
+      @panel = { record:, mode: params[:edit].present? && can_update ? :edit : :show, tab: params[:tab], can_update:, can_delete: }
     else
       @panel = { record: nil, mode: :missing }
     end
-  end
-
-  # N:N links, or relations of other models that point here: the panel's Related tab.
-  def related_lists?
-    entry_class.link_rules.any? || Organizations::ModelAttribute.where(
-      kind: "relation", related_model_id: @schema_model.id, cardinality: Organizations::Model::Entry::RELATION_CARDINALITIES
-    ).where.not(applied_at: nil).exists?
   end
 
   # A form sent from the panel that did not save: the list again, the form with the errors beside

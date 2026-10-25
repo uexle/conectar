@@ -1,15 +1,16 @@
 # A record beside the grid (`?record=` on the list): its header (model and id, ↑/↓, open in its own
-# page, close), then the values in groups with a Related tab (:show), the RecordForm (:edit, :new),
-# or "not found" (:missing). It lives in the `record_panel` Turbo Frame; record-panel moves between
-# rows and keeps the focus. `url` maps query changes to the list's path, as in the grid; `related:`
-# says whether the record has N:N or inverse lists (the Related tab); `choices_url` goes to RecordForm.
+# page, close), then the title with Edit and Delete and the tabs (:show): Fields with every value,
+# Files when the model has files, and one per relation. Or the RecordForm (:edit, :new), or "not
+# found" (:missing). It lives in the `record_panel` Turbo Frame; record-panel moves between rows and
+# keeps the focus. `url` maps query changes to the list's path, as in the grid; `relations:` are the
+# relation tabs (record_relation_tabs, looked up when not given); `choices_url` goes to RecordForm.
 class RecordPanel < ViewComponent::Base
   MODES = %i[show edit new missing].freeze
   FRAME = "record_panel"
   # Shown values that draw like their grid cell; text wraps here instead.
   CELLS = DataGrid::Column::CELLS.except("relation", "file")
 
-  def initialize(record:, mode:, model:, project:, url:, choices_url:, query: {}, tab: nil, related: false, can_update: false, can_delete: false)
+  def initialize(record:, mode:, model:, project:, url:, choices_url:, query: {}, tab: nil, relations: nil, can_update: false, can_delete: false)
     raise ArgumentError, "#{self.class.name} mode: is one of #{MODES.inspect}" unless MODES.include?(mode)
 
     @record = record
@@ -19,8 +20,8 @@ class RecordPanel < ViewComponent::Base
     @url = url
     @choices_url = choices_url
     @query = query
-    @related = related
-    @tab = tab == "related" && mode == :show ? :related : :fields
+    @relations = relations
+    @tab = tab.to_s
     @can_update = can_update
     @can_delete = can_delete
   end
@@ -76,9 +77,24 @@ class RecordPanel < ViewComponent::Base
     { kind: "relation", identifier: "owned_by", column: "owned_by_id" } if @record.class.reflect_on_association(:owned_by)
   end
 
-  def value_groups
-    [ [ :fields, [ *value_rules, owner_rule ].compact ], [ :files, file_rules ] ].reject { |_, items| items.empty? }
+  def field_rules = [ *value_rules, owner_rule, *file_rules ].compact
+
+  def relations = @relations ||= helpers.record_relation_tabs(@record)
+
+  # [key, title] of every tab; Fields first, it has no key in the address.
+  def tabs
+    [ [ "fields", t("record_panel.fields") ], ([ "files", t("record_panel.files") ] if file_rules.any?),
+      *relations.map { |relation| [ relation[:key], relation[:title] ] } ].compact
   end
+
+  # The tab in the address when there is one by that key; Fields otherwise.
+  def current_tab = @current_tab ||= tabs.map(&:first).include?(@tab) ? @tab : "fields"
+
+  def tab_url(key) = key == "fields" ? panel_url : panel_url(tab: key)
+
+  def tab_rules = current_tab == "files" ? file_rules : field_rules
+
+  def relation_list = relations.find { |relation| relation[:key] == current_tab }&.dig(:list)&.call
 
   def label(rule) = helpers.formable_label(@record, rule[:identifier] == "owned_by" ? "owned_by" : rule[:column])
 
@@ -122,8 +138,4 @@ class RecordPanel < ViewComponent::Base
     link_to attachment.filename.to_s, helpers.record_file_url(attachment),
       class: "break-all text-ui-text underline-offset-2 hover:underline #{Ui::Base::FOCUS_RING}", data: { turbo: false }
   end
-
-  def related? = @related
-
-  def related_lists = helpers.record_show_lists(formable)
 end

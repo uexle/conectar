@@ -27,15 +27,14 @@ en:
       retry: Try again
       title: Could not open the record
     fields: Fields
+    files: Files
     loading: Loading record
     missing:
       description: It was deleted, or you cannot see it.
       title: Record not found
     new: "New %{model}"
     new_title: New record
-    no_related: Nothing related yet
     open_page: Open in its own page
-    related: Related
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections

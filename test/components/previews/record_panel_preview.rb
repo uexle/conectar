@@ -68,6 +68,9 @@ class RecordPanelPreview < ViewComponent::Preview
     def invoice = Attachment.new(nil)
   end
 
+  # The tab of a relation that points here; its list loads only when that tab is shown.
+  RELATIONS = [ { key: "deliveries", title: "Deliveries", list: -> { { title: "Deliveries", url: "#", items: [], target: nil } } } ].freeze
+
   private
 
   def order
@@ -79,7 +82,7 @@ class RecordPanelPreview < ViewComponent::Preview
     panel = RecordPanel.new(
       record:, mode:, model: Model.new(1, "Order", "orders"), project: Project.new("store0000001"),
       url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" }, choices_url: ->(*) { "/store/orders/relation_choices" },
-      related: mode == :show, can_update: true, can_delete: true
+      relations: RELATIONS, can_update: true, can_delete: true
     )
     render_with_template(template: "record_panel_preview/default", locals: { panel:, dark: })
   end

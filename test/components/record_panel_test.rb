@@ -3,8 +3,8 @@ require "test_helper"
 class RecordPanelTest < ViewComponent::TestCase
   Order = RecordPanelPreview::Order
 
-  test "reading shows the model and id, the actions the role has and the values in groups" do
-    render_panel(mode: :show, related: true)
+  test "reading shows the model and id, the actions beside the title and a tab per section" do
+    render_panel(mode: :show, relations: [ { key: "deliveries", title: "Deliveries", list: -> { raise "only on its own tab" } } ])
 
     assert_selector "section[aria-labelledby=record-panel-title][data-key='show-1042'][data-record-id='1042']"
     assert_selector "header p", text: "Order #1042"
@@ -14,20 +14,36 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "h2#record-panel-title[tabindex='-1']", text: "Mariana Souza"
     assert_selector "a[href='/store/orders?edit=1&record=1042']", text: "Edit"
     assert_selector "button", text: "Delete"
-    assert_selector "nav a[aria-current=page]", text: "Fields"
-    assert_selector "nav a[href='/store/orders?record=1042&tab=related']", text: "Related"
-    assert_selector "section[aria-label=Fields] dt", text: "Status"
-    assert_selector "section[aria-label=Fields] dd", text: "sent"
-    assert_selector "section[aria-label=Fields] dd", text: "Loja Aurora"
-    assert_selector "section[aria-label=Files] dd", text: "—"
+    assert_selector "h2 + div a", text: "Edit"
+    assert_selector "nav a[aria-current=page][href='/store/orders?record=1042']", text: "Fields"
+    assert_selector "nav a[href='/store/orders?record=1042&tab=files']", text: "Files"
+    assert_selector "nav a[href='/store/orders?record=1042&tab=deliveries']", text: "Deliveries"
+    assert_no_selector "h3"
+    assert_selector "dt", text: "Status"
+    assert_selector "dd", text: "sent"
+    assert_selector "dd", text: "Loja Aurora"
+    assert_selector "dt", text: "Invoice"
   end
 
-  test "without permissions or relations it shows only the values" do
+  test "the Files tab shows only the files, a relation tab its list" do
+    render_panel(mode: :show, tab: "files")
+    assert_selector "nav a[aria-current=page]", text: "Files"
+    assert_selector "dt", count: 1
+    assert_selector "dt", text: "Invoice"
+
+    list = { title: "Deliveries", url: "/deliveries", items: [ { id: 3, label: "Entrega 3", path: "/d/3" } ], target: nil }
+    render_panel(mode: :show, tab: "deliveries", relations: [ { key: "deliveries", title: "Deliveries", list: -> { list } } ])
+    assert_selector "nav a[aria-current=page]", text: "Deliveries"
+    assert_selector "a[href='/d/3']", text: "Entrega 3"
+    assert_no_selector "dl"
+  end
+
+  test "without permissions it shows only the values, with Fields still a tab" do
     render_panel(mode: :show, can_update: false, can_delete: false)
 
     assert_no_selector "a", text: "Edit"
     assert_no_selector "button", text: "Delete"
-    assert_no_selector "nav"
+    assert_selector "nav a[aria-current=page]", text: "Fields"
   end
 
   test "editing and creating put the RecordForm in a form that leaves the frame" do
@@ -47,7 +63,7 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "input[name=continue][data-record-panel-target=continue]", visible: :all
     assert_selector "input[name='record[title]'][autofocus]"
     assert_selector "button[type=submit]", text: "Create"
-    assert_selector "kbd", text: "Enter"
+    assert_selector "kbd", text: "↵"
   end
 
   test "a record that is not there says so" do
@@ -72,11 +88,11 @@ class RecordPanelTest < ViewComponent::TestCase
               customer: RecordPanelPreview::Customer.new(7, "Loja Aurora"))
   end
 
-  def render_panel(mode:, record: order, related: false, can_update: true, can_delete: true)
+  def render_panel(mode:, record: order, tab: nil, relations: [], can_update: true, can_delete: true)
     render_inline(RecordPanel.new(
       record:, mode:, model: RecordPanelPreview::Model.new(1, "Order", "orders"), project: RecordPanelPreview::Project.new("store0000001"),
       url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" }, choices_url: ->(*) { "/choices" },
-      related:, can_update:, can_delete:
+      tab:, relations:, can_update:, can_delete:
     ))
   end
 end

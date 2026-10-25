@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // something else the focus goes to it (the first field with an error, the first field of a new
 // record, else the title) and the row is marked; when it closes the focus goes back to the row.
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
-// After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
+// Closing slides the panel out before the frame empties. After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
 // record's form it also asks for an empty form again.
 export default class extends Controller {
   static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "error"]
@@ -35,7 +35,27 @@ export default class extends Controller {
     }
   }
 
+  // A frame answer without a panel closes it: the frame transitions out (data-closing) and only then
+  // takes the empty answer.
+  leave(event) {
+    if (event.target !== this.frameTarget || !this.hasPanelTarget || event.detail.newFrame.childElementCount > 0) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    event.preventDefault()
+    const frame = this.frameTarget
+    const ended = (end) => { if (end.target === frame) resume() }
+    const resume = () => {
+      frame.removeEventListener("transitionend", ended)
+      clearTimeout(timer)
+      event.detail.resume()
+    }
+    frame.addEventListener("transitionend", ended)
+    const timer = setTimeout(resume, 300)
+    frame.dataset.closing = ""
+  }
+
   settle() {
+    delete this.frameTarget.dataset.closing
     this.#markRow()
     const key = this.#panelKey
     if (key === this.#key) return
