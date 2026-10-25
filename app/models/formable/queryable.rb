@@ -6,7 +6,7 @@ module Formable::Queryable
   end
 
   class_methods do
-    def listed_by(columns:, types: {}, search: [], equals: [], filters: {}, sorts: [], default_sort: nil, default_dir: "asc", includes: [])
+    def listed_by(columns: [], types: {}, search: [], equals: [], filters: {}, sorts: [], default_sort: nil, default_dir: "asc", includes: [])
       sort_names = Array(sorts).map(&:to_s)
       self.listing_catalog = Formable::Catalog.new(
         model: self,

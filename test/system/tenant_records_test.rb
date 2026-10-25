@@ -48,34 +48,45 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_text "Later"
   end
 
-  test "sorting after a listing edit keeps the table" do
-    Tenancy::Record.with_tenant("acme") do
-      model = Organizations::Project.order(:id).first.models.find_by!(identifier: "notes")
-      notes = Organizations::Model::Entry.for(model)
-      notes.create!(title: "Alpha")
-      notes.create!(title: "Beta")
+  test "searching, filtering and sorting the grid and opening a record" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo done ])
+      assert model.publish_later
+      model.apply_publication!
+      tasks = Organizations::Model::Entry.for(model.reload)
+      tasks.create!(title: "Alpha", stage: "todo")
+      tasks.create!(title: "Beta", stage: "done")
+      tasks.create!(title: "Gamma", stage: "todo")
+      project
     end
 
     sign_in_tenant
-    activate "Note"
+    visit tenant_records_path(project, "tasks")
+    assert_equal %w[ Alpha Beta Gamma ], grid_titles
+
+    find("input[name=q]").send_keys("gam")
+    assert_selector "tbody tr", count: 1, text: "Gamma"
+    assert_equal "q", evaluate_script("document.activeElement.name")
+    find("input[name=q]").send_keys(*([ :backspace ] * 3))
+    assert_selector "tbody tr", count: 3
+
+    activate "Filter"
+    activate "Stage: todo"
+    assert_selector "[data-filter=stage]", text: "Stage: todo"
+    assert_equal %w[ Alpha Gamma ], grid_titles
+
+    activate "Title"
+    assert_selector "th[aria-sort=ascending]", text: "Title"
+    activate "Title"
+    assert_selector "th[aria-sort=descending]", text: "Title"
+    assert_equal %w[ Gamma Alpha ], grid_titles
+
+    find("tbody tr", text: "Alpha").click
+    assert_current_path %r{\A#{tenant_records_path(project, "tasks")}/\d+\z}
     assert_text "Alpha"
-    assert_text "Beta"
-
-    open_listing_row_action "Alpha", "Edit"
-    within "dialog[open]" do
-      assert_field "Title", with: "Alpha"
-      fill_labeled "Title", with: "Alpha later"
-    end
-    submit_open_dialog "Save"
-    assert_text "Alpha later"
-    assert_no_text "Content missing"
-
-    page.execute_script("arguments[0].click()", find("button[aria-label='Sort']"))
-    descending = find(:link_or_button, "Descending")
-    page.execute_script("arguments[0].click()", descending)
-    assert_no_text "Content missing"
-    assert_text "Alpha later"
-    assert_text "Beta"
   end
 
   private
@@ -89,6 +100,8 @@ class TenantRecordsTest < ApplicationSystemTestCase
       model.apply_publication!
     end
   end
+
+  def grid_titles = all("tbody td:nth-child(2)").map(&:text)
 
   def mini_png
     [ "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082" ].pack("H*")

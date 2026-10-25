@@ -110,10 +110,6 @@ class ListingsHelperTest < ActionView::TestCase
           "photo" => { kind: "file" }
         }[column]
       end
-
-      def self.link_rules
-        [ { identifier: "patients", kind: "relation", cardinality: "n_to_n" } ]
-      end
     })
 
     assert_includes listings_cell_class(listing, "amount"), "text-end"
@@ -126,8 +122,6 @@ class ListingsHelperTest < ActionView::TestCase
     assert_nil listings_cell_class(listing, "due")
     assert_nil listings_cell_class(listing, "status")
     assert_nil listings_cell_class(listing, "photo")
-    assert_includes listings_cell_class(listing, "patients"), "text-end"
-    assert_includes listings_cell_class(listing, "patients"), "tabular-nums"
   end
 
   test "listings_path_with uses the index path from a member or create request" do
@@ -137,7 +131,7 @@ class ListingsHelperTest < ActionView::TestCase
       "index" => nil
     }.each do |action, id|
       request.path_parameters.replace(
-        { controller: "tenant_records", action:, project_identifier: "abcdefghijkl", model_identifier: "notes" }.tap do |parameters|
+        { controller: "tenant/records", action:, project_identifier: "abcdefghijkl", model_identifier: "notes" }.tap do |parameters|
           parameters[:id] = id if id
         end
       )

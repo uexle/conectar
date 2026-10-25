@@ -12,7 +12,8 @@
           records_path: (tenant_palette_records_path(project: current_project.identifier) if current_project),
           collapsed: chrome_collapsed?,
           fill: content_for?(:chrome_fill),
-          wide: content_for?(:chrome_wide)) do |shell| %>
+          wide: content_for?(:chrome_wide),
+          bleed: content_for?(:chrome_bleed)) do |shell| %>
       <% shell.with_actions { content_for(:page_actions) } if content_for?(:page_actions) %>
       <%= page %>
     <% end %>

@@ -117,16 +117,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     open_listing_dialog { find(:link_or_button, name) }
   end
 
-  def open_listing_row_action(row_text, name)
-    open_listing_dialog do
-      row = find("tr", text: row_text)
-      if row.has_no_selector?(:link_or_button, name, wait: 0)
-        row.find(:link_or_button, "Actions").click
-      end
-      row.find(:link_or_button, name)
-    end
-  end
-
   def submit_open_dialog(name)
     dialog = find("dialog[open]")
     control = dialog.find(:link_or_button, name)

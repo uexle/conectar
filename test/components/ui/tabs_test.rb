@@ -16,6 +16,14 @@ class Ui::TabsTest < ViewComponent::TestCase
     assert_selector "nav[aria-label=Sections] a[href]", count: 2
   end
 
+  test "bleed lines the tabs up with the page header" do
+    render_tabs(bleed: true)
+    assert_selector "nav.px-4.md\\:px-6"
+
+    render_tabs
+    assert_no_selector "nav.md\\:px-6"
+  end
+
   test "marks only the current tab" do
     render_tabs
 

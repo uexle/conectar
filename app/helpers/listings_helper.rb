@@ -23,10 +23,6 @@ module ListingsHelper
 
       text = listing.respond_to?(:label) ? listing.label(column, raw.to_s) : raw.to_s
       enum_badge(text, rule.dig(:enum_colors, raw.to_s))
-    elsif kind.file?
-      listings_file_cell(record, column)
-    elsif kind.relation? && rule[:cardinality] == "n_to_n"
-      listings_link_count(listing, record, rule)
     elsif kind.wraps?
       text = record_display(record, column, rule:)
       return text if text == "—"
@@ -79,7 +75,7 @@ module ListingsHelper
     return if rule.blank?
 
     kind = Organizations::AttributeKind.fetch(rule[:kind])
-    if kind.numeric? || (kind.relation? && rule[:cardinality] == "n_to_n")
+    if kind.numeric?
       "text-end tabular-nums"
     elsif kind.wraps?
       "max-w-48 whitespace-normal"
@@ -131,14 +127,6 @@ module ListingsHelper
   private
   def listings_rule_for(listing, column)
     listing.try(:catalog)&.rule_for(column) ||
-      listing.model_class.try(:catalog_rule_for, column) ||
-      listing.model_class.try(:link_rules)&.find { |rule| rule[:identifier] == column.to_s }
-  end
-
-  def listings_link_count(listing, record, rule)
-    cache = (@listings_link_counts ||= {})
-    key = [ listing.object_id, rule[:identifier] ]
-    cache[key] ||= record.class.link_counts_for(listing.records, rule, actor: current_tenant_user)
-    cache[key][record.id].to_i
+      listing.model_class.try(:catalog_rule_for, column)
   end
 end

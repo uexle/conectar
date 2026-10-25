@@ -1,0 +1,37 @@
+<%= tag.div(class: "min-h-0 flex-1 overflow-auto bg-ui-surface transition-opacity duration-[120ms] aria-busy:opacity-60",
+      data: { collection_target: "grid" }) do %>
+  <table class="w-max min-w-full border-collapse whitespace-nowrap">
+    <caption class="sr-only"><%= @label %></caption>
+    <thead>
+      <tr>
+        <% @columns.each do |column| %>
+          <%= tag.th(scope: "col", class: [ HEADER, align(column) ], aria: { sort: aria_sort(column) }, data: { column: column.key }) do %>
+            <% if column.sortable? %>
+              <%= link_to sort_url(column), class: [ SORT_LINK, ("text-ui-text" if sorted?(column)) ] do %>
+                <%= type_icon(column) %><span><%= column.label %></span><%= sort_icon(column) %>
+              <% end %>
+            <% else %>
+              <span class="inline-flex items-center gap-1.5 py-0.5"><%= type_icon(column) %><span><%= column.label %></span></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @records.each do |record| %>
+        <% url = @row_url.call(record) %>
+        <%= tag.tr(class: ROW, data: { controller: "listing-row", listing_row_url_value: url, action: "click->listing-row#open" }) do %>
+          <% @columns.each_with_index do |column, index| %>
+            <%= tag.td(class: [ CELL, align(column) ]) do %>
+              <% if index.zero? %>
+                <%= link_to url, class: OPEN_LINK, data: { turbo_action: "advance" }, aria: { label: t("data_grid.open", id: record.id) } do %><%= render column.cell(record) %><% end %>
+              <% else %>
+                <%= render column.cell(record) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

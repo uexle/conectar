@@ -29,6 +29,16 @@ class Formable::Catalog
   def filter_attribute = filters.keys.first
   def filter_values = filters[filter_attribute] || []
 
+  def active_filters(filter)
+    return {} unless filter.respond_to?(:each_pair)
+
+    filter.each_pair.with_object({}) do |(attribute, values), active|
+      allowed = filters[attribute.to_s] or next
+      chosen = Array(values).map(&:to_s) & allowed
+      active[attribute.to_s] = chosen if chosen.any?
+    end
+  end
+
   def rule_for(column)
     types[column.to_s]
   end
@@ -84,8 +94,11 @@ class Formable::Catalog
     scope.where(clauses.join(" OR "), *binds)
   end
 
+  # `filter=value` filters the first attribute; `filter[attribute][]=value` any of them, values of one
+  # attribute OR'ed and attributes AND'ed. Unknown attributes and values are ignored.
   def apply_filter(scope, filter)
     return scope if filter.blank? || filter_attribute.blank?
+    return active_filters(filter).reduce(scope) { |filtered, (attribute, values)| filtered.where(attribute => values) } if filter.respond_to?(:each_pair)
     return scope unless filter_values.include?(filter.to_s)
 
     scope.where(filter_attribute => filter)

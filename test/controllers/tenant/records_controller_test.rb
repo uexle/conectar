@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -47,7 +47,6 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_records_url(project, "assets", host: tenant_host)
     assert_response :success
     assert_select "td", text: "photo.png"
-    assert_select "td img[src*='/rails/active_storage/blobs/']"
   end
 
   test "index shows the related record label not the foreign key" do
@@ -145,6 +144,148 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "2"
   end
 
+  test "index is a read-only grid with a type icon per header and a cell per type" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      backlog_class(project).create!(title: "Ship", priority: 1234, status: "open", urgent: false)
+    end
+
+    get tenant_records_url(project, "backlog", host: tenant_host)
+    assert_response :success
+    assert_select "[data-controller=collection] table" do
+      assert_select "th", 5
+      assert_select "th[data-column=id] svg"
+      assert_select "th[data-column=priority].text-right a", text: "Priority"
+      assert_select "th[data-column=title] a", text: "Title"
+      assert_select "th[data-column=status] a", text: "Status"
+      assert_select "th[data-column=urgent] a", text: "Urgent"
+      assert_select "th[data-column=id][aria-sort=ascending]"
+      assert_select "td a[href='#{tenant_record_path(project, "backlog", record)}']", text: record.id.to_s
+      assert_select "tr[data-listing-row-url-value='#{tenant_record_path(project, "backlog", record)}']"
+      assert_select "td.text-right", text: "1,234"
+      assert_select "td", text: "open"
+      assert_select "td", text: "No"
+    end
+    assert_select "[data-controller=collection] form[role=search] ~ div.ml-auto a", text: "New record"
+    assert_select "nav[aria-label=Views] a", 1
+    assert_select "nav[aria-label=Views] a[aria-current=page][href='#{tenant_records_path(project, "backlog")}']", text: /\AAll /
+    assert_select "#main dialog", 0
+    assert_select "[data-listing-destroy]", 0
+    assert_select "a[href*='/edit']", 0
+  end
+
+  test "index filters by any value of one attribute and every attribute, and ignores what it does not know" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      backlog_class(project).create!(title: "Open urgent", status: "open", urgent: true)
+      backlog_class(project).create!(title: "Closed urgent", status: "closed", urgent: true)
+      backlog_class(project).create!(title: "Open calm", status: "open", urgent: false)
+    end
+    url = tenant_records_url(project, "backlog", host: tenant_host)
+
+    get url, params: { filter: { status: %w[ open closed ], urgent: [ "true" ] } }
+    assert_response :success
+    assert_equal [ "Open urgent", "Closed urgent" ], grid_titles
+    assert_select "[data-filter=status]", text: /Status: open, closed/
+    assert_select "[data-filter=urgent]", text: /Urgent: Yes/
+    assert_select "[data-filter=urgent] a[aria-label='Remove the Urgent filter'][href=?]",
+      "#{tenant_records_path(project, "backlog")}?#{{ filter: { status: %w[ open closed ] } }.to_query}"
+    assert_select "[data-controller=collection] [role=menu] a[role=menuitem][aria-current=true]", 3
+    assert_select "[data-controller=collection] [role=menu] a[role=menuitem]", text: "Urgent: No"
+
+    get url, params: { filter: { status: [ "open" ] } }
+    assert_equal [ "Open urgent", "Open calm" ], grid_titles
+
+    get url, params: { filter: { title: [ "Open calm" ], status: [ "nope" ] }, sort: "nope", dir: "sideways" }
+    assert_response :success
+    assert_equal [ "Open urgent", "Closed urgent", "Open calm" ], grid_titles
+    assert_select "[data-filter]", 0
+  end
+
+  test "a column header sorts ascending, then descending, then back to the default" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      backlog_class(project).create!(title: "Beta")
+      backlog_class(project).create!(title: "Alpha")
+    end
+    path = tenant_records_path(project, "backlog")
+
+    get tenant_records_url(project, "backlog", host: tenant_host)
+    assert_select "th[data-column=title] a[href=?]", "#{path}?dir=asc&sort=title"
+    assert_select "th[aria-sort]", 1
+
+    get tenant_records_url(project, "backlog", host: tenant_host), params: { sort: "title", dir: "asc" }
+    assert_equal %w[ Alpha Beta ], grid_titles
+    assert_select "th[data-column=title][aria-sort=ascending] a[href=?]", "#{path}?dir=desc&sort=title"
+
+    get tenant_records_url(project, "backlog", host: tenant_host), params: { sort: "title", dir: "desc" }
+    assert_equal %w[ Beta Alpha ], grid_titles
+    assert_select "th[data-column=title][aria-sort=descending] a[href=?]", path
+  end
+
+  test "pages of 20 keep the search, filters and order, and changing them goes back to the first page" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      25.times { |index| backlog_class(project).create!(title: "Task #{index}", status: "open") }
+    end
+    query = { q: "Task", filter: { status: [ "open" ] }, sort: "title", dir: "desc" }
+
+    get tenant_records_url(project, "backlog", host: tenant_host), params: query.merge(page: 2)
+    assert_response :success
+    assert_select "tbody tr", 5
+    assert_select "p", text: "21–25 of 25"
+    assert_select "nav[aria-label] a[href=?]", "#{tenant_records_path(project, "backlog")}?#{query.to_query}"
+    assert_select "input[type=hidden][name='filter[status][]'][value=open]"
+    assert_select "input[type=hidden][name=sort][value=title]"
+    assert_select "input[type=search][name=q][value=Task]"
+    assert_select "th a[href*='page=']", 0
+    assert_select "[data-controller=collection] [role=menu] a[href*='page=']", 0
+  end
+
+  test "an empty model offers new and a search without results offers to clear it" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+    end
+
+    get tenant_records_url(project, "backlog", host: tenant_host)
+    assert_response :success
+    assert_select "table", 0
+    assert_select "h2", text: "No Backlog records yet"
+    assert_select "a[href=?]", new_tenant_record_path(project, "backlog"), text: "New record", count: 1
+
+    Tenancy::Record.with_tenant("acme") { backlog_class(project).create!(title: "Ship") }
+    get tenant_records_url(project, "backlog", host: tenant_host), params: { q: "nothing" }
+    assert_select "table", 0
+    assert_select "h2", text: "No records match"
+    assert_select "a[href=?]", tenant_records_path(project, "backlog"), text: "Clear filters"
+  end
+
+  test "the legacy interface lists the records and opens one" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      publish_backlog(project)
+      backlog_class(project).create!(title: "Ship")
+    end
+
+    with_new_interface(false) do
+      get tenant_records_url(project, "backlog", host: tenant_host)
+    end
+    assert_response :success
+    assert_select "td a[href=?]", tenant_record_path(project, "backlog", record)
+    assert_select "a[href=?]", new_tenant_record_path(project, "backlog"), text: "New record"
+  end
+
   test "creates a record" do
     sign_in_tenant
     project = seeded_project
@@ -170,42 +311,6 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
       params: { record: { title: "Later", status: "closed", amount: "4" } }
     assert_redirected_to tenant_record_url(project, "notes", record, host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
-  end
-
-  test "modal update listing toolbar stays on the collection" do
-    sign_in_tenant
-    project = seeded_project
-    record = Tenancy::Record.with_tenant("acme") do
-      model = publish_notes(project)
-      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", amount: 2)
-    end
-
-    patch tenant_record_url(project, "notes", record, host: tenant_host),
-      params: {
-        record: { title: "Later", status: "open", amount: "2" },
-        formable_surface: "modal"
-      },
-      as: :turbo_stream
-
-    assert_listing_toolbar_on_collection tenant_records_path(project, "notes"),
-      member: tenant_record_path(project, "notes", record)
-  end
-
-  test "modal create listing toolbar stays on the collection" do
-    sign_in_tenant
-    project = seeded_project
-    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
-
-    post tenant_records_url(project, "notes", host: tenant_host),
-      params: {
-        record: { title: "Fresh", status: "open", amount: "1" },
-        formable_surface: "modal"
-      },
-      as: :turbo_stream
-
-    record = Tenancy::Record.with_tenant("acme") { notes_class(project).find_by!(title: "Fresh") }
-    assert_listing_toolbar_on_collection tenant_records_path(project, "notes"),
-      member: tenant_record_path(project, "notes", record)
   end
 
   test "destroys a record" do
@@ -293,8 +398,8 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_records_url(project, "notes", host: tenant_host)
     assert_response :success
-    assert_select "a", text: "New", count: 0
-    assert_select "button", text: "New", count: 0
+    assert_select "tbody tr", 1
+    assert_select "a", text: "New record", count: 0
 
     post tenant_records_url(project, "notes", host: tenant_host),
       params: { record: { title: "Nope", status: "open" } }
@@ -383,7 +488,7 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     get tenant_records_url(project, ids[:junction], host: tenant_host)
-    assert_select "a", text: "New"
+    assert_select "a[href='#{new_tenant_record_path(project, ids[:junction])}']", text: "New record"
 
     get new_tenant_record_url(project, ids[:junction], host: tenant_host)
     assert_select "input[type=hidden][name='record[doctor_id]']"
@@ -662,15 +767,9 @@ class TenantRecordsControllerTest < ActionDispatch::IntegrationTest
     Organizations::Model::Entry.for(project.models.find_by!(identifier: "backlog"))
   end
 
-  def assert_listing_toolbar_on_collection(collection, member:)
-    assert_response :success
-    assert_includes response.body, "#{collection}?dir=desc"
-    assert_includes response.body, "#{collection}?sort=title"
-    assert_includes response.body, %(action="#{collection}")
-    assert_not_includes response.body, "#{member}?"
-  end
-
   def tenant_host = "acme.conectar.localhost"
+
+  def grid_titles = css_select("tbody td:nth-child(2)").map { |cell| cell.text.strip }
 
   def sign_in_tenant
     post tenant_login_url(host: tenant_host), params: {

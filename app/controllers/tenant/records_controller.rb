@@ -1,4 +1,4 @@
-class TenantRecordsController < TenantController
+class Tenant::RecordsController < TenantController
   include Formable::Screen
   include Organizations::ProductScope
 
@@ -7,7 +7,9 @@ class TenantRecordsController < TenantController
   before_action :enforce_record_permission
 
   def index
-    @listing = records_listing
+    @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, params, id: "records")
+    @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
+    @new_path = (new_tenant_record_path(@project, @schema_model.identifier) if permitted_records?(:create))
   end
 
   def new
@@ -18,17 +20,8 @@ class TenantRecordsController < TenantController
     @record = entry_class.new
     persist_from_params(create: true)
     if @persisted
-      if formable_modal_submission?
-        toast_created!(now: true)
-        @listing = records_listing
-        render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
-      else
-        toast_created!
-        redirect_to member_path(@record)
-      end
-    elsif formable_modal_submission?
-      @formable = Formable::Form.new(@record, mode: :new, surface: :modal, create_path: collection_path)
-      render partial: "formable/modal", status: :unprocessable_entity, locals: { formable: @formable }
+      toast_created!
+      redirect_to member_path(@record)
     else
       new_record @record, create_path: collection_path, cancel_path: collection_path, status: :unprocessable_entity
     end
@@ -51,14 +44,8 @@ class TenantRecordsController < TenantController
     @record = visible_record(:update)
     persist_from_params(create: false)
     if @persisted
-      if formable_modal_submission?
-        toast_updated!(now: true)
-        @listing = records_listing
-        render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
-      else
-        toast_updated!
-        redirect_to member_path(@record)
-      end
+      toast_updated!
+      redirect_to member_path(@record)
     else
       edit_record @record,
         show_path: member_path(@record),
@@ -111,18 +98,6 @@ class TenantRecordsController < TenantController
   end
 
   def entry_class = @record_scope.entry_class
-
-  def records_listing
-    Formable::Table.for(
-      @record_scope.visible_scope(:read).with_attached_files,
-      params,
-      id: "tenant-records-#{@schema_model.identifier}",
-      new_path: (new_tenant_record_path(@project, @schema_model.identifier) if permitted_records?(:create)),
-      show_path: (->(record) { member_path(record) } if permitted_records?(:read)),
-      edit_path: (->(record) { member_edit_path(record) } if permitted_records?(:update)),
-      destroy_path: (->(record) { member_path(record) } if permitted_records?(:delete))
-    )
-  end
 
   def visible_record(action)
     @record_scope.visible_record(action, params[:id])
