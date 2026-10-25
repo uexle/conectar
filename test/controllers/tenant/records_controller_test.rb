@@ -168,7 +168,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_select "td", text: "open"
       assert_select "td", text: "No"
     end
-    assert_select "a", text: "New record"
+    assert_select "[data-controller=collection] form[role=search] ~ div.ml-auto a", text: "New record"
     assert_select "nav[aria-label=Views] a", 1
     assert_select "nav[aria-label=Views] a[aria-current=page][href='#{tenant_records_path(project, "backlog")}']", text: /\AAll /
     assert_select "#main dialog", 0
@@ -261,7 +261,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "table", 0
     assert_select "h2", text: "No Backlog records yet"
-    assert_select "a[href=?]", new_tenant_record_path(project, "backlog"), text: "New record", count: 2
+    assert_select "a[href=?]", new_tenant_record_path(project, "backlog"), text: "New record", count: 1
 
     Tenancy::Record.with_tenant("acme") { backlog_class(project).create!(title: "Ship") }
     get tenant_records_url(project, "backlog", host: tenant_host), params: { q: "nothing" }
