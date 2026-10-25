@@ -13,7 +13,10 @@ class DataGrid::Cell < ViewComponent::Base
           "whitespace-normal text-ui-danger shadow-ui-1"
   TOGGLE = "cursor-pointer"
 
-  def self.dom_id(record, column) = "data_grid_cell_#{record.id}_#{column.key}"
+  # The cell is found by `data-cell`, not by id: when a stream arrives Turbo gives the focus back to
+  # the element of the id that had it, and that would pull the focus from the cell the person moved to.
+  def self.key(record, column) = "#{record.id}_#{column.key}"
+  def self.selector(record, column) = "td[data-cell='#{key(record, column)}']"
 
   def initialize(record:, column:, first: false, open_url: nil, update_url: nil, frame: nil, tabindex: -1, error: nil, submitted: nil)
     @record = record
@@ -40,14 +43,14 @@ class DataGrid::Cell < ViewComponent::Base
   def kind = @column.rule[:kind]
   def attribute = @column.rule[:column]
   def value = @record.public_send(attribute)
-  def error_id = "#{self.class.dom_id(@record, @column)}_error"
-  def input_id = "#{self.class.dom_id(@record, @column)}_input"
+  def error_id = "data_grid_cell_#{self.class.key(@record, @column)}_error"
+  def input_id = "data_grid_cell_#{self.class.key(@record, @column)}_input"
 
   def cell_attributes
     {
-      id: self.class.dom_id(@record, @column), tabindex: @tabindex,
+      tabindex: @tabindex,
       class: [ BASE, ("text-right" if @column.numeric?), ("cursor-text" if editor == "inline") ],
-      data: { data_grid_target: "cell", editor:, open_url: (@open_url unless editor == "inline" || editor == "boolean") }.compact
+      data: { data_grid_target: "cell", cell: self.class.key(@record, @column), editor:, open_url: (@open_url unless editor == "inline" || editor == "boolean") }.compact
     }
   end
 

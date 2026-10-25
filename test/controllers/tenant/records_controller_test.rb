@@ -955,7 +955,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     patch url, params: { surface: "cell", column: "title", record: { title: "Final", amount: "9" } }, as: :turbo_stream
     assert_response :success
     assert_equal "text/vnd.turbo-stream.html", response.media_type
-    assert_select "turbo-stream[action=replace][target=data_grid_cell_#{note.id}_title] template td[data-editor=inline]", 1 do
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{note.id}_title']"] template td[data-editor=inline]), 1 do
       assert_select "[data-display]", text: "Final"
       assert_select "template form[action=?]", tenant_record_path(project, "notes", note)
     end
@@ -966,9 +966,9 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     patch url, params: { surface: "cell", column: "status", record: { status: "closed" } }, as: :turbo_stream
-    assert_select "turbo-stream[target=data_grid_cell_#{note.id}_status] [data-display]", text: "closed"
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{note.id}_status']"] [data-display]), text: "closed"
     patch url, params: { surface: "cell", column: "amount", record: { amount: "1240" } }, as: :turbo_stream
-    assert_select "turbo-stream[target=data_grid_cell_#{note.id}_amount] td.text-right [data-display]", text: "1,240"
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{note.id}_amount']"] td.text-right [data-display]), text: "1,240"
     Tenancy::Record.with_tenant("acme") { assert_equal [ "closed", 1240 ], [ note.reload.status, note.amount ] }
 
     patch url, params: { surface: "cell", column: "id", record: { id: "99" } }, as: :turbo_stream
@@ -985,10 +985,11 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
     url = tenant_record_url(project, "notes", note, host: tenant_host)
     cell = "data_grid_cell_#{note.id}_title"
+    stream = %(turbo-stream[targets="td[data-cell='#{note.id}_title']"])
 
     patch url, params: { surface: "cell", column: "title", record: { title: "" } }, as: :turbo_stream
     assert_response :unprocessable_entity
-    assert_select "turbo-stream[target=#{cell}] td" do
+    assert_select "#{stream} td" do
       assert_select "form input[name='record[title]'][aria-invalid=true][aria-describedby=#{cell}_error][value='']"
       assert_select "p##{cell}_error", text: "can't be blank"
       assert_select "template", 0
@@ -996,8 +997,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     patch url, params: { surface: "cell", column: "title", record: { title: "Taken" } }, as: :turbo_stream
     assert_response :unprocessable_entity
-    assert_select "turbo-stream[target=#{cell}] p##{cell}_error", text: "has already been taken"
-    assert_select "turbo-stream[target=#{cell}] input[value=Taken]"
+    assert_select "#{stream} p##{cell}_error", text: "has already been taken"
+    assert_select "#{stream} input[value=Taken]"
     assert_equal "Other", Tenancy::Record.with_tenant("acme") { note.reload.title }
   end
 
@@ -1011,7 +1012,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_record_url(project, "backlog", item, host: tenant_host), params: { surface: "cell", column: "urgent", record: { urgent: "false" } }, as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[target=data_grid_cell_#{item.id}_urgent] td[data-editor=boolean]" do
+    assert_select %(turbo-stream[action=replace][targets="td[data-cell='#{item.id}_urgent']"] td[data-editor=boolean]) do
       assert_select "[data-display][data-toggle]", text: "No"
       assert_select "template[data-label=Yes] input[name='record[urgent]'][value=true]"
     end

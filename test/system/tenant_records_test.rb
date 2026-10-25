@@ -179,7 +179,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       tasks.create!(title: "Beta", stage: "done", done: true)
       [ project, task ]
     end
-    title = "#data_grid_cell_#{task.id}_title"
+    title = "td[data-cell='#{task.id}_title']"
 
     sign_in_tenant
     visit tenant_records_path(project, "tasks")
@@ -203,7 +203,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal "Alpha 1", saved(project, task).title
 
     keys :enter, "Alpha 2", :tab
-    assert_focused "#data_grid_cell_#{task.id}_stage"
+    assert_focused "td[data-cell='#{task.id}_stage']"
     assert_selector "#{title} [data-display]", text: "Alpha 2"
     assert_equal "Alpha 2", saved(project, task).title
 
@@ -216,14 +216,14 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal "Alpha 2", saved(project, task).title
 
     keys :right, :enter
-    find("#data_grid_cell_#{task.id}_stage select").select("done")
+    find("td[data-cell='#{task.id}_stage'] select").select("done")
     keys :enter
-    assert_selector "#data_grid_cell_#{task.id}_stage [data-display]", text: "done"
+    assert_selector "td[data-cell='#{task.id}_stage'] [data-display]", text: "done"
     assert_equal "done", saved(project, task).stage
 
     keys :right, :space
-    assert_selector "#data_grid_cell_#{task.id}_done [data-display]", text: "Yes"
-    assert_focused "#data_grid_cell_#{task.id}_done"
+    assert_selector "td[data-cell='#{task.id}_done'] [data-display]", text: "Yes"
+    assert_focused "td[data-cell='#{task.id}_done']"
     assert_equal true, saved(project, task).done
 
     execute_script("window.realFetch = window.fetch; window.fetch = () => Promise.reject(new TypeError('offline'))")
@@ -240,11 +240,43 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal "Alpha 2", saved(project, task).title
 
     keys :right, :right, :down
-    assert_focused "#data_grid_cell_#{task.id + 1}_done"
+    assert_focused "td[data-cell='#{task.id + 1}_done']"
     keys :up, :right, :enter
     within("#record_panel") { assert_field "Due" }
     assert_current_path(/record=#{task.id}&edit=1|edit=1&record=#{task.id}/)
     assert_selector "tbody tr[aria-current=true] #{title}"
+  end
+
+  test "an answer that lands as the person moves on does not take the focus back" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      Organizations::Model::Entry.for(model.reload).create!(title: "Alpha", stage: "todo")
+      project
+    end
+    title = "tbody tr:first-child td:nth-child(2)"
+    stage = "tbody tr:first-child td:nth-child(3)"
+
+    sign_in_tenant
+    visit tenant_records_path(project, "tasks")
+    # As the stream is added (before the next frame) the focus moves to the next cell, as an arrow
+    # pressed while the answer arrives would.
+    execute_script(<<~JS, stage)
+      new MutationObserver((records, observer) => {
+        if (!records.some((record) => [ ...record.addedNodes ].some((node) => node.localName === "turbo-stream"))) return
+        observer.disconnect()
+        document.querySelector(arguments[0]).focus()
+      }).observe(document.documentElement, { childList: true })
+    JS
+    find(title).double_click
+    keys "Alpha 1", :enter
+    assert_no_selector "#{title} > form", visible: :all
+    frames = "requestAnimationFrame(() => requestAnimationFrame(() => arguments[1](document.activeElement.matches(arguments[0]))))"
+    assert evaluate_async_script(frames, stage)
   end
 
   private

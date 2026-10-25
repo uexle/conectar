@@ -37,16 +37,16 @@ class DataGridTest < ViewComponent::TestCase
   test "with update_url the values edit in place, other kinds open the form and records the person cannot edit open read only" do
     render_grid(sort: "id", dir: "asc", update_url: ->(row) { "/rows/#{row.id}" if row.id == 7 }, edit_url: ->(row) { "/rows/#{row.id}?edit=1" })
 
-    assert_selector "td#data_grid_cell_7_title[data-editor=inline].cursor-text [data-display]", text: "Ship"
-    assert_in_markup "td#data_grid_cell_7_title template form[action='/rows/7'] input[name=_method][value=patch]"
-    assert_in_markup "td#data_grid_cell_7_title template input[name=surface][value=cell]"
-    assert_in_markup "td#data_grid_cell_7_title template input[name=column][value=title]"
-    assert_in_markup "td#data_grid_cell_7_title template input[name='record[title]'][value=Ship]"
-    assert_in_markup "td#data_grid_cell_7_amount[data-editor=inline] template input[name='record[amount]'][value='1234']"
-    assert_selector "td#data_grid_cell_7_done[data-editor=boolean] [data-toggle]", text: "Yes"
-    assert_in_markup "td#data_grid_cell_7_done template[data-label=No] input[name='record[done]'][value=false]"
-    assert_selector "td#data_grid_cell_7_on[data-editor=panel][data-open-url='/rows/7?edit=1']"
-    assert_selector "td#data_grid_cell_7_note[data-editor=panel][data-open-url='/rows/7']"
+    assert_selector "td[data-cell='7_title'][data-editor=inline].cursor-text [data-display]", text: "Ship"
+    assert_in_markup "td[data-cell='7_title'] template form[action='/rows/7'] input[name=_method][value=patch]"
+    assert_in_markup "td[data-cell='7_title'] template input[name=surface][value=cell]"
+    assert_in_markup "td[data-cell='7_title'] template input[name=column][value=title]"
+    assert_in_markup "td[data-cell='7_title'] template input[name='record[title]'][value=Ship]"
+    assert_in_markup "td[data-cell='7_amount'][data-editor=inline] template input[name='record[amount]'][value='1234']"
+    assert_selector "td[data-cell='7_done'][data-editor=boolean] [data-toggle]", text: "Yes"
+    assert_in_markup "td[data-cell='7_done'] template[data-label=No] input[name='record[done]'][value=false]"
+    assert_selector "td[data-cell='7_on'][data-editor=panel][data-open-url='/rows/7?edit=1']"
+    assert_selector "td[data-cell='7_note'][data-editor=panel][data-open-url='/rows/7']"
     assert_not_in_markup "tr[data-record-id='8'] td template"
     assert_selector "tr[data-record-id='8'] td[data-editor=panel][data-open-url='/rows/8']", count: 5
   end
@@ -55,7 +55,7 @@ class DataGridTest < ViewComponent::TestCase
     column = DataGrid::Column.new(key: "title", label: "Title", icon: "text-aa", cell: "Cell::Text", rule: { kind: "text", column: "title" }, editable: true)
     render_inline(DataGrid::Cell.new(record: Row.new(7, "Ship"), column:, update_url: "/rows/7", error: "can't be blank", submitted: ""))
 
-    assert_selector "td#data_grid_cell_7_title [data-display].invisible", text: "Ship"
+    assert_selector "td[data-cell='7_title']:not([id]) [data-display].invisible", text: "Ship"
     assert_selector "td form[action='/rows/7'] input[name='record[title]'][value=''][aria-invalid=true][aria-describedby=data_grid_cell_7_title_error]"
     assert_selector "td p#data_grid_cell_7_title_error", text: "can't be blank"
     assert_not_in_markup "td template"

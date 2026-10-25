@@ -17,13 +17,13 @@ export default class extends Controller {
   #before = new Map()
 
   cellTargetConnected(cell) {
-    if (cell.tabIndex === 0) this.#selected ??= cell.id
-    else if (cell.id === this.#selected) cell.tabIndex = 0
+    if (cell.tabIndex === 0) this.#selected ??= cell.dataset.cell
+    else if (cell.dataset.cell === this.#selected) cell.tabIndex = 0
 
-    const refocus = cell.id === this.#refocus
+    const refocus = cell.dataset.cell === this.#refocus
     if (refocus) this.#refocus = null
     const invalid = cell.querySelector("form [aria-invalid=true]")
-    if (!invalid) this.#before.delete(cell.id)
+    if (!invalid) this.#before.delete(cell.dataset.cell)
     if (!refocus) return
 
     // After the stream: Turbo then gives the focus back to the element of the same id (the cell).
@@ -39,7 +39,7 @@ export default class extends Controller {
 
   // A refresh by morph (after a save in the panel) brings the server's tab order back.
   resync() {
-    const selected = this.#selected && document.getElementById(this.#selected)
+    const selected = this.#selected && this.#find(this.#selected)
     if (!selected) return
 
     this.cellTargets.forEach((cell) => { cell.tabIndex = cell === selected ? 0 : -1 })
@@ -52,7 +52,7 @@ export default class extends Controller {
 
     this.#select(cell, false)
     const form = event.target.closest("form")
-    if (form && !this.#editing && cell.contains(form)) this.#editing = { cell, form, snapshot: this.#before.get(cell.id)?.snapshot }
+    if (form && !this.#editing && cell.contains(form)) this.#editing = { cell, form, snapshot: this.#before.get(cell.dataset.cell)?.snapshot }
   }
 
   key(event) {
@@ -108,7 +108,7 @@ export default class extends Controller {
     if (!cell || response.ok || response.headers.get("Content-Type")?.startsWith("text/vnd.turbo-stream.html")) return
 
     event.preventDefault()
-    this.#restore(cell.id, cell.contains(document.activeElement))
+    this.#restore(cell.dataset.cell, cell.contains(document.activeElement))
     this.#toast()
   }
 
@@ -116,7 +116,7 @@ export default class extends Controller {
     const cell = this.#cellOf(event.target)
     if (!cell) return
 
-    this.#restore(cell.id, cell.contains(document.activeElement))
+    this.#restore(cell.dataset.cell, cell.contains(document.activeElement))
     this.#toast()
   }
 
@@ -150,13 +150,13 @@ export default class extends Controller {
 
     let form = cell.querySelector(":scope > form")
     if (!form) {
-      this.#before.set(cell.id, { html: cell.outerHTML })
+      this.#before.set(cell.dataset.cell, { html: cell.outerHTML })
       form = cell.querySelector("template").content.firstElementChild.cloneNode(true)
       cell.append(form)
       cell.querySelector("[data-display]").classList.add("invisible")
-      this.#before.get(cell.id).snapshot = this.#serialize(form)
+      this.#before.get(cell.dataset.cell).snapshot = this.#serialize(form)
     }
-    this.#editing = { cell, form, snapshot: this.#before.get(cell.id)?.snapshot }
+    this.#editing = { cell, form, snapshot: this.#before.get(cell.dataset.cell)?.snapshot }
     const control = form.querySelector("input:not([type=hidden]), select")
     control.focus()
     control.select?.()
@@ -165,14 +165,14 @@ export default class extends Controller {
   #save({ focus }) {
     const { cell, form, snapshot } = this.#editing
     this.#editing = null
-    if (this.#serialize(form) === snapshot) return this.#restore(cell.id, focus)
+    if (this.#serialize(form) === snapshot) return this.#restore(cell.dataset.cell, focus)
 
     const display = cell.querySelector("[data-display]")
     display.textContent = this.#shown(form)
     display.classList.remove("invisible")
     cell.querySelector(":scope > p")?.remove()
     if (focus) {
-      this.#refocus = cell.id
+      this.#refocus = cell.dataset.cell
       cell.focus()
     }
     form.classList.add("hidden")
@@ -182,26 +182,26 @@ export default class extends Controller {
   #cancel() {
     const { cell } = this.#editing
     this.#editing = null
-    this.#restore(cell.id, true)
+    this.#restore(cell.dataset.cell, true)
   }
 
   #toggle(cell) {
     if (cell.dataset.busy !== undefined) return
 
     const template = cell.querySelector("template")
-    this.#before.set(cell.id, { html: cell.outerHTML })
+    this.#before.set(cell.dataset.cell, { html: cell.outerHTML })
     const form = template.content.firstElementChild.cloneNode(true)
     cell.querySelector("[data-display]").textContent = template.dataset.label
     cell.dataset.busy = ""
     cell.append(form)
-    this.#refocus = document.activeElement === cell ? cell.id : null
+    this.#refocus = document.activeElement === cell ? cell.dataset.cell : null
     form.requestSubmit()
   }
 
   // The cell as it was before the edit: what Esc, an unchanged value and a failed request bring back.
   #restore(id, focus = false) {
     const before = this.#before.get(id)
-    const cell = document.getElementById(id)
+    const cell = this.#find(id)
     this.#before.delete(id)
     if (!before || !cell) return
 
@@ -237,15 +237,20 @@ export default class extends Controller {
   #select(cell, focus = true) {
     if (!cell) return
 
-    if (cell.id !== this.#refocus) this.#refocus = null
-    const previous = this.#selected && document.getElementById(this.#selected)
+    if (cell.dataset.cell !== this.#refocus) this.#refocus = null
+    const previous = this.#selected && this.#find(this.#selected)
     if (previous && previous !== cell) previous.tabIndex = -1
     cell.tabIndex = 0
-    this.#selected = cell.id
+    this.#selected = cell.dataset.cell
     if (focus) {
       cell.focus()
       cell.scrollIntoView({ block: "nearest", inline: "nearest" })
     }
+  }
+
+  // By data-cell, not id (DataGrid::Cell says why).
+  #find(key) {
+    return this.element.querySelector(`[data-cell="${key}"]`)
   }
 
   #rowCells(cell) {

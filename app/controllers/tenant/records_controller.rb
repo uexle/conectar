@@ -96,7 +96,7 @@ class Tenant::RecordsController < TenantController
     persisted = @record.persist_payload(params.expect(record: [ column.key ]), actor: current_tenant_user, create: false, relations: :silent)
     error = (@record.errors[column.key] + @record.errors[column.rule[:identifier]] + @record.errors[:base]).first unless persisted
     cell = DataGrid::Cell.new(record: @record, column:, update_url: member_path(@record), error:, submitted: params.dig(:record, column.key))
-    render turbo_stream: turbo_stream.replace(DataGrid::Cell.dom_id(@record, column), cell), status: persisted ? :ok : :unprocessable_entity
+    render turbo_stream: turbo_stream.replace_all(DataGrid::Cell.selector(@record, column), cell), status: persisted ? :ok : :unprocessable_entity
   end
 
   # The grid of the list: the page of records and its columns, by the query of the list.
