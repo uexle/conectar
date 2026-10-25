@@ -8,7 +8,8 @@ class DataGrid::Cell < ViewComponent::Base
   BASE = "relative px-3 #{DataGrid::EDGE} align-middle font-ui text-ui-cell text-ui-text " \
          "focus:outline-2 focus:-outline-offset-2 focus:outline-ui-accent"
   OPEN_LINK = "rounded-ui-sm no-underline hover:underline #{Ui::Base::FOCUS_RING}"
-  EDITOR = "absolute inset-y-0 left-0 z-10 flex w-48 min-w-full items-center bg-ui-surface px-1"
+  # Inside the cell on a phone, so the neighbours stay visible; wider than a narrow column from sm up.
+  EDITOR = "absolute inset-0 z-10 flex items-center bg-ui-surface px-1 sm:right-auto sm:w-48 sm:min-w-full"
   ERROR = "absolute top-full left-0 z-20 mt-0.5 max-w-64 rounded-ui-md border border-ui-border bg-ui-surface px-2 py-1 " \
           "whitespace-normal text-ui-danger shadow-ui-1"
   TOGGLE = "cursor-pointer"
