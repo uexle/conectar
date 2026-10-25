@@ -102,6 +102,7 @@ Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 `/{project_identifier}/{model_identifier}` em `{slug}.app.com`
 
 - Lista paginada, new/edit/show, delete com confirmação. Recorte `own`/`all` quando o modelo tem dono.
+- Lista (`DataGrid`, só leitura): busca instantânea (`q`), filtros em chips por enumeração e booleano (`filter[atributo][]=valor`: OU dentro do atributo, E entre atributos; atributo ou valor desconhecido é ignorado), ordenação pelo cabeçalho (`sort`, `dir`: asc → desc → padrão `id` asc), 20 por página. A linha abre a ficha; criar, editar e apagar ficam nas páginas do registro.
 - Arquivo: upload na UI → Active Storage (direct upload só com sessão no host tenant, rate limit 30/3 min por usuário; autorização de recurso no attach); a página mostra o anexo. O download — o URL da página e o `url` da API — revalida a mesma leitura do registro (cookie de sessão do tenant, ou JWT/Basic que passaria no GET) e expira em 10 minutos. Sem credencial: 401. Sem `read`: 403. Fora de `own`: 404. Portal, admin e o cookie de Platform::User não devolvem os bytes. Blobs unattached há mais de 2 dias são purgados no recurring de produção.
 - Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N: seleção múltipla em X/Y; atributos extra no CRUD do auxiliar.
 - Papéis escondem ações na UI; o servidor ainda autoriza o POST.
