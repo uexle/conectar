@@ -1,4 +1,4 @@
-# The project diagram: the catalog (orders, their customers, the products through an order items
+# The project diagram: the catalog (orders, their customers with changes to publish, the products through an order items
 # junction, the products' suppliers and a table with no relation), one table open with a field, and
 # a project with no tables. The records are built in memory, never saved; on the real page they come
 # from Tenant::ModelsController.
@@ -22,7 +22,7 @@ class SchemaCanvasPreview < ViewComponent::Preview
   end
 
   def shop
-    customers = model(1, "Customers", fields: [ [ 11, "Name", "text" ], [ 12, "Tax ID", "text" ], [ 13, "Phone", "text" ] ])
+    customers = model(1, "Customers", pending: true, fields: [ [ 11, "Name", "text" ], [ 12, "Tax ID", "text" ], [ 13, "Phone", "text" ] ])
     suppliers = model(2, "Suppliers", fields: [ [ 21, "Name", "text" ] ])
     products = model(4, "Products", fields: [ [ 41, "Name", "text" ], [ 42, "Price", "decimal" ], [ 43, "Supplier", "relation", suppliers ] ])
     orders = model(3, "Orders", fields: [ [ 31, "Customer", "relation", customers ], [ 32, "Status", "enumeration" ], [ 33, "Placed on", "date" ],
@@ -33,7 +33,7 @@ class SchemaCanvasPreview < ViewComponent::Preview
     [ customers, suppliers, orders, products, items, notes ]
   end
 
-  def model(id, name, fields:, junction: false, published: true)
+  def model(id, name, fields:, junction: false, published: true, pending: false)
     model = saved(Organizations::Model, id:, project_id: 1, name:, identifier: name.parameterize(separator: "_"), junction:,
                   publication_status: published ? "published" : "draft", published_at: (Time.current if published))
     attributes = fields.map do |attribute_id, field_name, kind, related, cardinality|
@@ -42,7 +42,7 @@ class SchemaCanvasPreview < ViewComponent::Preview
         .tap { |attribute| loaded(attribute, :related_model, related) }
     end
     loaded(model, :model_attributes, attributes)
-    model.define_singleton_method(:unpublished_changes?) { false }
+    model.define_singleton_method(:unpublished_changes?) { pending }
     model
   end
 

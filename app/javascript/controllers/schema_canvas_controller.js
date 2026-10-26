@@ -11,6 +11,8 @@ const MIN = 0.5
 const MAX = 1.5
 const STEP = 0.1
 const MARGIN = 24
+// The band under the toolbar (Organize, zoom), where a card would sit beneath the buttons.
+const TOP = 64
 
 export default class extends Controller {
   static targets = ["viewport", "world", "card", "edge", "zoom"]
@@ -127,8 +129,8 @@ export default class extends Controller {
     const box = card.getBoundingClientRect()
     if (box.left < view.left) this.view.x += view.left - box.left + MARGIN
     else if (box.right > view.right) this.view.x -= Math.min(box.right - view.right + MARGIN, box.left - view.left - MARGIN)
-    if (box.top < view.top) this.view.y += view.top - box.top + MARGIN * 3
-    else if (box.bottom > view.bottom) this.view.y -= Math.min(box.bottom - view.bottom + MARGIN, box.top - view.top - MARGIN * 3)
+    if (box.top < view.top + TOP) this.view.y += view.top + TOP - box.top
+    else if (box.bottom > view.bottom) this.view.y -= Math.min(box.bottom - view.bottom + MARGIN, box.top - view.top - TOP)
     this.#apply()
   }
 

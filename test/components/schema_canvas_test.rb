@@ -9,6 +9,8 @@ class SchemaCanvasTest < ViewComponent::TestCase
     assert_selector "li[data-id='3']", text: /Orders.*Customer\s*→ Customers.*Status\s*Enumeration.*Items\s*N:N Products/m
     assert_selector "li[data-id='5'].border-dashed", text: /Order items\s*N:N.*Order\s*→ Orders.*Product\s*→ Products/m
     assert_selector "li[data-id='6']", text: /Notes\s*Draft.*No fields yet/m
+    assert_selector "li[data-id='1'] > div span.bg-ui-warning[title='Unpublished changes'] + span.sr-only", text: "Unpublished changes"
+    assert_no_selector "li[data-id='3'] > div span.bg-ui-warning"
     assert_selector "li[data-id='3'] a[href='/loja00000001/models/3']:not([data-turbo-frame])", text: "Orders"
     assert_no_selector "li[aria-current]"
     assert_selector "svg[aria-hidden=true] g[data-schema-canvas-target=edge]", count: 4
