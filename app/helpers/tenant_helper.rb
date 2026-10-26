@@ -23,7 +23,7 @@ module TenantHelper
   # secção só com o rótulo. Vocabulário e regra de onde entra um item novo: legacy-shell.md § Secções da sidebar.
   def tenant_nav_sections
     {
-      models: { collapsible: true, default_open: true, icon: "stack" },
+      models: { collapsible: true, default_open: true, icon: "table" },
       access: { collapsible: true, default_open: true, icon: "shield-check" },
       activity: { collapsible: true, default_open: true, icon: "pulse" },
       settings: { collapsible: true, default_open: true, icon: "sliders-horizontal" }
@@ -34,7 +34,7 @@ module TenantHelper
     project = current_nav_project
     return unless project
 
-    { key: :models, path: tenant_models_path(project), icon: "stack", resource: "schema", project: project.identifier, section: :models }
+    { key: :models, path: tenant_models_path(project), icon: "table", resource: "schema", project: project.identifier, section: :models }
   end
 
   def tenant_published_model_nav_items
@@ -45,7 +45,7 @@ module TenantHelper
       {
         key: :"model_#{model.id}",
         path: tenant_records_path(project, model.identifier),
-        icon: "stack-simple",
+        icon: "rows",
         resource: model.identifier,
         project: project.identifier,
         label: model.name,

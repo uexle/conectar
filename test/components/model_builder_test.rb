@@ -12,7 +12,9 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", count: 1
     assert_selector "button[aria-label='Move Status. Drag, or press Alt+Up or Alt+Down.'][data-action='keydown->field-order#key']"
     assert_selector "p[aria-live=polite][data-field-order-target=status]"
-    assert_selector "a#add-schema-attribute[href='/loja00000001/models/1?field=new'][data-turbo-frame=field_inspector]", text: "Add field"
+    assert_selector "[data-controller=field-order] + a#add-schema-attribute:last-child"
+    assert_selector "a#add-schema-attribute.border-dashed[href='/loja00000001/models/1?field=new'][data-turbo-frame=field_inspector]", text: "Add field"
+    assert_no_selector "#model-builder-fields ~ a, h2 + a"
   end
 
   test "marks only the fields changed after the first publication" do
@@ -30,7 +32,7 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "#model-builder-system", text: "System fields"
     %w[ ID Created\ at Updated\ at Owner ].each { |name| assert_selector "#model-builder-system ~ ul li", text: name }
     assert_selector "#unique-keys h2", text: /Unique keys\s+0/
-    assert_selector "#unique-keys a#add-schema-unique-key[href='/loja00000001/models/1?key=new']"
+    assert_selector "#unique-keys > a#add-schema-unique-key.border-dashed:last-child[href='/loja00000001/models/1?key=new']"
     assert_selector "#unique-keys p", text: /Records cannot repeat/
   end
 
@@ -75,9 +77,12 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_equal "error", ModelBuilder.status(Organizations::Model.new(publication_status: "error", published_at: Time.current))
   end
 
-  test "each enumeration color has the dot of its grid cell" do
+  test "each enumeration color has the dot of its grid cell, each its own" do
     assert_equal "bg-ui-warning", ModelBuilder.dot_class("warning")
-    assert_equal "bg-ui-accent", ModelBuilder.dot_class("info")
+    assert_equal "bg-ui-accent", ModelBuilder.dot_class("primary")
+    assert_equal "bg-ui-accent/40", ModelBuilder.dot_class("info")
+    assert_equal "bg-ui-text", ModelBuilder.dot_class("neutral")
+    assert_equal ModelBuilder.dot_classes.values.uniq, ModelBuilder.dot_classes.values
     assert_equal "bg-ui-text-3", ModelBuilder.dot_class("ghost")
     assert_equal "bg-ui-text-3", ModelBuilder.dot_class("unknown")
   end

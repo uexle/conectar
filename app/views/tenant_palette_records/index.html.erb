@@ -1,6 +1,6 @@
 <% @matches.each do |match| %>
   <%= link_to tenant_record_path(@project, match[:model].identifier, match[:record].id), role: "option", id: "palette-record-#{match[:model].id}-#{match[:record].id}", class: CommandPalette::ROW, tabindex: -1 do %>
-    <%= icon "stack-simple", class: CommandPalette::ICON, "aria-hidden": "true" %>
+    <%= icon "rows", class: CommandPalette::ICON, "aria-hidden": "true" %>
     <span class="min-w-0 flex-1 truncate"><%= match[:label] %></span>
     <span class="<%= CommandPalette::HINT %>"><%= match[:model].name %></span>
   <% end %>

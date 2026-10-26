@@ -29,8 +29,8 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Acme · conectar"
     assert_select "h2", text: "Acme"
-    assert_select "p", text: "No published models yet."
-    assert_select "main a[href=?]", tenant_models_path(project), text: /Models/
+    assert_select "p", text: "No published tables yet."
+    assert_select "main a[href=?]", tenant_models_path(project), text: /Tables/
     assert_select "aside a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
     assert_select "aside button[aria-haspopup=menu]", text: /Acme/
     assert_select "aside [role=menu][aria-label=Project] a[aria-current=true]", text: "Acme"
@@ -52,8 +52,8 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main a[href=?]", tenant_records_path(project, "notes"), text: "Note"
-    assert_select "p", text: "No published models yet.", count: 0
-    assert_select "main a[href=?]", tenant_models_path(project), text: /Models/
+    assert_select "p", text: "No published tables yet.", count: 0
+    assert_select "main a[href=?]", tenant_models_path(project), text: /Tables/
   end
 
   test "shows draft count when the user can read schema" do
@@ -66,8 +66,8 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_url(project, host: tenant_host)
 
     assert_response :success
-    assert_select "p", text: "No published models yet."
-    assert_select "main a[href=?]", tenant_models_path(project), text: /Models/
+    assert_select "p", text: "No published tables yet."
+    assert_select "main a[href=?]", tenant_models_path(project), text: /Tables/
     assert_select "main", text: /1 draft/
   end
 
@@ -89,7 +89,7 @@ class TenantProjectHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_url(project, host: tenant_host)
 
     assert_response :success
-    assert_select "p", text: "No published models yet."
+    assert_select "p", text: "No published tables yet."
     assert_select "main a[href=?]", tenant_models_path(project), count: 0
   end
 

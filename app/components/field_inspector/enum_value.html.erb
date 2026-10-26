@@ -1,13 +1,28 @@
 <div class="flex items-center gap-2" data-schema-enum-target="row">
-  <span class="size-2 shrink-0 rounded-full <%= ModelBuilder.dot_class(color) %>" aria-hidden="true" data-schema-enum-target="dot"></span>
+  <%= render Ui::Popover.new(label: t("model_builder.enum_color"), id: popover_id) do |popover| %>
+    <% popover.with_trigger_element do %>
+      <%= tag.button(type: "button", popovertarget: "#{popover_id}-panel", disabled: @disabled, title: color_name(color),
+            aria: { label: t("model_builder.enum_color_of", color: color_name(color)), haspopup: "dialog", expanded: false },
+            data: { schema_enum_target: "swatch" },
+            class: "grid size-9 shrink-0 place-items-center rounded-ui-md border border-ui-border bg-ui-surface hover:bg-ui-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent disabled:cursor-not-allowed disabled:opacity-50") do %>
+        <span class="size-3 rounded-full <%= ModelBuilder.dot_class(color) %>" aria-hidden="true" data-schema-enum-target="dot"></span>
+      <% end %>
+    <% end %>
+    <div class="grid grid-cols-7 gap-1" role="radiogroup" aria-label="<%= t("model_builder.enum_color") %>">
+      <% Organizations::ModelAttribute::ENUM_COLORS.each do |name| %>
+        <label class="grid size-8 cursor-pointer place-items-center rounded-full hover:bg-ui-muted has-[:checked]:ring-2 has-[:checked]:ring-ui-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ui-accent" title="<%= color_name(name) %>"
+               data-action="click->schema-enum#close">
+          <%= radio_button_tag "#{prefix}[color]", name, name == color, id: nil, disabled: @disabled, class: "sr-only",
+                aria: { label: color_name(name) }, data: { action: "change->schema-enum#sync" } %>
+          <span class="size-4 rounded-full <%= ModelBuilder.dot_class(name) %>" aria-hidden="true"></span>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
   <div class="min-w-0 flex-1">
     <%= render Ui::Input.new(name: "#{prefix}[value]", id: nil, value: @entry["value"], readonly: (true if @locked), disabled: @disabled, autocomplete: "off",
           placeholder: t("model_builder.enum_value_placeholder"), aria: { label: t("model_builder.enum_value") },
           data: { action: "input->schema-enum#sync" }) %>
-  </div>
-  <div class="w-32 shrink-0">
-    <%= render Ui::Select.new(name: "#{prefix}[color]", id: nil, options: color_options, selected: color, disabled: @disabled, size: :md,
-          aria: { label: t("model_builder.enum_color") }, data: { action: "change->schema-enum#sync" }) %>
   </div>
   <% if removable? %>
     <%= render Ui::IconButton.new(icon: "x", label: t("model_builder.remove_enum_value"), size: :sm, data: { action: "schema-enum#remove" }) %>

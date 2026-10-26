@@ -86,7 +86,7 @@
           </div>
 
           <fieldset class="flex flex-col gap-2" data-controller="schema-enum" data-schema-attribute-target="enumeration"
-                    data-schema-enum-dots-value="<%= ModelBuilder.dot_classes.to_json %>">
+                    data-schema-enum-dots-value="<%= ModelBuilder.dot_classes.to_json %>" data-schema-enum-color-of-value="<%= t("model_builder.enum_color_of", color: "%{color}") %>">
             <legend class="mb-1.5 text-ui-body font-medium text-ui-text"><%= Organizations::ModelAttribute.human_attribute_name(:enum_values) %></legend>
             <div class="flex flex-col gap-2" data-schema-enum-target="list">
               <% enum_entries.each_with_index do |entry, index| %>
@@ -137,10 +137,17 @@
         <% end %>
       <% end %>
 
-      <% if deletable? %>
-        <div class="border-t border-ui-border pt-4">
+    </div>
+
+    <% if editable? || deletable? %>
+      <footer class="flex shrink-0 items-center gap-2 border-t border-ui-border px-4 py-3">
+        <% if editable? %>
+          <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
+          <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
+        <% end %>
+        <% if deletable? %>
           <%= render Ui::Dialog.new(title: delete_label, size: :sm) do |dialog| %>
-            <% dialog.with_trigger(label: delete_label, icon: "trash", variant: :danger, size: :sm) %>
+            <% dialog.with_trigger(label: delete_label, variant: :danger) %>
             <p class="text-ui-body text-ui-text-2"><%= t("field_inspector.delete.body", name: title) %></p>
             <% dialog.with_footer do %>
               <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("field_inspector.cancel") } %>
@@ -149,14 +156,7 @@
               <% end %>
             <% end %>
           <% end %>
-        </div>
-      <% end %>
-    </div>
-
-    <% if editable? %>
-      <footer class="flex shrink-0 items-center justify-end gap-2 border-t border-ui-border px-4 py-3">
-        <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
-        <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
+        <% end %>
       </footer>
     <% end %>
   <% end %>

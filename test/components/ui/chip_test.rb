@@ -23,7 +23,7 @@ class Ui::ChipTest < ViewComponent::TestCase
     Ui::Status::TONES.each do |tone, color|
       render_inline(Ui::Chip.new(tone:)) { "Open" }
 
-      assert_selector "span[aria-hidden=true].size-2.#{color}"
+      assert_selector "span[aria-hidden=true].size-2[class~='#{color}']"
     end
     render_inline(Ui::Chip.new) { "Open" }
     assert_no_selector "span[aria-hidden=true]"

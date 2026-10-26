@@ -79,7 +79,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name='organizations_model[identifier]']", false
       assert_select "button[type=submit][form=field-inspector-form]", text: "Save"
       assert_select "button", text: "Delete table"
-      assert_select "p", text: "0 of 30 published models"
+      assert_select "p", text: "0 of 30 published tables"
     end
     assert_select "#model-builder-status", text: "Draft"
     assert_select "form[action=?] button#model-builder-publish", tenant_model_publication_path(project, model), text: "Publish"

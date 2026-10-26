@@ -48,7 +48,7 @@ class Tenant::Models::AttributeOrdersControllerTest < ActionDispatch::Integratio
     [ [ title.id ], [ title.id, title.id ], [ title.id, code.id, foreign.id ], [ code.id, foreign.id ] ].each do |ids|
       patch tenant_model_attribute_order_url(project, model, host: tenant_host), params: { attribute_ids: ids }, as: :json
       assert_response :unprocessable_entity
-      assert_equal [ "Send every field of this model once, in the new order." ], response.parsed_body["errors"]
+      assert_equal [ "Send every field of this table once, in the new order." ], response.parsed_body["errors"]
     end
     Tenancy::Record.with_tenant("acme") { assert_equal [ title.id, code.id ], model.reload.model_attributes.map(&:id) }
   end

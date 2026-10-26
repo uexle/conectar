@@ -16,6 +16,10 @@ class FieldInspectorTest < ViewComponent::TestCase
       assert_selector "button[type=submit][form=field-inspector-form]", text: "Save"
       assert_selector "button", text: "Delete table"
     end
+    # Save, Discard and Delete, in that order, at the start of the footer.
+    footer = page.find("section[data-mode=table] > footer")
+    assert_equal [ "Save", "Discard", "Delete table" ], footer.all("a, button[type], button[aria-haspopup]", visible: :all).map { |node| node.text.strip }.reject(&:empty?).first(3)
+    assert_not_includes footer[:class], "justify-end"
   end
 
   test "an applied enumeration keeps its type and value names, changes colors and appends values" do
@@ -29,7 +33,7 @@ class FieldInspectorTest < ViewComponent::TestCase
       assert_selector "select#organizations_model_attribute_kind[disabled][data-schema-locked=true]"
       assert_selector "[data-controller=schema-enum] [data-schema-enum-target=row]", count: 3
       assert_selector "input[name='organizations_model_attribute[enum_values][0][value]'][value=Open][readonly]"
-      assert_selector "select[name='organizations_model_attribute[enum_values][0][color]']:not([disabled]) option[selected][value=warning]"
+      assert_selector "input[type=radio][name='organizations_model_attribute[enum_values][0][color]'][value=warning][checked]:not([disabled])"
       assert_selector "[data-schema-enum-target=row] span.bg-ui-warning"
       assert_no_selector "[data-schema-enum-target=list] button[aria-label='Remove value']"
       assert_selector "button[data-action='schema-enum#add']", text: "Value"
@@ -100,7 +104,7 @@ class FieldInspectorTest < ViewComponent::TestCase
 
     within "section[data-mode=missing]" do
       assert_selector "h2#field-inspector-title", text: "Not found", visible: :all
-      assert_text "This field or key is not in this model anymore."
+      assert_text "This field or key is not in this table anymore."
       assert_selector "a[aria-label='Close inspector'][href='/loja00000001/models/1']"
       assert_no_selector "form"
     end

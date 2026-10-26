@@ -70,7 +70,7 @@ class Organizations::ModelTest < ActiveSupport::TestCase
 
       [ [ title.id ], [ title.id, title.id ], [ title.id, code.id, other.id ], [ title.id, other.id ], [] ].each do |ids|
         assert_not doctors.reorder_attributes(ids), ids.inspect
-        assert_includes doctors.errors[:base], "Send every field of this model once, in the new order."
+        assert_includes doctors.errors[:base], "Send every field of this table once, in the new order."
         doctors.errors.clear
       end
       assert_equal [ title.id, code.id ], doctors.reload.model_attributes.map(&:id)

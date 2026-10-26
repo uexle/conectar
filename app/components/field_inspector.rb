@@ -162,10 +162,6 @@ class FieldInspector < ViewComponent::Base
     entries.empty? ? [ { "value" => "", "color" => "ghost" } ] : entries
   end
 
-  def color_options = Organizations::ModelAttribute::ENUM_COLORS.map { |color| [ t("model_builder.enum_colors.#{color}"), color ] }
-
-  def dot_class(color) = ModelBuilder.dot_class(color)
-
   def required_hint
     t("model_builder.hints.required_published") if @model.published_at.present? && !required_locked?
   end

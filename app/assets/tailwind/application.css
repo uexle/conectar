@@ -1445,3 +1445,11 @@ html {
     display: none !important;
   }
 }
+
+/* Dados ⇄ Estrutura (view-switch): a página troca num cross-fade curto; o chrome igual nas duas não se mexe.
+   O Turbo não faz a transição com movimento reduzido. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--ui-duration-page);
+  animation-timing-function: var(--ui-ease);
+}

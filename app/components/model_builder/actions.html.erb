@@ -1,6 +1,8 @@
 <div class="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2 font-ui">
   <% if views %>
-    <%= render Ui::SegmentedControl.new(label: t("model_builder.views.label"), options: views, selected: selected_view, navigation: true) %>
+    <div data-controller="view-switch" data-action="click->view-switch#arm turbo:load@document->view-switch#disarm">
+      <%= render Ui::SegmentedControl.new(label: t("model_builder.views.label"), options: views, selected: selected_view, navigation: true) %>
+    </div>
   <% end %>
   <% if structure? %>
     <%# Below sm the header has room for the switch and Publish only; the pending changes still say it. %>

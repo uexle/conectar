@@ -20,10 +20,10 @@ class AppShellPreview < ViewComponent::Preview
   ENTRIES = [
     { item: { key: "home", label: "Home", path: "#", icon: "house", current: false } },
     { item: { key: "projects", label: "Projects", path: "#", icon: "folders", current: false } },
-    { section: "Models", items: [
-      { key: "models", label: "Models", path: "#", icon: "stack", current: false },
-      { key: "model_1", label: "Orders", path: "#", icon: "stack-simple", current: true },
-      { key: "model_2", label: "Customers", path: "#", icon: "stack-simple", current: false }
+    { section: "Tables", items: [
+      { key: "models", label: "Tables", path: "#", icon: "table", current: false },
+      { key: "model_1", label: "Orders", path: "#", icon: "rows", current: true },
+      { key: "model_2", label: "Customers", path: "#", icon: "rows", current: false }
     ] },
     { section: "Access", items: [
       { key: "users", label: "Users", path: "#", icon: "user-list", current: false },
@@ -39,7 +39,7 @@ class AppShellPreview < ViewComponent::Preview
   private
 
   def render_shell(collapsed: false, dark: false, project: PROJECTS.first, projects: PROJECTS)
-    shell = AppShell.new(entries: ENTRIES, home_path: "#", trail: [ { label: "Models", path: "#" }, { label: "Orders" } ],
+    shell = AppShell.new(entries: ENTRIES, home_path: "#", trail: [ { label: "Tables", path: "#" }, { label: "Orders" } ],
                          account: { name: "Ana Lima", caption: "Owner", path: "#", logout_path: "#" },
                          project: project && { name: project[:name] }, projects:, collapsed:)
     render_with_template(template: "app_shell_preview/shell", locals: { shell:, dark: })

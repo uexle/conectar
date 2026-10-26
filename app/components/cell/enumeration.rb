@@ -1,6 +1,6 @@
 # The value with the dot of its color.
 class Cell::Enumeration < Cell::Base
-  TONES = { "info" => :accent, "primary" => :accent, "success" => :success, "warning" => :warning, "error" => :danger }.freeze
+  TONES = { "neutral" => :strong, "info" => :accent_soft, "primary" => :accent, "success" => :success, "warning" => :warning, "error" => :danger }.freeze
 
   private
 

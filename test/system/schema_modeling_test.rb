@@ -22,7 +22,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
   test "publishing a model: three fields and a relation without leaving the builder" do
     sign_in_tenant
     Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers") }
-    activate "Models"
+    activate "Tables"
     open_listing_new
     within "dialog[open]" do
       assert_no_field "Identifier"
@@ -42,15 +42,23 @@ class SchemaModelingTest < ApplicationSystemTestCase
     add_field "Title"
     add_field "Points", kind: "Integer"
     add_field "Done", kind: "Boolean"
+    add_field("Stage", kind: "Enumeration") do
+      fill_in "Value", with: "Open"
+      find("button[aria-label='Color: Neutral']").click
+      find("label[title=Highlight]").click
+      assert_selector "button[aria-label='Color: Highlight']", focused: true
+      assert_selector "button[aria-label='Color: Highlight'] span.bg-ui-accent"
+      assert_no_selector "[role=radiogroup]"
+    end
     add_field("Customer", kind: "Relation") do
-      select "Customer", from: "Related model"
+      select "Customer", from: "Related table"
       select "Many to one", from: "Relation"
     end
 
-    within("ul[aria-label=Fields]") { assert_text(/Title.*Points.*Done.*Customer/m) }
+    within("ul[aria-label=Fields]") { assert_text(/Title.*Points.*Done.*Stage.*Customer/m) }
     assert_equal "same page", page.evaluate_script("window.builderVisit")
     assert_text "Pending changes"
-    assert_text "Create the table with 4 fields"
+    assert_text "Create the table with 5 fields"
     activate_nav "Publish"
     assert_text "Published"
     assert_no_text "Pending changes"
@@ -119,10 +127,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#model-builder-publish:not([disabled])"
     assert_no_text "Save or discard the field before publishing."
 
+    # The switch fades the page; the transition stays off for the other visits of either page.
     activate_nav "Data"
     assert_current_path tenant_records_path(project, "tickets")
+    assert_no_selector "meta[name=turbo-view-transition]", visible: :all
     activate_nav "Structure"
     assert_current_path tenant_model_path(project, model)
+    assert_no_selector "meta[name=turbo-view-transition]", visible: :all
   end
 
   test "creating a many-to-many relation" do
@@ -133,13 +144,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
       project.models.create!(name: "Patient", identifier: "patients")
     end
 
-    activate "Models"
+    activate "Tables"
     open_listed_model "Doctor"
     add_field("Patients", kind: "Relation") do
-      select "Patient", from: "Related model"
+      select "Patient", from: "Related table"
       select "Many to many", from: "Relation"
-      assert_field "Auxiliary model name", disabled: false
-      fill_labeled "Auxiliary model name", with: "Consulta"
+      assert_field "Auxiliary table name", disabled: false
+      fill_labeled "Auxiliary table name", with: "Consulta"
     end
 
     assert_text "Consulta"

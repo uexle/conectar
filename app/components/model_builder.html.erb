@@ -27,16 +27,13 @@
   <% end %>
 
   <div class="flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
-    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto max-lg:flex-none max-lg:overflow-visible">
+    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ui-surface max-lg:flex-none max-lg:overflow-visible">
       <section class="flex flex-col gap-2 px-4 pt-4 pb-3" aria-labelledby="model-builder-fields">
-        <div class="flex min-h-8 items-center justify-between gap-2">
+        <div class="flex min-h-8 items-center gap-2">
           <h2 id="model-builder-fields" class="flex items-baseline gap-2 text-ui-section font-semibold text-ui-text">
             <%= t("model_builder.fields") %>
             <%= render Ui::Badge.new(count: fields.size) %>
           </h2>
-          <% if @can_update %>
-            <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "plus", href: new_field_url, id: "add-schema-attribute", data: advance)) { t("model_builder.add_field") } %>
-          <% end %>
         </div>
 
         <% if fields.empty? %>
@@ -72,6 +69,11 @@
           <% end %>
           <% end %>
         <% end %>
+        <% if @can_update %>
+          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: advance do %>
+            <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_field") %>
+          <% end %>
+        <% end %>
       </section>
 
       <section class="flex flex-col gap-2 border-t border-ui-border px-4 py-3" aria-labelledby="model-builder-system">
@@ -88,14 +90,11 @@
 
       <% unless @model.junction? %>
         <section class="flex flex-col gap-2 border-t border-ui-border px-4 py-3" aria-labelledby="model-builder-keys" id="unique-keys">
-          <div class="flex min-h-8 items-center justify-between gap-2">
+          <div class="flex min-h-8 items-center gap-2">
             <h2 id="model-builder-keys" class="flex items-baseline gap-2 text-ui-body font-semibold text-ui-text">
               <%= t("model_builder.unique_keys") %>
               <%= render Ui::Badge.new(count: unique_keys.size) %>
             </h2>
-            <% if new_key? %>
-              <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "plus", href: new_key_url, id: "add-schema-unique-key", data: advance)) { t("model_builder.add_unique_key") } %>
-            <% end %>
           </div>
           <% if unique_keys.empty? %>
             <p class="text-ui-caption text-ui-text-3"><%= t("model_builder.hints.unique_keys") %></p>
@@ -112,6 +111,11 @@
                 </li>
               <% end %>
             </ul>
+          <% end %>
+          <% if new_key? %>
+            <%= link_to new_key_url, id: "add-schema-unique-key", class: ADD, data: advance do %>
+              <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_unique_key") %>
+            <% end %>
           <% end %>
         </section>
       <% end %>

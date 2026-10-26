@@ -50,9 +50,9 @@ class ChromeHelperTest < ActionView::TestCase
 
     entries = chrome_shell_entries(items, "layouts.tenant_sidebar")
 
-    assert_equal [ nil, "Models", "Access" ], entries.map { |entry| entry[:section] }
+    assert_equal [ nil, "Tables", "Access" ], entries.map { |entry| entry[:section] }
     assert_equal({ key: "home", label: "Home", path: "/a", icon: "house", current: false }, entries.first[:item])
-    assert_equal [ "Models", "Notes" ], entries.second[:items].map { |item| item[:label] }
+    assert_equal [ "Tables", "Notes" ], entries.second[:items].map { |item| item[:label] }
     assert_equal [ false, true ], entries.second[:items].map { |item| item[:current] }
     assert_equal [ false ], entries.third[:items].map { |item| item[:current] }
   end

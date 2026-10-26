@@ -52,7 +52,7 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Catálogo de modelos | Metadados no SQLite do tenant, por projeto. |
 | Projeto | Espaço de modelagem dentro do tenant. PK numérica; `identifier` aleatório gerado (URL). Não tem banco próprio. |
 | Identifier | String pública na URL (projeto gerado, modelo). Não é o id numérico. |
-| Modelo | Entidade definida pelo usuário. Depois de publicado, vira tabela (namespaced pelo projeto). Na permissão, o **recurso** é o identifier desse modelo. |
+| Modelo | Entidade definida pelo usuário; na interface chama-se **Tabela** (Table). Depois de publicado, vira tabela (namespaced pelo projeto). Na permissão, o **recurso** é o identifier desse modelo. |
 | Atributo | Campo do modelo: nome, tipo, obrigatório, único. Arquivo é tipo de plataforma (storage), não coluna BLOB. Relação é atributo no lado que fica com a FK. |
 | Relação | Vínculo entre modelos do mesmo projeto. Configurada no modelo que **guarda a FK** (N:1 / 1:1) ou gera um auxiliar (N:N). v1: N:1, 1:1 (FK única) e N:N. 1:N só como inverso na leitura. |
 | Modelo auxiliar | N:N: modelo gerado para a tabela de junção, flag `junction`. Aceita atributos extra. |

@@ -30,6 +30,10 @@ class ModelBuilder < ViewComponent::Base
           "max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:has-[[data-mode=table]]:static max-lg:has-[[data-mode=table]]:flex-none max-lg:has-[[data-mode=table]]:border-t " \
           "lg:w-[400px] lg:shrink-0 lg:border-l aria-busy:opacity-60"
 
+  # The last row of a list: where the next field or key goes.
+  ADD = "flex min-h-9 items-center gap-2 rounded-ui-md border border-dashed border-ui-border-strong px-2 text-ui-body text-ui-text-2 no-underline " \
+        "hover:border-ui-text-3 hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
+
   def initialize(model:, project:, inspector:, related_models:, can_update:, can_delete:)
     @model = model
     @project = project
