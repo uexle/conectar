@@ -43,6 +43,7 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "button#pending-changes-toggle[popovertarget=pending-changes-panel][aria-expanded=false]", text: "1 pending"
     assert_selector "#pending-changes-toggle svg.text-ui-text-2"
     assert_selector "#pending-changes-panel[popover=auto][role=dialog][aria-label='Pending changes'] [role=note]", text: /Pending changes.*Create the table/m
+    assert_no_selector "#pending-changes-panel .rounded-ui-lg.border"
     assert_no_selector "#model-builder-fields ~ #pending-changes, [data-controller=model-builder] > #pending-changes"
     assert_selector "turbo-frame#field_inspector[data-model-builder-target=frame] section[data-mode=table]"
     assert_selector "template[data-model-builder-target=skeleton]", visible: :all

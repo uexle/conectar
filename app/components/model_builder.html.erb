@@ -14,19 +14,19 @@
             <%= helpers.icon("caret-down", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
           </button>
         <% end %>
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col divide-y divide-ui-border">
           <% if base_errors.any? %>
-            <%= render Ui::Callout.new(tone: :danger) do %>
+            <%= pending_part(:danger) do %>
               <ul class="flex flex-col gap-1"><% base_errors.each do |message| %><li><%= message %></li><% end %></ul>
             <% end %>
           <% end %>
           <% if @model.publication_publishing? %>
-            <%= render Ui::Callout.new(tone: :info, title: t("model_builder.publishing"), data: { controller: "publication-status" }) %>
+            <%= pending_part(:info, title: t("model_builder.publishing"), data: { controller: "publication-status" }) %>
           <% elsif @model.publication_error? %>
-            <%= render Ui::Callout.new(tone: :danger, title: @model.publication_error.presence || t("model_builder.publish_failed")) %>
+            <%= pending_part(:danger, title: @model.publication_error.presence || t("model_builder.publish_failed")) %>
           <% end %>
           <% if operations.any? %>
-            <%= render Ui::Callout.new(tone: blocks.any? ? :warning : :info, title: t("model_builder.pending")) do %>
+            <%= pending_part(blocks.any? ? :warning : :info, title: t("model_builder.pending")) do %>
               <% if blocks.any? %>
                 <p class="mb-1 text-ui-text"><%= t("model_builder.pending_blocked") %></p>
                 <ul class="mb-2 flex flex-col gap-1 text-ui-text"><% blocks.each do |block| %><li><%= Organizations::Model::Publication.message_for(block) %></li><% end %></ul>
