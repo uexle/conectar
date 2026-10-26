@@ -8,7 +8,6 @@
 <%# Who edits the structure switches between the records and the builder from the header. %>
 <% if current_tenant_user.allow?(:schema, :read, project: @project.identifier) %>
   <% content_for :page_actions, render(ModelBuilder::Actions.new(model: @schema_model, project: @project, current: :data, data_path: path)) %>
-  <% content_for :head, tag.meta(name: "turbo-view-transition", content: "true") %>
 <% end %>
 <% no_records = @listing.page.empty? && !@listing.resettable? %>
 <% open_new = { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>

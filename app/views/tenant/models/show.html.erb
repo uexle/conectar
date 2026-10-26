@@ -8,7 +8,6 @@
 <% actions = ModelBuilder::Actions.new(model: @model, project: @project, current: :structure, can_update:,
      data_path: (tenant_records_path(@project, @model.identifier) if can_read_records)) %>
 <% content_for :page_actions, render(actions) %>
-<% content_for :head, tag.meta(name: "turbo-view-transition", content: "true") if can_read_records %>
 <%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
   <%# The legacy chrome has no header for the page's actions: they go above the builder. %>
   <% unless app_shell? %>

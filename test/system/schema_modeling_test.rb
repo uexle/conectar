@@ -127,13 +127,10 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#model-builder-publish:not([disabled])"
     assert_no_text "Save or discard the field before publishing."
 
-    # The switch fades the page; the transition stays off for the other visits of either page.
     activate_nav "Data"
     assert_current_path tenant_records_path(project, "tickets")
-    assert_no_selector "meta[name=turbo-view-transition]", visible: :all
     activate_nav "Structure"
     assert_current_path tenant_model_path(project, model)
-    assert_no_selector "meta[name=turbo-view-transition]", visible: :all
   end
 
   test "creating a many-to-many relation" do
