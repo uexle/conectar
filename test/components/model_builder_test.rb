@@ -36,13 +36,37 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "#unique-keys p", text: /Records cannot repeat/
   end
 
-  test "the pending changes of a draft come first, and the inspector sits in its frame" do
+  test "the pending changes fold into a pill over the canvas, and the inspector sits in its frame" do
     preview("table")
 
-    assert_selector "#pending-changes [role=note]", text: /Pending changes.*Create the table/m
+    assert_selector "div.absolute.top-3.right-4 > [data-controller=ui--popover]#pending-changes"
+    assert_selector "button#pending-changes-toggle[popovertarget=pending-changes-panel][aria-expanded=false]", text: "1 pending"
+    assert_selector "#pending-changes-toggle svg.text-ui-text-2"
+    assert_selector "#pending-changes-panel[popover=auto][role=dialog][aria-label='Pending changes'] [role=note]", text: /Pending changes.*Create the table/m
+    assert_no_selector "#pending-changes-panel .rounded-ui-lg.border"
+    assert_no_selector "#model-builder-fields ~ #pending-changes, [data-controller=model-builder] > #pending-changes"
     assert_selector "turbo-frame#field_inspector[data-model-builder-target=frame] section[data-mode=table]"
     assert_selector "template[data-model-builder-target=skeleton]", visible: :all
     assert_selector "template[data-model-builder-target=error]", visible: :all
+  end
+
+  test "an error opens the pill in the danger tone" do
+    preview("refused")
+
+    assert_selector "#pending-changes[data-ui--popover-open-value=true]"
+    assert_selector "#pending-changes-toggle", text: "1 error · 1 pending"
+    assert_selector "#pending-changes-toggle svg.text-ui-danger"
+    assert_selector "#pending-changes-panel[popover=manual]", text: "Add a field before publishing."
+  end
+
+  test "the project diagram sits between the fields and the inspector from xl, the open table and field marked" do
+    preview("enumeration")
+
+    assert_selector "div.max-xl\\:hidden > section#schema-canvas[data-schema-canvas-selected-value='1']"
+    assert_selector "#schema-canvas li[aria-current=page][data-id='1']", text: /Orders.*Customer.*→ Customers.*Status.*Enumeration/m
+    assert_selector "#schema-canvas li[data-id='1'] a[aria-current=page][href='/loja00000001/models/1?field=12'][data-turbo-frame=field_inspector][data-model-builder-target=link]", text: /Status/
+    assert_selector "#schema-canvas li[data-id='2'] a[href='/loja00000001/models/2']:not([data-turbo-frame])", text: "Customers"
+    assert_selector "#schema-canvas g[data-from='1'][data-row='0'][data-to='2']"
   end
 
   test "an empty model invites the first field" do
@@ -88,7 +112,7 @@ class ModelBuilderTest < ViewComponent::TestCase
   end
 
   test "the previews render" do
-    %w[ table enumeration new_relation error read_only missing empty dark ].each do |scenario|
+    %w[ table enumeration new_relation error read_only refused missing empty dark ].each do |scenario|
       preview(scenario)
       assert_selector "turbo-frame#field_inspector section[aria-labelledby=field-inspector-title]"
     end

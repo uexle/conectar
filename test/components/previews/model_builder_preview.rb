@@ -1,6 +1,6 @@
 # The model builder: the table in the inspector, an applied enumeration with a field still pending,
 # a new many-to-many relation, a field back with an error, someone who can only read the schema,
-# a field that is not there, and the dark theme. The records are built in memory, never saved; on
+# a publication refused, a field that is not there, and the dark theme. The records are built in memory, never saved; on
 # the real page they come from Tenant::ModelsController.
 class ModelBuilderPreview < ViewComponent::Preview
   def table = builder(inspector: { mode: :table })
@@ -30,6 +30,12 @@ class ModelBuilderPreview < ViewComponent::Preview
     builder(model:, inspector: { mode: :field, attribute: model.model_attributes.first }, can_update: false, can_delete: false)
   end
 
+  def refused
+    model = orders
+    model.errors.add(:base, "Add a field before publishing.")
+    builder(model:, inspector: { mode: :table })
+  end
+
   def missing = builder(inspector: { mode: :missing })
 
   def empty = builder(model: orders(fields: false), inspector: { mode: :table })
@@ -40,7 +46,7 @@ class ModelBuilderPreview < ViewComponent::Preview
 
   def builder(inspector:, model: orders, can_update: true, can_delete: true, dark: false)
     project = Organizations::Project.new(id: 1, name: "Loja", identifier: "loja00000001")
-    builder = ModelBuilder.new(model:, project:, inspector:, related_models: [ customers ], can_update:, can_delete:)
+    builder = ModelBuilder.new(model:, project:, inspector:, related_models: [ customers ], models: [ model, customers ], can_update:, can_delete:)
     render_with_template(template: "model_builder_preview/default", locals: { builder:, dark: })
   end
 

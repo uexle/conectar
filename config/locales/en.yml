@@ -45,6 +45,9 @@ en:
   tenant:
     models:
       index:
+        new: New table
+        create: Create
+        cancel: Cancel
         title: Tables
     records:
       index:
@@ -931,6 +934,23 @@ en:
       duplicate_keys:
         one: "A record group already repeats a unique key and must be fixed first (%{sample})."
         other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
+  schema_canvas:
+    label: Project diagram
+    tables: Tables
+    organize: Organize
+    zoom: Zoom
+    zoom_in: Zoom in
+    zoom_out: Zoom out
+    junction: N:N
+    n_to_n: "N:N %{table}"
+    points_to: "→ %{table}"
+    no_fields: No fields yet
+    more:
+      one: "+1 more field"
+      other: "+%{count} more fields"
+    empty:
+      title: No tables yet
+      description: Create the first table. Its fields and relations show up here.
   model_builder:
     fields: Fields
     add_field: Add field
@@ -959,6 +979,18 @@ en:
     publish_failed: Publishing failed.
     pending: Pending changes
     pending_blocked: Publishing is blocked until this is fixed.
+    summary:
+      publishing: Publishing
+      failed: Publishing failed
+      errors:
+        one: 1 error
+        other: "%{count} errors"
+      pending:
+        one: 1 pending
+        other: "%{count} pending"
+      blocks:
+        one: 1 blocking
+        other: "%{count} blocking"
     plan_usage: "%{count} of %{limit} published tables"
     display_default: Default (first text)
     "yes": "Yes"

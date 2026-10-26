@@ -22,30 +22,51 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: tenant_host)
   end
 
-  test "lists and creates a draft model" do
+  test "the catalog is the project diagram, where a new table is created by its name" do
     sign_in_tenant
     project = seeded_project
-
-    get tenant_models_url(project, host: tenant_host)
-    assert_response :success
-    assert_select "th[aria-label=?]", "Actions", false
-
-    post tenant_models_url(project, host: tenant_host),
-      params: { organizations_model: { name: "Anotação" }, formable_surface: "modal" },
-      as: :turbo_stream
-
-    assert_response :success
     Tenancy::Record.with_tenant("acme") do
-      model = Organizations::Model.find_by!(name: "Anotação")
-      assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
-      assert model.publication_draft?
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      project.models.create!(name: "Order", identifier: "orders")
+        .model_attributes.create!(name: "Customer", kind: "relation", cardinality: "n_to_one", related_model: customers)
     end
 
     get tenant_models_url(project, host: tenant_host)
     assert_response :success
-    assert_select "span.badge-ghost", text: "Draft"
-    assert_select "th[aria-label=?]", "Actions"
-    assert_select "tbody td.sticky.bg-inherit"
+    assert_select "#tenant-models", false
+    assert_select "section#schema-canvas[aria-label='Project diagram'][data-controller=schema-canvas]" do
+      assert_select "ul[aria-label=Tables] > li", count: 2
+      assert_select "li[data-schema-canvas-target=card] a[href^=?]", "/#{project.identifier}/models/", count: 2
+      assert_select "li", text: /Order.*Draft.*Customer.*→ Customer/m
+      assert_select "svg[aria-hidden=true] g[data-schema-canvas-target=edge]", count: 1
+    end
+    assert_select "button[aria-haspopup=dialog]", text: "New table"
+
+    post tenant_models_url(project, host: tenant_host), params: { organizations_model: { name: "Anotação" } }
+
+    model = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(name: "Anotação") }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
+    assert model.publication_draft?
+
+    post tenant_models_url(project, host: tenant_host), params: { organizations_model: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "section#schema-canvas li[data-schema-canvas-target=card]", count: 3
+    assert_select "[data-controller=ui--dialog][data-ui--dialog-open-value=true] form#new-table-form[action=?]", tenant_models_path(project) do
+      assert_select "input[name='organizations_model[name]'][aria-invalid=true]"
+    end
+  end
+
+  test "a reader of the schema sees the diagram without New table" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+    sign_in_member(project, %w[ read ])
+
+    get tenant_models_url(project, host: tenant_host)
+
+    assert_response :success
+    assert_select "li[data-schema-canvas-target=card]", count: 1
+    assert_select "button", text: "New table", count: 0
   end
 
   test "shows the builder: the fields, the system fields and the table in the inspector" do

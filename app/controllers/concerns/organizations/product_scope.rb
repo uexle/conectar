@@ -23,7 +23,13 @@ module Organizations::ProductScope
 
   def prepare_editor
     @related_models = @project.models.catalog.order(:name)
+    @schema_models = schema_models
     @inspector = inspector
+  end
+
+  # Every table of the project with its fields, for the SchemaCanvas.
+  def schema_models
+    @project.models.includes(model_attributes: :related_model)
   end
 
   # What the builder's inspector shows: the field or the key sent back with errors, else `?field=`
