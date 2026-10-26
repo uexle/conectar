@@ -21,16 +21,19 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
   test "publishing a model: three fields and a relation without leaving the builder" do
     sign_in_tenant
-    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers") }
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers").model_attributes.create!(name: "Name", kind: "text")
+    end
     activate "Tables"
-    open_listing_new
+    assert_selector "#schema-canvas li[data-schema-canvas-target=card]", count: 1, text: /Customer.*Name/m
+    activate "New table"
     within "dialog[open]" do
       assert_no_field "Identifier"
       fill_labeled "Name", with: "Anotação"
     end
     submit_open_dialog "Create"
 
-    open_listed_model "Anotação"
+    assert_selector "#schema-canvas li[aria-current=page]", text: "Anotação"
     assert_text(/anotacao_[a-z0-9]{6}/)
     assert_text "ID"
     assert_text "Created at"
@@ -56,12 +59,33 @@ class SchemaModelingTest < ApplicationSystemTestCase
     end
 
     within("ul[aria-label=Fields]") { assert_text(/Title.*Points.*Done.*Stage.*Customer/m) }
+    within("#schema-canvas li[aria-current=page]") { assert_text(/Title.*Points.*Done.*Stage.*Customer\s*→ Customer/m) }
+    assert_selector "#schema-canvas g[data-schema-canvas-target=edge][data-row='4']", count: 1
     assert_equal "same page", page.evaluate_script("window.builderVisit")
-    assert_text "Pending changes"
-    assert_text "Create the table with 5 fields"
+    assert_no_selector "#pending-changes-panel", visible: true
+    find("#pending-changes-toggle", text: "1 pending").click
+    within("#pending-changes-panel") { assert_text "Create the table with 5 fields" }
     activate_nav "Publish"
     assert_text "Published"
-    assert_no_text "Pending changes"
+    assert_no_selector "#pending-changes"
+
+    activate "Zoom in"
+    assert_selector "output[data-schema-canvas-target=zoom]", text: "110%"
+    # Zoomed in, the other table can be off the view: the focus on its link brings it in.
+    card = find("#schema-canvas li[data-schema-canvas-target=card]:not([aria-current])", text: "Customer", visible: :all)
+    page.execute_script("arguments[0].focus()", card.find("a", text: "Customer", visible: :all))
+    assert_selector "#schema-canvas li[data-schema-canvas-target=card]:not([aria-current])", text: "Customer"
+    left = card.evaluate_script("this.style.left")
+    page.driver.browser.action.move_to(card.find("a", text: "Customer").native).click_and_hold.move_by(30, 20).move_by(30, 20).release.perform
+    assert_not_equal left, card.evaluate_script("this.style.left")
+    assert_selector "#schema-canvas li[aria-current=page]", text: "Anotação"
+
+    card.find("a", text: "Customer").click
+    assert_selector "#schema-canvas li[aria-current=page] > div a", text: "Customer"
+    assert_selector "ul[aria-label=Fields] li", count: 1, text: "Name"
+    assert_selector "output[data-schema-canvas-target=zoom]", text: "110%"
+    activate "Organize"
+    assert_selector "output[data-schema-canvas-target=zoom]", text: "100%"
   end
 
   test "editing a field in the inspector: error beside it, discard, close, reorder, a unique key and the records" do
@@ -142,7 +166,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     end
 
     activate "Tables"
-    open_listed_model "Doctor"
+    open_table "Doctor"
     add_field("Patients", kind: "Relation") do
       select "Patient", from: "Related table"
       select "Many to many", from: "Relation"
@@ -152,16 +176,16 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     assert_text "Consulta"
     visit tenant_models_url(project)
-    open_listed_model "Consulta"
+    open_table "Consulta"
     add_field "Starts at", kind: "Date and time"
 
     visit tenant_models_url(project)
-    open_listed_model "Doctor"
+    open_table "Doctor"
     activate_nav "Publish"
     assert_text "Published"
 
     visit tenant_models_url(project)
-    open_listed_model "Consulta"
+    open_table "Consulta"
     assert_text "Published"
     assert_text "Starts at"
   end
@@ -186,7 +210,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_link "Acme Ltd"
 
     visit tenant_models_url(project)
-    open_listed_model "Customer"
+    open_table "Customer"
     select "Code", from: "Display field"
     submit_form "Save"
     assert_select "Display field", selected: "Code"
@@ -198,11 +222,11 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   private
-  # Row click uses Turbo.visit from Stimulus; on CI that sometimes stays on the
-  # listing frame. Visit the show URL directly (same contract as the row).
-  def open_listed_model(name)
-    row = find("tr[aria-label='Open']", text: name)
-    visit row["data-listing-row-url-value"]
+  # A table's card on the canvas: its name is the link (the rows are not). The first test clicks
+  # it; here the address is visited, as the click on CI sometimes stays on the page.
+  def open_table(name)
+    visit find("#schema-canvas li[data-schema-canvas-target=card] > div a", exact_text: name, visible: :all)[:href]
+    assert_selector "#schema-canvas li[aria-current=page] > div a", exact_text: name
     assert_link "Add field"
   end
 

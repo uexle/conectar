@@ -330,8 +330,8 @@ assert_redirected_to tenant_model_url(project, model, field: attribute.id, host:
 
     get tenant_models_url(project, host: tenant_host)
     assert_response :success
-    assert_select "#tenant-models td", text: "Consulta"
-    assert_select "#tenant-models td", text: "Auxiliary"
+    assert_select "li[data-schema-canvas-target=card].border-dashed", text: /Consulta\s*N:N/
+    assert_select "g[data-schema-canvas-target=edge]", count: 2
 
     junction = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(name: "Consulta") }
     get tenant_model_url(project, junction, host: tenant_host)

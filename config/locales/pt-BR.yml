@@ -44,6 +44,9 @@ pt-BR:
   tenant:
     models:
       index:
+        new: Nova tabela
+        create: Criar
+        cancel: Cancelar
         title: Tabelas
     records:
       index:
@@ -973,6 +976,23 @@ pt-BR:
       duplicate_keys:
         one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
         other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
+  schema_canvas:
+    label: Diagrama do projeto
+    tables: Tabelas
+    organize: Organizar
+    zoom: Zoom
+    zoom_in: Aumentar zoom
+    zoom_out: Diminuir zoom
+    junction: N:N
+    n_to_n: "N:N %{table}"
+    points_to: "→ %{table}"
+    no_fields: Nenhum campo ainda
+    more:
+      one: "+1 campo"
+      other: "+%{count} campos"
+    empty:
+      title: Nenhuma tabela ainda
+      description: Crie a primeira tabela. Os campos e as relações aparecem aqui.
   model_builder:
     fields: Campos
     add_field: Adicionar campo
@@ -1001,6 +1021,18 @@ pt-BR:
     publish_failed: A publicação falhou.
     pending: Alterações pendentes
     pending_blocked: A publicação fica bloqueada até isto ser corrigido.
+    summary:
+      publishing: Publicando
+      failed: A publicação falhou
+      errors:
+        one: 1 erro
+        other: "%{count} erros"
+      pending:
+        one: 1 pendente
+        other: "%{count} pendentes"
+      blocks:
+        one: 1 bloqueio
+        other: "%{count} bloqueios"
     plan_usage: "%{count} de %{limit} tabelas publicadas"
     display_default: Padrão (primeiro texto)
     "yes": Sim

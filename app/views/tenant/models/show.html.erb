@@ -13,6 +13,6 @@
   <% unless app_shell? %>
     <div class="flex justify-end px-4 pt-4"><%= content_for(:page_actions) %></div>
   <% end %>
-  <%= render ModelBuilder.new(model: @model, project: @project, inspector: @inspector, related_models: @related_models, can_update:,
+  <%= render ModelBuilder.new(model: @model, project: @project, inspector: @inspector, related_models: @related_models, models: @schema_models, can_update:,
         can_delete: current_tenant_user.allow?(:schema, :delete, project: @project.identifier)) %>
 <% end %>
