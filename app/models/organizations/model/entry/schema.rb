@@ -77,7 +77,7 @@ module Organizations::Model::Entry::Schema
       sorts = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
       relation_includes = relations.map(&:identifier).select { |name| reflect_on_association(name) }
       relation_includes << :owned_by if owned_column?(schema_model) && reflect_on_association(:owned_by)
-      labels["owned_by"] = I18n.t("tenant_models.show.built_in.owned_by") if owned_column?(schema_model)
+      labels["owned_by"] = I18n.t("model_builder.built_in.owned_by") if owned_column?(schema_model)
       # Só a consulta: as colunas da grade saem das regras (DataGrid::Column).
       listed_by types: listing_types(scalars, relations, files, links, schema_model),
                 search:, equals: listing_equals(scalars), filters: listing_filters(scalars),

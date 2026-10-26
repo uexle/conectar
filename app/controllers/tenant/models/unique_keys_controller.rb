@@ -1,4 +1,4 @@
-class TenantModelUniqueKeysController < TenantController
+class Tenant::Models::UniqueKeysController < TenantController
   include Organizations::ProductScope
 
   require_permission "schema"
@@ -8,10 +8,10 @@ class TenantModelUniqueKeysController < TenantController
     @unique_key = @model.unique_keys.new(unique_key_params)
     if @unique_key.save
       toast_created!
-      redirect_to tenant_model_path(@project, @model)
+      redirect_to tenant_model_path(@project, @model, key: @unique_key.id)
     else
       prepare_editor
-      render "tenant_models/show", status: :unprocessable_entity
+      render "tenant/models/show", status: :unprocessable_entity
     end
   end
 
@@ -19,10 +19,10 @@ class TenantModelUniqueKeysController < TenantController
     @unique_key = @model.unique_keys.find(params[:id])
     if @unique_key.update(unique_key_params)
       toast_updated!
-      redirect_to tenant_model_path(@project, @model)
+      redirect_to tenant_model_path(@project, @model, key: @unique_key.id)
     else
       prepare_editor
-      render "tenant_models/show", status: :unprocessable_entity
+      render "tenant/models/show", status: :unprocessable_entity
     end
   end
 
@@ -30,10 +30,11 @@ class TenantModelUniqueKeysController < TenantController
     @unique_key = @model.unique_keys.find(params[:id])
     if @unique_key.remove
       toast_deleted!
+      redirect_to tenant_model_path(@project, @model)
     else
       toast_alert!(@unique_key.errors.full_messages)
+      redirect_to tenant_model_path(@project, @model, key: @unique_key.id)
     end
-    redirect_to tenant_model_path(@project, @model)
   end
 
   private

@@ -1,0 +1,141 @@
+<%= tag.div(class: "flex min-h-0 flex-1 flex-col font-ui", data: { controller: "model-builder",
+      action: "keydown@document->model-builder#escape turbo:load@document->model-builder#sync turbo:frame-load->model-builder#settle " \
+              "turbo:before-fetch-request->model-builder#loading turbo:fetch-request-error->model-builder#failed turbo:frame-missing->model-builder#missing " \
+              "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed" }) do %>
+  <% if base_errors.any? || @model.publication_publishing? || @model.publication_error? || operations.any? %>
+    <div class="flex shrink-0 flex-col gap-2 border-b border-ui-border px-4 py-3" id="pending-changes">
+      <% if base_errors.any? %>
+        <%= render Ui::Callout.new(tone: :danger) do %>
+          <ul class="flex flex-col gap-1"><% base_errors.each do |message| %><li><%= message %></li><% end %></ul>
+        <% end %>
+      <% end %>
+      <% if @model.publication_publishing? %>
+        <%= render Ui::Callout.new(tone: :info, title: t("model_builder.publishing"), data: { controller: "publication-status" }) %>
+      <% elsif @model.publication_error? %>
+        <%= render Ui::Callout.new(tone: :danger, title: @model.publication_error.presence || t("model_builder.publish_failed")) %>
+      <% end %>
+      <% if operations.any? %>
+        <%= render Ui::Callout.new(tone: blocks.any? ? :warning : :info, title: t("model_builder.pending")) do %>
+          <% if blocks.any? %>
+            <p class="mb-1 text-ui-text"><%= t("model_builder.pending_blocked") %></p>
+            <ul class="mb-2 flex flex-col gap-1 text-ui-text"><% blocks.each do |block| %><li><%= Organizations::Model::Publication.message_for(block) %></li><% end %></ul>
+          <% end %>
+          <ul class="flex flex-col gap-1 text-ui-text-2"><% operations.each do |operation| %><li><%= operation.description %></li><% end %></ul>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
+    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ui-surface max-lg:flex-none max-lg:overflow-visible">
+      <section class="flex flex-col gap-2 px-4 pt-4 pb-3" aria-labelledby="model-builder-fields">
+        <div class="flex min-h-8 items-center gap-2">
+          <h2 id="model-builder-fields" class="flex items-baseline gap-2 text-ui-section font-semibold text-ui-text">
+            <%= t("model_builder.fields") %>
+            <%= render Ui::Badge.new(count: fields.size) %>
+          </h2>
+        </div>
+
+        <% if fields.empty? %>
+          <%= render Ui::EmptyState.new(title: t("model_builder.empty.title"), description: t("model_builder.empty.description"), icon: "table", level: 3) %>
+        <% else %>
+          <%= tag.div(data: ({ controller: "field-order", field_order_url_value: order_url, field_order_moved_value: t("model_builder.order.moved"),
+                action: "dragstart->field-order#start dragover->field-order#over drop->field-order#drop dragend->field-order#end" } if @can_update)) do %>
+          <%= tag.ul(class: "flex flex-col gap-0.5", role: "list", aria: { label: t("model_builder.fields") }, data: { field_order_target: "list" }) do %>
+            <% fields.each do |attribute| %>
+              <%= tag.li(class: "group flex items-center gap-0.5 rounded-ui-md border border-transparent has-[[aria-current=page]]:border-ui-accent has-[[aria-current=page]]:bg-ui-muted data-dragging:opacity-50",
+                    draggable: (@can_update || nil), data: { field_order_target: "item", id: attribute.id, name: attribute.name }) do %>
+                <% if @can_update %>
+                  <button type="button" class="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-ui-md text-ui-text-3 hover:text-ui-text <%= Ui::Base::FOCUS_RING %>"
+                          aria-label="<%= t("model_builder.order.handle", name: attribute.name) %>" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                          data-action="keydown->field-order#key"><%= helpers.icon("dots-six-vertical", class: "size-4", "aria-hidden": "true") %></button>
+                <% end %>
+                <%= link_to field_url(attribute), class: "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-ui-md px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted #{Ui::Base::FOCUS_RING}",
+                      aria: { current: ("page" if attribute.id == selected_field) }, data: { **advance, model_builder_target: "link", selection: attribute.id } do %>
+                  <%= helpers.icon(icon_for(attribute), class: "size-4 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
+                  <span class="min-w-0 flex-1 truncate"><%= attribute.name %></span>
+                  <% if pending?(attribute) %>
+                    <span class="size-1.5 shrink-0 rounded-full bg-ui-warning" title="<%= t("model_builder.unpublished") %>"></span>
+                    <span class="sr-only"><%= t("model_builder.unpublished") %></span>
+                  <% end %>
+                  <span class="shrink-0 truncate text-ui-cell text-ui-text-3 max-sm:max-w-[45%]"><%= kind_label(attribute) %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+          <% if @can_update %>
+            <p class="sr-only" aria-live="polite" data-field-order-target="status"></p>
+            <template data-field-order-target="failed"><%= render "layouts/toast", kind: :alert, message: t("model_builder.order.failed") %></template>
+          <% end %>
+          <% end %>
+        <% end %>
+        <% if @can_update %>
+          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: advance do %>
+            <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_field") %>
+          <% end %>
+        <% end %>
+      </section>
+
+      <section class="flex flex-col gap-2 border-t border-ui-border px-4 py-3" aria-labelledby="model-builder-system">
+        <h2 id="model-builder-system" class="font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= t("model_builder.system_fields") %></h2>
+        <ul class="flex flex-col" role="list">
+          <% system_fields.each do |name, kind| %>
+            <li class="flex min-h-7 items-center justify-between gap-2 px-2 text-ui-cell text-ui-text-2">
+              <span class="truncate"><%= name %></span>
+              <span class="shrink-0 truncate text-ui-text-3"><%= kind %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+
+      <% unless @model.junction? %>
+        <section class="flex flex-col gap-2 border-t border-ui-border px-4 py-3" aria-labelledby="model-builder-keys" id="unique-keys">
+          <div class="flex min-h-8 items-center gap-2">
+            <h2 id="model-builder-keys" class="flex items-baseline gap-2 text-ui-body font-semibold text-ui-text">
+              <%= t("model_builder.unique_keys") %>
+              <%= render Ui::Badge.new(count: unique_keys.size) %>
+            </h2>
+          </div>
+          <% if unique_keys.empty? %>
+            <p class="text-ui-caption text-ui-text-3"><%= t("model_builder.hints.unique_keys") %></p>
+          <% else %>
+            <ul class="flex flex-col gap-0.5" role="list">
+              <% unique_keys.each do |key| %>
+                <li>
+                  <%= link_to key_url(key), class: "flex min-h-9 items-center gap-2 rounded-ui-md border border-transparent px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted aria-[current=page]:border-ui-accent aria-[current=page]:bg-ui-muted #{Ui::Base::FOCUS_RING}",
+                        aria: { current: ("page" if key.id == selected_key) }, data: { **advance, model_builder_target: "link", selection: "key-#{key.id}" } do %>
+                    <%= helpers.icon("key", class: "size-4 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
+                    <span class="min-w-0 flex-1 truncate"><%= key.label %></span>
+                    <span class="shrink-0 text-ui-cell text-ui-text-3"><%= t("model_builder.unique_key_states.#{key_state(key)}") %></span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+          <% if new_key? %>
+            <%= link_to new_key_url, id: "add-schema-unique-key", class: ADD, data: advance do %>
+              <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_unique_key") %>
+            <% end %>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+
+    <%= tag.turbo_frame(id: FieldInspector::FRAME, class: FRAME, data: { model_builder_target: "frame" }) do %><%= render inspector_component %><% end %>
+    <template data-model-builder-target="skeleton">
+      <section class="flex h-full flex-col gap-4 p-4" aria-busy="true" aria-label="<%= t("field_inspector.loading") %>">
+        <%= render Ui::Skeleton.new(lines: 1) %>
+        <%= render Ui::Skeleton.new(lines: 6) %>
+      </section>
+    </template>
+    <template data-model-builder-target="error">
+      <section class="flex h-full flex-col items-center justify-center gap-3 p-4" role="alert">
+        <%= render Ui::EmptyState.new(title: t("field_inspector.error.title"), description: t("field_inspector.error.description"), icon: "warning", level: 2) %>
+        <div class="flex gap-2">
+          <%= render(Ui::Button.new(variant: :secondary, icon: "arrow-clockwise", data: { action: "model-builder#retry" })) { t("field_inspector.error.retry") } %>
+          <%= render(Ui::Button.new(variant: :ghost, data: { action: "model-builder#close" })) { t("field_inspector.close") } %>
+        </div>
+      </section>
+    </template>
+  </div>
+<% end %>

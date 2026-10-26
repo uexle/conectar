@@ -167,7 +167,7 @@ class AppShellTest < ViewComponent::TestCase
   end
 
   test "every icon the shell and the tenant catalog use exists" do
-    names = %w[ house folders stack stack-simple user-list users-three key envelope-simple clock-counter-clockwise gear user sidebar-simple caret-up-down list x check sign-out ]
+    names = %w[ house folders table rows user-list users-three key envelope-simple clock-counter-clockwise gear user sidebar-simple caret-up-down list x check sign-out ]
 
     names.each { |name| assert_includes vc_test_controller.view_context.icon(name), "<svg", name }
   end

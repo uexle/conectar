@@ -33,6 +33,67 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "reorders the fields at once: the records and the default display field follow, nothing to publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      title = model.model_attributes.create!(name: "Title", kind: "text")
+      code = model.model_attributes.create!(name: "Code", kind: "text")
+      amount = model.model_attributes.create!(name: "Amount", kind: "integer")
+      assert model.publish_later
+      model.apply_publication!
+      model.reload
+      record = Organizations::Model::Entry.for(model).create!(title: "T", code: "C")
+      version = model.catalog_version
+
+      assert model.reorder_attributes([ amount.id, code.id, title.id ].map(&:to_s))
+
+      assert_equal [ amount.id, code.id, title.id ], model.model_attributes.map(&:id)
+      assert_operator model.reload.catalog_version, :>, version
+      assert_not model.unpublished_changes?
+      entry = Organizations::Model::Entry.for(model)
+      assert_equal %w[ amount code title ], entry.catalog_rules.map { |rule| rule[:identifier] }
+      assert_equal "C", entry.find(record.id).display_label
+    end
+  end
+
+  test "refuses an order that is not every field of the model once, and keeps a junction's ends first" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      title = doctors.model_attributes.create!(name: "Title", kind: "text")
+      code = doctors.model_attributes.create!(name: "Code", kind: "text")
+      other = patients.model_attributes.create!(name: "Name", kind: "text")
+
+      [ [ title.id ], [ title.id, title.id ], [ title.id, code.id, other.id ], [ title.id, other.id ], [] ].each do |ids|
+        assert_not doctors.reorder_attributes(ids), ids.inspect
+        assert_includes doctors.errors[:base], "Send every field of this table once, in the new order."
+        doctors.errors.clear
+      end
+      assert_equal [ title.id, code.id ], doctors.reload.model_attributes.map(&:id)
+
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
+      junction = Organizations::Model.find(relation.junction_model_id)
+      ends = junction.junction_endpoints
+      hour = junction.model_attributes.create!(name: "Hour", kind: "text")
+      room = junction.model_attributes.create!(name: "Room", kind: "text")
+
+      junction.update_columns(publication_status: "publishing")
+      assert_not junction.reorder_attributes([ room.id, hour.id ])
+      assert_includes junction.errors[:base], "Publishing is already in progress."
+      junction.errors.clear
+      junction.update_columns(publication_status: "draft")
+
+      assert_not junction.reorder_attributes([ room.id, hour.id, *ends.map(&:id) ])
+      assert junction.reorder_attributes([ room.id, hour.id ])
+      assert_equal [ *ends.map(&:id), room.id, hour.id ], junction.reload.model_attributes.map(&:id)
+    end
+  end
+
   test "flags unpublished drafts and pending attributes" do
     seed_tenant
 

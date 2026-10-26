@@ -3,7 +3,9 @@ module Ui
   class Status < Base
     TONES = {
       neutral: "bg-ui-text-3",
+      strong: "bg-ui-text",
       accent: "bg-ui-accent",
+      accent_soft: "bg-ui-accent/40",
       success: "bg-ui-success",
       warning: "bg-ui-warning",
       danger: "bg-ui-danger"

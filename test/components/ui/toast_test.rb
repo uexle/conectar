@@ -30,7 +30,7 @@ class Ui::ToastTest < ViewComponent::TestCase
     Ui::Status::TONES.each do |tone, color|
       render_inline(Ui::Toast.new(variant: :neutral, tone:)) { "Saved" }
 
-      assert_selector "div.bg-ui-surface.border-ui-border span[aria-hidden=true].size-2.#{color}"
+      assert_selector "div.bg-ui-surface.border-ui-border span[aria-hidden=true].size-2[class~='#{color}']"
       assert_selector tone == :danger ? "div[role=alert]" : "div[role=status]"
     end
   end

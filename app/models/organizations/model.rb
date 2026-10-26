@@ -200,6 +200,33 @@ class Organizations::Model < Tenancy::Record
     false
   end
 
+  # A ordem dos campos vale na hora, sem Publish: não é estrutura, mas a grade, o formulário, a API e
+  # o campo de exibição padrão a seguem, então sobe a versão do catálogo. `ids` são todos os atributos
+  # fora das pontas do auxiliar, na ordem nova; as pontas ficam à frente.
+  def reorder_attributes(ids)
+    endpoints = junction_endpoints
+    movable = model_attributes.reject { |attribute| endpoints.include?(attribute) }
+    ids = Array(ids).map(&:to_s)
+    if publication_publishing?
+      errors.add(:base, :publishing)
+      return false
+    end
+    unless ids.sort == movable.map { |attribute| attribute.id.to_s }.sort
+      errors.add(:base, :attribute_order)
+      return false
+    end
+
+    start = endpoints.filter_map(&:position).max.to_i
+    transaction do
+      ids.each_with_index do |id, index|
+        Organizations::ModelAttribute.where(model_id: self.id, id:).update_all(position: start + index + 1)
+      end
+      bump_catalog_version
+    end
+    model_attributes.reset
+    true
+  end
+
   def remove
     if published_at.present?
       errors.add(:base, :published)

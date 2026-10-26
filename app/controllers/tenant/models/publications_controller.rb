@@ -1,4 +1,4 @@
-class TenantModelPublicationsController < TenantController
+class Tenant::Models::PublicationsController < TenantController
   include Organizations::ProductScope
 
   before_action :set_schema_model
@@ -8,10 +8,9 @@ class TenantModelPublicationsController < TenantController
     if @model.publish_later
       toast_published!
       redirect_to tenant_model_path(@project, @model)
-
     else
       prepare_editor
-      render "tenant_models/show", status: :unprocessable_entity
+      render "tenant/models/show", status: :unprocessable_entity
     end
   end
 
