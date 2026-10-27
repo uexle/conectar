@@ -15,7 +15,7 @@ Invariantes do dia a dia continuam em [overview.md](../overview.md) e [hosts-and
 
 ## Índice
 
-Programas de autenticação e e-mail (#137, #165), de auditoria (#145), de evolução de modelos publicados (#158) de revisão da plataforma (#205) e da onda 3 de dados e estrutura (#297), na ordem em que as decisões se encadeiam:
+Programas de autenticação e e-mail (#137, #165), de auditoria (#145), de evolução de modelos publicados (#158), de revisão da plataforma (#205) e da onda 3 de dados e estrutura (#297), na ordem em que as decisões se encadeiam:
 
 | ADR | Decisão |
 | --- | --- |
