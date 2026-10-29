@@ -17,7 +17,8 @@
   <% end %>
 <% end %>
 <% if edits? %>
-  <%= render Ui::Dialog.new(title: t("bulk_bar.edit_title"), size: :sm, data: { bulk_selection_target: "dialog" }) do |dialog| %>
+  <%= render Ui::Dialog.new(title: t("bulk_bar.edit"), size: :sm,
+        data: { bulk_selection_target: "dialog", title_one: t("bulk_bar.edit_title.one"), title_other: t("bulk_bar.edit_title.other") }) do |dialog| %>
     <%= form_with url: @update_url, method: :patch, id: FORM, class: "flex flex-col gap-4", data: { action: submitted } do %>
       <%= ids_field %>
       <%= render(Ui::Field.new(label: t("bulk_bar.column"), name: "column", id: "bulk_column")) do |field| %>

@@ -59,8 +59,12 @@ export default class extends Controller {
     if (focused || document.activeElement === document.body) this.element.querySelector("[data-data-grid-target~=cell][tabindex='0']")?.focus()
   }
 
+  // The dialog's title counts the records: "Edit 2 records".
   edit() {
     if (this.hasErrorTarget) this.errorTarget.textContent = ""
+    const { titleOne, titleOther } = this.dialogTarget.dataset
+    const title = this.dialogTarget.querySelector("dialog h2")
+    if (title && titleOne && titleOther) title.textContent = this.#plural(this.#ids.size, titleOne, titleOther)
     this.#dialog()?.open()
   }
 
@@ -115,7 +119,11 @@ export default class extends Controller {
   }
 
   #label(count) {
-    return (count === 1 ? this.oneValue : this.otherValue).replace("%{count}", count)
+    return this.#plural(count, this.oneValue, this.otherValue)
+  }
+
+  #plural(count, one, other) {
+    return (count === 1 ? one : other).replace("%{count}", count)
   }
 
   #dialog() {

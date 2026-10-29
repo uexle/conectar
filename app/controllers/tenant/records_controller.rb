@@ -110,7 +110,7 @@ class Tenant::RecordsController < TenantController
   def bulk_destroy
     return unless (records = bulk_records(@record_scope.visible_scope(:delete)))
 
-    if (failed = bulk_transaction(records, &:discard))
+    if (failed = bulk_transaction(records, in_turns: true, &:discard))
       toast_alert!(bulk_failure(failed))
     else
       toast_undo!(t("tenant.records.bulk.deleted", count: records.size),
@@ -123,7 +123,7 @@ class Tenant::RecordsController < TenantController
   def bulk_restore
     return unless (records = bulk_records(entry_class.discarded.visible_to(current_tenant_user, @schema_model, action: :delete)))
 
-    if (failed = bulk_transaction(records, &:restore))
+    if (failed = bulk_transaction(records, in_turns: true, &:restore))
       toast_alert!(bulk_failure(failed))
     else
       toast_notice!(t("tenant.records.bulk.restored", count: records.size))
@@ -176,12 +176,27 @@ class Tenant::RecordsController < TenantController
     nil
   end
 
-  # Runs the block on each record in one transaction; the first record it refuses rolls all back
-  # and is returned.
-  def bulk_transaction(records)
+  # Runs the block on each record in one transaction; a record it refuses rolls all back and is
+  # returned. With `in_turns:` the refused get another turn while a turn moves on, so records that
+  # point at each other go to the trash and come back in the order of their relations.
+  def bulk_transaction(records, in_turns: false)
     failed = nil
     entry_class.transaction do
-      failed = records.find { |record| !yield(record) }
+      pending = records
+      loop do
+        refused = if in_turns
+          pending.reject do |record|
+            record.errors.clear
+            yield(record)
+          end
+        else
+          [ pending.find { |record| !yield(record) } ].compact
+        end
+        failed = refused.first
+        break if refused.empty? || !in_turns || refused.size == pending.size
+
+        pending = refused
+      end
       raise ActiveRecord::Rollback if failed
     end
     failed

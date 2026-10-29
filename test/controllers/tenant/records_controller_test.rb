@@ -182,7 +182,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Views] a", 1
     assert_select "nav[aria-label=Views] a[aria-current=page][href='#{tenant_records_path(project, "backlog")}']", text: /\AAll /
     assert_select "#main dialog", 1
-    assert_select "#main dialog h2", text: "Edit field on selected"
+    assert_select "#main [data-title-one='Edit 1 record'][data-title-other='Edit %{count} records'] dialog h2", text: "Edit field"
     assert_select "[data-listing-destroy]", 0
     assert_select "a[href*='/edit']", 0
   end
@@ -1249,6 +1249,39 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     post restore_path
     assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
     assert_match(/not found/, flash[:alert])
+  end
+
+  test "bulk delete and its Undo follow the relations between the selected records" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      items = project.models.create!(name: "Item", identifier: "items")
+      items.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      items.model_attributes.create!(name: "Parent", identifier: "parent", kind: "relation", cardinality: "n_to_one", related_model: items)
+      klass = Organizations::Model::Entry.for(publish_model(items))
+      # middle → top, bottom → middle: the one pointing has the lower id on one link and the higher on the other.
+      middle = klass.create!(name: "middle")
+      top = klass.create!(name: "top")
+      middle.update!(parent_id: top.id)
+      bottom = klass.create!(name: "bottom", parent_id: middle.id)
+      [ middle.id, top.id, bottom.id ]
+    end
+    items = -> { Organizations::Model::Entry.for(project.models.find_by!(identifier: "items")) }
+
+    delete bulk_tenant_records_url(project, "items", host: tenant_host), params: { ids: }
+    assert_equal "3 records deleted", flash[:undo]["message"]
+    Tenancy::Record.with_tenant("acme") { assert_equal ids.sort, items.call.discarded.pluck(:id).sort }
+
+    post flash[:undo]["href"]
+    assert_equal "3 records restored", flash[:notice]
+    Tenancy::Record.with_tenant("acme") do
+      assert_empty items.call.discarded
+      assert_equal [ ids[1], ids[0] ], items.call.where(id: [ ids[0], ids[2] ]).order(:id).pluck(:parent_id)
+    end
+
+    delete bulk_tenant_records_url(project, "items", host: tenant_host), params: { ids: ids.first(2) }
+    assert_match(/\ANothing changed\. middle: /, flash[:alert])
+    Tenancy::Record.with_tenant("acme") { assert_empty items.call.discarded }
   end
 
   test "bulk delete refuses them all when one is still pointed at" do

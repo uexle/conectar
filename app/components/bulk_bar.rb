@@ -1,7 +1,7 @@
 # The actions on the records selected in a DataGrid: a dark bar that floats at the bottom of the
 # grid, centred, while at least one row is selected (the bulk-selection controller shows it and
-# fills the forms with `ids[]`). "Edit field" opens a dialog with the columns the grid edits in
-# place (`inline?`) and the value by kind; "Delete" sends the records to the trash at once.
+# fills the forms with `ids[]`). "Edit field" opens a dialog ("Edit 2 records", the count set as it
+# opens) with the columns the grid edits in place (`inline?`) and the value by kind; "Delete" sends the records to the trash at once.
 # Without `update_url:` or `destroy_url:` (the person cannot) that action is not offered.
 class BulkBar < ViewComponent::Base
   ERROR = "bulk_edit_error"

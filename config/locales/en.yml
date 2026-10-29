@@ -43,7 +43,9 @@ en:
     column: Field
     delete: Delete
     edit: Edit field
-    edit_title: Edit field on selected
+    edit_title:
+      one: Edit 1 record
+      other: "Edit %{count} records"
     label: Bulk actions
     "no": "No"
     value: New value

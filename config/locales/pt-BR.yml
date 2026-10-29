@@ -42,7 +42,9 @@ pt-BR:
     column: Campo
     delete: Apagar
     edit: Editar campo
-    edit_title: Editar campo nos selecionados
+    edit_title:
+      one: Editar 1 registro
+      other: "Editar %{count} registros"
     label: Ações em lote
     "no": Não
     value: Novo valor

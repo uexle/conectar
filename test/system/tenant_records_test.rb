@@ -374,6 +374,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     click_on "Edit field"
     within "dialog[open]" do
+      assert_selector "h2", text: "Edit 2 records"
       select "Stage", from: "Field"
       select "done", from: "New value"
       click_on "Apply"
