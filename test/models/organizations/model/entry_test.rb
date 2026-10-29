@@ -155,6 +155,109 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
     end
   end
 
+  test "discard sends the record to the trash, out of every default read, and restore brings it back" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      klass = Organizations::Model::Entry.for(publish_notes)
+      note = klass.create!(title: "Hello", status: "open")
+      other = klass.create!(title: "Other", status: "open")
+
+      freeze_time do
+        assert note.discard
+        assert_equal Time.current, klass.discarded.find(note.id).discarded_at
+      end
+      assert_equal [ other.id ], klass.pluck(:id)
+      assert_raises(ActiveRecord::RecordNotFound) { klass.find(note.id) }
+      assert_equal 2, klass.with_discarded.count
+
+      assert note.restore
+      assert_nil klass.find(note.id).discarded_at
+      assert_empty klass.discarded
+    end
+  end
+
+  test "a value in the trash stays taken, so restoring never collides" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = publish_notes
+      company = model.model_attributes.create!(name: "Company", identifier: "company", kind: "text")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+      model.unique_keys.create!(attribute_ids: [ company.id, code.id ])
+      publish(model)
+      klass = Organizations::Model::Entry.for(model.reload)
+      note = klass.create!(title: "Hello", company: "Acme", code: "A1")
+      assert note.discard
+
+      same_title = klass.new(title: "Hello")
+      assert_not same_title.valid?
+      assert same_title.errors.of_kind?(:title, :taken)
+      same_key = klass.new(title: "Other", company: "Acme", code: "A1")
+      assert_not same_key.valid?
+      assert same_key.errors.of_kind?(:base, :taken)
+
+      assert note.restore
+      assert klass.exists?(note.id)
+    end
+  end
+
+  test "a record a visible one points at stays out of the trash, one pointed at from the trash goes" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      customers = publish_named("Customer", "customers")
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(
+        name: "Customer", identifier: "customer", kind: "relation",
+        cardinality: "n_to_one", related_model: customers, required: true
+      )
+      publish(orders)
+      customer_class = Organizations::Model::Entry.for(customers.reload)
+      order_class = Organizations::Model::Entry.for(orders)
+      customer = customer_class.create!
+      order = order_class.create!(customer_id: customer.id)
+
+      assert_not customer.discard
+      assert customer.errors.of_kind?(:base, :restrict_dependent)
+      assert_nil customer_class.find(customer.id).discarded_at
+
+      actor = Organizations::User.order(:id).first
+      assert_equal [ order.id ], Organizations::Model::Entry.inverse_choices(orders, "customer_id", actor:, record: customer).map(&:id)
+      assert order.discard
+      assert_empty Organizations::Model::Entry.inverse_choices(orders, "customer_id", actor:, record: customer)
+      assert customer.discard
+
+      assert_not order.restore
+      assert order.errors.of_kind?(:base, :dangling_relation)
+      assert order_class.discarded.exists?(order.id)
+
+      assert customer.restore
+      assert order.restore
+    end
+  end
+
+  test "a linked record stays out of the trash until the link is taken off, which deletes the junction row" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, junction, = publish_doctors_patients
+      doctor_class = Organizations::Model::Entry.for(doctors)
+      patient = Organizations::Model::Entry.for(patients).create!
+      doctor = doctor_class.create!
+      actor = Organizations::User.order(:id).first
+      rule = doctor_class.link_rules.first
+      assert doctor.add_links!(rule, [ patient.id ], actor:)
+
+      assert_not patient.discard
+      assert patient.errors.of_kind?(:base, :restrict_dependent)
+
+      assert doctor.remove_links!(rule, [ patient.id ], actor:)
+      assert_equal 0, Organizations::Model::Entry.for(junction).with_discarded.count
+      assert patient.discard
+    end
+  end
+
   test "attaches a catalog file under the tenant prefix and rejects the rest" do
     seed_tenant
     signed_id = Tenancy::Record.create_tenant("fileorg") do

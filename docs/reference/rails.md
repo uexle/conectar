@@ -337,6 +337,8 @@ Post.recent.includes(:author).each { |p| puts p.author.name }
 
 Query de negócio do tenant exige `current_tenant`. **Nunca** `Model.unscoped` em request web/API sem justificativa e teste. Isolamento é o arquivo SQLite + identifier + `Access`.
 
+Registro de modelo publicado: a classe do `Entry.for` só lê o que não está na lixeira (escopo padrão em `discarded_at`). Ler a lixeira é `with_discarded` / `discarded`, só na restauração, na purga, na unicidade e nas pré-checagens da publicação ([ADR 0010](../architecture/decisions/0010-lixeira-de-registros.md)); apagar é `discard`, não `destroy` (que fica para a purga e o desligar do N:N).
+
 ### Idiomas de query
 
 ```ruby

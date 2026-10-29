@@ -47,4 +47,20 @@ class Organizations::Model::Entry::AttachmentAccessTest < ActiveSupport::TestCas
       assert_equal :not_found, Organizations::Model::Entry.attachment_read_status(nil, row.photo.blob)
     end
   end
+  test "attachment_read_status is not found while the record is in the trash" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      assets = publish_photos
+      row = Organizations::Model::Entry.for(assets).new
+      row.photo.attach(io: StringIO.new(mini_png), filename: "photo.png", content_type: "image/png")
+      assert row.save
+      user = reader(assets)
+      assert row.discard
+
+      assert_equal :not_found, Organizations::Model::Entry.attachment_read_status(user, row.photo.blob)
+      assert row.restore
+      assert_equal :ok, Organizations::Model::Entry.attachment_read_status(user, row.photo.blob)
+    end
+  end
 end

@@ -48,6 +48,56 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
+  test "DELETE sends the record to the trash, out of every read, and its value stays taken" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    headers = owner_headers
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers: headers, as: :json
+    id = json_data["id"]
+
+    delete records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :no_content
+    assert Tenancy::Record.with_tenant("acme") { notes_class(project).discarded.exists?(id) }
+
+    get records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :not_found
+    patch records_path(project, "notes", id), params: { data: { title: "Back" } }, headers: headers, as: :json
+    assert_response :not_found
+    delete records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :not_found
+
+    get records_path(project, "notes"), headers: headers, as: :json
+    assert_empty json_data
+    assert_equal 0, response.parsed_body.dig("meta", "total")
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "closed" } }, headers: headers, as: :json
+    assert_response :conflict
+  end
+
+  test "a junction row in the trash leaves the many-to-many ids of the record" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      junction.model_attributes.create!(name: "Starts at", identifier: "starts_at", kind: "datetime")
+      publish_model(junction.reload)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      first, second = 2.times.map { Organizations::Model::Entry.for(patients).create! }
+      this_col, other_col = Organizations::Model::Entry.for(doctors).junction_columns(Organizations::Model::Entry.for(doctors).link_rules.first)
+      rows = [ first, second ].map { |patient| Organizations::Model::Entry.for(junction.reload).create!(this_col => doctor.id, other_col => patient.id) }
+      { doctor: doctor.id, second: second.id, row: rows.first.id, junction: junction.identifier }
+    end
+    headers = owner_headers
+
+    delete records_path(project, ids[:junction], ids[:row]), headers: headers, as: :json
+    assert_response :no_content
+
+    get records_path(project, "doctors", ids[:doctor]), headers: headers, as: :json
+    assert_equal [ ids[:second] ], json_data["patients_ids"]
+    get records_path(project, "doctors"), headers: headers, as: :json
+    assert_equal [ ids[:second] ], json_data.sole["patients_ids"]
+  end
+
   test "rejects invalid types unique conflict pagination and unknown schema routes" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do
@@ -590,6 +640,10 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))
+  end
+
+  def notes_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes"))
   end
 
   def records_path(project, model, id = nil)

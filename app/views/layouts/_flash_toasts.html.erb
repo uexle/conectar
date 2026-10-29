@@ -2,3 +2,9 @@
   <% messages = Array(flash[kind]).flatten.compact_blank %>
   <%= render partial: "layouts/toast", collection: messages, as: :message, locals: { kind: kind } %>
 <% end %>
+<% if (undo = flash[:undo]).is_a?(Hash) %>
+  <%# The stack above is as wide as its content; the toast's max width is a share of its box, so the box needs a width of its own. %>
+  <div class="flex w-[min(28rem,calc(100vw-2rem))] justify-center">
+    <%= render(Ui::Toast.new(action: { label: t("flash.undo"), href: undo["href"] }, data: { flash: "undo" })) { undo["message"] } %>
+  </div>
+<% end %>

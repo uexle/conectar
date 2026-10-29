@@ -18,6 +18,8 @@ class Formable::Form
   def new? = mode == :new
   def modal? = surface == :modal
   def page? = surface == :page
+  # A delete that goes to the trash has Undo, so its button asks for no confirmation.
+  def discards? = record.respond_to?(:discard)
 
   def field_names
     return record.class.created_with_attribute_names if new?

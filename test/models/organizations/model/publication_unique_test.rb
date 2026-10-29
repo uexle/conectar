@@ -54,6 +54,24 @@ class Organizations::Model::PublicationUniqueTest < ActiveSupport::TestCase
     end
   end
 
+  test "records in the trash count as repeated values and as a repeated key" do
+    seed_tenant("uniqorg")
+
+    Tenancy::Record.with_tenant("uniqorg") do
+      model, code = published_customers
+      company = model.model_attributes.create!(name: "Company", identifier: "company", kind: "text")
+      publish(model)
+      klass = Organizations::Model::Entry.for(model.reload)
+      klass.create!(code: "A", company: "Acme")
+      assert klass.create!(code: "A", company: "Acme").discard
+      code.update!(unique: true)
+      model.unique_keys.create!(attribute_ids: [ company.id, code.id ])
+
+      assert_equal %i[ duplicate_values duplicate_keys ], Organizations::Model::Publication.new(model.reload).blocks.map { |block| block[:code] }
+      assert_not model.publish_later
+    end
+  end
+
   test "the empty string becomes NULL in the same transaction and new records write NULL" do
     seed_tenant("uniqorg")
 
