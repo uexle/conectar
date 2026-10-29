@@ -1,0 +1,6 @@
+<%# The record's own page: the record panel, full width, with the page's links. %>
+<%# locals: (record:, mode:) %>
+<%= page_main(class: "mx-auto flex w-full max-w-4xl flex-col pt-6 pb-8") do %>
+  <%= render RecordPanel.new(record:, mode:, model: @schema_model, project: @project, url: page_url, relations: record_relations(record),
+        tab: params[:tab], surface: :page, **(mode == :show ? record_abilities(record) : {})) %>
+<% end %>

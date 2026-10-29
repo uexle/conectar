@@ -48,8 +48,6 @@ app/views/sessions/new.html.erb: 27
 app/views/staff_homes/show.html.erb: 7
 app/views/staff_organizations/_audit_timeline.html.erb: 22
 app/views/tenant/records/_choice_results.html.erb: 9
-app/views/tenant/records/_fields.html.erb: 14
-app/views/tenant/records/_linked_list.html.erb: 5
 app/views/tenant/records/_selected_chip.html.erb: 1
 app/views/tenant_homes/show.html.erb: 14
 app/views/tenant_project_homes/show.html.erb: 8

@@ -46,10 +46,10 @@ class Tenant::ModelsController < TenantController
 
   private
   def created_model_params
-    params.expect(organizations_model: Organizations::Model.created_with_attribute_names.map(&:to_sym))
+    params.expect(organizations_model: %i[ name ])
   end
 
   def editable_model_params
-    params.expect(organizations_model: Organizations::Model.editable_attribute_names.map(&:to_sym))
+    params.expect(organizations_model: %i[ name owned display_attribute_id ])
   end
 end

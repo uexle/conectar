@@ -14,6 +14,7 @@ en:
       files: Files
       links: Relations
   record_panel:
+    back: Back to the list
     cancel: Cancel
     close: Close panel
     continue_hint: saves and adds another

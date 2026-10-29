@@ -1,32 +1,8 @@
 class Organizations::Model < Tenancy::Record
-  include Formable::Presentable
-  include Formable::Queryable
-
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ models new edit publication attributes ].freeze
   STATUSES = %w[ draft publishing published error ].freeze
   PLAN_LIMIT = 30
-
-  shown_by :id, :name, :identifier, :publication_status, :owned
-  edited_by :name, :owned, :display_attribute_id
-  created_with :name
-
-  listed_by columns: %w[ id name identifier junction publication_status ],
-            types: {
-              id: :integer,
-              name: :text,
-              identifier: :text,
-              junction: :boolean,
-              publication_status: {
-                kind: :enumeration,
-                values: STATUSES,
-                colors: { draft: "ghost", publishing: "info", published: "success", error: "error" }
-              }
-            },
-            search: %w[ name identifier ],
-            filters: { publication_status: STATUSES },
-            sorts: %w[ id name identifier junction publication_status ],
-            default_sort: "name"
 
   belongs_to :project, class_name: "Organizations::Project", inverse_of: :models
   has_many :unique_keys, -> { includes(:members).order(:position, :id) }, class_name: "Organizations::ModelUniqueKey",

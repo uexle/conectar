@@ -1,7 +1,6 @@
 require "test_helper"
 
 class ListingsHelperTest < ActionView::TestCase
-  include TenantRecordsHelper
   test "listing icons exist as phosphor regular files" do
     %w[ magnifying-glass funnel plus eye pencil-simple trash dots-three-vertical ].each do |name|
       path = Rails.root.join("app/assets/svg/icons/phosphor/regular/#{name}.svg")
@@ -55,6 +54,16 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes html, "badge-soft"
     assert_includes html, "badge-success"
     assert_includes html, "open"
+  end
+
+  test "listings_cell formats a value by its kind, a relation by its name and empty as a dash" do
+    listing = Formable::Table.for(Platform::Organization.all, {})
+    creator = Platform::User.new(first_name: "Ana", last_name: "Lima")
+    record = Platform::Organization.new(id: 1042, name: "", created_by: creator)
+
+    assert_equal "1,042", listings_cell(listing, record, "id")
+    assert_equal "—", listings_cell(listing, record, "name")
+    assert_equal creator.name, listings_cell(listing, record, "created_by")
   end
 
   test "listings_cell clamps long text to two lines" do

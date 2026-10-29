@@ -296,6 +296,30 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "creating takes only the name and saving only the name, the owner and the display field" do
+    sign_in_tenant
+    project = seeded_project
+
+    post tenant_models_url(project, host: tenant_host),
+      params: { organizations_model: { name: "Invoice", identifier: "chosen", owned: "1", publication_status: "published" } }
+    model = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(name: "Invoice") }
+    assert_match(/\Ainvoice_[a-z0-9]{6}\z/, model.identifier)
+    assert_not model.owned
+    assert model.publication_draft?
+
+    patch tenant_model_url(project, model, host: tenant_host),
+      params: { organizations_model: { name: "Bill", owned: "1", identifier: "chosen", publication_status: "published", project_id: 0 } }
+    assert_redirected_to tenant_model_url(project, model, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      model.reload
+      assert_equal "Bill", model.name
+      assert model.owned
+      assert_match(/\Ainvoice_/, model.identifier)
+      assert model.publication_draft?
+      assert_equal project.id, model.project_id
+    end
+  end
+
   test "offers the applied attributes that can name a record as display field" do
     sign_in_tenant
     project = seeded_project

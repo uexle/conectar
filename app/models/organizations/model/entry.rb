@@ -2,7 +2,6 @@ class Organizations::Model::Entry < Tenancy::Record
   self.abstract_class = true
   self.inheritance_column = nil
 
-  include Formable::Presentable
   include Formable::Queryable
   include Schema
   include Payload

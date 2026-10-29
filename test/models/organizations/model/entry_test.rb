@@ -142,7 +142,7 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
       customer = customer_class.create!
       order = order_class.new(customer_id: customer.id)
 
-      assert_includes order_class.created_with_attribute_names, "customer_id"
+      assert_includes order_class.relation_param_names, "customer_id"
       assert_equal customer_class, order_class.reflect_on_association(:customer).klass
       assert_equal customer_class.table_name, order.customer.class.table_name
       refute_equal order_class.table_name, order.customer.class.table_name
@@ -311,7 +311,7 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
     Tenancy::Record.with_tenant("modelorg") do
       model = publish_photos(required: true)
       klass = Organizations::Model::Entry.for(model)
-      assert_includes klass.created_with_attribute_names, "photo"
+      assert_equal "file", klass.catalog_rule_for("photo")[:kind]
       assert_includes klass.file_param_names, "photo"
 
       blank = klass.new

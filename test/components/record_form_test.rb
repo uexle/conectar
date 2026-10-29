@@ -17,7 +17,7 @@ class RecordFormTest < ViewComponent::TestCase
     assert_selector "input[type=hidden][name='record[placed_on]']", visible: :all
     assert_selector "input[type=checkbox][name='record[paid]']"
     assert_selector "input[role=combobox]#record_customer_id[value='Loja Aurora']"
-    assert_selector "[data-ui--combobox-src-value='/choices/customer']"
+    assert_selector "[data-ui--combobox-src-value='/store0000001/orders/relation_choices?attribute=customer&mode=pick']"
     assert_selector "input[type=hidden][name='record[customer_id]'][value='7']", visible: :all
     assert_selector "input[type=file][name='record[invoice]']", visible: :all
   end
@@ -37,10 +37,11 @@ class RecordFormTest < ViewComponent::TestCase
   private
 
   def render_form(record, autofocus: false)
-    formable = Formable::Form.new(record, mode: :new)
+    relations = RecordPanel::Relations.new(record, project: RecordPanelPreview::Project.new("store0000001"),
+      model: RecordPanelPreview::Model.new(1, "Order", "orders"), actor: nil)
     render_in_view_context do
       form_with(model: record, url: "/orders") do |form|
-        render RecordForm.new(form:, formable:, choices_url: ->(rule, _record) { "/choices/#{rule[:identifier]}" }, autofocus:)
+        render RecordForm.new(form:, record:, relations:, autofocus:)
       end
     end
   end

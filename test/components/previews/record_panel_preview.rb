@@ -43,7 +43,6 @@ class RecordPanelPreview < ViewComponent::Preview
       { kind: "relation", column: "customer_id", identifier: "customer" },
       { kind: "file", column: "invoice", identifier: "invoice" }
     ].freeze
-    FIELDS = %w[ title status total placed_on paid customer_id invoice ].freeze
 
     attribute :id, :integer
     attribute :title, :string
@@ -58,9 +57,6 @@ class RecordPanelPreview < ViewComponent::Preview
     def self.catalog_rule_for(name) = RULES.find { |rule| rule[:column] == name.to_s || rule[:identifier] == name.to_s }
     def self.link_rules = []
     def self.reflect_on_association(name) = name.to_s == "customer"
-    def self.show_attribute_names = [ "id", *FIELDS ]
-    def self.editable_attribute_names = FIELDS
-    def self.created_with_attribute_names = FIELDS
 
     def persisted? = id.present?
     def display_label = title.presence || "Order #{id}"
@@ -69,9 +65,11 @@ class RecordPanelPreview < ViewComponent::Preview
   end
 
   # The tab of a relation that points here; its list loads only when that tab is shown.
-  RELATIONS = [ { key: "deliveries", title: "Deliveries", list: -> { { title: "Deliveries", url: "#", items: [], target: nil } } } ].freeze
+  TABS = [ { key: "deliveries", title: "Deliveries", list: -> { { title: "Deliveries", url: "#", items: [], target: nil } } } ].freeze
 
   private
+
+  def relations(record) = RecordPanel::Relations.new(record, project: Project.new("store0000001"), model: Model.new(1, "Order", "orders"), actor: nil)
 
   def order
     Order.new(id: 1042, title: "Mariana Souza", status: "sent", total: BigDecimal("1240.00"), placed_on: Date.new(2026, 10, 18),
@@ -81,8 +79,8 @@ class RecordPanelPreview < ViewComponent::Preview
   def panel(mode:, record: order, dark: false)
     panel = RecordPanel.new(
       record:, mode:, model: Model.new(1, "Order", "orders"), project: Project.new("store0000001"),
-      url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" }, choices_url: ->(*) { "/store/orders/relation_choices" },
-      relations: RELATIONS, can_update: true, can_delete: true
+      url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" }, relations: relations(record),
+      tabs: TABS, can_update: true, can_delete: true
     )
     render_with_template(template: "record_panel_preview/default", locals: { panel:, dark: })
   end

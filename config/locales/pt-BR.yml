@@ -13,6 +13,7 @@ pt-BR:
       files: Arquivos
       links: Relações
   record_panel:
+    back: Voltar à lista
     cancel: Cancelar
     close: Fechar painel
     continue_hint: salva e cria outro
