@@ -1,5 +1,5 @@
 # O catálogo aplicado de um modelo vira a classe: tabela, regras por atributo, associações,
-# anexos e o que a listagem, o show e o formulário mostram.
+# anexos e a consulta da listagem.
 module Organizations::Model::Entry::Schema
   extend ActiveSupport::Concern
 
@@ -78,17 +78,10 @@ module Organizations::Model::Entry::Schema
       relation_includes = relations.map(&:identifier).select { |name| reflect_on_association(name) }
       relation_includes << :owned_by if owned_column?(schema_model) && reflect_on_association(:owned_by)
       labels["owned_by"] = I18n.t("model_builder.built_in.owned_by") if owned_column?(schema_model)
-      # Só a consulta: as colunas da grade saem das regras (DataGrid::Column).
-      listed_by types: listing_types(scalars, relations, files, links, schema_model),
-                search:, equals: listing_equals(scalars), filters: listing_filters(scalars),
-                sorts:, default_sort: "id", includes: relation_includes
-
-      shown = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier) ]
-      shown << "owned_by" if owned_column?(schema_model)
-      shown_by(*shown)
-      edited = scalars.map(&:column_name) + relations.map(&:column_name) + files.map(&:identifier)
-      edited_by(*edited)
-      created_with(*edited)
+      # Só a consulta: o que se mostra e se edita sai das regras (DataGrid::Column, RecordPanel, RecordForm).
+      queried_by types: listing_types(scalars, relations, files, links, schema_model),
+                 search:, equals: listing_equals(scalars), filters: listing_filters(scalars),
+                 sorts:, default_sort: "id", includes: relation_includes
     end
 
     private

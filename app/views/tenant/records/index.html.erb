@@ -56,6 +56,6 @@
       <% end %>
     </div>
     <%= render RecordPanel::Frame.new(panel: (RecordPanel.new(**@panel, model: @schema_model, project: @project, url:, query: listing_query,
-          choices_url: method(:record_relation_choices_url)) if @panel)) %>
+          relations: record_relations(@panel[:record])) if @panel)) %>
   </div>
 <% end %>

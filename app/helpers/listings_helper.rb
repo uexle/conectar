@@ -24,7 +24,7 @@ module ListingsHelper
       text = listing.respond_to?(:label) ? listing.label(column, raw.to_s) : raw.to_s
       enum_badge(text, rule.dig(:enum_colors, raw.to_s))
     elsif kind.wraps?
-      text = record_display(record, column, rule:)
+      text = listings_display(record, column, rule)
       return text if text == "—"
 
       tag.span(text, class: "line-clamp-2 max-w-48 whitespace-normal wrap-break-word", title: text)
@@ -32,8 +32,18 @@ module ListingsHelper
       value = record.public_send(column)
       value.nil? ? "—" : listing.label(column, value.to_s)
     else
-      record_display(record, column, rule:)
+      listings_display(record, column, rule)
     end
+  end
+
+  # A value as its kind formats it; a relation by its name; empty as a dash.
+  def listings_display(record, column, rule)
+    kind = Organizations::AttributeKind.fetch(rule[:kind])
+    value = record.public_send(column)
+    return "—" if kind.empty_value?(value)
+    return value.respond_to?(:name) ? value.name : record_label(value) if kind.relation?
+
+    kind.format(value)
   end
 
   def listings_emphasis_class

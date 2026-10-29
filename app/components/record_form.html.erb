@@ -3,7 +3,7 @@
     <%= render(Ui::Callout.new(tone: :danger)) { safe_join(base_errors, tag.br) } %>
   <% end %>
   <% groups.each do |name, items| %>
-    <fieldset class="flex min-w-0 flex-col gap-4">
+    <fieldset class="<%= group_class(name) %>">
       <legend class="mb-3 font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= t("record_form.groups.#{name}") %></legend>
       <% items.each do |item| %>
         <% if name == :links %>

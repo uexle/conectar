@@ -1,11 +1,10 @@
 class Tenant::RecordsController < TenantController
-  include Formable::Screen
   include Organizations::ProductScope
 
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
-  helper_method :listing_query, :colleagues
+  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_url
 
   def index
     load_grid(params)
@@ -17,8 +16,9 @@ class Tenant::RecordsController < TenantController
     render partial: "presence", locals: { project: @project, schema_model: @schema_model, colleagues: colleagues }
   end
 
+  # The record's own page (`new`, `show`, `edit`) is the record panel, full width.
   def new
-    new_record entry_class.new_with_defaults, create_path: collection_path, cancel_path: collection_path
+    @record = entry_class.new_with_defaults
   end
 
   def create
@@ -30,21 +30,16 @@ class Tenant::RecordsController < TenantController
     elsif panel?
       render_panel_form :new
     else
-      new_record @record, create_path: collection_path, cancel_path: collection_path, status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
   end
 
   def show
-    record = visible_record(:read)
-    show_record record,
-      edit_path: (member_edit_path(record) if permitted_records?(:update)),
-      destroy_path: (member_path(record) if permitted_records?(:delete)),
-      update_path: member_path(record)
+    @record = visible_record(:read)
   end
 
   def edit
-    record = visible_record(:update)
-    edit_record record, show_path: member_path(record), update_path: member_path(record)
+    @record = visible_record(:update)
   end
 
   def update
@@ -58,10 +53,7 @@ class Tenant::RecordsController < TenantController
     elsif panel?
       render_panel_form :edit
     else
-      edit_record @record,
-        show_path: member_path(@record),
-        update_path: member_path(@record),
-        status: :unprocessable_entity
+      render :edit, status: :unprocessable_entity
     end
   end
 
@@ -230,9 +222,8 @@ class Tenant::RecordsController < TenantController
     if key == "new"
       @panel = { record: entry_class.new_with_defaults, mode: :new } if permitted_records?(:create)
     elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
-      can_update = permitted_records?(:update) && @record_scope.visible_scope(:update).exists?(record.id)
-      can_delete = permitted_records?(:delete) && @record_scope.visible_scope(:delete).exists?(record.id)
-      @panel = { record:, mode: params[:edit].present? && can_update ? :edit : :show, tab: params[:tab], can_update:, can_delete: }
+      abilities = record_abilities(record)
+      @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab], **abilities }
     else
       @panel = { record: nil, mode: :missing }
     end
@@ -247,6 +238,28 @@ class Tenant::RecordsController < TenantController
   end
 
   def panel? = params[:surface] == "panel"
+
+  # What the person may do to the record shown: each action with its own scope.
+  def record_abilities(record)
+    {
+      can_update: permitted_records?(:update) && @record_scope.visible_scope(:update).exists?(record.id),
+      can_delete: permitted_records?(:delete) && @record_scope.visible_scope(:delete).exists?(record.id)
+    }
+  end
+
+  def record_relations(record)
+    RecordPanel::Relations.new(record, project: @project, model: @schema_model, actor: current_tenant_user)
+  end
+
+  # Where the panel's links go on the record's own page: the page, its tabs and its edit form;
+  # without a record (closing, or cancelling a new one), the list.
+  def page_url
+    lambda do |record: nil, edit: nil, tab: nil|
+      next collection_path unless record
+
+      edit ? member_edit_path(record) : tenant_record_path(@project, @schema_model.identifier, record, **{ tab: }.compact)
+    end
+  end
 
   def colleagues = Organizations::Presence.colleagues_of(current_tenant_user, @schema_model)
 

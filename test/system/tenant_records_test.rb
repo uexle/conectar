@@ -75,6 +75,32 @@ class TenantRecordsTest < ApplicationSystemTestCase
     within("#record_panel") { assert_selector "h2", text: "Later" }
   end
 
+  test "a record opens in its own page, is edited there and goes back to the list" do
+    project, record = Tenancy::Record.with_tenant("acme") do
+      model = Organizations::Model.find_by!(identifier: "notes")
+      [ model.project, Organizations::Model::Entry.for(model).create!(title: "Hello") ]
+    end
+    sign_in_tenant
+    activate "Note"
+    find("tbody a[href*='record=#{record.id}']").click
+    within("#record_panel") { find("a[aria-label='Open in its own page']").click }
+    assert_current_path tenant_record_path(project, "notes", record.id)
+    assert_no_selector "#record_panel"
+    assert_selector "main h2", text: "Hello"
+
+    activate "Edit"
+    fill_labeled "Title", with: ""
+    click_on "Save"
+    assert_selector "p#record_title-error", text: "can't be blank"
+    fill_labeled "Title", with: "Later"
+    click_on "Save"
+    assert_selector "main h2", text: "Later"
+    assert_selector "dd", text: "Later"
+
+    find("a[aria-label='Back to the list']").click
+    assert_selector "tbody tr", text: "Later"
+  end
+
   test "choosing a relation in the combobox searches the server" do
     Tenancy::Record.with_tenant("acme") do
       project = Organizations::Project.order(:id).first

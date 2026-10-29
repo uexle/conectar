@@ -2,25 +2,31 @@
 # page, close), then the title with Edit and Delete and the tabs (:show): Fields with every value,
 # Files when the model has files, and one per relation. Or the RecordForm (:edit, :new), or "not
 # found" (:missing). It lives in the `record_panel` Turbo Frame; record-panel moves between rows and
-# keeps the focus. `url` maps query changes to the list's path, as in the grid; `relations:` are the
-# relation tabs (record_relation_tabs, looked up when not given); `choices_url` goes to RecordForm.
+# keeps the focus. `url` maps query changes to the list's path, as in the grid; `relations:` is the
+# RecordPanel::Relations of the record, which RecordForm uses too; `tabs:` are the relation tabs
+# (its #tabs when not given). `surface: :page` is the record's own page: the same panel, full width,
+# its links going to the page and its forms answering there (Tenant::RecordsController).
 class RecordPanel < ViewComponent::Base
   MODES = %i[show edit new missing].freeze
   FRAME = "record_panel"
   # Shown values that draw like their grid cell; text wraps here instead.
   CELLS = DataGrid::Column::CELLS.except("relation", "file")
+  # Characters past which a text takes the whole line on the page.
+  WIDE_TEXT = 80
 
-  def initialize(record:, mode:, model:, project:, url:, choices_url:, query: {}, tab: nil, relations: nil, can_update: false, can_delete: false)
+  def initialize(record:, mode:, model:, project:, url:, relations:, query: {}, tab: nil, tabs: nil, surface: :panel, can_update: false, can_delete: false)
     raise ArgumentError, "#{self.class.name} mode: is one of #{MODES.inspect}" unless MODES.include?(mode)
+    raise ArgumentError, "#{self.class.name} surface: is :panel or :page" unless %i[panel page].include?(surface)
 
     @record = record
     @mode = mode
     @model = model
     @project = project
     @url = url
-    @choices_url = choices_url
-    @query = query
     @relations = relations
+    @query = query
+    @tabs = tabs
+    @surface = surface
     @tab = tab.to_s
     @can_update = can_update
     @can_delete = can_delete
@@ -31,6 +37,7 @@ class RecordPanel < ViewComponent::Base
   def show? = @mode == :show
   def form? = @mode == :edit || @mode == :new
   def missing? = @mode == :missing
+  def page? = @surface == :page
 
   # Changes when the panel shows something else, so record-panel moves the focus only then. A new
   # form, or one back with errors, is always something else: the focus goes to its first field (or
@@ -59,13 +66,12 @@ class RecordPanel < ViewComponent::Base
 
   def form_url = @mode == :new ? helpers.tenant_records_path(@project, @model.identifier, **@query.symbolize_keys) : member_url
 
-  # Links that change the record shown also change the address; the others stay in the frame.
-  def advance = { turbo_frame: FRAME, turbo_action: "advance" }
+  # Links that change the record shown also change the address; the others stay in the frame. The
+  # page has no frame: they are visits.
+  def advance = page? ? {} : { turbo_frame: FRAME, turbo_action: "advance" }
 
   # Forms leave the frame: the list refreshes (a morph, the grid keeps its scroll) with the panel.
   def form_data = { turbo_frame: "_top", turbo_action: "replace" }
-
-  def formable = Formable::Form.new(@record, mode: @mode == :new ? :new : (show? ? :show : :edit))
 
   def rules = @record.class.catalog_rules
 
@@ -79,12 +85,12 @@ class RecordPanel < ViewComponent::Base
 
   def field_rules = [ *value_rules, owner_rule, *file_rules ].compact
 
-  def relations = @relations ||= helpers.record_relation_tabs(@record)
+  def relation_tabs = @tabs ||= @relations.tabs
 
   # [key, title] of every tab; Fields first, it has no key in the address.
   def tabs
     [ [ "fields", t("record_panel.fields") ], ([ "files", t("record_panel.files") ] if file_rules.any?),
-      *relations.map { |relation| [ relation[:key], relation[:title] ] } ].compact
+      *relation_tabs.map { |relation| [ relation[:key], relation[:title] ] } ].compact
   end
 
   # The tab in the address when there is one by that key; Fields otherwise.
@@ -94,7 +100,7 @@ class RecordPanel < ViewComponent::Base
 
   def tab_rules = current_tab == "files" ? file_rules : field_rules
 
-  def relation_list = relations.find { |relation| relation[:key] == current_tab }&.dig(:list)&.call
+  def relation_list = relation_tabs.find { |relation| relation[:key] == current_tab }&.dig(:list)&.call
 
   def label(rule) = helpers.formable_label(@record, rule[:identifier] == "owned_by" ? "owned_by" : rule[:column])
 
@@ -105,6 +111,14 @@ class RecordPanel < ViewComponent::Base
     when *CELLS.keys then cell_value(rule)
     else text_value(rule)
     end || empty
+  end
+
+  # A text long enough to read better across the page's two columns.
+  def wide?(rule)
+    return false unless page? && rule[:kind] == "text"
+
+    text = @record.public_send(rule[:column]).to_s
+    text.length > WIDE_TEXT || text.include?("\n")
   end
 
   def empty = tag.span("—", class: "text-ui-text-3")
@@ -123,11 +137,11 @@ class RecordPanel < ViewComponent::Base
 
   # A chip with the display field; a link to the related record when the person may read it.
   def relation_value(rule)
-    related = helpers.record_related(@record, rule)
+    related = @relations.related(rule)
     return unless related
 
     text = related.respond_to?(:display_label) ? related.display_label : related.name
-    href = helpers.record_related_path(rule, related)
+    href = @relations.related_path(rule, related)
     render(Ui::Chip.new(href:, data: ({ turbo_frame: "_top" } if href))) { text }
   end
 
@@ -135,7 +149,7 @@ class RecordPanel < ViewComponent::Base
     attachment = @record.public_send(rule[:identifier])
     return unless attachment.attached?
 
-    link_to attachment.filename.to_s, helpers.record_file_url(attachment),
+    link_to attachment.filename.to_s, helpers.rails_blob_path(attachment, expires_in: Organizations::Model::Entry::FILE_URL_TTL),
       class: "break-all text-ui-text underline-offset-2 hover:underline #{Ui::Base::FOCUS_RING}", data: { turbo: false }
   end
 end

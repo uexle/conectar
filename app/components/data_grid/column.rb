@@ -31,17 +31,16 @@ class DataGrid::Column
     @editable = editable
   end
 
-  # Order: id, the attributes in the model's order (files last), N:N links, then the owner.
+  # Order: id, the attributes in the model's order (files last), N:N links, then the owner. The
+  # applied attributes and links are what the record's form writes; the id and the owner are not.
   def self.for_entry(entry_class, records:, actor:)
     labels = entry_class.attribute_labels
-    edited = entry_class.editable_attribute_names
     sorts = entry_class.listing_catalog.sorts
     columns = [ new(key: "id", label: I18n.t("data_grid.id"), icon: "hash", cell: "Cell::Id", sortable: sorts.include?("id")) ]
     entry_class.catalog_rules.each do |rule|
       columns << new(
         key: rule[:column], label: labels[rule[:column]] || labels[rule[:identifier]], rule:,
-        icon: ICONS.fetch(rule[:kind]), cell: CELLS.fetch(rule[:kind], "Cell::Text"), sortable: sorts.include?(rule[:column]),
-        editable: [ rule[:column], rule[:identifier] ].any? { |name| edited.include?(name.to_s) }
+        icon: ICONS.fetch(rule[:kind]), cell: CELLS.fetch(rule[:kind], "Cell::Text"), sortable: sorts.include?(rule[:column]), editable: true
       )
     end
     entry_class.link_rules.each do |rule|

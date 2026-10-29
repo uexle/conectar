@@ -324,6 +324,67 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
   end
 
+  test "the record's own page is the panel, full width, with links to the page and the list" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", amount: 2)
+    end
+
+    get tenant_record_url(project, "notes", record, host: tenant_host)
+    assert_response :success
+    assert_select "title", text: "Hello · conectar"
+    assert_select "main section[aria-labelledby=record-panel-title]" do
+      assert_select "h2#record-panel-title", text: "Hello"
+      assert_select "a[aria-label='Open in its own page']", count: 0
+      assert_select "a[href=?][aria-label='Back to the list']", tenant_records_path(project, "notes")
+      assert_select "a[href=?]", edit_tenant_record_path(project, "notes", record), text: "Edit"
+      assert_select "dd", text: "Hello"
+      assert_select "button", text: "Delete"
+      assert_select "input[name=surface]", count: 0
+    end
+
+    get edit_tenant_record_url(project, "notes", record, host: tenant_host)
+    assert_response :success
+    assert_select "main form[action=?] input[name=_method][value=patch]", tenant_record_path(project, "notes", record)
+    assert_select "input[name='record[title]'][value=Hello]"
+    assert_select "input[name=surface]", count: 0
+    assert_select "a[href=?]", tenant_record_path(project, "notes", record), text: "Cancel"
+
+    patch tenant_record_url(project, "notes", record, host: tenant_host), params: { record: { title: "" } }
+    assert_response :unprocessable_entity
+    assert_select "main form[action=?]", tenant_record_path(project, "notes", record)
+    assert_select "#record_title-error"
+
+    get new_tenant_record_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "main form[action=?][method=post]", tenant_records_path(project, "notes")
+    assert_select "input[name=continue]", count: 0
+    assert_select "a[href=?]", tenant_records_path(project, "notes"), text: "Cancel"
+  end
+
+  test "a form writes only the applied attributes, never the id, the owner or a draft" do
+    sign_in_tenant
+    project = seeded_project
+    record = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      model.model_attributes.create!(name: "Draft", identifier: "draft", kind: "text")
+      Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", owned_by_id: Organizations::User.order(:id).first.id)
+    end
+    owner = record.owned_by_id
+
+    patch tenant_record_url(project, "notes", record, host: tenant_host),
+      params: { record: { title: "Later", id: record.id + 100, owned_by_id: owner + 100, draft: "x" } }
+    assert_redirected_to tenant_record_url(project, "notes", record, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal "Later", record.reload.title
+      assert_equal owner, record.owned_by_id
+      assert_not notes_class(project).exists?(record.id + 100)
+      assert_not notes_class(project).column_names.include?("draft")
+    end
+  end
+
   test "deleting sends the record to the trash and Undo brings it back" do
     sign_in_tenant
     project = seeded_project
@@ -539,8 +600,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_record_url(project, "orders", order, host: tenant_host)
     assert_select "a", text: /Customer #{ids[:customer]}/
 
-    get tenant_record_url(project, "customers", ids[:customer], host: tenant_host)
-    assert_select "h3", text: "Order"
+    get tenant_record_url(project, "customers", ids[:customer], host: tenant_host, tab: "orders")
+    assert_select "nav a[aria-current=page]", text: "Order"
     assert_select "a", text: /Order #{order.id}/
   end
 
@@ -606,10 +667,10 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_equal 1, Organizations::Model::Entry.for(junction).count
     end
 
-    get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host)
+    get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host, tab: "patients")
     assert_select "a", text: /Patient #{ids[:patient]}/
     other = Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "patients")).create!.id }
-    get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host)
+    get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host, tab: "patients")
     assert_select "a", text: /Patient #{other}/, count: 0
 
     patch tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host),
@@ -742,9 +803,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert record.photo.blob.key.start_with?("acme/")
     end
 
-    get tenant_record_url(project, "assets", record, host: tenant_host)
-    assert_select "img[alt=?]", "photo.png"
-    assert_select "a", text: "photo.png"
+    get tenant_record_url(project, "assets", record, host: tenant_host, tab: "files")
+    assert_select "dd a[data-turbo=false]", text: "photo.png"
   end
 
   test "rejects a disallowed file type" do

@@ -1,37 +1,35 @@
 # The fields of a record's form, generated from the catalog of its model and grouped by kind:
 # Fields (values and N:1/1:1 relations, in the model's order), Files and Relations (N:N). Each
 # field is a Ui::Field with the control of its kind and the error of the last submit beside it.
-# The caller owns the <form>; `choices_url` maps (rule, record) to the URL a relation's combobox
-# searches; `autofocus:` puts the focus on the first field.
+# Every applied attribute and N:N is a field: what the form shows is what Tenant::RecordsController
+# writes. The caller owns the <form>; `relations:` (RecordPanel::Relations) gives the related records,
+# the URL a relation's combobox searches and the N:N; `autofocus:` puts the focus on the first field;
+# `columns: 2` (the record's own page) puts Fields and Files in two columns from lg.
 class RecordForm < ViewComponent::Base
   # An N:N combobox sends the ids chosen and the ids it showed; the controller adds and removes the
   # difference (Tenant::RecordsController#link_changes).
   LINKS = "record_links"
   LINKS_SHOWN = "record_links_shown"
 
-  def initialize(form:, formable:, choices_url:, autofocus: false)
+  def initialize(form:, record:, relations:, autofocus: false, columns: 1)
     @form = form
-    @formable = formable
-    @choices_url = choices_url
-    @record = formable.record
+    @record = record
+    @relations = relations
     @autofocus = autofocus
+    @columns = columns
   end
 
   private
 
   # In the model's order, as the grid's columns.
-  def rules
-    @rules ||= @record.class.catalog_rules.select do |rule|
-      [ rule[:column], rule[:identifier] ].any? { |name| @formable.field_names.include?(name) && @formable.editable?(name) }
-    end
-  end
+  def rules = @record.class.catalog_rules
 
   def fields = rules.reject { |rule| rule[:kind] == "file" }
 
   def files = rules.select { |rule| rule[:kind] == "file" }
 
   def links
-    @links ||= helpers.record_n_to_n_pickers(@formable)
+    @links ||= @relations.pickers
   end
 
   def groups
@@ -39,6 +37,9 @@ class RecordForm < ViewComponent::Base
   end
 
   def base_errors = @record.errors[:base]
+
+  # The N:N stay on their own line: each combobox lists its chips.
+  def group_class(name) = class_names("grid min-w-0 gap-4", "lg:grid-cols-2 lg:gap-x-6" => @columns == 2 && name != :links)
 
   def label(rule) = helpers.formable_label(@record, rule[:column])
 
@@ -65,7 +66,7 @@ class RecordForm < ViewComponent::Base
     when "date" then field.with_date_input(**focus)
     when "datetime" then field.with_input(type: :"datetime-local", value: datetime_value(rule), **focus)
     when "enumeration" then field.with_select(options: rule[:enum_values], include_blank: true, **focus)
-    when "relation" then field.with_combobox(src: @choices_url.call(rule, @record), selected: related(rule), **focus)
+    when "relation" then field.with_combobox(src: @relations.choices_url(rule), selected: related(rule), **focus)
     when "file" then field.with_file_drop(**focus)
     else field.with_input(**focus)
     end
@@ -81,7 +82,7 @@ class RecordForm < ViewComponent::Base
   end
 
   def related(rule)
-    record = helpers.record_related(@record, rule)
+    record = @relations.related(rule)
     record ? [ [ helpers.record_label(record), record.id ] ] : []
   end
 

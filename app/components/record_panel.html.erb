@@ -1,16 +1,16 @@
-<%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface font-ui", aria: { labelledby: "record-panel-title" },
+<%= tag.section(class: class_names("flex min-h-0 flex-col bg-ui-surface font-ui", page? ? "flex-1" : "h-full"), aria: { labelledby: "record-panel-title" },
       data: { record_panel_target: "panel", key:, record_id: @record&.id }) do %>
   <%# h-9, like the grid header beside it: both start on the same line. %>
   <header class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-ui-border pr-2 pl-4">
     <p class="min-w-0 truncate font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= kicker %></p>
     <div class="flex shrink-0 items-center gap-1">
-      <% if @record&.persisted? %>
+      <% if @record&.persisted? && !page? %>
         <span class="hidden items-center gap-0.5 pr-1 lg:inline-flex" title="<%= t("record_panel.switch") %>" aria-hidden="true">
           <%= render(Ui::Kbd.new) { "↑" } %><%= render(Ui::Kbd.new) { "↓" } %>
         </span>
         <%= render Ui::IconButton.new(icon: "arrows-out", label: t("record_panel.open_page"), size: :sm, href: page_url, data: { turbo_frame: "_top" }) %>
       <% end %>
-      <%= render Ui::IconButton.new(icon: "x", label: t("record_panel.close"), size: :sm, href: close_url, data: { **advance, record_panel_target: "close" }) %>
+      <%= render Ui::IconButton.new(icon: "x", label: t(page? ? "record_panel.back" : "record_panel.close"), size: :sm, href: close_url, data: { **advance, record_panel_target: "close" }) %>
     </div>
   </header>
 
@@ -27,12 +27,14 @@
       <% if @can_update || @can_delete %>
         <div class="flex shrink-0 items-center gap-2">
           <% if @can_update %>
-            <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "pencil-simple", href: panel_url(edit: 1))) { t("record_panel.edit") } %>
+            <%# On the page, Edit is a command of the palette too, as on the page before it. %>
+            <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "pencil-simple", href: panel_url(edit: 1),
+                  data: (helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple") if page?))) { t("record_panel.edit") } %>
           <% end %>
           <% if @can_delete %>
             <%# Delete goes to the trash and the toast offers Undo: no confirmation. %>
             <%= form_with url: member_url, method: :delete, data: form_data do %>
-              <%= hidden_field_tag :surface, "panel", id: nil %>
+              <%= hidden_field_tag :surface, "panel", id: nil unless page? %>
               <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", type: :submit)) { t("record_panel.delete") } %>
             <% end %>
           <% end %>
@@ -46,12 +48,22 @@
     <% end %>
     <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
       <% if (list = relation_list) %>
-        <%= render "tenant/records/linked_list", list:, heading: false %>
+        <section class="flex flex-col gap-2" data-controller="frame-search" data-frame-search-url-value="<%= list[:url] %>">
+          <%= render Ui::Input.new(type: :search, name: "q", id: "linked-#{list[:title].parameterize}", autocomplete: "off",
+                placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: list[:title]) },
+                data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
+          <div data-frame-search-target="frame">
+            <%= render "tenant/records/choice_results", choices: list[:items], mode: "linked", target: list[:target] %>
+          </div>
+        </section>
       <% else %>
-        <dl class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 gap-y-2 text-ui-body">
+        <%# On the page the values go in two columns from lg; a long text takes the whole line. %>
+        <dl class="<%= class_names("grid gap-y-2 text-ui-body", "lg:grid-cols-2 lg:gap-x-8" => page?) %>">
           <% tab_rules.each do |rule| %>
-            <dt class="min-w-0 break-words py-0.5 text-ui-text-2"><%= label(rule) %></dt>
-            <dd class="min-w-0 py-0.5 text-ui-text"><%= value(rule) %></dd>
+            <div class="<%= class_names("grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3", "lg:col-span-2" => wide?(rule)) %>">
+              <dt class="min-w-0 break-words py-0.5 text-ui-text-2"><%= label(rule) %></dt>
+              <dd class="min-w-0 py-0.5 text-ui-text"><%= value(rule) %></dd>
+            </div>
           <% end %>
         </dl>
       <% end %>
@@ -59,21 +71,25 @@
   <% else %>
     <%= form_with model: @record, url: form_url, method: (@mode == :new ? :post : :patch), multipart: true,
           class: "flex min-h-0 flex-1 flex-col", data: { **form_data, action: "keydown->record-panel#shortcut" } do |form| %>
-      <%= hidden_field_tag :surface, "panel", id: nil %>
-      <%= hidden_field_tag :continue, "", id: nil, data: { record_panel_target: "continue" } if @mode == :new %>
+      <% unless page? %>
+        <%= hidden_field_tag :surface, "panel", id: nil %>
+        <%= hidden_field_tag :continue, "", id: nil, data: { record_panel_target: "continue" } if @mode == :new %>
+      <% end %>
       <%# relative: the file input, absolute and visually hidden, stays inside the scroll. %>
       <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
         <h2 id="record-panel-title" tabindex="-1" class="mb-4 break-words text-ui-section font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= title %></h2>
-        <%= render RecordForm.new(form:, formable:, choices_url: @choices_url, autofocus: @mode == :new) %>
+        <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: @mode == :new, columns: page? ? 2 : 1) %>
       </div>
       <%# min-h-11, like the grid footer beside it: both end on the same line. %>
       <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-t border-ui-border px-4 py-1">
         <%= render(Ui::Button.new(type: :submit)) { @mode == :new ? t("record_panel.create") : t("record_panel.save") } %>
         <% if @mode == :new %>
           <%= render(Ui::Button.new(variant: :secondary, href: close_url, data: advance)) { t("record_panel.cancel") } %>
-          <p class="ml-auto hidden items-center gap-1 text-ui-caption text-ui-text-3 sm:flex">
-            <%= render(Ui::Kbd.new) { "⌘" } %><%= render(Ui::Kbd.new) { "↵" } %> <%= t("record_panel.continue_hint") %>
-          </p>
+          <% unless page? %>
+            <p class="ml-auto hidden items-center gap-1 text-ui-caption text-ui-text-3 sm:flex">
+              <%= render(Ui::Kbd.new) { "⌘" } %><%= render(Ui::Kbd.new) { "↵" } %> <%= t("record_panel.continue_hint") %>
+            </p>
+          <% end %>
         <% else %>
           <%= render(Ui::Button.new(variant: :secondary, href: panel_url)) { t("record_panel.cancel") } %>
         <% end %>
