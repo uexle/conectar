@@ -45,7 +45,7 @@ class Api::RecordsController < Api::BaseController
 
   def destroy
     record = visible_record(:delete)
-    if record.destroy
+    if record.discard
       head :no_content
     else
       render_model_failure(record)

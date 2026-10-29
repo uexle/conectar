@@ -62,12 +62,24 @@ class Tenant::RecordsController < TenantController
 
   def destroy
     record = visible_record(:delete)
-    if record.destroy
-      toast_deleted!
+    if record.discard
+      toast_undo!(:deleted, restore_tenant_record_path(@project, @schema_model.identifier, record, **listing_query.symbolize_keys))
       redirect_to collection_path
     else
       toast_alert!(record.errors.full_messages)
       redirect_to panel? ? collection_path(record: record.id) : member_path(record)
+    end
+  end
+
+  # Undo of a delete: the same `delete` permission and scope, checked again now.
+  def restore
+    record = @record_scope.discarded_record(:delete, params[:id])
+    if record.restore
+      toast_notice!(:restored)
+      redirect_to collection_path(record: record.id)
+    else
+      toast_alert!(record.errors.full_messages)
+      redirect_to collection_path
     end
   end
 

@@ -30,16 +30,10 @@
             <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "pencil-simple", href: panel_url(edit: 1))) { t("record_panel.edit") } %>
           <% end %>
           <% if @can_delete %>
-            <%= render Ui::Dialog.new(title: t("record_panel.delete_title"), size: :sm) do |dialog| %>
-              <% dialog.with_trigger(label: t("record_panel.delete"), icon: "trash", variant: :danger, size: :sm) %>
-              <p class="text-ui-body text-ui-text-2"><%= t("record_panel.delete_body", name: title) %></p>
-              <% dialog.with_footer do %>
-                <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("record_panel.cancel") } %>
-                <%= form_with url: member_url, method: :delete, data: form_data do %>
-                  <%= hidden_field_tag :surface, "panel", id: nil %>
-                  <%= render(Ui::Button.new(variant: :danger, type: :submit)) { t("record_panel.delete") } %>
-                <% end %>
-              <% end %>
+            <%# Delete goes to the trash and the toast offers Undo: no confirmation. %>
+            <%= form_with url: member_url, method: :delete, data: form_data do %>
+              <%= hidden_field_tag :surface, "panel", id: nil %>
+              <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", type: :submit)) { t("record_panel.delete") } %>
             <% end %>
           <% end %>
         </div>

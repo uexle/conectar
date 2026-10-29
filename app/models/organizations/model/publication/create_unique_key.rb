@@ -43,6 +43,4 @@ class Organizations::Model::Publication::CreateUniqueKey < Organizations::Model:
     filled = @key.columns.reduce(entries) { |scope, column| scope.where.not(column => nil) }
     filled.group(*@key.columns).having(Arel.star.count.gt(1))
   end
-
-  def entries = Organizations::Model::Entry.fresh_for(@model)
 end

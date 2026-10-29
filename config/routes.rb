@@ -241,6 +241,7 @@ Rails.application.routes.draw do
         patch ":id", to: "tenant/records#update", constraints: { id: /\d+/ }
         put ":id", to: "tenant/records#update", constraints: { id: /\d+/ }
         delete ":id", to: "tenant/records#destroy", constraints: { id: /\d+/ }
+        post ":id/restore", to: "tenant/records#restore", as: :restore_tenant_record, constraints: { id: /\d+/ }
       end
     end
 

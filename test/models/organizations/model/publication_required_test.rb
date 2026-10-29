@@ -52,6 +52,22 @@ class Organizations::Model::PublicationRequiredTest < ActiveSupport::TestCase
     end
   end
 
+  test "a record in the trash counts as empty" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("reqorg") do
+      model, code = published_customers
+      klass = Organizations::Model::Entry.for(model)
+      klass.create!(code: "A")
+      assert klass.create!.discard
+      code.update!(required: true)
+
+      block = Organizations::Model::Publication.new(model.reload).blocks.sole
+      assert_equal :required_blanks, block[:code]
+      assert_equal 1, block[:count]
+    end
+  end
+
   test "a backfill value fills the empty ones, applies NOT NULL in one go and never becomes the default" do
     seed_tenant
 

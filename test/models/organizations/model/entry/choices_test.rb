@@ -39,6 +39,28 @@ class Organizations::Model::Entry::ChoicesTest < ActiveSupport::TestCase
     end
   end
 
+  test "a one-to-one does not offer a target a record in the trash still holds, nor a target in the trash" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      customers = publish_named("Customer", "customers")
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      doctors.model_attributes.create!(
+        name: "Badge", identifier: "badge", kind: "relation", cardinality: "one_to_one", related_model: customers
+      )
+      doctor_class = Organizations::Model::Entry.for(publish(doctors))
+      customer_class = Organizations::Model::Entry.for(customers.reload)
+      held, free, gone = 3.times.map { customer_class.create! }
+      assert doctor_class.create!(badge_id: held.id).discard
+      assert gone.discard
+      actor = Organizations::User.order(:id).first
+      rule = doctor_class.catalog_rule_for("badge")
+
+      assert_equal [ free.id ], doctor_class.search_choices(rule, actor:, record: doctor_class.new).map(&:id)
+      assert_not doctor_class.allows_relation_id?(rule, held.id, actor:, record: doctor_class.new)
+    end
+  end
+
   test "search_choices limits and filters by id" do
     seed_tenant
 

@@ -22,7 +22,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     ActiveStorage::Blob.delete_all
   end
 
-  test "creating, editing and deleting records in the panel beside the grid" do
+  test "creating, editing, deleting and undoing the delete of records in the panel beside the grid" do
     sign_in_tenant
     activate "Note"
     activate "New record"
@@ -66,10 +66,13 @@ class TenantRecordsTest < ApplicationSystemTestCase
     within("#record_panel") { assert_selector "h2", text: "Later" }
 
     within("#record_panel") { click_on "Delete" }
-    submit_open_dialog "Delete"
+    assert_no_selector "dialog[open]"
     assert_no_selector "tbody tr", text: "Later"
     assert_selector "#record_panel:empty", visible: :all
     assert_no_current_path(/record=/)
+    within("#toasts") { click_on "Undo" }
+    assert_selector "tbody tr[aria-current=true]", text: "Later"
+    within("#record_panel") { assert_selector "h2", text: "Later" }
   end
 
   test "choosing a relation in the combobox searches the server" do

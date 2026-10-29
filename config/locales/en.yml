@@ -19,8 +19,6 @@ en:
     continue_hint: saves and adds another
     create: Create
     delete: Delete
-    delete_body: "Delete %{name}? This cannot be undone."
-    delete_title: Delete record
     edit: Edit
     error:
       description: Check the connection and try again.
@@ -147,6 +145,8 @@ en:
     created: Created
     updated: Updated
     deleted: Deleted
+    restored: Restored
+    undo: Undo
     published: Publication started
     organization_requested: Environment requested
     organization_canceled: Request canceled
@@ -1434,4 +1434,5 @@ en:
           attributes:
             base:
               restrict_dependent: is still referenced by other records.
+              dangling_relation: This record points to a deleted record, so it cannot be restored.
               taken: "A record with the same %{attributes} already exists."

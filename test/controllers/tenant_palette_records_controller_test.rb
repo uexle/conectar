@@ -35,6 +35,21 @@ class TenantPaletteRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/<html/, response.body)
   end
 
+  test "leaves out records in the trash" do
+    sign_in_tenant
+    project = seeded_project
+    kept = Tenancy::Record.with_tenant("acme") do
+      klass = publish(project, "Note", "notes", "title")
+      assert klass.create!(title: "Alpha gone").discard
+      klass.create!(title: "Alpha kept")
+    end
+
+    get palette_url(project: project.identifier, q: "alph")
+
+    assert_select "a[role=option]", count: 1
+    assert_select "a[role=option][href=?]", tenant_record_path(project, "notes", kept.id), text: /Alpha kept/
+  end
+
   test "labels a record by its display field and still searches the text fields" do
     sign_in_tenant
     project = seeded_project

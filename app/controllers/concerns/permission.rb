@@ -9,6 +9,7 @@ module Permission
     "edit" => "update",
     "update" => "update",
     "destroy" => "delete",
+    "restore" => "delete",
     "cancel" => "update",
     "relation_choices" => "read",
     "member_choices" => "update",

@@ -28,6 +28,9 @@ production:
   purge_organizations_audit_events:
     command: "Tenancy::Record.with_each_tenant { Organizations::PurgeAuditEventsJob.perform_later }"
     schedule: every day at 5:30am
+  purge_organizations_discarded_records:
+    command: "Tenancy::Record.with_each_tenant { Organizations::PurgeDiscardedRecordsJob.perform_later }"
+    schedule: every day at 6am
   snapshot_organizations:
     command: "Tenancy::Record.with_each_tenant { Organizations::SnapshotJob.perform_later }"
     schedule: every sunday at 3am

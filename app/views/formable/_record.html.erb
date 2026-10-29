@@ -7,7 +7,9 @@
           <% if formable.edit_path.present? %>
             <%= link_to t("listings.edit"), formable.edit_path, class: formable_action_class, data: { turbo_frame: "_top", **command_attributes(t("listings.edit"), icon: "pencil-simple") } %>
           <% end %>
-          <% if formable.destroy_path.present? %>
+          <% if formable.destroy_path.present? && formable.discards? %>
+            <%= button_to t("listings.destroy"), formable.destroy_path, method: :delete, class: formable_action_class, form_class: "contents" %>
+          <% elsif formable.destroy_path.present? %>
             <div data-controller="dialog">
               <button type="button" class="<%= formable_action_class %>" data-action="dialog#open"><%= t("listings.destroy") %></button>
               <dialog class="modal" data-dialog-target="frame">

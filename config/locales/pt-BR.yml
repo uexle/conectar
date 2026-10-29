@@ -18,8 +18,6 @@ pt-BR:
     continue_hint: salva e cria outro
     create: Criar
     delete: Apagar
-    delete_body: "Apagar %{name}? Não dá para desfazer."
-    delete_title: Apagar registro
     edit: Editar
     error:
       description: Confira a conexão e tente de novo.
@@ -146,6 +144,8 @@ pt-BR:
     created: Criado
     updated: Atualizado
     deleted: Excluído
+    restored: Restaurado
+    undo: Desfazer
     published: Publicação iniciada
     organization_requested: Ambiente solicitado
     organization_canceled: Solicitação cancelada
@@ -1486,6 +1486,7 @@ pt-BR:
           attributes:
             base:
               restrict_dependent: ainda é referenciado por outros registros.
+              dangling_relation: Este registro aponta para um registro apagado e não pode ser restaurado.
               taken: "Já existe um registro com o mesmo %{attributes}."
   errors:
     messages:

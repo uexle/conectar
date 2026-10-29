@@ -83,8 +83,12 @@ export default class extends Controller {
     }
 
     const shown = this.hasPanelTarget ? this.panelTarget.dataset.recordId || (this.#panelKey.startsWith("new") ? "new" : null) : ""
-    if (shown !== null && shown !== wanted) this.frameTarget.src = window.location.href
-    else this.settle()
+    if (shown !== null && shown !== wanted) {
+      // The frame keeps the "advance" of the last row clicked: this load follows the address, so it
+      // must not push it again (Back would land on the same record).
+      this.frameTarget.delegate.proposeVisitIfNavigatedWithAction(this.frameTarget, null)
+      this.frameTarget.src = window.location.href
+    } else this.settle()
   }
 
   loading(event) {

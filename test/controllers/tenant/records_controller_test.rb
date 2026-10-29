@@ -319,7 +319,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
   end
 
-  test "destroys a record" do
+  test "deleting sends the record to the trash and Undo brings it back" do
     sign_in_tenant
     project = seeded_project
     record = Tenancy::Record.with_tenant("acme") do
@@ -327,9 +327,102 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open")
     end
 
-    delete tenant_record_url(project, "notes", record, host: tenant_host)
-    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host)
-    Tenancy::Record.with_tenant("acme") { assert_not notes_class(project).exists?(record.id) }
+    get tenant_record_url(project, "notes", record, host: tenant_host)
+    assert_select "form[action=?] input[name=_method][value=delete]", tenant_record_path(project, "notes", record)
+    assert_select "dialog p", text: I18n.t("listings.confirm_destroy"), count: 0
+
+    delete tenant_record_url(project, "notes", record, host: tenant_host, sort: "title")
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+    restore_path = restore_tenant_record_path(project, "notes", record, sort: "title")
+    assert_equal restore_path, flash[:undo]["href"]
+    follow_redirect!
+    assert_select "#toasts [role=status]", text: /Deleted/ do
+      assert_select "form[action=?][method=post] button", restore_path, text: "Undo"
+    end
+    assert_not_includes grid_titles, "Hello"
+    Tenancy::Record.with_tenant("acme") do
+      assert_not notes_class(project).exists?(record.id)
+      assert notes_class(project).discarded.exists?(record.id)
+    end
+
+    get tenant_record_url(project, "notes", record, host: tenant_host)
+    assert_response :not_found
+    get tenant_records_url(project, "notes", host: tenant_host, record: record.id)
+    assert_select "turbo-frame#record_panel h2", text: "Record not found"
+    patch tenant_record_url(project, "notes", record, host: tenant_host), params: { record: { title: "Back" } }
+    assert_response :not_found
+
+    post restore_path
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title", record: record.id)
+    assert_equal "Restored", flash[:notice]
+    Tenancy::Record.with_tenant("acme") { assert_equal "Hello", notes_class(project).find(record.id).title }
+
+    post restore_path
+    assert_response :not_found
+  end
+
+  test "Undo asks for the delete permission and its scope again" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      klass = Organizations::Model::Entry.for(model)
+      theirs = klass.create!(title: "Theirs", status: "open", owned_by_id: owner.id)
+      reader = own_reader(model, email: "reader@example.com", action: "read", scope: "all")
+      member = own_reader(model)
+      mine = klass.create!(title: "Mine", status: "open", owned_by_id: member.id)
+      [ theirs, mine ].each { |record| assert record.discard }
+      { theirs: theirs.id, mine: mine.id, reader: reader.email, member: member.email }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:reader], password: "password" }
+    post restore_tenant_record_url(project, "notes", ids[:theirs], host: tenant_host)
+    assert_response :forbidden
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+    post restore_tenant_record_url(project, "notes", ids[:theirs], host: tenant_host)
+    assert_response :not_found
+    post restore_tenant_record_url(project, "notes", ids[:mine], host: tenant_host)
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, record: ids[:mine])
+
+    Tenancy::Record.with_tenant("acme") do
+      assert notes_class(project).discarded.exists?(ids[:theirs])
+      assert notes_class(project).exists?(ids[:mine])
+    end
+  end
+
+  test "a value held by a record in the trash is still taken" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      assert Organizations::Model::Entry.for(model).create!(title: "Kept", status: "open").discard
+    end
+
+    post tenant_records_url(project, "notes", host: tenant_host), params: { record: { title: "Kept", status: "open" } }
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") { assert_equal 1, notes_class(project).with_discarded.count }
+  end
+
+  test "Undo refuses an order whose customer went to the trash after it" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project)
+      customer = Organizations::Model::Entry.for(customers).create!
+      order = Organizations::Model::Entry.for(orders).create!(customer_id: customer.id)
+      assert order.discard
+      assert customer.discard
+      { order: order.id }
+    end
+
+    post restore_tenant_record_url(project, "orders", ids[:order], host: tenant_host)
+    assert_redirected_to tenant_records_url(project, "orders", host: tenant_host)
+    assert_match(/deleted record/, flash[:alert].to_s)
+    Tenancy::Record.with_tenant("acme") { assert orders_class(project).discarded.exists?(ids[:order]) }
   end
 
   test "returns not found for a draft model and forbidden without permission" do
@@ -891,7 +984,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     get tenant_records_url(project, "notes", host: tenant_host, record: note.id)
-    assert_select "dialog form[action=?][data-turbo-frame=_top]", tenant_record_path(project, "notes", note) do
+    assert_select "turbo-frame#record_panel dialog", 0
+    assert_select "turbo-frame#record_panel form[action=?][data-turbo-frame=_top]", tenant_record_path(project, "notes", note) do
       assert_select "input[name=_method][value=delete]"
       assert_select "input[name=surface][value=panel]"
     end
@@ -899,6 +993,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     delete tenant_record_url(project, "notes", note, host: tenant_host, sort: "title"), params: { surface: "panel" }
     assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
     assert_equal 0, Tenancy::Record.with_tenant("acme") { notes_class(project).count }
+    assert_equal 1, Tenancy::Record.with_tenant("acme") { notes_class(project).discarded.count }
   end
 
   test "an N:N combobox adds and removes only what changed and keeps links the form did not show" do
