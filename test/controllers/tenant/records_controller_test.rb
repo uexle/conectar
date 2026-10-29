@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
   self.use_transactional_tests = false
 
   setup do
@@ -1165,11 +1168,12 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       seed_budget_doctors(project, 10)
     end
 
-    assert_queries_count(20) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    # One of the 21 is the presence stack in the header, one query whatever the records.
+    assert_queries_count(21) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
     assert_response :success
 
     Tenancy::Record.with_tenant("acme") { seed_budget_doctors(project, 10) }
-    assert_queries_count(20) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
+    assert_queries_count(21) { get tenant_records_url(project, "budget_doctors", host: tenant_host) }
     assert_response :success
   end
 
@@ -1185,7 +1189,100 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "the grid listens to its model's refresh stream and shows its group mates in the header" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      notes = publish_notes(project)
+      present(colleague("Ana"), notes)
+    end
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "turbo-cable-stream-source[signed-stream-name]", count: 1
+    assert_select "header turbo-frame#records_presence[data-controller=records-presence] [role=group][aria-label='Also in this table']" do
+      assert_select "[role=img][aria-label='Ana Silva']", count: 1
+    end
+    assert_select "header *", text: /\A(Live|Ao vivo)\z/, count: 0
+  end
+
+  test "presence shows two group mates and +N for the rest, never the viewer nor someone outside the groups" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      notes = publish_notes(project)
+      owner = Organizations::User.find_by!(email: platform_users(:one).email)
+      present(owner, notes)
+      %w[ Ana Bia Caio Duda ].each { |name| present(colleague(name), notes) }
+      outsider = own_reader(notes, email: "outsider@example.com", action: "read")
+      present(outsider, notes)
+    end
+
+    get tenant_record_presence_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "turbo-frame#records_presence [role=group]" do
+      assert_select "[role=img][aria-label]", count: 3
+      assert_select "[aria-label='Ana Silva']", count: 1
+      assert_select "[aria-label='Bia Silva']", count: 1
+      assert_select "[aria-label='2 more']", text: "+2", count: 1
+    end
+    assert_select "[aria-label='Mem Ber']", count: 0
+  end
+
+  test "presence renders an empty frame alone, and is refused without read on the model" do
+    sign_in_tenant
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+
+    get tenant_record_presence_url(project, "notes", host: tenant_host)
+    assert_response :success
+    assert_select "turbo-frame#records_presence", count: 1
+    assert_select "turbo-frame#records_presence *", count: 0
+
+    sign_out
+    reader = Tenancy::Record.with_tenant("acme") do
+      publish_model(project.models.create!(name: "Task", identifier: "tasks"))
+      own_reader(project.models.find_by!(identifier: "tasks"), action: "read")
+    end
+    use_session_cookie(Tenancy::Record.with_tenant("acme") { reader.sessions.create! })
+    get tenant_record_presence_url(project, "notes", host: tenant_host)
+    assert_response :forbidden
+  end
+
+  test "every write from the screen signals one refresh to the model's grid" do
+    sign_in_tenant
+    project = seeded_project
+    notes = Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    stream = Tenancy::Record.with_tenant("acme") { Organizations::Model.stream_name(notes.id, :records) }
+
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { post tenant_records_url(project, "notes", host: tenant_host), params: { record: { title: "Hello" } } }
+    end
+    id = Tenancy::Record.with_tenant("acme") { notes_class(project).last.id }
+    url = tenant_record_url(project, "notes", id, host: tenant_host)
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { patch url, params: { record: { title: "Edited" } } }
+    end
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { patch url, params: { surface: "cell", column: "title", record: { title: "Cell" } }, as: :turbo_stream }
+    end
+    assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs { delete url } }
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { post restore_tenant_record_url(project, "notes", id, host: tenant_host) }
+    end
+  end
+
   private
+  def colleague(first_name)
+    owner = Organizations::User.find_by!(email: platform_users(:one).email)
+    Organizations::User.create!(first_name:, last_name: "Silva", email: "#{first_name.downcase}@example.com", password: "password",
+      skip_default_group: true).tap { |user| user.memberships.create!(group: owner.groups.first) }
+  end
+
+  def present(user, model)
+    Organizations::Presence.create!(organizations_user: user, model:, token: SecureRandom.uuid, seen_at: Time.current)
+  end
+
   def publish_backlog(project)
     model = project.models.create!(name: "Backlog", identifier: "backlog")
     model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")

@@ -1,7 +1,7 @@
 <%= tag.div(class: "min-h-0 flex-1 overflow-auto bg-ui-surface transition-opacity duration-[120ms] aria-busy:opacity-60",
       data: { collection_target: "grid", controller: "data-grid", data_grid_frame_value: @frame,
                action: "keydown->data-grid#key focusin->data-grid#track focusout->data-grid#leave click->data-grid#click dblclick->data-grid#open " \
-                       "turbo:before-fetch-response->data-grid#answered turbo:fetch-request-error->data-grid#failed turbo:morph@document->data-grid#resync" }.compact) do %>
+                       "turbo:before-fetch-response->data-grid#answered turbo:fetch-request-error->data-grid#failed turbo:morph@document->data-grid#resync turbo:before-morph-element->data-grid#keep" }.compact) do %>
   <table class="w-max min-w-full border-collapse whitespace-nowrap">
     <caption class="sr-only"><%= @label %></caption>
     <thead>

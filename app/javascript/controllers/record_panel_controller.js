@@ -10,6 +10,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "error"]
   #key = null
+  #submitting = false
   #recordId = null
 
   connect() {
@@ -35,6 +36,17 @@ export default class extends Controller {
     }
   }
 
+  // Someone else's write refreshes the page by morph: a form open in the panel keeps what was typed.
+  // The panel's own submit lands by morph too (same URL), and that one takes the server's answer.
+  keep(event) {
+    if (this.#submitting || event.target !== this.frameTarget) return
+    if (this.frameTarget.querySelector("form :is(input:not([type=hidden]), textarea, select)")) event.preventDefault()
+  }
+
+  submitting() {
+    this.#submitting = true
+  }
+
   // A frame answer without a panel closes it: the frame transitions out (data-closing) and only then
   // takes the empty answer.
   leave(event) {
@@ -55,6 +67,7 @@ export default class extends Controller {
   }
 
   settle() {
+    this.#submitting = false
     delete this.frameTarget.dataset.closing
     this.#markRow()
     const key = this.#panelKey

@@ -236,6 +236,7 @@ Rails.application.routes.draw do
         post "/", to: "tenant/records#create"
         get "new", to: "tenant/records#new", as: :new_tenant_record
         get "relation_choices", to: "tenant/records#relation_choices", as: :tenant_record_relation_choices
+        get "presence", to: "tenant/records#presence", as: :tenant_record_presence
         get ":id/edit", to: "tenant/records#edit", as: :edit_tenant_record, constraints: { id: /\d+/ }
         get ":id", to: "tenant/records#show", as: :tenant_record, constraints: { id: /\d+/ }
         patch ":id", to: "tenant/records#update", constraints: { id: /\d+/ }

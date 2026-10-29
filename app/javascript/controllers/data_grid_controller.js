@@ -50,6 +50,13 @@ export default class extends Controller {
     this.cellTargets.forEach((cell) => { cell.tabIndex = cell === selected ? 0 : -1 })
   }
 
+  // Someone else's write refreshes the page by morph: a cell being edited or saved stays as it is.
+  keep(event) {
+    const cell = event.target
+    if (!this.cellTargets.includes(cell)) return
+    if (cell === this.#editing?.cell || cell.dataset.busy !== undefined) event.preventDefault()
+  }
+
   // The focus entering a cell selects it; entering a form the server left open (a failed save) edits it.
   track(event) {
     const cell = this.#cellOf(event.target)

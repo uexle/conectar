@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_29_150000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -165,6 +165,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
     t.index ["role_id"], name: "index_organizations_permissions_on_role_id"
   end
 
+  create_table "organizations_presences", force: :cascade do |t|
+    t.integer "organizations_user_id", null: false
+    t.integer "model_id", null: false
+    t.string "token", null: false
+    t.datetime "seen_at", null: false
+    t.index ["model_id", "seen_at"], name: "index_organizations_presences_on_model_id_and_seen_at"
+    t.index ["organizations_user_id"], name: "index_organizations_presences_on_organizations_user_id"
+    t.index ["token"], name: "index_organizations_presences_on_token", unique: true
+  end
+
   create_table "organizations_projects", force: :cascade do |t|
     t.string "name", null: false
     t.string "identifier", null: false
@@ -227,5 +237,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_120000) do
   add_foreign_key "organizations_models", "organizations_model_attributes", column: "display_attribute_id", on_delete: :nullify
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
+  add_foreign_key "organizations_presences", "organizations_models", column: "model_id", on_delete: :cascade
+  add_foreign_key "organizations_presences", "organizations_users", on_delete: :cascade
   add_foreign_key "organizations_sessions", "organizations_users"
 end

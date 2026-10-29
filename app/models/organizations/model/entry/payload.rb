@@ -57,6 +57,7 @@ module Organizations::Model::Entry::Payload
 
       persisted = saved
     end
+    broadcast_grid_refresh if persisted
     persisted
   rescue ActiveRecord::RecordNotUnique => error
     add_unique_violation(error)

@@ -295,6 +295,59 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal "Alpha 2", find("#{title} input").value
   end
 
+  test "a group mate's write shows up in the open grid, and the mate shows up in the header" do
+    previous_adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :inline
+    Tenancy::Record.with_tenant("acme") do
+      owner = Organizations::User.find_by!(email: platform_users(:one).email)
+      Organizations::User.create!(first_name: "Ana", last_name: "Silva", email: "ana@example.com", password: "password",
+        skip_default_group: true).memberships.create!(group: owner.groups.first)
+    end
+
+    sign_in_tenant
+    activate "Note"
+    assert_no_selector "tbody tr"
+
+    using_session(:ana) do
+      sign_in_tenant "ana@example.com"
+      activate "Note"
+      assert_selector "header [role=img][aria-label='#{platform_users(:one).first_name} #{platform_users(:one).last_name}']"
+    end
+    assert_selector "header [role=group][aria-label='Also in this table'] [role=img][aria-label='Ana Silva']"
+
+    activate "New record"
+    within("#record_panel") { fill_labeled "Title", with: "Draft" }
+    using_session(:ana) do
+      activate "New record"
+      within("#record_panel") do
+        fill_labeled "Title", with: "From Ana"
+        press "Create"
+        assert_selector "h2", text: "From Ana"
+      end
+    end
+    assert_selector "tbody tr", text: "From Ana"
+    within("#record_panel") { assert_field "Title", with: "Draft" }
+
+    find("tbody tr", text: "From Ana").find("td:nth-child(2)").click
+    keys :enter
+    find("tbody td:nth-child(2) input").send_keys("Mine")
+    using_session(:ana) do
+      activate "New record"
+      within("#record_panel") do
+        fill_labeled "Title", with: "Second"
+        press "Create"
+        assert_selector "h2", text: "Second"
+      end
+    end
+    assert_selector "tbody tr", text: "Second"
+    assert_equal "Mine", find("tbody td:nth-child(2) input").value
+
+    using_session(:ana) { activate_nav "Home" }
+    assert_no_selector "header [aria-label='Ana Silva']"
+  ensure
+    ActiveJob::Base.queue_adapter = previous_adapter
+  end
+
   private
   def open_row(text) = find("tbody tr", text:).find("td:first-child a").click
 
