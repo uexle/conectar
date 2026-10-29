@@ -6,10 +6,13 @@ import { Controller } from "@hotwired/stimulus"
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
 // After Back/Forward the inspector follows the address. A change not saved in the inspector (or a
 // form back with errors) disables Publish in the page header until it is saved or discarded.
+// A refresh signalled meanwhile (a publication moved) waits for that too, so the edit is not lost.
 export default class extends Controller {
   static targets = ["frame", "inspector", "title", "close", "form", "link", "skeleton", "error"]
   #key = null
   #initial = null
+  #dirty = false
+  #held = false
 
   connect() {
     this.#key = this.#inspectorKey
@@ -94,8 +97,20 @@ export default class extends Controller {
     Turbo.visit(url.toString(), { action: "replace" })
   }
 
+  hold(event) {
+    if (event.target.getAttribute("action") !== "refresh" || !this.#dirty) return
+
+    event.preventDefault()
+    this.#held = true
+  }
+
   track() {
     const dirty = this.hasFormTarget && this.#initial !== null && this.#serialized(this.formTarget) !== this.#initial
+    this.#dirty = dirty
+    if (!dirty && this.#held) {
+      this.#held = false
+      Turbo.session.refresh(document.baseURI)
+    }
     const publish = document.getElementById("model-builder-publish")
     const hint = document.getElementById("model-builder-publish-hint")
     // A blocked publication (data-blocked) stays disabled whatever the inspector holds.

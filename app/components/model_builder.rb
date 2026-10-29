@@ -134,10 +134,13 @@ class ModelBuilder < ViewComponent::Base
     @model.publication_publishing? ? :accent : :info
   end
 
+  # The spacing of each part of the pending panel, between its dividers.
+  PART = "py-2.5 first:pt-0 last:pb-0"
+
   # One part of the pending panel: a Callout's icon and text without its frame, the panel being the one.
   def pending_part(tone, title: nil, **html, &block)
     look = Ui::Callout::TONES.fetch(tone)
-    tag.div(role: (tone == :danger ? "alert" : "note"), class: "flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0", **html) do
+    tag.div(role: (tone == :danger ? "alert" : "note"), class: "flex items-start gap-2.5 #{PART}", **html) do
       text = [ (tag.p(title, class: "text-ui-body font-medium text-ui-text") if title), (tag.div(capture(&block), class: "text-ui-cell text-ui-text-2") if block) ]
       helpers.icon(look.fetch(:icon), class: "mt-0.5 size-4 shrink-0 #{look.fetch(:color)}", "aria-hidden": "true") +
         tag.div(safe_join(text.compact), class: "flex min-w-0 flex-col gap-0.5")

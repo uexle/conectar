@@ -221,6 +221,57 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_link "1,234"
   end
 
+  test "the publication moves live in another builder open on the table, and waits for an unsaved field" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
+    model = Tenancy::Record.with_tenant("acme") do
+      project.models.create!(name: "Customer", identifier: "customers").tap { |customer| customer.model_attributes.create!(name: "Name", kind: "text") }
+    end
+    visit tenant_model_url(project, model)
+    assert_selector "#model-builder-status", text: "Draft"
+    page.execute_script("window.builderVisit = 'same page'; window.streams = 0; " \
+                        "document.addEventListener('turbo:before-stream-render', () => window.streams++)")
+
+    using_session(:mate) do
+      sign_in_tenant
+      visit tenant_model_url(project, model)
+      activate_nav "Publish"
+      assert_selector "#model-builder-status", text: "Published"
+    end
+    assert_selector "#model-builder-status", text: "Published"
+    assert_no_selector "#pending-changes"
+
+    # A step that fails shows its reason in the pill, opened even though the pill was already there.
+    Tenancy::Record.with_tenant("acme") do
+      model.reload.update_columns(publication_status: "publishing")
+      model.broadcast_publication
+    end
+    assert_selector "#pending-changes-toggle", text: "Publishing"
+    assert_no_selector "#pending-changes-panel"
+    Tenancy::Record.with_tenant("acme") do
+      model.define_singleton_method(:bump_catalog_version) { raise "Disk full" }
+      assert_not model.apply_publication!
+    end
+    assert_selector "#model-builder-status", text: "Error"
+    within("#pending-changes-panel") { assert_selector "[role=alert]", text: /Publishing failed\.\s+Disk full/ }
+    below = "document.getElementById('pending-changes-panel').getBoundingClientRect().top >= document.getElementById('pending-changes-toggle').getBoundingClientRect().bottom"
+    assert page.evaluate_script(below), "the panel opens under its pill, still anchored after the morph"
+
+    # A field changed and not saved holds the refresh: the edit stays until it is undone.
+    open_field "Name"
+    fill_labeled "Name", with: "Full name"
+    received = page.evaluate_script("window.streams")
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Model.find(model.id).publish_later }
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "no refresh yet" unless page.evaluate_script("window.streams") > received }
+    assert_field "Name", with: "Full name"
+    assert_selector "#model-builder-status", text: "Error"
+
+    fill_labeled "Name", with: "Name"
+    assert_selector "#model-builder-status", text: "Published"
+    assert_no_selector "#pending-changes"
+    assert_equal "same page", page.evaluate_script("window.builderVisit")
+  end
+
   private
   # A table's card on the canvas: its name is the link (the rows are not). The first test clicks
   # it; here the address is visited, as the click on CI sometimes stays on the page.

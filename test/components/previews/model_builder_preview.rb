@@ -1,6 +1,6 @@
 # The model builder: the table in the inspector, an applied enumeration with a field still pending,
 # a new many-to-many relation, a field back with an error, someone who can only read the schema,
-# a publication refused, a field that is not there, and the dark theme. The records are built in memory, never saved; on
+# a publication refused, one under way and one that failed, a field that is not there, and the dark theme. The records are built in memory, never saved; on
 # the real page they come from Tenant::ModelsController.
 class ModelBuilderPreview < ViewComponent::Preview
   def table = builder(inspector: { mode: :table })
@@ -33,6 +33,19 @@ class ModelBuilderPreview < ViewComponent::Preview
   def refused
     model = orders
     model.errors.add(:base, "Add a field before publishing.")
+    builder(model:, inspector: { mode: :table })
+  end
+
+  def publishing
+    model = orders(published: true)
+    model.publication_status = "publishing"
+    builder(model:, inspector: { mode: :table })
+  end
+
+  def failed
+    model = orders(published: true)
+    model.publication_status = "error"
+    model.publication_error = "UNIQUE constraint failed: orders.code"
     builder(model:, inspector: { mode: :table })
   end
 

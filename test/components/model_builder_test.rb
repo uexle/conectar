@@ -59,6 +59,23 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "#pending-changes-panel[popover=manual]", text: "Add a field before publishing."
   end
 
+  test "a publication under way shows its progress in the pill, without polling the page" do
+    preview("publishing")
+
+    assert_selector "#pending-changes-toggle", text: /Publishing/
+    assert_selector "#pending-changes-panel [role=status][aria-busy=true][data-state=running]", text: "Publishing this table."
+    assert_no_selector "[data-controller~=publication-status]"
+    assert_selector "[data-controller=model-builder][data-action*='turbo:before-stream-render@document->model-builder#hold']"
+  end
+
+  test "a failed publication opens the pill with the reason" do
+    preview("failed")
+
+    assert_selector "#pending-changes[data-ui--popover-open-value=true]"
+    assert_selector "#pending-changes-toggle svg.text-ui-danger"
+    assert_selector "#pending-changes-panel [role=alert][data-state=failed]", text: /Publishing failed\.\s+UNIQUE constraint failed: orders\.code/
+  end
+
   test "the project diagram sits between the fields and the inspector from xl, the open table and field marked" do
     preview("enumeration")
 
@@ -112,7 +129,7 @@ class ModelBuilderTest < ViewComponent::TestCase
   end
 
   test "the previews render" do
-    %w[ table enumeration new_relation error read_only refused missing empty dark ].each do |scenario|
+    %w[ table enumeration new_relation error read_only refused publishing failed missing empty dark ].each do |scenario|
       preview(scenario)
       assert_selector "turbo-frame#field_inspector section[aria-labelledby=field-inspector-title]"
     end

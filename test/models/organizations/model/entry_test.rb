@@ -204,6 +204,8 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
 
     Tenancy::Record.with_tenant("modelorg") do
       klass = Organizations::Model::Entry.for(publish_notes)
+      # Publishing signals the builders too: only the burst's jobs count.
+      clear_enqueued_jobs
       was = Turbo::ThreadDebouncer.debouncer_class
       Turbo::ThreadDebouncer.debouncer_class = Turbo::Debouncer
       begin

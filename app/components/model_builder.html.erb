@@ -1,7 +1,7 @@
 <%= tag.div(class: "flex min-h-0 flex-1 flex-col font-ui", data: { controller: "model-builder",
       action: "keydown@document->model-builder#escape turbo:load@document->model-builder#sync turbo:frame-load->model-builder#settle " \
               "turbo:before-fetch-request->model-builder#loading turbo:fetch-request-error->model-builder#failed turbo:frame-missing->model-builder#missing " \
-              "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed" }) do %>
+              "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed turbo:before-stream-render@document->model-builder#hold" }) do %>
   <div class="relative flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
     <% if waiting? %>
       <div class="<%= PENDING %>">
@@ -21,9 +21,9 @@
             <% end %>
           <% end %>
           <% if @model.publication_publishing? %>
-            <%= pending_part(:info, title: t("model_builder.publishing"), data: { controller: "publication-status" }) %>
+            <div class="<%= PART %>"><%= render JobProgress.new(state: :running, title: t("model_builder.publishing")) %></div>
           <% elsif @model.publication_error? %>
-            <%= pending_part(:danger, title: @model.publication_error.presence || t("model_builder.publish_failed")) %>
+            <div class="<%= PART %>"><%= render JobProgress.new(state: :failed, title: t("model_builder.publish_failed"), detail: @model.publication_error) %></div>
           <% end %>
           <% if operations.any? %>
             <%= pending_part(blocks.any? ? :warning : :info, title: t("model_builder.pending")) do %>

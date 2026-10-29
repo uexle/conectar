@@ -1,0 +1,11 @@
+<%= tag.div(**root) do %>
+  <% if running? %>
+    <span class="mt-0.5 size-4 <%= Ui::Spinner::RING %>" aria-hidden="true"></span>
+  <% else %>
+    <%= helpers.icon(look.fetch(:icon), class: "mt-0.5 size-4 shrink-0 #{look.fetch(:color)}", "aria-hidden": "true") %>
+  <% end %>
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <p class="text-ui-body font-medium text-ui-text"><%= @title %></p>
+    <% if @detail %><p class="text-ui-cell text-ui-text-2"><%= @detail %></p><% end %>
+  </div>
+<% end %>
