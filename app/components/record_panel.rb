@@ -11,6 +11,8 @@ class RecordPanel < ViewComponent::Base
   FRAME = "record_panel"
   # Shown values that draw like their grid cell; text wraps here instead.
   CELLS = DataGrid::Column::CELLS.except("relation", "file")
+  # Characters past which a text takes the whole line on the page.
+  WIDE_TEXT = 80
 
   def initialize(record:, mode:, model:, project:, url:, relations:, query: {}, tab: nil, tabs: nil, surface: :panel, can_update: false, can_delete: false)
     raise ArgumentError, "#{self.class.name} mode: is one of #{MODES.inspect}" unless MODES.include?(mode)
@@ -109,6 +111,14 @@ class RecordPanel < ViewComponent::Base
     when *CELLS.keys then cell_value(rule)
     else text_value(rule)
     end || empty
+  end
+
+  # A text long enough to read better across the page's two columns.
+  def wide?(rule)
+    return false unless page? && rule[:kind] == "text"
+
+    text = @record.public_send(rule[:column]).to_s
+    text.length > WIDE_TEXT || text.include?("\n")
   end
 
   def empty = tag.span("—", class: "text-ui-text-3")

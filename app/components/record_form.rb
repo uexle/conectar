@@ -3,18 +3,20 @@
 # field is a Ui::Field with the control of its kind and the error of the last submit beside it.
 # Every applied attribute and N:N is a field: what the form shows is what Tenant::RecordsController
 # writes. The caller owns the <form>; `relations:` (RecordPanel::Relations) gives the related records,
-# the URL a relation's combobox searches and the N:N; `autofocus:` puts the focus on the first field.
+# the URL a relation's combobox searches and the N:N; `autofocus:` puts the focus on the first field;
+# `columns: 2` (the record's own page) puts Fields and Files in two columns from lg.
 class RecordForm < ViewComponent::Base
   # An N:N combobox sends the ids chosen and the ids it showed; the controller adds and removes the
   # difference (Tenant::RecordsController#link_changes).
   LINKS = "record_links"
   LINKS_SHOWN = "record_links_shown"
 
-  def initialize(form:, record:, relations:, autofocus: false)
+  def initialize(form:, record:, relations:, autofocus: false, columns: 1)
     @form = form
     @record = record
     @relations = relations
     @autofocus = autofocus
+    @columns = columns
   end
 
   private
@@ -35,6 +37,9 @@ class RecordForm < ViewComponent::Base
   end
 
   def base_errors = @record.errors[:base]
+
+  # The N:N stay on their own line: each combobox lists its chips.
+  def group_class(name) = class_names("grid min-w-0 gap-4", "lg:grid-cols-2 lg:gap-x-6" => @columns == 2 && name != :links)
 
   def label(rule) = helpers.formable_label(@record, rule[:column])
 

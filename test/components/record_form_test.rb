@@ -34,14 +34,22 @@ class RecordFormTest < ViewComponent::TestCase
     assert_selector "[autofocus]", count: 1
   end
 
+  test "on the record's own page Fields and Files go in two columns" do
+    render_form(Order.new, columns: 2)
+    assert_selector "fieldset.lg\\:grid-cols-2", count: 2
+
+    render_form(Order.new)
+    assert_no_selector "fieldset.lg\\:grid-cols-2"
+  end
+
   private
 
-  def render_form(record, autofocus: false)
+  def render_form(record, autofocus: false, columns: 1)
     relations = RecordPanel::Relations.new(record, project: RecordPanelPreview::Project.new("store0000001"),
       model: RecordPanelPreview::Model.new(1, "Order", "orders"), actor: nil)
     render_in_view_context do
       form_with(model: record, url: "/orders") do |form|
-        render RecordForm.new(form:, record:, relations:, autofocus:)
+        render RecordForm.new(form:, record:, relations:, autofocus:, columns:)
       end
     end
   end

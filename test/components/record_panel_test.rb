@@ -106,6 +106,17 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_no_selector "kbd"
   end
 
+  test "on its own page the values go in two columns and a long text takes the whole line" do
+    render_panel(mode: :show, surface: :page, record: Order.new(id: 7, title: "a" * 81, status: "open"))
+    assert_selector "dl.lg\\:grid-cols-2"
+    assert_selector "dl > div.lg\\:col-span-2 dt", text: "Title"
+    assert_selector "dl > div:not(.lg\\:col-span-2) dt", text: "Status"
+
+    render_panel(mode: :show)
+    assert_no_selector "dl.lg\\:grid-cols-2"
+    assert_no_selector ".lg\\:col-span-2"
+  end
+
   test "a record that is not there says so" do
     render_panel(mode: :missing, record: nil)
 

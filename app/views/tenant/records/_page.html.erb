@@ -1,6 +1,8 @@
-<%# The record's own page: the record panel, full width, with the page's links. %>
+<%# The record's own page: the record panel filling the content area, with the page's links. %>
 <%# locals: (record:, mode:) %>
-<%= page_main(class: "mx-auto flex w-full max-w-4xl flex-col pt-6 pb-8") do %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
   <%= render RecordPanel.new(record:, mode:, model: @schema_model, project: @project, url: page_url, relations: record_relations(record),
         tab: params[:tab], surface: :page, **(mode == :show ? record_abilities(record) : {})) %>
 <% end %>

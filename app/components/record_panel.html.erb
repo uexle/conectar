@@ -1,4 +1,4 @@
-<%= tag.section(class: class_names("flex h-full min-h-0 flex-col bg-ui-surface font-ui", "overflow-hidden rounded-ui-lg border border-ui-border" => page?), aria: { labelledby: "record-panel-title" },
+<%= tag.section(class: class_names("flex min-h-0 flex-col bg-ui-surface font-ui", page? ? "flex-1" : "h-full"), aria: { labelledby: "record-panel-title" },
       data: { record_panel_target: "panel", key:, record_id: @record&.id }) do %>
   <%# h-9, like the grid header beside it: both start on the same line. %>
   <header class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-ui-border pr-2 pl-4">
@@ -57,10 +57,13 @@
           </div>
         </section>
       <% else %>
-        <dl class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 gap-y-2 text-ui-body">
+        <%# On the page the values go in two columns from lg; a long text takes the whole line. %>
+        <dl class="<%= class_names("grid gap-y-2 text-ui-body", "lg:grid-cols-2 lg:gap-x-8" => page?) %>">
           <% tab_rules.each do |rule| %>
-            <dt class="min-w-0 break-words py-0.5 text-ui-text-2"><%= label(rule) %></dt>
-            <dd class="min-w-0 py-0.5 text-ui-text"><%= value(rule) %></dd>
+            <div class="<%= class_names("grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3", "lg:col-span-2" => wide?(rule)) %>">
+              <dt class="min-w-0 break-words py-0.5 text-ui-text-2"><%= label(rule) %></dt>
+              <dd class="min-w-0 py-0.5 text-ui-text"><%= value(rule) %></dd>
+            </div>
           <% end %>
         </dl>
       <% end %>
@@ -75,7 +78,7 @@
       <%# relative: the file input, absolute and visually hidden, stays inside the scroll. %>
       <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
         <h2 id="record-panel-title" tabindex="-1" class="mb-4 break-words text-ui-section font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= title %></h2>
-        <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: @mode == :new) %>
+        <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: @mode == :new, columns: page? ? 2 : 1) %>
       </div>
       <%# min-h-11, like the grid footer beside it: both end on the same line. %>
       <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-t border-ui-border px-4 py-1">
