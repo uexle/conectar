@@ -1,5 +1,5 @@
 <div class="contents" data-controller="record-panel"
-     data-action="keydown@document->record-panel#navigate turbo:load@document->record-panel#sync turbo:before-frame-render->record-panel#leave turbo:frame-load->record-panel#settle turbo:morph@document->record-panel#settle turbo:before-fetch-request->record-panel#loading turbo:fetch-request-error->record-panel#failed turbo:frame-missing->record-panel#missing">
+     data-action="keydown@document->record-panel#navigate turbo:load@document->record-panel#sync turbo:before-frame-render->record-panel#leave turbo:frame-load->record-panel#settle turbo:morph@document->record-panel#settle turbo:before-morph-element->record-panel#keep turbo:submit-start->record-panel#submitting turbo:before-fetch-request->record-panel#loading turbo:fetch-request-error->record-panel#failed turbo:frame-missing->record-panel#missing">
   <%= tag.turbo_frame(id: RecordPanel::FRAME, class: FRAME, data: { record_panel_target: "frame" }) do %><%= render @panel if @panel %><% end %>
   <template data-record-panel-target="skeleton">
     <section class="flex h-full flex-col gap-4 p-4" aria-busy="true" aria-label="<%= t("record_panel.loading") %>">

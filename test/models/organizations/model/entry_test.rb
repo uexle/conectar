@@ -1,7 +1,10 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Organizations::Model::EntryTest < ActiveSupport::TestCase
   include EntryTestHelper
+  include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
 
   self.use_transactional_tests = false
 
@@ -174,6 +177,43 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
       assert note.restore
       assert_nil klass.find(note.id).discarded_at
       assert_empty klass.discarded
+    end
+  end
+
+  test "trash, restore and a final destroy each signal a refresh to the model's grid only" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_notes
+      other = publish_named("Task", "tasks")
+      note = Organizations::Model::Entry.for(notes).create!(title: "Hello")
+      stream = Organizations::Model.stream_name(notes.id, :records)
+      assert_equal "modelorg:records:#{notes.id}", stream
+
+      assert_no_turbo_stream_broadcasts(stream) do
+        perform_enqueued_jobs { Organizations::Model::Entry.for(other).create!.destroy }
+      end
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs { assert note.discard } }
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs { assert note.restore } }
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs { assert note.destroy } }
+    end
+  end
+
+  test "a burst of writes to one model enqueues one debounced refresh" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      klass = Organizations::Model::Entry.for(publish_notes)
+      was = Turbo::ThreadDebouncer.debouncer_class
+      Turbo::ThreadDebouncer.debouncer_class = Turbo::Debouncer
+      begin
+        assert_enqueued_jobs(1, only: Turbo::Streams::BroadcastStreamJob) do
+          3.times { |index| klass.new.persist_payload({ "title" => "Note #{index}" }, actor: Organizations::User.first, create: true) }
+          repeat_until(timeout: 5, pause: 0.05) { enqueued_jobs.any? { |job| job["job_class"] == "Turbo::Streams::BroadcastStreamJob" } }
+        end
+      ensure
+        Turbo::ThreadDebouncer.debouncer_class = was
+      end
     end
   end
 

@@ -5,11 +5,16 @@ class Tenant::RecordsController < TenantController
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
-  helper_method :listing_query
+  helper_method :listing_query, :colleagues
 
   def index
     load_grid(params)
     load_panel
+  end
+
+  # The stack of who else has this grid open; the grid reloads it when someone arrives or leaves.
+  def presence
+    render partial: "presence", locals: { project: @project, schema_model: @schema_model, colleagues: colleagues }
   end
 
   def new
@@ -151,6 +156,8 @@ class Tenant::RecordsController < TenantController
   end
 
   def panel? = params[:surface] == "panel"
+
+  def colleagues = Organizations::Presence.colleagues_of(current_tenant_user, @schema_model)
 
   # The query of the list (search, filters, sort, page) travels with the panel so closing it or
   # saving lands on the same view. On a form post `record` is the payload, not the panel.

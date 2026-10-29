@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
   self.use_transactional_tests = false
 
   setup do
@@ -46,6 +49,24 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     delete records_path(project, "notes", id), headers: headers, as: :json
     assert_response :no_content
+  end
+
+  test "every API write signals one refresh to the model's grid" do
+    project = seeded_project
+    notes = Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    stream = Tenancy::Record.with_tenant("acme") { Organizations::Model.stream_name(notes.id, :records) }
+    headers = owner_headers
+
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { post records_path(project, "notes"), params: { data: { title: "Hello" } }, headers:, as: :json }
+    end
+    id = json_data["id"]
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { patch records_path(project, "notes", id), params: { data: { title: "Later" } }, headers:, as: :json }
+    end
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { delete records_path(project, "notes", id), headers:, as: :json }
+    end
   end
 
   test "DELETE sends the record to the trash, out of every read, and its value stays taken" do

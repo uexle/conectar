@@ -12,6 +12,7 @@ module Permission
     "restore" => "delete",
     "cancel" => "update",
     "relation_choices" => "read",
+    "presence" => "read",
     "member_choices" => "update",
     "role_choices" => "update"
   }.freeze

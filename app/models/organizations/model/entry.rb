@@ -23,6 +23,7 @@ class Organizations::Model::Entry < Tenancy::Record
   validate :catalog_values
   validate :composite_keys
   before_destroy :keep_referenced
+  after_destroy_commit :broadcast_grid_refresh
 
   # record_type lives on the untenanted primary DB; the constant includes the tenant slug so two
   # SQLite files cannot share an Active Storage identity. CatalogCache keeps one class per catalog
@@ -111,7 +112,7 @@ class Organizations::Model::Entry < Tenancy::Record
       return false
     end
 
-    update_columns(discarded_at: Time.current)
+    update_columns(discarded_at: Time.current).tap { broadcast_grid_refresh }
   end
 
   # Volta da lixeira, se cada alvo das suas relações ainda está visível.
@@ -121,8 +122,16 @@ class Organizations::Model::Entry < Tenancy::Record
       return false
     end
 
-    update_columns(discarded_at: nil)
+    update_columns(discarded_at: nil).tap { broadcast_grid_refresh }
   end
+
+  # Só o sinal: quem tem a grade aberta a recarrega pelo próprio GET, no próprio recorte. Uma rajada
+  # vira um refresh (debounce); quem gravou não o recebe (request id do Turbo).
+  def broadcast_grid_refresh
+    Turbo::StreamsChannel.broadcast_refresh_later_to(self.class.grid_stream_name)
+  end
+
+  def self.grid_stream_name = Organizations::Model.stream_name(schema_model_id, :records)
 
   private
   def dangling_relation?

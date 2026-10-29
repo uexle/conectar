@@ -59,6 +59,8 @@ pt-BR:
           title: Nenhum registro encontrado
         search: "Buscar em %{model}"
         views: Visões
+      presence:
+        label: Também nesta tabela
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação

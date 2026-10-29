@@ -60,6 +60,8 @@ en:
           title: No records match
         search: "Search %{model}"
         views: Views
+      presence:
+        label: Also in this table
   app_shell:
     skip: Skip to content
     navigation: Navigation

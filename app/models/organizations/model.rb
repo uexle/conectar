@@ -87,6 +87,9 @@ class Organizations::Model < Tenancy::Record
     self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
 
+  # O nome de um stream do Cable do modelo (`:records`, `:presence`): com o tenant, nunca cruza organizações.
+  def self.stream_name(id, topic) = [ Tenancy::Record.current_tenant, topic, id ].join(":")
+
   def live? = published_at.present?
   def publication_draft? = publication_status == "draft"
   def publication_publishing? = publication_status == "publishing"
