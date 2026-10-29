@@ -4,15 +4,19 @@
 # to its own. With `frame:` the record opens in that Turbo Frame (the record panel) and `current:`
 # marks the row of the record it shows. The data-grid controller moves between cells by keyboard;
 # with `update_url:` (a record to the path that updates it, nil when the person cannot) values are
-# edited in place, and the other cells open `edit_url:` (the record's form).
+# edited in place, and the other cells open `edit_url:` (the record's form). With `selectable:` a
+# first column of boxes selects rows for a BulkBar (the bulk-selection controller around both).
 class DataGrid < ViewComponent::Base
   # The first and last columns line up with the page header (px-4, md:px-6).
   EDGE = "first:pl-4 last:pr-4 md:first:pl-6 md:last:pr-6"
   HEADER = "sticky top-0 z-10 h-9 border-b border-ui-border bg-ui-surface px-3 #{EDGE} text-left align-middle font-ui text-ui-cell font-medium text-ui-text-2"
   SORT_LINK = "-mx-1 inline-flex items-center gap-1.5 rounded-ui-md px-1 py-0.5 text-ui-text-2 no-underline hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
-  ROW = "h-9 border-b border-ui-border hover:bg-ui-muted aria-[current=true]:bg-ui-accent-soft"
+  # A selected row is muted; the record open in the panel keeps its accent.
+  ROW = "h-9 border-b border-ui-border hover:bg-ui-muted data-selected:not-aria-[current=true]:bg-ui-muted aria-[current=true]:bg-ui-accent-soft"
+  SELECT = "w-10 #{DataGrid::Cell::BASE.sub("px-3", "pr-0")}"
+  BOX = Ui::Checkbox::CONTROL
 
-  def initialize(columns:, records:, sort:, dir:, default_sort:, url:, row_url:, label:, frame: nil, current: nil, update_url: nil, edit_url: nil)
+  def initialize(columns:, records:, sort:, dir:, default_sort:, url:, row_url:, label:, frame: nil, current: nil, update_url: nil, edit_url: nil, selectable: false)
     @columns = columns
     @records = records
     @sort = sort
@@ -25,9 +29,21 @@ class DataGrid < ViewComponent::Base
     @current = current
     @update_url = update_url
     @edit_url = edit_url
+    @selectable = selectable
   end
 
   private
+
+  def selectable? = @selectable
+
+  # The row's box is a cell of the grid (Space or Enter toggles it); the box itself stays out of the
+  # tab order, which has one cell.
+  def select_cell(record)
+    tag.td(class: SELECT, tabindex: -1, data: { data_grid_target: "cell", cell: "#{record.id}_select", editor: "select" }) do
+      tag.input(type: "checkbox", value: record.id, tabindex: -1, class: BOX, aria: { label: t("data_grid.select", id: record.id) },
+                data: { bulk_selection_target: "box", action: "click->bulk-selection#pick" })
+    end
+  end
 
   def sorted?(column) = column.key == @sort
 

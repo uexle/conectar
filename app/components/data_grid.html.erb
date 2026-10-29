@@ -6,6 +6,12 @@
     <caption class="sr-only"><%= @label %></caption>
     <thead>
       <tr>
+        <% if selectable? %>
+          <%= tag.th(class: [ HEADER, "w-10 pr-0" ]) do %>
+            <%= tag.input(type: "checkbox", class: BOX, aria: { label: t("data_grid.select_all") },
+                  data: { bulk_selection_target: "all", action: "bulk-selection#all" }) %>
+          <% end %>
+        <% end %>
         <% @columns.each do |column| %>
           <%= tag.th(scope: "col", class: [ HEADER, align(column) ], aria: { sort: aria_sort(column) }, data: { column: column.key }) do %>
             <% if column.sortable? %>
@@ -23,6 +29,7 @@
       <% @records.each do |record| %>
         <% update_url = @update_url&.call(record) %>
         <%= tag.tr(class: ROW, aria: row_aria(record), data: { record_id: record.id }) do %>
+          <%= select_cell(record) if selectable? %>
           <% @columns.each_with_index do |column, index| %>
             <%= render cell(record, column, index, update_url) %>
           <% end %>

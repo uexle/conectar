@@ -158,7 +158,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_records_url(project, "backlog", host: tenant_host)
     assert_response :success
     assert_select "[data-controller=collection] table" do
-      assert_select "th", 5
+      assert_select "th", 6
+      assert_select "th:first-child input[type=checkbox][aria-label=?][data-bulk-selection-target=all]", "Select all on this page"
       assert_select "th[data-column=id] svg"
       assert_select "th[data-column=priority].text-right a", text: "Priority"
       assert_select "th[data-column=title] a", text: "Title"
@@ -180,7 +181,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=collection] form[role=search] ~ div.ml-auto a", text: "New record"
     assert_select "nav[aria-label=Views] a", 1
     assert_select "nav[aria-label=Views] a[aria-current=page][href='#{tenant_records_path(project, "backlog")}']", text: /\AAll /
-    assert_select "#main dialog", 0
+    assert_select "#main dialog", 1
+    assert_select "#main [data-title-one='Edit 1 record'][data-title-other='Edit %{count} records'] dialog h2", text: "Edit field"
     assert_select "[data-listing-destroy]", 0
     assert_select "a[href*='/edit']", 0
   end
@@ -1160,6 +1162,186 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "the grid offers a box per row and the bulk bar by permission" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      note = notes_class(project).create!(title: "One", status: "open")
+      reader = own_reader(model, email: "reader@example.com", action: "read", scope: "all")
+      { note: note.id, reader: reader.email }
+    end
+    bulk = bulk_tenant_records_path(project, "notes", sort: "title")
+
+    get tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+    assert_select "[data-controller=bulk-selection]" do
+      assert_select "tr[data-record-id='#{ids[:note]}'] td[data-editor=select] input[type=checkbox][value='#{ids[:note]}'][aria-label=?]", "Select record #{ids[:note]}"
+      assert_select "[role=toolbar][aria-label='Bulk actions']" do
+        assert_select "button", text: "Edit field"
+        assert_select "form[action=?] input[name=_method][value=delete]", bulk
+        assert_select "button", text: "Delete"
+      end
+      assert_select "form#bulk_edit_form[action=?]", bulk do
+        assert_select "select[name=column] option", 3
+        assert_select "fieldset[data-column=title]:not([disabled]) input[name='record[title]']"
+        assert_select "fieldset[data-column=status][disabled] select[name='record[status]']"
+        assert_select "fieldset[data-column=amount][disabled] input[name='record[amount]']"
+      end
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:reader], password: "password" }
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_select "td[data-editor=select], [data-controller=bulk-selection], [role=toolbar]", 0
+  end
+
+  test "bulk edit gives the selected records one value, all or none" do
+    sign_in_tenant
+    project = seeded_project
+    notes = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      %w[ A B C ].map { |title| notes_class(project).create!(title:, status: "open") }
+    end
+    url = bulk_tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+
+    patch url, params: { ids: notes.first(2).map(&:id), column: "status", record: { status: "closed" }, panel: notes.third.id }
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title", record: notes.third.id)
+    assert_equal "2 records updated", flash[:notice]
+    Tenancy::Record.with_tenant("acme") { assert_equal %w[ closed closed open ], notes.map { |note| note.reload.status } }
+
+    patch url, params: { ids: notes.map(&:id), column: "title", record: { title: "Same" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target=bulk_edit_error] template", text: /\ANothing changed\. ##{notes.second.id}: Title has already been taken\z/
+    Tenancy::Record.with_tenant("acme") { assert_equal %w[ A B C ], notes.map { |note| note.reload.title } }
+
+    patch url, params: { ids: [ notes.first.id ], column: "id", record: { id: "99" } }
+    assert_response :unprocessable_entity
+    patch url, params: { ids: [], column: "status", record: { status: "open" } }
+    assert_response :unprocessable_entity
+    patch url, params: { ids: (1..21).to_a, column: "status", record: { status: "open" } }
+    assert_response :unprocessable_entity
+  end
+
+  test "bulk delete sends the selected records to the trash and Undo brings them all back" do
+    sign_in_tenant
+    project = seeded_project
+    notes = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      %w[ A B C ].map { |title| notes_class(project).create!(title:, status: "open") }
+    end
+    ids = notes.first(2).map(&:id)
+
+    get tenant_records_url(project, "notes", host: tenant_host, sort: "title", record: ids.first)
+    assert_select "form[action=?] input[name=_method][value=delete]", bulk_tenant_records_path(project, "notes", sort: "title", panel: ids.first)
+    delete bulk_tenant_records_url(project, "notes", host: tenant_host, sort: "title", panel: ids.first), params: { ids: }
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+    restore_path = restore_bulk_tenant_records_path(project, "notes", ids:, sort: "title")
+    assert_equal({ "message" => "2 records deleted", "href" => restore_path }, flash[:undo])
+    follow_redirect!
+    assert_equal %w[ C ], grid_titles
+    Tenancy::Record.with_tenant("acme") { assert_equal ids.sort, notes_class(project).discarded.pluck(:id).sort }
+
+    post restore_path
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+    assert_equal "2 records restored", flash[:notice]
+    Tenancy::Record.with_tenant("acme") { assert_equal 3, notes_class(project).count }
+
+    post restore_path
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")
+    assert_match(/not found/, flash[:alert])
+  end
+
+  test "bulk delete and its Undo follow the relations between the selected records" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      items = project.models.create!(name: "Item", identifier: "items")
+      items.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      items.model_attributes.create!(name: "Parent", identifier: "parent", kind: "relation", cardinality: "n_to_one", related_model: items)
+      klass = Organizations::Model::Entry.for(publish_model(items))
+      # middle → top, bottom → middle: the one pointing has the lower id on one link and the higher on the other.
+      middle = klass.create!(name: "middle")
+      top = klass.create!(name: "top")
+      middle.update!(parent_id: top.id)
+      bottom = klass.create!(name: "bottom", parent_id: middle.id)
+      [ middle.id, top.id, bottom.id ]
+    end
+    items = -> { Organizations::Model::Entry.for(project.models.find_by!(identifier: "items")) }
+
+    delete bulk_tenant_records_url(project, "items", host: tenant_host), params: { ids: }
+    assert_equal "3 records deleted", flash[:undo]["message"]
+    Tenancy::Record.with_tenant("acme") { assert_equal ids.sort, items.call.discarded.pluck(:id).sort }
+
+    post flash[:undo]["href"]
+    assert_equal "3 records restored", flash[:notice]
+    Tenancy::Record.with_tenant("acme") do
+      assert_empty items.call.discarded
+      assert_equal [ ids[1], ids[0] ], items.call.where(id: [ ids[0], ids[2] ]).order(:id).pluck(:parent_id)
+    end
+
+    delete bulk_tenant_records_url(project, "items", host: tenant_host), params: { ids: ids.first(2) }
+    assert_match(/\ANothing changed\. ##{ids[0]}: /, flash[:alert])
+    Tenancy::Record.with_tenant("acme") { assert_empty items.call.discarded }
+  end
+
+  test "bulk delete refuses them all when one is still pointed at" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project)
+      free = Organizations::Model::Entry.for(customers).create!
+      held = Organizations::Model::Entry.for(customers).create!
+      Organizations::Model::Entry.for(orders).create!(customer_id: held.id)
+      [ free.id, held.id ]
+    end
+
+    delete bulk_tenant_records_url(project, "customers", host: tenant_host), params: { ids: }
+    assert_redirected_to tenant_records_url(project, "customers", host: tenant_host)
+    assert_match(/\ANothing changed\./, flash[:alert])
+    assert_nil flash[:undo]
+    Tenancy::Record.with_tenant("acme") { assert_equal 2, Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers")).where(id: ids).count }
+  end
+
+  test "a bulk action never widens own and asks for the action's permission" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      klass = Organizations::Model::Entry.for(model)
+      theirs = klass.create!(title: "Theirs", status: "open", owned_by_id: owner.id)
+      mine = klass.create!(title: "Mine", status: "open", owned_by_id: member.id)
+      reader = own_reader(model, email: "reader@example.com", action: "read", scope: "all")
+      { theirs: theirs.id, mine: mine.id, member: member.email, reader: reader.email }
+    end
+    url = bulk_tenant_records_url(project, "notes", host: tenant_host)
+    both = [ ids[:mine], ids[:theirs] ]
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+    patch url, params: { ids: both, column: "status", record: { status: "closed" } }
+    assert_redirected_to tenant_records_url(project, "notes", host: tenant_host)
+    assert_match(/not found/, flash[:alert])
+    delete url, params: { ids: both }
+    assert_match(/not found/, flash[:alert])
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal %w[ open open ], notes_class(project).where(id: both).pluck(:status)
+      assert_empty notes_class(project).discarded
+    end
+    delete url, params: { ids: [ ids[:mine] ] }
+    assert flash[:undo]
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:reader], password: "password" }
+    patch url, params: { ids: [ ids[:theirs] ], column: "status", record: { status: "closed" } }
+    assert_response :forbidden
+    delete url, params: { ids: [ ids[:theirs] ] }
+    assert_response :forbidden
+    post restore_bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids: [ ids[:mine] ] }
+    assert_response :forbidden
+  end
+
   test "index query budget does not grow with the records" do
     sign_in_tenant
     project = seeded_project
@@ -1299,7 +1481,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
   def tenant_host = "acme.conectar.localhost"
 
-  def grid_titles = css_select("tbody td:nth-child(2)").map { |cell| cell.text.strip }
+  def grid_titles = css_select("tbody td[data-cell$=_title]").map { |cell| cell.text.strip }
 
   def sign_in_tenant
     post tenant_login_url(host: tenant_host), params: {
