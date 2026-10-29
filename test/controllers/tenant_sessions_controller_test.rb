@@ -11,7 +11,7 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
 
   teardown do
     sign_out
-    destroy_tenant "acme", "pendingorg"
+    destroy_tenant "acme", "pendingorg", "other"
     Platform::Organization.delete_all
   end
 
@@ -73,6 +73,15 @@ class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
 
     delete tenant_logout_url(host: "acme.conectar.localhost")
+
+    assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
+    assert_empty cookies[:session_token]
+  end
+
+  test "a session cookie of another tenant signs nobody in" do
+    use_other_tenant_session_cookie
+
+    get tenant_root_url(host: "acme.conectar.localhost")
 
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
     assert_empty cookies[:session_token]

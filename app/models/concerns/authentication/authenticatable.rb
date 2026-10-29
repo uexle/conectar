@@ -5,7 +5,11 @@ module Authentication::Authenticatable
     # A nil digest is a valid state (account without a password), so the "password required"
     # validation is dropped; the challenge, length and confirmation rules are kept.
     has_secure_password validations: false
-    generates_token_for :password_reset, expires_in: 15.minutes
+    # The salt makes the token single-use; the tenant keeps it out of another tenant's database,
+    # whose user ids are the same.
+    generates_token_for :password_reset, expires_in: 15.minutes do
+      [ password_salt&.last(10), (tenant if is_a?(Tenancy::Record)) ]
+    end
     normalizes :email, with: ->(e) { e.strip.downcase }
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
