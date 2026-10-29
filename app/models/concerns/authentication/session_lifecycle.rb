@@ -20,7 +20,7 @@ module Authentication::SessionLifecycle
     def live_from_signed_id(token)
       return if token.blank?
 
-      session = find_signed(token)
+      session = find_signed(token, purpose: session_token_purpose(Tenancy::Record.current_tenant))
       return unless session
 
       if session.expired?
@@ -30,6 +30,17 @@ module Authentication::SessionLifecycle
 
       session
     end
+
+    # Tenant ids restart at 1 in every database, and the class name is the same in all of them:
+    # a tenant's token names its tenant, so it resumes nothing on another tenant's host.
+    def session_token_purpose(tenant)
+      "tenant:#{tenant}" if self < Tenancy::Record
+    end
+  end
+
+  # The value of the `session_token` cookie.
+  def session_token
+    signed_id(purpose: self.class.session_token_purpose(try(:tenant)))
   end
 
   def expired?

@@ -192,6 +192,7 @@ Entrar com o Google (OpenID Connect) **só no apex**: em `admin.*` e `{slug}` os
 
 Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
 
+- No tenant, o cookie e o link de reset de senha valem só no tenant que os emitiu (ids recomeçam em cada banco), como o JWT; o link de reset vale uma vez.
 - TTL absoluto **14 dias** desde `created_at`; idle **7 dias** desde a última actividade na Session.
 - Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
 - Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.

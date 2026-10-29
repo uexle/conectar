@@ -9,7 +9,7 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
 
   teardown do
     sign_out
-    destroy_tenant "acme"
+    destroy_tenant "acme", "other"
     Platform::Organization.delete_all
     ActiveStorage::Attachment.delete_all
     ActiveStorage::Blob.destroy_all
@@ -163,6 +163,16 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
     assert_not response.body.start_with?("\x89PNG".b)
   ensure
     destroy_tenant "other"
+  end
+
+  test "refuses the file to another tenant's session cookie replayed here" do
+    url = uploaded_url
+    use_other_tenant_session_cookie
+
+    get url
+
+    assert_response :unauthorized
+    assert_not response.body.start_with?("\x89PNG".b)
   end
 
   test "refuses the file when the session and the api credential disagree" do

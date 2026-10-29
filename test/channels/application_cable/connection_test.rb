@@ -16,7 +16,7 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
       user = Organizations::User.order(:id).first
       [ user, user.sessions.create! ]
     end
-    cookies.signed[:session_token] = session.signed_id
+    cookies.signed[:session_token] = session.session_token
 
     connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" }
 
@@ -30,15 +30,25 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     assert_reject_connection { connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" } }
 
     session = Tenancy::Record.with_tenant("modelorg") { Organizations::User.order(:id).first.sessions.create!(created_at: 15.days.ago) }
-    cookies.signed[:session_token] = session.signed_id
+    cookies.signed[:session_token] = session.session_token
     assert_reject_connection { connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" } }
 
     assert_reject_connection { connect env: { "HTTP_HOST" => "nowhere.conectar.localhost" } }
   end
 
+  test "a tenant host rejects the session cookie of another tenant" do
+    seed_tenant
+    seed_other
+    Tenancy::Record.with_tenant("modelorg") { Organizations::User.order(:id).first.sessions.create! }
+    session = Tenancy::Record.with_tenant("otherorg") { Organizations::User.order(:id).first.sessions.create! }
+    cookies.signed[:session_token] = session.session_token
+
+    assert_reject_connection { connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" } }
+  end
+
   test "a platform session connects off the tenant hosts, and only there" do
     session = platform_users(:one).sessions.create!
-    cookies.signed[:session_token] = session.signed_id
+    cookies.signed[:session_token] = session.session_token
 
     connect env: { "HTTP_HOST" => "admin.conectar.localhost" }
     assert_equal platform_users(:one), connection.current_platform_user

@@ -4,8 +4,35 @@ class Organizations::UserTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   teardown do
-    destroy_tenant "userorg"
-    Platform::Organization.where(slug: "userorg").delete_all
+    destroy_tenant "userorg", "otheruserorg"
+    Platform::Organization.where(slug: %w[ userorg otheruserorg ]).delete_all
+  end
+
+  test "a password reset token works only in the tenant that issued it" do
+    provision_organization(platform_users(:one), "userorg")
+    provision_organization(platform_users(:two), "otheruserorg")
+    user, token = Tenancy::Record.with_tenant("userorg") do
+      user = Organizations::User.order(:id).first
+      [ user, user.password_reset_token ]
+    end
+
+    Tenancy::Record.with_tenant("userorg") { assert_equal user, Organizations::User.find_by_password_reset_token(token) }
+    Tenancy::Record.with_tenant("otheruserorg") do
+      assert_equal user.id, Organizations::User.order(:id).first.id
+      assert_nil Organizations::User.find_by_password_reset_token(token)
+    end
+  end
+
+  test "a password reset token stops working once the password changes" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      user = Organizations::User.order(:id).first
+      token = user.password_reset_token
+
+      user.update!(password: "changed-password", password_confirmation: "changed-password")
+
+      assert_nil Organizations::User.find_by_password_reset_token(token)
+    end
   end
 
   test "downcases and strips email" do

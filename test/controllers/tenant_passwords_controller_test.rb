@@ -13,7 +13,7 @@ class TenantPasswordsControllerTest < ActionDispatch::IntegrationTest
 
   teardown do
     sign_out
-    destroy_tenant "acme"
+    destroy_tenant "acme", "other"
     Platform::Organization.delete_all
   end
 
@@ -66,6 +66,35 @@ class TenantPasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Set your password · conectar"
 
     put update_tenant_password_url(token, host: "acme.conectar.localhost"), params: { password: "new", password_confirmation: "new" }
+    Tenancy::Record.with_tenant("acme") { assert @tenant_user.reload.authenticate("new") }
+  end
+
+  test "a reset link of another tenant is invalid here and changes no password" do
+    provision_organization(platform_users(:two), "other")
+    token = Tenancy::Record.with_tenant("other") do
+      user = Organizations::User.order(:id).first
+      assert_equal @tenant_user.id, user.id
+      user.password_reset_token
+    end
+
+    get edit_tenant_password_url(token, host: "acme.conectar.localhost")
+    assert_redirected_to new_tenant_password_url(host: "acme.conectar.localhost")
+
+    put update_tenant_password_url(token, host: "acme.conectar.localhost"), params: { password: "taken-over", password_confirmation: "taken-over" }
+    assert_redirected_to new_tenant_password_url(host: "acme.conectar.localhost")
+    Tenancy::Record.with_tenant("acme") do
+      assert_not @tenant_user.reload.authenticate("taken-over")
+      assert @tenant_user.authenticate("password")
+    end
+  end
+
+  test "a reset link works once" do
+    token = Tenancy::Record.with_tenant("acme") { @tenant_user.password_reset_token }
+    put update_tenant_password_url(token, host: "acme.conectar.localhost"), params: { password: "new", password_confirmation: "new" }
+
+    put update_tenant_password_url(token, host: "acme.conectar.localhost"), params: { password: "again", password_confirmation: "again" }
+
+    assert_redirected_to new_tenant_password_url(host: "acme.conectar.localhost")
     Tenancy::Record.with_tenant("acme") { assert @tenant_user.reload.authenticate("new") }
   end
 

@@ -110,7 +110,7 @@ class TenantAccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
   def use_session_cookie(session)
     ActionDispatch::TestRequest.create.cookie_jar.tap do |jar|
-      jar.signed[:session_token] = Tenancy::Record.with_tenant("acme") { session.signed_id }
+      jar.signed[:session_token] = Tenancy::Record.with_tenant("acme") { session.session_token }
       cookies["session_token"] = jar[:session_token]
     end
   end

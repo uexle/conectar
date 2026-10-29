@@ -9,7 +9,7 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
 
   teardown do
     sign_out
-    destroy_tenant "acme"
+    destroy_tenant "acme", "other"
     Platform::Organization.delete_all
     ActiveStorage::Blob.destroy_all
   end
@@ -38,6 +38,16 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
     assert_response :success
     assert response.parsed_body["signed_id"].present?
     assert ActiveStorage::Blob.last.key.start_with?("acme/")
+  end
+
+  test "rejects a direct upload with another tenant's session cookie" do
+    use_other_tenant_session_cookie
+
+    assert_no_difference -> { ActiveStorage::Blob.count } do
+      post rails_direct_uploads_url(host: tenant_host), params: blob_params, as: :json
+    end
+
+    assert_response :unauthorized
   end
 
   test "rejects a direct upload authenticated with a tenant JWT" do
