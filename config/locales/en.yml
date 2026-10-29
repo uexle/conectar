@@ -1008,7 +1008,7 @@ en:
       error: Error
     publish: Publish
     save_first: Save or discard the field before publishing.
-    publishing: Publishing this table. This page refreshes when it is ready.
+    publishing: Publishing this table.
     publish_failed: Publishing failed.
     pending: Pending changes
     pending_blocked: Publishing is blocked until this is fixed.

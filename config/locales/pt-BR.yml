@@ -1050,7 +1050,7 @@ pt-BR:
       error: Erro
     publish: Publicar
     save_first: Salve ou descarte o campo antes de publicar.
-    publishing: Publicando esta tabela. Esta página atualiza quando estiver pronto.
+    publishing: Publicando esta tabela.
     publish_failed: A publicação falhou.
     pending: Alterações pendentes
     pending_blocked: A publicação fica bloqueada até isto ser corrigido.

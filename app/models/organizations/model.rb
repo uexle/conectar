@@ -87,7 +87,7 @@ class Organizations::Model < Tenancy::Record
     self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
 
-  # O nome de um stream do Cable do modelo (`:records`, `:presence`): com o tenant, nunca cruza organizações.
+  # O nome de um stream do Cable do modelo (`:records`, `:presence`, `:structure`): com o tenant, nunca cruza organizações.
   def self.stream_name(id, topic) = [ Tenancy::Record.current_tenant, topic, id ].join(":")
 
   def live? = published_at.present?
@@ -167,19 +167,21 @@ class Organizations::Model < Tenancy::Record
       update!(publication_status: "publishing", publication_error: nil)
       audit_publication("publish_requested")
     end
+    broadcast_publication
     Organizations::PublishModelJob.perform_later(self)
     true
   end
 
+  # Cada passo da publicação avisa os construtores abertos neste modelo, depois de soltar o lock.
   def apply_publication!
-    with_lock do
+    applied = with_lock do
       reload
-      return unless publication_publishing?
+      next unless publication_publishing?
 
       publication = Organizations::Model::Publication.new(self)
       unless publication.valid?
         mark_publication_error(publication.error_message)
-        return false
+        next false
       end
 
       transaction do
@@ -195,13 +197,20 @@ class Organizations::Model < Tenancy::Record
         )
         audit_publication("published", metadata: { requested_by: publication_requested_by }.compact)
       end
+      true
     end
-    true
+    broadcast_publication unless applied.nil?
+    applied
   rescue StandardError => error
     mark_publication_error(error.message)
+    broadcast_publication
     Rails.error.report(error)
     false
   end
+
+  # Pede aos construtores abertos neste modelo que o leiam de novo: o refresh tem debounce e sai
+  # depois da transação que mudou o status.
+  def broadcast_publication = Turbo::StreamsChannel.broadcast_refresh_later_to(self.class.stream_name(id, :structure))
 
   # A ordem dos campos vale na hora, sem Publish: não é estrutura, mas a grade, o formulário, a API e
   # o campo de exibição padrão a seguem, então sobe a versão do catálogo. `ids` são todos os atributos

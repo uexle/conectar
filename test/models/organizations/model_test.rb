@@ -1,7 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Organizations::ModelTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
 
   self.use_transactional_tests = false
 
@@ -170,6 +172,32 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       assert model.publication_publishing?
       assert_not model.publish_later
       assert model.errors.of_kind?(:base, :publishing)
+    end
+  end
+
+  test "each step of a publication signals a refresh to the model's builders only" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      other = project.models.create!(name: "Order", identifier: "orders")
+      stream = Organizations::Model.stream_name(model.id, :structure)
+      assert_equal "modelorg:structure:#{model.id}", stream
+
+      assert_no_turbo_stream_broadcasts(stream) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert other.publish_later } }
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert model.publish_later } }
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert model.apply_publication! } }
+      assert model.reload.publication_published?
+      assert_empty capture_turbo_stream_broadcasts(stream) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert_nil model.apply_publication! } }
+
+      model.model_attributes.create!(name: "Name", kind: "text")
+      assert model.publish_later
+      model.define_singleton_method(:bump_catalog_version) { raise "disk full" }
+      assert_turbo_stream_broadcasts(stream, count: 1) do
+        perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert_equal false, model.apply_publication! }
+      end
+      assert model.reload.publication_error?
+      assert_equal "disk full", model.publication_error
     end
   end
 
