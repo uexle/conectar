@@ -898,7 +898,6 @@ en:
         one: Create the table with %{count} field
         other: Create the table with %{count} fields
       add_column: Add column %{name}
-      add_discarded_column: Add the trash column
       add_owner_column: Add the owner column
       publish_junction: Create the table of the relation %{name}
       create_unique_index: Make %{name} unique

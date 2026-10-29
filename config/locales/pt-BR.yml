@@ -940,7 +940,6 @@ pt-BR:
         one: Criar a tabela com %{count} campo
         other: Criar a tabela com %{count} campos
       add_column: Adicionar a coluna %{name}
-      add_discarded_column: Adicionar a coluna da lixeira
       add_owner_column: Adicionar a coluna do dono
       publish_junction: Criar a tabela da relação %{name}
       create_unique_index: Tornar %{name} único
