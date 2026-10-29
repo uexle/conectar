@@ -86,6 +86,16 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".toast.toast-top.toast-center [data-flash=alert]", /reset link is invalid/
   end
 
+  test "a reset link works once" do
+    token = @platform_user.password_reset_token
+    put update_password_url(token), params: { password: "new", password_confirmation: "new" }
+
+    put update_password_url(token), params: { password: "again", password_confirmation: "again" }
+
+    assert_redirected_to new_password_url
+    assert @platform_user.reload.authenticate("new")
+  end
+
   test "update" do
     @platform_user.sessions.create!
     @platform_user.sessions.create!

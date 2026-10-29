@@ -57,4 +57,12 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     seed_tenant
     assert_reject_connection { connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" } }
   end
+
+  test "an expired platform session does not connect" do
+    session = platform_users(:one).sessions.create!(created_at: 15.days.ago)
+    cookies.signed[:session_token] = session.session_token
+
+    assert_reject_connection { connect env: { "HTTP_HOST" => "admin.conectar.localhost" } }
+    assert_not Platform::Session.exists?(session.id)
+  end
 end

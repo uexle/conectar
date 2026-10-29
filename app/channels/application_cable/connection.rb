@@ -21,13 +21,7 @@ module ApplicationCable
     end
 
     def set_current_platform_user
-      token = cookies.signed[:session_token]
-      return if token.blank?
-
-      session = Platform::Session.find_signed(token)
-      return unless session
-
-      self.current_platform_user = session.platform_user
+      self.current_platform_user = Platform::Session.live_from_signed_id(cookies.signed[:session_token])&.platform_user
     end
   end
 end
