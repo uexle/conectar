@@ -68,7 +68,7 @@ en:
         deleted:
           one: 1 record deleted
           other: "%{count} records deleted"
-        failed: "Nothing changed. %{record}: %{message}"
+        failed: "Nothing changed. #%{id}: %{message}"
         not_found: Nothing changed. A selected record was not found.
         restored:
           one: 1 record restored

@@ -1211,7 +1211,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     patch url, params: { ids: notes.map(&:id), column: "title", record: { title: "Same" } }, as: :turbo_stream
     assert_response :unprocessable_entity
-    assert_select "turbo-stream[action=update][target=bulk_edit_error] template", text: /\ANothing changed\. B: Title has already been taken\z/
+    assert_select "turbo-stream[action=update][target=bulk_edit_error] template", text: /\ANothing changed\. ##{notes.second.id}: Title has already been taken\z/
     Tenancy::Record.with_tenant("acme") { assert_equal %w[ A B C ], notes.map { |note| note.reload.title } }
 
     patch url, params: { ids: [ notes.first.id ], column: "id", record: { id: "99" } }
@@ -1280,7 +1280,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     delete bulk_tenant_records_url(project, "items", host: tenant_host), params: { ids: ids.first(2) }
-    assert_match(/\ANothing changed\. middle: /, flash[:alert])
+    assert_match(/\ANothing changed\. ##{ids[0]}: /, flash[:alert])
     Tenancy::Record.with_tenant("acme") { assert_empty items.call.discarded }
   end
 

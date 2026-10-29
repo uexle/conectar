@@ -67,7 +67,7 @@ pt-BR:
         deleted:
           one: 1 registro apagado
           other: "%{count} registros apagados"
-        failed: "Nada foi alterado. %{record}: %{message}"
+        failed: "Nada foi alterado. #%{id}: %{message}"
         not_found: Nada foi alterado. Algum registro selecionado não foi encontrado.
         restored:
           one: 1 registro restaurado

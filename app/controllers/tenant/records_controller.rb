@@ -202,11 +202,8 @@ class Tenant::RecordsController < TenantController
     failed
   end
 
-  # Named as saved, not by the value that did not save.
   def bulk_failure(record)
-    message = record.errors.full_messages.to_sentence
-    record.restore_attributes
-    t("tenant.records.bulk.failed", record: record.display_label, message:)
+    t("tenant.records.bulk.failed", id: record.id, message: record.errors.full_messages.to_sentence)
   end
 
   # The grid of the list: the page of records and its columns, by the query of the list.
