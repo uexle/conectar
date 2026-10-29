@@ -36,10 +36,24 @@ en:
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
+  bulk_bar:
+    apply: Apply
+    cancel: Cancel
+    clear: Clear selection
+    column: Field
+    delete: Delete
+    edit: Edit field
+    edit_title: Edit field on selected
+    label: Bulk actions
+    "no": "No"
+    value: New value
+    "yes": "Yes"
   data_grid:
     failed: Could not save the value. Try again.
     id: ID
     open: "Open record %{id}"
+    select: "Select record %{id}"
+    select_all: Select all on this page
   tenant:
     models:
       index:
@@ -48,6 +62,18 @@ en:
         cancel: Cancel
         title: Tables
     records:
+      bulk:
+        deleted:
+          one: 1 record deleted
+          other: "%{count} records deleted"
+        failed: "Nothing changed. %{record}: %{message}"
+        not_found: Nothing changed. A selected record was not found.
+        restored:
+          one: 1 record restored
+          other: "%{count} records restored"
+        updated:
+          one: 1 record updated
+          other: "%{count} records updated"
       index:
         empty:
           description: Records created here or through the API show up in this table.
@@ -59,6 +85,9 @@ en:
           reset: Clear filters
           title: No records match
         search: "Search %{model}"
+        selected:
+          one: "%{count} selected"
+          other: "%{count} selected"
         views: Views
       presence:
         label: Also in this table

@@ -88,6 +88,49 @@ class Tenant::RecordsController < TenantController
     end
   end
 
+  # One value for the selected records, in a column the grid edits in place: all or none, as the
+  # cell saves it. A record that does not validate keeps the dialog open with its message. `panel`
+  # is the record open beside the grid: it stays open (on delete, unless it went to the trash).
+  def bulk_update
+    column = DataGrid::Column.for_entry(entry_class, records: [], actor: current_tenant_user).find { |c| c.key == params[:column] }
+    return head :unprocessable_entity unless column&.inline?
+    return unless (records = bulk_records(entry_class.with_catalog_includes.merge(@record_scope.visible_scope(:update))))
+
+    values = params.expect(record: [ column.key ])
+    failed = bulk_transaction(records) { |record| record.persist_payload(values, actor: current_tenant_user, create: false, relations: :silent) }
+    if failed
+      render turbo_stream: turbo_stream.update(BulkBar::ERROR, bulk_failure(failed)), status: :unprocessable_entity
+    else
+      toast_notice!(t("tenant.records.bulk.updated", count: records.size))
+      redirect_to collection_path(record: params[:panel].presence)
+    end
+  end
+
+  # The selected records to the trash, all or none; the toast's Undo restores them all.
+  def bulk_destroy
+    return unless (records = bulk_records(@record_scope.visible_scope(:delete)))
+
+    if (failed = bulk_transaction(records, &:discard))
+      toast_alert!(bulk_failure(failed))
+    else
+      toast_undo!(t("tenant.records.bulk.deleted", count: records.size),
+        restore_bulk_tenant_records_path(@project, @schema_model.identifier, ids: records.map(&:id), **listing_query.symbolize_keys))
+    end
+    redirect_to collection_path(record: (params[:panel].presence if failed || records.none? { |record| record.id.to_s == params[:panel] }))
+  end
+
+  # Undo of a bulk delete: the same `delete` permission and scope as `restore`, for each record.
+  def bulk_restore
+    return unless (records = bulk_records(entry_class.discarded.visible_to(current_tenant_user, @schema_model, action: :delete)))
+
+    if (failed = bulk_transaction(records, &:restore))
+      toast_alert!(bulk_failure(failed))
+    else
+      toast_notice!(t("tenant.records.bulk.restored", count: records.size))
+    end
+    redirect_to collection_path
+  end
+
   def relation_choices
     @choice_mode = params[:mode].to_s.presence || "pick"
     case @choice_mode
@@ -116,12 +159,48 @@ class Tenant::RecordsController < TenantController
     render turbo_stream: turbo_stream.replace_all(DataGrid::Cell.selector(@record, column), cell), status: persisted ? :ok : :unprocessable_entity
   end
 
+  # `ids[]` of a bulk action, at most a page of them, all in `scope` (the action's): else nothing
+  # changes, the answer is given here and this returns nil. The batch never widens `own`.
+  def bulk_records(scope)
+    ids = Array(params[:ids]).map(&:to_s).uniq
+    if ids.empty? || ids.size > Formable::Page::DEFAULT_PER || !ids.all? { |id| id.match?(/\A\d+\z/) }
+      head :unprocessable_entity
+      return
+    end
+
+    records = scope.where(id: ids).to_a
+    return records if records.size == ids.size
+
+    toast_alert!(t("tenant.records.bulk.not_found"))
+    redirect_to collection_path
+    nil
+  end
+
+  # Runs the block on each record in one transaction; the first record it refuses rolls all back
+  # and is returned.
+  def bulk_transaction(records)
+    failed = nil
+    entry_class.transaction do
+      failed = records.find { |record| !yield(record) }
+      raise ActiveRecord::Rollback if failed
+    end
+    failed
+  end
+
+  # Named as saved, not by the value that did not save.
+  def bulk_failure(record)
+    message = record.errors.full_messages.to_sentence
+    record.restore_attributes
+    t("tenant.records.bulk.failed", record: record.display_label, message:)
+  end
+
   # The grid of the list: the page of records and its columns, by the query of the list.
   def load_grid(query)
     @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, query, id: "records")
     @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
     @new_path = (collection_path(record: "new") if permitted_records?(:create))
     @updatable_ids = updatable_ids(@listing.records)
+    @bulk_actions = { update: permitted_records?(:update), delete: permitted_records?(:delete) }
   end
 
   # The records of the page the person may edit: their cells edit in place.

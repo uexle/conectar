@@ -61,6 +61,18 @@ class DataGridTest < ViewComponent::TestCase
     assert_not_in_markup "td template"
   end
 
+  test "selectable adds a first column of boxes, out of the tab order, that the grid toggles as a cell" do
+    render_grid(sort: "id", dir: "asc")
+    assert_no_selector "input[type=checkbox]"
+
+    render_grid(sort: "id", dir: "asc", selectable: true)
+    assert_selector "thead th:first-child input[type=checkbox][aria-label='Select all on this page'][data-bulk-selection-target=all]"
+    assert_selector "tbody tr[data-record-id='7'] td:first-child[data-cell='7_select'][data-editor=select][tabindex='-1']" do
+      assert_selector "input[type=checkbox][value='7'][tabindex='-1'][aria-label='Select record 7'][data-bulk-selection-target=box][data-action='click->bulk-selection#pick']"
+    end
+    assert_selector "tbody td[tabindex='0'][data-editor=open]", count: 1
+  end
+
   test "every type icon renders" do
     icons = [ *DataGrid::Column::ICONS.values, "hash", "arrows-left-right", "user" ].uniq
     columns = icons.map { |icon| DataGrid::Column.new(key: icon, label: icon, icon:, cell: "Cell::Text", rule: { kind: "text", column: "title" }) }

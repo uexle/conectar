@@ -1,0 +1,5 @@
+<%= tag.div(class: "relative flex h-96 flex-col bg-ui-bg text-ui-text [&[data-selecting]_[data-collection-target=grid]]:pb-16", style: ("color-scheme: dark" if dark),
+      data: { controller: "bulk-selection", action: "keydown@document->bulk-selection#escape", bulk_selection_one_value: "%{count} selected", bulk_selection_other_value: "%{count} selected" }) do %>
+  <%= render grid %>
+  <%= render bar %>
+<% end %>

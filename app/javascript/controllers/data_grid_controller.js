@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // data-editor). One cell is in the tab order; the arrows, Home and End move it, a click selects.
 // Enter or a double click opens the record (first column), the cell's editor (inline: the form in
 // its <template>), toggles a yes/no (boolean, also Space or a click on the value) or opens the record
-// panel (panel). In the editor Enter saves and stays, Tab and Shift+Tab save and move, Esc cancels and
+// panel (panel), or toggles the row's box (select, also Space). In the editor Enter saves and stays, Tab and Shift+Tab save and move, Esc cancels and
 // leaving the cell saves; an unchanged value sends nothing. The new value shows at once and the
 // server answers with the cell alone (a failed save brings the form back with the message); a request
 // that fails puts the old value back with a toast.
@@ -87,12 +87,16 @@ export default class extends Controller {
     } else if (event.key === " " && cell.dataset.editor === "boolean") {
       event.preventDefault()
       this.#toggle(cell)
+    } else if (event.key === " " && cell.dataset.editor === "select" && event.target === cell) {
+      // On the box itself Space is the browser's.
+      event.preventDefault()
+      this.#activate(cell)
     }
   }
 
   open(event) {
     const cell = this.#cellOf(event.target)
-    if (!cell || event.target.closest("a, form, [data-toggle]")) return
+    if (!cell || event.target.closest("a, form, input, [data-toggle]")) return
 
     this.#activate(cell)
   }
@@ -159,6 +163,7 @@ export default class extends Controller {
       case "boolean": this.#toggle(cell); break
       case "inline": this.#edit(cell); break
       case "panel": this.#openPanel(cell.dataset.openUrl); break
+      case "select": cell.querySelector("input[type=checkbox]")?.click(); break
     }
   }
 

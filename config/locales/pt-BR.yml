@@ -35,10 +35,24 @@ pt-BR:
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
+  bulk_bar:
+    apply: Aplicar
+    cancel: Cancelar
+    clear: Limpar seleção
+    column: Campo
+    delete: Apagar
+    edit: Editar campo
+    edit_title: Editar campo nos selecionados
+    label: Ações em lote
+    "no": Não
+    value: Novo valor
+    "yes": Sim
   data_grid:
     failed: Não foi possível salvar o valor. Tente de novo.
     id: ID
     open: "Abrir o registro %{id}"
+    select: "Selecionar o registro %{id}"
+    select_all: Selecionar todos da página
   tenant:
     models:
       index:
@@ -47,6 +61,18 @@ pt-BR:
         cancel: Cancelar
         title: Tabelas
     records:
+      bulk:
+        deleted:
+          one: 1 registro apagado
+          other: "%{count} registros apagados"
+        failed: "Nada foi alterado. %{record}: %{message}"
+        not_found: Nada foi alterado. Algum registro selecionado não foi encontrado.
+        restored:
+          one: 1 registro restaurado
+          other: "%{count} registros restaurados"
+        updated:
+          one: 1 registro atualizado
+          other: "%{count} registros atualizados"
       index:
         empty:
           description: Os registros criados aqui ou pela API aparecem nesta tabela.
@@ -58,6 +84,9 @@ pt-BR:
           reset: Limpar filtros
           title: Nenhum registro encontrado
         search: "Buscar em %{model}"
+        selected:
+          one: "%{count} selecionado"
+          other: "%{count} selecionados"
         views: Visões
       presence:
         label: Também nesta tabela

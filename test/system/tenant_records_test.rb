@@ -164,7 +164,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_current_path(/record=/)
     assert_current_path(/filter/)
     assert_equal %w[ Gamma Alpha ], grid_titles
-    assert_selector "tbody tr:has(td:first-child a:focus) td:nth-child(2)", text: "Alpha"
+    assert_selector "tbody tr:has(td[data-editor=open] a:focus) td:nth-child(3)", text: "Alpha"
   end
 
   test "editing values in place in the grid with the keyboard and the mouse" do
@@ -265,8 +265,8 @@ class TenantRecordsTest < ApplicationSystemTestCase
       Organizations::Model::Entry.for(model.reload).create!(title: "Alpha", stage: "todo")
       project
     end
-    title = "tbody tr:first-child td:nth-child(2)"
-    stage = "tbody tr:first-child td:nth-child(3)"
+    title = "tbody tr:first-child td:nth-child(3)"
+    stage = "tbody tr:first-child td:nth-child(4)"
 
     sign_in_tenant
     visit tenant_records_path(project, "tasks")
@@ -328,9 +328,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "tbody tr", text: "From Ana"
     within("#record_panel") { assert_field "Title", with: "Draft" }
 
-    find("tbody tr", text: "From Ana").find("td:nth-child(2)").click
+    find("tbody tr", text: "From Ana").find("td:nth-child(3)").click
     keys :enter
-    find("tbody td:nth-child(2) input").send_keys("Mine")
+    find("tbody td:nth-child(3) input").send_keys("Mine")
     using_session(:ana) do
       activate "New record"
       within("#record_panel") do
@@ -340,7 +340,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       end
     end
     assert_selector "tbody tr", text: "Second"
-    assert_equal "Mine", find("tbody td:nth-child(2) input").value
+    assert_equal "Mine", find("tbody td:nth-child(3) input").value
 
     using_session(:ana) { activate_nav "Home" }
     assert_no_selector "header [aria-label='Ana Silva']"
@@ -348,8 +348,64 @@ class TenantRecordsTest < ApplicationSystemTestCase
     ActiveJob::Base.queue_adapter = previous_adapter
   end
 
+  test "selecting rows, editing a field on them and deleting them with Undo" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo done ])
+      assert model.publish_later
+      model.apply_publication!
+      tasks = Organizations::Model::Entry.for(model.reload)
+      %w[ Alpha Beta Gamma Delta ].each { |title| tasks.create!(title:, stage: "todo") }
+      project
+    end
+
+    sign_in_tenant
+    visit tenant_records_path(project, "tasks")
+    assert_no_selector "[role=toolbar]"
+    box("Alpha").click
+    box("Gamma").click(:shift)
+    assert_selector "tbody tr[data-selected]", count: 3
+    assert_selector "[role=toolbar]", text: "3 selected"
+    assert_equal "mixed", evaluate_script("document.querySelector('thead input').indeterminate ? 'mixed' : 'no'")
+    box("Beta").click
+    assert_selector "[role=toolbar]", text: "2 selected"
+
+    click_on "Edit field"
+    within "dialog[open]" do
+      select "Stage", from: "Field"
+      select "done", from: "New value"
+      click_on "Apply"
+    end
+    assert_no_selector "dialog[open]"
+    assert_selector "#toasts", text: "2 records updated"
+    assert_no_selector "[role=toolbar]"
+    assert_selector "tbody tr", text: /Alpha\s*done/
+    assert_selector "tbody tr", text: /Beta\s*todo/
+    assert_selector "tbody tr", text: /Gamma\s*done/
+
+    find("thead input[type=checkbox]").click
+    assert_selector "[role=toolbar]", text: "4 selected"
+    keys :escape
+    assert_no_selector "[role=toolbar]"
+    assert_no_selector "tbody tr[data-selected]"
+
+    box("Alpha").click
+    box("Delta").click
+    within("[role=toolbar]") { click_on "Delete" }
+    assert_selector "#toasts", text: "2 records deleted"
+    assert_equal %w[ Beta Gamma ], grid_titles
+    assert_no_selector "[role=toolbar]"
+    within("#toasts") { click_on "Undo" }
+    assert_selector "#toasts", text: "2 records restored"
+    assert_equal %w[ Alpha Beta Gamma Delta ], grid_titles
+  end
+
   private
-  def open_row(text) = find("tbody tr", text:).find("td:first-child a").click
+  def box(title) = find("tbody tr", text: title).find("input[type=checkbox]")
+
+  def open_row(text) = find("tbody tr", text:).find("td[data-editor=open] a").click
 
   # The server's cell replaced the one saving (that one keeps its form, hidden, until the answer).
   def assert_answered(cell)
@@ -375,7 +431,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
   end
 
-  def grid_titles = all("tbody td:nth-child(2)").map(&:text)
+  def grid_titles = all("tbody td:nth-child(3)").map(&:text)
 
   # To the page, not to a field: the panel's ↑/↓ and Esc.
   def keys(*keys) = page.driver.browser.action.send_keys(*keys).perform

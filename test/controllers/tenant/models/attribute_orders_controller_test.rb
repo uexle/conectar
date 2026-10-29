@@ -37,7 +37,7 @@ class Tenant::Models::AttributeOrdersControllerTest < ActionDispatch::Integratio
 
     Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(model.reload).create!(title: "T", code: "C") }
     get tenant_records_url(project, "customers", host: tenant_host)
-    assert_equal %w[ id code title ], css_select("table thead th").map { |th| th["data-column"] }
+    assert_equal %w[ id code title ], css_select("table thead th[data-column]").map { |th| th["data-column"] }
   end
 
   test "refuses a list that is not every field of the model once and changes nothing" do

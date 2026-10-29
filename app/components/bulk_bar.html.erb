@@ -1,0 +1,36 @@
+<%= tag.div(class: WRAPPER, hidden: true, data: { bulk_selection_target: "bar" }) do %>
+  <%= tag.div(role: "toolbar", aria: { label: t("bulk_bar.label") }, class: BAR) do %>
+    <span class="mr-auto whitespace-nowrap pr-2 tabular-nums sm:mr-2" data-bulk-selection-target="count"></span>
+    <% if edits? %>
+      <%= tag.button(t("bulk_bar.edit"), type: "button", class: ACTION, aria: { haspopup: "dialog" }, data: { action: "bulk-selection#edit" }) %>
+    <% end %>
+    <% if @destroy_url %>
+      <%= form_with url: @destroy_url, method: :delete, class: "contents", data: { action: submitted } do %>
+        <%= ids_field %>
+        <%= tag.button(t("bulk_bar.delete"), type: "submit", class: ACTION) %>
+      <% end %>
+    <% end %>
+    <%= tag.button(type: "button", class: ACTION + " w-7 px-0", aria: { label: t("bulk_bar.clear") }, data: { action: "bulk-selection#clear" }) do %>
+      <%= helpers.icon("x", class: "size-4", "aria-hidden": "true") %>
+    <% end %>
+    <kbd class="hidden px-2 font-ui-mono text-ui-kicker opacity-70 sm:inline" aria-hidden="true">Esc</kbd>
+  <% end %>
+<% end %>
+<% if edits? %>
+  <%= render Ui::Dialog.new(title: t("bulk_bar.edit_title"), size: :sm, data: { bulk_selection_target: "dialog" }) do |dialog| %>
+    <%= form_with url: @update_url, method: :patch, id: FORM, class: "flex flex-col gap-4", data: { action: submitted } do %>
+      <%= ids_field %>
+      <%= render(Ui::Field.new(label: t("bulk_bar.column"), name: "column", id: "bulk_column")) do |field| %>
+        <% field.with_select(options: column_options, data: { action: "bulk-selection#field" }) %>
+      <% end %>
+      <% @columns.each_with_index do |column, index| %>
+        <%= value_field(column, index) %>
+      <% end %>
+      <%= tag.p(id: ERROR, role: "alert", class: "text-ui-cell text-ui-danger empty:hidden", data: { bulk_selection_target: "error" }) %>
+    <% end %>
+    <% dialog.with_footer do %>
+      <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("bulk_bar.cancel") } %>
+      <%= render(Ui::Button.new(type: :submit, form: FORM)) { t("bulk_bar.apply") } %>
+    <% end %>
+  <% end %>
+<% end %>
