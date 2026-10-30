@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** fechar a onda 3 da [revisão da plataforma](#revisão-da-plataforma) (programa #297: F3, F4, campo de exibição e lixeira) e migrar o resto da interface na onda 4. As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
+**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (F5, F6, F8: acesso, portal, admin e fim da casca antiga). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -58,7 +58,7 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 0 — fechar o aberto | #163, #164, #158 e lote `learn:pending` | decisões de interface da onda 1 | — | feito |
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
 | 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
-| 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | em curso (#297) |
+| 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; credenciais de navegador presas ao tenant (#324); apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | feito (#297) |
 | 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, F8 | — | pendente |
 | 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
 | 6 — identidade | R5 | convite e settings do admin nas telas já migradas | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
@@ -85,7 +85,7 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | F0 Fundação | ADR da biblioteca de componentes; tokens claro/escuro; tipo; tema daisyUI remapeado; lint de classes nas views; flag | Catálogo de componentes no ar com os tokens nos dois temas |
 | F1 Primitivos | ~35 componentes `Ui::` (ação, entrada, escolha, exibição, camadas, navegação, estado, estrutura) | Cada um com estados padrão, vazio, carregando, erro, desabilitado e escuro; foco visível; rótulo acessível |
 | F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, proibido (as homes atuais dentro da casca nova) | Todo o tenant navegável só com teclado (feito: `test/system/tenant_shell_test.rb`, #275). O `h1` de cada tela fica para a fase que a revisa (F3–F6) |
-| F3 Dados | Grade editável, barra de visão, painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
+| F3 Dados | Grade editável, barra da coleção (abas de visão salvas na F7), painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
 | F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |
 | F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões | Cadastro → ambiente pronto sem tela genérica |
