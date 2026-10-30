@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (F5, F6, F8: acesso, portal, admin e fim da casca antiga). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
+**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (programa #332: F5, F6, F8, com acesso, portal, admin e fim da casca antiga). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -59,11 +59,11 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
 | 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
 | 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; credenciais de navegador presas ao tenant (#324); apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | feito (#297) |
-| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, F8 | — | pendente |
+| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, F8 | — | em curso (#332) |
 | 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
 | 6 — identidade | R5 | convite e settings do admin nas telas já migradas | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
 | 7 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 modo de ensaio; F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
-| 8 — ampliação | mudança destrutiva: remover/renomear valor de enumeração, converter tipo, remover atributo; clonar e exportar modelo | F7 restante: templates, onboarding, kanban, formulário público, homes em painel | visões salvas, kanban, formulário público, templates; histórico por registro (depois de ADR que revise o 0005) | pendente |
+| 8 — ampliação | mudança destrutiva: remover/renomear valor de enumeração, converter tipo, remover atributo; clonar e exportar modelo | F7 restante: templates, onboarding, kanban, formulário público, homes em painel; por último, a landing redesenhada | visões salvas, kanban, formulário público, templates; histórico por registro (depois de ADR que revise o 0005) | pendente |
 
 **Ordem (decisão do dono, 2026-10-24).** Refatoração e migração de interface antes de feature. As ondas 2 a 4 só refatoram e migram, e a frente de features fica vazia; nenhuma feature nova começa antes de a onda 4 fechar, para nascer sobre a plataforma limpa (casca antiga removida, telas nos componentes `Ui::`, padrões de backend únicos). Exceção: o que a migração precisa para existir entra como habilitador, como o campo de exibição, que os chips de relação da F3 leem.
 
@@ -88,9 +88,9 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | F3 Dados | Grade editável, barra da coleção (abas de visão salvas na F7), painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
 | F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |
-| F6 Portal, auth e admin | Landing, auth nos três hosts, provisionamento como assistente, admin nos mesmos padrões | Cadastro → ambiente pronto sem tela genérica |
+| F6 Portal, auth e admin | Auth nos três hosts, provisionamento como assistente ao vivo, admin nos mesmos padrões (a landing vai para o fim da onda 8) | Cadastro → ambiente pronto sem tela genérica |
 | F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público, homes do tenant e do projeto em painel | De uma planilha a uma tabela com dados em menos de 10 min |
-| F8 Polimento | Transições, tema escuro, mobile, WCAG 2.2 AA, e-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes; flag removida |
+| F8 Polimento | Transições, tema escuro, mobile, WCAG 2.2 AA, e-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
 
 **Como entra na esteira.**
 
@@ -119,6 +119,10 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 3 | Campo de exibição | **Decidido (2026-10-24):** o modelo marca um atributo (texto, inteiro, enumeração ou data); sem marca, o primeiro de texto; sem nenhum, “Modelo #id”; vale na hora, sem Publish; a API não muda nesta onda |
 | 4 | Transições e ajustes finos de interface | **Decidido (2026-10-25):** ficam para a F8 (Polimento), quando todas as telas estiverem na casca nova e der para tratar o movimento num padrão só; até lá as fases F3–F7 não animam troca de página. O cross-fade Dados ⇄ Estrutura testado na #306 foi desfeito por isso |
 | 3 | Canvas do projeto | **Decidido (2026-10-24):** layout automático no servidor, pan e zoom; nenhuma posição gravada |
+| 4 | Perfis da matriz de permissões | **Decidido (2026-10-29):** predefinições na tela que preenchem a matriz; o papel guarda só as permissões, sem migration |
+| 4 | Escopo da F8 | **Decidido (2026-10-29):** F8 inteira na onda 4: casca antiga e flag removidas, `style.md` reescrito, e-mails e erros estáticos, transições, escuro, mobile, WCAG 2.2 AA |
+| 4 | Provisionamento no portal | **Decidido (2026-10-29):** etapas ao vivo pelo Cable; o `behavior.md` deixa o "atualiza no próximo request" |
+| 4 | Landing | **Decidido (2026-10-29):** sai da F6; é redesenhada por último, depois das features, com a plataforma reformada; até lá fica como está e é a exceção do lint de classes |
 | 6 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
 | 7 | Importação | Uma chave única marcada no modelo; atualizar por padrão, com escolha na prévia; CSV primeiro, XLSX com ADR; normalização por regras, não por modelo de linguagem |
 | antes da 7 | Posicionamento | Perfil primário (gestor de PME × consultor) e API como face ou recurso avançado |
