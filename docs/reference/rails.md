@@ -454,7 +454,7 @@ Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenev
 
 ### Turbo Streams
 
-Resposta do request (conta, toasts). Status do ambiente atualiza no próximo request. O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` ainda não entram (colaboração simultânea está fora). Se um dia entrar: escopo no user da sessão, nunca num `Current.user` global.
+Resposta do request (conta, toasts). Status do ambiente atualiza no próximo request. O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Ao vivo (grade de registros, progresso da publicação): `broadcast_*` / `turbo_stream_from` pelo Solid Cable. A conexão do Cable resolve tenant e sessão como o HTTP (`ApplicationCable::Connection`); o canal autoriza como o GET da tela. Gravação que pula callbacks (`update_columns`, como em `discard`/`restore`) chama o broadcast e a auditoria explicitamente.
 
 Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme` vêm do layout. O cliente só replica na visita ou no Stream. Stimulus antecipa o select de aparência. Sem `data-turbo=false` por causa do tema.
 
@@ -649,13 +649,14 @@ Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` s�
 
 ```ruby
 cookies.signed.permanent[:session_token] = {
-  value: session.signed_id,
+  value: session.session_token,
   httponly: true,
   same_site: :lax,
   secure: Rails.env.production?
 }
 ```
 
+- Credencial de navegador emitida no tenant (cookie assinado, `signed_id`, `generates_token_for`) leva o tenant no `purpose`, como `Authentication::SessionLifecycle#session_token`: os ids recomeçam em 1 em cada banco e o nome da classe é o mesmo em todos, então sem isso o token de um tenant vale no host de outro.
 - Segredos: credentials ou env ([infra.md](../guides/infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
 - `allow_browser versions: :modern` já está em `ApplicationController`.
 - Limite de taxa: só pelo concern `RateLimits` (teto e janela no catálogo `LIMITS`; `limit_rate` no controller, contadores em duas etapas quando só um resultado conta). Sem `rate_limit` do Rails, `rate_limiting` nem contador em `Rails.cache` soltos.

@@ -37,10 +37,13 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Primitiva de uso único (código, token, link, nonce): teste de concorrência (dois consumos, um vence) e do limite de tentativas
 - Regra ou migração que seleciona permissões por ação: cobre `manage` (= as quatro) e o curinga `*`, não só a ação simples
 - OAuth/OpenID: `state` verificado e filtrado do log; `iss`/`aud`/`exp`; `email_verified` por tipo (ausente ou string = falso); ligação por `sub`, nunca por e-mail; `scope` e `redirect_uri` fixos no servidor
+- Credencial assinada no tenant (cookie, `signed_id`, token): tenant no `purpose`; teste em que o token de um tenant não vale no host de outro
 - Recurso do próprio usuário (Session, identidade, código): busca pela coleção da identidade dona; id alheio ou expirado = 404, nunca 403
 
 **Dados** (migration, PK/identifier, destruição, tabelas dinâmicas) — crítica
 - Migration reversível ou irreversibilidade declarada; dados existentes cobertos por teste
+- Migration de tenant: teste pelo caminho do rake, sem tenant corrente (fora de `with_tenant`)
+- Lote sobre registros relacionados entre si (apagar, restaurar, editar): ordem das operações e Desfazer do lote inteiro
 - Renomear/mover classe de job: instâncias já enfileiradas falham ao desserializar; aviso de deploy na PR
 
 **Suite e testes**
