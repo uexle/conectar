@@ -30,11 +30,10 @@ class EmailCodeSignInTest < ApplicationSystemTestCase
     fill_labeled "Email", with: EMAIL
     press "Create account"
 
-    assert_text "6-digit code sent to"
-    fill_labeled "Code", with: wait_for_code
-    press "Continue"
+    assert_text "Check your email"
+    type_code wait_for_code
 
-    assert_no_text "6-digit code sent to"
+    assert_no_text "Check your email"
     assert_current_path dashboard_path
     visit organization_path
     fill_labeled "Display name", with: "Code Journey"

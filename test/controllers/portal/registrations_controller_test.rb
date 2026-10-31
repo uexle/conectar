@@ -8,12 +8,20 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav", false
     assert_select "img[alt=?]", "conectar"
-    assert_select "title", text: "Create your account · conectar"
-    assert_select "h1", count: 1, text: "Create your account"
-    assert_select "div.grid.grid-cols-1.sm\\:grid-cols-2 input[name=?]", "platform_user[first_name]"
-    assert_select "div.grid.grid-cols-1.sm\\:grid-cols-2 input[name=?]", "platform_user[last_name]"
+    assert_select "title", text: "Create account · conectar"
+    assert_select "section[aria-labelledby] h1", count: 1, text: "Create account"
+    assert_select "p", text: "Free. You create your environment afterwards."
+    assert_select "div.grid.grid-cols-2" do
+      assert_select "input[name=?][autocomplete=given-name]", "platform_user[first_name]"
+      assert_select "input[name=?][autocomplete=family-name]", "platform_user[last_name]"
+    end
+    assert_select "div.grid.grid-cols-2" do
+      assert_select "input[name=?][type=password]", "platform_user[password]"
+      assert_select "input[name=?][type=password]", "platform_user[password_confirmation]"
+    end
     assert_select "label", text: "First name"
-    assert_select "input[name=?][placeholder=?]", "platform_user[first_name]", "Enter your first name"
+    assert_select "p", text: "It does not change later. We will confirm it with a code."
+    assert_select "p", text: "Without a password, you always log in with a code."
     assert_select "a[href=?]", login_path, text: "Log in"
   end
 
@@ -23,7 +31,7 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "form[action=?]", signup_path, false
-      assert_select "p", /unavailable/
+      assert_select "[role=note]", /Sign up is unavailable right now/
       assert_select "a[href=?]", login_path, text: "Log in"
     end
   end
@@ -76,7 +84,9 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
       end
 
       assert_response :unprocessable_entity
-      assert_select ".toast [data-flash=alert]", /Email is invalid/
+      assert_select "p#platform_user_email-error", "is invalid"
+      assert_select "input#platform_user_email[aria-invalid=true]"
+      assert_select "[data-flash]", false
       assert_nil cookies["sign_up_code"].presence
     end
     assert_equal 0, Platform::EmailCode.count
@@ -87,7 +97,7 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
       params: { platform_user: signup_params(email: "ada@example.com, bob@example.com") }
 
     assert_response :unprocessable_entity
-    assert_select "[data-flash=alert]", /E-mail não é válido/
+    assert_select "p#platform_user_email-error", "não é válido"
   end
 
   test "create without configured mail is not found" do
@@ -122,11 +132,11 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]", /already been taken/
-    assert_select ".toast [data-controller=toast] button[data-action='toast#dismiss']"
+    assert_select "p#platform_user_email-error", "has already been taken"
+    assert_select "[data-flash]", false
   end
 
-  test "create with multiple errors renders a toast per message" do
+  test "create with multiple errors shows each one under its field" do
     post signup_url, headers: { "Accept-Language" => "pt-BR" }, params: {
       platform_user: {
         first_name: "Ada",
@@ -138,10 +148,10 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_entity
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]", count: 2
-    assert_select "[data-flash=alert]", /Confirmação de senha não coincide/
-    assert_select "[data-flash=alert]", /E-mail já está em uso/
-    assert_select "[data-controller=toast]", count: 2
+    assert_select "p.text-ui-danger", count: 2
+    assert_select "p#platform_user_password_confirmation-error", /não coincide/
+    assert_select "p#platform_user_email-error", /já está em uso/
+    assert_select "[data-controller=toast]", false
   end
 
   test "redirects an authenticated user to the dashboard" do

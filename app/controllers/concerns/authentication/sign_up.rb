@@ -43,8 +43,8 @@ module Authentication::SignUp
     :sign_up
   end
 
+  # The messages sit under each field (Ui::Field reads the model errors).
   def render_invalid_registration
-    toast_alert!(@signup_user.errors.full_messages, now: true)
     render "registrations/new", status: :unprocessable_entity
   end
 

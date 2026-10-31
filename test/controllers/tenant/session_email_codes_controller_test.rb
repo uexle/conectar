@@ -19,16 +19,35 @@ class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
   test "the login page offers the code and hides it without configured mail" do
     get tenant_login_path
-    assert_select "a[href=?]", new_tenant_session_email_code_path, text: "Sign in with a code"
+    assert_select "a[href=?]", new_tenant_session_email_code_path, text: "Get a code by email"
     assert_select "a[href*=signup]", false
 
     with_mail_unconfigured do
       get tenant_login_path
       assert_select "a[href=?]", new_tenant_session_email_code_path, false
+      assert_select "[role=note]", /Email codes are unavailable/
       get new_tenant_session_email_code_path
       assert_response :not_found
       post tenant_session_email_code_path, params: { email: "one@example.com" }
       assert_response :not_found
+    end
+  end
+
+  test "the code screens carry the environment header, the neutral line and the countdown" do
+    get new_tenant_session_email_code_path
+    assert_select "h1", "Get a code by email"
+    assert_select "p.font-ui-mono", "acme.conectar.localhost"
+
+    post tenant_session_email_code_path, params: { email: "nobody@example.com" }
+    follow_redirect!
+    assert_select "p.font-ui-mono", "acme.conectar.localhost"
+    assert_select "header p", "If there is an account with nobody@example.com, we sent a 6-digit code. It works only in this browser."
+    assert_select "[data-controller=ui--code-input] input[name=code]"
+    assert_select "button[data-resend-countdown-seconds-value=?]", "60"
+
+    travel 61.seconds do
+      get tenant_session_email_code_path
+      assert_select "button[data-resend-countdown-seconds-value=?]", "0"
     end
   end
 

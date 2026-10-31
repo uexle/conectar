@@ -18,6 +18,10 @@ class Tenant::SessionsController < TenantController
     new_tenant_password_path
   end
 
+  def mail_unavailable_notice
+    t("tenant_sessions.new.mail_unavailable") unless ApplicationMailer.configured?
+  end
+
   def session_home_path
     tenant_login_path
   end

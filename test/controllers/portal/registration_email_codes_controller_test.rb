@@ -107,6 +107,16 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     end
   end
 
+  test "the code screen names the address and creates the account" do
+    sign_up
+
+    assert_select "h1", "Check your email"
+    assert_select "header p", "We sent a 6-digit code to ada@example.com. It works only in this browser."
+    assert_select "form[action=?] button[type=submit]", registration_email_code_path, text: "Create account"
+    assert_select "a[href=?]", signup_path, text: "Use another email"
+    assert_select "button[data-resend-countdown-seconds-value=?]", "60"
+  end
+
   test "resend respects the cooldown" do
     with_rate_limit_cache do
       sign_up

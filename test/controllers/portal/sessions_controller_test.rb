@@ -6,9 +6,32 @@ class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
   test "new" do
     get login_url
     assert_response :success
-    assert_select "h1", count: 1
-    assert_select "form"
-    assert_select "a[href=?]", signup_path
+    assert_select "title", "Log in · conectar"
+    assert_select "section[aria-labelledby=?] h1#auth-card-title", "auth-card-title", count: 1, text: "Log in"
+    assert_select "p", text: "Use the email of your conectar account."
+    assert_select "form[action=?]", login_path do
+      assert_select "input[name=email][type=email][autocomplete=username]"
+      assert_select "input[name=password][type=password][autocomplete=current-password]"
+      assert_select "a[href=?]", new_password_path, text: "Forgot password"
+      assert_select "button[type=submit]", "Log in"
+    end
+    assert_select "a[href=?]", new_session_email_code_path, text: "Get a code by email"
+    assert_select "form[action='/auth/google_oauth2']", false # Google unconfigured here; IdentitySessionsControllerTest offers it
+    assert_select "a[href=?]", signup_path, text: "Create account"
+    assert_select "[role=alert]", false
+    assert_select "[role=note]", false
+  end
+
+  test "new without configured mail says why and offers neither the code nor sign up" do
+    with_mail_unconfigured do
+      get login_url
+
+      assert_response :success
+      assert_select "[role=note]", /Email codes and sign up are unavailable/
+      assert_select "a[href=?]", new_session_email_code_path, false
+      assert_select "a[href=?]", signup_path, false
+      assert_select "form[action=?]", login_path
+    end
   end
 
   test "create with valid credentials" do
@@ -34,6 +57,22 @@ class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to login_url
     assert_nil cookies[:session_token]
+    follow_redirect!
+    assert_select "[role=alert]", "Incorrect email or password."
+    assert_select "[data-flash]", false
+  end
+
+  test "create answers the same for a wrong password and an unknown email" do
+    answers = [ @platform_user.email, "nobody@example.com" ].map do |email|
+      reset!
+      host! "conectar.localhost"
+      post login_url, params: { email:, password: "wrong" }
+      status, location, flashed = response.status, response.location, flash.to_hash
+      follow_redirect!
+      [ status, location, flashed, response.body.gsub(/nonce="[^"]*"|csp-nonce" content="[^"]*"|name="authenticity_token" value="[^"]*"|csrf-token" content="[^"]*"/, "") ]
+    end
+
+    assert_equal answers.first, answers.last
   end
 
   test "create refuses the eleventh attempt from the same ip" do
@@ -45,7 +84,7 @@ class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to login_url
       assert_nil cookies[:session_token]
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", I18n.t("flash.rate_limited")
+      assert_select ".toast [data-flash=alert]", "Too many attempts. Wait a few minutes and try again."
     end
   end
 

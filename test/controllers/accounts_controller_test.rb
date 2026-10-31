@@ -227,7 +227,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path, reason: :set_password)
     assert_nil user.reload.password_digest
   end
 

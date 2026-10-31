@@ -8,8 +8,12 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav", false
     assert_select "img[alt=?]", "conectar"
-    assert_select "title", text: "Reset your password · conectar"
-    assert_select "h1", count: 1, text: "Reset your password"
+    assert_select "title", text: "Reset password · conectar"
+    assert_select "h1", count: 1, text: "Reset password"
+    assert_select "[role=note]", false
+    assert_select "input[name=email][type=email]:not([value])"
+    assert_select "button[type=submit]", "Send link"
+    assert_select "a[href=?]", login_path, text: "Log in"
   end
 
   test "create" do
@@ -21,9 +25,13 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ @platform_user.email ], mail.to
     assert_match %r{/password/.+/edit}, mail.body.encoded
 
+    assert_no_match @platform_user.email, response.location
+
     follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=notice]", /reset instructions sent/
-    assert_select ".toast [data-controller=toast] button[data-action='toast#dismiss']"
+    assert_select "[role=note]", /the link arrives in a moment/
+    assert_select "input[name=email][value=?]", @platform_user.email
+    assert_select "button[type=submit]", "Send the link again"
+    assert_select "[data-flash]", false
   end
 
   test "create for an account without a password sends the set-password link and answers the same" do
@@ -37,7 +45,7 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Set your password", mail.subject
     assert_match %r{/password/.+/edit}, mail.body.encoded
     follow_redirect!
-    assert_select ".toast [data-flash=notice]", /reset instructions sent/
+    assert_select "[role=note]", /the link arrives in a moment/
   end
 
   test "edit for an account without a password is the set-password form" do
@@ -70,7 +78,17 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_password_url
 
     follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=notice]", /reset instructions sent/
+    assert_select "[role=note]", /the link arrives in a moment/
+    assert_select "input[name=email][value=?]", "missing-user@example.com"
+  end
+
+  test "the sent notice lasts one page" do
+    post password_url, params: { email: @platform_user.email }
+    follow_redirect!
+    get new_password_url
+
+    assert_select "[role=note]", false
+    assert_select "input[name=email]:not([value])"
   end
 
   test "edit" do
@@ -142,10 +160,19 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     token = @platform_user.password_reset_token
     assert_no_changes -> { @platform_user.reload.password_digest } do
       put update_password_url(token), params: { password: "no", password_confirmation: "match" }
-      assert_redirected_to edit_password_url(token)
     end
 
-    follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]", /doesn't match/
+    assert_response :unprocessable_entity
+    assert_select "form[action=?]", update_password_path(token)
+    assert_select "p#password_confirmation-error", /doesn't match/
+    assert_select "input#password_confirmation[aria-invalid=true]"
+    assert_select "[data-flash]", false
+  end
+
+  test "edit puts the two passwords side by side with the hint" do
+    get edit_password_url(@platform_user.password_reset_token)
+
+    assert_select "div.grid.grid-cols-2 input[type=password]", count: 2
+    assert_select "p#password-hint", "Saving ends every session and confirms the email."
   end
 end

@@ -14,10 +14,6 @@ class Tenant::PasswordsController < TenantController
     update_tenant_password_path(params[:token])
   end
 
-  def password_edit_path
-    edit_tenant_password_path(params[:token])
-  end
-
   def password_login_path
     tenant_login_path
   end

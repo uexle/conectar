@@ -8,7 +8,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   test "the login page offers the code and the password still works" do
     get login_url
 
-    assert_select "a[href=?]", new_session_email_code_path, text: "Sign in with a code"
+    assert_select "a[href=?]", new_session_email_code_path, text: "Get a code by email"
     assert_select "form[action=?] input[name=password]", login_path
   end
 
@@ -40,9 +40,47 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     get new_session_email_code_url
 
     assert_response :success
-    assert_select "h1", count: 1
-    assert_select "form[action=?] input[name=email]", session_email_code_path
-    assert_select "a[href=?]", login_path
+    assert_select "h1", count: 1, text: "Get a code by email"
+    assert_select "p", text: "We email a 6-digit code that works only in this browser."
+    assert_select "form[action=?]", session_email_code_path do
+      assert_select "input[name=email][type=email][autocomplete=username]"
+      assert_select "button[type=submit]", "Send code"
+    end
+    assert_select "a[href=?]", login_path, text: "Log in with password"
+  end
+
+  test "the code screen says the same neutral line and offers the boxes" do
+    post session_email_code_url, params: { email: "nobody@example.com" }
+    follow_redirect!
+
+    assert_select "h1", "Check your email"
+    assert_select "header p", "If there is an account with nobody@example.com, we sent a 6-digit code. It works only in this browser."
+    assert_select "form[action=?]", session_email_code_path do
+      assert_select "[data-controller=ui--code-input] input[name=code][autocomplete=one-time-code][inputmode=numeric]"
+      assert_select "[role=group][aria-labelledby=code-label] input", count: 6
+      assert_select "button[type=submit]", "Log in"
+    end
+    assert_select "a[href=?]", new_session_email_code_path, text: "Use another email"
+  end
+
+  test "resend counts down from the last send of this browser and is enabled in the HTML" do
+    post session_email_code_url, params: { email: @user.email }
+    follow_redirect!
+
+    assert_select "form[action=?][method=post] button[type=submit]:not([disabled])[data-controller=resend-countdown]", session_email_code_path do |button|
+      assert_equal "60", button.first["data-resend-countdown-seconds-value"]
+      assert_equal "Resend in %{time}", button.first["data-resend-countdown-waiting-value"]
+    end
+
+    travel 20.seconds do
+      get session_email_code_url
+      assert_select "button[data-resend-countdown-seconds-value=?]", "40"
+    end
+
+    travel 61.seconds do
+      get session_email_code_url
+      assert_select "button[data-resend-countdown-seconds-value=?]", "0", text: "Resend code"
+    end
   end
 
   test "asking for a code answers the same for an existing and an unknown email" do
@@ -242,7 +280,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post session_email_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Try again later/
+      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
 
       travel 61.seconds do
         assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url }

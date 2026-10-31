@@ -13,7 +13,6 @@ module FlashToast
   def toast_organization_canceled!(now: false) = toast_notice!(:organization_canceled, now:)
   def toast_account_updated!(now: false) = toast_notice!(:account_updated, now:)
   def toast_settings_updated!(now: false) = toast_notice!(:settings_updated, now:)
-  def toast_password_reset_sent!(now: false) = toast_notice!(:password_reset_sent, now:)
   def toast_password_reset!(now: false) = toast_notice!(:password_reset, now:)
 
   # A notice with an Undo button (`Ui::Toast`): a POST to `href` reverses what was done.

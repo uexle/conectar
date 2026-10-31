@@ -26,7 +26,8 @@ class Tenant::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
 
     get new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_projects_path)
     assert_select "form[action=?] input[name=password]", tenant_account_reauthentication_path
-    assert_select "form[action=?]", tenant_account_reauthentication_code_path
+    assert_select "a[href=?]", new_tenant_account_reauthentication_path(return_to: tenant_projects_path, via: :code), text: "Email code"
+    assert_select "a[href=?]", tenant_account_path, text: "Cancel and go back to Account"
 
     post tenant_account_reauthentication_url(host: tenant_host), params: { password: "password", return_to: tenant_projects_path }
 
@@ -52,7 +53,7 @@ class Tenant::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     age_sessions
 
     perform_enqueued_jobs { post tenant_account_reauthentication_code_url(host: tenant_host) }
-    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host)
+    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, via: :code, sent: 1)
     assert_equal [ platform_users(:one).email ], ActionMailer::Base.deliveries.last.to
 
     post tenant_account_reauthentication_url(host: tenant_host), params: { code: delivered_code }

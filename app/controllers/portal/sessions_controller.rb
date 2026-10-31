@@ -7,7 +7,7 @@ class Portal::SessionsController < ApplicationController
   end
 
   def signup_path_for_session
-    signup_path
+    signup_path if ApplicationMailer.configured?
   end
 
   def code_path_for_session
@@ -20,5 +20,9 @@ class Portal::SessionsController < ApplicationController
 
   def password_path_for_session
     new_password_path
+  end
+
+  def mail_unavailable_notice
+    t("sessions.new.mail_unavailable") unless ApplicationMailer.configured?
   end
 end

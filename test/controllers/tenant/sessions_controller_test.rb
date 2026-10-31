@@ -20,12 +20,19 @@ class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "nav", false
-    assert_select "img[alt=?][width=?][height=?]", "conectar", "168", "48"
-    assert_select "title", text: "Log in · conectar"
-    assert_select "h1", count: 1, text: "Log in"
+    assert_select "a[href=?] img[alt=?]", tenant_login_path, "conectar"
+    assert_select "title", text: "Log in to Acme · conectar"
+    assert_select "section header" do
+      assert_select "[aria-hidden=true]", text: "A"
+      assert_select "h1", count: 1, text: "Log in to Acme"
+      assert_select "p.font-ui-mono", "acme.conectar.localhost"
+    end
     assert_select "label", text: "Email"
     assert_select "a[href*=signup]", false
-    assert_select "a[href=?]", new_tenant_password_path, text: "Reset"
+    assert_select "a[href=?]", new_tenant_password_path, text: "Forgot password"
+    assert_select "a[href=?]", new_tenant_session_email_code_path, text: "Get a code by email"
+    assert_select "form[action*=google]", false
+    assert_select "div", text: "Your account here belongs to this environment. The portal one is another."
     assert_select "form[action=?]", tenant_login_path
   end
 
@@ -66,7 +73,7 @@ class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_token]
 
     follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]"
+    assert_select "[role=alert]", "Incorrect email or password."
   end
 
   test "destroy" do

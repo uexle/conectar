@@ -177,7 +177,7 @@ Código de uso único para `verify_email` e `reauthenticate` (Account), `sign_in
 - O e-mail (`en` e `pt-BR`) leva o código **só no corpo**, nunca no assunto e sem link; informa a validade. O código **nunca é argumento de job** nem vai para o log.
 - Pedidos e verificações têm limite por e-mail e por IP; excedido: toast `rate_limited` (429 em Turbo Stream) e nada é enviado.
 - Account (portal e tenant; **não** staff): o e-mail aparece só leitura com o estado verificado/não. Não verificado: **Enviar código** (`POST …/account/email_code`) e campo para digitá-lo (`PATCH …/account/email_code`); sucesso grava `email_verified_at`. Sem `ApplicationMailer.configured?` o cartão some e os endpoints respondem 404.
-- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): a ação “Entrar com código” some sem `ApplicationMailer.configured?` (endpoints 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
+- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): a ação “Receber código por e-mail” some sem `ApplicationMailer.configured?` (endpoints 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
 - **Cadastro com código** (`/signup/code`, só portal): `GET` tela, `POST` reenvia, `PATCH` confere e cria a conta; mesmo vínculo e limites. Sem conta pendente volta ao `/signup`.
 
 ### Google (portal)
@@ -198,11 +198,12 @@ Cookie host-only `session_token` (permanente no cliente; a política vive no ser
 - Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
 - Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
 - Todo login HTML (senha, código, Google, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
+- Login com senha inválida (e-mail inexistente, senha errada, conta sem senha e, no admin, conta que não é staff): mesmo redirect ao login e a mesma mensagem no cartão ("E-mail ou senha incorretos."); nada distingue os casos.
 - Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
 - Logout destrói só a Session do cookie actual.
 - **Sessões activas** (card em Account do portal e do tenant; staff não tem): lista as Sessions vivas do próprio usuário (navegador/sistema, IP, última actividade; o header cru nunca aparece) e marca a actual. Revogar uma (`DELETE …/account/sessions/:id`) invalida o cookie dela; revogar a actual equivale a sair. “Sair de todos os outros” (`DELETE …/account/other_sessions`) exige autenticação recente. Id de outro usuário, de outro ambiente ou de Session expirada: 404.
 - **Autenticação recente:** “recente” = até **10 minutos** desde o login ou da última reautenticação da Session. Ação sensível sem senha actual a confirmar (definir a primeira senha, conectar/desconectar Google, sair de todos os outros) redireciona à reautenticação quando vencida.
-- **Reautenticação** (portal `/dashboard/account/reauthentication/new`, tenant `/account/reauthentication/new`): por **senha** (se a conta tiver) ou **código por e-mail** (se `ApplicationMailer.configured?`; não é MFA). O Google **não** é método de reautenticação. Sem nenhum método a tela diz isso. Sucesso volta ao `return_to`, aceito só se for path interno (sem host, esquema nem `//`); senão vai para Account. Staff não tem esta página.
+- **Reautenticação** (portal `/dashboard/account/reauthentication/new`, tenant `/account/reauthentication/new`): por **senha** (se a conta tiver) ou **código por e-mail** (se `ApplicationMailer.configured?`; não é MFA). O Google **não** é método de reautenticação. Sem nenhum método a tela diz isso. Sucesso volta ao `return_to`, aceito só se for path interno (sem host, esquema nem `//`); senão vai para Account. `?reason=` diz a ação que pediu a confirmação, de uma lista fechada (`other_sessions`, `set_password`, `connect_google`, `disconnect_google`): a tela nomeia a ação pelo i18n e nunca ecoa o valor recebido; fora da lista ou ausente, texto genérico. `?via=` (`password` / `code`) escolhe o método na tela, e `sent=1` volta com o campo do código depois do envio. Senha ou código errado volta à mesma tela, no mesmo método, com o erro no cartão. Staff não tem esta página.
 
 JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 
@@ -237,7 +238,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
 | `/dashboard/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), contas conectadas, sessões activas, locale, aparência |
 | `/dashboard/account/identities/:id` (`DELETE`) | desconectar uma conta conectada (Google) |
-| `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
+| `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -264,7 +265,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/login`, `/login/code` | sessão Organizations::User (senha ou código) |
 | `/password` | reset de senha do **tenant** |
 | `/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), sessões activas, locale, aparência |
-| `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
+| `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
 | `/users` | Organizations::User (criar com e-mail e senha opcional; e-mail só leitura na edição; teto 15 no plano teste) |

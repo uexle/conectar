@@ -7,9 +7,17 @@ class Staff::SessionsControllerTest < ActionDispatch::IntegrationTest
     get staff_login_url
 
     assert_response :success
-    assert_select "form"
+    assert_select "section p", text: "Administration" do
+      assert_select "svg"
+    end
+    assert_select "h1", "Log in"
+    assert_select "p", text: "Access for the conectar team."
+    assert_select "form[action=?] button[type=submit]", staff_login_path, text: "Log in"
+    assert_select "p, div", text: "No code, Google or sign up here."
     assert_select "a[href*=signup]", false
     assert_select "a[href*=password]", false
+    assert_select "a[href*=code]", false
+    assert_select "form[action*=identity]", false
   end
 
   test "create with staff credentials" do
@@ -20,10 +28,14 @@ class Staff::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
   end
 
-  test "create with a portal user is rejected" do
-    post staff_login_url, params: { email: platform_users(:one).email, password: "password" }
+  test "create with a portal user is rejected like a wrong password" do
+    post staff_login_path, params: { email: platform_users(:staff).email, password: "wrong" }
+    wrong_password = [ response.status, response.location, flash.to_hash ]
+
+    post staff_login_path, params: { email: platform_users(:one).email, password: "password" }
 
     assert_redirected_to staff_login_url(host: "admin.conectar.localhost")
+    assert_equal wrong_password, [ response.status, response.location, flash.to_hash ]
     assert_nil cookies[:session_token]
   end
 
@@ -34,7 +46,7 @@ class Staff::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_token]
 
     follow_redirect!
-    assert_select "[data-flash=alert]"
+    assert_select "[role=alert]", "Incorrect email or password."
   end
 
   test "destroy" do

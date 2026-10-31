@@ -252,7 +252,7 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
       google_callback
     end
 
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path, reason: :connect_google)
   end
 
   test "connecting while signed in links the subject, keeps the email and ends the other sessions" do

@@ -17,24 +17,58 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     get new_account_reauthentication_url(return_to: account_path)
 
     assert_response :success
-    assert_select "form[action=?] input[name=password]", account_reauthentication_path
-    assert_select "form[action=?] input[name=code]", account_reauthentication_path
-    assert_select "form[action=?]", account_reauthentication_code_path
+    assert_select "h1", "Confirm it is you"
+    assert_select "nav[aria-label=?]", "Confirmation method" do
+      assert_select "a[aria-current=page][href=?]", new_account_reauthentication_path(return_to: account_path, via: :password), text: "Password"
+      assert_select "a:not([aria-current])[href=?]", new_account_reauthentication_path(return_to: account_path, via: :code), text: "Email code"
+    end
+    assert_select "form[action=?]", account_reauthentication_path do
+      assert_select "input[name=password][autocomplete=current-password]"
+      assert_select "input[type=hidden][name=return_to][value=?]", account_path
+    end
+    assert_select "input[name=code]", false
+    assert_select "a[href=?]", account_path, text: "Cancel and go back to Account"
+
+    get new_account_reauthentication_url(return_to: account_path, via: :code)
+    assert_select "a[aria-current=page]", "Email code"
+    assert_select "form[action=?] button[type=submit]", account_reauthentication_code_path, text: "Send code"
+    assert_select "input[name=password]", false
+    assert_select "input[name=code]", false
+  end
+
+  test "after the code is sent the code method stays on screen with the code boxes" do
+    sign_in_as @platform_user
+
+    post account_reauthentication_code_url, params: { return_to: account_path, reason: "other_sessions" }
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path, reason: "other_sessions", via: :code, sent: 1)
+
+    follow_redirect!
+    assert_select "a[aria-current=page]", "Email code"
+    assert_select "form[action=?]", account_reauthentication_path do
+      assert_select "[data-controller=ui--code-input] input[name=code][autocomplete=one-time-code]"
+      assert_select "input[type=hidden][name=reason][value=other_sessions]"
+    end
   end
 
   test "offers only the email code to an account without a password" do
     sign_in_as @passwordless
     get new_account_reauthentication_url
 
+    assert_select "nav[aria-label=?]", "Confirmation method", false
     assert_select "input[name=password]", false
-    assert_select "input[name=code]"
+    assert_select "form[action=?]", account_reauthentication_code_path
+    assert_select "input[name=code]", false
+    get new_account_reauthentication_url(via: :password)
+    assert_select "input[name=password]", false
+    assert_select "form[action=?]", account_reauthentication_code_path
   end
 
   test "hides the code without configured mail" do
     sign_in_as @platform_user
 
     with_mail_unconfigured do
-      get new_account_reauthentication_url
+      get new_account_reauthentication_url(via: :code)
+      assert_select "nav[aria-label=?]", "Confirmation method", false
       assert_select "input[name=password]"
       assert_select "input[name=code]", false
       assert_select "form[action=?]", account_reauthentication_code_path, false
@@ -49,7 +83,23 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "input[name=password]", false
       assert_select "input[name=code]", false
-      assert_select "#reauthentication", text: /No confirmation method/
+      assert_select "[role=note]", text: /No confirmation method/
+    end
+  end
+
+  test "the reason names the action from a closed list and is never echoed" do
+    sign_in_as @platform_user
+
+    get new_account_reauthentication_url(reason: "other_sessions")
+    assert_select "header p", "To sign out of all other sessions, confirm your identity. It lasts 10 minutes."
+    assert_select "input[type=hidden][name=reason][value=other_sessions]"
+
+    [ nil, "<script>x</script>", "delete_everything" ].each do |reason|
+      get new_account_reauthentication_url(reason:)
+      assert_select "header p", "To continue, confirm your identity. It lasts 10 minutes."
+      assert_select "input[name=reason]", false
+      assert_no_match "delete_everything", response.body
+      assert_no_match "<script>x", response.body
     end
   end
 
@@ -67,10 +117,13 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @platform_user
     Current.session.update_columns(authenticated_at: 1.hour.ago)
 
-    post account_reauthentication_url, params: { password: "nope", return_to: dashboard_path }
+    post account_reauthentication_url, params: { password: "nope", return_to: dashboard_path, reason: "set_password" }
 
-    assert_redirected_to new_account_reauthentication_url(return_to: dashboard_path)
+    assert_redirected_to new_account_reauthentication_url(return_to: dashboard_path, reason: "set_password", via: :password)
     assert_not_predicate Current.session.reload, :recently_authenticated?
+    follow_redirect!
+    assert_select "[role=alert]", "Incorrect password or code."
+    assert_select "input[name=password]"
   end
 
   test "a password cannot reauthenticate an account that has none" do
@@ -106,7 +159,7 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     Current.session.update_columns(authenticated_at: 1.hour.ago)
 
     perform_enqueued_jobs { post account_reauthentication_code_url, params: { return_to: account_path } }
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path, via: :code, sent: 1)
     mail = ActionMailer::Base.deliveries.last
     assert_equal [ @passwordless.email ], mail.to
     assert_no_match(/\d{6}/, mail.subject)
@@ -130,6 +183,10 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     post account_reauthentication_url, params: { code: wrong }
 
     assert_not_predicate Current.session.reload, :recently_authenticated?
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path, via: :code, sent: 1)
+    follow_redirect!
+    assert_select "[role=alert]", "Incorrect password or code."
+    assert_select "input[name=code]"
   end
 
   test "a verification code does not serve as a reauthentication code" do
@@ -161,7 +218,7 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Try again later/
+      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
     end
   end
 

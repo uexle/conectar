@@ -28,7 +28,7 @@ class IdentitySessionsController < ApplicationController
   end
 
   def connect_identity(profile)
-    require_recent_authentication
+    require_recent_authentication(reason: :connect_google)
     return if performed?
 
     identity = Platform::Identity.connect(current_platform_user, profile)

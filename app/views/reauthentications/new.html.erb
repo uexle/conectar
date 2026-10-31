@@ -1,64 +1,44 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<% breadcrumb t(".title") %>
-<% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
-<% button_class = "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto" %>
-<%= page_main(id: "reauthentication", class: "mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8") do %>
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body gap-6 text-base">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-xl font-normal"><%= t(".title") %></h2>
-        <p class="text-base-content/60"><%= t(".lede") %></p>
-      </div>
+<% lede = reauthentication_reason ? t(".lede", action: t(".reasons.#{reauthentication_reason}")) : t(".lede_default") %>
+<% state = reauthentication_state.slice(:return_to, :reason) %>
+<%= render AuthCard.new(title: t(".title"), lede:, home_path: account_settings_path, **auth_card_header) do |card| %>
+  <% if flash[:auth_error] == "invalid_credentials" %>
+    <%= render Ui::Callout.new(tone: :danger, title: t(".invalid")) %>
+  <% end %>
 
-      <% if reauthentication_methods.empty? %>
-        <p class="text-base-content/60"><%= t(".unavailable") %></p>
-      <% end %>
+  <% if reauthentication_methods.empty? %>
+    <%= render(Ui::Callout.new(tone: :info)) { t(".unavailable") } %>
+  <% end %>
 
-      <% if reauthentication_methods.include?(:password) %>
-        <%= form_with url: reauthentication_path, method: :post, data: loading do %>
-          <%= hidden_field_tag :return_to, reauthentication_return_to, id: nil %>
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div class="flex flex-col gap-1.5 sm:flex-1">
-              <%= label_tag :password, t(".password"), class: "font-normal" %>
-              <%= password_field_tag :password, nil, required: true, autofocus: true, autocomplete: "current-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-100" %>
-            </div>
-            <%= button_tag type: :submit, class: button_class, data: { form_loading_target: "button" } do %>
-              <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-              <%= t(".confirm") %>
-            <% end %>
-          </div>
-        <% end %>
-      <% end %>
+  <% if reauthentication_methods.size > 1 %>
+    <%= render Ui::SegmentedControl.new(label: t(".method"), navigation: true, size: :md,
+          selected: reauthentication_form_path(**state, via: reauthentication_method),
+          options: reauthentication_methods.map { |method| [ t(".methods.#{method}"), reauthentication_form_path(**state, via: method) ] }) %>
+  <% end %>
 
-      <% if reauthentication_methods.include?(:password) && reauthentication_methods.include?(:code) %>
-        <p class="text-center text-base-content/60"><%= t(".or") %></p>
+  <% if reauthentication_method == :password %>
+    <%= form_with url: reauthentication_path, method: :post, class: "flex flex-col gap-4" do %>
+      <% state.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+      <%= render Ui::Field.new(label: t(".password"), name: :password) do |field| %>
+        <% field.with_input(type: :password, size: :lg, required: true, autofocus: true, autocomplete: "current-password", maxlength: 72) %>
       <% end %>
+      <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".confirm") } %></div>
+    <% end %>
+  <% elsif reauthentication_method == :code && reauthentication_code_sent? %>
+    <%= form_with url: reauthentication_path, method: :post, class: "flex flex-col gap-4" do %>
+      <% state.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+      <%= render Ui::CodeInput.new(label: t(".code"), hint: t(".code_sent"), autofocus: true) %>
+      <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".confirm") } %></div>
+    <% end %>
+  <% elsif reauthentication_method == :code %>
+    <%= form_with url: reauthentication_code_path, method: :post, class: "flex flex-col gap-4" do %>
+      <% state.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+      <%= render(Ui::Callout.new(tone: :info)) { t(".code_hint") } %>
+      <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".send_code") } %></div>
+    <% end %>
+  <% end %>
 
-      <% if reauthentication_methods.include?(:code) %>
-        <div class="flex flex-col gap-4">
-          <p class="text-base-content/60"><%= t(".code_hint") %></p>
-          <%= form_with url: reauthentication_code_path, method: :post, data: loading do %>
-            <%= hidden_field_tag :return_to, reauthentication_return_to, id: nil %>
-            <%= button_tag type: :submit, class: button_class, data: { form_loading_target: "button" } do %>
-              <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-              <%= t(".send_code") %>
-            <% end %>
-          <% end %>
-          <%= form_with url: reauthentication_path, method: :post, data: loading do %>
-            <%= hidden_field_tag :return_to, reauthentication_return_to, id: nil %>
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div class="flex flex-col gap-1.5 sm:flex-1">
-                <%= label_tag :code, t(".code"), class: "font-normal" %>
-                <%= text_field_tag :code, nil, code_input_options(placeholder: t(".code_placeholder"), class: "input w-full bg-base-100") %>
-              </div>
-              <%= button_tag type: :submit, class: button_class, data: { form_loading_target: "button" } do %>
-                <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-                <%= t(".verify_code") %>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </section>
+  <% card.with_footer do %>
+    <%= render(Ui::Link.new(href: account_settings_path)) { t(".cancel") } %>
+  <% end %>
 <% end %>
