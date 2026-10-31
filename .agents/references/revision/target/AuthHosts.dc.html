@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autenticação · ambiente, admin, reautenticação e convite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1}
+a{color:#5030DE;text-decoration:none}
+button,input{font-family:inherit}
+.k{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.fr{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.ac{width:400px;max-width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.h{margin:0;font-size:24px;line-height:32px;font-weight:600}
+.p{margin:0;font-size:13px;color:var(--text2)}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text2)}
+.in{height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px;width:100%}
+.b{height:40px;padding:0 16px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;width:100%}
+.bp{border:0;background:var(--text);color:var(--bg)}
+.bs{border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text3)}
+.l{flex:1;height:1px;background:var(--border)}
+.ft{font-size:13px;color:var(--text2);text-align:center}
+.tag{font-family:'Geist Mono',monospace;font-size:12px;color:var(--text3)}
+.seg{display:flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.opt{flex:1;height:32px;border-radius:6px;font-size:13px;color:var(--text2);display:inline-flex;align-items:center;justify-content:center}
+.opton{background:var(--muted);color:var(--text);font-weight:500}
+.soon{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:var(--brand);color:#1C1D1B;font-size:11px;font-weight:500}
+</style>
+</helmet>
+<div class="cx" style="min-height: 1000px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap">
+<div style="flex: 1; min-width: 280px"><div class="k">AuthCard · {slug}.app.com · admin.app.com</div><h1 style="margin: 4px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 600">O mesmo cartão, o que cada host permite</h1></div>
+<p style="margin: 0; max-width: 560px; font-size: 13px; color: var(--text2)">No ambiente, o cartão diz em qual ambiente a pessoa está entrando. No admin, só e-mail e senha, e a recusa é igual para quem não é da equipe.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+
+<div class="fr">
+<img src="../../../../public/brand/full-logo-light.svg" alt="conectar" style="height: 24px; width: auto">
+<form class="ac" aria-labelledby="a1">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 999px; background: var(--muted); color: var(--text2); font-weight: 600; display: flex; align-items: center; justify-content: center">LA</span><div><h2 id="a1" class="h" style="font-size: 20px; line-height: 28px">Entrar em Loja Aurora</h2><div class="tag">lojaaurora.conectar.app</div></div></div>
+<label class="lb">E-mail<input class="in" type="email" value="rafael@lojaaurora.com.br" autocomplete="email"></label>
+<label class="lb"><span style="display: flex"><span style="flex: 1">Senha</span><a href="#" style="font-size: 13px">Esqueci a senha</a></span><input class="in" type="password" autocomplete="current-password"></label>
+<button class="b bp" type="button">Entrar</button>
+<div class="or"><span class="l"></span>ou<span class="l"></span></div>
+<button class="b bs" type="button">Receber código por e-mail</button>
+<div class="ft">Sua conta aqui é deste ambiente. A do portal é outra.</div>
+</form>
+</div>
+
+<div class="fr">
+<img src="../../../../public/brand/full-logo-light.svg" alt="conectar" style="height: 24px; width: auto">
+<form class="ac" aria-labelledby="a2">
+<div><div style="display: flex; align-items: center; gap: 6px; color: var(--text3); font-size: 12px; margin-bottom: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path></svg>Administração</div><h2 id="a2" class="h">Entrar</h2><p class="p">Acesso da equipe do conectar.</p></div>
+<label class="lb">E-mail<input class="in" type="email" autocomplete="email"></label>
+<label class="lb">Senha<input class="in" type="password" autocomplete="current-password"></label>
+<button class="b bp" type="button">Entrar</button>
+<div class="ft" style="color: var(--text3)">Sem código, Google nem cadastro aqui.</div>
+</form>
+</div>
+
+<div class="fr">
+<img src="../../../../public/brand/full-logo-light.svg" alt="conectar" style="height: 24px; width: auto">
+<form class="ac" aria-labelledby="a3">
+<div><h2 id="a3" class="h">Confirme que é você</h2><p class="p">Para <span style="color: var(--text)">sair de todas as outras sessões</span>, confirme sua identidade. Vale por 10 minutos.</p></div>
+<div class="seg" role="radiogroup" aria-label="Como confirmar"><span class="opt opton" role="radio" aria-checked="true">Senha</span><span class="opt" role="radio" aria-checked="false">Código por e-mail</span></div>
+<label class="lb">Senha atual<input class="in" type="password" autocomplete="current-password"></label>
+<button class="b bp" type="button">Confirmar e continuar</button>
+<div class="ft"><a href="#">Cancelar e voltar para Conta</a></div>
+</form>
+</div>
+
+<div class="fr">
+<img src="../../../../public/brand/full-logo-light.svg" alt="conectar" style="height: 24px; width: auto">
+<form class="ac" aria-labelledby="a4">
+<div><div style="margin-bottom: 8px"><span class="soon">onda 6</span></div><h2 id="a4" class="h">Ana Lima convidou você para Loja Aurora</h2><p class="p">Crie sua senha para entrar. Seu e-mail já está confirmado pelo convite.</p></div>
+<div style="display: flex; gap: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 13px"><span style="flex: 1; color: var(--text2)">E-mail</span><span>diego@lojaaurora.com.br</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Nova senha<input class="in" type="password" autocomplete="new-password"></label><label class="lb">Confirmar<input class="in" type="password" autocomplete="new-password"></label></div>
+<button class="b bp" type="button">Entrar em Loja Aurora</button>
+<div class="ft">Convite expirado ou usado? Peça um novo a quem convidou.</div>
+</form>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

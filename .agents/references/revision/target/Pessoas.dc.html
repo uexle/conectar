@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pessoas e acesso · Pessoas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;--shadow2:0 16px 40px rgba(28,29,27,.14);background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1}
+a{color:#5030DE;text-decoration:none}
+button,input{font-family:inherit}
+.b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.bp{border:0;background:var(--text);color:var(--bg)}
+.bs{border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.bd{border:1px solid var(--border);background:var(--surface);color:var(--danger)}
+.sm{height:28px;padding:0 10px;font-size:13px}
+.ib{width:28px;height:28px;border:0;background:transparent;color:var(--text2);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ph{padding:20px 24px 0 24px}
+.ph h1{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.ph p{margin:2px 0 0 0;font-size:13px;color:var(--text2)}
+.tabs{display:flex;gap:20px;padding:8px 24px 0 24px;border-bottom:1px solid var(--border)}
+.tab{height:40px;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text2);border-bottom:2px solid transparent;text-decoration:none}
+.on{color:var(--text);font-weight:500;border-bottom-color:var(--text)}
+.cnt{font-size:12px;color:var(--text3);font-weight:400}
+.tb{display:flex;align-items:center;gap:8px;padding:12px 24px;flex-wrap:wrap}
+.srch{display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 8px;border:1px solid var(--border-strong);background:var(--surface);border-radius:6px;color:var(--text3);width:280px;flex:none}
+.srch input{border:0;outline:0;background:transparent;color:var(--text);font-size:13px;width:100%}
+.fc{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 10px;border-radius:999px;background:var(--accent-soft);font-size:13px;white-space:nowrap}
+.fadd{height:28px;padding:0 10px;border:1px dashed var(--border-strong);background:transparent;color:var(--text2);border-radius:999px;font-size:13px;cursor:pointer}
+.tot{font-size:13px;color:var(--text3)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;min-width:640px}
+.th{font-size:13px;font-weight:500;color:var(--text2);text-align:left;padding:0 12px;height:36px;border-bottom:1px solid var(--border);white-space:nowrap}
+.td{font-size:13px;padding:0 12px;height:48px;border-bottom:1px solid var(--border)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;color:var(--text);white-space:nowrap}
+.more{display:inline-flex;align-items:center;height:22px;padding:0 6px;border-radius:999px;background:var(--muted);font-size:12px;color:var(--text2)}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:none}
+.av{border-radius:999px;background:var(--muted);color:var(--text2);font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.soon{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:var(--brand);color:#1C1D1B;font-size:11px;font-weight:500}
+.dp{flex:0 0 440px;max-width:100%;box-sizing:border-box;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;box-shadow:var(--shadow2)}
+.dpbar{display:flex;align-items:center;gap:4px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.dpbody{padding:16px 20px;display:flex;flex-direction:column;gap:20px}
+.dphd{display:flex;gap:12px;align-items:center}
+.dphd h2{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.dpsec{display:flex;flex-direction:column;gap:8px}
+.dpsec h3{margin:0;font-size:14px;font-weight:600}
+.dpft{border-top:1px solid var(--border);padding-top:16px;display:flex;align-items:center;gap:12px}
+.dl{display:grid;grid-template-columns:120px 1fr;font-size:13px;margin:0}
+.dl dt{color:var(--text2);padding:8px 0;border-bottom:1px solid var(--border)}
+.dl dd{margin:0;padding:8px 0;border-bottom:1px solid var(--border)}
+</style>
+</helmet>
+<div class="cx" style="min-height: 900px; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 240px; display: flex"><dc-import name="Sidebar" host="tenant" active="access" hint-size="240px,900px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<div style="width: 100%"><dc-import name="Topbar" crumbs="Pessoas e acesso/Pessoas" api="false" modes="false" presence="false" hint-size="100%,48px"></dc-import></div>
+<div style="flex: 1; display: flex; min-height: 0; flex-wrap: wrap">
+<section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
+<div class="ph"><h1>Pessoas e acesso</h1><p>Quem entra em Loja Aurora e o que cada um pode fazer. O acesso vem dos grupos; os grupos recebem papéis.</p></div>
+<nav aria-label="Seções de acesso" class="tabs">
+<a href="#" class="tab on" aria-current="page">Pessoas <span class="cnt">7</span></a>
+<a href="Grupos.dc.html" class="tab">Grupos <span class="cnt">5</span></a>
+<a href="Papeis.dc.html" class="tab">Papéis <span class="cnt">5</span></a>
+</nav>
+<div class="tb">
+<label class="srch"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input aria-label="Buscar por nome ou e-mail" placeholder="Buscar por nome ou e-mail"></label>
+<span class="fc">Grupo <span style="color: var(--text3)">é</span> Vendas, Financeiro<button class="ib" aria-label="Remover filtro de grupo" style="width: 20px; height: 20px">×</button></span>
+<button class="fadd">+ Filtro</button>
+<span style="flex: 1"></span>
+<span class="tot">5 de 7</span>
+<button class="b bs">Convidar por e-mail <span class="soon">onda 6</span></button>
+<a href="PessoaNova.dc.html" class="b bp" style="color: var(--bg)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>Adicionar pessoa</a>
+</div>
+
+<div style="padding: 0 24px 24px 24px; overflow-x: auto">
+<table class="tbl">
+<thead><tr><th class="th">Pessoa</th><th class="th">Grupos</th><th class="th">Entrada</th><th class="th" style="text-align: right">Último acesso</th><th class="th" style="width: 28px"><span style="position: absolute; left: -9999px">Ações</span></th></tr></thead>
+<tbody>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="5">
+<tr style="{{p.rowStyle}}">
+<td class="td"><button onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; text-align: left; color: var(--text); cursor: pointer"><span class="av" style="width: 32px; height: 32px; font-size: 11px">{{p.initials}}</span><span style="display: flex; flex-direction: column; line-height: 16px"><span style="font-weight: 500; font-size: 14px">{{p.name}}</span><span style="font-size: 12px; color: var(--text3)">{{p.email}}</span></span></button></td>
+<td class="td"><span style="display: flex; gap: 4px; align-items: center"><sc-for list="{{p.shown}}" as="g" hint-placeholder-count="2"><span class="chip">{{g}}</span></sc-for><sc-if value="{{p.hasMore}}" hint-placeholder-val="{{false}}"><span class="more" aria-label="{{p.moreLabel}}" title="{{p.moreTitle}}">{{p.moreText}}</span></sc-if></span></td>
+<td class="td"><span style="display: inline-flex; align-items: center; gap: 6px"><span class="dot" style="{{p.dotStyle}}"></span>{{p.state}}</span></td>
+<td class="td" style="color: var(--text2); text-align: right; white-space: nowrap">{{p.last}}</td>
+<td class="td" style="padding: 0 4px"><button class="ib" aria-label="Ações de {{p.name}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg></button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<aside aria-label="Ficha da pessoa" class="dp">
+<div class="dpbar">
+<button class="ib" aria-label="Pessoa anterior"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 15l6-6 6 6"></path></svg></button>
+<button class="ib" aria-label="Próxima pessoa"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 9l6 6 6-6"></path></svg></button>
+<span style="flex: 1"></span>
+<a href="#" style="font-size: 13px">Abrir em página</a>
+<button class="ib" aria-label="Fechar ficha"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div class="dpbody">
+<div class="dphd"><span class="av" style="width: 40px; height: 40px; font-size: 13px">{{sel.initials}}</span><div style="min-width: 0"><h2>{{sel.name}}</h2><div style="font-size: 13px; color: var(--text2)">{{sel.email}}</div></div></div>
+
+<section class="dpsec">
+<div style="display: flex; align-items: center"><h3 style="flex: 1">O que pode fazer</h3><a href="Papel.dc.html" style="font-size: 13px">Ver papéis</a></div>
+<sc-for list="{{sel.access}}" as="a" hint-placeholder-count="2">
+<div style="display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">{{a.scope}}</span><span style="font-size: 13px; color: var(--text2)">{{a.text}}</span></div>
+<span style="font-size: 12px; color: var(--text3); white-space: nowrap">via {{a.via}}</span>
+</div>
+</sc-for>
+</section>
+
+<section class="dpsec">
+<h3>Grupos</h3>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 32px; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 6px">
+<sc-for list="{{sel.groups}}" as="g" hint-placeholder-count="2"><span class="chip" style="padding-right: 2px">{{g}}<button class="ib" aria-label="Tirar do grupo {{g}}" style="width: 20px; height: 20px">×</button></span></sc-for>
+<input aria-label="Adicionar a um grupo" placeholder="Adicionar a um grupo…" style="flex: 1; min-width: 120px; border: 0; outline: 0; background: transparent; font-size: 13px; color: var(--text)">
+</div>
+<p style="margin: 0; font-size: 12px; color: var(--text3)">Só aparecem os grupos cujos papéis você também tem.</p>
+</section>
+
+<section class="dpsec">
+<h3>Entrada</h3>
+<dl class="dl">
+<dt>Senha</dt><dd style="display: flex; align-items: center; gap: 8px"><span style="flex: 1">{{sel.password}}</span><button class="b sm bs">{{sel.passwordAction}}</button></dd>
+<dt>E-mail</dt><dd><span style="display: inline-flex; align-items: center; gap: 6px"><span class="dot" style="{{sel.dotStyle}}"></span>{{sel.verified}}</span></dd>
+<dt>Na equipe desde</dt><dd>{{sel.since}}</dd>
+</dl>
+</section>
+
+<div class="dpft"><button class="b sm bd">Remover do ambiente</button><span style="font-size: 12px; color: var(--text3)">{{sel.removeHint}}</span></div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 2 }; }
+  renderVals() {
+    const tone = { ok: 'background: var(--success);', warn: 'background: var(--warning);' };
+    const all = [
+      { initials: 'AL', name: 'Ana Lima', email: 'ana@lojaaurora.com.br', groups: ['Donos', 'Membros'], state: 'Senha e código', tone: 'ok', last: 'agora', password: 'Definida', passwordAction: 'Definir nova', verified: 'Verificado', since: '02/09/2026', removeHint: 'Você não pode remover a própria conta.',
+        access: [{ scope: 'Todo o ambiente', text: 'Administra tudo, inclusive pessoas, configurações e API.', via: 'Donos' }] },
+      { initials: 'RC', name: 'Rafael Costa', email: 'rafael@lojaaurora.com.br', groups: ['Vendas', 'Membros'], state: 'Código por e-mail', tone: 'ok', last: 'há 12 min', password: 'Sem senha, entra por código', passwordAction: 'Definir senha', verified: 'Verificado', since: '14/09/2026', removeHint: 'Encerra as sessões e tira dos grupos.',
+        access: [{ scope: 'Loja Aurora', text: 'Vê e edita só os próprios pedidos e clientes. Vê produtos.', via: 'Vendas' }, { scope: 'Geral', text: 'Vê os próprios grupos.', via: 'Membros' }] },
+      { initials: 'MS', name: 'Mariana Souza', email: 'mariana@lojaaurora.com.br', groups: ['Vendas', 'Financeiro', 'Estoque', 'Membros'], state: 'Senha', tone: 'ok', last: 'ontem', password: 'Definida', passwordAction: 'Definir nova', verified: 'Verificado', since: '14/09/2026', removeHint: 'Encerra as sessões e tira dos grupos.',
+        access: [{ scope: 'Loja Aurora', text: 'Vê e edita todos os pedidos e produtos. Vê e edita só os próprios clientes.', via: 'Vendas, Estoque' }, { scope: 'Financeiro', text: 'Edita tudo.', via: 'Financeiro' }] },
+      { initials: 'BT', name: 'Bruno Teixeira', email: 'bruno@lojaaurora.com.br', groups: ['Financeiro', 'Membros'], state: 'E-mail não verificado', tone: 'warn', last: 'nunca entrou', password: 'Sem senha', passwordAction: 'Definir senha', verified: 'Não verificado: verifica ao entrar por código', since: '27/10/2026', removeHint: 'Encerra as sessões e tira dos grupos.',
+        access: [{ scope: 'Financeiro', text: 'Edita tudo.', via: 'Financeiro' }] },
+      { initials: 'CM', name: 'Carla Mendes', email: 'carla@lojaaurora.com.br', groups: ['Estoque', 'Membros'], state: 'Senha', tone: 'ok', last: '18/10/2026', password: 'Definida', passwordAction: 'Definir nova', verified: 'Verificado', since: '20/09/2026', removeHint: 'Encerra as sessões e tira dos grupos.',
+        access: [{ scope: 'Loja Aurora', text: 'Edita produtos e fornecedores. Só vê pedidos.', via: 'Estoque' }] }
+    ];
+    const max = 2;
+    const picked = this.state.picked;
+    const people = all.map((p, i) => {
+      const rest = p.groups.slice(max);
+      return Object.assign({}, p, {
+        shown: p.groups.slice(0, max),
+        hasMore: rest.length > 0,
+        moreText: '+' + rest.length,
+        moreLabel: 'Mais ' + rest.length + ' grupos: ' + rest.join(', '),
+        moreTitle: rest.join(', '),
+        dotStyle: tone[p.tone],
+        rowStyle: i === picked ? 'background: var(--accent-soft);' : '',
+        pick: () => this.setState({ picked: i })
+      });
+    });
+    return { people: people, sel: people[picked] };
+  }
+}
+</script>
+</body>
+</html>

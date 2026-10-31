@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (programa #332: F5, F6, F8, com acesso, portal, admin e fim da casca antiga). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
+**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (programa #332: F5, F6, F8 e F9, com acesso, portal, admin, fim da casca antiga e revisão final). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -59,8 +59,8 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
 | 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
 | 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; credenciais de navegador presas ao tenant (#324); apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | feito (#297) |
-| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, F8 | — | em curso (#332) |
-| 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
+| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | em curso (#332) |
+| 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API e diálogo de exportação | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
 | 6 — identidade | R5 | convite e settings do admin nas telas já migradas | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
 | 7 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 modo de ensaio; F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
 | 8 — ampliação | mudança destrutiva: remover/renomear valor de enumeração, converter tipo, remover atributo; clonar e exportar modelo | F7 restante: templates, onboarding, kanban, formulário público, homes em painel; por último, a landing redesenhada | visões salvas, kanban, formulário público, templates; histórico por registro (depois de ADR que revise o 0005) | pendente |
@@ -87,10 +87,15 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | F2 Casca | AppShell, sidebar clara, topo, ⌘K, troca de projeto, proibido (as homes atuais dentro da casca nova) | Todo o tenant navegável só com teclado (feito: `test/system/tenant_shell_test.rb`, #275). O `h1` de cada tela fica para a fase que a revisa (F3–F6) |
 | F3 Dados | Grade editável, barra da coleção (abas de visão salvas na F7), painel de registro, formulário gerado, lote, atualização ao vivo | Editar um valor em até duas interações sem sair da lista |
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
-| F5 Acesso e configuração | Usuários, grupos, papéis (matriz com perfis), configurações, conta, atividade | Dar acesso “só aos seus registros” em menos de um minuto |
-| F6 Portal, auth e admin | Auth nos três hosts, provisionamento como assistente ao vivo, admin nos mesmos padrões (a landing vai para o fim da onda 8) | Cadastro → ambiente pronto sem tela genérica |
+| F5 Acesso e configuração | Pessoas e acesso (pessoas, grupos, papéis com matriz e perfis), projetos, configurações, conta, atividade; telas próprias, sem a grade de registros | Dar acesso “só aos seus registros” em menos de um minuto |
+| F6 Portal, auth e admin | Auth nos três hosts, provisionamento como assistente ao vivo, plano, admin nos mesmos padrões. A landing é redesenhada no fim, depois das features | Cadastro → ambiente pronto sem tela genérica |
 | F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público, homes do tenant e do projeto em painel | De uma planilha a uma tabela com dados em menos de 10 min |
-| F8 Polimento | Transições, tema escuro, mobile, WCAG 2.2 AA, e-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
+| F8 Fim da casca | E-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
+| F9 Revisão final | Transições, tema escuro, mobile, auditoria WCAG 2.2 AA, em todas as telas | Todas as telas operadas pelo teclado, com contraste AA nos dois temas e layout de 375 a 1440 px; *reduced motion* respeitado |
+
+**Critério de pronto por tela (decisão do dono, 2026-10-30; substitui o de [interface.md](../../.agents/references/revision/interface.md) § Plano de revisão).** Enquanto a migração durar, cada tela entrega: só componentes, sem classe de cor, tipo, borda ou raio na view; os padrões P1–P8 de [telas.md](../../.agents/references/revision/telas.md); estados vazio, carregando e erro; textos em `en` e `pt-BR`; ação principal em até dois cliques; prints de desktop na PR; system test do fluxo atualizado.
+
+**Revisão final (F9).** Acessibilidade, layout mobile, tema escuro e transições não são critério de nenhuma tela durante a migração: revisam-se de uma vez, depois da remoção da casca (#345), para tratar cada assunto num padrão só e não refazer tela. O que os primitivos `Ui::` já garantem (foco visível, rótulo acessível) continua valendo. Fica fora da F9 a landing, que tem redesenho próprio. Telas das ondas 5 a 8 nascem na identidade nova e seguem as regras que a F9 deixar.
 
 **Como entra na esteira.**
 
@@ -117,10 +122,20 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 3 | “Publicar” na casca nova | **Decidido (2026-10-24):** continua explícito na F4 (pendências + Publish, com progresso ao vivo); esconder no aditivo volta com o posicionamento, antes da onda 7 |
 | 3 | Apagar registro | **Decidido (2026-10-24):** imediato com Desfazer já na F3, com lixeira; o contrato vem num ADR antes do código |
 | 3 | Campo de exibição | **Decidido (2026-10-24):** o modelo marca um atributo (texto, inteiro, enumeração ou data); sem marca, o primeiro de texto; sem nenhum, “Modelo #id”; vale na hora, sem Publish; a API não muda nesta onda |
-| 4 | Transições e ajustes finos de interface | **Decidido (2026-10-25):** ficam para a F8 (Polimento), quando todas as telas estiverem na casca nova e der para tratar o movimento num padrão só; até lá as fases F3–F7 não animam troca de página. O cross-fade Dados ⇄ Estrutura testado na #306 foi desfeito por isso |
+| 4 | Transições e ajustes finos de interface | **Decidido (2026-10-25; movido para a F9 em 2026-10-30):** ficam para a revisão final, quando todas as telas estiverem na casca nova e der para tratar o movimento num padrão só; até lá as fases F3–F8 não animam troca de página. O cross-fade Dados ⇄ Estrutura testado na #306 foi desfeito por isso |
+| 4 | Revisão final | **Decidido (2026-10-30):** acessibilidade, mobile, tema escuro, auditoria e transições saem do critério de cada tela e vão para a F9, depois de todas as telas migradas |
+| 4 | Telas pendentes | **Decidido (2026-10-30):** desenho, padrões P1–P8 e decisões D1–D14 em [telas.md](../../.agents/references/revision/telas.md); as linhas abaixo são o resumo |
+| 4 | Padrões comuns (P1–P8) | **Decidido (2026-10-30):** o cabeçalho só navega (trilha, presença, Dados · Estrutura, API, tema); criar, salvar, descartar e exportar ficam na tela. Barra da lista com a busca primeiro, tags com limite e “+N”, painel lateral único, coluna de contexto opcional em telas largas. Vale também para a grade e o editor de estrutura já migrados |
+| 4 | Grade só para registros | **Decidido (2026-10-30):** acesso, projetos, organizações e atividade usam lista de leitura e painel, sem `DataGrid` nem `RecordForm`; substitui “Coleção para tudo” |
+| 4 | Navegação | **Decidido (2026-10-30):** secções Tabelas, Equipe e Configuração no tenant; Plataforma, Equipe e Configuração no admin; um item por área, com abas conforme a permissão. Atividade é uma área com Auditoria e E-mails |
+| 4 | Acesso | **Decidido (2026-10-30):** acesso efetivo em frases, gerado das permissões; perfis por projeto (Sem acesso, Leitura, Edita os seus, Edita tudo, Administra) e “Personalizado”; adicionar pessoa por diálogo; último acesso derivado da sessão mais recente |
+| 4 | Página própria do registro | **Decidido (2026-10-30):** para leitura, com campos em duas colunas e relacionados em abas; editar na mesma página; sem chip de status nem destaque de campo, porque valem para qualquer modelo. A coluna de contexto só traz a API e os atalhos |
+| 4 | Conta, preferências e início do admin | **Decidido (2026-10-30):** Conta na ordem Perfil, Grupos, Preferências, Segurança, Sessões; densidade da grade como preferência; início do admin com quatro contadores que abrem listas filtradas (exceção à decisão das homes, que segue para o tenant e o projeto) |
+| 4 | Criação do ambiente e plano | **Decidido (2026-10-30):** assistente em uma coluna: Plano → Ambiente → Criação → Pronto. A tela Plano é uma comparação só. O Padrão é sem limite, e o teto de 15 pessoas aparece com os de 5 projetos e 30 tabelas. O uso fica em Configurações → Ambiente: o portal não abre o banco do tenant |
+| 5 | Referência da API | **Decidido (2026-10-30):** os exemplos são o centro da página: pedido (curl, JS, Python; Bearer ou Basic) e resposta por código. Os campos são apoio, na lateral ou abaixo dos exemplos em telas estreitas; chave e exemplo se marcam um ao outro. Token, envelope e erros no mesmo formato |
 | 3 | Canvas do projeto | **Decidido (2026-10-24):** layout automático no servidor, pan e zoom; nenhuma posição gravada |
 | 4 | Perfis da matriz de permissões | **Decidido (2026-10-29):** predefinições na tela que preenchem a matriz; o papel guarda só as permissões, sem migration |
-| 4 | Escopo da F8 | **Decidido (2026-10-29):** F8 inteira na onda 4: casca antiga e flag removidas, `style.md` reescrito, e-mails e erros estáticos, transições, escuro, mobile, WCAG 2.2 AA |
+| 4 | Escopo da F8 | **Decidido (2026-10-29; revisto em 2026-10-30):** F8 na onda 4: casca antiga e flag removidas, `style.md` reescrito, e-mails e erros estáticos. Transições, escuro, mobile e WCAG 2.2 AA vão para a F9 |
 | 4 | Provisionamento no portal | **Decidido (2026-10-29):** etapas ao vivo pelo Cable; o `behavior.md` deixa o "atualiza no próximo request" |
 | 4 | Landing | **Decidido (2026-10-29):** sai da F6; é redesenhada por último, depois das features, com a plataforma reformada; até lá fica como está e é a exceção do lint de classes |
 | 6 | Cadastro por método e convite | Entrar com senha e código ligados, Google desligado; cadastrar desligado; novo usuário em `members`; o convite usa a mesma matriz |
