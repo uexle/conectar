@@ -1,2 +1,4 @@
 <%= t(@user.password_set? ? ".body" : ".body_set") %>
+
 <%= @edit_url %>
+<% content_for :reason, t(@user.password_set? ? ".reason" : ".reason_set", email: @user.email) %>
