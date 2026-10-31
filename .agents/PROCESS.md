@@ -45,6 +45,12 @@ Medido em 18–22/10/2026 (`session_cost.rb`, ~US$ 290 a preço de lista): a est
   - TTL de 1 h para subagentes: as reconstruções deles custaram ~US$ 7; a escrita de 1 h custaria ~US$ 19 a mais.
   - Effort do revisor e do especificador seguem em `high`: os agentes `belt-*` somam ~US$ 39 e o revisor é o portão de qualidade; a economia seria de poucos dólares.
   - Filtrar saída de teste por hook: o contexto cresce pelo número de turnos, não por resultado de ferramenta grande.
+- **Chore de uma linha custou como feature (#356, 31/10: bump de rack, ~35 min, 4 trabalhadores).** O que teria poupado tempo e custo:
+  - *Olhar o CI da `develop` no arranque.* O `scan_ruby` vermelho na `develop` (advisory novo) fez revisores devolverem duas PRs (#340, #343) por algo fora do diff. Um `gh run list --branch develop` no arranque do líder acha isso antes de despachar; corrigir a `develop` primeiro evita as rodadas de revising.
+  - *Não despachar revisor com CI pendente.* O revisor da #343 voltou sem julgar mérito porque `test` e `system-test` ainda corriam; esperar o `gh pr checks --watch` custa minutos, e a rodada perdida custa uma sessão.
+  - *Uma suíte `test:system` por máquina.* Duas worktrees rodando system test juntas disputam a porta 9514 e o Chrome: a da #356 levou 16+ min e a da #340 teve 2 erros de porta. Serializar (um lock, ou o líder não inicia develop que roda system enquanto outro roda).
+  - *Dispensar o system local em diff sem código.* Só `Gemfile.lock` ou só docs: o CI já roda a suíte system. Hoje a regra do AGENTS.md exige o local sempre; a exceção foi pedida ao dono caso a caso. Decisão pendente do dono: virar regra.
+  - *Bump de segurança de gem pode ir pelo Dependabot* (já roda na `develop`), sem issue, spec, construtor e revisor.
 - **Medir.** `ruby .agents/scripts/session_cost.rb` lê os transcritos locais e mostra custo estimado, contexto e reconstruções de cache por sessão, por papel e por issue (sessão local e trabalhadores somados). Só vê a máquina onde roda: com várias máquinas, rode em cada uma e some o `--json`. Rode a cada ~10 issues e compare com os números acima.
 
 ### Várias máquinas e agentes
