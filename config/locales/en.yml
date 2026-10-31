@@ -724,6 +724,13 @@ en:
       hint_canceled: This request was canceled.
       hint_retry: You can try again.
       retry_in: You can try again in
+  provisioning:
+    phases:
+      received: Request received
+      database: Environment database
+      structure: Initial structure
+      project: First project, Owners and Members
+      ready: Ready to sign in
   staff_homes:
     show:
       title: Home
