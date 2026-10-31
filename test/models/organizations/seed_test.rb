@@ -50,6 +50,29 @@ class Organizations::SeedTest < ActiveSupport::TestCase
     end
   end
 
+  test "provision_access builds only groups, roles and permissions; provision_owner_and_project adds the owner and project" do
+    creator = platform_users(:one)
+    seed = Organizations::Seed.new(
+      email: creator.email, first_name: creator.first_name, last_name: creator.last_name,
+      password_digest: creator.password_digest, project_name: "Seed Org"
+    )
+
+    Tenancy::Record.create_tenant("seedorg") do
+      seed.provision_access
+
+      assert_equal %w[ members owners ], Organizations::Group.pluck(:identifier).sort
+      assert_equal %w[ member owner ], Organizations::Role.pluck(:identifier).sort
+      assert Organizations::Role.find_by!(identifier: "owner").permissions.exists?(resource: "*", action: "manage")
+      assert_empty Organizations::User.all
+      assert_empty Organizations::Project.all
+
+      seed.provision_owner_and_project
+
+      assert_equal [ "owners" ], Organizations::User.find_by!(email: creator.email).groups.map(&:identifier)
+      assert_equal "Seed Org", Organizations::Project.sole.name
+    end
+  end
+
   test "clones an absent digest and the verification timestamp" do
     verified_at = Time.zone.parse("2026-10-18 09:00:00")
 
