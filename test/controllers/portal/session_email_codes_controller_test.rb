@@ -1,6 +1,6 @@
 require "test_helper"
 
-class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
+class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   setup { @user = platform_users(:one) }
@@ -261,7 +261,7 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
   test "ten requests per three minutes per ip" do
     with_rate_limit_cache do
-      Tenancy::Record.without_tenant { Rails.cache.write("rate-limit:session_email_codes:email_code_request:127.0.0.1", 10, expires_in: 3.minutes) }
+      Tenancy::Record.without_tenant { Rails.cache.write("rate-limit:portal/session_email_codes:email_code_request:127.0.0.1", 10, expires_in: 3.minutes) }
 
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
       assert_redirected_to new_session_email_code_url
@@ -271,7 +271,7 @@ class SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   test "twenty verifications per three minutes per ip" do
     with_rate_limit_cache do
       request_code @user.email
-      Tenancy::Record.without_tenant { Rails.cache.write("rate-limit:session_email_codes:email_code_verify:127.0.0.1", 20, expires_in: 3.minutes) }
+      Tenancy::Record.without_tenant { Rails.cache.write("rate-limit:portal/session_email_codes:email_code_verify:127.0.0.1", 20, expires_in: 3.minutes) }
 
       patch session_email_code_url, params: { code: delivered_code }
 

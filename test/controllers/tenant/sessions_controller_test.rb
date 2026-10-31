@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantSessionsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
   include GoogleTestHelper
   self.use_transactional_tests = false
 

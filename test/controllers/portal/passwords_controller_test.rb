@@ -1,6 +1,6 @@
 require "test_helper"
 
-class PasswordsControllerTest < ActionDispatch::IntegrationTest
+class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
   setup { @platform_user = platform_users(:one) }
 
   test "new" do

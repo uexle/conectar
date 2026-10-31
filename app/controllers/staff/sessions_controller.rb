@@ -1,4 +1,4 @@
-class StaffSessionsController < ApplicationController
+class Staff::SessionsController < ApplicationController
   include Authentication::SignIn
 
   private

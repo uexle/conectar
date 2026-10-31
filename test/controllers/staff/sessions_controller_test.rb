@@ -1,6 +1,6 @@
 require "test_helper"
 
-class StaffSessionsControllerTest < ActionDispatch::IntegrationTest
+class Staff::SessionsControllerTest < ActionDispatch::IntegrationTest
   setup { host! "admin.conectar.localhost" }
 
   test "new" do

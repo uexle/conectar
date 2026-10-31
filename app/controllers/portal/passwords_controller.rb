@@ -1,4 +1,4 @@
-class PasswordsController < ApplicationController
+class Portal::PasswordsController < ApplicationController
   include Authentication::PasswordReset
 
   private

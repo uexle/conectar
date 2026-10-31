@@ -1,4 +1,4 @@
-class TenantSessionsController < TenantController
+class Tenant::SessionsController < TenantController
   include Authentication::SignIn
 
   private

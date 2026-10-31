@@ -1,6 +1,6 @@
 require "test_helper"
 
-class ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
+class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @platform_user = platform_users(:one)
     @passwordless = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass@example.com", email_verified_at: Time.current)

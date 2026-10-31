@@ -1,4 +1,4 @@
-class TenantSessionEmailCodesController < TenantController
+class Tenant::SessionEmailCodesController < TenantController
   include Authentication::CodeSignIn
 
   private

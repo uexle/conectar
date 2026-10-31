@@ -1,4 +1,4 @@
-class ReauthenticationsController < PortalController
+class Portal::ReauthenticationsController < PortalController
   include Authentication::Reauthentication
 
   private

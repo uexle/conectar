@@ -1,6 +1,6 @@
 require "test_helper"
 
-class RegistrationsControllerTest < ActionDispatch::IntegrationTest
+class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   test "new" do

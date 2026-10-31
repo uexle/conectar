@@ -1,6 +1,6 @@
 require "test_helper"
 
-class RegistrationEmailCodesControllerTest < ActionDispatch::IntegrationTest
+class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   test "the right code creates the verified account and signs in" do

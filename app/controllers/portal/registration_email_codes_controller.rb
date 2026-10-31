@@ -1,6 +1,6 @@
 # Confirms a public sign up: the account is only created once the code is right. The first code
-# is asked for by RegistrationsController (Authentication::SignUp); here the browser resends it and types it.
-class RegistrationEmailCodesController < ApplicationController
+# is asked for by Portal::RegistrationsController (Authentication::SignUp); here the browser resends it and types it.
+class Portal::RegistrationEmailCodesController < ApplicationController
   include Authentication::EmailCodeEntry
 
   private

@@ -1,4 +1,4 @@
-class RegistrationsController < ApplicationController
+class Portal::RegistrationsController < ApplicationController
   include Authentication::SignUp
 
   private

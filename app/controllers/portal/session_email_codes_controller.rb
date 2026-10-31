@@ -1,4 +1,4 @@
-class SessionEmailCodesController < ApplicationController
+class Portal::SessionEmailCodesController < ApplicationController
   include Authentication::CodeSignIn
 
   private

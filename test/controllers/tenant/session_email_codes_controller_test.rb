@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantSessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
+class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   self.use_transactional_tests = false

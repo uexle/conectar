@@ -1,4 +1,4 @@
-class TenantPasswordsController < TenantController
+class Tenant::PasswordsController < TenantController
   include Authentication::PasswordReset
 
   private

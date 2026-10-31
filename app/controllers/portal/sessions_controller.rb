@@ -1,4 +1,4 @@
-class SessionsController < ApplicationController
+class Portal::SessionsController < ApplicationController
   include Authentication::SignIn
 
   private

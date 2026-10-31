@@ -1,6 +1,6 @@
 # Public sign up: nothing is created before the email code. `create` validates, stages the
 # account in the code (names and the bcrypt digest, never the password) and sends the code;
-# RegistrationEmailCodesController creates the user when the code is right.
+# Portal::RegistrationEmailCodesController creates the user when the code is right.
 module Authentication::SignUp
   extend ActiveSupport::Concern
 

@@ -1,4 +1,4 @@
-class TenantReauthenticationsController < TenantController
+class Tenant::ReauthenticationsController < TenantController
   include Authentication::Reauthentication
 
   private
