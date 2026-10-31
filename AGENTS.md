@@ -38,6 +38,8 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | O que / como / quando documentar | [docs/guides/documentation.md](./docs/guides/documentation.md) |
 | Coleção Postman da API | [postman/](./postman/) |
 | Esteira (fila, estados, playbooks) | [.agents/README.md](./.agents/README.md) · [.agents/playbooks/belt-lead.md](./.agents/playbooks/belt-lead.md) |
+| Skills (padrão aberto; `.claude/skills` são symlinks) | [.agents/skills/](./.agents/skills/) |
+| Painel da esteira em terminal, para qualquer ferramenta | [`/belt-panel`](./.agents/skills/belt-panel/SKILL.md) |
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira. Docs com “Mapa de leitura” (`behavior.md` ~56 KB, `rails.md` ~38 KB): leia o mapa e só a seção (offset/limit), não o arquivo inteiro. Precedência de docs: [docs/README.md](./docs/README.md) § Precedência.
 

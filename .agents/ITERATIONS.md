@@ -93,3 +93,14 @@ Pedido: tocar uma issue inteira na sessão do dono, com interação, sem passar 
 - Review continua em contexto limpo (subagente ou outra sessão); `solo` só a pedido do dono, com `would_auto: no`
 - `authorize` vale também na conversa da sessão local; ela roda o `belt-human` e limpa
 - Reserva `hold`/`unhold` no `belt.rb`. Só o claim deixava buracos com a esteira rodando ao lado: vence em 4 h (uma pausa do dono e o `next` entrega a mesma worktree a outro construtor, e a faixa fica livre); cai em cada `set-status`, deixando `review` e `human` sem dono (revisor da esteira, `merge:ok` posto no GitHub e o líder mergeia, `revise` e o líder despacha construtor); e uma issue fechada pelo merge é finalizada por qualquer sessão, que derruba a worktree local. A reserva não vence, sobrevive à troca de etapa, o `next` a ignora em tudo (inclusive merge e finalize) e conta na faixa; claims explícitos continuam valendo para o revisor; `done` a solta
+
+## v7.3 (painel agnóstico) — 2026-10-30
+
+Pedido: o mod do Claude Code só servia a uma ferramenta, e cada sessão aberta repetia as consultas ao GitHub. O dono quer uma visualização de terminal única para qualquer chat ou CLI.
+
+- `belt_panel.rb` substitui o mod: sessão tmux única, um leitor do GitHub sob lock e cache em `.git/belt-panel/`, igual em todas as worktrees. Abrir é idempotente; os chats leem com `status`
+- Sensores por contrato: cada ferramenta entrega as chamadas por hook ao `record`; o Claude Code liga isso no frontmatter de `.claude/agents/`. LENTO sai da idade do claim e vale sem hook. `alerts --follow` substitui o prompt automático do mod
+- Teclas agem sobre a issue sob o cursor, nunca sobre a posição: uma releitura não pode trocar a frase de merge copiada
+- Skills no padrão Agent Skills em `.agents/skills/`, só com campos do padrão; `.claude/skills/` são symlinks; o que é de uma ferramenta fica em `references/{ferramenta}.md`
+- Recusado: servidor MCP, que pede configuração por ferramenta e não desenha terminal; biblioteca de TUI, que traria gem ou Node para uma tela só
+- Perdido com o mod: faixa acima do prompt e "ver conversa", que dependem da interface do Claude Code
