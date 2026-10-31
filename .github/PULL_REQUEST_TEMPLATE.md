@@ -11,7 +11,7 @@
 
 <!-- Already done before merge: test, command, flow. Not work left for after merge. -->
 
-- [ ] `bin/rails test:system` (sempre, inclusive PR só de docs; o pre-push não corre)
+- [ ] `bin/rails test:system` (se a PR tocar código; PR só `.md` não precisa — o CI pula a suíte; o pre-push não corre)
 - [ ]
 <!-- UI: prints da jornada neste PR (corpo ou comentário). Apagar a linha se a PR não tiver tela. -->
 

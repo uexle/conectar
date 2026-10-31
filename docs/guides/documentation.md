@@ -68,7 +68,7 @@ Documentar quando a mudança for:
 - [ ] Links relativos resolvem; sem path `.cursor/skills`
 - [ ] Sem tabela duplicada do canónico (git → só `infra.md`; journey → diagrams + bullets)
 - [ ] Precedência respeitada (behavior vs architecture vs roadmap)
-- [ ] `bin/rails test:system` se a política do repo exigir (inclusive PR só de docs)
+- [ ] `bin/rails test:system` se a PR tocar código (PR só de docs não precisa; o CI pula a suíte)
 - [ ] Se acrescentaste regra em `AGENTS.md`/`rules/`: removeste ou fundiste stale
 
 ## Fora de `docs/` (por desenho)

@@ -20,7 +20,7 @@ Implementar o aceite da issue, uma etapa, numa worktree. Simplicidade primeiro; 
 - [ ] Cada item do aceite tem prova: teste que o asserta (`arquivo:linha`) ou jornada com print na PR
 - [ ] Bug: o teste novo falha no assert com o código de `develop` (NameError ou erro de `ensure` não contam); comando e falha no log
 - [ ] `bin/rails test` dos paths tocados (suíte inteira se auth, `Checker`, tenant ou helpers de teste)
-- [ ] `bin/rails test:system` (sempre, inclusive PR só de docs/processo; o pre-push não roda)
+- [ ] `bin/rails test:system` se tocou código (PR só `.md`: não precisa; o pre-push não roda)
 - [ ] `bin/rubocop` no tocado; `bin/herb analyze` se ERB
 - [ ] HTML mudou: prints da jornada **na PR** (corpo ou comentário via `gh pr edit --attach`; viewport 320 sem `captureBeyondViewport` se a navbar for sticky; nunca `save_screenshot` em teste). Sem prints → não passa a `review`
 - [ ] Nenhum secret em log, commit ou PR. Um assunto
