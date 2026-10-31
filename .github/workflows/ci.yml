@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: ${{ inputs.isolate_concurrency != true }}
 
 jobs:
-  # PR que só mexe em .md: os jobs de código ficam "skipped". Qualquer outro caso
-  # roda tudo, inclusive se este job falhar (fail-closed: o always() nos jobs abaixo garante isso).
+  # PR só com .md: os jobs de código ficam "skipped". Qualquer outro caso roda tudo,
+  # inclusive se este job falhar (fail-closed: !cancelled() nos jobs abaixo garante isso).
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -36,7 +36,6 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        # Pula só com diff bem-sucedido e todos os arquivos .md. Qualquer outro caso (erro, push, workflow_call) roda tudo.
         run: |
           if [ "$EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only "$BASE_SHA"...HEAD) && ! grep -qvE '\.md$' <<< "$files"; then
             echo "code=false" >> "$GITHUB_OUTPUT"
@@ -46,7 +45,7 @@ jobs:
 
   scan_ruby:
     needs: changes
-    if: always() && needs.changes.outputs.code != 'false'
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     steps:
@@ -66,7 +65,7 @@ jobs:
 
   scan_js:
     needs: changes
-    if: always() && needs.changes.outputs.code != 'false'
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     steps:
@@ -83,7 +82,7 @@ jobs:
 
   lint:
     needs: changes
-    if: always() && needs.changes.outputs.code != 'false'
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
@@ -115,7 +114,7 @@ jobs:
 
   test:
     needs: changes
-    if: always() && needs.changes.outputs.code != 'false'
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     # services:
@@ -143,7 +142,7 @@ jobs:
 
   system-test:
     needs: changes
-    if: always() && needs.changes.outputs.code != 'false'
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     # services:
