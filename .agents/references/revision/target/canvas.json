@@ -2,75 +2,62 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "Builder.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "title": "Editor de estrutura + canvas",
-      "w": 1440,
-      "x": 0,
-      "y": 1020
-    },
-    "Command.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Paleta de comandos ⌘K",
-      "w": 1440,
-      "x": 0,
-      "y": 2040
-    },
-    "Dark.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "title": "Grade de registros · escuro",
-      "w": 1440,
-      "x": 1520,
-      "y": 0
-    },
-    "Foundations.dc.html": {
-      "expand": "fill",
-      "h": 1411,
-      "title": "Fundamentos e componentes",
-      "w": 1440,
-      "x": 1520,
-      "y": 2040
-    },
-    "Import.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Importação de planilha",
-      "w": 1440,
-      "x": 1520,
-      "y": 1020
-    },
-    "Main.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "title": "Grade de registros · claro",
-      "w": 1440,
-      "x": 0,
-      "y": 0
-    }
+    "Builder.dc.html": { "expand": "fill", "h": 900, "is_interactive": true, "title": "Editor de estrutura + canvas", "w": 1440, "x": 0, "y": 1020 },
+    "Command.dc.html": { "expand": "fill", "h": 900, "title": "Paleta de comandos ⌘K", "w": 1440, "x": 0, "y": 2040 },
+    "Dark.dc.html": { "expand": "fill", "h": 900, "is_interactive": true, "title": "Grade de registros · escuro", "w": 1440, "x": 1520, "y": 0 },
+    "Foundations.dc.html": { "expand": "fill", "h": 1411, "title": "Fundamentos e componentes", "w": 1440, "x": 1520, "y": 2040 },
+    "Import.dc.html": { "expand": "fill", "h": 900, "title": "Importação de planilha", "w": 1440, "x": 1520, "y": 1020 },
+    "Main.dc.html": { "expand": "fill", "h": 900, "is_interactive": true, "title": "Grade de registros · claro", "w": 1440, "x": 0, "y": 0 },
+
+    "Mapa.dc.html": { "page": "pendentes", "expand": "fill", "h": 1500, "title": "Mapa das telas pendentes", "w": 1440, "x": 0, "y": 0 },
+    "Padroes.dc.html": { "page": "pendentes", "expand": "fill", "h": 1500, "title": "Padrões de tela (cabeçalho, lista, painel, ações, contexto)", "w": 1440, "x": 1520, "y": 0 },
+    "Sidebar.dc.html": { "page": "pendentes", "h": 900, "title": "Componente · navegação lateral (tenant, portal, admin)", "w": 240, "x": 3040, "y": 0 },
+    "Topbar.dc.html": { "page": "pendentes", "h": 48, "title": "Componente · cabeçalho da página", "w": 1200, "x": 3040, "y": 1020 },
+
+    "Pessoas.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "is_interactive": true, "title": "Acesso · Pessoas (lista e ficha)", "w": 1440, "x": 0, "y": 1900 },
+    "PessoaNova.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "is_interactive": true, "title": "Acesso · Adicionar ou convidar pessoa", "w": 1440, "x": 1520, "y": 1900 },
+    "Grupos.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "title": "Acesso · Grupos", "w": 1440, "x": 0, "y": 2920 },
+    "Projetos.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "title": "Projetos · lista e ajustes", "w": 1440, "x": 1520, "y": 2920 },
+    "Papeis.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "title": "Acesso · Papéis (lista)", "w": 1440, "x": 3040, "y": 2920 },
+    "Papel.dc.html": { "page": "pendentes", "expand": "fill", "h": 1200, "is_interactive": true, "title": "Acesso · Papel com matriz e perfis", "w": 1440, "x": 0, "y": 3940 },
+    "Atividade.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "title": "Atividade · auditoria e e-mails", "w": 1440, "x": 1520, "y": 3940 },
+
+    "Configuracoes.dc.html": { "page": "pendentes", "expand": "fill", "h": 1300, "title": "Configurações do ambiente", "w": 1440, "x": 0, "y": 5740 },
+    "Conta.dc.html": { "page": "pendentes", "expand": "fill", "h": 1500, "title": "Conta (portal, ambiente e admin)", "w": 1440, "x": 1520, "y": 5740 },
+
+    "Registro.dc.html": { "page": "pendentes", "expand": "fill", "h": 1100, "is_interactive": true, "title": "Registro · página própria (ver e editar)", "w": 1440, "x": 0, "y": 7840 },
+    "Exportar.dc.html": { "page": "pendentes", "expand": "fill", "h": 700, "title": "Onda 5 · exportar registros", "w": 1440, "x": 1520, "y": 7840 },
+    "Api.dc.html": { "page": "api", "expand": "fill", "h": 1180, "is_interactive": true, "title": "Onda 5 · referência da API (1080p; em 1440 os campos descem)", "w": 1920, "x": 0, "y": 0 },
+
+    "AuthPortal.dc.html": { "page": "pendentes", "expand": "fill", "h": 1000, "title": "Autenticação · portal", "w": 1440, "x": 0, "y": 9540 },
+    "AuthHosts.dc.html": { "page": "pendentes", "expand": "fill", "h": 1000, "title": "Autenticação · ambiente, admin, reautenticação e convite", "w": 1440, "x": 1520, "y": 9540 },
+    "Portal.dc.html": { "page": "pendentes", "expand": "fill", "h": 1000, "is_interactive": true, "title": "Portal · início e criação do ambiente", "w": 1440, "x": 0, "y": 10660 },
+    "PortalAmbiente.dc.html": { "page": "pendentes", "expand": "fill", "h": 700, "title": "Portal · ambiente pronto", "w": 1440, "x": 3040, "y": 10660 },
+    "Plano.dc.html": { "page": "pendentes", "expand": "fill", "h": 1000, "is_interactive": true, "title": "Portal · plano", "w": 1440, "x": 1520, "y": 10660 },
+
+    "AdminOrgs.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "title": "Admin · organizações", "w": 1440, "x": 0, "y": 12260 },
+    "AdminConfig.dc.html": { "page": "pendentes", "expand": "fill", "h": 1100, "title": "Admin · início e configurações", "w": 1440, "x": 1520, "y": 12260 },
+
+    "Estados.dc.html": { "page": "pendentes", "expand": "fill", "h": 1100, "title": "Estados · 403, 404, erro, vazio e e-mail", "w": 1440, "x": 0, "y": 13960 }
   },
-  "createdOnFiles": {
-    "at": "2026-10-20T15:00:00Z",
-    "v": 1
-  },
+  "createdOnFiles": { "at": "2026-10-20T15:00:00Z", "v": 1 },
   "designSystems": [],
-  "launch": {
-    "view": "canvas"
-  },
+  "launch": { "view": "canvas", "page": "api" },
+  "pages": [
+    { "id": "alvo", "name": "Visão alvo" },
+    { "id": "pendentes", "name": "Telas pendentes" },
+    { "id": "api", "name": "API" }
+  ],
   "notes": {
-    "title": {
-      "kind": "title1",
-      "maxW": 2960,
-      "text": "conectar — visão alvo",
-      "w": 240,
-      "x": 0,
-      "y": -300
-    }
+    "title": { "kind": "title1", "maxW": 2960, "text": "conectar — visão alvo", "w": 240, "x": 0, "y": -300 },
+    "aTitle": { "page": "api", "kind": "title1", "maxW": 1920, "text": "conectar — referência da API (onda 5)", "x": 0, "y": -300 },
+    "pTitle": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "conectar — telas pendentes (ondas 4 a 6)", "x": 0, "y": -300 },
+    "pAccess": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Acesso e atividade · F5", "x": 0, "y": 1600 },
+    "pConfig": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Configurações e conta · F5", "x": 0, "y": 5440 },
+    "pData": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Registro (F3 revisto) e exportar", "x": 0, "y": 7540 },
+    "pPortal": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Portal e autenticação · F6", "x": 0, "y": 9240 },
+    "pAdmin": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Admin · F6 e onda 6", "x": 0, "y": 11960 },
+    "pStates": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Estados · F8", "x": 0, "y": 13660 }
   },
   "order": [
     "Main.dc.html",
@@ -78,8 +65,31 @@
     "Builder.dc.html",
     "Import.dc.html",
     "Command.dc.html",
-    "Foundations.dc.html"
+    "Foundations.dc.html",
+    "Mapa.dc.html",
+    "Padroes.dc.html",
+    "Sidebar.dc.html",
+    "Topbar.dc.html",
+    "Pessoas.dc.html",
+    "PessoaNova.dc.html",
+    "Grupos.dc.html",
+    "Projetos.dc.html",
+    "Papeis.dc.html",
+    "Papel.dc.html",
+    "Atividade.dc.html",
+    "Configuracoes.dc.html",
+    "Conta.dc.html",
+    "Registro.dc.html",
+    "Api.dc.html",
+    "Exportar.dc.html",
+    "AuthPortal.dc.html",
+    "AuthHosts.dc.html",
+    "Portal.dc.html",
+    "PortalAmbiente.dc.html",
+    "Plano.dc.html",
+    "AdminOrgs.dc.html",
+    "AdminConfig.dc.html",
+    "Estados.dc.html"
   ],
-  "pages": [],
   "title": "conectar — visão alvo"
 }
