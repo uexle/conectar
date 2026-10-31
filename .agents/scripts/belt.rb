@@ -9,6 +9,14 @@ require "tempfile"
 require "time"
 
 STALE_SECONDS = 4 * 3600
+# Reserva da sessão local: uma pausa longa do dono é legítima, uma máquina que sumiu não. Sem
+# nenhum sinal do dono (hold, claim, set-status com o mesmo --agent) por este tempo, a reserva cai.
+HOLD_STALE_SECONDS = 24 * 3600
+# Depois de gravar o claim/hold, espera os outros escritores (outras máquinas) e relê: o corpo da
+# issue não tem compare-and-swap, então só a releitura tardia mostra quem de fato ficou por último.
+SETTLE_SECONDS = Float(ENV.fetch("BELT_SETTLE_SECONDS", "2"))
+# Diferença aceita entre o relógio desta máquina e o do GitHub antes de avisar.
+CLOCK_SKEW_SECONDS = 120
 # WIP de código (developing + revising com claim fresco): global e por faixa.
 MAX_FRESH_BUILDING = 3
 MAX_LANE_BUILDING = 1
@@ -226,7 +234,36 @@ end
 # Reserva da sessão local (playbook belt-local): sobrevive à troca de etapa e não vence.
 # O next a ignora em tudo, inclusive merge e finalize; só o dono a solta (unhold ou done).
 def held?(issue)
-  !hold_hash(issue)["by"].to_s.empty?
+  hold = hold_hash(issue)
+  return false if hold["by"].to_s.empty?
+
+  at = parse_time(hold["at"])
+  return true unless at
+
+  Time.now - at < HOLD_STALE_SECONDS
+end
+
+def stale_hold?(issue)
+  !hold_hash(issue)["by"].to_s.empty? && !held?(issue)
+end
+
+# Quem reserva e age na issue renova a reserva; assim só a inatividade a derruba.
+def renew_hold(meta, agent)
+  hold = meta["hold"]
+  return unless hold.is_a?(Hash) && !agent.to_s.empty? && hold["by"].to_s == agent
+
+  hold["at"] = Time.now.iso8601
+end
+
+# O relógio de quem escreve entra no claim/hold (`at`) e decide o stale; avisa se destoa do GitHub.
+def warn_clock_skew(issue)
+  server = parse_time(issue["updatedAt"])
+  return unless server
+
+  skew = (Time.now - server).abs
+  return if skew < CLOCK_SKEW_SECONDS
+
+  warn "aviso: o relógio desta máquina difere do GitHub em #{skew.round}s; claim e hold usam a hora local"
 end
 
 def blocked_by(issue)
@@ -716,6 +753,7 @@ def cmd_show(number)
   puts "claim.by: #{claim['by']}" unless claim["by"].to_s.empty?
   puts "claim.stage: #{claim['stage']}" unless claim["stage"].to_s.empty?
   puts "hold: #{hold_hash(issue)['by']} há #{age(hold_hash(issue)['at'])}" if held?(issue)
+  puts "hold expirado: #{hold_hash(issue)['by']} há #{age(hold_hash(issue)['at'])} (a esteira já ignora; hold ou unhold limpam)" if stale_hold?(issue)
   puts "pr: #{meta['pr']}" unless meta["pr"].to_s.empty?
   puts "branch: #{meta['branch']}" unless meta["branch"].to_s.empty?
   puts "developed_by: #{meta['developed_by']}" unless meta["developed_by"].to_s.empty?
@@ -752,6 +790,8 @@ def cmd_board
       claim = claim_hash(issue)
       mark = if held?(issue)
         " local:#{hold_hash(issue)['by']}"
+      elsif stale_hold?(issue)
+        " hold-stale:#{hold_hash(issue)['by']}"
       elsif claim["by"].to_s.empty?
         ""
       elsif stale_claim?(issue)
@@ -842,13 +882,16 @@ def cmd_claim(number, args)
   meta = issue["_meta"]
   meta["claim"] = { "by" => agent, "stage" => stage, "at" => Time.now.iso8601, "nonce" => nonce }
   meta["status"] = stage if %w[specifying developing review revising].include?(stage)
+  renew_hold(meta, agent)
   save_body(number, meta, issue["_markdown"])
   sync_status_labels(number, issue, meta["status"])
 
+  sleep SETTLE_SECONDS
   again = fetch(number)
   if claim_hash(again)["nonce"] != nonce
     abort "lost race to #{claim_hash(again)['by']}"
   end
+  warn_clock_skew(again)
   clear_revise_label(again) if stage == "revising"
   puts "claimed: ##{number} by #{agent} stage #{stage}"
 end
@@ -859,7 +902,7 @@ def cmd_hold(number, args)
 
   issue = fetch(number)
   by = hold_hash(issue)["by"].to_s
-  abort "already held by #{by} since #{hold_hash(issue)['at']}" if !by.empty? && by != agent
+  abort "already held by #{by} since #{hold_hash(issue)['at']}" if held?(issue) && by != agent
   if claimed?(issue) && claim_hash(issue)["by"] != agent
     abort "claimed by #{claim_hash(issue)['by']} at #{claim_hash(issue)['at']}; wait for its handoff"
   end
@@ -869,8 +912,10 @@ def cmd_hold(number, args)
   meta["hold"] = { "by" => agent, "at" => Time.now.iso8601, "nonce" => nonce }
   save_body(number, meta, issue["_markdown"])
 
+  sleep SETTLE_SECONDS
   again = fetch(number)
   abort "lost race to #{hold_hash(again)['by']}" if hold_hash(again)["nonce"] != nonce
+  warn_clock_skew(again)
   puts "held: ##{number} by #{agent}"
 end
 
@@ -879,7 +924,7 @@ def cmd_unhold(number, args)
   issue = fetch(number)
   by = hold_hash(issue)["by"].to_s
   return puts("not held: ##{number}") if by.empty?
-  abort "held by #{by}; pass that --agent" if by != agent
+  abort "held by #{by}; pass that --agent (a reserva expira sozinha após #{HOLD_STALE_SECONDS / 3600} h sem sinal)" if by != agent && held?(issue)
 
   meta = issue["_meta"]
   meta["hold"] = {}
@@ -953,6 +998,7 @@ def cmd_set_status(number, status, args = [])
   # não pode deixar a issue presa a um trabalhador que já fez o handoff.
   meta["claim"] = {} if !claim_hash(issue)["by"].to_s.empty? && claim_hash(issue)["stage"] != status.to_s
   meta["hold"] = {} if status.to_s == "done"
+  renew_hold(meta, agent)
   save_body(number, meta, issue["_markdown"])
   sync_status_labels(number, issue, status)
   if status == "done"
@@ -1210,38 +1256,40 @@ def cmd_clear_learn(number)
   puts "cleared: ##{number} #{LEARN_PENDING}"
 end
 
-cmd = ARGV.shift
-usage if cmd.nil?
+if $PROGRAM_NAME == __FILE__
+  cmd = ARGV.shift
+  usage if cmd.nil?
 
-# Escrita na fila: o painel relê o digest logo, em vez de esperar o próximo ciclo.
-unless %w[digest board index show pr-state learn-queue].include?(cmd)
-  at_exit do
-    out, status = Open3.capture2e("git", "-C", __dir__, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    panel = File.join(out.strip, "belt-panel")
-    File.write(File.join(panel, "dirty"), "") if status.success? && File.directory?(panel)
+  # Escrita na fila: o painel relê o digest logo, em vez de esperar o próximo ciclo.
+  unless %w[digest board index show pr-state learn-queue].include?(cmd)
+    at_exit do
+      out, status = Open3.capture2e("git", "-C", __dir__, "rev-parse", "--path-format=absolute", "--git-common-dir")
+      panel = File.join(out.strip, "belt-panel")
+      File.write(File.join(panel, "dirty"), "") if status.success? && File.directory?(panel)
+    end
   end
-end
 
-case cmd
-when "next" then cmd_next(ARGV)
-when "show" then usage if ARGV.empty?; cmd_show(ARGV[0])
-when "board" then cmd_board
-when "digest" then cmd_digest(ARGV)
-when "authorize" then usage if ARGV.empty?; cmd_authorize(ARGV[0], ARGV[1..])
-when "create" then cmd_create(ARGV)
-when "claim" then usage if ARGV.empty?; cmd_claim(ARGV[0], ARGV[1..])
-when "release" then usage if ARGV.empty?; cmd_release(ARGV[0], ARGV[1..])
-when "hold" then usage if ARGV.empty?; cmd_hold(ARGV[0], ARGV[1..])
-when "unhold" then usage if ARGV.empty?; cmd_unhold(ARGV[0], ARGV[1..])
-when "set-status" then usage if ARGV.size < 2; cmd_set_status(ARGV[0], ARGV[1], ARGV[2..])
-when "set" then usage if ARGV.empty?; cmd_set(ARGV[0], ARGV[1..])
-when "log" then usage if ARGV.size < 2; cmd_log(ARGV[0], ARGV[1..].join(" "))
-when "edit-body" then usage if ARGV.empty?; cmd_edit_body(ARGV[0])
-when "learn-queue" then cmd_learn_queue
-when "mark-learn" then usage if ARGV.empty?; cmd_mark_learn(ARGV[0])
-when "clear-learn" then usage if ARGV.empty?; cmd_clear_learn(ARGV[0])
-when "pr-state" then usage if ARGV.empty?; cmd_pr_state(ARGV[0])
-when "index" then cmd_board
-else
-  usage
+  case cmd
+  when "next" then cmd_next(ARGV)
+  when "show" then usage if ARGV.empty?; cmd_show(ARGV[0])
+  when "board" then cmd_board
+  when "digest" then cmd_digest(ARGV)
+  when "authorize" then usage if ARGV.empty?; cmd_authorize(ARGV[0], ARGV[1..])
+  when "create" then cmd_create(ARGV)
+  when "claim" then usage if ARGV.empty?; cmd_claim(ARGV[0], ARGV[1..])
+  when "release" then usage if ARGV.empty?; cmd_release(ARGV[0], ARGV[1..])
+  when "hold" then usage if ARGV.empty?; cmd_hold(ARGV[0], ARGV[1..])
+  when "unhold" then usage if ARGV.empty?; cmd_unhold(ARGV[0], ARGV[1..])
+  when "set-status" then usage if ARGV.size < 2; cmd_set_status(ARGV[0], ARGV[1], ARGV[2..])
+  when "set" then usage if ARGV.empty?; cmd_set(ARGV[0], ARGV[1..])
+  when "log" then usage if ARGV.size < 2; cmd_log(ARGV[0], ARGV[1..].join(" "))
+  when "edit-body" then usage if ARGV.empty?; cmd_edit_body(ARGV[0])
+  when "learn-queue" then cmd_learn_queue
+  when "mark-learn" then usage if ARGV.empty?; cmd_mark_learn(ARGV[0])
+  when "clear-learn" then usage if ARGV.empty?; cmd_clear_learn(ARGV[0])
+  when "pr-state" then usage if ARGV.empty?; cmd_pr_state(ARGV[0])
+  when "index" then cmd_board
+  else
+    usage
+  end
 end
