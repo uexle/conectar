@@ -1,13 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Email styles need to be inline */
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
   </head>
-
-  <body>
-    <%= yield %>
+  <body style="margin:0;padding:0;background:#FBFAF7;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FBFAF7;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:Geist,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1C1D1B;">
+            <tr>
+              <td style="padding:0 0 16px 0;">
+                <img src="<%= root_url.chomp("/") %>/brand/full-logo-light.svg" alt="conectar" width="70" height="20" style="display:block;height:20px;width:70px;border:0;">
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 0 16px 0;font-family:Geist,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;line-height:28px;font-weight:600;color:#1C1D1B;"><%= message.subject %></td>
+            </tr>
+            <%= yield %>
+            <tr>
+              <td style="padding:12px 0 0 0;border-top:1px solid #E4E2DC;font-family:Geist,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6B6C66;"><%= yield :reason %></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

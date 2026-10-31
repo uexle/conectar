@@ -1,2 +1,3 @@
-<p><%= t(".body") %></p>
-<p><%= t(".warning") %></p>
+<tr><td style="padding:0 0 16px 0;font-family:Geist,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#5C5D58;"><%= t(".body") %></td></tr>
+<tr><td style="padding:0 0 16px 0;font-family:Geist,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#5C5D58;"><%= t(".warning") %></td></tr>
+<% content_for :reason, t(".reason", email: @user.email) %>

@@ -4,3 +4,4 @@
 
 <%= t(".validity", count: @minutes) %>
 <%= t(".ignore") %>
+<% content_for :reason, t(".reason", email: @email) %>
