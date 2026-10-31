@@ -12,6 +12,7 @@ class Platform::Organization < ApplicationRecord
   DEFAULT_PLAN = TEST
   SLUG_FORMAT = /\A[a-z0-9]{3,32}\z/
   RETRY_AFTER = 1.hour
+  PROVISIONING_PHASES = %w[ received database structure project ready ].freeze
 
   listed_by columns: %w[id name slug status plan created_by],
             types: {
@@ -42,9 +43,11 @@ class Platform::Organization < ApplicationRecord
   belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
              inverse_of: :organization
 
-  audited trail: Platform::AuditEvent, except: %w[ retry_available_at ]
+  audited trail: Platform::AuditEvent, except: %w[ retry_available_at provisioning_phase ]
 
   after_create_commit :provision_later
+  after_commit :broadcast_provisioning, on: %i[ create update ], if: :provisioning_changed?
+  after_commit :release_retry_later, on: :update, if: :retry_scheduled?
 
   normalizes :slug, with: ->(slug) { slug.to_s.strip.downcase }
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -66,6 +69,7 @@ class Platform::Organization < ApplicationRecord
 
       existing.status = "requested"
       existing.retry_available_at = nil
+      existing.provisioning_phase = nil
       existing.save!
       existing.provision_later
       return existing
@@ -81,6 +85,12 @@ class Platform::Organization < ApplicationRecord
   end
 
   def provision_later = Platform::ProvisionTenantJob.perform_later(self)
+
+  # Quem tem a tela do ambiente aberta relê a página: o refresh não leva dado da organização.
+  def broadcast_provisioning = broadcast_refresh_later_to(self, :provisioning)
+
+  # Quando a espera acaba, a tela aberta libera a nova tentativa sem recarregar.
+  def release_retry_later = Platform::ReleaseRetryJob.set(wait_until: retry_available_at).perform_later(self)
 
   def audit_label = "#{name} (#{slug})"
 
@@ -119,8 +129,27 @@ class Platform::Organization < ApplicationRecord
     new_record? ? "unrequested" : status
   end
 
+  # A coluna só guarda o passo do job; antes dele e no fim a fase sai do status. Em `error`, onde parou.
+  def provisioning_phase
+    case status
+    when "requested", "canceling", "canceled" then "received"
+    when "success" then "ready"
+    else super || "received"
+    end
+  end
+
+  def provisioning_phase_label(phase = provisioning_phase) = I18n.t(phase, scope: "provisioning.phases")
+
   private
   def audit_extra = { organization_id: id }
+
+  def provisioning_changed?
+    saved_change_to_status? || saved_change_to_provisioning_phase? || saved_change_to_retry_available_at?
+  end
+
+  def retry_scheduled?
+    saved_change_to_retry_available_at? && retry_available_at.present? && (errored? || canceled?)
+  end
 
   def audit_update_action(changes)
     if changes.key?("status") then "status_changed"

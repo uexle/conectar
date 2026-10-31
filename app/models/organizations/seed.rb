@@ -26,6 +26,13 @@ class Organizations::Seed
   end
 
   def call
+    provision_access
+    provision_owner_and_project
+  end
+
+  # Grupos, papéis, `group_roles` e permissões base. O provisionamento grava uma fase antes de cada
+  # uma das duas metades, por isso são públicas.
+  def provision_access
     owners = Organizations::Group.provision_identifier!("owners", name: "Owners")
     members = Organizations::Group.provision_identifier!("members", name: "Members")
     owner_role = Organizations::Role.provision_identifier!("owner", name: "Owner")
@@ -35,8 +42,11 @@ class Organizations::Seed
     members.group_roles.find_or_create_by!(role: member_role)
     owner_role.permissions.find_or_create_by!(project: "*", resource: "*", action: "manage", scope: "all")
     self.class.ensure_member_baseline!
+  end
 
-    clone_owner(owners)
+  # O dono clonado nos Donos e o primeiro projeto; depende de `provision_access`.
+  def provision_owner_and_project
+    clone_owner(Organizations::Group.find_by!(identifier: "owners"))
     Organizations::Project.create!(name: project_name)
   end
 

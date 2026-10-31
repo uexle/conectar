@@ -3,6 +3,9 @@
 <% hint_key = @organization.retry_allowed? ? "retry" : status %>
 <% current_step = organization_current_step(@organization) %>
 <% retry_at = organization_retry_at_ms(@organization) %>
+<% if @organization.persisted? %>
+  <%= turbo_stream_from @organization, :provisioning, channel: OrganizationProvisioningChannel %>
+<% end %>
 <main id="organization-settings"
       class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8"
       <% if retry_at %>

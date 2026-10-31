@@ -766,6 +766,13 @@ pt-BR:
       hint_canceled: Esta solicitação foi cancelada.
       hint_retry: Você já pode tentar de novo.
       retry_in: Você pode tentar de novo em
+  provisioning:
+    phases:
+      received: Pedido recebido
+      database: Banco de dados do ambiente
+      structure: Estrutura inicial
+      project: Primeiro projeto, Donos e Membros
+      ready: Pronto para entrar
   staff_homes:
     show:
       title: Início
