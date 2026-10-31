@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1}
+a{color:#5030DE;text-decoration:none}
+button,input{font-family:inherit}
+.k{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.mono{font-family:'Geist Mono',monospace;font-size:12px}
+.b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.bp{border:0;background:var(--text);color:var(--bg)}
+.bs{border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.bd{border:1px solid var(--border);background:var(--surface);color:var(--danger)}
+.sm{height:28px;padding:0 10px;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.sec{display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.body{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--border);align-items:center}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text2)}
+.in{height:32px;box-sizing:border-box;padding:0 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px;width:100%}
+.nav{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--text2);text-decoration:none}
+.navon{background:var(--muted);color:var(--text);font-weight:500}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:none}
+.seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.opt{height:28px;padding:0 10px;border:0;border-radius:6px;font-size:13px;background:transparent;color:var(--text2);display:inline-flex;align-items:center}
+.opton{background:var(--muted);color:var(--text);font-weight:500}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;color:var(--text);white-space:nowrap}
+.rail{flex:0 0 260px;box-sizing:border-box;border-left:1px solid var(--border);padding:24px 20px;display:flex;flex-direction:column;gap:20px}
+.rail section{display:flex;flex-direction:column;gap:6px}
+.rail p{margin:0;font-size:13px;color:var(--text2)}
+.short{font-size:13px;color:var(--text2);display:flex;gap:8px;align-items:center}
+.kbd{font-family:'Geist Mono',monospace;font-size:11px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--text3);line-height:16px}
+@media (max-width:1439px){.rail{display:none}}
+</style>
+</helmet>
+<div class="cx" style="min-height: 1500px; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 240px; display: flex"><dc-import name="Sidebar" host="tenant" active="none" hint-size="240px,1500px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<div style="width: 100%"><dc-import name="Topbar" crumbs="Conta" api="false" modes="false" presence="false" hint-size="100%,48px"></dc-import></div>
+<div style="flex: 1; display: flex; min-height: 0">
+<div style="flex: 1; min-width: 0; display: flex; gap: 32px; padding: 24px; flex-wrap: wrap; align-items: flex-start">
+<nav aria-label="Seções da conta" style="flex: 0 0 200px; display: flex; flex-direction: column; gap: 2px">
+<a href="#perfil" class="nav navon" aria-current="true">Perfil</a>
+<a href="#grupos" class="nav">Grupos</a>
+<a href="#pref" class="nav">Preferências</a>
+<a href="#seg" class="nav">Segurança</a>
+<a href="#sess" class="nav">Sessões</a>
+</nav>
+
+<div style="flex: 1 1 520px; max-width: 720px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="width: 48px; height: 48px; border-radius: 999px; background: var(--muted); color: var(--text2); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">AL</span>
+<div><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Ana Lima</h1><div style="font-size: 13px; color: var(--text2)">ana@lojaaurora.com.br · em Loja Aurora</div></div>
+</div>
+
+<section id="perfil" class="card" aria-labelledby="h-perfil">
+<div class="sec"><h2 id="h-perfil" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Perfil</h2></div>
+<div class="body"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Nome<input class="in" value="Ana" autocomplete="given-name"></label><label class="lb">Sobrenome<input class="in" value="Lima" autocomplete="family-name"></label></div></div>
+<div class="ft"><button class="b bp">Salvar perfil</button></div>
+</section>
+
+<section id="grupos" class="card" aria-labelledby="h-grp">
+<div class="sec"><h2 id="h-grp" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Grupos <span style="font-size: 12px; color: var(--text3); font-weight: 400">· só no ambiente</span></h2><p style="margin: 0; font-size: 13px; color: var(--text2)">O acesso vem daqui. Quem administra pessoas é quem muda.</p></div>
+<div class="body" style="flex-direction: row; gap: 6px; flex-wrap: wrap"><a href="Grupos.dc.html" class="chip">Donos</a><a href="Grupos.dc.html" class="chip">Membros</a></div>
+</section>
+
+<section id="pref" class="card" aria-labelledby="h-pref">
+<div class="sec"><h2 id="h-pref" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Preferências</h2><p style="margin: 0; font-size: 13px; color: var(--text2)">Só para você. Salvam ao escolher.</p></div>
+<div class="srow"><span style="flex: 1">Aparência</span><span class="seg" role="radiogroup" aria-label="Aparência"><span class="opt opton">Sistema</span><span class="opt">Claro</span><span class="opt">Escuro</span></span></div>
+<div class="srow"><span style="flex: 1">Idioma</span><span class="seg" role="radiogroup" aria-label="Idioma"><span class="opt opton">Português (Brasil)</span><span class="opt">English</span></span></div>
+<div class="srow" style="border-bottom: 0"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>Densidade das tabelas</span><span style="font-size: 13px; color: var(--text2)">Altura das linhas na grade de registros.</span></div><span class="seg" role="radiogroup" aria-label="Densidade"><span class="opt">Compacta</span><span class="opt opton">Padrão</span><span class="opt">Confortável</span></span></div>
+</section>
+
+<section id="seg" class="card" aria-labelledby="h-seg">
+<div class="sec"><h2 id="h-seg" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Segurança</h2><p style="margin: 0; font-size: 13px; color: var(--text2)">Como você prova que é você.</p></div>
+<div class="srow"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: var(--text2)">E-mail</span><span>ana@lojaaurora.com.br</span></div><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span class="dot" style="background: var(--success)"></span>Verificado</span></div>
+<div class="srow" style="background: var(--bg)"><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; color: var(--text3)">Se não estiver verificado</span><div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span class="dot" style="background: var(--warning)"></span>Não verificado</span><button class="b sm bs">Enviar código</button><span style="display: inline-flex; gap: 4px" aria-label="Código de 6 dígitos"><sc-for list="{{digits}}" as="d" hint-placeholder-count="6"><span style="width: 28px; height: 32px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace">{{d}}</span></sc-for></span><button class="b sm bp">Verificar</button></div></div></div>
+<div class="srow" style="align-items: flex-start"><div style="flex: 1; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Trocar senha</span><span style="font-size: 13px; color: var(--text2)">As outras sessões são encerradas; esta continua.</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label class="lb">Nova senha<input class="in" type="password" autocomplete="new-password"></label><label class="lb">Confirmar<input class="in" type="password" autocomplete="new-password"></label></div>
+<label class="lb" style="max-width: 50%">Senha atual<input class="in" type="password" autocomplete="current-password"></label>
+<span style="font-size: 12px; color: var(--text3)">Sem senha ainda? Aparece “Definir senha”, sem a atual, depois de confirmar que é você.</span></div></div>
+<div class="srow"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text2)"><circle cx="12" cy="12" r="9"></circle><path d="M16.5 12H12v-1.5h6.3A6.5 6.5 0 1112 5.5c1.7 0 3.2.6 4.4 1.7"></path></svg><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Google <span style="font-size: 12px; color: var(--text3); font-weight: 400">· só no portal</span></span><span style="font-size: 13px; color: var(--text2)">Conectado como ana.lima@gmail.com</span></div><button class="b sm bs">Desconectar</button></div>
+<div class="ft"><span style="font-size: 12px; color: var(--text3); margin-right: auto">Conectar, desconectar e definir senha pedem confirmação se a última entrada passou de 10 minutos.</span><button class="b bp">Trocar senha</button></div>
+</section>
+
+<section id="sess" class="card" aria-labelledby="h-sess">
+<div class="sec" style="flex-direction: row; align-items: center"><div style="flex: 1"><h2 id="h-sess" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Sessões</h2><p style="margin: 0; font-size: 13px; color: var(--text2)">Onde sua conta está aberta.</p></div><button class="b sm bd">Sair de todas as outras</button></div>
+<sc-for list="{{sessions}}" as="s" hint-placeholder-count="3">
+<div class="srow"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--text2)"><rect x="3" y="5" width="18" height="12" rx="1.5"></rect><path d="M8 20h8"></path></svg><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{s.device}}</span><span style="font-size: 13px; color: var(--text2)"><span class="mono">{{s.ip}}</span> · {{s.when}}</span></div><sc-if value="{{s.current}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span class="dot" style="background: var(--accent)"></span>Esta sessão</span></sc-if><sc-if value="{{s.other}}" hint-placeholder-val="{{true}}"><button class="b sm bs">Encerrar</button></sc-if></div>
+</sc-for>
+</section>
+</div>
+
+</div>
+<aside aria-label="Contexto" class="rail">
+<section><div class="k">Esta conta</div><p>É a sua conta em Loja Aurora. A do portal é outra, com o mesmo ou outro e-mail.</p></section>
+<section><div class="k">E-mail</div><p>Não muda depois de criado. Quem administra pessoas também não consegue mudar.</p></section>
+<section><div class="k">Sessões</div><p>Expiram após 7 dias sem uso ou 14 dias no total.</p></section>
+<section><div class="k">Atalhos</div>
+<div class="short"><span class="kbd">⌘ S</span>salvar a secção em foco</div>
+<div class="short"><span class="kbd">⌘ K</span>buscar ou ir para</div>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      digits: ['4', '8', '1', '', '', ''],
+      sessions: [
+        { device: 'Chrome · macOS', ip: '189.40.12.7', when: 'ativa agora', current: true, other: false },
+        { device: 'Safari · iPhone', ip: '177.82.3.140', when: 'última atividade há 2 dias', current: false, other: true },
+        { device: 'Firefox · Windows', ip: '200.155.9.21', when: 'última atividade em 22/10/2026', current: false, other: true }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

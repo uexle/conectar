@@ -1,5 +1,5 @@
 // Runtime mínimo das telas *.dc.html (formato exportado do protótipo no claude.ai).
-// Suporta o que as seis telas usam: {{caminho}}, <sc-for>, <sc-if>, <dc-import>, props e setState.
+// Suporta o que as telas usam: {{caminho}}, <sc-for>, <sc-if>, <dc-import>, props e setState.
 // Abra por HTTP a partir da raiz do repo (ver ../README.md): o runtime lê o fonte de cada tela.
 (() => {
   document.documentElement.appendChild(Object.assign(document.createElement("style"), { textContent: "x-dc{display:none}" }))
@@ -99,6 +99,9 @@
 
   function mount(source, props, host) {
     const component = new source.Component({ ...source.defaults, ...props })
+    // ?state={"mode":"erro"} abre a prancheta nesse estado, para as capturas por estado.
+    const state = host.parentElement === document.body && new URLSearchParams(location.search).get("state")
+    if (state) component.state = { ...component.state, ...JSON.parse(state) }
     component.__draw = () => {
       const fragment = document.createDocumentFragment()
       draw(source.template.content, component.renderVals(), fragment)

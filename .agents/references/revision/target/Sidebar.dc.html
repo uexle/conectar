@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Navegação lateral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Navegação principal" style="--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10); width: 240px; box-sizing: border-box; min-height: 900px; height: 100%; background: var(--sidebar); border-right: 1px solid var(--border); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; font-family: Geist, system-ui, sans-serif; font-size: 14px; line-height: 20px; color: var(--text); font-feature-settings: 'tnum' 1">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 12px 8px">
+<img src="../../../../public/brand/full-logo-light.svg" alt="conectar" style="height: 22px; width: auto">
+<button aria-label="Recolher barra lateral" style="width: 28px; height: 28px; border: 0; background: transparent; color: var(--text3); border-radius: 6px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
+</div>
+
+<sc-if value="{{isTenant}}" hint-placeholder-val="{{true}}">
+<button style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; font-size: 14px; text-align: left; font-family: inherit"><span style="width: 20px; height: 20px; border-radius: 999px; background: var(--muted); color: var(--text2); font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">LA</span><span style="flex: 1">Loja Aurora</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></button>
+</sc-if>
+<sc-if value="{{isPortal}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; color: var(--text3); font-size: 13px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase">Portal</span></div>
+</sc-if>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; color: var(--text3)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path></svg><span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase">Administração</span></div>
+</sc-if>
+
+<button style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; margin-top: 4px; border: 0; background: transparent; color: var(--text3); border-radius: 6px; font-size: 14px; text-align: left; font-family: inherit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="flex: 1">Buscar ou ir para…</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; padding: 0 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--text3)">⌘ K</span></button>
+
+<a href="#" style="{{s.home}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v9H4z"></path></svg>Início</a>
+
+<sc-if value="{{isTenant}}" hint-placeholder-val="{{true}}">
+<a href="#" style="{{s.projects}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h6l2 2h10v10H3z"></path><path d="M3 7V5h6l2 2"></path></svg>Projetos</a>
+<div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); padding: 16px 8px 4px 8px">Tabelas</div>
+<a href="#" style="{{s.orders}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg><span style="flex: 1">Pedidos</span><span style="font-size: 12px; color: var(--text3)">3.912</span></a>
+<a href="#" style="{{s.customers}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg><span style="flex: 1">Clientes</span><span style="font-size: 12px; color: var(--text3)">1.204</span></a>
+<a href="#" style="{{s.products}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg><span style="flex: 1">Produtos</span><span style="font-size: 12px; color: var(--text3)">318</span></a>
+<a href="#" style="{{s.schema}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><path d="M10 6.5h4a3 3 0 013 3V14"></path></svg>Estrutura</a>
+<div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); padding: 16px 8px 4px 8px">Equipe</div>
+<a href="#" style="{{s.access}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c2 .7 3.2 2.6 3.5 5.5"></path></svg>Pessoas e acesso</a>
+<a href="#" style="{{s.activity}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>Atividade</a>
+<div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); padding: 16px 8px 4px 8px">Configuração</div>
+<a href="#" style="{{s.settings}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Configurações</a>
+</sc-if>
+
+<sc-if value="{{isPortal}}" hint-placeholder-val="{{false}}">
+<a href="#" style="{{s.environment}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="13" width="18" height="7" rx="1.5"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg>Ambiente</a>
+<a href="#" style="{{s.plan}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16v12H4z"></path><path d="M4 10h16"></path></svg>Plano</a>
+</sc-if>
+
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{false}}">
+<div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); padding: 16px 8px 4px 8px">Plataforma</div>
+<a href="#" style="{{s.organizations}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V6l6-2v16M10 9l10 3v8M4 20h16M7 9h.01M7 13h.01M14 14h.01M17 15h.01"></path></svg>Organizações</a>
+<div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); padding: 16px 8px 4px 8px">Equipe</div>
+<a href="#" style="{{s.access}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c2 .7 3.2 2.6 3.5 5.5"></path></svg>Pessoas e acesso</a>
+<a href="#" style="{{s.activity}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>Atividade</a>
+<div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); padding: 16px 8px 4px 8px">Configuração</div>
+<a href="#" style="{{s.settings}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Configurações</a>
+</sc-if>
+
+<div style="flex: 1"></div>
+<button style="display: flex; align-items: center; gap: 8px; padding: 8px; border: 0; border-top: 1px solid var(--border); background: transparent; text-align: left; font-family: inherit; color: var(--text)">
+<span style="width: 24px; height: 24px; border-radius: 999px; background: var(--muted); color: var(--text2); font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{who.initials}}</span>
+<span style="flex: 1; display: flex; flex-direction: column; line-height: 16px"><span style="font-size: 13px">{{who.name}}</span><span style="font-size: 12px; color: var(--text3)">{{who.role}}</span></span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="color: var(--text3)"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg>
+</button>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"host":{"editor":"enum","options":["tenant","portal","admin"],"default":"tenant"},"active":{"editor":"text","default":"access"},"$preview":{"width":240,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const host = this.props.host ?? 'tenant';
+    const active = this.props.active ?? 'access';
+    const base = 'display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; text-decoration: none; font-size: 14px; ';
+    const keys = ['home', 'projects', 'orders', 'customers', 'products', 'schema', 'access', 'activity', 'settings', 'environment', 'plan', 'organizations'];
+    const s = {};
+    keys.forEach((k) => {
+      s[k] = base + (k === active ? 'background: var(--muted); color: var(--text); font-weight: 500;' : 'color: var(--text2);');
+    });
+    const people = {
+      tenant: { initials: 'AL', name: 'Ana Lima', role: 'Dona do ambiente' },
+      portal: { initials: 'AL', name: 'Ana Lima', role: 'ana@lojaaurora.com.br' },
+      admin: { initials: 'RM', name: 'Rita Moraes', role: 'Administração' }
+    };
+    return { s: s, isTenant: host === 'tenant', isPortal: host === 'portal', isAdmin: host === 'admin', who: people[host] || people.tenant };
+  }
+}
+</script>
+</body>
+</html>
