@@ -8,7 +8,7 @@ Segredos só em credentials ou env; nunca neste arquivo nem no README.
 
 ## Máquina nova (local)
 
-Linux. Sem VPS, sem Kamal.
+Linux. Sem VPS, sem Kamal. `tmux` é opcional: dá ao painel da esteira a sessão única entre chats; sem ele, o painel roda em primeiro plano num terminal.
 
 ```bash
 sudo apt-get update

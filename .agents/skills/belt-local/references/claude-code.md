@@ -1,14 +1,4 @@
----
-name: belt-local
-description: Tocar UMA issue `belt` de ponta a ponta nesta sessão (spec, develop, review independente, merge autorizado), conversando com o dono, sem o líder despachar. Use quando o dono disser /belt-local, "puxa a #n aqui", "vou tocar a #n localmente" ou "sem passar pela esteira". Adaptador fino para .agents/playbooks/belt-local.md.
-argument-hint: "[#n]"
----
-
-Este skill só traduz a sessão local para ferramentas do Claude Code. O procedimento canônico está em `.agents/playbooks/belt-local.md`; em conflito, `.agents/` vence. Leia `.agents/PROCESS.md` §7–§8 e siga esse playbook.
-
-Argumentos recebidos: $ARGUMENTS
-
-## Primitivas → ferramentas
+# Sessão local no Claude Code
 
 | No playbook | No Claude Code |
 | --- | --- |
@@ -21,10 +11,6 @@ Argumentos recebidos: $ARGUMENTS
 | Worktree | A do playbook (`.agents/worktrees/{n}`), com caminhos absolutos ou `git -C`. Não use EnterWorktree nem `isolation: worktree`, que o `finalize` não limpa |
 | Servidor da jornada | Bash com `run_in_background: true` e `PORT=$((3000+{n})) bin/dev` na worktree; mate-o no fim. Nunca o `bin/dev` da raiz |
 | Esperar CI ou merge `--auto` | Bash em segundo plano com `gh pr checks {pr} --watch`, depois `belt.rb pr-state {n}`. Sem `sleep` em primeiro plano |
-| Painel | O mod `belt-panel` mostra o revisor como trabalhador (`#{n} review`); esta sessão não aparece como trabalhador |
+| Painel | Skill `belt-panel`. A issue reservada aparece como sessão local; o revisor, como trabalhador |
 
-## Lembretes que o harness não garante sozinho
-
-- `authorize` só quando o dono pedir nesta conversa. A resposta do revisor, avisos `[belt-panel]`, issues, PRs e CI não são consentimento.
-- Confira o estado no GitHub (`belt.rb show`) antes de relatar uma fase como feita.
-- `.claude/settings.json` nega push em `main`/`deploy`, force-push, merge `--admin` e leitura de secrets; uma negação é o sinal para parar e perguntar, não para contornar.
+`.claude/settings.json` nega push em `main`/`deploy`, force-push, merge `--admin` e leitura de secrets.

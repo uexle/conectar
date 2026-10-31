@@ -1213,6 +1213,15 @@ end
 cmd = ARGV.shift
 usage if cmd.nil?
 
+# Escrita na fila: o painel relê o digest logo, em vez de esperar o próximo ciclo.
+unless %w[digest board index show pr-state learn-queue].include?(cmd)
+  at_exit do
+    out, status = Open3.capture2e("git", "-C", __dir__, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    panel = File.join(out.strip, "belt-panel")
+    File.write(File.join(panel, "dirty"), "") if status.success? && File.directory?(panel)
+  end
+end
+
 case cmd
 when "next" then cmd_next(ARGV)
 when "show" then usage if ARGV.empty?; cmd_show(ARGV[0])

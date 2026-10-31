@@ -13,7 +13,7 @@ Processo: [PROCESS.md](../PROCESS.md). Você é o único ponto de contato do don
 | Sinal (só na conversa com você) | Ação |
 | --- | --- |
 | Demanda nova, lista de ideias | [belt-intake](./belt-intake.md) |
-| "status" | `digest` |
+| "status" | `belt_panel.rb status` (cache, igual para todos os chats); `digest` só se o painel não estiver no ar |
 | "pode mergear #n", "autoriza #n" | `authorize n --agent {lead}`, depois o ciclo (o `next` entrega o merge) |
 | "devolve #n: …" | `log n "revise\n…"` (1ª linha `revise`), depois o ciclo |
 | Resposta a uma pergunta de #n | `log n "## Spec\nDecisão do dono: …"`, `set n --question ""`, `set-status n specifying` |
@@ -50,7 +50,7 @@ estado final, PR, testes corridos com resultado, dúvidas.
 
 ## Supervisão
 
-Sensores medem, você julga. Com sensor da ferramenta (Claude Code: mod `belt-panel`, ferramenta `workers`), leia os sinais a cada ciclo e ao receber um aviso. Sem sensor, compare a idade do claim no `digest` com o orçamento e veja se o log da issue avançou.
+Sensores medem, você julga. Leia `belt_panel.rb workers` a cada ciclo e ao receber um aviso; `alerts --follow` entrega cada sinal novo a quem vigia a saída de um processo. LENTO vem da idade do claim e vale em qualquer ferramenta; os demais dependem do hook que a ferramenta liga ao `record` (skill `belt-panel`). Sem hook, veja também se o log da issue avançou.
 
 | Sinal | Quando |
 | --- | --- |
