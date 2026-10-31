@@ -11,7 +11,10 @@ export default class extends Controller {
     if (event.target.closest("[data-turbo-action], turbo-frame")) return
     if (new URL(event.detail.url).pathname !== window.location.pathname) return
 
+    // Canceling turbo:click only hands the link back to the browser, which would load the whole page
+    // over this visit: the click itself has to stop too.
     event.preventDefault()
+    event.detail.originalEvent.preventDefault()
     this.#busy()
     Turbo.visit(event.detail.url, { action: "replace" })
   }
@@ -20,12 +23,20 @@ export default class extends Controller {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {
       this.#busy()
-      this.formTarget.requestSubmit()
+      Turbo.visit(this.#searchUrl, { action: "replace" })
     }, 300)
   }
 
   disconnect() {
     clearTimeout(this.timer)
+  }
+
+  // A visit, not a submit: the answer of the search before can land as this one starts, and a form
+  // answer cancels the request under way (the page would stay on the older text).
+  get #searchUrl() {
+    const url = new URL(this.formTarget.action)
+    url.search = new URLSearchParams(new FormData(this.formTarget)).toString()
+    return url.toString()
   }
 
   #busy() {
