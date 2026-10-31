@@ -3,12 +3,8 @@
 <% hint_key = @organization.retry_allowed? ? "retry" : status %>
 <% current_step = organization_current_step(@organization) %>
 <% retry_at = organization_retry_at_ms(@organization) %>
-<main id="organization-settings"
-      class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8"
-      <% if retry_at %>
-        data-controller="organization-status"
-        data-organization-status-retry-at-value="<%= retry_at %>"
-      <% end %>>
+<%= page_main(id: "organization-settings", class: "mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8",
+      data: ({ controller: "organization-status", organization_status_retry_at_value: retry_at } if retry_at)) do %>
   <section class="card card-border bg-base-200 border-base-content/20">
     <div class="card-body gap-6">
       <h2 class="text-xl font-normal"><%= t(".status") %></h2>
@@ -125,4 +121,4 @@
       </div>
     </section>
   <% end %>
-</main>
+<% end %>

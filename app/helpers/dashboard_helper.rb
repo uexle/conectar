@@ -8,6 +8,9 @@ module DashboardHelper
     Platform::Organization::PLANS.include?(plan) ? plan : Platform::Organization::DEFAULT_PLAN
   end
 
+  # The new shell's sidebar (D1): no sections; the account lives in the profile menu.
+  def dashboard_shell_layout = dashboard_nav_catalog.reject { |item| item[:key] == :account }
+
   def dashboard_nav_catalog
     [
       { key: :home, path: dashboard_path, icon: "house" },

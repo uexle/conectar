@@ -23,11 +23,13 @@ class StaffAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?][value=?]", "platform_user[first_name]", "Staff"
     assert_select "input[name=?]", "platform_user[email]", false
     assert_select "#account-settings .input", text: "staff@example.com"
-    assert_select "aside a[href=?][aria-current=page]", staff_account_path, text: /Account/
-    assert_select "aside a[href=?]", staff_root_path, text: /Home/
-    assert_select "aside a[href=?]", staff_organizations_path, text: /Organizations/
-    assert_select ".breadcrumbs a[href=?]", staff_root_path
-    assert_select ".breadcrumbs", text: /Account/
+    # The account is in the profile menu, not a sidebar item.
+    assert_select "aside [role=menu] a[href=?]", staff_account_path, text: "Account"
+    assert_select "aside nav a[aria-current=page]", false
+    assert_select "aside nav a[href=?]", staff_root_path, text: /Home/
+    assert_select "aside nav a[href=?]", staff_organizations_path, text: /Organizations/
+    assert_select "header nav[aria-label=Breadcrumb] a", false
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Account"
     assert_select "a[href*=signup]", false
     assert_select "a[href*=dashboard]", false
   end

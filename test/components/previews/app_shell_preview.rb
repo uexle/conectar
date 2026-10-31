@@ -1,5 +1,5 @@
-# The tenant shell on its own: sidebar open and in the rail, without a project, the switcher with
-# its menu open, and the dark theme. The page is a placeholder.
+# The shell on its own: the tenant's sidebar open and in the rail, without a project, the switcher
+# with its menu open, the admin's and the portal's, and the dark theme. The page is a placeholder.
 class AppShellPreview < ViewComponent::Preview
   def default = render_shell
 
@@ -11,6 +11,10 @@ class AppShellPreview < ViewComponent::Preview
     render_with_template(template: "app_shell_preview/switcher", locals: { project: PROJECTS.first, projects: PROJECTS })
   end
 
+  def admin = render_shell(host: :admin, entries: ADMIN, project: nil, projects: [], caption: "Staff")
+
+  def portal = render_shell(host: :portal, entries: PORTAL, project: nil, projects: [], caption: "Test")
+
   def dark = render_shell(dark: true)
 
   PROJECTS = [
@@ -21,27 +25,36 @@ class AppShellPreview < ViewComponent::Preview
     { item: { key: "home", label: "Home", path: "#", icon: "house", current: false } },
     { item: { key: "projects", label: "Projects", path: "#", icon: "folders", current: false } },
     { section: "Tables", items: [
-      { key: "models", label: "Tables", path: "#", icon: "table", current: false },
       { key: "model_1", label: "Orders", path: "#", icon: "rows", current: true },
-      { key: "model_2", label: "Customers", path: "#", icon: "rows", current: false }
+      { key: "model_2", label: "Customers", path: "#", icon: "rows", current: false },
+      { key: "models", label: "Structure", path: "#", icon: "table", current: false }
     ] },
-    { section: "Access", items: [
-      { key: "users", label: "Users", path: "#", icon: "user-list", current: false },
-      { key: "groups", label: "Groups", path: "#", icon: "users-three", current: false },
-      { key: "roles", label: "Roles", path: "#", icon: "key", current: false }
+    { section: "Team", items: [
+      { key: "access", label: "People and access", path: "#", icon: "users", current: false },
+      { key: "activity", label: "Activity", path: "#", icon: "pulse", current: false }
     ] },
-    { section: "Configuration", items: [
-      { key: "settings", label: "Settings", path: "#", icon: "gear", current: false },
-      { key: "account", label: "Account", path: "#", icon: "user", current: false }
+    { section: "Configuration", items: [ { key: "settings", label: "Settings", path: "#", icon: "gear", current: false } ] }
+  ].freeze
+  ADMIN = [
+    { item: { key: "home", label: "Home", path: "#", icon: "house", current: false } },
+    { section: "Platform", items: [ { key: "organizations", label: "Organizations", path: "#", icon: "stack", current: true } ] },
+    { section: "Team", items: [
+      { key: "access", label: "People and access", path: "#", icon: "users", current: false },
+      { key: "activity", label: "Activity", path: "#", icon: "pulse", current: false }
     ] }
+  ].freeze
+  PORTAL = [
+    { item: { key: "home", label: "Home", path: "#", icon: "house", current: true } },
+    { item: { key: "organization", label: "Environment", path: "#", icon: "stack", current: false } },
+    { item: { key: "plan", label: "Plan", path: "#", icon: "invoice", current: false } }
   ].freeze
 
   private
 
-  def render_shell(collapsed: false, dark: false, project: PROJECTS.first, projects: PROJECTS)
-    shell = AppShell.new(entries: ENTRIES, home_path: "#", trail: [ { label: "Tables", path: "#" }, { label: "Orders" } ],
-                         account: { name: "Ana Lima", caption: "Owner", path: "#", logout_path: "#" },
+  def render_shell(collapsed: false, dark: false, host: :tenant, entries: ENTRIES, caption: "Owner", project: PROJECTS.first, projects: PROJECTS)
+    shell = AppShell.new(entries:, host:, home_path: "#", trail: [ { label: "Orders" } ],
+                         account: { name: "Ana Lima", caption:, path: "#", logout_path: "#" },
                          project: project && { name: project[:name] }, projects:, collapsed:)
-    render_with_template(template: "app_shell_preview/shell", locals: { shell:, dark: })
+    render_with_template(template: "app_shell_preview/shell", locals: { shell:, dark:, tenant: host == :tenant })
   end
 end

@@ -1,6 +1,9 @@
 <div style="<%= "color-scheme: dark" if dark %>" class="h-dvh bg-ui-bg text-ui-text">
   <%= render(shell) do |component| %>
-    <% component.with_actions { render(Ui::Button.new(size: :sm).with_content("New order")) } %>
+    <% if tenant %>
+      <% component.with_presence { render(Ui::AvatarStack.new(label: "Also in this table", size: :md, max: 2)) { |stack| stack.with_avatar(name: "Mariana Souza"); stack.with_avatar(name: "Rafael Costa") } } %>
+      <% component.with_modes { render(Ui::SegmentedControl.new(label: "Data or structure", options: [ [ "Data", "#data" ], [ "Structure", "#structure" ] ], selected: "#data", navigation: true)) } %>
+    <% end %>
     <p class="text-ui-body">Page content</p>
   <% end %>
 </div>

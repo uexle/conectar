@@ -20,7 +20,7 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header input[name=q]"
     assert_select "button[popovertarget=?]", "staff-organizations-filter"
     assert_select "button[popovertarget=?]", "staff-organizations-sort"
-    assert_select "[popover=auto]", count: 2
+    assert_select "main [popover=auto]", count: 2
     assert_select "a", text: /New/, count: 0
     assert_select "table"
     assert_select "thead th", text: "Name"
@@ -122,8 +122,8 @@ class StaffOrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main div.input", text: "Ready"
     assert_select "main div.input", text: "Test"
     assert_select "main div.input", text: "One User"
-    assert_select ".breadcrumbs a", text: "Organizations"
-    assert_select ".breadcrumbs span", text: "Organization #{organization.id}"
+    assert_select "header nav[aria-label=Breadcrumb] a", text: "Organizations"
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Organization #{organization.id}"
   end
 
   test "labels the standard plan" do

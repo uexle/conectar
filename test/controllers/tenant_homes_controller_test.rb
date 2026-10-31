@@ -60,7 +60,9 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "aside#app-shell-sidebar[data-collapsed=false] nav a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
     assert_select "aside nav a[href=?]", tenant_projects_path, text: /Projects/
-    assert_select "aside nav a[data-nav-key=users][href=?]", tenant_users_path
+    assert_select "aside nav a[data-nav-key=access][href=?]", tenant_users_path, text: /People and access/
+    assert_equal %w[ home projects models access activity settings ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["data-nav-key"] }
+    assert_equal %w[ Tables Team Configuration ], css_select("aside#app-shell-sidebar nav p").map(&:text)
     assert_select "aside [role=menu][aria-label=Project] a[href=?][aria-current=true]", tenant_project_path(project), text: "Acme"
     assert_select "aside [role=menu][aria-label=Project] a[href=?]", tenant_project_path(extra), text: "Shop"
     assert_select "aside [role=menu][aria-label=Account] form[action=?]", tenant_logout_path
@@ -184,6 +186,17 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_account_path, text: "Account"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_groups_path, text: "Groups"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_users_path, count: 0
+  end
+
+  test "shows a recent area of the new shell through its first readable screen" do
+    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
+    cookies[:recent_nav] = %w[access activity].to_json
+    get tenant_root_url(host: "acme.conectar.localhost")
+    follow_redirect!
+
+    assert_response :success
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_users_path, text: "People and access"
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_audit_events_path, text: "Activity"
   end
 
   test "does not accept a portal session on the tenant host" do

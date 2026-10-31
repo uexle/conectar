@@ -3,8 +3,12 @@
               "turbo:before-fetch-request->model-builder#loading turbo:fetch-request-error->model-builder#failed turbo:frame-missing->model-builder#missing " \
               "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed turbo:before-stream-render@document->model-builder#hold" }) do %>
   <div class="relative flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
-    <% if waiting? %>
-      <div class="<%= PENDING %>">
+    <div class="<%= PENDING %>">
+      <%# Below sm the corner has room for the pill and Publish only; the pending changes still say it. %>
+      <div class="max-sm:hidden">
+        <%= render Ui::Status.new(tone: STATUS_TONES.fetch(status), id: "model-builder-status") do %><%= t("model_builder.status.#{status}") %><% end %>
+      </div>
+      <% if waiting? %>
       <%= render Ui::Popover.new(label: t("model_builder.pending"), placement: :bottom_end, open: pending_open?, id: "pending-changes") do |popover| %>
         <% popover.with_trigger_element do %>
           <button type="button" popovertarget="pending-changes-panel" aria-haspopup="dialog" aria-expanded="false" id="pending-changes-toggle"
@@ -36,8 +40,14 @@
           <% end %>
         </div>
       <% end %>
-      </div>
-    <% end %>
+      <% end %>
+      <% if publish? %>
+        <p id="<%= PUBLISH %>-hint" class="rounded-ui-md bg-ui-surface px-2 py-1 text-ui-caption text-ui-text-3" hidden><%= t("model_builder.save_first") %></p>
+        <%= form_with url: helpers.tenant_model_publication_path(@project, @model), method: :post, data: { turbo_frame: "_top" } do %>
+          <%= render(Ui::Button.new(type: :submit, size: :sm, id: PUBLISH, disabled: publish_blocked?, data: { blocked: ("" if publish_blocked?) }, aria: { describedby: "#{PUBLISH}-hint" })) { t("model_builder.publish") } %>
+        <% end %>
+      <% end %>
+    </div>
 
     <div class="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ui-surface max-lg:flex-none max-lg:overflow-visible xl:w-80 xl:flex-none xl:border-r xl:border-ui-border">
       <section class="flex flex-col gap-2 px-4 pt-4 pb-3" aria-labelledby="model-builder-fields">

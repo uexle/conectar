@@ -1,6 +1,7 @@
-# The ⌘ K palette of the tenant shell: a search box over three groups. "Go to" is the sidebar's own
-# entries and the projects (rendered here, so one source with the sidebar); "Records" comes from the
-# server as the person types; "Actions" are read by the command-palette controller from the page
+# The ⌘ K palette of the shell, on the three hosts: a search box over three groups. "Go to" is the
+# sidebar's own entries, the screens an area item stands for besides its destination (with the area as
+# hint), the account and the projects (rendered here, so one source with the sidebar); "Records" comes
+# from the server as the person types, on the tenant only; "Actions" are read by the command-palette controller from the page
 # when it opens: any element with `data-command` (see ChromeHelper#command_attributes). The dialog
 # is the native one like Ui::Dialog, without its title bar, which a search box has no use for.
 class CommandPalette < ViewComponent::Base
@@ -15,10 +16,12 @@ class CommandPalette < ViewComponent::Base
   KICKER = "px-2 pt-2 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"
   NOTE = "px-2 py-2 text-ui-cell text-ui-text-3"
 
-  # entries: AppShell's; projects: [ { name:, path:, current: } ]; account: AppShell's, which the sidebar leaves to the
-  # profile menu but a palette still goes to; records_path: where to ask for records (nil: no group).
-  def initialize(entries:, projects: [], account: nil, records_path: nil)
+  # entries: AppShell's; screens: [ { label:, path:, icon:, hint: } ] with no item of their own; projects: [ { name:, path:, current: } ];
+  # account: AppShell's, which the sidebar leaves to the profile menu but a palette still goes to; records_path: where to ask
+  # for records (nil: no group).
+  def initialize(entries:, screens: [], projects: [], account: nil, records_path: nil)
     @entries = entries
+    @screens = screens
     @account = account
     @projects = projects
     @records_path = records_path
@@ -26,7 +29,7 @@ class CommandPalette < ViewComponent::Base
   end
 
   def before_render
-    @destinations = destinations(@entries) + account_destination + switches(@projects)
+    @destinations = destinations(@entries) + @screens.map { |screen| screen.slice(:label, :path, :icon, :hint) } + account_destination + switches(@projects)
   end
 
   private
@@ -51,6 +54,8 @@ class CommandPalette < ViewComponent::Base
     end
   end
 
+  def placeholder = t(@records_path ? "command_palette.placeholder" : "command_palette.placeholder_without_records")
+
   def listbox_id = "#{@uid}-listbox"
 
   def option_id(index) = "#{@uid}-go-#{index}"
@@ -65,8 +70,8 @@ class CommandPalette < ViewComponent::Base
   end
 
   def input_attributes
-    { type: :text, role: "combobox", autocomplete: "off", spellcheck: false, placeholder: t("command_palette.placeholder"),
-      aria: { label: t("command_palette.placeholder"), autocomplete: "list", expanded: true, controls: listbox_id, activedescendant: nil },
+    { type: :text, role: "combobox", autocomplete: "off", spellcheck: false, placeholder:,
+      aria: { label: placeholder, autocomplete: "list", expanded: true, controls: listbox_id, activedescendant: nil },
       class: "h-12 min-w-0 flex-1 bg-transparent text-ui-body text-ui-text outline-hidden placeholder:text-ui-text-3",
       data: { command_palette_target: "input", action: "input->command-palette#search keydown->command-palette#keydown" } }
   end

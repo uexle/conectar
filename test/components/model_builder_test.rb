@@ -50,6 +50,33 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "template[data-model-builder-target=error]", visible: :all
   end
 
+  test "the status and Publish sit in the corner by the pending pill, the hint ready for an unsaved inspector" do
+    preview("table")
+
+    corner = "div.absolute.top-3.right-4"
+    assert_selector "#{corner} > div > #model-builder-status", text: "Draft"
+    assert_selector "#{corner} > #pending-changes + p#model-builder-publish-hint[hidden]", text: "Save or discard the field before publishing.", visible: :all
+    assert_selector "#{corner} > form[action$='/publication'][data-turbo-frame=_top] button#model-builder-publish:not([disabled])[aria-describedby=model-builder-publish-hint]", text: "Publish"
+  end
+
+  test "no Publish without permission, while publishing, with nothing to publish or on a junction draft" do
+    preview("read_only")
+    assert_selector "#model-builder-status", text: "Unpublished changes"
+    assert_no_selector "#model-builder-publish"
+
+    preview("publishing")
+    assert_selector "#model-builder-status", text: "Publishing"
+    assert_no_selector "#model-builder-publish"
+
+    render_inline(builder(stub_model(published: true, pending: false)))
+    assert_selector "#model-builder-status", text: "Published"
+    assert_no_selector "#model-builder-publish"
+
+    render_inline(builder(stub_model(junction: true)))
+    assert_selector "#model-builder-status", text: "Draft"
+    assert_no_selector "#model-builder-publish"
+  end
+
   test "an error opens the pill in the danger tone" do
     preview("refused")
 
@@ -136,6 +163,17 @@ class ModelBuilderTest < ViewComponent::TestCase
   end
 
   private
+
+  def builder(model)
+    ModelBuilder.new(model:, project: Organizations::Project.new(identifier: "loja00000001"), inspector: { mode: :missing }, related_models: [], can_update: true, can_delete: true)
+  end
+
+  def stub_model(published: false, pending: true, junction: false)
+    model = Organizations::Model.new(id: 1, name: "Orders", identifier: "orders", junction:, published_at: (Time.current if published),
+                                     publication_status: published ? "published" : "draft")
+    model.define_singleton_method(:unpublished_changes?) { pending }
+    model
+  end
 
   # render_preview keeps the page of the previous render; this one starts afresh.
   def preview(name)

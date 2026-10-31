@@ -105,9 +105,28 @@ pt-BR:
     logout: Sair
     search: Buscar ou ir para…
     search_tip: Buscar ou ir para… (⌘ K)
+    hosts:
+      admin: Administração
+      portal: Portal
+    nav:
+      home: Início
+      projects: Projetos
+      models: Estrutura
+      access: Pessoas e acesso
+      activity: Atividade
+      settings: Configurações
+      organizations: Organizações
+      organization: Ambiente
+      plan: Plano
+      sections:
+        tables: Tabelas
+        team: Equipe
+        configuration: Configuração
+        platform: Plataforma
   command_palette:
     title: Paleta de comandos
     placeholder: Buscar tabelas, registros e ações…
+    placeholder_without_records: Buscar páginas e ações…
     results: Resultados
     go_to: Ir para
     records: Registros

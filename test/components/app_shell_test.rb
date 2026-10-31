@@ -110,18 +110,50 @@ class AppShellTest < ViewComponent::TestCase
     assert_selector "aside [role=menu] form[action='/logout'] button[role=menuitem]", text: "Log out", visible: :all
   end
 
-  test "the top bar has the trail ending in the current page and the page actions" do
-    shell { |component| component.with_actions { "Actions" } }
+  test "the top bar has the trail ending in the current page and, in this order, what the page hands over" do
+    shell do |component|
+      component.with_theme { "Theme" }
+      component.with_api { "API" }
+      component.with_modes { "Data · Structure" }
+      component.with_presence { "Presence" }
+    end
 
     assert_selector "header nav[aria-label=Breadcrumb] a[href='/acme/models']", text: "Models"
     assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Orders"
-    assert_selector "header", text: "Actions"
+    assert_equal "PresenceData · StructureAPITheme", page.find("header > div.shrink-0").text
   end
 
-  test "without page actions the top bar has no empty slot" do
-    shell
+  test "the top bar draws only what it got, and nothing on the right without it" do
+    shell { |component| component.with_modes { "Data · Structure" } }
+    assert_equal "Data · Structure", page.find("header > div.shrink-0").text
 
+    shell
     assert_no_selector "header > div.shrink-0"
+  end
+
+  test "the shell has no generic slot for the page's actions" do
+    assert_not AppShell.new(entries: [], home_path: "/", trail: [], account: {}).respond_to?(:with_actions)
+    assert_not AppShell::Topbar.new(trail: []).respond_to?(:with_actions)
+  end
+
+  test "without a project the admin shows its label with the shield and the portal its kicker" do
+    shell(host: :admin, project: nil, projects: [])
+    assert_selector "aside#app-shell-sidebar [data-host=admin] svg[aria-hidden=true]"
+    assert_selector "aside#app-shell-sidebar [data-host=admin]", text: "Administration"
+    assert_no_selector "aside [aria-label=Project]", visible: :all
+
+    shell(host: :portal, project: nil, projects: [])
+    assert_selector "aside#app-shell-sidebar [data-host=portal]", text: "Portal"
+    assert_no_selector "aside [data-host] svg"
+
+    shell(project: nil, projects: [])
+    assert_no_selector "aside [data-host]"
+  end
+
+  test "the palette gets the screens an area stands for, with the area as hint" do
+    shell(screens: [ { label: "Groups", path: "/groups", icon: "users-three", hint: "People and access" } ])
+
+    assert_selector "dialog a[role=option][href='/groups']", text: /Groups\s*People and access/, visible: :all
   end
 
   test "narrow screens get the same navigation in a drawer on the left, opened by a labelled button" do
@@ -166,14 +198,15 @@ class AppShellTest < ViewComponent::TestCase
     assert_equal ids.uniq, ids
   end
 
-  test "every icon the shell and the tenant catalog use exists" do
-    names = %w[ house folders table rows user-list users-three key envelope-simple clock-counter-clockwise gear user sidebar-simple caret-up-down list x check sign-out ]
+  test "every icon the shell and the three hosts' catalogs use exists" do
+    names = %w[ house folders table rows user-list users-three key envelope-simple clock-counter-clockwise gear user sidebar-simple caret-up-down list x check sign-out
+               shield users pulse stack invoice ]
 
     names.each { |name| assert_includes vc_test_controller.view_context.icon(name), "<svg", name }
   end
 
   test "preview scenarios render" do
-    %w[ default collapsed no_project dark ].each do |scenario|
+    %w[ default collapsed no_project admin portal dark ].each do |scenario|
       render_preview(scenario, from: AppShellPreview)
 
       assert Capybara.string(rendered_content).has_selector?("main#main", text: "Page content"), "#{scenario} has no page"
