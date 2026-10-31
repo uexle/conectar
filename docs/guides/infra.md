@@ -84,7 +84,7 @@ Um assunto por commit e por PR. Repositório GitHub **privado** no início.
 
 ### CI
 
-`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por SHA cancela o duplicado push+PR do mesmo commit; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test`, `test:system`. Job `changes` decide antes: PR cujos ficheiros são todos `.md` → os cinco jobs ficam `skipped` (check obrigatório skipped conta como verde); qualquer outro ficheiro, push ou `workflow_call` → corre tudo.
+`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por SHA cancela o duplicado push+PR do mesmo commit; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test`, `test:system`. Job `changes` decide antes: PR cujos ficheiros são todos `.md` → os cinco jobs ficam `skipped`; qualquer outro ficheiro, push, `workflow_call` ou erro no próprio `changes` → corre tudo (fail-closed). Se o ruleset não aceitar `skipped` como verde, o merge de PR só de docs fica bloqueado: confirmar na primeira PR só de docs.
 
 ### CD
 
