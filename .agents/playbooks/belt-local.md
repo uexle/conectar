@@ -10,6 +10,12 @@ Processo: [PROCESS.md](../PROCESS.md). O dono toca **uma** issue `belt` do come�
 | Review em contexto limpo; `human` exige revisor ≠ construtor | Esta sessão é o construtor e despacha o revisor (ou `solo`, se o dono pedir) |
 | Merge só com autorização explícita do dono, só `develop` | A autorização vem nesta conversa; esta sessão roda `authorize` e o [belt-human](./belt-human.md) |
 
+## Quando usar
+
+- **Prefira a sessão local:** uma issue de tamanho pequeno ou médio; spec ambígua que pede conversa com o dono; interface com feedback visual dele; correção rápida; uma máquina só na issue.
+- **Prefira a esteira com trabalhadores:** várias issues independentes na fila; spec fechada e build delimitado; várias máquinas ou agentes ao mesmo tempo; revisão com contexto limpo sem carregar o histórico.
+- **Sinal para migrar no meio:** a sessão passou de ~200 mil de contexto → delegue o develop a um construtor (§ Contexto). Um trabalhador passou de ~100 comandos → a fatia era grande; registre o corte (a esteira não divide por conta própria).
+
 ## Arranque
 
 1. Id da sessão: `local-` + 8 hex; reutilize na sessão toda (vira o `developed_by`).
