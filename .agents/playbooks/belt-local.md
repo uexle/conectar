@@ -15,7 +15,7 @@ Processo: [PROCESS.md](../PROCESS.md). O dono toca **uma** issue `belt` do come�
 1. Id da sessão: `local-` + 8 hex; reutilize na sessão toda (vira o `developed_by`).
 2. Issue: o dono deu `#n` → `show {n}`. Sem número → `board` e proponha até 3 candidatas sem claim (`ready` primeiro, depois `inbox`/`specifying`, por prioridade); o dono escolhe.
 3. Pare e diga por quê se houver claim fresco ou reserva de outro (`show` → `claim.by`, `hold`) ou `blocked_by` aberto. Faixa com construção em curso ou "Toca" sobreposto a ela (`board`) → avise o dono; siga só se ele aceitar (`hold` e `claim` não impõem o limite do §5).
-4. **Reserva:** `hold {n} --agent {id}`, antes de qualquer outro comando. Com ela, o `next` não entrega a issue a ninguém em etapa alguma (nem review, devolução, merge ou finalize), ela não vence numa pausa longa e, em develop/revising, ocupa a faixa. Claims explícitos continuam valendo: é assim que o seu revisor entra. `set-status {n} done` a solta; desistir → `unhold {n} --agent {id}` e `log` o ponto em que parou.
+4. **Reserva:** `hold {n} --agent {id}`, antes de qualquer outro comando. Com ela, o `next` não entrega a issue a ninguém em etapa alguma (nem review, devolução, merge ou finalize), ela não vence numa pausa longa (expira só após 24 h sem sinal seu: `hold`, `claim` ou `set-status` com o seu id renovam) e, em develop/revising, ocupa a faixa. Claims explícitos continuam valendo: é assim que o seu revisor entra. `set-status {n} done` a solta; desistir → `unhold {n} --agent {id}` e `log` o ponto em que parou.
 5. Entre pela etapa em que a issue está: `inbox`, `specifying` ou `blocked` com pergunta → § Spec; `ready`, `developing` ou `revising` → § Develop; `review` → § Review; `human` → § Fecho.
 6. `claim {n} --agent {id} --stage {etapa}`.
 
@@ -36,11 +36,20 @@ Com o dono de acordo: `edit-body {n}`, `set {n} --lane …`, `log {n} "## Spec �
 
 O handoff termina em `set-status {n} review`.
 
+## Contexto
+
+A sessão local custou ~US$ 11 por issue em 25–29/10 (contra ~US$ 4) porque o contexto passou de 250–400 mil. Regras para mantê-lo abaixo de ~200 mil:
+
+- **Spec fechada, aceite com caminho óbvio, sem iteração visual esperada** → delegue o develop: `claim {n} --agent {b} --stage developing` e um construtor (prompt de [belt-lead](./belt-lead.md#prompt-do-trabalhador), Opus para código novo). Esta sessão fica na spec, na conversa e no fecho; a `hold` segue sua.
+- **Develop na própria sessão** (UI, iteração com o dono): feito o handoff para `review`, se o contexto passa de ~200 mil, deixe um resumo no `log` (estado, PR, decisões do dono) e continue num `/clear`. Para a próxima rodada de `revising`, retome com `/belt-local #{n}` usando o **id de `show`** (`hold.by`), não um id novo.
+- **Pausa de mais de 1 h** com contexto grande: não retome; `/clear` e recomece pelo `show`. A `hold` expira sozinha em 24 h sem sinal seu.
+- **UI nova**: spec com composição de referência e estados antes do código ([specify](../criteria/specify.md)); cada devolução visual numa sessão grande é a rodada mais cara.
+
 ## Review
 
 Esta sessão construiu: não revisa a si mesma.
 
-- **Padrão.** Revisor com contexto limpo e id novo (`belt-` + 8 hex): `claim {n} --agent {r} --stage review` e o prompt do trabalhador de [belt-lead](./belt-lead.md#prompt-do-trabalhador) com o playbook `belt-review`, no nível do PROCESS § Nível de modelo por etapa. Ferramenta sem subagente → o dono abre outra sessão com esse prompt. Enquanto o revisor roda, a conversa segue; não mexa na branch.
+- **Padrão.** Revisor com contexto limpo e id novo (`belt-` + 8 hex): `claim {n} --agent {r} --stage review` e o prompt do trabalhador de [belt-lead](./belt-lead.md#prompt-do-trabalhador) com o playbook `belt-review`, no nível do PROCESS § Nível de modelo por etapa (re-revisão de delta sem lente crítica: Sonnet/medium). Ferramenta sem subagente → o dono abre outra sessão com esse prompt. Enquanto o revisor roda, a conversa segue; não mexa na branch.
 - **`solo`**, só se o dono pedir ("pula a review"): `set {n} --solo true`, `log` o pedido, aplique [criteria/review.md](../criteria/review.md) à própria PR e faça o handoff de [belt-review](./belt-review.md) com o seu id; o parecer declara `solo` e `would_auto: no`.
 
 No fim, `show {n}`: `revising` → mostre os blockers ao dono e volte a § Develop (re-revisão com revisor **novo**); `human` → § Fecho.

@@ -24,8 +24,11 @@ Raciocínio caro onde um erro se multiplica; execução mais barata onde o camin
 | --- | --- | --- |
 | **Raciocínio** (esforço alto) | Planejar, julgar, decidir | Specify; review; learn; develop com lente crítica (auth, tenant, dados/migração, contrato público, esteira) ou bug de causa desconhecida |
 | **Raciocínio** (esforço médio) | Orquestrar | Líder (intake, despacho, supervisão, merge) |
-| **Execução** (esforço médio) | Implementar com direção clara | Develop padrão; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; re-revisão cujo delta não toca lente crítica; sessões do modo B |
+| **Raciocínio** (esforço médio) | Código novo de produto | Develop da primeira rodada com código novo (não só docs/chore/ajuste mecânico) |
+| **Execução** (esforço médio) | Implementar com direção clara | Develop de docs/chore/ajuste mecânico; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; re-revisão cujo delta não toca lente crítica; sessões do modo B |
 | **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes (o `Explore` embutido) |
+
+Medido em 22/10–29/10/2026 (107 execuções `belt-*`, `session_cost.rb`): construtor Sonnet passou limpo na primeira revisão em 3 de 8 issues (US$ 0,5–1,3 por execução), Opus em 5 de 6 (US$ 1,2–3,4); o custo por issue ficou parecido (US$ 3–5), mas Sonnet gastou mais rodadas e tempo. Primeira revisão em Opus custa ~US$ 1,2; re-revisão de delta em Sonnet/medium ~US$ 0,22 e quase nunca precisou subir. Por isso a primeira rodada de código novo vai em Opus e o resto desce. Amostra pequena e issues de dificuldade diferente: reavalie com `session_cost.rb` (tabela por issue) a cada ~10 issues.
 
 Subida: um trabalhador de execução substituído pela supervisão volta no nível de raciocínio, não no mesmo nível. Raciocínio que trava de novo na mesma etapa escala ao dono. Medir depois de ~10 issues (rodadas de revising, subidas) e ajustar as regras.
 
@@ -34,13 +37,25 @@ Subida: um trabalhador de execução substituído pela supervisão volta no nív
 Medido em 18–22/10/2026 (`session_cost.rb`, ~US$ 290 a preço de lista): a esteira custou ~US$ 3–6 por issue; duas sessões longas de análise e design custaram mais de metade do total. O custo vem de contexto grande reenviado a cada turno (29% das requisições passaram de 400 mil tokens), não do cache (acerto de 94–99%).
 
 - **Teto de 512 mil tokens nas sessões** (`autoCompactWindow` em `.claude/settings.json`; o projeto vence o `~/.claude/settings.json` do dono) e **256 mil nos trabalhadores `belt-*`** (`autoCompactWindow` no frontmatter de `.claude/agents/`, v2.1.296+). Pico medido de contexto por execução: construtor 153 mil, revisor 148 mil, especificador 102 mil; nenhuma passou de 256 mil. Não definir `CLAUDE_CODE_AUTO_COMPACT_WINDOW`: a variável vence settings e frontmatter. Uma issue ou assunto por sessão; `/clear` entre tarefas. O teto é escolha de custo: sobre o histórico medido, 256 mil removeria ~US$ 34 de leitura de cache (~12%), 512 mil só ~US$ 4; 512 mil poupa o dono de compactar cedo e deixa o ganho para a disciplina de sessão.
+- **Sessão local (modo C).** Medido em 25–29/10: US$ 11 por issue contra US$ 4 antes, porque spec, develop, conversa e revising dividem um contexto que passa de 250–400 mil tokens (90% do custo da issue; a revisão independente é ~10%). Higiene em [belt-local](./playbooks/belt-local.md) § Contexto: fechar a spec, depois delegar o develop a um construtor de contexto novo ou `/clear` e retomar pelo resumo; abaixo de ~200 mil por sessão.
+- **Delegação fora da esteira.** Subagentes `general-purpose` não têm o teto de 256 mil dos `belt-*` (31 execuções, pico 321 mil, 55 requisições acima do teto). Para busca ampla use `Explore`; para trabalho que escreve, abra um trabalhador novo por assunto em vez de um agente longo.
 - **Retomada.** Sessão parada há mais de 1 h reprocessa o contexto inteiro (21 reconstruções, 18 após ociosidade, ~US$ 35 a mais). Com contexto grande, `/clear` e recomeço pelo resumo escrito (issue, PR, log).
 - **Modelo e effort** no início da sessão: trocar invalida o cache. Sessão exploratória longa em Opus custa ~2× a mesma em Sonnet; use Opus onde o raciocínio compensa.
 - **O que não mudou, por medição (estimativas de 22/10):**
   - TTL de 1 h para subagentes: as reconstruções deles custaram ~US$ 7; a escrita de 1 h custaria ~US$ 19 a mais.
   - Effort do revisor e do especificador seguem em `high`: os agentes `belt-*` somam ~US$ 39 e o revisor é o portão de qualidade; a economia seria de poucos dólares.
   - Filtrar saída de teste por hook: o contexto cresce pelo número de turnos, não por resultado de ferramenta grande.
-- **Medir.** `ruby .agents/scripts/session_cost.rb` lê os transcritos locais e mostra custo estimado, contexto e reconstruções de cache por sessão e por papel. Rode a cada ~10 issues e compare com os números acima.
+- **Medir.** `ruby .agents/scripts/session_cost.rb` lê os transcritos locais e mostra custo estimado, contexto e reconstruções de cache por sessão, por papel e por issue (sessão local e trabalhadores somados). Só vê a máquina onde roda: com várias máquinas, rode em cada uma e some o `--json`. Rode a cada ~10 issues e compare com os números acima.
+
+### Várias máquinas e agentes
+
+O GitHub é o único estado compartilhado; worktrees, portas (`3000+n`), painel tmux e caches de teste são de cada máquina. Protocolo:
+
+- **Claim e hold** gravam o corpo da issue (sem compare-and-swap) e **esperam `BELT_SETTLE_SECONDS` (2 s) antes de reler o `nonce`**: se outra máquina gravou depois, quem gravou antes vê o nonce alheio e desiste. Sem a espera, duas máquinas que gravam em sequência releem cada uma o próprio nonce e ambas "vencem".
+- **Hold expira** após 24 h sem sinal do dono (`hold`, `claim` ou `set-status` com o mesmo `--agent` renovam). Máquina que sumiu não prende mais a issue; `board` mostra `hold-stale:ID` e `show` avisa. Pausa legítima mais longa: rode `hold` de novo ao voltar.
+- **Relógio.** `claim` e `hold` usam a hora local para o stale (4 h) e o hold (24 h); se o relógio da máquina difere do GitHub em mais de 2 min, o comando avisa em stderr. Corrija o relógio (NTP) em vez de alargar o prazo.
+- **Mesma issue em duas máquinas** nunca por `next`: use claim. Retomar a sua issue em outra máquina é com o **mesmo id** de `show` (`claim.by` ou `hold.by`), não com um id novo.
+- **Risco residual:** `set`, `set-status` e `edit-body` leem e regravam o corpo inteiro; duas escritas no mesmo segundo podem perder a primeira. O log vai em comentário (não colide). Evite meta concorrente na mesma issue; o claim já a serializa por etapa.
 
 ## 2. Modos
 
@@ -55,7 +70,7 @@ Medido em 18–22/10/2026 (`session_cost.rb`, ~US$ 290 a preço de lista): a est
 | Fila, status, prioridade, faixa | labels `status:*`, `priority:*`, `lane:*` + bloco `<!-- belt-meta` no corpo |
 | Spec (intenção, aceite, fora de escopo, plano de teste, toca) | corpo da issue ([modelo](./issue.template.md)) |
 | Claim | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`; compare-and-swap) |
-| Reserva da sessão local | `belt-meta.hold` (`by`, `at`, `nonce`): não vence nem cai na troca de etapa; `done` ou `unhold` a soltam |
+| Reserva da sessão local | `belt-meta.hold` (`by`, `at`, `nonce`): não vence nem cai na troca de etapa; `done` ou `unhold` a soltam; expira após 24 h sem sinal do dono (§ Várias máquinas) |
 | Quem construiu / revisou | `developed_by` / `reviewed_by` |
 | Pergunta ao dono | `belt-meta.question` + status `blocked` sem `blocked_by` |
 | Autorização de merge | label `merge:ok` (posta por você, ou pelo líder ou pela sessão local via `authorize` quando você pede no chat), Approve, ou PR já `MERGED` |
