@@ -31,8 +31,12 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_current_path tenant_project_path(@project)
     assert_selector "aside#app-shell-sidebar"
     keys = all("aside nav a[data-nav-key]").map { |link| link["data-nav-key"] }
-    assert_equal %w[ home projects models users groups roles emails audit settings ], keys.grep_v(/\Amodel_/)
-    assert keys.any? { |key| key.start_with?("model_") }, "the published model is missing from the sidebar"
+    model_key = keys.find { |key| key.start_with?("model_") }
+    assert model_key, "the published model is missing from the sidebar"
+    assert_equal [ "home", "projects", model_key, "models", "access", "activity", "settings" ], keys
+    assert_equal %w[ TABLES TEAM CONFIGURATION ], all("aside nav p").map { |kicker| kicker.text.upcase }
+    # An area item leads to its first screen, which the trail names.
+    trails = { "access" => "Users", "activity" => "Audit" }
 
     keys.each do |key|
       press_key :tab
@@ -51,8 +55,19 @@ class TenantShellTest < ApplicationSystemTestCase
       assert_selector "aside#app-shell-sidebar a[data-nav-key='#{key}'][aria-current=page]"
       assert_selector "main", count: 1
       assert_selector "main#main"
-      assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: label
+      assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: trails.fetch(key, label)
     end
+
+    # The screens without an item of their own are a ⌘K away, with their area as hint.
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "dialog[open] input[role=combobox]:focus"
+    assert_selector "dialog[open] a[role=option]", text: /Groups\s*People and access/
+    press_key "Groups"
+    assert_selector "dialog[open] a[role=option][aria-selected=true]", text: "Groups"
+    press_key :enter
+    assert_current_path tenant_groups_path
+    assert_selector "aside#app-shell-sidebar a[data-nav-key=access][aria-current=page]"
+    assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Groups"
 
     tab_to("aside button[aria-haspopup=menu][aria-label*=Owner]")
     assert_focus_visible
@@ -96,14 +111,14 @@ class TenantShellTest < ApplicationSystemTestCase
     visit tenant_project_path(@shop)
     assert_selector "aside[data-collapsed=true]"
 
-    find("aside a[data-nav-key=users]").send_keys(:enter)
+    find("aside a[data-nav-key=access]").send_keys(:enter)
     assert_current_path tenant_users_path
-    assert_selector "aside a[data-nav-key=users][aria-current=page]"
-    assert_includes URI.decode_www_form_component(page.driver.browser.manage.cookie_named("recent_nav")[:value]), "users"
+    assert_selector "aside a[data-nav-key=access][aria-current=page]"
+    assert_includes URI.decode_www_form_component(page.driver.browser.manage.cookie_named("recent_nav")[:value]), "access"
 
     find("aside button[aria-label='Expand sidebar']").send_keys(:enter)
     assert_selector "aside[data-collapsed=false]"
-    assert_selector "aside nav", text: "Users"
+    assert_selector "aside nav", text: "People and access"
   end
 
   test "collapsing keeps the icons where they are and the menus as wide as their buttons" do
@@ -118,7 +133,7 @@ class TenantShellTest < ApplicationSystemTestCase
         const start = performance.now();
         document.querySelector("aside button[data-action='app-shell#toggle']").click();
         const tick = () => {
-          rows.push([ x("a[data-nav-key=users] svg"), x("aside button[aria-haspopup=menu] [role=img]") ]);
+          rows.push([ x("a[data-nav-key=access] svg"), x("aside button[aria-haspopup=menu] [role=img]") ]);
           performance.now() - start < 400 ? requestAnimationFrame(tick) : resolve(rows);
         };
         tick();
@@ -152,7 +167,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_equal true, page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
     find("header button[aria-label='Open navigation'][aria-expanded=false]").send_keys(:enter)
-    assert_selector "dialog[open] nav a[data-nav-key=users]"
+    assert_selector "dialog[open] nav a[data-nav-key=access]"
     assert_selector "header button[aria-label='Open navigation'][aria-expanded=true]"
     press_key :escape
     assert_no_selector "dialog[open]"
@@ -160,7 +175,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "header button[aria-label='Open navigation'][aria-expanded=false]"
 
     find("header button[aria-label='Open navigation']").send_keys(:enter)
-    find("dialog[open] nav a[data-nav-key=users]").click
+    find("dialog[open] nav a[data-nav-key=access]").click
     assert_current_path tenant_users_path
     assert_no_selector "dialog[open]"
   end

@@ -3,8 +3,10 @@
 # (from xl; the other tables are a click away) and the FieldInspector on the right, in a Turbo Frame
 # that follows `?field=` / `?key=`. What stops or waits for the publication (errors, publishing, the
 # pending changes and their blocks) folds into a pill in the top right corner of the canvas, or of
-# the fields without it. The page header (ModelBuilder::Actions) holds the status and Publish;
-# model-builder keeps the list marked, the focus and Publish in step with the inspector.
+# the fields without it; the status and Publish sit by it, so what is left to publish and the button
+# that publishes it are one place, whatever the inspector shows. The top bar keeps only Data |
+# Structure (ModelBuilder::Actions). model-builder keeps the list marked, the focus and Publish in
+# step with the inspector.
 class ModelBuilder < ViewComponent::Base
   # The dot of each enumeration color, as the grid draws it (Cell::Enumeration).
   def self.dot_classes
@@ -37,7 +39,10 @@ class ModelBuilder < ViewComponent::Base
         "hover:border-ui-text-3 hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
 
   # Floats over the top right corner of the canvas, left of the inspector; below lg, of the fields.
-  PENDING = "absolute top-3 right-4 z-30 lg:right-[calc(50%+1rem)] xl:right-[calc(20rem+1rem)]"
+  PENDING = "absolute top-3 right-4 z-30 flex max-w-[calc(100%-2rem)] flex-wrap items-center justify-end gap-2 " \
+            "lg:right-[calc(50%+1rem)] xl:right-[calc(20rem+1rem)]"
+
+  PUBLISH = "model-builder-publish"
 
   def initialize(model:, project:, inspector:, related_models:, can_update:, can_delete:, models: [ model ])
     @model = model
@@ -118,6 +123,13 @@ class ModelBuilder < ViewComponent::Base
     pending = @can_update && !nested_draft? && @model.unpublished_changes?
     @publication = (Organizations::Model::Publication.new(@model) if pending)
   end
+
+  def status = self.class.status(@model)
+
+  # Who may update it, with something to publish, outside a publication and not on a junction draft.
+  def publish? = publication.present?
+
+  def publish_blocked? = publication.blocks.any?
 
   def operations = publication&.operations || []
 

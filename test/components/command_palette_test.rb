@@ -43,6 +43,24 @@ class CommandPaletteTest < ViewComponent::TestCase
     assert_selector "dialog [role=option][href='/account']", count: 1, visible: :all
   end
 
+  test "the screens an area stands for come after the sidebar's items, with the area as hint" do
+    palette(screens: [ { label: "Groups", path: "/groups", icon: "users-three", hint: "People and access" },
+                       { label: "Emails", path: "/emails", icon: "envelope-simple", hint: "Activity" } ])
+
+    links = page.all("dialog [role=option]", visible: :all)
+    assert_equal [ "/acme", "/projects", "/acme/models", "/acme/orders", "/users", "/groups", "/emails", "/account", "/vida" ], links.map { |link| link["href"] }
+    assert_selector "dialog [role=option][href='/groups'][data-search='Groups People and access'] span", text: "People and access", visible: :all
+  end
+
+  test "without records nor projects (admin and portal) there is no Records group and no switch" do
+    palette(projects: [], records_path: nil)
+
+    assert_equal [ "/acme", "/projects", "/acme/models", "/acme/orders", "/users", "/account" ], page.all("dialog [role=option]", visible: :all).map { |link| link["href"] }
+    assert_no_selector "dialog [data-command-palette-target~=recordsGroup]", visible: :all
+    assert_no_selector "dialog [role=option]", text: "Switch to", visible: :all
+    assert_selector "dialog input[placeholder='Search pages and actions…'][aria-label='Search pages and actions…']", visible: :all
+  end
+
   test "only the actions carry their icon in an outlined square" do
     palette
 

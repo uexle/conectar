@@ -11,8 +11,8 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Groups · conectar"
     assert_select "td", text: "Users"
     assert_select "td", text: "Admins"
-    assert_select "aside a[href=?][aria-current=page]", staff_groups_path, text: /Groups/
-    assert_select "aside a[href=?]", staff_roles_path, text: /Roles/
+    # Groups has no item of its own until the People and access tabs: the area item marks it.
+    assert_select "aside a[data-nav-key=access][href=?][aria-current=page]", staff_users_path, text: /People and access/
   end
 
   test "creates a group, shows members, and protects seed destroy" do
@@ -28,8 +28,8 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get staff_group_url(group, host: admin_host)
     assert_response :success
-    assert_select ".breadcrumbs a", text: "Groups"
-    assert_select ".breadcrumbs span", text: "Group #{group.id}"
+    assert_select "header nav[aria-label=Breadcrumb] a", text: "Groups"
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Group #{group.id}"
 
     get edit_staff_group_url(group, host: admin_host)
     assert_response :success

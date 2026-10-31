@@ -11,7 +11,7 @@ class StaffRolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Roles · conectar"
     assert_select "td", text: "Member"
     assert_select "td", text: "Staff"
-    assert_select "aside a[href=?][aria-current=page]", staff_roles_path, text: /Roles/
+    assert_select "aside a[data-nav-key=access][aria-current=page]", text: /People and access/
   end
 
   test "shows and edits permissions without scope" do

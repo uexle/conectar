@@ -32,8 +32,7 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Audit · conectar"
     assert_select "turbo-frame#tenant-audit-events"
-    assert_select "aside a[href=?][aria-current=page]", tenant_audit_events_path, text: /Audit/
-    assert_select "aside a[data-nav-key=audit][aria-current=page]"
+    assert_select "aside a[data-nav-key=activity][href=?][aria-current=page]", tenant_audit_events_path, text: /Activity/
     %w[ Date Outcome Action Actor Record ].each { |header| assert_select "thead th", text: header }
     assert_select "span.badge-error", text: "Failure"
     assert_select "span.badge", text: "User created"

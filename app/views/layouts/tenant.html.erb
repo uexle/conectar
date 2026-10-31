@@ -1,11 +1,12 @@
 <% content_for :content do %>
   <% if new_interface? %>
     <% page = yield %>
-    <% items = tenant_nav_items %>
+    <% catalog = tenant_nav_catalog %>
+    <% nav = shell_navigation(tenant_shell_layout(catalog), current_tenant_user, "layouts.tenant_sidebar") %>
     <%= render AppShell.new(
-          entries: chrome_shell_entries(items.reject { |item| item[:key] == :account }, "layouts.tenant_sidebar"),
+          **nav,
           home_path: tenant_landing_path,
-          trail: chrome_trail(items),
+          trail: chrome_trail(visible_nav_items(catalog, current_tenant_user), shell: true),
           account: { name: current_tenant_user.name, caption: chrome_account_caption(current_tenant_user), path: tenant_account_path, logout_path: tenant_logout_path },
           project: current_project && { name: current_project.name },
           projects: current_project ? accessible_projects.map { |project| { name: project.name, path: tenant_project_path(project), current: project.id == current_project.id } } : [],
@@ -14,7 +15,8 @@
           fill: content_for?(:chrome_fill),
           wide: content_for?(:chrome_wide),
           bleed: content_for?(:chrome_bleed)) do |shell| %>
-      <% shell.with_actions { content_for(:page_actions) } if content_for?(:page_actions) %>
+      <% shell.with_presence { content_for(:shell_presence) } if content_for?(:shell_presence) %>
+      <% shell.with_modes { content_for(:shell_modes) } if content_for?(:shell_modes) %>
       <%= page %>
     <% end %>
   <% else %>

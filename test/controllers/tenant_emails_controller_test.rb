@@ -32,7 +32,7 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Emails · conectar"
     assert_select "turbo-frame#tenant-emails"
-    assert_select "aside a[href=?][aria-current=page]", tenant_emails_path, text: /Emails/
+    assert_select "aside a[data-nav-key=activity][aria-current=page]", text: /Activity/
     assert_select "thead th", text: "Recipient"
     assert_select "td", text: "ana@example.com"
     assert_select "span.badge-success", text: "Sent"

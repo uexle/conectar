@@ -26,7 +26,8 @@ class AccountCredentialsTest < ApplicationSystemTestCase
     assert_text "Account updated"
     assert_field "Current password"
 
-    page.execute_script("arguments[0].click()", first(:link_or_button, "Log out", minimum: 1))
+    find("aside button[aria-haspopup=menu]", text: "Ada Lovelace").click
+    activate_nav "Log out"
     assert_current_path login_path
 
     visit login_path
