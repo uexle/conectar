@@ -19,6 +19,19 @@ class OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", organization_path
   end
 
+  test "subscribes to the organization's provisioning stream only once it exists" do
+    sign_in_as platform_users(:one)
+    get organization_url
+
+    assert_select "turbo-cable-stream-source", false
+
+    organization = Platform::Organization.register(platform_user: platform_users(:one), name: "Acme", slug: "acme")
+    get organization_url
+
+    signed = Turbo::StreamsChannel.signed_stream_name([ organization, :provisioning ])
+    assert_select "turbo-cable-stream-source[channel=OrganizationProvisioningChannel][signed-stream-name=?]", signed, count: 1
+  end
+
   test "creates a requested organization and enqueues provision" do
     sign_in_as platform_users(:one)
 

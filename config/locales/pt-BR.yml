@@ -785,6 +785,13 @@ pt-BR:
       hint_canceled: Esta solicitação foi cancelada.
       hint_retry: Você já pode tentar de novo.
       retry_in: Você pode tentar de novo em
+  provisioning:
+    phases:
+      received: Pedido recebido
+      database: Banco de dados do ambiente
+      structure: Estrutura inicial
+      project: Primeiro projeto, Donos e Membros
+      ready: Pronto para entrar
   staff_homes:
     show:
       title: Início
@@ -1284,11 +1291,13 @@ pt-BR:
         one: Ele vale por %{count} minuto e só pode ser usado uma vez.
         other: Ele vale por %{count} minutos e só pode ser usado uma vez.
       ignore: Se você não pediu, ignore esta mensagem.
+      reason: "Você recebeu isto porque alguém pediu um código para %{email}."
   identity_mailer:
     connected:
       subject: O Google foi conectado à sua conta
       body: O Google foi conectado à sua conta conectar. Agora você pode entrar com ele.
       warning: Se não foi você, defina uma nova senha e encerre suas outras sessões em Conta.
+      reason: "Você recebeu isto porque o Google foi conectado à conta de %{email}."
   passwords_mailer:
     reset:
       subject: Redefinir sua senha
@@ -1297,6 +1306,8 @@ pt-BR:
       body_set: Você pode definir uma senha para sua conta nos próximos 15 minutos em
       link: esta página de redefinição de senha
       link_set: esta página
+      reason: "Você recebeu isto porque alguém pediu para redefinir a senha da conta de %{email}."
+      reason_set: "Você recebeu isto porque alguém pediu para definir uma senha para a conta de %{email}."
   activemodel:
     attributes:
       organizations/setting/access:
