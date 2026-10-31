@@ -212,7 +212,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
       window.fetch = (url) => new Promise((resolve, reject) => {
         const q = new URL(url).searchParams.get("q")
         if (q === "boom") reject(new TypeError("offline"))
-        else if (q === "ab") setTimeout(() => resolve(new Response(row("OLD"))), 900)
+        else if (q === "ab") window.answerLate = () => resolve(new Response(row("OLD")))
         else resolve(new Response(row("NEW")))
       })
     JS
@@ -223,20 +223,21 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
     type "ab"
     assert_selector "dialog[open] p", text: "Searching records…"
-    sleep 0.4
+    assert_eventually("the search for ab never left") { page.evaluate_script("typeof window.answerLate === 'function'") }
     type "abc"
     assert_selector "dialog[open] [role=option]", text: "NEW"
-    sleep 1.2
+    page.execute_script("window.answerLate()")
+    frames = "requestAnimationFrame(() => requestAnimationFrame(arguments[0]))"
+    evaluate_async_script(frames)
     assert_no_selector "dialog[open] [role=option]", text: "OLD"
     assert_selector "dialog[open] [role=option]", text: "NEW"
   end
 
   private
 
-  # Headless Chrome sometimes drops the keys and clicks it is sent (the other system tests press
-  # through JS for the same reason, and a session can lose its input for a whole test), so what the
-  # palette listens to goes to the page as the events themselves: Ctrl+K on the window, and the
-  # typing, Enter and arrows on the focused element.
+  # Native input can fail to reach the page (see docs/reference/testing.md), so what the palette
+  # listens to goes to the page as the events themselves: Ctrl+K on the window, and the typing, Enter
+  # and arrows on the focused element.
   def shortcut
     page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }))")
   end
