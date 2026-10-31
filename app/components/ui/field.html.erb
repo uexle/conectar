@@ -1,5 +1,10 @@
 <%= tag.div(**root_attributes(class: "flex flex-col gap-1.5 font-ui")) do %>
-  <label id="<%= @id %>-label" for="<%= @id %>" class="text-ui-cell text-ui-text-2"><%= @label %><% if @required %><span class="text-ui-danger" aria-hidden="true"> *</span><% end %></label>
+  <% label = capture do %><label id="<%= @id %>-label" for="<%= @id %>" class="text-ui-cell text-ui-text-2"><%= @label %><% if @required %><span class="text-ui-danger" aria-hidden="true"> *</span><% end %></label><% end %>
+  <% if label_link? %>
+    <div class="flex items-baseline justify-between gap-3"><%= label %><span class="text-ui-cell"><%= label_link %></span></div>
+  <% else %>
+    <%= label %>
+  <% end %>
   <%= control %>
   <% if @hint %><p id="<%= hint_id %>" class="text-ui-caption text-ui-text-3"><%= @hint %></p><% end %>
   <% if @error %><p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p><% end %>

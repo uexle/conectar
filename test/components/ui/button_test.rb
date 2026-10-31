@@ -55,6 +55,17 @@ class Ui::ButtonTest < ViewComponent::TestCase
     assert_selector "span.sr-only", text: "Loading"
   end
 
+  test "a submit button carries a spinner that shows only while its form is busy" do
+    render_inline(Ui::Button.new(type: :submit)) { "Save" }
+    assert_selector "button[type=submit]:not([disabled]) span.loading.hidden[aria-hidden=true]", visible: :all
+
+    render_inline(Ui::Button.new) { "Open" }
+    assert_no_selector "span.loading", visible: :all
+
+    render_inline(Ui::Button.new(href: "/x")) { "Go" }
+    assert_no_selector "span.loading", visible: :all
+  end
+
   test "loading text follows the locale" do
     I18n.with_locale(:"pt-BR") { render_inline(Ui::Button.new(loading: true)) { "Salvar" } }
 

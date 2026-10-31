@@ -1,0 +1,4 @@
+<form class="flex max-w-100 flex-col gap-4 p-4" action="#" aria-busy="true" onsubmit="return false">
+  <%= render Ui::CodeInput.new(label: "Code", id: "code_loading") %>
+  <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg, disabled: true)) { "Log in" } %></div>
+</form>

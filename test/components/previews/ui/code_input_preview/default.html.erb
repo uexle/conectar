@@ -1,0 +1,5 @@
+<form class="flex max-w-100 flex-col gap-4 p-4" action="#" onsubmit="this.querySelector('output').value = 'sent: ' + new FormData(this).get('code'); return false">
+  <%= render Ui::CodeInput.new(label: "Code", id: "code_default", hint: "Paste the whole code at once; it sends itself when complete.") %>
+  <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { "Log in" } %></div>
+  <output class="font-ui-mono text-ui-caption text-ui-text-3"></output>
+</form>
