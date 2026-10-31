@@ -1,5 +1,5 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<main class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
+<%= page_main(class: "mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8") do %>
   <p class="text-lg text-base-content/70"><%= t(".lede") %></p>
   <div class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
     <% current_plan = dashboard_plan_key %>
@@ -43,4 +43,4 @@
     <% end %>
   </div>
   <p class="text-base text-base-content/60"><%= t(".files") %></p>
-</main>
+<% end %>

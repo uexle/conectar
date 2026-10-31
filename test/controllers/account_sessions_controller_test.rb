@@ -68,7 +68,10 @@ class AccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
     delete account_session_url(stranger)
     assert_response :not_found
-    assert_select "aside#chrome-sidebar"
+    assert_select "aside#app-shell-sidebar"
+    assert_select "main", count: 1
+    assert_select "header nav[aria-label=Breadcrumb] a", false
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Page not found"
     assert_select "main h1", text: "Page not found"
     assert_select "main a[href=?]", dashboard_path, text: "Back to start"
     delete account_session_url(expired)

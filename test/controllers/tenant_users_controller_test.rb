@@ -23,7 +23,7 @@ class TenantUsersControllerTest < ActionDispatch::IntegrationTest
     get tenant_users_url(host: tenant_host)
     assert_response :success
     assert_select "title", text: "Users · conectar"
-    assert_select "aside a[href=?][aria-current=page]", tenant_users_path, text: /Users/
+    assert_select "aside a[data-nav-key=access][href=?][aria-current=page]", tenant_users_path, text: /People and access/
     assert_select "td", text: platform_users(:one).email
     assert_select "button[aria-label=?]", "Actions"
     assert_select "a[aria-label=?]", "Edit"

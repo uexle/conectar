@@ -1,3 +1,4 @@
 <%= t(".body") %>
 
 <%= t(".warning") %>
+<% content_for :reason, t(".reason", email: @user.email) %>

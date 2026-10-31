@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // else its first control, else the title when it has none) and the list marks what is open; Esc closes a field or a key back to the table.
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
 // After Back/Forward the inspector follows the address. A change not saved in the inspector (or a
-// form back with errors) disables Publish in the page header until it is saved or discarded.
+// form back with errors) disables Publish (by the pending pill) until it is saved or discarded.
 // A refresh signalled meanwhile (a publication moved) waits for that too, so the edit is not lost.
 export default class extends Controller {
   static targets = ["frame", "inspector", "title", "close", "form", "link", "skeleton", "error"]

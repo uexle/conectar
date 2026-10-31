@@ -11,7 +11,7 @@ class StaffUsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Users · conectar"
-    assert_select "aside a[href=?]", staff_users_path, text: /Users/
+    assert_select "aside a[data-nav-key=access][href=?][aria-current=page]", staff_users_path, text: /People and access/
     assert_select "input[name=?]", "platform_user[password]"
 
     assert_difference -> { Platform::User.count }, +1 do

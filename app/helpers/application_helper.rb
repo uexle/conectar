@@ -8,9 +8,9 @@ module ApplicationHelper
     Rails.configuration.x.new_interface
   end
 
-  # The AppShell draws `main` itself; the legacy chrome leaves it to the page.
+  # The AppShell draws `main` itself on the three hosts' layouts; the legacy chrome leaves it to the page.
   def app_shell?
-    new_interface? && controller.is_a?(TenantController)
+    new_interface? && (controller.is_a?(TenantController) || controller.is_a?(StaffController) || controller.is_a?(PortalController))
   end
 
   # The page's landmark: a `div` inside the AppShell's `main#main`, so there is only one `main`.

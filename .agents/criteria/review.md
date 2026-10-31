@@ -12,7 +12,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 ## Ordem
 
 1. **Portões computacionais** (para no primeiro vermelho; blocker direto):
-   - CI do head verde em **todos** os jobs (`gh pr checks {pr} --watch`), inclusive `system-test` em PR só de docs. Vermelho que não toca o diff continua bloqueando: reproduz, causa raiz em `testing.md`, PR à parte se for outro assunto.
+   - CI do head verde (`gh pr checks {pr} --watch`). Em PR só `.md` os jobs de código ficam `skipped` (esperado; se o ruleset não aceitar, o merge trava e é blocker de CI); se o diff toca código, **todos** os jobs, inclusive `system-test`. Vermelho que não toca o diff continua bloqueando: reproduz, causa raiz em `testing.md`, PR à parte se for outro assunto.
    - Base `develop`; corpo com `Closes #n`; um assunto; label e assignee.
 2. **Matriz aceite → prova.** Para cada item do Aceite da issue: o teste (`arquivo:linha`) que o asserta e corre verde, ou a jornada/print do head na PR. Abre o teste e confirma que ele verifica o comportamento (não só que roda). Item sem prova = blocker.
 3. **Falha-antes / passa-depois.** Bug: o teste novo falha **no assert do comportamento** com o código de `origin/develop` (NameError, erro de setup/`ensure` ou de fixture não contam) e passa no head (worktree descartável: `git checkout origin/develop -- app/ config/ db/` e roda só o teste). Feature em lente crítica: o mesmo para o teste principal. Registra o comando. Não deu para provar → diz no parecer e `would_auto: no`.

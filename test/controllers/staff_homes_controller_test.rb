@@ -9,14 +9,66 @@ class StaffHomesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to staff_login_url(host: "admin.conectar.localhost")
   end
 
-  test "shows the home when staff is signed in" do
+  test "shows the home in the new shell when staff is signed in" do
     sign_in_as platform_users(:staff)
     get staff_root_url
 
     assert_response :success
     assert_select "title", text: "Home · conectar"
-    # The new interface reaches every host; admin and portal keep the legacy chrome until F6.
     assert_select "html[data-ui]"
+    assert_select "#chrome", false
+    assert_select "a[href='#main']", text: "Skip to content"
+    assert_select "main", count: 1
+    assert_select "main#main p", text: "A summary of what matters will appear here."
+    assert_select "aside#app-shell-sidebar [data-host=admin] svg"
+    assert_select "aside#app-shell-sidebar [data-host=admin]", text: "Administration"
+    assert_select "aside [role=menu][aria-label=Project]", false
+    assert_equal %w[ home organizations access activity ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["data-nav-key"] }
+    assert_equal %w[ Platform Team ], css_select("aside#app-shell-sidebar nav p").map(&:text)
+    assert_select "aside nav a[data-nav-key=home][href=?][aria-current=page]", staff_root_path
+    assert_select "aside nav a[data-nav-key=access][href=?]", staff_users_path, text: /People and access/
+    assert_select "aside nav a[data-nav-key=activity][href=?]", staff_audit_events_path, text: /Activity/
+    assert_select "aside [role=menu][aria-label=Account] a[href=?]", staff_account_path, text: "Account"
+    assert_select "aside [role=menu][aria-label=Account] form[action=?]", staff_logout_path
+    assert_select "aside button[aria-haspopup=menu]", text: /Staff/
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Home"
+    assert_select "header > div.shrink-0", false
+    # The palette goes to the sidebar, the screens of each area and the account; no records, no projects.
+    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_groups_path, text: /Groups.*People and access/m
+    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_emails_path, text: /Emails.*Activity/m
+    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_account_path, text: "Account"
+    assert_select "dialog[aria-label='Command palette'] [data-command-palette-target~=recordsGroup]", false
+    assert_select "dialog[aria-label='Command palette'] [data-records-url]", false
+    assert_select "dialog[aria-label='Command palette'] a[role=option]", text: /Switch to/, count: 0
+  end
+
+  test "the rail of the new shell follows the cookie" do
+    sign_in_as platform_users(:staff)
+    cookies[:chrome_collapsed] = "1"
+    get staff_root_url
+
+    assert_select "aside#app-shell-sidebar[data-collapsed=true]"
+  end
+
+  test "who reads no users, groups nor roles has no People and access" do
+    user = platform_users(:one)
+    Platform::Membership.grant_restricted!(platform_user: user, group: platform_groups(:admins))
+    platform_roles(:staff).permissions.where(resource: %w[ platform_users groups roles ]).delete_all
+    sign_in_as user
+    get staff_root_url
+
+    assert_response :success
+    assert_select "aside nav a[data-nav-key=access]", false
+    assert_select "aside nav a[data-nav-key=activity]"
+    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_groups_path, false
+  end
+
+  test "keeps the legacy chrome with the flag" do
+    sign_in_as platform_users(:staff)
+    with_new_interface(false) { get staff_root_url }
+
+    assert_response :success
+    assert_select "title", text: "Home · conectar"
     assert_select "#chrome"
     assert_select "#app-shell-sidebar", false
     assert_select "h1", false

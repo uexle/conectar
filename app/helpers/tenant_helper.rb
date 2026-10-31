@@ -19,6 +19,18 @@ module TenantHelper
     ].compact
   end
 
+  # The new shell's sidebar (D1): the published tables, then Structure; the areas of Team; Settings.
+  def tenant_shell_layout(catalog = tenant_nav_catalog)
+    screens = catalog.index_by { |item| item[:key] }
+    [
+      screens[:home],
+      screens[:projects],
+      { section: :tables, items: [ *catalog.select { |item| item[:key].start_with?("model_") }, screens[:models] ] },
+      { section: :team, items: shell_team_items(screens) },
+      { section: :configuration, items: [ screens[:settings] ] }
+    ]
+  end
+
   # Secções da sidebar: as chaves de `section:` do catálogo. `collapsible: false` deixa a
   # secção só com o rótulo. Vocabulário e regra de onde entra um item novo: legacy-shell.md § Secções da sidebar.
   def tenant_nav_sections

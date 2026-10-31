@@ -454,7 +454,7 @@ Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenev
 
 ### Turbo Streams
 
-Resposta do request (conta, toasts). Status do ambiente atualiza no próximo request. O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Ao vivo (grade de registros, progresso da publicação): `broadcast_*` / `turbo_stream_from` pelo Solid Cable. A conexão do Cable resolve tenant e sessão como o HTTP (`ApplicationCable::Connection`); o canal autoriza como o GET da tela. Gravação que pula callbacks (`update_columns`, como em `discard`/`restore`) chama o broadcast e a auditoria explicitamente.
+Resposta do request (conta, toasts). O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Ao vivo (grade de registros, progresso da publicação, provisionamento do ambiente): `broadcast_*` / `turbo_stream_from` pelo Solid Cable. O nome assinado do stream é portador: stream que só um usuário pode ver usa um canal que autoriza pela sessão do Cable (`OrganizationProvisioningChannel < Turbo::StreamsChannel`, `channel:` no `turbo_stream_from`). A conexão do Cable resolve tenant e sessão como o HTTP (`ApplicationCable::Connection`); o canal autoriza como o GET da tela. Gravação que pula callbacks (`update_columns`, como em `discard`/`restore`) chama o broadcast e a auditoria explicitamente.
 
 Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme` vêm do layout. O cliente só replica na visita ou no Stream. Stimulus antecipa o select de aparência. Sem `data-turbo=false` por causa do tema.
 

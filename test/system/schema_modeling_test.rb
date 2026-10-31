@@ -151,9 +151,9 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#model-builder-publish:not([disabled])"
     assert_no_text "Save or discard the field before publishing."
 
-    activate_nav "Data"
+    within("nav[aria-label='Data or structure']") { activate_nav "Data" }
     assert_current_path tenant_records_path(project, "tickets")
-    activate_nav "Structure"
+    within("nav[aria-label='Data or structure']") { activate_nav "Structure" }
     assert_current_path tenant_model_path(project, model)
   end
 

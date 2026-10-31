@@ -31,12 +31,22 @@ class Platform::ProvisionTenantJob < ApplicationJob
     end
   end
 
+  # Cada fase é gravada (e transmitida) antes do trabalho dela, fora do tenant: um job enfileirado
+  # dentro dele levaria o tenant junto.
   def provision(organization)
-    attributes = clone_attributes(organization.created_by)
-    destroy_existing_tenant(organization.slug)
-    Tenancy::Record.create_tenant(organization.slug) do
-      Organizations::Seed.call(**attributes, project_name: organization.name)
-    end
+    slug = organization.slug
+    seed = Organizations::Seed.new(**clone_attributes(organization.created_by), project_name: organization.name)
+    destroy_existing_tenant(slug)
+    advance(organization, "database")
+    Tenancy::Record.create_tenant(slug)
+    advance(organization, "structure")
+    Tenancy::Record.with_tenant(slug) { seed.provision_access }
+    advance(organization, "project")
+    Tenancy::Record.with_tenant(slug) { seed.provision_owner_and_project }
+  end
+
+  def advance(organization, phase)
+    organization.update!(provisioning_phase: phase)
   end
 
   def clone_attributes(platform_user)
