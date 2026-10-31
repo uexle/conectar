@@ -125,7 +125,8 @@ class TenantShellTest < ApplicationSystemTestCase
       })
     JS
 
-    assert_operator xs.length, :>, 10
+    # How many frames fit in 400 ms depends on the machine; two already show a move.
+    assert_operator xs.length, :>=, 2
     assert_equal 1, xs.map(&:first).uniq.length, "the nav icon moved while collapsing"
     assert_equal 1, xs.map(&:last).uniq.length, "the project avatar moved while collapsing"
 
@@ -194,9 +195,7 @@ class TenantShellTest < ApplicationSystemTestCase
 
     # The width animates for 220 ms after `data-collapsed` flips.
     def wait_for_sidebar_width(width)
-      page.document.synchronize do
-        raise Capybara::ExpectationNotMet, "sidebar is not #{width}px wide" unless page.evaluate_script("Math.round(document.querySelector('aside').getBoundingClientRect().width)") == width
-      end
+      assert_eventually("sidebar is not #{width}px wide") { page.evaluate_script("Math.round(document.querySelector('aside').getBoundingClientRect().width)") == width }
     end
 
     def focused

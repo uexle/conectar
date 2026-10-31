@@ -29,7 +29,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_current_path(/record=new/)
     within "#record_panel" do
       assert_selector "h2", text: "New record"
-      assert_equal "record_title", evaluate_script("document.activeElement.id")
+      assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Hello"
       attach_file "Photo", @photo, make_visible: true
       find_field("Title").send_keys([ :control, :enter ])
@@ -37,7 +37,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "tbody tr", text: "Hello"
     within "#record_panel" do
       assert_field "Title", with: ""
-      assert_equal "record_title", evaluate_script("document.activeElement.id")
+      assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "World"
       click_on "Create"
       assert_selector "h2", text: "World"
@@ -51,7 +51,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       click_on "Save"
       assert_selector "p#record_title-error", text: "can't be blank"
       assert_selector "input#record_title[aria-invalid=true]"
-      assert_equal "record_title", evaluate_script("document.activeElement.id")
+      assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Later"
       click_on "Save"
       assert_selector "h2", text: "Later"
@@ -122,7 +122,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     activate "New record"
     within "#record_panel" do
       find("input[role=combobox]").send_keys("pada")
-      assert_selector "[role=option]", count: 1, text: "Padaria Bom Dia"
+      assert_selector "[role=option]", count: 1
       find("[role=option]", text: "Padaria Bom Dia").click
       click_on "Create"
       assert_selector "dd a", text: "Padaria Bom Dia"
@@ -149,8 +149,10 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal %w[ Alpha Beta Gamma ], grid_titles
 
     find("input[name=q]").send_keys("gam")
-    assert_selector "tbody tr", count: 1, text: "Gamma"
-    assert_equal "q", evaluate_script("document.activeElement.name")
+    # `count:` next to `text:` counts only the matching rows: on its own it does not wait for the search.
+    assert_selector "tbody tr", count: 1
+    assert_selector "tbody tr", text: "Gamma"
+    assert_selector "input[name=q]:focus"
     find("input[name=q]").send_keys(*([ :backspace ] * 3))
     assert_selector "tbody tr", count: 3
 
@@ -159,8 +161,11 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "[data-filter=stage]", text: "Stage: todo"
     assert_equal %w[ Alpha Gamma ], grid_titles
 
+    # Sorting morphs the page: a whole load on top of it would lose the scroll and the focus.
+    execute_script("addEventListener('beforeunload', () => sessionStorage.setItem('page_left', 'yes'))")
     activate "Title"
     assert_selector "th[aria-sort=ascending]", text: "Title"
+    assert_nil evaluate_script("sessionStorage.getItem('page_left')")
     activate "Title"
     assert_selector "th[aria-sort=descending]", text: "Title"
     assert_equal %w[ Gamma Alpha ], grid_titles

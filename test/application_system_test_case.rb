@@ -54,9 +54,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   def wait_for_code
-    Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 0.05 until ActionMailer::Base.deliveries.any?
-    end
+    repeat_until(timeout: Capybara.default_max_wait_time, pause: 0.05, message: "no code was delivered") { ActionMailer::Base.deliveries.any? }
     delivered_code
   end
 
@@ -109,14 +107,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     within("main") { assert_no_selector :link_or_button, name }
   end
 
-  def open_listing_new
-    open_dialog "New"
-  end
-
-  def open_dialog(name)
-    open_listing_dialog { find(:link_or_button, name) }
-  end
-
   def submit_open_dialog(name)
     dialog = find("dialog[open]")
     control = dialog.find(:link_or_button, name)
@@ -127,20 +117,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  private
-    def open_listing_dialog
-      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      loop do
-        return if page.has_selector?("dialog[open]", wait: 0)
-        if Process.clock_gettime(Process::CLOCK_MONOTONIC) - started > Capybara.default_max_wait_time
-          assert_selector "dialog[open]"
-        end
-
-        begin
-          page.execute_script("arguments[0].click()", yield)
-        rescue Capybara::ElementNotFound, Selenium::WebDriver::Error::StaleElementReferenceError
-        end
-        sleep 0.05
-      end
-    end
+  # For what only the browser knows and no matcher reads (a script's answer, a style, the focus):
+  # a bare `assert page.evaluate_script(...)` reads once, right after the action.
+  def assert_eventually(message)
+    page.document.synchronize { raise Capybara::ExpectationNotMet, message unless yield }
+  end
 end

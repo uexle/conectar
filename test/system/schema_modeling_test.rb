@@ -77,7 +77,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#schema-canvas li[data-schema-canvas-target=card]:not([aria-current])", text: "Customer"
     left = card.evaluate_script("this.style.left")
     page.driver.browser.action.move_to(card.find("a", text: "Customer").native).click_and_hold.move_by(30, 20).move_by(30, 20).release.perform
-    assert_not_equal left, card.evaluate_script("this.style.left")
+    assert_eventually("the card did not move") { card.evaluate_script("this.style.left") != left }
     assert_selector "#schema-canvas li[aria-current=page]", text: "Anotação"
 
     card.find("a", text: "Customer").click
@@ -119,7 +119,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_focused "[data-default-kinds=integer] input[aria-invalid=true]"
     # The error comes back as a morph of the same page: only the controls of an integer still show and submit.
     assert_selector "[data-schema-attribute-target=relation]", visible: :hidden
-    assert_equal 1, page.evaluate_script("document.querySelectorAll('[name=\"organizations_model_attribute[default_value]\"]:not(:disabled)').length")
+    assert_eventually("more than one default value would submit") { page.evaluate_script("document.querySelectorAll('[name=\"organizations_model_attribute[default_value]\"]:not(:disabled)').length") == 1 }
     activate "Discard"
     within("section[data-mode=field]") { assert_no_text "does not fit the type" }
 
@@ -255,14 +255,14 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#model-builder-status", text: "Error"
     within("#pending-changes-panel") { assert_selector "[role=alert]", text: /Publishing failed\.\s+Disk full/ }
     below = "document.getElementById('pending-changes-panel').getBoundingClientRect().top >= document.getElementById('pending-changes-toggle').getBoundingClientRect().bottom"
-    assert page.evaluate_script(below), "the panel opens under its pill, still anchored after the morph"
+    assert_eventually("the panel opens under its pill, still anchored after the morph") { page.evaluate_script(below) }
 
     # A field changed and not saved holds the refresh: the edit stays until it is undone.
     open_field "Name"
     fill_labeled "Name", with: "Full name"
     received = page.evaluate_script("window.streams")
     Tenancy::Record.with_tenant("acme") { assert Organizations::Model.find(model.id).publish_later }
-    page.document.synchronize { raise Capybara::ExpectationNotMet, "no refresh yet" unless page.evaluate_script("window.streams") > received }
+    assert_eventually("no refresh yet") { page.evaluate_script("window.streams") > received }
     assert_field "Name", with: "Full name"
     assert_selector "#model-builder-status", text: "Error"
 
@@ -282,9 +282,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   def assert_focused(css)
-    page.document.synchronize do
-      raise Capybara::ExpectationNotMet, "focus is not on #{css}" unless page.evaluate_script("document.activeElement.matches(#{css.to_json})")
-    end
+    assert_eventually("focus is not on #{css}") { page.evaluate_script("document.activeElement.matches(#{css.to_json})") }
   end
 
   # Opens a field of the list in the inspector (a frame visit, the page stays).
