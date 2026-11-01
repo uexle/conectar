@@ -25,6 +25,30 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "dt", text: "Invoice"
   end
 
+  test "Edit has no icon and sits by the title; Delete comes last, apart, with no icon" do
+    render_panel(mode: :show)
+
+    assert_selector "h2 + div a[href='/store/orders?edit=1&record=1042']", text: "Edit"
+    assert_no_selector "h2 + div svg"
+    assert_no_selector "h2 + div button", text: "Delete"
+    assert_selector "div.border-t form button[type=submit]", text: "Delete"
+    assert_no_selector "div.border-t svg"
+    assert_equal "Delete", page.all("button[type=submit]").last.text.strip
+  end
+
+  test "editing puts Cancel and Save on the title line, where Edit was, and no footer" do
+    render_panel(mode: :edit)
+
+    assert_selector "form > div > h2#record-panel-title + div a", text: "Cancel"
+    assert_selector "form > div > h2#record-panel-title + div button[type=submit]", text: "Save"
+    assert_no_selector "form > div.border-t"
+    assert_no_selector "h2 + div a", text: "Edit"
+
+    render_panel(mode: :new, record: Order.new)
+    assert_selector "form > div > h2#record-panel-title + div button[type=submit]", text: "Create"
+    assert_selector "form > div > h2#record-panel-title + div a[data-turbo-action=advance]", text: "Cancel"
+  end
+
   test "the Files tab shows only the files, a relation tab its list" do
     render_panel(mode: :show, tab: "files")
     assert_selector "nav a[aria-current=page]", text: "Files"

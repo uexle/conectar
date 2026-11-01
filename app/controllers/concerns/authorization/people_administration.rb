@@ -82,11 +82,13 @@ module Authorization::PeopleAdministration
     if ok
       toast_updated!
       redirect_to return_path(@person)
-    elsif values.key?(:first_name) || values.key?(:last_name)
+    elsif (values.key?(:first_name) || values.key?(:last_name)) && !panel?
       render "people/edit", status: :unprocessable_entity
     else
-      toast_alert!(@person.errors.full_messages, now: true) unless values.key?(:password)
+      named = values.key?(:first_name) || values.key?(:last_name)
+      toast_alert!(@person.errors.full_messages, now: true) unless values.key?(:password) || named
       @open_dialog = :password if values.key?(:password)
+      @open_dialog = :name if named
       load_list if panel?
       load_sheet(@person)
       render(panel? ? "people/index" : "people/show", status: :unprocessable_entity)
@@ -161,7 +163,6 @@ module Authorization::PeopleAdministration
     @readable_groups = readable_groups.order(:name).pluck(:id, :name)
     readable_ids = @readable_groups.map(&:first)
     scope = people_scope(:read)
-    @total = scope.count
     filtered = list_query[:q].present? ? scope.listing(q: list_query[:q]).unscope(:order) : scope
     chosen = Array(list_query[:group]).map(&:to_i) & readable_ids
     if chosen.any?
@@ -178,7 +179,7 @@ module Authorization::PeopleAdministration
   def person_row(person, readable_ids, seen_at)
     method = person.sign_in_method(email_code: email_code_available?)
     actions = [ { label: t("people.actions.open"), href: people_list_path(record: person.id, **list_query), frame: RecordPanel::FRAME } ]
-    actions << { label: t("people.actions.edit"), href: person_edit_path(person) } if permitted_people?(:update)
+    actions << { label: t("people.actions.edit"), href: people_list_path(record: person.id, edit: 1, **list_query), frame: RecordPanel::FRAME } if permitted_people?(:update)
     if permitted_people?(:delete) && person.removable?(actor: permission_user)
       actions << { label: t("people.actions.remove"), href: person_page_path(person), method: :delete, tone: :danger,
                    confirm: t("people.remove.confirm", name: person.name) }
@@ -200,6 +201,7 @@ module Authorization::PeopleAdministration
     @missing = true
   else
     load_sheet(person)
+    @open_dialog = :name if params[:edit].present? && permitted_people?(:update)
   end
 
   # The sheet: what the person can do, their groups (those the actor reads, and those the actor may

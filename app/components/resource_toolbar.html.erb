@@ -30,7 +30,7 @@
   <% end %>
 
   <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-3">
-    <p class="text-ui-cell text-ui-text-2 tabular-nums" aria-live="polite"><%= count_text %></p>
+    <% if count? %><p class="text-ui-cell text-ui-text-2 tabular-nums" aria-live="polite"><%= count_text %></p><% end %>
     <% if @note.present? %><p class="text-ui-caption text-ui-text-3"><%= @note %></p><% end %>
     <% if content? %><div class="flex items-center gap-2"><%= content %></div><% end %>
   </div>

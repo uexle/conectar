@@ -6,8 +6,8 @@
 <%= render Ui::Dialog.new(title: t("people.new.title", environment: people_environment), id: "new-person", open: person.errors.any? || params[:new].present?) do |dialog| %>
   <% dialog.with_trigger(label: t("people.index.new"), icon: nil, variant: :default) if trigger %>
   <%= form_with model: person, url: people_list_path, id: "new-person-form", class: "group flex flex-col gap-4",
-        data: { turbo_frame: "_top", turbo_action: "replace", controller: "access-preview", access_preview_url_value: people_access_preview_path,
-                action: "change->access-preview#refresh" } do |form| %>
+        data: { turbo_frame: "_top", turbo_action: "replace", controller: "access-preview submit-shortcut", access_preview_url_value: people_access_preview_path,
+                action: "change->access-preview#refresh keydown->submit-shortcut#submit" } do |form| %>
     <%= people_query_fields(list_query) %>
     <% if person.errors[:base].any? %>
       <%= render(Ui::Callout.new(tone: :danger)) { person.errors[:base].to_sentence } %>
@@ -39,7 +39,7 @@
         <% end %>
       <% end %>
     </div>
-    <%= render Ui::Checkbox.new(label: t("people.new.continue"), name: "continue", value: "1", checked: params[:continue] == "1") %>
+    <%= render Ui::Checkbox.new(label: t("people.new.continue"), name: "continue", value: "1", checked: params[:continue] == "1", hint: t("people.new.continue_hint"), data: { submit_shortcut_target: "continue" }) %>
   <% end %>
   <% dialog.with_footer do %>
     <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>

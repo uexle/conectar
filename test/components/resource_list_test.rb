@@ -21,6 +21,27 @@ class ResourceListTest < ViewComponent::TestCase
     assert_selector "tr[data-record-id='3']", text: "Email not verified"
   end
 
+  test "a collapsed column is hidden below 768 px, head and cells, and the card scrolls sideways, not the page" do
+    columns = [ { key: :person, label: "Person", kind: :identity }, { key: :entry, label: "Sign-in", kind: :status, collapse: true } ]
+    rows = [ { id: 1, label: "Ada", url: "/users?record=1", cells: { person: { name: "Ada", detail: "ada@example.com" }, entry: { tone: :success, text: "Password" } } } ]
+    render_inline(ResourceList.new(label: "People", columns:, rows:))
+
+    assert_selector "th.hidden.md\\:table-cell", text: "Sign-in"
+    assert_selector "td.hidden.md\\:table-cell", text: "Password"
+    assert_selector "th:not(.hidden)", text: "Person"
+    assert_selector "div.relative.shrink-0.overflow-x-auto"
+  end
+
+  test "every column has a least width by its kind" do
+    columns = [ { key: :person, label: "Person", kind: :identity }, { key: :groups, label: "Groups", kind: :tags },
+                { key: :entry, label: "Sign-in", kind: :status }, { key: :seen, label: "Seen", kind: :text } ]
+    render_inline(ResourceList.new(label: "People", columns:, rows: []))
+
+    { "Person" => "min-w-56", "Groups" => "min-w-44", "Sign-in" => "min-w-32", "Seen" => "min-w-32" }.each do |label, width|
+      assert_selector "th.#{width}", text: label
+    end
+  end
+
   test "refuses an unknown column kind" do
     assert_raises(ArgumentError) { ResourceList.new(label: "People", columns: [ { key: :x, label: "X", kind: :chart } ], rows: []) }
   end

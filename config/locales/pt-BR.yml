@@ -1347,6 +1347,7 @@ pt-BR:
       password_hint: Você passa a senha para a pessoa.
       preview: O que vai poder fazer
       continue: Adicionar outra depois
+      continue_hint: Ctrl+Enter (⌘+Enter no Mac) salva e já abre outro.
       submit: Adicionar pessoa
     remove:
       title: "Remover %{name}?"

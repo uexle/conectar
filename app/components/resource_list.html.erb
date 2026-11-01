@@ -1,9 +1,9 @@
-<div class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface font-ui">
+<div class="relative shrink-0 overflow-x-auto rounded-ui-lg border border-ui-border bg-ui-surface font-ui">
   <table class="w-full border-collapse text-ui-cell text-ui-text" aria-label="<%= @label %>">
     <thead>
       <tr class="h-9 text-ui-cell font-medium text-ui-text-2">
         <% @columns.each do |column| %>
-          <th scope="col" class="px-3 font-medium <%= align(column) %>"><%= column[:label] %></th>
+          <th scope="col" class="px-3 font-medium <%= min_width(column) %> <%= align(column) %> <%= hide(column) %>"><%= column[:label] %></th>
         <% end %>
         <th scope="col" class="w-12 px-3"><span class="sr-only"><%= t("resource_list.actions") %></span></th>
       </tr>
@@ -13,7 +13,7 @@
         <%= tag.tr(class: ROW, data: { record_id: row[:id] }, aria: { current: ("true" if current?(row)) }) do %>
           <% @columns.each_with_index do |column, index| %>
             <% value = row[:cells][column[:key]] %>
-            <td class="px-3 py-1.5 align-middle <%= align(column) %>">
+            <td class="px-3 py-1.5 align-middle <%= align(column) %> <%= hide(column) %>">
               <% case column[:kind] %>
               <% when :identity %>
                 <span class="flex min-w-0 items-center gap-2.5">

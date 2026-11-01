@@ -32,7 +32,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "td span", text: "ada-list@example.com"
     assert_select "tr[data-record-id] a[href=?][data-turbo-frame=record_panel]", tenant_users_path(record: user_id("ada-list@example.com")), text: "Ada Lovelace"
     assert_select "button[aria-label=?]", "Actions for Ada Lovelace"
-    assert_select "p", text: "2 of 2"
+    assert_select "p.tabular-nums", text: "1–2 of 2", count: 1
     assert_select "td", text: "never signed in"
     assert_select "button", text: "Add person"
 
@@ -117,6 +117,39 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Ada Lovelace · conectar"
     assert_select "h2", text: "Ada Lovelace"
     assert_select "a", text: "Open in its own page", count: 0
+  end
+
+  test "the row menu edits in the sheet's dialog and a bad name keeps that dialog open" do
+    person_id = Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-edit@example.com", password: "password").id
+    end
+    sign_in_tenant
+
+    get tenant_users_url(q: "ada", host: tenant_host)
+    assert_select "tr[data-record-id=?] a[href=?][data-turbo-frame=record_panel]", person_id.to_s, tenant_users_path(q: "ada", record: person_id, edit: 1), text: "Edit"
+    assert_select "tr[data-record-id=?] a[href=?]", person_id.to_s, edit_tenant_user_path(id: person_id), count: 0
+
+    get tenant_users_url(record: person_id, edit: 1, host: tenant_host)
+    assert_select "turbo-frame#record_panel #person-#{person_id}-name[data-ui--dialog-open-value=true]"
+    get tenant_users_url(record: person_id, host: tenant_host)
+    assert_select "turbo-frame#record_panel #person-#{person_id}-name[data-ui--dialog-open-value=true]", count: 0
+
+    patch tenant_user_url(id: person_id, host: tenant_host), params: { surface: "panel", organizations_user: { first_name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "turbo-frame#record_panel #person-#{person_id}-name[data-ui--dialog-open-value=true]"
+    assert_select "tr[data-record-id=?]", person_id.to_s
+  end
+
+  test "the footer sits outside the scrolling list and the sheet ends on one divider" do
+    sign_in_tenant
+
+    get tenant_users_url(host: tenant_host)
+    assert_select "div.overflow-y-auto p", text: /of/, count: 0
+    assert_select "div.shrink-0 p.tabular-nums", text: /\d+.*of \d+/
+
+    person_id = user_id(platform_users(:one).email)
+    get tenant_users_url(record: person_id, host: tenant_host)
+    assert_select "turbo-frame#record_panel div.border-b.last\\:border-b-0", minimum: 1
   end
 
   test "adds a person with a password and their groups, one event per group" do

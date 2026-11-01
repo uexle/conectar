@@ -3,6 +3,13 @@ require "test_helper"
 class ResourceToolbarTest < ViewComponent::TestCase
   FILTERS = ResourceToolbarPreview::FILTERS
 
+  test "without a count the band has no X of Y" do
+    render_inline(ResourceToolbar.new(path: "/users", query: {}, search_label: "Search"))
+
+    assert_selector "form[role=search]"
+    assert_no_selector "p[aria-live=polite]"
+  end
+
   test "search first, the active filter as a chip that removes itself, + Filter, the count and the action last" do
     render_inline(ResourceToolbar.new(path: "/users", query: { "q" => "mar", "group" => [ "1" ], "record" => "7", "page" => "2" },
                     search_label: "Search by name or email", count: 4, total: 12, filters: FILTERS)) { "ADD" }

@@ -12,6 +12,7 @@ class TenantShellTest < ApplicationSystemTestCase
   end
 
   teardown do
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     page.current_window.resize_to(1400, 1400)
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }
@@ -235,6 +236,42 @@ class TenantShellTest < ApplicationSystemTestCase
     submit_open_dialog "Add person"
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
     assert_selector "tr[aria-current=true]", text: "Grace Hopper"
+
+    # Ctrl+Enter saves and opens the dialog again, as the record panel does, also the second time.
+    visit tenant_users_path
+    activate "Add person"
+    [ %w[Linus Torvalds], %w[Ken Thompson] ].each do |first, last|
+      within "dialog[open]" do
+        toggle_labeled "Set a password now" unless page.has_field?("organizations_user[password]", visible: true)
+        fill_labeled "organizations_user[first_name]", with: first
+        fill_labeled "organizations_user[last_name]", with: last
+        fill_labeled "organizations_user[email]", with: "#{first.downcase}@example.com"
+        fill_labeled "organizations_user[password]", with: "password"
+        fill_labeled "organizations_user[password_confirmation]", with: "password"
+        page.execute_script("document.querySelector('#new-person-form').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }))")
+      end
+      assert_selector "tr[data-record-id]", text: "#{first} #{last}"
+      assert_selector "dialog[open] h2", text: "Add person to Acme"
+    end
+    press_key :escape
+
+    # The row menu edits in the dialog, beside the list.
+    visit tenant_users_path(q: "grace")
+    page.execute_script("arguments[0].click()", find("tr[data-record-id]", text: "Grace Hopper").find("button[aria-label='Actions for Grace Hopper']"))
+    page.execute_script("arguments[0].click()", find("a[role=menuitem]", text: "Edit", visible: :all))
+    assert_selector "turbo-frame#record_panel dialog[open] h2", text: "Edit name"
+
+    # A phone keeps the page inside its width: the secondary columns fold away, and what is still too
+    # wide (a long e-mail) scrolls inside the list, not the page.
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Maria Eduarda", last_name: "Albuquerque de Vasconcelos Pimentel", password: "password", password_confirmation: "password",
+        email: "maria.eduarda.albuquerque.vasconcelos.pimentel@empresa-com-nome-bem-comprido.com.br")
+    end
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: true)
+    visit tenant_users_path
+    assert_selector "tr[data-record-id]", minimum: 3
+    assert_equal 390, page.evaluate_script("document.documentElement.scrollWidth")
+    assert page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth > card.clientWidth && getComputedStyle(card).overflowX == 'auto' })()")
   end
 
   private

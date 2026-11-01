@@ -8,7 +8,7 @@
       close_url: people_list_path(**list_query), page_url: (person_url if panel), key: "person-#{person.id}") do |sheet| %>
   <% if updatable %>
     <% sheet.with_actions do %>
-      <%= render Ui::Dialog.new(title: t("people.sheet.edit_title"), size: :sm, id: "person-#{person.id}-name") do |dialog| %>
+      <%= render Ui::Dialog.new(title: t("people.sheet.edit_title"), size: :sm, id: "person-#{person.id}-name", open: @open_dialog == :name) do |dialog| %>
         <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
         <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-name-form", data: submit_data do |form| %>
           <%= people_query_fields(stay) %>

@@ -3,6 +3,8 @@
 <% content_for :chrome_fill, true %>
 <% content_for :chrome_bleed, true %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# Add another lands on the same address again: a morph would shut the dialog, a reload opens it clean. %>
+<% content_for :head, tag.meta(name: "turbo-visit-control", content: "reload") if params[:new].present? %>
 <% searching = list_query.any? %>
 <% creatable = permitted_people?(:create) %>
 <% limit = creatable && plan_limit_reached? %>
@@ -12,7 +14,7 @@
   <div class="flex min-w-0 flex-1 flex-col">
   <%= render PageHeader.new(title: t(".title"), description: t(".description")) %>
   <%= render "people/tabs" %>
-  <%= render ResourceToolbar.new(path: people_list_path, query: list_query, search_label: t(".search"), count: @page.total, total: @total,
+  <%= render ResourceToolbar.new(path: people_list_path, query: list_query, search_label: t(".search"),
         filters: (@readable_groups.any? ? [ @group_filter ] : []), note: (t(".plan_limit") if limit)) do %>
     <% if creatable && limit %>
       <%= render(Ui::Button.new(icon: "plus", disabled: true, aria: { describedby: nil })) { t(".new") } %>
@@ -33,12 +35,13 @@
         <%= render ResourceList.new(label: t(".title"), rows: @rows, current: @person&.id, columns: [
               { key: :person, label: t("people.columns.person"), kind: :identity },
               { key: :groups, label: t("people.columns.groups"), kind: :tags },
-              { key: :entry, label: t("people.columns.entry"), kind: :status },
-              { key: :last_access, label: t("people.columns.last_access"), kind: :text }
+              { key: :entry, label: t("people.columns.entry"), kind: :status, collapse: true },
+              { key: :last_access, label: t("people.columns.last_access"), kind: :text, collapse: true }
             ]) %>
-        <%= render Collection::Footer.new(page: @page, url: ->(**changes) { people_list_path(**list_query, **changes) }) %>
       <% end %>
     </div>
+    <%# Outside the scroll, like the grid footer: the range and the pages stay on the bottom edge of the screen. %>
+    <%= render Collection::Footer.new(page: @page, url: ->(**changes) { people_list_path(**list_query, **changes) }) %>
   </div>
     <%= render RecordPanel::Frame.new(width: :detail) do %>
       <% if @missing %>

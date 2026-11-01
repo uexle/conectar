@@ -1,13 +1,14 @@
 # The band over a resource list (P3): the search first, the active filters as chips that remove
 # themselves and "+ Filter" with every value; on the right "X of Y" and the block's content, the
-# actions with the main one last. `path` is the list's; `query` the current one (search, filters,
+# actions with the main one last. Without `count:` the band has no "X of Y" (a list whose footer already
+# says which records of how many it shows). `path` is the list's; `query` the current one (search, filters,
 # the open record), which the links keep; `filters`: [{ param:, label:, options: [[label, value]] }],
 # the chosen values read from `query[param]`. Search and filters travel in the query string, so the
 # side panel and Back keep them. `note:` says, in the band, why an action is off.
 class ResourceToolbar < ViewComponent::Base
   ADD_FILTER = Collection::Toolbar::ADD_FILTER
 
-  def initialize(path:, query:, search_label:, count:, total:, filters: [], note: nil)
+  def initialize(path:, query:, search_label:, count: nil, total: nil, filters: [], note: nil)
     @path = path
     @query = query.to_h.stringify_keys
     @search_label = search_label
@@ -48,6 +49,8 @@ class ResourceToolbar < ViewComponent::Base
     end
     safe_join(fields)
   end
+
+  def count? = !@count.nil?
 
   def count_text = t("resource_toolbar.count", count: number_with_delimiter(@count), total: number_with_delimiter(@total))
 end

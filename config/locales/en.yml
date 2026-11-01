@@ -1305,6 +1305,7 @@ en:
       password_hint: You tell the person the password.
       preview: What they will be able to do
       continue: Add another afterwards
+      continue_hint: Ctrl+Enter (⌘+Enter on Mac) saves and opens another.
       submit: Add person
     remove:
       title: "Remove %{name}?"
