@@ -158,6 +158,7 @@ pt-BR:
     stepper:
       label: Etapas
       done: "(concluída)"
+      progress: "Etapa %{current} de %{total}"
     spinner:
       label: Carregando
     skeleton:

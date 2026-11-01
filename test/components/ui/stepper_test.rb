@@ -18,6 +18,21 @@ class Ui::StepperTest < ViewComponent::TestCase
     assert_selector "li:nth-child(1) .sr-only", text: "(concluída)"
   end
 
+  test "a narrow screen gets a summary: a segment per step and where the flow is" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 3))
+
+    assert_selector "ol.hidden.sm\\:flex"
+    assert_selector "div.sm\\:hidden span.h-1", count: 5
+    assert_selector "div.sm\\:hidden p", text: /Step 3 of 5 ·\s+Three/
+  end
+
+  test "the summary of a finished flow names the last step" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 6))
+
+    assert_selector "div.sm\\:hidden p", text: /Step 5 of 5 ·\s+Five/
+    assert_selector "div.sm\\:hidden span.bg-ui-text", count: 5
+  end
+
   test "marks the current step only" do
     render_inline(Ui::Stepper.new(steps: STEPS, current: 3))
 

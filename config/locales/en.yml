@@ -159,6 +159,7 @@ en:
     stepper:
       label: Steps
       done: "(done)"
+      progress: "Step %{current} of %{total}"
     spinner:
       label: Loading
     skeleton:
