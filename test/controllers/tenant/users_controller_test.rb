@@ -211,6 +211,9 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") do
       assert_equal [ crew_id ], person.groups.pluck(:id)
       assert_equal 1, Organizations::AuditEvent.where(action: "group.members_changed").count
+      diff = Organizations::AuditEvent.find_by!(action: "group.members_changed").diff
+      assert_equal [ person.audit_label ], diff["added"]
+      assert_nil diff["removed"]
     end
 
     patch tenant_user_url(id: person.id, host: tenant_host), params: { surface: "panel", group_ids: [ "", crew_id, vault_id ] }
@@ -335,6 +338,8 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: stranger.email, password: "password" }
     get tenant_user_url(id: person.id, host: tenant_host)
     assert_response :not_found
+    get tenant_users_url(record: person.id, host: tenant_host)
+    assert_no_match "listed-member@example.com", response.body
   end
 
   test "refuses to remove the last owner or oneself and removes a member" do

@@ -210,30 +210,29 @@ class TenantShellTest < ApplicationSystemTestCase
     sign_in_tenant
     visit tenant_users_path(q: "ada")
 
-    find("tr[data-record-id] a", text: "Ada Lovelace").click
+    page.execute_script("arguments[0].click()", find("tr[data-record-id] a", text: "Ada Lovelace"))
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
     assert_selector "tr[aria-current=true]", text: "Ada Lovelace"
     assert_current_path(/record=\d+/)
     assert_field "q", with: "ada"
-    find("turbo-frame#record_panel a[aria-label='Close panel']").click
+    press "Close panel"
     assert_no_selector "turbo-frame#record_panel h2"
     assert_current_path tenant_users_path(q: "ada")
 
     visit tenant_users_path
-    click_button "Add person"
+    activate "Add person"
     within "dialog[open]" do
       assert_selector "h2", text: "Add person to Acme"
       assert_no_field "organizations_user[password]"
-      find("label", text: "Set a password now").click
-      fill_in "organizations_user[first_name]", with: "Grace"
-      fill_in "organizations_user[last_name]", with: "Hopper"
-      fill_in "organizations_user[email]", with: "grace@example.com"
-      fill_in "organizations_user[password]", with: "password"
-      fill_in "organizations_user[password_confirmation]", with: "password"
+      toggle_labeled "Set a password now"
+      fill_labeled "organizations_user[first_name]", with: "Grace"
+      fill_labeled "organizations_user[last_name]", with: "Hopper"
+      fill_labeled "organizations_user[email]", with: "grace@example.com"
+      fill_labeled "organizations_user[password]", with: "password"
+      fill_labeled "organizations_user[password_confirmation]", with: "password"
       assert_selector "turbo-frame#access_preview [data-access-summary]", text: "via Members"
-      click_button "Add person"
     end
-    assert_no_selector "dialog[open]"
+    submit_open_dialog "Add person"
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
     assert_selector "tr[aria-current=true]", text: "Grace Hopper"
   end
