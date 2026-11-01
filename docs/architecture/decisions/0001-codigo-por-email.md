@@ -22,7 +22,7 @@ O e-mail da conta nunca fora provado, e o programa de autenticação (#137) quer
 
 ## Consequências
 
-- A segurança do código é a da caixa de e-mail e da entregabilidade (SPF/DKIM/DMARC). Sem e-mail configurado em produção, a opção fica oculta e a senha segue valendo.
+- A segurança do código é a da caixa de e-mail e da entregabilidade (SPF/DKIM/DMARC). Sem e-mail configurado em produção, a tela do código diz "indisponível no momento" (ver emenda em [0002](./0002-credenciais-e-metodos-de-login.md)) e a senha segue valendo.
 - O digest bcrypt de um cadastro pendente também viaja nos argumentos do job de cadastro até o código ser confirmado ou expirar (risco aceito; cifrar esse argumento fica como endurecimento se a política de segurança exigir).
 - Um HMAC de 6 dígitos é força-bruta trivial **offline** para quem lê o banco; a defesa é TTL curto, 5 tentativas e apagar o anterior ao emitir. Um agente não deve aumentar o código "para compensar", nem o trocar por link, nem o mover para o assunto, nem criar tabela polimórfica, nem tratar este factor como MFA.
 

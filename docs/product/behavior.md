@@ -177,7 +177,7 @@ Código de uso único para `verify_email` e `reauthenticate` (Account), `sign_in
 - O e-mail (`en` e `pt-BR`) leva o código **só no corpo**, nunca no assunto e sem link; informa a validade. O código **nunca é argumento de job** nem vai para o log.
 - Pedidos e verificações têm limite por e-mail e por IP; excedido: toast `rate_limited` (429 em Turbo Stream) e nada é enviado.
 - Account (portal e tenant; **não** staff): o e-mail aparece só leitura com o estado verificado/não. Não verificado: **Enviar código** (`POST …/account/email_code`) e campo para digitá-lo (`PATCH …/account/email_code`); sucesso grava `email_verified_at`. Sem `ApplicationMailer.configured?` o cartão some e os endpoints respondem 404.
-- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): a ação “Receber código por e-mail” some sem `ApplicationMailer.configured?` (endpoints 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
+- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): sem `ApplicationMailer.configured?` o link continua visível e `/login/code/new` responde 200 com “indisponível no momento” (os demais endpoints do código respondem 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
 - **Cadastro com código** (`/signup/code`, só portal): `GET` tela, `POST` reenvia, `PATCH` confere e cria a conta; mesmo vínculo e limites. Sem conta pendente volta ao `/signup`.
 
 ### Google (portal)
@@ -230,7 +230,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/pricing` | estático, **depois**; v1 pode 404 ou omitir |
 | `/signup` | cadastro Platform::User (sem slug) |
 | `/login` | sessão Platform::User |
-| `/signup/code`, `/login/code` | código por e-mail (cadastro e login); 404 sem e-mail configurado |
+| `/signup/code`, `/login/code` | código por e-mail (cadastro e login); sem e-mail configurado, só `/signup` e `/login/code/new` respondem 200 “indisponível”, o resto 404 |
 | `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal; só com credentials, 404 sem elas |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
