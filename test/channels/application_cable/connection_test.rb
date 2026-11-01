@@ -1,7 +1,7 @@
 require "test_helper"
 
 class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
-  include EntryTestHelper
+  include ActionCable::TestHelper, EntryTestHelper
 
   self.use_transactional_tests = false
 
@@ -65,4 +65,66 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     assert_reject_connection { connect env: { "HTTP_HOST" => "admin.conectar.localhost" } }
     assert_not Platform::Session.exists?(session.id)
   end
+
+  test "ending a platform session drops the connections of its user, and its cookie no longer connects" do
+    session = platform_users(:one).sessions.create!
+    cookies.signed[:session_token] = session.session_token
+    connect env: { "HTTP_HOST" => "conectar.localhost" }
+
+    assert_broadcast_on(internal_channel, type: "disconnect", reconnect: true) { session.destroy }
+
+    assert_reject_connection { connect env: { "HTTP_HOST" => "conectar.localhost" } }
+  end
+
+  test "a platform session found expired drops the connections of its user" do
+    session = platform_users(:one).sessions.create!
+    cookies.signed[:session_token] = session.session_token
+    connect env: { "HTTP_HOST" => "conectar.localhost" }
+
+    session.update_column(:created_at, 15.days.ago)
+
+    assert_broadcast_on(internal_channel, type: "disconnect", reconnect: true) do
+      assert_nil Platform::Session.live_from_signed_id(session.session_token)
+    end
+  end
+
+  test "the session of another platform user leaves the connection alone" do
+    session = platform_users(:one).sessions.create!
+    cookies.signed[:session_token] = session.session_token
+    connect env: { "HTTP_HOST" => "conectar.localhost" }
+
+    assert_no_broadcasts(internal_channel) { platform_users(:two).sessions.create!.destroy }
+  end
+
+  test "the next connection of a tab belongs to whoever holds the cookie now" do
+    session = platform_users(:one).sessions.create!
+    cookies.signed[:session_token] = session.session_token
+    connect env: { "HTTP_HOST" => "conectar.localhost" }
+    session.destroy
+
+    cookies.signed[:session_token] = platform_users(:two).sessions.create!.session_token
+    connect env: { "HTTP_HOST" => "conectar.localhost" }
+
+    assert_equal platform_users(:two), connection.current_platform_user
+  end
+
+  test "ending a tenant session drops the connections of its user, not those of another tenant's" do
+    seed_tenant
+    seed_other
+    session = Tenancy::Record.with_tenant("modelorg") { Organizations::User.order(:id).first.sessions.create! }
+    cookies.signed[:session_token] = session.session_token
+    connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" }
+
+    assert_no_broadcasts(internal_channel) do
+      Tenancy::Record.with_tenant("otherorg") { Organizations::User.order(:id).first.sessions.create!(id: session.id).destroy }
+    end
+    assert_broadcast_on(internal_channel, type: "disconnect", reconnect: true) do
+      Tenancy::Record.with_tenant("modelorg") { session.destroy }
+    end
+
+    assert_reject_connection { connect env: { "HTTP_HOST" => "modelorg.conectar.localhost" } }
+  end
+
+  private
+  def internal_channel = "action_cable/#{connection.connection_identifier}"
 end

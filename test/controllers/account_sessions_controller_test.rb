@@ -1,6 +1,8 @@
 require "test_helper"
 
 class AccountSessionsControllerTest < ActionDispatch::IntegrationTest
+  include ActionCable::TestHelper
+
   setup do
     @user = platform_users(:one)
     @other = @user.sessions.create!(user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15", ip_address: "203.0.113.7")
@@ -37,7 +39,7 @@ class AccountSessionsControllerTest < ActionDispatch::IntegrationTest
   test "revoking another session removes it and its cookie stops working" do
     sign_in_as @user
 
-    delete account_session_url(@other)
+    assert_broadcast_on("action_cable/#{@user.to_gid_param}", type: "disconnect", reconnect: true) { delete account_session_url(@other) }
 
     assert_redirected_to account_url
     assert_equal "Session ended", flash[:notice]
