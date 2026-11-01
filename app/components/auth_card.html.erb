@@ -1,6 +1,6 @@
 <div class="flex w-full flex-col items-center gap-8">
   <%= link_to @home_path, class: "rounded-ui-sm #{Ui::Base::FOCUS_RING}" do %>
-    <img src="/brand/full-logo-light.svg" alt="conectar" width="112" height="32" class="h-8 w-28">
+    <%= helpers.render "layouts/lockup", surface: :page, html_class: "h-8 w-28" %>
   <% end %>
   <%= tag.section(**card_attributes) do %>
     <header class="flex flex-col gap-1">
