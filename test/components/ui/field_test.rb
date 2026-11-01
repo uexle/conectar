@@ -22,11 +22,21 @@ class Ui::FieldTest < ViewComponent::TestCase
     end
   end
 
+  test "a link can sit at the end of the label row" do
+    render_inline(Ui::Field.new(name: "password", label: "Password")) do |field|
+      field.with_label_link(href: "/password") { "Forgot password" }
+      field.with_input(type: :password)
+    end
+
+    assert_selector "div.justify-between label[for=password] + span a[href='/password']", text: "Forgot password"
+  end
+
   test "hint and error are rendered and linked from the control" do
     render_inline(Ui::Field.new(name: "email", label: "Email", hint: "Work address", error: "Is invalid")) { |field| field.with_input }
 
     assert_selector "p#email-hint", text: "Work address"
     assert_selector "p#email-error", text: "Is invalid"
+    assert_selector "input#email + p#email-error + p#email-hint"
     assert_selector "input#email[aria-invalid=true][aria-describedby='email-hint email-error']"
   end
 

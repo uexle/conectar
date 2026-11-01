@@ -1,0 +1,6 @@
+<div class="max-w-100 p-4">
+  <%= render AuthCard.new(title: "Log in", lede: "Use the email of your conectar account.", home_path: "#") do %>
+    <%= render Ui::Callout.new(tone: :danger, title: "Incorrect email or password.") %>
+    <%= render "auth_card_preview/form", id: "error" %>
+  <% end %>
+</div>

@@ -3,13 +3,10 @@ app/views/accounts/_email.html.erb: 48
 app/views/accounts/_identities.html.erb: 29
 app/views/accounts/_sessions.html.erb: 53
 app/views/accounts/show.html.erb: 63
-app/views/application/_auth_heading.html.erb: 3
-app/views/application/_auth_prompt.html.erb: 5
 app/views/application/_home_link_list.html.erb: 6
 app/views/application/_home_recent_cards.html.erb: 8
 app/views/audit_events/_fields.html.erb: 17
 app/views/dashboards/show.html.erb: 7
-app/views/email_code_entries/show.html.erb: 23
 app/views/emails/_fields.html.erb: 19
 app/views/formable/_choice_picker.html.erb: 19
 app/views/formable/_choice_results.html.erb: 7
@@ -38,13 +35,7 @@ app/views/layouts/portal.html.erb: 6
 app/views/listings/_pagination.html.erb: 4
 app/views/listings/_panel.html.erb: 86
 app/views/organizations/show.html.erb: 84
-app/views/passwords/edit.html.erb: 15
-app/views/passwords/new.html.erb: 11
 app/views/plans/show.html.erb: 33
-app/views/reauthentications/new.html.erb: 27
-app/views/registrations/new.html.erb: 32
-app/views/session_email_codes/new.html.erb: 11
-app/views/sessions/new.html.erb: 27
 app/views/staff_homes/show.html.erb: 7
 app/views/staff_organizations/_audit_timeline.html.erb: 22
 app/views/tenant/records/_choice_results.html.erb: 9

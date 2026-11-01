@@ -1,6 +1,6 @@
 # Public sign up: nothing is created before the email code. `create` validates, stages the
 # account in the code (names and the bcrypt digest, never the password) and sends the code;
-# RegistrationEmailCodesController creates the user when the code is right.
+# Portal::RegistrationEmailCodesController creates the user when the code is right.
 module Authentication::SignUp
   extend ActiveSupport::Concern
 
@@ -27,7 +27,7 @@ module Authentication::SignUp
 
   def create
     @signup_user = user_class.new(registration_params)
-    return render_invalid_registration unless @signup_user.valid?
+    return render_invalid_registration unless valid_registration?(@signup_user)
 
     if email_code_throttled?(@signup_user.email, code_purpose)
       toast_alert!(:rate_limited)
@@ -43,8 +43,16 @@ module Authentication::SignUp
     :sign_up
   end
 
+  # The password is required here (the model allows none, for staff-made accounts).
+  def valid_registration?(user)
+    user.valid?
+    user.errors.add(:password, :blank) if user.password.blank?
+    user.errors.add(:password_confirmation, :blank) if user.password_confirmation.blank?
+    user.errors.empty?
+  end
+
+  # The messages sit under each field (Ui::Field reads the model errors).
   def render_invalid_registration
-    toast_alert!(@signup_user.errors.full_messages, now: true)
     render "registrations/new", status: :unprocessable_entity
   end
 

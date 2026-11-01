@@ -5,7 +5,7 @@
     <% end %>
   <% end %>
 <% else %>
-  <div class="flex w-fit flex-col gap-1.5">
+  <div class="<%= wrapper_class %>">
     <%= tag.div(**group_attributes) do %>
       <% @options.each do |text, value| %>
         <label class="<%= class_names(option_class) %>">

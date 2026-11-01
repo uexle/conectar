@@ -111,7 +111,7 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url, as: :turbo_stream }
 
       assert_response :too_many_requests
-      assert_select "turbo-stream[action=update][target=toasts]", text: /Try again later/
+      assert_select "turbo-stream[action=update][target=toasts]", text: /Wait a few minutes and try again/
 
       travel 61.seconds do
         assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
@@ -129,7 +129,7 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       end
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Try again later/
+      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
 
       travel 1.hour do
         assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
@@ -156,7 +156,7 @@ class AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       patch account_email_code_url, params: { code: }
       follow_redirect!
 
-      assert_select ".toast [data-flash=alert]", /Try again later/
+      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
       assert_not_predicate @platform_user.reload, :email_verified?
     end
   end

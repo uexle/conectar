@@ -41,16 +41,29 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   # Enters through the email code, reading it from the delivered mail. Needs the inline queue
   # (Authentication::EmailCodeJob runs in the server thread), as the callers set up.
-  def sign_in_with_email_code(email, link: "Sign in with a code")
+  def sign_in_with_email_code(email, link: "Get a code by email")
     ActionMailer::Base.deliveries.clear
     press link
     assert_selector "form[action$='/login/code']"
     fill_labeled "Email", with: email
     press "Send code"
-    assert_text "6-digit code sent to"
-    fill_labeled "Code", with: wait_for_code
-    press "Continue"
-    assert_no_text "6-digit code sent to"
+    assert_text "Check your email"
+    type_code wait_for_code
+    assert_no_text "Check your email"
+  end
+
+  # Types the code digit by digit into the Ui::CodeInput boxes and never presses the button: the
+  # sixth digit submits the form. Each box gets its digit through an input event, as the keyboard
+  # would, without native keys (see `press`).
+  def type_code(code)
+    boxes = all("[data-ui--code-input-target=digit]", count: code.length)
+    boxes.zip(code.chars).each do |box, digit|
+      page.execute_script(
+        "arguments[0].focus(); arguments[0].value = arguments[1];" \
+        "arguments[0].dispatchEvent(new InputEvent('input', { bubbles: true, data: arguments[1], inputType: 'insertText' }));",
+        box, digit
+      )
+    end
   end
 
   def wait_for_code

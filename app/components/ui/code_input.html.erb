@@ -1,0 +1,9 @@
+<%= tag.div(**root) do %>
+  <label id="<%= label_id %>" for="<%= @id %>" class="text-ui-cell text-ui-text-2" data-ui--code-input-target="label"><%= @label %></label>
+  <%= tag.input(**field_attributes) %>
+  <%= tag.div(**group_attributes) do %>
+    <% LENGTH.times do |index| %><%= tag.input(**box_attributes(index)) %><% end %>
+  <% end %>
+  <% if @hint %><p id="<%= hint_id %>" class="text-ui-caption text-ui-text-3"><%= @hint %></p><% end %>
+  <% if @error %><p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p><% end %>
+<% end %>
