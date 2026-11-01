@@ -1,4 +1,5 @@
-<%= tag.div(**root_attributes(id: "plan-comparison", class: ROOT)) do %>
+<%= tag.div(**root_attributes(id: "plan-comparison", class: "flex flex-col font-ui text-ui-text")) do %>
+<div class="<%= ROOT %> hidden sm:block">
   <table class="w-full table-fixed border-collapse">
     <caption class="sr-only"><%= t("plan_comparison.caption") %></caption>
     <thead>
@@ -53,4 +54,43 @@
       </tr>
     </tbody>
   </table>
+</div>
+<div class="flex flex-col gap-4 sm:hidden" data-layout="stacked">
+  <% PLANS.each do |plan| %>
+    <%= tag.section class: class_names(CARD, "border-ui-accent ring-1 ring-ui-accent" => current?(plan)), data: { plan: plan }, aria: { labelledby: "plan-card-#{plan}", current: ("true" if current?(plan)) } do %>
+      <div class="<%= class_names(CARD_HEAD, "bg-ui-accent-soft" => current?(plan)) %>">
+        <div class="flex flex-col">
+          <h3 id="plan-card-<%= plan %>" class="text-ui-section font-semibold"><%= t("layouts.chrome.plans.#{plan}") %></h3>
+          <span class="text-ui-cell text-ui-text-2"><%= t("plan_comparison.free") %></span>
+        </div>
+        <% if current?(plan) %><%= render(Ui::Status.new(tone: :accent)) { t("plan_comparison.current") } %><% end %>
+      </div>
+      <dl>
+        <% CEILINGS.each_key do |key| %>
+          <div class="<%= CARD_ROW %>">
+            <dt class="text-ui-cell text-ui-text-2"><%= t("plan_comparison.features.#{key}") %></dt>
+            <dd class="text-ui-body tabular-nums"><%= ceiling(plan, key) %></dd>
+          </div>
+        <% end %>
+      </dl>
+      <% if plan == Platform::Organization::TEST && @create_path %>
+        <div class="flex flex-col border-t border-ui-border p-4"><%= render(Ui::Button.new(href: @create_path, size: :lg, id: "plan-create-mobile")) { t("plan_comparison.create") } %></div>
+      <% elsif plan == Platform::Organization::STANDARD && request? %>
+        <div class="flex flex-col border-t border-ui-border p-4"><%= render(Ui::Button.new(variant: :secondary, size: :lg, disabled: true, id: "plan-request-mobile")) { t("plan_comparison.request") } %></div>
+      <% end %>
+    <% end %>
+  <% end %>
+  <section class="<%= CARD %>" aria-labelledby="plan-card-both">
+    <h3 id="plan-card-both" class="px-4 pt-4 pb-2 font-ui-mono text-ui-kicker font-normal uppercase tracking-[0.06em] text-ui-text-3"><%= t("plan_comparison.both") %></h3>
+    <ul>
+      <% FEATURES.each do |key| %>
+        <li class="<%= CARD_ROW %>">
+          <span class="text-ui-body"><%= t("plan_comparison.features.#{key}") %></span>
+          <%= helpers.icon "check", class: "size-4 text-ui-success", "aria-hidden": "true" %>
+          <span class="sr-only"><%= t("plan_comparison.included") %></span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>
 <% end %>

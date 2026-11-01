@@ -948,11 +948,11 @@ pt-BR:
         description:
           current: "%{name} está no plano %{plan}. Os dois planos são grátis nesta fase."
           none: Você ainda não tem um ambiente. Todo ambiente começa no plano Teste, grátis.
-        notes:
-          title: Bom saber
-          ceiling: "Ao chegar no teto nada se perde: o que existe continua funcionando. Só para de criar projeto, pessoa ou tabela nova, até sobrar espaço."
-          usage: Quanto você já usou aparece dentro do ambiente.
-          usage_link: Ver uso em Configurações
+  plan_notes:
+    title: Bom saber
+    ceiling: "Ao chegar no teto nada se perde: o que existe continua funcionando. Só para de criar projeto, pessoa ou tabela nova, até sobrar espaço."
+    usage: Quanto você já usou aparece dentro do ambiente.
+    usage_link: Ver uso em Configurações
   plan_comparison:
     caption: Comparação dos planos
     current: Seu plano

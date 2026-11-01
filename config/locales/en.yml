@@ -906,11 +906,11 @@ en:
         description:
           current: "%{name} is on the %{plan} plan. Both plans are free at this stage."
           none: You don't have an environment yet. Every environment starts on the Test plan, free.
-        notes:
-          title: Good to know
-          ceiling: "On reaching the ceiling nothing is lost: what exists keeps working. Only creating a new project, person or table stops, until there is room."
-          usage: How much you have used shows up inside the environment.
-          usage_link: See usage in Settings
+  plan_notes:
+    title: Good to know
+    ceiling: "On reaching the ceiling nothing is lost: what exists keeps working. Only creating a new project, person or table stops, until there is room."
+    usage: How much you have used shows up inside the environment.
+    usage_link: See usage in Settings
   plan_comparison:
     caption: Compare plans
     current: Your plan

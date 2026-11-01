@@ -18,6 +18,18 @@ class PlanComparisonTest < ViewComponent::TestCase
     assert_no_selector "[aria-current], a"
   end
 
+  test "a narrow screen gets one block per plan and one for what both have" do
+    render_inline(PlanComparison.new(current: "test"))
+
+    assert_selector "div.sm\\:hidden[data-layout=stacked] section[data-plan]", count: 2
+    assert_selector "section[data-plan=test][aria-current=true]", text: /Test\s+Free\s+Your plan/
+    assert_selector "section[data-plan=test] dd", text: "15"
+    assert_selector "section[data-plan=standard] dd", text: "No limit", count: 3
+    assert_selector "section[data-plan=standard] button#plan-request-mobile[disabled]", text: "Request Standard"
+    assert_selector "section h3", text: "In both plans"
+    assert_selector "section li svg[aria-hidden=true]", count: 3
+  end
+
   test "marks the current plan" do
     render_inline(PlanComparison.new(current: "test"))
 

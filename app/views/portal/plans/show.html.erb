@@ -4,16 +4,6 @@
   <%= render PageHeader.new(title: t(".heading"), description:) %>
   <div class="flex flex-col gap-6 px-4 pt-3 md:px-6">
     <%= render PlanComparison.new(current: @organization&.plan, create_path: (dashboard_path(step: "environment") unless @organization)) %>
-    <%= render Ui::Section.new(title: t(".notes.title"), id: "plan-notes") do %>
-      <ul class="flex flex-col gap-3">
-        <li id="plan-ceiling"><%= t(".notes.ceiling") %></li>
-        <% if @organization&.success? %>
-          <li id="plan-usage">
-            <%= t(".notes.usage") %>
-            <%= render(Ui::Link.new(href: "#{organization_origin(@organization.slug)}/settings")) { t(".notes.usage_link") } %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
+    <%= render PlanNotes.new(usage_href: (("#{organization_origin(@organization.slug)}/settings") if @organization&.success?)) %>
   </div>
 <% end %>
