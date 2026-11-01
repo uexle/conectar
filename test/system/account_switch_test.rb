@@ -15,8 +15,6 @@ class AccountSwitchTest < ApplicationSystemTestCase
 
   teardown do
     ActiveJob::Base.queue_adapter = @previous_adapter
-    Platform::Organization.where(slug: SLUGS).delete_all
-    Platform::Session.where(platform_user: [ @first, @second ]).delete_all
   end
 
   test "whoever signs in on the tab another user left follows the live phases without a reload" do

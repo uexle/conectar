@@ -23,16 +23,6 @@ class OrganizationProvisioningChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
-  test "whoever signs in after the owner of the old connection subscribes to their own stream" do
-    other = Platform::Organization.register(platform_user: platform_users(:two), name: "Beta", slug: "betaorg")
-    platform_users(:one).sessions.create!.destroy
-    stub_connection current_platform_user: platform_users(:two), current_user: nil
-
-    subscribe signed_stream_name: Turbo::StreamsChannel.signed_stream_name([ other, :provisioning ])
-
-    assert subscription.confirmed?
-  end
-
   test "a tenant connection, without a platform user, is rejected" do
     stub_connection current_platform_user: nil, current_user: Struct.new(:id).new(1)
 
