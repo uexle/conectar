@@ -37,6 +37,13 @@ class Ui::StepperTest < ViewComponent::TestCase
     end
   end
 
+  test "one past the last step marks every step done and none current" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 6))
+
+    assert_selector "li .sr-only", text: "(done)", count: 5
+    assert_no_selector "li[aria-current]"
+  end
+
   test "renders nothing without steps" do
     render_inline(Ui::Stepper.new(steps: [], current: 1))
 
@@ -44,7 +51,7 @@ class Ui::StepperTest < ViewComponent::TestCase
   end
 
   test "refuses a current step outside the range" do
-    assert_raises(ArgumentError) { Ui::Stepper.new(steps: STEPS, current: 6) }
+    assert_raises(ArgumentError) { Ui::Stepper.new(steps: STEPS, current: 7) }
     assert_raises(ArgumentError) { Ui::Stepper.new(steps: STEPS, current: 0) }
   end
 

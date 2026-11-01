@@ -44,4 +44,16 @@ class Ui::RadioGroupTest < ViewComponent::TestCase
   test "preview has the six scenarios" do
     assert_preview_scenarios Ui::RadioGroupPreview
   end
+
+  test "cards: each option is a card with its description, and a disabled one says why" do
+    render_inline(Ui::RadioGroup.new(name: "entry", label: "How they sign in", selected: "password", cards: true, options: [
+      [ "Code by email", "email_code", { description: "Unavailable while email is not set up.", disabled: true } ],
+      [ "Password", "password", { description: "You tell the person." } ]
+    ]))
+
+    assert_selector "label input[type=radio][value=email_code][disabled]"
+    assert_selector "label input[type=radio][value=password][checked]"
+    assert_selector "label", text: /Code by email\s*Unavailable while email is not set up./
+    assert_selector "label", text: /Password\s*You tell the person./
+  end
 end

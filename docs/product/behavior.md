@@ -28,6 +28,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 - **E-mail imutável** (portal, tenant e staff): grava-se só na criação da conta. Account e `/users` o mostram só leitura; a API recusa valor diferente do actual com `422` (`fields.email`) e aceita o igual (no-op). Caixa perdida ou e-mail errado = conta inacessível, risco aceito ([ADR 0002](../architecture/decisions/0002-credenciais-e-metodos-de-login.md)). O e-mail do staff vem do env (`CONNECTAR_STAFF_EMAIL`).
 - Login/logout e reset de senha **só deste host**.
 - Dashboard autenticado (`PortalController`): conta, planos (dois SKUs gratuitos; o teste é o default), criar ou acompanhar **o** ambiente por **ownership** (`created_by`) — não pelo recurso `organizations` do catálogo. Usuário **sem senha** só cria o ambiente se o login por código estiver disponível (o owner do tenant nasce sem senha e entra por código); senão a tela recusa e pede para definir uma senha. Sem UI de grupos/papéis na account — isso fica no admin. Trocar para o plano padrão pelo produto fica **depois** (o botão de solicitar existe, desabilitado).
+- Assistente de configuração em `/dashboard` (`Portal::`), em quatro passos: Plano → Ambiente → Criação → Pronto. Sem ambiente: escolher o plano (Teste marcado, Padrão desabilitado, link para comparar), Continuar (`?step=environment`), nome e endereço com a prévia da URL; endereço em uso ou inválido volta ao passo com os valores e o erro abaixo do campo (`422`); sem senha nem código, o passo recusa e leva à conta. Pedido feito: o cartão `ProvisioningStatus` acompanha ao vivo (Turbo refresh) a fila (com Cancelar pedido), as fases com o percentual e o cancelamento; cancelado ou com erro mostra a espera em minutos (o botão volta sozinho quando libera) e depois Pedir de novo / Tentar de novo, que volta ao passo do ambiente. Pronto: endereço para copiar, Abrir e os próximos passos; o indicador de passos (todos feitos) só aparece na primeira vez que a sessão vê o ambiente terminar, e nas visitas seguintes (retorno) a home mostra o mesmo cartão sem ele. A ficha (`/dashboard/organization`) e o plano ficam na navegação do portal.
 - Staff **não** se cadastra aqui. Platform::User comum **não** entra em `admin.app.com`. Sem botão para o admin.
 
 ### Tenant (`{slug}.app.com`)
@@ -233,9 +234,9 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/signup/code`, `/login/code` | código por e-mail (cadastro e login); sem e-mail configurado, só `/signup` e `/login/code/new` respondem 200 “indisponível”, o resto 404 |
 | `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal; só com credentials, 404 sem elas |
 | `/password` | reset de senha do **portal** |
-| `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
-| `/dashboard/organization` | o ambiente (steps + create; em `success`, nome + URL) |
-| `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
+| `/dashboard` | assistente de configuração (Plano → Ambiente → Criação → Pronto); `?step=environment` abre o passo do ambiente |
+| `/dashboard/organization` | `GET`: ficha do ambiente só em `success` (senão volta a `/dashboard`); `POST` cria, `cancel` cancela |
+| `/dashboard/plan` | tabela única de comparação: teste (default, tetos) e padrão (sem tetos de contagem); três estados (no Teste, sem ambiente, no Padrão); solicitar padrão desabilitado |
 | `/dashboard/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), contas conectadas, sessões activas, locale, aparência |
 | `/dashboard/account/identities/:id` (`DELETE`) | desconectar uma conta conectada (Google) |
 | `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |

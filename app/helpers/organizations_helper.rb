@@ -1,61 +1,38 @@
 module OrganizationsHelper
-  ORGANIZATION_STEPS = %w[ unrequested requested processing outcome ].freeze
-  CANCEL_STEPS = %w[ unrequested requested canceling canceled ].freeze
+  SETUP_STEPS = %i[ plan environment creation ready ].freeze
 
-  def organization_steps(organization)
-    case organization.progress_status
-    when "canceling", "canceled" then CANCEL_STEPS
-    else ORGANIZATION_STEPS
+  # The screen of the wizard in Início. Without an organization (or with a new attempt allowed)
+  # `step: "environment"` moves past the plan; then the organization's status, and once it is
+  # ready, `:ready` on the first look after watching the creation and `:return` afterwards.
+  def setup_screen(organization, step: nil, ready: false)
+    environment = step == "environment"
+    if organization.new_record? || (organization.retry_allowed? && environment)
+      return :plan unless environment
+
+      sign_in_method_missing? ? :password : :environment
+    elsif organization.success?
+      ready ? :ready : :return
+    else
+      organization.status.to_sym
     end
   end
 
-  def organization_current_step(organization)
-    case organization.progress_status
-    when "unrequested" then 0
-    when "requested" then 1
-    when "processing", "canceling" then 2
+  # Where the screen sits in SETUP_STEPS: past the last when all are done, nil without the stepper.
+  def setup_step(screen)
+    case screen
+    when :plan then 1
+    when :environment, :password then 2
+    when :ready then SETUP_STEPS.size + 1
+    when :return then nil
     else 3
     end
   end
 
-  def organization_step_class(organization, index)
-    status = organization.progress_status
-    return "step" if status == "unrequested" || index > organization_current_step(organization)
-
-    color = case status
-    when "error" then "error"
-    when "canceling", "canceled" then "warning"
-    else "success"
-    end
-    "step step-#{color}"
-  end
-
-  def organization_step_label(organization, key)
-    if key == "outcome" && organization.errored?
-      t("organizations.show.step_error")
-    else
-      t("organizations.show.step_#{key}")
-    end
-  end
+  def setup_steps = SETUP_STEPS.map { |key| t("portal.dashboards.show.steps.#{key}") }
 
   def organization_origin(slug)
     return if slug.blank?
 
     Tenancy::Host.origin(slug:, scheme: request.scheme, port: request.port)
-  end
-
-  def organization_retry_clock(organization)
-    return unless organization.retry_waiting?
-
-    total = [ (organization.retry_available_at - Time.current).ceil, 0 ].max
-    hours, rest = total.divmod(3600)
-    minutes, seconds = rest.divmod(60)
-    format("%02d:%02d:%02d", hours, minutes, seconds)
-  end
-
-  def organization_retry_at_ms(organization)
-    return unless organization.retry_waiting?
-
-    (organization.retry_available_at.to_f * 1000).round
   end
 end

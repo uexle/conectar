@@ -1,42 +1,55 @@
 require "test_helper"
 
 class OrganizationsHelperTest < ActionView::TestCase
-  test "fills through the current step" do
+  setup { @password_missing = false }
+
+  test "without an organization the wizard starts on the plan and moves on with step=environment" do
     organization = Platform::Organization.new
 
-    assert_equal %w[ unrequested requested processing outcome ], organization_steps(organization)
-    assert_equal [ "step", "step", "step", "step" ], step_classes(organization)
-    assert_equal "Ready", organization_step_label(organization, "outcome")
+    assert_equal :plan, setup_screen(organization)
+    assert_equal :plan, setup_screen(organization, step: "creation")
+    assert_equal :environment, setup_screen(organization, step: "environment")
 
-    organization = register("fillrequested")
-    assert_equal [ "step step-success", "step step-success", "step", "step" ], step_classes(organization)
+    @password_missing = true
+    assert_equal :password, setup_screen(organization, step: "environment")
+  end
 
-    organization.update_columns(status: "processing")
-    assert_equal [ "step step-success", "step step-success", "step step-success", "step" ], step_classes(organization.reload)
+  test "an organization on its way shows its status and ignores the step" do
+    organization = register("screenstatus")
 
+    assert_equal :requested, setup_screen(organization, step: "environment")
+    %w[ processing canceling ].each do |status|
+      organization.update_columns(status:)
+      assert_equal status.to_sym, setup_screen(organization, step: "environment")
+    end
+  end
+
+  test "a waiting retry keeps the outcome; a released one opens the environment step on demand" do
+    organization = register("screenretry")
+    organization.update_columns(status: "error", retry_available_at: 1.hour.from_now)
+    assert_equal :error, setup_screen(organization, step: "environment")
+
+    organization.update_columns(status: "canceled", retry_available_at: 1.minute.ago)
+    assert_equal :canceled, setup_screen(organization)
+    assert_equal :environment, setup_screen(organization, step: "environment")
+  end
+
+  test "a ready organization is ready on the first look and the plain card afterwards" do
+    organization = register("screenready")
     organization.update_columns(status: "success")
-    assert_equal [ "step step-success" ] * 4, step_classes(organization.reload)
+
+    assert_equal :ready, setup_screen(organization, ready: true)
+    assert_equal :return, setup_screen(organization)
   end
 
-  test "cancel path fills warning through the current step" do
-    organization = register("fillcancel")
-    organization.cancel
-
-    assert_equal %w[ unrequested requested canceling canceled ], organization_steps(organization)
-    assert_equal [ "step step-warning", "step step-warning", "step step-warning", "step" ], step_classes(organization)
-    assert_equal "Canceling", organization_step_label(organization, "canceling")
-
-    organization.update!(status: "canceled", retry_available_at: 1.minute.ago)
-    assert_equal [ "step step-warning" ] * 4, step_classes(organization)
-    assert_equal "Canceled", organization_step_label(organization, "canceled")
-  end
-
-  test "error fills every step" do
-    organization = register("fillerror", platform_users(:two))
-    organization.update!(status: "error", retry_available_at: Platform::Organization::RETRY_AFTER.from_now)
-
-    assert_equal [ "step step-error" ] * 4, step_classes(organization)
-    assert_equal "Error", organization_step_label(organization, "outcome")
+  test "places each screen in the four steps" do
+    assert_equal 1, setup_step(:plan)
+    assert_equal 2, setup_step(:environment)
+    assert_equal 2, setup_step(:password)
+    %i[ requested processing canceling canceled error ].each { |screen| assert_equal 3, setup_step(screen) }
+    assert_equal 5, setup_step(:ready)
+    assert_nil setup_step(:return)
+    assert_equal %w[ Plan Environment Creation Ready ], setup_steps
   end
 
   test "builds the tenant origin from the current request" do
@@ -49,22 +62,10 @@ class OrganizationsHelperTest < ActionView::TestCase
     assert_equal "https://acme.conectar.localhost", organization_origin("acme")
   end
 
-  test "formats the retry clock" do
-    organization = register("fillclock", platform_users(:two))
-    freeze_time do
-      organization.update!(status: "error", retry_available_at: 1.hour.from_now + 2.minutes + 3.seconds)
-
-      assert_equal "01:02:03", organization_retry_clock(organization)
-      assert_equal (organization.retry_available_at.to_f * 1000).round, organization_retry_at_ms(organization)
-    end
-  end
-
   private
+  def sign_in_method_missing? = @password_missing
+
   def register(slug, platform_user = platform_users(:one))
     Platform::Organization.register(platform_user:, name: "Acme", slug:)
-  end
-
-  def step_classes(organization)
-    4.times.map { |index| organization_step_class(organization, index) }
   end
 end

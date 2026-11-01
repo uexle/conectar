@@ -6,7 +6,15 @@ class PortalController < ApplicationController
 
   layout "dashboard"
 
+  helper_method :sign_in_method_missing?
+
   private
+  # The owner of the environment is cloned without a password when the portal user has none and
+  # then enters the tenant by email code: without mail there would be no way in.
+  def sign_in_method_missing?
+    !current_platform_user.password_set? && !ApplicationMailer.configured?
+  end
+
   def permission_user
     current_platform_user
   end

@@ -1,0 +1,89 @@
+<%= tag.section(**root) do %>
+  <% if state == :success %>
+    <div class="<%= BLOCK %>">
+      <div class="flex items-start gap-3" aria-live="polite">
+        <span class="<%= OUTCOME_ICONS[:success][:class] %>" aria-hidden="true"><%= helpers.icon OUTCOME_ICONS[:success][:icon], class: "size-4" %></span>
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <h2 class="<%= TITLE %>"><%= t("#{scope}.title", name:) %></h2>
+          <p class="<%= TEXT %>"><%= t("#{scope}.description") %></p>
+        </div>
+      </div>
+      <%= render Ui::CopyField.new(value: @origin, label: t("#{scope}.address")) %>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: "provisioning-open")) { t("#{scope}.open", name:) } %>
+        <p class="<%= TEXT %>"><%= t("#{scope}.sign_in") %></p>
+      </div>
+    </div>
+    <%= render Ui::Divider.new %>
+    <div class="<%= BLOCK %>">
+      <h3 class="<%= KICKER %>"><%= t("#{scope}.next") %></h3>
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <% %w[ table spreadsheet team ].each do |key| %>
+          <li class="flex flex-col gap-1">
+            <span class="inline-flex items-center gap-2 text-ui-cell font-medium text-ui-text">
+              <%= t("#{scope}.next_steps.#{key}.title") %>
+              <% if (mark = t("#{scope}.next_steps.#{key}.mark", default: nil)) %><%= render(Ui::Chip.new(variant: :brand)) { mark } %><% end %>
+            </span>
+            <span class="<%= TEXT %>"><%= t("#{scope}.next_steps.#{key}.text") %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <div class="<%= BLOCK %>" aria-live="polite">
+      <div class="flex items-start gap-3">
+        <% if state == :error %>
+          <%= helpers.icon OUTCOME_ICONS[:error][:icon], class: OUTCOME_ICONS[:error][:class], "aria-hidden": "true" %>
+        <% end %>
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <h2 class="<%= TITLE %>"><%= t("#{scope}.title", name:) %></h2>
+          <p class="<%= TEXT %>"><%= t("#{scope}.description") %></p>
+        </div>
+      </div>
+      <% if running? %>
+        <%= render Ui::Progress.new(label: @organization.provisioning_phase_label, value: percent, id: "provisioning-progress") %>
+      <% end %>
+      <% if state == :canceled || state == :error %>
+        <div class="flex flex-wrap items-center gap-3">
+          <% if waiting? %>
+            <%= render(Ui::Button.new(size: :lg, disabled: true, aria: { describedby: "provisioning-wait" })) { t("#{scope}.retry") } %>
+            <%= tag.p(id: "provisioning-wait", class: TEXT, **wait_attributes) do %>
+              <span data-organization-status-target="remaining"><%= t("provisioning_status.available_in", minutes: wait_minutes) %></span>
+            <% end %>
+          <% else %>
+            <%= render(Ui::Button.new(href: @retry_path, size: :lg, id: "provisioning-retry")) { t("#{scope}.retry") } %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <% if running? %>
+      <%= render Ui::Divider.new %>
+      <ol class="<%= BLOCK %>" aria-label="<%= t("provisioning_status.phases") %>">
+        <% PHASES.each do |key| %>
+          <% look = phase_state(key) %>
+          <%= tag.li class: "flex items-center gap-3", data: { phase: key, phase_state: look }, aria: { current: ("step" if look == :current) } do %>
+            <% if look == :current %>
+              <span class="<%= Ui::Spinner::RING %> size-5" aria-hidden="true"></span>
+            <% elsif look == :done %>
+              <span class="<%= MARKERS[:done] %>" aria-hidden="true"><%= helpers.icon "check", class: "size-3" %></span>
+            <% else %>
+              <span class="<%= MARKERS[:upcoming] %>" aria-hidden="true"></span>
+            <% end %>
+            <span class="<%= PHASE_LABELS.fetch(look) %>"><%= @organization.provisioning_phase_label(key) %></span>
+            <% if look == :done %><span class="sr-only"><%= t("ui.stepper.done") %></span><% end %>
+            <% if look == :current %><span class="sr-only"><%= t("provisioning_status.in_progress") %></span><% end %>
+          <% end %>
+        <% end %>
+      </ol>
+      <%= render Ui::Divider.new %>
+      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <p class="<%= TEXT %>"><%= t("#{scope}.footer") %></p>
+        <% if @organization.requested? %>
+          <%= form_with url: @cancel_path, method: :post do %>
+            <%= render(Ui::Button.new(type: :submit, variant: :secondary, size: :lg, id: "provisioning-cancel")) { t("#{scope}.cancel") } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
