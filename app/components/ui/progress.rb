@@ -7,8 +7,13 @@ module Ui
       accent: "[&::-webkit-progress-value]:bg-ui-accent [&::-moz-progress-bar]:bg-ui-accent",
       danger: "[&::-webkit-progress-value]:bg-ui-danger [&::-moz-progress-bar]:bg-ui-danger"
     }.freeze
+    # The fill eases to its new width when the value changes (a morph refresh keeps the element).
+    GLIDE = "[&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-500 " \
+            "[&::-webkit-progress-value]:ease-ui [&::-moz-progress-bar]:transition-[width] " \
+            "[&::-moz-progress-bar]:duration-500 [&::-moz-progress-bar]:ease-ui " \
+            "motion-reduce:[&::-webkit-progress-value]:transition-none motion-reduce:[&::-moz-progress-bar]:transition-none"
     TRACK = "block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-ui-muted " \
-            "[&::-webkit-progress-bar]:bg-ui-muted [&::-webkit-progress-value]:rounded-full"
+            "[&::-webkit-progress-bar]:bg-ui-muted [&::-webkit-progress-value]:rounded-full #{GLIDE}"
 
     def initialize(label:, value: nil, max: 100, tone: :accent, **html)
       super(**html)

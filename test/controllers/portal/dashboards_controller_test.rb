@@ -139,6 +139,14 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup-plan .card, #setup-plan .btn", false
   end
 
+  test "a refresh morphs the page so the progress bar can glide" do
+    sign_in_as platform_users(:one)
+    get dashboard_url
+
+    assert_select "meta[name=turbo-refresh-method][content=morph]"
+    assert_select "meta[name=turbo-refresh-scroll][content=preserve]"
+  end
+
   test "continue moves to the environment step without writing anything" do
     sign_in_as platform_users(:one)
 

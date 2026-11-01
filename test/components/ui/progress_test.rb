@@ -12,6 +12,14 @@ class Ui::ProgressTest < ViewComponent::TestCase
     assert_no_selector "[style]"
   end
 
+  test "the fill eases to a new width and holds still with reduced motion" do
+    render_inline(Ui::Progress.new(label: "Importing orders", value: 65))
+
+    assert_selector "progress.\\[\\&\\:\\:-webkit-progress-value\\]\\:transition-\\[width\\]"
+    assert_selector "progress.\\[\\&\\:\\:-moz-progress-bar\\]\\:transition-\\[width\\]"
+    assert_selector "progress.motion-reduce\\:\\[\\&\\:\\:-webkit-progress-value\\]\\:transition-none"
+  end
+
   test "computes the percentage from max" do
     render_inline(Ui::Progress.new(label: "Rows", value: 50, max: 200))
 

@@ -1,4 +1,5 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% screen = setup_screen(@organization, step: @step, ready: @ready, welcoming: @welcoming) %>
 <% current_step = setup_step(screen) %>
 <% if @organization.persisted? %>
