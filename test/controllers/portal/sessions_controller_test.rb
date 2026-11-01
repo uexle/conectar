@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
+  include ActionCable::TestHelper
+
   setup { @platform_user = platform_users(:one) }
 
   test "new" do
@@ -104,7 +106,7 @@ class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
   test "destroy" do
     sign_in_as(@platform_user)
 
-    delete logout_url
+    assert_broadcast_on("action_cable/#{@platform_user.to_gid_param}", type: "disconnect", reconnect: true) { delete logout_url }
 
     assert_redirected_to login_url
     assert_empty cookies[:session_token]

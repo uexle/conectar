@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
-  include GoogleTestHelper
+  include ActionCable::TestHelper, GoogleTestHelper
   self.use_transactional_tests = false
 
   setup do
@@ -79,7 +79,10 @@ class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
   test "destroy" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
 
-    delete tenant_logout_url(host: "acme.conectar.localhost")
+    user = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email) }
+    channel = "action_cable/#{[ "acme", user.to_gid_param ].sort.join(":")}"
+
+    assert_broadcast_on(channel, type: "disconnect", reconnect: true) { delete tenant_logout_url(host: "acme.conectar.localhost") }
 
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
     assert_empty cookies[:session_token]

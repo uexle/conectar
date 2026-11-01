@@ -1,6 +1,8 @@
 require "test_helper"
 
 class TenantAccountSessionsControllerTest < ActionDispatch::IntegrationTest
+  include ActionCable::TestHelper
+
   self.use_transactional_tests = false
 
   setup do
@@ -39,8 +41,10 @@ class TenantAccountSessionsControllerTest < ActionDispatch::IntegrationTest
   test "revoking another session removes it and its cookie stops working" do
     sign_in_tenant
     other = add_session
+    user = Tenancy::Record.with_tenant("acme") { other.organizations_user }
+    channel = "action_cable/#{[ "acme", user.to_gid_param ].sort.join(":")}"
 
-    delete tenant_account_session_url(host: tenant_host, id: other.id)
+    assert_broadcast_on(channel, type: "disconnect", reconnect: true) { delete tenant_account_session_url(host: tenant_host, id: other.id) }
 
     assert_redirected_to tenant_account_url(host: tenant_host)
     assert_equal "Session ended", flash[:notice]

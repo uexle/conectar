@@ -11,6 +11,8 @@ module Authentication::SessionLifecycle
     before_create { self.authenticated_at ||= Time.current }
     # The header is client-supplied: keep only what the Sessions card can ever read.
     before_create { self.user_agent = user_agent&.first(USER_AGENT_LIMIT) }
+    # After the commit: a client that reconnects right away must find the session gone.
+    after_destroy_commit :disconnect_cable
 
     scope :live, -> { where("created_at > ? AND last_seen_at > ?", ABSOLUTE_TTL.ago, IDLE_TTL.ago) }
     scope :by_activity, -> { order(last_seen_at: :desc, id: :desc) }
@@ -67,5 +69,12 @@ module Authentication::SessionLifecycle
     return if last_seen_at && last_seen_at > now - 1.minute
 
     update_column(:last_seen_at, now)
+  end
+
+  private
+  # A connection knows its user, not its Session: every one of the user's goes, and those of the
+  # sessions still alive reconnect on their own with the cookie they hold.
+  def disconnect_cable
+    ActionCable.server.remote_connections.where(cable_identifiers).disconnect
   end
 end
