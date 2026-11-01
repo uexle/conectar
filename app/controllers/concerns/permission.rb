@@ -17,7 +17,9 @@ module Permission
     "relation_choices" => "read",
     "presence" => "read",
     "member_choices" => "update",
-    "role_choices" => "update"
+    "role_choices" => "update",
+    "group_choices" => "read",
+    "access_preview" => "read"
   }.freeze
 
   included do

@@ -1,10 +1,22 @@
 <%= tag.fieldset(**group_attributes) do %>
   <legend class="mb-1 p-0 text-ui-cell text-ui-text-2"><%= @label %></legend>
-  <% @options.each do |text, value| %>
-    <label class="flex w-fit cursor-pointer items-center gap-2 text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
-      <%= radio_button_tag field_name, value, checked?(value), id: nil, disabled: @disabled, class: RADIO %>
-      <%= text %>
-    </label>
+  <% @options.each do |option| %>
+    <% text, value = option %>
+    <% if @cards %>
+      <% details = option_details(option) %>
+      <label class="<%= CARD %>">
+        <%= radio_button_tag field_name, value, checked?(value), id: nil, disabled: @disabled || details[:disabled], class: [ RADIO, "mt-0.5" ] %>
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <span class="font-medium"><%= text %></span>
+          <% if details[:description].present? %><span class="text-ui-caption text-ui-text-2"><%= details[:description] %></span><% end %>
+        </span>
+      </label>
+    <% else %>
+      <label class="flex w-fit cursor-pointer items-center gap-2 text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
+        <%= radio_button_tag field_name, value, checked?(value), id: nil, disabled: @disabled, class: RADIO %>
+        <%= text %>
+      </label>
+    <% end %>
   <% end %>
   <% if @hint %><p id="<%= hint_id %>" class="text-ui-caption text-ui-text-3"><%= @hint %></p><% end %>
   <% if @error %><p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p><% end %>

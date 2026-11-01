@@ -153,13 +153,13 @@ class ListingsHelperTest < ActionView::TestCase
     end
   end
 
-  test "listings_path_with uses the users index from a member request" do
-    request.path_parameters.replace(controller: "tenant_users", action: "update", id: "9")
+  test "listings_path_with uses the groups index from a member request" do
+    request.path_parameters.replace(controller: "tenant_groups", action: "update", id: "9")
 
-    href = listings_path_with(sort: "email")
+    href = listings_path_with(sort: "name")
 
-    assert_includes href, "sort=email"
-    assert_match %r{/users\?}, href
-    assert_no_match %r{/users/9}, href
+    assert_includes href, "sort=name"
+    assert_match %r{/groups\?}, href
+    assert_no_match %r{/groups/9}, href
   end
 end

@@ -32,6 +32,22 @@ module Authorization::GroupAssignment
     true
   end
 
+  # A person just created joins the group, with the same rule (the actor covers the group's roles)
+  # and the same audit event as replace_members!. Not through it: a new account belongs to no group
+  # yet, so an actor who reads only their own groups' people would not see it there.
+  def admit!(user, actor:)
+    unless manageable_by?(actor)
+      errors.add(:base, :escalation)
+      return false
+    end
+
+    transaction do
+      add_member!(user.id)
+      audit_replacement("group.members_changed", [], [ user.id ], actor:, labels: { user.id => user.audit_label })
+    end
+    true
+  end
+
   def replace_roles!(role_ids, actor:)
     ids = Array(role_ids).map(&:to_i).reject(&:zero?).uniq
     roles = role_class.where(id: ids).includes(:permissions).to_a
@@ -58,7 +74,8 @@ module Authorization::GroupAssignment
     true
   end
 
+  # The actor covers every role of the group. Roles loaded with their permissions are read as they are.
   def manageable_by?(actor)
-    roles.includes(:permissions).all? { |role| role.covered_by?(actor) }
+    (roles.loaded? ? roles : roles.includes(:permissions)).all? { |role| role.covered_by?(actor) }
   end
 end

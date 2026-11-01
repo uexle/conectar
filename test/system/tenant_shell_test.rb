@@ -12,6 +12,7 @@ class TenantShellTest < ApplicationSystemTestCase
   end
 
   teardown do
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     page.current_window.resize_to(1400, 1400)
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }
@@ -36,7 +37,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_equal [ "home", "projects", model_key, "models", "access", "activity", "settings" ], keys
     assert_equal %w[ TABLES TEAM CONFIGURATION ], all("aside nav p").map { |kicker| kicker.text.upcase }
     # An area item leads to its first screen, which the trail names.
-    trails = { "access" => "Users", "activity" => "Audit" }
+    trails = { "access" => "People and access", "activity" => "Audit" }
 
     keys.each do |key|
       press_key :tab
@@ -201,6 +202,76 @@ class TenantShellTest < ApplicationSystemTestCase
       assert_selector "#chrome[data-shell=bar]"
       assert_equal "chrome-sidebar", focused["aria-controls"]
     end
+  end
+
+  test "people: the sheet opens beside the list and a person is added through the dialog" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-sheet@example.com", password: "password")
+    end
+    sign_in_tenant
+    visit tenant_users_path(q: "ada")
+
+    page.execute_script("arguments[0].click()", find("tr[data-record-id] a", text: "Ada Lovelace"))
+    assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
+    assert_selector "tr[aria-current=true]", text: "Ada Lovelace"
+    assert_current_path(/record=\d+/)
+    assert_field "q", with: "ada"
+    press "Close panel"
+    assert_no_selector "turbo-frame#record_panel h2"
+    assert_current_path tenant_users_path(q: "ada")
+
+    visit tenant_users_path
+    activate "Add person"
+    within "dialog[open]" do
+      assert_selector "h2", text: "Add person to Acme"
+      assert_no_field "organizations_user[password]"
+      toggle_labeled "Set a password now"
+      fill_labeled "organizations_user[first_name]", with: "Grace"
+      fill_labeled "organizations_user[last_name]", with: "Hopper"
+      fill_labeled "organizations_user[email]", with: "grace@example.com"
+      fill_labeled "organizations_user[password]", with: "password"
+      fill_labeled "organizations_user[password_confirmation]", with: "password"
+      assert_selector "turbo-frame#access_preview [data-access-summary]", text: "via Members"
+    end
+    submit_open_dialog "Add person"
+    assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
+    assert_selector "tr[aria-current=true]", text: "Grace Hopper"
+
+    # Ctrl+Enter saves and opens the dialog again, as the record panel does, also the second time.
+    visit tenant_users_path
+    activate "Add person"
+    [ %w[Linus Torvalds], %w[Ken Thompson] ].each do |first, last|
+      within "dialog[open]" do
+        toggle_labeled "Set a password now" unless page.has_field?("organizations_user[password]", visible: true)
+        fill_labeled "organizations_user[first_name]", with: first
+        fill_labeled "organizations_user[last_name]", with: last
+        fill_labeled "organizations_user[email]", with: "#{first.downcase}@example.com"
+        fill_labeled "organizations_user[password]", with: "password"
+        fill_labeled "organizations_user[password_confirmation]", with: "password"
+        page.execute_script("document.querySelector('#new-person-form').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }))")
+      end
+      assert_selector "tr[data-record-id]", text: "#{first} #{last}"
+      assert_selector "dialog[open] h2", text: "Add person to Acme"
+    end
+    press_key :escape
+
+    # The row menu edits in the dialog, beside the list.
+    visit tenant_users_path(q: "grace")
+    page.execute_script("arguments[0].click()", find("tr[data-record-id]", text: "Grace Hopper").find("button[aria-label='Actions for Grace Hopper']"))
+    page.execute_script("arguments[0].click()", find("a[role=menuitem]", text: "Edit", visible: :all))
+    assert_selector "turbo-frame#record_panel dialog[open] h2", text: "Edit name"
+
+    # A phone keeps the page inside its width: the secondary columns fold away, and what is still too
+    # wide (a long e-mail) scrolls inside the list, not the page.
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Maria Eduarda", last_name: "Albuquerque de Vasconcelos Pimentel", password: "password", password_confirmation: "password",
+        email: "maria.eduarda.albuquerque.vasconcelos.pimentel@empresa-com-nome-bem-comprido.com.br")
+    end
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: true)
+    visit tenant_users_path
+    assert_selector "tr[data-record-id]", minimum: 3
+    assert_equal 390, page.evaluate_script("document.documentElement.scrollWidth")
+    assert page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth > card.clientWidth && getComputedStyle(card).overflowX == 'auto' })()")
   end
 
   private
