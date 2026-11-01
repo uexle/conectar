@@ -772,6 +772,22 @@ pt-BR:
       structure: Estrutura inicial
       project: Primeiro projeto, Donos e Membros
       ready: Pronto para entrar
+  environment_identity:
+    ready: Pronto
+    open: Abrir ambiente
+  environment_card:
+    address: Endereço
+    sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
+    next: Depois de abrir
+    next_steps:
+      table:
+        title: Montar a primeira tabela
+        text: Campos, relações e publicar.
+      team:
+        title: Chamar a equipe
+        text: Pessoas e acesso, dentro do ambiente.
+    details: Ver detalhes do ambiente
+    plan: "Plano %{plan}"
   provisioning_status:
     phases: Fases da criação
     in_progress: "(em andamento)"
@@ -796,24 +812,6 @@ pt-BR:
       title: "Não foi possível criar %{name}"
       description: Nada ficou pela metade. A equipe do conectar vê a falha na administração.
       retry: Tentar de novo
-    success:
-      title: "%{name} está pronto"
-      description: Seu primeiro projeto e os grupos Donos e Membros já existem.
-      address: Endereço
-      open: "Abrir %{name}"
-      sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
-      next: Depois de abrir
-      next_steps:
-        table:
-          title: Montar a primeira tabela
-          text: Campos, relações e publicar.
-        spreadsheet:
-          title: Trazer uma planilha
-          text: Vira tabela com dados.
-          mark: onda 7
-        team:
-          title: Chamar a equipe
-          text: Pessoas e acesso, dentro do ambiente.
   staff_homes:
     show:
       title: Início
@@ -897,6 +895,7 @@ pt-BR:
           error: A criação não terminou.
           ready: Tudo pronto. Abra o ambiente para começar.
           return: "%{name} está pronto."
+          shortcut: Seus atalhos para continuar de onde parou.
         steps:
           label: Criação do ambiente
           plan: Plano
@@ -905,22 +904,17 @@ pt-BR:
           ready: Pronto
         plan:
           title: Escolha um plano
-          description: "Os dois são grátis. O Padrão abre em breve: por enquanto, todo ambiente começa no Teste."
+          description: "Todo ambiente começa no Teste. O Padrão chega em breve."
           label: Plano
           compare: Comparar planos
           continue: Continuar
           test:
             name: Teste · Grátis
-            items:
-              - 1 ambiente com endereço próprio
-              - Até 5 projetos, 30 tabelas e 15 pessoas
-              - API gerada para cada tabela
-              - Grupos, papéis e permissões
+            summary: Para conhecer o conectar e começar a montar.
           standard:
-            name: Padrão · Em breve
-            items:
-              - Tudo do Teste
-              - Projetos, tabelas e pessoas sem limite
+            name: Padrão
+            summary: Sem limite de projetos, tabelas e pessoas.
+            soon: Em breve
         environment:
           title: Crie seu ambiente
           description: O lugar onde ficam as tabelas, as pessoas e a API da sua empresa. Fica pronto em instantes.
@@ -939,13 +933,13 @@ pt-BR:
     organizations:
       show:
         title: Ambiente
-        ready: Pronto
-        open: "Abrir %{name}"
         address: Endereço
         slug: Identificador
         plan: Plano
         see_plan: Ver plano
+        created: Criado em
         note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
+        settings: Abrir configurações
     plans:
       show:
         title: Plano
@@ -953,18 +947,14 @@ pt-BR:
         description:
           current: "%{name} está no plano %{plan}. Os dois planos são grátis nesta fase."
           none: Você ainda não tem um ambiente. Todo ambiente começa no plano Teste, grátis.
-        ceiling:
-          title: Ao chegar no teto
-          items:
-            - "Nada se perde: o que existe continua funcionando, nas telas e na API."
-            - "Só para de criar: projeto, pessoa ou publicação de tabela nova, até sobrar espaço."
-            - Tabelas auxiliares de N:N não contam.
-        usage: Quanto você já usou aparece dentro do ambiente.
-        usage_link: Ver uso em Configurações
+        notes:
+          title: Bom saber
+          ceiling: "Ao chegar no teto nada se perde: o que existe continua funcionando. Só para de criar projeto, pessoa ou tabela nova, até sobrar espaço."
+          usage: Quanto você já usou aparece dentro do ambiente.
+          usage_link: Ver uso em Configurações
   plan_comparison:
     caption: Comparação dos planos
     current: Seu plano
-    soon: Em breve
     free: Grátis
     unlimited: Sem limite
     included: Incluído
@@ -972,7 +962,6 @@ pt-BR:
     both: Nos dois planos
     create: Criar ambiente
     request: Solicitar o Padrão
-    request_later: O pedido e a aprovação pela equipe vêm depois.
     features:
       projects: Projetos
       models: Tabelas publicadas

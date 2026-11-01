@@ -1,5 +1,5 @@
 # The creation of the portal user's environment, from the request to the ready card (D10): the
-# phases while it runs, the wait before a new attempt and, once ready, the address with Open. It
+# phases while it runs, the wait before a new attempt and, once ready, the EnvironmentCard. It
 # holds no live connection: the page around it subscribes to the :provisioning broadcast and is
 # refreshed when the status or the phase moves.
 class ProvisioningStatus < Ui::Base
@@ -10,14 +10,10 @@ class ProvisioningStatus < Ui::Base
   BLOCK = "flex flex-col gap-4 p-6"
   TITLE = "text-ui-section font-semibold text-ui-text"
   TEXT = "text-ui-cell text-ui-text-2"
-  KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
   MARKER = "inline-flex size-5 shrink-0 items-center justify-center rounded-full"
   MARKERS = { done: "#{MARKER} bg-ui-text text-ui-bg", upcoming: "#{MARKER} border border-ui-border-strong" }.freeze
   PHASE_LABELS = { done: "text-ui-body text-ui-text-2", current: "text-ui-body font-medium text-ui-text", upcoming: "text-ui-body text-ui-text-2" }.freeze
-  OUTCOME_ICONS = {
-    error: { icon: "warning-circle", class: "mt-0.5 size-5 shrink-0 text-ui-danger" },
-    success: { icon: "check", class: "inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-ui-success text-ui-bg" }
-  }.freeze
+  ERROR_ICON = { icon: "warning-circle", class: "mt-0.5 size-5 shrink-0 text-ui-danger" }.freeze
 
   def initialize(organization:, origin:, cancel_path:, retry_path:, **html)
     super(**html)

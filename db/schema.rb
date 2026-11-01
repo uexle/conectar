@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_01_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -141,6 +141,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_120000) do
     t.datetime "updated_at", null: false
     t.datetime "retry_available_at"
     t.string "provisioning_phase"
+    t.datetime "ready_at"
+    t.integer "welcome_views", default: 0, null: false
     t.index ["created_by_platform_user_id"], name: "index_platform_organizations_on_created_by_platform_user_id", unique: true
     t.index ["slug"], name: "index_platform_organizations_on_slug", unique: true
   end

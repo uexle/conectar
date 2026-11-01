@@ -40,6 +40,7 @@ class OrganizationsHelperTest < ActionView::TestCase
 
     assert_equal :ready, setup_screen(organization, ready: true)
     assert_equal :return, setup_screen(organization)
+    assert_equal :shortcut, setup_screen(organization, welcoming: false)
   end
 
   test "places each screen in the four steps" do
@@ -49,6 +50,7 @@ class OrganizationsHelperTest < ActionView::TestCase
     %i[ requested processing canceling canceled error ].each { |screen| assert_equal 3, setup_step(screen) }
     assert_equal 5, setup_step(:ready)
     assert_nil setup_step(:return)
+    assert_nil setup_step(:shortcut)
     assert_equal %w[ Plan Environment Creation Ready ], setup_steps
   end
 

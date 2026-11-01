@@ -7,9 +7,9 @@ class PlanComparisonTest < ViewComponent::TestCase
     assert_selector "table", count: 1
     assert_selector "caption.sr-only", text: "Compare plans"
     assert_selector "th[scope=col][data-plan=test]", text: /Test\s+Free/
-    assert_selector "th[scope=col][data-plan=standard]", text: /Standard\s+Coming soon\s+Free/
-    assert_selector "th[scope=colgroup]", text: "What fits in the environment"
-    assert_selector "th[scope=colgroup]", text: "In both plans"
+    assert_selector "th[scope=col][data-plan=standard]", text: /Standard\s+Free/
+    assert_selector "tbody th[scope=row]", text: "What fits in the environment"
+    assert_selector "tbody th[scope=row]", text: "In both plans"
     assert_selector "tr", text: /Projects\s+5\s+No limit/
     assert_selector "tr", text: /Published tables\s+30\s+No limit/
     assert_selector "tr", text: /People\s+15\s+No limit/
@@ -22,7 +22,7 @@ class PlanComparisonTest < ViewComponent::TestCase
     render_inline(PlanComparison.new(current: "test"))
 
     assert_selector "th[data-plan=test][aria-current=true].bg-ui-accent-soft", text: /Your plan/
-    assert_selector "td.bg-ui-accent-soft", minimum: 6
+    assert_selector "td.bg-ui-accent-soft", minimum: 8
     assert_selector "#plan-request"
   end
 

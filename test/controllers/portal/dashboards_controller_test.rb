@@ -131,8 +131,8 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup-plan form[action=?][method=get] input[type=hidden][name=step][value=environment]", dashboard_path
     assert_select "#setup-plan input[type=radio][name=plan][value=test][checked]"
     assert_select "#setup-plan input[type=radio][name=plan][value=standard][disabled]"
-    assert_select "#setup-plan label", text: /Padrão · Em breve/
-    assert_select "#setup-plan label", text: /Até 5 projetos, 30 tabelas e 15 pessoas/
+    assert_select "#setup-plan label", text: /Padrão.*Sem limite de projetos, tabelas e pessoas.*Em breve/m
+    assert_select "#setup-plan label", text: /Para conhecer o conectar e começar a montar/
     assert_select "#setup-plan a[href=?]", plan_path, text: "Comparar planos"
     assert_select "#setup-plan button[type=submit]", text: "Continuar"
     assert_select "turbo-cable-stream-source", false
@@ -194,7 +194,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=requested]"
     assert_select "ol > li[aria-current=step]", text: /Creation/
     assert_select "#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_select "[role=progressbar][aria-valuenow=10][aria-label=?]", "Request received"
+    assert_select "progress[value=10][aria-label=?]", "Request received"
     assert_select "#provisioning-status li[data-phase=received][aria-current=step]"
     assert_select "#provisioning-status form[action=?] button", cancel_organization_path, text: "Cancel request"
     signed = Turbo::StreamsChannel.signed_stream_name([ organization, :provisioning ])
@@ -209,7 +209,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1 + p", text: "Seu ambiente está sendo criado."
     assert_select "#provisioning-status h2", text: "Criando Acme"
     assert_select "#provisioning-status p", text: /Pode fechar esta página/
-    assert_select "[role=progressbar][aria-valuenow=55][aria-label=?]", "Estrutura inicial"
+    assert_select "progress[value=55][aria-label=?]", "Estrutura inicial"
     assert_equal %w[ done done current upcoming upcoming ], css_select("#provisioning-status li[data-phase]").map { |li| li["data-phase-state"] }
     assert_select "#provisioning-status p", text: "A criação começou: não é mais possível cancelar."
     assert_select "form[action=?]", cancel_organization_path, false
@@ -276,40 +276,73 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as platform_users(:one)
     organization = register
     get dashboard_url
-    organization.update_columns(status: "success", provisioning_phase: "ready")
+    organization.update_columns(status: "success", provisioning_phase: "ready", ready_at: Time.current)
 
     get dashboard_url
     assert_select "#setup[data-screen=ready]"
     assert_select "main h1 + p", text: "All set. Open the environment to begin."
     assert_select "ol > li .sr-only", text: "(done)", count: 4
     assert_select "ol > li[aria-current]", false
-    assert_select "#provisioning-status[data-state=success] h2", text: "Acme is ready"
-    assert_select "#provisioning-status input[readonly][value=?]", "http://acme.conectar.localhost"
-    assert_select "a#provisioning-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Open Acme"
-    assert_select "#provisioning-status p", text: /code sent to your email/
-    assert_select "#provisioning-status li", count: 3
-    assert_select "#provisioning-status li", text: /Bring a spreadsheet\s+wave 7/
+    assert_select "#environment-card[data-variant=welcome] h2", text: "Acme"
+    assert_select "#environment-card input[readonly][value=?]", "http://acme.conectar.localhost"
+    assert_select "a#provisioning-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Open environment"
+    assert_select "#environment-card p", text: /code sent to your email/
+    assert_select "#environment-card li", count: 2
+    assert_select "#environment-card", text: /wave|onda/i, count: 0
 
     get dashboard_url
     assert_select "#setup[data-screen=return]"
     assert_select "main h1 + p", text: "Acme is ready."
     assert_select "ol[aria-label]", false
-    assert_select "#provisioning-status[data-state=success]"
+    assert_select "#environment-card[data-variant=welcome]"
   end
 
-  test "a ready environment seen for the first time in this session is the plain card" do
+  test "a ready environment seen for the first time in this session is the welcome card without the steps" do
     sign_in_as platform_users(:one)
-    register.update_columns(status: "success")
+    register.update_columns(status: "success", ready_at: Time.current)
     get dashboard_url
 
     assert_select "#setup[data-screen=return]"
     assert_select "ol[aria-label]", false
+    assert_select "#environment-card[data-variant=welcome]"
+  end
+
+  test "after a few welcomes the ready environment shrinks to a shortcut" do
+    sign_in_as platform_users(:one)
+    organization = register
+    organization.update_columns(status: "success", ready_at: Time.current)
+
+    Platform::Organization::WELCOME_VIEWS.times do
+      get dashboard_url
+      assert_select "#environment-card[data-variant=welcome]"
+    end
+    assert_equal Platform::Organization::WELCOME_VIEWS, organization.reload.welcome_views
+
+    get dashboard_url
+    assert_select "#setup[data-screen=shortcut]"
+    assert_select "main h1 + p", text: "Your shortcuts to pick up where you left off."
+    assert_select "#environment-card[data-variant=compact] h2", text: "Acme"
+    assert_select "#environment-card a#environment-open[href=?][target=_blank]", "http://acme.conectar.localhost"
+    assert_select "#environment-card a[href=?]", organization_path
+    assert_select "#environment-card a[href=?]", plan_path, text: "Test plan"
+    assert_select "#environment-card input", false
+    assert_select "#environment-card li", false
+    assert_equal Platform::Organization::WELCOME_VIEWS, organization.reload.welcome_views
+  end
+
+  test "after a week the ready environment is a shortcut even with few visits" do
+    sign_in_as platform_users(:one)
+    register.update_columns(status: "success", ready_at: (Platform::Organization::WELCOME_DAYS + 1).days.ago)
+    get dashboard_url
+
+    assert_select "#setup[data-screen=shortcut]"
+    assert_select "#environment-card[data-variant=compact]"
   end
 
   test "shows an https environment url on an ssl request" do
     https!
     sign_in_as platform_users(:one)
-    register.update_columns(status: "success")
+    register.update_columns(status: "success", ready_at: Time.current)
     get dashboard_url
 
     assert_select "a#provisioning-open[href=?]", "https://acme.conectar.localhost"

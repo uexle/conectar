@@ -3,7 +3,5 @@
     <span class="text-ui-text-2"><%= @label %></span>
     <% unless indeterminate? %><span class="text-ui-text tabular-nums"><%= helpers.number_to_percentage(percent, precision: 0) %></span><% end %>
   </div>
-  <%= tag.div(**bar_attributes) do %>
-    <%= tag.div(class: fill_classes, style: (indeterminate? ? nil : "width: #{percent}%")) %>
-  <% end %>
+  <%= tag.progress(**bar_attributes) %>
 <% end %>

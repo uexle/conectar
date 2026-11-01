@@ -1,8 +1,14 @@
 module Ui
-  # A bar with a label and a tabular percentage. Without a value it is indeterminate.
+  # A bar with a label and a tabular percentage. Without a value it is indeterminate. The bar is a
+  # native <progress>, so the fill needs no inline style (the CSP refuses it) and the browser
+  # exposes the role, range and value.
   class Progress < Base
-    TONES = { accent: "bg-ui-accent", danger: "bg-ui-danger" }.freeze
-    TRACK = "h-1.5 overflow-hidden rounded-full bg-ui-muted"
+    TONES = {
+      accent: "[&::-webkit-progress-value]:bg-ui-accent [&::-moz-progress-bar]:bg-ui-accent",
+      danger: "[&::-webkit-progress-value]:bg-ui-danger [&::-moz-progress-bar]:bg-ui-danger"
+    }.freeze
+    TRACK = "block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-ui-muted " \
+            "[&::-webkit-progress-bar]:bg-ui-muted [&::-webkit-progress-value]:rounded-full"
 
     def initialize(label:, value: nil, max: 100, tone: :accent, **html)
       super(**html)
@@ -22,14 +28,9 @@ module Ui
 
     def percent = (@value.to_f * 100 / @max).round
 
-    def fill_classes
-      classes = "h-full rounded-full #{TONES.fetch(@tone)}"
-      indeterminate? ? "#{classes} w-2/5 motion-safe:animate-pulse" : classes
-    end
-
     def bar_attributes
-      attrs = { role: "progressbar", class: TRACK, aria: { label: @label, valuemin: 0, valuemax: @max } }
-      attrs[:aria][:valuenow] = @value unless indeterminate?
+      attrs = { class: "#{TRACK} #{TONES.fetch(@tone)}", max: @max, aria: { label: @label } }
+      attrs[:value] = @value unless indeterminate?
       attrs
     end
   end

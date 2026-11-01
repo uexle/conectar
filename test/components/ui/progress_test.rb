@@ -6,39 +6,39 @@ class Ui::ProgressTest < ViewComponent::TestCase
   test "renders a progressbar with its range, value and label" do
     render_inline(Ui::Progress.new(label: "Importing orders", value: 65))
 
-    assert_selector "div[role=progressbar][aria-label='Importing orders'][aria-valuemin='0'][aria-valuemax='100'][aria-valuenow='65']"
+    assert_selector "progress[aria-label='Importing orders'][max='100'][value='65']"
     assert_selector "span.tabular-nums", text: "65%"
-    assert_selector "div[role=progressbar] > div.bg-ui-accent[style='width: 65%']"
+    assert_selector "progress.\\[\\&\\:\\:-webkit-progress-value\\]\\:bg-ui-accent"
+    assert_no_selector "[style]"
   end
 
   test "computes the percentage from max" do
     render_inline(Ui::Progress.new(label: "Rows", value: 50, max: 200))
 
-    assert_selector "div[aria-valuemax='200'][aria-valuenow='50']"
+    assert_selector "progress[max='200'][value='50']"
     assert_selector "span.tabular-nums", text: "25%"
   end
 
   test "is indeterminate without a value" do
     render_inline(Ui::Progress.new(label: "Preparing"))
 
-    assert_selector "div[role=progressbar]:not([aria-valuenow])"
+    assert_selector "progress[aria-label='Preparing']:not([value])"
     assert_no_selector "span.tabular-nums"
-    assert_selector "div[role=progressbar] > div.w-2\\/5"
   end
 
   test "danger tone fills with the danger token" do
     render_inline(Ui::Progress.new(label: "Failed", value: 40, tone: :danger))
 
-    assert_selector "div[role=progressbar] > div.bg-ui-danger"
+    assert_selector "progress.\\[\\&\\:\\:-webkit-progress-value\\]\\:bg-ui-danger"
   end
 
   test "accepts the ends of the range" do
     render_inline(Ui::Progress.new(label: "Rows", value: 0))
-    assert_selector "div[aria-valuenow='0']"
+    assert_selector "progress[value='0']"
     assert_selector "span.tabular-nums", text: "0%"
 
     render_inline(Ui::Progress.new(label: "Rows", value: 100))
-    assert_selector "div[aria-valuenow='100']"
+    assert_selector "progress[value='100']"
   end
 
   test "refuses a value outside the range, a bad max, a tone outside the list and no label" do

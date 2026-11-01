@@ -7,7 +7,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     render_status(status: "requested")
 
     assert_selector "section#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_selector "[role=progressbar][aria-valuenow='10'][aria-label='Request received']"
+    assert_selector "progress[value='10'][aria-label='Request received']"
     assert_selector "li[data-phase=received][aria-current=step]", text: "Request received"
     assert_selector "form[action='/cancel'][method=post] button[type=submit]", text: "Cancel request"
     assert_text "You can cancel only before creation starts."
@@ -16,7 +16,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
   test "processing marks the phases done, current and upcoming, with a growing percent" do
     percents = %w[ received database structure project ready ].map do |phase|
       render_status(status: "processing", provisioning_phase: phase)
-      page.find("[role=progressbar]")["aria-valuenow"].to_i
+      page.find("progress")["value"].to_i
     end
 
     assert_equal percents.sort, percents
@@ -38,7 +38,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
 
     assert_selector "h2", text: "Canceling the request"
     assert_text "Creation will not start."
-    assert_no_selector "[role=progressbar], ol, form, a, button"
+    assert_no_selector "progress, ol, form, a, button"
   end
 
   test "a waiting retry is a disabled button with the minutes rounded up" do
@@ -71,23 +71,20 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     assert_no_selector "button[disabled]"
   end
 
-  test "success shows the address to copy, Open in a new tab and the next steps" do
+  test "success is the welcome card of the environment" do
     render_status(status: "success")
 
-    assert_selector "section[data-state=success] h2", text: "Acme is ready"
+    assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_selector "input[readonly][value='#{ORIGIN}'][aria-label=Address]"
-    assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank][rel~=noopener]", text: "Open Acme"
-    assert_selector "h3", text: "After opening"
-    assert_selector "li", count: 3
-    assert_selector "li", text: /Bring a spreadsheet\s+wave 7/
-    assert_no_selector "[role=progressbar], form"
+    assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank][rel~=noopener]", text: "Open environment"
+    assert_no_selector "progress, form"
   end
 
   test "speaks pt-BR" do
     I18n.with_locale(:"pt-BR") { render_status(status: "processing", provisioning_phase: "database") }
 
     assert_text "Criando Acme"
-    assert_selector "[role=progressbar][aria-valuenow='30'][aria-label='Banco de dados do ambiente']"
+    assert_selector "progress[value='30'][aria-label='Banco de dados do ambiente']"
     assert_selector "ol[aria-label='Fases da criação']"
   end
 
@@ -99,7 +96,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
   test "every preview scenario renders" do
     ProvisioningStatusPreview.public_instance_methods(false).each do |scenario|
       render_preview(scenario)
-      assert_selector "section#provisioning-status", count: 1
+      assert_selector "section#provisioning-status, #environment-card", count: 1
     end
   end
 

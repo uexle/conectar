@@ -17,14 +17,16 @@ class Portal::PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1 + p", text: "You don't have an environment yet. Every environment starts on the Test plan, free."
     assert_select "#plan-comparison table", count: 1
     assert_select "#plan-comparison th[scope=col]", text: /Test\s+Free/
-    assert_select "#plan-comparison th[scope=col]", text: /Standard\s+Coming soon\s+Free/
+    assert_select "#plan-comparison th[scope=col]", text: /Standard\s+Free/
+    assert_select "#plan-comparison", text: /Coming soon/, count: 0
     assert_select "#plan-comparison th[aria-current]", false
     assert_select "#plan-comparison", text: /Your plan/, count: 0
     assert_select "a#plan-create[href=?]", dashboard_path(step: "environment"), text: "Create environment"
-    assert_select "button#plan-request[disabled][aria-describedby=plan-request-hint]", text: "Request Standard"
-    assert_select "#plan-request-hint", text: "Requesting and approval by the team come later."
-    assert_select "#plan-ceiling h2", text: "On reaching the ceiling"
-    assert_select "#plan-ceiling li", count: 3
+    assert_select "button#plan-request[disabled]", text: "Request Standard"
+    assert_select "#plan-request-hint", false
+    assert_select "#plan-notes h2", text: "Good to know"
+    assert_select "#plan-notes li", count: 1
+    assert_select "#plan-ceiling", text: /nothing is lost/
     assert_select "#plan-usage", false
     assert_select "aside a[data-nav-key=plan][href=?][aria-current=page]", plan_path
     assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Plan"
@@ -40,8 +42,8 @@ class Portal::PlansControllerTest < ActionDispatch::IntegrationTest
     assert_includes rows, [ "Tabelas publicadas", Organizations::Model::PLAN_LIMIT.to_s, "Sem limite" ]
     assert_includes rows, [ "Pessoas", Organizations::User::PLAN_LIMIT.to_s, "Sem limite" ]
     assert_includes rows, [ "API gerada para cada tabela", "Incluído", "Incluído" ]
-    assert_select "#plan-comparison th[scope=colgroup]", text: "Quanto cabe no ambiente"
-    assert_select "#plan-comparison th[scope=colgroup]", text: "Nos dois planos"
+    assert_select "#plan-comparison tbody th[scope=row]", text: "Quanto cabe no ambiente"
+    assert_select "#plan-comparison tbody th[scope=row]", text: "Nos dois planos"
   end
 
   test "on the test plan the column is marked and usage links into the ready environment" do
@@ -53,7 +55,7 @@ class Portal::PlansControllerTest < ActionDispatch::IntegrationTest
     assert_select "#plan-comparison th[data-plan=test][aria-current=true]", text: /Seu plano/
     assert_select "#plan-create", false
     assert_select "#plan-request[disabled]", text: "Solicitar o Padrão"
-    assert_select "#plan-usage p", text: "Quanto você já usou aparece dentro do ambiente."
+    assert_select "#plan-usage", text: /Quanto você já usou aparece dentro do ambiente\./
     assert_select "#plan-usage a[href=?]", "http://acme.conectar.localhost/settings", text: "Ver uso em Configurações"
 
     organization.update_columns(status: "processing")

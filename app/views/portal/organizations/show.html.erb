@@ -1,30 +1,36 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <% origin = organization_origin(@organization.slug) %>
-<%= page_main(id: "environment-sheet", class: "flex w-full max-w-4xl flex-col pb-8") do %>
-  <div class="flex flex-wrap items-start justify-between gap-4 pr-4 md:pr-6">
-    <div class="flex flex-col">
-      <%= render PageHeader.new(title: @organization.name) %>
-      <div class="px-4 md:px-6"><%= render(Ui::Status.new(tone: :success)) { t(".ready") } %></div>
-    </div>
-    <div class="pt-6">
-      <%= render(Ui::Button.new(href: origin, size: :lg, target: "_blank", rel: "noopener noreferrer", id: "environment-open")) { t(".open", name: @organization.name) } %>
-    </div>
-  </div>
-  <div class="flex flex-col gap-4 px-4 pt-6 md:px-6">
-    <%= render Ui::Card.new(padding: :none) do %>
-      <div class="px-6 py-2">
-        <%= render Ui::DescriptionList.new(layout: :inline) do |list| %>
-          <% list.with_item(term: t(".address")) { render Ui::CopyField.new(value: origin, label: t(".address")) } %>
-          <% list.with_item(term: t(".slug"), mono: true) { @organization.slug } %>
-          <% list.with_item(term: t(".plan")) do %>
-            <span class="flex items-center justify-between gap-3">
-              <%= t("layouts.chrome.plans.#{@organization.plan}") %>
-              <%= render(Ui::Link.new(href: plan_path)) { t(".see_plan") } %>
-            </span>
-          <% end %>
-        <% end %>
-      </div>
+<%= page_main(id: "environment-sheet", class: "mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-6 pb-8 md:px-6") do %>
+  <%= render EnvironmentIdentity.new(organization: @organization, origin:, heading: :h1, open_id: "environment-open") %>
+  <%= render Ui::Card.new(padding: :lg) do %>
+    <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
+      <% list.with_item(term: t(".address")) { render Ui::CopyField.new(value: origin, label: t(".address")) } %>
     <% end %>
+  <% end %>
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <%= render Ui::Card.new do %>
+      <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
+        <% list.with_item(term: t(".plan")) do %>
+          <span class="flex flex-col items-start gap-1">
+            <%= t("layouts.chrome.plans.#{@organization.plan}") %>
+            <%= render(Ui::Link.new(href: plan_path)) { t(".see_plan") } %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= render Ui::Card.new do %>
+      <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
+        <% list.with_item(term: t(".slug"), mono: true) { @organization.slug } %>
+      <% end %>
+    <% end %>
+    <%= render Ui::Card.new do %>
+      <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
+        <% list.with_item(term: t(".created")) { l(@organization.created_at.to_date) } %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
     <p><%= t(".note") %></p>
+    <%= render(Ui::Link.new(href: "#{origin}/settings")) { t(".settings") } %>
   </div>
 <% end %>

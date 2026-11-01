@@ -1,17 +1,15 @@
 <%= tag.div(**root_attributes(id: "plan-comparison", class: ROOT)) do %>
-  <table class="w-full min-w-[36rem] border-collapse">
+  <table class="w-full table-fixed border-collapse">
     <caption class="sr-only"><%= t("plan_comparison.caption") %></caption>
     <thead>
       <tr class="<%= ROW %>">
-        <td class="w-1/3"></td>
+        <td class="w-[36%]"></td>
         <% PLANS.each do |plan| %>
-          <%= tag.th scope: "col", class: class_names(column_classes(plan), "w-1/3 py-4 align-top font-normal"), data: { plan: plan }, aria: { current: ("true" if current?(plan)) } do %>
-            <span class="flex items-center justify-between gap-2">
+          <%= tag.th scope: "col", class: class_names(column_classes(plan), "py-4 align-top font-normal"), data: { plan: plan }, aria: { current: ("true" if current?(plan)) } do %>
+            <span class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
               <span class="text-ui-section font-semibold"><%= t("layouts.chrome.plans.#{plan}") %></span>
               <% if current?(plan) %>
                 <%= render(Ui::Status.new(tone: :accent)) { t("plan_comparison.current") } %>
-              <% elsif plan == Platform::Organization::STANDARD %>
-                <%= render(Ui::Chip.new(variant: :brand)) { t("plan_comparison.soon") } %>
               <% end %>
             </span>
             <span class="text-ui-cell text-ui-text-2"><%= t("plan_comparison.free") %></span>
@@ -20,7 +18,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr><th scope="colgroup" colspan="<%= PLANS.size + 1 %>" class="<%= KICKER %>"><%= t("plan_comparison.ceilings") %></th></tr>
+      <tr><th scope="row" class="<%= KICKER %>"><%= t("plan_comparison.ceilings") %></th><%= safe_join(group_cells) %></tr>
       <% CEILINGS.each_key do |key| %>
         <tr class="<%= ROW %>">
           <th scope="row" class="<%= CELL %> text-ui-cell font-normal text-ui-text-2"><%= t("plan_comparison.features.#{key}") %></th>
@@ -29,7 +27,7 @@
           <% end %>
         </tr>
       <% end %>
-      <tr><th scope="colgroup" colspan="<%= PLANS.size + 1 %>" class="<%= KICKER %>"><%= t("plan_comparison.both") %></th></tr>
+      <tr><th scope="row" class="<%= KICKER %>"><%= t("plan_comparison.both") %></th><%= safe_join(group_cells) %></tr>
       <% FEATURES.each do |key| %>
         <tr class="<%= ROW %>">
           <th scope="row" class="<%= CELL %> text-ui-cell font-normal text-ui-text-2"><%= t("plan_comparison.features.#{key}") %></th>
@@ -48,10 +46,7 @@
             <% if plan == Platform::Organization::TEST && @create_path %>
               <%= render(Ui::Button.new(href: @create_path, id: "plan-create")) { t("plan_comparison.create") } %>
             <% elsif plan == Platform::Organization::STANDARD && request? %>
-              <span class="flex flex-col items-start gap-2">
-                <%= render(Ui::Button.new(variant: :secondary, disabled: true, id: "plan-request", aria: { describedby: "plan-request-hint" })) { t("plan_comparison.request") } %>
-                <span id="plan-request-hint" class="text-ui-caption text-ui-text-2"><%= t("plan_comparison.request_later") %></span>
-              </span>
+              <%= render(Ui::Button.new(variant: :secondary, disabled: true, id: "plan-request")) { t("plan_comparison.request") } %>
             <% end %>
           <% end %>
         <% end %>

@@ -41,14 +41,16 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Ambiente · conectar"
     assert_select "main h1", text: "Acme"
     assert_select "#environment-sheet span", text: "Pronto"
-    assert_select "a#environment-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Abrir Acme"
+    assert_select "a#environment-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Abrir ambiente"
     assert_select "dl dt", text: "Endereço"
     assert_select "dl input[readonly][value=?]", "http://acme.conectar.localhost"
     assert_select "dl dt", text: "Identificador"
     assert_select "dl dd", text: "acme"
     assert_select "dl dd", text: /Teste/
     assert_select "dl dd a[href=?]", plan_path, text: "Ver plano"
+    assert_select "dl dt", text: "Criado em"
     assert_select "p", text: "Pessoas, uso do plano e configurações ficam dentro do ambiente."
+    assert_select "a[href=?]", "http://acme.conectar.localhost/settings", text: "Abrir configurações"
     assert_select "aside a[data-nav-key=organization][aria-current=page]"
     assert_select "form[action=?]", organization_path, false
   end
