@@ -4,7 +4,7 @@
 class AccountIdentitiesController < PortalController
   include Authentication::RecentAuthentication
 
-  before_action :require_recent_authentication
+  before_action -> { require_recent_authentication(reason: :disconnect_google) }
 
   def destroy
     identity = current_platform_user.identities.find(params[:id])

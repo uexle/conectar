@@ -141,7 +141,13 @@ pt-BR:
     count:
       one: "%{count} resultado"
       other: "%{count} resultados"
+  auth_card:
+    or: ou
+    admin: Administração
+    invalid_credentials: E-mail ou senha incorretos.
   ui:
+    code_input:
+      digit: Dígito %{position} de %{total}
     breadcrumb:
       label: Trilha
     pagination:
@@ -204,11 +210,9 @@ pt-BR:
     organization_canceled: Solicitação cancelada
     account_updated: Conta atualizada
     settings_updated: Configurações atualizadas
-    password_reset_sent: Instruções de redefinição enviadas (se existir uma conta com esse e-mail)
     password_reset: A senha foi redefinida
     password_reset_invalid: O link de redefinição é inválido ou expirou
-    rate_limited: Tente de novo mais tarde
-    invalid_credentials: Tente outro e-mail ou senha
+    rate_limited: Muitas tentativas. Espere alguns minutos e tente de novo.
     email_code_sent: Código de verificação enviado
     email_code_invalid: O código é inválido ou expirou
     email_verified: E-mail verificado
@@ -892,59 +896,53 @@ pt-BR:
   sessions:
     new:
       title: Entrar
-      lede: Os seus dados em um banco que é só seu.
+      lede: Use o e-mail da sua conta no conectar.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Digite sua senha
+      forgot: Esqueci a senha
       submit: Entrar
-      or: ou
-      code: Entrar com um código
-      identity: Continuar com o Google
+      code: Receber código por e-mail
+      identity: Continuar com Google
+      signup_prompt: Ainda não tem conta?
       signup: Criar conta
-      forgot_prompt: Esqueceu a senha?
-      forgot_action: Redefinir
   staff_sessions:
     new:
       title: Entrar
-      lede: Acesso da equipe ao plano de controle.
+      lede: Acesso da equipe do conectar.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Digite sua senha
       submit: Entrar
+      footer: Sem código, Google nem cadastro aqui.
   tenant_sessions:
     new:
-      title: Entrar
-      lede: Os seus dados em um banco que é só seu.
+      title: Entrar em %{name}
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Digite sua senha
+      forgot: Esqueci a senha
       submit: Entrar
-      or: ou
-      code: Entrar com um código
-      forgot_prompt: Esqueceu sua senha?
-      forgot_action: Redefinir
+      code: Receber código por e-mail
+      footer: Sua conta aqui é deste ambiente. A do portal é outra.
   session_email_codes:
     new:
-      title: Entrar com um código
-      lede: Vamos enviar um código de 6 dígitos para o seu e-mail.
+      title: Receber código por e-mail
+      lede: Mandamos um código de 6 dígitos que vale só neste navegador.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       submit: Enviar código
-      password_prompt: Prefere usar a senha?
-      password_action: Entrar
+      password_prompt: Prefere a senha?
+      password_action: Entrar com senha
+      unavailable: O código por e-mail está indisponível no momento. Entre com a senha.
   email_code_entries:
     show:
-      title: Digite o código
-      lede: "Digite o código de 6 dígitos enviado para %{email}."
+      title: Confira seu e-mail
+      lede_sign_in: "Se houver uma conta com %{email}, enviamos um código de 6 dígitos. Ele vale só neste navegador."
+      lede_sign_up: "Enviamos um código de 6 dígitos para %{email}. Ele vale só neste navegador."
       code: Código
-      code_placeholder: Digite o código de 6 dígitos
-      submit: Continuar
-      or: ou
-      resend: Enviar um novo código
+      hint: Cole o código inteiro de uma vez; ao completar, envia sozinho.
+      submit_sign_in: Entrar
+      submit_sign_up: Criar conta
       restart: Usar outro e-mail
+      resend: Reenviar código
+      resend_in: Reenviar em %{time}
   tenant_homes:
     show:
       title: Início
@@ -1189,55 +1187,58 @@ pt-BR:
         other: "%{count} rascunhos"
   registrations:
     new:
-      title: Crie sua conta
-      lede: Construa a sua API de um jeito fácil.
+      title: Criar conta
+      lede: Grátis. Depois você cria o seu ambiente.
       first_name: Nome
-      first_name_placeholder: Digite seu nome
       last_name: Sobrenome
-      last_name_placeholder: Digite seu sobrenome
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
+      email_hint: Não muda depois. Vamos confirmar com um código.
       password: Senha
-      password_placeholder: Opcional, para entrar sem código
       password_confirmation: Confirmar senha
-      password_confirmation_placeholder: Repita a senha
       submit: Criar conta
-      or: ou
-      identity: Continuar com o Google
-      login_prompt: Já possui uma conta?
+      identity: Continuar com Google
+      login_prompt: Já tem conta?
       login_action: Entrar
-      unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
+      unavailable: O cadastro está indisponível no momento. Entre se já tiver uma conta.
   reauthentications:
     new:
-      title: Confirme sua identidade
-      lede: Esta ação pede uma confirmação recente. Escolha como confirmar.
-      password: Senha
-      password_placeholder: Digite sua senha
-      code_hint: Enviaremos um código de 6 dígitos para o seu e-mail.
+      title: Confirme que é você
+      lede: Para %{action}, confirme sua identidade. Vale por 10 minutos.
+      lede_default: Para continuar, confirme sua identidade. Vale por 10 minutos.
+      reasons:
+        other_sessions: sair de todas as outras sessões
+        set_password: definir a senha
+        connect_google: conectar o Google
+        disconnect_google: desconectar o Google
+      method: Método de confirmação
+      methods:
+        password: Senha
+        code: Código por e-mail
+      password: Senha atual
+      confirm: Confirmar e continuar
+      code_hint: Vamos mandar um código de 6 dígitos para o seu e-mail.
       send_code: Enviar código
       code: Código
-      code_placeholder: Digite o código de 6 dígitos
-      confirm: Confirmar
-      verify_code: Verificar
-      or: ou
+      code_sent: Enviamos um código de 6 dígitos para o seu e-mail.
+      invalid: Senha ou código incorretos.
       unavailable: Nenhum método de confirmação está disponível agora. Tente de novo mais tarde.
+      cancel: Cancelar e voltar para Conta
   passwords:
     new:
-      title: Redefina sua senha
-      lede: Volte a modelar os seus dados com agilidade.
+      title: Redefinir senha
+      lede: Mandamos um link de uso único para o e-mail.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
-      submit: Enviar instruções
-      login_prompt: Já possui uma conta?
+      submit: Enviar link
+      resend: Enviar link de novo
+      sent: Se houver uma conta com este e-mail, o link chega em instantes. Confira o spam.
+      login_prompt: Lembrou a senha?
       login_action: Entrar
     edit:
       title: Escolha uma nova senha
       title_set: Defina sua senha
-      lede: O banco continua seu.
       password: Nova senha
-      password_placeholder: Digite a nova senha
-      password_confirmation: Repetir nova senha
-      password_confirmation_placeholder: Repita a nova senha
+      password_confirmation: Confirmar
+      hint: Salvar encerra todas as sessões e confirma o e-mail.
       submit: Salvar
   auth_mailer:
     code:

@@ -142,7 +142,13 @@ en:
     count:
       one: "%{count} result"
       other: "%{count} results"
+  auth_card:
+    or: or
+    admin: Administration
+    invalid_credentials: Incorrect email or password.
   ui:
+    code_input:
+      digit: Digit %{position} of %{total}
     breadcrumb:
       label: Breadcrumb
     pagination:
@@ -205,11 +211,9 @@ en:
     organization_canceled: Request canceled
     account_updated: Account updated
     settings_updated: Settings updated
-    password_reset_sent: Password reset instructions sent (if a user with that email address exists)
     password_reset: Password has been reset
     password_reset_invalid: Password reset link is invalid or has expired
-    rate_limited: Try again later
-    invalid_credentials: Try another email address or password
+    rate_limited: Too many attempts. Wait a few minutes and try again.
     email_code_sent: Verification code sent
     email_code_invalid: The code is invalid or has expired
     email_verified: Email verified
@@ -850,59 +854,53 @@ en:
   sessions:
     new:
       title: Log in
-      lede: Your data in a database of your own.
+      lede: Use the email of your conectar account.
       email: Email
-      email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Enter your password
+      forgot: Forgot password
       submit: Log in
-      or: or
-      code: Sign in with a code
+      code: Get a code by email
       identity: Continue with Google
+      signup_prompt: No account yet?
       signup: Create account
-      forgot_prompt: Forgot your password?
-      forgot_action: Reset
   staff_sessions:
     new:
       title: Log in
-      lede: Staff access to the control plane.
+      lede: Access for the conectar team.
       email: Email
-      email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Enter your password
       submit: Log in
+      footer: No code, Google or sign up here.
   tenant_sessions:
     new:
-      title: Log in
-      lede: Your data in a database of your own.
+      title: Log in to %{name}
       email: Email
-      email_placeholder: Enter your email address
       password: Password
-      password_placeholder: Enter your password
+      forgot: Forgot password
       submit: Log in
-      or: or
-      code: Sign in with a code
-      forgot_prompt: Forgot your password?
-      forgot_action: Reset
+      code: Get a code by email
+      footer: Your account here belongs to this environment. The portal one is another.
   session_email_codes:
     new:
-      title: Sign in with a code
-      lede: We will email you a 6-digit code.
+      title: Get a code by email
+      lede: We email a 6-digit code that works only in this browser.
       email: Email
-      email_placeholder: Enter your email address
       submit: Send code
       password_prompt: Prefer your password?
-      password_action: Log in
+      password_action: Log in with password
+      unavailable: Email codes are unavailable at the moment. Log in with your password.
   email_code_entries:
     show:
-      title: Enter your code
-      lede: "Enter the 6-digit code sent to %{email}."
+      title: Check your email
+      lede_sign_in: "If there is an account with %{email}, we sent a 6-digit code. It works only in this browser."
+      lede_sign_up: "We sent a 6-digit code to %{email}. It works only in this browser."
       code: Code
-      code_placeholder: Enter the 6-digit code
-      submit: Continue
-      or: or
-      resend: Send a new code
+      hint: Paste the whole code at once; it sends itself when complete.
+      submit_sign_in: Log in
+      submit_sign_up: Create account
       restart: Use another email
+      resend: Resend code
+      resend_in: Resend in %{time}
   tenant_homes:
     show:
       title: Home
@@ -1147,55 +1145,58 @@ en:
         other: "%{count} drafts"
   registrations:
     new:
-      title: Create your account
-      lede: Build your API the easy way.
+      title: Create account
+      lede: Free. You create your environment afterwards.
       first_name: First name
-      first_name_placeholder: Enter your first name
       last_name: Last name
-      last_name_placeholder: Enter your last name
       email: Email
-      email_placeholder: Enter your email address
+      email_hint: It does not change later. We will confirm it with a code.
       password: Password
-      password_placeholder: Optional, to log in without a code
       password_confirmation: Confirm password
-      password_confirmation_placeholder: Repeat your password
       submit: Create account
-      or: or
       identity: Continue with Google
       login_prompt: Already have an account?
       login_action: Log in
-      unavailable: Sign up is unavailable right now because email delivery is not set up. Log in if you already have an account.
+      unavailable: Sign up is unavailable at the moment. Log in if you already have an account.
   reauthentications:
     new:
-      title: Confirm your identity
-      lede: This action needs a recent confirmation. Choose how to confirm.
-      password: Password
-      password_placeholder: Enter your password
-      code_hint: We will send a 6-digit code to your email address.
+      title: Confirm it is you
+      lede: To %{action}, confirm your identity. It lasts 10 minutes.
+      lede_default: To continue, confirm your identity. It lasts 10 minutes.
+      reasons:
+        other_sessions: sign out of all other sessions
+        set_password: set your password
+        connect_google: connect Google
+        disconnect_google: disconnect Google
+      method: Confirmation method
+      methods:
+        password: Password
+        code: Email code
+      password: Current password
+      confirm: Confirm and continue
+      code_hint: We will email you a 6-digit code.
       send_code: Send code
       code: Code
-      code_placeholder: Enter the 6-digit code
-      confirm: Confirm
-      verify_code: Verify
-      or: or
+      code_sent: We sent a 6-digit code to your email.
+      invalid: Incorrect password or code.
       unavailable: No confirmation method is available right now. Try again later.
+      cancel: Cancel and go back to Account
   passwords:
     new:
-      title: Reset your password
-      lede: Get back to modeling your data with ease.
+      title: Reset password
+      lede: We email a single-use link.
       email: Email
-      email_placeholder: Enter your email address
-      submit: Email reset instructions
-      login_prompt: Already have an account?
+      submit: Send link
+      resend: Send the link again
+      sent: If there is an account with this email, the link arrives in a moment. Check your spam.
+      login_prompt: Remembered it?
       login_action: Log in
     edit:
       title: Choose a new password
       title_set: Set your password
-      lede: The database stays yours.
       password: New password
-      password_placeholder: Enter a new password
-      password_confirmation: Repeat new password
-      password_confirmation_placeholder: Repeat the new password
+      password_confirmation: Confirm
+      hint: Saving ends every session and confirms the email.
       submit: Save
   auth_mailer:
     code:

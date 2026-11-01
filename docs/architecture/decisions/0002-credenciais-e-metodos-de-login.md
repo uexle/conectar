@@ -14,13 +14,14 @@ A conta só tinha e-mail e senha obrigatória, e o e-mail nunca era provado: que
 - **Métodos por superfície:** portal senha, código ou Google; tenant senha ou código; staff (`admin.*`) só senha; API (Basic/JWT) só senha, e conta sem senha dá 401 igual a credencial inválida. Sem novo esquema de API neste programa.
 - **Um único caminho de sessão:** todo login HTML cria a Session por `start_new_session_for` e herda TTL, idle e revogação. Trocar o método de login (definir senha, ligar/desligar Google) revoga as outras Sessions.
 - **Autenticação recente** por Session (janela curta, em behavior.md) para ação sensível sem senha a confirmar: definir a primeira senha, conectar/desconectar Google, sair de todas as outras sessões. Satisfaz-se por senha ou código; **o Google não é método de reautenticação** (decisão do dono, 2026-10-19, desvio assumido do desenho original).
-- **Disponibilidade:** sem e-mail configurado em produção, as opções por código somem e o cadastro público fica indisponível; senha segue funcionando.
+- **Disponibilidade:** sem e-mail configurado em produção, o cadastro público e o código ficam indisponíveis; senha segue funcionando. Emenda de 2026-11-01 (dono): `/login` não avisa nada e mantém os links; só `/signup` e `/login/code/new` respondem 200 com "indisponível no momento" (demais endpoints do código: 404).
+- **Senha no cadastro público (decisão do dono, 2026-11-01):** o cadastro público passa a exigir senha (com confirmação), guardada só como digest até o código ser confirmado. Conta sem senha segue válida para os outros caminhos (código no login, Google, owner do tenant, `/users`).
 
 ## Consequências
 
 - Perder a caixa de e-mail (ou digitá-la errada num cadastro legado) = conta inacessível; não há troca nem recuperação de e-mail. Risco aceito pelo dono; suporte fica fora do programa.
 - `authenticate_by` com digest nulo é rápido e revelaria contas sem senha pelo tempo: todo `authenticate*` iguala o custo de bcrypt. Um agente não deve "otimizar" isso.
-- Um agente não deve acrescentar troca de e-mail, cadastro por senha sem confirmação, senha obrigatória, código/Google no staff, nem conta sem senha na API. Mudar isto é decisão nova.
+- Um agente não deve acrescentar troca de e-mail, cadastro por senha sem confirmação, senha obrigatória fora do cadastro público, código/Google no staff, nem conta sem senha na API. Mudar isto é decisão nova.
 
 ## Alternativas rejeitadas
 

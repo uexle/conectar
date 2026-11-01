@@ -6,7 +6,7 @@ module AccountSettings
     helper_method :account_settings_path, :email_verification_available?,
       :password_definition_available?, :active_sessions_available?, :active_session_path,
       :other_sessions_path, :identities_available?
-    before_action :require_recent_authentication, only: :update, if: :defining_password?
+    before_action -> { require_recent_authentication(reason: :set_password) }, only: :update, if: :defining_password?
   end
 
   def show

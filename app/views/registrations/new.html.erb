@@ -1,41 +1,38 @@
-<%= render "auth_heading", title: t("#{signup_i18n_scope}.title"), lede: t("#{signup_i18n_scope}.lede") %>
-
-<% if signup_available? %>
-<%= form_with model: @signup_user, url: signup_path_for_registration, class: "mt-8" do |form| %>
-  <div class="space-y-4">
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div class="flex flex-col gap-1.5">
-        <%= form.label :first_name, t("#{signup_i18n_scope}.first_name"), class: "label font-normal" %>
-        <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t("#{signup_i18n_scope}.first_name_placeholder"), class: "input w-full bg-base-200" %>
+<% content_for :title, "#{t("#{signup_i18n_scope}.title")} · conectar" %>
+<%= render AuthCard.new(title: t("#{signup_i18n_scope}.title"), lede: t("#{signup_i18n_scope}.lede"), home_path: login_path_for_signup, **auth_card_header) do |card| %>
+  <% if signup_available? %>
+    <%= form_with model: @signup_user, url: signup_path_for_registration, class: "flex flex-col gap-4" do |form| %>
+      <div class="grid grid-cols-2 gap-3">
+        <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.first_name"), form:, attribute: :first_name) do |field| %>
+          <% field.with_input(size: :lg, required: true, autofocus: true, autocomplete: "given-name") %>
+        <% end %>
+        <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.last_name"), form:, attribute: :last_name) do |field| %>
+          <% field.with_input(size: :lg, required: true, autocomplete: "family-name") %>
+        <% end %>
       </div>
-      <div class="flex flex-col gap-1.5">
-        <%= form.label :last_name, t("#{signup_i18n_scope}.last_name"), class: "label font-normal" %>
-        <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t("#{signup_i18n_scope}.last_name_placeholder"), class: "input w-full bg-base-200" %>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-1.5">
-      <%= form.label :email, t("#{signup_i18n_scope}.email"), class: "label font-normal" %>
-      <%= form.email_field :email, required: true, autocomplete: "email", placeholder: t("#{signup_i18n_scope}.email_placeholder"), class: "input w-full bg-base-200" %>
-    </div>
-    <div class="flex flex-col gap-1.5">
-      <%= form.label :password, t("#{signup_i18n_scope}.password"), class: "label font-normal" %>
-      <%= form.password_field :password, autocomplete: "new-password", maxlength: 72, placeholder: t("#{signup_i18n_scope}.password_placeholder"), class: "input w-full bg-base-200" %>
-    </div>
-    <div class="flex flex-col gap-1.5">
-      <%= form.label :password_confirmation, t("#{signup_i18n_scope}.password_confirmation"), class: "label font-normal" %>
-      <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, placeholder: t("#{signup_i18n_scope}.password_confirmation_placeholder"), class: "input w-full bg-base-200" %>
-    </div>
-  </div>
-  <%= form.submit t("#{signup_i18n_scope}.submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.email"), hint: t("#{signup_i18n_scope}.email_hint"), form:, attribute: :email) do |field| %>
+        <% field.with_input(type: :email, size: :lg, required: true, autocomplete: "email") %>
+      <% end %>
+      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password"), form:, attribute: :password) do |field| %>
+        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+      <% end %>
+      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password_confirmation"), form:, attribute: :password_confirmation) do |field| %>
+        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+      <% end %>
+      <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t("#{signup_i18n_scope}.submit") } %></div>
+    <% end %>
+  <% else %>
+    <%= render(Ui::Callout.new(tone: :info)) { t("#{signup_i18n_scope}.unavailable") } %>
+  <% end %>
+  <% if identity_path_for_signup %>
+    <% card.with_alternatives do %>
+      <%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
+      <%= form_with url: identity_path_for_signup, method: :post, data: { turbo: false }, class: "grid" do %>
+        <%= render(Ui::Button.new(type: :submit, variant: :secondary, size: :lg, icon: :google)) { t("#{signup_i18n_scope}.identity") } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% card.with_footer do %>
+    <%= t("#{signup_i18n_scope}.login_prompt") %> <%= render(Ui::Link.new(href: login_path_for_signup)) { t("#{signup_i18n_scope}.login_action") } %>
+  <% end %>
 <% end %>
-<% else %>
-  <p class="mt-8 text-center text-base font-normal text-base-content/70"><%= t("#{signup_i18n_scope}.unavailable") %></p>
-<% end %>
-
-<% if identity_path_for_signup %>
-  <div class="divider before:h-px after:h-px font-normal"><%= t("#{signup_i18n_scope}.or") %></div>
-  <%= render "identity_button", path: identity_path_for_signup, label: t("#{signup_i18n_scope}.identity") %>
-<% end %>
-
-<%= render "auth_prompt", prompt: t("#{signup_i18n_scope}.login_prompt"), label: t("#{signup_i18n_scope}.login_action"), url: login_path_for_signup %>

@@ -1,6 +1,0 @@
-<% content_for :title, "#{title} · conectar" %>
-<%= link_to local_assigns.fetch(:home_path, root_path), class: "mx-auto flex w-fit items-center" do %>
-  <%= render "layouts/lockup", surface: :page, html_class: "h-12 w-42 max-w-none shrink-0", width: 168, height: 48 %>
-<% end %>
-<h1 class="mt-6 text-center text-xl"><%= title %></h1>
-<p class="mt-2 text-center text-base text-base-content/60"><%= lede %></p>

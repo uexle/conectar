@@ -17,7 +17,7 @@ module Authentication::EmailCodeEntry
     limit_rate :email_code_request, only: :create, with: :respond_rate_limited
     limit_rate :email_code_verify, only: :update, with: :respond_rate_limited
     before_action :require_code_request, only: %i[ show update ]
-    helper_method :entry_path, :restart_path, :pending_email
+    helper_method :entry_path, :restart_path, :pending_email, :code_purpose, :resend_wait_seconds
   end
 
   def show
@@ -70,7 +70,7 @@ module Authentication::EmailCodeEntry
       toast_alert!(:email_code_exhausted)
       redirect_to restart_path
     else
-      remember_code_request(pending_email, nonce: code_request["nonce"], attempts:)
+      remember_code_request(pending_email, nonce: code_request["nonce"], attempts:, sent_at: code_request["sent_at"])
       toast_alert!(:email_code_invalid)
       redirect_to entry_path
     end

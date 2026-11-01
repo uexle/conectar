@@ -23,7 +23,7 @@ Atores: visitante, Platform::User (portal), staff (`admin.app.com`), Organizatio
 ### Portal (`app.com`)
 
 - Landing / home. Navbar: Como funciona (`/#how-it-works`), Planos (`/#pricing`), Documentação (`/#documentation` — secção na home; página dedicada **depois**), Download (placeholder desabilitado; PWA/instalador **depois**). How-it-works: runway com pin+scrub (GSAP ScrollTrigger) — demo e copy do beat activo no mesmo stage (conta→ambiente→publicar→API); click seek alinha o scroll; `prefers-reduced-motion` cai em passos clicáveis sem pin. Chrome contínuo da demo (sem painéis formulário vazios). Planos: visitante — Teste com CTA Criar conta; autenticado — Teste com CTA Planos (`/dashboard/plan`); Padrão com CTA desabilitado “Available soon” / “Disponível em breve” (upgrade real fica **depois**; o dashboard ainda mostra Solicitar desabilitado). Hero: Ver como funciona (`/#how-it-works`, visitante ou autenticado); visitante — Criar conta na navbar desde `sm`, Entrar também desde `sm` excepto em `md`–`lg` (só Criar conta, por espaço com Download); autenticado — Dashboard na navbar. v1: home + cadastro/login + dashboard.
-- Cadastro público (v1 grátis): nome, sobrenome, e-mail e senha **opcional**. **Nada é criado antes do código** enviado por e-mail (`/signup/code`): o pedido valida os dados e guarda, com o código pendente, só o digest bcrypt (nunca a senha). Ao acertar, cria o `Platform::User` (verificado, grupo padrão `users`, papel `member` sem permissões de catálogo staff, com ou sem senha) e inicia a Session. Sem e-mail configurado (`ApplicationMailer.configured?`) o cadastro fica indisponível (a tela explica; `POST` responde 404) e o login por senha segue.
+- Cadastro público (v1 grátis): nome, sobrenome, e-mail e senha (com confirmação, obrigatórias; sem senha não há cadastro por esta tela). **Nada é criado antes do código** enviado por e-mail (`/signup/code`): o pedido valida os dados e guarda, com o código pendente, só o digest bcrypt (nunca a senha). Ao acertar, cria o `Platform::User` (verificado, grupo padrão `users`, papel `member` sem permissões de catálogo staff, com a senha escolhida) e inicia a Session. Sem e-mail configurado (`ApplicationMailer.configured?`) o cadastro e o código por e-mail ficam indisponíveis: `/login` não avisa nada e mantém os links, e só a tela do método (`/signup`, `/login/code/new`) diz "indisponível no momento" (os demais endpoints respondem 404); o login por senha segue.
 - Métodos de login: **portal** senha, código por e-mail ou Google; **tenant** senha ou código; **staff (`admin.*`)** só e-mail e senha (rotas do código respondem 404 e não há botão). Detalhes do código na secção abaixo.
 - **E-mail imutável** (portal, tenant e staff): grava-se só na criação da conta. Account e `/users` o mostram só leitura; a API recusa valor diferente do actual com `422` (`fields.email`) e aceita o igual (no-op). Caixa perdida ou e-mail errado = conta inacessível, risco aceito ([ADR 0002](../architecture/decisions/0002-credenciais-e-metodos-de-login.md)). O e-mail do staff vem do env (`CONNECTAR_STAFF_EMAIL`).
 - Login/logout e reset de senha **só deste host**.
@@ -163,7 +163,7 @@ Registro de **quem fez o quê, quando e com que resultado**, uma tabela por pers
 
 `password_digest` **pode ser nulo**; `email_verified_at` nulo = não verificado (linhas existentes seguem com senha e não verificadas). Modelo e porquê: [ADR 0002](../architecture/decisions/0002-credenciais-e-metodos-de-login.md).
 
-- Conta **sem senha** é válida. Staff continua a exigir senha; o cadastro público aceita senha opcional. Com `password` presente valem confirmação e o limite de 72 bytes.
+- Conta **sem senha** é válida. Staff continua a exigir senha; o cadastro público exige senha. Com `password` presente valem confirmação e o limite de 72 bytes.
 - Todo `authenticate_by` com digest nulo devolve `nil` **com custo de bcrypt igualado**: nenhuma resposta mais rápida revela conta sem senha. Login HTML, `POST /api/tokens`, Basic em `/api` e no download de anexo respondem como credencial inválida.
 - Account (portal e tenant) por estado: **com senha** ⇒ trocar (nova + confirmação + **senha actual**, sempre); **sem senha** ⇒ “Definir senha” (sem senha actual), que exige **autenticação recente**, senão vai à reautenticação. Definir mantém a Session actual e revoga as outras. O staff (`admin.*`) mantém o Account de hoje (só trocar). `PATCH /api/account` não define a primeira senha (quem chega à API já tem senha). Quem tem `users` define a senha pela ficha em `/users` (tenant e admin); isso revoga as Sessions HTML desse usuário.
 - Reset de senha (`/password`, portal e tenant) serve a “esqueci” e a “definir”; a resposta é neutra (não revela se o e-mail existe); concluir verifica o e-mail e revoga todas as Sessions.
@@ -177,7 +177,7 @@ Código de uso único para `verify_email` e `reauthenticate` (Account), `sign_in
 - O e-mail (`en` e `pt-BR`) leva o código **só no corpo**, nunca no assunto e sem link; informa a validade. O código **nunca é argumento de job** nem vai para o log.
 - Pedidos e verificações têm limite por e-mail e por IP; excedido: toast `rate_limited` (429 em Turbo Stream) e nada é enviado.
 - Account (portal e tenant; **não** staff): o e-mail aparece só leitura com o estado verificado/não. Não verificado: **Enviar código** (`POST …/account/email_code`) e campo para digitá-lo (`PATCH …/account/email_code`); sucesso grava `email_verified_at`. Sem `ApplicationMailer.configured?` o cartão some e os endpoints respondem 404.
-- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): a ação “Entrar com código” some sem `ApplicationMailer.configured?` (endpoints 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
+- **Login por código** (`/login/code`, portal e tenant; nunca `admin.*`): sem `ApplicationMailer.configured?` o link continua visível e `/login/code/new` responde 200 com “indisponível no momento” (os demais endpoints do código respondem 404). Pedir aceita **qualquer** e-mail e responde **igual** (mesmo redirect, status e corpo); o código só é enviado se a conta existe. Só vale no navegador que o pediu (cookie assinado, host-only): outro navegador, outro host ou cookie ausente falha como código errado. Código certo ⇒ e-mail verificado (a senha, se houver, fica) ⇒ `start_new_session_for`, sem revogar outras Sessions. Staff entra no portal como qualquer `Platform::User`; `/api` ignora o código.
 - **Cadastro com código** (`/signup/code`, só portal): `GET` tela, `POST` reenvia, `PATCH` confere e cria a conta; mesmo vínculo e limites. Sem conta pendente volta ao `/signup`.
 
 ### Google (portal)
@@ -198,11 +198,12 @@ Cookie host-only `session_token` (permanente no cliente; a política vive no ser
 - Pedido com sessão expirada: apaga o cookie, destrói a linha, trata como não autenticado (redirect ao login da superfície).
 - Troca de senha na conta (autenticado): mantém a Session actual e revoga as outras daquela identidade.
 - Todo login HTML (senha, código, Google, cadastro confirmado) cria a Session só por `start_new_session_for`; entrar com código não revoga outras Sessions.
+- Login com senha inválida (e-mail inexistente, senha errada, conta sem senha e, no admin, conta que não é staff): mesmo redirect ao login e a mesma mensagem no cartão ("E-mail ou senha incorretos."); nada distingue os casos.
 - Reset de senha, `StaffCredentials.sync!` quando o digest muda, ou senha definida por outrem: revoga **todas** as Sessions HTML desse utilizador.
 - Logout destrói só a Session do cookie actual.
 - **Sessões activas** (card em Account do portal e do tenant; staff não tem): lista as Sessions vivas do próprio usuário (navegador/sistema, IP, última actividade; o header cru nunca aparece) e marca a actual. Revogar uma (`DELETE …/account/sessions/:id`) invalida o cookie dela; revogar a actual equivale a sair. “Sair de todos os outros” (`DELETE …/account/other_sessions`) exige autenticação recente. Id de outro usuário, de outro ambiente ou de Session expirada: 404.
 - **Autenticação recente:** “recente” = até **10 minutos** desde o login ou da última reautenticação da Session. Ação sensível sem senha actual a confirmar (definir a primeira senha, conectar/desconectar Google, sair de todos os outros) redireciona à reautenticação quando vencida.
-- **Reautenticação** (portal `/dashboard/account/reauthentication/new`, tenant `/account/reauthentication/new`): por **senha** (se a conta tiver) ou **código por e-mail** (se `ApplicationMailer.configured?`; não é MFA). O Google **não** é método de reautenticação. Sem nenhum método a tela diz isso. Sucesso volta ao `return_to`, aceito só se for path interno (sem host, esquema nem `//`); senão vai para Account. Staff não tem esta página.
+- **Reautenticação** (portal `/dashboard/account/reauthentication/new`, tenant `/account/reauthentication/new`): por **senha** (se a conta tiver) ou **código por e-mail** (se `ApplicationMailer.configured?`; não é MFA). O Google **não** é método de reautenticação. Sem nenhum método a tela diz isso. Sucesso volta ao `return_to`, aceito só se for path interno (sem host, esquema nem `//`); senão vai para Account. `?reason=` diz a ação que pediu a confirmação, de uma lista fechada (`other_sessions`, `set_password`, `connect_google`, `disconnect_google`): a tela nomeia a ação pelo i18n e nunca ecoa o valor recebido; fora da lista ou ausente, texto genérico. `?via=` (`password` / `code`) escolhe o método na tela, e `sent=1` volta com o campo do código depois do envio. Senha ou código errado volta à mesma tela, no mesmo método, com o erro no cartão. Staff não tem esta página.
 
 JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 
@@ -229,7 +230,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/pricing` | estático, **depois**; v1 pode 404 ou omitir |
 | `/signup` | cadastro Platform::User (sem slug) |
 | `/login` | sessão Platform::User |
-| `/signup/code`, `/login/code` | código por e-mail (cadastro e login); 404 sem e-mail configurado |
+| `/signup/code`, `/login/code` | código por e-mail (cadastro e login); sem e-mail configurado, só `/signup` e `/login/code/new` respondem 200 “indisponível”, o resto 404 |
 | `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal; só com credentials, 404 sem elas |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | home autenticada: resumo do que importa (v1 placeholder) |
@@ -237,7 +238,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/dashboard/plan` | catálogo GET: teste (default, tetos) e padrão (sem tetos de contagem); solicitar padrão desabilitado |
 | `/dashboard/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), contas conectadas, sessões activas, locale, aparência |
 | `/dashboard/account/identities/:id` (`DELETE`) | desconectar uma conta conectada (Google) |
-| `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
+| `/dashboard/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |
 
 Sem `/projects`, sem `/api`. Sem link para `admin`.
 
@@ -264,7 +265,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/login`, `/login/code` | sessão Organizations::User (senha ou código) |
 | `/password` | reset de senha do **tenant** |
 | `/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), sessões activas, locale, aparência |
-| `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno |
+| `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |
 | `/` | home do tenant (conteúdo depois) |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
 | `/users` | Organizations::User (Pessoas e acesso: lista, ficha ao lado `?record=ID`, diálogo de adicionar com código por e-mail ou senha; e-mail só leitura na edição; teto 15 no plano teste, “Adicionar pessoa” desligado com o motivo) |

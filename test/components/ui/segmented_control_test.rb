@@ -60,4 +60,11 @@ class Ui::SegmentedControlTest < ViewComponent::TestCase
   test "preview has the six scenarios" do
     assert_preview_scenarios Ui::SegmentedControlPreview
   end
+
+  test "full shares the whole width among the options" do
+    render_inline(Ui::SegmentedControl.new(label: "Method", navigation: true, full: true, options: [ [ "A", "/a" ], [ "B", "/b" ] ], selected: "/a"))
+
+    assert_selector "nav.w-full.flex"
+    assert_selector "nav a.flex-1", count: 2
+  end
 end

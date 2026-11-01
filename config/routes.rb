@@ -9,20 +9,20 @@ Rails.application.routes.draw do
     # Component catalog; the gem is in the development group only.
     mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
 
-    get "login" => "sessions#new", as: :login
-    post "login" => "sessions#create"
-    delete "logout" => "sessions#destroy", as: :logout
-    resource :session_email_code, path: "login/code", only: %i[ new create show update ]
+    get "login" => "portal/sessions#new", as: :login
+    post "login" => "portal/sessions#create"
+    delete "logout" => "portal/sessions#destroy", as: :logout
+    resource :session_email_code, path: "login/code", controller: "portal/session_email_codes", only: %i[ new create show update ]
 
-    get "signup" => "registrations#new", as: :signup
-    post "signup" => "registrations#create"
-    resource :registration_email_code, path: "signup/code", only: %i[ show create update ]
+    get "signup" => "portal/registrations#new", as: :signup
+    post "signup" => "portal/registrations#create"
+    resource :registration_email_code, path: "signup/code", controller: "portal/registration_email_codes", only: %i[ show create update ]
 
-    get "password" => "passwords#new", as: :new_password
-    post "password" => "passwords#create", as: :password
-    get "password/:token/edit" => "passwords#edit", as: :edit_password
-    patch "password/:token" => "passwords#update", as: :update_password
-    put "password/:token" => "passwords#update"
+    get "password" => "portal/passwords#new", as: :new_password
+    post "password" => "portal/passwords#create", as: :password
+    get "password/:token/edit" => "portal/passwords#edit", as: :edit_password
+    patch "password/:token" => "portal/passwords#update", as: :update_password
+    put "password/:token" => "portal/passwords#update"
 
     get "dashboard" => "dashboards#show", as: :dashboard
     get "dashboard/organization" => "organizations#show", as: :organization
@@ -36,9 +36,9 @@ Rails.application.routes.draw do
     patch "dashboard/account/email_code" => "account_email_codes#update"
     delete "dashboard/account/sessions/:id" => "account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
     delete "dashboard/account/other_sessions" => "account_other_sessions#destroy", as: :account_other_sessions
-    get "dashboard/account/reauthentication/new" => "reauthentications#new", as: :new_account_reauthentication
-    post "dashboard/account/reauthentication" => "reauthentications#create", as: :account_reauthentication
-    post "dashboard/account/reauthentication/code" => "reauthentication_codes#create", as: :account_reauthentication_code
+    get "dashboard/account/reauthentication/new" => "portal/reauthentications#new", as: :new_account_reauthentication
+    post "dashboard/account/reauthentication" => "portal/reauthentications#create", as: :account_reauthentication
+    post "dashboard/account/reauthentication/code" => "portal/reauthentication_codes#create", as: :account_reauthentication_code
 
     # Google sign-in: the request phase (POST /auth/google_oauth2) lives in the OmniAuth middleware;
     # without credentials these routes do not exist (404), as on admin.* and the tenants.
@@ -54,9 +54,9 @@ Rails.application.routes.draw do
   end
 
   constraints Tenancy::HostConstraint.new(:admin) do
-    get "login" => "staff_sessions#new", as: :staff_login
-    post "login" => "staff_sessions#create"
-    delete "logout" => "staff_sessions#destroy", as: :staff_logout
+    get "login" => "staff/sessions#new", as: :staff_login
+    post "login" => "staff/sessions#create"
+    delete "logout" => "staff/sessions#destroy", as: :staff_logout
 
     get "organizations" => "staff_organizations#index", as: :staff_organizations
     get "organizations/:id" => "staff_organizations#show", as: :staff_organization,
@@ -147,16 +147,16 @@ Rails.application.routes.draw do
       end
     end
 
-    get "login" => "tenant_sessions#new", as: :tenant_login
-    post "login" => "tenant_sessions#create"
-    delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
-    resource :tenant_session_email_code, path: "login/code", only: %i[ new create show update ]
+    get "login" => "tenant/sessions#new", as: :tenant_login
+    post "login" => "tenant/sessions#create"
+    delete "logout" => "tenant/sessions#destroy", as: :tenant_logout
+    resource :tenant_session_email_code, path: "login/code", controller: "tenant/session_email_codes", only: %i[ new create show update ]
 
-    get "password" => "tenant_passwords#new", as: :new_tenant_password
-    post "password" => "tenant_passwords#create", as: :tenant_password
-    get "password/:token/edit" => "tenant_passwords#edit", as: :edit_tenant_password
-    patch "password/:token" => "tenant_passwords#update", as: :update_tenant_password
-    put "password/:token" => "tenant_passwords#update"
+    get "password" => "tenant/passwords#new", as: :new_tenant_password
+    post "password" => "tenant/passwords#create", as: :tenant_password
+    get "password/:token/edit" => "tenant/passwords#edit", as: :edit_tenant_password
+    patch "password/:token" => "tenant/passwords#update", as: :update_tenant_password
+    put "password/:token" => "tenant/passwords#update"
 
     get "account" => "tenant_accounts#show", as: :tenant_account
     patch "account" => "tenant_accounts#update"
@@ -165,9 +165,9 @@ Rails.application.routes.draw do
     patch "account/email_code" => "tenant_account_email_codes#update"
     delete "account/sessions/:id" => "tenant_account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
     delete "account/other_sessions" => "tenant_account_other_sessions#destroy", as: :tenant_account_other_sessions
-    get "account/reauthentication/new" => "tenant_reauthentications#new", as: :new_tenant_account_reauthentication
-    post "account/reauthentication" => "tenant_reauthentications#create", as: :tenant_account_reauthentication
-    post "account/reauthentication/code" => "tenant_reauthentication_codes#create", as: :tenant_account_reauthentication_code
+    get "account/reauthentication/new" => "tenant/reauthentications#new", as: :new_tenant_account_reauthentication
+    post "account/reauthentication" => "tenant/reauthentications#create", as: :tenant_account_reauthentication
+    post "account/reauthentication/code" => "tenant/reauthentication_codes#create", as: :tenant_account_reauthentication_code
 
     get "settings" => "tenant_settings#show", as: :tenant_settings
     patch "settings" => "tenant_settings#update"
