@@ -30,7 +30,7 @@ Prompt de cada wake (literal, com o id e a faixa):
 /belt tick. Agent id: {id}. Lane: {faixa ou all}. One stage from ruby .agents/scripts/belt.rb next --agent {id} [--lane {faixa}], then re-schedule. Merge to develop only when next prints pr_action merge or finalize. Never main or deploy. Stop only if the user said para/stop.
 ```
 
-Use o agendador nativo da ferramenta (Claude Code: `/loop` dinâmico ou wakeup; Cursor Cloud: `subscribe_timer` com nome `loop-belt`, e para mudar o intervalo `unsubscribe` + `subscribe_timer`). Sem agendador:
+Consulte primeiro o adaptador da skill: os exemplos e o fallback Shell abaixo só valem se a ferramenta suportar seus mecanismos de wake; saída de shell sozinha não reativa um agente. Use o agendador nativo da ferramenta (Claude Code: `/loop` dinâmico ou wakeup; Cursor Cloud: `subscribe_timer` com nome `loop-belt`, e para mudar o intervalo `unsubscribe` + `subscribe_timer`). Sem agendador:
 
 ### Shell (local)
 

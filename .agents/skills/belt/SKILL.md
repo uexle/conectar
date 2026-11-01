@@ -16,6 +16,7 @@ Este skill só escolhe o playbook. O procedimento canônico está em `.agents/`;
 Os playbooks falam em trabalhador, nível de modelo, sensor e agendamento, sem nomear ferramenta. Leia a tradução da sua:
 
 - Claude Code: [references/claude-code.md](references/claude-code.md).
+- Codex: [references/codex.md](references/codex.md).
 - Outra ferramenta: use a primitiva equivalente. Sem subagentes, cada etapa roda numa sessão nova com o playbook da etapa; sem agendador, [belt.md](../../playbooks/belt.md) § Shell. Supervisão e painel valem em qualquer uma: skill `belt-panel`.
 
 ## Lembretes que a ferramenta não garante sozinha

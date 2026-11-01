@@ -46,7 +46,7 @@ O handoff termina em `set-status {n} review`.
 
 A sessão local custou ~US$ 11 por issue em 25–29/10 (contra ~US$ 4) porque o contexto passou de 250–400 mil. Regras para mantê-lo abaixo de ~200 mil:
 
-- **Spec fechada, aceite com caminho óbvio, sem iteração visual esperada** → delegue o develop: `claim {n} --agent {b} --stage developing` e um construtor (prompt de [belt-lead](./belt-lead.md#prompt-do-trabalhador), Opus para código novo). Esta sessão fica na spec, na conversa e no fecho; a `hold` segue sua.
+- **Spec fechada, aceite com caminho óbvio, sem iteração visual esperada** → delegue o develop: `claim {n} --agent {b} --stage developing` e um construtor (prompt de [belt-lead](./belt-lead.md#prompt-do-trabalhador), raciocínio/médio para código novo). Esta sessão fica na spec, na conversa e no fecho; a `hold` segue sua.
 - **Develop na própria sessão** (UI, iteração com o dono): feito o handoff para `review`, se o contexto passa de ~200 mil, deixe um resumo no `log` (estado, PR, decisões do dono) e continue num `/clear`. Para a próxima rodada de `revising`, retome com `/belt-local #{n}` usando o **id de `show`** (`hold.by`), não um id novo.
 - **Pausa de mais de 1 h** com contexto grande: não retome; `/clear` e recomece pelo `show`. A `hold` expira sozinha em 24 h sem sinal seu.
 - **UI nova**: spec com composição de referência e estados antes do código ([specify](../criteria/specify.md)); cada devolução visual numa sessão grande é a rodada mais cara.
@@ -55,7 +55,7 @@ A sessão local custou ~US$ 11 por issue em 25–29/10 (contra ~US$ 4) porque o 
 
 Esta sessão construiu: não revisa a si mesma.
 
-- **Padrão.** Revisor com contexto limpo e id novo (`belt-` + 8 hex): `claim {n} --agent {r} --stage review` e o prompt do trabalhador de [belt-lead](./belt-lead.md#prompt-do-trabalhador) com o playbook `belt-review`, no nível do PROCESS § Nível de modelo por etapa (re-revisão de delta sem lente crítica: Sonnet/medium). Ferramenta sem subagente → o dono abre outra sessão com esse prompt. Enquanto o revisor roda, a conversa segue; não mexa na branch.
+- **Padrão.** Revisor com contexto limpo e id novo (`belt-` + 8 hex): `claim {n} --agent {r} --stage review` e o prompt do trabalhador de [belt-lead](./belt-lead.md#prompt-do-trabalhador) com o playbook `belt-review`, no nível do PROCESS § Nível de modelo por etapa (re-revisão de delta sem lente crítica: execução/médio). Ferramenta sem subagente → o dono abre outra sessão com esse prompt. Enquanto o revisor roda, a conversa segue; não mexa na branch.
 - **`solo`**, só se o dono pedir ("pula a review"): `set {n} --solo true`, `log` o pedido, aplique [criteria/review.md](../criteria/review.md) à própria PR e faça o handoff de [belt-review](./belt-review.md) com o seu id; o parecer declara `solo` e `would_auto: no`.
 
 No fim, `show {n}`: `revising` → mostre os blockers ao dono e volte a § Develop (re-revisão com revisor **novo**); `human` → § Fecho.
