@@ -564,38 +564,6 @@ en:
           id: ID
           name: Name
           identifier: Identifier
-      platform/user:
-        columns:
-          id: ID
-          first_name: First name
-          last_name: Last name
-          email: Email
-          password: Password
-          password_confirmation: Password confirmation
-          password_status: Password status
-          email_status: Email status
-        password_status:
-          set: Set
-          unset: Not set
-        email_status:
-          verified: Verified
-          unverified: Not verified
-      organizations/user:
-        columns:
-          id: ID
-          first_name: First name
-          last_name: Last name
-          email: Email
-          password: Password
-          password_confirmation: Password confirmation
-          password_status: Password status
-          email_status: Email status
-        password_status:
-          set: Set
-          unset: Not set
-        email_status:
-          verified: Verified
-          unverified: Not verified
       organizations/model:
         columns:
           id: ID
@@ -801,12 +769,6 @@ en:
   tenant_audit_events:
     index:
       title: Audit
-  staff_users:
-    index:
-      title: Users
-      empty: Users will appear here.
-    show:
-      groups_empty: This user does not belong to any group yet.
   staff_groups:
     index:
       title: Groups
@@ -1238,12 +1200,6 @@ en:
       field: Delete field
       key: Remove key
       body: "%{name} goes away. This cannot be undone."
-  tenant_users:
-    index:
-      title: Users
-      empty: Users will appear here.
-    show:
-      groups_empty: This user does not belong to any group yet.
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.
@@ -1368,6 +1324,137 @@ en:
       link_set: this page
       reason: "You received this because someone asked to reset the password of the account for %{email}."
       reason_set: "You received this because someone asked to set a password for the account for %{email}."
+  people:
+    platform: the platform
+    tabs:
+      label: People and access
+      users: People
+      groups: Groups
+      roles: Roles
+    index:
+      title: People and access
+      description: Who enters this environment, how they enter and what each person can do.
+      search: Search by name or email
+      new: Add person
+      plan_limit: The plan limit of people was reached.
+      empty:
+        title: No people yet
+        description: Add the first person who will work here.
+      no_results:
+        title: No one found
+        description: Nobody matches this search or filter.
+        reset: Clear search
+    edit:
+      title: Edit name
+    columns:
+      person: Person
+      groups: Groups
+      entry: Sign-in
+      last_access: Last access
+    entry:
+      unverified_email: Email not verified
+      password_and_code: Password and code
+      password: Password
+      email_code: Code by email
+    last_access:
+      never: never signed in
+      now: now
+      minutes:
+        one: 1 min ago
+        other: "%{count} min ago"
+      hours:
+        one: 1 h ago
+        other: "%{count} h ago"
+      yesterday: yesterday
+    actions:
+      open: Open
+      edit: Edit
+      remove: Remove
+      cancel: Cancel
+      save: Save
+    fields:
+      email_hint: It does not change later. Check it before saving.
+      groups_hint: Only groups whose roles you also have show up.
+      password_hint: Signing in again is required on every browser.
+    missing:
+      title: Person not found
+      description: They were removed, or you cannot see them.
+    sheet:
+      edit_title: Edit name
+      access: What they can do
+      see_roles: See roles
+      groups: Groups
+      groups_label: Groups
+      no_groups: Not in any group you can see.
+      entry: Sign-in
+      password: Password
+      password_defined: Set
+      password_undefined: Not set
+      password_new: Set a new one
+      password_set: Set password
+      password_title: Set password
+      verified: Verified
+      unverified: Not verified
+      since: On the team since
+    new:
+      title: "Add person to %{environment}"
+      entry: How they sign in
+      email_code: Sign in with a code by email
+      email_code_hint: A code arrives by email each time; no password to remember.
+      email_code_off: Unavailable while email delivery is not set up.
+      password: Set a password now
+      password_hint: You tell the person the password.
+      preview: What they will be able to do
+      continue: Add another afterwards
+      continue_hint: Ctrl+Enter (⌘+Enter on Mac) saves and opens another.
+      submit: Add person
+    remove:
+      title: "Remove %{name}?"
+      confirm: "Remove %{name}? This ends their sessions and takes them out of the groups."
+      note: Ends the sessions and takes them out of the groups.
+      label:
+        tenant: Remove from the environment
+        platform: Remove from the platform
+      blocked:
+        self: You cannot remove your own account.
+        last_owner: Keep at least one owner.
+        organization: This person still has an organization.
+  resource_toolbar:
+    count: "%{count} of %{total}"
+  resource_list:
+    actions: Actions
+    actions_for: "Actions for %{name}"
+    more:
+      one: "1 more group: %{names}"
+      other: "%{count} more groups: %{names}"
+  access_summary:
+    empty: Cannot do anything here yet.
+    via: "via %{groups}"
+    other_groups:
+      one: 1 other group
+      other: "%{count} other groups"
+    sentence:
+      all: "%{verbs} %{resources}"
+      own: "%{verbs} their own %{resources}"
+    verbs:
+      read: see
+      create: create
+      update: edit
+      delete: remove
+    resources:
+      "*": everything
+      users: people
+      groups: groups
+      roles: roles
+      projects: projects
+      api: API keys
+      emails: emails
+      audit: the audit log
+      settings: settings
+      schema: tables
+      organizations: organizations
+      platform_users: platform people
+      billing: billing
   activemodel:
     attributes:
       organizations/setting/access:
@@ -1472,6 +1559,7 @@ en:
             base:
               last_method: Set a password or verify your email before disconnecting.
         platform/user:
+          escalation: Only groups whose roles you also have can be given.
           attributes:
             base:
               restricted: This user still has an organization.
@@ -1510,6 +1598,7 @@ en:
               protected: This record is protected.
         organizations/user:
           plan_limit: has reached the plan limit
+          escalation: Only groups whose roles you also have can be given.
           attributes:
             base:
               last_owner: Keep at least one owner.

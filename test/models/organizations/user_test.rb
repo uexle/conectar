@@ -229,4 +229,38 @@ class Organizations::UserTest < ActiveSupport::TestCase
       assert_no_match(/password"?\s*:\s*"password"/, Organizations::AuditEvent.all.map(&:diff).to_json)
     end
   end
+
+  test "sole_owner_id names the only owner and nobody once there are two" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.order(:id).first
+      assert_equal owner.id, Organizations::User.sole_owner_id
+      assert owner.sole_owner?
+
+      other = Organizations::User.create!(first_name: "Co", last_name: "Owner", email: "co-owner@example.com", password: "password")
+      other.memberships.create!(group: Organizations::Group.find_by!(identifier: "owners"))
+      assert_nil Organizations::User.sole_owner_id
+      assert_not owner.reload.sole_owner?
+    end
+  end
+
+  test "admit! puts a new person in a group the actor manages, with its event, and refuses one above them" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.order(:id).first
+      design = Organizations::Group.create!(name: "Design")
+      person = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-admit@example.com", password: "password", skip_default_group: true)
+      Organizations::AuditEvent.delete_all
+
+      assert design.admit!(person, actor: owner)
+      assert_equal [ design.id ], person.groups.pluck(:id)
+      assert_equal({ "added" => [ person.audit_label ] }, Organizations::AuditEvent.find_by!(action: "group.members_changed").diff)
+
+      lead = Organizations::User.create!(first_name: "Lea", last_name: "D", email: "lead-admit@example.com", password: "password", skip_default_group: true)
+      owners = Organizations::Group.find_by!(identifier: "owners")
+      assert_not owners.admit!(person, actor: lead)
+      assert_includes owners.errors.details[:base], { error: :escalation }
+      assert_not person.groups.exists?(owners.id)
+    end
+  end
 end

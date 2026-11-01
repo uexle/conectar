@@ -11,6 +11,10 @@ class RecordPanel < ViewComponent::Base
   FRAME = "record_panel"
   # Shown values that draw like their grid cell; text wraps here instead.
   CELLS = DataGrid::Column::CELLS.except("relation", "file")
+  # The title line of the panel, in the show and the edit alike: the title and, on its right, the
+  # actions (Edit; or Cancel and Save).
+  TITLE_ROW = "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 pb-3"
+  TITLE = "min-w-0 flex-[1_1_12rem] break-words text-ui-section font-semibold text-ui-text outline-none"
   # Characters past which a text takes the whole line on the page.
   WIDE_TEXT = 80
 

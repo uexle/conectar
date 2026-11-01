@@ -563,38 +563,6 @@ pt-BR:
           id: ID
           name: Nome
           identifier: Identifier
-      platform/user:
-        columns:
-          id: ID
-          first_name: Nome
-          last_name: Sobrenome
-          email: E-mail
-          password: Senha
-          password_confirmation: Confirmar senha
-          password_status: Situação da senha
-          email_status: Situação do e-mail
-        password_status:
-          set: Definida
-          unset: Não definida
-        email_status:
-          verified: Verificado
-          unverified: Não verificado
-      organizations/user:
-        columns:
-          id: ID
-          first_name: Nome
-          last_name: Sobrenome
-          email: E-mail
-          password: Senha
-          password_confirmation: Confirmar senha
-          password_status: Situação da senha
-          email_status: Situação do e-mail
-        password_status:
-          set: Definida
-          unset: Não definida
-        email_status:
-          verified: Verificado
-          unverified: Não verificado
       organizations/model:
         columns:
           id: ID
@@ -843,12 +811,6 @@ pt-BR:
   tenant_audit_events:
     index:
       title: Auditoria
-  staff_users:
-    index:
-      title: Usuários
-      empty: Os usuários vão aparecer aqui.
-    show:
-      groups_empty: Este usuário ainda não pertence a nenhum grupo.
   staff_groups:
     index:
       title: Grupos
@@ -1280,12 +1242,6 @@ pt-BR:
       field: Apagar campo
       key: Remover chave
       body: "%{name} será removido. Não dá para desfazer."
-  tenant_users:
-    index:
-      title: Usuários
-      empty: Os usuários vão aparecer aqui.
-    show:
-      groups_empty: Este usuário ainda não pertence a nenhum grupo.
   tenant_records:
     choice_prompt: Digite para buscar
     choice_none: Nenhum registro corresponde.
@@ -1410,6 +1366,137 @@ pt-BR:
       link_set: esta página
       reason: "Você recebeu isto porque alguém pediu para redefinir a senha da conta de %{email}."
       reason_set: "Você recebeu isto porque alguém pediu para definir uma senha para a conta de %{email}."
+  people:
+    platform: a plataforma
+    tabs:
+      label: Pessoas e acesso
+      users: Pessoas
+      groups: Grupos
+      roles: Papéis
+    index:
+      title: Pessoas e acesso
+      description: Quem entra neste ambiente, como entra e o que cada pessoa pode fazer.
+      search: Buscar por nome ou e-mail
+      new: Adicionar pessoa
+      plan_limit: O limite de pessoas do plano foi atingido.
+      empty:
+        title: Nenhuma pessoa ainda
+        description: Adicione a primeira pessoa que vai trabalhar aqui.
+      no_results:
+        title: Ninguém encontrado
+        description: Ninguém corresponde a esta busca ou filtro.
+        reset: Limpar busca
+    edit:
+      title: Editar nome
+    columns:
+      person: Pessoa
+      groups: Grupos
+      entry: Entrada
+      last_access: Último acesso
+    entry:
+      unverified_email: E-mail não verificado
+      password_and_code: Senha e código
+      password: Senha
+      email_code: Código por e-mail
+    last_access:
+      never: nunca entrou
+      now: agora
+      minutes:
+        one: há 1 min
+        other: "há %{count} min"
+      hours:
+        one: há 1 h
+        other: "há %{count} h"
+      yesterday: ontem
+    actions:
+      open: Abrir
+      edit: Editar
+      remove: Remover
+      cancel: Cancelar
+      save: Salvar
+    fields:
+      email_hint: Não muda depois. Confira antes de salvar.
+      groups_hint: Só aparecem os grupos cujos papéis você também tem.
+      password_hint: A pessoa precisa entrar de novo em todos os navegadores.
+    missing:
+      title: Pessoa não encontrada
+      description: Foi removida, ou você não pode vê-la.
+    sheet:
+      edit_title: Editar nome
+      access: O que pode fazer
+      see_roles: Ver papéis
+      groups: Grupos
+      groups_label: Grupos
+      no_groups: Não está em nenhum grupo que você vê.
+      entry: Entrada
+      password: Senha
+      password_defined: Definida
+      password_undefined: Não definida
+      password_new: Definir nova
+      password_set: Definir senha
+      password_title: Definir senha
+      verified: Verificado
+      unverified: Não verificado
+      since: Na equipe desde
+    new:
+      title: "Adicionar pessoa a %{environment}"
+      entry: Como vai entrar
+      email_code: Entrar com código por e-mail
+      email_code_hint: Um código chega por e-mail a cada entrada; sem senha para lembrar.
+      email_code_off: Indisponível enquanto o envio de e-mail não estiver configurado.
+      password: Definir uma senha agora
+      password_hint: Você passa a senha para a pessoa.
+      preview: O que vai poder fazer
+      continue: Adicionar outra depois
+      continue_hint: Ctrl+Enter (⌘+Enter no Mac) salva e já abre outro.
+      submit: Adicionar pessoa
+    remove:
+      title: "Remover %{name}?"
+      confirm: "Remover %{name}? Encerra as sessões e tira dos grupos."
+      note: Encerra as sessões e tira dos grupos.
+      label:
+        tenant: Remover do ambiente
+        platform: Remover da plataforma
+      blocked:
+        self: Você não pode remover a própria conta.
+        last_owner: Mantenha pelo menos um proprietário.
+        organization: Esta pessoa ainda tem uma organização.
+  resource_toolbar:
+    count: "%{count} de %{total}"
+  resource_list:
+    actions: Ações
+    actions_for: "Ações de %{name}"
+    more:
+      one: "Mais 1 grupo: %{names}"
+      other: "Mais %{count} grupos: %{names}"
+  access_summary:
+    empty: Ainda não pode fazer nada aqui.
+    via: "via %{groups}"
+    other_groups:
+      one: 1 outro grupo
+      other: "%{count} outros grupos"
+    sentence:
+      all: "%{verbs} %{resources}"
+      own: "%{verbs} os próprios %{resources}"
+    verbs:
+      read: ver
+      create: criar
+      update: editar
+      delete: remover
+    resources:
+      "*": tudo
+      users: pessoas
+      groups: grupos
+      roles: papéis
+      projects: projetos
+      api: chaves de API
+      emails: e-mails
+      audit: o registro de auditoria
+      settings: configurações
+      schema: tabelas
+      organizations: organizações
+      platform_users: pessoas da plataforma
+      billing: cobrança
   activemodel:
     attributes:
       organizations/setting/access:
@@ -1520,6 +1607,7 @@ pt-BR:
             base:
               last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
         platform/user:
+          escalation: Só dá para dar grupos cujos papéis você também tem.
           attributes:
             email:
               taken: já está em uso
@@ -1530,6 +1618,7 @@ pt-BR:
               self: Você não pode excluir a própria conta aqui.
         organizations/user:
           plan_limit: atingiu o limite do plano
+          escalation: Só dá para dar grupos cujos papéis você também tem.
           attributes:
             base:
               last_owner: Mantenha pelo menos um owner.

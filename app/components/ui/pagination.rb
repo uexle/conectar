@@ -1,14 +1,14 @@
 module Ui
-  # Numbered pages with previous/next. The caller supplies `url`, a callable that maps a page
-  # number to a path. The window of numbers is the same as Formable::Page#page_numbers.
+  # Previous, up to three page numbers and next, on every screen. The numbers are the current page with a neighbour on each side: the
+  # first three on the first page, the last three on the last. The caller supplies `url`, a callable that maps a page number to a path.
   class Pagination < Base
     NAV = "font-ui"
     LIST = "flex items-center gap-1"
     NUMBER = "h-7 min-w-7 items-center justify-center rounded-ui-md px-1.5 text-ui-cell tabular-nums no-underline " \
              "transition-colors duration-[120ms] ease-ui #{FOCUS_RING}"
-    IDLE = "hidden text-ui-text-2 hover:bg-ui-muted sm:inline-flex"
+    IDLE = "inline-flex text-ui-text-2 hover:bg-ui-muted"
     CURRENT = "inline-flex bg-ui-muted font-medium text-ui-text"
-    GAP = "hidden px-1 text-ui-cell text-ui-text-3 sm:inline"
+    SHOWN = 3
 
     def initialize(page:, pages:, url:, label: nil, **html)
       super(**html)
@@ -26,17 +26,9 @@ module Ui
 
     def nav_attributes = root_attributes(aria: { label: @label.presence || t("ui.pagination.label") }, class: NAV)
 
-    # Page numbers with nil standing for a jump ("…").
-    def entries
-      numbers = if @pages <= 7
-        (1..@pages).to_a
-      else
-        [ 1, *((@page - 2)..(@page + 2)).select { |number| number.between?(1, @pages) }, @pages ].uniq.sort
-      end
-      numbers.each_with_object([]) do |number, list|
-        list << nil if list.any? && list.last && number > list.last + 1
-        list << number
-      end
+    def numbers
+      first = (@page - 1).clamp(1, [ @pages - SHOWN + 1, 1 ].max)
+      (first...(first + SHOWN)).select { |number| number <= @pages }
     end
 
     def number_link(number)

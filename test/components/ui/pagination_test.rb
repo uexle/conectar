@@ -9,16 +9,39 @@ class Ui::PaginationTest < ViewComponent::TestCase
     render_inline(Ui::Pagination.new(page: page, pages: pages, url: URL))
   end
 
-  test "windows a long list around the current page" do
+  def numbers = page.all("nav li").map { |item| item.text.strip }.grep(/\A\d+\z/).map(&:to_i)
+
+  test "shows the current page with a neighbour on each side" do
     render_page(5, 12)
 
-    [ 1, 3, 4, 6, 7, 12 ].each do |number|
-      assert_selector "a[href='/x?page=#{number}'][aria-label='Page #{number}']", text: number.to_s
-    end
-    assert_no_selector "a[href='/x?page=2']", text: "2"
-    assert_no_selector "a[href='/x?page=5'][aria-label='Page 5']"
+    assert_equal [ 4, 5, 6 ], numbers
+    [ 4, 6 ].each { |number| assert_selector "a[href='/x?page=#{number}'][aria-label='Page #{number}']", text: number.to_s }
+    assert_no_selector "a[aria-label='Page 5']"
     assert_selector "[aria-current=page]:not([href])", text: "5"
-    assert_selector "li[aria-hidden=true]", text: "…", count: 2
+  end
+
+  test "the first page shows it and the two next, the last page it and the two before" do
+    render_page(1, 12)
+    assert_equal [ 1, 2, 3 ], numbers
+    assert_selector "[aria-current=page]", text: "1"
+
+    render_page(2, 12)
+    assert_equal [ 1, 2, 3 ], numbers
+
+    render_page(11, 12)
+    assert_equal [ 10, 11, 12 ], numbers
+
+    render_page(12, 12)
+    assert_equal [ 10, 11, 12 ], numbers
+    assert_selector "[aria-current=page]", text: "12"
+  end
+
+  test "two pages show both, with no jump or summary" do
+    render_page(2, 2)
+
+    assert_equal [ 1, 2 ], numbers
+    assert_no_selector "li[aria-hidden=true]"
+    assert_no_selector ".hidden, .sm\\:hidden"
   end
 
   test "labels in pt-BR" do
@@ -33,13 +56,6 @@ class Ui::PaginationTest < ViewComponent::TestCase
 
     assert_selector "a[href='/x?page=4'][aria-label='Previous page']"
     assert_selector "a[href='/x?page=6'][aria-label='Next page']"
-  end
-
-  test "shows every number up to seven pages" do
-    render_page(3, 7)
-
-    assert_selector "li", text: /\A\d\z/, count: 7
-    assert_no_selector "[aria-hidden=true]", text: "…"
   end
 
   test "disables previous on the first page" do

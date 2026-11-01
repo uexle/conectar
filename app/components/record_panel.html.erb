@@ -22,22 +22,13 @@
     <h2 id="record-panel-title" class="sr-only" tabindex="-1" data-record-panel-target="title"><%= t("record_panel.missing.title") %></h2>
   <% elsif show? %>
     <%# The actions stay beside the title; they go under it only when the line has no room. %>
-    <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 pb-3">
-      <h2 id="record-panel-title" tabindex="-1" class="min-w-0 flex-[1_1_12rem] break-words text-ui-section font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= title %></h2>
-      <% if @can_update || @can_delete %>
+    <div class="<%= TITLE_ROW %>">
+      <h2 id="record-panel-title" tabindex="-1" class="<%= TITLE %>" data-record-panel-target="title"><%= title %></h2>
+      <% if @can_update %>
         <div class="flex shrink-0 items-center gap-2">
-          <% if @can_update %>
-            <%# On the page, Edit is a command of the palette too, as on the page before it. %>
-            <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "pencil-simple", href: panel_url(edit: 1),
-                  data: (helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple") if page?))) { t("record_panel.edit") } %>
-          <% end %>
-          <% if @can_delete %>
-            <%# Delete goes to the trash and the toast offers Undo: no confirmation. %>
-            <%= form_with url: member_url, method: :delete, data: form_data do %>
-              <%= hidden_field_tag :surface, "panel", id: nil unless page? %>
-              <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", type: :submit)) { t("record_panel.delete") } %>
-            <% end %>
-          <% end %>
+          <%# On the page, Edit is a command of the palette too, as on the page before it. %>
+          <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: panel_url(edit: 1),
+                data: (helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple") if page?))) { t("record_panel.edit") } %>
         </div>
       <% end %>
     </div>
@@ -60,38 +51,47 @@
         <%# On the page the values go in two columns from lg; a long text takes the whole line. %>
         <dl class="<%= class_names("grid gap-y-2 text-ui-body", "lg:grid-cols-2 lg:gap-x-8" => page?) %>">
           <% tab_rules.each do |rule| %>
-            <div class="<%= class_names("grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3", "lg:col-span-2" => wide?(rule)) %>">
+            <div class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-3 <%= "lg:col-span-2" if wide?(rule) %>">
               <dt class="min-w-0 break-words py-0.5 text-ui-text-2"><%= label(rule) %></dt>
               <dd class="min-w-0 py-0.5 text-ui-text"><%= value(rule) %></dd>
             </div>
           <% end %>
         </dl>
       <% end %>
+      <% if @can_delete %>
+        <%# Delete goes to the trash and the toast offers Undo: no confirmation. Last, and apart. %>
+        <div class="mt-6">
+          <%= render DetailPanel::DangerZone.new do %>
+            <%= form_with url: member_url, method: :delete, data: form_data do %>
+              <%= hidden_field_tag :surface, "panel", id: nil unless page? %>
+              <%= render(Ui::Button.new(variant: :danger, size: :sm, type: :submit)) { t("record_panel.delete") } %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
   <% else %>
+    <%# Save (or Create) and Cancel sit where Edit was, on the title line. %>
     <%= form_with model: @record, url: form_url, method: (@mode == :new ? :post : :patch), multipart: true,
           class: "flex min-h-0 flex-1 flex-col", data: { **form_data, action: "keydown->record-panel#shortcut" } do |form| %>
       <% unless page? %>
         <%= hidden_field_tag :surface, "panel", id: nil %>
         <%= hidden_field_tag :continue, "", id: nil, data: { record_panel_target: "continue" } if @mode == :new %>
       <% end %>
-      <%# relative: the file input, absolute and visually hidden, stays inside the scroll. %>
-      <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
-        <h2 id="record-panel-title" tabindex="-1" class="mb-4 break-words text-ui-section font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= title %></h2>
-        <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: @mode == :new, columns: page? ? 2 : 1) %>
+      <div class="<%= TITLE_ROW %>">
+        <h2 id="record-panel-title" tabindex="-1" class="<%= TITLE %>" data-record-panel-target="title"><%= title %></h2>
+        <div class="flex shrink-0 items-center gap-2">
+          <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: (@mode == :new ? close_url : panel_url), data: (advance if @mode == :new))) { t("record_panel.cancel") } %>
+          <%= render(Ui::Button.new(type: :submit, size: :sm)) { @mode == :new ? t("record_panel.create") : t("record_panel.save") } %>
+        </div>
       </div>
-      <%# min-h-11, like the grid footer beside it: both end on the same line. %>
-      <div class="flex min-h-11 shrink-0 flex-wrap items-center gap-2 border-t border-ui-border px-4 py-1">
-        <%= render(Ui::Button.new(type: :submit)) { @mode == :new ? t("record_panel.create") : t("record_panel.save") } %>
-        <% if @mode == :new %>
-          <%= render(Ui::Button.new(variant: :secondary, href: close_url, data: advance)) { t("record_panel.cancel") } %>
-          <% unless page? %>
-            <p class="ml-auto hidden items-center gap-1 text-ui-caption text-ui-text-3 sm:flex">
-              <%= render(Ui::Kbd.new) { "⌘" } %><%= render(Ui::Kbd.new) { "↵" } %> <%= t("record_panel.continue_hint") %>
-            </p>
-          <% end %>
-        <% else %>
-          <%= render(Ui::Button.new(variant: :secondary, href: panel_url)) { t("record_panel.cancel") } %>
+      <%# relative: the file input, absolute and visually hidden, stays inside the scroll. %>
+      <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">
+        <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: @mode == :new, columns: page? ? 2 : 1) %>
+        <% if @mode == :new && !page? %>
+          <p class="mt-4 hidden items-center gap-1 text-ui-caption text-ui-text-3 sm:flex">
+            <%= render(Ui::Kbd.new) { "⌘" } %><%= render(Ui::Kbd.new) { "↵" } %> <%= t("record_panel.continue_hint") %>
+          </p>
         <% end %>
       </div>
     <% end %>

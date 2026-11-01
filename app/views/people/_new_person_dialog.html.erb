@@ -1,0 +1,48 @@
+<%# locals: trigger (show the toolbar button). Add a person (D5): how they enter, who they are, their groups and what they will do. %>
+<% person = @new_person %>
+<% code = email_code_available? %>
+<% entry = @new_entry || (code ? "email_code" : "password") %>
+<% chosen = @new_group_items || [] %>
+<%= render Ui::Dialog.new(title: t("people.new.title", environment: people_environment), id: "new-person", open: person.errors.any? || params[:new].present?) do |dialog| %>
+  <% dialog.with_trigger(label: t("people.index.new"), icon: nil, variant: :default) if trigger %>
+  <%= form_with model: person, url: people_list_path, id: "new-person-form", class: "group flex flex-col gap-4",
+        data: { turbo_frame: "_top", turbo_action: "replace", controller: "access-preview submit-shortcut", access_preview_url_value: people_access_preview_path,
+                action: "change->access-preview#refresh keydown->submit-shortcut#submit" } do |form| %>
+    <%= people_query_fields(list_query) %>
+    <% if person.errors[:base].any? %>
+      <%= render(Ui::Callout.new(tone: :danger)) { person.errors[:base].to_sentence } %>
+    <% end %>
+    <%= render Ui::RadioGroup.new(label: t("people.new.entry"), name: "entry", selected: entry, cards: true, options: [
+          [ t("people.new.email_code"), "email_code", { description: (code ? t("people.new.email_code_hint") : t("people.new.email_code_off")), disabled: !code } ],
+          [ t("people.new.password"), "password", { description: t("people.new.password_hint") } ]
+        ]) %>
+    <%= render "people/name_fields", form: %>
+    <%= render Ui::Field.new(label: person.class.human_attribute_name(:email), form:, attribute: :email, required: true, hint: t("people.fields.email_hint")) do |field| %>
+      <% field.with_input(type: :email, autocomplete: "off") %>
+    <% end %>
+    <div class="hidden gap-4 sm:grid-cols-2 group-has-[[value=password]:checked]:grid" data-password-fields>
+      <%= render Ui::Field.new(label: person.class.human_attribute_name(:password), form:, attribute: :password) do |field| %>
+        <% field.with_input(type: :password, autocomplete: "new-password", value: nil) %>
+      <% end %>
+      <%= render Ui::Field.new(label: person.class.human_attribute_name(:password_confirmation), form:, attribute: :password_confirmation) do |field| %>
+        <% field.with_input(type: :password, autocomplete: "new-password", value: nil) %>
+      <% end %>
+    </div>
+    <%= hidden_field_tag "group_ids[]", "", id: nil %>
+    <%= render Ui::Field.new(label: t("people.sheet.groups_label"), name: "group_ids[]", id: "new-person-group-ids", hint: t("people.fields.groups_hint")) do |field| %>
+      <% field.with_combobox(src: people_group_choices_path(without_default: 1), selected: chosen, multiple: true) %>
+    <% end %>
+    <div class="flex flex-col gap-2">
+      <%= render DetailPanel::Section.new(title: t("people.new.preview")) do %>
+        <%= turbo_frame_tag "access_preview", src: people_access_preview_path(group_ids: chosen.map(&:last)), loading: :lazy, data: { access_preview_target: "frame" } do %>
+          <%= render Ui::Skeleton.new(lines: 3) %>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render Ui::Checkbox.new(label: t("people.new.continue"), name: "continue", value: "1", checked: params[:continue] == "1", hint: t("people.new.continue_hint"), data: { submit_shortcut_target: "continue" }) %>
+  <% end %>
+  <% dialog.with_footer do %>
+    <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+    <%= render(Ui::Button.new(type: :submit, form: "new-person-form")) { t("people.new.submit") } %>
+  <% end %>
+<% end %>

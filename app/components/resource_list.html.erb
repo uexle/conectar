@@ -1,0 +1,55 @@
+<div class="relative shrink-0 overflow-x-auto rounded-ui-lg border border-ui-border bg-ui-surface font-ui">
+  <table class="w-full border-collapse text-ui-cell text-ui-text" aria-label="<%= @label %>">
+    <thead>
+      <tr class="h-9 text-ui-cell font-medium text-ui-text-2">
+        <% @columns.each do |column| %>
+          <th scope="col" class="px-3 font-medium <%= min_width(column) %> <%= align(column) %> <%= hide(column) %>"><%= column[:label] %></th>
+        <% end %>
+        <th scope="col" class="w-12 px-3"><span class="sr-only"><%= t("resource_list.actions") %></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rows.each do |row| %>
+        <%= tag.tr(class: ROW, data: { record_id: row[:id] }, aria: { current: ("true" if current?(row)) }) do %>
+          <% @columns.each_with_index do |column, index| %>
+            <% value = row[:cells][column[:key]] %>
+            <td class="px-3 py-1.5 align-middle <%= align(column) %> <%= hide(column) %>">
+              <% case column[:kind] %>
+              <% when :identity %>
+                <span class="flex min-w-0 items-center gap-2.5">
+                  <span aria-hidden="true"><%= render Ui::Avatar.new(name: value[:name], size: :lg) %></span>
+                  <span class="flex min-w-0 flex-col">
+                    <%= link_to value[:name], row[:url], class: [ OPEN, "truncate font-medium" ], data: link_data %>
+                    <span class="truncate text-ui-caption text-ui-text-2"><%= value[:detail] %></span>
+                  </span>
+                </span>
+              <% when :tags %>
+                <span class="flex flex-wrap items-center gap-1">
+                  <% shown_tags(value).each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+                  <% if (more = more_tags(value)).any? %>
+                    <span class="rounded-full px-1.5 text-ui-caption text-ui-text-2" title="<%= more.join(", ") %>" aria-label="<%= t("resource_list.more", count: more.size, names: more.to_sentence) %>">+<%= more.size %></span>
+                  <% end %>
+                </span>
+              <% when :status %>
+                <%= render(Ui::Status.new(tone: value[:tone])) { value[:text] } %>
+              <% else %>
+                <% if index.zero? %><%= link_to value, row[:url], class: OPEN, data: link_data %><% else %><span class="text-ui-text-2"><%= value %></span><% end %>
+              <% end %>
+            </td>
+          <% end %>
+          <td class="relative z-10 px-3 text-right">
+            <% if row[:actions].present? %>
+              <%= render Ui::Menu.new(label: t("resource_list.actions_for", name: row[:label]), id: menu_id(row), placement: :bottom_end) do |menu| %>
+                <% menu.with_trigger(label: t("resource_list.actions_for", name: row[:label]), icon: "dots-three-vertical", variant: :ghost, size: :sm) %>
+                <% row[:actions].each do |action| %>
+                  <% menu.with_item(label: action[:label], href: action[:href], method: action[:method], tone: action[:tone] || :default,
+                        data: { turbo_frame: action[:frame], turbo_action: (action[:frame] && "advance"), turbo_confirm: action[:confirm] }.compact) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </td>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</div>

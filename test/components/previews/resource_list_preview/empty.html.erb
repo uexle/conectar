@@ -1,0 +1,5 @@
+<div class="p-6 bg-ui-bg">
+  <%= render Ui::EmptyState.new(title: "No people yet", description: "Add the first person who will work here.", icon: "users-three") do |empty| %>
+    <% empty.with_primary_action(href: "#", icon: "plus") { "Add person" } %>
+  <% end %>
+</div>

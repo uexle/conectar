@@ -4,6 +4,12 @@ module ChromeHelper
     nil
   end
 
+  # Names the first crumb when the screen has a title of its own (People and access) instead of the nav label.
+  def breadcrumb_root(label)
+    @chrome_root_label = label
+    nil
+  end
+
   # A page that is not a nav destination (the error pages) is the whole trail, not Home.
   def breadcrumb_only(label)
     @chrome_trail = [ { label: label } ]
@@ -17,6 +23,7 @@ module ChromeHelper
     current = chrome_breadcrumb_items(items).last
     label = (current[:label].presence || t("app_shell.nav.#{current[:key]}") if shell && I18n.exists?("app_shell.nav.#{current[:key]}")) ||
       chrome_item_label(current)
+    label = @chrome_root_label if @chrome_root_label
     extras = @chrome_breadcrumbs || []
     return [ { label: label } ] if extras.empty?
 

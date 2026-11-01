@@ -4,10 +4,8 @@
       <%= render Ui::IconButton.new(icon: "caret-left", label: t("ui.pagination.previous"), size: :sm,
             href: @url.call([ @page - 1, 1 ].max), disabled: @page == 1) %>
     </li>
-    <% entries.each do |number| %>
-      <% if number.nil? %>
-        <li aria-hidden="true" class="<%= GAP %>">…</li>
-      <% elsif number == @page %>
+    <% numbers.each do |number| %>
+      <% if number == @page %>
         <li><span aria-current="page" class="<%= class_names(NUMBER, CURRENT) %>"><%= number %></span></li>
       <% else %>
         <li><%= number_link(number) %></li>

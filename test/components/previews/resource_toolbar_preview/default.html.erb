@@ -1,0 +1,5 @@
+<div class="bg-ui-bg">
+  <%= render ResourceToolbar.new(path: "/users", query:, search_label: "Search by name or email", count:, total:, filters: ResourceToolbarPreview::FILTERS, note:) do %>
+    <%= render(Ui::Button.new(icon: "plus", disabled:)) { "Add person" } %>
+  <% end %>
+</div>
