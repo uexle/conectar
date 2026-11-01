@@ -8,6 +8,7 @@ O procedimento canônico está em `.agents/playbooks/belt-local.md`; em conflito
 ## Primitivas da ferramenta
 
 - Claude Code: [references/claude-code.md](references/claude-code.md).
+- Codex: [references/codex.md](references/codex.md).
 - Outra ferramenta: use a primitiva equivalente. O revisor precisa de contexto limpo: sem subagentes, ele roda numa sessão nova, com `belt-review.md`.
 
 ## Lembretes que a ferramenta não garante sozinha

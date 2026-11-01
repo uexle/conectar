@@ -72,10 +72,8 @@ Seguir [docs/guides/documentation.md](./docs/guides/documentation.md) e a secç�
 
 Cada turno reenvia o contexto inteiro; contexto grande foi o maior gasto medido. Detalhe: [PROCESS.md](./.agents/PROCESS.md) § Contexto e custo.
 
-- Teto de contexto: **512 mil tokens** nas sessões (`autoCompactWindow` em `.claude/settings.json`, vale sobre o seu `~/.claude/settings.json` neste repo) e **256 mil** nos trabalhadores `belt-*` (`autoCompactWindow` no frontmatter de `.claude/agents/`). Uma issue ou assunto por sessão; `/clear` entre tarefas; `/compact` só em pausa natural.
-- Sessão parada há mais de 1 h e com contexto grande: não retome. `/clear` e recomece pelo resumo escrito (issue, PR, log), porque o cache expirou.
-- Modelo e effort se escolhem no início da sessão; trocar no meio refaz o cache.
-- Loop ou wakeup reenvia o contexto a cada disparo: prefira um trabalhador novo por etapa.
+- Uma issue ou assunto por sessão; trabalhador novo por etapa, retomando pelo estado escrito na issue. Limites de contexto, compactação, cache e modelos concretos pertencem ao adaptador da ferramenta; não aplicar configurações Claude ao Codex.
+- Medições históricas e configuração Claude: [PROCESS.md](./.agents/PROCESS.md) § Contexto e custo. Codex: [adaptador](./.agents/skills/belt/references/codex.md).
 
 ## Segurança
 

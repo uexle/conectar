@@ -18,7 +18,7 @@ Cada etapa roda num contexto novo, que lê a issue, não o chat anterior. O líd
 
 ### Nível de modelo por etapa
 
-Raciocínio caro onde um erro se multiplica; execução mais barata onde o caminho está traçado. Cada ferramenta mapeia os níveis para modelos concretos no seu adaptador.
+Raciocínio caro onde um erro se multiplica; execução mais barata onde o caminho está traçado. Cada ferramenta mapeia os níveis para modelos concretos no seu adaptador. Configuração de sessão, despacho, agendamento e criação/limpeza de worktrees usam as primitivas desse adaptador; os estados, portões, papéis e autorização continuam sendo os deste processo.
 
 | Nível | Uso | Etapas |
 | --- | --- | --- |
@@ -26,13 +26,15 @@ Raciocínio caro onde um erro se multiplica; execução mais barata onde o camin
 | **Raciocínio** (esforço médio) | Orquestrar | Líder (intake, despacho, supervisão, merge) |
 | **Raciocínio** (esforço médio) | Código novo de produto | Develop da primeira rodada com código novo (não só docs/chore/ajuste mecânico) |
 | **Execução** (esforço médio) | Implementar com direção clara | Develop de docs/chore/ajuste mecânico; revising; conflitos com decisão de código; review de docs/chore sem lente crítica; re-revisão cujo delta não toca lente crítica; sessões do modo B |
-| **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes (o `Explore` embutido) |
+| **Leitura** (esforço baixo) | Buscar e resumir dentro de uma etapa | Subagentes de busca no código ou em logs grandes |
 
 Medido em 22/10–29/10/2026 (107 execuções `belt-*`, `session_cost.rb`): construtor Sonnet passou limpo na primeira revisão em 3 de 8 issues (US$ 0,5–1,3 por execução), Opus em 5 de 6 (US$ 1,2–3,4); o custo por issue ficou parecido (US$ 3–5), mas Sonnet gastou mais rodadas e tempo. Primeira revisão em Opus custa ~US$ 1,2; re-revisão de delta em Sonnet/medium ~US$ 0,22 e quase nunca precisou subir. Por isso a primeira rodada de código novo vai em Opus e o resto desce. Amostra pequena e issues de dificuldade diferente: reavalie com `session_cost.rb` (tabela por issue) a cada ~10 issues.
 
 Subida: um trabalhador de execução substituído pela supervisão volta no nível de raciocínio, não no mesmo nível. Raciocínio que trava de novo na mesma etapa escala ao dono. Medir depois de ~10 issues (rodadas de revising, subidas) e ajustar as regras.
 
 ### Contexto e custo
+
+As medições abaixo são do Claude Code, não estimativas do Codex. `autoCompactWindow`, `/clear`, TTL e `session_cost.rb` nesta seção são específicos do Claude; limites e retomada do Codex ficam no [adaptador](./skills/belt/references/codex.md). A disciplina comum é uma issue por trabalhador, comandos em lote e handoff durável.
 
 Medido em 18–22/10/2026 (`session_cost.rb`, ~US$ 290 a preço de lista): a esteira custou ~US$ 3–6 por issue; duas sessões longas de análise e design custaram mais de metade do total. O custo vem de contexto grande reenviado a cada turno (29% das requisições passaram de 400 mil tokens), não do cache (acerto de 94–99%).
 

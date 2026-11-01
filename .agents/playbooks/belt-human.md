@@ -17,8 +17,8 @@ Programa: se o corpo tem `Programa: #p` e todas as filhas listadas na âncora `#
 
 Limpeza **sempre**, no fecho definitivo (da checkout principal, não de dentro da worktree):
 
-1. Mata Puma/Tailwind **só** da pasta `.agents/worktrees/{n}` (porta `3000+{n}`) — não o `bin/dev` da raiz.
-2. Se a worktree existir: `git worktree remove .agents/worktrees/{n}` (sem `--force` se estiver suja: pára e reporta).
+1. Mata Puma/Tailwind **só** da worktree registrada para a demanda (por padrão `.agents/worktrees/{n}`) (porta `3000+{n}`) — não o `bin/dev` da raiz.
+2. Worktree gerenciada pelo aplicativo: use a limpeza do adaptador da ferramenta, após conferir que está limpa. Para worktree criada com git, se existir: `git worktree remove .agents/worktrees/{n}` (sem `--force` se estiver suja: pára e reporta).
 3. Apaga a **branch** da demanda: `git fetch --prune`, `git push origin --delete {branch}` (404 já apagada = ok), `git branch -d {branch}`. Nunca `develop`, `deploy` nem `main`.
 4. Não uses `gh pr merge --delete-branch` a partir de uma worktree: o gh limpa o cwd, não o repo da PR.
 
@@ -26,11 +26,11 @@ Para.
 
 ### `merge`
 
-Se o corpo ainda não tiver `Closes #{n}` / `Fixes #{n}` / `Resolves #{n}`, acrescenta `Closes #{n}` com `gh pr edit` **antes** do merge. `merge_state` `BEHIND` (o ruleset exige a branch em dia e o `--auto` não a atualiza) → `gh pr update-branch {pr}` antes. `gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Sucesso → igual a `finalize` neste tick (`done` + `mark-learn` se couber).
+Se o corpo ainda não tiver `Closes #{n}` / `Fixes #{n}` / `Resolves #{n}`, acrescenta `Closes #{n}` com `gh pr edit` **antes** do merge. `merge_state` `BEHIND` (o ruleset exige a branch em dia e o `--auto` não a atualiza) → `gh pr update-branch {pr}` antes. `gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Comando aceito não prova merge concluído: releia `pr-state`. Só `action: finalize` / PR `MERGED` permite finalizar neste tick (`done` + `mark-learn` se couber); aguardando CI/auto-merge → `release`, fica `human`.
 
 ### `conflicts`
 
-Não merges neste tick. Worktree `.agents/worktrees/{n}` na branch da PR (cria se não existir). `git fetch origin` e **`git merge origin/develop`** (não `rebase`; não force-push).
+Não merges neste tick. Worktree registrada para a demanda na branch da PR (por padrão `.agents/worktrees/{n}`; reutilize/crie pela primitiva do adaptador, sem checkout duplicada). `git fetch origin` e **`git merge origin/develop`** (não `rebase`; não force-push).
 
 - Conflito mecânico: fica a intenção da PR nos ficheiros da fatia; fica o `develop` no resto. Testes do aceite. Push da branch da PR.
 - Precisa de decisão de produto / secrets / `main`/`deploy` → `log` o bloqueio, `release`, fica `human`. Não adivinhes.
