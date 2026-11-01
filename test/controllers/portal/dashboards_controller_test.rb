@@ -338,6 +338,19 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Platform::Organization::WELCOME_VIEWS, organization.reload.welcome_views
   end
 
+  test "a link prefetched on hover shows the welcome without counting it" do
+    sign_in_as platform_users(:one)
+    organization = register
+    organization.update_columns(status: "success", ready_at: Time.current)
+
+    get dashboard_url, headers: { "X-Sec-Purpose" => "prefetch" }
+    assert_select "#environment-card[data-variant=welcome]"
+    assert_equal 0, organization.reload.welcome_views
+
+    get dashboard_url
+    assert_equal 1, organization.reload.welcome_views
+  end
+
   test "after a week the ready environment is a shortcut even with few visits" do
     sign_in_as platform_users(:one)
     register.update_columns(status: "success", ready_at: (Platform::Organization::WELCOME_DAYS + 1).days.ago)
