@@ -62,13 +62,15 @@ Rails.application.routes.draw do
     get "organizations/:id" => "staff_organizations#show", as: :staff_organization,
         constraints: { id: /\d+/ }
 
-    get "users" => "staff_users#index", as: :staff_users
-    post "users" => "staff_users#create"
-    get "users/:id/edit" => "staff_users#edit", as: :edit_staff_user, constraints: { id: /\d+/ }
-    get "users/:id" => "staff_users#show", as: :staff_user, constraints: { id: /\d+/ }
-    patch "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
-    put "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
-    delete "users/:id" => "staff_users#destroy", constraints: { id: /\d+/ }
+    get "users" => "staff/users#index", as: :staff_users
+    post "users" => "staff/users#create"
+    get "users/group_choices" => "staff/users#group_choices", as: :staff_user_group_choices
+    get "users/access_preview" => "staff/users#access_preview", as: :staff_user_access_preview
+    get "users/:id/edit" => "staff/users#edit", as: :edit_staff_user, constraints: { id: /\d+/ }
+    get "users/:id" => "staff/users#show", as: :staff_user, constraints: { id: /\d+/ }
+    patch "users/:id" => "staff/users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "staff/users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "staff/users#destroy", constraints: { id: /\d+/ }
 
     get "groups" => "staff_groups#index", as: :staff_groups
     post "groups" => "staff_groups#create"
@@ -181,14 +183,16 @@ Rails.application.routes.draw do
     get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
         constraints: { id: /\d+/ }
 
-    get "users" => "tenant_users#index", as: :tenant_users
-    post "users" => "tenant_users#create"
-    get "users/:id/edit" => "tenant_users#edit", as: :edit_tenant_user,
+    get "users" => "tenant/users#index", as: :tenant_users
+    post "users" => "tenant/users#create"
+    get "users/group_choices" => "tenant/users#group_choices", as: :tenant_user_group_choices
+    get "users/access_preview" => "tenant/users#access_preview", as: :tenant_user_access_preview
+    get "users/:id/edit" => "tenant/users#edit", as: :edit_tenant_user,
         constraints: { id: /\d+/ }
-    patch "users/:id" => "tenant_users#update", constraints: { id: /\d+/ }
-    put "users/:id" => "tenant_users#update", constraints: { id: /\d+/ }
-    delete "users/:id" => "tenant_users#destroy", constraints: { id: /\d+/ }
-    get "users/:id" => "tenant_users#show", as: :tenant_user,
+    patch "users/:id" => "tenant/users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "tenant/users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "tenant/users#destroy", constraints: { id: /\d+/ }
+    get "users/:id" => "tenant/users#show", as: :tenant_user,
         constraints: { id: /\d+/ }
 
     get "groups" => "tenant_groups#index", as: :tenant_groups

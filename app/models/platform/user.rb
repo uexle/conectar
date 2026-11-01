@@ -4,18 +4,12 @@ class Platform::User < ApplicationRecord
   include Authentication::Authenticatable
   include Authentication::EmailVerifiable
   include Authorization::Authorizable
-  include Formable::Presentable
   include Formable::Queryable
 
-  shown_by :id, :first_name, :last_name, :email, :password_status, :email_status
-  edited_by :first_name, :last_name, :password, :password_confirmation
-  created_with :first_name, :last_name, :email, :password, :password_confirmation
-
-  listed_by columns: %w[id first_name last_name email],
-            types: { id: :integer, first_name: :text, last_name: :text, email: :text },
-            search: %w[first_name last_name email],
-            sorts: %w[id email],
-            default_sort: "id"
+  queried_by types: { id: :integer, first_name: :text, last_name: :text, email: :text },
+             search: %w[first_name last_name email],
+             sorts: %w[id email],
+             default_sort: "id"
 
   has_many :sessions, class_name: "Platform::Session", foreign_key: :platform_user_id,
            dependent: :destroy, inverse_of: :platform_user

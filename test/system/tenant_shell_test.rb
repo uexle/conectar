@@ -203,6 +203,41 @@ class TenantShellTest < ApplicationSystemTestCase
     end
   end
 
+  test "people: the sheet opens beside the list and a person is added through the dialog" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-sheet@example.com", password: "password")
+    end
+    sign_in_tenant
+    visit tenant_users_path(q: "ada")
+
+    find("tr[data-record-id] a", text: "Ada Lovelace").click
+    assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
+    assert_selector "tr[aria-current=true]", text: "Ada Lovelace"
+    assert_current_path(/record=\d+/)
+    assert_field "q", with: "ada"
+    find("turbo-frame#record_panel a[aria-label='Close panel']").click
+    assert_no_selector "turbo-frame#record_panel h2"
+    assert_current_path tenant_users_path(q: "ada")
+
+    visit tenant_users_path
+    click_button "Add person"
+    within "dialog[open]" do
+      assert_selector "h2", text: "Add person to Acme"
+      assert_no_field "organizations_user[password]"
+      find("label", text: "Set a password now").click
+      fill_in "organizations_user[first_name]", with: "Grace"
+      fill_in "organizations_user[last_name]", with: "Hopper"
+      fill_in "organizations_user[email]", with: "grace@example.com"
+      fill_in "organizations_user[password]", with: "password"
+      fill_in "organizations_user[password_confirmation]", with: "password"
+      assert_selector "turbo-frame#access_preview [data-access-summary]", text: "via Members"
+      click_button "Add person"
+    end
+    assert_no_selector "dialog[open]"
+    assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
+    assert_selector "tr[aria-current=true]", text: "Grace Hopper"
+  end
+
   private
     def press_key(*keys)
       page.driver.browser.action.send_keys(*keys).perform

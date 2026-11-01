@@ -1,0 +1,103 @@
+<%# locals: person, surface (:panel beside the list, :page on its own). %>
+<% panel = surface == :panel %>
+<% person_url = person_page_path(person) %>
+<% stay = panel ? { surface: "panel", **list_query } : {} %>
+<% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
+<% updatable = permitted_people?(:update) %>
+<%= render DetailPanel.new(id: person.id, title: person.name, subtitle: person.email, avatar: person.name, surface:,
+      close_url: people_list_path(**list_query), page_url: (person_url if panel), key: "person-#{person.id}") do |sheet| %>
+  <% if updatable %>
+    <% sheet.with_actions do %>
+      <%= render Ui::Dialog.new(title: t("people.sheet.edit_title"), size: :sm, id: "person-#{person.id}-name") do |dialog| %>
+        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
+        <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-name-form", data: submit_data do |form| %>
+          <%= people_query_fields(stay) %>
+          <%= render "people/name_fields", form: %>
+        <% end %>
+        <% dialog.with_footer do %>
+          <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+          <%= render(Ui::Button.new(type: :submit, form: "person-#{person.id}-name-form")) { t("people.actions.save") } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("people.sheet.access"),
+        link: ({ label: t("people.sheet.see_roles"), href: people_roles_path } if people_allowed?(:roles, :read))) do %>
+    <%= render AccessSummary.new(summary: @summary) %>
+  <% end %>
+
+  <% if @groups_readable %>
+    <% sheet.with_section(title: t("people.sheet.groups")) do %>
+      <% if @fixed_groups.any? %>
+        <div class="flex flex-wrap gap-1" data-fixed-groups>
+          <% @fixed_groups.each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+        </div>
+      <% end %>
+      <% if updatable %>
+        <%= form_with url: person_url, method: :patch, id: "person-#{person.id}-groups", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
+          <%= people_query_fields(stay) %>
+          <%= hidden_field_tag "group_ids[]", "", id: nil %>
+          <%= render Ui::Field.new(label: t("people.sheet.groups_label"), name: "group_ids[]", id: "person-#{person.id}-group-ids", hint: t("people.fields.groups_hint")) do |field| %>
+            <% field.with_combobox(src: people_group_choices_path, selected: @group_items, multiple: true) %>
+          <% end %>
+        <% end %>
+      <% elsif @fixed_groups.empty? %>
+        <%= render(Ui::Callout.new(tone: :info)) { t("people.sheet.no_groups") } %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("people.sheet.entry")) do %>
+    <div class="flex flex-col">
+      <%= render DetailPanel::Fact.new(term: t("people.sheet.password")) do |fact| %>
+        <% if updatable %>
+          <% fact.with_action do %>
+            <%= render Ui::Dialog.new(title: t("people.sheet.password_title"), size: :sm, id: "person-#{person.id}-password", open: @open_dialog == :password) do |dialog| %>
+              <% dialog.with_trigger(label: t(person.password_set? ? "people.sheet.password_new" : "people.sheet.password_set"), variant: :ghost, size: :sm) %>
+              <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-password-form", class: "flex flex-col gap-4", data: submit_data do |form| %>
+                <%= people_query_fields(stay) %>
+                <%= render Ui::Field.new(label: person.class.human_attribute_name(:password), form:, attribute: :password, hint: t("people.fields.password_hint")) do |field| %>
+                  <% field.with_input(type: :password, autocomplete: "new-password", value: nil) %>
+                <% end %>
+                <%= render Ui::Field.new(label: person.class.human_attribute_name(:password_confirmation), form:, attribute: :password_confirmation) do |field| %>
+                  <% field.with_input(type: :password, autocomplete: "new-password", value: nil) %>
+                <% end %>
+              <% end %>
+              <% dialog.with_footer do %>
+                <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+                <%= render(Ui::Button.new(type: :submit, form: "person-#{person.id}-password-form")) { t("people.actions.save") } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <%= t(person.password_set? ? "people.sheet.password_defined" : "people.sheet.password_undefined") %>
+      <% end %>
+      <%= render DetailPanel::Fact.new(term: person.class.human_attribute_name(:email)) do %>
+        <%= render(Ui::Status.new(tone: person.email_verified? ? :success : :warning)) { t(person.email_verified? ? "people.sheet.verified" : "people.sheet.unverified") } %>
+      <% end %>
+      <%= render DetailPanel::Fact.new(term: t("people.sheet.since")) do %>
+        <%= l(person.created_at.to_date) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @removal %>
+    <% sheet.with_danger_zone(note: @removal[:allowed] ? t("people.remove.note") : @removal[:reason]) do %>
+      <% label = t("people.remove.label.#{people_host}") %>
+      <% if @removal[:allowed] %>
+        <%= render Ui::Dialog.new(title: t("people.remove.title", name: person.name), size: :sm, id: "person-#{person.id}-remove") do |dialog| %>
+          <% dialog.with_trigger(label:, variant: :danger, size: :sm) %>
+          <%= form_with url: person_url, method: :delete, id: "person-#{person.id}-remove-form", data: { turbo_frame: "_top" } do %><% end %>
+          <%= render(Ui::Callout.new(tone: :warning)) { t("people.remove.note") } %>
+          <% dialog.with_footer do %>
+            <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+            <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "person-#{person.id}-remove-form")) { label } %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, disabled: true)) { label } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -4,20 +4,14 @@ class Organizations::User < Tenancy::Record
   include Authentication::Authenticatable
   include Authentication::EmailVerifiable
   include Authorization::Authorizable
-  include Formable::Presentable
   include Formable::Queryable
 
   PLAN_LIMIT = 15
 
-  shown_by :id, :first_name, :last_name, :email, :password_status, :email_status
-  edited_by :first_name, :last_name, :password, :password_confirmation
-  created_with :first_name, :last_name, :email, :password, :password_confirmation
-
-  listed_by columns: %w[id first_name last_name email],
-            types: { id: :integer, first_name: :text, last_name: :text, email: :text },
-            search: %w[first_name last_name email],
-            sorts: %w[id email],
-            default_sort: "id"
+  queried_by types: { id: :integer, first_name: :text, last_name: :text, email: :text },
+             search: %w[first_name last_name email],
+             sorts: %w[id email],
+             default_sort: "id"
 
   has_many :sessions, class_name: "Organizations::Session", foreign_key: :organizations_user_id,
            dependent: :destroy, inverse_of: :organizations_user
@@ -73,12 +67,16 @@ class Organizations::User < Tenancy::Record
     Organizations::Project.visible_to(self)
   end
 
-  def sole_owner?
+  # The only member of `owners`, if it has one. The same SQL for every row of a page, so the query
+  # cache answers it once per request.
+  def self.sole_owner_id
     owners = Organizations::Group.find_by(identifier: "owners")
-    return false unless owners
-    return false unless memberships.exists?(group: owners)
+    ids = owners ? owners.memberships.limit(2).pluck(:organizations_user_id) : []
+    ids.first if ids.one?
+  end
 
-    owners.memberships.one?
+  def sole_owner?
+    id == self.class.sole_owner_id
   end
 
   def removable?(actor: nil)

@@ -1,0 +1,5 @@
+<% breadcrumb @person.name %>
+<% content_for :title, "#{@person.name} · conectar" %>
+<%= page_main(class: "flex w-full flex-col pt-6 pb-8") do %>
+  <%= render "people/sheet", person: @person, surface: :page %>
+<% end %>

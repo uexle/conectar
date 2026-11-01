@@ -19,6 +19,12 @@ module Authentication::Authenticatable
   end
 
   class_methods do
+    # The latest `last_seen_at` of each user's Sessions, by user id: one query for a whole page.
+    def last_seen_at_by_id(ids)
+      sessions = reflect_on_association(:sessions)
+      sessions.klass.where(sessions.foreign_key => ids).group(sessions.foreign_key).maximum(:last_seen_at)
+    end
+
     # authenticate_by skips bcrypt for a nil digest, so a faster answer would reveal an account
     # without a password. Pay the same cost with a dummy comparison.
     def authenticate_by(attributes)
@@ -45,9 +51,13 @@ module Authentication::Authenticatable
     password_digest.present?
   end
 
-  # Read-only value for the Formable record view (translated in listings.catalogs).
-  def password_status
-    password_set? ? "set" : "unset"
+  # How the person enters, for the people list: an email not verified yet comes first; then the
+  # password, the code by email (`email_code:` when the host offers it), or both.
+  def sign_in_method(email_code:)
+    return :unverified_email unless email_verified?
+    return :email_code unless password_set?
+
+    email_code ? :password_and_code : :password
   end
 
   # Ends every HTML Session but the one in use (all of them if that one is not this user's).

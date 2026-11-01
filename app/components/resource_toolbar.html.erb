@@ -1,0 +1,37 @@
+<div class="flex shrink-0 flex-wrap items-center gap-2 px-4 py-3 font-ui md:px-6">
+  <%= form_with url: @path, method: :get, html: { role: "search" }, class: "w-full sm:w-70",
+        data: { turbo_action: "replace", collection_target: "form" } do %>
+    <%= hidden_query %>
+    <%= render Ui::Input.new(type: :search, name: "q", id: "resource-search", value: @query["q"], placeholder: @search_label,
+          autocomplete: "off", aria: { label: @search_label }, data: { action: "input->collection#search" }) %>
+  <% end %>
+
+  <% active_filters.each do |filter| %>
+    <%= render Ui::Chip.new(variant: :filter, size: :md, data: { filter: filter[:param] },
+          remove: { label: t("collection.toolbar.remove_filter", name: filter[:label]), href: without(filter) }) do %>
+      <%= chip_text(filter) %>
+    <% end %>
+  <% end %>
+
+  <% if @filters.any? { |filter| filter[:options].any? } %>
+    <%= render Ui::Menu.new(label: t("collection.toolbar.add_filter"), id: "resource-filters") do |menu| %>
+      <% menu.with_trigger_element do %>
+        <%= tag.button(type: "button", class: ADD_FILTER, popovertarget: "resource-filters-panel", aria: { haspopup: "menu", expanded: false }) do %>
+          <%= helpers.icon("plus", class: "size-3.5", "aria-hidden": "true") %><span><%= t("collection.toolbar.add_filter") %></span>
+        <% end %>
+      <% end %>
+      <% @filters.each_with_index do |filter, index| %>
+        <% menu.with_separator if index.positive? %>
+        <% filter[:options].each do |label, value| %>
+          <% menu.with_item(label: "#{filter[:label]}: #{label}", href: toggle_url(filter, value), current: chosen(filter).include?(value.to_s)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-3">
+    <p class="text-ui-cell text-ui-text-2 tabular-nums" aria-live="polite"><%= count_text %></p>
+    <% if @note.present? %><p class="text-ui-caption text-ui-text-3"><%= @note %></p><% end %>
+    <% if content? %><div class="flex items-center gap-2"><%= content %></div><% end %>
+  </div>
+</div>
