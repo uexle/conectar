@@ -36,7 +36,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_equal [ "home", "projects", model_key, "models", "access", "activity", "settings" ], keys
     assert_equal %w[ TABLES TEAM CONFIGURATION ], all("aside nav p").map { |kicker| kicker.text.upcase }
     # An area item leads to its first screen, which the trail names.
-    trails = { "access" => "Users", "activity" => "Audit" }
+    trails = { "access" => "People and access", "activity" => "Audit" }
 
     keys.each do |key|
       press_key :tab
