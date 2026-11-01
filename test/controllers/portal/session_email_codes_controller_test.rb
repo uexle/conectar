@@ -12,20 +12,23 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[name=password]", login_path
   end
 
-  test "the login page hides the code option without configured mail" do
+  test "the login page has no warning without configured mail and the code screen says it is unavailable" do
     with_mail_unconfigured do
       get login_url
 
-      assert_select "a[href=?]", new_session_email_code_path, false
+      assert_select "[role=note]", false
+      assert_select "a[href=?]", new_session_email_code_path
+      get new_session_email_code_url
+      assert_response :success
+      assert_select "[role=note]", /unavailable at the moment/
+      assert_select "form[action=?]", session_email_code_path, false
       post login_url, params: { email: @user.email, password: "password" }
       assert_redirected_to dashboard_url
     end
   end
 
-  test "every endpoint answers 404 without configured mail" do
+  test "every endpoint but the form answers 404 without configured mail" do
     with_mail_unconfigured do
-      get new_session_email_code_url
-      assert_response :not_found
       post session_email_code_url, params: { email: @user.email }
       assert_response :not_found
       get session_email_code_url

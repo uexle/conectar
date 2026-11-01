@@ -17,17 +17,18 @@ class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     Platform::EmailCode.delete_all
   end
 
-  test "the login page offers the code and hides it without configured mail" do
+  test "the login page offers the code and, without mail, says it is unavailable on the code screen" do
     get tenant_login_path
     assert_select "a[href=?]", new_tenant_session_email_code_path, text: "Get a code by email"
     assert_select "a[href*=signup]", false
 
     with_mail_unconfigured do
       get tenant_login_path
-      assert_select "a[href=?]", new_tenant_session_email_code_path, false
-      assert_select "[role=note]", /Email codes are unavailable/
+      assert_select "[role=note]", false
+      assert_select "a[href=?]", new_tenant_session_email_code_path
       get new_tenant_session_email_code_path
-      assert_response :not_found
+      assert_response :success
+      assert_select "[role=note]", /unavailable at the moment/
       post tenant_session_email_code_path, params: { email: "one@example.com" }
       assert_response :not_found
     end

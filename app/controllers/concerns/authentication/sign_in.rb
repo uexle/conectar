@@ -10,8 +10,7 @@ module Authentication::SignIn
       redirect_to login_path_for_session
     }
     helper_method :login_path_for_session, :signup_path_for_session, :password_path_for_session,
-      :code_path_for_session, :identity_path_for_session, :session_home_path, :session_i18n_scope,
-      :mail_unavailable_notice
+      :code_path_for_session, :identity_path_for_session, :session_home_path, :session_i18n_scope
   end
 
   def new
@@ -58,12 +57,8 @@ module Authentication::SignIn
   def password_path_for_session
   end
 
-  # Only the surfaces that offer the email code define it (never staff); hidden without mail.
+  # Only the surfaces that offer the email code define it (never staff). Without mail the target screen says it is unavailable.
   def code_path_for_session
-  end
-
-  # What the card says when the surface would offer the code (and sign up) but mail is not set up.
-  def mail_unavailable_notice
   end
 
   # Only the portal offers the identity provider (never staff or tenant); hidden without credentials.

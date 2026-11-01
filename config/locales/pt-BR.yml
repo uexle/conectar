@@ -943,7 +943,6 @@ pt-BR:
       identity: Continuar com Google
       signup_prompt: Ainda não tem conta?
       signup: Criar conta
-      mail_unavailable: O código por e-mail e o cadastro estão indisponíveis porque o envio de e-mail não está configurado. A senha continua valendo.
   staff_sessions:
     new:
       title: Entrar
@@ -961,7 +960,6 @@ pt-BR:
       submit: Entrar
       code: Receber código por e-mail
       footer: Sua conta aqui é deste ambiente. A do portal é outra.
-      mail_unavailable: O código por e-mail está indisponível porque o envio de e-mail não está configurado. A senha continua valendo.
   session_email_codes:
     new:
       title: Receber código por e-mail
@@ -970,6 +968,7 @@ pt-BR:
       submit: Enviar código
       password_prompt: Prefere a senha?
       password_action: Entrar com senha
+      unavailable: O código por e-mail está indisponível no momento. Entre com a senha.
   email_code_entries:
     show:
       title: Confira seu e-mail
@@ -1238,14 +1237,13 @@ pt-BR:
       last_name: Sobrenome
       email: E-mail
       email_hint: Não muda depois. Vamos confirmar com um código.
-      password: Senha · opcional
-      password_hint: Sem senha, você entra sempre por código.
+      password: Senha
       password_confirmation: Confirmar senha
       submit: Criar conta
       identity: Continuar com Google
       login_prompt: Já tem conta?
       login_action: Entrar
-      unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
+      unavailable: O cadastro está indisponível no momento. Entre se já tiver uma conta.
   reauthentications:
     new:
       title: Confirme que é você

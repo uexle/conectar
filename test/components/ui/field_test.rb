@@ -36,6 +36,7 @@ class Ui::FieldTest < ViewComponent::TestCase
 
     assert_selector "p#email-hint", text: "Work address"
     assert_selector "p#email-error", text: "Is invalid"
+    assert_selector "input#email + p#email-error + p#email-hint"
     assert_selector "input#email[aria-invalid=true][aria-describedby='email-hint email-error']"
   end
 

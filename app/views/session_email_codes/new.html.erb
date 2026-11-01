@@ -1,10 +1,14 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <%= render AuthCard.new(title: t(".title"), lede: t(".lede"), home_path: login_return_path, **auth_card_header) do |card| %>
-  <%= form_with url: entry_path, class: "flex flex-col gap-4" do |form| %>
-    <%= render Ui::Field.new(label: t(".email"), name: :email) do |field| %>
-      <% field.with_input(type: :email, size: :lg, value: params[:email], required: true, autofocus: true, autocomplete: "username") %>
+  <% if code_available? %>
+    <%= form_with url: entry_path, class: "flex flex-col gap-4" do |form| %>
+      <%= render Ui::Field.new(label: t(".email"), name: :email) do |field| %>
+        <% field.with_input(type: :email, size: :lg, value: params[:email], required: true, autofocus: true, autocomplete: "username") %>
+      <% end %>
+      <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".submit") } %></div>
     <% end %>
-    <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".submit") } %></div>
+  <% else %>
+    <%= render(Ui::Callout.new(tone: :info)) { t(".unavailable") } %>
   <% end %>
   <% card.with_footer do %>
     <%= t(".password_prompt") %> <%= render(Ui::Link.new(href: login_return_path)) { t(".password_action") } %>

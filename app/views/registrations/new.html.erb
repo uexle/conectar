@@ -13,14 +13,12 @@
       <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.email"), hint: t("#{signup_i18n_scope}.email_hint"), form:, attribute: :email) do |field| %>
         <% field.with_input(type: :email, size: :lg, required: true, autocomplete: "email") %>
       <% end %>
-      <div class="grid grid-cols-2 items-start gap-3">
-        <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password"), hint: t("#{signup_i18n_scope}.password_hint"), form:, attribute: :password) do |field| %>
-          <% field.with_input(type: :password, size: :lg, autocomplete: "new-password", maxlength: 72) %>
-        <% end %>
-        <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password_confirmation"), form:, attribute: :password_confirmation) do |field| %>
-          <% field.with_input(type: :password, size: :lg, autocomplete: "new-password", maxlength: 72) %>
-        <% end %>
-      </div>
+      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password"), form:, attribute: :password) do |field| %>
+        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+      <% end %>
+      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password_confirmation"), form:, attribute: :password_confirmation) do |field| %>
+        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+      <% end %>
       <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t("#{signup_i18n_scope}.submit") } %></div>
     <% end %>
   <% else %>

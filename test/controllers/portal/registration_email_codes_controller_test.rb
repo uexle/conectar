@@ -19,17 +19,6 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     assert_no_match(/domain=/i, headers["Set-Cookie"].to_s)
   end
 
-  test "the right code creates an account without a password" do
-    sign_up
-
-    patch registration_email_code_url, params: { code: delivered_code }
-
-    user = Platform::User.find_by!(email: "ada@example.com")
-    assert_not user.password_set?
-    assert_predicate user, :email_verified?
-    assert_redirected_to dashboard_url
-  end
-
   test "a wrong code creates nothing and counts an attempt" do
     sign_up
 
@@ -172,8 +161,8 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
 
   private
   def sign_up(**extra)
-    params = { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com" }.merge(extra)
-    params[:password_confirmation] = params[:password] if params[:password]
+    params = { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "secret123" }.merge(extra)
+    params[:password_confirmation] = params[:password]
     perform_enqueued_jobs { post signup_url, params: { platform_user: params } }
     follow_redirect!
     assert_select "form[action=?]", registration_email_code_path

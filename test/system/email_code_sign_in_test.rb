@@ -22,12 +22,14 @@ class EmailCodeSignInTest < ApplicationSystemTestCase
     Platform::EmailCode.delete_all
   end
 
-  test "sign up without a password, create the environment and enter the tenant by code" do
+  test "sign up with a password, create the environment and enter the tenant by code" do
     visit signup_path
     assert_field "First name"
     fill_labeled "First name", with: "Ada"
     fill_labeled "Last name", with: "Lovelace"
     fill_labeled "Email", with: EMAIL
+    fill_labeled "Password", with: "secret123"
+    fill_labeled "Confirm password", with: "secret123"
     press "Create account"
 
     assert_text "Check your email"

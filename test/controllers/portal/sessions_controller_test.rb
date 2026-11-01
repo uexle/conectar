@@ -22,14 +22,14 @@ class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=note]", false
   end
 
-  test "new without configured mail says why and offers neither the code nor sign up" do
+  test "new without configured mail shows no warning and keeps the links" do
     with_mail_unconfigured do
       get login_url
 
       assert_response :success
-      assert_select "[role=note]", /Email codes and sign up are unavailable/
-      assert_select "a[href=?]", new_session_email_code_path, false
-      assert_select "a[href=?]", signup_path, false
+      assert_select "[role=note]", false
+      assert_select "a[href=?]", new_session_email_code_path
+      assert_select "a[href=?]", signup_path
       assert_select "form[action=?]", login_path
     end
   end

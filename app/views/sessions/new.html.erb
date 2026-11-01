@@ -5,9 +5,6 @@
   <% if flash[:auth_error] == "invalid_credentials" %>
     <%= render Ui::Callout.new(tone: :danger, title: t("auth_card.invalid_credentials")) %>
   <% end %>
-  <% if (notice = mail_unavailable_notice) %>
-    <%= render(Ui::Callout.new(tone: :info)) { notice } %>
-  <% end %>
   <%= form_with url: login_path_for_session, class: "flex flex-col gap-4" do |form| %>
     <%= render Ui::Field.new(label: t("#{scope}.email"), name: :email) do |field| %>
       <% field.with_input(type: :email, size: :lg, value: params[:email], required: true, autofocus: true, autocomplete: "username") %>

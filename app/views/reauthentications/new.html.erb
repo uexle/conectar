@@ -11,7 +11,7 @@
   <% end %>
 
   <% if reauthentication_methods.size > 1 %>
-    <%= render Ui::SegmentedControl.new(label: t(".method"), navigation: true, size: :md,
+    <%= render Ui::SegmentedControl.new(label: t(".method"), navigation: true, full: true, size: :md,
           selected: reauthentication_form_path(**state, via: reauthentication_method),
           options: reauthentication_methods.map { |method| [ t(".methods.#{method}"), reauthentication_form_path(**state, via: method) ] }) %>
   <% end %>

@@ -169,10 +169,11 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-flash]", false
   end
 
-  test "edit puts the two passwords side by side with the hint" do
+  test "edit stacks the two passwords with the hint" do
     get edit_password_url(@platform_user.password_reset_token)
 
-    assert_select "div.grid.grid-cols-2 input[type=password]", count: 2
+    assert_select "form input[type=password]", count: 2
+    assert_select "div.grid-cols-2", false
     assert_select "p#password-hint", "Saving ends every session and confirms the email."
   end
 end

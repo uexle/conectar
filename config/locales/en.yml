@@ -901,7 +901,6 @@ en:
       identity: Continue with Google
       signup_prompt: No account yet?
       signup: Create account
-      mail_unavailable: Email codes and sign up are unavailable because email delivery is not set up. Your password still works.
   staff_sessions:
     new:
       title: Log in
@@ -919,7 +918,6 @@ en:
       submit: Log in
       code: Get a code by email
       footer: Your account here belongs to this environment. The portal one is another.
-      mail_unavailable: Email codes are unavailable because email delivery is not set up. Your password still works.
   session_email_codes:
     new:
       title: Get a code by email
@@ -928,6 +926,7 @@ en:
       submit: Send code
       password_prompt: Prefer your password?
       password_action: Log in with password
+      unavailable: Email codes are unavailable at the moment. Log in with your password.
   email_code_entries:
     show:
       title: Check your email
@@ -1196,14 +1195,13 @@ en:
       last_name: Last name
       email: Email
       email_hint: It does not change later. We will confirm it with a code.
-      password: Password · optional
-      password_hint: Without a password, you always log in with a code.
+      password: Password
       password_confirmation: Confirm password
       submit: Create account
       identity: Continue with Google
       login_prompt: Already have an account?
       login_action: Log in
-      unavailable: Sign up is unavailable right now because email delivery is not set up. Log in if you already have an account.
+      unavailable: Sign up is unavailable at the moment. Log in if you already have an account.
   reauthentications:
     new:
       title: Confirm it is you

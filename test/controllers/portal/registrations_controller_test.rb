@@ -15,13 +15,15 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name=?][autocomplete=given-name]", "platform_user[first_name]"
       assert_select "input[name=?][autocomplete=family-name]", "platform_user[last_name]"
     end
-    assert_select "div.grid.grid-cols-2" do
-      assert_select "input[name=?][type=password]", "platform_user[password]"
-      assert_select "input[name=?][type=password]", "platform_user[password_confirmation]"
-    end
+    assert_select "div.grid.grid-cols-2 input[type=password]", false
+    assert_select "input[name=?][type=password]", "platform_user[password]"
+    assert_select "input[name=?][type=password]", "platform_user[password_confirmation]"
     assert_select "label", text: "First name"
     assert_select "p", text: "It does not change later. We will confirm it with a code."
-    assert_select "p", text: "Without a password, you always log in with a code."
+    assert_select "p", text: "Without a password, you always log in with a code.", count: 0
+    assert_select "label", text: /optional/i, count: 0
+    assert_select "input[name=?][required]", "platform_user[password]"
+    assert_select "input[name=?][required]", "platform_user[password_confirmation]"
     assert_select "a[href=?]", login_path, text: "Log in"
   end
 
@@ -31,7 +33,7 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "form[action=?]", signup_path, false
-      assert_select "[role=note]", /Sign up is unavailable right now/
+      assert_select "[role=note]", /Sign up is unavailable at the moment/
       assert_select "a[href=?]", login_path, text: "Log in"
     end
   end
@@ -48,16 +50,18 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert cookies["sign_up_code"].present?
   end
 
-  test "create without a password is accepted and stages the account" do
+  test "create without a password or its confirmation is refused under the fields" do
     [ nil, "" ].each do |password|
-      params = signup_params
-      params[:password] = password unless password.nil?
+      params = signup_params(password:, password_confirmation: password)
+      params.compact!
 
       assert_no_difference -> { Platform::User.count } do
-        assert_enqueued_with(job: Authentication::EmailCodeJob) { post signup_url, params: { platform_user: params } }
+        assert_no_enqueued_jobs { post signup_url, params: { platform_user: params } }
       end
 
-      assert_redirected_to registration_email_code_url
+      assert_response :unprocessable_entity
+      assert_select "p#platform_user_password-error"
+      assert_select "p#platform_user_password_confirmation-error"
     end
   end
 
@@ -166,6 +170,6 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
   private
   def signup_params(**extra)
-    { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com" }.merge(extra)
+    { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password", password_confirmation: "password" }.merge(extra)
   end
 end
