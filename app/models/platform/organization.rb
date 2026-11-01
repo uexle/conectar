@@ -13,6 +13,8 @@ class Platform::Organization < ApplicationRecord
   SLUG_FORMAT = /\A[a-z0-9]{3,32}\z/
   RETRY_AFTER = 1.hour
   PROVISIONING_PHASES = %w[ received database structure project ready ].freeze
+  WELCOME_DAYS = 7
+  WELCOME_VIEWS = 3
 
   listed_by columns: %w[id name slug status plan created_by],
             types: {
@@ -43,8 +45,9 @@ class Platform::Organization < ApplicationRecord
   belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
              inverse_of: :organization
 
-  audited trail: Platform::AuditEvent, except: %w[ retry_available_at provisioning_phase ]
+  audited trail: Platform::AuditEvent, except: %w[ retry_available_at provisioning_phase ready_at welcome_views ]
 
+  before_save :mark_ready, if: -> { status_changed?(to: "success") }
   after_create_commit :provision_later
   after_commit :broadcast_provisioning, on: %i[ create update ], if: :provisioning_changed?
   after_commit :release_retry_later, on: :update, if: :retry_scheduled?
@@ -111,6 +114,15 @@ class Platform::Organization < ApplicationRecord
     persisted? && (requested? || canceling? || processing?)
   end
 
+  # A just-created environment gets the welcome (address, Open and next steps) at Início until it
+  # has been shown WELCOME_VIEWS times or WELCOME_DAYS days passed; after that Início shows a shortcut.
+  def welcoming?
+    success? && ready_at.present? && ready_at > WELCOME_DAYS.days.ago && welcome_views < WELCOME_VIEWS
+  end
+
+  # Counts one welcome without touching the row's callbacks (no broadcast, no audit).
+  def count_welcome_view = increment!(:welcome_views)
+
   def retry_waiting?
     retry_available_at.present? && retry_available_at.future? && (errored? || canceled?)
   end
@@ -141,6 +153,8 @@ class Platform::Organization < ApplicationRecord
   def provisioning_phase_label(phase = provisioning_phase) = I18n.t(phase, scope: "provisioning.phases")
 
   private
+  def mark_ready = self.ready_at ||= Time.current
+
   def audit_extra = { organization_id: id }
 
   def provisioning_changed?

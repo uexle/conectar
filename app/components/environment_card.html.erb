@@ -1,0 +1,39 @@
+<%= tag.div(**root) do %>
+  <% if welcome? %>
+    <%= render Ui::Card.new(as: :section, padding: :none) do %>
+      <div class="<%= BLOCK %>" aria-live="polite">
+        <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, open: false) %>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="min-w-0 flex-1"><%= render Ui::CopyField.new(value: @origin, label: t("environment_card.address")) %></div>
+          <div class="flex flex-col sm:w-auto">
+            <%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: "provisioning-open")) { t("environment_identity.open") } %>
+          </div>
+        </div>
+        <p class="<%= TEXT %>"><%= t("environment_card.sign_in") %></p>
+      </div>
+      <%= render Ui::Divider.new %>
+      <div class="<%= BLOCK %>">
+        <h3 class="<%= KICKER %>"><%= t("environment_card.next") %></h3>
+        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <% NEXT_STEPS.each do |key, icon| %>
+            <li class="flex items-start gap-3">
+              <span class="<%= STEP_ICON %>" aria-hidden="true"><%= helpers.icon icon, class: "size-4" %></span>
+              <span class="flex flex-col gap-0.5">
+                <span class="text-ui-body font-medium text-ui-text"><%= t("environment_card.next_steps.#{key}.title") %></span>
+                <span class="<%= TEXT %>"><%= t("environment_card.next_steps.#{key}.text") %></span>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  <% else %>
+    <%= render Ui::Card.new(as: :section, padding: :lg) do %>
+      <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, address: true, open_id: "environment-open") %>
+    <% end %>
+    <div class="flex flex-wrap gap-x-5 gap-y-2 px-1">
+      <%= render(Ui::Link.new(href: helpers.organization_path)) { t("environment_card.details") } %>
+      <%= render(Ui::Link.new(href: helpers.plan_path)) { t("environment_card.plan", plan: plan_name) } %>
+    </div>
+  <% end %>
+<% end %>

@@ -24,11 +24,11 @@ Rails.application.routes.draw do
     patch "password/:token" => "portal/passwords#update", as: :update_password
     put "password/:token" => "portal/passwords#update"
 
-    get "dashboard" => "dashboards#show", as: :dashboard
-    get "dashboard/organization" => "organizations#show", as: :organization
-    post "dashboard/organization" => "organizations#create"
-    post "dashboard/organization/cancel" => "organizations#cancel", as: :cancel_organization
-    get "dashboard/plan" => "plans#show", as: :plan
+    get "dashboard" => "portal/dashboards#show", as: :dashboard
+    get "dashboard/organization" => "portal/organizations#show", as: :organization
+    post "dashboard/organization" => "portal/organizations#create"
+    post "dashboard/organization/cancel" => "portal/organizations#cancel", as: :cancel_organization
+    get "dashboard/plan" => "portal/plans#show", as: :plan
     get "dashboard/account" => "accounts#show", as: :account
     patch "dashboard/account" => "accounts#update"
     put "dashboard/account" => "accounts#update"

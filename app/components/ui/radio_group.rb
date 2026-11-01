@@ -1,7 +1,8 @@
 module Ui
   # Single choice in a vertical list of native radios. Ui::SegmentedControl is the compact case.
   # `cards: true` draws each option as a card with a second line (D5): an option is then
-  # [text, value, { description:, disabled: }], and a disabled one says why in its description.
+  # [text, value, { description:, disabled:, mark: }], and a disabled one says why in its description;
+  # `mark:` is a short chip at the end of the card ("Soon").
   class RadioGroup < Control
     RADIO = "m-0 size-4 shrink-0 cursor-pointer accent-ui-accent disabled:cursor-not-allowed #{FOCUS_RING}"
     CARD = "flex w-full cursor-pointer items-start gap-3 rounded-ui-lg border border-ui-border px-3 py-2.5 text-ui-body text-ui-text " \

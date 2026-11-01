@@ -56,4 +56,14 @@ class Ui::RadioGroupTest < ViewComponent::TestCase
     assert_selector "label", text: /Code by email\s*Unavailable while email is not set up./
     assert_selector "label", text: /Password\s*You tell the person./
   end
+
+  test "cards: a mark shows as a chip at the end of the card" do
+    render_inline(Ui::RadioGroup.new(name: "plan", label: "Plan", cards: true, options: [
+      [ "Test", "test", { description: "To start." } ],
+      [ "Standard", "standard", { description: "No limit.", mark: "Soon", disabled: true } ]
+    ]))
+
+    assert_selector "label", text: /Standard\s*No limit\.\s*Soon/
+    assert_no_selector "label", text: /Test\s*To start\.\s*Soon/
+  end
 end

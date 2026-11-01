@@ -159,6 +159,7 @@ en:
     stepper:
       label: Steps
       done: "(done)"
+      progress: "Step %{current} of %{total}"
     spinner:
       label: Loading
     skeleton:
@@ -679,42 +680,18 @@ en:
       hint_publish: Publish the draft to create the table.
       hint_published: Table published. Schema is live.
       hint_api: Same resource on the organization API.
-  dashboards:
-    show:
-      title: Home
-      empty: A summary of what matters will appear here.
   organizations:
     show:
-      title: Organization
       create: Create your environment
-      environment: Environment
       name: Display name
-      name_placeholder: Acme Inc.
       slug: Slug
-      slug_placeholder: acme
       url: URL
-      copy: Copy URL
-      open: Open
       submit: Create environment
-      cancel: Cancel request
       status: Status
       step_unrequested: Not requested
       step_requested: Requested
-      step_canceling: Canceling
-      step_processing: Creating
       step_outcome: Ready
-      step_error: Error
-      step_canceled: Canceled
-      password_required: Set a password to create an environment. Without email delivery, a password is the only way to log in.
       hint_unrequested: Request an environment. You can cancel until creation starts.
-      hint_requested: Your request is queued. You can still cancel.
-      hint_canceling: Canceling this request. Creation will not start.
-      hint_processing: Creating your environment. This cannot be canceled.
-      hint_success: Your environment is ready.
-      hint_error: We could not create your environment.
-      hint_canceled: This request was canceled.
-      hint_retry: You can try again.
-      retry_in: You can try again in
   provisioning:
     phases:
       received: Request received
@@ -722,6 +699,46 @@ en:
       structure: Initial structure
       project: First project, Owners and Members
       ready: Ready to sign in
+  environment_identity:
+    ready: Ready
+    open: Open environment
+  environment_card:
+    address: Address
+    sign_in: Sign in with your password or with a code sent to your email.
+    next: After opening
+    next_steps:
+      table:
+        title: Build the first table
+        text: Fields, relations and publishing.
+      team:
+        title: Call the team
+        text: People and access, inside the environment.
+    details: See environment details
+    plan: "%{plan} plan"
+  provisioning_status:
+    phases: Creation phases
+    in_progress: "(in progress)"
+    available_in: "Available in %{minutes} min"
+    requested:
+      title: "Request for %{name}"
+      description: You can still cancel. Creation starts when its turn comes.
+      footer: You can cancel only before creation starts.
+      cancel: Cancel request
+    processing:
+      title: "Creating %{name}"
+      description: "You can close this page: creation goes on and its status shows up here."
+      footer: "Creation has started: it can no longer be canceled."
+    canceling:
+      title: Canceling the request
+      description: Creation will not start.
+    canceled:
+      title: Request canceled
+      description: The environment was not created. Its name and address are kept for the next request.
+      retry: Request again
+    error:
+      title: "Could not create %{name}"
+      description: Nothing was left half done. The conectar team sees the failure in the admin.
+      retry: Try again
   staff_homes:
     show:
       title: Home
@@ -768,19 +785,12 @@ en:
     general_hint: Control-plane access — organizations, platform users, groups, roles, billing, sent emails, and the audit trail. Host access is membership in a restricted group.
   plans:
     show:
-      title: Plans
-      lede: Both plans are free.
-      current: Current plan
       free: Free
-      request_unavailable: Requests are not available yet.
-      files: "Both plans: files up to 5 MB (PNG, JPEG, WebP, PDF)."
       unlimited: Unlimited
       test:
         name: Test plan
-        request: Request test plan
       standard:
         name: Standard plan
-        request: Request standard plan
       features:
         projects: Projects
         models: Published tables
@@ -789,6 +799,97 @@ en:
         projects: "5"
         models: "30"
         users: "15"
+  portal:
+    dashboards:
+      show:
+        title: Home
+        greeting: "Hi, %{name}"
+        back: Back
+        lede:
+          plan: To begin, choose a plan.
+          environment: Now give your environment a name and an address.
+          password: One step left before creating the environment.
+          requested: Your request is in the queue.
+          processing: Your environment is being created.
+          canceling: Your request is being canceled.
+          canceled: The request was canceled.
+          error: The creation did not finish.
+          ready: All set. Open the environment to begin.
+          return: "%{name} is ready."
+          shortcut: Your shortcuts to pick up where you left off.
+        steps:
+          label: Environment setup
+          plan: Plan
+          environment: Environment
+          creation: Creation
+          ready: Ready
+        plan:
+          title: Choose a plan
+          description: "Every environment starts on Test. Standard comes soon."
+          label: Plan
+          compare: Compare plans
+          continue: Continue
+          test:
+            name: Test · Free
+            summary: To get to know conectar and start building.
+          standard:
+            name: Standard
+            summary: No limit on projects, tables and people.
+            soon: Coming soon
+        environment:
+          title: Create your environment
+          description: Where your company's tables, people and API live. It is ready in moments.
+          name: Name
+          name_hint: Shown to whoever signs in. It also names the first project.
+          name_placeholder: Acme Inc.
+          slug: Address
+          slug_hint: Lowercase letters and numbers; it does not change later.
+          slug_placeholder: acme
+          url: "Your environment will be at"
+          submit: Create environment
+        password:
+          title: Set a password first
+          description: Without email delivery, a password is the only way to sign in to the environment.
+          submit: Set password
+    organizations:
+      show:
+        title: Environment
+        address: Address
+        slug: Identifier
+        plan: Plan
+        see_plan: See plan
+        created: Created on
+        note: People, plan usage and settings live inside the environment.
+        settings: Open settings
+    plans:
+      show:
+        title: Plan
+        heading: Plan
+        description:
+          current: "%{name} is on the %{plan} plan. Both plans are free at this stage."
+          none: You don't have an environment yet. Every environment starts on the Test plan, free.
+  plan_notes:
+    title: Good to know
+    ceiling: "On reaching the ceiling nothing is lost: what exists keeps working. Only creating a new project, person or table stops, until there is room."
+    usage: How much you have used shows up inside the environment.
+    usage_link: See usage in Settings
+  plan_comparison:
+    caption: Compare plans
+    current: Your plan
+    free: Free
+    unlimited: No limit
+    included: Included
+    ceilings: What fits in the environment
+    both: In both plans
+    create: Create environment
+    request: Request Standard
+    features:
+      projects: Projects
+      models: Published tables
+      users: People
+      address: Environment with its own address
+      api: An API generated for each table
+      access: Groups, roles and permissions
   accounts:
     show:
       title: Account

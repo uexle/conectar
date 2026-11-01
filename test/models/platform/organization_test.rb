@@ -280,6 +280,42 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     end
   end
 
+  test "becoming ready records when, once, and the welcome ends after a few views or days" do
+    organization = register
+    assert_nil organization.ready_at
+    assert_not organization.welcoming?
+
+    freeze_time do
+      organization.update!(status: "success")
+      assert_equal Time.current, organization.ready_at
+    end
+    assert organization.welcoming?
+
+    ready_at = organization.ready_at
+    travel_to 1.day.from_now do
+      organization.update!(plan: "standard")
+      organization.update!(plan: "test")
+    end
+    assert_equal ready_at, organization.reload.ready_at
+
+    Platform::Organization::WELCOME_VIEWS.times { organization.count_welcome_view }
+    assert_not organization.reload.welcoming?
+
+    organization.update_columns(welcome_views: 0)
+    assert organization.reload.welcoming?
+    travel_to((Platform::Organization::WELCOME_DAYS + 1).days.from_now) { assert_not organization.welcoming? }
+  end
+
+  test "counting a welcome view is neither audited nor broadcast" do
+    organization = register
+    organization.update_columns(status: "success", ready_at: Time.current)
+    events = -> { Platform::AuditEvent.where(auditable_type: organization.class.name, auditable_id: organization.id).count }
+
+    assert_no_difference(events) do
+      assert_no_turbo_stream_broadcasts(organization) { organization.count_welcome_view }
+    end
+  end
+
   test "a commit that changes the status, the phase or the retry wait refreshes the organization's stream" do
     organization = register
     stream = [ organization, :provisioning ]

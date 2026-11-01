@@ -158,6 +158,7 @@ pt-BR:
     stepper:
       label: Etapas
       done: "(concluída)"
+      progress: "Etapa %{current} de %{total}"
     spinner:
       label: Carregando
     skeleton:
@@ -721,42 +722,18 @@ pt-BR:
       hint_publish: Publique o rascunho para criar a tabela.
       hint_published: Tabela publicada. O schema está no ar.
       hint_api: O mesmo recurso na API da organização.
-  dashboards:
-    show:
-      title: Início
-      empty: Um resumo do que importa vai aparecer aqui.
   organizations:
     show:
-      title: Organização
       create: Crie seu ambiente
-      environment: Ambiente
       name: Nome de exibição
-      name_placeholder: Acme Ltda.
       slug: Slug
-      slug_placeholder: acme
       url: URL
-      copy: Copiar URL
-      open: Acessar
       submit: Criar ambiente
-      cancel: Cancelar solicitação
       status: Status
       step_unrequested: Não solicitado
       step_requested: Solicitado
-      step_canceling: Em cancelamento
-      step_processing: Em criação
       step_outcome: Pronto
-      step_error: Erro
-      step_canceled: Cancelado
-      password_required: Defina uma senha para criar um ambiente. Sem envio de e-mail, a senha é a única forma de entrar.
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
-      hint_requested: Sua solicitação está na fila. Ainda é possível cancelar.
-      hint_canceling: Cancelando a solicitação. A criação não vai começar.
-      hint_processing: Criando seu ambiente. Não é mais possível cancelar.
-      hint_success: Seu ambiente está pronto.
-      hint_error: Não foi possível criar seu ambiente.
-      hint_canceled: Esta solicitação foi cancelada.
-      hint_retry: Você já pode tentar de novo.
-      retry_in: Você pode tentar de novo em
   provisioning:
     phases:
       received: Pedido recebido
@@ -764,6 +741,46 @@ pt-BR:
       structure: Estrutura inicial
       project: Primeiro projeto, Donos e Membros
       ready: Pronto para entrar
+  environment_identity:
+    ready: Pronto
+    open: Abrir ambiente
+  environment_card:
+    address: Endereço
+    sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
+    next: Depois de abrir
+    next_steps:
+      table:
+        title: Montar a primeira tabela
+        text: Campos, relações e publicar.
+      team:
+        title: Chamar a equipe
+        text: Pessoas e acesso, dentro do ambiente.
+    details: Ver detalhes do ambiente
+    plan: "Plano %{plan}"
+  provisioning_status:
+    phases: Fases da criação
+    in_progress: "(em andamento)"
+    available_in: "Disponível em %{minutes} min"
+    requested:
+      title: "Pedido de %{name}"
+      description: Ainda é possível cancelar. A criação começa quando chegar a vez.
+      footer: Cancelar só antes de a criação começar.
+      cancel: Cancelar pedido
+    processing:
+      title: "Criando %{name}"
+      description: "Pode fechar esta página: a criação continua e o status aparece aqui."
+      footer: "A criação começou: não é mais possível cancelar."
+    canceling:
+      title: Cancelando o pedido
+      description: A criação não vai começar.
+    canceled:
+      title: Pedido cancelado
+      description: O ambiente não foi criado. O nome e o endereço continuam guardados para o próximo pedido.
+      retry: Pedir de novo
+    error:
+      title: "Não foi possível criar %{name}"
+      description: Nada ficou pela metade. A equipe do conectar vê a falha na administração.
+      retry: Tentar de novo
   staff_homes:
     show:
       title: Início
@@ -810,19 +827,12 @@ pt-BR:
     general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing, e-mails enviados e a trilha de auditoria. Acesso ao host é membership em grupo restrito.
   plans:
     show:
-      title: Planos
-      lede: Os dois planos são gratuitos.
-      current: Plano atual
       free: Gratuito
-      request_unavailable: Ainda não é possível solicitar.
-      files: "Nos dois planos: arquivos de até 5 MB (PNG, JPEG, WebP, PDF)."
       unlimited: Ilimitado
       test:
         name: Plano teste
-        request: Solicitar plano teste
       standard:
         name: Plano padrão
-        request: Solicitar plano padrão
       features:
         projects: Projetos
         models: Tabelas publicadas
@@ -831,6 +841,97 @@ pt-BR:
         projects: "5"
         models: "30"
         users: "15"
+  portal:
+    dashboards:
+      show:
+        title: Início
+        greeting: "Olá, %{name}"
+        back: Voltar
+        lede:
+          plan: Para começar, escolha um plano.
+          environment: Agora, dê um nome e um endereço ao seu ambiente.
+          password: Falta um passo antes de criar o ambiente.
+          requested: Seu pedido está na fila.
+          processing: Seu ambiente está sendo criado.
+          canceling: Seu pedido está sendo cancelado.
+          canceled: O pedido foi cancelado.
+          error: A criação não terminou.
+          ready: Tudo pronto. Abra o ambiente para começar.
+          return: "%{name} está pronto."
+          shortcut: Seus atalhos para continuar de onde parou.
+        steps:
+          label: Criação do ambiente
+          plan: Plano
+          environment: Ambiente
+          creation: Criação
+          ready: Pronto
+        plan:
+          title: Escolha um plano
+          description: "Todo ambiente começa no Teste. O Padrão chega em breve."
+          label: Plano
+          compare: Comparar planos
+          continue: Continuar
+          test:
+            name: Teste · Grátis
+            summary: Para conhecer o conectar e começar a montar.
+          standard:
+            name: Padrão
+            summary: Sem limite de projetos, tabelas e pessoas.
+            soon: Em breve
+        environment:
+          title: Crie seu ambiente
+          description: O lugar onde ficam as tabelas, as pessoas e a API da sua empresa. Fica pronto em instantes.
+          name: Nome
+          name_hint: Aparece para quem entra. Também vira o nome do primeiro projeto.
+          name_placeholder: Acme Ltda.
+          slug: Endereço
+          slug_hint: Letras minúsculas e números; não muda depois.
+          slug_placeholder: acme
+          url: "Seu ambiente vai ficar em"
+          submit: Criar ambiente
+        password:
+          title: Defina uma senha primeiro
+          description: Sem envio de e-mail, a senha é a única forma de entrar no ambiente.
+          submit: Definir senha
+    organizations:
+      show:
+        title: Ambiente
+        address: Endereço
+        slug: Identificador
+        plan: Plano
+        see_plan: Ver plano
+        created: Criado em
+        note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
+        settings: Abrir configurações
+    plans:
+      show:
+        title: Plano
+        heading: Plano
+        description:
+          current: "%{name} está no plano %{plan}. Os dois planos são grátis nesta fase."
+          none: Você ainda não tem um ambiente. Todo ambiente começa no plano Teste, grátis.
+  plan_notes:
+    title: Bom saber
+    ceiling: "Ao chegar no teto nada se perde: o que existe continua funcionando. Só para de criar projeto, pessoa ou tabela nova, até sobrar espaço."
+    usage: Quanto você já usou aparece dentro do ambiente.
+    usage_link: Ver uso em Configurações
+  plan_comparison:
+    caption: Comparação dos planos
+    current: Seu plano
+    free: Grátis
+    unlimited: Sem limite
+    included: Incluído
+    ceilings: Quanto cabe no ambiente
+    both: Nos dois planos
+    create: Criar ambiente
+    request: Solicitar o Padrão
+    features:
+      projects: Projetos
+      models: Tabelas publicadas
+      users: Pessoas
+      address: Ambiente com endereço próprio
+      api: API gerada para cada tabela
+      access: Grupos, papéis e permissões
   accounts:
     show:
       title: Conta

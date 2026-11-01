@@ -27,8 +27,8 @@ class LocaleTest < ActionDispatch::IntegrationTest
     get dashboard_url, headers: { "Accept-Language" => "en" }
 
     assert_select "html[lang=?]", "pt-BR"
-    assert_select "h1", false
-    assert_select "p", text: "Um resumo do que importa vai aparecer aqui."
+    assert_select "h1", text: "Olá, One"
+    assert_select "#setup-plan h2", text: "Escolha um plano"
   end
 
   test "uses the browser language when the account has no locale" do

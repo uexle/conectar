@@ -6,7 +6,6 @@ app/views/accounts/show.html.erb: 63
 app/views/application/_home_link_list.html.erb: 6
 app/views/application/_home_recent_cards.html.erb: 8
 app/views/audit_events/_fields.html.erb: 17
-app/views/dashboards/show.html.erb: 7
 app/views/emails/_fields.html.erb: 19
 app/views/formable/_choice_picker.html.erb: 19
 app/views/formable/_choice_results.html.erb: 7
@@ -34,8 +33,6 @@ app/views/layouts/application.html.erb: 2
 app/views/layouts/portal.html.erb: 6
 app/views/listings/_pagination.html.erb: 4
 app/views/listings/_panel.html.erb: 86
-app/views/organizations/show.html.erb: 84
-app/views/plans/show.html.erb: 33
 app/views/staff_homes/show.html.erb: 7
 app/views/staff_organizations/_audit_timeline.html.erb: 22
 app/views/tenant/records/_choice_results.html.erb: 9
