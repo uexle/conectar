@@ -10,6 +10,7 @@ require_relative "test_helpers/entry_test_helper"
 require_relative "test_helpers/model_attribute_test_helper"
 require_relative "test_helpers/component_test_helper"
 require_relative "test_helpers/settings_migration_test_helper"
+require_relative "test_helpers/failed_tests_reporter"
 
 module ActiveSupport
   class TestCase

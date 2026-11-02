@@ -41,7 +41,7 @@ class TenantShellTest < ApplicationSystemTestCase
 
     keys.each do |key|
       press_key :tab
-      assert_equal "Skip to content", focused.text
+      assert_selector ":focus", text: "Skip to content"
       assert_equal [ "12px", "8px" ], page.evaluate_script("(s => [ s.paddingLeft, s.paddingTop ])(getComputedStyle(document.activeElement))")
       tab_to("a[data-nav-key='#{key}']")
       assert_focus_visible
@@ -94,7 +94,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "aside#app-shell-sidebar[data-collapsed=false]"
 
     press_key :tab
-    assert_equal "Skip to content", focused.text
+    assert_selector ":focus", text: "Skip to content"
 
     find("aside button[aria-haspopup=menu]", text: "Acme").send_keys(:down)
     assert_selector "[role=menu][aria-label=Project] a:focus", text: "Acme"
@@ -165,7 +165,7 @@ class TenantShellTest < ApplicationSystemTestCase
     page.current_window.resize_to(375, 800)
     visit tenant_project_path(@project)
     assert_no_selector "aside#app-shell-sidebar", visible: :visible
-    assert_equal true, page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+    assert_eventually("the page scrolls sideways") { page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth") }
 
     find("header button[aria-label='Open navigation'][aria-expanded=false]").send_keys(:enter)
     assert_selector "dialog[open] nav a[data-nav-key=access]"
@@ -270,8 +270,8 @@ class TenantShellTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: true)
     visit tenant_users_path
     assert_selector "tr[data-record-id]", minimum: 3
-    assert_equal 390, page.evaluate_script("document.documentElement.scrollWidth")
-    assert page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth > card.clientWidth && getComputedStyle(card).overflowX == 'auto' })()")
+    assert_eventually("the page scrolls sideways") { page.evaluate_script("document.documentElement.scrollWidth") == 390 }
+    assert_eventually("the table does not scroll inside its card") { page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth > card.clientWidth && getComputedStyle(card).overflowX == 'auto' })()") }
   end
 
   private

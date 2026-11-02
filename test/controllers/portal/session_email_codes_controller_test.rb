@@ -67,6 +67,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "resend counts down from the last send of this browser and is enabled in the HTML" do
+    freeze_time
     post session_email_code_url, params: { email: @user.email }
     follow_redirect!
 
@@ -87,6 +88,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "asking for a code answers the same for an existing and an unknown email" do
+    freeze_time
     answers = [ @user.email, "nobody@example.com" ].map do |email|
       reset!
       host! "conectar.localhost"

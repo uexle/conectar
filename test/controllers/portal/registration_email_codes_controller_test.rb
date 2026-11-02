@@ -97,6 +97,7 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
   end
 
   test "the code screen names the address and creates the account" do
+    freeze_time
     sign_up
 
     assert_select "h1", "Check your email"

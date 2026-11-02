@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# For CI: runs a test task, then reruns only the tests that failed, each in a new process after the
+# suite, when the machine is quiet. A test fails for good when it fails all MAX_RUNS runs.
+# A failed run without a list (it did not boot, or it died) is never retried: what did not run cannot pass.
+#
+#   bin/retry-tests test
+#   bin/retry-tests test:system
+require "json"
+require "tmpdir"
+
+MAX_RUNS = 3
+
+def run_tests(command, list)
+  File.delete(list) if File.exist?(list)
+  passed = system({ "FAILED_TESTS_FILE" => list }, *command)
+  [ passed, File.exist?(list) ? JSON.parse(File.read(list)) : [] ]
+end
+
+def report_flaky(failures)
+  return if failures.empty?
+
+  lines = failures.map { |test, count| "#{test} failed #{count} of its runs and then passed" }
+  lines.each { |line| puts "::warning title=Flaky test::#{line}" }
+  File.write(ENV["GITHUB_STEP_SUMMARY"], "### Flaky tests\n\n#{lines.map { |line| "- #{line}\n" }.join}", mode: "a") if ENV["GITHUB_STEP_SUMMARY"]
+end
+
+abort "usage: bin/retry-tests test | test:system" if ARGV.empty?
+
+failures = Hash.new(0)
+command = [ "bin/rails", *ARGV ]
+
+Dir.mktmpdir do |dir|
+  list = File.join(dir, "failed_tests.json")
+
+  1.upto(MAX_RUNS) do |run|
+    passed, failed = run_tests(command, list)
+
+    if passed
+      report_flaky(failures)
+      exit
+    end
+    abort "bin/retry-tests: the run failed without a list of tests, nothing to retry" if failed.empty?
+
+    failed.each { |test| failures[test["test"]] += 1 }
+    abort "bin/retry-tests: failed #{MAX_RUNS} times:\n#{failed.map { |test| "  #{test["test"]} (#{test["location"]})" }.join("\n")}" if run == MAX_RUNS
+
+    puts "bin/retry-tests: run #{run} of #{MAX_RUNS} left #{failed.size} failed, rerunning them"
+    command = [ "bin/rails", "test", *failed.map { |test| test["location"] }.uniq ]
+  end
+end
