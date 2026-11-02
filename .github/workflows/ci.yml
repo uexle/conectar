@@ -138,7 +138,9 @@ jobs:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test
+        run: |
+          bin/rails db:test:prepare
+          bin/retry-tests test
 
   system-test:
     needs: changes
@@ -166,11 +168,14 @@ jobs:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test:system
+        run: |
+          bin/rails db:test:prepare
+          bin/retry-tests test:system
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v7
-        if: failure()
+        # Also on a green job: a test that recovered on a retry leaves its screenshot.
+        if: "!cancelled()"
         with:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots

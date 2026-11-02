@@ -148,7 +148,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     type "visible"
     key "Enter"
     assert_no_selector "dialog[aria-label='Command palette'][open]"
-    assert page.evaluate_script("window.ran"), "the action was not clicked"
+    assert_eventually("the action was not clicked") { page.evaluate_script("window.ran") }
   end
 
   test "an action inside a dialog of the page leaves that dialog open" do

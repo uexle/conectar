@@ -7,7 +7,8 @@ class TenantRecordsTest < ApplicationSystemTestCase
     provision_organization(platform_users(:one), "acme")
     Capybara.app_host = "http://acme.conectar.localhost"
     self.default_url_options = { host: "acme.conectar.localhost" }
-    @photo = Rails.root.join("tmp/system-photo.png")
+    # Each test has its own file: parallel workers would delete a shared one under each other's upload.
+    @photo = Pathname(Dir.mktmpdir).join("system-photo.png")
     File.binwrite(@photo, mini_png)
     publish_notes
   end
@@ -15,7 +16,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
   teardown do
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }
-    File.delete(@photo) if @photo.exist?
+    FileUtils.rm_rf(@photo.dirname)
     destroy_tenant "acme"
     Platform::Organization.delete_all
     ActiveStorage::Attachment.delete_all
@@ -323,7 +324,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_selector "#{title} input"
     execute_script("window.release(); window.fetch = window.realFetch")
     assert_selector "#{title} input:focus"
-    assert_equal "Alpha 2", find("#{title} input").value
+    assert_eventually("the editor did not open with the saved value") { find("#{title} input").value == "Alpha 2" }
   end
 
   test "a group mate's write shows up in the open grid, and the mate shows up in the header" do
@@ -371,7 +372,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       end
     end
     assert_selector "tbody tr", text: "Second"
-    assert_equal "Mine", find("tbody td:nth-child(3) input").value
+    assert_eventually("the open editor lost its value") { find("tbody td:nth-child(3) input").value == "Mine" }
 
     using_session(:ana) { activate_nav "Home" }
     assert_no_selector "header [aria-label='Ana Silva']"
@@ -399,7 +400,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     box("Gamma").click(:shift)
     assert_selector "tbody tr[data-selected]", count: 3
     assert_selector "[role=toolbar]", text: "3 selected"
-    assert_equal "mixed", evaluate_script("document.querySelector('thead input').indeterminate ? 'mixed' : 'no'")
+    assert_eventually("the header box is not mixed") { evaluate_script("document.querySelector('thead input').indeterminate") }
     box("Beta").click
     assert_selector "[role=toolbar]", text: "2 selected"
 

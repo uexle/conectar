@@ -24,8 +24,8 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_selector "h1"
     scroller = "document.querySelector('[data-controller=settings-nav]')"
     assert_selector "nav a[aria-current=location]", text: "Profile"
-    assert_equal evaluate_script("document.documentElement.clientHeight"), evaluate_script("document.documentElement.scrollHeight")
-    assert_equal 1, evaluate_script(<<~JS).uniq.size
+    assert_eventually("the document itself scrolls") { evaluate_script("document.documentElement.clientHeight == document.documentElement.scrollHeight") }
+    assert_eventually("the columns do not sit at even gaps") { evaluate_script(<<~JS).uniq.size == 1 }
       (() => {
         const page = #{scroller}.getBoundingClientRect()
         const [ nav, content, rail ] = [ ...#{scroller}.firstElementChild.children ].map((column) => column.getBoundingClientRect())
@@ -40,9 +40,11 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert page.document.synchronize { evaluate_script("#{scroller}.scrollTop").positive? || raise(Capybara::ElementNotFound) }
     assert_equal "#{url}#account-security", current_url
 
-    sleep 1.1
-    execute_script("#{scroller}.scrollTop = #{scroller}.scrollHeight")
-    assert_selector "nav a[aria-current=location]", text: "Sessions"
+    # The click holds its link for a moment and a scroll inside the hold marks nothing, so it repeats until one counts.
+    assert_eventually("the scroll never marked Sessions") do
+      execute_script("#{scroller}.scrollTop = #{scroller}.scrollHeight; #{scroller}.dispatchEvent(new Event('scroll'))")
+      has_selector?("nav a[aria-current=location]", text: "Sessions", wait: 0)
+    end
     assert_selector "aside", text: /shortcuts/i
 
     page.current_window.resize_to(390, 844)

@@ -35,6 +35,7 @@ class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the code screens carry the environment header, the neutral line and the countdown" do
+    freeze_time
     get new_tenant_session_email_code_path
     assert_select "h1", "Get a code by email"
     assert_select "p.font-ui-mono", "acme.conectar.localhost"
@@ -53,6 +54,7 @@ class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "asking for a code answers the same for a member and for a stranger" do
+    freeze_time
     answers = [ "one@example.com", "nobody@example.com" ].map do |email|
       reset!
       host! "acme.conectar.localhost"

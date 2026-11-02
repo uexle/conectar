@@ -2,7 +2,7 @@
 
 Como escrever e organizar testes neste repositório. **O quê** deve existir (negativos obrigatórios, jornada da banca, API): [../product/behavior.md](../product/behavior.md) § Testes.
 
-Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/rails test` e `bin/rails test:system`.
+Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/retry-tests test` e `bin/retry-tests test:system`.
 
 ## Espelho 1:1
 
@@ -91,13 +91,17 @@ Capybara + Selenium headless. Papel e label (`click_on "Publish"`, `fill_in "Tit
 
 O CI corre `bin/rails test:system` em toda PR que toque código e em push para `develop`; PR só de `.md` tem os jobs de código `skipped` (ver [infra.md](../guides/infra.md)). O hook de push só faz lint. Se a PR tocar código, correr a suite localmente **antes de abrir a PR**: o pre-push verde não substitui. Um flake da jornada da banca já vermelho em `develop` não é bug da PR nova — é da suite, e bloqueia o merge na mesma.
 
+No CI, `bin/retry-tests` corre a suíte e, num processo novo, só os testes que falharam, até 3 execuções por teste: um teste falha quando falha as 3. Execução que morre sem lista (boot, crash) falha na hora, sem retry. Quem recuperou vira aviso no job e no resumo do run: o retry não corrige o teste, então o aviso é trabalho a fazer. Local não tem retry.
+
 Novo na listagem pode ser página cheia (`new_path`, records) ou `<dialog>` (`create_path`, models). Editar/Excluir da linha são diálogo + turbo frame. Para clicar, usar os helpers com `execute_script` de `ApplicationSystemTestCase` (`sign_in_tenant`, `activate`), porque o input nativo pode se perder (abaixo). **Submit de página cheia** (Create/Save do record): `submit_main` — `requestSubmit` e espera o controlo sair. Não `activate "Create"` + `assert_text`: o valor do `<input>` não entra em `page.text`, e um POST com ficheiro no CI ainda mostra o formulário quando o assert dispara. **Submit de diálogo**: `submit_open_dialog` (não `click_on` nativo no overlay). Submit que **não** tira o botão (settings): `submit_form` (`requestSubmit`, o Save fica) e esperar o efeito (`assert_text "Settings updated"`), não `click_on "Save"` nem `submit_main`. Preencher **dentro** do diálogo; no Editar esperar o valor actual (`assert_field "Title", with: "Alpha"`) antes de mudar. Sem `click_on "New"` / `click_on "Add attribute"` sozinho: ou o link `turbo: false` não navega, ou o botão não abre o modal. Abrir ficha de modelo na listagem: `visit` no `data-listing-row-url-value` da linha (o clique Stimulus + Turbo no CI às vezes fica no frame da listagem). **Publish** na ficha: `activate "Publish"` (não `click_on`).
 
 Padrões que tornam um system test intermitente:
 
 - **Input nativo perdido.** Em janelas de segundos, que atingem vários Chromes ao mesmo tempo, o primeiro clique ou tecla nativos de um documento não chegam à página: sem erro do Selenium, sem `pointerdown` nem `keydown`, enquanto o que vem por JS funciona. Reenviar, `bringToFront` e `activateTarget` não devolvem o input nesse documento; emulação de foco e os flags de backgrounding não resolvem. Causa não determinada. Sintoma: menu que não abre, campo vazio, elemento seguinte não encontrado.
 - **`count:` ao lado de `text:` não espera.** Conta só as linhas com o texto, então passa antes da lista filtrar. Para esperar o filtro: `assert_selector "tbody tr", count: 1` e depois o texto.
-- **Leitura única não espera.** `assert page.evaluate_script(...)` lê uma vez, logo depois da ação. Para o que nenhum matcher lê (estilo, foco, resposta de script): `assert_eventually`, ou `assert_selector "input:focus"`. O foco de um frame assenta depois do DOM aparecer.
+- **Leitura única não espera.** `assert page.evaluate_script(...)`, `find(...).value` e `focused.text` leem uma vez, logo depois da ação. Para o que nenhum matcher lê (estilo, foco, resposta de script): `assert_eventually`, ou `assert_selector "input:focus"`. O foco de um frame assenta depois do DOM aparecer.
+- **Valor derivado do relógio.** Se a resposta traz segundos contados de `Time.current` (a contagem do reenvio), `freeze_time` no início do teste: entre o POST e o GET a virada de um segundo muda o HTML. Sem bloco, para o `travel 20.seconds do` caber dentro.
+- **Arquivo por teste.** Workers correm em paralelo: caminho fixo em `tmp/` é apagado no teardown de outro worker. `Dir.mktmpdir`.
 - **Sem `sleep` nem contagem fixa de frames.** Esperar o sinal que o teste controla (um stub que avisa que foi chamado); dois `requestAnimationFrame` só para provar que algo não aconteceu.
 - **Cancelar `turbo:click` não basta.** Devolve o link ao navegador, que carrega a página inteira por cima da visita. Parar também `event.detail.originalEvent`.
 - **Comparar correções sob carga simultânea.** As falhas vêm em grupos no tempo e entre clones: rodadas sequenciais não comparam nada. Rodar os dois braços ao mesmo tempo.
