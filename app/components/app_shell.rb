@@ -41,11 +41,12 @@ class AppShell < ViewComponent::Base
     AppShell::Sidebar.new(entries: @entries, home_path: @home_path, account: @account, host: @host, project: @project, projects: @projects, docked:, collapsed: @collapsed)
   end
 
+  # `relative`: what is positioned inside the page (an sr-only input) stays clipped here, or it would stretch the document.
   # `bleed:`: the page runs edge to edge (a collection: tabs, toolbar and grid as bands), no gutter nor width cap.
   def main_classes
-    return "flex min-h-0 flex-1 flex-col overflow-hidden" if @bleed
+    return "relative flex min-h-0 flex-1 flex-col overflow-hidden" if @bleed
 
-    [ "min-h-0 flex-1 px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto") ]
+    [ "relative min-h-0 flex-1 px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto") ]
   end
 
   def page_classes

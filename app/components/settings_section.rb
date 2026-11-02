@@ -1,6 +1,6 @@
 # One section of a settings page (P7): a card with a 14/600 title, an optional supporting line, the
 # body in rows (SettingsSection::Row) and the footer with the section's actions. `actions` sits on
-# the title's line; `note` beside the footer's actions.
+# the title's line; `note` beside the footer's actions, or over them, centered, on a narrow screen.
 class SettingsSection < Ui::Base
   ROOT = "flex scroll-mt-6 flex-col rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-text"
 

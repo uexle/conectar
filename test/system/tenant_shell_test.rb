@@ -59,7 +59,7 @@ class TenantShellTest < ApplicationSystemTestCase
       assert_selector "header nav[aria-label=Breadcrumb] [aria-current=page]", text: trails.fetch(key, label)
     end
 
-    # The screens without an item of their own are a ⌘K away, with their area as hint.
+    # The screens without an item of their own are a ⌘ K away, with their area as hint.
     page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
     assert_selector "dialog[open] input[role=combobox]:focus"
     assert_selector "dialog[open] a[role=option]", text: /Groups\s*People and access/

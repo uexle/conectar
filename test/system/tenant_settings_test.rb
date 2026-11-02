@@ -17,6 +17,54 @@ class TenantSettingsTest < ApplicationSystemTestCase
     Platform::Organization.delete_all
   end
 
+  test "the side navigation scrolls inside the page and follows it, on one scroll" do
+    sign_in_tenant
+    page.current_window.resize_to(1600, 600)
+    visit tenant_account_path
+    assert_selector "h1"
+    scroller = "document.querySelector('[data-controller=settings-nav]')"
+    assert_selector "nav a[aria-current=location]", text: "Profile"
+    assert_equal evaluate_script("document.documentElement.clientHeight"), evaluate_script("document.documentElement.scrollHeight")
+    assert_equal 1, evaluate_script(<<~JS).uniq.size
+      (() => {
+        const page = #{scroller}.getBoundingClientRect()
+        const [ nav, content, rail ] = [ ...#{scroller}.firstElementChild.children ].map((column) => column.getBoundingClientRect())
+        return [ nav.left - page.left, content.left - nav.right, rail.left - content.right, page.left + #{scroller}.clientWidth - rail.right ].map(Math.round)
+      })()
+    JS
+
+    url = current_url
+    activate_nav "Security"
+    assert_selector "nav a[aria-current=location]", text: "Security"
+    assert_no_selector "nav a[aria-current=location]", text: "Profile"
+    assert page.document.synchronize { evaluate_script("#{scroller}.scrollTop").positive? || raise(Capybara::ElementNotFound) }
+    assert_equal "#{url}#account-security", current_url
+
+    sleep 1.1
+    execute_script("#{scroller}.scrollTop = #{scroller}.scrollHeight")
+    assert_selector "nav a[aria-current=location]", text: "Sessions"
+    assert_selector "aside", text: /shortcuts/i
+
+    page.current_window.resize_to(390, 844)
+    assert_no_selector "nav[aria-label='Account sections']"
+  end
+
+  test "on a narrow screen one button sits under the code boxes and turns into Verify" do
+    sign_in_tenant
+    page.current_window.resize_to(390, 844)
+    visit tenant_account_path
+    assert_selector "h1"
+
+    boxes = find("#account-email-code [role=group]").rect
+    assert_no_button "Verify"
+    assert_operator find_button("Send code").rect.y, :>, boxes.y + boxes.height - 1
+
+    submit_form "Send code"
+    assert_button "Verify"
+    assert_no_button "Send code"
+    assert_operator find_button("Verify").rect.y, :>, find("#account-email-code [role=group]").rect.y
+  end
+
   test "owner toggles a scheme and member does not see settings" do
     sign_in_tenant
     page.current_window.resize_to(1280, 800)

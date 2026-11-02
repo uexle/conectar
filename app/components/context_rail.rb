@@ -1,8 +1,10 @@
-# The context column (P8): 260 px, only from 1440 px up, with supporting text in kicker + 13 px and no
-# cards. Nothing essential lives here, and the screen's shortcuts always close it.
+# The context column (P8): only from `xl` up, as wide as its column in SettingsLayout, with supporting
+# text in kicker + 13 px and no cards. The column runs the page's height and its content stays in view
+# while the page scrolls, under the 48 px top bar. Nothing essential lives here, and the screen's shortcuts always close it.
 # `shortcuts:` [ { keys:, label: } ], under the `shortcuts_title:` kicker.
 class ContextRail < Ui::Base
-  ROOT = "hidden w-[260px] shrink-0 flex-col gap-5 overflow-y-auto border-l border-ui-border px-5 py-6 font-ui min-[1440px]:flex"
+  ROOT = "hidden font-ui xl:block"
+  BODY = "sticky top-0 flex max-h-[calc(100dvh-3rem)] flex-col gap-5 overflow-y-auto -mx-1 px-1 py-6"
   KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
 
   class Block < ViewComponent::Base

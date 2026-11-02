@@ -4,8 +4,8 @@ class SettingsSection
   # the label (a form). `muted:` sets a row apart from the one above it.
   class Row < Ui::Base
     LAYOUTS = {
-      split: "flex items-center justify-between gap-4",
-      pair: "grid items-start gap-4 sm:grid-cols-[10rem_1fr]",
+      split: "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
+      pair: "grid items-start gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]",
       stack: "flex flex-col gap-3"
     }.freeze
 

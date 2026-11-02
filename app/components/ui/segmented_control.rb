@@ -4,7 +4,7 @@ module Ui
   # one (`selected:` its href) marked with aria-current; no name, nothing submitted. `full: true`
   # makes the options share the whole width.
   class SegmentedControl < Base
-    TRACK = "inline-flex gap-0.5 rounded-ui-lg border bg-ui-surface p-0.5 font-ui"
+    TRACK = "inline-flex max-w-full flex-wrap gap-0.5 rounded-ui-lg border bg-ui-surface p-0.5 font-ui"
     FULL_TRACK = "flex w-full gap-0.5 rounded-ui-lg border bg-ui-surface p-0.5 font-ui"
     OPTION = "inline-flex cursor-pointer items-center rounded-ui-md px-2.5 text-ui-text-2 transition-colors duration-[120ms] ease-ui " \
              "has-checked:bg-ui-muted has-checked:font-medium has-checked:text-ui-text " \
@@ -47,7 +47,7 @@ module Ui
 
     def link_class = [ LINK, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
 
-    def wrapper_class = @full ? "flex w-full flex-col gap-1.5" : "flex w-fit flex-col gap-1.5"
+    def wrapper_class = @full ? "flex w-full flex-col gap-1.5" : "flex w-fit max-w-full flex-col gap-1.5"
 
     def nav_attributes = root_attributes(aria: { label: @label }, class: [ track, "border-ui-border" ])
 

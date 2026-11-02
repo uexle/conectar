@@ -3,13 +3,14 @@ module Ui
   # is what a browser without JS shows and sends; ui--code-input hides it, shows the boxes and keeps
   # the field filled with their digits, so the form still sends one parameter with the six digits.
   # Only digits enter; a paste in any box fills all six; Backspace in an empty box goes back; the
-  # sixth digit submits the form once.
+  # sixth digit submits the form once. `label_hidden: true` keeps the label for a screen reader only,
+  # when the text around already says what the code is.
   class CodeInput < Base
     LENGTH = 6
     BOX = "h-12 w-full min-w-0 rounded-ui-md border border-ui-border-strong bg-ui-surface text-center font-ui text-ui-page " \
           "text-ui-text tabular-nums caret-ui-accent transition-colors duration-[120ms] ease-ui aria-invalid:border-ui-danger #{FOCUS_RING}"
 
-    def initialize(label:, name: "code", id: nil, hint: nil, error: nil, autofocus: false, **html)
+    def initialize(label:, name: "code", id: nil, hint: nil, error: nil, autofocus: false, label_hidden: false, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
@@ -19,6 +20,7 @@ module Ui
       @hint = hint.presence
       @error = error.presence
       @autofocus = autofocus
+      @label_hidden = label_hidden
     end
 
     private

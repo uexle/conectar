@@ -2,7 +2,7 @@
 class ContextRailPreview < ViewComponent::Preview
   def default = render_with_template
 
-  def empty = render(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘K", label: "search or go to" } ]))
+  def empty = render(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘ K", label: "search or go to" } ]))
 
   def loading = render_with_template
 

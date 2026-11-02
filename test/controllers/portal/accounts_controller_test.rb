@@ -24,7 +24,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?]", "platform_user[email]", false
     assert_select "input[type=radio][name=?][value=compact]", "platform_user[grid_density]"
     assert_select "aside[aria-label=?]", "About this account", text: /portal/
-    assert_select "aside[aria-label=?] kbd", "About this account", text: "⌘K"
+    assert_select "aside[aria-label=?] kbd", "About this account", text: "⌘ K"
     assert_select "a[href*=admin]", false
   end
 

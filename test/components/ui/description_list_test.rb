@@ -30,6 +30,16 @@ class Ui::DescriptionListTest < ViewComponent::TestCase
     assert_no_selector "dt.text-ui-caption"
   end
 
+  test "columns puts the pairs side by side" do
+    render_inline(Ui::DescriptionList.new(layout: :columns)) do |list|
+      list.with_item(term: "Users") { "3" }
+      list.with_item(term: "Models") { "1" }
+    end
+
+    assert_selector "dl.grid.grid-cols-3 > div", count: 2
+    assert_selector "dt.text-ui-caption", text: "Users"
+  end
+
   test "separates the rows with a hairline only inline" do
     list(layout: :inline)
     assert_selector "dl.divide-y.divide-ui-border"

@@ -28,6 +28,24 @@ class Tenant::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a sent code leaves Verify as the narrow screen's button, a refused send leaves Send code" do
+    sign_in_tenant
+    with_rate_limit_cache do
+      post tenant_account_email_code_url(host: tenant_host), as: :turbo_stream
+      assert_response :success
+      assert_select "turbo-stream[action=replace][target=account-email-code] template" do
+        assert_select "form.max-sm\\:hidden[method=post]"
+        assert_select "form[method=post]", count: 2
+        assert_select "div.max-sm\\:hidden", count: 0
+        assert_select "input[name=code][autofocus]"
+      end
+
+      post tenant_account_email_code_url(host: tenant_host), as: :turbo_stream
+      assert_response :too_many_requests
+      assert_select "turbo-stream[target=account-email-code]", false
+    end
+  end
+
   test "sends a code that verifies the tenant email once" do
     sign_in_tenant
 

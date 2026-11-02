@@ -19,7 +19,7 @@ class SettingsSectionTest < ViewComponent::TestCase
     end
 
     assert_selector "header", text: "Top"
-    assert_selector "footer p", text: "A note"
+    assert_selector "footer.flex-col.items-center.sm\\:flex-row p", text: "A note"
     assert_selector "footer", text: "Save"
   end
 

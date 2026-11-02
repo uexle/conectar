@@ -4,7 +4,7 @@
         sections: [ { id: "profile", label: "Profile" }, { id: "preferences", label: "Preferences" } ]) do |layout| %>
     <% layout.with_description { "ana@example.com · in Aurora" } %>
     <% layout.with_rail do %>
-      <%= render ContextRail.new(label: "About this account", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘K", label: "search or go to" } ]) do |rail| %>
+      <%= render ContextRail.new(label: "About this account", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘ K", label: "search or go to" } ]) do |rail| %>
         <% rail.with_block(title: "This account") { "This is your account in Aurora." } %>
       <% end %>
     <% end %>

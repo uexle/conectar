@@ -1,6 +1,6 @@
 module Ui
   # An on/off that submits without JS: a checkbox drawn as a track and a thumb. `trailing: true` puts
-  # the control at the end of the line, for a settings row.
+  # the control beside the whole text (label, hint and error), for a settings row.
   class Switch < Checkbox
     CONTROL = "relative m-0 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full border border-ui-border-strong bg-ui-muted " \
               "transition-colors duration-[120ms] ease-ui checked:border-ui-accent checked:bg-ui-accent " \
@@ -15,9 +15,11 @@ module Ui
 
     private
 
-    def control_class = CONTROL
+    def control_class = @trailing ? CONTROL.sub("relative", "absolute end-0 top-1/2 -translate-y-1/2") : CONTROL
 
-    def label_class = @trailing ? "w-full flex-row-reverse justify-between" : super
+    def root_class = @trailing ? "relative pe-13" : super
+
+    def label_class = @trailing ? "w-full" : super
 
     def text_indent = @trailing ? nil : "pl-11"
 

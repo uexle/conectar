@@ -1,24 +1,24 @@
-<%= tag.div(**root_attributes(class: ROOT)) do %>
-  <div class="min-w-0 flex-1 overflow-y-auto">
-    <div class="flex flex-col items-start gap-6 p-6 md:flex-row md:gap-8">
-      <% if @sections.any? %>
-        <%= tag.nav(aria: { label: @nav_label }, class: "flex w-full shrink-0 flex-col gap-0.5 md:sticky md:top-6 md:w-48") do %>
+<%= tag.div(**layout_attributes) do %>
+  <div class="<%= COLUMNS %>">
+    <% if @sections.any? %>
+      <div class="hidden xl:block">
+        <%= tag.nav(aria: { label: @nav_label }, class: "sticky top-0 flex flex-col gap-0.5 py-6") do %>
           <% @sections.each do |section| %>
-            <%= link_to section[:label], "##{section[:id]}", class: LINK %>
+            <%= link_to section[:label], "##{section[:id]}", class: LINK, data: { settings_nav_target: "link", action: "settings-nav#go" } %>
           <% end %>
         <% end %>
-      <% end %>
-      <div class="flex w-full min-w-0 max-w-[720px] flex-col gap-6">
-        <header class="flex items-center gap-3">
-          <% if @avatar %><%= render Ui::Avatar.new(name: @avatar, size: :xl) %><% end %>
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
-            <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
-          </div>
-        </header>
-        <%= content %>
       </div>
+    <% end %>
+    <div class="col-start-1 mx-auto flex w-full min-w-0 max-w-[768px] flex-col gap-6 p-6 xl:col-start-2 xl:px-0">
+      <header class="flex items-center gap-3">
+        <% if @avatar %><%= render Ui::Avatar.new(name: @avatar, size: :xl) %><% end %>
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
+          <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
+        </div>
+      </header>
+      <%= content %>
     </div>
+    <%= rail %>
   </div>
-  <%= rail %>
 <% end %>

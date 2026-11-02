@@ -1,4 +1,4 @@
-<%= render ContextRail.new(label: t(".label"), shortcuts_title: t(".shortcuts"), shortcuts: [ { keys: "⌘K", label: t(".search") } ]) do |rail| %>
+<%= render ContextRail.new(label: t(".label"), shortcuts_title: t(".shortcuts"), shortcuts: [ { keys: "⌘ K", label: t(".search") } ]) do |rail| %>
   <% rail.with_block(title: t(".account")) { account_host == :tenant ? t(".account_tenant", environment: account_environment) : t(".account_#{account_host}") } %>
   <% rail.with_block(title: t(".email")) { t(".email_fixed") } %>
   <% rail.with_block(title: t("accounts.sessions.title")) { t(".sessions_expire") } if active_sessions_available? %>

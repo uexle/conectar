@@ -1,12 +1,14 @@
 module Ui
   # Term/value pairs. A missing value shows a dash, and a screen reader hears that it is empty.
+  # `:columns` puts up to three short pairs side by side.
   class DescriptionList < Base
-    LAYOUTS = %i[stacked inline].freeze
+    LAYOUTS = %i[stacked inline columns].freeze
+    LIST = { stacked: "flex flex-col gap-3", inline: "divide-y divide-ui-border", columns: "grid grid-cols-3 gap-4" }.freeze
 
     # One pair. The row is a <div>, which HTML allows inside <dl> to group a <dt> with its <dd>.
     class Item < Base
-      ROW = { stacked: "flex flex-col gap-0.5", inline: "grid gap-0.5 py-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4" }.freeze
-      TERM = { stacked: "text-ui-caption", inline: "text-ui-cell" }.freeze
+      ROW = { stacked: "flex flex-col gap-0.5", inline: "grid gap-0.5 py-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4", columns: "flex min-w-0 flex-col gap-0.5" }.freeze
+      TERM = { stacked: "text-ui-caption", inline: "text-ui-cell", columns: "text-ui-caption" }.freeze
 
       def initialize(term:, layout:, mono: false, **html)
         super(**html)
@@ -46,7 +48,7 @@ module Ui
     end
 
     def call
-      tag.dl(safe_join(items), **root_attributes(class: [ "font-ui", (@layout == :inline ? "divide-y divide-ui-border" : "flex flex-col gap-3") ]))
+      tag.dl(safe_join(items), **root_attributes(class: [ "font-ui", LIST.fetch(@layout) ]))
     end
   end
 end
