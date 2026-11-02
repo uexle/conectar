@@ -126,6 +126,15 @@ class Organizations::UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "grid density defaults to standard and refuses a value outside the list" do
+    user = Organizations::User.new
+    assert_equal "standard", user.grid_density
+
+    user.grid_density = "huge"
+    assert_not user.valid?
+    assert user.errors.of_kind?(:grid_density, :inclusion)
+  end
+
   test "defaults appearance to system" do
     assert_equal "system", Organizations::User.new.appearance
   end

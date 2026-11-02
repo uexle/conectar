@@ -3,6 +3,14 @@ require "test_helper"
 class Ui::ProgressTest < ViewComponent::TestCase
   include ComponentTestHelper
 
+  test "detail replaces the percentage, hint goes under the bar and warning colors the fill" do
+    render_inline(Ui::Progress.new(label: "Tables", value: 27, max: 30, tone: :warning, detail: "27 of 30", hint: "N:N do not count"))
+
+    assert_selector "span.tabular-nums", text: "27 of 30"
+    assert_selector "progress + p", text: "N:N do not count"
+    assert_selector "progress.\\[\\&\\:\\:-webkit-progress-value\\]\\:bg-ui-warning"
+  end
+
   test "renders a progressbar with its range, value and label" do
     render_inline(Ui::Progress.new(label: "Importing orders", value: 65))
 

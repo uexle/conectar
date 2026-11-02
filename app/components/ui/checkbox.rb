@@ -25,6 +25,10 @@ module Ui
 
     def control_class = CONTROL
 
+    def root_class = nil
+
+    def label_class = "w-fit"
+
     # Control width plus the 8 px gap, so the hint and error line up with the label text.
     def text_indent = "pl-6"
 

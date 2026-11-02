@@ -17,6 +17,7 @@ module Authentication::EmailVerification
     return respond_email_code(:notice, :email_verified) if user.email_verified?
     return respond_rate_limited unless send_account_code(user, :verify_email)
 
+    @email_code_sent = true
     respond_email_code(:notice, :email_code_sent)
   end
 

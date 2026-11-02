@@ -1,10 +1,12 @@
 module Ui
-  # A bar with a label and a tabular percentage. Without a value it is indeterminate. The bar is a
+  # A bar with a label and a tabular percentage (`detail:` says it in other words, "3 of 5").
+  # Without a value it is indeterminate. The bar is a
   # native <progress>, so the fill needs no inline style (the CSP refuses it) and the browser
   # exposes the role, range and value.
   class Progress < Base
     TONES = {
       accent: "[&::-webkit-progress-value]:bg-ui-accent [&::-moz-progress-bar]:bg-ui-accent",
+      warning: "[&::-webkit-progress-value]:bg-ui-warning [&::-moz-progress-bar]:bg-ui-warning",
       danger: "[&::-webkit-progress-value]:bg-ui-danger [&::-moz-progress-bar]:bg-ui-danger"
     }.freeze
     # The fill eases to its new width when the value changes (a morph refresh keeps the element).
@@ -15,7 +17,7 @@ module Ui
     TRACK = "block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-ui-muted " \
             "[&::-webkit-progress-bar]:bg-ui-muted [&::-webkit-progress-value]:rounded-full #{GLIDE}"
 
-    def initialize(label:, value: nil, max: 100, tone: :accent, **html)
+    def initialize(label:, value: nil, max: 100, tone: :accent, detail: nil, hint: nil, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
       raise ArgumentError, "max: must be positive" unless max.to_f.positive?
@@ -25,6 +27,8 @@ module Ui
       @value = value
       @max = max
       @tone = choice!(:tone, tone, TONES.keys)
+      @detail = detail
+      @hint = hint.presence
     end
 
     private

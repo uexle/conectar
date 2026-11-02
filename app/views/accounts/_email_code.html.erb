@@ -1,0 +1,15 @@
+<%# On a narrow screen one button sits under the boxes: Send code, and Verify once `sent`. %>
+<% sent = local_assigns.fetch(:sent, false) %>
+<%= render SettingsSection::Row.new(id: "account-email-code", muted: true, layout: :stack, hint: t("accounts.security.email_verification_hint")) do %>
+  <div class="flex flex-wrap items-center justify-center gap-2">
+    <%= form_with url: email_code_path, method: :post, class: class_names("order-last sm:order-none", "max-sm:hidden" => sent) do %>
+      <%= render(Ui::Button.new(variant: :secondary, type: :submit)) { t("accounts.security.send_code") } %>
+    <% end %>
+    <%= form_with url: email_code_path, method: :patch, class: "flex max-w-full flex-wrap items-center justify-center gap-2" do %>
+      <div class="w-72 max-w-full"><%= render Ui::CodeInput.new(label: t("accounts.security.code"), label_hidden: true, autofocus: sent) %></div>
+      <%= tag.div(class: ("max-sm:hidden" unless sent)) do %>
+        <%= render(Ui::Button.new(type: :submit)) { t("accounts.security.verify_code") } %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

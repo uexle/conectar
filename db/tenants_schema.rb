@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_29_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -220,6 +220,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_29_150000) do
     t.string "locale"
     t.string "appearance", default: "system", null: false
     t.datetime "email_verified_at"
+    t.string "grid_density", default: "standard", null: false
     t.index ["email"], name: "index_organizations_users_on_email", unique: true
   end
 

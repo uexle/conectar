@@ -1,0 +1,14 @@
+<div class="max-w-[720px]">
+  <%= render SettingsSection.new(title: "Security", description: "How you prove it is you.") do |section| %>
+    <% section.with_actions { render(Ui::Button.new(variant: :danger, size: :sm)) { "Sign out of all other sessions" } } %>
+    <%= render SettingsSection::Row.new(label: "Email", hint: "ana@example.com") do %>
+      <%= render(Ui::Status.new(tone: :success)) { "Verified" } %>
+    <% end %>
+    <%= render SettingsSection::Row.new(layout: :pair, label: "Address") do %>
+      <%= render Ui::CopyField.new(value: "aurora.conectar.app", label: "Address") %>
+    <% end %>
+    <%= render SettingsSection::Row.new(muted: true, hint: "We will send a 6-digit code to this address.") %>
+    <% section.with_note { "Connecting asks for confirmation if your last sign-in was over 10 minutes ago." } %>
+    <% section.with_footer { render(Ui::Button.new(loading: local_assigns.fetch(:loading, false))) { "Change password" } } %>
+  <% end %>
+</div>

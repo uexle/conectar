@@ -81,6 +81,18 @@ class DataGridTest < ViewComponent::TestCase
     assert_selector "th svg", count: icons.size
   end
 
+  test "the row and the header follow the density, 36 px by default" do
+    { nil => "h-9", "compact" => "h-8", "standard" => "h-9", "comfortable" => "h-11" }.each do |density, height|
+      render_grid(sort: "id", dir: "asc", **{ density: }.compact)
+      assert_selector "tbody tr.#{height}", count: 2
+      assert_selector "thead th.#{height}"
+    end
+  end
+
+  test "refuses a density outside the list" do
+    assert_raises(KeyError) { render_grid(sort: "id", dir: "asc", density: "huge") }
+  end
+
   test "the previews render" do
     %w[ default sorted_descending dark editable ].each do |scenario|
       render_preview(scenario, from: DataGridPreview)

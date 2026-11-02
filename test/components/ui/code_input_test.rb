@@ -3,6 +3,12 @@ require "test_helper"
 class Ui::CodeInputTest < ViewComponent::TestCase
   include ComponentTestHelper
 
+  test "label_hidden keeps the name for a screen reader only" do
+    render_inline(Ui::CodeInput.new(label: "Code", label_hidden: true))
+
+    assert_selector "label.sr-only[for=code]", text: "Code"
+  end
+
   test "renders one code field that works without JS and six hidden boxes" do
     render_inline(Ui::CodeInput.new(label: "Code"))
 

@@ -1,5 +1,7 @@
 module Ui
   class Link < Base
+    strip_trailing_whitespace
+
     LINK = "rounded-ui-sm text-ui-accent no-underline transition-colors duration-[120ms] ease-ui hover:text-ui-accent-hover #{FOCUS_RING}"
     DISABLED = "rounded-ui-sm text-ui-text-3 cursor-not-allowed"
 

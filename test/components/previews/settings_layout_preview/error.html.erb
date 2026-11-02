@@ -1,0 +1,12 @@
+<div class="flex h-[24rem]">
+  <%= render SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: [ { id: "profile", label: "Profile" } ]) do %>
+    <%= render SettingsSection.new(title: "Profile", id: "profile") do |section| %>
+      <%= render SettingsSection::Row.new(layout: :stack) do %>
+        <%= render Ui::Field.new(label: "First name", name: "first_name", error: "can't be blank") do |field| %>
+          <% field.with_input %>
+        <% end %>
+      <% end %>
+      <% section.with_footer { render(Ui::Button.new) { "Save profile" } } %>
+    <% end %>
+  <% end %>
+</div>

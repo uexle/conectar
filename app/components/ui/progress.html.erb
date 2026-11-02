@@ -1,7 +1,8 @@
 <%= tag.div(**root_attributes(class: "flex flex-col gap-1.5 font-ui text-ui-cell")) do %>
   <div class="flex items-baseline justify-between gap-3">
     <span class="text-ui-text-2"><%= @label %></span>
-    <% unless indeterminate? %><span class="text-ui-text tabular-nums"><%= helpers.number_to_percentage(percent, precision: 0) %></span><% end %>
+    <% unless indeterminate? %><span class="text-ui-text tabular-nums"><%= @detail || helpers.number_to_percentage(percent, precision: 0) %></span><% end %>
   </div>
   <%= tag.progress(**bar_attributes) %>
+  <% if @hint %><p class="text-ui-caption text-ui-text-2"><%= @hint %></p><% end %>
 <% end %>

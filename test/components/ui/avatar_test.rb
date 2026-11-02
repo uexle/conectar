@@ -22,7 +22,7 @@ class Ui::AvatarTest < ViewComponent::TestCase
   end
 
   test "refuses a size outside the list" do
-    assert_raises(ArgumentError) { Ui::Avatar.new(name: "Ana", size: :xl) }
+    assert_raises(ArgumentError) { Ui::Avatar.new(name: "Ana", size: :xxl) }
   end
   test "refuses class and style from outside" do
     assert_raises(ArgumentError) { Ui::Avatar.new(name: "Ana", class: "x") }

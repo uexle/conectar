@@ -14,7 +14,7 @@ Ferramenta de dados calma: quem usa o conectar passa horas em tabelas e registro
 - Chrome recuado: sidebar um passo abaixo do canvas no claro, poucos ícones e pequenos, hairlines em vez de caixas.
 - Densidade de ferramenta: corpo 14 px, grade 13 px, linhas de 36 px, grade de 4 px.
 - Um cromático, o violeta da logo, para foco, seleção e link. Status com cores próprias.
-- Teclado primeiro: ⌘K, atalhos visíveis, nada que dependa só de hover.
+- Teclado primeiro: ⌘ K, atalhos visíveis, nada que dependa só de hover.
 - Movimento curto que mostra de onde veio e para onde foi o que mudou.
 
 A marca continua reconhecível pela logo, pelo calor do papel e pela voz mono das partes "de máquina" (identifiers, status, API).
@@ -172,7 +172,7 @@ Composições da casca (ver as capturas da visão alvo):
 | Tags em lista | Até 2 (3 em projetos) e um "+N" com os demais no `title` e no nome acessível, como a pilha de avatares |
 | Painel de detalhe | Ao lado da lista de leitura, sem véu, na medida do painel do registro. Barra com ↑ ↓, abrir em página e fechar; título 20/600 e linha de apoio; secções 14/600; ação de risco por último, com o motivo quando bloqueada |
 | Página do registro | Título no campo de exibição, kicker `Tabela · #id` e metadados logo abaixo; campos em duas colunas; relacionados em abas; editar na mesma página, com as ações na linha do título |
-| Coluna de contexto | Opcional, 260 px, só a partir de 1440 px, nunca junto do painel. Detalhes de apoio em kicker + 13 px, sem cartões, e os atalhos da tela no fim. Nada essencial mora nela |
+| Coluna de contexto | Opcional, 260 px, só a partir de 1280 px, nunca junto do painel. Detalhes de apoio em kicker + 13 px, sem cartões, e os atalhos da tela no fim. Nada essencial mora nela |
 | Referência da API | Exemplos no centro: pedido com linguagem e autenticação, resposta por código, copiar em cada um. Campos em coluna de apoio, abaixo dos exemplos em tela estreita |
 | Grade | Cabeçalho quieto 13/500 `text-2` com ícone do tipo, sem maiúsculas. Linha 36 px, hairline entre linhas, sem zebra. Linha aberta em `accent-soft`; marcada em `muted`. Célula em edição com anel `accent` inset. Identifier em mono, valores tabulares e alinhados à direita |
 | Barra de lote | Invertida (fundo `text`), flutua sobre a grade com a contagem e as ações; Esc limpa |

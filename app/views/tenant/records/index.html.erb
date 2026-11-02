@@ -42,7 +42,7 @@
         <%= tag.div(class: "relative flex min-h-0 flex-1 flex-col [&[data-selecting]_[data-collection-target=grid]]:pb-16",
               data: ({ controller: "bulk-selection", action: "keydown@document->bulk-selection#escape turbo:morph@document->bulk-selection#restore",
                        bulk_selection_one_value: t(".selected.one"), bulk_selection_other_value: t(".selected.other") } if selectable)) do %>
-          <%= render DataGrid.new(columns: @columns, records: @listing.records, sort: @listing.sort_value, dir: @listing.dir_value,
+          <%= render DataGrid.new(density: current_tenant_user.grid_density, columns: @columns, records: @listing.records, sort: @listing.sort_value, dir: @listing.dir_value,
                 default_sort: @listing.catalog.default_sort, url:, row_url: ->(record) { url.call(record: record.id) },
                 label: @schema_model.name, frame: RecordPanel::FRAME, current: (@panel[:record]&.id if @panel),
                 update_url: ->(record) { tenant_record_path(@project, @schema_model.identifier, record) if @updatable_ids.include?(record.id) },
