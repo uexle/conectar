@@ -1,0 +1,27 @@
+<% loading = local_assigns.fetch(:loading, false) %>
+<div class="flex h-[32rem]">
+  <%= render SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", avatar: "Ana Lima",
+        sections: [ { id: "profile", label: "Profile" }, { id: "preferences", label: "Preferences" } ]) do |layout| %>
+    <% layout.with_description { "ana@example.com · in Aurora" } %>
+    <% layout.with_rail do %>
+      <%= render ContextRail.new(label: "About this account", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘K", label: "search or go to" } ]) do |rail| %>
+        <% rail.with_block(title: "This account") { "This is your account in Aurora." } %>
+      <% end %>
+    <% end %>
+    <%= render SettingsSection.new(title: "Profile", id: "profile") do |section| %>
+      <%= render SettingsSection::Row.new(layout: :stack) do %>
+        <%= render Ui::Field.new(label: "First name", name: "first_name") do |field| %>
+          <% field.with_input(value: "Ana") %>
+        <% end %>
+      <% end %>
+      <% section.with_footer do %>
+        <%= render(Ui::Button.new(loading:)) { "Save profile" } %>
+      <% end %>
+    <% end %>
+    <%= render SettingsSection.new(title: "Preferences", description: "Saved as you choose.", id: "preferences") do %>
+      <%= render SettingsSection::Row.new(label: "Table density", hint: "Row height in the records grid.") do %>
+        <%= render Ui::SegmentedControl.new(label: "Table density", name: "density", selected: "standard", options: [ [ "Compact", "compact" ], [ "Standard", "standard" ] ]) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

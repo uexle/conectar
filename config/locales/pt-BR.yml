@@ -57,6 +57,46 @@ pt-BR:
     select: "Selecionar o registro %{id}"
     select_all: Selecionar todos da página
   tenant:
+    settings:
+      show:
+        title: Configurações
+        heading: Configurações do ambiente
+        nav_label: Secções das configurações
+        lede: "Valem para todos em %{environment}. Suas preferências pessoais ficam em"
+        account_link: Conta
+        environment: Ambiente
+        environment_lede: Endereço e plano. Vêm da criação no portal.
+        name: Nome
+        address: Endereço
+        plan_test: Plano Teste
+        plan_standard: Plano Padrão
+        usage:
+          projects: Projetos
+          tables: Tabelas
+          people: Pessoas
+          of_limit: "%{count} de %{limit}"
+          tables_hint: Tabelas auxiliares de N:N não contam.
+        api: API
+        api_lede: Cada tabela publicada ganha endpoints. Entra quem tem um papel com Usar a API, com o mesmo acesso das telas.
+        jwt: Token (JWT)
+        jwt_hint: Troque e-mail e senha por um token em POST /api/tokens. Vale 1 hora; trocar a senha não o invalida antes disso.
+        basic: Basic
+        basic_hint: E-mail e senha em cada chamada. Útil para planilhas e integrações simples; cai na hora se a senha mudar.
+        quick_test: Teste rápido
+        quick_test_token: Obter um token
+        quick_test_collection: Listar uma tabela
+        save: Salvar API
+        rail:
+          label: Sobre estas configurações
+          who: Quem pode mudar
+          who_text: Papéis com Configurações · editar. Quem só vê encontra os campos travados.
+          on_save: Ao salvar
+          on_save_text: Cada opção que muda grava um evento em
+          activity: Atividade
+          in_api: Na API
+          in_api_text: "Configurações não têm endpoint: só mudam por esta tela."
+          shortcuts: Atalhos
+          search: buscar ou ir para
     models:
       index:
         new: Nova tabela
@@ -935,65 +975,84 @@ pt-BR:
   accounts:
     show:
       title: Conta
-      profile: Perfil
-      name: Nome
+      nav_label: Secções da conta
+      email_in_environment: "%{email} · em %{environment}"
+    rail:
+      label: Sobre esta conta
+      account: Esta conta
+      account_tenant: É a sua conta em %{environment}. A do portal é outra, com o mesmo e-mail ou outro.
+      account_portal: É a sua conta no portal conectar, onde você cria e administra o seu ambiente. Cada ambiente tem contas próprias.
+      account_staff: É a sua conta da equipe conectar. Ela só abre a administração.
+      email: E-mail
+      email_fixed: Não muda depois de criado. Quem administra pessoas também não consegue mudar.
+      sessions_expire: Expiram após 7 dias sem uso ou 14 dias no total.
+      shortcuts: Atalhos
+      search: buscar ou ir para
+    profile:
+      title: Perfil
       first_name: Nome
-      first_name_placeholder: Digite seu nome
       last_name: Sobrenome
-      last_name_placeholder: Digite seu sobrenome
       email: E-mail
       email_hint: Seu e-mail não pode ser alterado.
+      save: Salvar perfil
+    groups:
+      title: Grupos
+      description: O acesso vem daqui. Quem administra pessoas é quem muda.
+      empty: Você ainda não faz parte de nenhum grupo.
+    preferences:
+      title: Preferências
+      description: Só para você. Salvam ao escolher.
+      appearance: Aparência
+      appearance_system: Sistema
+      appearance_light: Claro
+      appearance_dark: Escuro
+      locale: Idioma
+      locale_en: English
+      locale_pt_BR: Português (Brasil)
+      grid_density: Densidade das tabelas
+      grid_density_hint: Altura das linhas na grade de registros.
+      grid_density_compact: Compacta
+      grid_density_standard: Padrão
+      grid_density_comfortable: Confortável
+    security:
+      title: Segurança
+      description: Como você prova que é você.
+      email: E-mail
       email_verified: Verificado
       email_unverified: Não verificado
       email_verification_hint: Enviaremos um código de 6 dígitos para este endereço.
       send_code: Enviar código
       code: Código
-      code_placeholder: Digite o código de 6 dígitos
       verify_code: Verificar
-      password: Senha
-      new_password: Nova senha
-      password_placeholder: Digite a nova senha
-      password_confirmation: Confirmar senha
-      password_confirmation_placeholder: Repita a nova senha
-      current_password: Senha atual
-      current_password_placeholder: Digite a senha atual
-      password_hint: Deixe em branco para manter a senha atual.
+      change_password: Trocar senha
+      change_password_hint: As outras sessões são encerradas; esta continua.
       set_password: Definir senha
-      set_password_hint: Esta conta ainda não tem senha. Pediremos que você confirme sua identidade antes de salvar.
-      save: Salvar
-      locale: Idioma
-      locale_en: English
-      locale_pt_BR: Português
-      appearance: Aparência
-      appearance_system: Sistema
-      appearance_light: Clara
-      appearance_dark: Escura
-      groups: Grupos
-      groups_empty: Você ainda não pertence a nenhum grupo.
-    sessions:
-      title: Sessões
-      hint: Dispositivos com acesso a esta conta. Encerre os que você não reconhece.
-      device: "%{browser} em %{system}"
-      unknown_device: Dispositivo desconhecido
-      current: Esta sessão
-      ip: Endereço IP
-      unknown: Desconhecido
-      created: Entrada
-      last_activity: Última atividade
-      sign_out: Sair
-      confirm_sign_out: Sair desta sessão?
-      revoke: Encerrar sessão
-      revoke_others: Sair de todas as outras sessões
-    identities:
-      title: Contas conectadas
-      hint: Entre com contas de outros provedores. Conectar ou desconectar encerra suas outras sessões.
+      set_password_hint: Esta conta ainda não tem senha. Vamos pedir que confirme sua identidade antes de salvar.
+      new_password: Nova senha
+      password_confirmation: Confirmar
+      current_password: Senha atual
+      note: Conectar, desconectar e definir senha pedem confirmação se a última entrada passou de 10 minutos.
+    google:
       google: Google
       connected: Conectado
       not_connected: Não conectado
       connect: Conectar Google
-      confirm_to_connect: Confirme sua identidade para conectar
+      confirm_to_connect: Confirmar identidade para conectar
       disconnect: Desconectar
       last_method_hint: Para desconectar o Google, defina uma senha ou verifique seu e-mail antes.
+    sessions:
+      title: Sessões
+      hint: Dispositivos conectados a esta conta. Encerre os que não reconhecer.
+      device: "%{browser} em %{system}"
+      unknown_device: Dispositivo desconhecido
+      current: Esta sessão
+      unknown: Desconhecido
+      details: "IP %{ip} · última atividade %{last_activity}"
+      sign_out: Sair
+      sign_out_hint: Você vai precisar entrar de novo neste dispositivo.
+      confirm_sign_out: Sair desta sessão?
+      revoke: Encerrar
+      revoke_others: Sair de todas as outras
   sessions:
     new:
       title: Entrar
@@ -1274,12 +1333,6 @@ pt-BR:
     scopes:
       own: Próprios
       all: Todos
-  tenant_settings:
-    show:
-      title: Configurações
-      api: Acesso à API
-      api_lede: Escolha como os clientes autenticam. Pelo menos um método deve permanecer ligado.
-      save: Salvar
   tenant_project_homes:
     show:
       empty: Nenhuma tabela publicada ainda.
@@ -1542,6 +1595,7 @@ pt-BR:
         password_challenge: Senha atual
         locale: Idioma
         appearance: Aparência
+        grid_density: Densidade das tabelas
       organizations/user:
         first_name: Nome
         last_name: Sobrenome
@@ -1551,6 +1605,7 @@ pt-BR:
         password_challenge: Senha atual
         locale: Idioma
         appearance: Aparência
+        grid_density: Densidade das tabelas
       platform/organization:
         name: Nome de exibição
         slug: Slug

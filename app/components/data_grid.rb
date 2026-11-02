@@ -6,17 +6,20 @@
 # with `update_url:` (a record to the path that updates it, nil when the person cannot) values are
 # edited in place, and the other cells open `edit_url:` (the record's form). With `selectable:` a
 # first column of boxes selects rows for a BulkBar (the bulk-selection controller around both).
+# `density:` is the row height the person chose in Account.
 class DataGrid < ViewComponent::Base
   # The first and last columns line up with the page header (px-4, md:px-6).
   EDGE = "first:pl-4 last:pr-4 md:first:pl-6 md:last:pr-6"
-  HEADER = "sticky top-0 z-10 h-9 border-b border-ui-border bg-ui-surface px-3 #{EDGE} text-left align-middle font-ui text-ui-cell font-medium text-ui-text-2"
+  HEADER = "sticky top-0 z-10 border-b border-ui-border bg-ui-surface px-3 #{EDGE} text-left align-middle font-ui text-ui-cell font-medium text-ui-text-2"
   SORT_LINK = "-mx-1 inline-flex items-center gap-1.5 rounded-ui-md px-1 py-0.5 text-ui-text-2 no-underline hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
   # A selected row is muted; the record open in the panel keeps its accent.
-  ROW = "h-9 border-b border-ui-border hover:bg-ui-muted data-selected:not-aria-[current=true]:bg-ui-muted aria-[current=true]:bg-ui-accent-soft"
+  ROW = "border-b border-ui-border hover:bg-ui-muted data-selected:not-aria-[current=true]:bg-ui-muted aria-[current=true]:bg-ui-accent-soft"
   SELECT = "w-10 #{DataGrid::Cell::BASE.sub("px-3", "pr-0")}"
   BOX = Ui::Checkbox::CONTROL
+  # The height of the rows and the header: each person's choice (AccountProfile::GRID_DENSITIES).
+  HEIGHTS = { "compact" => "h-8", "standard" => "h-9", "comfortable" => "h-11" }.freeze
 
-  def initialize(columns:, records:, sort:, dir:, default_sort:, url:, row_url:, label:, frame: nil, current: nil, update_url: nil, edit_url: nil, selectable: false)
+  def initialize(columns:, records:, sort:, dir:, default_sort:, url:, row_url:, label:, frame: nil, current: nil, update_url: nil, edit_url: nil, selectable: false, density: "standard")
     @columns = columns
     @records = records
     @sort = sort
@@ -30,6 +33,7 @@ class DataGrid < ViewComponent::Base
     @update_url = update_url
     @edit_url = edit_url
     @selectable = selectable
+    @height = HEIGHTS.fetch(density)
   end
 
   private

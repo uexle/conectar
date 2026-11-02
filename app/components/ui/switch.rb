@@ -1,5 +1,6 @@
 module Ui
-  # An on/off that submits without JS: a checkbox drawn as a track and a thumb.
+  # An on/off that submits without JS: a checkbox drawn as a track and a thumb. `trailing: true` puts
+  # the control at the end of the line, for a settings row.
   class Switch < Checkbox
     CONTROL = "relative m-0 h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full border border-ui-border-strong bg-ui-muted " \
               "transition-colors duration-[120ms] ease-ui checked:border-ui-accent checked:bg-ui-accent " \
@@ -7,11 +8,18 @@ module Ui
               "before:transition-transform before:duration-[120ms] before:ease-ui checked:before:translate-x-4 checked:before:bg-ui-on-accent " \
               "disabled:cursor-not-allowed #{FOCUS_RING}"
 
+    def initialize(trailing: false, **args)
+      super(**args)
+      @trailing = trailing
+    end
+
     private
 
     def control_class = CONTROL
 
-    def text_indent = "pl-11"
+    def label_class = @trailing ? "w-full flex-row-reverse justify-between" : super
+
+    def text_indent = @trailing ? nil : "pl-11"
 
     def control_attributes = super.merge(role: :switch)
   end

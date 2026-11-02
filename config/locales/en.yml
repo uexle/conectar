@@ -58,6 +58,46 @@ en:
     select: "Select record %{id}"
     select_all: Select all on this page
   tenant:
+    settings:
+      show:
+        title: Settings
+        heading: Environment settings
+        nav_label: Settings sections
+        lede: "These apply to everyone in %{environment}. Your personal preferences live in"
+        account_link: Account
+        environment: Environment
+        environment_lede: Address and plan. They come from creation on the portal.
+        name: Name
+        address: Address
+        plan_test: Test plan
+        plan_standard: Standard plan
+        usage:
+          projects: Projects
+          tables: Tables
+          people: People
+          of_limit: "%{count} of %{limit}"
+          tables_hint: N:N helper tables do not count.
+        api: API
+        api_lede: Each published table gets endpoints. Whoever has a role with Use the API gets in, with the same access as the screens.
+        jwt: Token (JWT)
+        jwt_hint: Exchange email and password for a token at POST /api/tokens. Valid for 1 hour; changing the password does not invalidate it sooner.
+        basic: Basic
+        basic_hint: Email and password on every call. Useful for spreadsheets and simple integrations; it stops working when the password changes.
+        quick_test: Quick test
+        quick_test_token: Get a token
+        quick_test_collection: List a table
+        save: Save API
+        rail:
+          label: About these settings
+          who: Who can change
+          who_text: Roles with Settings · edit. Whoever can only view finds the fields locked.
+          on_save: On save
+          on_save_text: Each option that changes records an event in
+          activity: Activity
+          in_api: In the API
+          in_api_text: "Settings have no endpoint: they only change on this screen."
+          shortcuts: Shortcuts
+          search: search or go to
     models:
       index:
         new: New table
@@ -893,58 +933,64 @@ en:
   accounts:
     show:
       title: Account
-      profile: Profile
-      name: Name
+      nav_label: Account sections
+      email_in_environment: "%{email} · in %{environment}"
+    rail:
+      label: About this account
+      account: This account
+      account_tenant: This is your account in %{environment}. The portal one is another, with the same email or a different one.
+      account_portal: This is your conectar portal account, where you create and manage your environment. Each environment has accounts of its own.
+      account_staff: This is your conectar team account. It only opens the administration area.
+      email: Email
+      email_fixed: It cannot be changed after it is created, not even by whoever manages people.
+      sessions_expire: They expire after 7 days without use or 14 days in total.
+      shortcuts: Shortcuts
+      search: search or go to
+    profile:
+      title: Profile
       first_name: First name
-      first_name_placeholder: Enter your first name
       last_name: Last name
-      last_name_placeholder: Enter your last name
       email: Email
       email_hint: Your email cannot be changed.
+      save: Save profile
+    groups:
+      title: Groups
+      description: Your access comes from here. Whoever manages people is who changes it.
+      empty: You do not belong to any group yet.
+    preferences:
+      title: Preferences
+      description: Just for you. Saved as you choose.
+      appearance: Appearance
+      appearance_system: System
+      appearance_light: Light
+      appearance_dark: Dark
+      locale: Language
+      locale_en: English
+      locale_pt_BR: Português (Brasil)
+      grid_density: Table density
+      grid_density_hint: Row height in the records grid.
+      grid_density_compact: Compact
+      grid_density_standard: Standard
+      grid_density_comfortable: Comfortable
+    security:
+      title: Security
+      description: How you prove it is you.
+      email: Email
       email_verified: Verified
       email_unverified: Not verified
       email_verification_hint: We will send a 6-digit code to this address.
       send_code: Send code
       code: Code
-      code_placeholder: Enter the 6-digit code
       verify_code: Verify
-      password: Password
-      new_password: New password
-      password_placeholder: Enter a new password
-      password_confirmation: Confirm password
-      password_confirmation_placeholder: Repeat the new password
-      current_password: Current password
-      current_password_placeholder: Enter your current password
-      password_hint: Leave blank to keep your current password.
-      set_password: Set a password
+      change_password: Change password
+      change_password_hint: Your other sessions end; this one stays.
+      set_password: Set password
       set_password_hint: This account has no password yet. We will ask you to confirm your identity before saving.
-      save: Save
-      locale: Language
-      locale_en: English
-      locale_pt_BR: Português
-      appearance: Appearance
-      appearance_system: System
-      appearance_light: Light
-      appearance_dark: Dark
-      groups: Groups
-      groups_empty: You do not belong to any group yet.
-    sessions:
-      title: Sessions
-      hint: Devices signed in to this account. End the ones you do not recognize.
-      device: "%{browser} on %{system}"
-      unknown_device: Unknown device
-      current: This session
-      ip: IP address
-      unknown: Unknown
-      created: Signed in
-      last_activity: Last activity
-      sign_out: Sign out
-      confirm_sign_out: Sign out of this session?
-      revoke: End session
-      revoke_others: Sign out of all other sessions
-    identities:
-      title: Connected accounts
-      hint: Sign in with accounts from other providers. Connecting or disconnecting ends your other sessions.
+      new_password: New password
+      password_confirmation: Confirm password
+      current_password: Current password
+      note: Connecting, disconnecting and setting a password ask for confirmation if your last sign-in was over 10 minutes ago.
+    google:
       google: Google
       connected: Connected
       not_connected: Not connected
@@ -952,6 +998,19 @@ en:
       confirm_to_connect: Confirm your identity to connect
       disconnect: Disconnect
       last_method_hint: To disconnect Google, set a password or verify your email first.
+    sessions:
+      title: Sessions
+      hint: Devices signed in to this account. End the ones you do not recognize.
+      device: "%{browser} on %{system}"
+      unknown_device: Unknown device
+      current: This session
+      unknown: Unknown
+      details: "IP %{ip} · last activity %{last_activity}"
+      sign_out: Sign out
+      sign_out_hint: You will need to log in again on this device.
+      confirm_sign_out: Sign out of this session?
+      revoke: End session
+      revoke_others: Sign out of all other sessions
   sessions:
     new:
       title: Log in
@@ -1232,12 +1291,6 @@ en:
     scopes:
       own: Own
       all: All
-  tenant_settings:
-    show:
-      title: Settings
-      api: API access
-      api_lede: Choose how clients authenticate. At least one method must stay on.
-      save: Save
   tenant_project_homes:
     show:
       empty: No published tables yet.
@@ -1500,6 +1553,7 @@ en:
         password_challenge: Current password
         locale: Language
         appearance: Appearance
+        grid_density: Table density
       organizations/user:
         first_name: First name
         last_name: Last name
@@ -1509,6 +1563,7 @@ en:
         password_challenge: Current password
         locale: Language
         appearance: Appearance
+        grid_density: Table density
       platform/organization:
         name: Display name
         slug: Slug

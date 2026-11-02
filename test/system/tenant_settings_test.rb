@@ -21,16 +21,16 @@ class TenantSettingsTest < ApplicationSystemTestCase
     sign_in_tenant
     page.current_window.resize_to(1280, 800)
     activate_nav "Settings"
-    assert_text "API access"
-    assert_field "JWT", checked: true
-    assert_field "HTTP Basic", checked: true
+    assert_selector "h1", text: "Environment settings"
+    assert_field "Token (JWT)", checked: true
+    assert_field "Basic", checked: true
 
     page.current_window.resize_to(390, 844)
     assert_selector :link_or_button, "Open navigation"
-    toggle_labeled "HTTP Basic"
-    submit_form "Save"
+    toggle_labeled "Basic"
+    submit_form "Save API"
     assert_text "Settings updated"
-    assert_field "HTTP Basic", checked: false
+    assert_field "Basic", checked: false
     activate_nav "Close"
     activate_nav "Open navigation"
     assert_link "Settings"
@@ -39,19 +39,19 @@ class TenantSettingsTest < ApplicationSystemTestCase
 
     page.current_window.resize_to(1280, 800)
     activate_nav "Settings"
-    toggle_labeled "HTTP Basic"
-    toggle_labeled "JWT"
-    submit_form "Save"
+    toggle_labeled "Basic"
+    toggle_labeled "Token (JWT)"
+    submit_form "Save API"
     assert_text "Settings updated"
-    assert_field "JWT", checked: false
-    assert_field "HTTP Basic", checked: true
+    assert_field "Token (JWT)", checked: false
+    assert_field "Basic", checked: true
     visit tenant_settings_path
-    assert_field "JWT", checked: false
+    assert_field "Token (JWT)", checked: false
 
-    toggle_labeled "JWT"
-    submit_form "Save"
+    toggle_labeled "Token (JWT)"
+    submit_form "Save API"
     assert_text "Settings updated"
-    assert_field "JWT", checked: true
+    assert_field "Token (JWT)", checked: true
 
     Tenancy::Record.with_tenant("acme") do
       Organizations::User.create!(

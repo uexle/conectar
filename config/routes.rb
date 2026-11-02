@@ -29,13 +29,13 @@ Rails.application.routes.draw do
     post "dashboard/organization" => "portal/organizations#create"
     post "dashboard/organization/cancel" => "portal/organizations#cancel", as: :cancel_organization
     get "dashboard/plan" => "portal/plans#show", as: :plan
-    get "dashboard/account" => "accounts#show", as: :account
-    patch "dashboard/account" => "accounts#update"
-    put "dashboard/account" => "accounts#update"
-    post "dashboard/account/email_code" => "account_email_codes#create", as: :account_email_code
-    patch "dashboard/account/email_code" => "account_email_codes#update"
-    delete "dashboard/account/sessions/:id" => "account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
-    delete "dashboard/account/other_sessions" => "account_other_sessions#destroy", as: :account_other_sessions
+    get "dashboard/account" => "portal/accounts#show", as: :account
+    patch "dashboard/account" => "portal/accounts#update"
+    put "dashboard/account" => "portal/accounts#update"
+    post "dashboard/account/email_code" => "portal/account_email_codes#create", as: :account_email_code
+    patch "dashboard/account/email_code" => "portal/account_email_codes#update"
+    delete "dashboard/account/sessions/:id" => "portal/account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
+    delete "dashboard/account/other_sessions" => "portal/account_other_sessions#destroy", as: :account_other_sessions
     get "dashboard/account/reauthentication/new" => "portal/reauthentications#new", as: :new_account_reauthentication
     post "dashboard/account/reauthentication" => "portal/reauthentications#create", as: :account_reauthentication
     post "dashboard/account/reauthentication/code" => "portal/reauthentication_codes#create", as: :account_reauthentication_code
@@ -46,7 +46,7 @@ Rails.application.routes.draw do
       get "auth/:provider/callback" => "identity_sessions#create", as: :identity_session,
           constraints: { provider: /google_oauth2/ }
       get "auth/failure" => "identity_failures#show", as: :identity_failure
-      delete "dashboard/account/identities/:id" => "account_identities#destroy", as: :account_identity,
+      delete "dashboard/account/identities/:id" => "portal/account_identities#destroy", as: :account_identity,
              constraints: { id: /\d+/ }, format: false
     end
 
@@ -98,9 +98,9 @@ Rails.application.routes.draw do
     get "audit" => "staff_audit_events#index", as: :staff_audit_events
     get "audit/:id" => "staff_audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
 
-    get "account" => "staff_accounts#show", as: :staff_account
-    patch "account" => "staff_accounts#update"
-    put "account" => "staff_accounts#update"
+    get "account" => "staff/accounts#show", as: :staff_account
+    patch "account" => "staff/accounts#update"
+    put "account" => "staff/accounts#update"
 
     root "staff_homes#show", as: :staff_root
   end
@@ -158,20 +158,20 @@ Rails.application.routes.draw do
     patch "password/:token" => "tenant/passwords#update", as: :update_tenant_password
     put "password/:token" => "tenant/passwords#update"
 
-    get "account" => "tenant_accounts#show", as: :tenant_account
-    patch "account" => "tenant_accounts#update"
-    put "account" => "tenant_accounts#update"
-    post "account/email_code" => "tenant_account_email_codes#create", as: :tenant_account_email_code
-    patch "account/email_code" => "tenant_account_email_codes#update"
-    delete "account/sessions/:id" => "tenant_account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
-    delete "account/other_sessions" => "tenant_account_other_sessions#destroy", as: :tenant_account_other_sessions
+    get "account" => "tenant/accounts#show", as: :tenant_account
+    patch "account" => "tenant/accounts#update"
+    put "account" => "tenant/accounts#update"
+    post "account/email_code" => "tenant/account_email_codes#create", as: :tenant_account_email_code
+    patch "account/email_code" => "tenant/account_email_codes#update"
+    delete "account/sessions/:id" => "tenant/account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
+    delete "account/other_sessions" => "tenant/account_other_sessions#destroy", as: :tenant_account_other_sessions
     get "account/reauthentication/new" => "tenant/reauthentications#new", as: :new_tenant_account_reauthentication
     post "account/reauthentication" => "tenant/reauthentications#create", as: :tenant_account_reauthentication
     post "account/reauthentication/code" => "tenant/reauthentication_codes#create", as: :tenant_account_reauthentication_code
 
-    get "settings" => "tenant_settings#show", as: :tenant_settings
-    patch "settings" => "tenant_settings#update"
-    put "settings" => "tenant_settings#update"
+    get "settings" => "tenant/settings#show", as: :tenant_settings
+    patch "settings" => "tenant/settings#update"
+    put "settings" => "tenant/settings#update"
 
     get "projects" => "tenant_projects#index", as: :tenant_projects
     post "projects" => "tenant_projects#create"

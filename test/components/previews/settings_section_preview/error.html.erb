@@ -1,0 +1,8 @@
+<div class="max-w-[720px]">
+  <%= render SettingsSection.new(title: "API") do |section| %>
+    <%= render SettingsSection::Row.new(layout: :stack) do %>
+      <%= render Ui::Switch.new(name: "basic", label: "Basic", hint: "Email and password on every call.", trailing: true, error: "Keep at least one method on") %>
+    <% end %>
+    <% section.with_footer { render(Ui::Button.new) { "Save API" } } %>
+  <% end %>
+</div>

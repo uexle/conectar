@@ -7,7 +7,7 @@
   <% elsif @icon %>
     <%= helpers.icon @icon, class: "size-4 shrink-0", "aria-hidden": "true" %>
   <% elsif busy_spinner? %>
-    <span class="loading loading-spinner loading-xs hidden [form[aria-busy=true]_&]:inline-block" aria-hidden="true"></span>
+    <span class="loading loading-spinner loading-xs hidden [form[aria-busy=true]_&]:inline-block [button[form]:disabled_&]:inline-block" aria-hidden="true"></span>
   <% end %>
   <%= content %>
   <% if @loading %>

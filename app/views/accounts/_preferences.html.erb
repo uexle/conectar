@@ -1,0 +1,25 @@
+<% auto_submit = { controller: "auto-submit", action: "change->auto-submit#submit" } %>
+<% appearance = { controller: "appearance", action: "change->appearance#apply" } %>
+<%= render SettingsSection.new(title: t(".title"), description: t(".description"), id: "account-preferences") do %>
+  <%= render SettingsSection::Row.new(label: t(".appearance")) do %>
+    <%= form_with model: @account_user, url: account_settings_path, data: appearance do |form| %>
+      <%= render Ui::SegmentedControl.new(label: t(".appearance"), name: form.field_name(:appearance), selected: @account_user.appearance,
+            error: @account_user.errors[:appearance].first,
+            options: AccountProfile::APPEARANCES.map { |value| [ t(".appearance_#{value}"), value ] }) %>
+    <% end %>
+  <% end %>
+  <%= render SettingsSection::Row.new(label: t(".locale")) do %>
+    <%= form_with model: @account_user, url: account_settings_path, data: auto_submit do |form| %>
+      <%= render Ui::SegmentedControl.new(label: t(".locale"), name: form.field_name(:locale), selected: @account_user.locale.presence || I18n.locale.to_s,
+            error: @account_user.errors[:locale].first,
+            options: [ [ t(".locale_pt_BR"), "pt-BR" ], [ t(".locale_en"), "en" ] ]) %>
+    <% end %>
+  <% end %>
+  <%= render SettingsSection::Row.new(label: t(".grid_density"), hint: t(".grid_density_hint")) do %>
+    <%= form_with model: @account_user, url: account_settings_path, data: auto_submit do |form| %>
+      <%= render Ui::SegmentedControl.new(label: t(".grid_density"), name: form.field_name(:grid_density), selected: @account_user.grid_density,
+            error: @account_user.errors[:grid_density].first,
+            options: AccountProfile::GRID_DENSITIES.map { |value| [ t(".grid_density_#{value}"), value ] }) %>
+    <% end %>
+  <% end %>
+<% end %>

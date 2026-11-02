@@ -1,107 +1,16 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<% loading = { controller: "form-loading", action: "turbo:submit-start->form-loading#start turbo:submit-end->form-loading#stop" } %>
-<%= page_main(id: "account-settings", class: "mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8") do %>
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body gap-6 text-base">
-      <h2 class="text-xl font-normal"><%= t(".profile") %></h2>
-      <%= form_with model: @account_user, url: account_settings_path, data: loading do |form| %>
-        <div class="flex flex-col gap-6">
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div class="flex flex-col gap-1.5">
-              <%= form.label :first_name, t(".first_name"), class: "font-normal" %>
-              <%= form.text_field :first_name, required: true, autofocus: true, autocomplete: "given-name", placeholder: t(".first_name_placeholder"), class: "input w-full bg-base-100" %>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <%= form.label :last_name, t(".last_name"), class: "font-normal" %>
-              <%= form.text_field :last_name, required: true, autocomplete: "family-name", placeholder: t(".last_name_placeholder"), class: "input w-full bg-base-100" %>
-            </div>
-          </div>
-
-          <% unless email_verification_available? %>
-            <div class="flex flex-col gap-1.5">
-              <span class="font-normal"><%= t(".email") %></span>
-              <div class="input w-full cursor-default border-base-content/10 bg-base-300 text-base-content/55 pointer-events-none"><%= @account_user.email %></div>
-              <p class="text-sm text-base-content/60"><%= t(".email_hint") %></p>
-            </div>
-          <% end %>
-
-          <% if @account_user.password_set? || password_definition_available? %>
-            <div id="account-password" class="flex flex-col gap-3 border-t border-base-content/10 pt-6">
-              <div class="flex flex-col gap-1">
-                <% if @account_user.password_set? %>
-                  <p class="font-medium"><%= t(".password") %></p>
-                  <p class="text-base-content/60"><%= t(".password_hint") %></p>
-                <% else %>
-                  <p class="font-medium"><%= t(".set_password") %></p>
-                  <p class="text-base-content/60"><%= t(".set_password_hint") %></p>
-                <% end %>
-              </div>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="flex flex-col gap-1.5">
-                  <%= form.label :password, t(".new_password"), class: "font-normal" %>
-                  <%= form.password_field :password, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_placeholder"), class: "input w-full bg-base-100" %>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <%= form.label :password_confirmation, t(".password_confirmation"), class: "font-normal" %>
-                  <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72, placeholder: t(".password_confirmation_placeholder"), class: "input w-full bg-base-100" %>
-                </div>
-              </div>
-              <% if @account_user.password_set? %>
-                <div class="flex flex-col gap-1.5">
-                  <%= form.label :password_challenge, t(".current_password"), class: "font-normal" %>
-                  <%= form.password_field :password_challenge, autocomplete: "current-password", maxlength: 72, placeholder: t(".current_password_placeholder"), class: "input w-full bg-base-100" %>
-                </div>
-              <% end %>
-            </div>
-          <% end %>
-
-          <%= form.button type: :submit, name: nil, class: "btn w-full shrink-0 font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto sm:self-end", data: { form_loading_target: "button" } do %>
-            <span class="loading loading-spinner loading-sm hidden" data-form-loading-target="spinner" aria-hidden="true"></span>
-            <%= t(".save") %>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-  </section>
-
-  <%= render "accounts/email" if email_verification_available? %>
-
-  <%= render "accounts/identities" if identities_available? %>
-
-  <%= render "accounts/sessions" if active_sessions_available? %>
-
-  <% if @account_groups %>
-    <%= render "formable/relation_list",
-          relation_list: Formable::RelationList.new(
-            title: t(".groups"),
-            items: @account_groups.map { |group|
-              { id: group.id, label: group.name, path: tenant_group_path(id: group.id) }
-            },
-            searchable: false,
-            editable: false,
-            empty: t(".groups_empty")
-          ) %>
+<% content_for :chrome_bleed, true %>
+<%= page_main(id: "account-settings", class: "flex min-h-0 flex-1 flex-col") do %>
+  <%= render SettingsLayout.new(title: account_user.name, avatar: account_user.name, nav_label: t(".nav_label"),
+        sections: account_sections.map { |section| { id: "account-#{section}", label: t("accounts.#{section}.title") } }) do |layout| %>
+    <% layout.with_description do %>
+      <%= account_host == :tenant ? t(".email_in_environment", email: account_user.email, environment: account_environment) : account_user.email %>
+    <% end %>
+    <% layout.with_rail do %>
+      <%= render "accounts/rail" %>
+    <% end %>
+    <% account_sections.each do |section| %>
+      <%= render "accounts/#{section}" %>
+    <% end %>
   <% end %>
-
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body py-4">
-      <%= form_with model: @account_user, url: account_settings_path, data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
-        <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <%= form.label :locale, t(".locale"), class: "text-xl font-normal" %>
-          <%= form.select :locale, [[ t(".locale_en"), "en" ], [ t(".locale_pt_BR"), "pt-BR" ]], { selected: @account_user.locale.presence || I18n.locale.to_s }, class: "select w-full bg-base-100 sm:w-52" %>
-        </div>
-      <% end %>
-    </div>
-  </section>
-
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body py-4">
-      <%= form_with model: @account_user, url: account_settings_path do |form| %>
-        <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <%= form.label :appearance, t(".appearance"), class: "text-xl font-normal" %>
-          <%= form.select :appearance, [[ t(".appearance_system"), "system" ], [ t(".appearance_light"), "light" ], [ t(".appearance_dark"), "dark" ]], {}, class: "select w-full bg-base-100 sm:w-52", data: { controller: "appearance", action: "change->appearance#apply" } %>
-        </div>
-      <% end %>
-    </div>
-  </section>
 <% end %>

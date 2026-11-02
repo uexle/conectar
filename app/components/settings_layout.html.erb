@@ -1,0 +1,24 @@
+<%= tag.div(**root_attributes(class: ROOT)) do %>
+  <div class="min-w-0 flex-1 overflow-y-auto">
+    <div class="flex flex-col items-start gap-6 p-6 md:flex-row md:gap-8">
+      <% if @sections.any? %>
+        <%= tag.nav(aria: { label: @nav_label }, class: "flex w-full shrink-0 flex-col gap-0.5 md:sticky md:top-6 md:w-48") do %>
+          <% @sections.each do |section| %>
+            <%= link_to section[:label], "##{section[:id]}", class: LINK %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <div class="flex w-full min-w-0 max-w-[720px] flex-col gap-6">
+        <header class="flex items-center gap-3">
+          <% if @avatar %><%= render Ui::Avatar.new(name: @avatar, size: :xl) %><% end %>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
+            <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
+          </div>
+        </header>
+        <%= content %>
+      </div>
+    </div>
+  </div>
+  <%= rail %>
+<% end %>

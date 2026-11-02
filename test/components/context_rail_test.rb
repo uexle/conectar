@@ -1,0 +1,36 @@
+require "test_helper"
+
+class ContextRailTest < ViewComponent::TestCase
+  test "kicker and text without cards, and only from 1440 px" do
+    render_inline(ContextRail.new(label: "Context")) { |rail| rail.with_block(title: "This account") { "Yours here" } }
+
+    assert_selector "aside[aria-label=Context].hidden.w-\\[260px\\]"
+    assert_selector "aside.min-\\[1440px\\]\\:flex"
+    assert_selector "aside h2.font-ui-mono.uppercase", text: "This account"
+    assert_selector "aside h2 + div", text: "Yours here"
+    assert_no_selector "aside .rounded-ui-lg"
+  end
+
+  test "the shortcuts always close it" do
+    render_inline(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘K", label: "search" } ])) do |rail|
+      rail.with_block(title: "First") { "Text" }
+      rail.with_block(title: "Second") { "Text" }
+    end
+
+    assert_equal %w[First Second Shortcuts].map(&:upcase), page.all("aside h2").map { |title| title.text.upcase }
+    assert_selector "aside li kbd", text: "⌘K"
+    assert_selector "aside li", text: "search"
+  end
+
+  test "needs a label, and a title for its shortcuts" do
+    assert_raises(ArgumentError) { ContextRail.new(label: "") }
+    assert_raises(ArgumentError) { ContextRail.new(label: "A", shortcuts: [ { keys: "K", label: "x" } ]) }
+  end
+
+  test "the previews render" do
+    %w[ default empty loading error ].each do |scenario|
+      render_preview(scenario, from: ContextRailPreview)
+      assert_no_selector "[style]"
+    end
+  end
+end

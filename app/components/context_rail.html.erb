@@ -1,0 +1,16 @@
+<%= tag.aside(**root_attributes(aria: { label: @label }, class: ROOT)) do %>
+  <% blocks.each do |block| %><%= block %><% end %>
+  <% if @shortcuts.any? %>
+    <div class="flex flex-col gap-1.5">
+      <h2 class="<%= KICKER %>"><%= @shortcuts_title %></h2>
+      <ul class="flex flex-col gap-1.5">
+        <% @shortcuts.each do |shortcut| %>
+          <li class="flex items-center gap-2 text-ui-cell text-ui-text-2">
+            <%= render(Ui::Kbd.new) { shortcut[:keys] } %>
+            <%= shortcut[:label] %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+<% end %>

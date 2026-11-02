@@ -1,8 +1,4 @@
 # Count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.
-app/views/accounts/_email.html.erb: 48
-app/views/accounts/_identities.html.erb: 29
-app/views/accounts/_sessions.html.erb: 53
-app/views/accounts/show.html.erb: 63
 app/views/application/_home_link_list.html.erb: 6
 app/views/application/_home_recent_cards.html.erb: 8
 app/views/audit_events/_fields.html.erb: 17
@@ -40,4 +36,3 @@ app/views/tenant/records/_selected_chip.html.erb: 1
 app/views/tenant_homes/show.html.erb: 14
 app/views/tenant_project_homes/show.html.erb: 8
 app/views/tenant_roles/_permissions.html.erb: 31
-app/views/tenant_settings/show.html.erb: 32

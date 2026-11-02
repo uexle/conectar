@@ -1,0 +1,4 @@
+<%= render ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘K", label: "search or go to" } ]) do |rail| %>
+  <% rail.with_block(title: "Who can change") { "Roles with Settings · edit." } %>
+  <% rail.with_block(title: "On save") { "Each option that changes records an event in Activity." } %>
+<% end %>

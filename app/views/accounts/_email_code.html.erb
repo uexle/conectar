@@ -1,0 +1,11 @@
+<%= render SettingsSection::Row.new(id: "account-email-code", muted: true, layout: :stack, hint: t("accounts.security.email_verification_hint")) do %>
+  <div class="flex flex-wrap items-end gap-2">
+    <%= form_with url: email_code_path, method: :post do %>
+      <%= render(Ui::Button.new(variant: :secondary, type: :submit)) { t("accounts.security.send_code") } %>
+    <% end %>
+    <%= form_with url: email_code_path, method: :patch, class: "flex items-end gap-2" do %>
+      <div class="w-72"><%= render Ui::CodeInput.new(label: t("accounts.security.code")) %></div>
+      <%= render(Ui::Button.new(type: :submit)) { t("accounts.security.verify_code") } %>
+    <% end %>
+  </div>
+<% end %>

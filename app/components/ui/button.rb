@@ -40,7 +40,8 @@ module Ui
     def inactive? = @disabled || @loading
 
     # A submit button looks like `loading:` while Turbo sends its form (the form is aria-busy and
-    # Turbo disables the submitter, so a second click sends nothing).
+    # Turbo disables the submitter, so a second click sends nothing). A button outside its form
+    # (`form:`, a section's footer) has only the disabled state to go by.
     def busy_spinner? = !@href && @type == :submit
 
     def tag_name = @href ? :a : :button

@@ -2,9 +2,11 @@ module AccountSettings
   extend ActiveSupport::Concern
   include Authentication::RecentAuthentication
 
+  PREFERENCES = %w[locale appearance grid_density].freeze
+
   included do
-    helper_method :account_settings_path, :email_verification_available?,
-      :password_definition_available?, :active_sessions_available?, :active_session_path,
+    helper_method :account_user, :account_settings_path, :account_host, :account_sections, :email_verification_available?,
+      :email_status_available?, :password_definition_available?, :active_sessions_available?, :active_session_path,
       :other_sessions_path, :identities_available?
     before_action -> { require_recent_authentication(reason: :set_password) }, only: :update, if: :defining_password?
   end
@@ -15,11 +17,15 @@ module AccountSettings
     render "accounts/show"
   end
 
+  # Each section has its own form. A copy of the person, so the shell and the page's header keep the
+  # saved name beside a rejected form.
   def update
-    @account_user = account_user
+    @account_user = account_user.class.find(account_user.id)
     @account_user.assign_attributes(account_params)
+    @account_section = submitted_section
     updated = @account_user.save(context: :account)
     if updated
+      account_user.reload
       I18n.locale = @account_user.locale if @account_user.locale.present?
     else
       toast_alert!(@account_user.errors.full_messages, now: true)
@@ -27,14 +33,19 @@ module AccountSettings
 
     respond_to do |format|
       format.turbo_stream do
-        toast_account_updated!(now: true) if updated
-        prepare_account_show
-        render "accounts/update", status: (updated ? :ok : :unprocessable_entity)
+        if updated && stays_on_page?
+          toast_account_updated!(now: true)
+          render "accounts/update"
+        elsif updated
+          reload_account
+        else
+          prepare_account_show
+          render "accounts/update", status: :unprocessable_entity
+        end
       end
       format.html do
         if updated
-          toast_account_updated!
-          redirect_to account_settings_path
+          reload_account
         else
           prepare_account_show
           render "accounts/show", status: :unprocessable_entity
@@ -44,16 +55,45 @@ module AccountSettings
   end
 
   private
-  # Capabilities per surface. Staff keeps the read-only email and the password-only Account;
-  # portal and tenant turn the email card and the "define password" path on.
+  # Capabilities per surface. Staff keeps the read-only email in Profile and the password-only
+  # Security; portal and tenant turn on the email row and the "define password" path.
   def email_verification_available? = false
   def password_definition_available? = false
   def active_sessions_available? = false
   def identities_available? = false
+  def email_status_available? = account_host != :staff
+
+  # The sections of this surface, in order: they make both the page and its side navigation.
+  def account_sections
+    [
+      :profile,
+      (:groups if @account_groups),
+      :preferences,
+      (:security if account_user.password_set? || password_definition_available?),
+      (:sessions if active_sessions_available?)
+    ].compact
+  end
 
   def prepare_account_show
     @account_sessions = account_user.sessions.live.by_activity.to_a if active_sessions_available?
     @account_identities = account_user.identities.to_a if identities_available?
+  end
+
+  # What came in says which form sent it, and so which section a rejected form draws again.
+  def submitted_section
+    keys = params[account_user.model_name.param_key].keys
+    return :security if keys.include?("password")
+
+    keys.intersect?(PREFERENCES) ? :preferences : :profile
+  end
+
+  # Appearance and density change nothing else on the page, and a radio keeps the focus this way.
+  def stays_on_page? = @account_section == :preferences && !@account_user.saved_change_to_locale?
+
+  # A new name, language or password reaches the shell, the header and the sessions at once.
+  def reload_account
+    toast_account_updated!
+    redirect_to "#{account_settings_path}#account-#{@account_section}", status: :see_other
   end
 
   # An account without a password has none to confirm, so setting the first one needs a recent
@@ -68,7 +108,7 @@ module AccountSettings
 
   def account_params
     values = params.expect(account_user.model_name.param_key.to_sym => [
-      :first_name, :last_name, :password, :password_confirmation, :password_challenge, :locale, :appearance
+      :first_name, :last_name, :password, :password_confirmation, :password_challenge, :locale, :appearance, :grid_density
     ])
     values = values.except(:password_challenge) unless account_user.password_set?
     return values if values[:password].present? && (account_user.password_set? || password_definition_available?)
