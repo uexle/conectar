@@ -101,6 +101,18 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert tenant_user.authenticate("password") }
   end
 
+  test "without groups the section keeps its place with one line of text" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "No", last_name: "Group", email: "nogroup@example.com", password: "password", skip_default_group: true)
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "nogroup@example.com", password: "password" }
+
+    get tenant_account_url(host: tenant_host)
+
+    assert_select "#account-groups", text: /You do not belong to any group yet/
+    assert_select "#account-groups a", false
+  end
+
   test "reloads the page after saving the name" do
     sign_in_tenant
 
