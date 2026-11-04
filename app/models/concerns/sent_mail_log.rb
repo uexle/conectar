@@ -16,25 +16,6 @@ module SentMailLog
   def self.mask_emails(text) = text.to_s.gsub(EMAIL, "[email]")
 
   included do
-    include Formable::Presentable
-    include Formable::Queryable
-
-    shown_by :created_at, :status, :to_address, :subject, :mailer, :error_class, :error_message, :message_id, :request_id
-
-    listed_by columns: %w[created_at status to_address subject mailer],
-              types: {
-                created_at: :datetime,
-                status: { kind: :enumeration, values: STATUSES, colors: { sent: "success", failed: "error" } },
-                to_address: :text,
-                subject: :text,
-                mailer: :text
-              },
-              search: %w[to_address subject mailer],
-              filters: { status: STATUSES },
-              sorts: %w[created_at],
-              default_sort: "created_at",
-              default_dir: "desc"
-
     # The SMTP error may quote the recipient; the address already has its own column.
     normalizes :error_message, with: ->(message) { SentMailLog.mask_emails(message).truncate(500) }
     normalizes :subject, :to_address, with: ->(value) { value.truncate(255) }

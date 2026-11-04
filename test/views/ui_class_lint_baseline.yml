@@ -1,8 +1,6 @@
 # Count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.
 app/views/application/_home_link_list.html.erb: 6
 app/views/application/_home_recent_cards.html.erb: 8
-app/views/audit_events/_fields.html.erb: 17
-app/views/emails/_fields.html.erb: 19
 app/views/formable/_choice_picker.html.erb: 19
 app/views/formable/_choice_results.html.erb: 7
 app/views/formable/_fields.html.erb: 12

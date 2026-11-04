@@ -1,0 +1,6 @@
+<% breadcrumb_root t("activity.title") %>
+<% breadcrumb({ label: t("activity.tabs.#{activity_kind}"), path: activity_list_path(**activity_query) }, activity_title(@event)) %>
+<% content_for :title, "#{activity_title(@event)} · conectar" %>
+<%= page_main(class: "flex w-full flex-col pt-6 pb-8") do %>
+  <%= render "activity/sheet", event: @event, surface: :page %>
+<% end %>

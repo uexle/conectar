@@ -1,0 +1,144 @@
+---
+en:
+  activity:
+    title: Activity
+    description: Who did what and when, and the emails sent here. Audit events stay
+      for 365 days; emails for 90.
+    tabs_label: Activity type
+    tabs:
+      audit: Audit
+      emails: Sent emails
+    category: Category
+    outcome: Outcome
+    search:
+      audit: Action, person or record
+      emails: Recipient, subject or mailer
+    system: System
+    no_target: the environment
+    no_subject: No subject
+    mail_sentence: "%{recipient} · %{subject}"
+    today: Today · %{date}
+    yesterday: Yesterday · %{date}
+    details: Details
+    when: When
+    who: Who
+    record: Record
+    source: Source
+    ip: IP address
+    request_id: Request ID
+    recipient: Recipient
+    subject: Subject
+    mailer: Mailer
+    message_id: Message ID
+    changes: What changed
+    metadata: Additional details
+    no_changes: No changes were recorded for this event.
+    historical_hint: Names are those recorded at the time of the event.
+    filtered_hint: Passwords, tokens and sensitive headers appear as [FILTERED]. Activity
+      cannot be edited or deleted.
+    delivery: Delivery
+    smtp_hint: Sent means the SMTP server accepted the message; it does not confirm
+      arrival in the inbox.
+    error_class: Error class
+    error_message: Error message
+    previous: Previous event
+    next: Next event
+    outcomes:
+      success: Success
+      failure: Failure
+      denied: Denied
+      sent: Sent
+      failed: Failed
+    empty:
+      title: No activity yet
+      description: Events appear here as this environment is used.
+    no_results:
+      title: No matching activity
+      description: Try a different search or remove the filters.
+      reset: Clear search and filters
+    missing:
+      title: This activity is no longer available
+      description: It may have expired. Return to the list to continue.
+    error:
+      title: Could not load activity
+      description: Try again to load the events.
+    permission_parts:
+      read: read
+      create: create
+      update: edit
+      delete: delete
+      manage: manage
+      own: their own records
+      all: all records
+      "*": all
+    sentences:
+      user:
+        created: "%{actor} created the person %{target}"
+        updated: "%{actor} updated the person %{target}"
+        destroyed: "%{actor} removed the person %{target}"
+      group:
+        created: "%{actor} created the group %{target}"
+        updated: "%{actor} updated the group %{target}"
+        destroyed: "%{actor} removed the group %{target}"
+        members_changed: "%{actor} changed the members of %{target}"
+        roles_changed: "%{actor} changed the roles of %{target}"
+      role:
+        created: "%{actor} created the role %{target}"
+        updated: "%{actor} updated the role %{target}"
+        destroyed: "%{actor} removed the role %{target}"
+        permissions_replaced: "%{actor} changed the permissions of %{target}"
+      organization:
+        created: "%{actor} requested the environment %{target}"
+        updated: "%{actor} updated the environment %{target}"
+        status_changed: "%{actor} changed the state of %{target}"
+        plan_changed: "%{actor} changed the plan of %{target}"
+        destroyed: "%{actor} removed the environment %{target}"
+      project:
+        created: "%{actor} created the project %{target}"
+        updated: "%{actor} updated the project %{target}"
+        destroyed: "%{actor} removed the project %{target}"
+      setting:
+        created: "%{actor} defined the setting %{target}"
+        updated: "%{actor} changed the setting %{target}"
+        destroyed: "%{actor} removed the setting %{target}"
+      model:
+        publish_requested: "%{actor} requested publication of %{target}"
+        published: "%{actor} published %{target}"
+        publication_failed: "%{actor} failed to publish %{target}"
+        deleted: "%{actor} removed the draft %{target}"
+      session:
+        signed_in: "%{actor} signed in as %{target}"
+        sign_in_failed: "%{actor} failed to sign in as %{target}"
+        signed_out: "%{actor} signed out of the account of %{target}"
+        revoked: "%{actor} revoked sessions for %{target}"
+      account:
+        signed_up: "%{actor} created an account for %{target}"
+      password:
+        reset_requested: "%{actor} requested a password reset for %{target}"
+        reset_completed: "%{actor} reset the password for %{target}"
+      email:
+        verified: "%{actor} verified the email address of %{target}"
+      token:
+        issued: "%{actor} issued an API token for %{target}"
+        failed: "%{actor} failed to authenticate to the API as %{target}"
+      request:
+        denied: "%{actor} was denied access to %{target}"
+    permission_project: Project %{identifier}
+    self_sentences:
+      session:
+        signed_in: "%{actor} signed in"
+        sign_in_failed: "%{actor} failed to sign in"
+        signed_out: "%{actor} signed out"
+        revoked: "%{actor} revoked their sessions"
+      account:
+        signed_up: "%{actor} signed up"
+      password:
+        reset_requested: "%{actor} requested a password reset"
+        reset_completed: "%{actor} reset their password"
+      email:
+        verified: "%{actor} verified their email address"
+      token:
+        issued: "%{actor} issued an API token"
+        failed: "%{actor} failed to authenticate to the API"
+      request:
+        denied: "%{actor} was denied access in this environment"

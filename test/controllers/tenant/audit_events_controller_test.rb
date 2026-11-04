@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -21,35 +21,22 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: host_for("acme"))
   end
 
-  test "lists the tenant events newest first for an owner, read only" do
+  test "lists audit activity chronologically in the shared area" do
+    create_event("acme", action: "user.created", auditable_label: "Ana Silva")
+    latest = create_event("acme", action: "group.members_changed", outcome: "failure", auditable_label: "Night shift")
     sign_in_tenant "acme", platform_users(:one)
-    clear_events("acme")
-    first = create_event("acme", action: "user.created", auditable_label: "Ana Silva (ana@example.com)", actor_label: "Ada Owner (owner@example.com)")
-    create_event("acme", action: "group.members_changed", outcome: "failure", auditable_label: "Night shift")
 
     get tenant_audit_events_url(host: host_for("acme"))
 
     assert_response :success
-    assert_select "title", text: "Audit · conectar"
-    assert_select "turbo-frame#tenant-audit-events"
-    assert_select "aside a[data-nav-key=activity][href=?][aria-current=page]", tenant_audit_events_path, text: /Activity/
-    %w[ Date Outcome Action Actor Record ].each { |header| assert_select "thead th", text: header }
-    assert_select "span.badge-error", text: "Failure"
-    assert_select "span.badge", text: "User created"
-    assert_select "span.badge", text: "Group members changed"
-    assert_select "tbody tr:first-child td", text: "Night shift"
+    assert_select "h1", text: "Activity"
+    assert_select "nav[aria-label='Activity type'] a[aria-current=page]", text: "Audit"
+    assert_select "[data-activity-feed] li[data-record-id]", minimum: 2
+    assert_select "[data-activity-feed] li[data-record-id='#{latest.id}']", text: /changed the members of Night shift/
+    assert_select "[data-activity-feed] [role=img][aria-label=Failure]"
+    assert_select "[data-activity-feed]", text: /created the person Ana Silva/
     assert_select "a", text: /New/, count: 0
-    assert_select "th[aria-label=?]", "Actions", false
-    assert_select "[data-listing-row-url-value=?]", tenant_audit_event_path(first)
-    assert_select "footer p", text: "2 results found"
-
-    get tenant_audit_events_url(host: host_for("acme")), params: { filter: "group" }
-    assert_select "td", text: "Night shift"
-    assert_select "td", text: "Ana Silva (ana@example.com)", count: 0
-
-    get tenant_audit_events_url(host: host_for("acme")), params: { q: "Ana" }
-    assert_select "td", text: "Ana Silva (ana@example.com)"
-    assert_select "td", text: "Night shift", count: 0
+    assert_select "[data-activity-feed] a[data-turbo-frame=record_panel][href=?]", tenant_audit_events_path(record: latest.id)
   end
 
   test "shows the diff and the details of an event" do
@@ -59,13 +46,13 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_audit_event_url(changed, host: host_for("acme"))
     assert_response :success
-    assert_select "main table td", text: "Name"
-    assert_select "main table td", text: "Reader"
-    assert_select "main table td", text: "Writer"
+    assert_select "main [data-activity-diff]", text: /Name/
+    assert_select "main [data-activity-diff]", text: /Reader/
+    assert_select "main [data-activity-diff]", text: /Writer/
     assert_select "nav[aria-label=Breadcrumb] a", text: "Audit"
 
     get tenant_audit_event_url(event, host: host_for("acme"))
-    assert_select "main span.badge-error", text: "Failure"
+    assert_select "main span.inline-flex", text: "Failure"
     assert_select "main", text: /Column is required/
     assert_select "main a", text: "Edit", count: 0
   end
@@ -80,9 +67,9 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_audit_events_url(host: host_for("acme"))
 
-    assert_select "td", text: "Acme only"
-    assert_select "td", text: "Beta only", count: 0
-    assert_select "td", text: "Platform only", count: 0
+    assert_select "[data-activity-feed] a", text: /Acme\ only/
+    assert_select "[data-activity-feed] a", text: /Beta\ only/, count: 0
+    assert_select "[data-activity-feed] a", text: /Platform\ only/, count: 0
 
     Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(id: foreign.id).delete_all }
     get tenant_audit_event_url(foreign, host: host_for("acme"))
@@ -176,6 +163,61 @@ class TenantAuditEventsControllerTest < ActionDispatch::IntegrationTest
     get tenant_audit_event_url(event, host: host_for("acme"))
     assert_response :success
     assert_select "main", text: /Chief auditor/
+  end
+
+  test "tenant panel respects combined filters and lists only permitted activity tabs" do
+    event = create_event("acme", action: "user.updated", outcome: "failure", auditable_label: "Recorded name")
+    create_event("acme", action: "user.created", auditable_label: "Not a failure")
+    sign_in_tenant "acme", platform_users(:one)
+    get tenant_audit_events_url(host: host_for("acme")), params: { category: [ "user" ], outcome: [ "failure" ], record: event.id }
+    assert_response :success
+    assert_select "[data-activity-feed] li", count: 1
+    assert_select "#record_panel", text: /Recorded name/
+    assert_select "nav[aria-label='Activity type'] a", count: 2
+
+    Tenancy::Record.with_tenant("acme") do
+      reader = Organizations::User.create!(first_name: "Read", last_name: "Only", email: "audit-only@example.test", password: "password")
+      role = Organizations::Role.create!(name: "Audit only")
+      role.permissions.create!(project: "*", resource: "audit", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Auditors")
+      group.group_roles.create!(role:)
+      reader.memberships.create!(group:)
+    end
+    sign_out
+    post tenant_login_url(host: host_for("acme")), params: { email: "audit-only@example.test", password: "password" }
+    get tenant_audit_events_url(host: host_for("acme"))
+    assert_response :success
+    assert_select "nav[aria-label='Activity type'] a", count: 1
+    get tenant_emails_url(host: host_for("acme"))
+    assert_response :forbidden
+  end
+
+  test "historical project links open the readable project detail rather than the project home" do
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.first }
+    event = create_event("acme", action: "project.updated", auditable_type: "Organizations::Project", auditable_id: project.id, auditable_label: "Historical project")
+    sign_in_tenant "acme", platform_users(:one)
+    get tenant_audit_event_url(event, host: host_for("acme"))
+    assert_select "main a[href=?]", tenant_project_show_path(id: project.id), text: "Historical project"
+  end
+
+  test "historical references stay plain when an own-scoped reader cannot read that record" do
+    reader, hidden = Tenancy::Record.with_tenant("acme") do
+      reader = Organizations::User.create!(first_name: "Read", last_name: "Only", email: "scoped@example.test", password: "password", skip_default_group: true)
+      hidden = Organizations::User.create!(first_name: "Private", last_name: "Person", email: "hidden@example.test", password: "password", skip_default_group: true)
+      role = Organizations::Role.create!(name: "Scoped reader")
+      role.permissions.create!(project: "*", resource: "audit", action: "read", scope: "all")
+      %w[users groups].each { |resource| role.permissions.create!(project: "*", resource:, action: "read", scope: "own") }
+      group = Organizations::Group.create!(name: "Scoped auditors")
+      group.group_roles.create!(role:)
+      reader.memberships.create!(group:)
+      [ reader, hidden ]
+    end
+    event = create_event("acme", auditable_type: "Organizations::User", auditable_id: hidden.id, auditable_label: "Historical private person")
+    post tenant_login_url(host: host_for("acme")), params: { email: reader.email, password: "password" }
+    get tenant_audit_event_url(event, host: host_for("acme"))
+    assert_response :success
+    assert_select "main", text: /Historical private person/
+    assert_select "main a[href=?]", tenant_user_path(hidden.id), count: 0
   end
 
   private
