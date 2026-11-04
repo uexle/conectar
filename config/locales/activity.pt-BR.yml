@@ -49,9 +49,6 @@ pt-BR:
       denied: Negado
       sent: Enviado
       failed: Falhou
-    failures:
-      one: "%{count} falhou"
-      other: "%{count} falharam"
     empty:
       title: Nenhuma atividade ainda
       description: Os eventos aparecem aqui conforme o ambiente é usado.
@@ -110,20 +107,38 @@ pt-BR:
         publication_failed: "%{actor} falhou ao publicar %{target}"
         deleted: "%{actor} removeu o rascunho %{target}"
       session:
-        signed_in: "%{actor} entrou · %{target}"
-        sign_in_failed: "%{actor} falhou ao entrar · %{target}"
-        signed_out: "%{actor} saiu · %{target}"
-        revoked: "%{actor} revogou sessões · %{target}"
+        signed_in: "%{actor} entrou como %{target}"
+        sign_in_failed: "%{actor} falhou ao entrar como %{target}"
+        signed_out: "%{actor} saiu da conta de %{target}"
+        revoked: "%{actor} revogou sessões de %{target}"
       account:
-        signed_up: "%{actor} criou uma conta · %{target}"
+        signed_up: "%{actor} criou uma conta para %{target}"
       password:
-        reset_requested: "%{actor} solicitou a redefinição de senha · %{target}"
-        reset_completed: "%{actor} redefiniu uma senha · %{target}"
+        reset_requested: "%{actor} solicitou a redefinição de senha para %{target}"
+        reset_completed: "%{actor} redefiniu a senha de %{target}"
       email:
-        verified: "%{actor} verificou um e-mail · %{target}"
+        verified: "%{actor} verificou o e-mail de %{target}"
       token:
-        issued: "%{actor} emitiu um token da API · %{target}"
-        failed: "%{actor} falhou ao autenticar na API · %{target}"
+        issued: "%{actor} emitiu um token da API para %{target}"
+        failed: "%{actor} falhou ao autenticar na API como %{target}"
       request:
-        denied: "%{actor} teve o acesso negado · %{target}"
+        denied: "%{actor} teve o acesso negado em %{target}"
     permission_project: Projeto %{identifier}
+    self_sentences:
+      session:
+        signed_in: "%{actor} entrou"
+        sign_in_failed: "%{actor} falhou ao entrar"
+        signed_out: "%{actor} saiu"
+        revoked: "%{actor} revogou suas sessões"
+      account:
+        signed_up: "%{actor} criou uma conta"
+      password:
+        reset_requested: "%{actor} solicitou a redefinição de sua senha"
+        reset_completed: "%{actor} redefiniu sua senha"
+      email:
+        verified: "%{actor} verificou seu e-mail"
+      token:
+        issued: "%{actor} emitiu um token da API"
+        failed: "%{actor} falhou ao autenticar na API"
+      request:
+        denied: "%{actor} teve o acesso negado neste ambiente"

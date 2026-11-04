@@ -12,8 +12,9 @@ module ActivityHelper
   def activity_sentence(event)
     target = event.auditable_label.presence || t("activity.no_target")
     actor = activity_actor(event)
-    sentence = t("activity.sentences.#{event.action}", actor:, target:)
-    actor == target ? sentence.delete_suffix(" · #{target}") : sentence
+    key = "activity.self_sentences.#{event.action}"
+    key = "activity.sentences.#{event.action}" unless (actor == target || event.auditable_label.blank?) && I18n.exists?(key)
+    t(key, actor:, target:)
   end
 
   def activity_rows(events)
@@ -21,7 +22,7 @@ module ActivityHelper
       audit = event.respond_to?(:outcome)
       result = audit ? event.outcome : event.status
       { id: event.id, at: event.created_at, url: activity_list_path(**activity_query, record: event.id),
-        actor: (activity_actor(event) if audit), text: (audit ? activity_sentence(event) : t("activity.mail_sentence", recipient: event.to_address, subject: event.subject.presence || t("activity.no_subject"))),
+        text: (audit ? activity_sentence(event) : t("activity.mail_sentence", recipient: event.to_address, subject: event.subject.presence || t("activity.no_subject"))),
         source: (audit ? event.source : event.mailer), outcome: result,
         outcome_label: t("activity.outcomes.#{result}"), tone: activity_tone(result) }
     end

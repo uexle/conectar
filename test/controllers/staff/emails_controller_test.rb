@@ -22,7 +22,7 @@ class Staff::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-activity-feed] li[data-record-id]", count: 2
     assert_select "[data-activity-feed] li:first-child", text: /bob@example.com/
     assert_select "[data-activity-feed]", text: /ana@example.com/
-    assert_select "[data-activity-feed]", text: /Failed/
+    assert_select "[data-activity-feed] [role=img][aria-label=Failed]"
     assert_select "[data-activity-feed] a[data-turbo-frame=record_panel][href=?]", staff_emails_path(record: latest.id)
     assert_select "main", text: /SMTP server accepted/
   end
@@ -158,7 +158,7 @@ class Staff::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "combines search and result, counts all retained failures and opens the failed mail panel" do
+  test "combines search and result without a tab counter and opens the failed mail panel" do
     sign_in_as platform_users(:staff)
     failed = create_delivery(status: "failed", subject: "Reset", error_class: "Net::SMTPFatalError", error_message: "550 rejected one@example.com")
     create_delivery(status: "failed", subject: "Other", mailer: "OtherMailer#notice")
@@ -167,7 +167,7 @@ class Staff::EmailsControllerTest < ActionDispatch::IntegrationTest
     get staff_emails_path, params: { q: "Reset", status: [ "failed" ], record: failed.id }
     assert_response :success
     assert_select "[data-activity-feed] li", count: 1
-    assert_select "nav[aria-label='Activity type']", text: /2 failed/
+    assert_select "nav[aria-label='Activity type'] a[href='/emails']", text: "Sent emails"
     assert_select "#record_panel", text: /Net::SMTPFatalError/
     assert_select "#record_panel", text: /550 rejected \[email\]/
     assert_select "#record_panel a[data-record-panel-target=close][href=?]", staff_emails_path(q: "Reset", status: [ "failed" ])

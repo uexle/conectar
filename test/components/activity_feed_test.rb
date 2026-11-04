@@ -9,7 +9,10 @@ class ActivityFeedTest < ViewComponent::TestCase
       assert_selector "section[aria-label='Today · 2026-11-04']"
       assert_selector "section[aria-label='Yesterday · 2026-11-03']"
       assert_selector "li[data-record-id='2'][aria-current=true] a[href='/audit?record=2'][data-turbo-frame=record_panel][data-turbo-action=advance]"
-      assert_selector "li[data-record-id='1']:not([aria-current])", text: "Denied"
+      assert_selector "li[data-record-id='1']:not([aria-current]) [role=img][aria-label=Denied]"
+      assert_selector "li [role=img]", count: 2
+      assert_no_selector "li .sr-only"
+      assert_no_selector "li span", text: /Denied|Success/
       assert_selector "time[datetime]", count: 2
     end
   end

@@ -34,9 +34,37 @@ class Tenant::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-activity-feed] li[data-record-id]", count: 2
     assert_select "[data-activity-feed] li:first-child", text: /bob@example.com/
     assert_select "[data-activity-feed]", text: /ana@example.com/
-    assert_select "[data-activity-feed]", text: /Failed/
+    assert_select "[data-activity-feed] [role=img][aria-label=Failed]"
     assert_select "[data-activity-feed] a[data-turbo-frame=record_panel][href=?]", tenant_emails_path(record: latest.id)
-    assert_select "main", text: /SMTP server accepted/
+    assert_select "main header p", text: /SMTP server accepted/
+  end
+
+  test "paginates filtered history and keeps counts only in the footer without a failure-count query" do
+    52.times { |index| create_delivery("acme", subject: "History #{index}", status: "failed") }
+    create_delivery("acme", subject: "Other", status: "sent")
+    sign_in_tenant "acme", platform_users(:one)
+    queries = []
+    capture = ->(*args) { queries << args.last[:sql] }
+    ActiveSupport::Notifications.subscribed(capture, "sql.active_record") do
+      get tenant_emails_url(host: host_for("acme")), params: { q: "History", status: [ "failed" ] }
+    end
+    assert_select "[data-activity-feed] li", count: 50
+    assert_select "nav[aria-label='Activity type'] a[href='/emails']", text: "Sent emails"
+    assert_select "[role=search] ~ div [aria-live=polite]", count: 0
+    assert_select "main p", text: /1–50 of 52/
+    assert_select "a[href*='page=2']" do |links|
+      assert links.any? { |link| link["href"].include?("q=History") && link["href"].include?("failed") }
+    end
+    counts = queries.select { |sql| sql.match?(/COUNT\(\*\).*mail_deliveries/i) }
+    assert_equal 1, counts.size, counts.inspect
+    assert counts.first.include?("subject LIKE"), counts.inspect
+
+    get tenant_emails_url(host: host_for("acme")), params: { q: "History", status: [ "failed" ], page: 2 }
+    assert_select "[data-activity-feed] li", count: 2
+    assert_select "main p", text: /51–52 of 52/
+    assert_select "[data-activity-feed] a" do |links|
+      assert links.all? { |link| link["href"].include?("page=2") && link["href"].include?("q=History") }
+    end
   end
 
   test "shows the error of a failed delivery" do

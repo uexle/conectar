@@ -49,9 +49,6 @@ en:
       denied: Denied
       sent: Sent
       failed: Failed
-    failures:
-      one: "%{count} failed"
-      other: "%{count} failed"
     empty:
       title: No activity yet
       description: Events appear here as this environment is used.
@@ -110,20 +107,38 @@ en:
         publication_failed: "%{actor} failed to publish %{target}"
         deleted: "%{actor} removed the draft %{target}"
       session:
-        signed_in: "%{actor} signed in · %{target}"
-        sign_in_failed: "%{actor} failed to sign in · %{target}"
-        signed_out: "%{actor} signed out · %{target}"
-        revoked: "%{actor} revoked sessions · %{target}"
+        signed_in: "%{actor} signed in as %{target}"
+        sign_in_failed: "%{actor} failed to sign in as %{target}"
+        signed_out: "%{actor} signed out of the account of %{target}"
+        revoked: "%{actor} revoked sessions for %{target}"
       account:
-        signed_up: "%{actor} signed up · %{target}"
+        signed_up: "%{actor} created an account for %{target}"
       password:
-        reset_requested: "%{actor} requested a password reset · %{target}"
-        reset_completed: "%{actor} reset a password · %{target}"
+        reset_requested: "%{actor} requested a password reset for %{target}"
+        reset_completed: "%{actor} reset the password for %{target}"
       email:
-        verified: "%{actor} verified an email address · %{target}"
+        verified: "%{actor} verified the email address of %{target}"
       token:
-        issued: "%{actor} issued an API token · %{target}"
-        failed: "%{actor} failed to authenticate to the API · %{target}"
+        issued: "%{actor} issued an API token for %{target}"
+        failed: "%{actor} failed to authenticate to the API as %{target}"
       request:
-        denied: "%{actor} was denied access · %{target}"
+        denied: "%{actor} was denied access to %{target}"
     permission_project: Project %{identifier}
+    self_sentences:
+      session:
+        signed_in: "%{actor} signed in"
+        sign_in_failed: "%{actor} failed to sign in"
+        signed_out: "%{actor} signed out"
+        revoked: "%{actor} revoked their sessions"
+      account:
+        signed_up: "%{actor} signed up"
+      password:
+        reset_requested: "%{actor} requested a password reset"
+        reset_completed: "%{actor} reset their password"
+      email:
+        verified: "%{actor} verified their email address"
+      token:
+        issued: "%{actor} issued an API token"
+        failed: "%{actor} failed to authenticate to the API"
+      request:
+        denied: "%{actor} was denied access in this environment"

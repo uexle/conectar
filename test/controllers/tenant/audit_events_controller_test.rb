@@ -33,7 +33,7 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Activity type'] a[aria-current=page]", text: "Audit"
     assert_select "[data-activity-feed] li[data-record-id]", minimum: 2
     assert_select "[data-activity-feed] li[data-record-id='#{latest.id}']", text: /changed the members of Night shift/
-    assert_select "[data-activity-feed]", text: /Failure/
+    assert_select "[data-activity-feed] [role=img][aria-label=Failure]"
     assert_select "[data-activity-feed]", text: /created the person Ana Silva/
     assert_select "a", text: /New/, count: 0
     assert_select "[data-activity-feed] a[data-turbo-frame=record_panel][href=?]", tenant_audit_events_path(record: latest.id)

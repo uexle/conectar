@@ -15,10 +15,10 @@
           <% rows.each do |row| %>
             <%= tag.li(class: ROW, data: { record_id: row[:id] }, aria: { current: ("true" if row[:id].to_s == @current) }) do %>
               <%= tag.time(l(row[:at].in_time_zone, format: "%H:%M"), datetime: row[:at].iso8601, title: l(row[:at].in_time_zone), class: "w-10 shrink-0 font-ui-mono text-ui-caption text-ui-text-3") %>
-              <% if row[:actor] %><span aria-hidden="true"><%= render Ui::Avatar.new(name: row[:actor].split(" (").first, size: :sm) %></span><% end %>
+              <%= tag.span(role: "img", aria: { label: row[:outcome_label] }, title: row[:outcome_label], class: "flex size-6 shrink-0 items-center justify-center") do %>
+                <span class="size-2 shrink-0 rounded-full <%= Ui::Status::TONES.fetch(row[:tone] || :neutral) %>" aria-hidden="true"></span>
+              <% end %>
               <%= link_to row[:text], row[:url], class: OPEN, data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
-              <% if !%w[ success sent ].include?(row[:outcome]) %><%= render(Ui::Status.new(tone: row[:tone])) { row[:outcome_label] } %>
-              <% else %><span class="sr-only"><%= row[:outcome_label] %></span><% end %>
               <span class="max-w-40 shrink-0 truncate font-ui-mono text-ui-caption text-ui-text-3" title="<%= row[:source] %>"><%= row[:source] %></span>
             <% end %>
           <% end %>

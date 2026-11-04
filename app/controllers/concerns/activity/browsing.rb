@@ -10,7 +10,6 @@ module Activity::Browsing
     scope = Activity::Query.new(activity_scope, kind: activity_kind, query: activity_query).records
     @page = Formable::Page.new(scope, page: params[:page], per: 50)
     @events = @page.records.to_a
-    @total = activity_scope.count
     if params[:record].present?
       @event = activity_scope.find_by(id: params[:record])
       @missing = @event.nil?
@@ -52,10 +51,6 @@ module Activity::Browsing
   end
 
   def load_activity_context
-    if activity_allowed?(:emails)
-      mail_class = activity_host == :tenant ? Organizations::MailDelivery : Platform::MailDelivery
-      @mail_failures = mail_class.where(status: "failed").count
-    end
     @filters = if activity_kind == :audit
       [ { param: :category, label: t("activity.category"), options: activity_scope.audit_categories.map { |value| [ helpers.activity_label(activity_scope, :category, value), value ] } },
         { param: :outcome, label: t("activity.outcome"), options: Audit::Trail::OUTCOMES.map { |value| [ t("activity.outcomes.#{value}"), value ] } } ]
