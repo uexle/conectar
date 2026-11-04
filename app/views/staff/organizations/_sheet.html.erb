@@ -1,14 +1,14 @@
 <%= render DetailPanel.new(id: organization.id, title: organization.name, subtitle: organization.slug, avatar: organization.name, surface:, close_url: staff_organizations_path(**organization_query), page_url: (staff_organization_path(organization) if surface == :panel)) do |sheet| %>
   <% sheet.with_section(title: t("organization_screens.details")) do %>
-    <div class="flex flex-col">
-      <%= render(DetailPanel::Fact.new(term: t("organization_screens.state"), divider: false)) { t("organization_screens.status.#{organization.status}") } %>
-      <%= render(DetailPanel::Fact.new(term: t("organization_screens.plan"), divider: false)) { t("organization_screens.plans.#{organization.plan}") } %>
-      <%= render DetailPanel::Fact.new(term: t("organization_screens.owner"), divider: false) do %>
+    <div class="flex flex-col gap-2">
+      <%= render(DetailPanel::Fact.new(term: t("organization_screens.state"), divider: false, compact: true)) { t("organization_screens.status.#{organization.status}") } %>
+      <%= render(DetailPanel::Fact.new(term: t("organization_screens.plan"), divider: false, compact: true)) { t("organization_screens.plans.#{organization.plan}") } %>
+      <%= render DetailPanel::Fact.new(term: t("organization_screens.owner"), divider: false, compact: true) do %>
         <% owner_path = staff_user_path(organization.created_by) if current_platform_user.allow?(:platform_users, :read) %>
         <%= render(Ui::Chip.new(href: owner_path, data: ({ turbo_frame: "_top" } if owner_path))) { organization.created_by.name } %>
       <% end %>
-      <%= render(DetailPanel::Fact.new(term: t("organization_screens.created"), divider: false)) { l(organization.created_at) } %>
-      <% if organization.ready_at %><%= render(DetailPanel::Fact.new(term: t("organization_screens.ready"), divider: false)) { l(organization.ready_at) } %><% end %>
+      <%= render(DetailPanel::Fact.new(term: t("organization_screens.created"), divider: false, compact: true)) { l(organization.created_at) } %>
+      <% if organization.ready_at %><%= render(DetailPanel::Fact.new(term: t("organization_screens.ready"), divider: false, compact: true)) { l(organization.ready_at) } %><% end %>
     </div>
   <% end %>
   <% if @audit_events %>
