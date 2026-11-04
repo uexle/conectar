@@ -7,7 +7,7 @@ class ProjectCardsTest < ViewComponent::TestCase
     assert_selector "article[data-record-id='1']", text: "Current"
     assert_selector "article[data-record-id='1'] a[data-turbo-frame=record_panel][href='/projects?q=loja&record=1']"
     assert_selector "article[data-record-id='1'] span[title=Fornecedores]", text: "+1"
-    assert_selector "article[data-record-id='1']", text: "4 tables · 1 drafts · 4 groups"
+    assert_selector "article[data-record-id='1']", text: "4 tables · 1 draft · 4 groups"
     assert_no_selector "article[data-record-id='2'] span[title]"
   end
 

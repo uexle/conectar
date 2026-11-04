@@ -35,12 +35,12 @@ class ResourceToolbar < ViewComponent::Base
     query.empty? ? @path : "#{@path}?#{query.to_query}"
   end
 
-  def without(filter) = url_with(filter[:param] => nil)
+  def without(filter) = url_with({ filter[:param] => nil }.merge(Array(filter[:clear]).index_with { nil }))
 
   def toggle_url(filter, value)
     values = chosen(filter)
     values = values.include?(value.to_s) ? values - [ value.to_s ] : values + [ value.to_s ]
-    url_with(filter[:param] => values)
+    url_with({ filter[:param] => values }.merge(Array(filter[:clear]).index_with { nil }))
   end
 
   def hidden_query

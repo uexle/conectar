@@ -3,7 +3,7 @@ class Staff::OrganizationsController < StaffController
 
   AUDIT_TIMELINE_SIZE = 20
   TABS = { "all" => nil, "success" => [ "success" ], "creating" => %w[ requested processing canceling ], "error" => [ "error" ], "canceled" => [ "canceled" ] }.freeze
-  helper_method :organization_query, :organization_tab
+  helper_method :organization_query, :organization_tab, :organization_filter_query
 
   def index
     load_list
@@ -21,7 +21,16 @@ class Staff::OrganizationsController < StaffController
 
   private
   def organization_query
-    query = params.permit(:q, :tab, :sort, :dir, :page).to_h.symbolize_keys.compact_blank
+    query = params.permit(:q, :tab, :sort, :dir, :page, state: []).to_h.symbolize_keys.compact_blank
+    query[:filter] = { status: legacy_statuses } if legacy_statuses.any?
+    query
+  end
+
+  def organization_filter_query
+    query = organization_query.except(:tab, :filter)
+    states = Array(params[:state]).select { |value| TABS.key?(value) && value != "all" }
+    states = [ organization_tab ] if states.empty? && organization_tab != "all" && legacy_statuses.empty?
+    query[:state] = states if states.any?
     query[:filter] = { status: legacy_statuses } if legacy_statuses.any?
     query
   end
@@ -40,8 +49,9 @@ class Staff::OrganizationsController < StaffController
       query = "%#{Platform::Organization.sanitize_sql_like(params[:q])}%"
       scope = scope.joins(:created_by).where("platform_organizations.name LIKE :q ESCAPE '\\' OR slug LIKE :q ESCAPE '\\' OR platform_users.email LIKE :q ESCAPE '\\' OR platform_users.first_name LIKE :q ESCAPE '\\' OR platform_users.last_name LIKE :q ESCAPE '\\'", q: query)
     end
-    statuses = TABS[organization_tab]
-    statuses = legacy_statuses if legacy_statuses.any?
+    states = Array(params[:state]).select { |value| TABS.key?(value) && value != "all" }
+    statuses = states.any? ? states.flat_map { |state| TABS[state] }.uniq : TABS[organization_tab]
+    statuses = legacy_statuses if legacy_statuses.any? && states.empty?
     scope = scope.where(status: statuses) if statuses
     sort = %w[id name slug status plan].include?(params[:sort]) ? params[:sort] : "id"
     @page = Formable::Page.new(scope.order(sort => (params[:dir] == "desc" ? :desc : :asc)), page: params[:page], per: 50)

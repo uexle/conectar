@@ -19,7 +19,7 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Organizations · conectar"
     assert_select "#resource-search"
-    assert_select "nav a", text: /In creation/
+    assert_select "#resource-filters-panel", text: /In creation/
     assert_select "#record_panel"
     assert_select "button", text: /New/, count: 0
   end
@@ -73,7 +73,20 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Acme · conectar"
     assert_select "main h2", text: "Acme"
     assert_select "main", text: /Ready/
-    assert_select "main", text: /One User/
+    assert_select "main a[href=?][data-turbo-frame=_top]", staff_user_path(platform_users(:one)), text: "One User"
+  end
+
+  test "shows the owner without a link when staff cannot read users" do
+    platform_roles(:staff).permissions.where(resource: "platform_users").delete_all
+    sign_in_as platform_users(:staff)
+    owner = platform_users(:one)
+    organization = create_organization("Acme", "acme", owner, "success")
+
+    get staff_organizations_url(record: organization.id)
+
+    assert_response :success
+    assert_select "#record_panel", text: /One User/
+    assert_select "#record_panel a[href=?]", staff_user_path(owner), count: 0
   end
 
   test "labels the standard plan" do
@@ -183,10 +196,10 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     organization = create_organization("Acme", "acme", platform_users(:one), "requested")
     %w[requested processing canceling].each do |status|
       organization.update!(status:)
-      get staff_organizations_url, params: { tab: "creating", q: platform_users(:one).email }
+      get staff_organizations_url, params: { state: [ "creating" ], q: platform_users(:one).email }
       assert_response :success
       assert_select "tbody tr a", text: "Acme"
-      assert_select "form[role=search] input[name=tab][value=creating]"
+      assert_select %q(form[role=search] input[name="state[]"][value=creating])
     end
     organization.update!(status: "canceled")
     get staff_organizations_url, params: { tab: "creating" }

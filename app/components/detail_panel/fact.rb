@@ -2,15 +2,16 @@
 class DetailPanel::Fact < ViewComponent::Base
   renders_one :action
 
-  def initialize(term:)
+  def initialize(term:, divider: true)
     @term = term
+    @divider = divider
   end
 
   def call
-    tag.div(class: "flex min-h-11 items-center gap-3 border-b border-ui-border py-1.5 last:border-b-0 font-ui text-ui-cell") do
+    tag.div(class: class_names("flex min-h-11 items-center gap-3 py-1.5 font-ui text-ui-cell", "border-b border-ui-border last:border-b-0": @divider)) do
       safe_join([
         tag.span(@term, class: "w-32 shrink-0 text-ui-text-2"),
-        tag.span(content, class: "min-w-0 flex-1 text-ui-text"),
+        tag.span(content, class: "min-w-0 flex-1 break-words text-ui-text"),
         (tag.span(action, class: "shrink-0") if action?)
       ].compact)
     end

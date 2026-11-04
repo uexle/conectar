@@ -1746,3 +1746,70 @@ en:
               restrict_dependent: is still referenced by other records.
               dangling_relation: This record points to a deleted record, so it cannot be restored.
               taken: "A record with the same %{attributes} already exists."
+
+  project_screens:
+    title: Projects
+    description: Each project has its own tables and records. People, groups and roles
+      apply to all projects.
+    search: Search projects
+    current: Current
+    table_count:
+      one: "%{count} table"
+      other: "%{count} tables"
+    draft_count:
+      one: "%{count} draft"
+      other: "%{count} drafts"
+    group_count:
+      one: "%{count} group"
+      other: "%{count} groups"
+    limit: The Test plan allows up to 5 projects.
+    new: New project
+    create: Create project
+    name: Name
+    identifier: Identifier
+    identifier_hint: 'Does not change: used in URLs and the API.'
+    open: Open project
+    details: Project details
+    groups: Groups with access
+    no_groups: No groups visible to you with access to this project.
+    delete: Delete project
+    delete_hint: Enter the project name to confirm. This cannot be undone.
+    last: The last project cannot be deleted.
+    confirm: Enter %{name} to confirm
+    confirm_error: The project name does not match.
+    empty: No projects available.
+    no_results: No projects match your search.
+    missing: Project unavailable. Close the panel and choose another project.
+  organization_screens:
+    title: Organizations
+    description: 'Environments created on the platform. Read only: tenant data stays
+      in its environment.'
+    search: Name, address or owner
+    organization: Organization
+    state: State
+    plan: Plan
+    owner: Owner
+    created: Created
+    ready: Ready at
+    details: Details
+    empty: No organizations in this state.
+    no_results: No organizations match your search.
+    missing: Organization unavailable. Close the panel and choose another organization.
+    audit_hint: The 20 latest control plane events. Events inside the environment are
+      not shown here.
+    tabs:
+      all: All
+      success: Ready
+      creating: In creation
+      error: With errors
+      canceled: Canceled
+    status:
+      requested: Requested
+      processing: Processing
+      canceling: Canceling
+      success: Ready
+      error: Error
+      canceled: Canceled
+    plans:
+      test: Test
+      standard: Standard

@@ -1,24 +1,29 @@
 <%= render DetailPanel.new(id: organization.id, title: organization.name, subtitle: organization.slug, avatar: organization.name, surface:, close_url: staff_organizations_path(**organization_query), page_url: (staff_organization_path(organization) if surface == :panel)) do |sheet| %>
   <% sheet.with_section(title: t("organization_screens.details")) do %>
-    <%= render(DetailPanel::Fact.new(term: t("organization_screens.state"))) { t("organization_screens.status.#{organization.status}") } %>
-    <%= render(DetailPanel::Fact.new(term: t("organization_screens.plan"))) { t("organization_screens.plans.#{organization.plan}") } %>
-    <%= render(DetailPanel::Fact.new(term: t("organization_screens.owner"))) { "#{organization.created_by.name} · #{organization.created_by.email}" } %>
-    <%= render(DetailPanel::Fact.new(term: t("organization_screens.created"))) { l(organization.created_at) } %>
-    <% if organization.ready_at %><%= render(DetailPanel::Fact.new(term: t("organization_screens.ready"))) { l(organization.ready_at) } %><% end %>
+    <div class="flex flex-col">
+      <%= render(DetailPanel::Fact.new(term: t("organization_screens.state"), divider: false)) { t("organization_screens.status.#{organization.status}") } %>
+      <%= render(DetailPanel::Fact.new(term: t("organization_screens.plan"), divider: false)) { t("organization_screens.plans.#{organization.plan}") } %>
+      <%= render DetailPanel::Fact.new(term: t("organization_screens.owner"), divider: false) do %>
+        <% owner_path = staff_user_path(organization.created_by) if current_platform_user.allow?(:platform_users, :read) %>
+        <%= render(Ui::Chip.new(href: owner_path, data: ({ turbo_frame: "_top" } if owner_path))) { organization.created_by.name } %>
+      <% end %>
+      <%= render(DetailPanel::Fact.new(term: t("organization_screens.created"), divider: false)) { l(organization.created_at) } %>
+      <% if organization.ready_at %><%= render(DetailPanel::Fact.new(term: t("organization_screens.ready"), divider: false)) { l(organization.ready_at) } %><% end %>
+    </div>
   <% end %>
   <% if @audit_events %>
     <% sheet.with_section(title: t("staff_organizations.audit_timeline.title")) do %>
+      <%= render DetailPanel::Caption.new(text: t("organization_screens.audit_hint")) %>
       <div id="audit-timeline" class="flex flex-col gap-2">
         <% if @audit_events.empty? %><%= render(Ui::Callout.new(tone: :info)) { t("staff_organizations.audit_timeline.empty") } %><% end %>
         <% @audit_events.each do |event| %>
           <%= render Ui::Card.new(padding: :sm) do %>
             <%= render(Ui::Link.new(href: staff_audit_event_path(event), data: { turbo_frame: "_top" })) { formable_value(event, :action) } %>
-            <%= render(DetailPanel::Fact.new(term: l(event.created_at))) { event.actor_label } %>
+            <%= render(DetailPanel::Fact.new(term: l(event.created_at), divider: false)) { event.actor_label } %>
             <%= render(Ui::Status.new(tone: event.outcome == "failure" ? :danger : :success)) { formable_value(event, :outcome) } %>
           <% end %>
         <% end %>
       </div>
-      <%= render(Ui::Callout.new(tone: :info)) { t("organization_screens.audit_hint") } %>
     <% end %>
   <% end %>
 <% end %>

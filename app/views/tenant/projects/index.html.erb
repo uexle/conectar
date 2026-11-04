@@ -5,7 +5,7 @@
 <%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
   <div class="flex min-w-0 flex-1 flex-col">
     <%= render PageHeader.new(title: t("project_screens.title"), description: t("project_screens.description")) %>
-    <%= render ResourceToolbar.new(path: tenant_projects_path, query: project_query, search_label: t("project_screens.search"), note: t(@limited ? "project_screens.usage" : "project_screens.unlimited", count: @total_projects)) do %>
+    <%= render ResourceToolbar.new(path: tenant_projects_path, query: project_query, search_label: t("project_screens.search")) do %>
       <% if permitted_projects?(:create) %>
         <% if @new_project.errors.any? %><%= render "new_dialog" %>
         <% elsif @limit_reached %><%= render(Ui::Button.new(disabled: true, title: t("project_screens.limit"))) { t("project_screens.new") } %>

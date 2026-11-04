@@ -15,13 +15,13 @@
   <% end %>
 
   <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
-    <div class="flex items-start gap-3">
+    <div class="flex flex-wrap items-start gap-3">
       <% if @avatar %><span aria-hidden="true"><%= render Ui::Avatar.new(name: @avatar, size: :lg) %></span><% end %>
       <div class="flex min-w-0 flex-1 flex-col">
         <h2 id="detail-panel-title" tabindex="-1" class="break-words text-ui-page font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= @title %></h2>
         <% if @subtitle.present? %><p class="truncate text-ui-cell text-ui-text-2"><%= @subtitle %></p><% end %>
       </div>
-      <% if actions? %><div class="flex shrink-0 items-center gap-2"><%= actions %></div><% end %>
+      <% if actions? %><div class="flex w-full flex-wrap items-center gap-2 sm:w-auto"><%= actions %></div><% end %>
     </div>
 
     <% sections.each do |section| %><%= section %><% end %>

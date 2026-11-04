@@ -73,7 +73,7 @@ module Ui
     end
 
     def chip_for(label, value)
-      remove = { label: t("ui.combobox.remove", name: label), data: remove_data(value) }
+      remove = { label: t("ui.combobox.remove", name: label), data: remove_data(value) } unless @disabled
       render(Chip.new(remove: remove, disabled: @disabled, data: { "ui--combobox-target": "chip", value: value })) { label }
     end
 

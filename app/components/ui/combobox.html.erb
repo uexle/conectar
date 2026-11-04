@@ -10,7 +10,8 @@
     <%# The input and the caret wrap together, so the caret never ends up alone on a line. %>
     <div class="flex min-w-28 flex-1 items-center gap-1">
       <%= tag.input(**input_attributes) %>
-      <%= helpers.icon("caret-down", class: "size-4 shrink-0 text-ui-text-2", "aria-hidden": "true", data: { "ui--combobox-target": "caret" }) %>
+      <% if @disabled %><span hidden data-ui--combobox-target="caret"></span>
+      <% else %><%= helpers.icon("caret-down", class: "size-4 shrink-0 text-ui-text-2", "aria-hidden": "true", data: { "ui--combobox-target": "caret" }) %><% end %>
       <span class="hidden size-4 shrink-0 rounded-full border-2 border-ui-border-strong border-t-ui-accent motion-safe:animate-spin" aria-hidden="true" data-ui--combobox-target="spinner"></span>
     </div>
   <% end %>

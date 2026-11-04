@@ -179,7 +179,7 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     project = seeded_project
     patch tenant_project_show_url(id: project.id, host: tenant_host), params: { surface: "panel", q: "Acme", organizations_project: { name: "" } }
     assert_response :unprocessable_entity
-    assert_select "#record_panel input[aria-invalid=true]"
+    assert_select "#record_panel #edit-project[data-ui--dialog-open-value=true] input[aria-invalid=true]"
     assert_select "#record_panel input[name=q][value=Acme]"
   end
 
@@ -202,7 +202,8 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#new-project", false
     assert_select "article", text: /Secret table/, count: 0
     assert_select "#record_panel", text: /Owners/, count: 0
-    assert_select "#record_panel input[name='organizations_project[name]'][readonly]"
+    assert_select "#record_panel input[name='organizations_project[name]']", false
+    assert_select "#edit-project", false
     patch tenant_project_show_url(id: allowed.id, host: tenant_host), params: { organizations_project: { name: "Forged" } }
     assert_response :forbidden
     delete tenant_project_show_url(id: hidden.id, host: tenant_host), params: { confirmation: hidden.name }

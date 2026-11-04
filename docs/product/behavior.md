@@ -252,7 +252,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/login` | sessão staff (mesmo `Platform::User`) |
 | `/account` | conta do staff |
 | `/settings` | parametrizações do plano de controle (flags; secções futuras) |
-| `/organizations` | todas as orgs, metadados (nome, slug, status, plano, criador) |
+| `/organizations` | todas as orgs, busca e filtros de estado; metadados (nome, slug, status, plano, criador) |
 | `/organizations/{id}` | detalhe; ganchos de plano/pagamento |
 | `/users` | Platform::User (Pessoas e acesso: lista, ficha ao lado `?record=ID`, diálogo de adicionar só com senha; e-mail só na criação; senha em branco na edição mantém a atual) |
 | `/groups` | grupos do plano de controle (membros e papéis) |

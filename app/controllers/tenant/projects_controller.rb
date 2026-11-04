@@ -39,6 +39,7 @@ class Tenant::ProjectsController < TenantController
       toast_updated!
       redirect_to return_path
     else
+      @open_dialog = :name
       load_list
       render(params[:surface] == "panel" ? :index : :show, status: :unprocessable_entity)
     end

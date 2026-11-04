@@ -28,10 +28,12 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     end
     submit_open_dialog "Create project"
     assert_selector "#record_panel h2", text: "Shop"
-    within "#record_panel" do
-      fill_labeled "Name", with: "Store"
-      press "Save name"
-    end
+    within("#record_panel") { press "Edit" }
+    within("dialog[open]") { fill_labeled "Name", with: "" }
+    within("dialog[open]") { press "Save" }
+    assert_selector "dialog[open] [aria-invalid=true]"
+    within("dialog[open]") { fill_labeled "Name", with: "Store" }
+    submit_open_dialog "Save"
     assert_selector "#record_panel h2", text: "Store"
     find("#record_panel h2").send_keys(:arrow_up)
     assert_selector "#record_panel h2", text: "Acme"
@@ -39,7 +41,8 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_selector "#record_panel h2", text: "Store"
     within("#record_panel") { press "Open in its own page" }
     assert_selector "main h2", text: "Store"
-    activate "Delete project"
+    find("#delete-project [data-action='ui--dialog#open']").click
+    assert_selector "#delete-project dialog[open]"
     within "dialog[open]" do
       fill_labeled "Enter Store to confirm", with: "Store"
     end
