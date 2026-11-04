@@ -58,8 +58,8 @@ Rails.application.routes.draw do
     post "login" => "staff/sessions#create"
     delete "logout" => "staff/sessions#destroy", as: :staff_logout
 
-    get "organizations" => "staff_organizations#index", as: :staff_organizations
-    get "organizations/:id" => "staff_organizations#show", as: :staff_organization,
+    get "organizations" => "staff/organizations#index", as: :staff_organizations
+    get "organizations/:id" => "staff/organizations#show", as: :staff_organization,
         constraints: { id: /\d+/ }
 
     get "users" => "staff/users#index", as: :staff_users
@@ -173,14 +173,14 @@ Rails.application.routes.draw do
     patch "settings" => "tenant/settings#update"
     put "settings" => "tenant/settings#update"
 
-    get "projects" => "tenant_projects#index", as: :tenant_projects
-    post "projects" => "tenant_projects#create"
-    get "projects/:id/edit" => "tenant_projects#edit", as: :edit_tenant_project,
+    get "projects" => "tenant/projects#index", as: :tenant_projects
+    post "projects" => "tenant/projects#create"
+    get "projects/:id/edit" => "tenant/projects#edit", as: :edit_tenant_project,
         constraints: { id: /\d+/ }
-    patch "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
-    put "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
-    delete "projects/:id" => "tenant_projects#destroy", constraints: { id: /\d+/ }
-    get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
+    patch "projects/:id" => "tenant/projects#update", constraints: { id: /\d+/ }
+    put "projects/:id" => "tenant/projects#update", constraints: { id: /\d+/ }
+    delete "projects/:id" => "tenant/projects#destroy", constraints: { id: /\d+/ }
+    get "projects/:id" => "tenant/projects#show", as: :tenant_project_show,
         constraints: { id: /\d+/ }
 
     get "users" => "tenant/users#index", as: :tenant_users

@@ -1,9 +1,6 @@
 class Platform::Organization < ApplicationRecord
   include Audit::Auditable
-  include Formable::Presentable
   include Formable::Queryable
-
-  shown_by :id, :name, :slug, :status, :plan, :created_by
 
   STATUSES = %w[ requested canceling processing success error canceled ].freeze
   TEST = "test"
@@ -16,31 +13,8 @@ class Platform::Organization < ApplicationRecord
   WELCOME_DAYS = 7
   WELCOME_VIEWS = 3
 
-  listed_by columns: %w[id name slug status plan created_by],
-            types: {
-              id: :integer,
-              name: :text,
-              slug: :text,
-              status: {
-                kind: :enumeration,
-                values: STATUSES,
-                colors: {
-                  requested: "info",
-                  canceling: "warning",
-                  processing: "info",
-                  success: "success",
-                  error: "error",
-                  canceled: "neutral"
-                }
-              },
-              plan: { kind: :enumeration, values: PLANS, colors: { test: "info", standard: "primary" } },
-              created_by: :relation
-            },
-            search: %w[name slug],
-            filters: { status: STATUSES },
-            sorts: %w[id name slug status plan],
-            default_sort: "id",
-            includes: [ :created_by ]
+  queried_by search: %w[name slug], filters: { status: STATUSES },
+             sorts: %w[id name slug status plan], default_sort: "id", includes: [ :created_by ]
 
   belongs_to :created_by, class_name: "Platform::User", foreign_key: :created_by_platform_user_id,
              inverse_of: :organization

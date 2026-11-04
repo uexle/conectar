@@ -1,0 +1,20 @@
+<div class="grid grid-cols-1 gap-3 xl:grid-cols-2" aria-label="<%= t("project_screens.title") %>">
+  <% @items.each do |project| %>
+    <% tables = project[:tables] %>
+    <%= tag.article(class: "relative rounded-ui-lg border border-ui-border bg-ui-surface p-4 font-ui text-ui-text aria-[current=true]:border-ui-accent aria-[current=true]:bg-ui-accent-soft", data: { record_id: project[:id] }, aria: { current: ("true" if project[:id] == @selected) }) do %>
+      <div class="flex items-center gap-3">
+        <%= render Ui::Avatar.new(name: project[:name], size: :lg) %>
+        <div class="flex min-w-0 flex-1 flex-col">
+          <%= link_to project[:name], tenant_projects_path(**@query, record: project[:id]), class: "truncate font-medium text-ui-cell text-ui-text after:absolute after:inset-0", data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
+          <span class="text-ui-caption text-ui-text-2"><%= project[:identifier] %></span>
+        </div>
+        <% if project[:id] == @current %><%= render(Ui::Status.new(tone: :accent)) { t("project_screens.current") } %><% end %>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-1">
+        <% tables.first(3).each do |model| %><%= render(Ui::Chip.new) { model } %><% end %>
+        <% if tables.size > 3 %><span class="text-ui-caption text-ui-text-2" title="<%= tables.drop(3).join(", ") %>" aria-label="<%= t("resource_list.more", count: tables.size - 3, names: tables.drop(3).to_sentence) %>">+<%= tables.size - 3 %></span><% end %>
+      </div>
+      <p class="mt-3 text-ui-caption text-ui-text-2"><%= t("project_screens.counts", tables: tables.size, drafts: project[:drafts], groups: project[:groups]) %></p>
+    <% end %>
+  <% end %>
+</div>

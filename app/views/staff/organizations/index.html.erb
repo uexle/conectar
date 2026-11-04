@@ -1,0 +1,29 @@
+<% breadcrumb_root t("organization_screens.title") %>
+<% content_for :title, "#{t("organization_screens.title")} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <%= render PageHeader.new(title: t("organization_screens.title"), description: t("organization_screens.description")) %>
+    <%= render Ui::Tabs.new(label: t("organization_screens.title"), bleed: true) do |tabs| %>
+      <% Staff::OrganizationsController::TABS.each do |key, statuses| %>
+        <% tabs.with_tab(href: staff_organizations_path(q: params[:q], tab: key), current: organization_tab == key, count: statuses ? statuses.sum { |status| @counts.fetch(status, 0) } : @counts.values.sum) { t("organization_screens.tabs.#{key}") } %>
+      <% end %>
+    <% end %>
+    <%= render ResourceToolbar.new(path: staff_organizations_path, query: organization_query, search_label: t("organization_screens.search"), count: @page.total, total: @counts.values.sum,
+          filters: []) %>
+    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-6 md:px-6">
+      <% if @rows.empty? %><%= render Ui::EmptyState.new(title: t(params[:q].present? ? "organization_screens.no_results" : "organization_screens.empty"), icon: "users-three") %>
+      <% else %>
+        <%= render ResourceList.new(label: t("organization_screens.title"), rows: @rows, current: @organization&.id, columns: [
+              { key: :organization, label: t("organization_screens.organization"), kind: :identity },
+              { key: :status, label: t("organization_screens.state"), kind: :status },
+              { key: :plan, label: t("organization_screens.plan"), kind: :text },
+              { key: :owner, label: t("organization_screens.owner"), kind: :text },
+              { key: :created, label: t("organization_screens.created"), kind: :text } ]) %>
+      <% end %>
+    </div>
+    <%= render Collection::Footer.new(page: @page, url: ->(**changes) { staff_organizations_path(**organization_query, **changes) }) %>
+  </div>
+  <%= render RecordPanel::Frame.new(width: :detail) do %><% if @missing %><%= render "missing" %><% elsif @organization %><%= render "sheet", organization: @organization, surface: :panel %><% end %><% end %>
+<% end %>

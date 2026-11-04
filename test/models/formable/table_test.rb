@@ -44,9 +44,14 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_equal "Ready", sorted.cell(acme, "status")
     assert_equal "Test", sorted.cell(acme, "plan")
     assert_equal "One User", sorted.cell(acme, "created_by")
-    assert_equal "enumeration", listing.catalog.rule_for("status")[:kind]
-    assert_equal "success", listing.catalog.rule_for("status")[:enum_colors]["success"]
-    assert_equal "relation", listing.catalog.rule_for("created_by")[:kind]
+  end
+
+  test "enumeration presentation comes from the catalog of a model still using tables" do
+    listing = Formable::Table.for(Platform::MailDelivery, {})
+    rule = listing.catalog.rule_for("status")
+    assert_equal "enumeration", rule[:kind]
+    assert_equal "success", rule[:enum_colors]["sent"]
+    assert_equal "Sent", listing.cell(Platform::MailDelivery.new(status: "sent"), "status")
   end
 
   test "row actions stay hidden until a record on the page has an action url" do

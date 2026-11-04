@@ -1,0 +1,68 @@
+{
+  "pt-BR": {
+    "project_screens": {
+      "title": "Projetos",
+      "description": "Cada projeto tem as próprias tabelas e registros. Pessoas, grupos e papéis valem para todos.",
+      "search": "Buscar projeto",
+      "current": "Atual",
+      "counts": "%{tables} tabelas · %{drafts} rascunhos · %{groups} grupos",
+      "usage": "%{count} de 5 no plano Teste",
+      "unlimited": "%{count} projetos · sem teto",
+      "limit": "O plano Teste permite até 5 projetos.",
+      "new": "Novo projeto",
+      "create": "Criar projeto",
+      "name": "Nome",
+      "identifier": "Identificador",
+      "identifier_hint": "Não muda: está nas URLs e na API.",
+      "open": "Abrir projeto",
+      "details": "Dados do projeto",
+      "save": "Salvar nome",
+      "groups": "Grupos com acesso",
+      "access": "Tem acesso",
+      "no_groups": "Nenhum grupo visível para você com acesso a este projeto.",
+      "delete": "Excluir projeto",
+      "delete_hint": "Informe o nome do projeto para confirmar. Esta ação não pode ser desfeita.",
+      "last": "O último projeto não pode ser excluído.",
+      "confirm": "Informe %{name} para confirmar",
+      "confirm_error": "O nome do projeto não confere.",
+      "empty": "Nenhum projeto disponível.",
+      "no_results": "Nenhum projeto corresponde à busca.",
+      "missing": "Projeto indisponível. Feche o painel e selecione outro projeto."
+    },
+    "organization_screens": {
+      "title": "Organizações",
+      "description": "Os ambientes criados na plataforma. Só leitura: o que há dentro de cada um fica nele.",
+      "search": "Nome, endereço ou dono",
+      "organization": "Organização",
+      "state": "Estado",
+      "plan": "Plano",
+      "owner": "Dono",
+      "created": "Criada",
+      "ready": "Pronta em",
+      "details": "Detalhes",
+      "empty": "Nenhuma organização neste estado.",
+      "no_results": "Nenhuma organização corresponde à busca.",
+      "missing": "Organização indisponível. Feche o painel e selecione outra organização.",
+      "audit_hint": "Os 20 últimos eventos do plano de controle. O que acontece dentro do ambiente não aparece aqui.",
+      "tabs": {
+        "all": "Todas",
+        "success": "Prontas",
+        "creating": "Em criação",
+        "error": "Com erro",
+        "canceled": "Canceladas"
+      },
+      "status": {
+        "requested": "Solicitada",
+        "processing": "Em criação",
+        "canceling": "Cancelando",
+        "success": "Pronta",
+        "error": "Com erro",
+        "canceled": "Cancelada"
+      },
+      "plans": {
+        "test": "Teste",
+        "standard": "Padrão"
+      }
+    }
+  }
+}

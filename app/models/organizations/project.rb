@@ -1,21 +1,12 @@
 class Organizations::Project < Tenancy::Record
   include Audit::Auditable
-  include Formable::Presentable
   include Formable::Queryable
 
   has_identifier
 
-  shown_by :id, :name, :identifier
-  edited_by :name
-  created_with :name
-
   PLAN_LIMIT = 5
 
-  listed_by columns: %w[id name identifier],
-            types: { id: :integer, name: :text, identifier: :text },
-            search: %w[name],
-            sorts: %w[id name identifier],
-            default_sort: "id"
+  queried_by search: %w[name], sorts: %w[id name identifier], default_sort: "id"
 
   has_many :models, class_name: "Organizations::Model", inverse_of: :project, dependent: :destroy
 
