@@ -50,9 +50,12 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     get staff_organizations_url(host: "admin.conectar.localhost"), params: { q: "acme" }
     assert_select "table td a", text: "Acme"
     assert_select "table td a", text: "Beta", count: 0
-    get staff_organizations_url, params: { filter: { status: [ "error" ] } }
-    assert_select "table td a", text: "Beta"
-    assert_select "table td a", text: "Acme", count: 0
+    [ "error", { status: "error" }, { status: [ "error" ] } ].each do |filter|
+      get staff_organizations_url, params: { filter: }
+      assert_select "table td a", text: "Beta"
+      assert_select "table td a", text: "Acme", count: 0
+      assert_select "table td a[href*='filter%5Bstatus%5D%5B%5D=error']"
+    end
     get staff_organizations_url, params: { sort: "name", dir: "desc" }
     assert_select "tbody tr:first-child a", text: "Beta"
     get staff_organizations_url, params: { q: "zzzz" }

@@ -20,7 +20,17 @@ class Staff::OrganizationsController < StaffController
   end
 
   private
-  def organization_query = params.permit(:q, :tab, :filter, :sort, :dir, :page, filter: { status: [] }).to_h.symbolize_keys.compact_blank
+  def organization_query
+    query = params.permit(:q, :tab, :sort, :dir, :page).to_h.symbolize_keys.compact_blank
+    query[:filter] = { status: legacy_statuses } if legacy_statuses.any?
+    query
+  end
+
+  def legacy_statuses
+    filter = params[:filter]
+    filter = filter[:status] if filter.respond_to?(:permit)
+    Array(filter).select { |value| Platform::Organization::STATUSES.include?(value) }
+  end
   def organization_tab = TABS.key?(params[:tab]) ? params[:tab] : "all"
 
   def load_list
@@ -31,10 +41,7 @@ class Staff::OrganizationsController < StaffController
       scope = scope.joins(:created_by).where("platform_organizations.name LIKE :q ESCAPE '\\' OR slug LIKE :q ESCAPE '\\' OR platform_users.email LIKE :q ESCAPE '\\' OR platform_users.first_name LIKE :q ESCAPE '\\' OR platform_users.last_name LIKE :q ESCAPE '\\'", q: query)
     end
     statuses = TABS[organization_tab]
-    legacy = params[:filter]
-    legacy = legacy[:status] if legacy.respond_to?(:permit)
-    legacy = Array(legacy).select { |value| Platform::Organization::STATUSES.include?(value) }
-    statuses = legacy if legacy.any?
+    statuses = legacy_statuses if legacy_statuses.any?
     scope = scope.where(status: statuses) if statuses
     sort = %w[id name slug status plan].include?(params[:sort]) ? params[:sort] : "id"
     @page = Formable::Page.new(scope.order(sort => (params[:dir] == "desc" ? :desc : :asc)), page: params[:page], per: 50)

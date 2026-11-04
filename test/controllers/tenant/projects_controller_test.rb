@@ -100,7 +100,7 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     project = seeded_project
 
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Project.count } } do
-      delete tenant_project_show_url(id: project.id, host: tenant_host)
+      delete tenant_project_show_url(id: project.id, host: tenant_host), params: { confirmation: project.name }
     end
 
     assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
