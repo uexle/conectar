@@ -50,7 +50,11 @@ module ActivityHelper
     name = type.to_s.delete_prefix("#{namespace}::")
     resource, route = resources[name] if type == "#{namespace}::#{name}"
     owner = type.safe_constantize if resource && id && activity_allowed?(resource)
+    if host == :tenant && owner.respond_to?(:visible_to)
+      owner = name == "Project" ? owner.visible_to(current_tenant_user, resource:, action: :read) : owner.visible_to(current_tenant_user, action: :read)
+    end
     if owner.respond_to?(:exists?) && owner.exists?(id)
+      route = :project_show if host == :tenant && name == "Project"
       render(Ui::Link.new(href: public_send("#{host}_#{route}_path", id), data: { turbo_frame: "_top" })) { label }
     else
       label

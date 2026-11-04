@@ -192,6 +192,34 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "historical project links open the readable project detail rather than the project home" do
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.first }
+    event = create_event("acme", action: "project.updated", auditable_type: "Organizations::Project", auditable_id: project.id, auditable_label: "Historical project")
+    sign_in_tenant "acme", platform_users(:one)
+    get tenant_audit_event_url(event, host: host_for("acme"))
+    assert_select "main a[href=?]", tenant_project_show_path(id: project.id), text: "Historical project"
+  end
+
+  test "historical references stay plain when an own-scoped reader cannot read that record" do
+    reader, hidden = Tenancy::Record.with_tenant("acme") do
+      reader = Organizations::User.create!(first_name: "Read", last_name: "Only", email: "scoped@example.test", password: "password", skip_default_group: true)
+      hidden = Organizations::User.create!(first_name: "Private", last_name: "Person", email: "hidden@example.test", password: "password", skip_default_group: true)
+      role = Organizations::Role.create!(name: "Scoped reader")
+      role.permissions.create!(project: "*", resource: "audit", action: "read", scope: "all")
+      %w[users groups].each { |resource| role.permissions.create!(project: "*", resource:, action: "read", scope: "own") }
+      group = Organizations::Group.create!(name: "Scoped auditors")
+      group.group_roles.create!(role:)
+      reader.memberships.create!(group:)
+      [ reader, hidden ]
+    end
+    event = create_event("acme", auditable_type: "Organizations::User", auditable_id: hidden.id, auditable_label: "Historical private person")
+    post tenant_login_url(host: host_for("acme")), params: { email: reader.email, password: "password" }
+    get tenant_audit_event_url(event, host: host_for("acme"))
+    assert_response :success
+    assert_select "main", text: /Historical private person/
+    assert_select "main a[href=?]", tenant_user_path(hidden.id), count: 0
+  end
+
   private
   def host_for(slug) = "#{slug}.conectar.localhost"
 
