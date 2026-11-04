@@ -21,7 +21,7 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     within "dialog[open]" do
       fill_labeled "Name", with: "   "
     end
-    within("dialog[open]") { activate "Create project" }
+    within("dialog[open]") { press "Create project" }
     assert_selector "dialog[open] [aria-invalid=true]"
     within "dialog[open]" do
       fill_labeled "Name", with: "Shop"
@@ -30,14 +30,14 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_selector "#record_panel h2", text: "Shop"
     within "#record_panel" do
       fill_labeled "Name", with: "Store"
-      activate "Save name"
+      press "Save name"
     end
     assert_selector "#record_panel h2", text: "Store"
     find("#record_panel h2").send_keys(:arrow_up)
     assert_selector "#record_panel h2", text: "Acme"
     find("#record_panel h2").send_keys(:arrow_down)
     assert_selector "#record_panel h2", text: "Store"
-    within("#record_panel") { activate "Open in its own page" }
+    within("#record_panel") { press "Open in its own page" }
     assert_selector "main h2", text: "Store"
     activate "Delete project"
     within "dialog[open]" do
@@ -54,12 +54,14 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     fill_labeled "Email", with: platform_users(:staff).email
     fill_labeled "Password", with: "password"
     activate "Log in"
+    assert_no_field "Email"
+    assert_no_current_path staff_login_path
     visit staff_organizations_path
     activate "Acme"
     assert_selector "#record_panel h2", text: "Acme"
     assert_selector "#record_panel", text: "Test"
     assert_selector "#audit-timeline"
-    within("#record_panel") { activate "Open in its own page" }
+    within("#record_panel") { press "Open in its own page" }
     assert_selector "main h2", text: "Acme"
     visit staff_organizations_path(tab: "error")
     assert_text "No organizations in this state."
