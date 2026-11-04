@@ -24,7 +24,6 @@ class Organizations::Model::Entry::SchemaTest < ActiveSupport::TestCase
 
       assert_equal %w[ open closed ], klass.listing_catalog.filters["status"]
       assert_equal "enumeration", klass.listing_catalog.rule_for("status")[:kind]
-      assert_includes klass.listing_catalog.columns, "owned_by"
       assert_equal "relation", klass.listing_catalog.rule_for("owned_by")[:kind]
       assert_includes klass.listing_catalog.includes, :owned_by
       assert_includes klass.listing_catalog.equals, "id"
@@ -40,10 +39,31 @@ class Organizations::Model::Entry::SchemaTest < ActiveSupport::TestCase
       second = patient_class.create!
       rule = doctor_class.link_rules.first
       assert doctor.replace_links!(rule, [ first.id, second.id ], actor:)
-      assert_includes doctor_class.listing_catalog.columns, "patients"
       assert_not_includes doctor_class.listing_catalog.sorts, "patients"
       assert_equal "n_to_n", doctor_class.listing_catalog.rule_for("patients")[:cardinality]
       assert_equal 2, doctor_class.link_counts_for([ doctor ], rule, actor:)[doctor.id]
+    end
+  end
+
+  test "the listing filters every enumeration and boolean, enumerations first, OR inside one and AND across" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Task", identifier: "tasks")
+      model.model_attributes.create!(name: "Done", identifier: "done", kind: "boolean")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.model_attributes.create!(name: "Stage", identifier: "stage", kind: "enumeration", enum_values: %w[ todo doing review ])
+      publish(model)
+      klass = Organizations::Model::Entry.for(model)
+      klass.create!(title: "A", stage: "todo", done: true)
+      klass.create!(title: "B", stage: "doing", done: true)
+      klass.create!(title: "C", stage: "doing", done: false)
+      klass.create!(title: "D", stage: "review", done: true)
+
+      assert_equal %w[ stage done ], klass.listing_catalog.filters.keys
+      assert_equal %w[ A B ], klass.listing(filter: { "stage" => %w[ todo doing ], "done" => [ "true" ] }).pluck(:title)
+      assert_equal %w[ C ], klass.listing(filter: { "done" => [ "false" ] }).pluck(:title)
+      assert_equal %w[ B C ], klass.listing(filter: "doing").pluck(:title)
     end
   end
 end

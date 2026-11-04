@@ -1,0 +1,19 @@
+<%# The four placements, each open ("manual" in the catalog, so none closes the others). %>
+<div class="grid max-w-xl grid-cols-1 gap-y-72 px-8 py-8 sm:grid-cols-2 sm:gap-y-80">
+  <% { bottom_start: "Bottom start", bottom_end: "Bottom end" }.each do |placement, name| %>
+    <div class="<%= placement == :bottom_end ? "justify-self-end" : "" %>">
+      <%= render(Ui::Popover.new(label: "Rename", placement:, open: true)) do |popover| %>
+        <% popover.with_trigger(label: name) %>
+        <%= render(Ui::Field.new(name: "name_#{placement}", label: "Name")) { |field| field.with_input(value: "Padaria Bom Dia") } %>
+      <% end %>
+    </div>
+  <% end %>
+  <% { top_start: "Top start", top_end: "Top end" }.each do |placement, name| %>
+    <div class="<%= placement == :top_end ? "justify-self-end" : "" %>">
+      <%= render(Ui::Popover.new(label: "Rename", placement:, open: true)) do |popover| %>
+        <% popover.with_trigger(label: name) %>
+        <%= render(Ui::Field.new(name: "name_#{placement}", label: "Name")) { |field| field.with_input(value: "Padaria Bom Dia") } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

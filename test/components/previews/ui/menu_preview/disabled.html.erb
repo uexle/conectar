@@ -1,0 +1,12 @@
+<div class="flex min-h-72 items-start gap-8 p-8">
+  <%= render(Ui::Menu.new(label: "Record actions")) do |menu| %>
+    <% menu.with_trigger(label: "Actions", disabled: true) %>
+    <% menu.with_item(label: "Edit", href: "#") %>
+  <% end %>
+  <%= render(Ui::Menu.new(label: "Record actions", open: true)) do |menu| %>
+    <% menu.with_trigger(label: "Some items off") %>
+    <% menu.with_item(label: "Edit", icon: "pencil-simple", href: "#") %>
+    <% menu.with_item(label: "Duplicate", icon: "copy", disabled: true) %>
+    <% menu.with_item(label: "Delete", icon: "trash", tone: :danger, disabled: true) %>
+  <% end %>
+</div>

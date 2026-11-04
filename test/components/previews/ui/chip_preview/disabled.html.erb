@@ -1,0 +1,5 @@
+<div class="flex flex-wrap items-center gap-2 p-4">
+  <%= render(Ui::Chip.new(disabled: true)) { "Mariana Souza" } %>
+  <%= render(Ui::Chip.new(disabled: true, href: "#", tone: :success)) { "Link without href" } %>
+  <%= render(Ui::Chip.new(variant: :filter, disabled: true, remove: { label: "Remove filter", data: {} })) { "Status is Open" } %>
+</div>

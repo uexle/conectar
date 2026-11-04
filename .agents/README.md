@@ -16,7 +16,7 @@ Abra **uma** sessão de agente e diga `/belt` (ou "esteira"). Ela vira o **líde
 | "para" | Para de despachar; trabalhadores em curso terminam a etapa |
 | (nada) | Supervisiona: trabalhador em loop, com erros seguidos, parado, lento ou fora do caminho é direcionado, substituído ou escalado a você |
 
-Para acompanhar sem perguntar: no Claude Code, o mod `belt-panel` mostra uma barra acima do prompt (um traço fino com o fluxo por etapa e uma linha de resumo: decisões suas, quantos rodam, alertas, fila, e o botão **Abrir painel**) e o painel `/belt-panel` ao lado do chat: aprendizado pendente, para você, em andamento (barra de tempo contra o orçamento) e fila por etapa, cada etapa com a sua cor. O texto quebra de linha na largura do painel e nada é cortado. Os botões só preenchem o prompt ("pode mergear #n", "direcione o trabalhador…"); quem confirma é você.
+Para acompanhar sem perguntar, em qualquer ferramenta: `/belt-panel` ou `ruby .agents/scripts/belt_panel.rb open` abre o painel num terminal: aprendizado pendente, para você, em andamento (barra de tempo contra o orçamento) e fila por etapa, cada etapa com a sua cor. É uma sessão tmux só, que todo chat reaproveita, e um único processo consulta o GitHub (a cada 3 min e logo depois de cada escrita do `belt.rb`); os chats leem o cache em `.git/belt-panel/` com `belt_panel.rb status`. Nenhuma seção é cortada. Setas navegam entre as issues, e o cursor fica na issue mesmo quando a lista muda; `Enter` abre a issue no navegador; `c` copia a frase pronta ("pode mergear #n", "direcione o trabalhador…") e `d` a de devolver, para você colar no chat, e quem confirma é você. `Tab` pula de seção, `/` filtra por número, título ou faixa, `g`/`G` vão ao início e ao fim, `r` relê e `q` encerra. Decisão ou sinal novo toca o sino do terminal, e o título da janela mostra quantas decisões esperam por você.
 
 Para tocar **uma** issue você mesmo, de ponta a ponta, sem o líder: `/belt-local #n` (ou "puxa a #n aqui") roda [belt-local](./playbooks/belt-local.md) na sua sessão e reserva a issue (`hold`): com outros agentes rodando, nenhum a pega enquanto ela for sua. Spec e develop conversando com você, mesmos critérios e portões; a review continua com um revisor de contexto limpo, e o merge espera o seu "pode mergear".
 
@@ -31,9 +31,12 @@ ruby .agents/scripts/belt.rb next --agent {id} [--lane dominio|interface|platafo
 ruby .agents/scripts/belt.rb show 42
 ruby .agents/scripts/belt.rb authorize 42 --agent {id-do-líder}
 ruby .agents/scripts/belt.rb learn-queue
+ruby .agents/scripts/belt_panel.rb open
+ruby .agents/scripts/belt_panel.rb status
+ruby .agents/scripts/belt_panel.rb workers
 ```
 
-Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos. Custo e contexto das sessões (a cada ~10 issues): `ruby .agents/scripts/session_cost.rb` ([PROCESS.md](./PROCESS.md) § Contexto e custo).
+Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos. Painel: skill [belt-panel](./skills/belt-panel/SKILL.md). Custo e contexto das sessões (a cada ~10 issues): `ruby .agents/scripts/session_cost.rb` ([PROCESS.md](./PROCESS.md) § Contexto e custo).
 
 ## No git vs no GitHub
 
@@ -42,4 +45,4 @@ Lista completa: `ruby .agents/scripts/belt.rb` sem argumentos. Custo e contexto 
 | Playbooks, critérios, `belt.rb`, adaptadores de ferramenta | Spec, aceite, status, faixa, claim, log, `would_auto` |
 | Código e PRs de produto | Issue `belt` + labels `status:*` / `priority:*` / `lane:*` / `learn:pending` / `merge:ok` / `revise` |
 
-Adaptadores (só apontam para cá, não duplicam procedimento): Claude Code em `.claude/skills/belt/`, `.claude/skills/belt-local/`, `.claude/agents/` e `.claude/plugins/belt-panel/`. Deploy: [playbooks/deploy.md](./playbooks/deploy.md), fora da esteira. Nunca `main`.
+Skills no padrão [Agent Skills](https://agentskills.io) em [skills/](./skills/): lidas direto por Codex, Gemini CLI, Cursor, Copilot CLI e Antigravity; `.claude/skills/` são symlinks para elas. O que é só de uma ferramenta fica em `references/{ferramenta}.md` da skill. Claude Code: `.claude/agents/` define os papéis e liga os hooks dos sensores. Codex: [adaptador da belt](./skills/belt/references/codex.md), com despacho de contexto limpo e capacidades disponíveis na sessão. Ambos apontam para os mesmos playbooks. Deploy: [playbooks/deploy.md](./playbooks/deploy.md), fora da esteira. Nunca `main`.

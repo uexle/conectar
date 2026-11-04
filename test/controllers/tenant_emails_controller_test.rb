@@ -32,7 +32,7 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Emails · conectar"
     assert_select "turbo-frame#tenant-emails"
-    assert_select "aside a[href=?][aria-current=page]", tenant_emails_path, text: /Emails/
+    assert_select "aside a[data-nav-key=activity][aria-current=page]", text: /Activity/
     assert_select "thead th", text: "Recipient"
     assert_select "td", text: "ana@example.com"
     assert_select "span.badge-success", text: "Sent"
@@ -61,7 +61,7 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main span.badge-error", text: "Failed"
     assert_select "main", text: /Net::SMTPFatalError/
     assert_select "main", text: /550 rejected \[email\]/
-    assert_select ".breadcrumbs a", text: "Emails"
+    assert_select "nav[aria-label=Breadcrumb] a", text: "Emails"
     assert_select "main a", text: "Edit", count: 0
   end
 

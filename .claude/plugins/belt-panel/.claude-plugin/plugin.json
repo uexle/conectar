@@ -1,9 +1,0 @@
-{
-  "name": "belt-panel",
-  "version": "0.3.0",
-  "description": "Painel Belt ao lado do chat e barra acima do prompt para a esteira: decisões do dono, aprendizado, workers, fila por etapa e sinais de supervisão",
-  "types": "./types/index.d.ts",
-  "author": {
-    "name": "uexle"
-  }
-}

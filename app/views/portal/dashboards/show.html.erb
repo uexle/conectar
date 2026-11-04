@@ -1,0 +1,88 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% screen = setup_screen(@organization, step: @step, ready: @ready, welcoming: @welcoming) %>
+<% current_step = setup_step(screen) %>
+<% if @organization.persisted? %>
+  <%= turbo_stream_from @organization, :provisioning, channel: OrganizationProvisioningChannel %>
+<% end %>
+<%= page_main(id: "setup", class: "mx-auto flex w-full max-w-3xl flex-col pb-8", data: { screen: }) do %>
+  <%= render PageHeader.new(title: t(".greeting", name: current_platform_user.first_name), description: t(".lede.#{screen}", name: @organization.name)) %>
+  <div class="flex flex-col gap-6 px-4 pt-3 md:px-6">
+    <% if current_step %>
+      <%= render Ui::Stepper.new(steps: setup_steps, current: current_step, label: t(".steps.label")) %>
+    <% end %>
+
+    <% case screen %>
+    <% when :plan %>
+      <%= render Ui::Card.new(as: :section, padding: :none, id: "setup-plan") do %>
+        <%= form_with url: dashboard_path, method: :get do %>
+          <%= hidden_field_tag :step, "environment", id: nil %>
+          <div class="p-6"><%= render Ui::Section.new(title: t(".plan.title"), description: t(".plan.description")) %></div>
+          <%= render Ui::Divider.new %>
+          <div class="p-6">
+            <%= render Ui::RadioGroup.new(name: :plan, label: t(".plan.label"), selected: Platform::Organization::DEFAULT_PLAN, cards: true, options: [
+                  [ t(".plan.test.name"), Platform::Organization::TEST, { description: t(".plan.test.summary") } ],
+                  [ t(".plan.standard.name"), Platform::Organization::STANDARD, { description: t(".plan.standard.summary"), mark: t(".plan.standard.soon"), disabled: true } ]
+                ]) %>
+          </div>
+          <%= render Ui::Divider.new %>
+          <div class="flex items-center justify-between gap-3 px-6 py-4">
+            <%= render(Ui::Link.new(href: plan_path)) { t(".plan.compare") } %>
+            <%= render(Ui::Button.new(type: :submit, size: :lg, id: "setup-continue")) { t(".plan.continue") } %>
+          </div>
+        <% end %>
+      <% end %>
+
+    <% when :environment %>
+      <%= render Ui::Card.new(as: :section, padding: :none, id: "setup-environment") do %>
+        <%= form_with model: @organization, url: organization_path, method: :post, data: {
+              controller: "organization-url",
+              organization_url_template_value: organization_origin("{slug}"),
+              organization_url_placeholder_value: t(".environment.slug_placeholder")
+            } do |form| %>
+          <div class="p-6"><%= render Ui::Section.new(title: t(".environment.title"), description: t(".environment.description")) %></div>
+          <%= render Ui::Divider.new %>
+          <div class="flex flex-col gap-4 p-6">
+            <%= render Ui::Field.new(label: t(".environment.name"), hint: t(".environment.name_hint"), form:, attribute: :name, required: true) do |field| %>
+              <% field.with_input(size: :lg, required: true, autofocus: true, autocomplete: "organization", placeholder: t(".environment.name_placeholder")) %>
+            <% end %>
+            <%= render Ui::Field.new(label: t(".environment.slug"), hint: t(".environment.slug_hint"), form:, attribute: :slug, required: true) do |field| %>
+              <% field.with_input(size: :lg, mono: true, required: true, autocomplete: "off", placeholder: t(".environment.slug_placeholder"),
+                                  data: { organization_url_target: "slug", action: "input->organization-url#update" }) %>
+            <% end %>
+            <p>
+              <%= t(".environment.url") %>
+              <%= render(Ui::Code.new(data: { organization_url_target: "preview" })) { organization_origin(@organization.slug.presence || t(".environment.slug_placeholder")) } %>
+            </p>
+          </div>
+          <%= render Ui::Divider.new %>
+          <div class="flex items-center justify-between gap-3 px-6 py-4">
+            <%= render(Ui::Button.new(href: dashboard_path, variant: :ghost, size: :lg)) { t(".back") } %>
+            <%= render(Ui::Button.new(type: :submit, size: :lg, id: "setup-create")) { t(".environment.submit") } %>
+          </div>
+        <% end %>
+      <% end %>
+
+    <% when :password %>
+      <%= render Ui::Card.new(as: :section, padding: :none, id: "setup-password") do %>
+        <div class="p-6"><%= render Ui::Section.new(title: t(".environment.title")) %></div>
+        <%= render Ui::Divider.new %>
+        <div class="p-6">
+          <%= render(Ui::Callout.new(tone: :warning, title: t(".password.title"))) { t(".password.description") } %>
+        </div>
+        <%= render Ui::Divider.new %>
+        <div class="flex items-center justify-between gap-3 px-6 py-4">
+          <%= render(Ui::Button.new(href: dashboard_path, variant: :ghost, size: :lg)) { t(".back") } %>
+          <%= render(Ui::Button.new(href: account_path, size: :lg, id: "setup-set-password")) { t(".password.submit") } %>
+        </div>
+      <% end %>
+
+    <% when :shortcut %>
+      <%= render EnvironmentCard.new(organization: @organization, origin: organization_origin(@organization.slug), variant: :compact) %>
+
+    <% else %>
+      <%= render ProvisioningStatus.new(organization: @organization, origin: organization_origin(@organization.slug),
+            cancel_path: cancel_organization_path, retry_path: dashboard_path(step: "environment")) %>
+    <% end %>
+  </div>
+<% end %>

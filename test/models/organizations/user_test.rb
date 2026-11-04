@@ -4,8 +4,35 @@ class Organizations::UserTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   teardown do
-    destroy_tenant "userorg"
-    Platform::Organization.where(slug: "userorg").delete_all
+    destroy_tenant "userorg", "otheruserorg"
+    Platform::Organization.where(slug: %w[ userorg otheruserorg ]).delete_all
+  end
+
+  test "a password reset token works only in the tenant that issued it" do
+    provision_organization(platform_users(:one), "userorg")
+    provision_organization(platform_users(:two), "otheruserorg")
+    user, token = Tenancy::Record.with_tenant("userorg") do
+      user = Organizations::User.order(:id).first
+      [ user, user.password_reset_token ]
+    end
+
+    Tenancy::Record.with_tenant("userorg") { assert_equal user, Organizations::User.find_by_password_reset_token(token) }
+    Tenancy::Record.with_tenant("otheruserorg") do
+      assert_equal user.id, Organizations::User.order(:id).first.id
+      assert_nil Organizations::User.find_by_password_reset_token(token)
+    end
+  end
+
+  test "a password reset token stops working once the password changes" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      user = Organizations::User.order(:id).first
+      token = user.password_reset_token
+
+      user.update!(password: "changed-password", password_confirmation: "changed-password")
+
+      assert_nil Organizations::User.find_by_password_reset_token(token)
+    end
   end
 
   test "downcases and strips email" do
@@ -97,6 +124,15 @@ class Organizations::UserTest < ActiveSupport::TestCase
       assert user.update(first_name: "Grace")
       assert user.update(password: nil)
     end
+  end
+
+  test "grid density defaults to standard and refuses a value outside the list" do
+    user = Organizations::User.new
+    assert_equal "standard", user.grid_density
+
+    user.grid_density = "huge"
+    assert_not user.valid?
+    assert user.errors.of_kind?(:grid_density, :inclusion)
   end
 
   test "defaults appearance to system" do
@@ -200,6 +236,40 @@ class Organizations::UserTest < ActiveSupport::TestCase
       user.destroy!
       assert_equal "Augusta Lovelace (ada@example.com)", Organizations::AuditEvent.find_by!(action: "user.destroyed").auditable_label
       assert_no_match(/password"?\s*:\s*"password"/, Organizations::AuditEvent.all.map(&:diff).to_json)
+    end
+  end
+
+  test "sole_owner_id names the only owner and nobody once there are two" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.order(:id).first
+      assert_equal owner.id, Organizations::User.sole_owner_id
+      assert owner.sole_owner?
+
+      other = Organizations::User.create!(first_name: "Co", last_name: "Owner", email: "co-owner@example.com", password: "password")
+      other.memberships.create!(group: Organizations::Group.find_by!(identifier: "owners"))
+      assert_nil Organizations::User.sole_owner_id
+      assert_not owner.reload.sole_owner?
+    end
+  end
+
+  test "admit! puts a new person in a group the actor manages, with its event, and refuses one above them" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.order(:id).first
+      design = Organizations::Group.create!(name: "Design")
+      person = Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-admit@example.com", password: "password", skip_default_group: true)
+      Organizations::AuditEvent.delete_all
+
+      assert design.admit!(person, actor: owner)
+      assert_equal [ design.id ], person.groups.pluck(:id)
+      assert_equal({ "added" => [ person.audit_label ] }, Organizations::AuditEvent.find_by!(action: "group.members_changed").diff)
+
+      lead = Organizations::User.create!(first_name: "Lea", last_name: "D", email: "lead-admit@example.com", password: "password", skip_default_group: true)
+      owners = Organizations::Group.find_by!(identifier: "owners")
+      assert_not owners.admit!(person, actor: lead)
+      assert_includes owners.errors.details[:base], { error: :escalation }
+      assert_not person.groups.exists?(owners.id)
     end
   end
 end

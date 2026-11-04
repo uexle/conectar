@@ -1,0 +1,24 @@
+<% breadcrumb_root t("project_screens.title") %>
+<% content_for :title, "#{t("project_screens.title")} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <%= render PageHeader.new(title: t("project_screens.title"), description: t("project_screens.description")) %>
+    <%= render ResourceToolbar.new(path: tenant_projects_path, query: project_query, search_label: t("project_screens.search")) do %>
+      <% if permitted_projects?(:create) %>
+        <% if @new_project.errors.any? %><%= render "new_dialog" %>
+        <% elsif @limit_reached %><%= render(Ui::Button.new(disabled: true, title: t("project_screens.limit"))) { t("project_screens.new") } %>
+        <% else %><%= render "new_dialog" %><% end %>
+      <% end %>
+    <% end %>
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-6 md:px-6">
+      <% if @projects.empty? %>
+        <%= render Ui::EmptyState.new(title: t(params[:q].present? ? "project_screens.no_results" : "project_screens.empty"), icon: "folder") %>
+      <% else %>
+        <%= render ProjectCards.new(items: project_card_items(@projects), current: current_project&.id, selected: @project&.id, query: project_query) %>
+      <% end %>
+    </div>
+  </div>
+  <%= render RecordPanel::Frame.new(width: :detail) do %><% if @missing %><%= render "missing" %><% elsif @project %><%= render "sheet", project: @project, surface: :panel %><% end %><% end %>
+<% end %>

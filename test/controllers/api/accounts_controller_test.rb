@@ -29,7 +29,7 @@ class Api::AccountsControllerTest < ActionDispatch::IntegrationTest
   test "shows and patches the actor without users permission" do
     Tenancy::Record.with_tenant("acme") do
       user = Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
-      grant_api!(user, %w[ read update ])
+      grant_api!(user, %w[ read ])
     end
     headers = bearer_header(issue_token("member@example.com"))
 

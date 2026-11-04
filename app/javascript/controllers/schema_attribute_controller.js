@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "kind", "relation", "enumeration", "cardinality", "junction", "required", "uniqueLabel", "defaultValue", "defaultField", "defaultEnum" ]
+  static targets = [ "kind", "relation", "enumeration", "cardinality", "junction", "required", "unique", "defaultValue", "defaultField", "defaultEnum" ]
   static values = { unique: String, uniquePair: String }
 
   connect() {
@@ -17,9 +17,9 @@ export default class extends Controller {
     if (this.hasJunctionTarget) this.#toggle(this.junctionTarget, manyToMany)
     if (this.hasRequiredTarget) this.#toggle(this.requiredTarget, !manyToMany)
     this.#syncDefault(kind)
-    if (this.hasUniqueLabelTarget) {
-      this.uniqueLabelTarget.textContent = manyToMany ? this.uniquePairValue : this.uniqueValue
-    }
+    // The switch's label is its last text: "Unique", or "Unique pair" on a many-to-many.
+    const label = this.hasUniqueTarget ? this.uniqueTarget.querySelector("label")?.lastChild : null
+    if (label) label.textContent = manyToMany ? this.uniquePairValue : this.uniqueValue
   }
 
   syncDefaultOptions() {
@@ -28,18 +28,25 @@ export default class extends Controller {
     const names = [ ...this.enumerationTarget.querySelectorAll("input[type='text']") ]
       .map((field) => field.value.trim())
       .filter((name, index, all) => name && all.indexOf(name) === index)
-    this.defaultEnumTargets.forEach((select) => {
+    this.defaultEnumTargets.forEach((wrapper) => {
+      const select = wrapper.querySelector("select")
+      if (!select) return
+
       const current = select.value
       select.replaceChildren(new Option("", ""), ...names.map((name) => new Option(name, name)))
       select.value = names.includes(current) ? current : ""
     })
   }
 
+  // Each kind that takes a value has its own control (a wrapper with its inputs); only the one of
+  // the kind chosen shows and submits, unless the inspector is read-only.
   #syncDefault(kind) {
-    this.defaultFieldTargets.forEach((field) => {
-      const match = field.dataset.defaultKinds.split(" ").includes(kind)
-      field.disabled = !match
-      field.hidden = !match
+    this.defaultFieldTargets.forEach((wrapper) => {
+      const match = wrapper.dataset.defaultKinds.split(" ").includes(kind)
+      wrapper.querySelectorAll("input, select").forEach((field) => {
+        if (field.dataset.schemaLocked !== "true") field.disabled = !match
+      })
+      wrapper.hidden = !match
     })
     this.defaultValueTargets.forEach((group) => {
       group.hidden = !group.querySelector("[data-default-kinds]:not([hidden])")

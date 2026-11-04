@@ -1,0 +1,5 @@
+<div class="grid max-w-sm gap-3 p-4">
+  <%= render Ui::Input.new(name: "name", value: "Acme Ltda", size: :sm, "aria-label": "Small") %>
+  <%= render Ui::Input.new(name: "email", type: :email, value: "ana@example.com", "aria-label": "Medium") %>
+  <%= render Ui::Input.new(name: "code", value: "acme_orders", mono: true, size: :lg, "aria-label": "Large, mono") %>
+</div>

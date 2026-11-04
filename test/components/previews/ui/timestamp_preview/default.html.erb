@@ -1,0 +1,7 @@
+<ul class="flex flex-col gap-1 p-4 text-ui-body text-ui-text">
+  <li><%= render Ui::Timestamp.new(time: 2.minutes.ago) %></li>
+  <li><%= render Ui::Timestamp.new(time: 5.hours.ago) %></li>
+  <li><%= render Ui::Timestamp.new(time: 3.minutes.from_now) %></li>
+  <li><%= render Ui::Timestamp.new(time: 30.days.ago) %></li>
+  <li><%= render Ui::Timestamp.new(time: 2.minutes.ago, format: :absolute) %></li>
+</ul>

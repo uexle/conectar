@@ -1,0 +1,3 @@
+<ul role="listbox">
+  <% people.each do |name, id| %><%= render Ui::Combobox::Option.new(label: name, value: id) %><% end %>
+</ul>

@@ -4,3 +4,10 @@
 <%= turbo_stream.replace "account-email" do %>
   <%= render "accounts/email" %>
 <% end %>
+<% if @account_user.email_verified? %>
+  <%= turbo_stream.remove "account-email-code" %>
+<% elsif @email_code_sent %>
+  <%= turbo_stream.replace "account-email-code" do %>
+    <%= render "accounts/email_code", sent: true %>
+  <% end %>
+<% end %>

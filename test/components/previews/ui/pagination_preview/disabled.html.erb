@@ -1,0 +1,4 @@
+<div class="flex flex-col gap-4 p-4">
+  <%= render Ui::Pagination.new(page: 1, pages: 12, url: ->(number) { "#page-#{number}" }) %>
+  <%= render Ui::Pagination.new(page: 12, pages: 12, url: ->(number) { "#page-#{number}" }) %>
+</div>

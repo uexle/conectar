@@ -11,6 +11,16 @@ class TenantController < ApplicationController
     current_tenant_user
   end
 
+  def shell_home_path = helpers.tenant_landing_path
+
+  # The sign-in screens name the environment: HostConstraint already let only a ready one through.
+  def auth_card_header
+    @auth_card_header ||= begin
+      organization = Platform::Organization.find_by!(slug: Tenancy::Host.tenant_slug(request.host))
+      { environment: { name: organization.name, host: request.host } }
+    end
+  end
+
   # Account and the flows hanging off it (reauthentication, codes, Sessions) share these.
   def account_user = current_tenant_user
   def account_settings_path = tenant_account_path

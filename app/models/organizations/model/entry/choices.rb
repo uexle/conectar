@@ -65,7 +65,8 @@ module Organizations::Model::Entry::Choices
       scope = self.for(target).visible_to(actor, target, action: :read)
       return scope unless rule[:cardinality] == "one_to_one"
 
-      taken = where.not(rule[:column] => nil)
+      # Quem está na lixeira continua com o alvo: restaurar não pode colidir com o índice único.
+      taken = with_discarded.where.not(rule[:column] => nil)
       taken = taken.where.not(id: record.id) if record&.persisted?
       current = record&.read_attribute(rule[:column])
       taken = taken.where.not(rule[:column] => current) if current.present?
@@ -84,7 +85,7 @@ module Organizations::Model::Entry::Choices
         binds << q.to_i
       end
       Array(listing_catalog&.search).each do |column|
-        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ?"
+        clauses << "#{table}.#{connection.quote_column_name(column)} LIKE ? ESCAPE '\\'"
         binds << "%#{sanitize_sql_like(q)}%"
       end
       return scope.none if clauses.empty?

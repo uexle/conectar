@@ -12,12 +12,12 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 ## Ordem
 
 1. **Portões computacionais** (para no primeiro vermelho; blocker direto):
-   - CI do head verde em **todos** os jobs (`gh pr checks {pr} --watch`), inclusive `system-test` em PR só de docs. Vermelho que não toca o diff continua bloqueando: reproduz, causa raiz em `testing.md`, PR à parte se for outro assunto.
+   - CI do head verde (`gh pr checks {pr} --watch`). Em PR só `.md` os jobs de código ficam `skipped` (esperado; se o ruleset não aceitar, o merge trava e é blocker de CI); se o diff toca código, **todos** os jobs, inclusive `system-test`. Vermelho que não toca o diff continua bloqueando: reproduz, causa raiz em `testing.md`, PR à parte se for outro assunto.
    - Base `develop`; corpo com `Closes #n`; um assunto; label e assignee.
 2. **Matriz aceite → prova.** Para cada item do Aceite da issue: o teste (`arquivo:linha`) que o asserta e corre verde, ou a jornada/print do head na PR. Abre o teste e confirma que ele verifica o comportamento (não só que roda). Item sem prova = blocker.
 3. **Falha-antes / passa-depois.** Bug: o teste novo falha **no assert do comportamento** com o código de `origin/develop` (NameError, erro de setup/`ensure` ou de fixture não contam) e passa no head (worktree descartável: `git checkout origin/develop -- app/ config/ db/` e roda só o teste). Feature em lente crítica: o mesmo para o teste principal. Registra o comando. Não deu para provar → diz no parecer e `would_auto: no`.
 4. **Lentes** que o diff toca. Na dúvida se uma lente se aplica, aplique.
-5. **Jornada** (HTML mudou): percorre no browser, ou confirma prints do head na PR, desktop e estreito se a issue pediu UI. Walk só no chat não conta. Faltam prints → blocker.
+5. **Jornada** (HTML mudou): percorre no browser, ou confirma prints do head na PR, desktop e, depois da F9 ([roadmap](../../docs/product/roadmap.md#revisão-da-plataforma)), estreito se a issue pediu UI. Walk só no chat não conta. Faltam prints → blocker.
 6. Veredito: blocker → `revising`; sem blocker → `human` + `would_auto` + `human_reasons`. Guardrail real → `mark-learn`.
 
 ## Lentes
@@ -37,10 +37,13 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Primitiva de uso único (código, token, link, nonce): teste de concorrência (dois consumos, um vence) e do limite de tentativas
 - Regra ou migração que seleciona permissões por ação: cobre `manage` (= as quatro) e o curinga `*`, não só a ação simples
 - OAuth/OpenID: `state` verificado e filtrado do log; `iss`/`aud`/`exp`; `email_verified` por tipo (ausente ou string = falso); ligação por `sub`, nunca por e-mail; `scope` e `redirect_uri` fixos no servidor
+- Credencial assinada no tenant (cookie, `signed_id`, token): tenant no `purpose`; teste em que o token de um tenant não vale no host de outro
 - Recurso do próprio usuário (Session, identidade, código): busca pela coleção da identidade dona; id alheio ou expirado = 404, nunca 403
 
 **Dados** (migration, PK/identifier, destruição, tabelas dinâmicas) — crítica
 - Migration reversível ou irreversibilidade declarada; dados existentes cobertos por teste
+- Migration de tenant: teste pelo caminho do rake, sem tenant corrente (fora de `with_tenant`)
+- Lote sobre registros relacionados entre si (apagar, restaurar, editar): ordem das operações e Desfazer do lote inteiro
 - Renomear/mover classe de job: instâncias já enfileiradas falham ao desserializar; aviso de deploy na PR
 
 **Suite e testes**

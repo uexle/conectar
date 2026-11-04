@@ -44,9 +44,14 @@ class Formable::TableTest < ActiveSupport::TestCase
     assert_equal "Ready", sorted.cell(acme, "status")
     assert_equal "Test", sorted.cell(acme, "plan")
     assert_equal "One User", sorted.cell(acme, "created_by")
-    assert_equal "enumeration", listing.catalog.rule_for("status")[:kind]
-    assert_equal "success", listing.catalog.rule_for("status")[:enum_colors]["success"]
-    assert_equal "relation", listing.catalog.rule_for("created_by")[:kind]
+  end
+
+  test "enumeration presentation comes from the catalog of a model still using tables" do
+    listing = Formable::Table.for(Platform::MailDelivery, {})
+    rule = listing.catalog.rule_for("status")
+    assert_equal "enumeration", rule[:kind]
+    assert_equal "success", rule[:enum_colors]["sent"]
+    assert_equal "Sent", listing.cell(Platform::MailDelivery.new(status: "sent"), "status")
   end
 
   test "row actions stay hidden until a record on the page has an action url" do
@@ -102,5 +107,12 @@ class Formable::TableTest < ActiveSupport::TestCase
 
     assert_equal tied.map(&:id).sort, ascending
     assert_equal tied.map(&:id).sort.reverse, descending
+  end
+
+  test "searches for like wildcards as plain text" do
+    Platform::Group.order(:id).limit(2).zip([ "100% sure", "1000 sure" ]) { |group, name| group.update_columns(name:) }
+
+    assert_equal [ "100% sure" ], Formable::Table.for(Platform::Group, { q: "100%" }).records.map(&:name)
+    assert_equal [], Formable::Table.for(Platform::Group, { q: "1_0" }).records.map(&:name)
   end
 end

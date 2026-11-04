@@ -1,6 +1,7 @@
 class Organizations::AttributeKind::Text < Organizations::AttributeKind
   def column_type = :text
   def accepts_default? = true
+  def display_field? = true
   def blank_string? = true
   def wraps? = true
 

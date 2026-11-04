@@ -1,0 +1,8 @@
+<%= tag.div(data: { controller: "ui--file-drop" }) do %>
+  <label for="<%= field_id %>" class="<%= AREA %>" data-ui--file-drop-target="area" data-action="<%= area_actions %>">
+    <%= tag.input(**input_attributes) %>
+    <span><%= t("ui.file_drop.prompt") %></span>
+    <% if current_name %><span class="text-ui-text-3"><%= t("ui.file_drop.current", name: current_name) %></span><% end %>
+    <span class="text-ui-text" data-ui--file-drop-target="chosen"></span>
+  </label>
+<% end %>

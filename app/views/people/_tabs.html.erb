@@ -1,0 +1,7 @@
+<%# People · Groups · Roles, the ones the actor reads; no counts. %>
+<%= render Ui::Tabs.new(label: t("people.tabs.label"), bleed: true) do |tabs| %>
+  <% people_tabs.each do |tab| %>
+    <% next unless people_allowed?(tab[:resource], :read) %>
+    <% tabs.with_tab(href: tab[:path], current: tab[:key] == :users) { t("people.tabs.#{tab[:key]}") } %>
+  <% end %>
+<% end %>

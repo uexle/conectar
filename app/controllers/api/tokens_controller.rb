@@ -1,10 +1,9 @@
 class Api::TokensController < Api::BaseController
   allow_unauthenticated_access
-  before_action :rate_limit_token_mint, only: :create
+  limit_rate :api_tokens, only: :create, with: :render_rate_limited
 
   def create
-    return render_unavailable unless access_setting
-    return reject_token(:jwt_disabled) unless access_setting.jwt_enabled?
+    return reject_token(:jwt_disabled) unless access_settings.jwt_enabled
 
     email, password = params.expect(:email, :password)
     user = Organizations::User.authenticate_by(email:, password:)

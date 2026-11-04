@@ -5,12 +5,12 @@ module Authentication::PasswordReset
     layout "auth"
     allow_unauthenticated_access
     redirect_authenticated_users
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :password_reset, only: :create, with: -> {
       toast_alert!(:rate_limited)
       redirect_to password_request_path
     }
     before_action :set_reset_user_by_token, only: %i[ edit update ]
-    helper_method :password_request_path, :password_update_path, :password_login_path
+    helper_method :password_request_path, :password_update_path, :password_login_path, :password_reset_sent_to
   end
 
   def new
@@ -23,7 +23,9 @@ module Authentication::PasswordReset
     PasswordsMailer.reset(user, edit_password_url_for(user)).deliver_later if user
     audit_reset_request(email, user)
 
-    toast_password_reset_sent!
+    # The card says it was sent and keeps the address for "send again": in the flash (the signed
+    # session cookie), never in the URL. The same for an address without an account.
+    flash[:password_reset_sent_to] = email
     redirect_to password_request_path
   end
 
@@ -41,8 +43,7 @@ module Authentication::PasswordReset
       toast_password_reset!
       redirect_to password_login_path
     else
-      toast_alert!(@reset_user.errors.full_messages)
-      redirect_to password_edit_path
+      render "passwords/edit", status: :unprocessable_entity
     end
   end
 
@@ -61,6 +62,10 @@ module Authentication::PasswordReset
     redirect_to password_request_path
   end
 
+  def password_reset_sent_to
+    flash[:password_reset_sent_to].to_s.presence
+  end
+
   def password_params
     { password: params.expect(:password), password_confirmation: params.expect(:password_confirmation) }
   end
@@ -75,10 +80,6 @@ module Authentication::PasswordReset
 
   def password_update_path
     update_password_path(params[:token])
-  end
-
-  def password_edit_path
-    edit_password_path(params[:token])
   end
 
   def password_login_path

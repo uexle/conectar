@@ -1,0 +1,30 @@
+<% has_password = account_user.password_set? %>
+<%= render SettingsSection.new(title: t(".title"), description: t(".description"), id: "account-security") do |section| %>
+  <% if email_status_available? %>
+    <%= render "accounts/email" %>
+    <%= render "accounts/email_code" if email_verification_available? && !@account_user.email_verified? %>
+  <% end %>
+  <%= form_with model: @account_user, url: account_settings_path, id: "account-password" do |form| %>
+    <%= render SettingsSection::Row.new(layout: :stack, label: t(has_password ? ".change_password" : ".set_password"),
+          hint: t(has_password ? ".change_password_hint" : ".set_password_hint")) do %>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <%= render Ui::Field.new(label: t(".new_password"), form:, attribute: :password) do |field| %>
+          <% field.with_input(type: :password, required: true, autocomplete: "new-password", maxlength: 72) %>
+        <% end %>
+        <%= render Ui::Field.new(label: t(".password_confirmation"), form:, attribute: :password_confirmation) do |field| %>
+          <% field.with_input(type: :password, required: true, autocomplete: "new-password", maxlength: 72) %>
+        <% end %>
+        <% if has_password %>
+          <%= render Ui::Field.new(label: t(".current_password"), form:, attribute: :password_challenge) do |field| %>
+            <% field.with_input(type: :password, required: true, autocomplete: "current-password", maxlength: 72) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <%= render "accounts/google" if identities_available? %>
+  <% section.with_note { t(".note") } if password_definition_available? %>
+  <% section.with_footer do %>
+    <%= render(Ui::Button.new(type: :submit, form: "account-password")) { t(has_password ? ".change_password" : ".set_password") } %>
+  <% end %>
+<% end %>

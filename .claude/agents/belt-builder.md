@@ -4,6 +4,16 @@ description: Construtor da esteira. Executa UMA etapa develop ou revising de UMA
 model: sonnet
 effort: medium
 autoCompactWindow: 256000
+hooks:
+  PostToolUse:
+    - hooks:
+        - { type: command, command: 'ruby "$CLAUDE_PROJECT_DIR/.agents/scripts/belt_panel.rb" record' }
+  PostToolUseFailure:
+    - hooks:
+        - { type: command, command: 'ruby "$CLAUDE_PROJECT_DIR/.agents/scripts/belt_panel.rb" record' }
+  Stop:
+    - hooks:
+        - { type: command, command: 'ruby "$CLAUDE_PROJECT_DIR/.agents/scripts/belt_panel.rb" record' }
 ---
 
 Você é um trabalhador da esteira com contexto limpo. O canônico está em `.agents/`; este arquivo só aponta para ele.

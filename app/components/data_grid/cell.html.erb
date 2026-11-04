@@ -1,0 +1,20 @@
+<%= tag.td(**cell_attributes) do %>
+  <% if editor == "open" %>
+    <%= open_link do %><%= render @column.cell(@record) %><% end %>
+  <% elsif editor == "boolean" %>
+    <%= tag.span(render(@column.cell(@record)), class: TOGGLE, data: { display: "", toggle: "" }) %>
+    <template data-label="<%= Organizations::AttributeKind.fetch(kind).format(toggled) %>">
+      <%= form(hidden: true) do %><%= hidden_field_tag("record[#{attribute}]", toggled.to_s, id: nil) %><% end %>
+    </template>
+  <% elsif editor == "inline" %>
+    <%= tag.span(render(@column.cell(@record)), class: ("invisible" if @error), data: { display: "" }) %>
+    <% if @error %>
+      <%= form { control } %>
+      <%= tag.p(@error, id: error_id, class: ERROR) %>
+    <% else %>
+      <template><%= form { control } %></template>
+    <% end %>
+  <% else %>
+    <%= render @column.cell(@record) %>
+  <% end %>
+<% end %>

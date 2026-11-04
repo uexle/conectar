@@ -11,13 +11,24 @@ class Platform::Identity < ApplicationRecord
   validates :provider, uniqueness: { scope: :platform_user_id }
   validates :uid, presence: true, uniqueness: { scope: :provider }
 
+  SIMULATED_CREDENTIALS = { client_id: "simulated.apps.googleusercontent.com", client_secret: "simulated" }.freeze
+
   class << self
     # Without credentials the provider does not exist: no button, no routes, no middleware.
     def google_credentials
       credentials = Rails.application.credentials.google || {}
       client_id = credentials[:client_id].presence || ENV["GOOGLE_CLIENT_ID"].presence
       client_secret = credentials[:client_secret].presence || ENV["GOOGLE_CLIENT_SECRET"].presence
-      { client_id:, client_secret: } if client_id && client_secret
+      return { client_id:, client_secret: } if client_id && client_secret
+
+      SIMULATED_CREDENTIALS if simulate_google?
+    end
+
+    # Development only: shows the "Continue with Google" button without real credentials. The
+    # click reaches Google with a fake client and fails there. Off with GOOGLE_SIMULATE=0; never
+    # on in test or production.
+    def simulate_google?
+      Rails.env.development? && ENV["GOOGLE_SIMULATE"] != "0"
     end
 
     def google_configured?

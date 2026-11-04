@@ -28,6 +28,8 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
       assert connection.column_exists?(table, "title")
       assert connection.column_exists?(table, "company_id")
       assert connection.column_exists?(table, "owned_by_id")
+      assert connection.column_exists?(table, "discarded_at")
+      assert connection.index_exists?(table, "discarded_at")
       assert_not connection.column_exists?(table, "photo")
       assert connection.indexes(table).any? { |index| index.unique && index.columns == [ "company_id" ] }
       assert_equal table, model.physical_table_name
@@ -95,6 +97,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
       assert_not connection.column_exists?(doctor_table, relation.column_name)
       assert connection.table_exists?(junction_table)
       assert connection.column_exists?(junction_table, "starts_at")
+      assert connection.column_exists?(junction_table, "discarded_at")
       junction.junction_endpoints.each { |attribute| assert connection.column_exists?(junction_table, attribute.column_name) }
       assert connection.indexes(junction_table).any? { |index| index.unique && index.columns.size == 2 }
       assert junction.publication_published?

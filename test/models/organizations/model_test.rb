@@ -1,7 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Organizations::ModelTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
 
   self.use_transactional_tests = false
 
@@ -30,6 +32,67 @@ class Organizations::ModelTest < ActiveSupport::TestCase
 
       assert_match(/\Aanotacao_[a-z0-9]{6}\z/, model.identifier)
       assert model.publication_draft?
+    end
+  end
+
+  test "reorders the fields at once: the records and the default display field follow, nothing to publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      title = model.model_attributes.create!(name: "Title", kind: "text")
+      code = model.model_attributes.create!(name: "Code", kind: "text")
+      amount = model.model_attributes.create!(name: "Amount", kind: "integer")
+      assert model.publish_later
+      model.apply_publication!
+      model.reload
+      record = Organizations::Model::Entry.for(model).create!(title: "T", code: "C")
+      version = model.catalog_version
+
+      assert model.reorder_attributes([ amount.id, code.id, title.id ].map(&:to_s))
+
+      assert_equal [ amount.id, code.id, title.id ], model.model_attributes.map(&:id)
+      assert_operator model.reload.catalog_version, :>, version
+      assert_not model.unpublished_changes?
+      entry = Organizations::Model::Entry.for(model)
+      assert_equal %w[ amount code title ], entry.catalog_rules.map { |rule| rule[:identifier] }
+      assert_equal "C", entry.find(record.id).display_label
+    end
+  end
+
+  test "refuses an order that is not every field of the model once, and keeps a junction's ends first" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors = project.models.create!(name: "Doctor", identifier: "doctors")
+      patients = project.models.create!(name: "Patient", identifier: "patients")
+      title = doctors.model_attributes.create!(name: "Title", kind: "text")
+      code = doctors.model_attributes.create!(name: "Code", kind: "text")
+      other = patients.model_attributes.create!(name: "Name", kind: "text")
+
+      [ [ title.id ], [ title.id, title.id ], [ title.id, code.id, other.id ], [ title.id, other.id ], [] ].each do |ids|
+        assert_not doctors.reorder_attributes(ids), ids.inspect
+        assert_includes doctors.errors[:base], "Send every field of this table once, in the new order."
+        doctors.errors.clear
+      end
+      assert_equal [ title.id, code.id ], doctors.reload.model_attributes.map(&:id)
+
+      relation = doctors.model_attributes.new(name: "Patients", kind: "relation", cardinality: "n_to_n", related_model: patients)
+      assert relation.save_with_junction
+      junction = Organizations::Model.find(relation.junction_model_id)
+      ends = junction.junction_endpoints
+      hour = junction.model_attributes.create!(name: "Hour", kind: "text")
+      room = junction.model_attributes.create!(name: "Room", kind: "text")
+
+      junction.update_columns(publication_status: "publishing")
+      assert_not junction.reorder_attributes([ room.id, hour.id ])
+      assert_includes junction.errors[:base], "Publishing is already in progress."
+      junction.errors.clear
+      junction.update_columns(publication_status: "draft")
+
+      assert_not junction.reorder_attributes([ room.id, hour.id, *ends.map(&:id) ])
+      assert junction.reorder_attributes([ room.id, hour.id ])
+      assert_equal [ *ends.map(&:id), room.id, hour.id ], junction.reload.model_attributes.map(&:id)
     end
   end
 
@@ -109,6 +172,32 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       assert model.publication_publishing?
       assert_not model.publish_later
       assert model.errors.of_kind?(:base, :publishing)
+    end
+  end
+
+  test "each step of a publication signals a refresh to the model's builders only" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      other = project.models.create!(name: "Order", identifier: "orders")
+      stream = Organizations::Model.stream_name(model.id, :structure)
+      assert_equal "modelorg:structure:#{model.id}", stream
+
+      assert_no_turbo_stream_broadcasts(stream) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert other.publish_later } }
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert model.publish_later } }
+      assert_turbo_stream_broadcasts(stream, count: 1) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert model.apply_publication! } }
+      assert model.reload.publication_published?
+      assert_empty capture_turbo_stream_broadcasts(stream) { perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert_nil model.apply_publication! } }
+
+      model.model_attributes.create!(name: "Name", kind: "text")
+      assert model.publish_later
+      model.define_singleton_method(:bump_catalog_version) { raise "disk full" }
+      assert_turbo_stream_broadcasts(stream, count: 1) do
+        perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob) { assert_equal false, model.apply_publication! }
+      end
+      assert model.reload.publication_error?
+      assert_equal "disk full", model.publication_error
     end
   end
 
@@ -341,6 +430,60 @@ class Organizations::ModelTest < ActiveSupport::TestCase
     end
   end
 
+  test "takes as display field only an applied attribute of its own with a kind that names records" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_model("notes")
+      %w[ text integer decimal boolean date datetime enumeration ].each do |kind|
+        notes.model_attributes.create!(name: "Field #{kind}", identifier: "field_#{kind}", kind:,
+                                       enum_values: kind == "enumeration" ? %w[ open ] : nil)
+      end
+      file = notes.model_attributes.create!(name: "Photo", identifier: "photo", kind: "file")
+      relation = notes.model_attributes.create!(name: "Parent", identifier: "parent", kind: "relation",
+                                                cardinality: "n_to_one", related_model: notes)
+      publish_now(notes)
+      draft = notes.model_attributes.create!(name: "Draft", identifier: "draft", kind: "text")
+      other = publish_model("others")
+      foreign = other.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      publish_now(other)
+      by_identifier = notes.reload.model_attributes.index_by(&:identifier)
+
+      assert_equal %w[ field_text field_integer field_date field_enumeration ].sort,
+        notes.display_attribute_choices.map(&:identifier).sort
+      %w[ field_text field_integer field_date field_enumeration ].each do |identifier|
+        assert notes.update(display_attribute_id: by_identifier.fetch(identifier).id), identifier
+      end
+      [ by_identifier.fetch("field_decimal"), by_identifier.fetch("field_boolean"), by_identifier.fetch("field_datetime"),
+        file, relation, draft, foreign ].each do |attribute|
+        assert_not notes.update(display_attribute_id: attribute.id), attribute.identifier
+        assert notes.errors.of_kind?(:display_attribute_id, :inclusion)
+        notes.reload
+      end
+      assert notes.update(display_attribute_id: nil)
+    end
+  end
+
+  test "a display field change applies at once and leaves nothing to publish" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_model("notes")
+      code = notes.model_attributes.create!(name: "Code", identifier: "code", kind: "integer")
+      publish_now(notes)
+      other = publish_model("others")
+      versions = -> { Organizations::Model.order(:id).pluck(:catalog_version) }
+      start = versions.call
+
+      assert notes.reload.update(display_attribute_id: code.id)
+
+      assert_equal start.map(&:succ), versions.call
+      assert notes.reload.publication_published?
+      assert_not notes.unpublished_changes?
+      assert_not other.reload.unpublished_changes?
+    end
+  end
+
   def seed_tenant
     creator = platform_users(:one)
     Tenancy::Record.create_tenant("modelorg") do
@@ -366,6 +509,12 @@ class Organizations::ModelTest < ActiveSupport::TestCase
   def publish_model(identifier, owned: false)
     model = project.models.create!(name: identifier.capitalize, identifier:, owned:)
     assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+
+  def publish_now(model)
+    assert model.reload.publish_later
     model.apply_publication!
     model.reload
   end

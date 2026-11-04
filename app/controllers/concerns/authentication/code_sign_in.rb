@@ -6,7 +6,8 @@ module Authentication::CodeSignIn
   include Authentication::EmailCodeEntry
 
   included do
-    helper_method :login_return_path
+    helper_method :login_return_path, :code_available?
+    skip_before_action :require_mail_configured, only: :new
   end
 
   def new
@@ -14,6 +15,8 @@ module Authentication::CodeSignIn
   end
 
   private
+  def code_available? = ApplicationMailer.configured?
+
   def code_purpose
     :sign_in
   end

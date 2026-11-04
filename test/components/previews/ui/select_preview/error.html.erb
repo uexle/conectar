@@ -1,0 +1,1 @@
+<div class="max-w-sm p-4"><%= render Ui::Select.new(name: "status", options: [ [ "Draft", "draft" ], [ "Published", "published" ], [ "Archived", "archived" ] ], include_blank: true, aria: { invalid: true, label: "Status" }) %></div>

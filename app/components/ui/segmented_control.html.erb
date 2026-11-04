@@ -1,13 +1,21 @@
-<div class="flex w-fit flex-col gap-1.5">
-  <%= tag.div(**group_attributes) do %>
-    <% @options.each do |text, value| %>
-      <label class="<%= class_names(option_class) %>">
-        <%= radio_button_tag @name, value, checked?(value), disabled: @disabled, class: "sr-only" %>
-        <%= text %>
-      </label>
+<% if @navigation %>
+  <%= tag.nav(**nav_attributes) do %>
+    <% @options.each do |text, href| %>
+      <%= link_to text, href, class: class_names(link_class), aria: { current: ("page" if checked?(href)) } %>
     <% end %>
   <% end %>
-  <% if @error %>
-    <p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p>
-  <% end %>
-</div>
+<% else %>
+  <div class="<%= wrapper_class %>">
+    <%= tag.div(**group_attributes) do %>
+      <% @options.each do |text, value| %>
+        <label class="<%= class_names(option_class) %>">
+          <%= radio_button_tag @name, value, checked?(value), disabled: @disabled, class: "sr-only" %>
+          <%= text %>
+        </label>
+      <% end %>
+    <% end %>
+    <% if @error %>
+      <p id="<%= error_id %>" class="text-ui-caption text-ui-danger"><%= @error %></p>
+    <% end %>
+  </div>
+<% end %>

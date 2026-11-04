@@ -5,7 +5,7 @@ class IdentitySessionsController < ApplicationController
   include Authentication::RecentAuthentication
 
   allow_unauthenticated_access
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+  limit_rate :identity, only: :create, with: -> {
     toast_alert!(:rate_limited)
     redirect_to login_path
   }
@@ -28,7 +28,7 @@ class IdentitySessionsController < ApplicationController
   end
 
   def connect_identity(profile)
-    require_recent_authentication
+    require_recent_authentication(reason: :connect_google)
     return if performed?
 
     identity = Platform::Identity.connect(current_platform_user, profile)

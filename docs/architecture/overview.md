@@ -52,7 +52,7 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Catálogo de modelos | Metadados no SQLite do tenant, por projeto. |
 | Projeto | Espaço de modelagem dentro do tenant. PK numérica; `identifier` aleatório gerado (URL). Não tem banco próprio. |
 | Identifier | String pública na URL (projeto gerado, modelo). Não é o id numérico. |
-| Modelo | Entidade definida pelo usuário. Depois de publicado, vira tabela (namespaced pelo projeto). Na permissão, o **recurso** é o identifier desse modelo. |
+| Modelo | Entidade definida pelo usuário; na interface chama-se **Tabela** (Table). Depois de publicado, vira tabela (namespaced pelo projeto). Na permissão, o **recurso** é o identifier desse modelo. |
 | Atributo | Campo do modelo: nome, tipo, obrigatório, único. Arquivo é tipo de plataforma (storage), não coluna BLOB. Relação é atributo no lado que fica com a FK. |
 | Relação | Vínculo entre modelos do mesmo projeto. Configurada no modelo que **guarda a FK** (N:1 / 1:1) ou gera um auxiliar (N:N). v1: N:1, 1:1 (FK única) e N:N. 1:N só como inverso na leitura. |
 | Modelo auxiliar | N:N: modelo gerado para a tabela de junção, flag `junction`. Aceita atributos extra. |
@@ -85,7 +85,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - TOTP, recovery codes, MFA (obrigatório ou na API), SAML e outros provedores além do Google (**gancho:** emissão de Session **por superfície**). O código por e-mail **não** é MFA ([ADR 0001](./decisions/0001-codigo-por-email.md)); TOTP/MFA ficou fora por decisão do dono e, se voltar, é programa próprio
-- Google no `admin.*` (o portal já tem Google). O Google no `{slug}` e o login automático do dashboard no tenant **entram** na onda 3 da [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma) por uma passagem assinada de uso único ([ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)); o SSO que continua fora é o de cookie compartilhado entre hosts
+- Google no `admin.*` (o portal já tem Google). O Google no `{slug}` e o login automático do dashboard no tenant **entram** na onda 6 da [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma) por uma passagem assinada de uso único ([ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)); o SSO que continua fora é o de cookie compartilhado entre hosts
 - Troca ou recuperação de e-mail (o e-mail é imutável, [ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md))
 - Convite de Platform::User como “membro da org” para usar o produto. O convite por e-mail de um colega no `{slug}` é o checkpoint 10 do [roadmap](../product/roadmap.md); hoje o owner cria a conta do colega (com ou sem senha) e ele entra por código ou senha
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)

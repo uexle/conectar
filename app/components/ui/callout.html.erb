@@ -1,0 +1,7 @@
+<%= tag.div(**callout_attributes) do %>
+  <%= helpers.icon TONES.fetch(@tone).fetch(:icon), class: icon_classes, "aria-hidden": "true" %>
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <% if @title %><p class="text-ui-body font-medium text-ui-text"><%= @title %></p><% end %>
+    <% if content.present? %><div class="text-ui-cell text-ui-text-2"><%= content %></div><% end %>
+  </div>
+<% end %>

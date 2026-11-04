@@ -1,0 +1,6 @@
+<div class="grid max-w-xl grid-cols-2 place-items-center gap-x-8 gap-y-24 px-8 py-24">
+  <%= render(Ui::Tooltip.new(text: "Delete the record", placement: :top, open: true)) { render(Ui::IconButton.new(icon: "trash", label: "Delete", variant: :secondary)) } %>
+  <%= render(Ui::Tooltip.new(text: "Copy the link", placement: :bottom, open: true)) { render(Ui::IconButton.new(icon: "copy", label: "Copy link", variant: :secondary)) } %>
+  <%= render(Ui::Tooltip.new(text: "Edit", placement: :start, open: true)) { render(Ui::IconButton.new(icon: "pencil-simple", label: "Edit", variant: :secondary)) } %>
+  <%= render(Ui::Tooltip.new(text: "Filter the list by status, owner or date", placement: :end, open: true)) { render(Ui::IconButton.new(icon: "funnel", label: "Filter", variant: :secondary)) } %>
+</div>

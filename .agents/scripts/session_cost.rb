@@ -58,7 +58,18 @@ module SessionCost
 
     sub = path_parts.include?("subagents")
     { path: path, sub: sub, title: title, requests: requests.sort_by { |_id, r| r.time.to_s },
-      role: sub ? role_of(path) : nil, first: requests.values.map(&:time).compact.min }
+      role: sub ? role_of(path) : nil, issue: sub ? issue_of_task(path) : nil, first: requests.values.map(&:time).compact.min }
+  end
+
+  # Sessão local: "Belt local 329"; trabalhador despachado: descrição "#329 developing".
+  def issue_of_title(title)
+    title.to_s[/\bbelt\b\D*(\d{2,})/i, 1]
+  end
+
+  def issue_of_task(path)
+    JSON.parse(File.read(path.sub(/\.jsonl\z/, ".meta.json")))["description"].to_s[/#(\d+)/, 1]
+  rescue Errno::ENOENT, JSON::ParserError
+    nil
   end
 
   def role_of(path)
@@ -69,7 +80,7 @@ module SessionCost
   end
 
   def new_state
-    { cost: { main: 0.0, sub: 0.0 }, sessions: Hash.new { |h, k| h[k] = { cost: 0.0, requests: 0, sub_cost: 0.0 } },
+    { cost: { main: 0.0, sub: 0.0 }, issues: Hash.new { |h, k| h[k] = { cost: 0.0, sub_cost: 0.0, requests: 0 } }, sessions: Hash.new { |h, k| h[k] = { cost: 0.0, requests: 0, sub_cost: 0.0 } },
       roles: Hash.new { |h, k| h[k] = { runs: 0, cost: 0.0, requests: 0, peak_context: 0, over_ceiling: 0 } }, buckets: Hash.new { |h, k| h[k] = { requests: 0, read_cost: 0.0 } },
       over_ceiling: 0, main_requests: 0, rebuilds: { count: 0, idle_count: 0, extra: 0.0 }, unpriced: Hash.new(0), duplicates: 0 }
   end
@@ -83,6 +94,7 @@ module SessionCost
   def account(file, titles, claimed, state)
     id = session_id(file[:path])
     key = titles[id] || file[:title] || id[0, 8]
+    issue = file[:issue] || issue_of_title(key)
     state[:roles][file[:role]][:runs] += 1 if file[:sub]
     previous = nil
     file[:requests].each do |id, request|
@@ -98,11 +110,11 @@ module SessionCost
         state[:unpriced][request.model] += 1 unless request.model.nil? || request.model == "<synthetic>"
         next
       end
-      add_request(file, key, request, prices, before, state)
+      add_request(file, key, issue, request, prices, before, state)
     end
   end
 
-  def add_request(file, key, request, prices, before, state)
+  def add_request(file, key, issue, request, prices, before, state)
     usage = request.usage
     input, write5, write1, read, out = prices
     created = usage["cache_creation"] || {}
@@ -112,6 +124,10 @@ module SessionCost
     cost = (usage["input_tokens"].to_i * input + w5 * write5 + w1 * write1 + cache_read * read + usage["output_tokens"].to_i * out) / 1e6
     kind = file[:sub] ? :sub : :main
     state[:cost][kind] += cost
+    if issue
+      state[:issues][issue][file[:sub] ? :sub_cost : :cost] += cost
+      state[:issues][issue][:requests] += 1
+    end
     if file[:sub]
       state[:sessions][key][:sub_cost] += cost
       role = state[:roles][file[:role]]
@@ -161,6 +177,11 @@ module SessionCost
     lines << "Sessões principais (US$ principal + subagentes):"
     report[:sessions].sort_by { |_k, v| -(v[:cost] + v[:sub_cost]) }.first(15).each do |key, v|
       lines << format("  %-46s %7.1f + %6.1f  (%d req)", key[0, 46], v[:cost], v[:sub_cost], v[:requests])
+    end
+    lines << ""
+    lines << "Issues da esteira (US$ sessão local ou líder + trabalhadores; mais caras primeiro):"
+    report[:issues].sort_by { |_k, v| -(v[:cost] + v[:sub_cost]) }.first(15).each do |number, v|
+      lines << format("  #%-5s %7.1f + %6.1f = %7.1f  (%d req)", number, v[:cost], v[:sub_cost], v[:cost] + v[:sub_cost], v[:requests])
     end
     lines << ""
     lines << "Subagentes por papel/modelo/effort:"

@@ -3,6 +3,7 @@ class Organizations::AttributeKind::Integer < Organizations::AttributeKind
 
   def column_type = :integer
   def accepts_default? = true
+  def display_field? = true
   def exact_match? = true
   def numeric? = true
   def input_field = :number_field

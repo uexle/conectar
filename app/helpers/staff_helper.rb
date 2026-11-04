@@ -16,6 +16,12 @@ module StaffHelper
     ]
   end
 
+  # The new shell's sidebar (D1). Configuration has no screen of the admin yet, so it has no section.
+  def staff_shell_layout
+    screens = staff_nav_catalog.index_by { |item| item[:key] }
+    [ screens[:home], { section: :platform, items: [ screens[:organizations] ] }, { section: :team, items: shell_team_items(screens) } ]
+  end
+
   # Mesmo vocabulário do tenant (legacy-shell.md § Secções da sidebar); `platform` é só do admin.
   def staff_nav_sections
     {

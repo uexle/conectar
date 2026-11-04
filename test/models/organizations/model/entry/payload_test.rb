@@ -1,7 +1,10 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Organizations::Model::Entry::PayloadTest < ActiveSupport::TestCase
   include EntryTestHelper
+  include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
 
   self.use_transactional_tests = false
 
@@ -10,6 +13,28 @@ class Organizations::Model::Entry::PayloadTest < ActiveSupport::TestCase
     Platform::Organization.where(slug: %w[ modelorg otherorg fileorg ]).delete_all
     ActiveStorage::Attachment.delete_all
     ActiveStorage::Blob.delete_all
+  end
+
+  test "persist_payload signals one refresh to the grid when it saves, none when it fails" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_notes
+      klass = Organizations::Model::Entry.for(notes)
+      actor = Organizations::User.order(:id).first
+      stream = Organizations::Model.stream_name(notes.id, :records)
+
+      assert_no_turbo_stream_broadcasts(stream) do
+        perform_enqueued_jobs { assert_not klass.new.persist_payload({ "title" => "" }, actor:, create: true) }
+      end
+      note = klass.new
+      assert_turbo_stream_broadcasts(stream, count: 1) do
+        perform_enqueued_jobs { assert note.persist_payload({ "title" => "Hello" }, actor:, create: true) }
+      end
+      assert_turbo_stream_broadcasts(stream, count: 1) do
+        perform_enqueued_jobs { assert note.persist_payload({ "amount" => "2" }, actor:, create: false) }
+      end
+    end
   end
 
   test "persist_payload silent drops an invisible foreign key and strict rejects it" do

@@ -9,7 +9,7 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
 
   teardown do
     sign_out
-    destroy_tenant "acme"
+    destroy_tenant "acme", "other"
     Platform::Organization.delete_all
     ActiveStorage::Attachment.delete_all
     ActiveStorage::Blob.destroy_all
@@ -56,6 +56,23 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
 
     get url, headers: basic_header("nopass@example.com", "password")
     assert_response :unauthorized
+  end
+
+  test "refuses the api scheme the tenant settings turned off" do
+    url = uploaded_url
+    token = issue_token(platform_users(:one).email)
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].update(jwt_enabled: false) }
+
+    get url, headers: bearer_header(token)
+    assert_response :unauthorized
+    get url, headers: basic_header(platform_users(:one).email, "password")
+    assert_response :redirect
+
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].update(jwt_enabled: true, basic_enabled: false) }
+    get url, headers: basic_header(platform_users(:one).email, "password")
+    assert_response :unauthorized
+    get url, headers: bearer_header(token)
+    assert_response :redirect
   end
 
   test "refuses the apex and the admin host" do
@@ -146,6 +163,16 @@ class ActiveStorage::Blobs::RedirectControllerTest < ActionDispatch::Integration
     assert_not response.body.start_with?("\x89PNG".b)
   ensure
     destroy_tenant "other"
+  end
+
+  test "refuses the file to another tenant's session cookie replayed here" do
+    url = uploaded_url
+    use_other_tenant_session_cookie
+
+    get url
+
+    assert_response :unauthorized
+    assert_not response.body.start_with?("\x89PNG".b)
   end
 
   test "refuses the file when the session and the api credential disagree" do

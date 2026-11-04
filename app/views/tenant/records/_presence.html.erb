@@ -1,0 +1,7 @@
+<%# Who else has this grid open, among the viewer's group mates: two avatars, the rest as "+N". %>
+<%= turbo_frame_tag "records_presence", data: { controller: "records-presence", records_presence_model_value: schema_model.id,
+      records_presence_url_value: tenant_record_presence_path(project, schema_model.identifier) } do %>
+  <%= render Ui::AvatarStack.new(label: t("tenant.records.presence.label"), size: :md, max: 2) do |stack| %>
+    <% colleagues.each { |user| stack.with_avatar(name: user.name) } %>
+  <% end %>
+<% end %>

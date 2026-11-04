@@ -7,4 +7,8 @@ class StaffHelperTest < ActionView::TestCase
       assert path.file?, "#{item[:icon]} is missing at #{path}"
     end
   end
+
+  test "the new shell's areas use icons of the regular set" do
+    view.shell_team_items({}).each { |item| assert_includes view.icon(item[:icon]), "<svg", item[:icon] }
+  end
 end

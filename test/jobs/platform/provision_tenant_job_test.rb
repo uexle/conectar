@@ -32,6 +32,48 @@ class Platform::ProvisionTenantJobTest < ActiveJob::TestCase
     end
   end
 
+  test "records each phase in its own commit before its work, and ends in success" do
+    organization = register(platform_users(:one), "acme")
+    steps = []
+    job = Class.new(Platform::ProvisionTenantJob) do
+      define_method(:advance) do |record, phase|
+        super(record, phase)
+        tenant = Tenancy::Record.tenant_exist?("acme")
+        steps << [
+          Platform::Organization.find(record.id).read_attribute(:provisioning_phase),
+          tenant,
+          tenant && Tenancy::Record.with_tenant("acme") { Organizations::Group.count },
+          tenant && Tenancy::Record.with_tenant("acme") { Organizations::User.count + Organizations::Project.count }
+        ]
+      end
+    end
+
+    job.perform_now(organization)
+
+    assert_equal [ [ "database", false, false, false ], [ "structure", true, 0, 0 ], [ "project", true, 2, 0 ] ], steps
+    assert organization.reload.success?
+    assert_equal "ready", organization.provisioning_phase
+  end
+
+  test "a failure in the seed marks error, keeps the phase where it stopped and drops the tenant" do
+    { "structure" => [ Organizations::Role, :one, "alphaorg" ], "project" => [ Organizations::Project, :two, "betaorg" ] }.each do |phase, (model, user, slug)|
+      organization = register(platform_users(user), slug)
+      method = model == Organizations::Role ? :provision_identifier! : :create!
+      model.define_singleton_method(method) { |*, **| raise "seed failed" }
+      begin
+        Platform::ProvisionTenantJob.perform_now(organization)
+      ensure
+        model.singleton_class.remove_method(method)
+      end
+
+      organization.reload
+      assert organization.errored?
+      assert_equal phase, organization.provisioning_phase
+      assert_equal phase, organization.read_attribute(:provisioning_phase)
+      assert_not Tenancy::Record.tenant_exist?(slug)
+    end
+  end
+
   test "clones a verified email and a missing password to the owner" do
     verified_at = Time.zone.parse("2026-10-18 09:00:00")
     platform_user = Platform::User.create!(first_name: "Nop", last_name: "Ass", email: "nopass@example.com", email_verified_at: verified_at)
@@ -56,6 +98,7 @@ class Platform::ProvisionTenantJobTest < ActiveJob::TestCase
     organization.reload
     assert organization.canceled?
     assert organization.retry_waiting?
+    assert_nil organization.read_attribute(:provisioning_phase)
     assert_not Tenancy::Record.tenant_exist?("acme")
   end
 

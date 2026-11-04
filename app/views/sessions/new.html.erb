@@ -1,34 +1,38 @@
-<%= render "auth_heading", title: t("#{session_i18n_scope}.title"), lede: t("#{session_i18n_scope}.lede"), home_path: session_home_path %>
-
-<%= form_with url: login_path_for_session, class: "mt-8" do |form| %>
-  <div class="space-y-4">
-    <div class="flex flex-col gap-1.5">
-      <%= form.label :email, t("#{session_i18n_scope}.email"), class: "label font-normal" %>
-      <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t("#{session_i18n_scope}.email_placeholder"), value: params[:email], class: "input w-full bg-base-200" %>
-    </div>
-    <div class="flex flex-col gap-1.5">
-      <%= form.label :password, t("#{session_i18n_scope}.password"), class: "label font-normal" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, placeholder: t("#{session_i18n_scope}.password_placeholder"), class: "input w-full bg-base-200" %>
-    </div>
-  </div>
-  <%= form.submit t("#{session_i18n_scope}.submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
-<% end %>
-
-<% if code_path_for_session || signup_path_for_session || identity_path_for_session %>
-  <div class="divider before:h-px after:h-px font-normal"><%= t("#{session_i18n_scope}.or") %></div>
-  <div class="flex flex-col gap-3">
-    <% if code_path_for_session %>
-      <%= link_to t("#{session_i18n_scope}.code"), code_path_for_session, class: "btn btn-outline btn-block font-normal text-base" %>
+<% scope = session_i18n_scope %>
+<% title = t("#{scope}.title", name: auth_card_header.dig(:environment, :name)) %>
+<% content_for :title, "#{title} · conectar" %>
+<%= render AuthCard.new(title:, lede: t("#{scope}.lede", default: nil), home_path: session_home_path, **auth_card_header) do |card| %>
+  <% if flash[:auth_error] == "invalid_credentials" %>
+    <%= render Ui::Callout.new(tone: :danger, title: t("auth_card.invalid_credentials")) %>
+  <% end %>
+  <%= form_with url: login_path_for_session, class: "flex flex-col gap-4" do |form| %>
+    <%= render Ui::Field.new(label: t("#{scope}.email"), name: :email) do |field| %>
+      <% field.with_input(type: :email, size: :lg, value: params[:email], required: true, autofocus: true, autocomplete: "username") %>
     <% end %>
-    <% if identity_path_for_session %>
-      <%= render "identity_button", path: identity_path_for_session, label: t("#{session_i18n_scope}.identity") %>
+    <%= render Ui::Field.new(label: t("#{scope}.password"), name: :password) do |field| %>
+      <% field.with_label_link(href: password_path_for_session) { t("#{scope}.forgot") } if password_path_for_session %>
+      <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "current-password", maxlength: 72) %>
     <% end %>
-    <% if signup_path_for_session %>
-      <%= link_to t("#{session_i18n_scope}.signup"), signup_path_for_session, class: "btn btn-outline btn-block font-normal text-base" %>
+    <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t("#{scope}.submit") } %></div>
+  <% end %>
+  <% if code_path_for_session || identity_path_for_session %>
+    <% card.with_alternatives do %>
+      <% if code_path_for_session %>
+        <%= render(Ui::Button.new(href: code_path_for_session, variant: :secondary, size: :lg, icon: "envelope-simple")) { t("#{scope}.code") } %>
+      <% end %>
+      <% if identity_path_for_session %>
+        <%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
+        <%= form_with url: identity_path_for_session, method: :post, data: { turbo: false }, class: "grid" do %>
+          <%= render(Ui::Button.new(type: :submit, variant: :secondary, size: :lg, icon: :google)) { t("#{scope}.identity") } %>
+        <% end %>
+      <% end %>
     <% end %>
-  </div>
-<% end %>
-
-<% if password_path_for_session %>
-  <%= render "auth_prompt", prompt: t("#{session_i18n_scope}.forgot_prompt"), label: t("#{session_i18n_scope}.forgot_action"), url: password_path_for_session %>
+  <% end %>
+  <% if signup_path_for_session %>
+    <% card.with_footer do %>
+      <%= t("#{scope}.signup_prompt") %> <%= render(Ui::Link.new(href: signup_path_for_session)) { t("#{scope}.signup") } %>
+    <% end %>
+  <% elsif (footer = t("#{scope}.footer", default: nil)) %>
+    <% card.with_footer { footer } %>
+  <% end %>
 <% end %>

@@ -41,22 +41,33 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   # Enters through the email code, reading it from the delivered mail. Needs the inline queue
   # (Authentication::EmailCodeJob runs in the server thread), as the callers set up.
-  def sign_in_with_email_code(email, link: "Sign in with a code")
+  def sign_in_with_email_code(email, link: "Get a code by email")
     ActionMailer::Base.deliveries.clear
     press link
     assert_selector "form[action$='/login/code']"
     fill_labeled "Email", with: email
     press "Send code"
-    assert_text "6-digit code sent to"
-    fill_labeled "Code", with: wait_for_code
-    press "Continue"
-    assert_no_text "6-digit code sent to"
+    assert_text "Check your email"
+    type_code wait_for_code
+    assert_no_text "Check your email"
+  end
+
+  # Types the code digit by digit into the Ui::CodeInput boxes and never presses the button: the
+  # sixth digit submits the form. Each box gets its digit through an input event, as the keyboard
+  # would, without native keys (see `press`).
+  def type_code(code)
+    boxes = all("[data-ui--code-input-target=digit]", count: code.length)
+    boxes.zip(code.chars).each do |box, digit|
+      page.execute_script(
+        "arguments[0].focus(); arguments[0].value = arguments[1];" \
+        "arguments[0].dispatchEvent(new InputEvent('input', { bubbles: true, data: arguments[1], inputType: 'insertText' }));",
+        box, digit
+      )
+    end
   end
 
   def wait_for_code
-    Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 0.05 until ActionMailer::Base.deliveries.any?
-    end
+    repeat_until(timeout: Capybara.default_max_wait_time, pause: 0.05, message: "no code was delivered") { ActionMailer::Base.deliveries.any? }
     delivered_code
   end
 
@@ -109,24 +120,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     within("main") { assert_no_selector :link_or_button, name }
   end
 
-  def open_listing_new
-    open_dialog "New"
-  end
-
-  def open_dialog(name)
-    open_listing_dialog { find(:link_or_button, name) }
-  end
-
-  def open_listing_row_action(row_text, name)
-    open_listing_dialog do
-      row = find("tr", text: row_text)
-      if row.has_no_selector?(:link_or_button, name, wait: 0)
-        row.find(:link_or_button, "Actions").click
-      end
-      row.find(:link_or_button, name)
-    end
-  end
-
   def submit_open_dialog(name)
     dialog = find("dialog[open]")
     control = dialog.find(:link_or_button, name)
@@ -137,20 +130,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  private
-    def open_listing_dialog
-      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      loop do
-        return if page.has_selector?("dialog[open]", wait: 0)
-        if Process.clock_gettime(Process::CLOCK_MONOTONIC) - started > Capybara.default_max_wait_time
-          assert_selector "dialog[open]"
-        end
-
-        begin
-          page.execute_script("arguments[0].click()", yield)
-        rescue Capybara::ElementNotFound, Selenium::WebDriver::Error::StaleElementReferenceError
-        end
-        sleep 0.05
-      end
-    end
+  # For what only the browser knows and no matcher reads (a script's answer, a style, the focus):
+  # a bare `assert page.evaluate_script(...)` reads once, right after the action.
+  def assert_eventually(message)
+    page.document.synchronize { raise Capybara::ExpectationNotMet, message unless yield }
+  end
 end

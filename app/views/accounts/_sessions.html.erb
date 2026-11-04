@@ -1,55 +1,36 @@
 <% current_id = Current.session.id %>
-<section id="account-sessions" class="card card-border bg-base-200 border-base-content/20">
-  <div class="card-body gap-4 text-base">
-    <div class="flex flex-col gap-1">
-      <h2 class="text-xl font-normal"><%= t("accounts.sessions.title") %></h2>
-      <p class="text-base-content/60"><%= t("accounts.sessions.hint") %></p>
-    </div>
-
-    <ul class="flex flex-col divide-y divide-base-content/10">
-      <% @account_sessions.each do |account_session| %>
-        <% current = account_session.id == current_id %>
-        <li class="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex min-w-0 flex-col gap-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-medium"><%= session_device(account_session) %></span>
-              <% if current %>
-                <span class="badge badge-sm badge-soft badge-success font-normal"><%= t("accounts.sessions.current") %></span>
-              <% end %>
-            </div>
-            <p class="text-sm text-base-content/60">
-              <%= t("accounts.sessions.ip") %>: <%= account_session.ip_address.presence || t("accounts.sessions.unknown") %>
-            </p>
-            <p class="text-sm text-base-content/60">
-              <%= t("accounts.sessions.created") %>: <%= l(account_session.created_at) %>
-              · <%= t("accounts.sessions.last_activity") %>: <%= l(account_session.last_seen_at) %>
-            </p>
-          </div>
-          <% if current %>
-            <div data-controller="dialog" class="shrink-0">
-              <button type="button" class="btn btn-outline w-full font-normal text-base sm:w-auto" data-action="dialog#open"><%= t("accounts.sessions.sign_out") %></button>
-              <dialog class="modal" data-dialog-target="frame">
-                <div class="modal-box bg-base-200 border border-base-content/20">
-                  <p class="text-lg"><%= t("accounts.sessions.confirm_sign_out") %></p>
-                  <div class="modal-action">
-                    <form method="dialog">
-                      <button type="submit" class="btn btn-outline font-normal text-base"><%= t("listings.cancel") %></button>
-                    </form>
-                    <%= button_to t("accounts.sessions.sign_out"), active_session_path(account_session), method: :delete, class: "btn font-normal text-base border-base-content bg-base-content text-base-100" %>
-                  </div>
-                </div>
-                <form method="dialog" class="modal-backdrop"><button type="submit"><%= t("listings.cancel") %></button></form>
-              </dialog>
-            </div>
-          <% else %>
-            <%= button_to t("accounts.sessions.revoke"), active_session_path(account_session), method: :delete, class: "btn btn-outline w-full font-normal text-base sm:w-auto", form_class: "shrink-0" %>
-          <% end %>
-        </li>
+<%= render SettingsSection.new(title: t(".title"), description: t(".hint"), id: "account-sessions") do |section| %>
+  <% if @account_sessions.size > 1 %>
+    <% section.with_actions do %>
+      <%= form_with url: other_sessions_path, method: :delete do %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, type: :submit)) { t(".revoke_others") } %>
       <% end %>
-    </ul>
-
-    <% if @account_sessions.size > 1 %>
-      <%= button_to t("accounts.sessions.revoke_others"), other_sessions_path, method: :delete, class: "btn w-full font-normal text-base border-base-content bg-base-content text-base-100 sm:w-auto", form_class: "sm:self-end" %>
     <% end %>
-  </div>
-</section>
+  <% end %>
+  <% @account_sessions.each do |account_session| %>
+    <% current = account_session.id == current_id %>
+    <% ip = account_session.ip_address.presence || t(".unknown") %>
+    <%= render SettingsSection::Row.new(label: session_device(account_session),
+          hint: t(".details", ip:, last_activity: l(account_session.last_seen_at))) do %>
+      <div class="flex shrink-0 items-center gap-3">
+        <% if current %>
+          <%= render(Ui::Status.new(tone: :success)) { t(".current") } %>
+          <%= render Ui::Dialog.new(title: t(".confirm_sign_out"), size: :sm) do |dialog| %>
+            <% dialog.with_trigger(label: t(".sign_out"), size: :sm) %>
+            <%= t(".sign_out_hint") %>
+            <% dialog.with_footer do %>
+              <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("listings.cancel") } %>
+              <%= form_with url: active_session_path(account_session), method: :delete do %>
+                <%= render(Ui::Button.new(type: :submit)) { t(".sign_out") } %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <%= form_with url: active_session_path(account_session), method: :delete do %>
+            <%= render(Ui::Button.new(variant: :secondary, size: :sm, type: :submit)) { t(".revoke") } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

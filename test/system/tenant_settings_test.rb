@@ -17,47 +17,98 @@ class TenantSettingsTest < ApplicationSystemTestCase
     Platform::Organization.delete_all
   end
 
+  test "the side navigation scrolls inside the page and follows it, on one scroll" do
+    sign_in_tenant
+    page.current_window.resize_to(1600, 600)
+    visit tenant_account_path
+    assert_selector "h1"
+    scroller = "document.querySelector('[data-controller=settings-nav]')"
+    assert_selector "nav a[aria-current=location]", text: "Profile"
+    assert_eventually("the document itself scrolls") { evaluate_script("document.documentElement.clientHeight == document.documentElement.scrollHeight") }
+    assert_eventually("the columns do not sit at even gaps") { evaluate_script(<<~JS).uniq.size == 1 }
+      (() => {
+        const page = #{scroller}.getBoundingClientRect()
+        const [ nav, content, rail ] = [ ...#{scroller}.firstElementChild.children ].map((column) => column.getBoundingClientRect())
+        return [ nav.left - page.left, content.left - nav.right, rail.left - content.right, page.left + #{scroller}.clientWidth - rail.right ].map(Math.round)
+      })()
+    JS
+
+    url = current_url
+    activate_nav "Security"
+    assert_selector "nav a[aria-current=location]", text: "Security"
+    assert_no_selector "nav a[aria-current=location]", text: "Profile"
+    assert page.document.synchronize { evaluate_script("#{scroller}.scrollTop").positive? || raise(Capybara::ElementNotFound) }
+    assert_equal "#{url}#account-security", current_url
+
+    # The click holds its link for a moment and a scroll inside the hold marks nothing, so it repeats until one counts.
+    assert_eventually("the scroll never marked Sessions") do
+      execute_script("#{scroller}.scrollTop = #{scroller}.scrollHeight; #{scroller}.dispatchEvent(new Event('scroll'))")
+      has_selector?("nav a[aria-current=location]", text: "Sessions", wait: 0)
+    end
+    assert_selector "aside", text: /shortcuts/i
+
+    page.current_window.resize_to(390, 844)
+    assert_no_selector "nav[aria-label='Account sections']"
+  end
+
+  test "on a narrow screen one button sits under the code boxes and turns into Verify" do
+    sign_in_tenant
+    page.current_window.resize_to(390, 844)
+    visit tenant_account_path
+    assert_selector "h1"
+
+    boxes = find("#account-email-code [role=group]").rect
+    assert_no_button "Verify"
+    assert_operator find_button("Send code").rect.y, :>, boxes.y + boxes.height - 1
+
+    submit_form "Send code"
+    assert_button "Verify"
+    assert_no_button "Send code"
+    assert_operator find_button("Verify").rect.y, :>, find("#account-email-code [role=group]").rect.y
+  end
+
   test "owner toggles a scheme and member does not see settings" do
     sign_in_tenant
     page.current_window.resize_to(1280, 800)
     activate_nav "Settings"
-    assert_text "API access"
-    assert_field "JWT", checked: true
-    assert_field "HTTP Basic", checked: true
+    assert_selector "h1", text: "Environment settings"
+    assert_field "Token (JWT)", checked: true
+    assert_field "Basic", checked: true
 
     page.current_window.resize_to(390, 844)
-    assert_selector :link_or_button, "Open sidebar"
-    toggle_labeled "HTTP Basic"
-    submit_form "Save"
+    assert_selector :link_or_button, "Open navigation"
+    toggle_labeled "Basic"
+    submit_form "Save API"
     assert_text "Settings updated"
-    assert_field "HTTP Basic", checked: false
+    assert_field "Basic", checked: false
     activate_nav "Close"
-    activate_nav "Open sidebar"
+    activate_nav "Open navigation"
     assert_link "Settings"
     visit tenant_account_path
     assert_text "Account"
 
     page.current_window.resize_to(1280, 800)
     activate_nav "Settings"
-    toggle_labeled "HTTP Basic"
-    toggle_labeled "JWT"
-    submit_form "Save"
+    toggle_labeled "Basic"
+    toggle_labeled "Token (JWT)"
+    submit_form "Save API"
     assert_text "Settings updated"
-    assert_field "JWT", checked: false
-    assert_field "HTTP Basic", checked: true
+    assert_field "Token (JWT)", checked: false
+    assert_field "Basic", checked: true
     visit tenant_settings_path
-    assert_field "JWT", checked: false
+    assert_field "Token (JWT)", checked: false
 
-    toggle_labeled "JWT"
-    submit_form "Save"
+    toggle_labeled "Token (JWT)"
+    submit_form "Save API"
     assert_text "Settings updated"
-    assert_field "JWT", checked: true
+    assert_field "Token (JWT)", checked: true
 
     Tenancy::Record.with_tenant("acme") do
       Organizations::User.create!(
         first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password"
       )
     end
+    find("aside button[aria-haspopup=menu]", text: "One User").click
     activate_nav "Log out"
     sign_in_tenant "member@example.com"
 
@@ -65,6 +116,6 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_text "You do not have access to a project yet."
     assert_no_link "Settings"
     visit tenant_settings_path
-    assert_text "You do not have access to this page."
+    assert_selector "h1", text: "Not allowed"
   end
 end

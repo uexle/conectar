@@ -1,0 +1,4 @@
+<div class="flex max-w-md flex-col gap-4 p-4">
+  <%= render(Ui::Card.new) { "Summary of the month" } %>
+  <%= render(Ui::Card.new(padding: :lg, as: :section)) { "Settings block" } %>
+</div>

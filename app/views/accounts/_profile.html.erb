@@ -1,0 +1,22 @@
+<%= form_with model: @account_user, url: account_settings_path, id: "account-profile", class: "scroll-mt-6" do |form| %>
+  <%= render SettingsSection.new(title: t(".title")) do |section| %>
+    <%= render SettingsSection::Row.new(layout: :stack) do %>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <%= render Ui::Field.new(label: t(".first_name"), form:, attribute: :first_name) do |field| %>
+          <% field.with_input(required: true, autocomplete: "given-name") %>
+        <% end %>
+        <%= render Ui::Field.new(label: t(".last_name"), form:, attribute: :last_name) do |field| %>
+          <% field.with_input(required: true, autocomplete: "family-name") %>
+        <% end %>
+      </div>
+      <% unless email_status_available? %>
+        <%= render Ui::Field.new(label: t(".email"), name: "account_email", hint: t(".email_hint")) do |field| %>
+          <% field.with_input(value: @account_user.email, disabled: true) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% section.with_footer do %>
+      <%= render(Ui::Button.new(type: :submit)) { t(".save") } %>
+    <% end %>
+  <% end %>
+<% end %>

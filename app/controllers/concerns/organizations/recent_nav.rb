@@ -2,9 +2,16 @@ module Organizations::RecentNav
   COOKIE = :recent_nav
   LIMIT = 5
 
+  # The new shell records its area items (access, activity): the card leads to, and shows the icon of, their first readable screen.
   def recent_nav_items
-    catalog = helpers.tenant_nav_items.index_by { |nav| nav[:key].to_s }
+    visible = helpers.tenant_nav_items
+    catalog = visible.index_by { |nav| nav[:key].to_s }
+    areas = helpers.shell_team_items(visible.index_by { |nav| nav[:key] }).to_h { |area| [ area[:key].to_s, area ] }
     recent_nav_keys.filter_map do |key|
+      if (area = areas[key]) && (screen = area[:screens].compact.first)
+        next { label: helpers.t("app_shell.nav.#{key}"), path: screen[:path], icon: screen[:icon] }
+      end
+
       item = catalog[key]
       next if item.blank? || item[:key] == :home
 

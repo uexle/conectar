@@ -15,7 +15,7 @@ Invariantes do dia a dia continuam em [overview.md](../overview.md) e [hosts-and
 
 ## Índice
 
-Programas de autenticação e e-mail (#137, #165), de auditoria (#145), de evolução de modelos publicados (#158) e de revisão da plataforma (#205), na ordem em que as decisões se encadeiam:
+Programas de autenticação e e-mail (#137, #165), de auditoria (#145), de evolução de modelos publicados (#158), de revisão da plataforma (#205) e da onda 3 de dados e estrutura (#297), na ordem em que as decisões se encadeiam:
 
 | ADR | Decisão |
 | --- | --- |
@@ -27,6 +27,7 @@ Programas de autenticação e e-mail (#137, #165), de auditoria (#145), de evolu
 | [0006](./0006-publicacao-por-operacoes.md) | Publicação por operações tipadas com pré-checagem dupla e uma transação; estado aplicado por atributo; nulidade nativa no SQLite ≥ 3.53 (programa #158) |
 | [0007](./0007-configuracoes.md) | Configurações: um mecanismo central (`Settings::Store`), uma classe por persistência (tenant e plataforma) que só declara secções e parâmetros; linhas tipadas por chave, padrão no código, recurso `settings`, auditoria por chave; sem `/api/access`; preferência de pessoa fica fora (programa #205) |
 | [0008](./0008-passagem-assinada-entre-hosts.md) | Passagem entre hosts: iniciada no tenant com verificador no navegador, token cifrado de 30 s, uso único no tenant, Session só por `start_new_session_for`, falha opaca e auditada nos dois lados (programa #205) |
-| [0009](./0009-biblioteca-de-componentes.md) | Biblioteca de componentes: ViewComponent + Lookbook (só development), tokens `--ui-*` com `light-dark()`, Geist, daisyUI só dentro de `app/components/`, flag `NEW_INTERFACE` por ambiente, lint com baseline que só desce (programa #205) |
+| [0009](./0009-biblioteca-de-componentes.md) | Biblioteca de componentes: ViewComponent + Lookbook (só development), tokens `--ui-*` com `light-dark()`, Geist, daisyUI só dentro de `app/components/`, flag por ambiente (`LEGACY_INTERFACE` desde a F2), lint com baseline que só desce (programa #205) |
+| [0010](./0010-lixeira-de-registros.md) | Lixeira de registros: `discarded_at` na tabela por operação de publicação; apagado some de toda leitura; unicidade conta a lixeira e restaurar nunca colide; referenciado segue recusado; Desfazer com a autorização do delete; `DELETE` da API vai à lixeira (204), sem restauração; purga em 30 dias por job por tenant; sem auditoria (programa #297) |
 
 Convenção de módulos e nomes do programa (`Authentication`, concern por capacidade): [hosts-and-modules.md § Módulos](../hosts-and-modules.md) e [rails.md § Onde colocar um concern novo](../../reference/rails.md).

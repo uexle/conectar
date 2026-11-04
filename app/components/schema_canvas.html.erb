@@ -1,0 +1,79 @@
+<%= tag.section(id: "schema-canvas", class: "relative min-h-0 min-w-0 flex-1 overflow-hidden bg-ui-bg font-ui " \
+      "bg-[radial-gradient(var(--color-ui-border-strong)_1px,transparent_1px)] bg-size-[16px_16px]",
+      aria: { label: t("schema_canvas.label") },
+      data: { controller: "schema-canvas", schema_canvas_key_value: helpers.tenant_models_path(@project), schema_canvas_selected_value: @selected&.id,
+              action: "turbo:morph@document->schema-canvas#place wheel->schema-canvas#wheel focusin->schema-canvas#reveal" }) do %>
+  <div class="absolute top-3 left-4 z-10 flex flex-wrap items-center gap-1.5">
+    <%= render(Ui::Button.new(variant: :secondary, size: :sm, data: { action: "schema-canvas#organize" })) { t("schema_canvas.organize") } %>
+    <%= render Ui::IconButton.new(icon: "minus", label: t("schema_canvas.zoom_out"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomOut" }) %>
+    <output class="min-w-11 text-center text-ui-caption tabular-nums text-ui-text-3" aria-label="<%= t("schema_canvas.zoom") %>" data-schema-canvas-target="zoom">100%</output>
+    <%= render Ui::IconButton.new(icon: "plus", label: t("schema_canvas.zoom_in"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomIn" }) %>
+    <%= action %>
+  </div>
+
+  <% if cards.empty? %>
+    <div class="flex h-full items-center justify-center p-8">
+      <%= render Ui::EmptyState.new(title: t("schema_canvas.empty.title"), description: t("schema_canvas.empty.description"), icon: "table", level: 2) %>
+    </div>
+  <% else %>
+    <div class="absolute inset-0 cursor-grab touch-none select-none active:cursor-grabbing" data-schema-canvas-target="viewport" data-action="pointerdown->schema-canvas#press">
+      <%= tag.div(class: "absolute top-0 left-0 origin-top-left", data: { schema_canvas_target: "world", width:, height: }) do %>
+        <svg aria-hidden="true" class="pointer-events-none absolute top-0 left-0 overflow-visible text-ui-text-3" width="<%= width %>" height="<%= height %>" fill="none" stroke="currentColor" stroke-width="1.25">
+          <% edges.each do |edge| %>
+            <% x, y = end_point(edge) %>
+            <g data-schema-canvas-target="edge" data-from="<%= edge.from %>" data-row="<%= edge.row %>" data-to="<%= edge.to %>">
+              <path d="<%= path(edge) %>"></path>
+              <circle cx="<%= x %>" cy="<%= y %>" r="3" fill="currentColor"></circle>
+            </g>
+          <% end %>
+        </svg>
+        <ul role="list" aria-label="<%= t("schema_canvas.tables") %>">
+          <% cards.each do |card| %>
+            <% model = card.model %>
+            <%= tag.li(class: card_classes(model), data: { schema_canvas_target: "card", id: model.id, x: card.x, y: card.y }, aria: { current: ("page" if selected?(model)) }) do %>
+              <div class="relative flex h-9 items-center gap-1.5 border-b border-ui-border px-2.5">
+                <%= link_to model.name, model_url(model), draggable: "false",
+                      class: "min-w-0 truncate text-ui-body font-semibold text-ui-text no-underline outline-none hover:underline #{"after:absolute after:inset-0 after:content-['']" unless selected?(model)}",
+                      data: (@link_data if selected?(model)) %>
+                <% case state(model) %>
+                <% when :junction %>
+                  <span class="shrink-0 rounded-ui-sm border border-ui-border px-1 font-ui-mono text-ui-kicker text-ui-text-3"><%= t("schema_canvas.junction") %></span>
+                <% when :draft %>
+                  <span class="shrink-0 text-ui-caption text-ui-text-3"><%= t("model_builder.status.draft") %></span>
+                <% when :pending %>
+                  <span class="size-1.5 shrink-0 rounded-full bg-ui-warning" title="<%= t("model_builder.status.unpublished") %>"></span>
+                  <span class="sr-only"><%= t("model_builder.status.unpublished") %></span>
+                <% end %>
+              </div>
+              <ul class="flex flex-col py-1" role="list">
+                <% if card.rows.empty? %>
+                  <li class="flex h-6 items-center px-2.5 text-ui-text-3"><%= t("schema_canvas.no_fields") %></li>
+                <% end %>
+                <% card.rows.each_with_index do |attribute, index| %>
+                  <% label = kind_label(attribute) %>
+                  <% kind_class = attribute.kind == "relation" ? "text-ui-accent" : "text-ui-text-3" %>
+                  <li data-row="<%= index %>">
+                    <% if selected?(model) %>
+                      <%= link_to field_url(attribute), draggable: "false",
+                            class: "flex h-6 items-center justify-between gap-2 px-2.5 text-ui-text no-underline outline-none hover:bg-ui-muted focus-visible:bg-ui-muted aria-[current=page]:bg-ui-accent-soft",
+                            aria: { current: ("page" if attribute.id == @field) }, data: { **@link_data, model_builder_target: "link", selection: attribute.id } do %>
+                        <span class="truncate"><%= attribute.name %></span><span class="shrink-0 truncate <%= kind_class %>"><%= label %></span>
+                      <% end %>
+                    <% else %>
+                      <div class="flex h-6 items-center justify-between gap-2 px-2.5 text-ui-text">
+                        <span class="truncate"><%= attribute.name %></span><span class="shrink-0 truncate <%= kind_class %>"><%= label %></span>
+                      </div>
+                    <% end %>
+                  </li>
+                <% end %>
+                <% if card.more.positive? %>
+                  <li class="flex h-6 items-center px-2.5 text-ui-text-3"><%= t("schema_canvas.more", count: card.more) %></li>
+                <% end %>
+              </ul>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

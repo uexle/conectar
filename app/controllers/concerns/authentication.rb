@@ -61,7 +61,7 @@ module Authentication
       Current.session = auth_session
       audit_authentication("session.signed_in", auditable: user, metadata: { method: })
       cookies.signed.permanent[:session_token] = {
-        value: auth_session.signed_id,
+        value: auth_session.session_token,
         httponly: true,
         same_site: :lax,
         secure: Rails.env.production?

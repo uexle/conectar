@@ -1,0 +1,31 @@
+<%= tag.section(class: class_names("flex min-h-0 flex-col bg-ui-surface font-ui", page? ? "mx-auto w-full max-w-2xl" : "h-full"),
+      aria: { labelledby: "detail-panel-title" }, data: { record_panel_target: "panel", key: @key, record_id: @id }) do %>
+  <% unless page? %>
+    <header class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-3">
+      <span class="inline-flex items-center gap-0.5" title="<%= t("record_panel.switch") %>" aria-hidden="true">
+        <%= render(Ui::Kbd.new) { "↑" } %><%= render(Ui::Kbd.new) { "↓" } %>
+      </span>
+      <div class="flex shrink-0 items-center gap-1">
+        <% if @page_url %>
+          <%= render(Ui::Button.new(variant: :ghost, size: :sm, href: @page_url, data: { turbo_frame: "_top" })) { t("record_panel.open_page") } %>
+        <% end %>
+        <%= render Ui::IconButton.new(icon: "x", label: t("record_panel.close"), size: :sm, href: @close_url, data: close_data) %>
+      </div>
+    </header>
+  <% end %>
+
+  <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
+    <div class="flex flex-wrap items-start gap-3">
+      <% if @avatar %><span aria-hidden="true"><%= render Ui::Avatar.new(name: @avatar, size: :lg) %></span><% end %>
+      <div class="flex min-w-0 flex-1 flex-col">
+        <h2 id="detail-panel-title" tabindex="-1" class="break-words text-ui-page font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= @title %></h2>
+        <% if @subtitle.present? %><p class="truncate text-ui-cell text-ui-text-2"><%= @subtitle %></p><% end %>
+      </div>
+      <% if actions? %><div class="flex w-full flex-wrap items-center gap-2 sm:w-auto"><%= actions %></div><% end %>
+    </div>
+
+    <% sections.each do |section| %><%= section %><% end %>
+
+    <%= danger_zone %>
+  </div>
+<% end %>

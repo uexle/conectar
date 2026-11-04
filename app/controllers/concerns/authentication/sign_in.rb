@@ -5,7 +5,7 @@ module Authentication::SignIn
     layout "auth"
     allow_unauthenticated_access only: %i[ new create ]
     redirect_authenticated_users only: %i[ new create ]
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :sign_in, only: :create, with: -> {
       toast_alert!(:rate_limited)
       redirect_to login_path_for_session
     }
@@ -24,7 +24,7 @@ module Authentication::SignIn
       redirect_to after_authentication_url
     else
       audit_failed_attempt("session.sign_in_failed", email: session_params[:email], user: user || user_class.find_by(email: session_params[:email]), metadata: { method: :password })
-      toast_alert!(:invalid_credentials)
+      flash[:auth_error] = "invalid_credentials"
       redirect_to login_path_for_session
     end
   end
@@ -57,7 +57,7 @@ module Authentication::SignIn
   def password_path_for_session
   end
 
-  # Only the surfaces that offer the email code define it (never staff); hidden without mail.
+  # Only the surfaces that offer the email code define it (never staff). Without mail the target screen says it is unavailable.
   def code_path_for_session
   end
 

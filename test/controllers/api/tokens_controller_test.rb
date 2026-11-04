@@ -61,18 +61,18 @@ class Api::TokensControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "returns 401 when jwt is off even with the right password" do
-    Tenancy::Record.with_tenant("acme") { Access::Setting.current.update!(jwt_enabled: false) }
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].update(jwt_enabled: false) }
 
     post "/api/tokens", params: { email: platform_users(:one).email, password: "password" }, as: :json
 
     assert_response :unauthorized
   end
 
-  test "returns 401 when the user only has api create" do
+  test "returns 401 when the user edits settings but cannot read the api" do
     email = "keys@example.com"
     Tenancy::Record.with_tenant("acme") do
       user = Organizations::User.create!(first_name: "Key", last_name: "Clerk", email:, password: "password")
-      grant_api!(user, %w[ create ])
+      grant_tenant!(user, "settings", %w[ read update ])
     end
 
     post "/api/tokens", params: { email:, password: "password" }, as: :json
@@ -112,7 +112,7 @@ class Api::TokensControllerTest < ActionDispatch::IntegrationTest
 
   test "an anonymous get does not consume the token bucket" do
     with_rate_limit_cache do
-      get "/api/access", as: :json
+      get "/api/account", as: :json
       assert_response :unauthorized
 
       post "/api/tokens", params: { email: platform_users(:one).email, password: "password" }, as: :json

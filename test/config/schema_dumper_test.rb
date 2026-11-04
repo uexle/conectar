@@ -24,12 +24,12 @@ class SchemaDumperTest < ActiveSupport::TestCase
 
     assert_not dump.include?("p7_dumped"), "p7_dumped leaked into the tenant dump"
     assert_includes dump, %(create_table "organizations_models")
-    assert_includes dump, %(create_table "access_settings")
+    assert_includes dump, %(create_table "organizations_settings")
   end
 
   test "the ignore pattern only matches published-model tables" do
     assert_includes dump_schema(ActiveRecord::Base.connection_pool), %(create_table "platform_users")
-    %w[platform_users organizations_models access_settings project_settings].each do |table|
+    %w[platform_users organizations_models organizations_settings platform_settings project_settings].each do |table|
       assert_not ignored?(table), "#{table} must stay in the schema"
     end
     assert ignored?("p48_anexos")

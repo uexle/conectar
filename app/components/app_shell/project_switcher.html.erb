@@ -1,0 +1,12 @@
+<%= render(Ui::Menu.new(label: t("app_shell.project"), id: @uid, full_width: true, match_width: true, open: @open)) do |menu| %>
+  <% menu.with_trigger_element do %>
+    <%= tag.button(type: "button", class: TRIGGER, popovertarget: panel_id, aria: { label: @project[:name], haspopup: "menu", expanded: false }) do %>
+      <span aria-hidden="true"><%= render Ui::Avatar.new(name: @project[:name], size: :md) %></span>
+      <span class="<%= [ "min-w-0 flex-1 truncate", AppShell::RAIL_FADE ].join(" ") %>"><%= @project[:name] %></span>
+      <%= helpers.icon "caret-up-down", class: "size-4 shrink-0 text-ui-text-3 #{AppShell::RAIL_FADE}", "aria-hidden": "true" %>
+    <% end %>
+  <% end %>
+  <% @projects.each do |project| %>
+    <% menu.with_item(label: project[:name], href: project[:path], current: project[:current]) %>
+  <% end %>
+<% end %>

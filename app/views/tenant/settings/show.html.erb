@@ -1,0 +1,76 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<% content_for :chrome_bleed, true %>
+<% editable = current_tenant_user.allow?("settings", :update) %>
+<% base = request.base_url %>
+<%= page_main(id: "tenant-settings", class: "flex min-h-0 flex-1 flex-col") do %>
+  <%= render SettingsLayout.new(title: t(".heading"), nav_label: t(".nav_label"),
+        sections: [ { id: "settings-environment", label: t(".environment") }, { id: "settings-api", label: t(".api") } ]) do |layout| %>
+    <% layout.with_description do %>
+      <%= t(".lede", environment: @organization.name) %>
+      <%= render(Ui::Link.new(href: tenant_account_path)) { t(".account_link") } %>.
+    <% end %>
+    <% layout.with_rail do %>
+      <%= render ContextRail.new(label: t(".rail.label"), shortcuts_title: t(".rail.shortcuts"), shortcuts: [ { keys: "⌘ K", label: t(".rail.search") } ]) do |rail| %>
+        <% rail.with_block(title: t(".rail.who")) { t(".rail.who_text") } %>
+        <% rail.with_block(title: t(".rail.on_save")) do %>
+          <%= t(".rail.on_save_text") %>
+          <% if current_tenant_user.allow?("audit", :read) %>
+            <%= render(Ui::Link.new(href: tenant_audit_events_path)) { t(".rail.activity") } %>.
+          <% else %>
+            <%= t(".rail.activity") %>.
+          <% end %>
+        <% end %>
+        <% rail.with_block(title: t(".rail.in_api")) { t(".rail.in_api_text") } %>
+      <% end %>
+    <% end %>
+
+    <%= render SettingsSection.new(title: t(".environment"), description: t(".environment_lede"), id: "settings-environment") do %>
+      <%= render SettingsSection::Row.new(layout: :pair, label: t(".name")) do %>
+        <span><%= @organization.name %></span>
+      <% end %>
+      <%= render SettingsSection::Row.new(layout: :pair, label: t(".address")) do %>
+        <%= render Ui::CopyField.new(value: request.host, label: t(".address")) %>
+      <% end %>
+      <%= render SettingsSection::Row.new(layout: :pair, label: t(@plan_limited ? ".plan_test" : ".plan_standard")) do %>
+        <% if @plan_limited %>
+          <div class="flex flex-col gap-3">
+            <% @plan_usage.each do |usage| %>
+              <%= render Ui::Progress.new(label: t(".usage.#{usage[:key]}"), value: [ usage[:count], usage[:limit] ].min, max: usage[:limit],
+                    detail: t(".usage.of_limit", count: usage[:count], limit: usage[:limit]),
+                    hint: (t(".usage.tables_hint") if usage[:key] == :tables),
+                    tone: usage[:count] * 5 >= usage[:limit] * 4 ? :warning : :accent) %>
+            <% end %>
+          </div>
+        <% else %>
+          <%= render Ui::DescriptionList.new(layout: :columns) do |list| %>
+            <% @plan_usage.each do |usage| %>
+              <% list.with_item(term: t(".usage.#{usage[:key]}")) { usage[:count].to_s } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= form_with model: @access, scope: :access, url: tenant_settings_path, method: :patch, id: "settings-api", class: "scroll-mt-6" do |form| %>
+      <%= render SettingsSection.new(title: t(".api"), description: t(".api_lede")) do |section| %>
+        <%= render SettingsSection::Row.new(layout: :stack) do %>
+          <%= render Ui::Switch.new(form:, attribute: :jwt_enabled, trailing: true, label: t(".jwt"), hint: t(".jwt_hint"), disabled: !editable) %>
+        <% end %>
+        <%= render SettingsSection::Row.new(layout: :stack) do %>
+          <%= render Ui::Switch.new(form:, attribute: :basic_enabled, trailing: true, label: t(".basic"), hint: t(".basic_hint"), disabled: !editable, error: @access.errors[:base].first) %>
+        <% end %>
+        <%= render SettingsSection::Row.new(layout: :stack, label: t(".quick_test")) do %>
+          <%= render Ui::CopyField.new(label: t(".quick_test_token"), value: %(curl -X POST #{base}/api/tokens -H "Content-Type: application/json" -d '{"email":"…","password":"…"}')) %>
+          <% if @sample_collection %>
+            <%= render Ui::CopyField.new(label: t(".quick_test_collection"), value: %(curl #{base}#{@sample_collection} -H "Authorization: Bearer …")) %>
+          <% end %>
+        <% end %>
+        <% if editable %>
+          <% section.with_footer do %>
+            <%= render(Ui::Button.new(type: :submit)) { t(".save") } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -12,7 +12,7 @@ SaaS Rails 8 (Hotwire + SQLite por organização), nome interno `projeto-api`, m
 bin/setup --skip-server   # primeira vez (liga hooks em .githooks)
 bin/dev                   # server
 bin/rails test            # testes
-bin/rails test:system     # sempre antes da PR, inclusive só de docs; o CI corre; o pre-push não
+bin/rails test:system     # antes da PR se tocou código; PR só .md: CI pula a suíte; o pre-push não roda
 bin/rubocop               # lint Ruby
 bin/herb analyze          # HTML+ERB
 ```
@@ -38,6 +38,8 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | O que / como / quando documentar | [docs/guides/documentation.md](./docs/guides/documentation.md) |
 | Coleção Postman da API | [postman/](./postman/) |
 | Esteira (fila, estados, playbooks) | [.agents/README.md](./.agents/README.md) · [.agents/playbooks/belt-lead.md](./.agents/playbooks/belt-lead.md) |
+| Skills (padrão aberto; `.claude/skills` são symlinks) | [.agents/skills/](./.agents/skills/) |
+| Painel da esteira em terminal, para qualquer ferramenta | [`/belt-panel`](./.agents/skills/belt-panel/SKILL.md) |
 
 Carregue o doc **relevante ao checkpoint ou domínio** da tarefa — não a árvore inteira. Docs com “Mapa de leitura” (`behavior.md` ~56 KB, `rails.md` ~38 KB): leia o mapa e só a seção (offset/limit), não o arquivo inteiro. Precedência de docs: [docs/README.md](./docs/README.md) § Precedência.
 
@@ -70,10 +72,8 @@ Seguir [docs/guides/documentation.md](./docs/guides/documentation.md) e a secç�
 
 Cada turno reenvia o contexto inteiro; contexto grande foi o maior gasto medido. Detalhe: [PROCESS.md](./.agents/PROCESS.md) § Contexto e custo.
 
-- Teto de contexto: **512 mil tokens** nas sessões (`autoCompactWindow` em `.claude/settings.json`, vale sobre o seu `~/.claude/settings.json` neste repo) e **256 mil** nos trabalhadores `belt-*` (`autoCompactWindow` no frontmatter de `.claude/agents/`). Uma issue ou assunto por sessão; `/clear` entre tarefas; `/compact` só em pausa natural.
-- Sessão parada há mais de 1 h e com contexto grande: não retome. `/clear` e recomece pelo resumo escrito (issue, PR, log), porque o cache expirou.
-- Modelo e effort se escolhem no início da sessão; trocar no meio refaz o cache.
-- Loop ou wakeup reenvia o contexto a cada disparo: prefira um trabalhador novo por etapa.
+- Uma issue ou assunto por sessão; trabalhador novo por etapa, retomando pelo estado escrito na issue. Limites de contexto, compactação, cache e modelos concretos pertencem ao adaptador da ferramenta; não aplicar configurações Claude ao Codex.
+- Medições históricas e configuração Claude: [PROCESS.md](./.agents/PROCESS.md) § Contexto e custo. Codex: [adaptador](./.agents/skills/belt/references/codex.md).
 
 ## Segurança
 

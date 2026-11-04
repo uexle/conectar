@@ -1,0 +1,6 @@
+<div class="max-w-2xl p-4">
+  <%= render Ui::Section.new(title: "Members", description: "People with access to this project.") do |section| %>
+    <% section.with_actions { render(Ui::Button.new(variant: :secondary, size: :sm)) { "Invite" } } %>
+    <p class="text-ui-body text-ui-text">Ana Lima, Bruno Costa</p>
+  <% end %>
+</div>

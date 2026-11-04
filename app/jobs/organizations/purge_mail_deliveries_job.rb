@@ -1,11 +1,8 @@
-# Retention for the tenants' mail records, each inside its own database. One
-# tenant that cannot be opened or purged does not stop the others.
+# Retention for one tenant's mail records. A job enqueued inside a tenant is serialized with it and
+# performed inside it (activerecord-tenanted), so this only purges the database it already runs in.
+# `config/recurring.yml` enqueues one per tenant (`with_each_tenant`); nothing here lists tenants.
 class Organizations::PurgeMailDeliveriesJob < ApplicationJob
   def perform
-    Tenancy::Record.tenants.each do |tenant|
-      Tenancy::Record.with_tenant(tenant) { Organizations::MailDelivery.purge_expired }
-    rescue StandardError => error
-      Rails.error.report(error, handled: true, context: { tenant: })
-    end
+    Organizations::MailDelivery.purge_expired
   end
 end

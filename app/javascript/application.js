@@ -28,16 +28,6 @@ document.addEventListener("turbo:before-render", (event) => {
   assignHtmlAttribute("lang", html.getAttribute("lang"))
 })
 
-Turbo.StreamActions.set_document_lang = function () {
-  const lang = this.getAttribute("lang")
-  if (lang) document.documentElement.lang = lang
-}
-
 Turbo.StreamActions.set_document_theme = function () {
   assignHtmlAttribute("data-theme", this.getAttribute("theme"))
-}
-
-Turbo.StreamActions.set_document_title = function () {
-  const title = this.getAttribute("title")
-  if (title) document.title = title
 }

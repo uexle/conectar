@@ -1,24 +1,259 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  collection:
+    footer:
+      range: "%{from}–%{to} de %{total}"
+    toolbar:
+      add_filter: Filtro
+      remove_filter: "Remover o filtro %{name}"
+      reset: Limpar filtros
+  record_form:
+    groups:
+      fields: Campos
+      files: Arquivos
+      links: Relações
+  record_panel:
+    back: Voltar à lista
+    cancel: Cancelar
+    close: Fechar painel
+    continue_hint: salva e cria outro
+    create: Criar
+    delete: Apagar
+    edit: Editar
+    error:
+      description: Confira a conexão e tente de novo.
+      retry: Tentar de novo
+      title: Não foi possível abrir o registro
+    fields: Campos
+    files: Arquivos
+    loading: Carregando o registro
+    missing:
+      description: Ele foi apagado ou você não tem acesso a ele.
+      title: Registro não encontrado
+    new: "Novo %{model}"
+    new_title: Novo registro
+    open_page: Abrir em página própria
+    save: Salvar
+    switch: "↑ ↓ trocam de registro"
+    tabs: Seções do registro
+  bulk_bar:
+    apply: Aplicar
+    cancel: Cancelar
+    clear: Limpar seleção
+    column: Campo
+    delete: Apagar
+    edit: Editar campo
+    edit_title:
+      one: Editar 1 registro
+      other: "Editar %{count} registros"
+    label: Ações em lote
+    "no": Não
+    value: Novo valor
+    "yes": Sim
+  data_grid:
+    failed: Não foi possível salvar o valor. Tente de novo.
+    id: ID
+    open: "Abrir o registro %{id}"
+    select: "Selecionar o registro %{id}"
+    select_all: Selecionar todos da página
+  tenant:
+    settings:
+      show:
+        title: Configurações
+        heading: Configurações do ambiente
+        nav_label: Secções das configurações
+        lede: "Valem para todos em %{environment}. Suas preferências pessoais ficam em"
+        account_link: Conta
+        environment: Ambiente
+        environment_lede: Endereço e plano. Vêm da criação no portal.
+        name: Nome
+        address: Endereço
+        plan_test: Plano Teste
+        plan_standard: Plano Padrão
+        usage:
+          projects: Projetos
+          tables: Tabelas
+          people: Pessoas
+          of_limit: "%{count} de %{limit}"
+          tables_hint: Tabelas auxiliares de N:N não contam.
+        api: API
+        api_lede: Cada tabela publicada ganha endpoints. Entra quem tem um papel com Usar a API, com o mesmo acesso das telas.
+        jwt: Token (JWT)
+        jwt_hint: Troque e-mail e senha por um token em POST /api/tokens. Vale 1 hora; trocar a senha não o invalida antes disso.
+        basic: Basic
+        basic_hint: E-mail e senha em cada chamada. Útil para planilhas e integrações simples; cai na hora se a senha mudar.
+        quick_test: Teste rápido
+        quick_test_token: Obter um token
+        quick_test_collection: Listar uma tabela
+        save: Salvar API
+        rail:
+          label: Sobre estas configurações
+          who: Quem pode mudar
+          who_text: Papéis com Configurações · editar. Quem só vê encontra os campos travados.
+          on_save: Ao salvar
+          on_save_text: Cada opção que muda grava um evento em
+          activity: Atividade
+          in_api: Na API
+          in_api_text: "Configurações não têm endpoint: só mudam por esta tela."
+          shortcuts: Atalhos
+          search: buscar ou ir para
+    models:
+      index:
+        new: Nova tabela
+        create: Criar
+        cancel: Cancelar
+        title: Tabelas
+    records:
+      bulk:
+        deleted:
+          one: 1 registro apagado
+          other: "%{count} registros apagados"
+        failed: "Nada foi alterado. #%{id}: %{message}"
+        not_found: Nada foi alterado. Algum registro selecionado não foi encontrado.
+        restored:
+          one: 1 registro restaurado
+          other: "%{count} registros restaurados"
+        updated:
+          one: 1 registro atualizado
+          other: "%{count} registros atualizados"
+      index:
+        empty:
+          description: Os registros criados aqui ou pela API aparecem nesta tabela.
+          title: "Ainda não há registros em %{model}"
+        all: "Todos os %{model}"
+        new: Novo registro
+        no_results:
+          description: Tente outra busca ou remova um filtro.
+          reset: Limpar filtros
+          title: Nenhum registro encontrado
+        search: "Buscar em %{model}"
+        selected:
+          one: "%{count} selecionado"
+          other: "%{count} selecionados"
+        views: Visões
+      presence:
+        label: Também nesta tabela
+  app_shell:
+    skip: Ir para o conteúdo
+    navigation: Navegação
+    open: Abrir navegação
+    collapse: Recolher barra lateral
+    expand: Expandir barra lateral
+    project: Projeto
+    account_menu: Conta
+    account: Conta
+    logout: Sair
+    search: Buscar ou ir para…
+    search_tip: Buscar ou ir para… (⌘ K)
+    hosts:
+      admin: Administração
+      portal: Portal
+    nav:
+      home: Início
+      projects: Projetos
+      models: Estrutura
+      access: Pessoas e acesso
+      activity: Atividade
+      settings: Configurações
+      organizations: Organizações
+      organization: Ambiente
+      plan: Plano
+      sections:
+        tables: Tabelas
+        team: Equipe
+        configuration: Configuração
+        platform: Plataforma
+  command_palette:
+    title: Paleta de comandos
+    placeholder: Buscar tabelas, registros e ações…
+    placeholder_without_records: Buscar páginas e ações…
+    results: Resultados
+    go_to: Ir para
+    records: Registros
+    actions: Ações
+    switch_project: "Trocar para %{name}"
+    empty: Nada encontrado
+    loading: Buscando registros…
+    error: Não foi possível buscar os registros
+    navigate: navegar
+    open: abrir
+    close: fechar
+    count:
+      one: "%{count} resultado"
+      other: "%{count} resultados"
+  auth_card:
+    or: ou
+    admin: Administração
+    invalid_credentials: E-mail ou senha incorretos.
   ui:
+    code_input:
+      digit: Dígito %{position} de %{total}
+    breadcrumb:
+      label: Trilha
+    pagination:
+      label: Paginação
+      previous: Página anterior
+      next: Próxima página
+      page: "Página %{number}"
+    stepper:
+      label: Etapas
+      done: "(concluída)"
+      progress: "Etapa %{current} de %{total}"
+    spinner:
+      label: Carregando
+    skeleton:
+      label: Carregando
+    description_list:
+      empty: Sem valor
     button:
       loading: Carregando
     link:
       external: "(abre em nova aba)"
+    number_input:
+      invalid: Informe um número válido
+    date_input:
+      placeholder: dd/mm/aaaa
+      invalid: Informe uma data válida
+    dialog:
+      close: Fechar
+    toast:
+      dismiss: Dispensar
+    combobox:
+      empty: Nenhum resultado
+      loading: Buscando…
+      error: Não foi possível carregar os resultados
+      remove: "Remover %{name}"
+      count:
+        one: "%{count} resultado"
+        other: "%{count} resultados"
+    file_drop:
+      prompt: Arraste um arquivo ou clique para escolher
+      current: "Atual: %{name}"
+    avatar_stack:
+      more:
+        one: "mais %{count}"
+        other: "mais %{count}"
+    copy_field:
+      copy: "Copiar %{label}"
+      copied: Copiado
+      failed: "Não foi possível copiar"
+    timestamp:
+      past: "há %{distance}"
+      future: "em %{distance}"
   flash:
     created: Criado
     updated: Atualizado
     deleted: Excluído
+    restored: Restaurado
+    undo: Desfazer
     published: Publicação iniciada
     organization_requested: Ambiente solicitado
     organization_canceled: Solicitação cancelada
     account_updated: Conta atualizada
     settings_updated: Configurações atualizadas
-    password_reset_sent: Instruções de redefinição enviadas (se existir uma conta com esse e-mail)
     password_reset: A senha foi redefinida
     password_reset_invalid: O link de redefinição é inválido ou expirou
-    rate_limited: Tente de novo mais tarde
-    invalid_credentials: Tente outro e-mail ou senha
+    rate_limited: Muitas tentativas. Espere alguns minutos e tente de novo.
     email_code_sent: Código de verificação enviado
     email_code_invalid: O código é inválido ou expirou
     email_verified: E-mail verificado
@@ -46,7 +281,12 @@ pt-BR:
       unavailable: Tente de novo mais tarde.
   forbidden:
     title: Sem acesso
-    body: Você não tem acesso a esta página.
+    body: Você não tem permissão para ver esta página. Se precisa dela, peça acesso a quem administra a conta.
+  not_found:
+    title: Página não encontrada
+    body: Este endereço não existe ou o item foi removido.
+  error_page:
+    back_home: Voltar ao início
   layouts:
     skip_to_content: Ir para o conteúdo
     portal_navbar:
@@ -95,7 +335,7 @@ pt-BR:
     tenant_sidebar:
       home: Início
       projects: Projetos
-      models: Modelos
+      models: Tabelas
       users: Usuários
       groups: Grupos
       roles: Papéis
@@ -104,12 +344,13 @@ pt-BR:
       settings: Configurações
       account: Conta
       sections:
-        models: Modelos
+        models: Tabelas
         access: Acesso
         activity: Atividade
         settings: Configuração
   listings:
     search: Buscar
+    search_in: "Buscar em %{name}"
     filters: Filtros
     filter_all: Todos
     clear_filter: Remover filtro
@@ -195,6 +436,7 @@ pt-BR:
           group: Grupo
           role: Papel
           organization: Organização
+          setting: Configuração
           session: Sessão
           account: Conta
           password: Senha
@@ -227,6 +469,9 @@ pt-BR:
             status_changed: Status da organização alterado
             plan_changed: Plano da organização alterado
             destroyed: Organização excluída
+          setting:
+            created: Configuração criada
+            updated: Configuração atualizada
           session:
             signed_in: Entrou
             sign_in_failed: Falha ao entrar
@@ -263,8 +508,8 @@ pt-BR:
           group: Grupo
           role: Papel
           project: Projeto
-          setting: Acesso à API
-          model: Modelo
+          setting: Configuração
+          model: Tabela
           session: Sessão
           password: Senha
           email: E-mail
@@ -296,14 +541,14 @@ pt-BR:
             updated: Projeto atualizado
             destroyed: Projeto excluído
           setting:
-            created: Acesso à API criado
-            updated: Acesso à API atualizado
-            destroyed: Acesso à API excluído
+            created: Configuração criada
+            updated: Configuração atualizada
+            destroyed: Configuração excluída
           model:
-            publish_requested: Publicação do modelo solicitada
-            published: Modelo publicado
-            publication_failed: Falha na publicação do modelo
-            deleted: Modelo excluído
+            publish_requested: Publicação da tabela solicitada
+            published: Tabela publicada
+            publication_failed: Falha na publicação da tabela
+            deleted: Tabela excluída
           session:
             signed_in: Entrou
             sign_in_failed: Falha ao entrar
@@ -358,38 +603,6 @@ pt-BR:
           id: ID
           name: Nome
           identifier: Identifier
-      platform/user:
-        columns:
-          id: ID
-          first_name: Nome
-          last_name: Sobrenome
-          email: E-mail
-          password: Senha
-          password_confirmation: Confirmar senha
-          password_status: Situação da senha
-          email_status: Situação do e-mail
-        password_status:
-          set: Definida
-          unset: Não definida
-        email_status:
-          verified: Verificado
-          unverified: Não verificado
-      organizations/user:
-        columns:
-          id: ID
-          first_name: Nome
-          last_name: Sobrenome
-          email: E-mail
-          password: Senha
-          password_confirmation: Confirmar senha
-          password_status: Situação da senha
-          email_status: Situação do e-mail
-        password_status:
-          set: Definida
-          unset: Não definida
-        email_status:
-          verified: Verificado
-          unverified: Não verificado
       organizations/model:
         columns:
           id: ID
@@ -408,7 +621,43 @@ pt-BR:
           "false": Não
         junction:
           "true": Auxiliar
-          "false": Modelo
+          "false": Tabela
+  datetime:
+    distance_in_words:
+      half_a_minute: meio minuto
+      less_than_x_seconds:
+        one: menos de 1 segundo
+        other: menos de %{count} segundos
+      x_seconds:
+        one: 1 segundo
+        other: "%{count} segundos"
+      less_than_x_minutes:
+        one: menos de um minuto
+        other: menos de %{count} minutos
+      x_minutes:
+        one: 1 minuto
+        other: "%{count} minutos"
+      about_x_hours:
+        one: cerca de 1 hora
+        other: cerca de %{count} horas
+      x_days:
+        one: 1 dia
+        other: "%{count} dias"
+      about_x_months:
+        one: cerca de 1 mês
+        other: cerca de %{count} meses
+      x_months:
+        one: 1 mês
+        other: "%{count} meses"
+      about_x_years:
+        one: cerca de 1 ano
+        other: cerca de %{count} anos
+      over_x_years:
+        one: mais de 1 ano
+        other: mais de %{count} anos
+      almost_x_years:
+        one: quase 1 ano
+        other: quase %{count} anos
   date:
     formats:
       default: "%d/%m/%Y"
@@ -419,6 +668,13 @@ pt-BR:
     format:
       delimiter: "."
       separator: ","
+    currency:
+      format:
+        unit: "R$"
+        format: "%u %n"
+        precision: 2
+        delimiter: "."
+        separator: ","
   home:
     show:
       headline_line1: Modele uma vez.
@@ -448,7 +704,7 @@ pt-BR:
           body: Defina atributos e publique para criar a tabela.
         api:
           title: Use a API
-          body: Modelos publicados expõem REST no host da organização.
+          body: Tabelas publicadas expõem REST no host da organização.
       pricing:
         kicker: planos
         title: Comece grátis
@@ -475,9 +731,9 @@ pt-BR:
     product_demo:
       nav_back: Voltar
       nav_forward: Avançar
-      model_crumb: Modelos / Customers
+      model_crumb: Tabelas / Customers
       model_name: Customers
-      model_lede: Atributos deste modelo
+      model_lede: Atributos desta tabela
       attributes_heading: Atributos
       attr_builtin: embutido
       status_draft: Rascunho
@@ -504,44 +760,67 @@ pt-BR:
       hint_account: Dashboard do portal, antes da organização.
       hint_environment: Criando o banco da organização.
       hint_publish: Publique o rascunho para criar a tabela.
-      hint_published: Modelo publicado. O schema está no ar.
+      hint_published: Tabela publicada. O schema está no ar.
       hint_api: O mesmo recurso na API da organização.
-  dashboards:
-    show:
-      title: Início
-      empty: Um resumo do que importa vai aparecer aqui.
   organizations:
     show:
-      title: Organização
       create: Crie seu ambiente
-      environment: Ambiente
       name: Nome de exibição
-      name_placeholder: Acme Ltda.
       slug: Slug
-      slug_placeholder: acme
       url: URL
-      copy: Copiar URL
-      open: Acessar
       submit: Criar ambiente
-      cancel: Cancelar solicitação
       status: Status
       step_unrequested: Não solicitado
       step_requested: Solicitado
-      step_canceling: Em cancelamento
-      step_processing: Em criação
       step_outcome: Pronto
-      step_error: Erro
-      step_canceled: Cancelado
-      password_required: Defina uma senha para criar um ambiente. Sem envio de e-mail, a senha é a única forma de entrar.
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
-      hint_requested: Sua solicitação está na fila. Ainda é possível cancelar.
-      hint_canceling: Cancelando a solicitação. A criação não vai começar.
-      hint_processing: Criando seu ambiente. Não é mais possível cancelar.
-      hint_success: Seu ambiente está pronto.
-      hint_error: Não foi possível criar seu ambiente.
-      hint_canceled: Esta solicitação foi cancelada.
-      hint_retry: Você já pode tentar de novo.
-      retry_in: Você pode tentar de novo em
+  provisioning:
+    phases:
+      received: Pedido recebido
+      database: Banco de dados do ambiente
+      structure: Estrutura inicial
+      project: Primeiro projeto, Donos e Membros
+      ready: Pronto para entrar
+  environment_identity:
+    ready: Pronto
+    open: Abrir ambiente
+  environment_card:
+    address: Endereço
+    sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
+    next: Depois de abrir
+    next_steps:
+      table:
+        title: Montar a primeira tabela
+        text: Campos, relações e publicar.
+      team:
+        title: Chamar a equipe
+        text: Pessoas e acesso, dentro do ambiente.
+    details: Ver detalhes do ambiente
+    plan: "Plano %{plan}"
+  provisioning_status:
+    phases: Fases da criação
+    in_progress: "(em andamento)"
+    available_in: "Disponível em %{minutes} min"
+    requested:
+      title: "Pedido de %{name}"
+      description: Ainda é possível cancelar. A criação começa quando chegar a vez.
+      footer: Cancelar só antes de a criação começar.
+      cancel: Cancelar pedido
+    processing:
+      title: "Criando %{name}"
+      description: "Pode fechar esta página: a criação continua e o status aparece aqui."
+      footer: "A criação começou: não é mais possível cancelar."
+    canceling:
+      title: Cancelando o pedido
+      description: A criação não vai começar.
+    canceled:
+      title: Pedido cancelado
+      description: O ambiente não foi criado. O nome e o endereço continuam guardados para o próximo pedido.
+      retry: Pedir de novo
+    error:
+      title: "Não foi possível criar %{name}"
+      description: Nada ficou pela metade. A equipe do conectar vê a falha na administração.
+      retry: Tentar de novo
   staff_homes:
     show:
       title: Início
@@ -572,12 +851,6 @@ pt-BR:
   tenant_audit_events:
     index:
       title: Auditoria
-  staff_users:
-    index:
-      title: Usuários
-      empty: Os usuários vão aparecer aqui.
-    show:
-      groups_empty: Este usuário ainda não pertence a nenhum grupo.
   staff_groups:
     index:
       title: Grupos
@@ -594,145 +867,242 @@ pt-BR:
     general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing, e-mails enviados e a trilha de auditoria. Acesso ao host é membership em grupo restrito.
   plans:
     show:
-      title: Planos
-      lede: Os dois planos são gratuitos.
-      current: Plano atual
       free: Gratuito
-      request_unavailable: Ainda não é possível solicitar.
-      files: "Nos dois planos: arquivos de até 5 MB (PNG, JPEG, WebP, PDF)."
       unlimited: Ilimitado
       test:
         name: Plano teste
-        request: Solicitar plano teste
       standard:
         name: Plano padrão
-        request: Solicitar plano padrão
       features:
         projects: Projetos
-        models: Modelos publicados
+        models: Tabelas publicadas
         users: Usuários da organização
       limits:
         projects: "5"
         models: "30"
         users: "15"
+  portal:
+    dashboards:
+      show:
+        title: Início
+        greeting: "Olá, %{name}"
+        back: Voltar
+        lede:
+          plan: Para começar, escolha um plano.
+          environment: Agora, dê um nome e um endereço ao seu ambiente.
+          password: Falta um passo antes de criar o ambiente.
+          requested: Seu pedido está na fila.
+          processing: Seu ambiente está sendo criado.
+          canceling: Seu pedido está sendo cancelado.
+          canceled: O pedido foi cancelado.
+          error: A criação não terminou.
+          ready: Tudo pronto. Abra o ambiente para começar.
+          return: "%{name} está pronto."
+          shortcut: Seus atalhos para continuar de onde parou.
+        steps:
+          label: Criação do ambiente
+          plan: Plano
+          environment: Ambiente
+          creation: Criação
+          ready: Pronto
+        plan:
+          title: Escolha um plano
+          description: "Todo ambiente começa no Teste. O Padrão chega em breve."
+          label: Plano
+          compare: Comparar planos
+          continue: Continuar
+          test:
+            name: Teste · Grátis
+            summary: Para conhecer o conectar e começar a montar.
+          standard:
+            name: Padrão
+            summary: Sem limite de projetos, tabelas e pessoas.
+            soon: Em breve
+        environment:
+          title: Crie seu ambiente
+          description: O lugar onde ficam as tabelas, as pessoas e a API da sua empresa. Fica pronto em instantes.
+          name: Nome
+          name_hint: Aparece para quem entra. Também vira o nome do primeiro projeto.
+          name_placeholder: Acme Ltda.
+          slug: Endereço
+          slug_hint: Letras minúsculas e números; não muda depois.
+          slug_placeholder: acme
+          url: "Seu ambiente vai ficar em"
+          submit: Criar ambiente
+        password:
+          title: Defina uma senha primeiro
+          description: Sem envio de e-mail, a senha é a única forma de entrar no ambiente.
+          submit: Definir senha
+    organizations:
+      show:
+        title: Ambiente
+        address: Endereço
+        slug: Identificador
+        plan: Plano
+        see_plan: Ver plano
+        created: Criado em
+        note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
+        settings: Abrir configurações
+    plans:
+      show:
+        title: Plano
+        heading: Plano
+        description:
+          current: "%{name} está no plano %{plan}. Os dois planos são grátis nesta fase."
+          none: Você ainda não tem um ambiente. Todo ambiente começa no plano Teste, grátis.
+  plan_notes:
+    title: Bom saber
+    ceiling: "Ao chegar no teto nada se perde: o que existe continua funcionando. Só para de criar projeto, pessoa ou tabela nova, até sobrar espaço."
+    usage: Quanto você já usou aparece dentro do ambiente.
+    usage_link: Ver uso em Configurações
+  plan_comparison:
+    caption: Comparação dos planos
+    current: Seu plano
+    free: Grátis
+    unlimited: Sem limite
+    included: Incluído
+    ceilings: Quanto cabe no ambiente
+    both: Nos dois planos
+    create: Criar ambiente
+    request: Solicitar o Padrão
+    features:
+      projects: Projetos
+      models: Tabelas publicadas
+      users: Pessoas
+      address: Ambiente com endereço próprio
+      api: API gerada para cada tabela
+      access: Grupos, papéis e permissões
   accounts:
     show:
       title: Conta
-      profile: Perfil
-      name: Nome
+      nav_label: Secções da conta
+      email_in_environment: "%{email} · em %{environment}"
+    rail:
+      label: Sobre esta conta
+      account: Esta conta
+      account_tenant: É a sua conta em %{environment}. A do portal é outra, com o mesmo e-mail ou outro.
+      account_portal: É a sua conta no portal conectar, onde você cria e administra o seu ambiente. Cada ambiente tem contas próprias.
+      account_staff: É a sua conta da equipe conectar. Ela só abre a administração.
+      email: E-mail
+      email_fixed: Não muda depois de criado. Quem administra pessoas também não consegue mudar.
+      sessions_expire: Expiram após 7 dias sem uso ou 14 dias no total.
+      shortcuts: Atalhos
+      search: buscar ou ir para
+    profile:
+      title: Perfil
       first_name: Nome
-      first_name_placeholder: Digite seu nome
       last_name: Sobrenome
-      last_name_placeholder: Digite seu sobrenome
       email: E-mail
       email_hint: Seu e-mail não pode ser alterado.
+      save: Salvar perfil
+    groups:
+      title: Grupos
+      description: O acesso vem daqui. Quem administra pessoas é quem muda.
+      empty: Você ainda não faz parte de nenhum grupo.
+    preferences:
+      title: Preferências
+      description: Só para você. Salvam ao escolher.
+      appearance: Aparência
+      appearance_system: Sistema
+      appearance_light: Claro
+      appearance_dark: Escuro
+      locale: Idioma
+      locale_en: English
+      locale_pt_BR: Português (Brasil)
+      grid_density: Densidade das tabelas
+      grid_density_hint: Altura das linhas na grade de registros.
+      grid_density_compact: Compacta
+      grid_density_standard: Padrão
+      grid_density_comfortable: Confortável
+    security:
+      title: Segurança
+      description: Como você prova que é você.
+      email: E-mail
       email_verified: Verificado
       email_unverified: Não verificado
       email_verification_hint: Enviaremos um código de 6 dígitos para este endereço.
       send_code: Enviar código
       code: Código
-      code_placeholder: Digite o código de 6 dígitos
       verify_code: Verificar
-      password: Senha
-      new_password: Nova senha
-      password_placeholder: Digite a nova senha
-      password_confirmation: Confirmar senha
-      password_confirmation_placeholder: Repita a nova senha
-      current_password: Senha atual
-      current_password_placeholder: Digite a senha atual
-      password_hint: Deixe em branco para manter a senha atual.
+      change_password: Trocar senha
+      change_password_hint: As outras sessões são encerradas; esta continua.
       set_password: Definir senha
-      set_password_hint: Esta conta ainda não tem senha. Pediremos que você confirme sua identidade antes de salvar.
-      save: Salvar
-      locale: Idioma
-      locale_en: English
-      locale_pt_BR: Português
-      appearance: Aparência
-      appearance_system: Sistema
-      appearance_light: Clara
-      appearance_dark: Escura
-      groups: Grupos
-      groups_empty: Você ainda não pertence a nenhum grupo.
-    sessions:
-      title: Sessões
-      hint: Dispositivos com acesso a esta conta. Encerre os que você não reconhece.
-      device: "%{browser} em %{system}"
-      unknown_device: Dispositivo desconhecido
-      current: Esta sessão
-      ip: Endereço IP
-      unknown: Desconhecido
-      created: Entrada
-      last_activity: Última atividade
-      sign_out: Sair
-      confirm_sign_out: Sair desta sessão?
-      revoke: Encerrar sessão
-      revoke_others: Sair de todas as outras sessões
-    identities:
-      title: Contas conectadas
-      hint: Entre com contas de outros provedores. Conectar ou desconectar encerra suas outras sessões.
+      set_password_hint: Esta conta ainda não tem senha. Vamos pedir que confirme sua identidade antes de salvar.
+      new_password: Nova senha
+      password_confirmation: Confirmar
+      current_password: Senha atual
+      note: Conectar, desconectar e definir senha pedem confirmação se a última entrada passou de 10 minutos.
+    google:
       google: Google
       connected: Conectado
       not_connected: Não conectado
       connect: Conectar Google
-      confirm_to_connect: Confirme sua identidade para conectar
+      confirm_to_connect: Confirmar identidade para conectar
       disconnect: Desconectar
       last_method_hint: Para desconectar o Google, defina uma senha ou verifique seu e-mail antes.
+    sessions:
+      title: Sessões
+      hint: Dispositivos conectados a esta conta. Encerre os que não reconhecer.
+      device: "%{browser} em %{system}"
+      unknown_device: Dispositivo desconhecido
+      current: Esta sessão
+      unknown: Desconhecido
+      details: "IP %{ip} · última atividade %{last_activity}"
+      sign_out: Sair
+      sign_out_hint: Você vai precisar entrar de novo neste dispositivo.
+      confirm_sign_out: Sair desta sessão?
+      revoke: Encerrar
+      revoke_others: Sair de todas as outras
   sessions:
     new:
       title: Entrar
-      lede: Os seus dados em um banco que é só seu.
+      lede: Use o e-mail da sua conta no conectar.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Digite sua senha
+      forgot: Esqueci a senha
       submit: Entrar
-      or: ou
-      code: Entrar com um código
-      identity: Continuar com o Google
+      code: Receber código por e-mail
+      identity: Continuar com Google
+      signup_prompt: Ainda não tem conta?
       signup: Criar conta
-      forgot_prompt: Esqueceu a senha?
-      forgot_action: Redefinir
   staff_sessions:
     new:
       title: Entrar
-      lede: Acesso da equipe ao plano de controle.
+      lede: Acesso da equipe do conectar.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Digite sua senha
       submit: Entrar
+      footer: Sem código, Google nem cadastro aqui.
   tenant_sessions:
     new:
-      title: Entrar
-      lede: Os seus dados em um banco que é só seu.
+      title: Entrar em %{name}
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       password: Senha
-      password_placeholder: Digite sua senha
+      forgot: Esqueci a senha
       submit: Entrar
-      or: ou
-      code: Entrar com um código
-      forgot_prompt: Esqueceu sua senha?
-      forgot_action: Redefinir
+      code: Receber código por e-mail
+      footer: Sua conta aqui é deste ambiente. A do portal é outra.
   session_email_codes:
     new:
-      title: Entrar com um código
-      lede: Vamos enviar um código de 6 dígitos para o seu e-mail.
+      title: Receber código por e-mail
+      lede: Mandamos um código de 6 dígitos que vale só neste navegador.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
       submit: Enviar código
-      password_prompt: Prefere usar a senha?
-      password_action: Entrar
+      password_prompt: Prefere a senha?
+      password_action: Entrar com senha
+      unavailable: O código por e-mail está indisponível no momento. Entre com a senha.
   email_code_entries:
     show:
-      title: Digite o código
-      lede: "Digite o código de 6 dígitos enviado para %{email}."
+      title: Confira seu e-mail
+      lede_sign_in: "Se houver uma conta com %{email}, enviamos um código de 6 dígitos. Ele vale só neste navegador."
+      lede_sign_up: "Enviamos um código de 6 dígitos para %{email}. Ele vale só neste navegador."
       code: Código
-      code_placeholder: Digite o código de 6 dígitos
-      submit: Continuar
-      or: ou
-      resend: Enviar um novo código
+      hint: Cole o código inteiro de uma vez; ao completar, envia sozinho.
+      submit_sign_in: Entrar
+      submit_sign_up: Criar conta
       restart: Usar outro e-mail
+      resend: Reenviar código
+      resend_in: Reenviar em %{time}
   tenant_homes:
     show:
       title: Início
@@ -761,7 +1131,7 @@ pt-BR:
       create_unique_key: Criar a chave única %{name}
       drop_unique_key: Remover a chave única %{name}
     blocks:
-      plan_limit: O limite de modelos publicados do plano foi atingido.
+      plan_limit: O limite de tabelas publicadas do plano foi atingido.
       required_blanks:
         one: "%{sample} tem registros vazios: preencha-os, ou informe um valor para preencher os vazios, antes de torná-lo obrigatório."
         other: "%{count} atributos têm registros vazios (%{sample}): preencha-os, ou informe um valor para preencher os vazios, antes de torná-los obrigatórios."
@@ -786,62 +1156,102 @@ pt-BR:
       duplicate_keys:
         one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
         other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
-  tenant_models:
-    index:
-      title: Modelos
-    show:
-      publishing: Publicando este modelo. Esta página atualiza quando estiver pronto.
-      publish_failed: A publicação falhou.
-      publish: Publicar
-      pending: Alterações pendentes
-      pending_blocked: A publicação fica bloqueada até isto ser corrigido.
-      plan_usage: "%{count} de %{limit} modelos publicados"
-      identifier_readonly: Gerado a partir do nome. Usado nas URLs e na API.
-      owner_hint: Novos registros guardam o usuário que os criou.
-      junction_owner_hint: Segue o modelo em que a relação muitos-para-muitos foi criada.
-      editor_status:
-        draft: Rascunho
-        unpublished: Alterações não publicadas
-        publishing: Publicando
-        published: Publicado
-        error: Erro
-      "yes": Sim
-      "no": Não
-      built_in:
-        id: ID
-        created_at: Criado em
-        updated_at: Atualizado em
-        owned_by: Dono
-      attributes: Atributos
-      records: Registros
-      add_attribute: Adicionar atributo
-      edit_attribute: Editar atributo
-      enum_hint: Escolha uma cor de estado para cada valor. Neutro é o padrão.
-      enum_locked_hint: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
-      cardinality_relax_hint: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
-      unique_tighten_hint: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
-      backfill_hint: "Usado uma única vez, quando este atributo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
-      required_published_hint: "Depois de publicar, um atributo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um atributo novo, ou nenhum registro vazio para um já existente."
-      default_value_hint: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
-      enum_value_placeholder: Valor
-      enum_color: Cor
-      add_enum_value: Adicionar valor
-      remove_enum_value: Remover valor
-      file_column: Guardado como arquivo. Sem coluna no banco.
-      unique_pair: Par único
-      unique_keys: Chaves de unicidade
-      unique_keys_hint: Os registros não podem repetir a mesma combinação de valores. Registros com valor vazio em algum dos atributos não são conferidos.
-      unique_key_attributes: Atributos
-      unique_key_state: Situação
-      unique_key_states:
-        pending: Aguardando publicação
-        applied: Aplicada
-        removal_pending: Remoção aguardando publicação
-      add_unique_key: Adicionar chave
-      edit_unique_key: Editar chave
-      unique_key_hint: Escolha dois ou mais atributos. Atributos de arquivo e muitos-para-muitos não entram em uma chave.
-      junction_name_hint: Opcional. O padrão é o nome dos dois modelos. Campos extra ficam neste modelo auxiliar.
-      junction_publish_hint: Publica junto com o modelo em que a relação foi criada.
+  schema_canvas:
+    label: Diagrama do projeto
+    tables: Tabelas
+    organize: Organizar
+    zoom: Zoom
+    zoom_in: Aumentar zoom
+    zoom_out: Diminuir zoom
+    junction: N:N
+    n_to_n: "N:N %{table}"
+    points_to: "→ %{table}"
+    no_fields: Nenhum campo ainda
+    more:
+      one: "+1 campo"
+      other: "+%{count} campos"
+    empty:
+      title: Nenhuma tabela ainda
+      description: Crie a primeira tabela. Os campos e as relações aparecem aqui.
+  model_builder:
+    fields: Campos
+    add_field: Adicionar campo
+    system_fields: Campos do sistema
+    unpublished: Ainda não publicado
+    empty:
+      title: Nenhum campo ainda
+      description: Adicione o primeiro campo. Os campos do sistema de toda tabela já estão aí.
+    order:
+      handle: "Mover %{name}. Arraste, ou use Alt+Seta para cima ou Alt+Seta para baixo."
+      moved: "%{name} foi para a posição %{position} de %{count}."
+      failed: A nova ordem não foi salva. A lista voltou ao que era.
+    views:
+      label: Dados ou estrutura
+      data: Dados
+      structure: Estrutura
+    status:
+      draft: Rascunho
+      unpublished: Alterações não publicadas
+      publishing: Publicando
+      published: Publicado
+      error: Erro
+    publish: Publicar
+    save_first: Salve ou descarte o campo antes de publicar.
+    publishing: Publicando esta tabela.
+    publish_failed: A publicação falhou.
+    pending: Alterações pendentes
+    pending_blocked: A publicação fica bloqueada até isto ser corrigido.
+    summary:
+      publishing: Publicando
+      failed: A publicação falhou
+      errors:
+        one: 1 erro
+        other: "%{count} erros"
+      pending:
+        one: 1 pendente
+        other: "%{count} pendentes"
+      blocks:
+        one: 1 bloqueio
+        other: "%{count} bloqueios"
+    plan_usage: "%{count} de %{limit} tabelas publicadas"
+    display_default: Padrão (primeiro texto)
+    "yes": Sim
+    "no": Não
+    built_in:
+      id: ID
+      created_at: Criado em
+      updated_at: Atualizado em
+      owned_by: Dono
+    hints:
+      identifier: Gerado a partir do nome. Usado nas URLs e na API.
+      owner: Novos registros guardam o usuário que os criou.
+      junction_owner: Segue a tabela em que a relação muitos-para-muitos foi criada.
+      display_attribute: Dá nome aos registros nas relações, no título e na busca. Vale na hora, sem publicar.
+      junction_publish: Publica junto com a tabela em que a relação foi criada.
+      enum: Escolha uma cor de estado para cada valor. Neutro é o padrão.
+      enum_locked: Depois de publicar só dá para acrescentar valores no fim e mudar cores. Renomear, remover ou reordenar mudaria o que os registros já guardam.
+      cardinality_relax: "Passar para muitos-para-um derruba o índice único da chave estrangeira na próxima publicação. Passar para um-para-um confere os valores repetidos nela e fica bloqueado enquanto houver."
+      unique_tighten: "Na publicação, valores repetidos bloqueiam. Valores vazios viram NULL e não contam."
+      backfill: "Usado uma única vez, quando este campo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
+      required_published: "Depois de publicar, um campo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um campo novo, ou nenhum registro vazio para um já existente."
+      default_value: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
+      junction_name: Opcional. O padrão é o nome das duas tabelas. Campos extra ficam nesta tabela auxiliar.
+      unique_keys: Os registros não podem repetir a mesma combinação de valores. Adicione uma chave com dois ou mais campos.
+      unique_key: Escolha dois ou mais campos. Campos de arquivo e muitos-para-muitos não entram em uma chave. Registros com valor vazio em algum deles não são conferidos.
+    enum_value: Valor
+    enum_value_placeholder: Valor
+    enum_color: Cor
+    enum_color_of: "Cor: %{color}"
+    add_enum_value: Valor
+    remove_enum_value: Remover valor
+    unique_pair: Par único
+    unique_keys: Chaves de unicidade
+    add_unique_key: Chave
+    unique_key_attributes: Campos
+    unique_key_states:
+      pending: Aguardando publicação
+      applied: Aplicada
+      removal_pending: Remoção aguardando publicação
     enum_colors:
       ghost: Neutro
       info: Suave
@@ -864,12 +1274,33 @@ pt-BR:
       n_to_one: Muitos para um
       one_to_one: Um para um
       n_to_n: Muitos para muitos
-  tenant_users:
-    index:
-      title: Usuários
-      empty: Os usuários vão aparecer aqui.
-    show:
-      groups_empty: Este usuário ainda não pertence a nenhum grupo.
+  field_inspector:
+    kickers:
+      table: Tabela
+      field: Campo
+      key: Chave de unicidade
+      missing: Campo
+    new_field: Novo campo
+    new_key: Nova chave de unicidade
+    close: Fechar inspetor
+    loading: Carregando
+    errors: Não foi possível salvar
+    save: Salvar
+    create: Criar
+    discard: Descartar
+    cancel: Cancelar
+    missing:
+      title: Não encontrado
+      description: Este campo ou chave não está mais nesta tabela.
+    error:
+      title: Não foi possível carregar
+      description: Confira a conexão e tente de novo.
+      retry: Tentar de novo
+    delete:
+      table: Apagar tabela
+      field: Apagar campo
+      key: Remover chave
+      body: "%{name} será removido. Não dá para desfazer."
   tenant_records:
     choice_prompt: Digite para buscar
     choice_none: Nenhum registro corresponde.
@@ -902,71 +1333,66 @@ pt-BR:
     scopes:
       own: Próprios
       all: Todos
-  tenant_settings:
-    show:
-      title: Configurações
-      api: Acesso à API
-      api_lede: Escolha como os clientes autenticam. Pelo menos um método deve permanecer ligado.
-      jwt: JWT
-      basic: HTTP Basic
-      save: Salvar
   tenant_project_homes:
     show:
-      empty: Nenhum modelo publicado ainda.
+      empty: Nenhuma tabela publicada ainda.
       drafts:
         one: "%{count} rascunho"
         other: "%{count} rascunhos"
   registrations:
     new:
-      title: Crie sua conta
-      lede: Construa a sua API de um jeito fácil.
+      title: Criar conta
+      lede: Grátis. Depois você cria o seu ambiente.
       first_name: Nome
-      first_name_placeholder: Digite seu nome
       last_name: Sobrenome
-      last_name_placeholder: Digite seu sobrenome
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
+      email_hint: Não muda depois. Vamos confirmar com um código.
       password: Senha
-      password_placeholder: Opcional, para entrar sem código
       password_confirmation: Confirmar senha
-      password_confirmation_placeholder: Repita a senha
       submit: Criar conta
-      or: ou
-      identity: Continuar com o Google
-      login_prompt: Já possui uma conta?
+      identity: Continuar com Google
+      login_prompt: Já tem conta?
       login_action: Entrar
-      unavailable: O cadastro está indisponível agora porque o envio de e-mail não está configurado. Entre se já tiver uma conta.
+      unavailable: O cadastro está indisponível no momento. Entre se já tiver uma conta.
   reauthentications:
     new:
-      title: Confirme sua identidade
-      lede: Esta ação pede uma confirmação recente. Escolha como confirmar.
-      password: Senha
-      password_placeholder: Digite sua senha
-      code_hint: Enviaremos um código de 6 dígitos para o seu e-mail.
+      title: Confirme que é você
+      lede: Para %{action}, confirme sua identidade. Vale por 10 minutos.
+      lede_default: Para continuar, confirme sua identidade. Vale por 10 minutos.
+      reasons:
+        other_sessions: sair de todas as outras sessões
+        set_password: definir a senha
+        connect_google: conectar o Google
+        disconnect_google: desconectar o Google
+      method: Método de confirmação
+      methods:
+        password: Senha
+        code: Código por e-mail
+      password: Senha atual
+      confirm: Confirmar e continuar
+      code_hint: Vamos mandar um código de 6 dígitos para o seu e-mail.
       send_code: Enviar código
       code: Código
-      code_placeholder: Digite o código de 6 dígitos
-      confirm: Confirmar
-      verify_code: Verificar
-      or: ou
+      code_sent: Enviamos um código de 6 dígitos para o seu e-mail.
+      invalid: Senha ou código incorretos.
       unavailable: Nenhum método de confirmação está disponível agora. Tente de novo mais tarde.
+      cancel: Cancelar e voltar para Conta
   passwords:
     new:
-      title: Redefina sua senha
-      lede: Volte a modelar os seus dados com agilidade.
+      title: Redefinir senha
+      lede: Mandamos um link de uso único para o e-mail.
       email: E-mail
-      email_placeholder: Digite seu endereço de e-mail
-      submit: Enviar instruções
-      login_prompt: Já possui uma conta?
+      submit: Enviar link
+      resend: Enviar link de novo
+      sent: Se houver uma conta com este e-mail, o link chega em instantes. Confira o spam.
+      login_prompt: Lembrou a senha?
       login_action: Entrar
     edit:
       title: Escolha uma nova senha
       title_set: Defina sua senha
-      lede: O banco continua seu.
       password: Nova senha
-      password_placeholder: Digite a nova senha
-      password_confirmation: Repetir nova senha
-      password_confirmation_placeholder: Repita a nova senha
+      password_confirmation: Confirmar
+      hint: Salvar encerra todas as sessões e confirma o e-mail.
       submit: Salvar
   auth_mailer:
     code:
@@ -976,11 +1402,13 @@ pt-BR:
         one: Ele vale por %{count} minuto e só pode ser usado uma vez.
         other: Ele vale por %{count} minutos e só pode ser usado uma vez.
       ignore: Se você não pediu, ignore esta mensagem.
+      reason: "Você recebeu isto porque alguém pediu um código para %{email}."
   identity_mailer:
     connected:
       subject: O Google foi conectado à sua conta
       body: O Google foi conectado à sua conta conectar. Agora você pode entrar com ele.
       warning: Se não foi você, defina uma nova senha e encerre suas outras sessões em Conta.
+      reason: "Você recebeu isto porque o Google foi conectado à conta de %{email}."
   passwords_mailer:
     reset:
       subject: Redefinir sua senha
@@ -989,11 +1417,156 @@ pt-BR:
       body_set: Você pode definir uma senha para sua conta nos próximos 15 minutos em
       link: esta página de redefinição de senha
       link_set: esta página
+      reason: "Você recebeu isto porque alguém pediu para redefinir a senha da conta de %{email}."
+      reason_set: "Você recebeu isto porque alguém pediu para definir uma senha para a conta de %{email}."
+  people:
+    platform: a plataforma
+    tabs:
+      label: Pessoas e acesso
+      users: Pessoas
+      groups: Grupos
+      roles: Papéis
+    index:
+      title: Pessoas e acesso
+      description: Quem entra neste ambiente, como entra e o que cada pessoa pode fazer.
+      search: Buscar por nome ou e-mail
+      new: Adicionar pessoa
+      plan_limit: O limite de pessoas do plano foi atingido.
+      empty:
+        title: Nenhuma pessoa ainda
+        description: Adicione a primeira pessoa que vai trabalhar aqui.
+      no_results:
+        title: Ninguém encontrado
+        description: Ninguém corresponde a esta busca ou filtro.
+        reset: Limpar busca
+    edit:
+      title: Editar nome
+    columns:
+      person: Pessoa
+      groups: Grupos
+      entry: Entrada
+      last_access: Último acesso
+    entry:
+      unverified_email: E-mail não verificado
+      password_and_code: Senha e código
+      password: Senha
+      email_code: Código por e-mail
+    last_access:
+      never: nunca entrou
+      now: agora
+      minutes:
+        one: há 1 min
+        other: "há %{count} min"
+      hours:
+        one: há 1 h
+        other: "há %{count} h"
+      yesterday: ontem
+    actions:
+      open: Abrir
+      edit: Editar
+      remove: Remover
+      cancel: Cancelar
+      save: Salvar
+    fields:
+      email_hint: Não muda depois. Confira antes de salvar.
+      groups_hint: Só aparecem os grupos cujos papéis você também tem.
+      password_hint: A pessoa precisa entrar de novo em todos os navegadores.
+    missing:
+      title: Pessoa não encontrada
+      description: Foi removida, ou você não pode vê-la.
+    sheet:
+      edit_title: Editar nome
+      access: O que pode fazer
+      see_roles: Ver papéis
+      groups: Grupos
+      groups_label: Grupos
+      no_groups: Não está em nenhum grupo que você vê.
+      entry: Entrada
+      password: Senha
+      password_defined: Definida
+      password_undefined: Não definida
+      password_new: Definir nova
+      password_set: Definir senha
+      password_title: Definir senha
+      verified: Verificado
+      unverified: Não verificado
+      since: Na equipe desde
+    new:
+      title: "Adicionar pessoa a %{environment}"
+      entry: Como vai entrar
+      email_code: Entrar com código por e-mail
+      email_code_hint: Um código chega por e-mail a cada entrada; sem senha para lembrar.
+      email_code_off: Indisponível enquanto o envio de e-mail não estiver configurado.
+      password: Definir uma senha agora
+      password_hint: Você passa a senha para a pessoa.
+      preview: O que vai poder fazer
+      continue: Adicionar outra depois
+      continue_hint: Ctrl+Enter (⌘+Enter no Mac) salva e já abre outro.
+      submit: Adicionar pessoa
+    remove:
+      title: "Remover %{name}?"
+      confirm: "Remover %{name}? Encerra as sessões e tira dos grupos."
+      note: Encerra as sessões e tira dos grupos.
+      label:
+        tenant: Remover do ambiente
+        platform: Remover da plataforma
+      blocked:
+        self: Você não pode remover a própria conta.
+        last_owner: Mantenha pelo menos um proprietário.
+        organization: Esta pessoa ainda tem uma organização.
+  resource_toolbar:
+    count: "%{count} de %{total}"
+  resource_list:
+    actions: Ações
+    actions_for: "Ações de %{name}"
+    more:
+      one: "Mais 1 grupo: %{names}"
+      other: "Mais %{count} grupos: %{names}"
+  access_summary:
+    empty: Ainda não pode fazer nada aqui.
+    via: "via %{groups}"
+    other_groups:
+      one: 1 outro grupo
+      other: "%{count} outros grupos"
+    sentence:
+      all: "%{verbs} %{resources}"
+      own: "%{verbs} os próprios %{resources}"
+    verbs:
+      read: ver
+      create: criar
+      update: editar
+      delete: remover
+    resources:
+      "*": tudo
+      users: pessoas
+      groups: grupos
+      roles: papéis
+      projects: projetos
+      api: chaves de API
+      emails: e-mails
+      audit: o registro de auditoria
+      settings: configurações
+      schema: tabelas
+      organizations: organizações
+      platform_users: pessoas da plataforma
+      billing: cobrança
+  activemodel:
+    attributes:
+      organizations/setting/access:
+        jwt_enabled: JWT
+        basic_enabled: HTTP Basic
+    errors:
+      models:
+        organizations/setting/access:
+          attributes:
+            base:
+              all_disabled: Mantenha pelo menos um método de autenticação.
   activerecord:
     models:
-      access/setting: Acesso à API
+      organizations/setting: Configuração
+      platform/setting: Configuração
       organizations/project: Projeto
-      organizations/model: Modelo
+      organizations/model: Tabela
       organizations/model_attribute: Atributo
       organizations/model_unique_key: Chave única
       organizations/group: Grupo
@@ -1009,6 +1582,10 @@ pt-BR:
       platform/group: Grupo
       platform/role: Papel
     attributes:
+      organizations/setting:
+        value: Valor
+      platform/setting:
+        value: Valor
       platform/user:
         first_name: Nome
         last_name: Sobrenome
@@ -1018,6 +1595,7 @@ pt-BR:
         password_challenge: Senha atual
         locale: Idioma
         appearance: Aparência
+        grid_density: Densidade das tabelas
       organizations/user:
         first_name: Nome
         last_name: Sobrenome
@@ -1027,6 +1605,7 @@ pt-BR:
         password_challenge: Senha atual
         locale: Idioma
         appearance: Aparência
+        grid_density: Densidade das tabelas
       platform/organization:
         name: Nome de exibição
         slug: Slug
@@ -1046,16 +1625,18 @@ pt-BR:
         identifier: Identifier
         publication_status: Status
         owned: Registros com dono
+        display_attribute: Campo de exibição
+        display_attribute_id: Campo de exibição
       organizations/model_attribute:
         name: Nome
         identifier: Identifier
         kind: Tipo
         required: Obrigatório
         unique: Único
-        related_model: Modelo relacionado
+        related_model: Tabela relacionada
         cardinality: Relação
         enum_values: Valores
-        junction_name: Nome do modelo auxiliar
+        junction_name: Nome da tabela auxiliar
         default_value: Valor padrão
         backfill_value: Preencher os vazios com
       organizations/group:
@@ -1081,6 +1662,7 @@ pt-BR:
             base:
               last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
         platform/user:
+          escalation: Só dá para dar grupos cujos papéis você também tem.
           attributes:
             email:
               taken: já está em uso
@@ -1089,12 +1671,9 @@ pt-BR:
             base:
               restricted: Este usuário ainda tem uma organização.
               self: Você não pode excluir a própria conta aqui.
-        access/setting:
-          attributes:
-            base:
-              all_disabled: Mantenha pelo menos um método de autenticação.
         organizations/user:
           plan_limit: atingiu o limite do plano
+          escalation: Só dá para dar grupos cujos papéis você também tem.
           attributes:
             base:
               last_owner: Mantenha pelo menos um owner.
@@ -1144,10 +1723,13 @@ pt-BR:
               immutable: não pode mudar depois de publicar
             owned:
               immutable: não pode ser desligado depois de publicar
+            display_attribute_id:
+              inclusion: deve ser um atributo publicado desta tabela (texto, inteiro, enumeração ou data)
             base:
-              published: Um modelo publicado permanece.
+              published: Uma tabela publicada permanece.
               publishing: A publicação já está em andamento.
-              origin: Publique primeiro o modelo em que a relação foi criada.
+              origin: Publique primeiro a tabela em que a relação foi criada.
+              attribute_order: Envie cada campo desta tabela uma vez, na ordem nova.
         organizations/model_attribute:
           attributes:
             identifier:
@@ -1162,7 +1744,7 @@ pt-BR:
             related_model:
               different_project: precisa pertencer ao mesmo projeto
               immutable: não pode mudar depois de publicar
-              junction: não pode ser um modelo auxiliar
+              junction: não pode ser uma tabela auxiliar
               n_to_n_fixed: não muda num muitos-para-muitos; apague o atributo e crie outro
             cardinality:
               immutable: só pode passar de um-para-um para muitos-para-um depois de publicar
@@ -1214,6 +1796,7 @@ pt-BR:
           attributes:
             base:
               restrict_dependent: ainda é referenciado por outros registros.
+              dangling_relation: Este registro aponta para um registro apagado e não pode ser restaurado.
               taken: "Já existe um registro com o mesmo %{attributes}."
   errors:
     messages:
@@ -1222,3 +1805,70 @@ pt-BR:
       inclusion: não está incluído na lista
       invalid: não é válido
       taken: já está em uso
+
+  project_screens:
+    title: Projetos
+    description: Cada projeto tem as próprias tabelas e registros. Pessoas, grupos e
+      papéis valem para todos.
+    search: Buscar projeto
+    current: Atual
+    table_count:
+      one: "%{count} tabela"
+      other: "%{count} tabelas"
+    draft_count:
+      one: "%{count} rascunho"
+      other: "%{count} rascunhos"
+    group_count:
+      one: "%{count} grupo"
+      other: "%{count} grupos"
+    limit: O plano Teste permite até 5 projetos.
+    new: Novo projeto
+    create: Criar projeto
+    name: Nome
+    identifier: Identificador
+    identifier_hint: 'Não muda: está nas URLs e na API.'
+    open: Abrir projeto
+    details: Dados do projeto
+    groups: Grupos com acesso
+    no_groups: Nenhum grupo visível para você com acesso a este projeto.
+    delete: Excluir projeto
+    delete_hint: Informe o nome do projeto para confirmar. Esta ação não pode ser desfeita.
+    last: O último projeto não pode ser excluído.
+    confirm: Informe %{name} para confirmar
+    confirm_error: O nome do projeto não confere.
+    empty: Nenhum projeto disponível.
+    no_results: Nenhum projeto corresponde à busca.
+    missing: Projeto indisponível. Feche o painel e selecione outro projeto.
+  organization_screens:
+    title: Organizações
+    description: 'Os ambientes criados na plataforma. Só leitura: o que há dentro de
+      cada um fica nele.'
+    search: Nome, endereço ou dono
+    organization: Organização
+    state: Estado
+    plan: Plano
+    owner: Dono
+    created: Criada
+    ready: Pronta em
+    details: Detalhes
+    empty: Nenhuma organização neste estado.
+    no_results: Nenhuma organização corresponde à busca.
+    missing: Organização indisponível. Feche o painel e selecione outra organização.
+    audit_hint: Os 20 últimos eventos do plano de controle. O que acontece dentro do
+      ambiente não aparece aqui.
+    tabs:
+      all: Todas
+      success: Prontas
+      creating: Em criação
+      error: Com erro
+      canceled: Canceladas
+    status:
+      requested: Solicitada
+      processing: Em criação
+      canceling: Cancelando
+      success: Pronta
+      error: Com erro
+      canceled: Cancelada
+    plans:
+      test: Teste
+      standard: Padrão
