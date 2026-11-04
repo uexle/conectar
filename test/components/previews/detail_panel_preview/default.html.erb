@@ -6,6 +6,8 @@
       <%= render AccessSummary.new(summary: AccessSummaryPreview.summary) %>
     <% end %>
     <% sheet.with_section(title: "Sign-in") do %>
+      <%= render DetailPanel::Caption.new(text: "Sign-in details for this person.") %>
+      <%= render DetailPanel::Identifier.new(label: "Identifier", value: "rafael-lima", hint: "This identifier cannot be changed.") %>
       <%= render(DetailPanel::Fact.new(term: "Password")) { "Set" } %>
       <%= render(DetailPanel::Fact.new(term: "Email")) { render(Ui::Status.new(tone: :success)) { "Verified" } } %>
     <% end %>
