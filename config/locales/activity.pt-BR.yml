@@ -1,0 +1,129 @@
+---
+pt-BR:
+  activity:
+    title: Atividade
+    description: Quem fez o quê e quando, e os e-mails enviados aqui. A auditoria
+      fica 365 dias; os e-mails, 90.
+    tabs_label: Tipo de atividade
+    tabs:
+      audit: Auditoria
+      emails: E-mails enviados
+    category: Categoria
+    outcome: Resultado
+    search:
+      audit: Ação, pessoa ou registro
+      emails: Destinatário, assunto ou mailer
+    system: Sistema
+    no_target: o ambiente
+    no_subject: Sem assunto
+    mail_sentence: "%{recipient} · %{subject}"
+    today: Hoje · %{date}
+    yesterday: Ontem · %{date}
+    details: Detalhes
+    when: Quando
+    who: Quem
+    record: Registro
+    source: Origem
+    ip: Endereço IP
+    request_id: Pedido
+    recipient: Destinatário
+    subject: Assunto
+    mailer: Mailer
+    message_id: ID da mensagem
+    changes: O que mudou
+    metadata: Detalhes adicionais
+    no_changes: Nenhuma alteração foi gravada neste evento.
+    historical_hint: Os nomes são os registrados no momento do evento.
+    filtered_hint: Senhas, tokens e cabeçalhos sensíveis aparecem como [FILTERED].
+      A atividade não pode ser editada nem apagada.
+    delivery: Envio
+    smtp_hint: Enviado significa que o servidor SMTP aceitou a mensagem; não confirma
+      a chegada à caixa de entrada.
+    error_class: Classe do erro
+    error_message: Mensagem de erro
+    previous: Evento anterior
+    next: Próximo evento
+    outcomes:
+      success: Sucesso
+      failure: Falha
+      denied: Negado
+      sent: Enviado
+      failed: Falhou
+    failures:
+      one: "%{count} falhou"
+      other: "%{count} falharam"
+    empty:
+      title: Nenhuma atividade ainda
+      description: Os eventos aparecem aqui conforme o ambiente é usado.
+    no_results:
+      title: Nenhuma atividade encontrada
+      description: Tente outra busca ou remova os filtros.
+      reset: Limpar busca e filtros
+    missing:
+      title: Esta atividade não está mais disponível
+      description: Ela pode ter expirado. Volte à lista para continuar.
+    error:
+      title: Não foi possível carregar a atividade
+      description: Tente carregar os eventos novamente.
+    permission_parts:
+      read: ler
+      create: criar
+      update: editar
+      delete: apagar
+      manage: administrar
+      own: os seus registros
+      all: todos os registros
+      "*": tudo
+    sentences:
+      user:
+        created: "%{actor} criou a pessoa %{target}"
+        updated: "%{actor} alterou a pessoa %{target}"
+        destroyed: "%{actor} removeu a pessoa %{target}"
+      group:
+        created: "%{actor} criou o grupo %{target}"
+        updated: "%{actor} alterou o grupo %{target}"
+        destroyed: "%{actor} removeu o grupo %{target}"
+        members_changed: "%{actor} alterou os membros de %{target}"
+        roles_changed: "%{actor} alterou os papéis de %{target}"
+      role:
+        created: "%{actor} criou o papel %{target}"
+        updated: "%{actor} alterou o papel %{target}"
+        destroyed: "%{actor} removeu o papel %{target}"
+        permissions_replaced: "%{actor} alterou as permissões de %{target}"
+      organization:
+        created: "%{actor} solicitou o ambiente %{target}"
+        updated: "%{actor} alterou o ambiente %{target}"
+        status_changed: "%{actor} alterou o estado de %{target}"
+        plan_changed: "%{actor} alterou o plano de %{target}"
+        destroyed: "%{actor} removeu o ambiente %{target}"
+      project:
+        created: "%{actor} criou o projeto %{target}"
+        updated: "%{actor} alterou o projeto %{target}"
+        destroyed: "%{actor} removeu o projeto %{target}"
+      setting:
+        created: "%{actor} definiu a configuração %{target}"
+        updated: "%{actor} alterou a configuração %{target}"
+        destroyed: "%{actor} removeu a configuração %{target}"
+      model:
+        publish_requested: "%{actor} solicitou a publicação de %{target}"
+        published: "%{actor} publicou %{target}"
+        publication_failed: "%{actor} falhou ao publicar %{target}"
+        deleted: "%{actor} removeu o rascunho %{target}"
+      session:
+        signed_in: "%{actor} entrou · %{target}"
+        sign_in_failed: "%{actor} falhou ao entrar · %{target}"
+        signed_out: "%{actor} saiu · %{target}"
+        revoked: "%{actor} revogou sessões · %{target}"
+      account:
+        signed_up: "%{actor} criou uma conta · %{target}"
+      password:
+        reset_requested: "%{actor} solicitou a redefinição de senha · %{target}"
+        reset_completed: "%{actor} redefiniu uma senha · %{target}"
+      email:
+        verified: "%{actor} verificou um e-mail · %{target}"
+      token:
+        issued: "%{actor} emitiu um token da API · %{target}"
+        failed: "%{actor} falhou ao autenticar na API · %{target}"
+      request:
+        denied: "%{actor} teve o acesso negado · %{target}"
+    permission_project: Projeto %{identifier}

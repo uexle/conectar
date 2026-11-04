@@ -28,15 +28,6 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes listings_row_class(clickable: true), "cursor-pointer"
   end
 
-  test "listings_cell paints a formable enumeration from listed_by types" do
-    listing = Formable::Table.for(Platform::MailDelivery, {})
-    html = listings_cell(listing, Platform::MailDelivery.new(status: "sent"), "status")
-
-    assert_includes html, "badge-soft"
-    assert_includes html, "badge-success"
-    assert_includes html, "Sent"
-  end
-
   test "enum_badge_class covers catalog tones including highlight and graphite" do
     assert_equal "badge-ghost", enum_badge_class("ghost")
     assert_equal "badge-soft badge-neutral", enum_badge_class("neutral")

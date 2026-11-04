@@ -1,0 +1,8 @@
+<%= render Ui::Tabs.new(label: t("activity.tabs_label"), bleed: true) do |tabs| %>
+  <% activity_tabs.each do |tab| %>
+    <% tabs.with_tab(href: activity_list_path(tab[:key]), current: tab[:key] == activity_kind) do %>
+      <%= t("activity.tabs.#{tab[:key]}") %>
+      <% if tab[:key] == :emails && @mail_failures.to_i.positive? %><%= render(Ui::Status.new(tone: :danger)) { t("activity.failures", count: @mail_failures) } %><% end %>
+    <% end %>
+  <% end %>
+<% end %>

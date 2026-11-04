@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::EmailsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -21,33 +21,22 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: host_for("acme"))
   end
 
-  test "lists the tenant deliveries for an owner" do
+  test "lists sent emails chronologically in the shared area" do
     create_delivery("acme", to_address: "ana@example.com", subject: "Reset your password")
-    create_delivery("acme", to_address: "bob@example.com", subject: "Your code", mailer: "AuthMailer#code", status: "failed",
-      error_class: "Net::SMTPFatalError", error_message: "550 rejected [email]")
+    latest = create_delivery("acme", to_address: "bob@example.com", subject: "Welcome", mailer: "AuthMailer#code", status: "failed")
     sign_in_tenant "acme", platform_users(:one)
 
     get tenant_emails_url(host: host_for("acme"))
 
     assert_response :success
-    assert_select "title", text: "Emails · conectar"
-    assert_select "turbo-frame#tenant-emails"
-    assert_select "aside a[data-nav-key=activity][aria-current=page]", text: /Activity/
-    assert_select "thead th", text: "Recipient"
-    assert_select "td", text: "ana@example.com"
-    assert_select "span.badge-success", text: "Sent"
-    assert_select "span.badge-error", text: "Failed"
-    assert_select "a", text: /New/, count: 0
-    assert_select "th[aria-label=?]", "Actions", false
-    assert_select "footer p", text: "2 results found"
-
-    get tenant_emails_url(host: host_for("acme")), params: { filter: "failed" }
-    assert_select "td", text: "bob@example.com"
-    assert_select "td", text: "ana@example.com", count: 0
-
-    get tenant_emails_url(host: host_for("acme")), params: { q: "Reset" }
-    assert_select "td", text: "ana@example.com"
-    assert_select "td", text: "bob@example.com", count: 0
+    assert_select "h1", text: "Activity"
+    assert_select "nav[aria-label='Activity type'] a[aria-current=page]", text: /Sent emails/
+    assert_select "[data-activity-feed] li[data-record-id]", count: 2
+    assert_select "[data-activity-feed] li:first-child", text: /bob@example.com/
+    assert_select "[data-activity-feed]", text: /ana@example.com/
+    assert_select "[data-activity-feed]", text: /Failed/
+    assert_select "[data-activity-feed] a[data-turbo-frame=record_panel][href=?]", tenant_emails_path(record: latest.id)
+    assert_select "main", text: /SMTP server accepted/
   end
 
   test "shows the error of a failed delivery" do
@@ -57,11 +46,11 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     get tenant_email_url(delivery, host: host_for("acme"))
 
     assert_response :success
-    assert_select "main h2", text: "Email #{delivery.id}"
-    assert_select "main span.badge-error", text: "Failed"
+    assert_select "main h2", text: delivery.subject
+    assert_select "main span.inline-flex", text: "Failed"
     assert_select "main", text: /Net::SMTPFatalError/
     assert_select "main", text: /550 rejected \[email\]/
-    assert_select "nav[aria-label=Breadcrumb] a", text: "Emails"
+    assert_select "nav[aria-label=Breadcrumb] a", text: "Sent emails"
     assert_select "main a", text: "Edit", count: 0
   end
 
@@ -73,9 +62,9 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_emails_url(host: host_for("acme"))
 
-    assert_select "td", text: "acme-only@example.com"
-    assert_select "td", text: "beta-only@example.com", count: 0
-    assert_select "td", text: "platform-only@example.com", count: 0
+    assert_select "[data-activity-feed] a", text: /acme\-only@example\.com/
+    assert_select "[data-activity-feed] a", text: /beta\-only@example\.com/, count: 0
+    assert_select "[data-activity-feed] a", text: /platform\-only@example\.com/, count: 0
 
     # Only beta has a second row: its id does not exist in acme.
     foreign = create_delivery("beta", to_address: "beta-second@example.com")
@@ -85,8 +74,8 @@ class TenantEmailsControllerTest < ActionDispatch::IntegrationTest
     sign_out
     sign_in_tenant "beta", platform_users(:two)
     get tenant_emails_url(host: host_for("beta"))
-    assert_select "td", text: "beta-only@example.com"
-    assert_select "td", text: "acme-only@example.com", count: 0
+    assert_select "[data-activity-feed] a", text: /beta\-only@example\.com/
+    assert_select "[data-activity-feed] a", text: /acme\-only@example\.com/, count: 0
   end
 
   test "forbids a member and hides the nav item" do

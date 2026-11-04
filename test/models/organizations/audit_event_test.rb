@@ -81,11 +81,7 @@ class Organizations::AuditEventTest < ActiveSupport::TestCase
     end
   end
 
-  test "lists newest first with a category filter from its own catalog" do
-    catalog = Organizations::AuditEvent.listing_catalog
-
-    assert_equal "created_at", catalog.default_sort
-    assert_equal "desc", catalog.default_dir
-    assert_equal %w[ user group role project setting model session password email token request ], catalog.filter_values
+  test "exposes the tenant audit categories" do
+    assert_equal %w[ user group role project setting model session password email token request ], Organizations::AuditEvent.audit_categories
   end
 end

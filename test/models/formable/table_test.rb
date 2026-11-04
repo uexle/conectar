@@ -1,6 +1,14 @@
 require "test_helper"
 
 class Formable::TableTest < ActiveSupport::TestCase
+  # A test-only catalog: migrated audit/mail models no longer present themselves as tables.
+  class CatalogOrganization < Platform::Organization
+    def self.model_name = Platform::Organization.model_name
+
+    listed_by columns: %w[ id name status ],
+      types: { status: { kind: :enumeration, values: Platform::Organization::STATUSES, colors: { success: "success" } } },
+      sorts: %w[ created_at ], default_sort: "created_at", default_dir: "desc"
+  end
   test "applies search filter and sort from the model catalog" do
     Platform::Organization.create!(
       name: "Acme",
@@ -47,11 +55,11 @@ class Formable::TableTest < ActiveSupport::TestCase
   end
 
   test "enumeration presentation comes from the catalog of a model still using tables" do
-    listing = Formable::Table.for(Platform::MailDelivery, {})
+    listing = Formable::Table.for(CatalogOrganization, {})
     rule = listing.catalog.rule_for("status")
     assert_equal "enumeration", rule[:kind]
-    assert_equal "success", rule[:enum_colors]["sent"]
-    assert_equal "Sent", listing.cell(Platform::MailDelivery.new(status: "sent"), "status")
+    assert_equal "success", rule[:enum_colors]["success"]
+    assert_equal "Ready", listing.cell(Platform::Organization.new(status: "success"), "status")
   end
 
   test "row actions stay hidden until a record on the page has an action url" do
@@ -89,13 +97,13 @@ class Formable::TableTest < ActiveSupport::TestCase
   end
 
   test "applies the catalog default direction unless the params set one" do
-    older = Platform::MailDelivery.create!(mailer: "PasswordsMailer#reset", to_address: "a@example.com", status: "sent")
-    newer = Platform::MailDelivery.create!(mailer: "PasswordsMailer#reset", to_address: "b@example.com", status: "sent")
-    Platform::MailDelivery.where(id: older.id).update_all(created_at: 1.day.ago)
+    older = Platform::Organization.create!(name: "Acme", slug: "acme", created_by: platform_users(:one), status: "success")
+    newer = Platform::Organization.create!(name: "Beta", slug: "beta", created_by: platform_users(:two), status: "success")
+    Platform::Organization.where(id: older.id).update_all(created_at: 1.day.ago)
 
-    assert_equal [ newer.id, older.id ], Formable::Table.for(Platform::MailDelivery, {}).records.map(&:id)
-    assert_equal [ older.id, newer.id ], Formable::Table.for(Platform::MailDelivery, { dir: "asc" }).records.map(&:id)
-    assert_equal [ newer.id, older.id ], Formable::Table.for(Platform::MailDelivery, { dir: "bogus" }).records.map(&:id)
+    assert_equal [ newer.id, older.id ], Formable::Table.for(CatalogOrganization, {}).records.map(&:id)
+    assert_equal [ older.id, newer.id ], Formable::Table.for(CatalogOrganization, { dir: "asc" }).records.map(&:id)
+    assert_equal [ newer.id, older.id ], Formable::Table.for(CatalogOrganization, { dir: "bogus" }).records.map(&:id)
   end
 
   test "breaks sort ties by id in the sort direction" do

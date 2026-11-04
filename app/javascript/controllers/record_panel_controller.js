@@ -153,7 +153,7 @@ export default class extends Controller {
   }
 
   get #rows() {
-    return Array.from(document.querySelectorAll("tr[data-record-id], article[data-record-id]"))
+    return Array.from(document.querySelectorAll("tr[data-record-id], article[data-record-id], li[data-record-id]"))
   }
 
   #markRow() {

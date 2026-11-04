@@ -1,0 +1,28 @@
+<% if changes.empty? %>
+  <%= render(Ui::Callout.new) { t("activity.no_changes") } %>
+<% else %>
+  <div class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-cell" data-activity-diff>
+    <% if set? %>
+      <% %w[ added removed ].each do |side| %>
+        <% Array(changes[side]).each do |item| %>
+          <div class="flex gap-2 border-t border-ui-border px-3 py-2 first:border-t-0">
+            <span class="shrink-0 font-ui-mono <%= side == "added" ? "text-ui-success" : "text-ui-danger" %>" aria-hidden="true"><%= side == "added" ? "+" : "−" %></span>
+            <span class="sr-only"><%= t("audit_events.fields.#{side}") %></span>
+            <span class="min-w-0 whitespace-pre-wrap break-words text-ui-text"><%= set_value(item) %></span>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <% changes.each do |attribute, change| %>
+        <% from, to = sides(change) %>
+        <section class="flex flex-col gap-2 border-t border-ui-border p-3 first:border-t-0" aria-label="<%= attribute_label(attribute) %>">
+          <h4 class="font-medium text-ui-text"><%= attribute_label(attribute) %></h4>
+          <dl class="grid min-w-0 grid-cols-2 gap-3">
+            <div class="min-w-0"><dt class="text-ui-caption text-ui-text-2"><%= t("audit_events.fields.from") %></dt><dd class="mt-1 whitespace-pre-wrap break-words text-ui-text-2"><%= value(from) %></dd></div>
+            <div class="min-w-0"><dt class="text-ui-caption text-ui-text-2"><%= t("audit_events.fields.to") %></dt><dd class="mt-1 whitespace-pre-wrap break-words text-ui-text"><%= value(to) %></dd></div>
+          </dl>
+        </section>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

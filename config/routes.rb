@@ -92,11 +92,11 @@ Rails.application.routes.draw do
     put "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
     delete "roles/:id" => "staff_roles#destroy", constraints: { id: /\d+/ }
 
-    get "emails" => "staff_emails#index", as: :staff_emails
-    get "emails/:id" => "staff_emails#show", as: :staff_email, constraints: { id: /\d+/ }
+    get "emails" => "staff/emails#index", as: :staff_emails
+    get "emails/:id" => "staff/emails#show", as: :staff_email, constraints: { id: /\d+/ }
 
-    get "audit" => "staff_audit_events#index", as: :staff_audit_events
-    get "audit/:id" => "staff_audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
+    get "audit" => "staff/audit_events#index", as: :staff_audit_events
+    get "audit/:id" => "staff/audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
 
     get "account" => "staff/accounts#show", as: :staff_account
     patch "account" => "staff/accounts#update"
@@ -219,13 +219,13 @@ Rails.application.routes.draw do
     get "roles/:id" => "tenant_roles#show", as: :tenant_role,
         constraints: { id: /\d+/ }
 
-    get "emails" => "tenant_emails#index", as: :tenant_emails
-    get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
+    get "emails" => "tenant/emails#index", as: :tenant_emails
+    get "emails/:id" => "tenant/emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
     get "palette/records" => "tenant_palette_records#index", as: :tenant_palette_records
 
-    get "audit" => "tenant_audit_events#index", as: :tenant_audit_events
-    get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
+    get "audit" => "tenant/audit_events#index", as: :tenant_audit_events
+    get "audit/:id" => "tenant/audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
 
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
       resources :models, controller: "tenant/models", as: :tenant_models, only: %i[ index show create update destroy ] do
