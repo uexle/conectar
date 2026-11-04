@@ -30,7 +30,6 @@ app/views/layouts/portal.html.erb: 6
 app/views/listings/_pagination.html.erb: 4
 app/views/listings/_panel.html.erb: 86
 app/views/staff_homes/show.html.erb: 7
-app/views/staff_organizations/_audit_timeline.html.erb: 22
 app/views/tenant/records/_choice_results.html.erb: 9
 app/views/tenant/records/_selected_chip.html.erb: 1
 app/views/tenant_homes/show.html.erb: 14

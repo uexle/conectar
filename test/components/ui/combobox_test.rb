@@ -103,11 +103,12 @@ class Ui::ComboboxTest < ViewComponent::TestCase
     assert_includes page.native.to_html, "<svg"
   end
 
-  test "disabled disables the input, the hidden values and the chips' remove buttons" do
+  test "disabled disables inputs and hides chip removal" do
     render_inline(Ui::Combobox.new(name: "ids", options: PEOPLE, multiple: true, selected: [ [ "Ana", 1 ] ], disabled: true))
 
     assert_selector "input[type=text][disabled]"
-    assert_selector "span[data-ui--combobox-target=chip] button[disabled]"
+    assert_no_selector "span[data-ui--combobox-target=chip] button"
+    assert_no_selector "[data-ui--combobox-target=caret]", visible: true
     assert hidden.all? { |input| input[:disabled] }
   end
 

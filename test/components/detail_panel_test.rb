@@ -28,6 +28,12 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "h2", text: "Rafael Lima"
   end
 
+  test "facts can omit dividers while keeping long values within the panel" do
+    render_inline(DetailPanel::Fact.new(term: "Owner", divider: false)) { "long@example.test" }
+    assert_no_selector "div.border-b"
+    assert_selector "span.break-words", text: "long@example.test"
+  end
+
   test "refuses an unknown surface" do
     assert_raises(ArgumentError) { DetailPanel.new(id: 1, title: "X", close_url: "/", surface: :modal) }
   end

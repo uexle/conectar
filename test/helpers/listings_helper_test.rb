@@ -29,12 +29,12 @@ class ListingsHelperTest < ActionView::TestCase
   end
 
   test "listings_cell paints a formable enumeration from listed_by types" do
-    listing = Formable::Table.for(Platform::Organization, {})
-    html = listings_cell(listing, Platform::Organization.new(status: "success"), "status")
+    listing = Formable::Table.for(Platform::MailDelivery, {})
+    html = listings_cell(listing, Platform::MailDelivery.new(status: "sent"), "status")
 
     assert_includes html, "badge-soft"
     assert_includes html, "badge-success"
-    assert_includes html, "Ready"
+    assert_includes html, "Sent"
   end
 
   test "enum_badge_class covers catalog tones including highlight and graphite" do
@@ -57,7 +57,11 @@ class ListingsHelperTest < ActionView::TestCase
   end
 
   test "listings_cell formats a value by its kind, a relation by its name and empty as a dash" do
-    listing = Formable::Table.for(Platform::Organization.all, {})
+    listing = Struct.new(:model_class).new(Class.new {
+      def self.catalog_rule_for(column)
+        { kind: { "id" => "integer", "name" => "text", "created_by" => "relation" }.fetch(column) }
+      end
+    })
     creator = Platform::User.new(first_name: "Ana", last_name: "Lima")
     record = Platform::Organization.new(id: 1042, name: "", created_by: creator)
 

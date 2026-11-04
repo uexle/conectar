@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -27,13 +27,11 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     get tenant_projects_url(host: tenant_host)
 
     assert_response :success
-    assert_select "td", text: "Acme"
-    assert_select "td", text: project.identifier
-    assert_select "tr.group", false
-    assert_select "tbody td.sticky.bg-inherit"
-    assert_select "tbody [class*='group-hover']", false
-    assert_select ".dropdown-end"
-    assert_select "footer.items-center"
+    assert_select "article[data-record-id] a", text: "Acme"
+    assert_select "article", text: /#{project.identifier}/
+    assert_select "article", text: /Current/
+    assert_select "#new-project"
+    assert_select "#record_panel"
   end
 
   test "filters the directory by search" do
@@ -44,8 +42,8 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_projects_url(host: tenant_host), params: { q: "shop" }
 
-    assert_select "table td", text: "Shop"
-    assert_select "table td", text: "Acme", count: 0
+    assert_select "article a", text: "Shop"
+    assert_select "article a", text: "Acme", count: 0
   end
 
   test "creates a named project" do
@@ -57,9 +55,8 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
 
     project = Tenancy::Record.with_tenant("acme") { Organizations::Project.find_by!(name: "Shop") }
     assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
-    assert_response :success
+    assert_redirected_to tenant_projects_url(host: tenant_host, record: project.id)
     assert_equal I18n.t("flash.created"), flash[:notice]
-    assert_select "[data-flash=notice]", text: I18n.t("flash.created")
   end
 
 
@@ -68,11 +65,11 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
 
     post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" }, formable_surface: "modal" }
     assert_response :unprocessable_entity
-    assert_select "ul[role=alert] li", minimum: 1
+    assert_select "#new-project [aria-invalid=true]"
 
     post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" } }
     assert_response :unprocessable_entity
-    assert_select "ul[role=alert] li", minimum: 1
+    assert_select "#new-project [aria-invalid=true]"
   end
 
   test "shows a project record at the numeric id" do
@@ -82,8 +79,8 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_show_url(id: project.id, host: tenant_host)
 
     assert_response :success
-    assert_select "main div.input", text: "Acme"
-    assert_select "main div.input", text: project.identifier
+    assert_select "input[value=Acme]"
+    assert_select "input[readonly][value=?]", project.identifier
   end
 
   test "updates the project name" do
@@ -103,7 +100,7 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     project = seeded_project
 
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Project.count } } do
-      delete tenant_project_show_url(id: project.id, host: tenant_host)
+      delete tenant_project_show_url(id: project.id, host: tenant_host), params: { confirmation: project.name }
     end
 
     assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
@@ -113,7 +110,7 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     sign_in_tenant
     extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
 
-    delete tenant_project_show_url(id: extra.id, host: tenant_host)
+    delete tenant_project_show_url(id: extra.id, host: tenant_host), params: { confirmation: extra.name }
 
     assert_redirected_to tenant_projects_url(host: tenant_host)
     assert_equal I18n.t("flash.deleted"), flash[:notice]
@@ -129,11 +126,11 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     end
 
     get tenant_projects_url(host: tenant_host)
-    assert_select "button", text: "New", count: 0
+    assert_select "button[disabled]", text: "New project"
 
     Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
     get tenant_projects_url(host: tenant_host)
-    assert_select "button", text: "New"
+    assert_select "button:not([disabled])", text: "New project"
   end
 
   test "returns not found for an unknown project id" do
@@ -161,6 +158,63 @@ class TenantProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     delete tenant_project_show_url(id: project_id, host: tenant_host)
     assert_response :forbidden
+  end
+
+  test "requires the exact name before deleting and ignores identifier updates" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
+    delete tenant_project_show_url(id: project.id, host: tenant_host), params: { confirmation: "Wrong" }
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Project.exists?(project.id) }
+    patch tenant_project_show_url(id: project.id, host: tenant_host), params: { organizations_project: { name: "Renamed", identifier: "forgedvalue1" } }
+    Tenancy::Record.with_tenant("acme") { assert_equal project.identifier, project.reload.identifier }
+  end
+
+  test "server rejects creation above the cap and invalid updates preserve panel context" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") { 4.times { |i| Organizations::Project.create!(name: "Extra #{i}") } }
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "Overflow" } }
+    assert_response :unprocessable_entity
+    assert_select "#new-project input[value=Overflow]"
+    assert_select "#new-project", text: /plan/
+    project = seeded_project
+    patch tenant_project_show_url(id: project.id, host: tenant_host), params: { surface: "panel", q: "Acme", organizations_project: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "#record_panel #edit-project[data-ui--dialog-open-value=true] input[aria-invalid=true]"
+    assert_select "#record_panel input[name=q][value=Acme]"
+  end
+
+  test "read-only actor sees only authorized projects tables and groups and cannot mutate" do
+    allowed, hidden = Tenancy::Record.with_tenant("acme") do
+      allowed = Organizations::Project.order(:id).first
+      hidden = Organizations::Project.create!(name: "Secret project")
+      allowed.models.create!(name: "Secret table", identifier: "secret")
+      user = Organizations::User.create!(first_name: "Read", last_name: "Only", email: "reader@example.com", password: "password")
+      role = Organizations::Role.create!(name: "Project reader")
+      role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Readers")
+      group.group_roles.create!(role:)
+      user.memberships.create!(group:)
+      [ allowed, hidden ]
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "reader@example.com", password: "password" }
+    get tenant_projects_url(host: tenant_host, record: allowed.id)
+    assert_response :success
+    assert_select "#new-project", false
+    assert_select "article", text: /Secret table/, count: 0
+    assert_select "#record_panel", text: /Owners/, count: 0
+    assert_select "#record_panel input[name='organizations_project[name]']", false
+    assert_select "#edit-project", false
+    patch tenant_project_show_url(id: allowed.id, host: tenant_host), params: { organizations_project: { name: "Forged" } }
+    assert_response :forbidden
+    delete tenant_project_show_url(id: hidden.id, host: tenant_host), params: { confirmation: hidden.name }
+    assert_response :forbidden
+  end
+
+  test "a forged panel selection does not disclose the unavailable record" do
+    sign_in_tenant
+    get tenant_projects_url(host: tenant_host), params: { record: 999999 }
+    assert_response :success
+    assert_select "#record_panel", text: /Project unavailable/
   end
 
   private

@@ -40,4 +40,10 @@ class ResourceToolbarTest < ViewComponent::TestCase
     end
     assert_selector "button[disabled]", text: "Add person"
   end
+  test "search carries scalar tabs and legacy nested status filters" do
+    render_inline ResourceToolbar.new(path: "/organizations", query: { q: "acme", tab: "creating", filter: { status: [ "requested", "processing" ] } }, search_label: "Search")
+    assert_selector "form input[type=hidden][name=tab][value=creating]", visible: :all
+    assert_selector "form input[type=hidden][name='filter[status][]'][value=requested]", visible: :all
+    assert_selector "form input[type=hidden][name='filter[status][]'][value=processing]", visible: :all
+  end
 end
