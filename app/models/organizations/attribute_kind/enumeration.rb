@@ -3,6 +3,7 @@
 class Organizations::AttributeKind::Enumeration < Organizations::AttributeKind
   def column_type = :string
   def accepts_default? = true
+  def display_field? = true
   def blank_string? = true
   def enumeration? = true
   def input_field = :select

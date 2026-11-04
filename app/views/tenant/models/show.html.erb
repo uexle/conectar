@@ -1,0 +1,20 @@
+<% can_update = current_tenant_user.allow?(:schema, :update, project: @project.identifier) %>
+<% can_read_records = @model.published_at.present? && current_tenant_user.allow?(@model.identifier, :read, project: @project.identifier, scope: :own) %>
+<% breadcrumb @model.name %>
+<% content_for :title, "#{@model.name} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% modes = ModelBuilder::Actions.new(model: @model, project: @project, current: :structure,
+     data_path: (tenant_records_path(@project, @model.identifier) if can_read_records)) %>
+<% content_for :shell_modes, render(modes) %>
+<%# Each step of a publication signals; the page reloads itself through this GET, in the viewer's scope. %>
+<%= turbo_stream_from Organizations::Model.stream_name(@model.id, :structure) %>
+<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
+  <%# The legacy chrome has no top bar for the switch: it goes above the builder. %>
+  <% if !app_shell? && content_for?(:shell_modes) %>
+    <div class="flex justify-end px-4 pt-4"><%= content_for(:shell_modes) %></div>
+  <% end %>
+  <%= render ModelBuilder.new(model: @model, project: @project, inspector: @inspector, related_models: @related_models, models: @schema_models, can_update:,
+        can_delete: current_tenant_user.allow?(:schema, :delete, project: @project.identifier)) %>
+<% end %>

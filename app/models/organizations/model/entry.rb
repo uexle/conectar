@@ -2,7 +2,6 @@ class Organizations::Model::Entry < Tenancy::Record
   self.abstract_class = true
   self.inheritance_column = nil
 
-  include Formable::Presentable
   include Formable::Queryable
   include Schema
   include Payload
@@ -14,10 +13,16 @@ class Organizations::Model::Entry < Tenancy::Record
   FILE_MAX_BYTES = 5.megabytes
   FILE_URL_TTL = 10.minutes
   FILE_ACCEPT = FILE_CONTENT_TYPES.join(",")
+  TRASH_TTL = 30.days
+
+  # Apagar manda à lixeira (ADR 0010): toda leitura do registro vê só as linhas sem marca. Só a
+  # restauração, a purga, a unicidade e as pré-checagens da publicação contam a lixeira.
+  default_scope { where(discarded_at: nil) }
 
   validate :catalog_values
   validate :composite_keys
   before_destroy :keep_referenced
+  after_destroy_commit :broadcast_grid_refresh
 
   # record_type lives on the untenanted primary DB; the constant includes the tenant slug so two
   # SQLite files cannot share an Active Storage identity. CatalogCache keeps one class per catalog
@@ -49,6 +54,20 @@ class Organizations::Model::Entry < Tenancy::Record
     end
   end
 
+  def self.with_discarded = unscope(where: :discarded_at)
+
+  def self.discarded = with_discarded.where.not(discarded_at: nil)
+
+  # Apaga em definitivo o que está na lixeira há mais de `TRASH_TTL`, em todos os modelos publicados, na
+  # ordem em que foi apagado: quem aponta foi à lixeira antes do alvo e sai antes dele. O `destroy`
+  # solta os anexos.
+  def self.purge_discarded
+    expired = Organizations::Model.live.where.not(physical_table_name: [ nil, "" ]).flat_map do |model|
+      self.for(model).discarded.where(discarded_at: ...TRASH_TTL.ago).pluck(:discarded_at, :id).map { |at, id| [ at, id, model ] }
+    end
+    expired.sort_by { |at, id, _| [ at, id ] }.each { |_, id, model| self.for(model).discarded.find_by(id:)&.destroy }
+  end
+
   def self.human_attribute_name(attribute, options = {})
     attribute_labels[attribute.to_s] || super
   end
@@ -74,7 +93,58 @@ class Organizations::Model::Entry < Tenancy::Record
   end
   private_class_method :ensure_loadable!
 
+  # O nome do registro: o valor do campo de exibição, ou "Modelo 42" quando ele falta ou está vazio.
+  def display_label
+    if (rule = self.class.display_rule)
+      kind = Organizations::AttributeKind.fetch(rule[:kind])
+      value = read_attribute(rule[:column])
+      return kind.format(value).to_s unless kind.empty_value?(value)
+    end
+
+    [ self.class.schema_display_name, id ].compact.join(" ")
+  end
+
+  # À lixeira, se nenhum registro visível aponta para este; a validação não corre (o registro sai como está).
+  def discard
+    if referenced?
+      errors.add(:base, :restrict_dependent)
+      return false
+    end
+
+    update_columns(discarded_at: Time.current).tap { broadcast_grid_refresh }
+  end
+
+  # Volta da lixeira, se cada alvo das suas relações ainda está visível.
+  def restore
+    if dangling_relation?
+      errors.add(:base, :dangling_relation)
+      return false
+    end
+
+    update_columns(discarded_at: nil).tap { broadcast_grid_refresh }
+  end
+
+  # Só o sinal: quem tem a grade aberta a recarrega pelo próprio GET, no próprio recorte. Uma rajada
+  # vira um refresh (debounce); quem gravou não o recebe (request id do Turbo).
+  def broadcast_grid_refresh
+    Turbo::StreamsChannel.broadcast_refresh_later_to(self.class.grid_stream_name)
+  end
+
+  def self.grid_stream_name = Organizations::Model.stream_name(schema_model_id, :records)
+
   private
+  def dangling_relation?
+    self.class.catalog_rules.any? do |rule|
+      next false unless rule[:kind] == "relation" && RELATION_CARDINALITIES.include?(rule[:cardinality])
+
+      id = read_attribute(rule[:column])
+      target = Organizations::Model.find_by(id: rule[:related_model_id]) if id.present?
+      next false unless target&.live?
+
+      !self.class.for(target).exists?(id:)
+    end
+  end
+
   def keep_referenced
     return unless referenced?
 
@@ -145,7 +215,7 @@ class Organizations::Model::Entry < Tenancy::Record
       values = rule[:columns].map { |column| read_attribute(column) }
       next if values.any? { |value| value.nil? || value == "" }
 
-      scope = self.class.where(rule[:columns].zip(values).to_h)
+      scope = self.class.with_discarded.where(rule[:columns].zip(values).to_h)
       scope = scope.where.not(id:) if persisted?
       errors.add(:base, :taken, attributes: rule[:labels].to_sentence) if scope.exists?
     end
@@ -166,7 +236,7 @@ class Organizations::Model::Entry < Tenancy::Record
     return unless rule[:unique]
     return if value.blank?
 
-    scope = self.class.where(rule[:column] => value)
+    scope = self.class.with_discarded.where(rule[:column] => value)
     scope = scope.where.not(id:) if persisted?
     errors.add(rule[:column], :taken) if scope.exists?
   end

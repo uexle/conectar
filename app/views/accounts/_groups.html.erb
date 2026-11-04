@@ -1,0 +1,13 @@
+<%= render SettingsSection.new(title: t(".title"), description: t(".description"), id: "account-groups") do %>
+  <% if @account_groups.any? %>
+    <%= render SettingsSection::Row.new do %>
+      <div class="flex flex-wrap gap-1.5">
+        <% @account_groups.each do |group| %>
+          <%= render(Ui::Chip.new(href: tenant_group_path(id: group.id))) { group.name } %>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= render SettingsSection::Row.new(hint: t(".empty")) %>
+  <% end %>
+<% end %>

@@ -1,0 +1,55 @@
+<% panel = surface == :panel %>
+<% saved_name = project.name.presence || project.name_in_database %>
+<% path = tenant_project_show_path(id: project.id) %>
+<%= render DetailPanel.new(id: project.id, title: saved_name, subtitle: project.identifier, avatar: saved_name, surface:, close_url: tenant_projects_path(**project_query), page_url: (path if panel)) do |sheet| %>
+  <% sheet.with_actions do %>
+    <% if permitted_projects?(:update) %>
+      <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "edit-project", open: @open_dialog == :name) do |dialog| %>
+        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
+        <%= form_with model: project, url: path, method: :patch, id: "edit-project-form", data: { turbo_frame: "_top", turbo_action: "replace" } do |form| %>
+          <%= hidden_field_tag :surface, "panel", id: nil if panel %>
+          <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
+          <%= render Ui::Field.new(label: t("project_screens.name"), form:, attribute: :name, required: true) do |field| %><% field.with_input(autofocus: true) %><% end %>
+        <% end %>
+        <% dialog.with_footer do %>
+          <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+          <%= render(Ui::Button.new(type: :submit, form: "edit-project-form")) { t("people.actions.save") } %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= render(Ui::Button.new(href: tenant_project_path(project_identifier: project.identifier), size: :sm, data: { turbo_frame: "_top" })) { t("project_screens.open") } %>
+  <% end %>
+  <% sheet.with_section(title: t("project_screens.details")) do %>
+    <%= render DetailPanel::Identifier.new(label: t("project_screens.identifier"), value: project.identifier, hint: t("project_screens.identifier_hint")) %>
+  <% end %>
+  <% sheet.with_section(title: t("project_screens.groups")) do %>
+    <% groups = project_groups(project) %>
+    <% if groups.any? %>
+      <%= render Ui::Field.new(label: t("people.sheet.groups_label"), name: "project_group_ids", id: "project-group-ids") do |field| %>
+        <% field.with_combobox(options: groups.map { |group| [group.name, group.id] }, selected: groups.map { |group| [group.name, group.id] }, multiple: true, disabled: true) %>
+      <% end %>
+    <% else %>
+      <%= render DetailPanel::Caption.new(text: t("project_screens.no_groups")) %>
+    <% end %>
+  <% end %>
+  <% if permitted_projects?(:delete) %>
+    <% last = @total_projects <= 1 %>
+    <% sheet.with_danger_zone(note: t(last ? "project_screens.last" : "project_screens.delete_hint")) do %>
+      <% if last %><%= render(Ui::Button.new(variant: :danger, disabled: true)) { t("project_screens.delete") } %>
+      <% else %>
+        <%= render Ui::Dialog.new(title: t("project_screens.delete"), id: "delete-project", size: :sm) do |dialog| %>
+          <% dialog.with_trigger(label: t("project_screens.delete"), variant: :danger) %>
+          <%= form_with url: path, method: :delete, id: "delete-project-form", data: { turbo_frame: "_top" } do %>
+            <%= hidden_field_tag :surface, "panel", id: nil if panel %>
+            <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
+            <%= render Ui::Field.new(label: t("project_screens.confirm", name: project.name), name: :confirmation, id: "project-confirmation") do |field| %><% field.with_input(autocomplete: "off") %><% end %>
+          <% end %>
+          <% dialog.with_footer do %>
+            <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+            <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "delete-project-form")) { t("project_screens.delete") } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

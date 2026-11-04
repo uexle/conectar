@@ -61,6 +61,18 @@ class SessionCostTest < ActiveSupport::TestCase
 
   private
 
+  test "adds a local session and its dispatched workers to the same issue" do
+    write("main.jsonl", title("Belt local 329"), assistant("r1", "claude-sonnet-5-5", "2026-10-29T10:00:00Z", out: 1_000_000))
+    write("main/subagents/agent-a.jsonl", assistant("r2", "claude-opus-5-5", "2026-10-29T10:05:00Z", out: 1_000_000))
+    write("main/subagents/agent-a.meta.json", { agentType: "belt-reviewer", description: "#329 review", model: "opus", effort: "high" }.to_json)
+
+    issue = SessionCost.analyze(@dir)[:issues]["329"]
+
+    assert_in_delta 10.0, issue[:cost], 1e-9
+    assert_in_delta 20.0, issue[:sub_cost], 1e-9
+    assert_equal 2, issue[:requests]
+  end
+
   def write(name, *lines)
     path = @transcripts.join(name)
     FileUtils.mkdir_p(path.dirname)

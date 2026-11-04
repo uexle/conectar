@@ -20,7 +20,7 @@ class StaffEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Emails · conectar"
     assert_select "turbo-frame#staff-emails"
-    assert_select "aside a[href=?][aria-current=page]", staff_emails_path, text: /Emails/
+    assert_select "aside a[data-nav-key=activity][aria-current=page]", text: /Activity/
     assert_select "thead th", text: "Date"
     assert_select "thead th", text: "Status"
     assert_select "thead th", text: "Recipient"
@@ -70,7 +70,7 @@ class StaffEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /ana@example.com/
     assert_select "main span.badge-success", text: "Sent"
     assert_select "main span.label", text: "Error message", count: 0
-    assert_select ".breadcrumbs a", text: "Emails"
+    assert_select "header nav[aria-label=Breadcrumb] a", text: "Emails"
     assert_select "main a", text: "Edit", count: 0
     assert_select "main button", text: "Delete", count: 0
   end
@@ -113,6 +113,12 @@ class StaffEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     get staff_email_url(delivery, host: admin_host)
     assert_response :forbidden
+    assert_select "aside#app-shell-sidebar"
+    assert_select "main", count: 1
+    assert_select "header nav[aria-label=Breadcrumb] a", false
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Not allowed"
+    assert_select "main h1", text: "Not allowed"
+    assert_select "main a[href=?]", staff_root_path, text: "Back to start"
 
     get staff_root_url(host: admin_host)
     assert_select "aside a[href=?]", staff_emails_path, count: 0

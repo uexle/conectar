@@ -1,0 +1,20 @@
+<div class="flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell command-palette" data-action="keydown@window->command-palette#shortcut">
+  <a href="#main" class="sr-only z-50 rounded-ui-md bg-ui-surface px-3 py-2 text-ui-text shadow-ui-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-3 focus:py-2 <%= Ui::Base::FOCUS_RING %>"><%= t("app_shell.skip") %></a>
+
+  <%= render sidebar(docked: true) %>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <%= render(AppShell::Topbar.new(trail: @trail, navigation: sidebar(docked: false))) do |bar| %>
+      <% bar.with_presence { presence.to_s } if presence? %>
+      <% bar.with_modes { modes.to_s } if modes? %>
+      <% bar.with_api { api.to_s } if api? %>
+      <% bar.with_theme { theme.to_s } if theme? %>
+    <% end %>
+
+    <%= tag.main(id: "main", tabindex: -1, class: main_classes) do %>
+      <%= tag.div(class: page_classes) { content } %>
+    <% end %>
+  </div>
+
+  <%= render CommandPalette.new(entries: @entries, screens: @screens, projects: @projects, account: @account, records_path: @records_path) %>
+</div>

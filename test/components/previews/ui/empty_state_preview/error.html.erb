@@ -1,0 +1,5 @@
+<div class="p-4">
+  <%= render Ui::EmptyState.new(title: "We could not load the suppliers", description: "Check your connection and try again.", icon: "warning") do |state| %>
+    <% state.with_primary_action(href: "#") { "Try again" } %>
+  <% end %>
+</div>

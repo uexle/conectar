@@ -1,5 +1,5 @@
 # O catálogo aplicado de um modelo vira a classe: tabela, regras por atributo, associações,
-# anexos e o que a listagem, o show e o formulário mostram.
+# anexos e a consulta da listagem.
 module Organizations::Model::Entry::Schema
   extend ActiveSupport::Concern
 
@@ -12,6 +12,7 @@ module Organizations::Model::Entry::Schema
     class_attribute :unique_key_rules, instance_accessor: false, default: []
     class_attribute :schema_display_name, instance_accessor: false
     class_attribute :schema_model_id, instance_accessor: false
+    class_attribute :display_rule, instance_accessor: false
   end
 
   class_methods do
@@ -66,28 +67,21 @@ module Organizations::Model::Entry::Schema
       self.catalog_rules = persistable.map { |attribute| rule_for(attribute) } + files.map { |attribute| rule_for(attribute) }
       self.link_rules = links.map { |attribute| rule_for(attribute) }
       self.unique_key_rules = applied_unique_keys(schema_model, persistable)
+      self.display_rule = applied_display_rule(schema_model, scalars)
 
       associate_owner if owned_column?(schema_model)
       associate_relations(relations)
       associate_files(files)
 
-      columns = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier), *links.map(&:identifier) ]
-      columns << "owned_by" if owned_column?(schema_model)
       search = scalars.select { |attribute| attribute_kind(attribute).blank_string? }.map(&:column_name)
       sorts = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name) ]
       relation_includes = relations.map(&:identifier).select { |name| reflect_on_association(name) }
       relation_includes << :owned_by if owned_column?(schema_model) && reflect_on_association(:owned_by)
-      labels["owned_by"] = I18n.t("tenant_models.show.built_in.owned_by") if owned_column?(schema_model)
-      listed_by columns:, types: listing_types(scalars, relations, files, links, schema_model),
-                search:, equals: listing_equals(scalars), filters: listing_filters(scalars),
-                sorts:, default_sort: "id", includes: relation_includes
-
-      shown = [ "id", *scalars.map(&:column_name), *relations.map(&:column_name), *files.map(&:identifier) ]
-      shown << "owned_by" if owned_column?(schema_model)
-      shown_by(*shown)
-      edited = scalars.map(&:column_name) + relations.map(&:column_name) + files.map(&:identifier)
-      edited_by(*edited)
-      created_with(*edited)
+      labels["owned_by"] = I18n.t("model_builder.built_in.owned_by") if owned_column?(schema_model)
+      # Só a consulta: o que se mostra e se edita sai das regras (DataGrid::Column, RecordPanel, RecordForm).
+      queried_by types: listing_types(scalars, relations, files, links, schema_model),
+                 search:, equals: listing_equals(scalars), filters: listing_filters(scalars),
+                 sorts:, default_sort: "id", includes: relation_includes
     end
 
     private
@@ -104,6 +98,13 @@ module Organizations::Model::Entry::Schema
 
         { columns: members.map(&:column_name), labels: members.map(&:name) }
       end
+    end
+
+    # O campo de exibição marcado; sem marca, o primeiro texto aplicado na ordem do catálogo.
+    def applied_display_rule(schema_model, scalars)
+      attribute = scalars.find { |candidate| candidate.id == schema_model.display_attribute_id && attribute_kind(candidate).display_field? } ||
+        scalars.find { |candidate| candidate.kind == "text" }
+      { column: attribute.column_name, kind: attribute.kind } if attribute
     end
 
     def applied_links(schema_model)
@@ -161,14 +162,14 @@ module Organizations::Model::Entry::Schema
       [ "id", *scalars.filter_map { |attribute| attribute.column_name if attribute_kind(attribute).exact_match? } ]
     end
 
-    # Um filtro só: a primeira enumeração com valores, senão o primeiro tipo que filtra.
+    # Todo atributo que filtra, as enumerações antes (a primeira é a do `filter=valor`).
     def listing_filters(scalars)
       filters = scalars.filter_map do |attribute|
         values = attribute_kind(attribute).filter_values(enum_values: attribute.enum_value_names)
         [ attribute, values ] if values
       end
-      attribute, values = filters.find { |candidate, _| candidate.kind == "enumeration" } || filters.first
-      attribute ? { attribute.column_name => values } : {}
+      filters.sort_by.with_index { |(attribute, _), index| [ attribute.kind == "enumeration" ? 0 : 1, index ] }
+             .to_h { |attribute, values| [ attribute.column_name, values ] }
     end
 
     def attribute_kind(attribute) = Organizations::AttributeKind.fetch(attribute.kind)

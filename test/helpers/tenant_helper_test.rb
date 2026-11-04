@@ -12,7 +12,13 @@ class TenantHelperTest < ActionView::TestCase
       assert_includes sections, section
     end
 
-    published = Rails.root.join("app/assets/svg/icons/phosphor/duotone/stack-simple.svg")
-    assert published.file?, "stack-simple is missing at #{published}"
+    published = Rails.root.join("app/assets/svg/icons/phosphor/duotone/rows.svg")
+    assert published.file?, "rows is missing at #{published}"
+  end
+
+  test "the new shell's items use icons of the regular set" do
+    view.tenant_shell_layout.flat_map { |entry| entry && (entry[:items] || [ entry ]) }.compact.each do |item|
+      assert_includes view.icon(item[:icon]), "<svg", item[:key]
+    end
   end
 end

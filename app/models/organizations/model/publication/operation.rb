@@ -35,7 +35,8 @@ class Organizations::Model::Publication::Operation
     connection.execute("ALTER TABLE #{table} ALTER COLUMN #{column} #{null ? 'DROP' : 'SET'} NOT NULL")
   end
 
-  def entries = Organizations::Model::Entry.fresh_for(@model)
+  # As linhas da lixeira estão na tabela e voltam com o Desfazer: as pré-checagens as contam (ADR 0010).
+  def entries = Organizations::Model::Entry.fresh_for(@model).with_discarded
 
   def column_type(attribute) = Organizations::AttributeKind.fetch(attribute.kind).column_type
 

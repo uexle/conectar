@@ -94,6 +94,15 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert_equal "One User", platform_users(:one).name
   end
 
+  test "grid density defaults to standard and refuses a value outside the list" do
+    assert_equal "standard", platform_users(:one).grid_density
+    platform_user = platform_users(:one)
+    platform_user.grid_density = "huge"
+
+    assert_not platform_user.valid?
+    assert platform_user.errors.of_kind?(:grid_density, :inclusion)
+  end
+
   test "defaults appearance to system" do
     assert_equal "system", platform_users(:one).appearance
     assert_equal "system", Platform::User.new.appearance

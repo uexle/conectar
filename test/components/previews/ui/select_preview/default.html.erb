@@ -1,0 +1,5 @@
+<div class="grid max-w-sm gap-3 p-4">
+  <%= render Ui::Select.new(name: "status_sm", options: [ [ "Draft", "draft" ], [ "Published", "published" ], [ "Archived", "archived" ] ], selected: "published", size: :sm, "aria-label": "Small") %>
+  <%= render Ui::Select.new(name: "status_md", options: [ [ "Draft", "draft" ], [ "Published", "published" ], [ "Archived", "archived" ] ], selected: "published", "aria-label": "Medium") %>
+  <%= render Ui::Select.new(name: "status_lg", options: [ [ "Draft", "draft" ], [ "Published", "published" ], [ "Archived", "archived" ] ], selected: "published", size: :lg, "aria-label": "Large") %>
+</div>

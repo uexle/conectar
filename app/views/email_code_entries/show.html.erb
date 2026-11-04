@@ -1,15 +1,19 @@
-<%= render "auth_heading", title: t(".title"), lede: t(".lede", email: pending_email) %>
-
-<%= form_with url: entry_path, method: :patch, class: "mt-8" do |form| %>
-  <div class="flex flex-col gap-1.5">
-    <%= form.label :code, t(".code"), class: "label font-normal" %>
-    <%= form.text_field :code, code_input_options(autofocus: true, maxlength: Authentication::OneTimeCode::LENGTH + 1, placeholder: t(".code_placeholder"), class: "input w-full bg-base-200") %>
-  </div>
-  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+<% content_for :title, "#{t(".title")} · conectar" %>
+<%= render AuthCard.new(title: t(".title"), lede: t(".lede_#{code_purpose}", email: pending_email), home_path: restart_path, **auth_card_header) do |card| %>
+  <%= form_with url: entry_path, method: :patch, class: "flex flex-col gap-4" do %>
+    <%= render Ui::CodeInput.new(label: t(".code"), hint: t(".hint"), autofocus: true) %>
+    <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".submit_#{code_purpose}") } %></div>
+  <% end %>
+  <% card.with_footer do %>
+    <div class="flex items-center justify-between gap-3">
+      <%= render(Ui::Link.new(href: restart_path)) { t(".restart") } %>
+      <%# Enabled in the HTML (without JS the server answers the cooldown as before); resend-countdown disables it until the wait ends. %>
+      <%= form_with url: entry_path, method: :post do %>
+        <%= render(Ui::Button.new(type: :submit, variant: :ghost, size: :sm, data: {
+              controller: "resend-countdown", "resend-countdown-seconds-value": resend_wait_seconds,
+              "resend-countdown-waiting-value": t(".resend_in", time: "%{time}"), "resend-countdown-ready-value": t(".resend")
+            })) do %><span data-resend-countdown-target="label"><%= t(".resend") %></span><% end %>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>
-
-<div class="divider before:h-px after:h-px font-normal"><%= t(".or") %></div>
-<div class="flex flex-col gap-3">
-  <%= button_to t(".resend"), entry_path, method: :post, class: "btn btn-outline btn-block font-normal text-base", form_class: "w-full" %>
-  <%= link_to t(".restart"), restart_path, class: "btn btn-outline btn-block font-normal text-base" %>
-</div>

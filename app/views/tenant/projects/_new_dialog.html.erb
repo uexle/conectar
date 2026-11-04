@@ -1,0 +1,12 @@
+<%= render Ui::Dialog.new(title: t("project_screens.new"), id: "new-project", size: :sm, open: @new_project.errors.any? || params[:new].present?) do |dialog| %>
+  <% dialog.with_trigger(label: t("project_screens.new"), variant: :default) %>
+  <%= form_with model: @new_project, url: tenant_projects_path, id: "new-project-form", data: { turbo_frame: "_top" } do |form| %>
+    <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
+    <% if @new_project.errors[:base].any? %><%= render(Ui::Callout.new(tone: :danger)) { @new_project.errors[:base].to_sentence } %><% end %>
+    <%= render Ui::Field.new(label: t("project_screens.name"), form:, attribute: :name, required: true) do |field| %><% field.with_input(autofocus: true) %><% end %>
+  <% end %>
+  <% dialog.with_footer do %>
+    <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+    <%= render(Ui::Button.new(type: :submit, form: "new-project-form")) { t("project_screens.create") } %>
+  <% end %>
+<% end %>

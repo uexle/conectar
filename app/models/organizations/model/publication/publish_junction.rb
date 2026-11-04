@@ -14,5 +14,6 @@ class Organizations::Model::Publication::PublishJunction < Organizations::Model:
       physical_table_name: @model.assigned_table_name,
       publication_error: nil
     )
+    @model.broadcast_publication
   end
 end

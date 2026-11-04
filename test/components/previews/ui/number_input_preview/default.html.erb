@@ -1,0 +1,10 @@
+<div class="grid max-w-sm gap-3 p-4">
+  <% %i[sm md lg].each do |size| %>
+    <%= render Ui::NumberInput.new(name: "decimal_#{size}", value: "1240.5", size:, "aria-label": "Decimal #{size}") %>
+  <% end %>
+  <%= render Ui::NumberInput.new(name: "money_en", format: :currency, value: "1240.5", "aria-label": "Currency, en") %>
+  <% I18n.with_locale(:"pt-BR") do %>
+    <%= render Ui::NumberInput.new(name: "decimal_pt", value: "1240.5", "aria-label": "Decimal, pt-BR") %>
+    <%= render Ui::NumberInput.new(name: "money_pt", format: :currency, value: "1240.5", "aria-label": "Currency, pt-BR") %>
+  <% end %>
+</div>

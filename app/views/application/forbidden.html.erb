@@ -1,8 +1,1 @@
-<% content_for :title, "#{t("forbidden.title")} · conectar" %>
-<main class="mx-auto flex w-full max-w-4xl flex-col gap-6 pt-6 pb-8">
-  <section class="card card-border bg-base-200 border-base-content/20">
-    <div class="card-body">
-      <p class="text-lg text-base-content/70"><%= t("forbidden.body") %></p>
-    </div>
-  </section>
-</main>
+<%= render "error_page", title: t("forbidden.title"), description: t("forbidden.body"), icon: "key" %>

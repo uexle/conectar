@@ -1,0 +1,13 @@
+<div class="p-8">
+  <%= render(Ui::Drawer.new(title: "Order 1042", open: true)) do |drawer| %>
+    <% drawer.with_trigger(label: "Open the order") %>
+    <div class="grid gap-4">
+      <%= render(Ui::Field.new(name: "customer", label: "Customer")) { |field| field.with_input(value: "Mariana Souza") } %>
+      <%= render(Ui::Field.new(name: "notes", label: "Notes")) { |field| field.with_textarea(value: "Delivers on weekdays.") } %>
+    </div>
+    <% drawer.with_footer do %>
+      <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { "Cancel" } %>
+      <%= render(Ui::Button.new(type: :submit)) { "Save" } %>
+    <% end %>
+  <% end %>
+</div>

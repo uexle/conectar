@@ -1,44 +1,21 @@
 class Organizations::Model < Tenancy::Record
-  include Formable::Presentable
-  include Formable::Queryable
-
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ models new edit publication attributes ].freeze
   STATUSES = %w[ draft publishing published error ].freeze
   PLAN_LIMIT = 30
-
-  shown_by :id, :name, :identifier, :publication_status, :owned
-  edited_by :name, :owned
-  created_with :name
-
-  listed_by columns: %w[ id name identifier junction publication_status ],
-            types: {
-              id: :integer,
-              name: :text,
-              identifier: :text,
-              junction: :boolean,
-              publication_status: {
-                kind: :enumeration,
-                values: STATUSES,
-                colors: { draft: "ghost", publishing: "info", published: "success", error: "error" }
-              }
-            },
-            search: %w[ name identifier ],
-            filters: { publication_status: STATUSES },
-            sorts: %w[ id name identifier junction publication_status ],
-            default_sort: "name"
 
   belongs_to :project, class_name: "Organizations::Project", inverse_of: :models
   has_many :unique_keys, -> { includes(:members).order(:position, :id) }, class_name: "Organizations::ModelUniqueKey",
            inverse_of: :model, dependent: :destroy
   has_many :model_attributes, -> { order(:position, :id) }, class_name: "Organizations::ModelAttribute",
            inverse_of: :model, dependent: :destroy
+  belongs_to :display_attribute, class_name: "Organizations::ModelAttribute", optional: true
   has_many :junction_links, class_name: "Organizations::ModelAttribute", foreign_key: :junction_model_id,
            inverse_of: :junction_model, dependent: :delete_all
 
   before_validation :assign_identifier, on: :create
   after_save :sync_junction_owned, if: -> { saved_change_to_owned? && !junction? && !previously_new_record? }
-  after_save :bump_catalog_version, if: -> { (saved_change_to_name? || saved_change_to_owned?) && !previously_new_record? }
+  after_save :bump_catalog_version, if: -> { (saved_change_to_name? || saved_change_to_owned? || saved_change_to_display_attribute_id?) && !previously_new_record? }
   before_destroy :keep_published
 
   normalizes :name, with: ->(name) { name.to_s.strip }
@@ -51,6 +28,7 @@ class Organizations::Model < Tenancy::Record
   validate :identifier_stays_after_publish
   validate :owned_stays_on_after_publish
   validate :junction_owned_stays
+  validate :display_attribute_eligible
 
   def self.published_identifiers(project_identifier: nil)
     scope = live
@@ -73,12 +51,20 @@ class Organizations::Model < Tenancy::Record
     catalog.live.or(catalog.where(publication_status: "publishing"))
   end
 
+  # Campo de exibição: atributo aplicado, numa coluna, de um tipo que pode dar nome ao registro.
+  def display_attribute_choices
+    model_attributes.select { |attribute| display_attribute_choice?(attribute) }
+  end
+
   def over_plan_limit?
     return false if junction?
     return false unless Platform::Organization.limited_for?(Tenancy::Record.current_tenant)
 
     self.class.counted_toward_plan_limit.where.not(id: id).count >= PLAN_LIMIT
   end
+
+  # O nome de um stream do Cable do modelo (`:records`, `:presence`, `:structure`): com o tenant, nunca cruza organizações.
+  def self.stream_name(id, topic) = [ Tenancy::Record.current_tenant, topic, id ].join(":")
 
   def live? = published_at.present?
   def publication_draft? = publication_status == "draft"
@@ -157,19 +143,21 @@ class Organizations::Model < Tenancy::Record
       update!(publication_status: "publishing", publication_error: nil)
       audit_publication("publish_requested")
     end
+    broadcast_publication
     Organizations::PublishModelJob.perform_later(self)
     true
   end
 
+  # Cada passo da publicação avisa os construtores abertos neste modelo, depois de soltar o lock.
   def apply_publication!
-    with_lock do
+    applied = with_lock do
       reload
-      return unless publication_publishing?
+      next unless publication_publishing?
 
       publication = Organizations::Model::Publication.new(self)
       unless publication.valid?
         mark_publication_error(publication.error_message)
-        return false
+        next false
       end
 
       transaction do
@@ -185,12 +173,46 @@ class Organizations::Model < Tenancy::Record
         )
         audit_publication("published", metadata: { requested_by: publication_requested_by }.compact)
       end
+      true
     end
-    true
+    broadcast_publication unless applied.nil?
+    applied
   rescue StandardError => error
     mark_publication_error(error.message)
+    broadcast_publication
     Rails.error.report(error)
     false
+  end
+
+  # Pede aos construtores abertos neste modelo que o leiam de novo: o refresh tem debounce e sai
+  # depois da transação que mudou o status.
+  def broadcast_publication = Turbo::StreamsChannel.broadcast_refresh_later_to(self.class.stream_name(id, :structure))
+
+  # A ordem dos campos vale na hora, sem Publish: não é estrutura, mas a grade, o formulário, a API e
+  # o campo de exibição padrão a seguem, então sobe a versão do catálogo. `ids` são todos os atributos
+  # fora das pontas do auxiliar, na ordem nova; as pontas ficam à frente.
+  def reorder_attributes(ids)
+    endpoints = junction_endpoints
+    movable = model_attributes.reject { |attribute| endpoints.include?(attribute) }
+    ids = Array(ids).map(&:to_s)
+    if publication_publishing?
+      errors.add(:base, :publishing)
+      return false
+    end
+    unless ids.sort == movable.map { |attribute| attribute.id.to_s }.sort
+      errors.add(:base, :attribute_order)
+      return false
+    end
+
+    start = endpoints.filter_map(&:position).max.to_i
+    transaction do
+      ids.each_with_index do |id, index|
+        Organizations::ModelAttribute.where(model_id: self.id, id:).update_all(position: start + index + 1)
+      end
+      bump_catalog_version
+    end
+    model_attributes.reset
+    true
   end
 
   def remove
@@ -259,6 +281,17 @@ class Organizations::Model < Tenancy::Record
     return unless will_save_change_to_owned?
 
     errors.add(:owned, :immutable)
+  end
+
+  def display_attribute_eligible
+    return if display_attribute_id.blank?
+    return if display_attribute&.model_id == id && display_attribute_choice?(display_attribute)
+
+    errors.add(:display_attribute_id, :inclusion)
+  end
+
+  def display_attribute_choice?(attribute)
+    attribute.applied? && Organizations::AttributeKind.fetch(attribute.kind).display_field?
   end
 
   def sync_junction_owned

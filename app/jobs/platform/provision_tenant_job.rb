@@ -13,8 +13,11 @@ class Platform::ProvisionTenantJob < ApplicationJob
   end
 
   private
-  def demo_pause
-    sleep 5 if Rails.env.development?
+  # In development the stages are slowed down so the live status can be seen. The pause after the
+  # "database" phase also keeps the page refresh it triggers away from Tenancy::Record.create_tenant,
+  # which swaps the connection pool of ActiveRecord::Base for the whole process while it migrates.
+  def demo_pause(seconds = 5)
+    sleep seconds if Rails.env.development?
   end
 
   def begin_provision(organization)
@@ -31,12 +34,25 @@ class Platform::ProvisionTenantJob < ApplicationJob
     end
   end
 
+  # Cada fase é gravada (e transmitida) antes do trabalho dela, fora do tenant: um job enfileirado
+  # dentro dele levaria o tenant junto.
   def provision(organization)
-    attributes = clone_attributes(organization.created_by)
-    destroy_existing_tenant(organization.slug)
-    Tenancy::Record.create_tenant(organization.slug) do
-      Organizations::Seed.call(**attributes, project_name: organization.name)
-    end
+    slug = organization.slug
+    seed = Organizations::Seed.new(**clone_attributes(organization.created_by), project_name: organization.name)
+    destroy_existing_tenant(slug)
+    advance(organization, "database")
+    demo_pause(3)
+    Tenancy::Record.create_tenant(slug)
+    advance(organization, "structure")
+    demo_pause(3)
+    Tenancy::Record.with_tenant(slug) { seed.provision_access }
+    advance(organization, "project")
+    demo_pause(3)
+    Tenancy::Record.with_tenant(slug) { seed.provision_owner_and_project }
+  end
+
+  def advance(organization, phase)
+    organization.update!(provisioning_phase: phase)
   end
 
   def clone_attributes(platform_user)

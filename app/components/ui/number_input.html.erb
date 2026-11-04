@@ -1,0 +1,4 @@
+<%= tag.div(**wrapper_attributes) do %>
+  <%= hidden_field_tag field_name, canonical, id: nil, disabled: @disabled, data: { "ui--number-input-target": "hidden" } %>
+  <%= tag.input(**visible_attributes) %>
+<% end %>

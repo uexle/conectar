@@ -1,0 +1,23 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
+  <%= render SchemaCanvas.new(models: @schema_models, project: @project) do |canvas| %>
+    <% if current_tenant_user.allow?(:schema, :create, project: @project.identifier) %>
+      <% canvas.with_action do %>
+        <%= render Ui::Dialog.new(title: t(".new"), size: :sm, open: @model.errors.any?, id: "new-table") do |dialog| %>
+          <% dialog.with_trigger(label: t(".new"), variant: :default, size: :sm) %>
+          <%= form_with model: @model, url: tenant_models_path(@project), id: "new-table-form", data: { turbo_frame: "_top" } do |form| %>
+            <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
+              <% field.with_input(autocomplete: "off", autofocus: true) %>
+            <% end %>
+          <% end %>
+          <% dialog.with_footer do %>
+            <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t(".cancel") } %>
+            <%= render(Ui::Button.new(type: :submit, form: "new-table-form")) { t(".create") } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

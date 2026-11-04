@@ -31,7 +31,7 @@
     <%= hidden_field_tag param, "" %>
 
     <template data-record-picker-target="chipTemplate">
-      <%= render "tenant_records/selected_chip", item: { id: "", label: "" }, param: param, muted: true %>
+      <%= render "tenant/records/selected_chip", item: { id: "", label: "" }, param: param, muted: true %>
     </template>
 
     <ul class="flex max-h-60 flex-col gap-2 overflow-y-auto"
@@ -45,7 +45,7 @@
         </li>
       <% end %>
       <% items.each do |item| %>
-        <%= render "tenant_records/selected_chip", item: item, param: param, muted: true %>
+        <%= render "tenant/records/selected_chip", item: item, param: param, muted: true %>
       <% end %>
     </ul>
   </div>

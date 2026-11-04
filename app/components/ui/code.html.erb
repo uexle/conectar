@@ -1,0 +1,1 @@
+<% if @block %><%= tag.pre(**root_attributes(class: BLOCK)) { tag.code(content) } %><% else %><%= tag.code(content, **root_attributes(class: INLINE)) %><% end %>

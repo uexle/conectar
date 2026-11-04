@@ -5,7 +5,7 @@ class Formable::Table
     catalog = klass.listing_catalog
     raise ArgumentError, "#{klass} is missing listed_by" unless catalog
 
-    query = params.respond_to?(:permit) ? params.permit(:q, :filter, :sort, :dir, :page) : params
+    query = params.respond_to?(:permit) ? params.permit(:q, :filter, :sort, :dir, :page, filter: {}) : params
     query = query.to_h.with_indifferent_access
     scope = catalog.apply(relation, q: query[:q], filter: query[:filter], sort: query[:sort], dir: query[:dir])
     new(
@@ -59,7 +59,10 @@ class Formable::Table
   def form_frame_id = "#{id}-form"
   def model_class = catalog.model
   def q = @params[:q].to_s.presence
-  def filter_value = @params[:filter].to_s.presence
+  def filter_value = (@params[:filter].to_s.presence unless filters_hash?)
+
+  # `filter[attribute][]=value`: { "attribute" => [ "value", … ] }, only what the catalog knows.
+  def filters = catalog.active_filters(@params[:filter])
 
   def create_formable
     Formable::Form.new(model_class.new, mode: :new, surface: :modal, create_path:)
@@ -86,7 +89,7 @@ class Formable::Table
     sort_value != catalog.default_sort || dir_value != catalog.default_dir
   end
 
-  def resettable? = q.present? || filter_active? || sort_active?
+  def resettable? = q.present? || filter_active? || filters.any? || sort_active?
 
   def filter_caption
     label(catalog.filter_attribute, filter_value) if filter_active?
@@ -139,6 +142,8 @@ class Formable::Table
   end
 
   private
+  def filters_hash? = @params[:filter].respond_to?(:each_pair)
+
   def i18n_key = catalog.model.model_name.i18n_key
 
   def value_i18n_key(column, value)

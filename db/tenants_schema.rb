@@ -10,14 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
-  create_table "access_settings", force: :cascade do |t|
-    t.boolean "jwt_enabled", default: true, null: false
-    t.boolean "basic_enabled", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
+ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -152,6 +145,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
     t.datetime "updated_at", null: false
     t.boolean "junction", default: false, null: false
     t.integer "catalog_version", default: 0, null: false
+    t.integer "display_attribute_id"
+    t.index ["display_attribute_id"], name: "index_organizations_models_on_display_attribute_id"
     t.index ["junction"], name: "index_organizations_models_on_junction"
     t.index ["project_id", "identifier"], name: "index_organizations_models_on_project_id_and_identifier", unique: true
     t.index ["project_id"], name: "index_organizations_models_on_project_id"
@@ -168,6 +163,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
     t.datetime "updated_at", null: false
     t.index ["role_id", "project", "resource", "action", "scope"], name: "index_organizations_permissions_unique", unique: true
     t.index ["role_id"], name: "index_organizations_permissions_on_role_id"
+  end
+
+  create_table "organizations_presences", force: :cascade do |t|
+    t.integer "organizations_user_id", null: false
+    t.integer "model_id", null: false
+    t.string "token", null: false
+    t.datetime "seen_at", null: false
+    t.index ["model_id", "seen_at"], name: "index_organizations_presences_on_model_id_and_seen_at"
+    t.index ["organizations_user_id"], name: "index_organizations_presences_on_organizations_user_id"
+    t.index ["token"], name: "index_organizations_presences_on_token", unique: true
   end
 
   create_table "organizations_projects", force: :cascade do |t|
@@ -197,6 +202,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
     t.index ["organizations_user_id"], name: "index_organizations_sessions_on_organizations_user_id"
   end
 
+  create_table "organizations_settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.json "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_organizations_settings_on_key", unique: true
+  end
+
   create_table "organizations_users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email", null: false
@@ -207,6 +220,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
     t.string "locale"
     t.string "appearance", default: "system", null: false
     t.datetime "email_verified_at"
+    t.string "grid_density", default: "standard", null: false
     t.index ["email"], name: "index_organizations_users_on_email", unique: true
   end
 
@@ -221,7 +235,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_180000) do
   add_foreign_key "organizations_model_unique_key_members", "organizations_model_attributes", column: "model_attribute_id"
   add_foreign_key "organizations_model_unique_key_members", "organizations_model_unique_keys", column: "unique_key_id"
   add_foreign_key "organizations_model_unique_keys", "organizations_models", column: "model_id"
+  add_foreign_key "organizations_models", "organizations_model_attributes", column: "display_attribute_id", on_delete: :nullify
   add_foreign_key "organizations_models", "organizations_projects", column: "project_id"
   add_foreign_key "organizations_permissions", "organizations_roles", column: "role_id"
+  add_foreign_key "organizations_presences", "organizations_models", column: "model_id", on_delete: :cascade
+  add_foreign_key "organizations_presences", "organizations_users", on_delete: :cascade
   add_foreign_key "organizations_sessions", "organizations_users"
 end

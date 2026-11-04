@@ -1,0 +1,244 @@
+require "test_helper"
+
+class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+  end
+
+  test "requires authentication" do
+    get tenant_settings_url(host: tenant_host)
+
+    assert_redirected_to tenant_login_url(host: tenant_host)
+  end
+
+  test "shows the sections and updates one scheme" do
+    sign_in_tenant
+    get tenant_settings_url(host: tenant_host)
+
+    assert_response :success
+    assert_select "title", text: "Settings · conectar"
+    assert_select "h1", text: "Environment settings"
+    assert_select "header p", text: /These apply to everyone in Acme/
+    assert_select "header p a[href=?]", tenant_account_path, text: "Account"
+    assert_equal %w[#settings-environment #settings-api], css_select("nav[aria-label='Settings sections'] a").map { |link| link["href"] }
+    assert_select "#settings-environment input[value=?]", "acme.conectar.localhost"
+    assert_select "#settings-environment", text: /Acme/
+    assert_select "#settings-api label", text: "Token (JWT)"
+    assert_select "#settings-api label", text: "Basic"
+    assert_select "input[name=?][checked]", "access[jwt_enabled]"
+    assert_select "input[name=?][checked]", "access[basic_enabled]"
+    assert_select "#settings-api button[type=submit]", text: "Save API"
+    assert_select "aside[aria-label=?]", "About these settings", text: /Who can change/
+    assert_select "aside[aria-label=?] a[href=?]", "About these settings", tenant_audit_events_path
+    assert_select "aside a[href=?][aria-current=page]", tenant_settings_path, text: /Settings/
+    assert_select "nav[aria-label=Breadcrumb]", text: /Settings/
+
+    patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "1" } }
+
+    assert_redirected_to tenant_settings_url(host: tenant_host)
+    follow_redirect!
+    assert_select "input[name=?][checked]", "access[jwt_enabled]", count: 0
+    assert_select "input[name=?][checked]", "access[basic_enabled]"
+    Tenancy::Record.with_tenant("acme") do
+      assert_not Organizations::Setting[:access].jwt_enabled
+      assert Organizations::Setting[:access].basic_enabled
+      assert_equal [ "access.jwt_enabled" ], Organizations::Setting.pluck(:key)
+    end
+  end
+
+  test "refuses turning both schemes off and hides the item from members" do
+    sign_in_tenant
+    patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
+
+    assert_response :unprocessable_content
+    assert_select "input[name=?][checked]", "access[jwt_enabled]", count: 0
+    assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "Settings"
+    assert_select "aside a[data-nav-key=settings][aria-current=page]"
+    Tenancy::Record.with_tenant("acme") do
+      assert Organizations::Setting[:access].jwt_enabled
+      assert Organizations::Setting[:access].basic_enabled
+      assert_empty Organizations::Setting.all
+    end
+
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(
+        first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password"
+      )
+    end
+    sign_in_tenant_as "member@example.com"
+
+    get tenant_groups_url(host: tenant_host)
+    assert_response :success
+    assert_select "aside a[href=?]", tenant_settings_path, count: 0
+
+    get tenant_settings_url(host: tenant_host)
+    assert_response :forbidden
+  end
+
+  test "settings read shows the card and the item, settings update is needed to save" do
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.create!(first_name: "Read", last_name: "Er", email: "reader@example.com", password: "password")
+      grant_tenant!(user, "settings", %w[ read ])
+    end
+    sign_in_tenant_as "reader@example.com"
+
+    get tenant_settings_url(host: tenant_host)
+    assert_response :success
+    assert_select "aside a[href=?]", tenant_settings_path
+    assert_select "input[type=checkbox][name=?][disabled]", "access[jwt_enabled]"
+    assert_select "input[type=checkbox][name=?][disabled]", "access[basic_enabled]"
+    assert_select "button", text: "Save API", count: 0
+    assert_select "a[href=?]", tenant_audit_events_path, count: 0
+
+    patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "1" } }
+    assert_response :forbidden
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].jwt_enabled }
+  end
+
+  test "the test plan shows the use against each limit, with the warning from 80 percent" do
+    Tenancy::Record.with_tenant("acme") do
+      (4 - Organizations::Project.count).times { |index| Organizations::Project.create!(name: "Project #{index}") }
+    end
+    sign_in_tenant
+
+    get tenant_settings_url(host: tenant_host)
+
+    assert_select "#settings-environment", text: /Test plan/
+    assert_select "progress[aria-label=Projects][max='5'][value='4']"
+    assert_select "progress[aria-label=Projects][class*=bg-ui-warning]"
+    assert_select "#settings-environment", text: /4 of 5/
+    assert_select "progress[aria-label=Tables][max='30'][value='0']"
+    assert_select "progress[aria-label=Tables]:not([class*=bg-ui-warning])"
+    assert_select "#settings-environment", text: /N:N helper tables do not count/
+    assert_select "progress[aria-label=People][max='15'][value='1']"
+  end
+
+  test "just below 80 percent keeps the accent tone, and the limit itself warns" do
+    Tenancy::Record.with_tenant("acme") do
+      (3 - Organizations::Project.count).times { |index| Organizations::Project.create!(name: "Project #{index}") }
+    end
+    sign_in_tenant
+    get tenant_settings_url(host: tenant_host)
+    assert_select "progress[aria-label=Projects]:not([class*=bg-ui-warning])"
+
+    Tenancy::Record.with_tenant("acme") do
+      2.times { |index| Organizations::Project.create!(name: "More #{index}") }
+    end
+    get tenant_settings_url(host: tenant_host)
+    assert_select "progress[aria-label=Projects][value='5'][class*=bg-ui-warning]"
+  end
+
+  test "more than the limit, after leaving the standard plan, still draws the page" do
+    Tenancy::Record.with_tenant("acme") do
+      Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+      (6 - Organizations::Project.count).times { |index| Organizations::Project.create!(name: "Project #{index}") }
+      Platform::Organization.find_by!(slug: "acme").update!(plan: "test")
+    end
+    sign_in_tenant
+
+    get tenant_settings_url(host: tenant_host)
+
+    assert_response :success
+    assert_select "progress[aria-label=Projects][max='5'][value='5']"
+    assert_select "#settings-environment", text: /6 of 5/
+  end
+
+  test "the standard plan shows the counts with no limit and no bar" do
+    Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
+    sign_in_tenant
+
+    get tenant_settings_url(host: tenant_host)
+
+    assert_select "#settings-environment", text: /Standard plan/
+    assert_select "#settings-environment dt", text: "Projects"
+    assert_select "#settings-environment dt", text: "People"
+    assert_select "progress", false
+    assert_select "#settings-environment", text: / of \d/, count: 0
+  end
+
+  test "the quick test has the token call and, with a readable published model, the collection" do
+    sign_in_tenant
+    get tenant_settings_url(host: tenant_host)
+    assert_select "#settings-api input[value*=?]", "curl -X POST http://#{tenant_host}/api/tokens"
+    assert_select "#settings-api input[value*=?]", "Authorization: Bearer", count: 0
+
+    project, model = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      [ project, model ]
+    end
+    get tenant_settings_url(host: tenant_host)
+    assert_select "#settings-api input[value*=?]", "/api/projects/#{project.identifier}/#{model.identifier} -H \"Authorization: Bearer …\""
+  end
+
+  test "a published model the person cannot read stays out of the quick test" do
+    Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      user = Organizations::User.create!(first_name: "Read", last_name: "Er", email: "reader@example.com", password: "password")
+      grant_tenant!(user, "settings", %w[ read ])
+    end
+    sign_in_tenant_as "reader@example.com"
+
+    get tenant_settings_url(host: tenant_host)
+
+    assert_response :success
+    assert_select "#settings-api input[value*=?]", "Authorization: Bearer", count: 0
+  end
+
+  test "turning both schemes off is 422 with the toast, the error and what was chosen" do
+    sign_in_tenant
+
+    patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
+
+    assert_response :unprocessable_content
+    assert_select ".toast [data-flash=alert]"
+    assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
+    assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0
+    assert_select "#settings-api [id$=-error]"
+  end
+
+  test "api read alone no longer opens settings" do
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.create!(first_name: "Api", last_name: "Reader", email: "api@example.com", password: "password")
+      grant_api!(user, %w[ read ])
+    end
+    sign_in_tenant_as "api@example.com"
+
+    get tenant_settings_url(host: tenant_host)
+    assert_response :forbidden
+  end
+
+  test "does not serve tenant settings on the apex" do
+    get "http://conectar.localhost/settings"
+
+    assert_response :not_found
+  end
+
+  private
+  def tenant_host = "acme.conectar.localhost"
+
+  def sign_in_tenant
+    sign_in_tenant_as platform_users(:one).email
+  end
+
+  def sign_in_tenant_as(email)
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email:, password: "password" }
+  end
+end

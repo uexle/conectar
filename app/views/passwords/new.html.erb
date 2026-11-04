@@ -1,11 +1,15 @@
-<%= render "auth_heading", title: t(".title"), lede: t(".lede") %>
-
-<%= form_with url: password_request_path, class: "mt-8" do |form| %>
-  <div class="flex flex-col gap-1.5">
-    <%= form.label :email, t(".email"), class: "label font-normal" %>
-    <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: t(".email_placeholder"), value: params[:email], class: "input w-full bg-base-200" %>
-  </div>
-  <%= form.submit t(".submit"), class: "btn btn-block mt-8 font-normal text-base border-base-content bg-base-content text-base-100" %>
+<% content_for :title, "#{t(".title")} · conectar" %>
+<%= render AuthCard.new(title: t(".title"), lede: t(".lede"), home_path: password_login_path, **auth_card_header) do |card| %>
+  <% if password_reset_sent_to %>
+    <%= render(Ui::Callout.new(tone: :success)) { t(".sent") } %>
+  <% end %>
+  <%= form_with url: password_request_path, class: "flex flex-col gap-4" do |form| %>
+    <%= render Ui::Field.new(label: t(".email"), name: :email) do |field| %>
+      <% field.with_input(type: :email, size: :lg, value: password_reset_sent_to, required: true, autofocus: true, autocomplete: "username") %>
+    <% end %>
+    <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg, variant: (password_reset_sent_to ? :secondary : :default))) { t(password_reset_sent_to ? ".resend" : ".submit") } %></div>
+  <% end %>
+  <% card.with_footer do %>
+    <%= t(".login_prompt") %> <%= render(Ui::Link.new(href: password_login_path)) { t(".login_action") } %>
+  <% end %>
 <% end %>
-
-<%= render "auth_prompt", prompt: t(".login_prompt"), label: t(".login_action"), url: password_login_path %>

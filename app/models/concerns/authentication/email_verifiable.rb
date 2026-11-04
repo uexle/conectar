@@ -15,11 +15,6 @@ module Authentication::EmailVerifiable
     email_verified_at.present?
   end
 
-  # Read-only value for the Formable record view (translated in listings.catalogs).
-  def email_status
-    email_verified? ? "verified" : "unverified"
-  end
-
   def verify_email!(at: Time.current)
     update!(email_verified_at: at) unless email_verified?
     self

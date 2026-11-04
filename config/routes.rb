@@ -9,36 +9,36 @@ Rails.application.routes.draw do
     # Component catalog; the gem is in the development group only.
     mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
 
-    get "login" => "sessions#new", as: :login
-    post "login" => "sessions#create"
-    delete "logout" => "sessions#destroy", as: :logout
-    resource :session_email_code, path: "login/code", only: %i[ new create show update ]
+    get "login" => "portal/sessions#new", as: :login
+    post "login" => "portal/sessions#create"
+    delete "logout" => "portal/sessions#destroy", as: :logout
+    resource :session_email_code, path: "login/code", controller: "portal/session_email_codes", only: %i[ new create show update ]
 
-    get "signup" => "registrations#new", as: :signup
-    post "signup" => "registrations#create"
-    resource :registration_email_code, path: "signup/code", only: %i[ show create update ]
+    get "signup" => "portal/registrations#new", as: :signup
+    post "signup" => "portal/registrations#create"
+    resource :registration_email_code, path: "signup/code", controller: "portal/registration_email_codes", only: %i[ show create update ]
 
-    get "password" => "passwords#new", as: :new_password
-    post "password" => "passwords#create", as: :password
-    get "password/:token/edit" => "passwords#edit", as: :edit_password
-    patch "password/:token" => "passwords#update", as: :update_password
-    put "password/:token" => "passwords#update"
+    get "password" => "portal/passwords#new", as: :new_password
+    post "password" => "portal/passwords#create", as: :password
+    get "password/:token/edit" => "portal/passwords#edit", as: :edit_password
+    patch "password/:token" => "portal/passwords#update", as: :update_password
+    put "password/:token" => "portal/passwords#update"
 
-    get "dashboard" => "dashboards#show", as: :dashboard
-    get "dashboard/organization" => "organizations#show", as: :organization
-    post "dashboard/organization" => "organizations#create"
-    post "dashboard/organization/cancel" => "organizations#cancel", as: :cancel_organization
-    get "dashboard/plan" => "plans#show", as: :plan
-    get "dashboard/account" => "accounts#show", as: :account
-    patch "dashboard/account" => "accounts#update"
-    put "dashboard/account" => "accounts#update"
-    post "dashboard/account/email_code" => "account_email_codes#create", as: :account_email_code
-    patch "dashboard/account/email_code" => "account_email_codes#update"
-    delete "dashboard/account/sessions/:id" => "account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
-    delete "dashboard/account/other_sessions" => "account_other_sessions#destroy", as: :account_other_sessions
-    get "dashboard/account/reauthentication/new" => "reauthentications#new", as: :new_account_reauthentication
-    post "dashboard/account/reauthentication" => "reauthentications#create", as: :account_reauthentication
-    post "dashboard/account/reauthentication/code" => "reauthentication_codes#create", as: :account_reauthentication_code
+    get "dashboard" => "portal/dashboards#show", as: :dashboard
+    get "dashboard/organization" => "portal/organizations#show", as: :organization
+    post "dashboard/organization" => "portal/organizations#create"
+    post "dashboard/organization/cancel" => "portal/organizations#cancel", as: :cancel_organization
+    get "dashboard/plan" => "portal/plans#show", as: :plan
+    get "dashboard/account" => "portal/accounts#show", as: :account
+    patch "dashboard/account" => "portal/accounts#update"
+    put "dashboard/account" => "portal/accounts#update"
+    post "dashboard/account/email_code" => "portal/account_email_codes#create", as: :account_email_code
+    patch "dashboard/account/email_code" => "portal/account_email_codes#update"
+    delete "dashboard/account/sessions/:id" => "portal/account_sessions#destroy", as: :account_session, constraints: { id: /\d+/ }, format: false
+    delete "dashboard/account/other_sessions" => "portal/account_other_sessions#destroy", as: :account_other_sessions
+    get "dashboard/account/reauthentication/new" => "portal/reauthentications#new", as: :new_account_reauthentication
+    post "dashboard/account/reauthentication" => "portal/reauthentications#create", as: :account_reauthentication
+    post "dashboard/account/reauthentication/code" => "portal/reauthentication_codes#create", as: :account_reauthentication_code
 
     # Google sign-in: the request phase (POST /auth/google_oauth2) lives in the OmniAuth middleware;
     # without credentials these routes do not exist (404), as on admin.* and the tenants.
@@ -46,7 +46,7 @@ Rails.application.routes.draw do
       get "auth/:provider/callback" => "identity_sessions#create", as: :identity_session,
           constraints: { provider: /google_oauth2/ }
       get "auth/failure" => "identity_failures#show", as: :identity_failure
-      delete "dashboard/account/identities/:id" => "account_identities#destroy", as: :account_identity,
+      delete "dashboard/account/identities/:id" => "portal/account_identities#destroy", as: :account_identity,
              constraints: { id: /\d+/ }, format: false
     end
 
@@ -54,21 +54,23 @@ Rails.application.routes.draw do
   end
 
   constraints Tenancy::HostConstraint.new(:admin) do
-    get "login" => "staff_sessions#new", as: :staff_login
-    post "login" => "staff_sessions#create"
-    delete "logout" => "staff_sessions#destroy", as: :staff_logout
+    get "login" => "staff/sessions#new", as: :staff_login
+    post "login" => "staff/sessions#create"
+    delete "logout" => "staff/sessions#destroy", as: :staff_logout
 
-    get "organizations" => "staff_organizations#index", as: :staff_organizations
-    get "organizations/:id" => "staff_organizations#show", as: :staff_organization,
+    get "organizations" => "staff/organizations#index", as: :staff_organizations
+    get "organizations/:id" => "staff/organizations#show", as: :staff_organization,
         constraints: { id: /\d+/ }
 
-    get "users" => "staff_users#index", as: :staff_users
-    post "users" => "staff_users#create"
-    get "users/:id/edit" => "staff_users#edit", as: :edit_staff_user, constraints: { id: /\d+/ }
-    get "users/:id" => "staff_users#show", as: :staff_user, constraints: { id: /\d+/ }
-    patch "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
-    put "users/:id" => "staff_users#update", constraints: { id: /\d+/ }
-    delete "users/:id" => "staff_users#destroy", constraints: { id: /\d+/ }
+    get "users" => "staff/users#index", as: :staff_users
+    post "users" => "staff/users#create"
+    get "users/group_choices" => "staff/users#group_choices", as: :staff_user_group_choices
+    get "users/access_preview" => "staff/users#access_preview", as: :staff_user_access_preview
+    get "users/:id/edit" => "staff/users#edit", as: :edit_staff_user, constraints: { id: /\d+/ }
+    get "users/:id" => "staff/users#show", as: :staff_user, constraints: { id: /\d+/ }
+    patch "users/:id" => "staff/users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "staff/users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "staff/users#destroy", constraints: { id: /\d+/ }
 
     get "groups" => "staff_groups#index", as: :staff_groups
     post "groups" => "staff_groups#create"
@@ -96,9 +98,9 @@ Rails.application.routes.draw do
     get "audit" => "staff_audit_events#index", as: :staff_audit_events
     get "audit/:id" => "staff_audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
 
-    get "account" => "staff_accounts#show", as: :staff_account
-    patch "account" => "staff_accounts#update"
-    put "account" => "staff_accounts#update"
+    get "account" => "staff/accounts#show", as: :staff_account
+    patch "account" => "staff/accounts#update"
+    put "account" => "staff/accounts#update"
 
     root "staff_homes#show", as: :staff_root
   end
@@ -108,8 +110,6 @@ Rails.application.routes.draw do
       post "tokens" => "tokens#create"
       get "account" => "accounts#show"
       patch "account" => "accounts#update"
-      get "access" => "access#show"
-      patch "access" => "access#update"
       get "users" => "users#index"
       post "users" => "users#create"
       get "users/:id" => "users#show", constraints: { id: /\d+/ }
@@ -147,50 +147,52 @@ Rails.application.routes.draw do
       end
     end
 
-    get "login" => "tenant_sessions#new", as: :tenant_login
-    post "login" => "tenant_sessions#create"
-    delete "logout" => "tenant_sessions#destroy", as: :tenant_logout
-    resource :tenant_session_email_code, path: "login/code", only: %i[ new create show update ]
+    get "login" => "tenant/sessions#new", as: :tenant_login
+    post "login" => "tenant/sessions#create"
+    delete "logout" => "tenant/sessions#destroy", as: :tenant_logout
+    resource :tenant_session_email_code, path: "login/code", controller: "tenant/session_email_codes", only: %i[ new create show update ]
 
-    get "password" => "tenant_passwords#new", as: :new_tenant_password
-    post "password" => "tenant_passwords#create", as: :tenant_password
-    get "password/:token/edit" => "tenant_passwords#edit", as: :edit_tenant_password
-    patch "password/:token" => "tenant_passwords#update", as: :update_tenant_password
-    put "password/:token" => "tenant_passwords#update"
+    get "password" => "tenant/passwords#new", as: :new_tenant_password
+    post "password" => "tenant/passwords#create", as: :tenant_password
+    get "password/:token/edit" => "tenant/passwords#edit", as: :edit_tenant_password
+    patch "password/:token" => "tenant/passwords#update", as: :update_tenant_password
+    put "password/:token" => "tenant/passwords#update"
 
-    get "account" => "tenant_accounts#show", as: :tenant_account
-    patch "account" => "tenant_accounts#update"
-    put "account" => "tenant_accounts#update"
-    post "account/email_code" => "tenant_account_email_codes#create", as: :tenant_account_email_code
-    patch "account/email_code" => "tenant_account_email_codes#update"
-    delete "account/sessions/:id" => "tenant_account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
-    delete "account/other_sessions" => "tenant_account_other_sessions#destroy", as: :tenant_account_other_sessions
-    get "account/reauthentication/new" => "tenant_reauthentications#new", as: :new_tenant_account_reauthentication
-    post "account/reauthentication" => "tenant_reauthentications#create", as: :tenant_account_reauthentication
-    post "account/reauthentication/code" => "tenant_reauthentication_codes#create", as: :tenant_account_reauthentication_code
+    get "account" => "tenant/accounts#show", as: :tenant_account
+    patch "account" => "tenant/accounts#update"
+    put "account" => "tenant/accounts#update"
+    post "account/email_code" => "tenant/account_email_codes#create", as: :tenant_account_email_code
+    patch "account/email_code" => "tenant/account_email_codes#update"
+    delete "account/sessions/:id" => "tenant/account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
+    delete "account/other_sessions" => "tenant/account_other_sessions#destroy", as: :tenant_account_other_sessions
+    get "account/reauthentication/new" => "tenant/reauthentications#new", as: :new_tenant_account_reauthentication
+    post "account/reauthentication" => "tenant/reauthentications#create", as: :tenant_account_reauthentication
+    post "account/reauthentication/code" => "tenant/reauthentication_codes#create", as: :tenant_account_reauthentication_code
 
-    get "settings" => "tenant_settings#show", as: :tenant_settings
-    patch "settings" => "tenant_settings#update"
-    put "settings" => "tenant_settings#update"
+    get "settings" => "tenant/settings#show", as: :tenant_settings
+    patch "settings" => "tenant/settings#update"
+    put "settings" => "tenant/settings#update"
 
-    get "projects" => "tenant_projects#index", as: :tenant_projects
-    post "projects" => "tenant_projects#create"
-    get "projects/:id/edit" => "tenant_projects#edit", as: :edit_tenant_project,
+    get "projects" => "tenant/projects#index", as: :tenant_projects
+    post "projects" => "tenant/projects#create"
+    get "projects/:id/edit" => "tenant/projects#edit", as: :edit_tenant_project,
         constraints: { id: /\d+/ }
-    patch "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
-    put "projects/:id" => "tenant_projects#update", constraints: { id: /\d+/ }
-    delete "projects/:id" => "tenant_projects#destroy", constraints: { id: /\d+/ }
-    get "projects/:id" => "tenant_projects#show", as: :tenant_project_show,
+    patch "projects/:id" => "tenant/projects#update", constraints: { id: /\d+/ }
+    put "projects/:id" => "tenant/projects#update", constraints: { id: /\d+/ }
+    delete "projects/:id" => "tenant/projects#destroy", constraints: { id: /\d+/ }
+    get "projects/:id" => "tenant/projects#show", as: :tenant_project_show,
         constraints: { id: /\d+/ }
 
-    get "users" => "tenant_users#index", as: :tenant_users
-    post "users" => "tenant_users#create"
-    get "users/:id/edit" => "tenant_users#edit", as: :edit_tenant_user,
+    get "users" => "tenant/users#index", as: :tenant_users
+    post "users" => "tenant/users#create"
+    get "users/group_choices" => "tenant/users#group_choices", as: :tenant_user_group_choices
+    get "users/access_preview" => "tenant/users#access_preview", as: :tenant_user_access_preview
+    get "users/:id/edit" => "tenant/users#edit", as: :edit_tenant_user,
         constraints: { id: /\d+/ }
-    patch "users/:id" => "tenant_users#update", constraints: { id: /\d+/ }
-    put "users/:id" => "tenant_users#update", constraints: { id: /\d+/ }
-    delete "users/:id" => "tenant_users#destroy", constraints: { id: /\d+/ }
-    get "users/:id" => "tenant_users#show", as: :tenant_user,
+    patch "users/:id" => "tenant/users#update", constraints: { id: /\d+/ }
+    put "users/:id" => "tenant/users#update", constraints: { id: /\d+/ }
+    delete "users/:id" => "tenant/users#destroy", constraints: { id: /\d+/ }
+    get "users/:id" => "tenant/users#show", as: :tenant_user,
         constraints: { id: /\d+/ }
 
     get "groups" => "tenant_groups#index", as: :tenant_groups
@@ -220,26 +222,34 @@ Rails.application.routes.draw do
     get "emails" => "tenant_emails#index", as: :tenant_emails
     get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
+    get "palette/records" => "tenant_palette_records#index", as: :tenant_palette_records
+
     get "audit" => "tenant_audit_events#index", as: :tenant_audit_events
     get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
 
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
-      resources :models, controller: "tenant_models", as: :tenant_models, only: %i[ index show create update destroy ] do
-        resources :attributes, controller: "tenant_model_attributes", only: %i[ create update destroy ]
-        resources :unique_keys, controller: "tenant_model_unique_keys", only: %i[ create update destroy ]
-        resource :publication, controller: "tenant_model_publications", only: :create
+      resources :models, controller: "tenant/models", as: :tenant_models, only: %i[ index show create update destroy ] do
+        resources :attributes, controller: "tenant/models/attributes", only: %i[ create update destroy ]
+        resource :attribute_order, controller: "tenant/models/attribute_orders", only: :update
+        resources :unique_keys, controller: "tenant/models/unique_keys", only: %i[ create update destroy ]
+        resource :publication, controller: "tenant/models/publications", only: :create
       end
 
       scope ":model_identifier", constraints: { model_identifier: /[a-z][a-z0-9_]{1,63}/ } do
-        get "/", to: "tenant_records#index", as: :tenant_records
-        post "/", to: "tenant_records#create"
-        get "new", to: "tenant_records#new", as: :new_tenant_record
-        get "relation_choices", to: "tenant_records#relation_choices", as: :tenant_record_relation_choices
-        get ":id/edit", to: "tenant_records#edit", as: :edit_tenant_record, constraints: { id: /\d+/ }
-        get ":id", to: "tenant_records#show", as: :tenant_record, constraints: { id: /\d+/ }
-        patch ":id", to: "tenant_records#update", constraints: { id: /\d+/ }
-        put ":id", to: "tenant_records#update", constraints: { id: /\d+/ }
-        delete ":id", to: "tenant_records#destroy", constraints: { id: /\d+/ }
+        get "/", to: "tenant/records#index", as: :tenant_records
+        post "/", to: "tenant/records#create"
+        get "new", to: "tenant/records#new", as: :new_tenant_record
+        get "relation_choices", to: "tenant/records#relation_choices", as: :tenant_record_relation_choices
+        get "presence", to: "tenant/records#presence", as: :tenant_record_presence
+        patch "bulk", to: "tenant/records#bulk_update", as: :bulk_tenant_records
+        delete "bulk", to: "tenant/records#bulk_destroy"
+        post "bulk/restore", to: "tenant/records#bulk_restore", as: :restore_bulk_tenant_records
+        get ":id/edit", to: "tenant/records#edit", as: :edit_tenant_record, constraints: { id: /\d+/ }
+        get ":id", to: "tenant/records#show", as: :tenant_record, constraints: { id: /\d+/ }
+        patch ":id", to: "tenant/records#update", constraints: { id: /\d+/ }
+        put ":id", to: "tenant/records#update", constraints: { id: /\d+/ }
+        delete ":id", to: "tenant/records#destroy", constraints: { id: /\d+/ }
+        post ":id/restore", to: "tenant/records#restore", as: :restore_tenant_record, constraints: { id: /\d+/ }
       end
     end
 

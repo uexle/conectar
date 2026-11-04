@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+  include Turbo::Broadcastable::TestHelper
   self.use_transactional_tests = false
 
   setup do
@@ -46,6 +49,74 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     delete records_path(project, "notes", id), headers: headers, as: :json
     assert_response :no_content
+  end
+
+  test "every API write signals one refresh to the model's grid" do
+    project = seeded_project
+    notes = Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    stream = Tenancy::Record.with_tenant("acme") { Organizations::Model.stream_name(notes.id, :records) }
+    headers = owner_headers
+
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { post records_path(project, "notes"), params: { data: { title: "Hello" } }, headers:, as: :json }
+    end
+    id = json_data["id"]
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { patch records_path(project, "notes", id), params: { data: { title: "Later" } }, headers:, as: :json }
+    end
+    assert_turbo_stream_broadcasts(stream, count: 1) do
+      perform_enqueued_jobs { delete records_path(project, "notes", id), headers:, as: :json }
+    end
+  end
+
+  test "DELETE sends the record to the trash, out of every read, and its value stays taken" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    headers = owner_headers
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers: headers, as: :json
+    id = json_data["id"]
+
+    delete records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :no_content
+    assert Tenancy::Record.with_tenant("acme") { notes_class(project).discarded.exists?(id) }
+
+    get records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :not_found
+    patch records_path(project, "notes", id), params: { data: { title: "Back" } }, headers: headers, as: :json
+    assert_response :not_found
+    delete records_path(project, "notes", id), headers: headers, as: :json
+    assert_response :not_found
+
+    get records_path(project, "notes"), headers: headers, as: :json
+    assert_empty json_data
+    assert_equal 0, response.parsed_body.dig("meta", "total")
+
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "closed" } }, headers: headers, as: :json
+    assert_response :conflict
+  end
+
+  test "a junction row in the trash leaves the many-to-many ids of the record" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      junction.model_attributes.create!(name: "Starts at", identifier: "starts_at", kind: "datetime")
+      publish_model(junction.reload)
+      doctor = Organizations::Model::Entry.for(doctors).create!
+      first, second = 2.times.map { Organizations::Model::Entry.for(patients).create! }
+      this_col, other_col = Organizations::Model::Entry.for(doctors).junction_columns(Organizations::Model::Entry.for(doctors).link_rules.first)
+      rows = [ first, second ].map { |patient| Organizations::Model::Entry.for(junction.reload).create!(this_col => doctor.id, other_col => patient.id) }
+      { doctor: doctor.id, second: second.id, row: rows.first.id, junction: junction.identifier }
+    end
+    headers = owner_headers
+
+    delete records_path(project, ids[:junction], ids[:row]), headers: headers, as: :json
+    assert_response :no_content
+
+    get records_path(project, "doctors", ids[:doctor]), headers: headers, as: :json
+    assert_equal [ ids[:second] ], json_data["patients_ids"]
+    get records_path(project, "doctors"), headers: headers, as: :json
+    assert_equal [ ids[:second] ], json_data.sole["patients_ids"]
   end
 
   test "rejects invalid types unique conflict pagination and unknown schema routes" do
@@ -104,7 +175,7 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
       model = publish_notes(project, owned: true)
       owner = Organizations::User.order(:id).first
       member = own_reader(model)
-      grant_api!(member, %w[ read create update ])
+      grant_api!(member, %w[ read ])
       klass = Organizations::Model::Entry.for(model)
       hidden = klass.create!(title: "Secret", status: "open", owned_by_id: owner.id)
       { hidden: hidden.id, member: member.email, owner: owner.id }
@@ -292,7 +363,7 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
       owner = Organizations::User.order(:id).first
       member = own_reader(orders, email: "clerk@example.com")
       own_reader(customers, user: member)
-      grant_api!(member, %w[ read create delete ])
+      grant_api!(member, %w[ read ])
       hidden = Organizations::Model::Entry.for(customers).create!(owned_by_id: owner.id)
       visible = Organizations::Model::Entry.for(customers).create!(owned_by_id: member.id)
       { hidden: hidden.id, visible: visible.id, member: member.email }
@@ -447,6 +518,25 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert response.body.start_with?("\x89PNG".b)
   end
 
+  test "rejects a write without data and saves nothing" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    post records_path(project, "notes"), params: { data: { title: "Kept", status: "open" } }, headers: owner_headers, as: :json
+    id = json_data["id"]
+
+    post records_path(project, "notes"), params: { title: "Loose" }, headers: owner_headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    patch records_path(project, "notes", id), params: { data: "Later" }, headers: owner_headers, as: :json
+    assert_response :unprocessable_content
+    assert_equal "validation", json_error["code"]
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ "Kept" ], Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes")).pluck(:title)
+    end
+  end
+
   test "returns forbidden without the model permission and not found for drafts" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do
@@ -571,6 +661,10 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))
+  end
+
+  def notes_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes"))
   end
 
   def records_path(project, model, id = nil)

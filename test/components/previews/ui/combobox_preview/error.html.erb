@@ -1,0 +1,8 @@
+<div class="grid max-w-md gap-6 p-4 pb-40">
+  <%= render Ui::Field.new(name: "owner", label: "Owner", error: "Choose an owner") do |field| %>
+    <% field.with_combobox(src: "/lookbook/preview/ui/combobox_results/results", placeholder: "Search people") %>
+  <% end %>
+  <%= render Ui::Field.new(name: "members", label: "Members (the search failed)") do |field| %>
+    <% field.with_combobox(src: "/lookbook/preview/ui/combobox_results/results", multiple: true, state: :error, open: true) %>
+  <% end %>
+</div>

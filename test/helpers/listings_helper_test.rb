@@ -1,7 +1,6 @@
 require "test_helper"
 
 class ListingsHelperTest < ActionView::TestCase
-  include TenantRecordsHelper
   test "listing icons exist as phosphor regular files" do
     %w[ magnifying-glass funnel plus eye pencil-simple trash dots-three-vertical ].each do |name|
       path = Rails.root.join("app/assets/svg/icons/phosphor/regular/#{name}.svg")
@@ -30,12 +29,12 @@ class ListingsHelperTest < ActionView::TestCase
   end
 
   test "listings_cell paints a formable enumeration from listed_by types" do
-    listing = Formable::Table.for(Platform::Organization, {})
-    html = listings_cell(listing, Platform::Organization.new(status: "success"), "status")
+    listing = Formable::Table.for(Platform::MailDelivery, {})
+    html = listings_cell(listing, Platform::MailDelivery.new(status: "sent"), "status")
 
     assert_includes html, "badge-soft"
     assert_includes html, "badge-success"
-    assert_includes html, "Ready"
+    assert_includes html, "Sent"
   end
 
   test "enum_badge_class covers catalog tones including highlight and graphite" do
@@ -55,6 +54,20 @@ class ListingsHelperTest < ActionView::TestCase
     assert_includes html, "badge-soft"
     assert_includes html, "badge-success"
     assert_includes html, "open"
+  end
+
+  test "listings_cell formats a value by its kind, a relation by its name and empty as a dash" do
+    listing = Struct.new(:model_class).new(Class.new {
+      def self.catalog_rule_for(column)
+        { kind: { "id" => "integer", "name" => "text", "created_by" => "relation" }.fetch(column) }
+      end
+    })
+    creator = Platform::User.new(first_name: "Ana", last_name: "Lima")
+    record = Platform::Organization.new(id: 1042, name: "", created_by: creator)
+
+    assert_equal "1,042", listings_cell(listing, record, "id")
+    assert_equal "—", listings_cell(listing, record, "name")
+    assert_equal creator.name, listings_cell(listing, record, "created_by")
   end
 
   test "listings_cell clamps long text to two lines" do
@@ -110,10 +123,6 @@ class ListingsHelperTest < ActionView::TestCase
           "photo" => { kind: "file" }
         }[column]
       end
-
-      def self.link_rules
-        [ { identifier: "patients", kind: "relation", cardinality: "n_to_n" } ]
-      end
     })
 
     assert_includes listings_cell_class(listing, "amount"), "text-end"
@@ -126,8 +135,6 @@ class ListingsHelperTest < ActionView::TestCase
     assert_nil listings_cell_class(listing, "due")
     assert_nil listings_cell_class(listing, "status")
     assert_nil listings_cell_class(listing, "photo")
-    assert_includes listings_cell_class(listing, "patients"), "text-end"
-    assert_includes listings_cell_class(listing, "patients"), "tabular-nums"
   end
 
   test "listings_path_with uses the index path from a member or create request" do
@@ -137,7 +144,7 @@ class ListingsHelperTest < ActionView::TestCase
       "index" => nil
     }.each do |action, id|
       request.path_parameters.replace(
-        { controller: "tenant_records", action:, project_identifier: "abcdefghijkl", model_identifier: "notes" }.tap do |parameters|
+        { controller: "tenant/records", action:, project_identifier: "abcdefghijkl", model_identifier: "notes" }.tap do |parameters|
           parameters[:id] = id if id
         end
       )
@@ -150,13 +157,13 @@ class ListingsHelperTest < ActionView::TestCase
     end
   end
 
-  test "listings_path_with uses the users index from a member request" do
-    request.path_parameters.replace(controller: "tenant_users", action: "update", id: "9")
+  test "listings_path_with uses the groups index from a member request" do
+    request.path_parameters.replace(controller: "tenant_groups", action: "update", id: "9")
 
-    href = listings_path_with(sort: "email")
+    href = listings_path_with(sort: "name")
 
-    assert_includes href, "sort=email"
-    assert_match %r{/users\?}, href
-    assert_no_match %r{/users/9}, href
+    assert_includes href, "sort=name"
+    assert_match %r{/groups\?}, href
+    assert_no_match %r{/groups/9}, href
   end
 end

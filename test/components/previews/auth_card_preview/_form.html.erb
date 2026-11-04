@@ -1,0 +1,10 @@
+<form class="flex flex-col gap-4" action="#" onsubmit="return false"<% if local_assigns[:busy] %> aria-busy="true"<% end %>>
+  <%= render Ui::Field.new(label: "Email", name: "email_#{id}", error: local_assigns[:error]) do |field| %>
+    <% field.with_input(type: :email, size: :lg, value: "ada@example.com") %>
+  <% end %>
+  <%= render Ui::Field.new(label: "Password", name: "password_#{id}") do |field| %>
+    <% field.with_label_link(href: "#") { "Forgot password" } %>
+    <% field.with_input(type: :password, size: :lg) %>
+  <% end %>
+  <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg, disabled: local_assigns[:busy])) { "Log in" } %></div>
+</form>

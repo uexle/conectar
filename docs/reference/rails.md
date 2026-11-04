@@ -221,7 +221,7 @@ def post_params = params.expect(post: [ :title, :body, tag_ids: [] ])
 
 ### Before actions e concerns
 
-`before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto.
+`before_action` para carga, host e permissão. Compartilhar em `app/controllers/concerns/`. Preferir método de classe declarativo (`allow_unauthenticated_access only: :new`) a `skip_before_action` solto. `return if performed?` só depois de um método chamado **dentro** da action que pode renderizar: um `before_action` que renderiza já para a cadeia, e helper que levanta não precisa de guard.
 
 Auth do gerador Rails: concern `Authentication` (fluxo do cookie) + overlay da superfície (`Platform::Authentication` no plano de controle — apex e `admin`; `Organizations::Authentication` no tenant). A superfície define `session_class`, `unauthenticated_url`, `authenticated_root_url` e o helper `current_*`. Sem `Current.user`. `allow_unauthenticated_access` por ação pública da **aquela** superfície.
 
@@ -238,7 +238,7 @@ Apex e `admin` compartilham o overlay. Telas autenticadas do portal: `PortalCont
 
 `Current` é por superfície: sessão do plano de controle **ou** do tenant, nunca um `User` único. Helpers (`current_platform_user` / `current_tenant_user`) leem essa sessão. Não `Current.user.posts.find`.
 
-API do tenant (`Api::BaseController` < `ActionController::API`): overlay `Api::Authentication` (JWT HS256 em `Access::Token` e/ou HTTP Basic). **Não** incluir o concern de cookie, `Localizable`, `TenantController` nem `allow_browser`. `Current.api_user` é o ator; `Current.session` fica `nil`. `Current.organizations_user` no `/api` é só `api_user`. Flags em `Access::Setting` (uma linha por tenant). Envelope `{ data }` / `{ error: { status, code, messages, fields? } }`.
+API do tenant (`Api::BaseController` < `ActionController::API`): overlay `Api::Authentication` (JWT HS256 em `Access::Token` e/ou HTTP Basic). **Não** incluir o concern de cookie, `Localizable`, `TenantController` nem `allow_browser`. `Current.api_user` é o ator; `Current.session` fica `nil`. `Current.organizations_user` no `/api` é só `api_user`. Esquemas ligados em `Organizations::Setting[:access]` (`Settings::Store`, [ADR 0007](../architecture/decisions/0007-configuracoes.md)). Envelope `{ data }` / `{ error: { status, code, messages, fields? } }`.
 
 ### Respostas
 
@@ -290,6 +290,7 @@ enum :status, { draft: 0, published: 1 }, prefix: true
 - `belongs_to :creator, default: -> { current_tenant_user }` só quando o default for da **superfície certa**.
 - `delegate :name, :email, to: :user, prefix: true` para não repetir getter.
 - Validar o que o banco não garante: regra de negócio, formato, presence, uniqueness (com índice único). Validator próprio se a regra se repetir entre models.
+- Restrição de forma de um atributo vale também para o rascunho quando a forma cria efeitos na gravação (auxiliar, pontas, inverso): `on: :create` sozinho deixa o `update` produzir um estado que a criação recusaria.
 
 ### Tipos de atributo
 
@@ -335,6 +336,8 @@ Post.recent.includes(:author).each { |p| puts p.author.name }
 ```
 
 Query de negócio do tenant exige `current_tenant`. **Nunca** `Model.unscoped` em request web/API sem justificativa e teste. Isolamento é o arquivo SQLite + identifier + `Access`.
+
+Registro de modelo publicado: a classe do `Entry.for` só lê o que não está na lixeira (escopo padrão em `discarded_at`). Ler a lixeira é `with_discarded` / `discarded`, só na restauração, na purga, na unicidade e nas pré-checagens da publicação ([ADR 0010](../architecture/decisions/0010-lixeira-de-registros.md)); apagar é `discard`, não `destroy` (que fica para a purga e o desligar do N:N).
 
 ### Idiomas de query
 
@@ -418,7 +421,7 @@ end
 
 Organizar por namespace se o volume pedir: `app/jobs/organization/provision_job.rb` → `Organization::ProvisionJob`.
 
-Dono do job = módulo que o enfileira (`Platform::`, `Organizations::`, `Authentication::`). Exceções, com porquê: `MailDeliveryJob` é o `delivery_job` do `ApplicationMailer` (um só para qualquer mailer e persistência) e fica no topo; varredura que toca uma persistência é **um job por persistência** (`Platform::PurgeMailDeliveriesJob`, `Organizations::PurgeMailDeliveriesJob`), para a falha de um tenant não parar o plano de controle. Mailers ficam planos: o nome entra no i18n, na pasta de views e no registro de e-mails, então namespace por módulo é custo sem ganho. Argumento de job vai para a fila e para `failed_executions`: dado sensível é derivado dentro do `perform`.
+Dono do job = módulo que o enfileira (`Platform::`, `Organizations::`, `Authentication::`). Exceções, com porquê: `MailDeliveryJob` é o `delivery_job` do `ApplicationMailer` (um só para qualquer mailer e persistência) e fica no topo; varredura de tenants é **um job por tenant**: a entrada do `recurring.yml` enfileira com `Tenancy::Record.with_each_tenant { Organizations::PurgeMailDeliveriesJob.perform_later }`, o gem serializa o tenant no job e o executa dentro dele, e o job só age no banco em que roda (sem listar tenants nem engolir erro); cada tenant corre, repete e falha sozinho (`Organizations::PurgeMailDeliveriesJob`, `Organizations::PurgeAuditEventsJob`). O plano de controle tem job próprio (`Platform::Purge*Job`). Mailers ficam planos: o nome entra no i18n, na pasta de views e no registro de e-mails, então namespace por módulo é custo sem ganho. Argumento de job vai para a fila e para `failed_executions`: dado sensível é derivado dentro do `perform`.
 
 Provisionamento no contexto do tenant novo; não logar `password_digest`, JWT nem `Authorization`. Cancelar a solicitação não remove o job. Falha ou cancelamento: retry após 1 hora.
 
@@ -451,7 +454,7 @@ Periódico: `config/recurring.yml` (já há limpeza do Solid Queue). Sem `whenev
 
 ### Turbo Streams
 
-Resposta do request (conta, toasts). Status do ambiente atualiza no próximo request. O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Solid Cable fica no stack; `broadcast_*` / `turbo_stream_from` ainda não entram (colaboração simultânea está fora). Se um dia entrar: escopo no user da sessão, nunca num `Current.user` global.
+Resposta do request (conta, toasts). O relógio de retry chama `Turbo.visit` com `replace` quando chega a zero. Ao vivo (grade de registros, progresso da publicação, provisionamento do ambiente): `broadcast_*` / `turbo_stream_from` pelo Solid Cable. O nome assinado do stream é portador: stream que só um usuário pode ver usa um canal que autoriza pela sessão do Cable (`OrganizationProvisioningChannel < Turbo::StreamsChannel`, `channel:` no `turbo_stream_from`). A conexão do Cable resolve tenant e sessão como o HTTP (`ApplicationCable::Connection`); o canal autoriza como o GET da tela. Gravação que pula callbacks (`update_columns`, como em `discard`/`restore`) chama o broadcast e a auditoria explicitamente.
 
 Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme` vêm do layout. O cliente só replica na visita ou no Stream. Stimulus antecipa o select de aparência. Sem `data-turbo=false` por causa do tema.
 
@@ -633,6 +636,8 @@ end
 - Solid Cache em produção: `config.solid_cache.connects_to = { database: { writing: :cache } }` (Symbol). Sem `database: cache` no `cache.yml` (vira shard e 500 no tenant). Sem `writing: cache` em YAML (String → `InvalidConfigurationError` no boot).
 - Índice em toda FK e em coluna que você filtra ou ordena. Composto quando a query usa várias juntas. Na mesma migration da coluna.
 - `pluck` para uma ou duas colunas; `select` para subset como record. `size` se a relation já carregou; `count` se não.
+- Cache de permissão vive só na instância do usuário do pedido; nunca em classe, módulo ou `Rails.cache`.
+- Orçamento de consultas é exato: PR que reduz consultas atualiza o número e registra antes → depois.
 
 Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` só quando a tela precisar.
 
@@ -644,15 +649,17 @@ Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` s�
 
 ```ruby
 cookies.signed.permanent[:session_token] = {
-  value: session.signed_id,
+  value: session.session_token,
   httponly: true,
   same_site: :lax,
   secure: Rails.env.production?
 }
 ```
 
+- Credencial de navegador emitida no tenant (cookie assinado, `signed_id`, `generates_token_for`) leva o tenant no `purpose`, como `Authentication::SessionLifecycle#session_token`: os ids recomeçam em 1 em cada banco e o nome da classe é o mesmo em todos, então sem isso o token de um tenant vale no host de outro.
 - Segredos: credentials ou env ([infra.md](../guides/infra.md)). Nunca no código. `Rails.application.credentials.dig(...)`.
 - `allow_browser versions: :modern` já está em `ApplicationController`.
+- Limite de taxa: só pelo concern `RateLimits` (teto e janela no catálogo `LIMITS`; `limit_rate` no controller, contadores em duas etapas quando só um resultado conta). Sem `rate_limit` do Rails, `rate_limiting` nem contador em `Rails.cache` soltos.
 - CSP em `config/initializers/content_security_policy.rb`: `:self`, nonce no importmap e no `style-src` (fora de `HERB_DEV`), sem `unsafe-inline` de script. O `style-src` não leva `'unsafe-inline'` para acomodar o `<style>` do Turbo; o nonce que o Turbo já copia é que autoriza essa folha. Fontes Outfit (Bunny/Google) na allowlist. Sem CDN extra sem decisão.
 
 ## Organização de pastas
@@ -687,8 +694,9 @@ Núcleo e addons (`Web`, `Authorization`, `Platform`, `Organizations`, …): [ho
 1. Serve a **um** model ⇒ `app/models/<model>/<concern>.rb` (`<Model>::<Concern>`).
 2. Serve às **duas persistências** (`Platform::` e `Organizations::`) ⇒ `app/models/concerns/`, **sem repetir o nome da classe que o inclui**: nome de capacidade (`AccountProfile`, `SentMailLog`) ou `Namespace::Nome` (como `Authorization::Graph`). Módulo e classe nunca compartilham o nome.
 3. É parte do **fluxo de credenciais** (senha, e-mail verificado, sessão, código de uso único) ⇒ namespace `Authentication::` (`models/concerns/authentication/`, `controllers/concerns/authentication/`, `jobs/authentication/`). Fica de fora o que só pertence à tela Account (`AccountSettings`, `AccountProfile`) e o registro de e-mails.
-4. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
-5. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
+4. Telas que staff e tenant repetem (grupos, papéis) ⇒ concern de controller no namespace do domínio (`app/controllers/concerns/authorization/`, `Authorization::GroupAdministration`) com as ações; o controller de cada superfície só define os ganchos da sua persistência (classe, busca por ação, escopo listado, paths, contexto do `allow?`), e o model, os da regra (`Authorization::GroupAssignment`, `RoleGrant`). Gancho não tem padrão: o que falta estoura, não cai numa permissão.
+5. Não existe módulo de e-mail (`Mail` é a gem): o e-mail vive em `ApplicationMailer`; o que grava o registro é um concern transversal.
+6. Um concern, uma responsabilidade: se um concern passa a misturar duas (credencial de senha + verificação de e-mail), extrair a segunda.
 
 Infraestrutura que não é de nenhum módulo de domínio (formatação de log, subscriber de erros) mora em `lib/<namespace>/`, no mesmo molde: o namespace é só o diretório (sem `lib/<namespace>.rb` com comportamento) e cada arquivo é uma classe ou módulo com uma responsabilidade (`LogContext::RequestTags`, `LogContext::Formatter`, `LogContext::ErrorSubscriber`, `LogContext::Job`). Teste espelho em `test/lib/`.
 

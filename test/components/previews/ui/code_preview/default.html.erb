@@ -1,0 +1,4 @@
+<div class="flex flex-col gap-3 p-4 text-ui-body text-ui-text">
+  <p>Envie o token em <%= render(Ui::Code.new) { "Authorization" } %> a cada chamada.</p>
+  <%= render(Ui::Code.new(block: true)) { "curl -H \"Authorization: Bearer $TOKEN\" \\\n  https://acme.conectar.localhost:3000/api/v1/products?page=1&per_page=50" } %>
+</div>

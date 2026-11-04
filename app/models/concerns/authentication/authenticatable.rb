@@ -5,7 +5,11 @@ module Authentication::Authenticatable
     # A nil digest is a valid state (account without a password), so the "password required"
     # validation is dropped; the challenge, length and confirmation rules are kept.
     has_secure_password validations: false
-    generates_token_for :password_reset, expires_in: 15.minutes
+    # The salt makes the token single-use; the tenant keeps it out of another tenant's database,
+    # whose user ids are the same.
+    generates_token_for :password_reset, expires_in: 15.minutes do
+      [ password_salt&.last(10), (tenant if is_a?(Tenancy::Record)) ]
+    end
     normalizes :email, with: ->(e) { e.strip.downcase }
     validate :password_challenge_matches
     validate :password_within_bcrypt_limit
@@ -15,6 +19,12 @@ module Authentication::Authenticatable
   end
 
   class_methods do
+    # The latest `last_seen_at` of each user's Sessions, by user id: one query for a whole page.
+    def last_seen_at_by_id(ids)
+      sessions = reflect_on_association(:sessions)
+      sessions.klass.where(sessions.foreign_key => ids).group(sessions.foreign_key).maximum(:last_seen_at)
+    end
+
     # authenticate_by skips bcrypt for a nil digest, so a faster answer would reveal an account
     # without a password. Pay the same cost with a dummy comparison.
     def authenticate_by(attributes)
@@ -41,9 +51,13 @@ module Authentication::Authenticatable
     password_digest.present?
   end
 
-  # Read-only value for the Formable record view (translated in listings.catalogs).
-  def password_status
-    password_set? ? "set" : "unset"
+  # How the person enters, for the people list: an email not verified yet comes first; then the
+  # password, the code by email (`email_code:` when the host offers it), or both.
+  def sign_in_method(email_code:)
+    return :unverified_email unless email_verified?
+    return :email_code unless password_set?
+
+    email_code ? :password_and_code : :password
   end
 
   # Ends every HTML Session but the one in use (all of them if that one is not this user's).

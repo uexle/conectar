@@ -14,10 +14,10 @@ module Authentication::EmailCodeEntry
     allow_unauthenticated_access
     redirect_authenticated_users
     before_action :require_mail_configured
-    before_action -> { throttle_by_ip :email_code_request, to: 10 }, only: :create
-    before_action -> { throttle_by_ip :email_code_verify, to: 20 }, only: :update
+    limit_rate :email_code_request, only: :create, with: :respond_rate_limited
+    limit_rate :email_code_verify, only: :update, with: :respond_rate_limited
     before_action :require_code_request, only: %i[ show update ]
-    helper_method :entry_path, :restart_path, :pending_email
+    helper_method :entry_path, :restart_path, :pending_email, :code_purpose, :resend_wait_seconds
   end
 
   def show
@@ -70,7 +70,7 @@ module Authentication::EmailCodeEntry
       toast_alert!(:email_code_exhausted)
       redirect_to restart_path
     else
-      remember_code_request(pending_email, nonce: code_request["nonce"], attempts:)
+      remember_code_request(pending_email, nonce: code_request["nonce"], attempts:, sent_at: code_request["sent_at"])
       toast_alert!(:email_code_invalid)
       redirect_to entry_path
     end

@@ -1,5 +1,5 @@
-# Primeira publicação: a tabela com as colunas de uso, o dono, os índices únicos e o par único de
-# uma tabela de junção.
+# Primeira publicação: a tabela com as colunas de uso, o dono, a marca da lixeira, os índices únicos
+# e o par único de uma tabela de junção.
 class Organizations::Model::Publication::CreateTable < Organizations::Model::Publication::Operation
   def initialize(model, attributes)
     super(model)
@@ -12,6 +12,7 @@ class Organizations::Model::Publication::CreateTable < Organizations::Model::Pub
     connection.create_table(table_name) do |t|
       @attributes.each { |attribute| t.column attribute.column_name, column_type(attribute), null: !attribute.required? }
       t.integer :owned_by_id if @model.owned?
+      t.datetime :discarded_at, index: true
       t.timestamps
     end
     add_owner_foreign_key if @model.owned?

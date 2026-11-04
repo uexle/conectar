@@ -15,6 +15,18 @@ class Platform::IdentityTest < ActiveSupport::TestCase
     ))
   end
 
+  test "development simulates Google without credentials; test and production never do" do
+    assert_not Platform::Identity.google_configured?
+    with_rails_env("development") do
+      assert Platform::Identity.google_configured?
+      ENV["GOOGLE_SIMULATE"] = "0"
+      assert_not Platform::Identity.google_configured?
+    end
+    with_rails_env("production") { assert_not Platform::Identity.google_configured? }
+  ensure
+    ENV.delete("GOOGLE_SIMULATE")
+  end
+
   test "provider and uid are unique, in the model and in the table" do
     @user.identities.create!(provider: "google_oauth2", uid: "sub-1")
 
@@ -152,5 +164,15 @@ class Platform::IdentityTest < ActiveSupport::TestCase
   ensure
     ENV.delete("GOOGLE_CLIENT_ID")
     ENV.delete("GOOGLE_CLIENT_SECRET")
+  end
+
+  private
+
+  def with_rails_env(name)
+    previous = Rails.env
+    Rails.env = name
+    yield
+  ensure
+    Rails.env = previous
   end
 end

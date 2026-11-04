@@ -1,5 +1,5 @@
 <% breadcrumb record_label(@formable.record) %>
 <% content_for :title, "#{record_label(@formable.record)} · conectar" %>
-<main class="mx-auto w-full max-w-4xl pt-6 pb-8">
+<%= page_main(class: "mx-auto w-full max-w-4xl pt-6 pb-8") do %>
   <%= render "formable/record", formable: @formable %>
-</main>
+<% end %>

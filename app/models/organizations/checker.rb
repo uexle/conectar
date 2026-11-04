@@ -32,7 +32,7 @@ class Organizations::Checker < Authorization::Checker
     permission.resource == "*" || permission.resource == resource
   end
 
-  # users/groups/roles/projects/api are stored under project "*". A product-wide
+  # users/groups/roles/projects/api/settings… are stored under project "*". A product-wide
   # "*" on one project (grant_manage_to) must not grant those tenant-wide resources.
   def covers_tenant_wide?(permission, resource)
     return true unless TENANT_WIDE_RESOURCES.include?(resource.to_s)

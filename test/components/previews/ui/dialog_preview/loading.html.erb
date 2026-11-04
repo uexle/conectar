@@ -1,0 +1,10 @@
+<div class="p-8">
+  <%= render(Ui::Dialog.new(title: "Import the spreadsheet", open: true)) do |dialog| %>
+    <% dialog.with_trigger(label: "Import") %>
+    <%= render(Ui::Skeleton.new(lines: 4)) %>
+    <% dialog.with_footer do %>
+      <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { "Cancel" } %>
+      <%= render(Ui::Button.new(loading: true)) { "Importing" } %>
+    <% end %>
+  <% end %>
+</div>

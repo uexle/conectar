@@ -1,0 +1,3 @@
+<% breadcrumb record_label(@record) %>
+<% content_for :title, "#{record_label(@record)} · conectar" %>
+<%= render "page", record: @record, mode: :show %>

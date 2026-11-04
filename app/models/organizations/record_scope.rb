@@ -30,4 +30,9 @@ class Organizations::RecordScope
   def visible_record(action, id)
     entry_class.with_catalog_includes.merge(visible_scope(action)).find(id)
   end
+
+  # Um registro na lixeira, com o mesmo recorte da ação: só a restauração o procura.
+  def discarded_record(action, id)
+    entry_class.discarded.visible_to(actor, schema_model, action:).find(id)
+  end
 end

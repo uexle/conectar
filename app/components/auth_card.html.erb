@@ -1,0 +1,35 @@
+<div class="flex w-full flex-col items-center gap-8">
+  <%= link_to @home_path, class: "rounded-ui-sm #{Ui::Base::FOCUS_RING}" do %>
+    <%= helpers.render "layouts/lockup", surface: :page, html_class: "h-8 w-28" %>
+  <% end %>
+  <%= tag.section(**card_attributes) do %>
+    <header class="flex flex-col gap-1">
+      <% if @admin %>
+        <p class="mb-1 flex items-center gap-1.5 text-ui-cell text-ui-text-2">
+          <%= helpers.icon "shield", class: "size-4 shrink-0", "aria-hidden": "true" %>
+          <%= t("auth_card.admin") %>
+        </p>
+      <% end %>
+      <% if @environment %>
+        <div class="flex items-center gap-3">
+          <%= render Ui::Avatar.new(name: @environment[:name], size: :lg) %>
+          <div class="flex min-w-0 flex-col">
+            <h1 id="<%= title_id %>" class="text-ui-display font-semibold"><%= @title %></h1>
+            <p class="truncate font-ui-mono text-ui-caption text-ui-text-3"><%= @environment[:host] %></p>
+          </div>
+        </div>
+      <% else %>
+        <h1 id="<%= title_id %>" class="text-ui-display font-semibold"><%= @title %></h1>
+      <% end %>
+      <% if @lede %><p class="text-ui-cell text-ui-text-2"><%= @lede %></p><% end %>
+    </header>
+    <div class="flex flex-col gap-4"><%= content %></div>
+    <% if alternatives? %>
+      <%= render Ui::Divider.new(label: t("auth_card.or")) %>
+      <div class="flex flex-col gap-3"><%= alternatives %></div>
+    <% end %>
+    <% if footer? %>
+      <div class="text-center text-ui-cell text-ui-text-2"><%= footer %></div>
+    <% end %>
+  <% end %>
+</div>

@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
+// The wait before a new attempt, in whole minutes rounded up ("Available in 42 min"); when it runs
+// out the page reloads itself so the button turns on.
 export default class extends Controller {
-  static targets = [ "clock" ]
-  static values = { retryAt: Number }
+  static targets = [ "remaining" ]
+  static values = { retryAt: Number, template: String }
 
   #tickId = null
   #refreshing = false
@@ -20,28 +22,18 @@ export default class extends Controller {
     const remaining = this.retryAtValue - Date.now()
     if (remaining <= 0) {
       if (this.#tickId) window.clearInterval(this.#tickId)
-      this.#setClock(0)
       this.#refresh()
       return
     }
 
-    this.#setClock(Math.ceil(remaining / 1000))
+    if (this.hasRemainingTarget) {
+      this.remainingTarget.textContent = this.templateValue.replace("%{minutes}", Math.ceil(remaining / 60000))
+    }
   }
 
   #refresh() {
     if (this.#refreshing) return
     this.#refreshing = true
     Turbo.visit(window.location.href, { action: "replace" })
-  }
-
-  #setClock(total) {
-    if (!this.hasClockTarget) return
-
-    const hours = Math.floor(total / 3600)
-    const minutes = Math.floor((total % 3600) / 60)
-    const seconds = total % 60
-    this.clockTarget.textContent = [ hours, minutes, seconds ]
-      .map((value) => String(value).padStart(2, "0"))
-      .join(":")
   }
 }

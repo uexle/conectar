@@ -65,7 +65,7 @@ Toda PR de trabalho usa o template [`.github/PULL_REQUEST_TEMPLATE.md`](../../.g
 | --- | --- | --- |
 | **Why** | Se a mudança deve existir | 1–2 frases: problema ou decisão. Sem lista de arquivos. |
 | **What** | Se o alcance cabe nesta PR | 2–4 bullets do efeito visível. Um assunto. |
-| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. Inclui `bin/rails test:system` **sempre** (também PR só de docs; o pre-push não corre testes). Se a PR tiver tela: prints da jornada **neste PR** (corpo ou comentário). |
+| **Check** | Se já funciona, antes do merge | O que o autor **já** correu (teste, comando, fluxo). Frase no passado. Não é o que fazer depois do merge. Inclui `bin/rails test:system` se a PR tocar código (PR só `.md` não precisa; o pre-push não corre testes). Se a PR tiver tela: prints da jornada **neste PR** (corpo ou comentário). |
 | **Notes** | Exceções | Risco, follow-up, o que ficou de fora. Apagar a secção se não houver. |
 
 PR aberta a partir de uma issue: o corpo inclui **`Closes #n`** (keyword do GitHub: `Closes` / `Fixes` / `Resolves`). Sem isto a issue **não** fecha no merge. Só mencionar `#n` não chega. PRs sem issue de origem omitem a linha.
@@ -84,7 +84,7 @@ Um assunto por commit e por PR. Repositório GitHub **privado** no início.
 
 ### CI
 
-`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por SHA cancela o duplicado push+PR do mesmo commit; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test`, `test:system`.
+`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por SHA cancela o duplicado push+PR do mesmo commit; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test` e `test:system` via `bin/retry-tests` (só os testes que falharam voltam a correr, até 3 execuções por teste; ver [testing.md](../reference/testing.md)). Job `changes` decide antes: PR cujos ficheiros são todos `.md` → os cinco jobs ficam `skipped`; qualquer outro ficheiro, push, `workflow_call` ou erro no próprio `changes` → corre tudo (fail-closed). Se o ruleset não aceitar `skipped` como verde, o merge de PR só de docs fica bloqueado: confirmar na primeira PR só de docs.
 
 ### CD
 
@@ -161,7 +161,7 @@ Não misturar. Cada um responde uma pergunta.
 
 Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máquina do deploy → `.kamal/secrets` → variável no container → Rails decifra `credentials.yml.enc`.
 
-SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem `address` **e** `from`, `ApplicationMailer.configured?` é `false`: o deploy sobe, o e-mail não sai (a falha não é engolida) e as opções que dependem dele somem (cadastro público, login e reautenticação por código, verificação de e-mail); a senha segue valendo. Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
+SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem `address` **e** `from`, `ApplicationMailer.configured?` é `false`: o deploy sobe, o e-mail não sai (a falha não é engolida) e as opções que dependem dele ficam indisponíveis (cadastro público e login por código: as telas `/signup` e `/login/code/new` dizem “indisponível no momento” e `/login` mantém os links; reautenticação por código e verificação de e-mail somem); a senha segue valendo. Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
 
 Staff padrão: Variable `CONNECTAR_STAFF_EMAIL` + Secret `CONNECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
 
@@ -230,6 +230,6 @@ WAL e o tuning de produção que o Rails 8 gera devem permanecer. Active Storage
 
 `storage/` fora da imagem Docker. Sem isso, cada deploy apaga tenants, o plano de controle e os blobs.
 
-Backup: snapshot do volume. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve `Platform::User` nem o registry. Restore do plano de controle não reescreve `Organizations::User` nem senhas do produto.
+Backup: snapshot do volume e, por tenant, uma cópia semanal do SQLite (`Organizations::SnapshotJob` em `config/recurring.yml`, `VACUUM INTO`) em `storage/backups/tenants/{slug}/`, mesmo volume, as 4 mais recentes. Blobs ficam só no volume. Restaurar um tenant: `bin/rails tenants:restore SLUG=acme SNAPSHOT=storage/backups/tenants/acme/<timestamp>` (dentro do container); cópia de antes de uma migração pede `db:migrate` depois. Unidade lógica de restore de cliente = arquivo SQLite do tenant + blobs daquele tenant. Restore de tenant não reescreve `Platform::User` nem o registry. Restore do plano de controle não reescreve `Organizations::User` nem senhas do produto.
 
 Um arquivo por organização escala em número de clientes e em carga moderada por cliente. Não é analytics pesado nem vários hosts web compartilhando o mesmo SQLite.

@@ -5,9 +5,11 @@
         <h2 class="text-xl font-normal"><%= formable.title %></h2>
         <div class="flex flex-wrap items-center gap-2">
           <% if formable.edit_path.present? %>
-            <%= link_to t("listings.edit"), formable.edit_path, class: formable_action_class, data: { turbo_frame: "_top" } %>
+            <%= link_to t("listings.edit"), formable.edit_path, class: formable_action_class, data: { turbo_frame: "_top", **command_attributes(t("listings.edit"), icon: "pencil-simple") } %>
           <% end %>
-          <% if formable.destroy_path.present? %>
+          <% if formable.destroy_path.present? && formable.discards? %>
+            <%= button_to t("listings.destroy"), formable.destroy_path, method: :delete, class: formable_action_class, form_class: "contents" %>
+          <% elsif formable.destroy_path.present? %>
             <div data-controller="dialog">
               <button type="button" class="<%= formable_action_class %>" data-action="dialog#open"><%= t("listings.destroy") %></button>
               <dialog class="modal" data-dialog-target="frame">
@@ -33,7 +35,7 @@
   <%= form_with model: formable.record, url: formable.form_url, method: formable.form_method, multipart: true, class: "flex flex-col gap-4" do |form| %>
     <%= hidden_field_tag :formable_surface, formable.surface %>
     <% if formable.record.errors.any? %>
-      <ul class="flex flex-col gap-1 text-error">
+      <ul role="alert" class="flex flex-col gap-1 text-error">
         <% formable.record.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -54,7 +56,7 @@
     <section class="card card-border bg-base-200 border-base-content/20">
       <div class="card-body gap-4">
         <% if formable.record.errors.any? %>
-          <ul class="flex flex-col gap-1 text-error">
+          <ul role="alert" class="flex flex-col gap-1 text-error">
             <% formable.record.errors.full_messages.each do |message| %>
               <li><%= message %></li>
             <% end %>

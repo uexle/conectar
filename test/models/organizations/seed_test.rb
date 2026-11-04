@@ -38,15 +38,38 @@ class Organizations::SeedTest < ActiveSupport::TestCase
       assert_match(/\A[a-z0-9]{12}\z/, project.identifier)
       assert owner.allow?(:projects, :manage, project: "shop")
       assert owner.allow?(:api, :read)
-      setting = Access::Setting.current
-      assert setting.jwt_enabled?
-      assert setting.basic_enabled?
+      assert_empty Organizations::Setting.all
+      assert Organizations::Setting[:access].jwt_enabled
+      assert Organizations::Setting[:access].basic_enabled
       assert_includes members.roles.map(&:identifier), "member"
       assert_equal [ "members" ], member.groups.map(&:identifier)
       assert member.allow?(:groups, :read, scope: :own)
       assert_not member.allow?(:groups, :read, scope: :all)
       assert_not member.allow?(:roles, :read, scope: :own)
       assert_not member.allow?(:projects, :read, project: "shop")
+    end
+  end
+
+  test "provision_access builds only groups, roles and permissions; provision_owner_and_project adds the owner and project" do
+    creator = platform_users(:one)
+    seed = Organizations::Seed.new(
+      email: creator.email, first_name: creator.first_name, last_name: creator.last_name,
+      password_digest: creator.password_digest, project_name: "Seed Org"
+    )
+
+    Tenancy::Record.create_tenant("seedorg") do
+      seed.provision_access
+
+      assert_equal %w[ members owners ], Organizations::Group.pluck(:identifier).sort
+      assert_equal %w[ member owner ], Organizations::Role.pluck(:identifier).sort
+      assert Organizations::Role.find_by!(identifier: "owner").permissions.exists?(resource: "*", action: "manage")
+      assert_empty Organizations::User.all
+      assert_empty Organizations::Project.all
+
+      seed.provision_owner_and_project
+
+      assert_equal [ "owners" ], Organizations::User.find_by!(email: creator.email).groups.map(&:identifier)
+      assert_equal "Seed Org", Organizations::Project.sole.name
     end
   end
 

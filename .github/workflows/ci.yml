@@ -18,7 +18,34 @@ concurrency:
   cancel-in-progress: ${{ inputs.isolate_concurrency != true }}
 
 jobs:
+  # PR só com .md: os jobs de código ficam "skipped". Qualquer outro caso roda tudo,
+  # inclusive se este job falhar (fail-closed: !cancelled() nos jobs abaixo garante isso).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes outside Markdown
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only "$BASE_SHA"...HEAD) && ! grep -qvE '\.md$' <<< "$files"; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   scan_ruby:
+    needs: changes
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     steps:
@@ -37,6 +64,8 @@ jobs:
         run: bin/bundler-audit
 
   scan_js:
+    needs: changes
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     steps:
@@ -52,6 +81,8 @@ jobs:
         run: bin/importmap audit
 
   lint:
+    needs: changes
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
@@ -82,6 +113,8 @@ jobs:
         run: bin/herb analyze
 
   test:
+    needs: changes
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     # services:
@@ -105,9 +138,13 @@ jobs:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test
+        run: |
+          bin/rails db:test:prepare
+          bin/retry-tests test
 
   system-test:
+    needs: changes
+    if: "!cancelled() && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
 
     # services:
@@ -131,11 +168,14 @@ jobs:
           RAILS_ENV: test
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test:system
+        run: |
+          bin/rails db:test:prepare
+          bin/retry-tests test:system
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v7
-        if: failure()
+        # Also on a green job: a test that recovered on a retry leaves its screenshot.
+        if: "!cancelled()"
         with:
           name: screenshots
           path: ${{ github.workspace }}/tmp/screenshots

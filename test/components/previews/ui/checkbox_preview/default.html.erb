@@ -1,0 +1,5 @@
+<div class="grid gap-3 p-4">
+  <%= render Ui::Checkbox.new(name: "terms", label: "Accept the terms", checked: true) %>
+  <%= render Ui::Checkbox.new(name: "news", label: "Send me product news") %>
+  <%= render Ui::Checkbox.new(name: "copy", label: "Send a copy", hint: "We email you a receipt.") %>
+</div>

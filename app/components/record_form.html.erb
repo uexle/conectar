@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-6 font-ui">
+  <% if base_errors.any? %>
+    <%= render(Ui::Callout.new(tone: :danger)) { safe_join(base_errors, tag.br) } %>
+  <% end %>
+  <% groups.each do |name, items| %>
+    <fieldset class="<%= group_class(name) %>">
+      <legend class="mb-3 font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= t("record_form.groups.#{name}") %></legend>
+      <% items.each do |item| %>
+        <% if name == :links %>
+          <%= link_field(item) %><%= link_shown(item) %>
+        <% elsif item[:kind] == "boolean" %>
+          <%= checkbox(item) %>
+        <% else %>
+          <%= field(item) { |field| control(field, item) } %>
+        <% end %>
+      <% end %>
+    </fieldset>
+  <% end %>
+</div>

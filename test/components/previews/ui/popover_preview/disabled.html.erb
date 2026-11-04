@@ -1,0 +1,10 @@
+<div class="flex gap-4 p-8">
+  <%= render(Ui::Popover.new(label: "Filters")) do |popover| %>
+    <% popover.with_trigger(label: "Filters", disabled: true) %>
+    Filters
+  <% end %>
+  <%= render(Ui::Popover.new(label: "Info")) do |popover| %>
+    <% popover.with_trigger(icon: "info", label: "More information", disabled: true) %>
+    Details
+  <% end %>
+</div>

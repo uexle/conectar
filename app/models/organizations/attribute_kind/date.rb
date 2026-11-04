@@ -1,6 +1,7 @@
 class Organizations::AttributeKind::Date < Organizations::AttributeKind
   def column_type = :date
   def accepts_default? = true
+  def display_field? = true
   def input_field = :date_field
 
   def literal_valid?(value, enum_values: [])

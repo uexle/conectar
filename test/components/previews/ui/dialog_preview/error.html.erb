@@ -1,0 +1,10 @@
+<div class="p-8">
+  <%= render(Ui::Dialog.new(title: "Import the spreadsheet", open: true)) do |dialog| %>
+    <% dialog.with_trigger(label: "Import") %>
+    <%= render(Ui::Callout.new(tone: :danger, title: "The import failed")) { "Row 412 has an invalid date." } %>
+    <% dialog.with_footer do %>
+      <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { "Close" } %>
+      <%= render(Ui::Button.new) { "Try again" } %>
+    <% end %>
+  <% end %>
+</div>

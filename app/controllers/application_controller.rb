@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   include Platform::Authentication
   include Localizable
   include FlashToast
+  include RateLimits
 
   prepend_before_action :redirect_www_host
 
@@ -12,7 +13,12 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  helper_method :auth_card_header
+
   private
+  # The header of AuthCard on this host's sign-in screens: the portal has none of its own.
+  def auth_card_header = {}
+
   def redirect_www_host
     return unless Tenancy::Host.www?(request.host)
 

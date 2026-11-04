@@ -89,6 +89,29 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the role editor offers read and update on settings and only read on api" do
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "input[type=checkbox][name=?]", "permissions[*][settings][actions][]", count: 2
+    assert_select "input[type=checkbox][name=?][value=update]", "permissions[*][settings][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][api][actions][]", count: 1
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor" },
+      permissions: { "*" => {
+        "settings" => { actions: %w[read create update delete], scope: "all" },
+        "api" => { actions: %w[read create update delete], scope: "all" }
+      } }
+    }
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal %w[ read update ], role.reload.permissions.where(resource: "settings").order(:action).pluck(:action)
+      assert_equal [ "read" ], role.permissions.where(resource: "api").pluck(:action)
+    end
+  end
+
   test "rejects permission escalation from a limited editor" do
     sign_in_tenant
     role_id = Tenancy::Record.with_tenant("acme") do
@@ -185,6 +208,38 @@ class TenantRolesControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_roles_url(host: tenant_host)
     assert_response :forbidden
+  end
+
+  test "own-scoped role editor gets 404 on roles outside their groups" do
+    sign_in_tenant
+    own_id, hidden_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Own roles")
+      role.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "own")
+      group = Organizations::Group.create!(name: "Crew")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(
+        first_name: "Lim", last_name: "Ited", email: "limited@example.com", password: "password",
+        skip_default_group: true
+      )
+      user.memberships.create!(group:)
+      [ role.id, Organizations::Role.create!(name: "Hidden").id ]
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: "limited@example.com", password: "password" }
+
+    get tenant_role_url(id: own_id, host: tenant_host)
+    assert_response :success
+
+    get tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    get edit_tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    patch tenant_role_url(id: hidden_id, host: tenant_host), params: { organizations_role: { name: "Taken" } }
+    assert_response :not_found
+    delete tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    Tenancy::Record.with_tenant("acme") { assert_equal "Hidden", Organizations::Role.find(hidden_id).name }
   end
 
   private

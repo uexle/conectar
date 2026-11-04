@@ -1,5 +1,6 @@
 class Platform::Group < ApplicationRecord
   include Audit::Auditable
+  include Authorization::GroupAssignment
   include Authorization::Graph
   include Tenancy::Identifier
   include Formable::Presentable
@@ -23,6 +24,7 @@ class Platform::Group < ApplicationRecord
 
   # TODO: persist which group new portal users join (admin setting). Identifier is fixed until then.
   DEFAULT_IDENTIFIER = "users"
+  PROTECTED_ROLES = { "admins" => "staff", "users" => "member" }.freeze
 
   scope :restricted, -> { where(restricted: true) }
 
@@ -30,88 +32,11 @@ class Platform::Group < ApplicationRecord
   validates :name, presence: true
   validate :default_group_is_open
 
-  def self.default
-    find_by!(identifier: DEFAULT_IDENTIFIER)
-  end
-
-  def replace_members!(user_ids, actor:)
-    ids = Array(user_ids).map(&:to_i).reject(&:zero?).uniq
-    if restricted? && ids.empty?
-      errors.add(:base, :last_admin)
-      return false
-    end
-    unless manageable_by?(actor)
-      errors.add(:base, :escalation)
-      return false
-    end
-    unless actor.allow?(:platform_users, :read)
-      errors.add(:base, :escalation)
-      return false
-    end
-    allowed_ids = Platform::User.pluck(:id)
-    allowed_ids |= platform_user_ids
-    unless ids.all? { |id| allowed_ids.include?(id) }
-      errors.add(:base, :escalation)
-      return false
-    end
-
-    transaction do
-      before = memberships.pluck(:platform_user_id)
-      memberships.where.not(platform_user_id: ids).find_each(&:destroy!)
-      ids.each do |id|
-        next if memberships.exists?(platform_user_id: id)
-
-        if restricted?
-          Platform::Membership.grant_restricted!(platform_user: Platform::User.find(id), group: self)
-        else
-          memberships.create!(platform_user_id: id)
-        end
-      end
-      audit_replacement("group.members_changed", before, ids, actor:, labels: Platform::User.where(id: before | ids).index_by(&:id).transform_values(&:audit_label))
-    end
-    true
-  end
-
-  def replace_roles!(role_ids, actor:)
-    ids = Array(role_ids).map(&:to_i).reject(&:zero?).uniq
-    roles = Platform::Role.where(id: ids).includes(:permissions).to_a
-    if ids.size != roles.size
-      errors.add(:base, :invalid_role)
-      return false
-    end
-    if identifier == "admins" && roles.exclude?(Platform::Role.find_by(identifier: "staff"))
-      errors.add(:base, :protected_link)
-      return false
-    end
-    if identifier == "users" && roles.exclude?(Platform::Role.find_by(identifier: "member"))
-      errors.add(:base, :protected_link)
-      return false
-    end
-    unless restricted?
-      if roles.any? { |role| role.permissions.any? { |permission| !Platform::Permission.portal_resource?(permission.resource) } }
-        errors.add(:base, :restricted_role)
-        return false
-      end
-    end
-    unless roles.all? { |role| role.covered_by?(actor) }
-      errors.add(:base, :escalation)
-      return false
-    end
-
-    transaction do
-      before = group_roles.pluck(:role_id)
-      group_roles.where.not(role_id: ids).find_each(&:destroy!)
-      ids.each { |id| group_roles.find_or_create_by!(role_id: id) }
-      audit_replacement("group.roles_changed", before, ids, actor:, labels: Platform::Role.where(id: before | ids).index_by(&:id).transform_values(&:name))
-    end
-    true
+  def replace_roles!(...)
+    super
   rescue ActiveRecord::RecordInvalid
     errors.add(:base, :restricted_role)
     false
-  end
-
-  def manageable_by?(actor)
-    roles.includes(:permissions).all? { |role| role.covered_by?(actor) }
   end
 
   private
@@ -120,5 +45,36 @@ class Platform::Group < ApplicationRecord
     return unless identifier == DEFAULT_IDENTIFIER
 
     errors.add(:restricted, :invalid)
+  end
+
+  def user_class = Platform::User
+  def role_class = Platform::Role
+  def member_key = :platform_user_id
+
+  def last_member_error
+    :last_admin if restricted?
+  end
+
+  def assignable_user_ids(actor)
+    Platform::User.pluck(:id) | platform_user_ids if actor.allow?(:platform_users, :read)
+  end
+
+  def add_member!(id)
+    return if memberships.exists?(platform_user_id: id)
+
+    if restricted?
+      Platform::Membership.grant_restricted!(platform_user: Platform::User.find(id), group: self)
+    else
+      memberships.create!(platform_user_id: id)
+    end
+  end
+
+  # An open group (portal users) takes only roles that stay on portal resources.
+  def assignable_roles?(roles, _ids, _actor)
+    return true if restricted?
+    return true if roles.none? { |role| role.permissions.any? { |permission| !Platform::Permission.portal_resource?(permission.resource) } }
+
+    errors.add(:base, :restricted_role)
+    false
   end
 end

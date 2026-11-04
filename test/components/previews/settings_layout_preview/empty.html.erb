@@ -1,0 +1,5 @@
+<div class="flex h-[20rem]">
+  <%= render SettingsLayout.new(title: "Environment settings", nav_label: "Sections") do |layout| %>
+    <% layout.with_description { "These apply to everyone in Aurora." } %>
+  <% end %>
+</div>

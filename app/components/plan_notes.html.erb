@@ -1,0 +1,15 @@
+<%= tag.section(**root_attributes(id: "plan-notes", class: "flex flex-col gap-3 px-1 font-ui", aria: { labelledby: "plan-notes-title" })) do %>
+  <h2 id="plan-notes-title" class="<%= KICKER %>"><%= t("plan_notes.title") %></h2>
+  <ul class="flex flex-col gap-3 text-ui-body text-ui-text-2">
+    <li id="plan-ceiling" class="flex items-start gap-3">
+      <%= helpers.icon "info", class: ICON, "aria-hidden": "true" %>
+      <span><%= t("plan_notes.ceiling") %></span>
+    </li>
+    <% if @usage_href %>
+      <li id="plan-usage" class="flex items-start gap-3">
+        <%= helpers.icon "chart-bar", class: ICON, "aria-hidden": "true" %>
+        <span><%= t("plan_notes.usage") %> <%= render(Ui::Link.new(href: @usage_href)) { t("plan_notes.usage_link") } %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

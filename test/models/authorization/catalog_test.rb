@@ -20,7 +20,7 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
       general = sections.first
       assert_equal "*", general.fetch(:id)
       assert_equal :tenant, general.fetch(:kind)
-      assert_equal %w[* users groups roles projects api emails audit], general.fetch(:resources)
+      assert_equal %w[* users groups roles projects api emails audit settings], general.fetch(:resources)
 
       project_section = sections.find { |section| section.fetch(:id) == project.identifier }
       assert_equal :project, project_section.fetch(:kind)
@@ -58,5 +58,21 @@ class Authorization::CatalogTest < ActiveSupport::TestCase
   test "the email log only offers read in the editors" do
     assert_equal %w[ read ], Authorization::Catalog.ui_actions_for("emails")
     assert_equal Authorization::Catalog.ui_actions, Authorization::Catalog.ui_actions_for("users")
+  end
+
+  test "api is only the api gate and settings are read and updated, tenant-wide" do
+    Tenancy::Record.with_tenant("acme") do
+      tuple = ->(resource, action, project: "*") { Authorization::Catalog.valid_tuple?(project:, resource:, action:, scope: "all") }
+
+      assert_equal %w[ read ], Authorization::Catalog.ui_actions_for("api")
+      assert_equal %w[ read update ], Authorization::Catalog.ui_actions_for("settings")
+      assert_includes Authorization::Catalog.tenant_wide_resources, "settings"
+      assert tuple.("api", "read")
+      %w[ create update delete manage ].each { |action| assert_not tuple.("api", action), "api:#{action}" }
+      assert tuple.("settings", "read")
+      assert tuple.("settings", "update")
+      assert_not tuple.("settings", "manage")
+      assert_not tuple.("settings", "read", project: Organizations::Project.order(:id).first.identifier)
+    end
   end
 end

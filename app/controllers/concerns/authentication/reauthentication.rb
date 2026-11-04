@@ -5,14 +5,20 @@
 module Authentication::Reauthentication
   extend ActiveSupport::Concern
 
+  # Why the page was opened, a closed list: the page names the action from i18n and never shows
+  # the value it received.
+  REASONS = %w[ other_sessions set_password connect_google disconnect_google ].freeze
+
   included do
     include Authentication::EmailCodeDelivery
+    layout "auth"
     helper_method :reauthentication_path, :reauthentication_form_path, :reauthentication_code_path,
-      :reauthentication_methods, :reauthentication_return_to
+      :reauthentication_methods, :reauthentication_method, :reauthentication_code_sent?,
+      :reauthentication_return_to, :reauthentication_reason, :reauthentication_state, :account_settings_path
     before_action :require_mail_configured, only: :create, if: -> { params.key?(:code) }
-    rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
+    limit_rate :reauthentication, only: :create, with: -> {
       toast_alert!(:rate_limited)
-      redirect_to reauthentication_form_path(return_to: reauthentication_return_to)
+      redirect_to reauthentication_form_path(**reauthentication_state(**retry_state))
     }
   end
 
@@ -25,8 +31,8 @@ module Authentication::Reauthentication
       Current.session.reauthenticate!
       redirect_to reauthentication_return_to
     else
-      toast_alert!(:invalid_credentials)
-      redirect_to reauthentication_form_path(return_to: reauthentication_return_to)
+      flash[:auth_error] = "invalid_credentials"
+      redirect_to reauthentication_form_path(**reauthentication_state(**retry_state))
     end
   end
 
@@ -36,6 +42,28 @@ module Authentication::Reauthentication
     methods << :password if account_user.password_set?
     methods << :code if ApplicationMailer.configured?
     methods
+  end
+
+  # The method on screen: the one asked for (`via`) when the user has it, else the first one.
+  def reauthentication_method
+    methods = reauthentication_methods
+    methods.find { |method| method.to_s == params[:via] } || methods.first
+  end
+
+  def reauthentication_code_sent?
+    reauthentication_method == :code && params[:sent].present?
+  end
+
+  # What the page carries from one step to the next (method switch, code sent, a wrong answer).
+  def reauthentication_state(**overrides)
+    { return_to: reauthentication_return_to, reason: reauthentication_reason, via: params[:via].presence }.merge(overrides).compact
+  end
+
+  # Back to the method just tried: a wrong code keeps the code form open.
+  def retry_state = params.key?(:code) ? { via: :code, sent: 1 } : { via: :password }
+
+  def reauthentication_reason
+    params[:reason].to_s if REASONS.include?(params[:reason].to_s)
   end
 
   def proven?

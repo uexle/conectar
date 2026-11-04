@@ -89,26 +89,19 @@ module Organizations::AttachmentDownloadAuthentication
     return :absent if header.blank?
     return :mixed if header.match?(/Bearer\s+\S+/i) && header.match?(/Basic\s+\S+/i)
 
-    setting = access_setting_for_download
-    return :unauthorized unless setting
+    setting = Organizations::Setting[:access]
 
     if (token = header[/\ABearer (.+)\z/i, 1])
-      return :unauthorized unless setting.jwt_enabled?
+      return :unauthorized unless setting.jwt_enabled
 
       Access::Token.verify(token) || :unauthorized
     elsif header.match?(/\ABasic /i)
-      return :unauthorized unless setting.basic_enabled?
+      return :unauthorized unless setting.basic_enabled
 
       email, password = ActionController::HttpAuthentication::Basic.user_name_and_password(request)
       Organizations::User.authenticate_by(email:, password:) || :unauthorized
     else
       :unauthorized
     end
-  end
-
-  def access_setting_for_download
-    Access::Setting.current
-  rescue ActiveRecord::RecordNotFound
-    nil
   end
 end

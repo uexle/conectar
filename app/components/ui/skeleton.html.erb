@@ -1,0 +1,8 @@
+<%= tag.div(**root_attributes(role: "status", aria: { busy: true }, class: "flex flex-col gap-2")) do %>
+  <% if @shape == :block %>
+    <div class="<%= block_classes %>" aria-hidden="true"></div>
+  <% else %>
+    <% @lines.times do |index| %><div class="<%= line_classes(index) %>" aria-hidden="true"></div><% end %>
+  <% end %>
+  <span class="sr-only"><%= t("ui.skeleton.label") %></span>
+<% end %>
