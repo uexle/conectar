@@ -110,11 +110,11 @@ class TenantAuthenticationAuditTest < ActionDispatch::IntegrationTest
     clear_events("acme")
 
     get tenant_roles_url(host: tenant_host("acme"))
-    assert_response :forbidden
+    assert_response :not_found
     assert_empty events("acme", "request.denied")
 
     post tenant_roles_url(host: tenant_host("acme")), params: { organizations_role: { name: "Sneaky" } }
-    assert_response :forbidden
+    assert_response :not_found
     write = last_event("acme", "request.denied")
     assert_equal [ "denied", "roles", "POST" ], [ write.outcome, write.metadata["resource"], write.metadata["method"] ]
 

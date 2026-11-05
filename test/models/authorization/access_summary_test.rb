@@ -12,7 +12,7 @@ class Authorization::AccessSummaryTest < ActiveSupport::TestCase
     summary = Authorization::AccessSummary.new(groups: [ crew, members ], environment: "Acme", projects: { "store" => "Store" })
 
     acme, store = summary.blocks
-    assert_equal [ "*", "Acme" ], [ acme.reach, acme.label ]
+    assert_equal [ "*", "General access in Acme" ], [ acme.reach, acme.label ]
     assert_equal [ "See groups and people", "Edit their own people" ], acme.sentences
     assert_equal [ "Crew", "Members" ], acme.via
     assert_equal [ "store", "Store" ], [ store.reach, store.label ]
@@ -37,6 +37,21 @@ class Authorization::AccessSummaryTest < ActiveSupport::TestCase
 
   test "is empty without permissions" do
     assert Authorization::AccessSummary.new(groups: [ group(1, "Empty", []) ], environment: "Acme").empty?
+  end
+
+  test "for_permissions reads rows that no group carries and names no group" do
+    summary = Authorization::AccessSummary.for_permissions([
+      perm("*", "users", "read", "own"), perm("clinic", "patients", "manage", "all")
+    ], environment: "Acme")
+
+    assert_equal %w[ * clinic ], summary.blocks.map(&:reach)
+    assert_empty summary.blocks.flat_map(&:via)
+    assert_equal 0, summary.blocks.sum(&:hidden)
+    assert_equal [ "See their own people" ], summary.blocks.first.sentences
+  end
+
+  test "for_permissions is empty without rows" do
+    assert Authorization::AccessSummary.for_permissions([], environment: "Acme").empty?
   end
 
   private

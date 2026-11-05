@@ -1,5 +1,5 @@
 module Ui
-  # Single choice among 2 to 5 options, native radios so it submits inside a <form> without JS. With
+  # Single choice among 2 to 6 options, native radios so it submits inside a <form> without JS. With
   # `navigation: true` the options are [text, href] and it is a <nav> of links instead, the current
   # one (`selected:` its href) marked with aria-current; no name, nothing submitted. `full: true`
   # makes the options share the whole width.
@@ -17,7 +17,7 @@ module Ui
     def initialize(label:, options:, name: nil, selected: nil, size: :sm, disabled: false, error: nil, navigation: false, full: false, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a name: unless it is navigation" if name.blank? && !navigation
-      raise ArgumentError, "#{self.class.name} needs 2 to 5 options" unless (2..5).cover?(options.size)
+      raise ArgumentError, "#{self.class.name} needs 2 to 6 options" unless (2..6).cover?(options.size)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
       @name = name

@@ -1,0 +1,138 @@
+import { Controller } from "@hotwired/stimulus"
+
+// The role editor: the profiles of PermissionMatrix only fill its boxes, and touching a box finds
+// the profile again (or "Custom", which is shown but fills nothing). One card is open at a time. It
+// counts what changed and takes the shortcuts: 1-5 (profile of the card in focus), ⌘/Ctrl+S, Esc.
+export default class extends Controller {
+  static targets = [ "card", "row", "box", "name", "count", "discard", "submit" ]
+  static values = { profiles: Object, labels: Object }
+
+  connect() {
+    this.order = Object.keys(this.profilesValue)
+    this.initial = this.rowTargets.map((row) => this.signature(row))
+    this.focused = this.cardTargets.find((card) => card.dataset.open === "true")
+    this.refreshCount()
+  }
+
+  open(event) {
+    const card = this.cardTargets.find((item) => item.dataset.card === event.currentTarget.dataset.card)
+    this.cardTargets.forEach((item) => { item.dataset.open = String(item === card) })
+    this.focused = card
+  }
+
+  choose(event) {
+    const card = event.currentTarget.closest("section[data-card]")
+    this.focused = card
+    if (event.target.value === "custom") return
+    this.fill(card, event.target.value)
+    this.markProfile(card)
+    this.afterChange()
+  }
+
+  changed(event) {
+    if (event.target.name?.startsWith("profile[")) return
+
+    const row = event.target.closest("tr")
+    if (row) this.showScope(row)
+    const card = event.target.closest("section[data-card]")
+    if (card) this.focused = card
+    if (card?.dataset.general === "true") this.markGeneral(card)
+    else if (card) this.markProfile(card)
+    this.afterChange()
+  }
+
+  shortcut(event) {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
+    if (document.querySelector("dialog[open], [popover]:popover-open")) return
+
+    if (event.metaKey || event.ctrlKey) {
+      if (event.key.toLowerCase() !== "s" || !this.hasSubmitTarget) return
+      event.preventDefault()
+      if (!event.repeat && !this.submitTarget.disabled) this.element.requestSubmit(this.submitTarget)
+      return
+    }
+    if (event.repeat || event.target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])")) return
+
+    if (event.key === "Escape" && this.hasDiscardTarget) {
+      event.preventDefault()
+      this.discardTarget.click()
+    } else if (/^[1-5]$/.test(event.key) && this.focused && this.focused.dataset.general !== "true" && !this.focused.querySelector("input:disabled")) {
+      event.preventDefault()
+      const profile = this.order[Number(event.key) - 1]
+      if (!profile) return
+      this.fill(this.focused, profile)
+      this.markProfile(this.focused)
+      this.afterChange()
+    }
+  }
+
+  fill(card, profile) {
+    const spec = this.profilesValue[profile]
+    this.rowsOf(card).forEach((row) => {
+      const kind = row.dataset.kind === "schema" ? "schema" : (row.dataset.owned === "true" ? "owned" : "unowned")
+      const [ actions, scope ] = spec[kind] || [ [], null ]
+      this.boxesOf(row).forEach((box) => { box.checked = actions.includes(box.dataset.verb) })
+      if (scope) this.scopeRadios(row).forEach((radio) => { radio.checked = radio.value === scope })
+      this.showScope(row)
+    })
+  }
+
+  // The profile of the card, from its boxes; none matches: no radio checked and the label says so.
+  markProfile(card) {
+    const found = this.order.find((profile) => this.rowsOf(card).every((row) => this.matches(row, this.profilesValue[profile])))
+    card.dataset.profile = found || ""
+    card.querySelectorAll("input[name^='profile[']").forEach((radio) => { radio.checked = radio.value === (found || "custom") })
+    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
+    if (label) label.textContent = this.labelsValue[found || "custom"]
+  }
+
+  // How many areas of General grant something, for its closed header.
+  markGeneral(card) {
+    const count = this.rowsOf(card).filter((row) => this.checkedVerbs(row).length > 0).length
+    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
+    if (!label) return
+    label.textContent = count === 0 ? this.labelsValue.general_none : (count === 1 ? this.labelsValue.general_one : this.labelsValue.general_many.replace("%{count}", count))
+  }
+
+  matches(row, spec) {
+    const kind = row.dataset.kind === "schema" ? "schema" : (row.dataset.owned === "true" ? "owned" : "unowned")
+    const expected = spec[kind]
+    const actions = this.checkedVerbs(row)
+    if (!expected) return actions.length === 0
+    if (actions.join() !== [ ...expected[0] ].sort().join()) return false
+
+    return kind !== "owned" || this.scopeOf(row) === expected[1]
+  }
+
+  afterChange() {
+    this.refreshCount()
+  }
+
+  refreshCount() {
+    if (!this.hasCountTarget) return
+    const rows = this.rowTargets.filter((row, index) => this.signature(row) !== this.initial[index]).length
+    const renamed = this.hasNameTarget && this.nameTarget.value !== this.nameTarget.defaultValue ? 1 : 0
+    const total = rows + renamed
+    this.countTarget.textContent = total === 0 ? this.labelsValue.no_changes : this.labelsValue[total === 1 ? "one_change" : "many_changes"].replace("%{count}", total)
+  }
+
+  showScope(row) {
+    const wrapper = row.querySelector("[data-permission-matrix-target~=scope]")
+    if (wrapper) wrapper.hidden = this.checkedVerbs(row).length === 0
+  }
+
+  signature(row) {
+    return `${this.checkedVerbs(row).join()}|${this.checkedVerbs(row).length ? this.scopeOf(row) : ""}`
+  }
+
+  scopeOf(row) {
+    const radio = this.scopeRadios(row).find((item) => item.checked)
+    if (radio) return radio.value
+    return row.querySelector("input[type=hidden][name$='[scope]']")?.value
+  }
+
+  rowsOf(card) { return this.rowTargets.filter((row) => row.dataset.card === card.dataset.card) }
+  boxesOf(row) { return this.boxTargets.filter((box) => row.contains(box)) }
+  checkedVerbs(row) { return this.boxesOf(row).filter((box) => box.checked).map((box) => box.dataset.verb).sort() }
+  scopeRadios(row) { return [ ...row.querySelectorAll("input[type=radio]") ] }
+}

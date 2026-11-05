@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // something else the focus goes to it (the first field with an error, the first field of a new
 // record, else the title) and the row is marked; when it closes the focus goes back to the row.
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
-// Closing slides the panel out before the frame empties. After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
+// Opening from the page slides the panel in (data-opening, only for that transition); a page that
+// arrives with the panel open shows it in place. Closing slides the panel out before the frame empties. After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
 // record's form it also asks for an empty form again.
 export default class extends Controller {
   static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "error"]
@@ -108,6 +109,7 @@ export default class extends Controller {
     if (event.target !== this.frameTarget) return
     if (this.hasPanelTarget && !this.frameTarget.querySelector("[role=alert]")) return
 
+    if (this.frameTarget.childElementCount === 0) this.#opening()
     this.#show(this.skeletonTarget)
   }
 
@@ -162,6 +164,21 @@ export default class extends Controller {
       if (id && row.dataset.recordId === id) row.setAttribute("aria-current", "true")
       else row.removeAttribute("aria-current")
     })
+  }
+
+  // Marks the frame for the slide in and unmarks it once it ends, so a cached snapshot of the page
+  // (Back, the preview of a visit) never carries it.
+  #opening() {
+    const frame = this.frameTarget
+    frame.dataset.opening = ""
+    const done = () => {
+      frame.removeEventListener("transitionend", ended)
+      clearTimeout(timer)
+      delete frame.dataset.opening
+    }
+    const ended = (end) => { if (end.target === frame) done() }
+    frame.addEventListener("transitionend", ended)
+    const timer = setTimeout(done, 400)
   }
 
   #show(template) {

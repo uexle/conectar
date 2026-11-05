@@ -32,4 +32,3 @@ app/views/tenant/records/_choice_results.html.erb: 9
 app/views/tenant/records/_selected_chip.html.erb: 1
 app/views/tenant_homes/show.html.erb: 14
 app/views/tenant_project_homes/show.html.erb: 8
-app/views/tenant_roles/_permissions.html.erb: 31

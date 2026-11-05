@@ -1,9 +1,12 @@
 # What someone can do, in sentences (D3): one card per reach (the environment, each project) with
 # the groups that grant it, from an Authorization::AccessSummary. Empty, one line says so.
 class AccessSummary < ViewComponent::Base
-  def initialize(summary:, empty: nil)
+  # `outside:` names the projects the summary has no block for: each gets its own card that says there
+  # is no permission there.
+  def initialize(summary:, empty: nil, outside: [])
     @summary = summary
     @empty = empty
+    @outside = outside
   end
 
   private

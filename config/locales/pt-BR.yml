@@ -866,12 +866,6 @@ pt-BR:
   tenant_audit_events:
     index:
       title: Auditoria
-  staff_roles:
-    index:
-      title: Papéis
-      empty: Os papéis vão aparecer aqui.
-    general: Geral
-    general_hint: Acesso do plano de controle — organizações, usuários da plataforma, grupos, papéis, billing, e-mails enviados e a trilha de auditoria. Acesso ao host é membership em grupo restrito.
   plans:
     show:
       free: Gratuito
@@ -1311,27 +1305,6 @@ pt-BR:
   tenant_records:
     choice_prompt: Digite para buscar
     choice_none: Nenhum registro corresponde.
-  tenant_roles:
-    index:
-      title: Papéis
-      empty: Os papéis vão aparecer aqui.
-    permissions: Permissões
-    permissions_empty: Este papel ainda não tem permissões.
-    general: Geral
-    general_hint: Acesso do tenant — grupos, papéis, lista de projetos, e-mails enviados, a trilha de auditoria e gate da API. Use * para tudo no ambiente.
-    project_hint: Acesso de produto neste projeto — schema e models publicados. Use * para todos os recursos daqui.
-    project: Projeto
-    resource: Recurso
-    actions_label: Ações
-    scope: Escopo
-    actions:
-      read: Ler
-      create: Criar
-      update: Atualizar
-      delete: Excluir
-    scopes:
-      own: Próprios
-      all: Todos
   tenant_project_homes:
     show:
       empty: Nenhuma tabela publicada ainda.
@@ -1418,6 +1391,154 @@ pt-BR:
       link_set: esta página
       reason: "Você recebeu isto porque alguém pediu para redefinir a senha da conta de %{email}."
       reason_set: "Você recebeu isto porque alguém pediu para definir uma senha para a conta de %{email}."
+  roles:
+    index:
+      title: Papéis
+      description: O que cada grupo pode fazer no ambiente. Os grupos recebem papéis; o acesso vem deles.
+      search: Buscar papel
+      new: Novo papel
+      empty:
+        title: Nenhum papel ainda
+        description: Crie um papel para definir o que um grupo pode fazer.
+      no_results:
+        title: Nenhum papel encontrado
+        description: Nada corresponde a esta busca.
+        reset: Limpar busca
+    cards:
+      protected: Protegido
+      no_permissions: Sem acesso ainda
+      no_groups: Em nenhum grupo
+      people:
+        one: 1 pessoa
+        other: "%{count} pessoas"
+      more_groups:
+        one: 1 grupo a mais
+        other: "%{count} grupos a mais"
+      more_named:
+        one: "1 grupo a mais: %{names}"
+        other: "%{count} grupos a mais: %{names}"
+    missing:
+      title: Papel não encontrado
+      description: Foi removido, ou você não pode vê-lo.
+    new:
+      title: Novo papel
+      submit: Criar papel
+    sheet:
+      access: O que o papel permite
+      applies_to: Quem tem este papel
+      details: Detalhes
+      edit: Editar
+      no_groups: Nenhum grupo tem este papel ainda.
+      no_people: Ninguém neste grupo ainda
+      holders: "%{people} em %{groups}"
+      groups:
+        one: 1 grupo
+        other: "%{count} grupos"
+      no_permissions: Sem acesso ainda.
+      since: Criado em
+  role_page:
+    name: Nome do papel
+    edit: Editar
+    holders:
+      zero: Ninguém tem este papel ainda
+      one: 1 pessoa tem este papel
+      other: "%{count} pessoas têm este papel"
+    more_groups:
+      one: +1 grupo
+      other: "+%{count} grupos"
+    no_groups: Nenhum grupo ainda
+    people:
+      one: 1 pessoa
+      other: "%{count} pessoas"
+    summary: O que este papel permite
+    no_changes: Sem alterações
+    one_change: 1 alteração
+    many_changes: "%{count} alterações"
+    discard: Descartar
+    save: Salvar
+    context: Atalhos e dicas
+    shortcuts_title: Atalhos
+    shortcuts:
+      profile: Escolher o perfil do projeto aberto
+      save: Salvar
+      discard: Descartar
+      edit: Editar
+      back: Voltar à lista
+    rail:
+      profiles: Perfis
+      profiles_text: Um perfil preenche as caixas do projeto. Depois dele, você ainda ajusta cada tabela.
+      records: Quais registros
+      records_text: '"Os seus" só alcança o que a pessoa criou. "Todos" alcança qualquer registro da tabela.'
+      reading: O que você vê
+      reading_text: Um cartão por lugar que o papel alcança, em frases. Projeto em que o papel não dá nada diz isso.
+      changing: Para mudar
+      changing_text: Editar abre as caixas de cada projeto. Quem tem este papel passa a ter o novo acesso na próxima requisição.
+      on_save: Ao salvar
+      on_save_text: Quem tem este papel passa a ter o novo acesso na próxima requisição.
+    delete:
+      label: Apagar papel
+      title: "Apagar %{name}?"
+      note: Pede confirmação. Os grupos deixam de receber este papel.
+      protected: Um papel protegido não pode ser apagado.
+      confirm: Os grupos que têm este papel perdem o acesso que vinha daqui.
+  permission_matrix:
+    general: Geral
+    general_hint: Acesso do ambiente inteiro. Vale para todos os projetos.
+    platform_hint: Acesso do plano de controle. O acesso ao host é por grupo restrito.
+    all_projects: Todos os projetos
+    all_projects_hint: Vale para as tabelas que existem hoje em qualquer projeto.
+    locked: Este papel tem acesso a tudo no ambiente. Isso não se edita aqui.
+    tables:
+      one: 1 tabela
+      other: "%{count} tabelas"
+    schema: Estrutura das tabelas
+    table: Tabela
+    area: Área
+    records: Quais registros
+    reach_title: Alcance
+    records_of: "Quais registros de %{name}"
+    profile_label: "Perfil em %{name}"
+    edit: Editar
+    give_access: Dar acesso
+    view: Ver
+    general_count:
+      zero: Sem acesso
+      one: 1 área
+      other: "%{count} áreas"
+    scopes:
+      own: Os seus
+      same_group: Mesmo grupo
+      all: Todos
+    reach:
+      all: Todo o ambiente
+    actions:
+      read: Ver
+      create: Criar
+      update: Editar
+      delete: Apagar
+    hints:
+      owned: Registros têm dono
+      unowned: Registros sem dono
+      schema: Criar e mudar tabelas
+    areas:
+      users: Pessoas
+      groups: Grupos
+      roles: Papéis
+      projects: Projetos
+      api: Chaves de API
+      emails: E-mails enviados
+      audit: Registro de auditoria
+      settings: Configurações
+      organizations: Organizações
+      platform_users: Pessoas da plataforma
+      billing: Cobrança
+    profiles:
+      none: Sem acesso
+      read: Leitura
+      own: Edita os seus
+      all: Edita tudo
+      admin: Administra
+      custom: Personalizado
   groups:
     index:
       title: Grupos
@@ -1568,6 +1689,8 @@ pt-BR:
       one: "Mais 1 grupo: %{names}"
       other: "Mais %{count} grupos: %{names}"
   access_summary:
+    environment: "Acesso geral em %{name}"
+    no_access: Nenhuma permissão neste projeto.
     empty: Ainda não pode fazer nada aqui.
     via: "via %{groups}"
     other_groups:
