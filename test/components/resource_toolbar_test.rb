@@ -10,13 +10,6 @@ class ResourceToolbarTest < ViewComponent::TestCase
     assert_no_selector "p[aria-live=polite]"
   end
 
-  test "a tally is the count text without changing N of M" do
-    render_inline(ResourceToolbar.new(path: "/groups", query: {}, search_label: "Search groups", tally: "3 groups"))
-
-    assert_selector "p[aria-live=polite]", text: "3 groups"
-    assert_no_text "of"
-  end
-
   test "search first, the active filter as a chip that removes itself, + Filter, the count and the action last" do
     render_inline(ResourceToolbar.new(path: "/users", query: { "q" => "mar", "group" => [ "1" ], "record" => "7", "page" => "2" },
                     search_label: "Search by name or email", count: 4, total: 12, filters: FILTERS)) { "ADD" }

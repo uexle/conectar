@@ -1394,9 +1394,7 @@ en:
     sheet:
       access: What the group can do
       members: Members
-      members_label: Members
       roles: Roles
-      roles_label: Roles
       details: Details
       since: Created
       cover_note: You only attach roles you already have. That way nobody climbs in access by joining a stronger group.

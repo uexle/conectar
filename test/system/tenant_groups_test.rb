@@ -34,5 +34,6 @@ class TenantGroupsTest < ApplicationSystemTestCase
       find("[role=option]", text: "Ada Lovelace").click
       assert_text "Ada Lovelace"
     end
+    assert_selector "li[data-record-id='#{@group.id}']", text: "Ada"
   end
 end

@@ -1436,9 +1436,7 @@ pt-BR:
     sheet:
       access: O que o grupo pode fazer
       members: Membros
-      members_label: Membros
       roles: Papéis
-      roles_label: Papéis
       details: Detalhes
       since: Criado em
       cover_note: Você só liga papéis que já tem. Assim ninguém sobe de acesso entrando num grupo mais forte.

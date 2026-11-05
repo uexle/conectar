@@ -1,6 +1,3 @@
-# P4/P5 groups as a hairline gallery: one frame split into cells by hairlines (no card per group).
-# Each cell: name and keyhole on protected groups, members by first name beside their stack, up to
-# two roles in text with "+N", beside the detail frame.
 class GroupCards < ViewComponent::Base
   TAGS = 2
   NAMED = 3

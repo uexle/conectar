@@ -1,7 +1,6 @@
 # The band over a resource list (P3): the search first, the active filters as chips that remove
 # themselves and "+ Filter" with every value; on the right the block's actions, the main one last.
 # Counts belong in the footer; omit `count:` to avoid repeating them in the search/filter band.
-# `tally:` is a free-form count ("3 groups") that does not change the `count:` "N of M" string.
 # The optional count remains available for existing consumers. `path` is the list's; `query` the current one (search, filters,
 # the open record), which the links keep; `filters`: [{ param:, label:, options: [[label, value]] }],
 # the chosen values read from `query[param]`. Search and filters travel in the query string, so the
@@ -9,13 +8,12 @@
 class ResourceToolbar < ViewComponent::Base
   ADD_FILTER = Collection::Toolbar::ADD_FILTER
 
-  def initialize(path:, query:, search_label:, count: nil, total: nil, tally: nil, filters: [], note: nil)
+  def initialize(path:, query:, search_label:, count: nil, total: nil, filters: [], note: nil)
     @path = path
     @query = query.to_h.stringify_keys
     @search_label = search_label
     @count = count
     @total = total
-    @tally = tally
     @filters = filters
     @note = note
   end
@@ -62,7 +60,7 @@ class ResourceToolbar < ViewComponent::Base
     end
   end
 
-  def count? = !@count.nil? || @tally.present?
+  def count? = !@count.nil?
 
-  def count_text = @tally.presence || t("resource_toolbar.count", count: number_with_delimiter(@count), total: number_with_delimiter(@total))
+  def count_text = t("resource_toolbar.count", count: number_with_delimiter(@count), total: number_with_delimiter(@total))
 end

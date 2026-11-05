@@ -10,8 +10,8 @@ module Authorization::GroupAdministration
   PER_PAGE = 21
 
   included do
-    helper_method :groups_list_path, :group_page_path, :group_edit_path, :group_member_choices_path,
-      :group_role_choices_path, :role_page_path, :permitted_groups?, :list_query, :list_page, :people_roles_path,
+    helper_method :groups_list_path, :group_page_path, :group_member_choices_path,
+      :group_role_choices_path, :permitted_groups?, :list_query, :list_page, :people_roles_path,
       :people_environment, :people_host
     before_action :enforce_groups_access
   end
@@ -109,7 +109,7 @@ module Authorization::GroupAdministration
   end
 
   def list_page
-    number = @page&.page.to_i
+    number = (@page&.page || params[:page]).to_i
     number > 1 ? { page: number } : {}
   end
 
@@ -135,22 +135,10 @@ module Authorization::GroupAdministration
     scope = listed_groups
     scope = scope.listing(q: list_query[:q]).unscope(:order) if list_query[:q].present?
     table = group_class.arel_table
-    # One JOIN so GET /groups stays under the tenant budget and does not grow with groups, members
-    # or roles. The footer pages that payload in memory: LIMIT on the same JOIN would split it
-    # (COUNT + id subquery) and break the cap of 10.
-    loaded = scope.eager_load(*list_includes).order(table[:name], table[:id]).to_a
-    @page = page_window(loaded, page: params[:page], per: PER_PAGE)
-    @groups = @page.records
+    @page = Formable::Page.new(scope.order(table[:name], table[:id]), page: params[:page], per: PER_PAGE)
+    # Apply the page limit to groups before joining their members and roles.
+    @groups = group_class.where(id: @page.records.select(:id)).eager_load(*list_includes).order(table[:name], table[:id]).to_a
     @cards = @groups.map { |group| group_card(group) }
-  end
-
-  def page_window(records, page:, per:)
-    total = records.size
-    pages = [ (total.to_f / per).ceil, 1 ].max
-    requested = page.to_i
-    current = requested < 1 ? 1 : [ requested, pages ].min
-    slice = records[((current - 1) * per), per] || []
-    PageWindow.new(records: slice, page: current, per:, total:, pages:)
   end
 
   def group_card(group)
@@ -216,11 +204,5 @@ module Authorization::GroupAdministration
     group.association(:roles).reset
     group.association(:group_roles).reset
     ActiveRecord::Associations::Preloader.new(records: [ group ], associations: { roles: :permissions }).call
-  end
-
-  PageWindow = Data.define(:records, :page, :per, :total, :pages) do
-    def empty? = total.zero?
-    def from = empty? ? 0 : ((page - 1) * per) + 1
-    def to = [ page * per, total ].min
   end
 end

@@ -1,9 +1,9 @@
 require "test_helper"
 
 class GroupCardsTest < ViewComponent::TestCase
-  test "the gallery is one hairline frame with a cell per group and the open cell marked" do
+  test "each group opens its panel and the current group is marked" do
     render_inline GroupCards.new(items: GroupCardsPreview::ITEMS, current: 2)
-    assert_selector "div.rounded-ui-lg.border > ul[aria-label='Groups'] > li[data-record-id]", count: 4
+    assert_selector "ul[aria-label='Groups'] > li[data-record-id]", count: 4
     assert_selector "li[data-record-id='2'][aria-current=true]"
     assert_selector "li[aria-current]", count: 1
     assert_selector "li[data-record-id='1'] a[data-turbo-frame=record_panel][href='/groups?record=1']", text: "Owners"

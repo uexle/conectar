@@ -77,8 +77,9 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
       assert_select "p", text: /You only attach roles you already have/
       assert_select "button", text: "Edit"
       assert_select "button", text: "Delete group"
-      assert_select "input[role=combobox]#group-#{group_id}-member-ids"
-      assert_select "input[role=combobox]#group-#{group_id}-role-ids"
+      assert_select "input[role=combobox]#group-#{group_id}-member-ids[aria-label=Members]"
+      assert_select "input[role=combobox]#group-#{group_id}-role-ids[aria-label=Roles]"
+      assert_select "label[for='group-#{group_id}-role-ids']", count: 0
     end
     assert_select "li[data-record-id=?][aria-current=true]", group_id.to_s
 
@@ -345,12 +346,12 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { seed_budget_members(2) }
     sign_in_tenant
 
-    assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(10) { get tenant_groups_url(host: tenant_host) }
     assert_response :success
     assert_select "li[data-record-id]", minimum: 4
 
     Tenancy::Record.with_tenant("acme") { seed_budget_members(3) }
-    assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(10) { get tenant_groups_url(host: tenant_host) }
     assert_select "li[data-record-id]", minimum: 7
   end
 
@@ -371,6 +372,17 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "li[data-record-id]", count: 2
     assert_select "p", text: "#{per + 1}–#{per + 2} of #{per + 2}"
+
+    group_id = css_select("li[data-record-id]").last["data-record-id"]
+    get tenant_groups_url(page: 2, record: group_id, host: tenant_host)
+    assert_select "turbo-frame#record_panel a[href=?]", tenant_groups_path(page: 2)
+
+    get tenant_groups_url(page: 2, record: 999_999, host: tenant_host)
+    assert_select "turbo-frame#record_panel a[href=?]", tenant_groups_path(page: 2), text: "Close panel"
+
+    patch tenant_group_url(id: group_id, host: tenant_host),
+      params: { surface: "panel", page: 2, organizations_group: { name: "Renamed" } }
+    assert_redirected_to tenant_groups_url(page: 2, record: group_id, host: tenant_host)
   end
 
   private
