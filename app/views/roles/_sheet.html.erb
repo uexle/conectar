@@ -1,0 +1,38 @@
+<%# locals: role. Reading only; the editor is the role's own page. %>
+<%= render DetailPanel.new(id: role.id, title: role.name, seal: (t("roles.cards.protected") if role.protected_record?),
+      close_url: roles_list_path(**list_query, **list_page), page_url: role_page_path(role), key: "role-#{role.id}") do |sheet| %>
+  <% if @editable %>
+    <% sheet.with_actions do %>
+      <%= render(Ui::Button.new(size: :sm, href: role_page_path(role), data: { turbo_frame: "_top" })) { t("roles.sheet.edit") } %>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("roles.sheet.access")) do %>
+    <%= render AccessSummary.new(summary: @summary, empty: t("roles.sheet.no_permissions")) %>
+  <% end %>
+
+  <% sheet.with_section(title: t("roles.sheet.applies_to")) do %>
+    <% audience = @audience %>
+    <% if audience[:groups].any? || audience[:hidden].positive? %>
+      <div class="flex flex-wrap gap-1">
+        <% audience[:groups].each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+        <% if audience[:hidden].positive? %><%= render(Ui::Chip.new) { t("access_summary.other_groups", count: audience[:hidden]) } %><% end %>
+      </div>
+    <% else %>
+      <%= render DetailPanel::Caption.new(text: t("roles.sheet.no_groups")) %>
+    <% end %>
+    <% if audience[:people].any? %>
+      <div class="flex flex-wrap gap-1">
+        <% audience[:people].each do |user| %><%= render(Ui::Chip.new) { user.name } %><% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("roles.sheet.details")) do %>
+    <div class="flex flex-col">
+      <%= render DetailPanel::Fact.new(term: t("roles.sheet.since")) do %>
+        <%= l(role.created_at.to_date) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

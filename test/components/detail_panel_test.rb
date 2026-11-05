@@ -19,6 +19,12 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_text "Ends the sessions and takes them out of the groups."
   end
 
+  test "a sealed record carries the keyhole by the title, with its name and no text" do
+    render_inline DetailPanel.new(id: 1, title: "Owner", seal: "Protected", close_url: "/roles")
+    assert_selector "h2#detail-panel-title [role=img][aria-label=Protected]"
+    assert_selector "h2", text: "Owner", exact_text: true
+  end
+
   test "on its own page there is no bar" do
     render_preview(:empty, from: DetailPanelPreview)
     @page = nil

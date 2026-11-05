@@ -84,13 +84,14 @@ Rails.application.routes.draw do
     put "groups/:id" => "staff/groups#update", constraints: { id: /\d+/ }
     delete "groups/:id" => "staff/groups#destroy", constraints: { id: /\d+/ }
 
-    get "roles" => "staff_roles#index", as: :staff_roles
-    post "roles" => "staff_roles#create"
-    get "roles/:id/edit" => "staff_roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
-    get "roles/:id" => "staff_roles#show", as: :staff_role, constraints: { id: /\d+/ }
-    patch "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
-    put "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
-    delete "roles/:id" => "staff_roles#destroy", constraints: { id: /\d+/ }
+    get "roles" => "staff/roles#index", as: :staff_roles
+    post "roles" => "staff/roles#create"
+    get "roles/access_preview" => "staff/roles#access_preview", as: :staff_role_access_preview
+    get "roles/:id/edit" => "staff/roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
+    get "roles/:id" => "staff/roles#show", as: :staff_role, constraints: { id: /\d+/ }
+    patch "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
+    put "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
+    delete "roles/:id" => "staff/roles#destroy", constraints: { id: /\d+/ }
 
     get "emails" => "staff/emails#index", as: :staff_emails
     get "emails/:id" => "staff/emails#show", as: :staff_email, constraints: { id: /\d+/ }
@@ -209,14 +210,15 @@ Rails.application.routes.draw do
     get "groups/:id" => "tenant/groups#show", as: :tenant_group,
         constraints: { id: /\d+/ }
 
-    get "roles" => "tenant_roles#index", as: :tenant_roles
-    post "roles" => "tenant_roles#create"
-    get "roles/:id/edit" => "tenant_roles#edit", as: :edit_tenant_role,
+    get "roles" => "tenant/roles#index", as: :tenant_roles
+    post "roles" => "tenant/roles#create"
+    get "roles/access_preview" => "tenant/roles#access_preview", as: :tenant_role_access_preview
+    get "roles/:id/edit" => "tenant/roles#edit", as: :edit_tenant_role,
         constraints: { id: /\d+/ }
-    patch "roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
-    put "roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
-    delete "roles/:id" => "tenant_roles#destroy", constraints: { id: /\d+/ }
-    get "roles/:id" => "tenant_roles#show", as: :tenant_role,
+    patch "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }
+    put "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }
+    delete "roles/:id" => "tenant/roles#destroy", constraints: { id: /\d+/ }
+    get "roles/:id" => "tenant/roles#show", as: :tenant_role,
         constraints: { id: /\d+/ }
 
     get "emails" => "tenant/emails#index", as: :tenant_emails

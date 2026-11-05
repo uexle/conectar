@@ -11,7 +11,8 @@ class DetailPanel < ViewComponent::Base
   renders_many :sections, DetailPanel::Section
   renders_one :danger_zone, DetailPanel::DangerZone
 
-  def initialize(id:, title:, close_url:, subtitle: nil, avatar: nil, page_url: nil, surface: :panel, key: nil, previous_url: nil, next_url: nil, navigation: false)
+  def initialize(id:, title:, close_url:, subtitle: nil, avatar: nil, page_url: nil, surface: :panel, key: nil, previous_url: nil, next_url: nil, navigation: false, seal: nil)
+    @seal = seal
     raise ArgumentError, "#{self.class.name} surface: is one of #{SURFACES.inspect}" unless SURFACES.include?(surface)
 
     @navigation = navigation

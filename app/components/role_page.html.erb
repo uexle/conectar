@@ -1,0 +1,66 @@
+<div class="grid min-w-0 gap-x-6 font-ui xl:grid-cols-[minmax(0,1fr)_260px]">
+  <div class="flex min-w-0 flex-col gap-5">
+    <%= form_with url: @form_url, method: :patch, id: "role-form", class: "flex min-w-0 flex-col gap-5",
+          data: { controller: "permission-matrix", action: "keydown@window->permission-matrix#shortcut input->permission-matrix#changed",
+                  permission_matrix_profiles_value: PermissionMatrix::PROFILES.to_json, permission_matrix_labels_value: labels.to_json,
+                  permission_matrix_preview_url_value: @preview_url, permission_matrix_role_id_value: @role.id } do |form| %>
+      <%= hidden_field_tag :matrix, "1", id: nil %>
+      <header class="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <% if @editable %>
+            <%= tag.input(type: :text, name: name_param, id: "role-name", value: @role.name, required: true, autocomplete: "off",
+                  class: NAME, aria: { label: t("role_page.name"), invalid: ("true" if @role.errors[:name].any?) },
+                  data: { permission_matrix_target: "name" }) %>
+          <% else %>
+            <h1 class="<%= TITLE %>"><%= @role.name %></h1>
+          <% end %>
+          <p class="flex flex-wrap items-center gap-1.5 text-ui-cell text-ui-text-2">
+            <span><%= t("role_page.applies_to") %></span>
+            <% @groups.each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+            <% if @hidden_groups.positive? %><span><%= t("role_page.other_groups", count: @hidden_groups) %></span><% end %>
+            <% if @groups.empty? && @hidden_groups.zero? %><span class="text-ui-text-3"><%= t("role_page.no_groups") %></span><% end %>
+            <span><%= t("role_page.people", count: @people_count) %></span>
+          </p>
+        </div>
+        <% if @editable %>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-ui-cell text-ui-text-2" aria-live="polite" data-permission-matrix-target="count"><%= t("role_page.no_changes") %></span>
+            <%= render(Ui::Button.new(variant: :ghost, href: @list_url, data: { permission_matrix_target: "discard" })) { t("role_page.discard") } %>
+            <%= render(Ui::Button.new(type: :submit, data: { permission_matrix_target: "submit" })) { t("role_page.save") } %>
+          </div>
+        <% end %>
+      </header>
+      <% if @role.errors.any? %>
+        <%= render(Ui::Callout.new(tone: :danger)) { @role.errors.full_messages.to_sentence } %>
+      <% end %>
+      <% if summary? %>
+        <section class="flex flex-col gap-2" aria-label="<%= t("role_page.summary") %>"><%= summary %></section>
+      <% end %>
+      <%= content %>
+    <% end %>
+
+    <% if @delete_url %>
+      <%= render DetailPanel::DangerZone.new(note: t("role_page.delete.note")) do %>
+        <%= render Ui::Dialog.new(title: t("role_page.delete.title", name: @role.name), size: :sm, id: "role-delete") do |dialog| %>
+          <% dialog.with_trigger(label: t("role_page.delete.label"), variant: :danger, size: :sm) %>
+          <%= form_with url: @delete_url, method: :delete, id: "role-delete-form", data: { turbo_frame: "_top" } do %><% end %>
+          <%= render(Ui::Callout.new(tone: :warning)) { t("role_page.delete.confirm") } %>
+          <% dialog.with_footer do %>
+            <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+            <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "role-delete-form")) { t("role_page.delete.label") } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="hidden xl:-mt-6 xl:grid">
+    <%= render ContextRail.new(label: t("role_page.context"), shortcuts:, shortcuts_title: t("role_page.shortcuts_title")) do |rail| %>
+      <% unless @platform %>
+        <% rail.with_block(title: t("role_page.rail.profiles")) { t("role_page.rail.profiles_text") } %>
+        <% rail.with_block(title: t("role_page.rail.records")) { t("role_page.rail.records_text") } %>
+      <% end %>
+      <% rail.with_block(title: t("role_page.rail.on_save")) { t("role_page.rail.on_save_text") } %>
+    <% end %>
+  </div>
+</div>

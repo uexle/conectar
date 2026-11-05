@@ -824,12 +824,6 @@ en:
   tenant_audit_events:
     index:
       title: Audit
-  staff_roles:
-    index:
-      title: Roles
-      empty: Roles will appear here.
-    general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, sent emails, and the audit trail. Host access is membership in a restricted group.
   plans:
     show:
       free: Free
@@ -1269,27 +1263,6 @@ en:
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.
-  tenant_roles:
-    index:
-      title: Roles
-      empty: Roles will appear here.
-    permissions: Permissions
-    permissions_empty: This role has no permissions yet.
-    general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, the audit trail, and API gate. Use * for everything in the environment.
-    project_hint: Product access for this project — schema and published tables. Use * for every resource here.
-    project: Project
-    resource: Resource
-    actions_label: Actions
-    scope: Scope
-    actions:
-      read: Read
-      create: Create
-      update: Update
-      delete: Delete
-    scopes:
-      own: Own
-      all: All
   tenant_project_homes:
     show:
       empty: No published tables yet.
@@ -1376,6 +1349,135 @@ en:
       link_set: this page
       reason: "You received this because someone asked to reset the password of the account for %{email}."
       reason_set: "You received this because someone asked to set a password for the account for %{email}."
+  roles:
+    index:
+      title: Roles
+      description: What each group can do in the environment. Groups receive roles; access comes from them.
+      search: Search roles
+      new: New role
+      empty:
+        title: No roles yet
+        description: Create a role to define what a group can do.
+      no_results:
+        title: No roles found
+        description: Nothing matches this search.
+        reset: Clear search
+    cards:
+      protected: Protected
+      no_permissions: No access yet
+      no_groups: In no group
+      people:
+        one: 1 person
+        other: "%{count} people"
+      more_groups:
+        one: 1 more group
+        other: "%{count} more groups"
+      more_named:
+        one: "1 more group: %{names}"
+        other: "%{count} more groups: %{names}"
+    missing:
+      title: Role not found
+      description: It was removed, or you cannot see it.
+    new:
+      title: New role
+      submit: Create role
+    sheet:
+      access: What the role allows
+      applies_to: Who has this role
+      details: Details
+      edit: Edit
+      no_groups: No group has this role yet.
+      no_permissions: No access yet.
+      since: Created on
+  role_page:
+    name: Role name
+    applies_to: Who has this role
+    other_groups:
+      one: 1 other group
+      other: "%{count} other groups"
+    no_groups: No groups yet
+    people:
+      one: 1 person
+      other: "%{count} people"
+    summary: What this role allows
+    no_changes: No changes
+    one_change: 1 change
+    many_changes: "%{count} changes"
+    discard: Discard
+    save: Save
+    context: Shortcuts and tips
+    shortcuts_title: Shortcuts
+    shortcuts:
+      profile: Pick the open project's profile
+      save: Save
+      discard: Discard
+    rail:
+      profiles: Profiles
+      profiles_text: A profile fills the project's boxes. After it, you can still adjust each table.
+      records: Which records
+      records_text: '"Their own" only reaches what the person created. "All" reaches any record in the table.'
+      on_save: On save
+      on_save_text: People with this role get the new access on their next request.
+    delete:
+      label: Delete role
+      title: "Delete %{name}?"
+      note: Asks for confirmation. Groups stop receiving this role.
+      confirm: Groups that have this role lose the access that came from it.
+  permission_matrix:
+    general: General
+    general_hint: Access to the whole environment. It applies to every project.
+    platform_hint: Control-plane access. Host access is membership in a restricted group.
+    all_projects: All projects
+    all_projects_hint: Applies to the tables of any project, including future ones.
+    locked: This role has access to everything in the environment. That is not edited here.
+    tables:
+      one: 1 table
+      other: "%{count} tables"
+    schema: Table structure
+    table: Table
+    area: Area
+    records: Which records
+    reach_title: Reach
+    records_of: "Which records of %{name}"
+    profile_label: "Profile in %{name}"
+    edit: Edit
+    give_access: Give access
+    scopes:
+      own: Their own
+      all: All
+    reach:
+      all: The whole environment
+      users: People
+      groups: Groups
+      roles: Roles
+    actions:
+      read: See
+      create: Create
+      update: Edit
+      delete: Delete
+    hints:
+      owned: Records have an owner
+      unowned: Records without an owner
+      schema: Create and change tables
+    areas:
+      users: People
+      groups: Groups
+      roles: Roles
+      projects: Projects
+      api: API keys
+      emails: Sent emails
+      audit: Audit trail
+      settings: Settings
+      organizations: Organizations
+      platform_users: Platform people
+      billing: Billing
+    profiles:
+      none: No access
+      read: Read
+      own: Edits their own
+      all: Edits everything
+      admin: Administers
+      custom: Custom
   groups:
     index:
       title: Groups
@@ -1526,6 +1628,7 @@ en:
       one: "1 more group: %{names}"
       other: "%{count} more groups: %{names}"
   access_summary:
+    outside: "In the other projects: no access (%{names})"
     empty: Cannot do anything here yet.
     via: "via %{groups}"
     other_groups:

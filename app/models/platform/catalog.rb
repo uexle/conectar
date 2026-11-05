@@ -13,7 +13,7 @@ class Platform::Catalog
     [
       {
         id: "*",
-        label: I18n.t("staff_roles.general"),
+        label: I18n.t("permission_matrix.general"),
         kind: :platform,
         resources: resources
       }

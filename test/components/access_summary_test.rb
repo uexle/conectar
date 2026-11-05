@@ -22,6 +22,15 @@ class AccessSummaryTest < ViewComponent::TestCase
     assert_selector "section[data-reach='*'] p", text: "via Design, Members, and 1 other group"
   end
 
+  test "names the projects left out of what is being edited" do
+    render_preview(:default, from: AccessSummaryPreview)
+    @page = nil
+    assert_no_selector "[data-outside]"
+
+    render_inline AccessSummary.new(summary: Authorization::AccessSummary.for_permissions([ Struct.new(:project, :resource, :action, :scope).new("*", "users", "read", "all") ], environment: "Acme"), outside: %w[ Clinic Store ])
+    assert_selector "p[data-outside]", text: "In the other projects: no access (Clinic and Store)"
+  end
+
   test "says when the person cannot do anything" do
     render_preview(:empty, from: AccessSummaryPreview)
     @page = nil

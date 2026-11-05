@@ -39,6 +39,21 @@ class Authorization::AccessSummaryTest < ActiveSupport::TestCase
     assert Authorization::AccessSummary.new(groups: [ group(1, "Empty", []) ], environment: "Acme").empty?
   end
 
+  test "for_permissions reads rows that no group carries and names no group" do
+    summary = Authorization::AccessSummary.for_permissions([
+      perm("*", "users", "read", "own"), perm("clinic", "patients", "manage", "all")
+    ], environment: "Acme")
+
+    assert_equal %w[ * clinic ], summary.blocks.map(&:reach)
+    assert_empty summary.blocks.flat_map(&:via)
+    assert_equal 0, summary.blocks.sum(&:hidden)
+    assert_equal [ "See their own people" ], summary.blocks.first.sentences
+  end
+
+  test "for_permissions is empty without rows" do
+    assert Authorization::AccessSummary.for_permissions([], environment: "Acme").empty?
+  end
+
   private
   def perm(project, resource, action, scope) = Permission.new(project:, resource:, action:, scope:)
 

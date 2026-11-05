@@ -1,0 +1,381 @@
+require "test_helper"
+
+class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
+  self.use_transactional_tests = false
+
+  BUDGET = 19
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    host! tenant_host
+  end
+
+  teardown do
+    sign_out
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+  end
+
+  test "lists role cards with the protected ones first, search and footer" do
+    sign_in_tenant
+
+    get tenant_roles_url(host: tenant_host)
+    assert_response :success
+    assert_select "title", text: "People and access · conectar"
+    assert_equal [ "People", "Groups", "Roles" ], css_select("nav[aria-label='People and access'] a").map { |tab| tab.text.strip }
+    assert_select "nav[aria-label='People and access'] a[href=?][aria-current=page]", tenant_roles_path
+    assert_select "input[type=search][placeholder=?]", "Search roles"
+    assert_select "li[data-record-id] a[data-turbo-frame=record_panel]", text: "Owner"
+    assert_select "li[data-record-id] a", text: "Member"
+    assert_select "li[data-record-id] [aria-label=?]", "Protected"
+    assert_select "p", text: "1–2 of 2"
+    assert_select "button", text: "New role"
+    assert_select "[data-record-count]", count: 0
+
+    get tenant_roles_url(q: "nobody-here", host: tenant_host)
+    assert_select "h2", text: "No roles found"
+  end
+
+  test "the sheet beside the list only reads; the editor has its own page" do
+    role_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Editor")
+      role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      role.id
+    end
+    sign_in_tenant
+
+    get tenant_roles_url(record: role_id, q: "edi", host: tenant_host)
+    assert_response :success
+    assert_select "turbo-frame#record_panel section[data-record-id=?]", role_id.to_s do
+      assert_select "h2", text: "Editor"
+      assert_select "a[href=?]", tenant_role_path(id: role_id), text: "Open in its own page"
+      assert_select "h3", text: "What the role allows"
+      assert_select "h3", text: "Who has this role"
+      assert_select "input", count: 0
+      assert_select "form", count: 0
+    end
+    assert_select "li[data-record-id=?][aria-current=true]", role_id.to_s
+
+    get tenant_roles_url(record: 999_999, host: tenant_host)
+    assert_select "turbo-frame#record_panel h2", text: "Role not found"
+  end
+
+  test "creates a role and goes to its editor" do
+    sign_in_tenant
+
+    post tenant_roles_url(host: tenant_host), params: { organizations_role: { name: "Editor" } }
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(name: "Editor") }
+    assert_redirected_to tenant_role_url(id: role.id, host: tenant_host)
+    assert_match(/\A[a-z0-9]{12}\z/, role.identifier)
+
+    post tenant_roles_url(host: tenant_host), params: { organizations_role: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "#new-role[data-ui--dialog-open-value=true]"
+  end
+
+  test "the editor shows the matrix, the general card and five profiles per project" do
+    project = create_project_with_table
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    get tenant_role_url(id: role.id, host: tenant_host)
+    assert_response :success
+    assert_select "input[name=?]", "organizations_role[name]"
+    assert_select "section[data-card=?]", project[:id]
+    assert_select "section[data-card='*']"
+    assert_select "section[data-card='*general']"
+    assert_select "input[type=radio][name=?]", "profile[#{project[:id]}]", count: 5
+    assert_select "input[type=checkbox][name=?]", "permissions[#{project[:id]}][#{project[:table]}][actions][]", count: 4
+    assert_select "input[type=checkbox][name=?]", "permissions[*][users][actions][]", count: 4
+    assert_select "input[type=checkbox][name=?]", "permissions[*][emails][actions][]", count: 1
+    assert_select "input[type=checkbox][name=?]", "permissions[*][settings][actions][]", count: 2
+    assert_select "input[type=checkbox][name=?]", "permissions[*][api][actions][]", count: 1
+    assert_select "[data-permission-matrix-target=preview], turbo-frame#access_preview"
+  end
+
+  test "saving the boxes derives manage, administers a whole project and clears with the matrix flag" do
+    project = create_project_with_table
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+    table = project[:table]
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor renamed" },
+      permissions: {
+        project[:id] => { table => { actions: %w[read create update delete], scope: "own" } },
+        "*" => { "projects" => { actions: %w[read], scope: "all" } }
+      }
+    }
+    assert_redirected_to tenant_role_url(id: role.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      rows = role.reload.permissions.pluck(:project, :resource, :action, :scope)
+      assert_equal "Editor renamed", role.name
+      assert_includes rows, [ project[:id], table, "manage", "own" ]
+      assert_includes rows, [ "*", "projects", "read", "all" ]
+      assert_not_includes rows, [ "*", "*", "manage", "all" ]
+      event = Organizations::AuditEvent.where(action: "role.permissions_replaced").order(:id).last
+      assert_equal "Editor renamed", event.auditable_label
+    end
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor renamed" },
+      permissions: { project[:id] => {
+        table => { actions: %w[read create update delete], scope: "all" },
+        "schema" => { actions: %w[read create update delete], scope: "all" }
+      } }
+    }
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ [ project[:id], "*", "manage", "all" ] ], role.reload.permissions.pluck(:project, :resource, :action, :scope)
+    end
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Editor renamed" }, matrix: "1" }
+    assert_redirected_to tenant_role_url(id: role.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_empty role.reload.permissions }
+  end
+
+  test "a role with the environment wildcard is locked: the editor shows it covered and saving only renames" do
+    sign_in_tenant
+    owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
+    create_project_with_table
+
+    get tenant_role_url(id: owner.id, host: tenant_host)
+    assert_select "section[data-profile=admin]", minimum: 1
+    assert_select "input[type=checkbox]:not([disabled])", count: 0
+    assert_select "[data-outside]", count: 0
+
+    patch tenant_role_url(id: owner.id, host: tenant_host), params: {
+      organizations_role: { name: "Owner" }, matrix: "1",
+      permissions: { "*" => { "*" => { actions: %w[read], scope: "all" }, "projects" => { actions: %w[read], scope: "all" } } }
+    }
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ [ "*", "*", "manage", "all" ] ], owner.reload.permissions.pluck(:project, :resource, :action, :scope)
+    end
+  end
+
+  test "the form never writes the wildcard and keeps the rows the matrix does not show" do
+    sign_in_tenant
+    project_identifier, junction = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      publish_budget_models(project)
+      [ project.identifier, Organizations::Model.find_by!(junction: true).identifier ]
+    end
+    role = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Junction")
+      role.permissions.create!(project: project_identifier, resource: junction, action: "read", scope: "all")
+      role
+    end
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Junction" },
+      permissions: { "*" => { "*" => { actions: %w[read], scope: "all" }, "projects" => { actions: %w[read], scope: "all" } } }
+    }
+    Tenancy::Record.with_tenant("acme") do
+      rows = role.reload.permissions.pluck(:project, :resource, :action)
+      assert_includes rows, [ project_identifier, junction, "read" ]
+      assert_includes rows, [ "*", "projects", "read" ]
+      assert_not_includes rows, [ "*", "*", "read" ]
+    end
+  end
+
+  test "the editor offers only read on emails and ignores other actions" do
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: {
+      organizations_role: { name: "Editor" },
+      permissions: { "*" => {
+        "emails" => { actions: %w[read create update delete], scope: "all" },
+        "settings" => { actions: %w[read create update delete], scope: "all" },
+        "api" => { actions: %w[read create update delete], scope: "all" }
+      } }
+    }
+
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal [ "read" ], role.reload.permissions.where(resource: "emails").pluck(:action)
+      assert_equal %w[ read update ], role.permissions.where(resource: "settings").order(:action).pluck(:action)
+      assert_equal [ "read" ], role.permissions.where(resource: "api").pluck(:action)
+    end
+  end
+
+  test "rejects permission escalation from a limited editor and keeps what was typed" do
+    sign_in_tenant
+    role_id = Tenancy::Record.with_tenant("acme") do
+      limited = Organizations::Role.create!(name: "Limited")
+      limited.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Limited")
+      group.group_roles.create!(role: limited)
+      roles_mgr = Organizations::Role.create!(name: "Roles manager")
+      roles_mgr.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "all")
+      group.group_roles.create!(role: roles_mgr)
+      user = Organizations::User.create!(first_name: "Lim", last_name: "Ited", email: "limited@example.com", password: "password", skip_default_group: true)
+      user.memberships.create!(group:)
+      limited.id
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: "limited@example.com", password: "password" }
+
+    patch tenant_role_url(id: role_id, host: tenant_host), params: {
+      organizations_role: { name: "Limited" },
+      permissions: { "*" => { "users" => { actions: %w[read create update delete], scope: "all" } } }
+    }
+
+    assert_response :unprocessable_entity
+    Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.find(role_id)
+      assert_not role.permissions.exists?(resource: "users")
+      assert role.permissions.exists?(resource: "projects", action: "read")
+    end
+  end
+
+  test "without roles read the whole feature is a 404" do
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password")
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
+
+    get tenant_roles_url(host: tenant_host)
+    assert_response :not_found
+    get tenant_role_url(id: role.id, host: tenant_host)
+    assert_response :not_found
+    get tenant_role_access_preview_url(role_id: role.id, host: tenant_host)
+    assert_response :not_found
+    patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "X" } }
+    assert_response :not_found
+    delete tenant_role_url(id: role.id, host: tenant_host)
+    assert_response :not_found
+  end
+
+  test "the editor of who only reads roles has no inputs and no save" do
+    Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Reader")
+      role.permissions.create!(project: "*", resource: "roles", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Readers")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(first_name: "Rea", last_name: "Der", email: "reader@example.com", password: "password", skip_default_group: true)
+      user.memberships.create!(group:)
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "reader@example.com", password: "password" }
+    owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
+
+    get tenant_roles_url(host: tenant_host)
+    assert_response :success
+    assert_select "button", text: "New role", count: 0
+
+    get tenant_role_url(id: owner.id, host: tenant_host)
+    assert_response :success
+    assert_select "input[name=?]", "organizations_role[name]", count: 0
+    assert_select "button[type=submit]", text: "Save", count: 0
+    patch tenant_role_url(id: owner.id, host: tenant_host), params: { organizations_role: { name: "X" } }
+    assert_response :not_found
+  end
+
+  test "protects the owner role from destroy and deletes others" do
+    sign_in_tenant
+    owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Temp") }
+
+    assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Role.count } } do
+      delete tenant_role_url(id: owner.id, host: tenant_host)
+    end
+    delete tenant_role_url(id: role.id, host: tenant_host)
+    assert_redirected_to tenant_roles_url(host: tenant_host)
+    Tenancy::Record.with_tenant("acme") { assert_not Organizations::Role.exists?(role.id) }
+  end
+
+  test "the access preview reads the boxes without saving and names the projects left out" do
+    project = create_project_with_table
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
+
+    get tenant_role_access_preview_url(role_id: role.id, host: tenant_host,
+      permissions: { project[:id] => { project[:table] => { actions: %w[read], scope: "all" } } })
+    assert_response :success
+    assert_select "turbo-frame#access_preview"
+    assert_select "[data-outside]", text: /#{Regexp.escape(project[:name])}/, count: 0
+    Tenancy::Record.with_tenant("acme") { assert_empty role.reload.permissions }
+
+    get tenant_role_access_preview_url(role_id: role.id, host: tenant_host,
+      permissions: { "*" => { "projects" => { actions: %w[read], scope: "all" } } })
+    assert_select "[data-outside]", text: /#{Regexp.escape(project[:name])}/
+  end
+
+  test "own-scoped role editor gets 404 on roles outside their groups" do
+    sign_in_tenant
+    own_id, hidden_id = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Own roles")
+      role.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "own")
+      group = Organizations::Group.create!(name: "Crew")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(first_name: "Lim", last_name: "Ited", email: "limited@example.com", password: "password", skip_default_group: true)
+      user.memberships.create!(group:)
+      [ role.id, Organizations::Role.create!(name: "Hidden").id ]
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: "limited@example.com", password: "password" }
+
+    get tenant_role_url(id: own_id, host: tenant_host)
+    assert_response :success
+    get tenant_roles_url(host: tenant_host)
+    assert_select "li[data-record-id] a", text: "Own roles"
+    assert_select "li[data-record-id] a", text: "Hidden", count: 0
+
+    get tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    get edit_tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    patch tenant_role_url(id: hidden_id, host: tenant_host), params: { organizations_role: { name: "Taken" } }
+    assert_response :not_found
+    delete tenant_role_url(id: hidden_id, host: tenant_host)
+    assert_response :not_found
+    Tenancy::Record.with_tenant("acme") { assert_equal "Hidden", Organizations::Role.find(hidden_id).name }
+  end
+
+  test "the next request checks the permissions again" do
+    sign_in_tenant
+    get tenant_roles_url(host: tenant_host)
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") do
+      Organizations::Permission.where(role: Organizations::Role.find_by!(identifier: "owner")).delete_all
+    end
+
+    get tenant_roles_url(host: tenant_host)
+    assert_response :not_found
+  end
+
+  # Query budget (test/test_helpers/query_budget_test_helper.rb): it does not grow with the roles
+  # nor with the people in their groups.
+  test "index query budget does not grow with the roles and their people" do
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(5) }
+    sign_in_tenant
+
+    assert_queries_count(BUDGET) { get tenant_roles_url(host: tenant_host) }
+    assert_response :success
+
+    Tenancy::Record.with_tenant("acme") { seed_budget_members(5) }
+    assert_queries_count(BUDGET) { get tenant_roles_url(host: tenant_host) }
+    assert_response :success
+  end
+
+  private
+    def tenant_host = "acme.conectar.localhost"
+
+    def sign_in_tenant
+      post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+    end
+
+    # The seed's project with one published table that has an owner.
+    def create_project_with_table
+      Tenancy::Record.with_tenant("acme") do
+        project = Organizations::Project.order(:id).first
+        model = project.models.create!(name: "Note", identifier: "notes", owned: true)
+        model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+        assert model.publish_later
+        model.apply_publication!
+        { id: project.identifier, name: project.name, table: "notes" }
+      end
+    end
+end
