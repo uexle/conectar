@@ -5,8 +5,8 @@ class AccessSummaryTest < ViewComponent::TestCase
     render_preview(:default, from: AccessSummaryPreview)
     @page = nil
 
-    assert_selector "[data-access-summary] section[data-reach='*'][aria-label=Acme]" do
-      assert_selector "h4", text: "Acme"
+    assert_selector "[data-access-summary] section[data-reach='*'][aria-label='General access in Acme']" do
+      assert_selector "h4", text: "General access in Acme"
       assert_selector "p", text: "via Design, Members, and Vault"
       assert_selector "p", text: "See people"
       assert_selector "p", text: "See their own groups"

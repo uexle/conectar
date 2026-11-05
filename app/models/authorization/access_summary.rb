@@ -56,7 +56,7 @@ class Authorization::AccessSummary
     end
   end
 
-  def reach_label(reach) = reach == "*" ? @environment : @projects.fetch(reach, reach)
+  def reach_label(reach) = reach == "*" ? I18n.t("access_summary.environment", name: @environment) : @projects.fetch(reach, reach)
 
   # Resources with the same actions share a sentence; what reaches every record comes first, then
   # what reaches only the person's own.

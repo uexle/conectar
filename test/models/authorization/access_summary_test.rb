@@ -12,7 +12,7 @@ class Authorization::AccessSummaryTest < ActiveSupport::TestCase
     summary = Authorization::AccessSummary.new(groups: [ crew, members ], environment: "Acme", projects: { "store" => "Store" })
 
     acme, store = summary.blocks
-    assert_equal [ "*", "Acme" ], [ acme.reach, acme.label ]
+    assert_equal [ "*", "General access in Acme" ], [ acme.reach, acme.label ]
     assert_equal [ "See groups and people", "Edit their own people" ], acme.sentences
     assert_equal [ "Crew", "Members" ], acme.via
     assert_equal [ "store", "Store" ], [ store.reach, store.label ]

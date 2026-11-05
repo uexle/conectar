@@ -1470,7 +1470,7 @@ pt-BR:
     general_hint: Acesso do ambiente inteiro. Vale para todos os projetos.
     platform_hint: Acesso do plano de controle. O acesso ao host é por grupo restrito.
     all_projects: Todos os projetos
-    all_projects_hint: Vale para as tabelas de qualquer projeto, inclusive as futuras.
+    all_projects_hint: Vale para as tabelas que existem hoje em qualquer projeto.
     locked: Este papel tem acesso a tudo no ambiente. Isso não se edita aqui.
     tables:
       one: 1 tabela
@@ -1489,9 +1489,9 @@ pt-BR:
       all: Todos
     reach:
       all: Todo o ambiente
-      users: Pessoas
-      groups: Grupos
-      roles: Papéis
+      users: "Os seus = pessoas dos seus grupos"
+      groups: "Os seus = grupos de que participa"
+      roles: "Os seus = papéis dos seus grupos"
     actions:
       read: Ver
       create: Criar
@@ -1670,6 +1670,7 @@ pt-BR:
       one: "Mais 1 grupo: %{names}"
       other: "Mais %{count} grupos: %{names}"
   access_summary:
+    environment: "Acesso geral em %{name}"
     outside: "Nos outros projetos: sem acesso (%{names})"
     empty: Ainda não pode fazer nada aqui.
     via: "via %{groups}"

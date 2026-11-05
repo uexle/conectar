@@ -64,6 +64,20 @@ class PermissionMatrixTest < ViewComponent::TestCase
     assert_no_selector "input[name='permissions[*][*][actions][]']", visible: :all
   end
 
+  test "General always says what their own means and the scope control follows the actions" do
+    render_matrix({ [ "*", "groups" ] => { actions: %w[ read ], scope: "all" } })
+    assert_selector "tr[data-key=users] [data-reach]", text: "Their own = people in their groups"
+    assert_selector "tr[data-key=groups] [data-reach]", text: "Their own = groups they belong to"
+    assert_selector "tr[data-key=roles] [data-reach]", text: "Their own = roles of their groups"
+    assert_selector "tr[data-key=users] [data-permission-matrix-target=scope][hidden]", visible: :all
+    assert_no_selector "tr[data-key=groups] [data-permission-matrix-target=scope][hidden]", visible: :all
+  end
+
+  test "the all projects hint covers only the tables that exist today" do
+    render_matrix
+    assert_text "Applies to the tables that exist today in any project."
+  end
+
   test "locked shows every box as the role has them, off, with one notice and no way to edit" do
     render_inline PermissionMatrix.new(matrix: { [ "*", "*" ] => { actions: %w[ read create update delete ], scope: "all" } },
       projects: PROJECTS, tables: TABLES, locked: true)

@@ -1428,7 +1428,7 @@ en:
     general_hint: Access to the whole environment. It applies to every project.
     platform_hint: Control-plane access. Host access is membership in a restricted group.
     all_projects: All projects
-    all_projects_hint: Applies to the tables of any project, including future ones.
+    all_projects_hint: Applies to the tables that exist today in any project.
     locked: This role has access to everything in the environment. That is not edited here.
     tables:
       one: 1 table
@@ -1447,9 +1447,9 @@ en:
       all: All
     reach:
       all: The whole environment
-      users: People
-      groups: Groups
-      roles: Roles
+      users: "Their own = people in their groups"
+      groups: "Their own = groups they belong to"
+      roles: "Their own = roles of their groups"
     actions:
       read: See
       create: Create
@@ -1628,6 +1628,7 @@ en:
       one: "1 more group: %{names}"
       other: "%{count} more groups: %{names}"
   access_summary:
+    environment: "General access in %{name}"
     outside: "In the other projects: no access (%{names})"
     empty: Cannot do anything here yet.
     via: "via %{groups}"
