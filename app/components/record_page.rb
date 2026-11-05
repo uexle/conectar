@@ -1,5 +1,6 @@
 # The standalone page for reading, editing or creating a record in the tenant.
 class RecordPage < ViewComponent::Base
+  RELATIONS_FRAME = "record_page_relations"
   WIDE_TEXT = 80
 
   def initialize(record:, mode:, model:, project:, relations:, query: {}, neighbors: [ nil, nil ],

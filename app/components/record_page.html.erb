@@ -2,22 +2,24 @@
      data-action="keydown@window->record-page#shortcut">
   <section class="flex min-w-0 flex-col gap-5" aria-labelledby="record-page-title">
     <% header = capture do %>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <p class="wrap-anywhere font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"><%= kicker %></p>
         <h1 id="record-page-title" class="wrap-anywhere text-ui-page font-semibold text-ui-text"><%= title %></h1>
-        <% unless new? %>
-          <p class="wrap-anywhere text-ui-cell text-ui-text-2">
-            <% created = render Ui::Timestamp.new(time: @record.created_at, format: :absolute) %>
-            <% updated = render Ui::Timestamp.new(time: @record.updated_at) %>
-            <% if (creator = owner) %>
-              <%= t("record_page.created_by_html", name: creator.name, date: created) %>
-            <% else %>
-              <%= t("record_page.created_html", date: created) %>
-            <% end %>
-            · <%= t("record_page.updated_html", date: updated) %>
-          </p>
-        <% end %>
       </div>
+    <% end %>
+    <% metadata = capture do %>
+      <% unless new? %>
+        <p class="wrap-anywhere text-ui-cell text-ui-text-2 sm:col-span-2">
+          <% created = render Ui::Timestamp.new(time: @record.created_at, format: :absolute) %>
+          <% updated = render Ui::Timestamp.new(time: @record.updated_at) %>
+          <% if (creator = owner) %>
+            <%= t("record_page.created_by_html", name: creator.name, date: created) %>
+          <% else %>
+            <%= t("record_page.created_html", date: created) %>
+          <% end %>
+          · <%= t("record_page.updated_html", date: updated) %>
+        </p>
+      <% end %>
     <% end %>
     <% navigation = capture do %>
       <% unless new? %>
@@ -30,7 +32,7 @@
       <% end %>
     <% end %>
     <% if show? %>
-      <header class="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <header class="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <%= header %>
         <div class="flex flex-wrap items-center gap-2">
           <%= render Ui::IconButton.new(icon: "caret-left", label: t("record_panel.back"), href: back_path, data: { record_page_target: "cancel" }) %>
@@ -48,6 +50,7 @@
             <% end %>
           <% end %>
         </div>
+        <%= metadata %>
       </header>
 
       <%= render Ui::Card.new(padding: :none, as: :section, aria: { labelledby: "record-page-fields" }) do %>
@@ -67,27 +70,30 @@
       <% end %>
 
       <% if (relation = active_tab) %>
-        <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.relations") %>"
-                 data-controller="frame-search" data-frame-search-url-value="<%= relation_search_url(relation) %>">
-          <%= render Ui::Tabs.new(label: t("record_page.relations")) do |nav| %>
-            <% tabs.each do |tab| %>
-              <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation) { tab[:title] } %>
+        <%= helpers.turbo_frame_tag RELATIONS_FRAME, target: "_top", class: "block min-w-0" do %>
+          <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.relations") %>"
+                   data-controller="frame-search" data-frame-search-url-value="<%= relation_search_url(relation) %>">
+            <%= render Ui::Tabs.new(label: t("record_page.relations")) do |nav| %>
+              <% tabs.each do |tab| %>
+                <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation,
+                      data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" }) { tab[:title] } %>
+              <% end %>
             <% end %>
-          <% end %>
-          <div class="w-full sm:max-w-72">
-            <%= render Ui::Input.new(type: :search, name: "q", id: "record-relation-search", autocomplete: "off",
-                  placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: relation[:title]) },
-                  data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
-          </div>
-          <div class="min-w-0" data-frame-search-target="frame">
-            <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
-          </div>
-        </section>
+            <div class="w-full sm:max-w-72">
+              <%= render Ui::Input.new(type: :search, name: "q", id: "record-relation-search", autocomplete: "off",
+                    placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: relation[:title]) },
+                    data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
+            </div>
+            <div class="min-w-0" data-frame-search-target="frame">
+              <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
+            </div>
+          </section>
+        <% end %>
       <% end %>
     <% else %>
       <%= form_with model: @record, url: form_path, method: (new? ? :post : :patch), multipart: true,
             class: "flex min-w-0 flex-col gap-5", data: { record_page_target: "form" } do |form| %>
-        <header class="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <header class="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
           <%= header %>
           <div class="flex flex-wrap items-center gap-2">
             <%= navigation %>
@@ -98,6 +104,7 @@
               <%= t(new? ? "record_panel.create" : "record_panel.save") %>
             <% end %>
           </div>
+          <%= metadata %>
         </header>
         <%= render Ui::Card.new do %>
           <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: new?, columns: 2) %>

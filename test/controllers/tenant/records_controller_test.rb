@@ -419,7 +419,10 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_record_url(project, "customers", ids[:customer], host: tenant_host, sort: "id")
     assert_response :success
-    assert_select "nav a[aria-current=page][href=?]", tenant_record_path(project, "customers", ids[:customer], sort: "id", tab: "orders")
+    assert_select "turbo-frame#record_page_relations[target=_top]" do
+      assert_select "nav a[aria-current=page][href=?][data-turbo-frame=record_page_relations][data-turbo-action=advance]",
+        tenant_record_path(project, "customers", ids[:customer], sort: "id", tab: "orders")
+    end
     assert_select "table[aria-label='Related records'] tbody tr", count: 1 do
       assert_select "a[href=?]", tenant_record_path(project, "orders", ids[:order])
       assert_select "button, input", count: 0
