@@ -5,8 +5,9 @@ module ChromeHelper
   end
 
   # Names the first crumb when the screen has a title of its own (People and access) instead of the nav label.
-  def breadcrumb_root(label)
+  def breadcrumb_root(label, path: nil)
     @chrome_root_label = label
+    @chrome_root_path = path
     nil
   end
 
@@ -27,7 +28,7 @@ module ChromeHelper
     extras = @chrome_breadcrumbs || []
     return [ { label: label } ] if extras.empty?
 
-    [ { label: label, path: current[:path] }, *extras ]
+    [ { label: label, path: @chrome_root_path || current[:path] }, *extras ]
   end
 
   def chrome_breadcrumb_items(items)

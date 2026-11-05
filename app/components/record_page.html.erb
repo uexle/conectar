@@ -1,0 +1,125 @@
+<div class="grid min-w-0 gap-x-6 xl:grid-cols-[minmax(0,1fr)_260px]" data-controller="record-page"
+     data-action="keydown@window->record-page#shortcut">
+  <section class="flex min-w-0 flex-col gap-5" aria-labelledby="record-page-title">
+    <% header = capture do %>
+      <div class="flex min-w-0 flex-col gap-1">
+        <p class="wrap-anywhere font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"><%= kicker %></p>
+        <h1 id="record-page-title" class="wrap-anywhere text-ui-page font-semibold text-ui-text"><%= title %></h1>
+      </div>
+    <% end %>
+    <% metadata = capture do %>
+      <% unless new? %>
+        <p class="wrap-anywhere text-ui-cell text-ui-text-2 sm:col-span-2">
+          <% created = render Ui::Timestamp.new(time: @record.created_at, format: :absolute) %>
+          <% updated = render Ui::Timestamp.new(time: @record.updated_at) %>
+          <% if (creator = owner) %>
+            <%= t("record_page.created_by_html", name: creator.name, date: created) %>
+          <% else %>
+            <%= t("record_page.created_html", date: created) %>
+          <% end %>
+          · <%= t("record_page.updated_html", date: updated) %>
+        </p>
+      <% end %>
+    <% end %>
+    <% navigation = capture do %>
+      <% unless new? %>
+        <div class="flex items-center gap-1" role="group" aria-label="<%= t("record_page.navigate") %>">
+          <%= render Ui::IconButton.new(icon: "arrow-up", label: t("record_page.previous"),
+                href: (member_path(@previous_id) if @previous_id), disabled: !@previous_id, data: { record_page_target: "previous" }) %>
+          <%= render Ui::IconButton.new(icon: "arrow-down", label: t("record_page.next"),
+                href: (member_path(@next_id) if @next_id), disabled: !@next_id, data: { record_page_target: "next" }) %>
+        </div>
+      <% end %>
+    <% end %>
+    <% if show? %>
+      <header class="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+        <%= header %>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= render Ui::IconButton.new(icon: "caret-left", label: t("record_panel.back"), href: back_path, data: { record_page_target: "cancel" }) %>
+          <%= navigation %>
+          <% if @can_update %>
+            <%= render(Ui::Button.new(variant: :secondary, href: edit_path, aria: { label: t("record_panel.edit"), keyshortcuts: "E" },
+                  data: helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple", shortcut: "E").merge(record_page_target: "edit"))) do %>
+              <%= t("record_panel.edit") %> <span aria-hidden="true" class="hidden lg:inline-flex"><%= render(Ui::Kbd.new) { "E" } %></span>
+            <% end %>
+          <% end %>
+          <% if @can_delete %>
+            <%= render Ui::Menu.new(label: t("record_page.actions"), placement: :bottom_end) do |menu| %>
+              <% menu.with_trigger(label: t("record_page.actions"), icon: "dots-three-vertical", variant: :secondary) %>
+              <% menu.with_item(label: t("record_panel.delete"), href: member_path, method: :delete, tone: :danger, icon: "trash") %>
+            <% end %>
+          <% end %>
+        </div>
+        <%= metadata %>
+      </header>
+
+      <%= render Ui::Card.new(padding: :none, as: :section, aria: { labelledby: "record-page-fields" }) do %>
+        <h2 id="record-page-fields" class="px-4 py-3 text-ui-section font-semibold"><%= t("record_panel.fields") %></h2>
+        <div class="divide-y divide-ui-border border-t border-ui-border text-ui-body">
+          <% field_rows.each do |row| %>
+            <dl class="<%= class_names("grid divide-y divide-ui-border md:divide-x md:divide-y-0", "md:grid-cols-2" => row.size == 2) %>">
+              <% row.each do |rule| %>
+                <div class="min-w-0 px-4 py-3">
+                  <dt class="mb-1 wrap-anywhere text-ui-caption text-ui-text-2"><%= field_label(rule) %></dt>
+                  <dd class="min-w-0"><%= render RecordValue.new(record: @record, rule:, relations: @relations, query: @query) %></dd>
+                </div>
+              <% end %>
+            </dl>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if (relation = active_tab) %>
+        <%= helpers.turbo_frame_tag RELATIONS_FRAME, target: "_top", class: "block min-w-0" do %>
+          <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.relations") %>"
+                   data-controller="frame-search" data-frame-search-url-value="<%= relation_search_url(relation) %>">
+            <%= render Ui::Tabs.new(label: t("record_page.relations")) do |nav| %>
+              <% tabs.each do |tab| %>
+                <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation,
+                      data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" }) { tab[:title] } %>
+              <% end %>
+            <% end %>
+            <div class="w-full sm:max-w-72">
+              <%= render Ui::Input.new(type: :search, name: "q", id: "record-relation-search", autocomplete: "off",
+                    placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: relation[:title]) },
+                    data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
+            </div>
+            <div class="min-w-0" data-frame-search-target="frame">
+              <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
+            </div>
+          </section>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= form_with model: @record, url: form_path, method: (new? ? :post : :patch), multipart: true,
+            class: "flex min-w-0 flex-col gap-5", data: { record_page_target: "form" } do |form| %>
+        <header class="grid gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+          <%= header %>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= navigation %>
+            <%= render(Ui::Button.new(variant: :secondary, href: cancel_path, data: { record_page_target: "cancel" })) do %>
+              <%= t(new? ? "record_panel.cancel" : "record_page.discard") %>
+            <% end %>
+            <%= render(Ui::Button.new(type: :submit, data: { record_page_target: "submit" })) do %>
+              <%= t(new? ? "record_panel.create" : "record_panel.save") %>
+            <% end %>
+          </div>
+          <%= metadata %>
+        </header>
+        <%= render Ui::Card.new do %>
+          <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: new?, columns: 2) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <div class="hidden xl:-mt-6 xl:grid">
+    <%= render ContextRail.new(label: t("record_page.context"), shortcuts:, shortcuts_title: t("record_page.shortcuts")) do |rail| %>
+      <% unless new? %>
+        <% rail.with_block(title: t("record_page.api")) do %>
+          <%= render Ui::CopyField.new(value: api_path, label: t("record_page.api_request")) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

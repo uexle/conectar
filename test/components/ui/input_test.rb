@@ -5,7 +5,7 @@ class Ui::InputTest < ViewComponent::TestCase
 
   class Person
     include ActiveModel::Model
-    attr_accessor :email, :secret
+    attr_accessor :email, :secret, :scheduled_at
   end
 
   def builder(object) = ActionView::Helpers::FormBuilder.new(:user, object, ActionView::Base.empty, {})
@@ -21,6 +21,13 @@ class Ui::InputTest < ViewComponent::TestCase
 
     assert_selector "input[name='user[email]'][id=user_email][value='ana@example.com']"
     assert_no_selector ".field_with_errors"
+  end
+
+  test "a formatted datetime takes precedence over the form object's value" do
+    person = Person.new(scheduled_at: Time.utc(2026, 11, 10, 14, 30))
+    render_inline(Ui::Input.new(form: builder(person), attribute: :scheduled_at, type: :"datetime-local", value: "2026-11-10T14:30"))
+
+    assert_selector "input[type=datetime-local][id=user_scheduled_at][value='2026-11-10T14:30']"
   end
 
   test "an object with errors does not wrap the input" do

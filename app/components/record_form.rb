@@ -73,7 +73,7 @@ class RecordForm < ViewComponent::Base
   end
 
   def checkbox(rule)
-    render(Ui::Checkbox.new(label: label(rule), error: error(rule), form: @form, attribute: rule[:column], autofocus: (true if autofocus!)))
+    render(Ui::Checkbox.new(label: label(rule), error: error(rule), form: @form, attribute: rule[:column], stacked: true, autofocus: (true if autofocus!)))
   end
 
   def datetime_value(rule)

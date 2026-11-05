@@ -19,7 +19,7 @@ module Ui
 
     def root_class = @trailing ? "relative pe-13" : super
 
-    def label_class = @trailing ? "w-full" : super
+    def label_class = @trailing ? "flex w-full gap-2" : super
 
     def text_indent = @trailing ? nil : "pl-11"
 

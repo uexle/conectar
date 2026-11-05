@@ -12,6 +12,21 @@ pt-BR:
       fields: Campos
       files: Arquivos
       links: Relações
+  record_page:
+    actions: Ações do registro
+    api: Na API
+    api_request: Requisição da API
+    context: Contexto do registro
+    created_by_html: "Criado por %{name} em %{date}"
+    created_html: "Criado em %{date}"
+    discard: Descartar
+    navigate: Registro anterior e próximo
+    next: Próximo registro
+    previous: Registro anterior
+    related_record: Registro
+    relations: Registros relacionados
+    shortcuts: Atalhos
+    updated_html: "Alterado %{date}"
   record_panel:
     back: Voltar à lista
     cancel: Cancelar

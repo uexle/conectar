@@ -13,6 +13,21 @@ en:
       fields: Fields
       files: Files
       links: Relations
+  record_page:
+    actions: Record actions
+    api: In the API
+    api_request: API request
+    context: Record context
+    created_by_html: "Created by %{name} on %{date}"
+    created_html: "Created on %{date}"
+    discard: Discard
+    navigate: Previous and next record
+    next: Next record
+    previous: Previous record
+    related_record: Record
+    relations: Related records
+    shortcuts: Shortcuts
+    updated_html: "Updated %{date}"
   record_panel:
     back: Back to the list
     cancel: Cancel

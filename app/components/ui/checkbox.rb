@@ -1,10 +1,10 @@
 module Ui
-  # Native checkbox with its label on the right. With a form it also sends a hidden "0" first, like
-  # `form.check_box`, so an unchecked box submits "0". Ui::Switch reuses this markup.
+  # Native checkbox with its label on the right by default. `stacked: true` aligns it with
+  # Ui::Field in a form grid. With a form it sends a hidden "0" before the checkbox.
   class Checkbox < Control
     CONTROL = "m-0 size-4 shrink-0 cursor-pointer accent-ui-accent disabled:cursor-not-allowed #{FOCUS_RING}"
 
-    def initialize(label:, checked: false, value: "1", hint: nil, error: nil, **args)
+    def initialize(label:, checked: false, value: "1", hint: nil, error: nil, stacked: false, **args)
       super(**args)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
@@ -13,6 +13,7 @@ module Ui
       @checkbox_value = value
       @hint = hint.presence
       @error = error.presence
+      @stacked = stacked
     end
 
     private
@@ -27,10 +28,12 @@ module Ui
 
     def root_class = nil
 
-    def label_class = "w-fit"
+    def label_class
+      @stacked ? "grid w-fit grid-rows-[auto_2rem] gap-1.5" : "flex w-fit gap-2"
+    end
 
     # Control width plus the 8 px gap, so the hint and error line up with the label text.
-    def text_indent = "pl-6"
+    def text_indent = ("pl-6" unless @stacked)
 
     def control_attributes
       describedby = [ (hint_id if @hint), (error_id if @error) ].compact.join(" ")
