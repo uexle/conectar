@@ -345,12 +345,12 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { seed_budget_members(2) }
     sign_in_tenant
 
-    assert_queries_count(11) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
     assert_response :success
     assert_select "article[data-record-id]", minimum: 4
 
     Tenancy::Record.with_tenant("acme") { seed_budget_members(3) }
-    assert_queries_count(11) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
     assert_select "article[data-record-id]", minimum: 7
   end
 

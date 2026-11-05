@@ -135,11 +135,22 @@ module Authorization::GroupAdministration
     scope = listed_groups
     scope = scope.listing(q: list_query[:q]).unscope(:order) if list_query[:q].present?
     table = group_class.arel_table
-    @page = Formable::Page.new(scope.order(table[:name], table[:id]), page: params[:page], per: PER_PAGE)
-    # One query (LEFT JOINs) so GET /groups stays under the tenant budget and does not grow with
-    # groups, members or roles. The page count is the extra query; eager_load still pins the rest.
-    @groups = @page.records.eager_load(*list_includes).to_a
+    # One JOIN so GET /groups stays under the tenant budget and does not grow with groups, members
+    # or roles. The footer pages that payload in memory: LIMIT on the same JOIN would split it
+    # (COUNT + id subquery) and break the cap of 10.
+    loaded = scope.eager_load(*list_includes).order(table[:name], table[:id]).to_a
+    @page = page_window(loaded, page: params[:page], per: PER_PAGE)
+    @groups = @page.records
     @cards = @groups.map { |group| group_card(group) }
+  end
+
+  def page_window(records, page:, per:)
+    total = records.size
+    pages = [ (total.to_f / per).ceil, 1 ].max
+    requested = page.to_i
+    current = requested < 1 ? 1 : [ requested, pages ].min
+    slice = records[((current - 1) * per), per] || []
+    PageWindow.new(records: slice, page: current, per:, total:, pages:)
   end
 
   def group_card(group)
@@ -205,5 +216,11 @@ module Authorization::GroupAdministration
     group.association(:roles).reset
     group.association(:group_roles).reset
     ActiveRecord::Associations::Preloader.new(records: [ group ], associations: { roles: :permissions }).call
+  end
+
+  PageWindow = Data.define(:records, :page, :per, :total, :pages) do
+    def empty? = total.zero?
+    def from = empty? ? 0 : ((page - 1) * per) + 1
+    def to = [ page * per, total ].min
   end
 end
