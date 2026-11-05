@@ -128,7 +128,10 @@ module Authorization::GroupAdministration
     @new_group ||= group_class.new
     scope = listed_groups
     scope = scope.listing(q: list_query[:q]).unscope(:order) if list_query[:q].present?
-    @groups = scope.includes(*list_includes).order(:name, :id).to_a
+    table = group_class.arel_table
+    # One query (LEFT JOINs) so GET /groups stays under the tenant budget and does not grow with
+    # groups, members or roles.
+    @groups = scope.eager_load(*list_includes).order(table[:name], table[:id]).to_a
     @cards = @groups.map { |group| group_card(group) }
   end
 
