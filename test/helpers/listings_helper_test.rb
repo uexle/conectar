@@ -149,7 +149,7 @@ class ListingsHelperTest < ActionView::TestCase
   end
 
   test "listings_path_with uses the groups index from a member request" do
-    request.path_parameters.replace(controller: "tenant_groups", action: "update", id: "9")
+    request.path_parameters.replace(controller: "tenant/groups", action: "update", id: "9")
 
     href = listings_path_with(sort: "name")
 

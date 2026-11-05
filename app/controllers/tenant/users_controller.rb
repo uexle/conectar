@@ -26,15 +26,12 @@ class Tenant::UsersController < TenantController
   end
 
   def people_list_path(**query) = tenant_users_path(**query)
+  def people_users_path = tenant_users_path
+  def people_users_resource = "users"
+  def groups_list_path = tenant_groups_path
   def person_page_path(person) = tenant_user_path(id: person.id)
   def person_edit_path(person) = edit_tenant_user_path(id: person.id)
   def people_group_choices_path(**query) = tenant_user_group_choices_path(**query)
   def people_access_preview_path(**query) = tenant_user_access_preview_path(**query)
   def people_roles_path = tenant_roles_path
-
-  def people_tabs
-    [ { key: :users, path: tenant_users_path, resource: "users" },
-      { key: :groups, path: tenant_groups_path, resource: "groups" },
-      { key: :roles, path: tenant_roles_path, resource: "roles" } ]
-  end
 end

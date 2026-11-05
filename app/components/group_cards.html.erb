@@ -1,0 +1,29 @@
+<div class="grid grid-cols-1 gap-3 xl:grid-cols-2" aria-label="<%= t("groups.index.title") %>">
+  <% @items.each do |group| %>
+    <% members, roles = group[:members], group[:roles] %>
+    <%= tag.article(class: "relative rounded-ui-lg border border-ui-border bg-ui-surface p-5 font-ui text-ui-text aria-[current=true]:border-ui-accent aria-[current=true]:bg-ui-accent-soft", data: { record_id: group[:id] }, aria: { current: ("true" if current?(group)) }) do %>
+      <div class="flex items-start justify-between gap-3">
+        <%= link_to group[:name], group[:url], class: "min-w-0 truncate font-medium text-ui-cell text-ui-text after:absolute after:inset-0", data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
+        <% if group[:protected] %>
+          <span class="relative z-10 inline-flex shrink-0 items-center gap-1 text-ui-caption text-ui-text-2">
+            <%= helpers.icon("lock", class: "size-3.5", "aria-hidden": "true") %>
+            <%= t("groups.cards.system") %>
+          </span>
+        <% end %>
+      </div>
+      <div class="relative z-10 mt-4 flex items-center gap-2">
+        <%= render Ui::AvatarStack.new(label: t("groups.cards.people", count: members.size), max: 3) do |stack| %>
+          <% members.each do |member| %><% stack.with_avatar(name: member[:name]) %><% end %>
+        <% end %>
+        <span class="text-ui-caption text-ui-text-2"><%= t("groups.cards.people", count: members.size) %></span>
+      </div>
+      <% if roles.any? %>
+        <div class="relative z-10 mt-4 flex flex-wrap gap-1">
+          <% shown_roles(roles).each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+          <% extra = more_roles(roles) %>
+          <% if extra.any? %><span class="text-ui-caption text-ui-text-2" title="<%= extra.join(", ") %>" aria-label="<%= t("groups.cards.more_roles", count: extra.size, names: extra.to_sentence) %>">+<%= extra.size %></span><% end %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

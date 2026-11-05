@@ -1,6 +1,6 @@
 require "test_helper"
 
-class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
+class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
   setup { host! "admin.conectar.localhost" }
 
   test "lists seed groups for staff" do
@@ -8,49 +8,49 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
     get staff_groups_url(host: admin_host)
 
     assert_response :success
-    assert_select "title", text: "Groups · conectar"
-    assert_select "td", text: "Users"
-    assert_select "td", text: "Admins"
-    # Groups has no item of its own until the People and access tabs: the area item marks it.
+    assert_select "title", text: "People and access · conectar"
+    assert_select "h1", text: "People and access"
+    assert_select "article[data-record-id] a", text: "Users"
+    assert_select "article[data-record-id] a", text: "Admins"
+    assert_select "article[data-record-id]", text: /System/
     assert_select "aside a[data-nav-key=access][href=?][aria-current=page]", staff_users_path, text: /People and access/
+    assert_equal [ "People", "Groups", "Roles" ], css_select("nav[aria-label='People and access'] a").map { |tab| tab.text.strip }
+    assert_select "nav[aria-label='People and access'] a[href=?][aria-current=page]", staff_groups_path
   end
 
   test "creates a group, shows members, and protects seed destroy" do
     sign_in_as platform_users(:staff)
 
-    post staff_groups_url(host: admin_host),
-      params: { platform_group: { name: "Ops" }, formable_surface: "modal" },
-      as: :turbo_stream
+    post staff_groups_url(host: admin_host), params: { platform_group: { name: "Ops" } }
 
     group = Platform::Group.find_by!(name: "Ops")
-    assert_response :success
+    assert_redirected_to staff_groups_url(record: group.id, host: admin_host)
     assert_match(/\A[a-z0-9]{12}\z/, group.identifier)
 
     get staff_group_url(group, host: admin_host)
     assert_response :success
     assert_select "header nav[aria-label=Breadcrumb] a", text: "Groups"
-    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Group #{group.id}"
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Ops"
+    assert_select "h3", text: /Members/
+    assert_select "h3", text: /Roles/
 
     get edit_staff_group_url(group, host: admin_host)
     assert_response :success
-    assert_select "input[type=checkbox][name=?]", "member_ids[]", count: 0
-    assert_select "input[type=checkbox][name=?]", "role_ids[]", count: 0
-    assert_select "section.card h2", text: "Members"
-    assert_select "section.card h2", text: "Roles"
-    assert_select "input[type=search][aria-label=Members]"
-    assert_select "input[type=search][aria-label=Roles]"
+    assert_select "input[name=?]", "platform_group[name]"
 
     patch staff_group_url(group, host: admin_host),
-      params: {
-        platform_group: { name: "Ops" },
-        member_ids: [ "", platform_users(:one).id ],
-        role_ids: [ "", platform_roles(:member).id ]
-      }
+      params: { member_ids: [ "", platform_users(:one).id ] }
     assert_redirected_to staff_group_path(group)
     assert_equal [ platform_users(:one).id ], group.reload.platform_user_ids
-    assert_equal [ platform_roles(:member).id ], group.role_ids
+
+    patch staff_group_url(group, host: admin_host),
+      params: { role_ids: [ "", platform_roles(:member).id ] }
+    assert_redirected_to staff_group_path(group)
+    assert_equal [ platform_roles(:member).id ], group.reload.role_ids
 
     admins = platform_groups(:admins)
+    get staff_groups_url(record: admins.id, host: admin_host)
+    assert_select "turbo-frame#record_panel button[disabled]", text: "Delete group"
     assert_no_difference -> { Platform::Group.count } do
       delete staff_group_url(admins, host: admin_host)
     end
@@ -76,15 +76,15 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get staff_group_member_choices_url(group, host: admin_host), params: { q: user.email }
     assert_response :success
-    assert_select "button", text: user.name
+    assert_select "li[role=option]", text: user.name
 
     get staff_group_member_choices_url(group, host: admin_host), params: { q: user.id, exclude_ids: [ user.id ] }
     assert_response :success
-    assert_select "button", text: user.name, count: 0
+    assert_select "li[role=option]", text: user.name, count: 0
 
     get staff_group_role_choices_url(group, host: admin_host), params: { q: "Member" }
     assert_response :success
-    assert_select "button", text: "Member"
+    assert_select "li[role=option]", text: "Member"
   end
 
   test "member choices return at most 20 people" do
@@ -102,12 +102,12 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get staff_group_member_choices_url(group, host: admin_host)
     assert_response :success
-    assert_select "button", count: Organizations::Model::Entry::CHOICE_LIMIT
-    assert_select "button", text: "Aaa21 Pick", count: 0
+    assert_select "li[role=option]", count: Organizations::Model::Entry::CHOICE_LIMIT
+    assert_select "li[role=option]", text: "Aaa21 Pick", count: 0
 
     get staff_group_member_choices_url(group, host: admin_host), params: { q: "Aaa21" }
     assert_response :success
-    assert_select "button", text: "Aaa21 Pick"
+    assert_select "li[role=option]", text: "Aaa21 Pick"
   end
 
   test "member choices list nobody without platform_users read" do
@@ -117,7 +117,7 @@ class StaffGroupsControllerTest < ActionDispatch::IntegrationTest
 
     get staff_group_member_choices_url(group, host: admin_host), params: { q: platform_users(:one).email }
     assert_response :success
-    assert_select "button", count: 0
+    assert_select "li[role=option]", count: 0
   end
 
   private
