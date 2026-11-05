@@ -324,7 +324,7 @@ end
 
 - `includes(:assoc)` quando toca a associação em cada record.
 - `preload(:assoc)` quando não precisa dela no WHERE.
-- `eager_load(:assoc)` quando precisa (LEFT OUTER JOIN).
+- `eager_load(:assoc)` quando precisa (LEFT OUTER JOIN). Em listas paginadas, limitar os registros no banco antes de carregar as associações; cumprir o teto de consultas carregando a coleção inteira e fatiando em memória não é aceitável.
 - Development e test: `strict_loading` no modo `:n_plus_one_only`.
 
 ```ruby
