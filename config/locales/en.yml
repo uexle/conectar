@@ -1377,6 +1377,10 @@ en:
     edit:
       title: Rename group
     cards:
+      members: Members
+      roles: Roles
+      nobody: Nobody yet
+      no_roles: None
       protected: Protected
       people:
         one: 1 person

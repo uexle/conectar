@@ -24,9 +24,9 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "People", "Groups", "Roles" ], css_select("nav[aria-label='People and access'] a").map { |tab| tab.text.strip }
     assert_select "nav[aria-label='People and access'] a[href=?][aria-current=page]", tenant_groups_path
     assert_select "input[type=search][placeholder=?]", "Search groups"
-    assert_select "article[data-record-id] a[data-turbo-frame=record_panel]", text: "Owners"
-    assert_select "article[data-record-id] [aria-label=?]", "Protected"
-    assert_select "article[data-record-id] a", text: "Members"
+    assert_select "li[data-record-id] a[data-turbo-frame=record_panel]", text: "Owners"
+    assert_select "li[data-record-id] [aria-label=?]", "Protected"
+    assert_select "li[data-record-id] a", text: "Members"
     assert_select "p", text: "1–2 of 2"
     assert_select "button", text: "New group"
 
@@ -38,8 +38,8 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_groups_url(host: tenant_host)
     assert_response :success
-    assert_select "article[data-record-id] a", text: "Members"
-    assert_select "article[data-record-id] a", text: "Owners", count: 0
+    assert_select "li[data-record-id] a", text: "Members"
+    assert_select "li[data-record-id] a", text: "Owners", count: 0
     assert_select "button", text: "New group", count: 0
   end
 
@@ -80,7 +80,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[role=combobox]#group-#{group_id}-member-ids"
       assert_select "input[role=combobox]#group-#{group_id}-role-ids"
     end
-    assert_select "article[data-record-id=?][aria-current=true]", group_id.to_s
+    assert_select "li[data-record-id=?][aria-current=true]", group_id.to_s
 
     get tenant_groups_url(record: 999_999, host: tenant_host)
     assert_response :success
@@ -102,8 +102,8 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\A[a-z0-9]{12}\z/, group.identifier)
 
     get tenant_groups_url(q: "des", host: tenant_host)
-    assert_select "article[data-record-id]", count: 1
-    assert_select "article[data-record-id] a", text: "Design"
+    assert_select "li[data-record-id]", count: 1
+    assert_select "li[data-record-id] a", text: "Design"
 
     get tenant_groups_url(q: "nobody-here", host: tenant_host)
     assert_select "h2", text: "No groups found"
@@ -129,7 +129,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
       params: { surface: "panel", organizations_group: { name: "" } }
     assert_response :unprocessable_entity
     assert_select "turbo-frame#record_panel #group-#{group_id}-name[data-ui--dialog-open-value=true]"
-    assert_select "article[data-record-id=?]", group_id.to_s
+    assert_select "li[data-record-id=?]", group_id.to_s
 
     get edit_tenant_group_url(id: group_id, host: tenant_host)
     assert_response :success
@@ -217,8 +217,8 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_groups_url(host: tenant_host)
     assert_response :success
-    assert_select "article[data-record-id] a", text: "Crew"
-    assert_select "article[data-record-id] a", text: "Owners", count: 0
+    assert_select "li[data-record-id] a", text: "Crew"
+    assert_select "li[data-record-id] a", text: "Owners", count: 0
 
     get tenant_group_url(id: owners_id, host: tenant_host)
     assert_response :not_found
@@ -347,11 +347,11 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
     assert_response :success
-    assert_select "article[data-record-id]", minimum: 4
+    assert_select "li[data-record-id]", minimum: 4
 
     Tenancy::Record.with_tenant("acme") { seed_budget_members(3) }
     assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
-    assert_select "article[data-record-id]", minimum: 7
+    assert_select "li[data-record-id]", minimum: 7
   end
 
   test "paginates cards past the page size" do
@@ -363,13 +363,13 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_groups_url(host: tenant_host)
     assert_response :success
-    assert_select "article[data-record-id]", count: per
+    assert_select "li[data-record-id]", count: per
     assert_select "p", text: "1–#{per} of #{per + 2}"
     assert_select "nav[aria-label=?]", I18n.t("ui.pagination.label")
 
     get tenant_groups_url(page: 2, host: tenant_host)
     assert_response :success
-    assert_select "article[data-record-id]", count: 2
+    assert_select "li[data-record-id]", count: 2
     assert_select "p", text: "#{per + 1}–#{per + 2} of #{per + 2}"
   end
 

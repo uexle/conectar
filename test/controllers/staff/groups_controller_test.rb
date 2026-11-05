@@ -10,9 +10,9 @@ class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "People and access · conectar"
     assert_select "h1", text: "People and access"
-    assert_select "article[data-record-id] a", text: "Users"
-    assert_select "article[data-record-id] a", text: "Admins"
-    assert_select "article[data-record-id] [aria-label=?]", "Protected"
+    assert_select "li[data-record-id] a", text: "Users"
+    assert_select "li[data-record-id] a", text: "Admins"
+    assert_select "li[data-record-id] [aria-label=?]", "Protected"
     assert_select "aside a[data-nav-key=access][href=?][aria-current=page]", staff_users_path, text: /People and access/
     assert_equal [ "People", "Groups", "Roles" ], css_select("nav[aria-label='People and access'] a").map { |tab| tab.text.strip }
     assert_select "nav[aria-label='People and access'] a[href=?][aria-current=page]", staff_groups_path

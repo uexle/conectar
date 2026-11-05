@@ -159,7 +159,7 @@ module Authorization::GroupAdministration
     {
       id: group.id, name: group.name, url: groups_list_path(record: group.id, **list_query, **list_page),
       protected: group.protected_record?,
-      members: members.map { |user| { name: user.name } },
+      members: members.map { |user| { name: user.name, first_name: user.first_name } },
       roles: roles.map(&:name)
     }
   end

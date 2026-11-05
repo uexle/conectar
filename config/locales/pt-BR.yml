@@ -1419,6 +1419,10 @@ pt-BR:
     edit:
       title: Renomear grupo
     cards:
+      members: Membros
+      roles: Papéis
+      nobody: Ninguém ainda
+      no_roles: Nenhum
       protected: Protegido
       people:
         one: 1 pessoa

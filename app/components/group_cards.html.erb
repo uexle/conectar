@@ -1,27 +1,38 @@
-<div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="<%= t("groups.index.title") %>">
-  <% @items.each do |group| %>
-    <% members, roles = group[:members], group[:roles] %>
-    <%= tag.article(class: "relative rounded-ui-lg border border-ui-border bg-ui-surface p-5 font-ui text-ui-text aria-[current=true]:border-ui-accent aria-[current=true]:bg-ui-accent-soft", data: { record_id: group[:id] }, aria: { current: ("true" if current?(group)) }) do %>
-      <div class="flex items-start justify-between gap-3">
-        <%= link_to group[:name], group[:url], class: "min-w-0 truncate font-medium text-ui-cell text-ui-text after:absolute after:inset-0", data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
-        <% if group[:protected] %>
-          <span class="relative z-10 inline-flex shrink-0 text-ui-text-2" role="img" aria-label="<%= t("groups.cards.protected") %>">
-            <%= helpers.icon("keyhole", class: "size-3.5", "aria-hidden": "true") %>
-          </span>
-        <% end %>
-      </div>
-      <div class="relative z-10 mt-4">
-        <%= render Ui::AvatarStack.new(label: t("groups.cards.people", count: members.size), max: 3) do |stack| %>
-          <% members.each do |member| %><% stack.with_avatar(name: member[:name]) %><% end %>
-        <% end %>
-      </div>
-      <% if roles.any? %>
-        <div class="relative z-10 mt-4 flex flex-wrap gap-1">
-          <% shown_roles(roles).each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
-          <% extra = more_roles(roles) %>
-          <% if extra.any? %><span class="text-ui-caption text-ui-text-2" title="<%= extra.join(", ") %>" aria-label="<%= t("groups.cards.more_roles", count: extra.size, names: extra.to_sentence) %>">+<%= extra.size %></span><% end %>
+<div class="@container overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-text">
+  <ul class="-mr-px -mb-px grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3" aria-label="<%= t("groups.index.title") %>">
+    <% @items.each do |group| %>
+      <% members, roles = group[:members], group[:roles] %>
+      <%= tag.li(class: "relative flex min-w-0 flex-col gap-2.5 border-r border-b border-ui-border px-4 py-3.5 aria-[current=true]:bg-ui-accent-soft", data: { record_id: group[:id] }, aria: { current: ("true" if current?(group)) }) do %>
+        <div class="flex min-w-0 items-center gap-1.5">
+          <%= link_to group[:name], group[:url], class: "min-w-0 truncate text-ui-body font-medium text-ui-text after:absolute after:inset-0", data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
+          <% if group[:protected] %>
+            <span class="relative z-10 inline-flex shrink-0 text-ui-text-3" role="img" aria-label="<%= t("groups.cards.protected") %>" title="<%= t("groups.cards.protected") %>">
+              <%= helpers.icon("keyhole", class: "size-3.5", "aria-hidden": "true") %>
+            </span>
+          <% end %>
+        </div>
+        <div class="flex min-h-6 min-w-0 items-center gap-2 text-ui-cell text-ui-text-2">
+          <span class="w-14 shrink-0 text-ui-caption text-ui-text-3"><%= t("groups.cards.members") %></span>
+          <% if members.any? %>
+            <span class="relative z-10 shrink-0">
+              <%= render Ui::AvatarStack.new(label: t("groups.cards.people", count: members.size), max: NAMED) do |stack| %>
+                <% members.each do |member| %><% stack.with_avatar(name: member[:name]) %><% end %>
+              <% end %>
+            </span>
+          <% end %>
+          <span class="min-w-0 truncate"><%= members_text(members) %></span>
+        </div>
+        <div class="flex min-h-6 min-w-0 items-center gap-2 text-ui-cell">
+          <span class="w-14 shrink-0 text-ui-caption text-ui-text-3"><%= t("groups.cards.roles") %></span>
+          <% if roles.any? %>
+            <span class="min-w-0 truncate text-ui-text"><%= shown_roles(roles).join(", ") %></span>
+            <% extra = more_roles(roles) %>
+            <% if extra.any? %><span class="relative z-10 shrink-0 text-ui-caption text-ui-text-2" title="<%= extra.join(", ") %>" aria-label="<%= t("groups.cards.more_roles", count: extra.size, names: extra.to_sentence) %>">+<%= extra.size %></span><% end %>
+          <% else %>
+            <span class="text-ui-text-3"><%= t("groups.cards.no_roles") %></span>
+          <% end %>
         </div>
       <% end %>
     <% end %>
-  <% end %>
+  </ul>
 </div>
