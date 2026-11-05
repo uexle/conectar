@@ -5,7 +5,8 @@ export default class extends Controller {
 
   shortcut(event) {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
-    if (document.querySelector("dialog[open], [popover]:popover-open, [role=combobox][aria-expanded=true]")) return
+    if (document.querySelector("dialog[open], [popover]:popover-open")) return
+    if (event.target.closest?.("[role=combobox][aria-expanded=true]")) return
 
     if (event.metaKey || event.ctrlKey) {
       if (event.key.toLowerCase() !== "s" || !this.hasFormTarget) return
