@@ -4,6 +4,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   BUDGET = 19
+  CRUD = %w[read create update delete].freeze
 
   setup do
     provision_organization(platform_users(:one), "acme")
@@ -333,6 +334,69 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { assert_equal "Hidden", Organizations::Role.find(hidden_id).name }
   end
 
+  test "administers a whole project: unchecking one box writes rows per table and the schema, never the wildcard" do
+    project = create_project_with_two_tables
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Adm") }
+    all = ->(actions) { { actions: actions, scope: "all" } }
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Adm" }, permissions: { project => {
+      "notes" => all.(CRUD), "rooms" => all.(CRUD), "schema" => all.(CRUD) } } }
+    assert_equal [ [ project, "*", "manage", "all" ] ], permission_rows(role)
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Adm" }, permissions: { project => {
+      "notes" => all.(%w[read create update]), "rooms" => all.(CRUD), "schema" => all.(CRUD) } } }
+    rows = permission_rows(role)
+    assert rows.none? { |row| row[1] == "*" }, rows.inspect
+    assert_includes rows, [ project, "schema", "manage", "all" ]
+    assert_includes rows, [ project, "rooms", "manage", "all" ]
+    assert_includes rows, [ project, "notes", "update", "all" ]
+    assert_not_includes rows, [ project, "notes", "delete", "all" ]
+  end
+
+  test "the all-projects card writes one row per table in the wildcard project and never the wildcard resource" do
+    create_project_with_two_tables
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Everywhere") }
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Everywhere" }, permissions: { "*" => {
+      "notes" => { actions: %w[read], scope: "all" }, "rooms" => { actions: %w[read], scope: "all" } } } }
+    assert_equal [ [ "*", "notes", "read", "all" ], [ "*", "rooms", "read", "all" ] ], permission_rows(role)
+    get tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "section[data-card='*'][data-profile=read]"
+
+    patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Everywhere" }, permissions: { "*" => {
+      "notes" => { actions: CRUD, scope: "all" }, "rooms" => { actions: CRUD, scope: "all" }, "schema" => { actions: CRUD, scope: "all" } } } }
+    assert_equal [ [ "*", "notes", "manage", "all" ], [ "*", "rooms", "manage", "all" ], [ "*", "schema", "manage", "all" ] ], permission_rows(role)
+    get tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "section[data-card='*'][data-profile=admin]"
+  end
+
+  test "administering with the wildcard needs to cover it: 422, nothing changes, no event, boxes kept" do
+    project = create_project_with_two_tables
+    target, = Tenancy::Record.with_tenant("acme") do
+      target = Organizations::Role.create!(name: "Target")
+      manager = Organizations::Role.create!(name: "Mgr")
+      manager.permissions.create!(project: "*", resource: "roles", action: "manage", scope: "all")
+      %w[notes rooms schema].each { |resource| manager.permissions.create!(project: project, resource: resource, action: "manage", scope: "all") }
+      group = Organizations::Group.create!(name: "Mgrs")
+      group.group_roles.create!(role: manager)
+      user = Organizations::User.create!(first_name: "M", last_name: "G", email: "mgr@example.com", password: "password", skip_default_group: true)
+      user.memberships.create!(group: group)
+      [ target ]
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "mgr@example.com", password: "password" }
+    events = -> { Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(action: "role.permissions_replaced").count } }
+    before = events.call
+
+    patch tenant_role_url(id: target.id, host: tenant_host), params: { organizations_role: { name: "Target" }, permissions: { project => {
+      "notes" => { actions: CRUD, scope: "all" }, "rooms" => { actions: CRUD, scope: "all" }, "schema" => { actions: CRUD, scope: "all" } } } }
+    assert_response :unprocessable_entity
+    assert_empty permission_rows(target)
+    assert_equal before, events.call
+    assert_select "input[type=checkbox][name=?][checked]", "permissions[#{project}][notes][actions][]", count: 4
+  end
+
   test "the next request checks the permissions again" do
     sign_in_tenant
     get tenant_roles_url(host: tenant_host)
@@ -365,6 +429,23 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
 
     def sign_in_tenant
       post tenant_login_url(host: tenant_host), params: { email: platform_users(:one).email, password: "password" }
+    end
+
+    def create_project_with_two_tables
+      Tenancy::Record.with_tenant("acme") do
+        project = Organizations::Project.order(:id).first
+        { "notes" => true, "rooms" => false }.each do |identifier, owned|
+          model = project.models.create!(name: identifier.capitalize, identifier: identifier, owned: owned)
+          model.model_attributes.create!(name: "Label", identifier: "label", kind: "text")
+          assert model.publish_later
+          model.apply_publication!
+        end
+        project.identifier
+      end
+    end
+
+    def permission_rows(role)
+      Tenancy::Record.with_tenant("acme") { role.reload.permissions.pluck(:project, :resource, :action, :scope).sort }
     end
 
     # The seed's project with one published table that has an owner.
