@@ -1,8 +1,10 @@
 # A read-only table for the results of a relation tab's scoped search.
 class RecordRelationTable < ViewComponent::Base
-  def initialize(rows:, project:, parent_column: nil)
+  def initialize(rows:, project:, model:, query: {}, parent_column: nil)
     @rows = rows
     @project = project
+    @model = model
+    @query = query.symbolize_keys
     @parent_column = parent_column
   end
 
@@ -30,6 +32,6 @@ class RecordRelationTable < ViewComponent::Base
   end
 
   def path(record)
-    helpers.tenant_record_path(@project, target.identifier, record)
+    helpers.tenant_record_path(@project, target.identifier, record, **(target.id == @model.id ? @query : {}))
   end
 end

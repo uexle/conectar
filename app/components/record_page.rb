@@ -3,7 +3,7 @@ class RecordPage < ViewComponent::Base
   WIDE_TEXT = 80
 
   def initialize(record:, mode:, model:, project:, relations:, query: {}, neighbors: [ nil, nil ],
-                 tab: nil, can_update: false, can_delete: false)
+                 tab: nil, title: nil, can_update: false, can_delete: false)
     @record = record
     @mode = mode
     @model = model
@@ -12,6 +12,7 @@ class RecordPage < ViewComponent::Base
     @query = query.symbolize_keys
     @previous_id, @next_id = neighbors
     @tab = tab
+    @title = title
     @can_update = can_update
     @can_delete = can_delete
   end
@@ -20,7 +21,7 @@ class RecordPage < ViewComponent::Base
 
   def show? = @mode == :show
   def new? = @mode == :new
-  def title = new? ? t("record_panel.new_title") : helpers.record_label(@record)
+  def title = @title || (new? ? t("record_panel.new_title") : helpers.record_label(@record))
   def kicker = new? ? @model.name : "#{@model.name} · ##{@record.id}"
   def field_rows
     @record.class.catalog_rules.chunk { |rule| wide?(rule) }.flat_map do |wide, rules|
@@ -58,6 +59,10 @@ class RecordPage < ViewComponent::Base
 
   def tabs = @tabs ||= @relations.tabs
   def active_tab = tabs.find { |tab| tab[:key] == @tab } || tabs.first
+
+  def relation_search_url(relation)
+    "#{relation[:url]}&#{{ view: "table", listing: @query }.to_query}"
+  end
 
   def shortcuts
     [

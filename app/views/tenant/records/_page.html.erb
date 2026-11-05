@@ -1,6 +1,8 @@
 <%# locals: (record:, mode:) %>
+<% breadcrumb_root(@schema_model.name, path: tenant_records_path(@project, @schema_model.identifier,
+     **page_query.symbolize_keys, record: (record.id if record.persisted?))) %>
 <%= page_main do %>
   <%= render RecordPage.new(record:, mode:, model: @schema_model, project: @project, relations: record_relations(record),
-        query: page_query, tab: params[:tab], neighbors: (record_neighbors if record.persisted?) || [nil, nil],
+        query: page_query, tab: params[:tab], title: @page_title, neighbors: (record_neighbors if record.persisted?) || [nil, nil],
         **(mode == :show ? record_abilities(record) : {})) %>
 <% end %>

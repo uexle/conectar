@@ -24,9 +24,10 @@ class RecordPagePreview < ViewComponent::Preview
 
   def validation_error
     record = order
+    title = record.title
     record.title = ""
     record.errors.add(:title, :blank)
-    render_page(record:, mode: :edit)
+    render_page(record:, mode: :edit, title:)
   end
 
   private
@@ -38,11 +39,11 @@ class RecordPagePreview < ViewComponent::Preview
               created_at: 2.days.ago, updated_at: 2.hours.ago)
   end
 
-  def render_page(record:, mode: :show, can_update: true)
+  def render_page(record:, mode: :show, can_update: true, title: nil)
     project = RecordPanelPreview::Project.new("store0000001")
     model = RecordPanelPreview::Model.new(1, "Orders", "orders")
     relations = Relations.new(record, project:, model:, actor: nil)
-    render RecordPage.new(record:, mode:, project:, model:, relations:, neighbors: [ 1041, 1043 ], can_update:,
+    render RecordPage.new(record:, mode:, project:, model:, relations:, title:, neighbors: [ 1041, 1043 ], can_update:,
                           can_delete: can_update)
   end
 end

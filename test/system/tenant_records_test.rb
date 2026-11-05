@@ -135,7 +135,18 @@ class TenantRecordsTest < ApplicationSystemTestCase
       find("[role=option]", text: "Padaria Bom Dia").click
       click_on "Create"
       assert_selector "dd a", text: "Padaria Bom Dia"
+      find("a[aria-label='Open in its own page']").click
     end
+
+    assert_selector "main h1"
+    activate "Edit"
+    assert_current_path(%r{/edit$})
+    combo = find("input[role=combobox]")
+    combo.click
+    assert_selector "input[role=combobox][aria-expanded=true]"
+    combo.send_keys([ :control, "s" ])
+    assert_no_current_path(%r{/edit$})
+    assert_selector "dd a", text: "Padaria Bom Dia"
   end
 
   test "searching, filtering and sorting the grid and opening a record" do

@@ -355,6 +355,8 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     patch tenant_record_url(project, "notes", record, host: tenant_host), params: { record: { title: "" } }
     assert_response :unprocessable_entity
     assert_select "main form[action=?]", tenant_record_path(project, "notes", record)
+    assert_select "h1#record-page-title", text: "Hello"
+    assert_select "title", text: "Hello · conectar"
     assert_select "#record_title-error"
 
     get new_tenant_record_url(project, "notes", host: tenant_host)
@@ -433,6 +435,38 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "table", count: 0
     assert_select "h2", text: I18n.t("tenant_records.choice_none")
+  end
+
+  test "links to the same table retain the grid query through the breadcrumb and relation search" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(identifier: "tasks", name: "Task")
+      model.model_attributes.create!(identifier: "title", name: "Title", kind: "text")
+      model.model_attributes.create!(identifier: "parent", name: "Parent", kind: "relation",
+        cardinality: "n_to_one", related_model: model)
+      publish_model(model)
+      klass = Organizations::Model::Entry.for(model)
+      parent = klass.create!(title: "Parent")
+      child = klass.create!(title: "Child", parent_id: parent.id)
+      { parent: parent.id, child: child.id }
+    end
+
+    query = { q: "Child", filter: { status: [ "open" ] }, sort: "title", dir: "desc" }
+    get tenant_record_url(project, "tasks", ids[:child], host: tenant_host, **query)
+    assert_response :success
+    assert_select "nav a[href=?]", tenant_records_path(project, "tasks", record: ids[:child], **query), text: "Task"
+    assert_select "dd a[href=?]", tenant_record_path(project, "tasks", ids[:parent], **query), text: "Parent"
+
+    get tenant_record_url(project, "tasks", ids[:parent], host: tenant_host, **query)
+    assert_response :success
+    child_path = tenant_record_path(project, "tasks", ids[:child], **query)
+    assert_select "table tbody a[href=?]", child_path
+
+    get tenant_record_relation_choices_url(project, "tasks", host: tenant_host, view: "table", mode: "inverse",
+      source_identifier: "tasks", column: "parent_id", record_id: ids[:parent], listing: query, q: ids[:child])
+    assert_response :success
+    assert_select "table tbody a[href=?]", child_path
   end
 
   test "a form writes only the applied attributes, never the id, the owner or a draft" do

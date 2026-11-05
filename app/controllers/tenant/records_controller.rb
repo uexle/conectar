@@ -4,7 +4,7 @@ class Tenant::RecordsController < TenantController
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
-  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :record_neighbors
+  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :relation_listing_query, :record_neighbors
 
   def index
     load_grid(params)
@@ -45,6 +45,7 @@ class Tenant::RecordsController < TenantController
     @record = visible_record(:update)
     return update_cell if params[:surface] == "cell"
 
+    @page_title = @record.display_label unless panel?
     persist_from_params(create: false)
     if @persisted
       toast_updated!
@@ -250,8 +251,15 @@ class Tenant::RecordsController < TenantController
     RecordPanel::Relations.new(record, project: @project, model: @schema_model, actor: current_tenant_user)
   end
 
-  def page_query
-    ActionController::Parameters.new(listing_query).permit(:q, :filter, :sort, :dir, filter: {}).to_h
+  def page_query = navigation_query(ActionController::Parameters.new(listing_query))
+
+  # Relation search uses its own q. The surrounding grid's query belongs to links back into it.
+  def relation_listing_query
+    navigation_query(params[:listing]) if params[:listing].is_a?(ActionController::Parameters)
+  end
+
+  def navigation_query(query)
+    query.permit(:q, :filter, :sort, :dir, filter: {}).to_h
   end
 
   # Find adjacent ids in the visible query in SQLite. The outer filter must

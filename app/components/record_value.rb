@@ -2,10 +2,11 @@
 class RecordValue < ViewComponent::Base
   CELLS = DataGrid::Column::CELLS.except("relation", "file")
 
-  def initialize(record:, rule:, relations:)
+  def initialize(record:, rule:, relations:, query: {})
     @record = record
     @rule = rule
     @relations = relations
+    @query = query
   end
 
   def call
@@ -40,7 +41,7 @@ class RecordValue < ViewComponent::Base
     return unless related
 
     text = related.respond_to?(:display_label) ? related.display_label : related.name
-    href = @relations.related_path(rule, related)
+    href = @relations.related_path(rule, related, query: @query)
     render(Ui::Chip.new(href:, data: ({ turbo_frame: "_top" } if href))) { text }
   end
 

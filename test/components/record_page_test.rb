@@ -32,6 +32,7 @@ class RecordPageTest < ViewComponent::TestCase
 
   test "editing retains the header and shows errors" do
     render_preview(:validation_error, from: RecordPagePreview)
+    assert_selector "h1", text: "PED-1042"
     assert_selector "header time", count: 2
     assert_selector "form button[type=submit]", text: "Save"
     assert_selector "a", text: "Discard"

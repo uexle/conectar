@@ -26,9 +26,11 @@ class RecordPanel::Relations
   end
 
   # The page of a related record, when its model is live and the person may read the record.
-  def related_path(rule, related)
+  def related_path(rule, related, query: {})
     target = Organizations::Model.find_by(id: rule[:related_model_id]) if rule[:related_model_id]
-    tenant_record_path(@project, target.identifier, related) if target && readable?(target, related)
+    return unless target && readable?(target, related)
+
+    tenant_record_path(@project, target.identifier, related, **(target.id == @model.id ? query : {}))
   end
 
   def choices_url(rule, mode: "pick")

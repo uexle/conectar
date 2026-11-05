@@ -58,7 +58,7 @@
               <% row.each do |rule| %>
                 <div class="min-w-0 px-4 py-3">
                   <dt class="mb-1 wrap-anywhere text-ui-caption text-ui-text-2"><%= field_label(rule) %></dt>
-                  <dd class="min-w-0"><%= render RecordValue.new(record: @record, rule:, relations: @relations) %></dd>
+                  <dd class="min-w-0"><%= render RecordValue.new(record: @record, rule:, relations: @relations, query: @query) %></dd>
                 </div>
               <% end %>
             </dl>
@@ -68,7 +68,7 @@
 
       <% if (relation = active_tab) %>
         <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.relations") %>"
-                 data-controller="frame-search" data-frame-search-url-value="<%= "#{relation[:url]}&view=table" %>">
+                 data-controller="frame-search" data-frame-search-url-value="<%= relation_search_url(relation) %>">
           <%= render Ui::Tabs.new(label: t("record_page.relations")) do |nav| %>
             <% tabs.each do |tab| %>
               <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation) { tab[:title] } %>
@@ -80,7 +80,7 @@
                   data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
           </div>
           <div class="min-w-0" data-frame-search-target="frame">
-            <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, parent_column: relation[:parent_column]) %>
+            <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
           </div>
         </section>
       <% end %>

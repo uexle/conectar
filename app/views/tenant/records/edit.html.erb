@@ -1,3 +1,4 @@
-<% breadcrumb({ label: record_label(@record), path: tenant_record_path(@project, @schema_model.identifier, @record, **page_query.symbolize_keys) }, t("listings.edit")) %>
-<% content_for :title, "#{record_label(@record)} · conectar" %>
+<% title = @page_title || record_label(@record) %>
+<% breadcrumb({ label: title, path: tenant_record_path(@project, @schema_model.identifier, @record, **page_query.symbolize_keys) }, t("listings.edit")) %>
+<% content_for :title, "#{title} · conectar" %>
 <%= render "page", record: @record, mode: :edit %>
