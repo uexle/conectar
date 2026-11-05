@@ -1429,14 +1429,23 @@ pt-BR:
       details: Detalhes
       edit: Editar
       no_groups: Nenhum grupo tem este papel ainda.
+      no_people: Ninguém neste grupo ainda
+      holders: "%{people} em %{groups}"
+      groups:
+        one: 1 grupo
+        other: "%{count} grupos"
       no_permissions: Sem acesso ainda.
       since: Criado em
   role_page:
     name: Nome do papel
-    applies_to: Quem tem este papel
-    other_groups:
-      one: 1 outro grupo
-      other: "%{count} outros grupos"
+    edit: Editar
+    holders:
+      zero: Ninguém tem este papel ainda
+      one: 1 pessoa tem este papel
+      other: "%{count} pessoas têm este papel"
+    more_groups:
+      one: +1 grupo
+      other: "+%{count} grupos"
     no_groups: Nenhum grupo ainda
     people:
       one: 1 pessoa
@@ -1453,17 +1462,24 @@ pt-BR:
       profile: Escolher o perfil do projeto aberto
       save: Salvar
       discard: Descartar
+      edit: Editar
+      back: Voltar à lista
     rail:
       profiles: Perfis
       profiles_text: Um perfil preenche as caixas do projeto. Depois dele, você ainda ajusta cada tabela.
       records: Quais registros
       records_text: '"Os seus" só alcança o que a pessoa criou. "Todos" alcança qualquer registro da tabela.'
+      reading: O que você vê
+      reading_text: Um cartão por lugar que o papel alcança, em frases. Projeto em que o papel não dá nada diz isso.
+      changing: Para mudar
+      changing_text: Editar abre as caixas de cada projeto. Quem tem este papel passa a ter o novo acesso na próxima requisição.
       on_save: Ao salvar
       on_save_text: Quem tem este papel passa a ter o novo acesso na próxima requisição.
     delete:
       label: Apagar papel
       title: "Apagar %{name}?"
       note: Pede confirmação. Os grupos deixam de receber este papel.
+      protected: Um papel protegido não pode ser apagado.
       confirm: Os grupos que têm este papel perdem o acesso que vinha daqui.
   permission_matrix:
     general: Geral
@@ -1484,14 +1500,17 @@ pt-BR:
     profile_label: "Perfil em %{name}"
     edit: Editar
     give_access: Dar acesso
+    view: Ver
+    general_count:
+      zero: Sem acesso
+      one: 1 área
+      other: "%{count} áreas"
     scopes:
       own: Os seus
+      same_group: Mesmo grupo
       all: Todos
     reach:
       all: Todo o ambiente
-      users: "Os seus = pessoas dos seus grupos"
-      groups: "Os seus = grupos de que participa"
-      roles: "Os seus = papéis dos seus grupos"
     actions:
       read: Ver
       create: Criar
@@ -1671,7 +1690,7 @@ pt-BR:
       other: "Mais %{count} grupos: %{names}"
   access_summary:
     environment: "Acesso geral em %{name}"
-    outside: "Nos outros projetos: sem acesso (%{names})"
+    no_access: Nenhuma permissão neste projeto.
     empty: Ainda não pode fazer nada aqui.
     via: "via %{groups}"
     other_groups:

@@ -51,9 +51,9 @@ class Ui::SegmentedControlTest < ViewComponent::TestCase
     assert_raises(ArgumentError) { Ui::SegmentedControl.new(label: "T", options: OPTIONS) }
   end
 
-  test "needs 2 to 5 options and refuses class" do
+  test "needs 2 to 6 options and refuses class" do
     assert_raises(ArgumentError) { Ui::SegmentedControl.new(name: "t", label: "T", options: [ [ "A", "a" ] ]) }
-    assert_raises(ArgumentError) { Ui::SegmentedControl.new(name: "t", label: "T", options: OPTIONS * 2) }
+    assert_raises(ArgumentError) { Ui::SegmentedControl.new(name: "t", label: "T", options: OPTIONS * 3) }
     assert_raises(ArgumentError) { Ui::SegmentedControl.new(name: "t", label: "T", options: OPTIONS, class: "x") }
   end
 

@@ -86,7 +86,6 @@ Rails.application.routes.draw do
 
     get "roles" => "staff/roles#index", as: :staff_roles
     post "roles" => "staff/roles#create"
-    get "roles/access_preview" => "staff/roles#access_preview", as: :staff_role_access_preview
     get "roles/:id/edit" => "staff/roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
     get "roles/:id" => "staff/roles#show", as: :staff_role, constraints: { id: /\d+/ }
     patch "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
@@ -212,7 +211,6 @@ Rails.application.routes.draw do
 
     get "roles" => "tenant/roles#index", as: :tenant_roles
     post "roles" => "tenant/roles#create"
-    get "roles/access_preview" => "tenant/roles#access_preview", as: :tenant_role_access_preview
     get "roles/:id/edit" => "tenant/roles#edit", as: :edit_tenant_role,
         constraints: { id: /\d+/ }
     patch "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }

@@ -8,12 +8,17 @@ class PermissionMatrixTest < ViewComponent::TestCase
     render_inline PermissionMatrix.new(matrix:, projects: PROJECTS, tables: TABLES, **options)
   end
 
-  test "one card per project, the all projects card and General last" do
+  test "General first, then the all projects card and one card per project, one open at a time" do
     render_matrix
-    assert_equal %w[ clinic store * *general ], page.all("section[data-card]").map { |section| section["data-card"] }
+    assert_equal %w[ *general * clinic store ], page.all("section[data-card]", visible: :all).map { |section| section["data-card"] }
+    assert_equal %w[ *general ], page.all("section[data-card][data-open=true]", visible: :all).map { |section| section["data-card"] }
+    assert_selector "section[data-card='*general'] [data-permission-matrix-target=profileLabel]", text: "No access", visible: :all
     assert_selector "section[data-card='*general'][data-general=true]"
     assert_selector "section[data-card=clinic] h3", text: "Clinic"
     assert_selector "section[data-card='*'] h3", text: "All projects"
+
+    render_matrix({ [ "store", "orders" ] => { actions: %w[ read ], scope: "all" } })
+    assert_equal %w[ store ], page.all("section[data-card][data-open=true]", visible: :all).map { |section| section["data-card"] }
   end
 
   test "profiles are deduced from the saved rows" do
@@ -37,14 +42,15 @@ class PermissionMatrixTest < ViewComponent::TestCase
   test "rows that fit no profile are custom" do
     render_matrix({ [ "clinic", "patients" ] => { actions: %w[ read update ], scope: "all" } })
     assert_selector "section[data-card=clinic][data-profile='']"
-    assert_selector "section[data-card=clinic] [data-permission-matrix-target=profileLabel]", text: "Custom"
+    assert_selector "section[data-card=clinic] [data-permission-matrix-target=profileLabel]", text: "Custom", visible: :all
+    assert_selector "section[data-card=clinic] input[type=radio][name='profile[clinic]'][value=custom][checked]", visible: :all
   end
 
   test "the profile control never posts: its name is not under permissions" do
     render_matrix
-    assert_selector "input[type=radio][name='profile[clinic]']", count: 5, visible: :all
+    assert_selector "input[type=radio][name='profile[clinic]']", count: 6, visible: :all
     assert_no_selector "input[type=radio][name^='permissions'][name*='profile']", visible: :all
-    assert_selector "[data-action='change->permission-matrix#choose'] input[type=radio][name='profile[clinic]']", count: 5, visible: :all
+    assert_selector "[data-action='change->permission-matrix#choose'] input[type=radio][name='profile[clinic]']", count: 6, visible: :all
   end
 
   test "tables with an owner offer the scope, the others read all" do
@@ -64,11 +70,13 @@ class PermissionMatrixTest < ViewComponent::TestCase
     assert_no_selector "input[name='permissions[*][*][actions][]']", visible: :all
   end
 
-  test "General always says what their own means and the scope control follows the actions" do
+  test "General calls own the same group, without a reach text, and the scope control follows the actions" do
     render_matrix({ [ "*", "groups" ] => { actions: %w[ read ], scope: "all" } })
-    assert_selector "tr[data-key=users] [data-reach]", text: "Their own = people in their groups"
-    assert_selector "tr[data-key=groups] [data-reach]", text: "Their own = groups they belong to"
-    assert_selector "tr[data-key=roles] [data-reach]", text: "Their own = roles of their groups"
+    assert_no_selector "[data-reach]", visible: :all
+    %w[ users groups roles ].each do |key|
+      assert_selector "tr[data-key=#{key}] label", text: "Same group", visible: :all
+    end
+    assert_selector "section[data-card=clinic] tr[data-key=patients] label", text: "Their own", visible: :all
     assert_selector "tr[data-key=users] [data-permission-matrix-target=scope][hidden]", visible: :all
     assert_no_selector "tr[data-key=groups] [data-permission-matrix-target=scope][hidden]", visible: :all
   end

@@ -1,0 +1,25 @@
+<div class="flex flex-col gap-2 font-ui">
+  <% if none? %>
+    <p class="text-ui-cell text-ui-text-2"><%= t("roles.sheet.no_groups") %></p>
+  <% else %>
+    <p class="text-ui-cell text-ui-text-2"><%= totals %></p>
+    <ul class="flex flex-col divide-y divide-ui-border rounded-ui-lg border border-ui-border" data-role-groups>
+      <% @audience[:groups].each do |group| %>
+        <li class="flex items-center gap-3 px-3 py-2.5">
+          <div class="flex min-w-0 flex-1 flex-col">
+            <span class="truncate text-ui-cell font-medium text-ui-text"><%= group[:name] %></span>
+            <span class="text-ui-caption text-ui-text-2"><%= people_line(group) %></span>
+          </div>
+          <% if group[:people].any? %>
+            <%= render Ui::AvatarStack.new(label: group[:people].to_sentence, max: PEOPLE) do |stack| %>
+              <% group[:people].each do |name| %><% stack.with_avatar(name:) %><% end %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+      <% if @audience[:hidden].positive? %>
+        <li class="px-3 py-2.5 text-ui-caption text-ui-text-2"><%= t("access_summary.other_groups", count: @audience[:hidden]) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

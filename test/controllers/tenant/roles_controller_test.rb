@@ -37,7 +37,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "No roles found"
   end
 
-  test "the sheet beside the list only reads; the editor has its own page" do
+  test "the sheet beside the list only reads, opens the role's page, edits on the editor and deletes" do
     role_id = Tenancy::Record.with_tenant("acme") do
       role = Organizations::Role.create!(name: "Editor")
       role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
@@ -50,10 +50,12 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel section[data-record-id=?]", role_id.to_s do
       assert_select "h2", text: "Editor"
       assert_select "a[href=?]", tenant_role_path(id: role_id), text: "Open in its own page"
+      assert_select "a[href=?]", edit_tenant_role_path(id: role_id), text: "Edit"
       assert_select "h3", text: "What the role allows"
       assert_select "h3", text: "Who has this role"
-      assert_select "input", count: 0
-      assert_select "form", count: 0
+      assert_select "input[type=checkbox], input[type=text]", count: 0
+      assert_select "form[action=?] input[name=_method][value=delete]", tenant_role_path(id: role_id)
+      assert_select "button", text: "Delete role"
     end
     assert_select "li[data-record-id=?][aria-current=true]", role_id.to_s
 
@@ -66,7 +68,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
 
     post tenant_roles_url(host: tenant_host), params: { organizations_role: { name: "Editor" } }
     role = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(name: "Editor") }
-    assert_redirected_to tenant_role_url(id: role.id, host: tenant_host)
+    assert_redirected_to edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_match(/\A[a-z0-9]{12}\z/, role.identifier)
 
     post tenant_roles_url(host: tenant_host), params: { organizations_role: { name: "" } }
@@ -74,24 +76,59 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#new-role[data-ui--dialog-open-value=true]"
   end
 
-  test "the editor shows the matrix, the general card and five profiles per project" do
+  test "the editor shows General first, then the projects, six profiles per project and no written summary" do
     project = create_project_with_table
     sign_in_tenant
     role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
 
-    get tenant_role_url(id: role.id, host: tenant_host)
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_response :success
     assert_select "input[name=?]", "organizations_role[name]"
-    assert_select "section[data-card=?]", project[:id]
-    assert_select "section[data-card='*']"
-    assert_select "section[data-card='*general']"
-    assert_select "input[type=radio][name=?]", "profile[#{project[:id]}]", count: 5
+    assert_equal [ "*general", "*", project[:id] ], css_select("section[data-card]").map { |card| card["data-card"] }
+    assert_equal [ "*general" ], css_select("section[data-card][data-open=true]").map { |card| card["data-card"] }
+    assert_select "input[type=radio][name=?]", "profile[#{project[:id]}]", count: 6
+    assert_select "input[type=radio][name=?][value=custom]", "profile[#{project[:id]}]"
+    assert_select "a[href=?]", tenant_roles_path(record: role.id), text: "Discard"
+    assert_select "button", text: "Delete role", count: 0
+    assert_select "[data-reach]", count: 0
+    assert_select "section[data-card='*general'] label", text: "Same group", minimum: 3
     assert_select "input[type=checkbox][name=?]", "permissions[#{project[:id]}][#{project[:table]}][actions][]", count: 4
     assert_select "input[type=checkbox][name=?]", "permissions[*][users][actions][]", count: 4
     assert_select "input[type=checkbox][name=?]", "permissions[*][emails][actions][]", count: 1
     assert_select "input[type=checkbox][name=?]", "permissions[*][settings][actions][]", count: 2
     assert_select "input[type=checkbox][name=?]", "permissions[*][api][actions][]", count: 1
-    assert_select "[data-permission-matrix-target=preview], turbo-frame#access_preview"
+    assert_select "[data-access-summary]", count: 0
+  end
+
+  test "the role's page only reads: who has it, the sentences and a card for each project without permission" do
+    project = create_project_with_table
+    role = Tenancy::Record.with_tenant("acme") do
+      role = Organizations::Role.create!(name: "Viewer")
+      role.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Reception")
+      group.group_roles.create!(role:)
+      user = Organizations::User.create!(first_name: "Ana", last_name: "Lima", email: "ana@example.com", password: "password", skip_default_group: true)
+      user.memberships.create!(group:)
+      role
+    end
+    sign_in_tenant
+
+    get tenant_role_url(id: role.id, host: tenant_host)
+    assert_response :success
+    assert_select "h1", text: "Viewer"
+    assert_select "[data-role-holders]", text: /1 person has this role/
+    assert_select "[data-role-holders]", text: /Reception/
+    assert_select "a[href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
+    assert_select "button", text: "Delete role"
+    assert_select "aside, [aria-label='Shortcuts and tips']", minimum: 1
+    assert_select "a[hidden][href=?]", tenant_roles_path(record: role.id)
+    assert_select "[data-access-summary]"
+    assert_select "[data-outside][aria-label=?]", project[:name], text: /No permission in this project/
+    assert_select "input[type=checkbox], input[name=?]", "organizations_role[name]", count: 0
+
+    get edit_tenant_role_url(id: role.id, from: "show", host: tenant_host)
+    assert_select "a[href=?]", tenant_role_path(id: role.id), text: "Discard"
+    assert_select "input[type=hidden][name=from][value=show]"
   end
 
   test "saving the boxes derives manage, administers a whole project and clears with the matrix flag" do
@@ -139,7 +176,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     owner = Tenancy::Record.with_tenant("acme") { Organizations::Role.find_by!(identifier: "owner") }
     create_project_with_table
 
-    get tenant_role_url(id: owner.id, host: tenant_host)
+    get edit_tenant_role_url(id: owner.id, host: tenant_host)
     assert_select "section[data-profile=admin]", minimum: 1
     assert_select "input[type=checkbox]:not([disabled])", count: 0
     assert_select "[data-outside]", count: 0
@@ -240,7 +277,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get tenant_role_url(id: role.id, host: tenant_host)
     assert_response :not_found
-    get tenant_role_access_preview_url(role_id: role.id, host: tenant_host)
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_response :not_found
     patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "X" } }
     assert_response :not_found
@@ -248,7 +285,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "the editor of who only reads roles has no inputs and no save" do
+  test "who only reads roles sees the role's page without edit, and the editor is a 404" do
     Tenancy::Record.with_tenant("acme") do
       role = Organizations::Role.create!(name: "Reader")
       role.permissions.create!(project: "*", resource: "roles", action: "read", scope: "all")
@@ -267,7 +304,10 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     get tenant_role_url(id: owner.id, host: tenant_host)
     assert_response :success
     assert_select "input[name=?]", "organizations_role[name]", count: 0
-    assert_select "button[type=submit]", text: "Save", count: 0
+    assert_select "a", text: "Edit", count: 0
+    assert_select "button", text: "Delete role", count: 0
+    get edit_tenant_role_url(id: owner.id, host: tenant_host)
+    assert_response :not_found
     patch tenant_role_url(id: owner.id, host: tenant_host), params: { organizations_role: { name: "X" } }
     assert_response :not_found
   end
@@ -283,23 +323,6 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     delete tenant_role_url(id: role.id, host: tenant_host)
     assert_redirected_to tenant_roles_url(host: tenant_host)
     Tenancy::Record.with_tenant("acme") { assert_not Organizations::Role.exists?(role.id) }
-  end
-
-  test "the access preview reads the boxes without saving and names the projects left out" do
-    project = create_project_with_table
-    sign_in_tenant
-    role = Tenancy::Record.with_tenant("acme") { Organizations::Role.create!(name: "Editor") }
-
-    get tenant_role_access_preview_url(role_id: role.id, host: tenant_host,
-      permissions: { project[:id] => { project[:table] => { actions: %w[read], scope: "all" } } })
-    assert_response :success
-    assert_select "turbo-frame#access_preview"
-    assert_select "[data-outside]", text: /#{Regexp.escape(project[:name])}/, count: 0
-    Tenancy::Record.with_tenant("acme") { assert_empty role.reload.permissions }
-
-    get tenant_role_access_preview_url(role_id: role.id, host: tenant_host,
-      permissions: { "*" => { "projects" => { actions: %w[read], scope: "all" } } })
-    assert_select "[data-outside]", text: /#{Regexp.escape(project[:name])}/
   end
 
   test "own-scoped role editor gets 404 on roles outside their groups" do
@@ -362,13 +385,13 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Everywhere" }, permissions: { "*" => {
       "notes" => { actions: %w[read], scope: "all" }, "rooms" => { actions: %w[read], scope: "all" } } } }
     assert_equal [ [ "*", "notes", "read", "all" ], [ "*", "rooms", "read", "all" ] ], permission_rows(role)
-    get tenant_role_url(id: role.id, host: tenant_host)
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_select "section[data-card='*'][data-profile=read]"
 
     patch tenant_role_url(id: role.id, host: tenant_host), params: { organizations_role: { name: "Everywhere" }, permissions: { "*" => {
       "notes" => { actions: CRUD, scope: "all" }, "rooms" => { actions: CRUD, scope: "all" }, "schema" => { actions: CRUD, scope: "all" } } } }
     assert_equal [ [ "*", "notes", "manage", "all" ], [ "*", "rooms", "manage", "all" ], [ "*", "schema", "manage", "all" ] ], permission_rows(role)
-    get tenant_role_url(id: role.id, host: tenant_host)
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
     assert_select "section[data-card='*'][data-profile=admin]"
   end
 

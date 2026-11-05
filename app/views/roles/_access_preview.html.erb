@@ -1,3 +1,0 @@
-<%= turbo_frame_tag "access_preview", data: { permission_matrix_target: "preview" } do %>
-  <%= render AccessSummary.new(summary:, outside:, empty: t("roles.sheet.no_permissions")) %>
-<% end %>

@@ -1,6 +1,6 @@
 # Role screens of staff and tenant (People and access): a card list with the role's sheet beside it
-# (`?record=ID`, reading only), the role's editor on its own page (name and PermissionMatrix) and
-# "new role" in a dialog. The controller says what is its host's: the class, the scopes, the paths,
+# (`?record=ID`, reading only), the role's own page (`/roles/:id`, what it allows in sentences), its
+# editor (`/roles/:id/edit`, name and PermissionMatrix) and "new role" in a dialog. The controller says what is its host's: the class, the scopes, the paths,
 # the groups and people a role reaches, and what its permission rows carry besides resource and
 # action.
 module Authorization::RoleAdministration
@@ -10,8 +10,8 @@ module Authorization::RoleAdministration
   PER_PAGE = 21
 
   included do
-    helper_method :roles_list_path, :role_page_path, :role_access_preview_path, :permitted_roles?,
-      :list_query, :list_page, :people_roles_path, :people_environment, :people_host
+    helper_method :roles_list_path, :role_page_path, :role_edit_path, :permitted_roles?,
+      :list_query, :list_page, :people_roles_path, :people_environment, :people_host, :editor_return_path
     before_action :enforce_roles_access
   end
 
@@ -21,21 +21,23 @@ module Authorization::RoleAdministration
     render "roles/index"
   end
 
-  # The editor: the name and the matrix, reading only without `roles` `update`.
+  # The role's own page: who has it and what it allows, in sentences. Editing is on `edit`.
   def show
-    load_editor(find_role(:read))
+    load_sheet(find_role(:read))
     render "roles/show"
   end
 
+  # The editor: the name and the matrix.
   def edit
-    redirect_to role_page_path(find_role(:update))
+    load_editor(find_role(:update))
+    render "roles/edit"
   end
 
   def create
     @new_role = role_class.new(created_role_params)
     if @new_role.save
       toast_created!
-      redirect_to role_page_path(@new_role)
+      redirect_to role_edit_path(@new_role)
     else
       load_list
       render "roles/index", status: :unprocessable_entity
@@ -58,7 +60,7 @@ module Authorization::RoleAdministration
       redirect_to role_page_path(@role)
     else
       load_editor(@role, matrix: (role_class.permission_matrix_for(tuples) if replaces_permissions? && !role_locked?(@role)))
-      render "roles/show", status: :unprocessable_entity
+      render "roles/edit", status: :unprocessable_entity
     end
   end
 
@@ -73,17 +75,11 @@ module Authorization::RoleAdministration
     end
   end
 
-  # What the role in the editor will do with the boxes as they are now, before saving.
-  def access_preview
-    role = find_role(:read, params[:role_id])
-    tuples = permission_tuples_from_params + preserved_permission_tuples(role)
-    @summary = permissions_summary(tuples.map { |tuple| Authorization::AccessSummary::Grant.new(tuple[:project], tuple[:resource], tuple[:action], tuple[:scope]) })
-    @outside = projects_without_access(@summary, role)
-    render partial: "roles/access_preview", locals: { summary: @summary, outside: @outside }, layout: false
-  end
-
   private
   def permitted_roles?(action) = permission_user.allow?(:roles, action, **administration_context)
+
+  # Discard goes back where the editor was opened from: the role's page, or the list with its sheet.
+  def editor_return_path(role) = params[:from] == "show" ? role_page_path(role) : roles_list_path(record: role.id)
 
   def people_allowed?(resource, action) = permission_user.allow?(resource, action, **people_context)
 
@@ -156,8 +152,9 @@ module Authorization::RoleAdministration
     Authorization::AccessSummary.for_permissions(permissions, environment: people_environment, **summary_names)
   end
 
+  # The projects the sentences say nothing about: each gets its own card that says so.
   def projects_without_access(summary, role)
-    return [] if summary.empty? || role_locked?(role)
+    return [] if role_locked?(role)
 
     reached = summary.blocks.map(&:reach)
     matrix_projects.reject { |project| reached.include?(project[:id]) }.map { |project| project[:name] }
@@ -189,7 +186,7 @@ module Authorization::RoleAdministration
       audience = role_audience(role, readable)
       {
         id: role.id, name: role.name, url: roles_list_path(record: role.id, **list_query, **list_page),
-        protected: role.protected_record?, summary: summaries[role.id], groups: audience[:groups],
+        protected: role.protected_record?, summary: summaries[role.id], groups: audience[:groups].map { |group| group[:name] },
         hidden_groups: audience[:hidden], people: audience[:people].map { |user| { name: user.name } }
       }
     end
@@ -204,13 +201,19 @@ module Authorization::RoleAdministration
     end
   end
 
-  # The groups the actor reads that carry the role (by name), how many others there are, and the
-  # people in those groups. A group the actor cannot read names no one.
+  # The groups the actor reads that carry the role, each with its people (by name), how many others
+  # there are, and the people of those groups once each. A group the actor cannot read names no one.
   def role_audience(role, readable)
     groups = role.groups.select { |group| readable.include?(group.id) }.sort_by { |group| [ group.name, group.id ] }
-    people = groups.flat_map { |group| group.public_send(members_association).to_a }.uniq.sort_by { |user| [ user.first_name, user.last_name, user.id ] }
-    { groups: groups.map(&:name), hidden: role.groups.size - groups.size, people: }
+    by_group = groups.map { |group| [ group, sorted_people(group.public_send(members_association).to_a) ] }
+    {
+      groups: by_group.map { |group, members| { name: group.name, people: members.map(&:name) } },
+      hidden: role.groups.size - groups.size,
+      people: sorted_people(by_group.flat_map(&:last).uniq)
+    }
   end
+
+  def sorted_people(users) = users.sort_by { |user| [ user.first_name, user.last_name, user.id ] }
 
   def load_panel
     role = find_role(:read, params[:record])
@@ -225,15 +228,15 @@ module Authorization::RoleAdministration
     @role = role
     @summary = permissions_summary(role.permissions)
     @audience = role_audience(role, readable_group_ids)
+    @outside = projects_without_access(@summary, role)
     @editable = permitted_roles?(:update)
+    @deletable = permitted_roles?(:delete)
   end
 
   def load_editor(role, matrix: nil)
     load_sheet(role)
     @matrix = matrix || role.permission_matrix
-    @outside = projects_without_access(@summary, role)
     @locked = role_locked?(role)
-    @deletable = permitted_roles?(:delete) && !role.protected_record?
     @projects = matrix_projects
     @tables = matrix_tables
   end

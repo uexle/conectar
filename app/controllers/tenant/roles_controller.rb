@@ -13,7 +13,7 @@ class Tenant::RolesController < TenantController
 
   def roles_list_path(**query) = tenant_roles_path(**query)
   def role_page_path(role) = tenant_role_path(id: role.id)
-  def role_access_preview_path(**query) = tenant_role_access_preview_path(**query)
+  def role_edit_path(role, **query) = edit_tenant_role_path(id: role.id, **query)
   def people_users_path = tenant_users_path
   def people_users_resource = "users"
   def groups_list_path = tenant_groups_path

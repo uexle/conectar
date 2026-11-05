@@ -1,7 +1,9 @@
-# What a role may do (P4, D4): one card per project with five ready-made profiles that only fill the
-# boxes, the card "all projects" (one row per published table that exists today) and the General
-# card with the resources of the whole environment. The profile is the screen's state: it comes from
-# the saved permissions (a profile that matches them exactly, otherwise custom) and the boxes are the
+# What a role may do (P4, D4): the General card with the resources of the whole environment first,
+# then the card "all projects" (one row per published table that exists today) and one card per
+# project with five ready-made profiles that only fill the boxes. One card is open at a time (an
+# accordion, General included): the first that grants something, else General. The profile is the screen's state: it comes from
+# the saved permissions (a profile that matches them exactly, otherwise "custom", the sixth option,
+# shown but never filling anything) and the boxes are the
 # truth; the form posts `permissions[section][resource][actions][]` and `[scope]`, one row per
 # resource, and the profiles themselves are never posted. `permission-matrix` (Stimulus) fills the
 # boxes with PROFILES and finds the profile again when one changes.
@@ -49,12 +51,29 @@ class PermissionMatrix < ViewComponent::Base
 
   def cards
     @cards ||= begin
-      project_cards = @projects.map { |project| table_card(project[:id], project[:name], project[:tables], t("permission_matrix.tables", count: project[:tables].size)) }
-      project_cards << table_card("*", t("permission_matrix.all_projects"), @tables, t("permission_matrix.all_projects_hint")) unless @tables.empty? && @projects.empty?
-      first_open = project_cards.find { |card| card.profile != "none" } || project_cards.first
-      project_cards = project_cards.map { |card| card.with(open: card.equal?(first_open)) }
-      [ *project_cards, general_card ]
+      list = [ general_card ]
+      list << table_card("*", t("permission_matrix.all_projects"), @tables, t("permission_matrix.all_projects_hint")) unless @tables.empty? && @projects.empty?
+      list += @projects.map { |project| table_card(project[:id], project[:name], project[:tables], t("permission_matrix.tables", count: project[:tables].size)) }
+      first_open = list.find { |card| granted?(card) } || list.first
+      list.map { |card| card.with(open: card.equal?(first_open)) }
     end
+  end
+
+  def granted?(card) = card.rows.any? { |row| row.actions.any? }
+
+  def accordion? = cards.size > 1
+
+  # What a closed card says beside its button: the profile of a project, how many areas in General.
+  def closed_label(card)
+    return profile_label(card) unless card.general
+
+    t("permission_matrix.general_count", count: card.rows.count { |row| row.actions.any? })
+  end
+
+  def toggle_label(card)
+    return t("permission_matrix.view") if disabled?(card)
+
+    granted?(card) ? t("permission_matrix.edit") : t("permission_matrix.give_access")
   end
 
   def table_card(section, title, tables, subtitle)
@@ -81,10 +100,11 @@ class PermissionMatrix < ViewComponent::Base
       rows:, profile: nil, open: true, locked: @locked, general: true)
   end
 
-  def reach_for(resource, scoped)
-    return if platform?
+  # Scoped areas say it with their own options ("same group"); the others reach the whole environment.
+  def reach_for(_resource, scoped)
+    return if platform? || scoped
 
-    t("permission_matrix.reach.#{resource}", default: scoped ? "" : t("permission_matrix.reach.all"))
+    t("permission_matrix.reach.all")
   end
 
   # The boxes of a row: its own cell plus the project's `*`, which covers every row of the card, and
@@ -104,7 +124,7 @@ class PermissionMatrix < ViewComponent::Base
     end
   end
 
-  def profile_options = PROFILES.keys.map { |profile| [ t("permission_matrix.profiles.#{profile}"), profile ] }
+  def profile_options = (PROFILES.keys + [ "custom" ]).map { |profile| [ t("permission_matrix.profiles.#{profile}"), profile ] }
 
   def profile_label(card) = t("permission_matrix.profiles.#{card.profile || "custom"}")
 
@@ -116,5 +136,9 @@ class PermissionMatrix < ViewComponent::Base
 
   def action_applies?(row, action) = catalog.ui_actions_for(row.key).include?(action)
 
-  def scope_options = [ [ t("permission_matrix.scopes.own"), "own" ], [ t("permission_matrix.scopes.all"), "all" ] ]
+  # In General, `own` of people, groups and roles is the actor's own groups.
+  def scope_options(row)
+    own = row.kind == :general ? t("permission_matrix.scopes.same_group") : t("permission_matrix.scopes.own")
+    [ [ own, "own" ], [ t("permission_matrix.scopes.all"), "all" ] ]
+  end
 end

@@ -1,21 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The role editor: the profiles of PermissionMatrix only fill its boxes, and touching a box finds
-// the profile again (or "Custom"). It counts what changed, refreshes the sentences of what the role
-// will do before saving and takes the shortcuts: 1-5 (profile of the card in focus), ⌘/Ctrl+S, Esc.
+// the profile again (or "Custom", which is shown but fills nothing). One card is open at a time. It
+// counts what changed and takes the shortcuts: 1-5 (profile of the card in focus), ⌘/Ctrl+S, Esc.
 export default class extends Controller {
-  static targets = [ "card", "row", "box", "name", "count", "preview", "discard", "submit" ]
-  static values = { profiles: Object, labels: Object, previewUrl: String, roleId: String }
+  static targets = [ "card", "row", "box", "name", "count", "discard", "submit" ]
+  static values = { profiles: Object, labels: Object }
 
   connect() {
     this.order = Object.keys(this.profilesValue)
     this.initial = this.rowTargets.map((row) => this.signature(row))
     this.focused = this.cardTargets.find((card) => card.dataset.open === "true")
     this.refreshCount()
-  }
-
-  disconnect() {
-    clearTimeout(this.timer)
   }
 
   open(event) {
@@ -27,6 +23,7 @@ export default class extends Controller {
   choose(event) {
     const card = event.currentTarget.closest("section[data-card]")
     this.focused = card
+    if (event.target.value === "custom") return
     this.fill(card, event.target.value)
     this.markProfile(card)
     this.afterChange()
@@ -38,10 +35,9 @@ export default class extends Controller {
     const row = event.target.closest("tr")
     if (row) this.showScope(row)
     const card = event.target.closest("section[data-card]")
-    if (card && card.dataset.general !== "true") {
-      this.focused = card
-      this.markProfile(card)
-    }
+    if (card) this.focused = card
+    if (card?.dataset.general === "true") this.markGeneral(card)
+    else if (card) this.markProfile(card)
     this.afterChange()
   }
 
@@ -60,7 +56,7 @@ export default class extends Controller {
     if (event.key === "Escape" && this.hasDiscardTarget) {
       event.preventDefault()
       this.discardTarget.click()
-    } else if (/^[1-5]$/.test(event.key) && this.focused && !this.focused.querySelector("input:disabled")) {
+    } else if (/^[1-5]$/.test(event.key) && this.focused && this.focused.dataset.general !== "true" && !this.focused.querySelector("input:disabled")) {
       event.preventDefault()
       const profile = this.order[Number(event.key) - 1]
       if (!profile) return
@@ -85,9 +81,17 @@ export default class extends Controller {
   markProfile(card) {
     const found = this.order.find((profile) => this.rowsOf(card).every((row) => this.matches(row, this.profilesValue[profile])))
     card.dataset.profile = found || ""
-    card.querySelectorAll("input[name^='profile[']").forEach((radio) => { radio.checked = radio.value === found })
+    card.querySelectorAll("input[name^='profile[']").forEach((radio) => { radio.checked = radio.value === (found || "custom") })
     const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
     if (label) label.textContent = this.labelsValue[found || "custom"]
+  }
+
+  // How many areas of General grant something, for its closed header.
+  markGeneral(card) {
+    const count = this.rowsOf(card).filter((row) => this.checkedVerbs(row).length > 0).length
+    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
+    if (!label) return
+    label.textContent = count === 0 ? this.labelsValue.general_none : (count === 1 ? this.labelsValue.general_one : this.labelsValue.general_many.replace("%{count}", count))
   }
 
   matches(row, spec) {
@@ -102,8 +106,6 @@ export default class extends Controller {
 
   afterChange() {
     this.refreshCount()
-    clearTimeout(this.timer)
-    this.timer = setTimeout(() => this.refreshPreview(), 150)
   }
 
   refreshCount() {
@@ -112,22 +114,6 @@ export default class extends Controller {
     const renamed = this.hasNameTarget && this.nameTarget.value !== this.nameTarget.defaultValue ? 1 : 0
     const total = rows + renamed
     this.countTarget.textContent = total === 0 ? this.labelsValue.no_changes : this.labelsValue[total === 1 ? "one_change" : "many_changes"].replace("%{count}", total)
-  }
-
-  refreshPreview() {
-    if (!this.hasPreviewTarget || !this.previewUrlValue) return
-    const url = new URL(this.previewUrlValue, window.location.href)
-    if (this.roleIdValue) url.searchParams.set("role_id", this.roleIdValue)
-    this.rowTargets.forEach((row) => {
-      const verbs = this.checkedVerbs(row)
-      if (verbs.length === 0) return
-      const base = `permissions[${row.dataset.card === "*general" ? "*" : row.dataset.card}][${row.dataset.key}]`
-      const all = this.boxesOf(row).length === verbs.length
-      ;(all ? [ "manage" ] : verbs).forEach((verb) => url.searchParams.append(`${base}[actions][]`, verb))
-      const scope = this.scopeOf(row)
-      if (scope) url.searchParams.set(`${base}[scope]`, scope)
-    })
-    this.previewTarget.src = url.toString()
   }
 
   showScope(row) {

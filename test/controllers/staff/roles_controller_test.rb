@@ -24,9 +24,9 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel h2", text: "Staff"
     assert_select "turbo-frame#record_panel form", count: 0
 
-    get staff_role_url(role, host: admin_host)
+    get edit_staff_role_url(role, host: admin_host)
     assert_response :success
-    assert_select "section[data-card='*general']"
+    assert_select "section[data-card='*general'][data-open=true]"
     assert_select "section[data-card]", count: 1
     assert_select "input[type=radio][name^=profile]", count: 0
     assert_select "input[type=checkbox][name=?]", "permissions[*][organizations][actions][]", count: 4
@@ -65,7 +65,7 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
 
     post staff_roles_url(host: admin_host), params: { platform_role: { name: "Support" } }
     support = Platform::Role.find_by!(name: "Support")
-    assert_redirected_to staff_role_url(support, host: admin_host)
+    assert_redirected_to edit_staff_role_url(support, host: admin_host)
 
     staff_role = platform_roles(:staff)
     assert_no_difference -> { Platform::Role.count } do
@@ -74,14 +74,16 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to staff_role_path(staff_role)
   end
 
-  test "the access preview reads the boxes" do
+  test "the role's page reads the sentences and links to the editor" do
     sign_in_as platform_users(:staff)
     role = platform_roles(:staff)
 
-    get staff_role_access_preview_url(role_id: role.id, host: admin_host,
-      permissions: { "*" => { "billing" => { actions: %w[ read ] } } })
+    get staff_role_url(role, host: admin_host)
     assert_response :success
-    assert_select "turbo-frame#access_preview"
+    assert_select "h1", text: "Staff"
+    assert_select "[data-access-summary]"
+    assert_select "a[href=?]", edit_staff_role_path(role, from: "show"), text: "Edit"
+    assert_select "input[type=checkbox]", count: 0
   end
 
   test "hides roles from staff without roles permission" do

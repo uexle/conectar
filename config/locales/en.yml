@@ -1387,14 +1387,23 @@ en:
       details: Details
       edit: Edit
       no_groups: No group has this role yet.
+      no_people: Nobody in this group yet
+      holders: "%{people} in %{groups}"
+      groups:
+        one: 1 group
+        other: "%{count} groups"
       no_permissions: No access yet.
       since: Created on
   role_page:
     name: Role name
-    applies_to: Who has this role
-    other_groups:
-      one: 1 other group
-      other: "%{count} other groups"
+    edit: Edit
+    holders:
+      zero: Nobody has this role yet
+      one: 1 person has this role
+      other: "%{count} people have this role"
+    more_groups:
+      one: +1 group
+      other: "+%{count} groups"
     no_groups: No groups yet
     people:
       one: 1 person
@@ -1411,17 +1420,24 @@ en:
       profile: Pick the open project's profile
       save: Save
       discard: Discard
+      edit: Edit
+      back: Back to the list
     rail:
       profiles: Profiles
       profiles_text: A profile fills the project's boxes. After it, you can still adjust each table.
       records: Which records
       records_text: '"Their own" only reaches what the person created. "All" reaches any record in the table.'
+      reading: What you see
+      reading_text: One card per place the role reaches, in sentences. A project the role gives nothing in says so.
+      changing: To change it
+      changing_text: Edit opens the boxes of each project. Whoever has this role gets the new access on their next request.
       on_save: On save
       on_save_text: People with this role get the new access on their next request.
     delete:
       label: Delete role
       title: "Delete %{name}?"
       note: Asks for confirmation. Groups stop receiving this role.
+      protected: A protected role cannot be deleted.
       confirm: Groups that have this role lose the access that came from it.
   permission_matrix:
     general: General
@@ -1442,14 +1458,17 @@ en:
     profile_label: "Profile in %{name}"
     edit: Edit
     give_access: Give access
+    view: View
+    general_count:
+      zero: No access
+      one: 1 area
+      other: "%{count} areas"
     scopes:
       own: Their own
+      same_group: Same group
       all: All
     reach:
       all: The whole environment
-      users: "Their own = people in their groups"
-      groups: "Their own = groups they belong to"
-      roles: "Their own = roles of their groups"
     actions:
       read: See
       create: Create
@@ -1629,7 +1648,7 @@ en:
       other: "%{count} more groups: %{names}"
   access_summary:
     environment: "General access in %{name}"
-    outside: "In the other projects: no access (%{names})"
+    no_access: No permission in this project.
     empty: Cannot do anything here yet.
     via: "via %{groups}"
     other_groups:
