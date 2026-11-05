@@ -44,7 +44,7 @@ module Ui
     def dialog_classes = [ self.class::DIALOG, size_classes ]
 
     def wrapper_attributes
-      root_attributes(class: "inline-flex", data: { controller: "ui--dialog", "ui--dialog-open-value": (true if @open), "ui--dialog-dismissible-value": @dismissible }.compact)
+      root_attributes(class: "inline-flex", data: { controller: "ui--dialog", action: "turbo:before-morph-element->ui--dialog#beforeMorph turbo:morph-element->ui--dialog#afterMorph", "ui--dialog-open-value": (true if @open), "ui--dialog-dismissible-value": @dismissible }.compact)
     end
 
     def dialog_attributes
