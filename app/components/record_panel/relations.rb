@@ -81,8 +81,10 @@ class RecordPanel::Relations
       next unless target&.live?
 
       title = @record.class.human_attribute_name(rule[:identifier])
-      list = -> { { title:, url: choices_url(rule, mode: "linked"), items: linked_items(rule), target: } }
-      { key: rule[:identifier], title:, list: }
+      url = choices_url(rule, mode: "linked")
+      list = -> { { title:, url:, items: linked_items(rule), target: } }
+      rows = -> { @record.class.linked_choices(rule, actor: @actor, record: @record) }
+      { key: rule[:identifier], title:, list:, url:, rows: }
     end
   end
 
@@ -112,17 +114,15 @@ class RecordPanel::Relations
       source = attribute.model
       title = twice.include?(source.id) ? "#{source.name} · #{attribute.name}" : source.name
       key = twice.include?(source.id) ? "#{source.identifier}-#{attribute.identifier}" : source.identifier
-      { key:, title:, list: -> { inverse_list(source, attribute, title) } }
+      url = tenant_record_relation_choices_path(
+        @project, @model.identifier, mode: "inverse", source_identifier: source.identifier, column: attribute.column_name, record_id: @record.id
+      )
+      rows = -> { Organizations::Model::Entry.inverse_choices(source, attribute.column_name, actor: @actor, record: @record) }
+      list = -> do
+        items = rows.call.map { |row| { id: row.id, label: label(row), path: tenant_record_path(@project, source.identifier, row) } }
+        { title:, url:, items:, target: source }
+      end
+      { key:, title:, list:, url:, rows:, parent_column: attribute.column_name }
     end
-  end
-
-  def inverse_list(source, attribute, title)
-    items = Organizations::Model::Entry.inverse_choices(
-      source, attribute.column_name, actor: @actor, record: @record, limit: Organizations::Model::Entry::CHOICE_LIMIT
-    ).map { |row| { id: row.id, label: label(row), path: tenant_record_path(@project, source.identifier, row) } }
-    url = tenant_record_relation_choices_path(
-      @project, @model.identifier, mode: "inverse", source_identifier: source.identifier, column: attribute.column_name, record_id: @record.id
-    )
-    { title:, url:, items:, target: source }
   end
 end

@@ -1,4 +1,8 @@
-<%= render "tenant/records/choice_results",
-      choices: @choices,
-      mode: @choice_mode,
-      target: @choice_target %>
+<% if params[:view] == "table" && %w[linked inverse].include?(@choice_mode) %>
+  <%= render RecordRelationTable.new(rows: @choices, project: @project, parent_column: @choice_parent_column) %>
+<% else %>
+  <%= render "tenant/records/choice_results",
+        choices: @choices,
+        mode: @choice_mode,
+        target: @choice_target %>
+<% end %>

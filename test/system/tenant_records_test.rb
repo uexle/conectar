@@ -79,7 +79,10 @@ class TenantRecordsTest < ApplicationSystemTestCase
   test "a record opens in its own page, is edited there and goes back to the list" do
     project, record = Tenancy::Record.with_tenant("acme") do
       model = Organizations::Model.find_by!(identifier: "notes")
-      [ model.project, Organizations::Model::Entry.for(model).create!(title: "Hello") ]
+      klass = Organizations::Model::Entry.for(model)
+      first = klass.create!(title: "First")
+      klass.create!(title: "Hello")
+      [ model.project, first ]
     end
     sign_in_tenant
     activate "Note"
@@ -87,18 +90,23 @@ class TenantRecordsTest < ApplicationSystemTestCase
     within("#record_panel") { find("a[aria-label='Open in its own page']").click }
     assert_current_path tenant_record_path(project, "notes", record.id)
     assert_no_selector "#record_panel"
-    assert_selector "main h2", text: "Hello"
+    assert_selector "main h1", text: "First"
+    keys :arrow_down
+    assert_selector "main h1", text: "Hello"
 
-    activate "Edit"
+    keys "e"
+    assert_current_path(%r{/edit$})
     fill_labeled "Title", with: ""
     click_on "Save"
     assert_selector "p#record_title-error", text: "can't be blank"
     fill_labeled "Title", with: "Later"
-    click_on "Save"
-    assert_selector "main h2", text: "Later"
+    find_field("Title").send_keys([ :control, "s" ])
+    assert_selector "main h1", text: "Later"
     assert_selector "dd", text: "Later"
 
-    find("a[aria-label='Back to the list']").click
+    find("h1").click
+    keys :escape
+    within("#record_panel") { assert_selector "h2", text: "Later" }
     assert_selector "tbody tr", text: "Later"
   end
 

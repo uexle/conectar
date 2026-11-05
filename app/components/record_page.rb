@@ -1,0 +1,70 @@
+# The standalone page for reading, editing or creating a record in the tenant.
+class RecordPage < ViewComponent::Base
+  WIDE_TEXT = 80
+
+  def initialize(record:, mode:, model:, project:, relations:, query: {}, neighbors: [ nil, nil ],
+                 tab: nil, can_update: false, can_delete: false)
+    @record = record
+    @mode = mode
+    @model = model
+    @project = project
+    @relations = relations
+    @query = query.symbolize_keys
+    @previous_id, @next_id = neighbors
+    @tab = tab
+    @can_update = can_update
+    @can_delete = can_delete
+  end
+
+  private
+
+  def show? = @mode == :show
+  def new? = @mode == :new
+  def title = new? ? t("record_panel.new_title") : helpers.record_label(@record)
+  def kicker = new? ? @model.name : "#{@model.name} · ##{@record.id}"
+  def field_rows
+    @record.class.catalog_rules.chunk { |rule| wide?(rule) }.flat_map do |wide, rules|
+      rules.each_slice(wide ? 1 : 2).to_a
+    end
+  end
+
+  def owner
+    @record.owned_by if @record.class.reflect_on_association(:owned_by)
+  end
+
+  def field_label(rule) = helpers.formable_label(@record, rule[:column])
+
+  def wide?(rule)
+    return true if rule[:kind] == "file"
+    return false unless rule[:kind] == "text"
+
+    value = @record.public_send(rule[:column]).to_s
+    value.length > WIDE_TEXT || value.include?("\n")
+  end
+
+  def collection_path(**changes)
+    helpers.tenant_records_path(@project, @model.identifier, **@query, **changes)
+  end
+
+  def member_path(record = @record, **changes)
+    helpers.tenant_record_path(@project, @model.identifier, record, **@query, **changes)
+  end
+
+  def back_path = new? ? collection_path : collection_path(record: @record.id)
+  def edit_path = helpers.edit_tenant_record_path(@project, @model.identifier, @record, **@query)
+  def form_path = new? ? collection_path : member_path
+  def cancel_path = new? ? collection_path : member_path
+  def api_path = "GET /api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}"
+
+  def tabs = @tabs ||= @relations.tabs
+  def active_tab = tabs.find { |tab| tab[:key] == @tab } || tabs.first
+
+  def shortcuts
+    [
+      ({ keys: "E", label: t("record_panel.edit") } if show? && @can_update),
+      ({ keys: "⌘ S", label: t("record_panel.save") } unless show?),
+      ({ keys: "↑ ↓", label: t("record_page.navigate") } unless new?),
+      { keys: "Esc", label: t(@mode == :edit ? "record_page.discard" : "record_panel.back") }
+    ].compact
+  end
+end

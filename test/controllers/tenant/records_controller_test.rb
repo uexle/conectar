@@ -318,13 +318,13 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       Organizations::Model::Entry.for(model).create!(title: "Hello", status: "open", amount: 2)
     end
 
-    patch tenant_record_url(project, "notes", record, host: tenant_host),
+    patch tenant_record_url(project, "notes", record, host: tenant_host, sort: "amount", dir: "desc"),
       params: { record: { title: "Later", status: "closed", amount: "4" } }
-    assert_redirected_to tenant_record_url(project, "notes", record, host: tenant_host)
+    assert_redirected_to tenant_record_url(project, "notes", record, host: tenant_host, sort: "amount", dir: "desc")
     Tenancy::Record.with_tenant("acme") { assert_equal "Later", record.reload.title }
   end
 
-  test "the record's own page is the panel, full width, with links to the page and the list" do
+  test "the standalone record page shares its layout across reading, editing and creation" do
     sign_in_tenant
     project = seeded_project
     record = Tenancy::Record.with_tenant("acme") do
@@ -335,11 +335,11 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get tenant_record_url(project, "notes", record, host: tenant_host)
     assert_response :success
     assert_select "title", text: "Hello · conectar"
-    assert_select "main section[aria-labelledby=record-panel-title]" do
-      assert_select "h2#record-panel-title", text: "Hello"
+    assert_select "main section[aria-labelledby=record-page-title]" do
+      assert_select "h1#record-page-title", text: "Hello"
       assert_select "a[aria-label='Open in its own page']", count: 0
-      assert_select "a[href=?][aria-label='Back to the list']", tenant_records_path(project, "notes")
-      assert_select "a[href=?]", edit_tenant_record_path(project, "notes", record), text: "Edit"
+      assert_select "a[href=?][aria-label='Back to the list']", tenant_records_path(project, "notes", record: record.id)
+      assert_select "a[href=?]", edit_tenant_record_path(project, "notes", record), text: /Edit\s*E/
       assert_select "dd", text: "Hello"
       assert_select "button", text: "Delete"
       assert_select "input[name=surface]", count: 0
@@ -350,7 +350,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main form[action=?] input[name=_method][value=patch]", tenant_record_path(project, "notes", record)
     assert_select "input[name='record[title]'][value=Hello]"
     assert_select "input[name=surface]", count: 0
-    assert_select "a[href=?]", tenant_record_path(project, "notes", record), text: "Cancel"
+    assert_select "a[href=?]", tenant_record_path(project, "notes", record), text: "Discard"
 
     patch tenant_record_url(project, "notes", record, host: tenant_host), params: { record: { title: "" } }
     assert_response :unprocessable_entity
@@ -362,6 +362,77 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main form[action=?][method=post]", tenant_records_path(project, "notes")
     assert_select "input[name=continue]", count: 0
     assert_select "a[href=?]", tenant_records_path(project, "notes"), text: "Cancel"
+  end
+
+  test "record page arrows follow the filtered read scope and break sort ties by id" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      member = own_reader(model, action: "read")
+      owner = Organizations::User.order(:id).first
+      klass = Organizations::Model::Entry.for(model)
+      row = ->(title, status: "open", user: member) do
+        klass.create!(title:, status:, amount: 5, owned_by: user)
+      end
+      first = row.call("Ship first")
+      row.call("Ship from another owner", user: owner)
+      row.call("Ship discarded").discard
+      row.call("Ship closed", status: "closed")
+      row.call("Unrelated")
+      last = row.call("Ship last")
+      { first: first.id, last: last.id, member: member.email }
+    end
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+
+    query = { sort: "amount", dir: "desc", q: "Ship", filter: { status: [ "open" ] } }
+    get tenant_record_url(project, "notes", ids[:last], host: tenant_host, **query, page: 2)
+    assert_response :success
+    assert_select "button[aria-label='Previous record'][disabled]"
+    assert_select "a[aria-label='Next record'][href=?]", tenant_record_path(project, "notes", ids[:first], **query)
+    assert_select "a[aria-label='Back to the list'][href=?]", tenant_records_path(project, "notes", **query, record: ids[:last])
+    assert_select "a[aria-label='Edit'], button[aria-label='Record actions']", count: 0
+
+    get tenant_record_url(project, "notes", ids[:first], host: tenant_host, **query)
+    assert_select "a[aria-label='Previous record'][href=?]", tenant_record_path(project, "notes", ids[:last], **query)
+    assert_select "button[aria-label='Next record'][disabled]"
+
+    get tenant_record_url(project, "notes", ids[:first], host: tenant_host, q: "excluded")
+    assert_response :success
+    assert_select "button[aria-label='Previous record'][disabled]"
+    assert_select "button[aria-label='Next record'][disabled]"
+  end
+
+  test "relation tabs and their search show the same read-only table" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      customers, orders = publish_customers_orders(project)
+      customer = Organizations::Model::Entry.for(customers).create!
+      order = Organizations::Model::Entry.for(orders).create!(customer_id: customer.id)
+      { customer: customer.id, order: order.id }
+    end
+
+    get tenant_record_url(project, "customers", ids[:customer], host: tenant_host, sort: "id")
+    assert_response :success
+    assert_select "nav a[aria-current=page][href=?]", tenant_record_path(project, "customers", ids[:customer], sort: "id", tab: "orders")
+    assert_select "table[aria-label='Related records'] tbody tr", count: 1 do
+      assert_select "a[href=?]", tenant_record_path(project, "orders", ids[:order])
+      assert_select "button, input", count: 0
+    end
+
+    search = tenant_record_relation_choices_url(project, "customers", host: tenant_host,
+      mode: "inverse", source_identifier: "orders", column: "customer_id", record_id: ids[:customer], view: "table")
+    get search, params: { q: ids[:order] }
+    assert_response :success
+    assert_select "table[aria-label='Related records'] tbody tr", count: 1
+
+    get search, params: { q: "excluded" }
+    assert_response :success
+    assert_select "table", count: 0
+    assert_select "h2", text: I18n.t("tenant_records.choice_none")
   end
 
   test "a form writes only the applied attributes, never the id, the owner or a draft" do
@@ -900,7 +971,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel section[aria-labelledby=record-panel-title]" do
       assert_select "p", text: "Backlog ##{record.id}"
       assert_select "h2#record-panel-title", text: "Ship"
-      assert_select "a[href=?][aria-label='Open in its own page'][data-turbo-frame=_top]", tenant_record_path(project, "backlog", record)
+      assert_select "a[href=?][aria-label='Open in its own page'][data-turbo-frame=_top]", tenant_record_path(project, "backlog", record, sort: "title")
       assert_select "a[href=?][aria-label='Close panel'][data-turbo-frame=record_panel][data-turbo-action=advance]",
         tenant_records_path(project, "backlog", sort: "title")
       assert_select "a[href=?]", tenant_records_path(project, "backlog", sort: "title", record: record.id, edit: 1), text: "Edit"
@@ -1427,7 +1498,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       seed_budget_doctors(project, 10).first
     end
 
-    assert_queries_count(24) { get tenant_record_url(project, "budget_doctors", doctor_id, host: tenant_host) }
+    assert_queries_count(27) { get tenant_record_url(project, "budget_doctors", doctor_id, host: tenant_host) }
     assert_response :success
   end
 

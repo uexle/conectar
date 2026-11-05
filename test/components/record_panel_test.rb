@@ -111,34 +111,10 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "dd span", text: "—", count: 1
   end
 
-  test "on its own page the links go to the page and the forms answer there" do
-    render_panel(mode: :show, surface: :page)
-    assert_no_selector "header a[aria-label='Open in its own page']"
-    assert_no_selector "header kbd"
-    assert_selector "header a[href='/store/orders?'][aria-label='Back to the list']:not([data-turbo-frame])"
-    assert_selector "nav a[href='/store/orders?record=1042&tab=files']:not([data-turbo-frame])", text: "Files"
-    assert_no_selector "input[name=surface]", visible: :all
+  test "opening the standalone page carries the listing query without the page number" do
+    render_panel(mode: :show, query: { "q" => "Mariana", "dir" => "desc", "page" => "2" })
 
-    render_panel(mode: :edit, surface: :page)
-    assert_selector "form[action='/store0000001/orders/1042'] input[name=_method][value=patch]", visible: :all
-    assert_no_selector "input[name=surface]", visible: :all
-
-    render_panel(mode: :new, record: Order.new, surface: :page)
-    assert_selector "form[action='/store0000001/orders'][method=post]"
-    assert_no_selector "input[name=surface]", visible: :all
-    assert_no_selector "input[name=continue]", visible: :all
-    assert_no_selector "kbd"
-  end
-
-  test "on its own page the values go in two columns and a long text takes the whole line" do
-    render_panel(mode: :show, surface: :page, record: Order.new(id: 7, title: "a" * 81, status: "open"))
-    assert_selector "dl.lg\\:grid-cols-2"
-    assert_selector "dl > div.lg\\:col-span-2 dt", text: "Title"
-    assert_selector "dl > div:not(.lg\\:col-span-2) dt", text: "Status"
-
-    render_panel(mode: :show)
-    assert_no_selector "dl.lg\\:grid-cols-2"
-    assert_no_selector ".lg\\:col-span-2"
+    assert_selector "header a[aria-label='Open in its own page'][href='/store0000001/orders/1042?dir=desc&q=Mariana']"
   end
 
   test "a record that is not there says so" do
@@ -163,12 +139,12 @@ class RecordPanelTest < ViewComponent::TestCase
               customer: RecordPanelPreview::Customer.new(7, "Loja Aurora"))
   end
 
-  def render_panel(mode:, record: order, tab: nil, tabs: [], surface: :panel, can_update: true, can_delete: true)
+  def render_panel(mode:, record: order, tab: nil, tabs: [], query: {}, can_update: true, can_delete: true)
     model = RecordPanelPreview::Model.new(1, "Order", "orders")
     project = RecordPanelPreview::Project.new("store0000001")
     render_inline(RecordPanel.new(
       record:, mode:, model:, project:, url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" },
-      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, surface:, can_update:, can_delete:
+      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, query:, can_update:, can_delete:
     ))
   end
 end

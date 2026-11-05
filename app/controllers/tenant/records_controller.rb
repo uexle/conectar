@@ -4,7 +4,7 @@ class Tenant::RecordsController < TenantController
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
-  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_url
+  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :record_neighbors
 
   def index
     load_grid(params)
@@ -16,7 +16,6 @@ class Tenant::RecordsController < TenantController
     render partial: "presence", locals: { project: @project, schema_model: @schema_model, colleagues: colleagues }
   end
 
-  # The record's own page (`new`, `show`, `edit`) is the record panel, full width.
   def new
     @record = entry_class.new_with_defaults
   end
@@ -26,7 +25,7 @@ class Tenant::RecordsController < TenantController
     persist_from_params(create: true)
     if @persisted
       toast_created!
-      redirect_to panel? ? collection_path(record: params[:continue].present? ? "new" : @record.id) : member_path(@record)
+      redirect_to panel? ? collection_path(record: params[:continue].present? ? "new" : @record.id) : member_path(@record, **page_query.symbolize_keys)
     elsif panel?
       render_panel_form :new
     else
@@ -49,7 +48,7 @@ class Tenant::RecordsController < TenantController
     persist_from_params(create: false)
     if @persisted
       toast_updated!
-      redirect_to panel? ? collection_path(record: @record.id) : member_path(@record)
+      redirect_to panel? ? collection_path(record: @record.id) : member_path(@record, **page_query.symbolize_keys)
     elsif panel?
       render_panel_form :edit
     else
@@ -64,7 +63,7 @@ class Tenant::RecordsController < TenantController
       redirect_to collection_path
     else
       toast_alert!(record.errors.full_messages)
-      redirect_to panel? ? collection_path(record: record.id) : member_path(record)
+      redirect_to panel? ? collection_path(record: record.id) : member_path(record, **page_query.symbolize_keys)
     end
   end
 
@@ -251,14 +250,25 @@ class Tenant::RecordsController < TenantController
     RecordPanel::Relations.new(record, project: @project, model: @schema_model, actor: current_tenant_user)
   end
 
-  # Where the panel's links go on the record's own page: the page, its tabs and its edit form;
-  # without a record (closing, or cancelling a new one), the list.
-  def page_url
-    lambda do |record: nil, edit: nil, tab: nil|
-      next collection_path unless record
+  def page_query
+    ActionController::Parameters.new(listing_query).permit(:q, :filter, :sort, :dir, filter: {}).to_h
+  end
 
-      edit ? member_edit_path(record) : tenant_record_path(@project, @schema_model.identifier, record, **{ tab: }.compact)
+  # Find adjacent ids in the visible query in SQLite. The outer filter must
+  # happen after the window functions so a record outside the query has neither neighbor.
+  def record_neighbors
+    catalog = entry_class.listing_catalog
+    scope = catalog.apply(@record_scope.visible_scope(:read), **page_query.symbolize_keys)
+    table = entry_class.arel_table
+    window = Arel::Nodes::Window.new.order(*scope.order_values)
+    neighbors = { "LAG" => "previous_id", "LEAD" => "next_id" }.map do |function, name|
+      Arel::Nodes::NamedFunction.new(function, [ table[:id] ]).over(window).as(name)
     end
+    ranked = scope.except(:order, :includes).select(table[:id], *neighbors)
+    adjacent = Arel::SelectManager.new(ranked.arel.as("ranked_records"))
+      .project(Arel.sql("previous_id"), Arel.sql("next_id"))
+      .where(Arel::Table.new("ranked_records")[:id].eq(@record.id))
+    entry_class.connection.select_rows(adjacent).first || [ nil, nil ]
   end
 
   def colleagues = Organizations::Presence.colleagues_of(current_tenant_user, @schema_model)
@@ -364,6 +374,7 @@ class Tenant::RecordsController < TenantController
 
     @choice_record = @record_scope.visible_scope(:read).find(params[:record_id])
     @choice_target = source
+    @choice_parent_column = attribute.column_name
     @choices = Organizations::Model::Entry.inverse_choices(
       source,
       attribute.column_name,
@@ -407,11 +418,7 @@ class Tenant::RecordsController < TenantController
     tenant_records_path(@project, @schema_model.identifier, **listing_query.symbolize_keys, **changes)
   end
 
-  def member_path(record)
-    tenant_record_path(@project, @schema_model.identifier, record)
-  end
-
-  def member_edit_path(record)
-    edit_tenant_record_path(@project, @schema_model.identifier, record)
+  def member_path(record, **query)
+    tenant_record_path(@project, @schema_model.identifier, record, **query)
   end
 end
