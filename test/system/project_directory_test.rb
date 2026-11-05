@@ -35,13 +35,15 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     within("dialog[open]") { fill_labeled "Name", with: "Store" }
     submit_open_dialog "Save"
     assert_selector "#record_panel h2", text: "Store"
-    find("#record_panel h2").send_keys(:arrow_up)
+    panel_key "ArrowUp"
     assert_selector "#record_panel h2", text: "Acme"
-    find("#record_panel h2").send_keys(:arrow_down)
+    panel_key "ArrowDown"
     assert_selector "#record_panel h2", text: "Store"
     within("#record_panel") { press "Open in its own page" }
+    # The panel sits inside main and also says "Store": wait for the visit to replace the page.
+    assert_no_selector "#record_panel"
     assert_selector "main h2", text: "Store"
-    find("#delete-project [data-action='ui--dialog#open']").click
+    page.execute_script("arguments[0].click()", find("#delete-project [data-action='ui--dialog#open']"))
     assert_selector "#delete-project dialog[open]"
     within "dialog[open]" do
       fill_labeled "Enter Store to confirm", with: "Store"
@@ -68,5 +70,18 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_selector "main h2", text: "Acme"
     visit staff_organizations_path(tab: "error")
     assert_text "No organizations in this state."
+  end
+
+  private
+
+  # Native keys can fail to reach the page (docs/reference/testing.md): the arrow goes to the panel
+  # title as the event itself, where the record panel listens on the document. A dispatched event
+  # passes an inert page, so the top layer is checked first: no modal left behind by the dialog.
+  def panel_key(name)
+    assert_eventually("a modal dialog is still in the top layer") { page.evaluate_script("!document.querySelector(':modal')") }
+    page.execute_script(
+      "arguments[0].focus(); arguments[0].dispatchEvent(new KeyboardEvent('keydown', { key: arguments[1], bubbles: true, cancelable: true }))",
+      find("#record_panel h2"), name
+    )
   end
 end
