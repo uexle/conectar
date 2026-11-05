@@ -1,0 +1,6 @@
+<% breadcrumb_root t("groups.index.title") %>
+<% breadcrumb @group.name %>
+<% content_for :title, "#{@group.name} · conectar" %>
+<%= page_main(class: "flex w-full flex-col pt-6 pb-8") do %>
+  <%= render "groups/sheet", group: @group, surface: :page %>
+<% end %>

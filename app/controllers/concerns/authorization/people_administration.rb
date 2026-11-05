@@ -4,6 +4,7 @@
 # scopes of people and groups, the paths, the permission resource and its `allow?` context.
 module Authorization::PeopleAdministration
   extend ActiveSupport::Concern
+  include Authorization::PeopleArea
 
   PER_PAGE = 50
   CHOICE_LIMIT = 20
@@ -11,8 +12,8 @@ module Authorization::PeopleAdministration
 
   included do
     helper_method :people_list_path, :person_page_path, :person_edit_path, :people_group_choices_path,
-      :people_access_preview_path, :people_roles_path, :people_tabs, :people_environment, :people_host,
-      :permitted_people?, :people_allowed?, :list_query, :email_code_available?, :plan_limit_reached?
+      :people_access_preview_path, :people_roles_path, :people_environment, :people_host,
+      :permitted_people?, :list_query, :email_code_available?, :plan_limit_reached?
   end
 
   def index
@@ -123,9 +124,6 @@ module Authorization::PeopleAdministration
 
   private
   def permitted_people?(action) = people_allowed?(people_resource, action)
-
-  # Whether the actor may `action` on `resource` here (the tenant reads with `scope: :own`).
-  def people_allowed?(resource, action) = permission_user.allow?(resource, action, **people_context)
 
   def panel? = params[:surface] == "panel"
 

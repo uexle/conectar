@@ -1,0 +1,105 @@
+<%# locals: group, surface (:panel beside the list, :page on its own). %>
+<% panel = surface == :panel %>
+<% group_url = group_page_path(group) %>
+<% stay = panel ? { surface: "panel", **list_query, **list_page } : {} %>
+<% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
+<% updatable = permitted_groups?(:update) %>
+<% editable = updatable && @manageable %>
+<% heading = group.name.presence || group.name_in_database %>
+<%= render DetailPanel.new(id: group.id, title: heading, subtitle: group.identifier,
+      avatar: heading, surface:, close_url: groups_list_path(**list_query, **list_page), page_url: (group_url if panel), key: "group-#{group.id}") do |sheet| %>
+  <% if updatable %>
+    <% sheet.with_actions do %>
+      <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "group-#{group.id}-name", open: @open_dialog == :name) do |dialog| %>
+        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
+        <%= form_with model: group, url: group_url, method: :patch, id: "group-#{group.id}-name-form", data: submit_data do |form| %>
+          <%= groups_query_fields(stay) %>
+          <%= render Ui::Field.new(label: group.class.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
+            <% field.with_input(autofocus: true) %>
+          <% end %>
+        <% end %>
+        <% dialog.with_footer do %>
+          <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+          <%= render(Ui::Button.new(type: :submit, form: "group-#{group.id}-name-form")) { t("people.actions.save") } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("groups.sheet.access")) do %>
+    <%= render AccessSummary.new(summary: @summary) %>
+  <% end %>
+
+  <% sheet.with_section(title: t("groups.sheet.members")) do %>
+    <% if @blocked_section == :members && group.errors.any? %>
+      <%= render(Ui::Callout.new(tone: :danger)) { group.errors.full_messages.to_sentence } %>
+    <% end %>
+    <% if editable %>
+      <%= form_with url: group_url, method: :patch, id: "group-#{group.id}-members", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
+        <%= groups_query_fields(stay) %>
+        <%= render Ui::Combobox.new(name: "member_ids[]", id: "group-#{group.id}-member-ids",
+              src: group_member_choices_path(group), selected: @member_items, multiple: true, aria: { label: t("groups.sheet.members") }) %>
+      <% end %>
+    <% elsif @member_items.any? %>
+      <div class="flex flex-wrap gap-1">
+        <% @member_items.each do |name, _id| %><%= render(Ui::Chip.new) { name } %><% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("groups.sheet.roles"),
+        link: ({ label: t("people.sheet.see_roles"), href: people_roles_path } if @roles_readable)) do %>
+    <% if @blocked_section == :roles && group.errors.any? %>
+      <%= render(Ui::Callout.new(tone: :danger)) { group.errors.full_messages.to_sentence } %>
+    <% end %>
+    <% if @fixed_role_name.present? %>
+      <div class="flex flex-wrap gap-1">
+        <%= render(Ui::Chip.new) { @fixed_role_name } %>
+      </div>
+    <% end %>
+    <% if editable && @roles_readable %>
+      <%= form_with url: group_url, method: :patch, id: "group-#{group.id}-roles", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
+        <%= groups_query_fields(stay) %>
+        <%= hidden_field_tag "role_ids[]", @protected_role_id, id: nil if @protected_role_id %>
+        <%= render Ui::Combobox.new(name: "role_ids[]", id: "group-#{group.id}-role-ids",
+              src: group_role_choices_path(group), selected: @role_items, multiple: true,
+              aria: { label: t("groups.sheet.roles"), describedby: "group-#{group.id}-roles-hint" }) %>
+        <div id="group-<%= group.id %>-roles-hint"><%= render DetailPanel::Caption.new(text: t("groups.sheet.cover_note")) %></div>
+      <% end %>
+    <% else %>
+      <% if @role_items.any? %>
+        <div class="flex flex-wrap gap-1">
+          <% @role_items.each do |name, _id| %><%= render(Ui::Chip.new) { name } %><% end %>
+        </div>
+      <% end %>
+      <%= render DetailPanel::Caption.new(text: t("groups.sheet.cover_note")) if updatable %>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("groups.sheet.details")) do %>
+    <div class="flex flex-col">
+      <%= render DetailPanel::Fact.new(term: t("groups.sheet.since")) do %>
+        <%= l(group.created_at.to_date) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @deletion %>
+    <% sheet.with_danger_zone(note: @deletion[:allowed] ? t("groups.delete.note") : @deletion[:reason]) do %>
+      <% label = t("groups.delete.label") %>
+      <% if @deletion[:allowed] %>
+        <%= render Ui::Dialog.new(title: t("groups.delete.title", name: group.name), size: :sm, id: "group-#{group.id}-delete") do |dialog| %>
+          <% dialog.with_trigger(label:, variant: :danger, size: :sm) %>
+          <%= form_with url: group_url, method: :delete, id: "group-#{group.id}-delete-form", data: { turbo_frame: "_top" } do %><% end %>
+          <%= render(Ui::Callout.new(tone: :warning)) { t("groups.delete.confirm") } %>
+          <% dialog.with_footer do %>
+            <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
+            <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "group-#{group.id}-delete-form")) { label } %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, disabled: true)) { label } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

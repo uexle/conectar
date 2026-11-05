@@ -3,22 +3,16 @@ class Platform::Group < ApplicationRecord
   include Authorization::GroupAssignment
   include Authorization::Graph
   include Tenancy::Identifier
-  include Formable::Presentable
   include Formable::Queryable
 
   has_identifier
   protect_identifiers "users", "admins"
   audited trail: Platform::AuditEvent
 
-  shown_by :id, :name, :identifier
-  edited_by :name
-  created_with :name
-
-  listed_by columns: %w[id name identifier],
-            types: { id: :integer, name: :text, identifier: :text },
-            search: %w[name],
-            sorts: %w[id name identifier],
-            default_sort: "name"
+  queried_by types: { id: :integer, name: :text, identifier: :text },
+             search: %w[name],
+             sorts: %w[id name identifier],
+             default_sort: "name"
 
   has_many :platform_users, through: :memberships, source: :platform_user, class_name: "Platform::User"
 

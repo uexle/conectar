@@ -72,17 +72,17 @@ Rails.application.routes.draw do
     put "users/:id" => "staff/users#update", constraints: { id: /\d+/ }
     delete "users/:id" => "staff/users#destroy", constraints: { id: /\d+/ }
 
-    get "groups" => "staff_groups#index", as: :staff_groups
-    post "groups" => "staff_groups#create"
-    get "groups/:id/edit" => "staff_groups#edit", as: :edit_staff_group, constraints: { id: /\d+/ }
-    get "groups/:id/member_choices" => "staff_groups#member_choices", as: :staff_group_member_choices,
+    get "groups" => "staff/groups#index", as: :staff_groups
+    post "groups" => "staff/groups#create"
+    get "groups/:id/edit" => "staff/groups#edit", as: :edit_staff_group, constraints: { id: /\d+/ }
+    get "groups/:id/member_choices" => "staff/groups#member_choices", as: :staff_group_member_choices,
         constraints: { id: /\d+/ }
-    get "groups/:id/role_choices" => "staff_groups#role_choices", as: :staff_group_role_choices,
+    get "groups/:id/role_choices" => "staff/groups#role_choices", as: :staff_group_role_choices,
         constraints: { id: /\d+/ }
-    get "groups/:id" => "staff_groups#show", as: :staff_group, constraints: { id: /\d+/ }
-    patch "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
-    put "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
-    delete "groups/:id" => "staff_groups#destroy", constraints: { id: /\d+/ }
+    get "groups/:id" => "staff/groups#show", as: :staff_group, constraints: { id: /\d+/ }
+    patch "groups/:id" => "staff/groups#update", constraints: { id: /\d+/ }
+    put "groups/:id" => "staff/groups#update", constraints: { id: /\d+/ }
+    delete "groups/:id" => "staff/groups#destroy", constraints: { id: /\d+/ }
 
     get "roles" => "staff_roles#index", as: :staff_roles
     post "roles" => "staff_roles#create"
@@ -195,18 +195,18 @@ Rails.application.routes.draw do
     get "users/:id" => "tenant/users#show", as: :tenant_user,
         constraints: { id: /\d+/ }
 
-    get "groups" => "tenant_groups#index", as: :tenant_groups
-    post "groups" => "tenant_groups#create"
-    get "groups/:id/edit" => "tenant_groups#edit", as: :edit_tenant_group,
+    get "groups" => "tenant/groups#index", as: :tenant_groups
+    post "groups" => "tenant/groups#create"
+    get "groups/:id/edit" => "tenant/groups#edit", as: :edit_tenant_group,
         constraints: { id: /\d+/ }
-    get "groups/:id/member_choices" => "tenant_groups#member_choices", as: :tenant_group_member_choices,
+    get "groups/:id/member_choices" => "tenant/groups#member_choices", as: :tenant_group_member_choices,
         constraints: { id: /\d+/ }
-    get "groups/:id/role_choices" => "tenant_groups#role_choices", as: :tenant_group_role_choices,
+    get "groups/:id/role_choices" => "tenant/groups#role_choices", as: :tenant_group_role_choices,
         constraints: { id: /\d+/ }
-    patch "groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
-    put "groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
-    delete "groups/:id" => "tenant_groups#destroy", constraints: { id: /\d+/ }
-    get "groups/:id" => "tenant_groups#show", as: :tenant_group,
+    patch "groups/:id" => "tenant/groups#update", constraints: { id: /\d+/ }
+    put "groups/:id" => "tenant/groups#update", constraints: { id: /\d+/ }
+    delete "groups/:id" => "tenant/groups#destroy", constraints: { id: /\d+/ }
+    get "groups/:id" => "tenant/groups#show", as: :tenant_group,
         constraints: { id: /\d+/ }
 
     get "roles" => "tenant_roles#index", as: :tenant_roles

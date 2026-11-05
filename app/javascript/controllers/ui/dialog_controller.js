@@ -16,6 +16,16 @@ export default class extends Controller {
     if (this.dialogTarget.open) this.dialogTarget.close()
   }
 
+  // Removing `open` by morph leaves a native modal in the top layer and the page inert.
+  // Close it through the browser before morph; reopen only when the server requests it (422).
+  beforeMorph(event) {
+    if (event.target === this.element && this.dialogTarget.open) this.close()
+  }
+
+  afterMorph(event) {
+    if (event.target === this.element && this.openValue) this.open()
+  }
+
   open() {
     if (this.dialogTarget.open) return
 
@@ -32,7 +42,7 @@ export default class extends Controller {
 
   // Esc, the veil and close() all end in the dialog's own `close` event.
   closed() {
-    this.#expand(false)
+    this.#expand(this.dialogTarget.open)
   }
 
   // A click that lands on the dialog itself, not on its content, is a click on the veil.

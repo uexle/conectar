@@ -809,14 +809,6 @@ en:
   tenant_audit_events:
     index:
       title: Audit
-  staff_groups:
-    index:
-      title: Groups
-      empty: Groups will appear here.
-    members: Members
-    roles: Roles
-    members_empty: No members to show.
-    roles_empty: No roles to show.
   staff_roles:
     index:
       title: Roles
@@ -1262,14 +1254,6 @@ en:
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.
-  tenant_groups:
-    index:
-      title: Groups
-      empty: Groups will appear here.
-    members: Members
-    roles: Roles
-    members_empty: No members to show.
-    roles_empty: No roles to show.
   tenant_roles:
     index:
       title: Roles
@@ -1377,6 +1361,52 @@ en:
       link_set: this page
       reason: "You received this because someone asked to reset the password of the account for %{email}."
       reason_set: "You received this because someone asked to set a password for the account for %{email}."
+  groups:
+    index:
+      title: Groups
+      description: Who enters this environment and what each person can do. Access comes from groups; groups receive roles.
+      search: Search groups
+      new: New group
+      empty:
+        title: No groups yet
+        description: Create a group to give the same access to several people.
+      no_results:
+        title: No groups found
+        description: Nothing matches this search.
+        reset: Clear search
+    edit:
+      title: Rename group
+    cards:
+      members: Members
+      roles: Roles
+      nobody: Nobody yet
+      no_roles: None
+      protected: Protected
+      people:
+        one: 1 person
+        other: "%{count} people"
+      more_roles:
+        one: "1 more role: %{names}"
+        other: "%{count} more roles: %{names}"
+    missing:
+      title: Group not found
+      description: It was removed, or you cannot see it.
+    sheet:
+      access: What the group can do
+      members: Members
+      roles: Roles
+      details: Details
+      since: Created
+      cover_note: You only attach roles you already have. That way nobody climbs in access by joining a stronger group.
+    new:
+      title: New group
+      submit: Create group
+    delete:
+      label: Delete group
+      title: "Delete %{name}?"
+      confirm: Members lose the access that came from here.
+      note: "Asks for confirmation: members lose the access that came from here."
+      protected: This group is part of the system.
   people:
     platform: the platform
     tabs:

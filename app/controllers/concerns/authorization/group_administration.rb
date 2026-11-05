@@ -1,73 +1,72 @@
-# Group screens of staff and tenant. The controller says what is its persistence's: the class, how
-# a group is found for an action, the listed scope, the paths, the choice scopes and the
-# `allow?` context.
+# Group screens of staff and tenant (People and access): a card list with the group's sheet beside
+# it (`?record=ID`), the same sheet on its own page, "new group" in a dialog and members/roles
+# edited from the sheet. The controller says what is its host's: the class, the scopes, the paths
+# and the `allow?` context.
 module Authorization::GroupAdministration
   extend ActiveSupport::Concern
+  include Authorization::PeopleArea
+
+  CHOICE_LIMIT = 20
+  PER_PAGE = 21
 
   included do
-    include Formable::Screen
-
-    require_permission "groups"
+    helper_method :groups_list_path, :group_page_path, :group_member_choices_path,
+      :group_role_choices_path, :permitted_groups?, :list_query, :list_page, :people_roles_path,
+      :people_environment, :people_host
+    before_action :enforce_groups_access
   end
 
   def index
-    @listing = groups_listing
+    load_list
+    load_panel if params[:record].present?
+    render "groups/index"
   end
 
   def show
-    group = find_group(:read)
-    show_record group,
-      edit_path: (edit_group_path_for(group) if permitted_groups?(:update)),
-      destroy_path: (group_path_for(group) if permitted_groups?(:delete) && !group.protected_record?),
-      update_path: group_path_for(group)
+    load_sheet(find_group(:read))
+    render "groups/show"
   end
 
   def edit
-    group = find_group(:update)
-    assign_choice_chips(group)
-    edit_record group,
-      show_path: group_path_for(group),
-      update_path: group_path_for(group)
+    @group = find_group(:update)
+    render "groups/edit"
+  end
+
+  def create
+    @new_group = group_class.new(group_params)
+    if @new_group.save
+      toast_created!
+      redirect_to groups_list_path(record: @new_group.id, **list_query)
+    else
+      load_list
+      render "groups/index", status: :unprocessable_entity
+    end
   end
 
   def update
     @group = find_group(:update)
+    values = group_params
+    ok = group_class.transaction do
+      done = values.empty? || @group.update(values)
+      done &&= replace_members(@group) if params.key?(:member_ids)
+      done &&= replace_roles(@group) if params.key?(:role_ids)
+      raise ActiveRecord::Rollback unless done
 
-    ok = true
-    ActiveRecord::Base.transaction do
-      if group_params.present?
-        ok = @group.update(group_params)
-      end
-      if ok && params.key?(:member_ids)
-        ok = @group.replace_members!(params[:member_ids], actor: permission_user)
-        if ok && params.key?(:role_ids)
-          ok = @group.replace_roles!(params[:role_ids], actor: permission_user)
-        end
-      end
-      raise ActiveRecord::Rollback unless ok
+      true
     end
 
     if ok
-      if formable_modal_submission?
-        toast_updated!(now: true)
-        permission_user.reload # the update may change the actor's own access; the listing checks it again
-        @listing = groups_listing
-        render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
-      else
-        toast_updated!
-        redirect_to group_path_for(@group)
-      end
-    elsif formable_modal?
-      edit_record @group,
-        show_path: group_path_for(@group),
-        update_path: group_path_for(@group),
-        status: :unprocessable_entity
+      toast_updated!
+      redirect_to return_path(@group)
+    elsif values.key?(:name) && !panel?
+      render "groups/edit", status: :unprocessable_entity
     else
-      assign_choice_chips(@group)
-      edit_record @group,
-        show_path: group_path_for(@group),
-        update_path: group_path_for(@group),
-        status: :unprocessable_entity
+      @open_dialog = :name if values.key?(:name)
+      @blocked_section = :members if params.key?(:member_ids)
+      @blocked_section = :roles if params.key?(:role_ids)
+      load_list if panel?
+      load_sheet(@group)
+      render(panel? ? "groups/index" : "groups/show", status: :unprocessable_entity)
     end
   end
 
@@ -75,88 +74,135 @@ module Authorization::GroupAdministration
     @group = find_group(:delete)
     if @group.destroy
       toast_deleted!
-      redirect_to groups_index_path
+      redirect_to groups_list_path
     else
       toast_alert!(@group.errors.full_messages)
-      redirect_to group_path_for(@group)
+      redirect_to group_page_path(@group)
     end
   end
 
   def member_choices
     find_group(:update)
-    @choices = member_choice_scope.matching_choices(
-      q: params[:q],
-      exclude_ids: params[:exclude_ids],
-      order: [ :first_name, :last_name, :id ]
+    users = member_choice_scope.matching_choices(
+      q: params[:q], exclude_ids: params[:exclude_ids], order: [ :first_name, :last_name, :id ], limit: CHOICE_LIMIT
     )
-    render_choice_results
+    render partial: "groups/member_choices", locals: { users: }, layout: false
   end
 
   def role_choices
     find_group(:update)
-    return head :not_found unless permission_user.allow?(:roles, :read, **administration_context)
+    raise ActiveRecord::RecordNotFound unless people_allowed?(:roles, :read)
 
-    @choices = role_choice_scope.matching_choices(
-      q: params[:q],
-      exclude_ids: params[:exclude_ids],
-      order: [ :name, :id ]
+    roles = role_choice_scope.matching_choices(
+      q: params[:q], exclude_ids: params[:exclude_ids], order: [ :name, :id ], limit: CHOICE_LIMIT
     )
-    render_choice_results
-  end
-
-  def create
-    @group = group_class.new(created_group_params)
-    if @group.save
-      if formable_modal_submission?
-        toast_created!(now: true)
-        @listing = groups_listing
-        render "formable/refresh_listing", formats: [ :turbo_stream ], locals: { listing: @listing }
-      else
-        toast_created!
-        redirect_to group_path_for(@group)
-      end
-    else
-      @formable = Formable::Form.new(@group, mode: :new, surface: :modal, create_path: groups_index_path)
-      render partial: "formable/modal", status: :unprocessable_entity, locals: { formable: @formable }
-    end
+    render partial: "groups/role_choices", locals: { roles: }, layout: false
   end
 
   private
-  def groups_listing
-    Formable::Table.for(
-      listed_groups,
-      params,
-      id: controller_name.dasherize,
-      create_path: (groups_index_path if permitted_groups?(:create) && group_class.created_with?),
-      show_path: (->(group) { group_path_for(group) } if permitted_groups?(:read)),
-      edit_path: (->(group) { edit_group_path_for(group) } if permitted_groups?(:update)),
-      destroy_path: (->(group) { group_path_for(group) unless group.protected_record? } if permitted_groups?(:delete))
-    )
+  def permitted_groups?(action) = people_allowed?(:groups, action)
+
+  def panel? = params[:surface] == "panel"
+
+  def list_query
+    params.permit(:q).to_h.compact_blank.symbolize_keys
   end
+
+  def list_page
+    number = (@page&.page || params[:page]).to_i
+    number > 1 ? { page: number } : {}
+  end
+
+  def return_path(group) = panel? ? groups_list_path(record: group.id, **list_query, **list_page) : group_page_path(group)
 
   def group_params
     key = group_class.model_name.param_key
     return {} unless params[key]
 
-    params.expect(key => group_class.editable_attribute_names.map(&:to_sym))
+    params.expect(key => [ :name ])
   end
 
-  def created_group_params
-    params.expect(group_class.model_name.param_key => group_class.created_with_attribute_names.map(&:to_sym))
+  def enforce_groups_access
+    action = Permission::ACTIONS.fetch(action_name)
+    return if permission_user&.allow?(:groups, action, **administration_context)
+
+    audit_denied_request("groups")
+    raise ActiveRecord::RecordNotFound
   end
 
-  def permitted_groups?(action)
-    permission_user.allow?(:groups, action, **administration_context)
+  def load_list
+    @new_group ||= group_class.new
+    scope = listed_groups
+    scope = scope.listing(q: list_query[:q]).unscope(:order) if list_query[:q].present?
+    table = group_class.arel_table
+    @page = Formable::Page.new(scope.order(table[:name], table[:id]), page: params[:page], per: PER_PAGE)
+    # Apply the page limit to groups before joining their members and roles.
+    @groups = group_class.where(id: @page.records.select(:id)).eager_load(*list_includes).order(table[:name], table[:id]).to_a
+    @cards = @groups.map { |group| group_card(group) }
   end
 
-  def assign_choice_chips(group)
-    @member_items = group_members(group).order(:first_name, :last_name).map { |user|
-      { id: user.id, label: user.name }
+  def group_card(group)
+    members = group_members(group).sort_by { |user| [ user.first_name, user.last_name, user.id ] }
+    roles = group.roles.sort_by(&:name)
+    {
+      id: group.id, name: group.name, url: groups_list_path(record: group.id, **list_query, **list_page),
+      protected: group.protected_record?,
+      members: members.map { |user| { name: user.name, first_name: user.first_name } },
+      roles: roles.map(&:name)
     }
-    @role_items = group.roles.order(:name).map { |role| { id: role.id, label: role.name } }
   end
 
-  def render_choice_results
-    render partial: "formable/choice_results", layout: false, locals: { choices: @choices }
+  def load_panel
+    group = find_group(:read, params[:record])
+  rescue ActiveRecord::RecordNotFound
+    @missing = true
+  else
+    load_sheet(group)
+  end
+
+  def load_sheet(group)
+    @group = group
+    preload_roles_with_permissions(group)
+    roles = group.roles.to_a
+    @summary = access_summary([ group ], readable: [ group.id ])
+    members = group_members(group).sort_by { |user| [ user.first_name, user.last_name, user.id ] }
+    @member_items = members.map { |user| [ user.name, user.id ] }
+    sorted_roles = roles.sort_by(&:name)
+    @protected_role_id = protected_role_id(group, sorted_roles)
+    @fixed_role_name = sorted_roles.find { |role| role.id == @protected_role_id }&.name
+    @role_items = sorted_roles.reject { |role| role.id == @protected_role_id }.map { |role| [ role.name, role.id ] }
+    @manageable = permitted_groups?(:update) && group.manageable_by?(permission_user)
+    @roles_readable = people_allowed?(:roles, :read)
+    @deletion = deletion_state(group)
+  end
+
+  def protected_role_id(group, roles)
+    identifier = group.class::PROTECTED_ROLES[group.identifier]
+    roles.find { |role| role.identifier == identifier }&.id
+  end
+
+  def deletion_state(group)
+    return unless permitted_groups?(:delete)
+    return { allowed: true } unless group.protected_record?
+
+    { allowed: false, reason: t("groups.delete.protected") }
+  end
+
+  def replace_members(group)
+    group.replace_members!(params[:member_ids], actor: permission_user)
+  end
+
+  def replace_roles(group)
+    group.replace_roles!(params[:role_ids], actor: permission_user)
+  end
+
+  def access_summary(groups, readable: nil)
+    Authorization::AccessSummary.new(groups:, environment: people_environment, readable:, **summary_names)
+  end
+
+  def preload_roles_with_permissions(group)
+    group.association(:roles).reset
+    group.association(:group_roles).reset
+    ActiveRecord::Associations::Preloader.new(records: [ group ], associations: { roles: :permissions }).call
   end
 end

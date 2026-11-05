@@ -1,0 +1,38 @@
+<% breadcrumb_root t("groups.index.title") %>
+<% content_for :title, "#{t("people.index.title")} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% searching = list_query.any? %>
+<% creatable = permitted_groups?(:create) %>
+<% no_groups = @groups.empty? && !searching %>
+<%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <%= render PageHeader.new(title: t("people.index.title"), description: t("groups.index.description")) %>
+    <%= render "people/tabs", current: :groups %>
+    <%= render ResourceToolbar.new(path: groups_list_path, query: list_query, search_label: t("groups.index.search")) do %>
+      <%= render "groups/new_dialog", trigger: !no_groups if creatable %>
+    <% end %>
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-6 md:px-6">
+      <% if @groups.empty? && searching %>
+        <%= render Ui::EmptyState.new(title: t("groups.index.no_results.title"), description: t("groups.index.no_results.description"), icon: "magnifying-glass") do |empty| %>
+          <% empty.with_primary_action(href: groups_list_path, data: { turbo_action: "replace" }) { t("groups.index.no_results.reset") } %>
+        <% end %>
+      <% elsif no_groups %>
+        <%= render Ui::EmptyState.new(title: t("groups.index.empty.title"), description: t("groups.index.empty.description"), icon: "users-three") do |empty| %>
+          <% empty.with_primary_action(href: groups_list_path(new: 1), icon: "plus") { t("groups.index.new") } if creatable %>
+        <% end %>
+      <% else %>
+        <%= render GroupCards.new(items: @cards, current: @group&.id) %>
+      <% end %>
+    </div>
+    <%= render Collection::Footer.new(page: @page, url: ->(**changes) { groups_list_path(**list_query, **changes) }) %>
+  </div>
+  <%= render RecordPanel::Frame.new(width: :detail) do %>
+    <% if @missing %>
+      <%= render "groups/missing" %>
+    <% elsif @group %>
+      <%= render "groups/sheet", group: @group, surface: :panel %>
+    <% end %>
+  <% end %>
+<% end %>

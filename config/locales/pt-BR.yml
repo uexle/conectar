@@ -851,14 +851,6 @@ pt-BR:
   tenant_audit_events:
     index:
       title: Auditoria
-  staff_groups:
-    index:
-      title: Grupos
-      empty: Os grupos vão aparecer aqui.
-    members: Membros
-    roles: Papéis
-    members_empty: Nenhum membro para mostrar.
-    roles_empty: Nenhum papel para mostrar.
   staff_roles:
     index:
       title: Papéis
@@ -1304,14 +1296,6 @@ pt-BR:
   tenant_records:
     choice_prompt: Digite para buscar
     choice_none: Nenhum registro corresponde.
-  tenant_groups:
-    index:
-      title: Grupos
-      empty: Os grupos vão aparecer aqui.
-    members: Membros
-    roles: Papéis
-    members_empty: Nenhum membro para mostrar.
-    roles_empty: Nenhum papel para mostrar.
   tenant_roles:
     index:
       title: Papéis
@@ -1419,6 +1403,52 @@ pt-BR:
       link_set: esta página
       reason: "Você recebeu isto porque alguém pediu para redefinir a senha da conta de %{email}."
       reason_set: "Você recebeu isto porque alguém pediu para definir uma senha para a conta de %{email}."
+  groups:
+    index:
+      title: Grupos
+      description: Quem entra neste ambiente e o que cada uma pode fazer. O acesso vem dos grupos; os grupos recebem papéis.
+      search: Buscar grupo
+      new: Novo grupo
+      empty:
+        title: Nenhum grupo ainda
+        description: Crie um grupo para dar o mesmo acesso a várias pessoas.
+      no_results:
+        title: Nenhum grupo encontrado
+        description: Nada corresponde a esta busca.
+        reset: Limpar busca
+    edit:
+      title: Renomear grupo
+    cards:
+      members: Membros
+      roles: Papéis
+      nobody: Ninguém ainda
+      no_roles: Nenhum
+      protected: Protegido
+      people:
+        one: 1 pessoa
+        other: "%{count} pessoas"
+      more_roles:
+        one: "1 papel a mais: %{names}"
+        other: "%{count} papéis a mais: %{names}"
+    missing:
+      title: Grupo não encontrado
+      description: Foi removido, ou você não pode vê-lo.
+    sheet:
+      access: O que o grupo pode fazer
+      members: Membros
+      roles: Papéis
+      details: Detalhes
+      since: Criado em
+      cover_note: Você só liga papéis que já tem. Assim ninguém sobe de acesso entrando num grupo mais forte.
+    new:
+      title: Novo grupo
+      submit: Criar grupo
+    delete:
+      label: Apagar grupo
+      title: "Apagar %{name}?"
+      confirm: Os membros perdem o acesso que vinha daqui.
+      note: "Pede confirmação: os membros perdem o acesso que vinha daqui."
+      protected: Este grupo é do sistema.
   people:
     platform: a plataforma
     tabs:
