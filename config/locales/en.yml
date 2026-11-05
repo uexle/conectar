@@ -1367,9 +1367,6 @@ en:
       description: Who enters this environment and what each person can do. Access comes from groups; groups receive roles.
       search: Search groups
       new: New group
-      count:
-        one: "1 group"
-        other: "%{count} groups"
       empty:
         title: No groups yet
         description: Create a group to give the same access to several people.
@@ -1379,10 +1376,8 @@ en:
         reset: Clear search
     edit:
       title: Rename group
-    actions:
-      rename: Rename
     cards:
-      system: System
+      protected: Protected
       people:
         one: 1 person
         other: "%{count} people"
@@ -1393,19 +1388,13 @@ en:
       title: Group not found
       description: It was removed, or you cannot see it.
     sheet:
-      subtitle: "%{identifier} · created on %{created}"
-      rename: Rename
       access: What the group can do
-      members:
-        one: "Members 1"
-        other: "Members %{count}"
-      roles:
-        one: "Roles 1"
-        other: "Roles %{count}"
-      add_member: Add a person…
-      add_role: Attach a role…
-      remove_member: "Remove %{name}"
-      remove_role: "Remove %{name}"
+      members: Members
+      members_label: Members
+      roles: Roles
+      roles_label: Roles
+      details: Details
+      since: Created
       cover_note: You only attach roles you already have. That way nobody climbs in access by joining a stronger group.
     new:
       title: New group

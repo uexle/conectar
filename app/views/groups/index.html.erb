@@ -10,8 +10,7 @@
   <div class="flex min-w-0 flex-1 flex-col">
     <%= render PageHeader.new(title: t("people.index.title"), description: t("groups.index.description")) %>
     <%= render "people/tabs", current: :groups %>
-    <%= render ResourceToolbar.new(path: groups_list_path, query: list_query, search_label: t("groups.index.search"),
-          tally: (t("groups.index.count", count: @groups.size) unless @groups.empty? && searching)) do %>
+    <%= render ResourceToolbar.new(path: groups_list_path, query: list_query, search_label: t("groups.index.search")) do %>
       <%= render "groups/new_dialog", trigger: !no_groups if creatable %>
     <% end %>
     <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-6 md:px-6">
@@ -27,6 +26,7 @@
         <%= render GroupCards.new(items: @cards, current: @group&.id) %>
       <% end %>
     </div>
+    <%= render Collection::Footer.new(page: @page, url: ->(**changes) { groups_list_path(**list_query, **changes) }) %>
   </div>
   <%= render RecordPanel::Frame.new(width: :detail) do %>
     <% if @missing %>

@@ -1,4 +1,4 @@
-# P4/P5 groups: name, a system lock, a stack of members and two role tags, beside the detail frame.
+# P4/P5 groups: name, a keyhole on protected groups, a stack of members and two role tags, beside the detail frame.
 class GroupCards < ViewComponent::Base
   TAGS = 2
 

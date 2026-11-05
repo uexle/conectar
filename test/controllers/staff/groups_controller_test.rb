@@ -12,7 +12,7 @@ class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "People and access"
     assert_select "article[data-record-id] a", text: "Users"
     assert_select "article[data-record-id] a", text: "Admins"
-    assert_select "article[data-record-id]", text: /System/
+    assert_select "article[data-record-id] [aria-label=?]", "Protected"
     assert_select "aside a[data-nav-key=access][href=?][aria-current=page]", staff_users_path, text: /People and access/
     assert_equal [ "People", "Groups", "Roles" ], css_select("nav[aria-label='People and access'] a").map { |tab| tab.text.strip }
     assert_select "nav[aria-label='People and access'] a[href=?][aria-current=page]", staff_groups_path
@@ -31,8 +31,9 @@ class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "header nav[aria-label=Breadcrumb] a", text: "Groups"
     assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Ops"
-    assert_select "h3", text: /Members/
-    assert_select "h3", text: /Roles/
+    assert_select "h3", text: "Members"
+    assert_select "h3", text: "Roles"
+    assert_select "h3", text: "Details"
 
     get edit_staff_group_url(group, host: admin_host)
     assert_response :success

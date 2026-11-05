@@ -25,9 +25,9 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='People and access'] a[href=?][aria-current=page]", tenant_groups_path
     assert_select "input[type=search][placeholder=?]", "Search groups"
     assert_select "article[data-record-id] a[data-turbo-frame=record_panel]", text: "Owners"
-    assert_select "article[data-record-id]", text: /System/
+    assert_select "article[data-record-id] [aria-label=?]", "Protected"
     assert_select "article[data-record-id] a", text: "Members"
-    assert_select "p[aria-live=polite]", text: "2 groups"
+    assert_select "p", text: "1–2 of 2"
     assert_select "button", text: "New group"
 
     delete tenant_logout_url(host: tenant_host)
@@ -71,10 +71,14 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href=?]", tenant_group_path(id: group_id), text: "Open in its own page"
       assert_select "a[href=?][data-turbo-frame=record_panel]", tenant_groups_path(q: "des")
       assert_select "h3", text: "What the group can do"
-      assert_select "h3", text: /Members/
-      assert_select "h3", text: /Roles/
-      assert_select "[role=note]", text: /You only attach roles you already have/
+      assert_select "h3", text: "Members"
+      assert_select "h3", text: "Roles"
+      assert_select "h3", text: "Details"
+      assert_select "p", text: /You only attach roles you already have/
+      assert_select "button", text: "Edit"
       assert_select "button", text: "Delete group"
+      assert_select "input[role=combobox]#group-#{group_id}-member-ids"
+      assert_select "input[role=combobox]#group-#{group_id}-role-ids"
     end
     assert_select "article[data-record-id=?][aria-current=true]", group_id.to_s
 
@@ -180,7 +184,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     get tenant_groups_url(record: vault_id, host: tenant_host)
     assert_response :success
     assert_select "turbo-frame#record_panel input[name='member_ids[]']", count: 0
-    assert_select "turbo-frame#record_panel button[aria-label^='Remove ']", count: 0
+    assert_select "turbo-frame#record_panel input[role=combobox]", count: 0
     assert_select "turbo-frame#record_panel", text: /You only attach roles you already have/
 
     owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
@@ -308,9 +312,9 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_groups_url(record: group_id, host: tenant_host)
     assert_response :success
-    assert_select "h3", text: /Members/
-    assert_select "h3", text: /Roles/
-    assert_select "[aria-label='Attach a role…']", count: 0
+    assert_select "h3", text: "Members"
+    assert_select "h3", text: "Roles"
+    assert_select "input#group-#{group_id}-role-ids", count: 0
 
     get tenant_group_role_choices_url(id: group_id, host: tenant_host)
     assert_response :not_found
@@ -341,13 +345,32 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { seed_budget_members(2) }
     sign_in_tenant
 
-    assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(11) { get tenant_groups_url(host: tenant_host) }
     assert_response :success
     assert_select "article[data-record-id]", minimum: 4
 
     Tenancy::Record.with_tenant("acme") { seed_budget_members(3) }
-    assert_queries_count(9) { get tenant_groups_url(host: tenant_host) }
+    assert_queries_count(11) { get tenant_groups_url(host: tenant_host) }
     assert_select "article[data-record-id]", minimum: 7
+  end
+
+  test "paginates cards past the page size" do
+    per = Authorization::GroupAdministration::PER_PAGE
+    Tenancy::Record.with_tenant("acme") do
+      per.times { |index| Organizations::Group.create!(name: "Paged #{index.to_s.rjust(2, "0")}") }
+    end
+    sign_in_tenant
+
+    get tenant_groups_url(host: tenant_host)
+    assert_response :success
+    assert_select "article[data-record-id]", count: per
+    assert_select "p", text: "1–#{per} of #{per + 2}"
+    assert_select "nav[aria-label=?]", I18n.t("ui.pagination.label")
+
+    get tenant_groups_url(page: 2, host: tenant_host)
+    assert_response :success
+    assert_select "article[data-record-id]", count: 2
+    assert_select "p", text: "#{per + 1}–#{per + 2} of #{per + 2}"
   end
 
   private

@@ -7,10 +7,11 @@ module Authorization::GroupAdministration
   include Authorization::PeopleArea
 
   CHOICE_LIMIT = 20
+  PER_PAGE = 21
 
   included do
     helper_method :groups_list_path, :group_page_path, :group_edit_path, :group_member_choices_path,
-      :group_role_choices_path, :role_page_path, :permitted_groups?, :list_query, :people_roles_path,
+      :group_role_choices_path, :role_page_path, :permitted_groups?, :list_query, :list_page, :people_roles_path,
       :people_environment, :people_host
     before_action :enforce_groups_access
   end
@@ -107,7 +108,12 @@ module Authorization::GroupAdministration
     params.permit(:q).to_h.compact_blank.symbolize_keys
   end
 
-  def return_path(group) = panel? ? groups_list_path(record: group.id, **list_query) : group_page_path(group)
+  def list_page
+    number = @page&.page.to_i
+    number > 1 ? { page: number } : {}
+  end
+
+  def return_path(group) = panel? ? groups_list_path(record: group.id, **list_query, **list_page) : group_page_path(group)
 
   def group_params
     key = group_class.model_name.param_key
@@ -129,9 +135,10 @@ module Authorization::GroupAdministration
     scope = listed_groups
     scope = scope.listing(q: list_query[:q]).unscope(:order) if list_query[:q].present?
     table = group_class.arel_table
+    @page = Formable::Page.new(scope.order(table[:name], table[:id]), page: params[:page], per: PER_PAGE)
     # One query (LEFT JOINs) so GET /groups stays under the tenant budget and does not grow with
-    # groups, members or roles.
-    @groups = scope.eager_load(*list_includes).order(table[:name], table[:id]).to_a
+    # groups, members or roles. The page count is the extra query; eager_load still pins the rest.
+    @groups = @page.records.eager_load(*list_includes).to_a
     @cards = @groups.map { |group| group_card(group) }
   end
 
@@ -139,7 +146,7 @@ module Authorization::GroupAdministration
     members = group_members(group).sort_by { |user| [ user.first_name, user.last_name, user.id ] }
     roles = group.roles.sort_by(&:name)
     {
-      id: group.id, name: group.name, url: groups_list_path(record: group.id, **list_query),
+      id: group.id, name: group.name, url: groups_list_path(record: group.id, **list_query, **list_page),
       protected: group.protected_record?,
       members: members.map { |user| { name: user.name } },
       roles: roles.map(&:name)
@@ -159,11 +166,14 @@ module Authorization::GroupAdministration
     preload_roles_with_permissions(group)
     roles = group.roles.to_a
     @summary = access_summary([ group ], readable: [ group.id ])
-    @member_items = group_members(group).sort_by { |user| [ user.first_name, user.last_name, user.id ] }
-    @role_items = roles.sort_by(&:name)
+    members = group_members(group).sort_by { |user| [ user.first_name, user.last_name, user.id ] }
+    @member_items = members.map { |user| [ user.name, user.id ] }
+    sorted_roles = roles.sort_by(&:name)
+    @protected_role_id = protected_role_id(group, sorted_roles)
+    @fixed_role_name = sorted_roles.find { |role| role.id == @protected_role_id }&.name
+    @role_items = sorted_roles.reject { |role| role.id == @protected_role_id }.map { |role| [ role.name, role.id ] }
     @manageable = permitted_groups?(:update) && group.manageable_by?(permission_user)
     @roles_readable = people_allowed?(:roles, :read)
-    @protected_role_id = protected_role_id(group, roles)
     @deletion = deletion_state(group)
   end
 

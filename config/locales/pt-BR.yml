@@ -1409,9 +1409,6 @@ pt-BR:
       description: Quem entra neste ambiente e o que cada uma pode fazer. O acesso vem dos grupos; os grupos recebem papéis.
       search: Buscar grupo
       new: Novo grupo
-      count:
-        one: "1 grupo"
-        other: "%{count} grupos"
       empty:
         title: Nenhum grupo ainda
         description: Crie um grupo para dar o mesmo acesso a várias pessoas.
@@ -1421,10 +1418,8 @@ pt-BR:
         reset: Limpar busca
     edit:
       title: Renomear grupo
-    actions:
-      rename: Renomear
     cards:
-      system: do sistema
+      protected: Protegido
       people:
         one: 1 pessoa
         other: "%{count} pessoas"
@@ -1435,19 +1430,13 @@ pt-BR:
       title: Grupo não encontrado
       description: Foi removido, ou você não pode vê-lo.
     sheet:
-      subtitle: "%{identifier} · criado em %{created}"
-      rename: Renomear
       access: O que o grupo pode fazer
-      members:
-        one: "Membros 1"
-        other: "Membros %{count}"
-      roles:
-        one: "Papéis 1"
-        other: "Papéis %{count}"
-      add_member: Adicionar pessoa…
-      add_role: Ligar papel…
-      remove_member: "Remover %{name}"
-      remove_role: "Remover %{name}"
+      members: Membros
+      members_label: Membros
+      roles: Papéis
+      roles_label: Papéis
+      details: Detalhes
+      since: Criado em
       cover_note: Você só liga papéis que já tem. Assim ninguém sobe de acesso entrando num grupo mais forte.
     new:
       title: Novo grupo

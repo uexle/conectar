@@ -29,7 +29,7 @@ class TenantGroupsTest < ApplicationSystemTestCase
     assert_selector "#record_panel h2", text: "Design"
 
     within "#record_panel" do
-      find("input[role=combobox][aria-label='Add a person…']").send_keys("Ada")
+      find("input#group-#{@group.id}-member-ids").send_keys("Ada")
       assert_selector "[role=option]", text: "Ada Lovelace"
       find("[role=option]", text: "Ada Lovelace").click
       assert_text "Ada Lovelace"
