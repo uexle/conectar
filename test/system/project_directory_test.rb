@@ -67,7 +67,7 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_selector "#record_panel", text: "Test"
     assert_selector "#audit-timeline"
     within("#record_panel") { press "Open in its own page" }
-    assert_selector "main h1", text: "Acme"
+    assert_selector "main h2", text: "Acme"
     visit staff_organizations_path(tab: "error")
     assert_text "No organizations in this state."
   end

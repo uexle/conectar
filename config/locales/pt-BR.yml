@@ -76,7 +76,6 @@ pt-BR:
       show:
         description: Consulte as tabelas publicadas deste projeto.
         tables: Tabelas publicadas
-        open_tables: Gerenciar tabelas
         empty: Nenhuma tabela publicada ainda.
         drafts:
           one: "%{count} rascunho"

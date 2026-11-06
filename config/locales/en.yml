@@ -77,7 +77,6 @@ en:
       show:
         description: Open the published tables in this project.
         tables: Published tables
-        open_tables: Manage tables
         empty: No published tables yet.
         drafts:
           one: "%{count} draft"
