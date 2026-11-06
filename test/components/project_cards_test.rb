@@ -16,9 +16,9 @@ class ProjectCardsTest < ViewComponent::TestCase
 
   test "summary is plain text without separators and drafts show only when there are some" do
     render_inline ProjectCards.new(items: ProjectCardsPreview::ITEMS)
-    assert_selector "li[data-record-id='1'] p", text: "4 tables 1 draft 4 groups", normalize_ws: true
+    assert_selector "li[data-record-id='1'] p", text: "4 tables 1 draft 4 groups with access", normalize_ws: true
     assert_no_text "·"
-    assert_selector "li[data-record-id='2'] p", text: "2 tables 3 groups", normalize_ws: true
+    assert_selector "li[data-record-id='2'] p", text: "2 tables 3 groups with access", normalize_ws: true
     assert_no_selector "li[data-record-id='2']", text: "draft"
   end
 
