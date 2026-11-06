@@ -1,28 +1,16 @@
 <% content_for :content do %>
-  <% if new_interface? %>
-    <% page = yield %>
-    <%= render AppShell.new(
-          **shell_navigation(dashboard_shell_layout, current_platform_user, "layouts.dashboard_sidebar"),
-          host: :portal,
-          home_path: dashboard_path,
-          trail: chrome_trail(dashboard_nav_items, shell: true),
-          account: { name: current_platform_user.name, caption: t("layouts.chrome.plans.#{dashboard_plan_key}"), path: account_path, logout_path: logout_path },
-          collapsed: chrome_collapsed?,
-          fill: content_for?(:chrome_fill),
-          wide: content_for?(:chrome_wide),
-          bleed: content_for?(:chrome_bleed)) do %>
-      <%= page %>
-    <% end %>
-  <% else %>
-    <%= render "layouts/chrome",
-          items: dashboard_nav_items,
-          home_path: dashboard_path,
-          account: current_platform_user,
-          account_caption: t("layouts.chrome.plans.#{dashboard_plan_key}"),
-          logout_url: logout_path,
-          i18n_scope: "layouts.dashboard_sidebar" do %>
-      <%= yield %>
-    <% end %>
+  <% page = yield %>
+  <%= render AppShell.new(
+        **shell_navigation(dashboard_shell_layout, current_platform_user, "layouts.dashboard_sidebar"),
+        host: :portal,
+        home_path: dashboard_path,
+        trail: chrome_trail(dashboard_nav_items, "layouts.dashboard_sidebar"),
+        account: { name: current_platform_user.name, caption: t("layouts.chrome.plans.#{dashboard_plan_key}"), path: account_path, logout_path: logout_path },
+        collapsed: chrome_collapsed?,
+        fill: content_for?(:chrome_fill),
+        wide: content_for?(:chrome_wide),
+        bleed: content_for?(:chrome_bleed)) do %>
+    <%= page %>
   <% end %>
 <% end %>
 <%= render template: "layouts/application" %>

@@ -5,7 +5,7 @@ Seguir [AGENTS.md](AGENTS.md). Índice e política de docs: [docs/README.md](doc
 ## Não inventar
 
 - Stack, host, identidade ou feature fora de [docs/architecture/](docs/architecture/) e [docs/product/](docs/product/).
-- Cor, tipo, raio, ícone ou chrome fora de [docs/reference/style.md](docs/reference/style.md) (views de hoje: [legacy-shell.md](docs/reference/legacy-shell.md)). Logos só em `public/brand/`.
+- Cor, tipo, raio, ícone ou chrome fora de [docs/reference/style.md](docs/reference/style.md). Logos só em `public/brand/`.
 - Postgres, Redis, Sidekiq, Devise, Node/`package.json`, SPA, GraphQL, webhooks de saída no v1.
 
 ## Git, commits e PRs

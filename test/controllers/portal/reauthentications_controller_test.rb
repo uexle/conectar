@@ -218,7 +218,7 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
+      assert_select "#toasts [data-flash=alert]", /Wait a few minutes and try again/
     end
   end
 

@@ -281,22 +281,6 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", tenant_records_path(project, "backlog"), text: "Clear filters"
   end
 
-  test "the legacy interface lists the records and opens one" do
-    sign_in_tenant
-    project = seeded_project
-    record = Tenancy::Record.with_tenant("acme") do
-      publish_backlog(project)
-      backlog_class(project).create!(title: "Ship")
-    end
-
-    with_new_interface(false) do
-      get tenant_records_url(project, "backlog", host: tenant_host)
-    end
-    assert_response :success
-    assert_select "td a[href=?]", tenant_records_path(project, "backlog", record: record.id)
-    assert_select "a[href=?]", tenant_records_path(project, "backlog", record: "new"), text: "New record"
-  end
-
   test "creates a record" do
     sign_in_tenant
     project = seeded_project

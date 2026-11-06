@@ -1,10 +1,10 @@
 # 0009 — Biblioteca de componentes e fundação da nova interface
 
-Programa #205 (revisão da plataforma, fase F0); fatia #213. Identidade, tokens e componentes: [style.md](../../reference/style.md). Casca de hoje, que sai na F8: [legacy-shell.md](../../reference/legacy-shell.md). Stack: [overview.md](../overview.md).
+Programa #205 (revisão da plataforma, fase F0); fatia #213. Identidade, tokens e componentes: [style.md](../../reference/style.md). A casca antiga e a flag saíram na F8 (#345). Stack: [overview.md](../overview.md).
 
 ## Contexto
 
-As views de hoje repetem classes de cor, borda e tipo em cada tela (`legacy-shell.md` as descreve), e a regra "sem wrapper genérico de campo" impede abstrair o que se repete. A nova identidade pede um conjunto de primitivos `Ui::` que as telas só compõem, com tokens claro/escuro como única fonte de cor, tipo, raio, camada e movimento. A [gem nova exige ADR](../overview.md#stack), e não há Node: a solução tem de caber em Rails, Tailwind standalone e importmap.
+As views de hoje repetem classes de cor, borda e tipo em cada tela (a casca antiga, já removida), e a regra "sem wrapper genérico de campo" impede abstrair o que se repete. A nova identidade pede um conjunto de primitivos `Ui::` que as telas só compõem, com tokens claro/escuro como única fonte de cor, tipo, raio, camada e movimento. A [gem nova exige ADR](../overview.md#stack), e não há Node: a solução tem de caber em Rails, Tailwind standalone e importmap.
 
 ## Decisão
 
@@ -13,8 +13,8 @@ As views de hoje repetem classes de cor, borda e tipo em cada tela (`legacy-shel
 - **Violeta nos dois temas; mostarda só como marca.** `accent` é o violeta da logo (mais claro no escuro). `brand` nunca indica status nem vira texto sobre fundo claro; `success`, `warning` e `danger` têm cor própria. A casca de hoje (Mustard no escuro) fica como está até sair.
 - **Geist na interface e Geist Mono nos identifiers, com números tabulares**, via Google Fonts, carregados só com a flag ligada. Cal Sans continua só na logo.
 - **daisyUI continua, como base dos primitivos, só dentro de `app/components/`.** As telas da casca nova não usam classe de cor, borda, raio, tipografia, sombra nem componente daisyUI; só layout (`flex`, `grid`, `gap-*`, larguras). Sair do daisyUI fica para depois, sem prazo.
-- **A regra contra wrapper genérico de campo é revogada para a casca nova**: `Ui::Field` é o wrapper. Ela segue valendo para a casca atual ([legacy-shell.md](../../reference/legacy-shell.md), [rules/style.md](../../../rules/style.md)).
-- **A flag é variável de ambiente, por servidor.** `NEW_INTERFACE=1` liga a casca nova; sem ela, nenhuma tela muda (sem `data-ui`, sem Geist). Não é por conta nem por organização: o mecanismo de configurações do [ADR 0007](./0007-configuracoes.md) só chega no R4. Na F0 o padrão é o legado; a F2, quando a casca nova existir, inverte o padrão (nova sempre, `LEGACY_INTERFACE=1` volta à antiga) e a F8 remove a variável.
+- **A regra contra wrapper genérico de campo é revogada para a casca nova**: `Ui::Field` é o wrapper. Só a landing, que mantém as classes de hoje até o redesenho, segue sem wrapper ([rules/style.md](../../../rules/style.md)).
+- **A flag é variável de ambiente, por servidor.** `NEW_INTERFACE=1` liga a casca nova; sem ela, nenhuma tela muda (sem `data-ui`, sem Geist). Não é por conta nem por organização: o mecanismo de configurações do [ADR 0007](./0007-configuracoes.md) só chega no R4. A F2 inverteu o padrão e a F8 removeu a variável: a casca nova é a única.
 - **Um teste de lint com baseline que só desce** (`test/views/ui_class_lint_test.rb`) varre `app/views/**/*.erb` atrás daquelas classes. View nova começa em zero; a contagem das antigas não sobe, e a baseline é baixada quando uma view migra.
 
 ## Consequências

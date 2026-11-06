@@ -207,7 +207,7 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
 
     assert_response :unprocessable_content
-    assert_select ".toast [data-flash=alert]"
+    assert_select "#toasts [data-flash=alert]"
     assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0
     assert_select "#settings-api [id$=-error]"

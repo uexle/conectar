@@ -43,7 +43,7 @@ bin/dev
 - Admin: http://admin.conectar.localhost:3000
 - Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
-- Catálogo de componentes (só development): http://conectar.localhost:3000/lookbook. A nova interface é o padrão; a antiga: `LEGACY_INTERFACE=1 bin/dev` ([style.md](../reference/style.md))
+- Catálogo de componentes (só development): http://conectar.localhost:3000/lookbook. ([style.md](../reference/style.md))
 - API (Postman): importar `postman/conectar.postman_collection.json` e o environment `postman/conectar.local.postman_environment.json` (seleccionar **conectar local**; `email`/`password` = owner do tenant)
 
 Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.

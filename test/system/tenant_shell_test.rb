@@ -181,29 +181,6 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  test "on a narrow screen the legacy sidebar overlay takes the focus and gives it back" do
-    with_new_interface(false) do
-      sign_in_tenant
-      page.current_window.resize_to(375, 800)
-      visit tenant_project_path(@project)
-
-      find("button[aria-controls=chrome-sidebar][aria-expanded=false]").click
-      assert_selector "#chrome[data-shell=overlay]"
-      assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=true]", visible: :all
-      assert_selector "#chrome-sidebar :focus"
-      press_key :escape
-      assert_selector "#chrome[data-shell=bar]"
-      assert_equal "chrome-sidebar", focused["aria-controls"]
-      assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=false]"
-
-      find("button[aria-controls=chrome-sidebar]").click
-      assert_selector "#chrome-sidebar :focus"
-      page.driver.browser.action.move_to_location(360, 400).click.perform
-      assert_selector "#chrome[data-shell=bar]"
-      assert_equal "chrome-sidebar", focused["aria-controls"]
-    end
-  end
-
   test "people: the sheet opens beside the list and a person is added through the dialog" do
     Tenancy::Record.with_tenant("acme") do
       Organizations::User.create!(first_name: "Ada", last_name: "Lovelace", email: "ada-sheet@example.com", password: "password")
@@ -235,6 +212,7 @@ class TenantShellTest < ApplicationSystemTestCase
     end
     submit_open_dialog "Add person"
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
+    assert_selector "#toasts [data-flash=notice][role=status]", text: "Created"
     assert_selector "tr[aria-current=true]", text: "Grace Hopper"
 
     # Ctrl+Enter saves and opens the dialog again, as the record panel does, also the second time.

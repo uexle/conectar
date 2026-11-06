@@ -63,37 +63,6 @@ class Staff::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_groups_path, false
   end
 
-  test "keeps the legacy chrome with the flag" do
-    sign_in_as platform_users(:staff)
-    with_new_interface(false) { get staff_root_url(host: "admin.conectar.localhost") }
-
-    assert_response :success
-    assert_select "title", text: "Home · conectar"
-    assert_select "#chrome"
-    assert_select "#app-shell-sidebar", false
-    assert_select "main h1", text: /Good (morning|afternoon|evening), Staff/
-    assert_select "aside a[href=?][aria-current=page]", staff_root_path, text: /Home/
-    assert_select "aside a[href=?]", staff_organizations_path, text: /Organizations/
-    assert_select "aside a[href=?]", staff_account_path, text: /Account/
-    %w[ platform access activity settings ].each do |section|
-      assert_select "aside button[aria-expanded=true][data-section=?]", section, count: 1
-      assert_select "aside li[data-section-rail=?] button[data-rail-flyout=?]", section, "chrome-flyout-#{section}"
-    end
-    assert_select "aside li[data-key=home]:not([data-section])"
-    assert_select "aside li[data-section=platform][data-key=organizations]"
-    %w[ users groups roles ].each { |key| assert_select "aside li[data-section=access][data-key=?]", key }
-    assert_select "aside li[data-section=activity][data-key=emails]"
-    assert_select "aside li[data-section=settings][data-key=account]"
-    assert_select "aside li[role=separator][data-section-part]", count: 4
-    assert_select "aside li[data-key=home] a[data-rail-label][aria-label]"
-    assert_select "aside a#chrome-sidebar-lockup[href=?]", staff_root_path
-    assert_select "form[action=?] button[aria-label=?]", staff_logout_path, "Log out"
-    assert_select ".breadcrumbs", text: /Home/
-    assert_select "a[href*=signup]", false
-    assert_select "a[href*=dashboard]", false
-    assert_select "a[href*=admin]", false
-  end
-
   test "rejects a signed-in portal user" do
     sign_in_as platform_users(:one)
     get staff_root_url(host: "admin.conectar.localhost")

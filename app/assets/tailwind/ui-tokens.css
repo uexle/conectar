@@ -4,7 +4,7 @@
 
   `light-dark()` follows the color-scheme daisyUI sets for system, forced light and forced dark,
   so each token is declared once. Nothing here reaches a screen without `html[data-ui]`
-  (on by default, off with LEGACY_INTERFACE=1); the rest of this file only feeds the Tailwind utilities (`bg-ui-surface`,
+  (always on); the rest of this file only feeds the Tailwind utilities (`bg-ui-surface`,
   `text-ui-body`, `rounded-ui-md`) and the daisyUI theme under that attribute.
 */
 :root {

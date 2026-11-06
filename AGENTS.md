@@ -30,8 +30,7 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Checkpoint actual | [docs/product/roadmap.md](./docs/product/roadmap.md) |
 | Convenções Ruby/Rails | [docs/reference/rails.md](./docs/reference/rails.md) |
 | Como escrever testes | [docs/reference/testing.md](./docs/reference/testing.md) |
-| Marca e identidade (oficial) / casca de hoje | [docs/reference/style.md](./docs/reference/style.md) · [legacy-shell.md](./docs/reference/legacy-shell.md) |
-| Classes daisyUI (views) | [.agents/references/daisyui/](./.agents/references/daisyui/) |
+| Marca, identidade e componentes `Ui::` | [docs/reference/style.md](./docs/reference/style.md) |
 | Git, CI, Kamal, commits, PRs | [docs/guides/infra.md](./docs/guides/infra.md) |
 | Deploy (develop → produção) | [.agents/playbooks/deploy.md](./.agents/playbooks/deploy.md) |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |
@@ -50,8 +49,8 @@ Cada endpoint `/api` novo entra na coleção Postman **na mesma fatia** (pastas 
 ## Restrições duras
 
 - Não inventar Postgres, Redis, Sidekiq, Devise, Node/`package.json`, SPA, GraphQL, webhooks de saída, nem quarto host `dashboard.` no v1.
-- Não inventar cor, tipo, raio, ícone ou chrome fora de `docs/reference/style.md` (views de hoje: `legacy-shell.md`, até a fase que as substitui). Logos só em `public/brand/`.
-- UI: daisyUI 5 standalone; botão padrão neutro (`bg-base-content`); `btn-primary` só quando pedido. Sem Node.
+- Não inventar cor, tipo, raio, ícone ou chrome fora de `docs/reference/style.md`. Logos só em `public/brand/`.
+- UI: componentes `Ui::` e tokens de `style.md`; daisyUI 5 standalone só como base dos primitivos (e da landing); botão padrão neutro; cromático só quando pedido. Sem Node.
 - Segredos: credentials ou env. Nunca commitir `config/master.key`, `.env` real, PEMs de produção.
 - Código: RuboCop omakase; na dúvida, Rails Guides oficiais (não blogs SPA).
 

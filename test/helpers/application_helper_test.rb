@@ -1,12 +1,9 @@
 require "test_helper"
 
 class ApplicationHelperTest < ActionView::TestCase
-  test "new interface is on unless LEGACY_INTERFACE is 1" do
-    assert Rails.application.class.new_interface?({})
-    assert Rails.application.class.new_interface?("NEW_INTERFACE" => "0", "LEGACY_INTERFACE" => "0")
-    assert_not Rails.application.class.new_interface?("LEGACY_INTERFACE" => "1")
-    assert new_interface?
+  test "page_main is a div, since the shell draws the only main" do
+    html = page_main(class: "flex") { "Body" }
 
-    with_new_interface(false) { assert_not new_interface? }
+    assert_dom_equal %(<div class="flex">Body</div>), html
   end
 end

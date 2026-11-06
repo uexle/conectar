@@ -15,7 +15,7 @@ A spec está `ready` só se um agente que nunca viu o chat consegue implementar 
 - Plano de teste alinhado a `docs/reference/testing.md`: model vs controller vs system; bug começa pelo teste que falha; o arquivo de teste que a spec nomeia segue § Espelho/Exceções (sem pasta nova)
 - `/api`: contrato (status, envelope, omit vs `[]`) e nota Postman
 - HTML: host, papel, jornada, viewports desktop e estreito (só desktop até a F9 fechar; [roadmap § Revisão final](../../docs/product/roadmap.md#revisão-da-plataforma)), tela irmã; prints na PR são condição de handoff
-- UI nova ou refeita: a composição de referência nomeada ([style.md](../../docs/reference/style.md), parágrafo "Composições da casca"; ou `legacy-shell.md` enquanto a fase não a substitui) e os estados (vazio, carregando, erro, sem permissão) como itens de aceite. Sem isso a primeira devolução do dono é visual e cara
+- UI nova ou refeita: a composição de referência nomeada ([style.md](../../docs/reference/style.md), parágrafo "Composições da casca") e os estados (vazio, carregando, erro, sem permissão) como itens de aceite. Sem isso a primeira devolução do dono é visual e cara
 - Riscos: authz, tenant, dados, deploy. Mudança de contrato → a PR atualiza `behavior.md`
 - Saindo de `blocked`: nomes e contratos conferidos com o que as dependências mergearam
 

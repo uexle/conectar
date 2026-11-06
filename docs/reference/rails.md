@@ -505,7 +505,7 @@ export default class extends Controller {
 }
 ```
 
-Modal: componente daisyUI ([legacy-shell.md](./legacy-shell.md)) na casca atual; diálogo `Ui::` ([style.md](./style.md#componentes)) na nova. Nunca `<dialog>` solto.
+Modal: diálogo `Ui::` ([style.md](./style.md#componentes)). Nunca `<dialog>` solto.
 
 ### Listagens
 
@@ -585,7 +585,7 @@ rescue ExternalAPI::ClientError => e
 end
 ```
 
-`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([legacy-shell.md](./legacy-shell.md#erros-não-tratados)). API: JSON, sem diálogo nativo do browser.
+`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([style.md](./style.md#páginas-de-erro-estáticas)). API: JSON, sem diálogo nativo do browser.
 
 ```ruby
 class ApplicationController < ActionController::Base

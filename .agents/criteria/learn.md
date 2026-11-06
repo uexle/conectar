@@ -25,7 +25,7 @@ Quem limpa (`clear-learn {n}`): o lote `/belt-learn`, depois da PR (ou depois de
 | Convenção Rails reutilizável | `docs/reference/rails.md` (só se for convenção, não um caso) |
 | Convenção de teste | `docs/reference/testing.md` |
 | “Não inventar” / git | `AGENTS.md` ou `rules/` já existente |
-| daisyUI / chrome | `.agents/references/daisyui/` ou `docs/reference/style.md` se for identidade |
+| daisyUI / chrome | `docs/reference/style.md` |
 | Como documentar | `docs/guides/documentation.md` |
 
 Não criar rule always-apply nova por um caso. Não duplicar o que RuboCop/CI já barram. Não criar inbox no git.

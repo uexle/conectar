@@ -87,7 +87,7 @@
           <% end %>
           <% if @can_update %>
             <p class="sr-only" aria-live="polite" data-field-order-target="status"></p>
-            <template data-field-order-target="failed"><%= render "layouts/toast", kind: :alert, message: t("model_builder.order.failed") %></template>
+            <template data-field-order-target="failed"><%= render(Ui::Toast.new(variant: :neutral, tone: :danger, data: { flash: "alert" })) { t("model_builder.order.failed") } %></template>
           <% end %>
           <% end %>
         <% end %>
