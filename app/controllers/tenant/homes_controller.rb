@@ -1,4 +1,4 @@
-class TenantHomesController < TenantController
+class Tenant::HomesController < TenantController
   def show
     if current_project
       redirect_to tenant_project_path(current_project)

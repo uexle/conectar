@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantHomesControllerTest < ActionDispatch::IntegrationTest
+class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -29,7 +29,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     with_new_interface(false) { follow_redirect! }
 
     assert_response :success
-    assert_select "h1", false
+    assert_select "main h1", text: "Acme"
     assert_select "aside a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
     assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", tenant_account_path, text: /Account/
@@ -117,7 +117,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "h2", text: "Acme"
+    assert_select "main h1", text: "Acme"
     assert_select "main a[href=?]", tenant_project_path(extra), count: 0
   end
 
@@ -131,6 +131,7 @@ class TenantHomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "aside button[aria-haspopup=menu]", text: /Member/
     assert_select "aside button[aria-haspopup=menu]", text: /User/, count: 0
+    assert_select "main h1", text: "Welcome, Mem"
     assert_select "p", text: "You do not have access to a project yet."
     assert_select "main a", text: "Open Projects", count: 0
     assert_select "main nav", count: 0

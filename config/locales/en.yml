@@ -73,6 +73,24 @@ en:
     select: "Select record %{id}"
     select_all: Select all on this page
   tenant:
+    project_homes:
+      show:
+        description: Open the published tables in this project.
+        tables: Published tables
+        open_tables: Manage tables
+        empty: No published tables yet.
+        drafts:
+          one: "%{count} draft"
+          other: "%{count} drafts"
+    homes:
+      show:
+        greeting: "Welcome, %{first_name}"
+        projects: Projects
+        title: Home
+        choose: Open a project to continue.
+        open_projects: Open Projects
+        unavailable: You do not have access to a project yet.
+        recents: Recent
     settings:
       show:
         title: Settings
@@ -794,10 +812,28 @@ en:
       title: "Could not create %{name}"
       description: Nothing was left half done. The conectar team sees the failure in the admin.
       retry: Try again
-  staff_homes:
-    show:
-      title: Home
-      empty: A summary of what matters will appear here.
+  staff:
+    homes:
+      show:
+        title: Home
+        morning: "Good morning, %{first_name}"
+        afternoon: "Good afternoon, %{first_name}"
+        evening: "Good evening, %{first_name}"
+        description: "What needs attention today. Each card opens the corresponding list."
+        empty: A summary of what matters will appear here.
+        errors:
+          label: Environments with errors
+          oldest: "Oldest: %{distance} ago"
+          none: None
+        creating:
+          label: Queued or creating
+          caption: Live
+        failed_emails:
+          label: Failed emails
+          caption: In the last 24 hours
+        new_users:
+          label: New sign-ups
+          caption: In the last 7 days
   staff_organizations:
     index:
       title: Organizations
@@ -1062,13 +1098,6 @@ en:
       restart: Use another email
       resend: Resend code
       resend_in: Resend in %{time}
-  tenant_homes:
-    show:
-      title: Home
-      choose: Open a project to continue.
-      open_projects: Open Projects
-      unavailable: You do not have access to a project yet.
-      recents: Recent
   tenant_projects:
     index:
       title: Projects
@@ -1263,12 +1292,6 @@ en:
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.
-  tenant_project_homes:
-    show:
-      empty: No published tables yet.
-      drafts:
-        one: "%{count} draft"
-        other: "%{count} drafts"
   registrations:
     new:
       title: Create account
