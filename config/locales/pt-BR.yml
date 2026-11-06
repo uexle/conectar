@@ -2010,6 +2010,10 @@ pt-BR:
       papéis valem para todos.
     search: Buscar projeto
     current: Atual
+    no_tables: Nenhuma tabela ainda
+    more_tables:
+      one: "1 tabela a mais: %{names}"
+      other: "%{count} tabelas a mais: %{names}"
     table_count:
       one: "%{count} tabela"
       other: "%{count} tabelas"

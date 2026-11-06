@@ -1951,6 +1951,10 @@ en:
       apply to all projects.
     search: Search projects
     current: Current
+    no_tables: No tables yet
+    more_tables:
+      one: "1 more table: %{names}"
+      other: "%{count} more tables: %{names}"
     table_count:
       one: "%{count} table"
       other: "%{count} tables"

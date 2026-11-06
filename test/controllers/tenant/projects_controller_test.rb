@@ -27,9 +27,9 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     get tenant_projects_url(host: tenant_host)
 
     assert_response :success
-    assert_select "article[data-record-id] a", text: "Acme"
-    assert_select "article", text: /#{project.identifier}/
-    assert_select "article", text: /Current/
+    assert_select "li[data-record-id] a", text: "Acme"
+    assert_select "li[data-record-id]", text: /#{project.identifier}/
+    assert_select "li[data-record-id]", text: /Current/
     assert_select "#new-project"
     assert_select "#record_panel"
   end
@@ -42,8 +42,8 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_projects_url(host: tenant_host), params: { q: "shop" }
 
-    assert_select "article a", text: "Shop"
-    assert_select "article a", text: "Acme", count: 0
+    assert_select "li[data-record-id] a", text: "Shop"
+    assert_select "li[data-record-id] a", text: "Acme", count: 0
   end
 
   test "creates a named project" do
@@ -200,7 +200,7 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     get tenant_projects_url(host: tenant_host, record: allowed.id)
     assert_response :success
     assert_select "#new-project", false
-    assert_select "article", text: /Secret table/, count: 0
+    assert_select "li[data-record-id]", text: /Secret table/, count: 0
     assert_select "#record_panel", text: /Owners/, count: 0
     assert_select "#record_panel input[name='organizations_project[name]']", false
     assert_select "#edit-project", false
