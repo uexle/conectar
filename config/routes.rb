@@ -102,7 +102,7 @@ Rails.application.routes.draw do
     patch "account" => "staff/accounts#update"
     put "account" => "staff/accounts#update"
 
-    root "staff_homes#show", as: :staff_root
+    root "staff/homes#show", as: :staff_root
   end
 
   constraints Tenancy::HostConstraint.new(:tenant) do
@@ -253,10 +253,10 @@ Rails.application.routes.draw do
       end
     end
 
-    get ":project_identifier" => "tenant_project_homes#show", as: :tenant_project,
+    get ":project_identifier" => "tenant/project_homes#show", as: :tenant_project,
         constraints: { project_identifier: /[a-z0-9]{12}/ }
 
-    root "tenant_homes#show", as: :tenant_root
+    root "tenant/homes#show", as: :tenant_root
   end
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)

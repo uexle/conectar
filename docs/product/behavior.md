@@ -250,7 +250,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 
 | Caminho | Uso |
 | --- | --- |
-| `/` | home do plano de controle (v1 placeholder) |
+| `/` | Saudação pela hora da aplicação. Mostra ambientes com erro e na fila ou em criação (com `organizations:read`, links para as respectivas abas de Organizações), e-mails com falha nas últimas 24 h (com `emails:read`, link para E-mails filtrados por falha) e cadastros dos últimos 7 dias (com `platform_users:read`, link para Pessoas). |
 | `/login` | sessão staff (mesmo `Platform::User`) |
 | `/account` | conta do staff |
 | `/settings` | parametrizações do plano de controle (flags; secções futuras) |
@@ -270,7 +270,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/password` | reset de senha do **tenant** |
 | `/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), sessões activas, locale, aparência |
 | `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |
-| `/` | home do tenant (conteúdo depois) |
+| `/` | Abre o projeto atual quando há um acessível. Sem projeto, mostra saudação, atalho para Projetos com `projects:read` e atalhos recentes permitidos. |
 | `/projects` | lista de projetos do tenant (criar; teto 5 no plano teste) |
 | `/users` | Organizations::User (Pessoas e acesso: lista, ficha ao lado `?record=ID`, diálogo de adicionar com código por e-mail ou senha; e-mail só leitura na edição; teto 15 no plano teste, “Adicionar pessoa” desligado com o motivo) |
 | `/groups` | grupos do tenant (Pessoas e acesso: galeria, ficha ao lado `?record=ID`, membros e papéis independentes; `scope: :own`) |
@@ -279,7 +279,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/palette/records?project={identifier}&q=` | registros do projeto para a paleta ⌘ K (HTML parcial; ver § Transversal) |
 | `/audit` | auditoria deste tenant (somente leitura, recurso `audit`; `/audit/{id}` traz o diff e os detalhes; ver § Auditoria) |
 | `/settings` | parametrizações do produto (JWT/Basic; secções futuras) |
-| `/{identifier}` | home do projeto atual (conteúdo depois) |
+| `/{identifier}` | Início do projeto com tabelas publicadas que a pessoa pode ler, atalho para gerenciar tabelas e contagem de rascunhos com leitura de estrutura, e atalhos recentes permitidos. |
 | `/{identifier}/models` | modelagem |
 | `/{identifier}/models/{id}` | construtor do modelo; `?field={id}` / `?field=new` e `?key={id}` / `?key=new` abrem o inspetor (§ Modelagem) |
 | `/{identifier}/{model}` | lista de registros; `?record={id}` / `?record=new` abre o painel do registro (§ CRUD web) |

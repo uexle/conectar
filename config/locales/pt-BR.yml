@@ -72,6 +72,23 @@ pt-BR:
     select: "Selecionar o registro %{id}"
     select_all: Selecionar todos da página
   tenant:
+    project_homes:
+      show:
+        description: Consulte as tabelas publicadas deste projeto.
+        tables: Tabelas publicadas
+        empty: Nenhuma tabela publicada ainda.
+        drafts:
+          one: "%{count} rascunho"
+          other: "%{count} rascunhos"
+    homes:
+      show:
+        greeting: "Olá, %{first_name}"
+        projects: Projetos
+        title: Início
+        choose: Abra um projeto para continuar.
+        open_projects: Abrir projetos
+        unavailable: Você ainda não tem acesso a um projeto.
+        recents: Recentes
     settings:
       show:
         title: Configurações
@@ -836,10 +853,28 @@ pt-BR:
       title: "Não foi possível criar %{name}"
       description: Nada ficou pela metade. A equipe do conectar vê a falha na administração.
       retry: Tentar de novo
-  staff_homes:
-    show:
-      title: Início
-      empty: Um resumo do que importa vai aparecer aqui.
+  staff:
+    homes:
+      show:
+        title: Início
+        morning: "Bom dia, %{first_name}"
+        afternoon: "Boa tarde, %{first_name}"
+        evening: "Boa noite, %{first_name}"
+        description: "O que pede atenção hoje; cada cartão abre a lista já filtrada."
+        empty: Um resumo do que importa vai aparecer aqui.
+        errors:
+          label: Ambientes com erro
+          oldest: "o mais antigo há %{distance}"
+          none: nenhum
+        creating:
+          label: Na fila ou criando
+          caption: ao vivo
+        failed_emails:
+          label: E-mails que falharam
+          caption: nas últimas 24 h
+        new_users:
+          label: Cadastros novos
+          caption: nos últimos 7 dias
   staff_organizations:
     index:
       title: Organizações
@@ -1104,13 +1139,6 @@ pt-BR:
       restart: Usar outro e-mail
       resend: Reenviar código
       resend_in: Reenviar em %{time}
-  tenant_homes:
-    show:
-      title: Início
-      choose: Abra um projeto para continuar.
-      open_projects: Abrir projetos
-      unavailable: Você ainda não tem acesso a um projeto.
-      recents: Recentes
   tenant_projects:
     index:
       title: Projetos
@@ -1305,12 +1333,6 @@ pt-BR:
   tenant_records:
     choice_prompt: Digite para buscar
     choice_none: Nenhum registro corresponde.
-  tenant_project_homes:
-    show:
-      empty: Nenhuma tabela publicada ainda.
-      drafts:
-        one: "%{count} rascunho"
-        other: "%{count} rascunhos"
   registrations:
     new:
       title: Criar conta

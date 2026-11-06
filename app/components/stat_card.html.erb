@@ -1,0 +1,5 @@
+<%= tag.a(**root_attributes(href: @href, class: "flex min-w-0 flex-col gap-2 rounded-ui-lg border border-ui-border bg-ui-surface p-4 font-ui hover:bg-ui-muted #{Ui::Base::FOCUS_RING}")) do %>
+  <%= render Ui::Status.new(tone: status_tone).with_content(@label) %>
+  <strong class="text-ui-page font-semibold tabular-nums text-ui-text"><%= @count %></strong>
+  <span class="text-ui-cell text-ui-text-2"><%= @caption %></span>
+<% end %>
