@@ -1,6 +1,6 @@
 require "test_helper"
 
-class TenantPaletteRecordsControllerTest < ActionDispatch::IntegrationTest
+class Tenant::PaletteRecordsControllerTest < ActionDispatch::IntegrationTest
   self.use_transactional_tests = false
 
   setup do
@@ -32,6 +32,7 @@ class TenantPaletteRecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[role=option][href=?]", tenant_record_path(project, "notes", note.id), text: /\AAlpha note\s+Note\z/
     assert_select "a[role=option][href=?]", tenant_record_path(project, "tasks", task.id), text: /\AAlpha task\s+Task\z/
+    assert_select "a[id^=palette-record-][role=option]", count: 2
     assert_no_match(/<html/, response.body)
   end
 

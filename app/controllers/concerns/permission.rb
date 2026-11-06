@@ -53,7 +53,8 @@ module Permission
     raise error unless permission_user
 
     respond_to do |format|
-      format.html { render "not_found", status: :not_found }
+      # Rescue runs after the controller's locale around_action has unwound.
+      format.html { switch_locale { render "not_found", status: :not_found } }
       format.any { head :not_found }
     end
   end

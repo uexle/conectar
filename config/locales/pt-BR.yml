@@ -72,6 +72,12 @@ pt-BR:
     select: "Selecionar o registro %{id}"
     select_all: Selecionar todos da página
   tenant:
+    missing_environments:
+      show:
+        title: Este endereço não tem um ambiente
+        address_html: "%{host} não existe. Confira o nome com quem passou o link."
+        generic: Confira o endereço com quem passou o link.
+        portal: Ir para o conectar
     project_homes:
       show:
         description: Consulte as tabelas publicadas deste projeto.
@@ -312,11 +318,13 @@ pt-BR:
       payload_too_large: A requisição é grande demais.
       unavailable: Tente de novo mais tarde.
   forbidden:
-    title: Sem acesso
+    title: Você não tem acesso a esta página
+    tenant_body: Seu acesso em %{environment} não inclui esta página. Quem administra pessoas pode mudar isso.
+    groups: Ver seus grupos
     body: Você não tem permissão para ver esta página. Se precisa dela, peça acesso a quem administra a conta.
   not_found:
-    title: Página não encontrada
-    body: Este endereço não existe ou o item foi removido.
+    title: Não encontramos esta página
+    body_html: O endereço pode ter mudado ou o item foi removido. Busque com %{shortcut}.
   error_page:
     back_home: Voltar ao início
   layouts:

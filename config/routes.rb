@@ -222,7 +222,7 @@ Rails.application.routes.draw do
     get "emails" => "tenant/emails#index", as: :tenant_emails
     get "emails/:id" => "tenant/emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
-    get "palette/records" => "tenant_palette_records#index", as: :tenant_palette_records
+    get "palette/records" => "tenant/palette_records#index", as: :tenant_palette_records
 
     get "audit" => "tenant/audit_events#index", as: :tenant_audit_events
     get "audit/:id" => "tenant/audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
@@ -257,6 +257,10 @@ Rails.application.routes.draw do
         constraints: { project_identifier: /[a-z0-9]{12}/ }
 
     root "tenant/homes#show", as: :tenant_root
+  end
+
+  constraints Tenancy::MissingEnvironmentConstraint.new do
+    get "(*path)" => "tenant/missing_environments#show"
   end
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)

@@ -18,7 +18,7 @@ class Tenancy::RecordTest < ActiveSupport::TestCase
     end
   end
 
-  test "TenantSelector locks an existing slug and 404s a missing one" do
+  test "TenantSelector locks an existing slug and still raises for an API request on a missing one" do
     seen = nil
     selector = ActiveRecord::Tenanted::TenantSelector.new(->(_env) {
       seen = Tenancy::Record.current_tenant
@@ -26,12 +26,12 @@ class Tenancy::RecordTest < ActiveSupport::TestCase
     })
 
     missing = assert_raises ActiveRecord::Tenanted::TenantDoesNotExistError do
-      selector.call(Rack::MockRequest.env_for("/", "HTTP_HOST" => "acme.conectar.localhost"))
+      selector.call(Rack::MockRequest.env_for("/api/account", "HTTP_HOST" => "acme.conectar.localhost"))
     end
     assert_match(/acme/, missing.message)
 
     Tenancy::Record.create_tenant("acme")
-    status, _headers, _body = selector.call(Rack::MockRequest.env_for("/", "HTTP_HOST" => "acme.conectar.localhost"))
+    status, _headers, _body = selector.call(Rack::MockRequest.env_for("/api/account", "HTTP_HOST" => "acme.conectar.localhost"))
     assert_equal 200, status
     assert_equal "acme", seen
 

@@ -116,6 +116,6 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_text "You do not have access to a project yet."
     assert_no_link "Settings"
     visit tenant_settings_path
-    assert_selector "h1", text: "Not allowed"
+    assert_selector "h1", text: "You don't have access to this page"
   end
 end

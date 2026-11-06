@@ -777,6 +777,9 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host, tab: "patients")
     assert_select "a", text: /Patient #{ids[:patient]}/
+
+    get tenant_records_url(project, "doctors", host: tenant_host, record: ids[:doctor], tab: "patients")
+    assert_select "#record_panel a[href=?][data-turbo-frame=_top]", tenant_record_path(project, "patients", ids[:patient])
     other = Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "patients")).create!.id }
     get tenant_record_url(project, "doctors", ids[:doctor], host: tenant_host, tab: "patients")
     assert_select "a", text: /Patient #{other}/, count: 0

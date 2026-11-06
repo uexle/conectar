@@ -141,8 +141,12 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Breadcrumb] li", count: 1
     assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "Page not found"
     assert_select "main h1", text: "Page not found"
-    assert_select "main p", text: "This address does not exist or the item was removed."
+    assert_select "main p kbd", text: "⌘K"
     assert_select "main a[href=?]", tenant_project_path(seeded_project), text: "Back to start"
+
+    get tenant_project_url("a" * 12, host: tenant_host, format: :json)
+    assert_response :not_found
+    assert_empty response.body
   end
 
   test "forbids a member without access to the project" do
@@ -156,16 +160,18 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :forbidden
     assert_select "aside#chrome-sidebar"
-    assert_select "main h1", text: "Not allowed"
+    assert_select "main h1", text: "You don't have access to this page"
     assert_select "main a[href=?]", tenant_root_path, text: "Back to start"
 
     get tenant_project_url(project, host: tenant_host)
     assert_response :forbidden
-    assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "Not allowed"
+    assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "You don't have access to this page"
     assert_select "nav[aria-label=Breadcrumb]", text: /Home/, count: 0
-    assert_select "main#main h1", text: "Not allowed"
+    assert_select "main#main h1", text: "You don't have access to this page"
     assert_select "main main", count: 0
     assert_select "main#main a", text: "Back to start"
+    assert_select "main#main a[href=?]", tenant_account_path, text: "See your groups"
+    assert_select "main#main p", text: /Your access in Acme does not include this page/
   end
 
   test "in the legacy chrome, puts every item but Home and Projects in a collapsible section" do

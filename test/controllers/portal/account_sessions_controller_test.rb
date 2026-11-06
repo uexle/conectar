@@ -66,16 +66,18 @@ class Portal::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
   test "a session of another user or an expired one is not found" do
     stranger = platform_users(:two).sessions.create!
     expired = @user.sessions.create!(last_seen_at: 8.days.ago)
+    @user.update!(locale: "pt-BR")
     sign_in_as @user
 
     delete account_session_url(stranger)
     assert_response :not_found
     assert_select "aside#app-shell-sidebar"
     assert_select "main", count: 1
-    assert_select "header nav[aria-label=Breadcrumb] a", false
-    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Page not found"
-    assert_select "main h1", text: "Page not found"
-    assert_select "main a[href=?]", dashboard_path, text: "Back to start"
+    assert_select "header nav[aria-label=Trilha] a", false
+    assert_select "header nav[aria-label=Trilha] [aria-current=page]", text: "Não encontramos esta página"
+    assert_select "main h1", text: "Não encontramos esta página"
+    assert_select "main kbd", text: "⌘K"
+    assert_select "main a[href=?]", dashboard_path, text: "Voltar ao início"
     delete account_session_url(expired)
     assert_response :not_found
     delete account_session_url(id: 0)
