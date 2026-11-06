@@ -2,7 +2,8 @@ class Tenancy::MissingEnvironmentConstraint
   EXCLUDED_PATH = %r{\A/(?:api|assets|brand|rails/active_storage|up)(?:/|\z)}
 
   def self.html_page?(request)
-    return false unless request.get?
+    # Rails can route HEAD through GET. Keep HEAD on its original response path.
+    return false unless request.request_method == "GET"
     return false if request.get_header("HTTP_UPGRADE").to_s.casecmp?("websocket")
 
     path = request.path.squeeze("/").delete_suffix("/")

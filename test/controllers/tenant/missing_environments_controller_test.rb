@@ -55,6 +55,10 @@ class Tenant::MissingEnvironmentsControllerTest < ActionDispatch::IntegrationTes
     assert_response :not_found
     assert_select "h1", text: "This address has no environment", count: 0
 
+    head "/projects"
+    assert_response :not_found
+    assert_empty response.body
+
     host! Tenancy::Host.apex
     get "/up"
     assert_response :success
