@@ -399,13 +399,6 @@ pt-BR:
     "no": Não
     catalogs:
       platform/organization:
-        columns:
-          id: ID
-          name: Nome
-          slug: Slug
-          status: Status
-          plan: Plano
-          created_by: Criado por
         status:
           requested: Solicitado
           canceling: Em cancelamento
@@ -413,36 +406,11 @@ pt-BR:
           success: Pronto
           error: Erro
           canceled: Cancelado
-        plan:
-          test: Teste
-          standard: Padrão
       platform/mail_delivery:
-        columns:
-          created_at: Data
-          status: Status
-          to_address: Destinatário
-          subject: Assunto
-          mailer: Mailer
-          error_class: Classe do erro
-          error_message: Mensagem de erro
-          message_id: ID da mensagem
-          request_id: ID da requisição
         status:
           sent: Enviado
           failed: Falhou
       platform/audit_event:
-        columns:
-          created_at: Data
-          outcome: Resultado
-          action: Ação
-          actor_label: Autor
-          auditable_label: Registro
-          category: Categoria
-          source: Origem
-          ip_address: Endereço IP
-          request_id: ID do pedido
-          diff: Alterações
-          metadata: Detalhes
         outcome:
           success: Sucesso
           failure: Falha
@@ -503,18 +471,6 @@ pt-BR:
           request:
             denied: Requisição negada
       organizations/audit_event:
-        columns:
-          created_at: Data
-          outcome: Resultado
-          action: Ação
-          actor_label: Autor
-          auditable_label: Registro
-          category: Categoria
-          source: Origem
-          ip_address: Endereço IP
-          request_id: ID do pedido
-          diff: Alterações
-          metadata: Detalhes
         outcome:
           success: Sucesso
           failure: Falha
@@ -581,63 +537,9 @@ pt-BR:
           request:
             denied: Requisição negada
       organizations/mail_delivery:
-        columns:
-          created_at: Data
-          status: Status
-          to_address: Destinatário
-          subject: Assunto
-          mailer: Mailer
-          error_class: Classe do erro
-          error_message: Mensagem de erro
-          message_id: ID da mensagem
-          request_id: ID da requisição
         status:
           sent: Enviado
           failed: Falhou
-      organizations/project:
-        columns:
-          id: ID
-          name: Nome
-          identifier: Identifier
-      organizations/group:
-        columns:
-          id: ID
-          name: Nome
-          identifier: Identifier
-      organizations/role:
-        columns:
-          id: ID
-          name: Nome
-          identifier: Identifier
-      platform/group:
-        columns:
-          id: ID
-          name: Nome
-          identifier: Identifier
-      platform/role:
-        columns:
-          id: ID
-          name: Nome
-          identifier: Identifier
-      organizations/model:
-        columns:
-          id: ID
-          name: Nome
-          identifier: Identifier
-          publication_status: Status
-          owned: Registros com dono
-          junction: Categoria
-        publication_status:
-          draft: Rascunho
-          publishing: Publicando
-          published: Publicado
-          error: Erro
-        owned:
-          "true": Sim
-          "false": Não
-        junction:
-          "true": Auxiliar
-          "false": Tabela
   datetime:
     distance_in_words:
       half_a_minute: meio minuto

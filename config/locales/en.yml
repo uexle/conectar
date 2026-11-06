@@ -400,13 +400,6 @@ en:
     "no": "No"
     catalogs:
       platform/organization:
-        columns:
-          id: ID
-          name: Name
-          slug: Slug
-          status: Status
-          plan: Plan
-          created_by: Created by
         status:
           requested: Requested
           canceling: Canceling
@@ -414,36 +407,11 @@ en:
           success: Ready
           error: Error
           canceled: Canceled
-        plan:
-          test: Test
-          standard: Standard
       platform/mail_delivery:
-        columns:
-          created_at: Date
-          status: Status
-          to_address: Recipient
-          subject: Subject
-          mailer: Mailer
-          error_class: Error class
-          error_message: Error message
-          message_id: Message ID
-          request_id: Request ID
         status:
           sent: Sent
           failed: Failed
       platform/audit_event:
-        columns:
-          created_at: Date
-          outcome: Outcome
-          action: Action
-          actor_label: Actor
-          auditable_label: Record
-          category: Category
-          source: Source
-          ip_address: IP address
-          request_id: Request ID
-          diff: Changes
-          metadata: Details
         outcome:
           success: Success
           failure: Failure
@@ -504,18 +472,6 @@ en:
           request:
             denied: Request denied
       organizations/audit_event:
-        columns:
-          created_at: Date
-          outcome: Outcome
-          action: Action
-          actor_label: Actor
-          auditable_label: Record
-          category: Category
-          source: Source
-          ip_address: IP address
-          request_id: Request ID
-          diff: Changes
-          metadata: Details
         outcome:
           success: Success
           failure: Failure
@@ -582,63 +538,9 @@ en:
           request:
             denied: Request denied
       organizations/mail_delivery:
-        columns:
-          created_at: Date
-          status: Status
-          to_address: Recipient
-          subject: Subject
-          mailer: Mailer
-          error_class: Error class
-          error_message: Error message
-          message_id: Message ID
-          request_id: Request ID
         status:
           sent: Sent
           failed: Failed
-      organizations/project:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      organizations/group:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      organizations/role:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      platform/group:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      platform/role:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      organizations/model:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-          publication_status: Status
-          owned: Owned records
-          junction: Kind
-        publication_status:
-          draft: Draft
-          publishing: Publishing
-          published: Published
-          error: Error
-        owned:
-          "true": Yes
-          "false": No
-        junction:
-          "true": Auxiliary
-          "false": Table
   date:
     formats:
       default: "%Y-%m-%d"

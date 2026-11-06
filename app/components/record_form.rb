@@ -41,7 +41,7 @@ class RecordForm < ViewComponent::Base
   # The N:N stay on their own line: each combobox lists its chips.
   def group_class(name) = class_names("grid min-w-0 gap-4", "lg:grid-cols-2 lg:gap-x-6" => @columns == 2 && name != :links)
 
-  def label(rule) = helpers.formable_label(@record, rule[:column])
+  def label(rule) = @record.class.human_attribute_name(rule[:column])
 
   def error(rule) = (@record.errors[rule[:column]] + @record.errors[rule[:identifier]]).first
 

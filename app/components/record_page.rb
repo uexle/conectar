@@ -34,7 +34,7 @@ class RecordPage < ViewComponent::Base
     @record.owned_by if @record.class.reflect_on_association(:owned_by)
   end
 
-  def field_label(rule) = helpers.formable_label(@record, rule[:column])
+  def field_label(rule) = @record.class.human_attribute_name(rule[:column])
 
   def wide?(rule)
     return true if rule[:kind] == "file"

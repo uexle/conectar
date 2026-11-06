@@ -97,5 +97,5 @@ class RecordPanel < ViewComponent::Base
 
   def relation_list = relation_tabs.find { |relation| relation[:key] == current_tab }&.dig(:list)&.call
 
-  def label(rule) = helpers.formable_label(@record, rule[:identifier] == "owned_by" ? "owned_by" : rule[:column])
+  def label(rule) = @record.class.human_attribute_name(rule[:identifier] == "owned_by" ? "owned_by" : rule[:column])
 end
