@@ -503,7 +503,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_record_url(project, "notes", record, host: tenant_host)
     assert_select "form[action=?] input[name=_method][value=delete]", tenant_record_path(project, "notes", record)
-    assert_select "dialog p", text: I18n.t("listings.confirm_destroy"), count: 0
+    assert_select "dialog p", text: "Delete this record?", count: 0
 
     delete tenant_record_url(project, "notes", record, host: tenant_host, sort: "title")
     assert_redirected_to tenant_records_url(project, "notes", host: tenant_host, sort: "title")

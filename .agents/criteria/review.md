@@ -52,7 +52,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 
 **UI** (ERB, CSS, Stimulus) — vale também para quem constrói
 - Tela nova (flag "nova interface"): tokens e componentes `Ui::` de `style.md`, Tailwind só de layout. Tela de hoje: `legacy-shell.md` + `.agents/references/daisyui/`. Botão padrão neutro; cromático só se pedido; tipo, raios e ícones da folha que vale para a tela; logos só em `public/brand/`
-- Tela irmã do mesmo host como referência (ficha do grupo vs ficha do usuário). Extras na ficha Formable em `Formable::RelationList` / `card card-border bg-base-200`; picker N:N de edição no card de gestão; `main` com extras em `gap-4`
+- Tela irmã do mesmo host como referência (ficha do grupo vs ficha do usuário). Extras da ficha (membros, papéis, grupos) na composição da tela; N:N de edição em `Ui::Combobox` múltiplo no próprio painel, não como field solto
 - Controle óbvio, erro visível, item ativo na nav, teclado/label; hover/foco no controle que mudou
 - Chrome vazio (rodapé/faixa sem conteúdo) não passa. Gancho desabilitado = `<button disabled>` nativo. Marcador "atual" segue o valor persistido
 - Utilitário Tailwind novo só se o CSS compilado o incluir

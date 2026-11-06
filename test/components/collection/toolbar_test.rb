@@ -43,7 +43,7 @@ class Collection::ToolbarTest < ViewComponent::TestCase
   private
 
   test "the search comes first and the block's actions last" do
-    render_inline(Collection::Toolbar.new(listing: Formable::Table.for(Platform::Organization, ActionController::Parameters.new({})),
+    render_inline(Collection::Toolbar.new(listing: Formable::Listing.for(Platform::Organization, ActionController::Parameters.new({})),
       path: "/orgs", url: ->(**) { "/orgs" }, labels: LABELS, search_label: "Search organizations")) { "<a href='/new'>New</a>".html_safe }
 
     assert_selector "div > form[role=search]:first-child"
@@ -51,7 +51,7 @@ class Collection::ToolbarTest < ViewComponent::TestCase
   end
 
   def render_toolbar(**params)
-    listing = Formable::Table.for(Platform::Organization, ActionController::Parameters.new(params))
+    listing = Formable::Listing.for(Platform::Organization, ActionController::Parameters.new(params))
     url = ->(**changes) { query = params.merge(changes).compact.to_query; query.empty? ? "/orgs" : "/orgs?#{query}" }
     render_inline(Collection::Toolbar.new(listing:, path: "/orgs", url:, labels: LABELS, search_label: "Search organizations"))
   end

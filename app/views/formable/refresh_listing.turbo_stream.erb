@@ -1,4 +1,0 @@
-<%= turbo_stream.replace listing.id, partial: "listings/panel", locals: { listing: listing } %>
-<%= turbo_stream.update "toasts" do %>
-  <%= render "layouts/flash_toasts" %>
-<% end %>
