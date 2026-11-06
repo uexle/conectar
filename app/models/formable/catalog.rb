@@ -1,11 +1,10 @@
 class Formable::Catalog
   ENUM_COLORS = %w[ ghost info success warning error neutral primary ].freeze
 
-  attr_reader :model, :columns, :types, :search, :equals, :filters, :sorts, :default_sort, :default_dir, :includes
+  attr_reader :model, :types, :search, :equals, :filters, :sorts, :default_sort, :default_dir, :includes
 
-  def initialize(model:, columns:, search:, filters:, sorts:, default_sort:, default_dir:, includes:, equals: [], types: {})
+  def initialize(model:, search:, filters:, sorts:, default_sort:, default_dir:, includes:, equals: [], types: {})
     @model = model
-    @columns = columns
     @types = normalize_types(types)
     @search = search
     @equals = equals

@@ -391,36 +391,12 @@ pt-BR:
   listings:
     search: Buscar
     search_in: "Buscar em %{name}"
-    filters: Filtros
-    filter_all: Todos
-    clear_filter: Remover filtro
-    reset: Redefinir
-    sort: Ordenar
-    direction: Ordem
-    sort_asc: Crescente
-    sort_desc: Decrescente
     new: Novo
-    open: Acessar
-    actions: Ações
-    show: Ver
     edit: Editar
-    destroy: Excluir
-    save: Salvar
-    create: Criar
-    confirm_destroy: Excluir este registro?
     cancel: Cancelar
     remove: "Remover %{name}"
-    empty: Os registros vão aparecer aqui.
-    none: Nenhum registro corresponde.
     "yes": Sim
     "no": Não
-    previous: Anterior
-    next: Próxima
-    pagination: Paginação
-    range: "%{from}–%{to}"
-    results:
-      one: "%{count} resultado encontrado"
-      other: "%{count} resultados encontrados"
     catalogs:
       platform/organization:
         columns:

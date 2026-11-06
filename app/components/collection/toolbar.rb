@@ -2,7 +2,7 @@
 # filters as chips that remove themselves, "Add filter" (a dashed pill) with every value of every attribute that filters (a
 # value toggles: OR inside an attribute, AND across them), the way back to the default view and, on
 # the right, the block's content (the collection's actions, such as "New record").
-# `listing` is a Formable::Table; `path` is the collection's; `url` maps query changes to a path;
+# `listing` is a Formable::Listing; `path` is the collection's; `url` maps query changes to a path;
 # `labels` names the attributes.
 class Collection::Toolbar < ViewComponent::Base
   # The height of the search, so chips, this and the field line up.

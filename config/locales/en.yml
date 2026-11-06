@@ -392,36 +392,12 @@ en:
   listings:
     search: Search
     search_in: "Search %{name}"
-    filters: Filters
-    filter_all: All
-    clear_filter: Clear filter
-    reset: Reset
-    sort: Sort
-    direction: Order
-    sort_asc: Ascending
-    sort_desc: Descending
     new: New
-    open: Open
-    actions: Actions
-    show: View
     edit: Edit
-    destroy: Delete
-    save: Save
-    create: Create
-    confirm_destroy: Delete this record?
     cancel: Cancel
     remove: "Remove %{name}"
-    empty: Records will appear here.
-    none: No records match.
     "yes": "Yes"
     "no": "No"
-    previous: Previous
-    next: Next
-    pagination: Pagination
-    range: "%{from}–%{to}"
-    results:
-      one: "%{count} result found"
-      other: "%{count} results found"
     catalogs:
       platform/organization:
         columns:

@@ -200,7 +200,7 @@ class Tenant::RecordsController < TenantController
 
   # The grid of the list: the page of records and its columns, by the query of the list.
   def load_grid(query)
-    @listing = Formable::Table.for(@record_scope.visible_scope(:read).with_attached_files, query, id: "records")
+    @listing = Formable::Listing.for(@record_scope.visible_scope(:read).with_attached_files, query)
     @columns = DataGrid::Column.for_entry(entry_class, records: @listing.records, actor: current_tenant_user)
     @new_path = (collection_path(record: "new") if permitted_records?(:create))
     @updatable_ids = updatable_ids(@listing.records)
