@@ -26,11 +26,12 @@ class Ui::ToastTest < ViewComponent::TestCase
     assert_selector "[data-ui--toast-duration-value='0']"
   end
 
-  test "neutral with a tone has a dot from the Status table; danger is an alert" do
-    Ui::Status::TONES.each do |tone, color|
+  test "neutral with a tone has the Callout icon in its color; danger is an alert" do
+    Ui::Callout::TONES.each do |tone, spec|
       render_inline(Ui::Toast.new(variant: :neutral, tone:)) { "Saved" }
 
-      assert_selector "div.bg-ui-surface.border-ui-border span[aria-hidden=true].size-2[class~='#{color}']"
+      assert_selector "div.bg-ui-surface.border-ui-border svg[aria-hidden=true].size-4[class~='#{spec[:color]}']"
+      assert_no_selector "span.rounded-full"
       assert_selector tone == :danger ? "div[role=alert]" : "div[role=status]"
     end
   end
