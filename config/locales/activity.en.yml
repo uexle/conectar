@@ -2,6 +2,7 @@
 en:
   activity:
     title: Activity
+    loading: Loading activity
     description: Who did what and when, and the emails sent here. Audit events stay
       for 365 days; emails for 90.
     tabs_label: Activity type

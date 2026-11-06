@@ -103,6 +103,25 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 
 Cartão só para bloco real (configurações, resumos). Tela de dados fica direto no canvas.
 
+### Movimento da casca
+
+Troca de página por View Transition em volta do render do Turbo Drive. Sidebar (`shell-side`) e topo (`shell-top`) ficam parados; só a página (`shell-page`) se move, e quanto ela se move depende do que as duas telas têm em comum. `page_transitions.js` compara as trilhas do breadcrumb, marca `html[data-nav]` e roda a transição no `turbo:before-render`. A meta `view-transition` do Turbo fica de fora: ela segura a visita até a animação acabar, e nesse tempo o Turbo descarta o refresh de um broadcast e o frame clicado no meio.
+
+| Navegação | Como se reconhece | Movimento |
+| --- | --- | --- |
+| `deeper` / `up` | A trilha nova estende a atual (ou o contrário); etapa do `Ui::Stepper` adiante ou atrás | Página desliza 16 px com fade, 250 ms: para a esquerda ao descer, para a direita ao subir |
+| `sibling` | Outra trilha (outro item da sidebar) | Fade: 120 ms saindo, 160 ms entrando. Sem deslizar |
+| `same` | Mesma trilha, ou a mesma última migalha (Dados ⇄ Estrutura) | Fade só na página |
+| `shell` | Uma tela tem casca e a outra não (login, logout) | Sidebar entra pela esquerda e topo por cima, 250 ms; saem pelo mesmo caminho. A página do `auth` não tem nome (troca na hora) e a da casca entra ou sai em fade |
+| `none` | Voltar/Avançar do navegador, mesma URL (form com erro), stream, refresh por morph, a resposta depois da prévia | Nada |
+
+- **Migalhas e ferramentas.** Cada migalha tem nome pelo rótulo (hash) e cada ferramenta do topo pelo tipo (`shell-presence`, `shell-modes`, `shell-api`, `shell-theme`): a que existe nas duas telas fica ou desliza até o novo lugar; a nova entra em 200 ms, a que sai some em 120 ms.
+- **Nome único.** Um `view-transition-name` repetido na página faz o navegador abandonar a transição inteira, sem erro. Os nomes acima são da casca; tela não declara nome próprio (`assert_unique_transition_names` no `tenant_shell_test`).
+- **Tela nova** não declara transição: herda da casca pelo breadcrumb. Se a relação com as vizinhas sai errada, o conserto é na trilha.
+- **Reduced motion.** Sem transição; a página entra em fade de 150 ms.
+- **Estado do chrome.** Antes de todo render (prévia do cache, resposta, Voltar), a sidebar recebe o estado do cookie `chrome_collapsed`: nenhuma foto antiga a mostra ao contrário. Estado novo que o chrome guarde no cliente segue a mesma regra.
+- **Esperar.** Página inteira não tem skeleton: fica a anterior e, passando de 500 ms, a barra do Turbo em `accent`, 2 px, no topo da janela. Skeleton só no que carrega depois (painel, inspetor, frame *lazy*), desenhado pelo componente dono: moldura real (cabeçalho, fechar, abas), blocos `Ui::Skeleton` só no lugar dos valores, nas mesmas alturas, para nada pular quando o conteúdo chega. Busca que troca uma lista em lugar marca `aria-busy` (60 %), descarta a resposta antiga e mostra erro com "Tentar de novo".
+
 ## Ícones
 
 [Phosphor](https://phosphoricons.com/) (MIT), variante **regular**: 16 px em controles, 20 px na navegação. Duotone só em ilustração de estado vazio. Sem outro set. Ícone do tipo do campo no cabeçalho da coluna (texto, número, data, relação…).

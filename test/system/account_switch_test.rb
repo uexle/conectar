@@ -28,6 +28,8 @@ class AccountSwitchTest < ApplicationSystemTestCase
     sign_in @second
     press "Continue"
     fill_labeled "Name", with: "Switch Second"
+    # Plan → Environment is a step forward of the wizard: the page moves as one level deeper.
+    assert_selector "html[data-nav=deeper]", visible: :all
     fill_labeled "Address", with: SLUGS.second
     submit_main "Create environment"
     assert_selector STREAM_CONNECTED, visible: :all

@@ -46,4 +46,11 @@ class ActivityFeedTest < ViewComponent::TestCase
     end
     assert_selector "a[href='/audit']", text: "Try again"
   end
+
+  test "loading draws a day of rows in the shape of the real ones" do
+    render_inline(ActivityFeed.new(rows: [], state: :loading))
+
+    assert_selector "[aria-busy=true][aria-label='Loading activity'] ol li.min-h-12", count: 6
+    assert_selector "ol li .w-10 + span.size-6 + .flex-1 + .w-24", count: 6
+  end
 end

@@ -454,6 +454,40 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal %w[ Alpha Beta Gamma Delta ], grid_titles
   end
 
+  test "the search in a related list dims while it runs and offers Try again when it fails" do
+    project, customer = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      assert customers.publish_later
+      customers.apply_publication!
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation", cardinality: "n_to_one", related_model: customers.reload)
+      assert orders.publish_later
+      orders.apply_publication!
+      [ project, Organizations::Model::Entry.for(customers.reload).create!(name: "Loja Aurora") ]
+    end
+    sign_in_tenant
+    visit tenant_record_path(project, "customers", customer.id)
+    search = find("input#record-relation-search")
+    results = "[data-frame-search-target=frame]"
+
+    page.execute_script("window.realFetch = window.fetch; window.fetch = () => new Promise(() => {})")
+    search.send_keys("a")
+    assert_selector "#{results}[aria-busy=true]"
+
+    page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
+    search.send_keys("b")
+    assert_selector "#{results} [role=alert]", text: "The search did not finish"
+    assert_no_selector "#{results}[aria-busy]"
+
+    page.execute_script("window.fetch = window.realFetch")
+    within(results) { click_on "Try again" }
+    assert_no_selector "#{results} [role=alert]"
+    assert_no_selector "#{results}[aria-busy]"
+    assert_equal "ab", search.value
+  end
+
   private
   def box(title) = find("tbody tr", text: title).find("input[type=checkbox]")
 

@@ -11,7 +11,7 @@
       <% bar.with_theme { theme.to_s } if theme? %>
     <% end %>
 
-    <%= tag.main(id: "main", tabindex: -1, class: main_classes) do %>
+    <%= tag.main(id: "main", tabindex: -1, class: main_classes, data: { shell_page: true }) do %>
       <%= tag.div(class: page_classes) { content } %>
     <% end %>
   </div>

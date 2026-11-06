@@ -1311,3 +1311,80 @@ html {
     display: none !important;
   }
 }
+
+/* Page transitions of the shell (style.md § Movimento da casca). page_transitions.js puts the kind of
+   move on html[data-nav] and runs the View Transition, except under reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The pictures of the transition sit over the page: clicks go through to the new page underneath. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--ui-duration-page);
+  animation-timing-function: var(--ui-ease);
+}
+
+::view-transition-old(shell-page),
+::view-transition-new(shell-page) {
+  animation-duration: var(--ui-duration-page);
+  animation-timing-function: var(--ui-ease);
+  animation-fill-mode: both;
+}
+
+html[data-nav="deeper"]::view-transition-old(shell-page) { animation-name: page-out-start; }
+html[data-nav="deeper"]::view-transition-new(shell-page) { animation-name: page-in-end; }
+html[data-nav="up"]::view-transition-old(shell-page) { animation-name: page-out-end; }
+html[data-nav="up"]::view-transition-new(shell-page) { animation-name: page-in-start; }
+
+html:is([data-nav="sibling"], [data-nav="same"])::view-transition-old(shell-page) {
+  animation: page-fade-out var(--ui-duration-fast) var(--ui-ease) both;
+}
+
+html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page) {
+  animation: page-fade-in var(--ui-duration-menu) var(--ui-ease) 60ms both;
+}
+
+/* A crumb or a tool only one of the pages has comes in or goes; the shared ones keep their place. */
+::view-transition-new(*.crumb):only-child { animation: crumb-in 200ms var(--ui-ease) both; }
+::view-transition-old(*.crumb):only-child { animation: page-fade-out var(--ui-duration-fast) var(--ui-ease) both; }
+
+html[data-nav="shell"]::view-transition-new(shell-side):only-child { animation: shell-side-in var(--ui-duration-page) var(--ui-ease) both; }
+html[data-nav="shell"]::view-transition-old(shell-side):only-child { animation: shell-side-out var(--ui-duration-panel) var(--ui-ease) both; }
+html[data-nav="shell"]::view-transition-new(shell-top):only-child { animation: shell-top-in var(--ui-duration-page) var(--ui-ease) 40ms both; }
+html[data-nav="shell"]::view-transition-old(shell-top):only-child { animation: shell-top-out 200ms var(--ui-ease) both; }
+
+html[data-nav="none"]::view-transition-group(*),
+html[data-nav="none"]::view-transition-old(*),
+html[data-nav="none"]::view-transition-new(*) {
+  animation: none;
+}
+
+/* Under reduced motion there is no transition: the page only fades in. */
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-nav="deeper"], [data-nav="up"], [data-nav="sibling"], [data-nav="same"], [data-nav="shell"]) [data-shell-page] {
+    animation: page-fade-in 150ms linear;
+  }
+}
+
+@keyframes page-out-start { to { opacity: 0; transform: translateX(-16px); } }
+@keyframes page-in-end { from { opacity: 0; transform: translateX(16px); } }
+@keyframes page-out-end { to { opacity: 0; transform: translateX(16px); } }
+@keyframes page-in-start { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes page-fade-out { to { opacity: 0; } }
+@keyframes page-fade-in { from { opacity: 0; } }
+@keyframes crumb-in { from { opacity: 0; transform: translateX(-6px); } }
+@keyframes shell-side-in { from { transform: translateX(-100%); } }
+@keyframes shell-side-out { to { transform: translateX(-100%); } }
+@keyframes shell-top-in { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes shell-top-out { to { opacity: 0; transform: translateY(-100%); } }
+
+/* Turbo's bar for a page that takes more than 500 ms, in the accent. */
+.turbo-progress-bar {
+  height: 2px;
+  background-color: var(--ui-accent);
+}

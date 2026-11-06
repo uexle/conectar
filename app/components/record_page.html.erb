@@ -84,9 +84,10 @@
                     placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: relation[:title]) },
                     data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
             </div>
-            <div class="min-w-0" data-frame-search-target="frame">
+            <div class="min-w-0 aria-busy:opacity-60 transition-opacity duration-[120ms] ease-ui" data-frame-search-target="frame">
               <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
             </div>
+            <%= render "tenant/records/search_error" %>
           </section>
         <% end %>
       <% end %>

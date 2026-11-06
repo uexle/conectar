@@ -375,6 +375,7 @@ en:
   listings:
     search: Search
     search_in: "Search %{name}"
+    search_failed: The search did not finish. Check your connection and try again.
     new: New
     edit: Edit
     cancel: Cancel

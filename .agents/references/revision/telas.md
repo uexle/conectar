@@ -137,7 +137,7 @@ Anotado para a F9:
 - As pranchetas foram desenhadas a 1440 px, salvo a API, em 1920. Nenhuma tem versão mobile.
 - `Padroes`: a coluna de contexto e o painel lateral precisam de regra abaixo de 1440 px.
 - `Papel`: a matriz é a tela mais difícil em telefone.
-- Transições: abrir e fechar o painel lateral e passar de etapa no assistente.
+- Transições: feitas na #346 (troca de página, casca, assistente, skeletons); regras em [style.md § Movimento da casca](../../../docs/reference/style.md#movimento-da-casca). Painel lateral e diálogo já animavam.
 
 ## Mapa de ajustes
 

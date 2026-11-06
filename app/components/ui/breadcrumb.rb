@@ -29,5 +29,9 @@ module Ui
     def nav_attributes = root_attributes(aria: { label: @label.presence || t("ui.breadcrumb.label") }, class: NAV)
 
     def last?(item) = item.equal?(items.last)
+
+    # What identifies the crumb across pages, for the page transitions to keep it in place: its label,
+    # since the current page has no link and the same crumb links elsewhere once it is an ancestor.
+    def crumb_key(item) = item.to_s.strip
   end
 end
