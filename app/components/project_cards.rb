@@ -1,4 +1,4 @@
-# P4/P5 projects: a hairline card per project with up to three table names, beside the standard detail frame.
+# P4/P5 projects: a hairline card per project, as RoleCards, with up to three tables as tags, beside the standard detail frame.
 class ProjectCards < ViewComponent::Base
   NAMED = 3
 

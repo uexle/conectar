@@ -13,21 +13,17 @@
             <span class="inline-flex shrink-0 items-center gap-1.5 text-ui-caption text-ui-text-2"><span class="size-1.5 rounded-full bg-ui-accent" aria-hidden="true"></span><%= t("project_screens.current") %></span>
           <% end %>
         </div>
-        <div class="flex min-h-6 min-w-0 items-center gap-2 text-ui-cell">
-          <%= helpers.icon("table", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
-          <% if tables.any? %>
-            <span class="min-w-0 truncate text-ui-text"><%= shown_tables(tables).join(", ") %></span>
-            <% extra = more_tables(tables) %>
-            <% if extra.any? %><span class="relative z-10 shrink-0 text-ui-caption text-ui-text-2" title="<%= extra.join(", ") %>" aria-label="<%= t("project_screens.more_tables", count: extra.size, names: extra.to_sentence) %>">+<%= extra.size %></span><% end %>
-          <% else %>
-            <span class="text-ui-text-3"><%= t("project_screens.no_tables") %></span>
-          <% end %>
-        </div>
-        <p class="flex flex-wrap gap-x-3 text-ui-caption text-ui-text-3">
+        <p class="flex min-h-5 flex-wrap gap-x-3 text-ui-cell text-ui-text-2">
           <span><%= t("project_screens.table_count", count: tables.size) %></span>
           <% if project[:drafts].positive? %><span><%= t("project_screens.draft_count", count: project[:drafts]) %></span><% end %>
           <span><%= t("project_screens.group_count", count: project[:groups]) %></span>
         </p>
+        <div class="flex min-h-6 min-w-0 items-center gap-2 text-ui-cell">
+          <% shown_tables(tables).each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+          <% extra = more_tables(tables) %>
+          <% if extra.any? %><span class="relative z-10 shrink-0 text-ui-caption text-ui-text-2" title="<%= extra.join(", ") %>" aria-label="<%= t("project_screens.more_tables", count: extra.size, names: extra.to_sentence) %>">+<%= extra.size %></span><% end %>
+          <% if tables.empty? %><span class="text-ui-text-3"><%= t("project_screens.no_tables") %></span><% end %>
+        </div>
       <% end %>
     <% end %>
   </ul>

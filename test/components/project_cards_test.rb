@@ -7,7 +7,8 @@ class ProjectCardsTest < ViewComponent::TestCase
     assert_selector "[aria-current=true]", count: 1
     assert_selector "li[data-record-id='1']", text: "Current"
     assert_selector "li[data-record-id='1'] a[data-turbo-frame=record_panel][href='/projects?q=loja&record=1']"
-    assert_selector "li[data-record-id='1']", text: "Pedidos, Clientes, Produtos"
+    %w[ Pedidos Clientes Produtos ].each { |name| assert_selector "li[data-record-id='1']", text: name }
+    assert_no_selector "li[data-record-id='1']", text: "Fornecedores"
     assert_selector "li[data-record-id='1'] span[title=Fornecedores][aria-label='1 more table: Fornecedores']", text: "+1"
     assert_no_selector "li[data-record-id='2'] span[title]"
     assert_no_selector "article"
