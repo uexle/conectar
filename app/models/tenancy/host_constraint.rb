@@ -1,13 +1,21 @@
 class Tenancy::HostConstraint
+  READY_TENANT = "conectar.ready_tenant"
+
+  def self.ready_tenant_slug(request)
+    return request.get_header(READY_TENANT) if request.has_header?(READY_TENANT)
+
+    slug = Tenancy::Host.tenant_slug(request.host)
+    ready = slug if slug && Platform::Organization.exists?(slug:, status: "success")
+    request.set_header(READY_TENANT, ready)
+  end
+
   def initialize(kind)
     @kind = kind
   end
 
   def matches?(request)
-    return false unless Tenancy::Host.kind(request.host) == @kind
-    return true unless @kind == :tenant
+    return self.class.ready_tenant_slug(request).present? if @kind == :tenant
 
-    slug = Tenancy::Host.tenant_slug(request.host)
-    Platform::Organization.exists?(slug: slug, status: "success")
+    Tenancy::Host.kind(request.host) == @kind
   end
 end

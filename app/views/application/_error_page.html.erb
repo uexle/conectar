@@ -1,7 +1,11 @@
+<%# locals: (title:, description:, icon:, icon_variant: :duotone, secondary_action: nil) %>
 <% content_for :title, "#{title} · conectar" %>
 <% breadcrumb_only title %>
 <%= page_main(class: "mx-auto w-full max-w-4xl") do %>
-  <%= render Ui::EmptyState.new(title:, description:, icon:, level: 1) do |state| %>
+  <%= render Ui::EmptyState.new(title:, description:, icon:, icon_variant:, level: 1) do |state| %>
+    <% if secondary_action %>
+      <% state.with_secondary_action(href: secondary_action.fetch(:href)) { secondary_action.fetch(:label) } %>
+    <% end %>
     <% state.with_primary_action(href: shell_home_path, icon: "house") { t("error_page.back_home") } %>
   <% end %>
 <% end %>

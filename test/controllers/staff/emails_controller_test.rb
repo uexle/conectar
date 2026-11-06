@@ -106,9 +106,14 @@ class Staff::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside#app-shell-sidebar"
     assert_select "main", count: 1
     assert_select "header nav[aria-label=Breadcrumb] a", false
-    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Not allowed"
-    assert_select "main h1", text: "Not allowed"
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "You don't have access to this page"
+    assert_select "main h1", text: "You don't have access to this page"
     assert_select "main a[href=?]", staff_root_path, text: "Back to start"
+    assert_select "main a", text: "See your groups", count: 0
+
+    get staff_email_path(delivery, format: :json)
+    assert_response :forbidden
+    assert_empty response.body
 
     get staff_root_path(host: admin_host)
     assert_select "aside a[href=?]", staff_emails_path, count: 0

@@ -1,6 +1,6 @@
 # The "Records" group of the command palette: records of the project's published models that the
 # person may read (same visible scope as the listings), found with the relation pickers' LIKE.
-class TenantPaletteRecordsController < TenantController
+class Tenant::PaletteRecordsController < TenantController
   MIN_QUERY = 2
   PER_MODEL = 5
   TOTAL = 12

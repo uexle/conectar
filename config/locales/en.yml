@@ -73,6 +73,12 @@ en:
     select: "Select record %{id}"
     select_all: Select all on this page
   tenant:
+    missing_environments:
+      show:
+        title: This address has no environment
+        address_html: "%{host} does not exist. Check the name with whoever sent you the link."
+        generic: Check the address with whoever sent you the link.
+        portal: Go to conectar
     project_homes:
       show:
         description: Open the published tables in this project.
@@ -313,11 +319,13 @@ en:
       payload_too_large: The request is too large.
       unavailable: Try again later.
   forbidden:
-    title: Not allowed
+    title: You don't have access to this page
+    tenant_body: Your access in %{environment} does not include this page. Whoever manages people can change that.
+    groups: See your groups
     body: You do not have permission to see this page. If you need it, ask whoever manages the account for access.
   not_found:
     title: Page not found
-    body: This address does not exist or the item was removed.
+    body_html: The address may have changed or the item was removed. Search with %{shortcut}.
   error_page:
     back_home: Back to start
   layouts:
