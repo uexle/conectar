@@ -50,7 +50,7 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     sign_in_tenant
 
     post tenant_projects_url(host: tenant_host),
-      params: { organizations_project: { name: "Shop" }, formable_surface: "modal" },
+      params: { organizations_project: { name: "Shop" } },
       as: :turbo_stream
 
     project = Tenancy::Record.with_tenant("acme") { Organizations::Project.find_by!(name: "Shop") }
@@ -60,12 +60,8 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
-  test "announces the form errors as an alert in the modal and on the page" do
+  test "marks the invalid field when creating a project fails" do
     sign_in_tenant
-
-    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" }, formable_surface: "modal" }
-    assert_response :unprocessable_entity
-    assert_select "#new-project [aria-invalid=true]"
 
     post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "" } }
     assert_response :unprocessable_entity
@@ -154,7 +150,7 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     project_id = Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first.id }
     get tenant_project_show_url(id: project_id, host: tenant_host)
     assert_response :forbidden
-    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "Shop" }, formable_surface: "modal" }
+    post tenant_projects_url(host: tenant_host), params: { organizations_project: { name: "Shop" } }
     assert_response :forbidden
     delete tenant_project_show_url(id: project_id, host: tenant_host)
     assert_response :forbidden
