@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (programa #332: F5, F6, F8 e F9, com acesso, portal, admin, fim da casca antiga e revisão final). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
+**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (programa #332: F5, F6, F8 e F9, com acesso, portal, admin, fim da casca antiga e revisão final; a F8, com a casca antiga e a flag removidas, está feita). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -90,7 +90,7 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | F5 Acesso e configuração | Pessoas e acesso (pessoas, grupos, papéis com matriz e perfis), projetos, configurações, conta, atividade; telas próprias, sem a grade de registros | Dar acesso “só aos seus registros” em menos de um minuto |
 | F6 Portal, auth e admin | Auth nos três hosts, provisionamento como assistente ao vivo, plano, admin nos mesmos padrões. A landing é redesenhada no fim, depois das features | Cadastro → ambiente pronto sem tela genérica |
 | F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público, homes do tenant e do projeto em painel | De uma planilha a uma tabela com dados em menos de 10 min |
-| F8 Fim da casca | E-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
+| F8 Fim da casca (feita) | E-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
 | F9 Revisão final | Transições, tema escuro, mobile, auditoria WCAG 2.2 AA, em todas as telas | Todas as telas operadas pelo teclado, com contraste AA nos dois temas e layout de 375 a 1440 px; *reduced motion* respeitado |
 
 **Critério de pronto por tela (decisão do dono, 2026-10-30; substitui o de [interface.md](../../.agents/references/revision/interface.md) § Plano de revisão).** Enquanto a migração durar, cada tela entrega: só componentes, sem classe de cor, tipo, borda ou raio na view; os padrões P1–P8 de [telas.md](../../.agents/references/revision/telas.md); estados vazio, carregando e erro; textos em `en` e `pt-BR`; ação principal em até dois cliques; prints de desktop na PR; system test do fluxo atualizado.

@@ -95,12 +95,6 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
-    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
-      assert_select "a[href=?]", staff_root_path
-    end
-    assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
-      assert_select "a[href=?]", staff_root_path
-    end
     assert_equal "light", platform_users(:staff).reload.appearance
   end
 

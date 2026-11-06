@@ -101,7 +101,7 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_password_url
 
     follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=alert]", /reset link is invalid/
+    assert_select "#toasts [data-flash=alert]", /reset link is invalid/
   end
 
   test "a reset link works once" do
@@ -125,7 +125,7 @@ class Portal::PasswordsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 0, @platform_user.sessions.count
     follow_redirect!
-    assert_select ".toast.toast-top.toast-center [data-flash=notice]", /Password has been reset/
+    assert_select "#toasts [data-flash=notice]", /Password has been reset/
   end
 
 

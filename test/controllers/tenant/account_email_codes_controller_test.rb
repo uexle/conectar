@@ -59,7 +59,7 @@ class Tenant::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     patch tenant_account_email_code_url(host: tenant_host), params: { code: }
     assert_redirected_to tenant_account_url(host: tenant_host)
     follow_redirect!
-    assert_select ".toast [data-flash=notice]", /Email verified/
+    assert_select "#toasts [data-flash=notice]", /Email verified/
     assert_select "#account-email", text: /Verified/
     assert_select "#account-email-code", false
     Tenancy::Record.with_tenant("acme") do
@@ -77,7 +77,7 @@ class Tenant::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     patch tenant_account_email_code_url(host: tenant_host), params: { code: wrong }
 
     follow_redirect!
-    assert_select ".toast [data-flash=alert]", /invalid or has expired/
+    assert_select "#toasts [data-flash=alert]", /invalid or has expired/
     Tenancy::Record.with_tenant("acme") do
       assert_not_predicate tenant_user, :email_verified?
       assert_equal 1, Organizations::EmailCode.last.attempts
@@ -100,7 +100,7 @@ class Tenant::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post tenant_account_email_code_url(host: tenant_host) }
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post tenant_account_email_code_url(host: tenant_host) }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
+      assert_select "#toasts [data-flash=alert]", /Wait a few minutes and try again/
     end
   end
 

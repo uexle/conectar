@@ -37,5 +37,5 @@
       <% end %>
     </tbody>
   </table>
-  <template data-data-grid-target="failed"><%= render "layouts/toast", kind: :alert, message: t("data_grid.failed") %></template>
+  <template data-data-grid-target="failed"><%= render(Ui::Toast.new(variant: :neutral, tone: :danger, data: { flash: "alert" })) { t("data_grid.failed") } %></template>
 <% end %>

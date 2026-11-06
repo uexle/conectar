@@ -164,12 +164,6 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
-    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
-      assert_select "a[href=?]", tenant_project_path(seeded_project)
-    end
-    assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
-      assert_select "a[href=?]", tenant_project_path(seeded_project)
-    end
   end
 
   test "does not accept a portal session on the tenant host" do

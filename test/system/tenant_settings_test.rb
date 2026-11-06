@@ -81,7 +81,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
     submit_form "Save API"
     assert_text "Settings updated"
     assert_field "Basic", checked: false
-    activate_nav "Close"
+    activate_nav "Dismiss"
     activate_nav "Open navigation"
     assert_link "Settings"
     visit tenant_account_path

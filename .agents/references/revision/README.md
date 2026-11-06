@@ -12,7 +12,7 @@ Os três relatórios, o protótipo e o desenho das telas pendentes que deram ori
 | Relatório | Cobre |
 | --- | --- |
 | [backend.md](./backend.md) | Mapa do backend, 17 achados (A1–A17) com medição, preparação para as features, backlog do #158, etapas R0–R5 e a ordem em seis ondas |
-| [interface.md](./interface.md) | Diagnóstico da casca atual, direção de estilo, fundamentos, interações, biblioteca `Ui::`, catálogo de componentes, composições de tela, visão alvo, fases F0–F8 |
+| [interface.md](./interface.md) | Diagnóstico da casca de partida (histórico), direção de estilo, fundamentos, interações, biblioteca `Ui::`, catálogo de componentes, composições de tela, visão alvo, fases F0–F8 |
 | [posicionamento.md](./posicionamento.md) | Onde o conectar está, mercado e concorrentes, perfis, casos de uso, jornadas, funcionalidades, usabilidade, infraestrutura, riscos |
 | [telas.md](./telas.md) | Telas pendentes (2026-10-30): padrões P1–P8, decisões D1–D14, inventário por issue, jornadas e ajustes mapeados. É o guia das fatias de interface da onda 4 |
 

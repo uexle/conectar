@@ -339,21 +339,14 @@ en:
       login: Log in
       dashboard: Dashboard
       menu: Menu
-    toast:
-      close: Close
     chrome:
       search: Search
-      logout: Log out
-      collapse: Collapse sidebar
-      open: Open sidebar
-      close: Close sidebar
       plans:
         test: Test
         standard: Standard
       staff: Staff
       owner: Owner
       member: Member
-      project: Project
     dashboard_sidebar:
       home: Home
       organization: Organization
@@ -368,11 +361,6 @@ en:
       emails: Emails
       audit: Audit
       account: Account
-      sections:
-        platform: Platform
-        access: Access
-        activity: Activity
-        settings: Configuration
     tenant_sidebar:
       home: Home
       projects: Projects
@@ -384,11 +372,6 @@ en:
       audit: Audit
       settings: Settings
       account: Account
-      sections:
-        models: Tables
-        access: Access
-        activity: Activity
-        settings: Configuration
   listings:
     search: Search
     search_in: "Search %{name}"

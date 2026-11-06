@@ -1,21 +1,8 @@
-# Count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.
+# Landing exception (app/views/home/*, layouts/portal, layouts/_portal_navbar): count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.
 app/views/home/_hero_cta.html.erb: 6
 app/views/home/_hero_pipeline.html.erb: 32
 app/views/home/_landing_traffic.html.erb: 3
 app/views/home/_product_demo.html.erb: 156
 app/views/home/show.html.erb: 118
-app/views/layouts/_chrome.html.erb: 1
-app/views/layouts/_chrome_breadcrumbs.html.erb: 2
-app/views/layouts/_chrome_context.html.erb: 18
-app/views/layouts/_chrome_nav_flyouts.html.erb: 13
-app/views/layouts/_chrome_nav_item.html.erb: 3
-app/views/layouts/_chrome_nav_items.html.erb: 9
-app/views/layouts/_chrome_navbar.html.erb: 20
-app/views/layouts/_chrome_search.html.erb: 20
-app/views/layouts/_chrome_sidebar.html.erb: 47
-app/views/layouts/_flash.html.erb: 3
 app/views/layouts/_portal_navbar.html.erb: 35
-app/views/layouts/_toast.html.erb: 11
-app/views/layouts/application.html.erb: 2
 app/views/layouts/portal.html.erb: 6
-app/views/tenant/records/_selected_chip.html.erb: 1

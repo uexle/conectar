@@ -30,8 +30,7 @@ Em conflito entre ficheiros:
 | Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |
 | Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
 | Como escrever testes | [reference/testing.md](./reference/testing.md) |
-| Marca, identidade e direcção visual | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) · casca de hoje: [reference/legacy-shell.md](./reference/legacy-shell.md) |
-| Classes daisyUI | [../.agents/references/daisyui/](../.agents/references/daisyui/) |
+| Marca, identidade e direcção visual | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
 | Coleção Postman | [../postman/](../postman/) |
 | Regras de domínio (agentes) | [../rules/](../rules/) |
 
@@ -43,4 +42,4 @@ Actualize docs **só** se a PR mudar intenção, contrato estável, restrição 
 
 Tabela WHAT/WHEN completa, formato e Verify: [guides/documentation.md](./guides/documentation.md).
 
-Não pertence a `docs/`: changelog de PR, catálogo daisyUI (`.agents/references/daisyui/`), tutoriais genéricos de Rails, o que RuboCop/CI já garantem.
+Não pertence a `docs/`: changelog de PR, tutoriais genéricos de Rails, o que RuboCop/CI já garantem.

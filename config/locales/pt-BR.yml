@@ -338,21 +338,14 @@ pt-BR:
       login: Entrar
       dashboard: Dashboard
       menu: Menu
-    toast:
-      close: Fechar
     chrome:
       search: Buscar
-      logout: Sair
-      collapse: Recolher barra lateral
-      open: Abrir menu
-      close: Fechar menu
       plans:
         test: Teste
         standard: Padrão
       staff: Equipe
       owner: Dono
       member: Membro
-      project: Projeto
     dashboard_sidebar:
       home: Início
       organization: Organização
@@ -367,11 +360,6 @@ pt-BR:
       emails: E-mails
       audit: Auditoria
       account: Conta
-      sections:
-        platform: Plataforma
-        access: Acesso
-        activity: Atividade
-        settings: Configuração
     tenant_sidebar:
       home: Início
       projects: Projetos
@@ -383,11 +371,6 @@ pt-BR:
       audit: Auditoria
       settings: Configurações
       account: Conta
-      sections:
-        models: Tabelas
-        access: Acesso
-        activity: Atividade
-        settings: Configuração
   listings:
     search: Buscar
     search_in: "Buscar em %{name}"

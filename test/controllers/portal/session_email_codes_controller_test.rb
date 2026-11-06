@@ -200,7 +200,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to session_email_code_url
     follow_redirect!
-    assert_select ".toast [data-flash=alert]", /invalid or has expired/
+    assert_select "#toasts [data-flash=alert]", /invalid or has expired/
     assert_nil cookies[:session_token].presence
     assert_equal 1, Platform::EmailCode.last.attempts
   end
@@ -285,7 +285,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url, params: { email: @user.email } }
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post session_email_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
+      assert_select "#toasts [data-flash=alert]", /Wait a few minutes and try again/
 
       travel 61.seconds do
         assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post session_email_code_url }

@@ -1,8 +1,9 @@
 require "test_helper"
 
 # Color, border, radius, shadow, type and daisyUI component classes belong inside app/components/
-# (docs/reference/style.md). The views of the current shell still carry them: the baseline holds how
-# many each one has and can only go down, so a new view starts at zero and a migrated one shrinks.
+# (docs/reference/style.md). The only views that still carry them are the landing's (app/views/home/*,
+# layouts/portal and layouts/_portal_navbar), a declared exception until its redesign: the baseline holds
+# how many each one has and can only go down, so any other view starts, and stays, at zero.
 # After removing classes, rewrite it and check in the diff that no number went up:
 # UI_LINT_UPDATE=1 bin/rails test test/views/ui_class_lint_test.rb
 class UiClassLintTest < ActiveSupport::TestCase
@@ -70,6 +71,6 @@ class UiClassLintTest < ActiveSupport::TestCase
     end
 
     def update_baseline(counts)
-      BASELINE.write("# Count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.\n#{counts.to_yaml.delete_prefix("---\n")}")
+      BASELINE.write("# Landing exception (app/views/home/*, layouts/portal, layouts/_portal_navbar): count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.\n#{counts.to_yaml.delete_prefix("---\n")}")
     end
 end

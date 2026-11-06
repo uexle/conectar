@@ -7,11 +7,6 @@ class TenantHelperTest < ActionView::TestCase
       assert path.file?, "#{item[:icon]} is missing at #{path}"
     end
 
-    sections = tenant_nav_sections.keys
-    tenant_nav_catalog.filter_map { |item| item[:section] }.each do |section|
-      assert_includes sections, section
-    end
-
     published = Rails.root.join("app/assets/svg/icons/phosphor/duotone/rows.svg")
     assert published.file?, "rows is missing at #{published}"
   end

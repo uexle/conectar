@@ -20,66 +20,18 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: "acme.conectar.localhost")
   end
 
-  test "redirects to the current project when signed in, in the legacy chrome" do
+  test "redirects to the current project when signed in" do
     post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
     follow_redirect!
     project = seeded_project
 
     assert_redirected_to tenant_project_url(project, host: "acme.conectar.localhost")
-    with_new_interface(false) { follow_redirect! }
+    follow_redirect!
 
     assert_response :success
-    assert_select "main h1", text: "Acme"
-    assert_select "aside a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
-    assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
-    assert_select "aside a[href=?]", tenant_account_path, text: /Account/
-    assert_select "aside button[data-sidebar-target=projectTrigger][popovertarget=?]", "chrome-project-menu"
-    assert_select "aside button[data-action='sidebar#openProject'][aria-label=?]", "Project"
-    assert_select "aside button[data-action='sidebar#openProject'][popovertarget]", count: 0
-    assert_select "#chrome-project-menu.max-h-60.overflow-y-auto"
-    assert_select "#chrome-project-menu a", text: "Acme"
-    assert_select "aside .chrome-folder-open"
-    assert_select "aside select[name=project]", false
-    assert_select "aside a[href=?]", organization_path, false
-    assert_select "aside a#chrome-sidebar-lockup[href=?]", tenant_project_path(project)
-    assert_select "form[action=?] button[aria-label=?]", tenant_logout_path, "Log out"
-    assert_select "aside p", text: "Owner"
-    assert_select ".breadcrumbs", text: /Home/
-    assert_select "a[href*=signup]", false
-    assert_select "a[href*=dashboard]", false
-    assert_select "[data-controller=sidebar]"
-  end
-
-  test "renders the new shell instead of the chrome by default" do
-    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
-    project = seeded_project
-    extra = Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Shop") }
-
-    get tenant_project_url(project, host: "acme.conectar.localhost")
-
-    assert_response :success
-    assert_select "aside#app-shell-sidebar[data-collapsed=false] nav a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
-    assert_select "aside nav a[href=?]", tenant_projects_path, text: /Projects/
-    assert_select "aside nav a[data-nav-key=access][href=?]", tenant_users_path, text: /People and access/
-    assert_equal %w[ home projects models access activity settings ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["data-nav-key"] }
-    assert_equal %w[ Tables Team Configuration ], css_select("aside#app-shell-sidebar nav p").map(&:text)
-    assert_select "aside [role=menu][aria-label=Project] a[href=?][aria-current=true]", tenant_project_path(project), text: "Acme"
-    assert_select "aside [role=menu][aria-label=Project] a[href=?]", tenant_project_path(extra), text: "Shop"
-    assert_select "aside [role=menu][aria-label=Account] form[action=?]", tenant_logout_path
-    assert_select "aside button", text: /Owner/
-    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Home"
     assert_select "main#main"
-    assert_select "#chrome-sidebar", false
-    assert_select "[data-controller=sidebar]", false
-  end
-
-  test "keeps the current chrome with the legacy flag" do
-    post tenant_login_url, params: { email: platform_users(:one).email, password: "password" }
-
-    with_new_interface(false) { get tenant_project_url(seeded_project, host: "acme.conectar.localhost") }
-
-    assert_select "#chrome-sidebar"
-    assert_select "#app-shell-sidebar", false
+    assert_select "aside#app-shell-sidebar a[href=?][aria-current=page]", tenant_project_path(project)
+    assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Home"
   end
 
   test "the new shell starts in the rail when the cookie says so" do

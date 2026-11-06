@@ -17,13 +17,13 @@ module ChromeHelper
     nil
   end
 
-  # `shell:` names the page as the new shell's sidebar does (Structure, Environment) where it has a word of its own.
-  def chrome_trail(items, shell: false)
+  # Names the page as the sidebar does (Structure, Environment) where it has a word of its own, else by the host's `i18n_scope`.
+  def chrome_trail(items, i18n_scope)
     return @chrome_trail if @chrome_trail
 
     current = chrome_breadcrumb_items(items).last
-    label = (current[:label].presence || t("app_shell.nav.#{current[:key]}") if shell && I18n.exists?("app_shell.nav.#{current[:key]}")) ||
-      chrome_item_label(current)
+    label = (current[:label].presence || t("app_shell.nav.#{current[:key]}") if I18n.exists?("app_shell.nav.#{current[:key]}")) ||
+      chrome_item_label(current, i18n_scope)
     label = @chrome_root_label if @chrome_root_label
     extras = @chrome_breadcrumbs || []
     return [ { label: label } ] if extras.empty?
@@ -48,69 +48,8 @@ module ChromeHelper
     end
   end
 
-  def chrome_item_label(item, i18n_scope = chrome_i18n_scope)
+  def chrome_item_label(item, i18n_scope)
     item[:label].presence || t("#{i18n_scope}.#{item[:key]}")
-  end
-
-  def chrome_nav_items
-    case chrome_host_kind
-    when :admin then staff_nav_items
-    when :tenant then tenant_nav_items
-    else dashboard_nav_items
-    end
-  end
-
-  # Secções da nav: `{ chave => { collapsible:, default_open:, icon: } }`. O portal não tem.
-  def chrome_nav_sections
-    case chrome_host_kind
-    when :tenant then tenant_nav_sections
-    when :admin then staff_nav_sections
-    else {}
-    end
-  end
-
-  # O item da nav que corresponde à página: o de caminho mais longo que a contém.
-  def chrome_current_item(items)
-    items.select { |item| chrome_breadcrumb_current?(item[:path]) }.max_by { |item| item[:path].length }
-  end
-
-  # Agrupa os itens contíguos da mesma secção; o resto segue como item solto.
-  # `current` é o item activo: a secção dele abre mesmo que o cookie a feche.
-  def chrome_nav_entries(items, current)
-    sections = chrome_nav_sections
-    state = chrome_nav_sections_state
-    entries = []
-    items.each do |item|
-      config = sections[item[:section]]
-      if config.nil?
-        entries << { item: item }
-      elsif entries.last&.fetch(:section, nil) == item[:section]
-        entries.last[:items] << item
-      else
-        entries << config.merge(section: item[:section], items: [ item ])
-      end
-    end
-    entries.each do |entry|
-      next unless entry[:section]
-
-      entry[:open] = !entry[:collapsible] ||
-        entry[:items].any? { |item| current && item[:path] == current[:path] } ||
-        state.fetch(entry[:section].to_s, entry[:default_open])
-    end
-  end
-
-  # What AppShell takes: the items under their sections (static there, so the open state is ignored),
-  # labels resolved and the item of the page flagged.
-  def chrome_shell_entries(items, i18n_scope)
-    current = chrome_current_item(items)
-    shape = lambda do |item|
-      { key: item[:key].to_s, label: chrome_item_label(item, i18n_scope), path: item[:path], icon: item[:icon], current: current.present? && item[:path] == current[:path] }
-    end
-    chrome_nav_entries(items, current).map do |entry|
-      next { item: shape.(entry[:item]) } unless entry[:section]
-
-      { section: t("#{i18n_scope}.sections.#{entry[:section]}"), items: entry[:items].map(&shape) }
-    end
   end
 
   # The new shell's navigation (D1). `layout`: catalog items, loose or under `{ section:, items: }`; an item
@@ -150,38 +89,6 @@ module ChromeHelper
   def shell_team_items(screens)
     [ { key: :access, icon: "users", screens: screens.values_at(:users, :groups, :roles) },
       { key: :activity, icon: "pulse", screens: screens.values_at(:audit, :emails) } ]
-  end
-
-  # Cookie `chrome_nav_sections`: JSON só com as secções que a pessoa alternou. O servidor só lê.
-  def chrome_nav_sections_state
-    state = JSON.parse(cookies[:chrome_nav_sections].to_s)
-    state.is_a?(Hash) ? state.select { |_, open| open == true || open == false } : {}
-  rescue JSON::ParserError
-    {}
-  end
-
-  def chrome_i18n_scope
-    case chrome_host_kind
-    when :admin then "layouts.staff_sidebar"
-    when :tenant then "layouts.tenant_sidebar"
-    else "layouts.dashboard_sidebar"
-    end
-  end
-
-  def chrome_home_path
-    case chrome_host_kind
-    when :admin then staff_root_path
-    when :tenant then tenant_landing_path
-    else dashboard_path
-    end
-  end
-
-  def nav_user
-    chrome_host_kind == :tenant ? current_tenant_user : current_platform_user
-  end
-
-  def chrome_host_kind
-    Tenancy::Host.kind(request.host)
   end
 
   # Declares a clickable element of the page as an action of the command palette: merge it into the
