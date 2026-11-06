@@ -40,6 +40,13 @@ class Tenant::MissingEnvironmentsControllerTest < ActionDispatch::IntegrationTes
       assert_select "h1", text: "This address has no environment", count: 0
     end
 
+    [ "/up.html", "/cable//", "/cable.html", "/cable/extra" ].each do |path|
+      get path
+      assert_response :not_found
+      assert_equal "text/html", response.media_type
+      assert_select "h1", text: "This address has no environment", count: 0
+    end
+
     get "/projects", headers: { "Accept" => "application/json" }
     assert_response :not_found
     assert_select "h1", text: "This address has no environment", count: 0

@@ -147,6 +147,10 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_url("a" * 12, host: tenant_host, format: :json)
     assert_response :not_found
     assert_empty response.body
+
+    get tenant_project_url("a" * 12, host: tenant_host, format: :html), headers: { "Accept" => "application/json" }
+    assert_response :not_found
+    assert_select "main h1", text: "Page not found"
   end
 
   test "forbids a member without access to the project" do
