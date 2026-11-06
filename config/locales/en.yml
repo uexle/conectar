@@ -1951,15 +1951,19 @@ en:
       apply to all projects.
     search: Search projects
     current: Current
-    table_count:
-      one: "%{count} table"
-      other: "%{count} tables"
-    draft_count:
-      one: "%{count} draft"
-      other: "%{count} drafts"
-    group_count:
-      one: "%{count} group"
-      other: "%{count} groups"
+    no_tables: No tables yet
+    more_tables:
+      one: "1 more table: %{names}"
+      other: "%{count} more tables: %{names}"
+    tables_count:
+      one: "table"
+      other: "tables"
+    drafts_count:
+      one: "draft"
+      other: "drafts"
+    groups_count:
+      one: "group with access"
+      other: "groups with access"
     limit: The Test plan allows up to 5 projects.
     new: New project
     create: Create project

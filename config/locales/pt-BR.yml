@@ -2010,15 +2010,19 @@ pt-BR:
       papéis valem para todos.
     search: Buscar projeto
     current: Atual
-    table_count:
-      one: "%{count} tabela"
-      other: "%{count} tabelas"
-    draft_count:
-      one: "%{count} rascunho"
-      other: "%{count} rascunhos"
-    group_count:
-      one: "%{count} grupo"
-      other: "%{count} grupos"
+    no_tables: Nenhuma tabela ainda
+    more_tables:
+      one: "1 tabela a mais: %{names}"
+      other: "%{count} tabelas a mais: %{names}"
+    tables_count:
+      one: "tabela"
+      other: "tabelas"
+    drafts_count:
+      one: "rascunho"
+      other: "rascunhos"
+    groups_count:
+      one: "grupo com acesso"
+      other: "grupos com acesso"
     limit: O plano Teste permite até 5 projetos.
     new: Novo projeto
     create: Criar projeto

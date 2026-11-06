@@ -49,8 +49,8 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
       fill_labeled "Enter Store to confirm", with: "Store"
     end
     submit_open_dialog "Delete project"
-    assert_no_selector "article", text: "Store"
-    assert_selector "article", text: "Acme"
+    assert_no_selector "li[data-record-id]", text: "Store"
+    assert_selector "li[data-record-id]", text: "Acme"
   end
   test "staff reads organization state and audit in the side panel" do
     Capybara.app_host = "http://admin.conectar.localhost"
