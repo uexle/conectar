@@ -78,7 +78,7 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | R4 Configurações e backup | Modelo geral de configurações ([ADR 0007](../architecture/decisions/0007-configuracoes.md); migra `Access::Setting`, remove `/api/access` e `access_settings` numa PR só); snapshot semanal por tenant, com retenção e restauração | Restaurar um tenant de teste a partir do snapshot |
 | R5 Passagem entre hosts | `Tenancy::Handoff`: emitido no apex, consumido no `{slug}`, uso único, validade curta, preso ao slug e ao navegador, auditado | Negativos: reutilizado, expirado, outro slug, outro navegador, usuário inexistente |
 
-**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); as telas migram fase a fase; desde a F2 a casca nova é o padrão (`LEGACY_INTERFACE=1` volta à antiga) e a [casca atual](../reference/legacy-shell.md) sai na F8.
+**Interface.** Ferramenta de dados calma: conteúdo à frente, neutros quentes, 13–14 px, um cromático, movimento só para explicar mudança. A identidade nova já é a oficial em [style.md](../reference/style.md); todas as telas fora da landing usam só os componentes dela desde a F8, que removeu a casca antiga e a flag.
 
 | Fase | Escopo | Portão |
 | --- | --- | --- |

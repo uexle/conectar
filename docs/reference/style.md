@@ -33,7 +33,7 @@ Não inventar colorway, campo atrás do símbolo nem outro lockup. Não reconstr
 | [`/brand/full-logo-dark.svg`](../../public/brand/full-logo-dark.svg) | Lockup no tema escuro |
 | [`/brand/logo-light.svg`](../../public/brand/logo-light.svg) | Marca reduzida no tema claro (sidebar recolhida, cabeçalho de fluxo) |
 | [`/brand/logo-dark.svg`](../../public/brand/logo-dark.svg) | Marca reduzida no tema escuro |
-| [`/brand/full-logo-dark-monotone.svg`](../../public/brand/full-logo-dark-monotone.svg), [`/brand/logo-dark-monotone.svg`](../../public/brand/logo-dark-monotone.svg) | Superfície escura no tema claro. A casca nova não tem; ficam para a casca atual e para impressos |
+| [`/brand/full-logo-dark-monotone.svg`](../../public/brand/full-logo-dark-monotone.svg), [`/brand/logo-dark-monotone.svg`](../../public/brand/logo-dark-monotone.svg) | Superfície escura no tema claro. A casca nova não tem; ficam para a landing e para impressos |
 
 As marcas reduzidas entram **sempre sem fundo**. Nunca um quadrado de cor atrás.
 
