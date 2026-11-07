@@ -60,6 +60,16 @@ class SchemaCanvas < ViewComponent::Base
     end
   end
 
+  # Where each card sits, in the page's first paint: a full load paints before the scripts run, and
+  # without it every card would wait at the top left corner, under the toolbar, for schema-canvas.
+  # The CSP drops an inline style="", so it goes in a <style> with the request's nonce; schema-canvas
+  # still places them (moved cards, and a Turbo visit, whose nonce the page's CSP may not know).
+  def placement
+    rules = [ "#schema-canvas-world{width:#{width.to_i}px;height:#{height.to_i}px}" ]
+    cards.each { |card| rules << "#schema-card-#{card.model.id.to_i}{left:#{card.x.to_i}px;top:#{card.y.to_i}px}" }
+    rules.join.html_safe # integers only
+  end
+
   def end_point(edge)
     source, target = card_for(edge.from), card_for(edge.to)
     x = target.x >= source.right && source != target ? target.x : target.right

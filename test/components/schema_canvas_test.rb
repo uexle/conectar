@@ -38,6 +38,19 @@ class SchemaCanvasTest < ViewComponent::TestCase
     assert_equal [ 256, 90 ], canvas.end_point(orders_to_customers)
   end
 
+  test "the first paint already has each card in its place, without an inline style" do
+    preview("catalog")
+    canvas = SchemaCanvas.new(models: SchemaCanvasPreview.new.send(:shop), project: nil)
+    css = page.find("style", visible: :all).native.text
+
+    assert_includes css, "#schema-canvas-world{width:#{canvas.width}px;height:#{canvas.height}px}"
+    canvas.cards.each do |card|
+      assert_selector "li#schema-card-#{card.model.id}"
+      assert_includes css, "#schema-card-#{card.model.id}{left:#{card.x}px;top:#{card.y}px}"
+    end
+    assert_no_selector "[style]"
+  end
+
   test "a relation to itself loops on the card" do
     model = Organizations::Model.new(id: 1, name: "People")
     attribute = Organizations::ModelAttribute.new(id: 1, name: "Manager", kind: "relation", cardinality: "n_to_one", related_model_id: 1)
