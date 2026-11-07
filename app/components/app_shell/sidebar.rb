@@ -5,7 +5,7 @@ class AppShell
   # not docked it is the same content inside the narrow-screen drawer, which never collapses.
   class Sidebar < ViewComponent::Base
     DOCKED = "group/side hidden h-dvh shrink-0 flex-col gap-3 border-r border-ui-border bg-ui-sidebar p-2 md:flex w-60 data-[collapsed=true]:w-14 " \
-             "motion-safe:transition-[width] motion-safe:duration-[220ms] motion-safe:ease-ui data-[collapsed=false]:[&_[role=tooltip]]:hidden [view-transition-name:shell-side]"
+             "motion-safe:transition-[width] motion-safe:duration-[220ms] motion-safe:ease-ui data-[collapsed=false]:[&_[role=tooltip]]:hidden [view-transition-name:shell-side] [view-transition-class:chrome]"
     KICKER = "px-2.5 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3 #{AppShell::RAIL_FADE}"
     # Rows that open and close their height (grid 0fr/1fr), so the sections do not jump when the rail starts.
     ROW = "grid transition-[grid-template-rows] duration-[220ms] ease-ui motion-reduce:transition-none"

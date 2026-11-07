@@ -3,7 +3,7 @@
               "turbo:before-fetch-request->model-builder#loading turbo:fetch-request-error->model-builder#failed turbo:frame-missing->model-builder#missing " \
               "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed turbo:before-stream-render@document->model-builder#hold" }) do %>
   <div class="relative flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
-    <div class="<%= PENDING %>">
+    <div class="<%= PENDING %>" data-transition-part="builder-pending">
       <%# Below sm the corner has room for the pill and Publish only; the pending changes still say it. %>
       <div class="max-sm:hidden">
         <%= render Ui::Status.new(tone: STATUS_TONES.fetch(status), id: "model-builder-status") do %><%= t("model_builder.status.#{status}") %><% end %>
@@ -49,7 +49,8 @@
       <% end %>
     </div>
 
-    <div class="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ui-surface max-lg:flex-none max-lg:overflow-visible xl:w-80 xl:flex-none xl:border-r xl:border-ui-border">
+    <%# Coming from the tables, the panels slide in at the sides and the canvas narrows between them. %>
+    <div data-transition-part="builder-fields" data-transition-motion="start" class="min-h-0 min-w-0 flex-1 overflow-y-auto bg-ui-surface max-lg:flex-none max-lg:overflow-visible xl:w-80 xl:flex-none xl:border-r xl:border-ui-border">
       <section class="flex flex-col gap-2 px-4 pt-4 pb-3" aria-labelledby="model-builder-fields">
         <div class="flex min-h-8 items-center gap-2">
           <h2 id="model-builder-fields" class="flex items-baseline gap-2 text-ui-section font-semibold text-ui-text">
@@ -145,7 +146,7 @@
 
     <div class="flex min-h-0 min-w-0 flex-1 max-xl:hidden"><%= render canvas %></div>
 
-    <%= tag.turbo_frame(id: FieldInspector::FRAME, class: FRAME, data: { model_builder_target: "frame" }) do %><%= render inspector_component %><% end %>
+    <%= tag.turbo_frame(id: FieldInspector::FRAME, class: FRAME, data: { model_builder_target: "frame", transition_part: "builder-inspector", transition_motion: "end" }) do %><%= render inspector_component %><% end %>
     <template data-model-builder-target="skeleton">
       <%# The inspector as it will come: header with close, title, then fields (label over a 32 px control). %>
       <%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface", aria: { busy: true, label: t("field_inspector.loading") }) do %>

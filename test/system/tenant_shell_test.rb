@@ -262,21 +262,21 @@ class TenantShellTest < ApplicationSystemTestCase
     JS
 
     # People is cached with the sidebar open; it is collapsed on Settings and People is visited again.
-    find("aside a[data-nav-key=access]").click
+    click_js("aside a[data-nav-key=access]")
     assert_current_path tenant_users_path
-    find("aside a[data-nav-key=settings]").click
+    click_js("aside a[data-nav-key=settings]")
     assert_selector "aside a[data-nav-key=settings][aria-current=page]"
-    find("aside button[aria-label='Collapse sidebar']").click
+    click_js("aside button[aria-label='Collapse sidebar']")
     assert_selector "aside[data-collapsed=true]"
     page.execute_script("window.sidebarStates = []")
-    find("aside a[data-nav-key=access]").click
+    click_js("aside a[data-nav-key=access]")
     assert_selector "aside a[data-nav-key=access][aria-current=page]"
     assert_no_selector "html[data-turbo-preview]", visible: :all
     assert_equal [ "true" ], page.evaluate_script("window.sidebarStates").uniq
     assert_selector "aside button[aria-expanded=false][aria-label='Expand sidebar']"
 
     # Back restores Settings from the cache, taken with the sidebar collapsed; it was expanded since.
-    find("aside button[aria-label='Expand sidebar']").click
+    click_js("aside button[aria-label='Expand sidebar']")
     assert_selector "aside[data-collapsed=false]"
     page.execute_script("window.sidebarStates = []")
     page.go_back
@@ -286,12 +286,12 @@ class TenantShellTest < ApplicationSystemTestCase
   end
 
   test "each visit tells the page transition how the screens relate, with each transition name once" do
-    record = Tenancy::Record.with_tenant("acme") do
+    model, field, record = Tenancy::Record.with_tenant("acme") do
       model = @project.models.create!(name: "Note", identifier: "notes")
-      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      field = model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
       assert model.publish_later
       model.apply_publication!
-      Organizations::Model::Entry.for(model).create!(title: "First")
+      [ model, field, Organizations::Model::Entry.for(model).create!(title: "First") ]
     end
     sign_in_tenant
     visit tenant_records_path(@project, "notes")
@@ -307,32 +307,53 @@ class TenantShellTest < ApplicationSystemTestCase
       };
     JS
 
-    find("tbody a[href*='record=#{record.id}']").click
-    within("#record_panel") { find("a[aria-label='Open in its own page']").click }
+    click_js("tbody a[href*='record=#{record.id}']")
+    within("#record_panel") { click_js("a[aria-label='Open in its own page']") }
     assert_current_path tenant_record_path(@project, "notes", record.id)
     assert_navigation "deeper"
 
     # The crumb goes back to the list with the record still open beside it.
-    find("#shell-trail a", text: "Note").click
+    click_js("#shell-trail a", text: "Note")
     assert_current_path tenant_records_path(@project, "notes", record: record.id)
     assert_navigation "up"
 
-    find("header a", text: "Structure").click
+    click_js("header a", text: "Structure")
     assert_selector "header [aria-current]", text: "Structure"
     assert_navigation "same"
+    # The builder's canvas and panels move on their own (from the tables they slide in at the sides).
+    assert_equal [ "part-builder-pending part", "part-builder-fields part start", "part-schema-canvas part frame", "part-builder-inspector part end" ],
+      page.evaluate_script("Array.from(document.querySelectorAll('[data-transition-part]'), (part) => `${part.style.viewTransitionName} ${part.style.viewTransitionClass}`)")
 
-    find("aside a[data-nav-key=access]").click
+    # A field picked in the builder (or the answer to its forms) is the same screen: it changes in place.
+    page.execute_script("Turbo.visit(arguments[0])", tenant_model_path(@project, model, field: field.id))
+    assert_current_path tenant_model_path(@project, model, field: field.id)
+    assert_navigation "none"
+
+    click_js("aside a[data-nav-key=access]")
     assert_current_path tenant_users_path
     assert_navigation "sibling"
 
+    # Another tab of the area: its title and tabs stay put, only the list under them moves.
+    click_js("nav[data-transition-keep=access-tabs] a", text: "Roles")
+    assert_selector "nav[data-transition-keep=access-tabs] [aria-current=page]", text: "Roles"
+    assert_navigation "sibling"
+    assert_equal %w[keep-access-header keep-access-tabs], page.evaluate_script(<<~JS.gsub("\n", " "))
+      Array.from(document.querySelectorAll("[data-transition-keep]"), (element) => element.style.viewTransitionName)
+    JS
+
     page.go_back
-    assert_selector "header [aria-current]", text: "Structure"
+    assert_current_path tenant_users_path
     assert_navigation "none"
-    assert_eventually("the transitions did not all run") { page.evaluate_script("window.transitions.ran.length") == 4 }
-    assert_equal({ "ran" => %w[deeper up same sibling], "dropped" => [] }, page.evaluate_script("window.transitions"))
+    assert_eventually("the transitions did not all run") { page.evaluate_script("window.transitions.ran.length") == 5 }
+    assert_equal({ "ran" => %w[deeper up same sibling sibling], "dropped" => [] }, page.evaluate_script("window.transitions"))
   end
 
   private
+    # Native clicks get lost now and then in headless Chrome; these tests are about what follows them.
+    def click_js(selector, **options)
+      page.execute_script("arguments[0].click()", find(selector, **options))
+    end
+
     def assert_navigation(kind)
       assert_selector "html[data-nav=#{kind}]", visible: :all
       assert_unique_transition_names

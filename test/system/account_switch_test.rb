@@ -30,6 +30,9 @@ class AccountSwitchTest < ApplicationSystemTestCase
     fill_labeled "Name", with: "Switch Second"
     # Plan → Environment is a step forward of the wizard: the page moves as one level deeper.
     assert_selector "html[data-nav=deeper]", visible: :all
+    # Only the step moves: the greeting and the steps above it stay put.
+    assert_equal %w[keep-setup-header keep-setup-steps], page.evaluate_script(
+      "Array.from(document.querySelectorAll('[data-transition-keep]'), (element) => element.style.viewTransitionName)")
     fill_labeled "Address", with: SLUGS.second
     submit_main "Create environment"
     assert_selector STREAM_CONNECTED, visible: :all

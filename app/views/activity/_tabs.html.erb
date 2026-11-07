@@ -1,4 +1,4 @@
-<%= render Ui::Tabs.new(label: t("activity.tabs_label"), bleed: true) do |tabs| %>
+<%= render Ui::Tabs.new(label: t("activity.tabs_label"), bleed: true, data: { transition_keep: "activity-tabs" }) do |tabs| %>
   <% activity_tabs.each do |tab| %>
     <% tabs.with_tab(href: activity_list_path(tab[:key]), current: tab[:key] == activity_kind) do %>
       <%= t("activity.tabs.#{tab[:key]}") %>
