@@ -47,9 +47,9 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_no_selector "#model-builder-fields ~ #pending-changes, [data-controller=model-builder] > #pending-changes"
     assert_selector "turbo-frame#field_inspector[data-model-builder-target=frame] section[data-mode=table]"
     assert_selector "template[data-model-builder-target=skeleton]", visible: :all
-    skeleton = Nokogiri::HTML5.fragment(rendered_content[%r{<template data-model-builder-target="skeleton">(.*?)</template>}m, 1])
-    assert skeleton.at_css("section[aria-busy=true] header.h-9 button[data-action='model-builder#close']")
-    assert_equal 3, skeleton.css(".h-8.border-ui-border-strong").size, "a 32 px control per field"
+    skeleton = template("model-builder")
+    assert skeleton.at_css("section[aria-busy=true] header button[data-action='model-builder#close']")
+    assert_equal 4, skeleton.at_css("section > div[aria-hidden]").element_children.size, "the title and three fields"
     assert_selector "template[data-model-builder-target=error]", visible: :all
   end
 

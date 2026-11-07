@@ -469,23 +469,23 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
     sign_in_tenant
     visit tenant_record_path(project, "customers", customer.id)
-    search = find("input#record-relation-search")
+    search = "record-relation-search"
     results = "[data-frame-search-target=frame]"
 
     page.execute_script("window.realFetch = window.fetch; window.fetch = () => new Promise(() => {})")
-    type_in search, "a"
+    fill_labeled search, with: "a"
     assert_selector "#{results}[aria-busy=true]"
 
     page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
-    type_in search, "ab"
+    fill_labeled search, with: "ab"
     assert_selector "#{results} [role=alert]", text: "The search did not finish"
     assert_no_selector "#{results}[aria-busy]"
 
     page.execute_script("window.fetch = window.realFetch")
-    page.execute_script("arguments[0].click()", find("#{results} button", text: "Try again"))
+    click_js "#{results} button", text: "Try again"
     assert_no_selector "#{results} [role=alert]"
     assert_no_selector "#{results}[aria-busy]"
-    assert_equal "ab", search.value
+    assert_field search, with: "ab"
   end
 
   test "the loading panel keeps the header, title, tabs and first row where the record puts them" do
@@ -494,7 +494,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
     sign_in_tenant
     activate "Note"
-    page.execute_script("arguments[0].click()", find("tbody a[href*='record=#{record.id}']"))
+    click_js "tbody a[href*='record=#{record.id}']"
     assert_selector "#record_panel h2", text: "First"
     edges = <<~JS.gsub("\n", " ")
       (() => {
@@ -514,10 +514,6 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
   private
   # Types through an input event (native keys get lost now and then in headless Chrome).
-  def type_in(field, text)
-    page.execute_script("arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('input', { bubbles: true }))", field, text)
-  end
-
   def box(title) = find("tbody tr", text: title).find("input[type=checkbox]")
 
   def open_row(text) = find("tbody tr", text:).find("td[data-editor=open] a").click

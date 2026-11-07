@@ -13,7 +13,7 @@
 //   time Turbo drops a refresh by broadcast and a frame clicked meanwhile. Here Turbo only waits for
 //   the new body to be in place.
 
-const COLLAPSED_COOKIE = "chrome_collapsed"
+import { collapsedInCookie, showCollapsed } from "sidebar_state"
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 let shownUrl = new URL(window.location.href)
@@ -26,7 +26,6 @@ document.addEventListener("turbo:visit", ({ detail }) => {
 
 document.addEventListener("turbo:load", () => {
   shownUrl = new URL(window.location.href)
-  nameCrumbs(document.body)
 })
 
 document.addEventListener("turbo:before-render", ({ detail }) => {
@@ -37,15 +36,14 @@ document.addEventListener("turbo:before-render", ({ detail }) => {
   // the hover already prefetched it). Replacing the body then would end the transition halfway, so
   // the answer is morphed into the preview: the moving parts, the focus and what was typed stay, and
   // nothing waits. A new visit (Back, a click) always says its own kind.
-  const answer = pendingVisit === null
-  const kind = navigationKind(newBody, renderMethod)
-  if (answer && running) {
+  if (pendingVisit === null && running) {
     nameKept(document.body, newBody)
     nameParts(newBody)
     detail.render = (currentBody, nextBody) => Turbo.morphBodyElements(currentBody, nextBody)
     return
   }
 
+  const kind = navigationKind(newBody, renderMethod)
   document.documentElement.dataset.nav = kind
   if (kind === "none" || !document.startViewTransition || reducedMotion.matches) return
 
@@ -66,12 +64,11 @@ function navigationKind(newBody, renderMethod) {
   const visit = pendingVisit
   pendingVisit = null
   if (!visit || renderMethod === "morph" || visit.action === "restore") return "none"
-  if (sameAddress(visit.url)) return "none"
 
   const shellBefore = hasShell(document.body)
   if (shellBefore !== hasShell(newBody)) return "shell"
-  // The same screen with another query (a field picked in the builder, a page of a list, the answer
-  // to a form that comes back to it) changes in place, except a step of the setup wizard.
+  // The same screen, with the same query or another (a field picked in the builder, a page of a
+  // list, a form that comes back with errors), changes in place, except a step of the setup wizard.
   if (visit.url.pathname === shownUrl.pathname) return stepKind(document.body, newBody) || "none"
   if (!shellBefore) return "sibling"
 
@@ -83,10 +80,6 @@ function navigationKind(newBody, renderMethod) {
   if (startsWith(after, before)) return "deeper"
   if (startsWith(before, after)) return "up"
   return "sibling"
-}
-
-function sameAddress(url) {
-  return url.pathname === shownUrl.pathname && url.search === shownUrl.search
 }
 
 function hasShell(body) {
@@ -163,22 +156,8 @@ function hash(text) {
 
 function syncSidebar(body) {
   const sidebar = body.querySelector("#app-shell-sidebar")
-  if (!sidebar) return
-
-  const collapsed = readCookie(COLLAPSED_COOKIE) === "1"
-  if (sidebar.dataset.collapsed === String(collapsed)) return
-
-  sidebar.dataset.collapsed = String(collapsed)
-  const toggle = sidebar.querySelector("[data-app-shell-target~='toggle']")
-  if (!toggle) return
-
-  toggle.setAttribute("aria-expanded", String(!collapsed))
-  toggle.setAttribute("aria-label", collapsed ? toggle.dataset.appShellExpandLabel : toggle.dataset.appShellCollapseLabel)
-}
-
-function readCookie(name) {
-  const entry = document.cookie.split("; ").find((row) => row.startsWith(`${name}=`))
-  return entry ? entry.slice(name.length + 1) : ""
+  const collapsed = collapsedInCookie()
+  if (sidebar && sidebar.dataset.collapsed !== String(collapsed)) showCollapsed(sidebar, collapsed)
 }
 
 nameCrumbs(document.body)

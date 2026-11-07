@@ -349,11 +349,6 @@ class TenantShellTest < ApplicationSystemTestCase
   end
 
   private
-    # Native clicks get lost now and then in headless Chrome; these tests are about what follows them.
-    def click_js(selector, **options)
-      page.execute_script("arguments[0].click()", find(selector, **options))
-    end
-
     def assert_navigation(kind)
       assert_selector "html[data-nav=#{kind}]", visible: :all
       assert_unique_transition_names

@@ -5,6 +5,8 @@ module Ui
   class Base < ViewComponent::Base
     # 2 px accent ring, 2 px away, on keyboard focus only.
     FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent"
+    # A list that is being replaced dims to 60 % while aria-busy (a search, a page of the grid).
+    BUSY = "transition-opacity duration-[120ms] ease-ui aria-busy:opacity-60"
 
     def initialize(**html)
       refused = html.keys & %i[class style]

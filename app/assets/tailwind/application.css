@@ -1364,9 +1364,9 @@ html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page
 
 /* A crumb or a tool only one of the pages has comes in or goes; the shared ones keep their place. */
 ::view-transition-new(*.crumb):only-child,
-::view-transition-new(*.tool):only-child { animation: crumb-in 200ms var(--ui-ease) both; }
+::view-transition-new(*.tool):only-child { animation: crumb-in var(--ui-duration-panel) var(--ui-ease) both; }
 ::view-transition-old(*.crumb):only-child,
-::view-transition-old(*.tool):only-child { display: block; animation: crumb-out 180ms var(--ui-ease) both; }
+::view-transition-old(*.tool):only-child { display: block; animation: crumb-out var(--ui-duration-menu) var(--ui-ease) both; }
 
 /* A part (data-transition-part) both pages have: the panels stay put, the frame (the canvas) takes
    its new size cut, not stretched. One page alone has it: it slides in or out at its side, or fades. */
@@ -1414,8 +1414,9 @@ html[data-nav="shell"]::view-transition-old(shell-top):only-child { display: blo
 html[data-nav="shell"]::view-transition-new(shell-side):only-child { animation: shell-side-in var(--ui-duration-page) var(--ui-ease) both; }
 html[data-nav="shell"]::view-transition-old(shell-side):only-child { animation: shell-side-out var(--ui-duration-panel) var(--ui-ease) both; }
 html[data-nav="shell"]::view-transition-new(shell-top):only-child { animation: shell-top-in var(--ui-duration-page) var(--ui-ease) 40ms both; }
-html[data-nav="shell"]::view-transition-old(shell-top):only-child { animation: shell-top-out 200ms var(--ui-ease) both; }
+html[data-nav="shell"]::view-transition-old(shell-top):only-child { animation: shell-top-out var(--ui-duration-panel) var(--ui-ease) both; }
 
+/* A new visit (Back, a click) while a transition still runs: the running one stops where it is. */
 html[data-nav="none"]::view-transition-group(*),
 html[data-nav="none"]::view-transition-old(*),
 html[data-nav="none"]::view-transition-new(*) {
@@ -1446,8 +1447,8 @@ html[data-nav="none"]::view-transition-new(*) {
 @keyframes shell-top-in { from { opacity: 0; transform: translateY(-100%); } }
 @keyframes shell-top-out { to { opacity: 0; transform: translateY(-100%); } }
 
-/* Turbo's bar for a page that takes more than 500 ms, in the accent. */
-/* Named, it stays above the sidebar while a transition is running instead of going under it. */
+/* Turbo's bar for a page that takes more than 500 ms, in the accent. Named, it stays above the
+   sidebar while a transition runs instead of going under it. */
 .turbo-progress-bar {
   height: 2px;
   background-color: var(--ui-accent);

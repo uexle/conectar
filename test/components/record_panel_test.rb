@@ -136,23 +136,20 @@ class RecordPanelTest < ViewComponent::TestCase
     render_inline(RecordPanel::Frame.new)
     skeleton = template("record-panel")
 
+    # Where they sit is measured in tenant_records_test; here, what the frame holds.
     assert skeleton.at_css("section[aria-busy=true][aria-label='Loading record']")
-    assert skeleton.at_css("header.h-9 button[aria-label='Close panel'][data-action='record-panel#close']")
-    assert skeleton.at_css("div.h-10.border-b"), "the band of the tabs"
-    assert_equal RecordPanel::Frame::PAIRS, skeleton.css(".grid-cols-\\[minmax\\(0\\,8rem\\)_minmax\\(0\\,1fr\\)\\]").size
+    assert skeleton.at_css("header > div[aria-hidden] + button[aria-label='Close panel'][data-action='record-panel#close']"), "the kicker, then Close"
+    title, tabs, values = skeleton.css("section > div[aria-hidden]")
+    assert title.at_css("[role=status][aria-busy=true]"), "a block for the title"
+    assert_empty tabs.element_children, "the band of the tabs"
+    assert_equal RecordPanel::Frame::PAIRS, values.element_children.size
 
     render_inline(RecordPanel::Frame.new(width: :detail))
     detail = template("record-panel")
-    assert detail.at_css("header.h-11 button[aria-label='Close panel']")
-    assert_nil detail.at_css("header.h-9")
+    assert detail.at_css("header > button[aria-label='Close panel']:only-child"), "the detail header holds Close alone"
   end
 
   private
-
-  # A <template> keeps its markup out of the parsed page: read it from the source.
-  def template(controller)
-    Nokogiri::HTML5.fragment(rendered_content[%r{<template data-#{controller}-target="skeleton">(.*?)</template>}m, 1])
-  end
 
   def order
     Order.new(id: 1042, title: "Mariana Souza", status: "sent", total: BigDecimal("1240"), placed_on: Date.new(2026, 10, 18), paid: true,
