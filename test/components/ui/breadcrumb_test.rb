@@ -57,4 +57,10 @@ class Ui::BreadcrumbTest < ViewComponent::TestCase
   test "preview has the six scenarios" do
     assert_preview_scenarios Ui::BreadcrumbPreview
   end
+
+  test "each crumb carries its label for the page transitions to keep it in place" do
+    render_trail
+
+    assert_equal %w[A B C], page.all("li").map { |crumb| crumb["data-crumb"] }
+  end
 end

@@ -71,6 +71,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     delivered_code
   end
 
+  # Clicks what the selector finds through JS: native clicks get lost now and then in headless Chrome.
+  def click_js(selector, **options)
+    page.execute_script("arguments[0].click()", find(selector, **options))
+  end
+
   def activate(name)
     page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
   end

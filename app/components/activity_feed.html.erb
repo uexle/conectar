@@ -1,5 +1,18 @@
 <% if @state == :loading %>
-  <div class="flex flex-col gap-4 py-3" aria-busy="true"><%= render Ui::Skeleton.new(lines: 1) %><%= render Ui::Skeleton.new(lines: 6) %></div>
+  <%# A day of rows as they will come: time, outcome dot, text and source. %>
+  <div class="flex flex-col gap-2 font-ui" aria-busy="true" aria-label="<%= t("activity.loading") %>">
+    <div class="w-20" aria-hidden="true"><%= render Ui::Skeleton.new(lines: 1) %></div>
+    <ol class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface" aria-hidden="true">
+      <% 6.times do %>
+        <li class="flex min-h-12 items-center gap-3 border-t border-ui-border px-3 py-2 first:border-t-0">
+          <div class="w-10 shrink-0"><%= render Ui::Skeleton.new(lines: 1) %></div>
+          <span class="size-6 shrink-0"></span>
+          <div class="min-w-0 flex-1"><%= render Ui::Skeleton.new(lines: 1) %></div>
+          <div class="w-24 shrink-0"><%= render Ui::Skeleton.new(lines: 1) %></div>
+        </li>
+      <% end %>
+    </ol>
+  </div>
 <% elsif @state == :error %>
   <%= render Ui::EmptyState.new(title: t("activity.error.title"), description: t("activity.error.description"), icon: "warning") do |empty| %>
     <% empty.with_primary_action(href: @retry_url) { t("record_panel.error.retry") } if @retry_url %>

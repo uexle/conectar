@@ -41,9 +41,10 @@
           <%= render Ui::Input.new(type: :search, name: "q", id: "linked-#{list[:title].parameterize}", autocomplete: "off",
                 placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: list[:title]) },
                 data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
-          <div data-frame-search-target="frame">
+          <div class="<%= Ui::Base::BUSY %>" data-frame-search-target="frame">
             <%= render "tenant/records/choice_results", choices: list[:items], mode: "linked", target: list[:target] %>
           </div>
+          <%= render "tenant/records/search_error" %>
         </section>
       <% else %>
         <dl class="grid gap-y-2 text-ui-body">

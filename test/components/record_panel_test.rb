@@ -132,6 +132,23 @@ class RecordPanelTest < ViewComponent::TestCase
     end
   end
 
+  test "while it loads, the panel keeps its frame and only the values are blocks" do
+    render_inline(RecordPanel::Frame.new)
+    skeleton = template("record-panel")
+
+    # Where they sit is measured in tenant_records_test; here, what the frame holds.
+    assert skeleton.at_css("section[aria-busy=true][aria-label='Loading record']")
+    assert skeleton.at_css("header > div[aria-hidden] + button[aria-label='Close panel'][data-action='record-panel#close']"), "the kicker, then Close"
+    title, tabs, values = skeleton.css("section > div[aria-hidden]")
+    assert title.at_css("[role=status][aria-busy=true]"), "a block for the title"
+    assert_empty tabs.element_children, "the band of the tabs"
+    assert_equal RecordPanel::Frame::PAIRS, values.element_children.size
+
+    render_inline(RecordPanel::Frame.new(width: :detail))
+    detail = template("record-panel")
+    assert detail.at_css("header > button[aria-label='Close panel']:only-child"), "the detail header holds Close alone"
+  end
+
   private
 
   def order

@@ -14,10 +14,13 @@ class RecordPanel::Frame < ViewComponent::Base
           "lg:shrink-0 lg:border-l lg:data-opening:starting:w-0 lg:data-closing:w-0 lg:*:shrink-0 motion-reduce:transition-none"
   # The record panel is 420 px; the sheet of a resource (DetailPanel, P6) is 480.
   WIDTHS = { record: "lg:w-[420px] lg:*:w-[419px]", detail: "lg:w-[480px] lg:*:w-[479px]" }.freeze
+  # Label and value rows the loading record panel draws, about what fits before the fold.
+  PAIRS = 6
 
   # panel: the RecordPanel to show, or nil; the content of the block, when given, is shown instead.
   def initialize(panel: nil, width: :record)
     @panel = panel
+    @shape = width
     @width = WIDTHS.fetch(width)
   end
 end

@@ -8,7 +8,7 @@
 <% no_roles = @cards.empty? && !searching %>
 <%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
   <div class="flex min-w-0 flex-1 flex-col">
-    <%= render PageHeader.new(title: t("people.index.title"), description: t("roles.index.description")) %>
+    <%= render PageHeader.new(title: t("people.index.title"), description: t("roles.index.description"), keep: "access-header") %>
     <%= render "people/tabs", current: :roles %>
     <%= render ResourceToolbar.new(path: roles_list_path, query: list_query, search_label: t("roles.index.search")) do %>
       <%= render "roles/new_dialog", trigger: !no_roles if creatable %>

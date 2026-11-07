@@ -454,7 +454,66 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal %w[ Alpha Beta Gamma Delta ], grid_titles
   end
 
+  test "the search in a related list dims while it runs and offers Try again when it fails" do
+    project, customer = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text")
+      assert customers.publish_later
+      customers.apply_publication!
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation", cardinality: "n_to_one", related_model: customers.reload)
+      assert orders.publish_later
+      orders.apply_publication!
+      [ project, Organizations::Model::Entry.for(customers.reload).create!(name: "Loja Aurora") ]
+    end
+    sign_in_tenant
+    visit tenant_record_path(project, "customers", customer.id)
+    search = "record-relation-search"
+    results = "[data-frame-search-target=frame]"
+
+    page.execute_script("window.realFetch = window.fetch; window.fetch = () => new Promise(() => {})")
+    fill_labeled search, with: "a"
+    assert_selector "#{results}[aria-busy=true]"
+
+    page.execute_script("window.fetch = () => Promise.reject(new TypeError('offline'))")
+    fill_labeled search, with: "ab"
+    assert_selector "#{results} [role=alert]", text: "The search did not finish"
+    assert_no_selector "#{results}[aria-busy]"
+
+    page.execute_script("window.fetch = window.realFetch")
+    click_js "#{results} button", text: "Try again"
+    assert_no_selector "#{results} [role=alert]"
+    assert_no_selector "#{results}[aria-busy]"
+    assert_field search, with: "ab"
+  end
+
+  test "the loading panel keeps the header, title, tabs and first row where the record puts them" do
+    record = Tenancy::Record.with_tenant("acme") do
+      Organizations::Model::Entry.for(Organizations::Model.find_by!(identifier: "notes")).create!(title: "First")
+    end
+    sign_in_tenant
+    activate "Note"
+    click_js "tbody a[href*='record=#{record.id}']"
+    assert_selector "#record_panel h2", text: "First"
+    edges = <<~JS.gsub("\n", " ")
+      (() => {
+        const panel = document.querySelector("#record_panel > section");
+        const top = (el) => Math.round(el.getBoundingClientRect().top);
+        const bottom = (el) => Math.round(el.getBoundingClientRect().bottom);
+        const blocks = panel.children;
+        return [ bottom(blocks[0]), bottom(blocks[1]), bottom(blocks[2]), top(panel.querySelector("dl > div, .grid")) ];
+      })()
+    JS
+    loaded = page.evaluate_script(edges)
+
+    page.execute_script("document.getElementById('record_panel').replaceChildren(document.querySelector('template[data-record-panel-target=skeleton]').content.cloneNode(true))")
+    assert_selector "#record_panel section[aria-busy=true]"
+    assert_equal loaded, page.evaluate_script(edges), "header, title row, tabs and first row (bottom, bottom, bottom, top) move when the record arrives"
+  end
+
   private
+  # Types through an input event (native keys get lost now and then in headless Chrome).
   def box(title) = find("tbody tr", text: title).find("input[type=checkbox]")
 
   def open_row(text) = find("tbody tr", text:).find("td[data-editor=open] a").click

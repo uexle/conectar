@@ -374,6 +374,7 @@ pt-BR:
   listings:
     search: Buscar
     search_in: "Buscar em %{name}"
+    search_failed: A busca não terminou. Confira a conexão e tente de novo.
     new: Novo
     edit: Editar
     cancel: Cancelar

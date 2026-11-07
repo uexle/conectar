@@ -1,7 +1,7 @@
 <%= tag.nav(**nav_attributes) do %>
   <ol class="<%= LIST %>">
     <% items.each do |item| %>
-      <li class="inline-flex items-center gap-1.5">
+      <li class="inline-flex items-center gap-1.5" data-crumb="<%= crumb_key(item) %>">
         <% if last?(item) %>
           <span aria-current="page" class="font-medium text-ui-text"><%= item %></span>
         <% elsif item.href %>

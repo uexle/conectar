@@ -141,3 +141,10 @@ class ActionDispatch::IntegrationTest
     host! "conectar.localhost"
   end
 end
+
+class ViewComponent::TestCase
+  # A <template> keeps its markup out of the parsed page: read it from the source.
+  def template(controller, target = "skeleton")
+    Nokogiri::HTML5.fragment(rendered_content[%r{<template data-#{controller}-target="#{target}">(.*?)</template>}m, 1])
+  end
+end

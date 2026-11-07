@@ -8,7 +8,7 @@
 <% no_groups = @groups.empty? && !searching %>
 <%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
   <div class="flex min-w-0 flex-1 flex-col">
-    <%= render PageHeader.new(title: t("people.index.title"), description: t("groups.index.description")) %>
+    <%= render PageHeader.new(title: t("people.index.title"), description: t("groups.index.description"), keep: "access-header") %>
     <%= render "people/tabs", current: :groups %>
     <%= render ResourceToolbar.new(path: groups_list_path, query: list_query, search_label: t("groups.index.search")) do %>
       <%= render "groups/new_dialog", trigger: !no_groups if creatable %>

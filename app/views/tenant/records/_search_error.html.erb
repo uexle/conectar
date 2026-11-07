@@ -1,0 +1,7 @@
+<%# What frame-search shows in place of the results when a search fails; the query stays as typed. %>
+<template data-frame-search-target="error">
+  <div class="flex flex-col items-start gap-2">
+    <%= render(Ui::Callout.new(tone: :danger)) { t("listings.search_failed") } %>
+    <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "arrow-clockwise", data: { action: "frame-search#retry" })) { t("record_panel.error.retry") } %>
+  </div>
+</template>

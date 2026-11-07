@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The project diagram (SchemaCanvas). The server places the cards (data-x, data-y: the CSP drops an
-// inline style="", so they are set here through the CSSOM) and draws the lines; this pans (drag the
+// The project diagram (SchemaCanvas). The server places the cards (a <style> with the CSP nonce, for
+// the first paint, and data-x, data-y, set again here through the CSSOM: a Turbo visit may carry a
+// nonce the page's CSP does not know) and draws the lines; this pans (drag the
 // background, or scroll), zooms (the buttons, or Ctrl/⌘ + scroll), drags a card on the screen only
 // and draws its lines again from where the cards are. Nothing is saved: the view and the moved cards
 // last while the project's pages are open (one table to the next keeps them), and Organize puts the
