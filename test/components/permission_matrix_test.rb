@@ -105,6 +105,15 @@ class PermissionMatrixTest < ViewComponent::TestCase
     assert_selector "input[type=checkbox][name='permissions[*][organizations][actions][]']", count: 4, visible: :all
   end
 
+  test "names API access in both locales" do
+    { "pt-BR" => "Acesso à API", "en" => "API access" }.each do |locale, label|
+      I18n.with_locale(locale) do
+        render_matrix
+        assert_selector "tr[data-key=api]", text: label
+      end
+    end
+  end
+
   test "previews render" do
     render_preview :default, from: PermissionMatrixPreview
     assert_selector "section[data-card]", count: 4

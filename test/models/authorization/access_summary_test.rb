@@ -54,6 +54,22 @@ class Authorization::AccessSummaryTest < ActiveSupport::TestCase
     assert Authorization::AccessSummary.for_permissions([], environment: "Acme").empty?
   end
 
+  test "sentences use locale connectors and name API access" do
+    { "pt-BR" => [ "Ver e editar pessoas", "Ver, criar e editar pessoas", "Ver a API", "a e b", "a, b e c" ],
+      "en" => [ "See and edit people", "See, create, and edit people", "See the API", "a and b", "a, b, and c" ] }.each do |locale, expected|
+      I18n.with_locale(locale) do
+        [ %w[read update], %w[read create update] ].each_with_index do |actions, index|
+          summary = Authorization::AccessSummary.for_permissions(actions.map { |action| perm("*", "users", action, "all") }, environment: "Acme")
+          assert_equal expected[index], summary.blocks.first.sentences.first
+        end
+        summary = Authorization::AccessSummary.for_permissions([ perm("*", "api", "read", "all") ], environment: "Acme")
+        assert_equal expected[2], summary.blocks.first.sentences.first
+        assert_equal expected[3], %w[a b].to_sentence
+        assert_equal expected[4], %w[a b c].to_sentence
+      end
+    end
+  end
+
   private
   def perm(project, resource, action, scope) = Permission.new(project:, resource:, action:, scope:)
 

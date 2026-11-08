@@ -1,5 +1,10 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " e "
+      last_word_connector: " e "
   collection:
     footer:
       range: "%{from}–%{to} de %{total}"
@@ -1417,7 +1422,7 @@ pt-BR:
       groups: Grupos
       roles: Papéis
       projects: Projetos
-      api: Chaves de API
+      api: Acesso à API
       emails: E-mails enviados
       audit: Registro de auditoria
       settings: Configurações
@@ -1602,7 +1607,7 @@ pt-BR:
       groups: grupos
       roles: papéis
       projects: projetos
-      api: chaves de API
+      api: a API
       emails: e-mails
       audit: o registro de auditoria
       settings: configurações

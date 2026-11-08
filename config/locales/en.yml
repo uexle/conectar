@@ -1,6 +1,11 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " and "
+      last_word_connector: ", and "
   collection:
     footer:
       range: "%{from}–%{to} of %{total}"
@@ -1375,7 +1380,7 @@ en:
       groups: Groups
       roles: Roles
       projects: Projects
-      api: API keys
+      api: API access
       emails: Sent emails
       audit: Audit trail
       settings: Settings
@@ -1560,7 +1565,7 @@ en:
       groups: groups
       roles: roles
       projects: projects
-      api: API keys
+      api: the API
       emails: emails
       audit: the audit log
       settings: settings
