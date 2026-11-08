@@ -12,6 +12,13 @@ class SettingsLayoutTest < ViewComponent::TestCase
     assert_selector ".max-w-\\[768px\\]", text: "Body"
   end
 
+  test "a kicker names the navigation above the links" do
+    I18n.with_locale(:"pt-BR") { render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" } }
+
+    assert_selector "nav[aria-label=Sections] > p:first-child.uppercase", text: "Nesta página"
+    assert_selector "nav[aria-label=Sections] > p + a"
+  end
+
   test "the page is its own scroll, and each link scrolls inside it" do
     render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" }
 

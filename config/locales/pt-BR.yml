@@ -177,6 +177,8 @@ pt-BR:
         views: Visões
       presence:
         label: Também nesta tabela
+  settings_layout:
+    on_this_page: Nesta página
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação
@@ -189,9 +191,6 @@ pt-BR:
     logout: Sair
     search: Buscar ou ir para…
     search_tip: Buscar ou ir para… (⌘ K)
-    hosts:
-      admin: Administração
-      portal: Portal
     nav:
       home: Início
       projects: Projetos

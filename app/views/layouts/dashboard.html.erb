@@ -2,7 +2,6 @@
   <% page = yield %>
   <%= render AppShell.new(
         **shell_navigation(dashboard_shell_layout, current_platform_user, "layouts.dashboard_sidebar"),
-        host: :portal,
         home_path: dashboard_path,
         trail: chrome_trail(dashboard_nav_items, "layouts.dashboard_sidebar"),
         account: { name: current_platform_user.name, caption: t("layouts.chrome.plans.#{dashboard_plan_key}"), path: account_path, logout_path: logout_path },

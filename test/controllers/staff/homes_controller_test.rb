@@ -20,8 +20,8 @@ class Staff::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#main']", text: "Skip to content"
     assert_select "main", count: 1
     assert_select "main#main h1", text: /Good (morning|afternoon|evening), Staff/
-    assert_select "aside#app-shell-sidebar [data-host=admin] svg"
-    assert_select "aside#app-shell-sidebar [data-host=admin]", text: "Administration"
+    assert_select "aside#app-shell-sidebar [data-host]", false
+    assert_select "aside#app-shell-sidebar", text: /Administration/, count: 0
     assert_select "aside [role=menu][aria-label=Project]", false
     assert_equal %w[ home organizations access activity ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["data-nav-key"] }
     assert_equal %w[ Platform Team ], css_select("aside#app-shell-sidebar nav p").map(&:text)

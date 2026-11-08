@@ -21,8 +21,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#chrome", false
     assert_select "main", count: 1
     assert_select "main#main h1", text: "Hi, One"
-    assert_select "aside#app-shell-sidebar [data-host=portal]", text: "Portal"
-    assert_select "aside#app-shell-sidebar [data-host=portal] svg", false
+    assert_select "aside#app-shell-sidebar [data-host]", false
     assert_equal %w[ home organization plan ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["data-nav-key"] }
     assert_equal [ "Home", "Environment", "Plan" ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["aria-label"] }
     assert_select "aside#app-shell-sidebar nav p", false
@@ -41,7 +40,6 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url, headers: { "Accept-Language" => "pt-BR" }
 
     assert_equal [ "Início", "Ambiente", "Plano" ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["aria-label"] }
-    assert_select "aside#app-shell-sidebar [data-host=portal]", text: "Portal"
   end
 
   test "staff signed in on the portal still has no admin link" do

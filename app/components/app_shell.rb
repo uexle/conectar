@@ -1,6 +1,6 @@
 # The shell of the new interface on the three hosts: sidebar, top bar (AppShell::Topbar) and the page.
 # It takes data already resolved by the layout (labels, paths, which item is current), so it knows
-# nothing of authorization; `host:` only picks what sits in the switcher's place. The narrow-screen
+# nothing of authorization. The narrow-screen
 # navigation is the same Sidebar inside a Ui::Drawer.
 class AppShell < ViewComponent::Base
   # What the rail takes away fades out and drops from the accessibility tree at the end (visibility
@@ -20,11 +20,10 @@ class AppShell < ViewComponent::Base
   # entries: [ { section: "Models" | nil, items: [ { key:, label:, path:, icon:, current: } ] } ]
   # trail: [ { label:, path: } ] ending in the current page; project: { name: }; projects: [ { name:, path:, current: } ]
   # account: { name:, caption:, path:, logout_path: }; records_path: where the palette asks for records (nil: it does not)
-  # host: :tenant, :admin or :portal; screens: the palette's extra destinations [ { label:, path:, icon:, hint: } ]
-  def initialize(entries:, home_path:, trail:, account:, host: :tenant, screens: [], project: nil, projects: [], records_path: nil,
+  # screens: the palette's extra destinations [ { label:, path:, icon:, hint: } ]
+  def initialize(entries:, home_path:, trail:, account:, screens: [], project: nil, projects: [], records_path: nil,
                  collapsed: false, fill: false, wide: false, bleed: false)
     @entries = entries
-    @host = host
     @screens = screens
     @home_path = home_path
     @trail = trail
@@ -41,7 +40,7 @@ class AppShell < ViewComponent::Base
   private
 
   def sidebar(docked:)
-    AppShell::Sidebar.new(entries: @entries, home_path: @home_path, account: @account, host: @host, project: @project, projects: @projects, docked:, collapsed: @collapsed)
+    AppShell::Sidebar.new(entries: @entries, home_path: @home_path, account: @account, project: @project, projects: @projects, docked:, collapsed: @collapsed)
   end
 
   # `relative`: what is positioned inside the page (an sr-only input) stays clipped here, or it would stretch the document.

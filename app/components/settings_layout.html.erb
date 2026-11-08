@@ -3,6 +3,7 @@
     <% if @sections.any? %>
       <div class="hidden xl:block">
         <%= tag.nav(aria: { label: @nav_label }, class: "sticky top-0 flex flex-col gap-0.5 py-6") do %>
+          <p class="<%= KICKER %>"><%= t("settings_layout.on_this_page") %></p>
           <% @sections.each do |section| %>
             <%= link_to section[:label], "##{section[:id]}", class: LINK, data: { settings_nav_target: "link", action: "settings-nav#go" } %>
           <% end %>
