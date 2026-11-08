@@ -13,7 +13,7 @@ module AccountHelper
   def account_description
     return account_user.email unless account_host == :tenant
 
-    safe_join([ account_user.email, tag.span(t("accounts.show.in_environment", environment: account_environment), class: "ms-3 text-ui-text-3") ])
+    safe_join([ account_user.email, tag.span(t("accounts.show.in_environment", environment: account_environment), class: "ms-2 text-ui-text-3") ], " ")
   end
 
   # "Chrome on macOS" from the client-supplied User-Agent. Only names from the lists above are ever

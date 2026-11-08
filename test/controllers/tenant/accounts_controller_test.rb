@@ -28,7 +28,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Account · conectar"
     assert_select "h1", text: "One User"
-    assert_select "header p", text: "one@example.com · in Acme"
+    assert_select "header p", text: "one@example.com in Acme"
     assert_equal %w[#account-profile #account-groups #account-preferences #account-security #account-sessions], css_select("nav[aria-label='Account sections'] a").map { |link| link["href"] }
     assert_select "form[action=?]", tenant_account_path, count: 5
     assert_select "#account-google", false
