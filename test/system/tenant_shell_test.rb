@@ -323,7 +323,8 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "header [aria-current]", text: "Structure"
     assert_navigation "same"
     # The builder's canvas and panels move on their own (from the tables they slide in at the sides).
-    assert_equal [ "part-builder-pending part", "part-builder-fields part start", "part-schema-canvas part frame", "part-builder-inspector part end" ],
+    assert_equal [ "part-builder-pending part", "part-builder-fields part start", "part-schema-canvas part frame", "part-canvas-organize part frame",
+                   "part-canvas-new-table part frame", "part-builder-inspector part end" ],
       page.evaluate_script("Array.from(document.querySelectorAll('[data-transition-part]'), (part) => `${part.style.viewTransitionName} ${part.style.viewTransitionClass}`)")
 
     # A field picked in the builder (or the answer to its forms) is the same screen: it changes in place.

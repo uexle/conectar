@@ -116,7 +116,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "#publication-review-toggle[data-state=draft]", text: "Publish draft"
     assert_select "#model-builder-status", false
-    assert_select "button[aria-haspopup=dialog]", text: "New table"
+    assert_select "button[aria-haspopup=dialog][aria-label=?]", "New table"
     assert_select "form[action=?] button#model-builder-publish", tenant_model_publication_path(project, model), text: "Publish"
     assert_select "nav[aria-label='Data or structure']", false
   end

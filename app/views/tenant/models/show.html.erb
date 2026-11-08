@@ -13,6 +13,6 @@
 <% can_create = current_tenant_user.allow?(:schema, :create, project: @project.identifier) %>
 <%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
   <%= render ModelBuilder.new(model: @model, project: @project, inspector: @inspector, related_models: @related_models, models: @schema_models, can_update:,
-        new_table: (render("tenant/models/new_table", model: Organizations::Model.new, project: @project) if can_create),
+        new_table: (render("tenant/models/new_table", model: Organizations::Model.new, project: @project, compact: true) if can_create),
         can_delete: current_tenant_user.allow?(:schema, :delete, project: @project.identifier)) %>
 <% end %>

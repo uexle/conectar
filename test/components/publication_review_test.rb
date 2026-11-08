@@ -6,7 +6,7 @@ class PublicationReviewTest < ViewComponent::TestCase
 
     assert_selector "button#publication-review-toggle[aria-haspopup=dialog][aria-expanded=false][data-state=draft][aria-label='Publish draft']", text: "Publish draft"
     assert_selector "#publication-review-toggle svg", count: 2
-    assert_selector "#publication-review-toggle.rounded-full.h-8.bg-ui-accent-soft.text-ui-accent-hover"
+    assert_selector "#publication-review-toggle.rounded-full.h-8.bg-ui-surface.from-ui-accent-soft.text-ui-accent-hover"
     assert_selector "#publication-review-panel[popover=auto][role=dialog]", text: "Create the table with 4 fields", visible: :all
     assert_selector "#publication-review-panel .h-12.border-t form[action$='/publication'][data-turbo-frame=_top] button#model-builder-publish:not([disabled]).bg-ui-accent", text: "Publish", visible: :all
     assert_selector "#publication-review-panel p#model-builder-publish-hint[hidden]", text: "Save the field before publishing", visible: :all

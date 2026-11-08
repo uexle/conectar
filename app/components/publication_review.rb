@@ -12,7 +12,8 @@ class PublicationReview < ViewComponent::Base
   PILL = "inline-flex h-8 max-w-[calc(100vw-2rem)] items-center gap-1.5 rounded-full px-3 text-ui-cell font-medium whitespace-nowrap " \
          "#{Ui::Base::FOCUS_RING}"
   # The clickable looks: the accent one asks for the publication, the neutral one reports a problem.
-  ACCENT = "border border-ui-accent/35 bg-ui-accent-soft text-ui-accent-hover shadow-ui-1"
+  # The soft accent laid over the surface: the same light tone, opaque over the canvas.
+  ACCENT = "border border-ui-accent/35 bg-ui-surface bg-linear-to-r from-ui-accent-soft to-ui-accent-soft text-ui-accent-hover shadow-ui-1"
   NEUTRAL = "border border-ui-border bg-ui-surface text-ui-text shadow-ui-1 hover:bg-ui-muted"
   PLAIN = "text-ui-text-2"
 

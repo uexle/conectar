@@ -1384,6 +1384,12 @@ html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page
   overflow: clip;
 }
 
+/* The canvas's toolbar buttons (each its own part) shrink to an icon or grow a label over the canvas. */
+::view-transition-group(part-canvas-organize),
+::view-transition-group(part-canvas-new-table) {
+  z-index: 1;
+}
+
 ::view-transition-old(*.frame),
 ::view-transition-new(*.frame) {
   block-size: 100%;

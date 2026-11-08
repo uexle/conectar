@@ -34,6 +34,9 @@ class SchemaCanvas < ViewComponent::Base
     @link_data = link_data
   end
 
+  # On a table's page the toolbar shows icons only; the catalog spells them out.
+  def compact? = @selected.present?
+
   def cards = layout.first
 
   def edges = layout.last
