@@ -21,6 +21,26 @@ class Ui::DialogTest < ViewComponent::TestCase
     assert_selector "dialog[data-action~='keydown->ui--dialog#keydown'][data-action~='cancel->ui--dialog#cancel']", visible: :all
   end
 
+  test "the header is 48 px with a hairline and the footer 56 px with the actions on the right" do
+    render_inline(Ui::Dialog.new(title: "Rename", id: "rename")) do |component|
+      component.with_footer { "Actions" }
+      "Body"
+    end
+
+    assert_selector "dialog > div > div.h-12.border-b.border-ui-border.px-4 h2#rename-title", visible: :all
+    assert_selector "dialog > div > div.h-14.justify-end.border-t.px-4", text: "Actions", visible: :all
+  end
+
+  test "the trigger takes a leading icon next to its label" do
+    render_inline(Ui::Dialog.new(title: "Delete", id: "del")) do |component|
+      component.with_trigger(label: "Delete", leading_icon: "trash", variant: :danger)
+      "Body"
+    end
+
+    assert_selector "button[data-action='ui--dialog#open']", text: "Delete"
+    assert_selector "button[data-action='ui--dialog#open'] svg"
+  end
+
   test "dismissible: false has no close button" do
     dialog(dismissible: false)
 

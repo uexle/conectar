@@ -5,6 +5,12 @@ class Collection::FooterTest < ViewComponent::TestCase
     def empty? = total.zero?
   end
 
+  test "is 48 px high" do
+    render_inline(Collection::Footer.new(page: Page.new(1, 1, 1, 5, 5), url: ->(page:) { "/rows" }))
+
+    assert_selector "div.min-h-12.border-t"
+  end
+
   test "says which records of how many and links the pages" do
     render_inline(Collection::Footer.new(page: Page.new(2, 3, 21, 40, 1234), url: ->(page:) { page ? "/rows?page=#{page}" : "/rows" }))
 

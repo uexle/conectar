@@ -1,15 +1,15 @@
-# A line of a DetailPanel section: the term, the value and, on the right, an action ("Set new").
+# A line of a DetailPanel section, one measure: 44 px at least, the term in 128 px, the value (it wraps
+# inside its column) and, on the right, an action ("Set new"). A hairline between lines, none after the last.
 class DetailPanel::Fact < ViewComponent::Base
   renders_one :action
 
-  def initialize(term:, divider: true, compact: false)
+  def initialize(term:, divider: true)
     @term = term
     @divider = divider
-    @compact = compact
   end
 
   def call
-    tag.div(class: class_names("flex items-center gap-3 font-ui text-ui-cell", @compact ? "py-0.5" : "min-h-11 py-1.5", "border-b border-ui-border last:border-b-0": @divider)) do
+    tag.div(class: class_names("flex min-h-11 items-center gap-3 py-1.5 font-ui text-ui-cell", "border-b border-ui-border last:border-b-0": @divider)) do
       safe_join([
         tag.span(@term, class: "w-32 shrink-0 text-ui-text-2"),
         tag.span(content, class: "min-w-0 flex-1 break-words text-ui-text"),

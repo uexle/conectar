@@ -20,6 +20,12 @@ class Ui::DescriptionListTest < ViewComponent::TestCase
     end
   end
 
+  test "inline is the panel line: 44 px, the term in 128 px, a hairline between lines" do
+    list(layout: :inline)
+
+    assert_selector "dl.divide-y > div.min-h-11.sm\\:grid-cols-\\[8rem_1fr\\]", count: 2
+  end
+
   test "sets the term at 12 px stacked and 13 px inline, at every width" do
     list
     assert_selector "dt.text-ui-caption", count: 2

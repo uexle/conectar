@@ -15,6 +15,16 @@ class Ui::DrawerTest < ViewComponent::TestCase
     assert_selector "[data-controller=ui--dialog]"
   end
 
+  test "inherits the 48 px header and the 56 px footer of the dialog" do
+    render_inline(Ui::Drawer.new(title: "Order", id: "order")) do |component|
+      component.with_footer { "Actions" }
+      "Body"
+    end
+
+    assert_selector "dialog > div > div.h-12.border-b", visible: :all
+    assert_selector "dialog > div > div.h-14.justify-end.border-t", text: "Actions", visible: :all
+  end
+
   test "docks to the left with side: left" do
     render_inline(Ui::Drawer.new(title: "Menu", side: :left, id: "nav")) { "Body" }
 

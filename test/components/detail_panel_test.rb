@@ -34,6 +34,40 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "h2", text: "Rafael Lima"
   end
 
+  test "the bar is 48 px with 16 of padding and the panel has no footer" do
+    render_preview(:default, from: DetailPanelPreview)
+    @page = nil
+
+    assert_selector "section > header.h-12.px-4"
+    assert_no_selector "section footer"
+  end
+
+  test "the editor actions sit on the title's line, on the right" do
+    render_inline(DetailPanel.new(id: 1, title: "Ana", close_url: "/x", surface: :page)) { |panel| panel.with_actions { "Edit" } }
+
+    assert_selector "div.items-start > div.shrink-0", text: "Edit"
+    assert_selector "div.items-start > div.flex-1 h2", text: "Ana"
+  end
+
+  test "a fact is one measure: 44 px, a 128 px term and a hairline between lines, none after the last" do
+    render_inline(DetailPanel::Fact.new(term: "Since")) { "Today" }
+
+    assert_selector "div.min-h-11.border-b.last\\:border-b-0 > span.w-32", text: "Since"
+    assert_raises(ArgumentError) { DetailPanel::Fact.new(term: "X", compact: true) }
+  end
+
+  test "the danger zone is a row: the button on the left, the note in the next column" do
+    render_inline(DetailPanel::DangerZone.new(note: "Why it is off")) { "Button" }
+
+    assert_selector "div.grid.grid-cols-\\[auto_1fr\\].border-t.pt-4", text: "Button"
+    assert_selector "div.grid > p.text-ui-text-2", text: "Why it is off"
+  end
+
+  test "a note is running text, 13 text-2" do
+    render_inline(DetailPanel::Note.new(text: "Nothing yet"))
+    assert_selector "p.text-ui-cell.text-ui-text-2", text: "Nothing yet"
+  end
+
   test "facts can omit dividers while keeping long values within the panel" do
     render_inline(DetailPanel::Fact.new(term: "Owner", divider: false)) { "long@example.test" }
     assert_no_selector "div.border-b"

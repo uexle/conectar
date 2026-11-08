@@ -29,8 +29,8 @@ Prancheta **Padrões**. Valem para toda tela, nova ou já migrada.
 | P3 | Barra da lista | Abaixo das abas. Busca sempre primeiro (280 px), depois filtros em chips e “+ Filtro”; à direita a contagem e as ações, principal por último |
 | P4 | Lista | Tabela de leitura num cartão com hairline, ou cartões quando o assunto pede (Grupos, Papéis, Projetos). Linha 48 px, primeira coluna com nome e segunda linha em 12 px, ações da linha em menu no fim, linha aberta em `accent-soft` |
 | P5 | Tags | Coluna ou cartão de tags mostra até 2 (3 em Projetos) e um “+N” com os demais no `title` e no nome acessível, como a pilha de avatares da presença |
-| P6 | Painel lateral | Ao lado da lista, sem véu, 480 px, a medida do painel do registro (as pranchetas desenham 440). Barra: ↑ ↓, “Abrir em página”, fechar. Cabeçalho: avatar, título 20/600, linha de apoio. Secções 14/600. Ação de risco por último, com o motivo quando bloqueada |
-| P7 | Ações de editor | Registro e papel: na linha do título, à direita. Configurações e conta: no rodapé de cada secção |
+| P6 | Painel lateral | Ao lado da lista, sem véu, 480 px, a medida do painel do registro (as pranchetas desenham 440). Medidas, ações, zona de risco e mensagens: [style.md § Painéis, diálogos e faixas](../../../docs/reference/style.md#painéis-diálogos-e-faixas) |
+| P7 | Ações de editor | Registro e papel: na linha do título, à direita, e o painel sem rodapé. Configurações e conta: no rodapé de cada secção. Diálogo: Cancelar e a principal à direita ([style.md](../../../docs/reference/style.md#painéis-diálogos-e-faixas)) |
 | P8 | Coluna de contexto | Opcional, 260 px, só a partir de 1440 px. Nada essencial mora nela: detalhes de apoio em kicker + 13 px, sem cartões, e os atalhos da tela sempre no fim. Não aparece junto do painel lateral |
 
 O breakpoint de 1440 px é uma escolha de desenho (a prancheta tem essa largura); o pedido falava em telas grandes como 1080p, então pode subir para 1536 ou 1920 sem mudar nada na tela.
