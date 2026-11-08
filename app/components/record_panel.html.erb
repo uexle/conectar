@@ -1,7 +1,7 @@
 <%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface font-ui", aria: { labelledby: "record-panel-title" },
       data: { record_panel_target: "panel", key:, record_id: @record&.id }) do %>
-  <%# h-9, like the grid header beside it: both start on the same line. %>
-  <header class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-ui-border pr-2 pl-4">
+  <%# 48 px, like every panel bar (style.md, Painéis, diálogos e faixas). %>
+  <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-4">
     <p class="min-w-0 truncate font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= kicker %></p>
     <div class="flex shrink-0 items-center gap-1">
       <% if @record&.persisted? %>

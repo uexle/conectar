@@ -163,25 +163,25 @@ Controle cujo texto visível some num estado (trilho recolhido, só ícone) leva
 | `Ui::Combobox` | Escolha com busca, única ou múltipla: caixa de controle (32 px, cresce em linhas quando os chips quebram) com os chips das escolhas, o campo (`role="combobox"`, sem `name`) e `caret-down`; lista com sombra de elevação 1, hairline, raio 8, opção de 32 px (ativa `muted`, escolhida `accent-soft` com `check`), 240 px de altura máxima. `options:` filtra no navegador; `src:` busca no servidor (`q`, `exclude_ids[]`; resposta HTML com `Ui::Combobox::Option`, no máximo 200). Valores em campos ocultos (`name[]` no múltiplo). Estados `idle`, `loading`, `empty`, `error` e `open:` aceitos já no HTML para o catálogo. Teclado: ↓ ↑ Enter Esc Tab, Backspace remove o último chip. Sem texto livre: sair restaura o rótulo escolhido. Sem JS, mantém os valores iniciais. A lista abre para baixo, sem colisão (o `Ui::Popover` existe; usá-lo na lista fica para uma fatia própria) |
 | `Ui::Kbd` | Mono 11 px, hairline, raio 4 |
 | `Ui::Badge` | Contagem ao lado de um rótulo: 12 px `text-3`, tabular, formatada pelo locale; `max` mostra "99+". Sem fundo nem borda |
-| `Ui::Avatar` / `Ui::AvatarStack` | Iniciais em pílula 20/24/32 px, 600, `muted` + `text-2`; nome em `aria-label`. Pilha com sobreposição de 6 px e contorno de 2 px na cor `bg`; excedente vira "+N" com nome acessível |
+| `Ui::Avatar` / `Ui::AvatarStack` | Iniciais em pílula 20/24/32 px (40 no cabeçalho do painel), 600, `muted` + `text-2`; nome em `aria-label`. Pilha com sobreposição de 6 px e contorno de 2 px na cor `bg`; excedente vira "+N" com nome acessível |
 | `Ui::Code` | Inline: mono 12 px, `muted`, raio 4. Bloco: `surface` + hairline, raio 8, rolagem horizontal |
 | `Ui::CopyField` | Valor em mono 13 px num campo só de leitura de 32 px com botão de copiar; o ícone vira confirmação por 2 s e uma região `role="status"` avisa o resultado |
 | `Ui::Timestamp` | `<time>` com a data absoluta no `title`; relativo até 7 dias ("há 2 minutos"), depois a data do locale; tabular |
 | `Ui::Popover` | Painel flutuante ligado a um gatilho (`Ui::Button`, ou `Ui::IconButton` com `icon:`): `popover` nativo + âncora CSS, sem biblioteca. `surface` + hairline, raio 8, camada 1, folga 12, até 320 px, 60 vh com rolagem; fade de 160 ms. `placement:` `bottom_start` (padrão), `bottom_end`, `top_start`, `top_end`; sem espaço, vira para o outro lado (também no canto). Esc e clique fora fecham e o foco volta ao gatilho. Nome em `label:`. `open:` abre na carga (catálogo). O `anchor-name` é aplicado pelo Stimulus pelo CSSOM (a CSP não tem `unsafe-inline`: um `style=""` é descartado). `trigger_element` recebe um gatilho que não é botão (o chamador aponta `popovertarget="<id>-panel"`), `full_width: true` ocupa a coluna e `match_width: true` mantém o painel ao menos tão largo quanto o gatilho (e 12 rem, para gatilho de trilho) |
 | `Ui::Menu` | `Ui::Popover` cujo painel é `role="menu"`: itens de 32 px (14 px, raio 6; ativo `muted`) com ícone de 16 px, atalho em `Ui::Kbd` e tom `danger`; botão (com `data:`) ou link; desabilitado = `aria-disabled`, fora do teclado. Separador de hairline. Teclado: ↓ ↑ (circular), Home, End, Esc, Tab; abrir pelo gatilho com ↓/↑ foca o primeiro/último item. Sem *typeahead*. Item `current: true` ganha `aria-current`, peso 500 e `check`; com `method:` e `href:` é um formulário (Sair é um `DELETE` que funciona sem JS) |
 | `Ui::Tooltip` | Nome curto de um controle focável (o conteúdo): invertido (fundo `text`, texto `bg`), 12 px, raio 6, camada 1, até 240 px, `popover` manual com âncora e *flip*. Abre na hora no foco do teclado e após 400 ms no *hover*; Esc, sair e rolar fecham; fica aberto com o ponteiro sobre ele; toque não abre. Liga `aria-describedby` ao controle. Nada só existe nele. Âncora aplicada pelo Stimulus, como no `Ui::Popover` |
-| `Ui::Dialog` | Modal no `<dialog>` nativo: `surface` + hairline, raio 12, camada 2, 400/520 (padrão)/640 px (`100% − 32 px` no estreito), cabeçalho com título 16/600 e `x`, corpo rolável, rodapé de ações à direita com hairline. Véu atrás; entrada de 220 ms. Foco no primeiro campo (ou `autofocus`, ou o `x`), preso dentro, devolvido ao gatilho. `dismissible: false`: sem `x`, Esc e véu não fecham. O gatilho aceita `icon:` (vira `Ui::IconButton`) |
+| `Ui::Dialog` | Modal no `<dialog>` nativo: `surface` + hairline, raio 12, camada 2, 400/520 (padrão)/640 px (`100% − 32 px` no estreito), cabeçalho de 48 (cresce se um título longo quebrar) com título 16/600, `x` e hairline embaixo, corpo rolável, rodapé de 56 com hairline e ações à direita (Cancelar, depois a principal). Véu atrás; entrada de 220 ms. Foco no primeiro campo (ou `autofocus`, ou o `x`), preso dentro, devolvido ao gatilho. `dismissible: false`: sem `x`, Esc e véu não fecham. O gatilho aceita `icon:` (vira `Ui::IconButton`) ou `leading_icon:` (ícone antes do rótulo) |
 | `Ui::Drawer` | `Ui::Dialog` encostado à direita (`side: :left` à esquerda): altura total, 480 px (100% no estreito, fixos: a largura redimensionável é do painel do registro), raio 12 nos cantos voltados para a página, camada 2; desliza em 220 ms |
 | `Ui::Toast` | Invertido (fundo `text`, texto `bg`, camada 2) ou `neutral` (`surface` + hairline, camada 1, com o ícone colorido do tom, como no `Ui::Callout`: `info`, `success`, `warning`, `danger`); raio 8, 13 px. Ação "Desfazer" em 600 sublinhada, um `button_to` (funciona sem JS); some em 5 s, 8 s com ação (`duration:`, 0 = não some), pausa com o ponteiro ou o foco; `x` para dispensar. `danger` é `role="alert"`, os demais `role="status"`. O contêiner e a pilha são da casca; o flash de hoje não muda |
 | `Ui::Spinner` | Anel de 16/20/32 px: trilho `border-strong`, arco `accent`; gira só sob `motion-safe`. `role="status"` com o rótulo (padrão "Carregando") só para leitor de tela |
 | `Ui::Skeleton` | Blocos `muted`, raio 4, pulso só sob `motion-safe`. Linhas de 12 px (1 a 8, larguras 70/90/50 % em ciclo) ou um bloco de 64/128/192 px; a largura nunca vem de fora. `role="status"` e `aria-busy`, blocos ocultos do leitor |
 | `Ui::Progress` | Barra de 6 px em pílula, trilho `muted`, preenchimento `accent` (`danger` no erro). Rótulo 13 px `text-2` à esquerda e contagem `NN%` tabular à direita; sem valor é indeterminada (40 % que pulsa sob `motion-safe`, sem contagem). `role="progressbar"` com `aria-valuemin/max/now` e o rótulo em `aria-label` |
 | `Ui::EmptyState` | Centralizado, 48 px de folga vertical. Ícone duotone opcional de 40 px `text-3`; título 16/600 (`h2` a `h4`; `h1` quando é a página de erro, 403 e 404), texto 13 `text-2` com no máximo 48 ch; ação padrão + secundária, lado a lado e em coluna no estreito (ex.: "Importar planilha", "Criar fornecedor"). A secundária exige a primária |
-| `Ui::Callout` | Mensagem de página ou bloco: `surface` + hairline `border`, raio 8, ícone de 16 px na cor do tom (`info` em `accent`, `success`, `warning`, `danger`) e texto sempre `text` / `text-2`; título 14 `text` 500 opcional. `danger` é `role="alert"`, os demais `role="note"`. Sem fechar nem ação própria |
+| `Ui::Callout` | Mensagem de página ou bloco: `surface` + hairline `border`, raio 8, ícone de 16 px na cor do tom (`info` em `accent`, `success`, `warning`, `danger`) e texto sempre `text` / `text-2`; título 14 `text` 500 opcional. `danger` é `role="alert"`, os demais `role="note"`. Sem fechar nem ação própria. Não entra dentro de cartão, secção de painel ou célula (ali é texto direto); fica para o topo de página ou de formulário e para erro ou aviso que bloqueia uma ação |
 | `Ui::Card` | Bloco real com contorno: `surface` + hairline `border`, raio 8, camada 0 (sem sombra), folga 0/12/16/24 px (padrão 16). Não clicável. Título e ações são do `Ui::Section` dentro dele |
 | `Ui::Section` | `<section>` ligada ao título 16/600 (`h2` a `h4`); descrição 13 `text-2`, ações à direita do título (abaixo no estreito), corpo a 16 px. Sem fundo nem borda |
 | `Ui::Divider` | Hairline `border`: `<hr>` na horizontal, `role="separator"` na vertical. Com `label`, kicker mono 11 px `text-3` no meio, só na horizontal |
-| `Ui::DescriptionList` | `<dl>` de pares termo/valor. Empilhado: termo 12 px `text-2` sobre o valor 14 px `text`. Em linha: termo de 160 px em 13 px `text-2` e valor, hairline `border` entre linhas, empilha no estreito. Identifier em mono 13 px. Sem valor: travessão `text-3` que o leitor lê como "Sem valor" |
+| `Ui::DescriptionList` | `<dl>` de pares termo/valor. Empilhado: termo 12 px `text-2` sobre o valor 14 px `text`. Em linha (a linha do painel): 44 de altura mínima, termo de 128 px em 13 px `text-2` e valor, hairline `border` entre linhas, empilha no estreito. Identifier em mono 13 px. Sem valor: travessão `text-3` que o leitor lê como "Sem valor" |
 
 Composições da casca (ver as capturas da visão alvo):
 
@@ -191,7 +191,7 @@ Composições da casca (ver as capturas da visão alvo):
 | Barra de lista | Abaixo das abas (ativa com sublinhado `text`). Busca sempre primeiro, 280 px; depois chips de filtro na altura da busca e "Filtro" numa pílula de borda tracejada; à direita as ações, a principal por último. A contagem e a paginação ficam no rodapé; não repetir "X de Y" na barra de busca e filtros. Vale para a grade (ordenação e exportar à direita) e para toda lista |
 | Lista de leitura | Para o que não é registro. Tabela num cartão com hairline, ou galeria quando o assunto pede: cartões separados por espaço, cada um com hairline e raio 8, sem sombra; cada célula com o nome 14/500 e linhas de rótulo 12 px `text-3` + valor 13 px, valores em texto (não chips) com “+N”, célula aberta em `accent-soft`; 1, 2 ou 3 colunas pela largura da lista (container query). Linha 48 px, primeira coluna com nome e segunda linha de 12 px, ações em menu no fim, linha aberta em `accent-soft` |
 | Tags em lista | Até 2 (3 em projetos) e um "+N" com os demais no `title` e no nome acessível, como a pilha de avatares |
-| Painel de detalhe | Ao lado da lista de leitura, sem véu, na medida do painel do registro. Barra com ↑ ↓, abrir em página e fechar; título 20/600 e linha de apoio; secções 14/600; ação de risco por último, com o motivo quando bloqueada |
+| Painel de detalhe | Ao lado da lista de leitura, sem véu, na medida do painel do registro. Barra com ↑ ↓, abrir em página e fechar; título 20/600 e linha de apoio; secções 14/600; ações de editor na linha do título, sem rodapé, ação de risco por último; medidas em [Painéis, diálogos e faixas](#painéis-diálogos-e-faixas) |
 | Página do registro | Título no campo de exibição, kicker `Tabela · #id` e metadados abaixo da linha de título e ações; campos em duas colunas quando há espaço, com texto longo e arquivos em linha inteira; relacionados em abas com busca e tabela de leitura no estilo da grade; editar na mesma página, com as ações na linha do título. No estreito os campos empilham, as ações quebram e a tabela rola dentro do cartão |
 | Coluna de contexto | Opcional, 260 px, só a partir de 1280 px, nunca junto do painel. Sem divisor com a página. Detalhes de apoio em kicker + 13 px, sem cartões, e os atalhos da tela no fim. Nada essencial mora nela |
 | Referência da API | Exemplos no centro: pedido com linguagem e autenticação, resposta por código, copiar em cada um. Campos em coluna de apoio, abaixo dos exemplos em tela estreita |
@@ -201,6 +201,49 @@ Composições da casca (ver as capturas da visão alvo):
 | Paleta de comandos | Diálogo de 640 px, raio 12, camada 2, sobre o véu; grupos em kicker mono (Ir para, Registros, Ações); atalhos visíveis no rodapé |
 | Autenticação | Login, código, cadastro, senha e reautenticação dos três hosts (layout `auth`): coluna de 400 px centrada, marca acima, `AuthCard` (`surface`, hairline, raio 12, folga 28). Título 24/600 e linha de apoio 13 `text-2`; cabeçalho de ambiente no tenant (iniciais, nome, host em mono) ou kicker "Administração" com `shield` no admin. Corpo com `Ui::Field` 40 px e botão 40 px de largura inteira; alternativas sob "ou" (`Ui::Divider` com rótulo) em secundário; rodapé 13 px centrado. Erro de credencial em `Ui::Callout` `danger` no cartão; indisponível em `info`; limite de taxa no toast |
 | Fluxo em passos | Cabeçalho de fluxo com marca reduzida, stepper (feito = `text`, atual = `accent`), resumo à direita e ações no pé |
+
+## Painéis, diálogos e faixas
+
+Um padrão só para painel lateral, diálogo, drawer e lista: a ação principal sempre no mesmo lugar, o risco sempre no fim, as faixas com duas alturas.
+
+**Faixas: dois números só**
+
+| Faixa | Altura | Padding horizontal |
+| --- | --- | --- |
+| Barra da casca (`AppShell::Topbar`) | 48 | 16 (24 em `md`+) |
+| Barra do painel (`DetailPanel`, `RecordPanel`) | 48 | 16 |
+| Cabeçalho do `Ui::Dialog` e do `Ui::Drawer`, com hairline embaixo | 48 | 16 |
+| Rodapé com botões (`Ui::Dialog`, `Ui::Drawer`, `FieldInspector`, `SettingsSection`) | 56 (botão de 32 + 12) | 16 (20 no `SettingsSection`, que é cartão de página) |
+| Rodapé de lista (`Collection::Footer`: contagem e páginas) | 48 | 16 (24 em `md`+) |
+| Rodapé de popover com botão `sm` | 48 | 14 |
+
+Título do diálogo 16/600. A barra do painel não tem título: só ↑ ↓, "Abrir em página" e fechar.
+
+**Ações**
+
+- Painel lateral: as ações de editor (Editar, Adicionar pessoa…) ficam **na linha do título, à direita**, no máximo duas visíveis; o resto vai para um `Ui::Menu`. O painel **não tem rodapé**.
+- Diálogo e drawer: ações no rodapé, **à direita**: Cancelar (secundário) e depois a principal (padrão neutro). Se a ação destrói, ela ocupa o lugar da principal com a variante Perigo. Nunca accent, salvo publicar.
+- `SettingsSection`: nota à esquerda e ações à direita, a principal por último.
+
+**Conteúdo do painel** (`DetailPanel` e o corpo do `RecordPanel`)
+
+- Corpo com padding de 20 e 24 de espaço entre blocos (cabeçalho, secções, zona de risco).
+- Cabeçalho: avatar de 40 (opcional), título 20/600, linha de apoio 13 `text-2`, ações à direita no topo.
+- Secção (`DetailPanel::Section`): título 14/600 com o link opcional à direita; 8 entre o título e o conteúdo; legenda (`DetailPanel::Caption`) 12 `text-3`.
+- Linha de informação (`DetailPanel::Fact`), uma medida só: 44 de altura mínima, termo em 128 (13 `text-2`), valor 13 `text` que quebra dentro da coluna, ação opcional à direita; hairline entre linhas, nenhuma antes da primeira nem depois da última. `Ui::DescriptionList` `:inline` num painel segue a mesma medida.
+- Lista dentro de secção (membros, grupos, papéis, eventos): linha de 44, avatar de 24, hairline entre linhas, no máximo 5 visíveis e depois "Ver todos" no link da secção.
+- Texto corrido de secção (o resumo de acesso, "sem grupos", a confirmação de um diálogo): `DetailPanel::Note`, 13 `text-2`, sem cartão em volta.
+
+**Zona de risco** (`DetailPanel::DangerZone`)
+
+- Último bloco do painel: hairline em cima e 16 de padding superior.
+- Uma linha por ação, grade `auto | 1fr` com 12 de gap: à esquerda o botão com ícone e rótulo (Excluir: Perigo com `trash`; Arquivar: secundário com `archive-box`), à direita a nota 12/16 `text-2`. A nota não desce para baixo do botão (em 375 px quebra dentro da própria coluna).
+- Ordem: Arquivar antes de Excluir. Arquivar ainda não existe (onda 5): o lugar está previsto.
+- Bloqueada: o botão fica desabilitado e o motivo ocupa o lugar da nota.
+
+**Mensagens.** Dentro de cartão, secção de painel ou célula: texto direto (`DetailPanel::Note`), sem `Ui::Callout`. O `Ui::Callout` fica para o topo de página ou de formulário e para erro ou aviso que bloqueia uma ação (`danger`, `warning`).
+
+**Separadores.** O "·" só aparece no `<title>` da aba ("Pedidos · conectar") e entre itens do mesmo tipo numa linha densa (atalhos da paleta). Nos outros lugares, a segunda informação vem depois de um gap de 12, em `text-3`, ou vira um `Ui::Badge`; em texto de locale, vírgula ou frase.
 
 ## Ações e escrita
 

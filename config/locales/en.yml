@@ -133,7 +133,7 @@ en:
         rail:
           label: About these settings
           who: Who can change
-          who_text: Roles with Settings · edit. Whoever can only view finds the fields locked.
+          who_text: Roles that can edit Settings. Whoever can only view finds the fields locked.
           on_save: On save
           on_save_text: Each option that changes records an event in
           activity: Activity
@@ -781,7 +781,7 @@ en:
           compare: Compare plans
           continue: Continue
           test:
-            name: Test · Free
+            name: Test (free)
             summary: To get to know conectar and start building.
           standard:
             name: Standard
@@ -845,7 +845,7 @@ en:
     show:
       title: Account
       nav_label: Account sections
-      email_in_environment: "%{email} · in %{environment}"
+      in_environment: "in %{environment}"
     rail:
       label: About this account
       account: This account
@@ -916,7 +916,7 @@ en:
       unknown_device: Unknown device
       current: This session
       unknown: Unknown
-      details: "IP %{ip} · last activity %{last_activity}"
+      details: "IP %{ip}, last activity %{last_activity}"
       sign_out: Sign out
       sign_out_hint: You will need to log in again on this device.
       confirm_sign_out: Sign out of this session?
@@ -1529,7 +1529,7 @@ en:
       confirm: "Remove %{name}? This ends their sessions and takes them out of the groups."
       note: Ends the sessions and takes them out of the groups.
       label:
-        tenant: Remove from the environment
+        tenant: Remove
         platform: Remove from the platform
       blocked:
         self: You cannot remove your own account.

@@ -27,7 +27,7 @@
     <% protected_role = role.protected_record? %>
     <% sheet.with_danger_zone(note: protected_role ? t("role_page.delete.protected") : t("role_page.delete.note")) do %>
       <% if protected_role %>
-        <%= render(Ui::Button.new(variant: :danger, size: :sm, disabled: true)) { t("role_page.delete.label") } %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", disabled: true)) { t("role_page.delete.label") } %>
       <% else %>
         <%= render "roles/delete", role:, size: :sm %>
         <%= render "roles/delete_form", role: %>

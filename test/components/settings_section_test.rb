@@ -23,6 +23,12 @@ class SettingsSectionTest < ViewComponent::TestCase
     assert_selector "footer", text: "Save"
   end
 
+  test "the footer is 56 px at least" do
+    render_inline(SettingsSection.new(title: "Security")) { |section| section.with_footer { "Save" } }
+
+    assert_selector "footer.min-h-14"
+  end
+
   test "needs a title and refuses classes" do
     assert_raises(ArgumentError) { SettingsSection.new(title: "") }
     assert_raises(ArgumentError) { SettingsSection.new(title: "A", class: "x") }
