@@ -1,0 +1,13 @@
+<%# New table: the dialog for the canvas's toolbar, on the catalog and on a table's builder. It opens the new table in the builder. %>
+<%= render Ui::Dialog.new(title: t("tenant.models.new_table.new"), size: :sm, open: model.errors.any?, id: "new-table") do |dialog| %>
+  <% dialog.with_trigger(label: t("tenant.models.new_table.new"), variant: :default, size: :sm) %>
+  <%= form_with model:, url: tenant_models_path(project), id: "new-table-form", data: { turbo_frame: "_top" } do |form| %>
+    <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
+      <% field.with_input(autocomplete: "off", autofocus: true) %>
+    <% end %>
+  <% end %>
+  <% dialog.with_footer do %>
+    <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("tenant.models.new_table.cancel") } %>
+    <%= render(Ui::Button.new(type: :submit, form: "new-table-form")) { t("tenant.models.new_table.create") } %>
+  <% end %>
+<% end %>

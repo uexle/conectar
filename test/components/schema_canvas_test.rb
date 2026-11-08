@@ -9,7 +9,8 @@ class SchemaCanvasTest < ViewComponent::TestCase
     assert_selector "li[data-id='3']", text: /Orders.*Customer\s*→ Customers.*Status\s*Enumeration.*Items\s*N:N Products/m
     assert_selector "li[data-id='5'].border-dashed", text: /Order items\s*N:N.*Order\s*→ Orders.*Product\s*→ Products/m
     assert_selector "li[data-id='6']", text: /Notes\s*Draft.*No fields yet/m
-    assert_selector "li[data-id='1'] > div span.bg-ui-warning[title='Unpublished changes'] + span.sr-only", text: "Unpublished changes"
+    assert_selector "li[data-id='1'] > div span.bg-ui-warning[title='Unpublished changes'] + span.sr-only + a"
+    assert_selector "li[data-id='1'] > div > span:first-child.bg-ui-warning"
     assert_no_selector "li[data-id='3'] > div span.bg-ui-warning"
     assert_selector "li[data-id='3'] a[href='/loja00000001/models/3']:not([data-turbo-frame])", text: "Orders"
     assert_no_selector "li[aria-current]"
@@ -21,6 +22,15 @@ class SchemaCanvasTest < ViewComponent::TestCase
     assert_selector "button[aria-label='Zoom in']"
     assert_selector "button[aria-label='Zoom out']"
     assert_selector "output[data-schema-canvas-target=zoom]", text: "100%"
+  end
+
+  test "a junction with changes to publish shows the dot before its name and the junction badge" do
+    models = SchemaCanvasPreview.new.send(:shop)
+    models.find { |model| model.id == 5 }.tap { |junction| junction.published_at = Time.current; junction.define_singleton_method(:unpublished_changes?) { true } }
+    render_inline(SchemaCanvas.new(models:, project: Organizations::Project.new(identifier: "loja00000001")))
+
+    assert_selector "li[data-id='5'] > div > span.bg-ui-warning[title='Unpublished changes'] + span.sr-only + a + span", text: "N:N"
+    assert_selector "li[data-id='5'] > div span.ml-auto", text: "N:N"
   end
 
   test "a table goes right of the tables it points to; the ones with no relation after them" do
