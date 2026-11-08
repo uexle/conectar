@@ -308,6 +308,8 @@ class TenantShellTest < ApplicationSystemTestCase
     JS
 
     click_js("tbody a[href*='record=#{record.id}']")
+    # Waits for the loaded panel: a click while the frame still settles is lost.
+    assert_selector "#record_panel h2", text: "First"
     within("#record_panel") { click_js("a[aria-label='Open in its own page']") }
     assert_current_path tenant_record_path(@project, "notes", record.id)
     assert_navigation "deeper"
