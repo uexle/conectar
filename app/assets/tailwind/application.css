@@ -1384,6 +1384,16 @@ html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page
   overflow: clip;
 }
 
+/* The publication pill changes width between tables (draft, changes, published): both looks keep
+   their size, pinned to the right end, and cross-fade while the group resizes, never stretched. */
+::view-transition-old(part-builder-pending),
+::view-transition-new(part-builder-pending) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: none;
+  object-position: right center;
+}
+
 /* The canvas's toolbar buttons (each its own part) shrink to an icon or grow a label over the canvas. */
 ::view-transition-group(part-canvas-organize),
 ::view-transition-group(part-canvas-new-table) {

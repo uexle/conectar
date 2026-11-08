@@ -41,10 +41,10 @@ class PublicationReviewTest < ViewComponent::TestCase
     assert_no_selector "[aria-haspopup]"
   end
 
-  test "published is plain text with a check: no button, no popover, no border" do
+  test "published reports with a check in an outlined pill: no button, no popover, no shadow" do
     preview("published")
 
-    assert_selector "span#publication-review[data-state=published]:not(.border):not(.shadow-ui-1):not(.bg-ui-surface)", text: "Published"
+    assert_selector "span#publication-review[data-state=published].border.bg-ui-surface:not(.shadow-ui-1)", text: "Published"
     assert_selector "svg.text-ui-success"
     assert_no_selector "button"
     assert_no_selector "[aria-haspopup]"

@@ -9,20 +9,27 @@ class PublicationReview < ViewComponent::Base
   HINT = "#{PUBLISH}-hint"
   ID = "publication-review"
 
-  PILL = "inline-flex h-8 max-w-[calc(100vw-2rem)] items-center gap-1.5 rounded-full px-3 text-ui-cell font-medium whitespace-nowrap " \
+  PILL = "inline-flex h-8 max-w-[calc(100vw-2rem)] items-center rounded-full pr-3 text-ui-cell font-medium whitespace-nowrap " \
          "#{Ui::Base::FOCUS_RING}"
   # The clickable looks: the accent one asks for the publication, the neutral one reports a problem.
   # The soft accent laid over the surface: the same light tone, opaque over the canvas.
   ACCENT = "border border-ui-accent/35 bg-ui-surface bg-linear-to-r from-ui-accent-soft to-ui-accent-soft text-ui-accent-hover shadow-ui-1"
   NEUTRAL = "border border-ui-border bg-ui-surface text-ui-text shadow-ui-1 hover:bg-ui-muted"
-  PLAIN = "text-ui-text-2"
+  # The states that only report (publishing, published, a draft with nothing to publish): same outline, no shadow.
+  PLAIN = "border border-ui-border bg-ui-surface text-ui-text-2"
+
+  # The start of the pill, apart from PILL so no two classes set the same property. The round lead sits
+  # concentric with the pill's round end (its centre 16 px from the edge), with 8 px before the text:
+  # the 18 px circle of draft and changes, and published's 16 px check.
+  LEADS = { draft: "pl-1.5 gap-2", changes: "pl-1.5 gap-2", published: "pl-[7px] gap-2" }.freeze
+  LEAD = "pl-3 gap-1.5"
 
   LOOKS = {
     draft: { style: ACCENT, icon: "pencil-simple", icon_class: "", text: :draft, button: true },
     changes: { style: ACCENT, icon: nil, icon_class: "", text: :changes, button: true },
     blocked: { style: NEUTRAL, icon: "warning", icon_class: "text-ui-danger", text: :blocked, button: true },
     error: { style: NEUTRAL, icon: "x-circle", icon_class: "text-ui-danger", text: :error, button: true },
-    publishing: { style: "border border-ui-border bg-ui-surface text-ui-text-2", icon: nil, icon_class: "", text: :publishing, button: false },
+    publishing: { style: PLAIN, icon: nil, icon_class: "", text: :publishing, button: false },
     published: { style: PLAIN, icon: "check-circle", icon_class: "text-ui-success", text: :published, button: false },
     idle_draft: { style: PLAIN, icon: "pencil-simple", icon_class: "text-ui-text-3", text: :idle_draft, button: false }
   }.freeze
@@ -71,7 +78,9 @@ class PublicationReview < ViewComponent::Base
 
   def disabled? = @blocks.any?
 
-  def pill_classes = [ PILL, look.fetch(:style) ]
+  def circle? = state.in?(%i[draft changes])
+
+  def pill_classes = [ PILL, look.fetch(:style), LEADS.fetch(state, LEAD) ]
 
   def note = (t("publication_review.blocked_note") if disabled?)
 end

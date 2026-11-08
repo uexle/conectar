@@ -3,8 +3,10 @@
     <% popover.with_trigger_element do %>
       <%= tag.button(type: "button", id: "#{ID}-toggle", class: pill_classes, aria: { haspopup: "dialog", expanded: "false", label: label },
             data: { state: state }, popovertarget: "#{ID}-panel") do %>
-        <% if state == :changes %>
-          <span class="inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-ui-accent text-[11px] leading-none text-ui-on-accent" aria-hidden="true"><%= count %></span>
+        <% if circle? %>
+          <span class="inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-ui-accent text-[11px] leading-none text-ui-on-accent" aria-hidden="true">
+            <% if state == :changes %><%= count %><% else %><%= helpers.icon(look.fetch(:icon), class: "size-3", "aria-hidden": "true") %><% end %>
+          </span>
         <% else %>
           <%= helpers.icon(look.fetch(:icon), class: "size-4 shrink-0 #{look.fetch(:icon_class)}", "aria-hidden": "true") %>
         <% end %>
