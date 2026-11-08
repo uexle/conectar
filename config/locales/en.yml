@@ -641,6 +641,7 @@ en:
       hint_unrequested: Request an environment. You can cancel until creation starts.
   provisioning:
     phases:
+      queued: Request sent
       received: Request received
       database: Environment database
       structure: Initial structure

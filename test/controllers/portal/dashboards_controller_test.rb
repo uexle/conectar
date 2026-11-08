@@ -140,8 +140,8 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=requested]"
     assert_select "ol > li[aria-current=step]", text: /Creation/
     assert_select "#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_select "progress[value=0][aria-label=?]", "Request received"
-    assert_select "#provisioning-status li[data-phase=received][aria-current=step]"
+    assert_select "progress[value=0][aria-label=?]", "Request sent"
+    assert_select "#provisioning-status li[data-phase=queued][aria-current=step]"
     assert_select "#provisioning-status form[action=?] button", cancel_organization_path, text: "Cancel request"
     signed = Turbo::StreamsChannel.signed_stream_name([ organization, :provisioning ])
     assert_select "turbo-cable-stream-source[channel=OrganizationProvisioningChannel][signed-stream-name=?]", signed, count: 1
@@ -156,7 +156,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#provisioning-status h2", text: "Criando Acme"
     assert_select "#provisioning-status p", text: /Pode fechar esta página/
     assert_select "progress[value=60][aria-label=?]", "Estrutura inicial"
-    assert_equal %w[ done done current upcoming upcoming ], css_select("#provisioning-status li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_equal %w[ done done done current upcoming upcoming ], css_select("#provisioning-status li[data-phase]").map { |li| li["data-phase-state"] }
     assert_select "#provisioning-status p", text: "A criação começou: não é mais possível cancelar."
     assert_select "form[action=?]", cancel_organization_path, false
   end
@@ -229,7 +229,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1 + p", text: "All set. Open the environment to begin."
     assert_select "[data-transition-keep=setup-steps] ol > li .sr-only", text: "(done)", count: 4
     assert_select "[data-transition-keep=setup-steps] ol > li[aria-current]", false
-    assert_select "#provisioning-status[data-provisioning-motion-finale-value=true] li[data-phase-state=done]", count: 5
+    assert_select "#provisioning-status[data-provisioning-motion-finale-value=true] li[data-phase-state=done]", count: 6
     assert_select "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_select "#environment-card input[readonly][value=?]", "http://acme.conectar.localhost"
     assert_select "a#provisioning-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Open environment"

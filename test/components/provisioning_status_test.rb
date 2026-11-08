@@ -8,9 +8,10 @@ class ProvisioningStatusTest < ViewComponent::TestCase
 
     assert_selector "section#provisioning-status[data-state=requested] h2", text: "Request for Acme"
     # Nothing runs yet: the bar is empty, and the job taking the request is the first move.
-    assert_selector "progress[value='0'][aria-label='Request received']"
+    assert_selector "progress[value='0'][aria-label='Request sent']"
     assert_selector "[data-progress-part=value]", text: "0%"
-    assert_selector "li[data-phase=received][aria-current=step]", text: "Request received"
+    assert_selector "li[data-phase=queued][aria-current=step]", text: "Request sent"
+    assert_selector "li[data-phase=received][data-phase-state=upcoming]", text: "Request received"
     assert_selector "form[action='/cancel'][method=post] button[type=submit]", text: "Cancel request"
     assert_text "You can cancel only before creation starts."
   end
@@ -23,11 +24,11 @@ class ProvisioningStatusTest < ViewComponent::TestCase
 
     assert_equal [ 10, 40, 60, 80, 100 ], percents
     assert_equal ProvisioningStatus::PERCENT.keys, Platform::Organization::PROVISIONING_PHASES
-    # Leaving the queue moves the bar, though the phase label stays "Request received".
-    assert_operator ProvisioningStatus::QUEUED, :<, percents.first
+    # The job taking the request checks the queue off and moves the bar.
+    assert_operator ProvisioningStatus::PERCENT.fetch("queued"), :<, percents.first
 
     render_status(status: "processing", provisioning_phase: "structure")
-    assert_equal %w[ done done current upcoming upcoming ], page.all("li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_equal %w[ done done done current upcoming upcoming ], page.all("li[data-phase]").map { |li| li["data-phase-state"] }
     assert_selector "li[data-phase=structure] span.motion-safe\\:animate-spin[aria-hidden=true]"
     assert_selector "li[data-phase=database] .sr-only", text: "(done)"
     assert_selector "li[data-phase=structure] .sr-only", text: "(in progress)"
@@ -93,7 +94,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     assert_selector "li[data-phase=ready] span.group-data-\\[finale\\=closing\\]\\/finale\\:hidden svg"
     assert_selector "li[data-phase=ready] span.hidden.group-data-\\[finale\\=closing\\]\\/finale\\:inline-flex.border"
     assert_no_selector "li[data-phase=project] span.hidden"
-    assert_equal %w[ done ] * 5, page.all("li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_equal %w[ done ] * 6, page.all("li[data-phase]").map { |li| li["data-phase-state"] }
     assert_selector "#provisioning-progress progress[value='100']"
     assert_no_selector "[aria-current=step], form"
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"

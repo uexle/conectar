@@ -8,8 +8,7 @@ class ProvisioningStatus < Ui::Base
   PHASES = Platform::Organization::PROVISIONING_PHASES
   # A fixed value per step: it names where the job is, it does not measure it. The queue is 0, since
   # nothing runs yet; the job taking the request is half a step; the work moves in even steps of 20.
-  QUEUED = 0
-  PERCENT = { "received" => 10, "database" => 40, "structure" => 60, "project" => 80, "ready" => 100 }.freeze
+  PERCENT = { "queued" => 0, "received" => 10, "database" => 40, "structure" => 60, "project" => 80, "ready" => 100 }.freeze
   CARD = "#{Ui::Card::ROOT} flex flex-col"
   # The finished checklist shows only while provisioning-motion plays the end (closing, then playing);
   # the card waits for it. While closing, the ready phase still looks upcoming.
@@ -51,7 +50,7 @@ class ProvisioningStatus < Ui::Base
 
   def phase = finale? ? PHASES.last : @organization.provisioning_phase
 
-  def percent = @organization.requested? ? QUEUED : PERCENT.fetch(phase)
+  def percent = PERCENT.fetch(phase)
 
   # The finale closes in two beats: the phase that ran ends at its own percent, then the ready one.
   def closing_percent = PERCENT.fetch(PHASES[-2])

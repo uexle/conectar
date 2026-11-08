@@ -36,7 +36,7 @@ class AccountSwitchTest < ApplicationSystemTestCase
     fill_labeled "Address", with: SLUGS.second
     submit_main "Create environment"
     assert_selector STREAM_CONNECTED, visible: :all
-    # In the queue the bar is empty; the job taking the request moves it to 10 under the same label.
+    # In the queue the bar is empty; the job taking the request checks the queue off and moves it to 10.
     assert_selector "#provisioning-progress progress[value='0']"
     assert_selector "#provisioning-progress [data-progress-part=value]", text: "0%"
 
@@ -46,6 +46,7 @@ class AccountSwitchTest < ApplicationSystemTestCase
     assert_selector "#provisioning-progress progress[value='10']"
     assert_selector "#provisioning-progress [data-progress-part=value]", text: "10%"
     assert_selector "#provisioning-progress [data-progress-part=label]", text: "Request received"
+    assert_selector "li[data-phase=queued][data-phase-state=done]"
     organization.update!(provisioning_phase: "database")
     deliver_broadcasts
     assert_selector "li[data-phase=database][aria-current=step]"

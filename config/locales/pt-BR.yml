@@ -683,6 +683,7 @@ pt-BR:
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
   provisioning:
     phases:
+      queued: Pedido enviado
       received: Pedido recebido
       database: Banco de dados do ambiente
       structure: Estrutura inicial
