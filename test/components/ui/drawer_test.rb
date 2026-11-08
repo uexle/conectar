@@ -21,7 +21,7 @@ class Ui::DrawerTest < ViewComponent::TestCase
       "Body"
     end
 
-    assert_selector "dialog > div > div.h-12.border-b", visible: :all
+    assert_selector "dialog > div > div.min-h-12.border-b", visible: :all
     assert_selector "dialog > div > div.h-14.justify-end.border-t", text: "Actions", visible: :all
   end
 

@@ -2,7 +2,7 @@
   <%= trigger %>
   <%= tag.dialog(**dialog_attributes) do %>
     <%= tag.div(class: self.class::INNER) do %>
-      <div class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-ui-border px-4">
+      <div class="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-ui-border px-4 py-2">
         <%= tag.h2(@title, id: title_id, class: "min-w-0 text-ui-section font-semibold text-ui-text") %>
         <% if @dismissible %>
           <%= render(Ui::IconButton.new(icon: "x", label: t("ui.dialog.close"), size: :sm, data: { action: "ui--dialog#close" })) %>
