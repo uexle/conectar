@@ -2,15 +2,14 @@
 # phases while it runs, the wait before a new attempt and, once ready, the EnvironmentCard. It
 # holds no live connection: the page around it subscribes to the :provisioning broadcast and is
 # refreshed (morphed) when the status or the phase moves. The root stays the same element in every
-# state, so provisioning-motion lives through the refreshes: a new request's bar glides up from 0,
-# and `finale: true` (the first look at the ready environment after watching it being created)
+# state, so provisioning-motion lives through the refreshes: `finale: true` (the first look at the ready environment after watching it being created)
 # holds the checklist, every phase done, for a moment before the card rises in.
 class ProvisioningStatus < Ui::Base
   PHASES = Platform::Organization::PROVISIONING_PHASES
-  # A fixed value per step, in even steps of 20 up to the ready environment: it names where the job
-  # is, it does not measure it. The queue is half a step, since no work has started.
-  QUEUED = 10
-  PERCENT = { "received" => 20, "database" => 40, "structure" => 60, "project" => 80, "ready" => 100 }.freeze
+  # A fixed value per step: it names where the job is, it does not measure it. The queue is 0, since
+  # nothing runs yet; the job taking the request is half a step; the work moves in even steps of 20.
+  QUEUED = 0
+  PERCENT = { "received" => 10, "database" => 40, "structure" => 60, "project" => 80, "ready" => 100 }.freeze
   CARD = "#{Ui::Card::ROOT} flex flex-col"
   # The finished checklist shows only while provisioning-motion plays the end (closing, then playing);
   # the card waits for it. While closing, the ready phase still looks upcoming.
@@ -83,7 +82,6 @@ class ProvisioningStatus < Ui::Base
   def root
     root_attributes(id: "provisioning-status", class: "group/finale flex flex-col",
                     data: { state:, controller: "provisioning-motion", provisioning_motion_finale_value: finale?, provisioning_motion_closing_value: closing_percent,
-                            provisioning_motion_closing_label_value: @organization.provisioning_phase_label(PHASES[-2]),
-                            provisioning_motion_intro_value: state == :requested && phase == PHASES.first })
+                            provisioning_motion_closing_label_value: @organization.provisioning_phase_label(PHASES[-2]) })
   end
 end

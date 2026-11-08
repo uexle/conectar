@@ -34,30 +34,19 @@ class AccountSwitchTest < ApplicationSystemTestCase
     assert_equal %w[keep-setup-header keep-setup-steps], page.evaluate_script(
       "Array.from(document.querySelectorAll('[data-transition-keep]'), (element) => element.style.viewTransitionName)")
     fill_labeled "Address", with: SLUGS.second
-    # Each frame, the bar's value and whether the page swap is still on screen.
-    page.execute_script(<<~JS)
-      window.barFrames = []
-      const frame = () => {
-        const bar = document.querySelector("#provisioning-progress progress")
-        const number = document.querySelector("#provisioning-progress [data-progress-part=value]")?.textContent
-        if (bar) window.barFrames.push([ bar.value, Boolean(document.activeViewTransition), number ])
-        if (window.barFrames.length < 120) requestAnimationFrame(frame)
-      }
-      requestAnimationFrame(frame)
-    JS
     submit_main "Create environment"
     assert_selector STREAM_CONNECTED, visible: :all
-    # The bar holds 0 while the page moves in, and only then glides to the queue's 10%.
-    assert_eventually("the bar never reached 10") { page.evaluate_script("window.barFrames.some(([ value ]) => value === 10)") }
-    frames = page.evaluate_script("window.barFrames")
-    assert_equal 0, frames.first.first
-    assert frames.any? { |_value, moving| moving }, "no page swap was seen"
-    assert frames.select { |_value, moving| moving }.all? { |value, _moving, number| value.zero? && number == "0%" }, "the bar moved during the swap: #{frames.inspect}"
-    # The number says what the bar shows.
-    assert frames.all? { |value, _moving, number| number == "#{value}%" }, frames.inspect
+    # In the queue the bar is empty; the job taking the request moves it to 10 under the same label.
+    assert_selector "#provisioning-progress progress[value='0']"
+    assert_selector "#provisioning-progress [data-progress-part=value]", text: "0%"
 
     organization = Platform::Organization.find_by!(slug: SLUGS.second)
-    organization.update!(status: "processing", provisioning_phase: "database")
+    organization.update!(status: "processing")
+    deliver_broadcasts
+    assert_selector "#provisioning-progress progress[value='10']"
+    assert_selector "#provisioning-progress [data-progress-part=value]", text: "10%"
+    assert_selector "#provisioning-progress [data-progress-part=label]", text: "Request received"
+    organization.update!(provisioning_phase: "database")
     deliver_broadcasts
     assert_selector "li[data-phase=database][aria-current=step]"
     %w[ structure project ].each do |phase|

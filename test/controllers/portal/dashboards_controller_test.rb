@@ -140,7 +140,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=requested]"
     assert_select "ol > li[aria-current=step]", text: /Creation/
     assert_select "#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_select "progress[value=10][aria-label=?]", "Request received"
+    assert_select "progress[value=0][aria-label=?]", "Request received"
     assert_select "#provisioning-status li[data-phase=received][aria-current=step]"
     assert_select "#provisioning-status form[action=?] button", cancel_organization_path, text: "Cancel request"
     signed = Turbo::StreamsChannel.signed_stream_name([ organization, :provisioning ])

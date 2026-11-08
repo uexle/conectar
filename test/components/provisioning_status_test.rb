@@ -7,9 +7,9 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     render_status(status: "requested")
 
     assert_selector "section#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_selector "progress[value='10'][aria-label='Request received']"
-    # The bar is drawn at its phase; provisioning-motion starts it at 0 so it glides up on arrival.
-    assert_selector "section[data-controller=provisioning-motion][data-provisioning-motion-intro-value=true]"
+    # Nothing runs yet: the bar is empty, and the job taking the request is the first move.
+    assert_selector "progress[value='0'][aria-label='Request received']"
+    assert_selector "[data-progress-part=value]", text: "0%"
     assert_selector "li[data-phase=received][aria-current=step]", text: "Request received"
     assert_selector "form[action='/cancel'][method=post] button[type=submit]", text: "Cancel request"
     assert_text "You can cancel only before creation starts."
@@ -21,9 +21,9 @@ class ProvisioningStatusTest < ViewComponent::TestCase
       page.find("progress")["value"].to_i
     end
 
-    assert_equal [ 20, 40, 60, 80, 100 ], percents
+    assert_equal [ 10, 40, 60, 80, 100 ], percents
     assert_equal ProvisioningStatus::PERCENT.keys, Platform::Organization::PROVISIONING_PHASES
-    # The queue is below the first phase, so leaving it moves the bar.
+    # Leaving the queue moves the bar, though the phase label stays "Request received".
     assert_operator ProvisioningStatus::QUEUED, :<, percents.first
 
     render_status(status: "processing", provisioning_phase: "structure")
@@ -34,7 +34,6 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     assert_text "Creating Acme"
     assert_text "Creation has started: it can no longer be canceled."
     assert_no_selector "form"
-    assert_selector "section[data-provisioning-motion-intro-value=false]"
   end
 
   test "canceling has no phases and no action" do

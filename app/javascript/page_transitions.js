@@ -20,11 +20,6 @@ let shownUrl = new URL(window.location.href)
 let pendingVisit = null
 let running = null
 
-// Resolves once the page swap on screen (if any) is over, for a motion that should be seen whole.
-export function afterPageTransition() {
-  return running ? running.finished.catch(() => {}) : Promise.resolve()
-}
-
 document.addEventListener("turbo:visit", ({ detail }) => {
   pendingVisit = { url: new URL(detail.url, window.location.href), action: detail.action }
 })
