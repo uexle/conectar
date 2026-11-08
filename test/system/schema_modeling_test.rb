@@ -123,6 +123,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_field "Title"
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Title"
     assert_focused "#organizations_model_attribute_name"
+    assert_equal "Unique", find("[data-schema-attribute-target=unique] label").text
     assert_current_path(/field=/)
 
     fill_labeled "Name", with: "Subject"
@@ -191,6 +192,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       select "Patient", from: "Related table"
       select "Many to many", from: "Relation"
       assert_field "Auxiliary table name", disabled: false
+      assert_equal "Unique pair", find("[data-schema-attribute-target=unique] label").text
       fill_labeled "Auxiliary table name", with: "Consulta"
     end
 
