@@ -1,12 +1,18 @@
 # The creation of the portal user's environment, from the request to the ready card (D10): the
 # phases while it runs, the wait before a new attempt and, once ready, the EnvironmentCard. It
 # holds no live connection: the page around it subscribes to the :provisioning broadcast and is
-# refreshed when the status or the phase moves.
+# refreshed (morphed) when the status or the phase moves. The root stays the same element in every
+# state, so provisioning-motion lives through the refreshes: a new request's bar glides up from 0,
+# and `finale: true` (the first look at the ready environment after watching it being created)
+# holds the checklist, every phase done, for a moment before the card rises in.
 class ProvisioningStatus < Ui::Base
   PHASES = Platform::Organization::PROVISIONING_PHASES
   # A fixed value per phase, growing: it names where the job is, it does not measure it.
   PERCENT = { "received" => 10, "database" => 30, "structure" => 55, "project" => 80, "ready" => 95 }.freeze
   CARD = "#{Ui::Card::ROOT} flex flex-col"
+  # The finished checklist shows only while provisioning-motion plays the end; the card waits for it.
+  FINALE = "hidden group-data-[finale=playing]/finale:flex"
+  WELCOME = "group-data-[finale=playing]/finale:hidden group-data-[finale=done]/finale:motion-safe:animate-[provisioning-card-in_220ms_var(--ui-ease)_both]"
   BLOCK = "flex flex-col gap-4 p-6"
   TITLE = "text-ui-section font-semibold text-ui-text"
   TEXT = "text-ui-cell text-ui-text-2"
@@ -15,7 +21,7 @@ class ProvisioningStatus < Ui::Base
   PHASE_LABELS = { done: "text-ui-body text-ui-text-2", current: "text-ui-body font-medium text-ui-text", upcoming: "text-ui-body text-ui-text-2" }.freeze
   ERROR_ICON = { icon: "warning-circle", class: "mt-0.5 size-5 shrink-0 text-ui-danger" }.freeze
 
-  def initialize(organization:, origin:, cancel_path:, retry_path:, **html)
+  def initialize(organization:, origin:, cancel_path:, retry_path:, finale: false, **html)
     super(**html)
     raise ArgumentError, "#{self.class.name} needs a requested organization" unless Platform::Organization::STATUSES.include?(organization&.status)
 
@@ -23,6 +29,7 @@ class ProvisioningStatus < Ui::Base
     @origin = origin
     @cancel_path = cancel_path
     @retry_path = retry_path
+    @finale = finale
   end
 
   private
@@ -31,15 +38,20 @@ class ProvisioningStatus < Ui::Base
 
   def name = @organization.name
 
-  def scope = "provisioning_status.#{state}"
+  # Ready: the checklist is the last frame of creating, so it reads as one.
+  def finale? = @finale && state == :success
 
-  def running? = @organization.requested? || @organization.processing?
+  def scope = "provisioning_status.#{finale? ? :processing : state}"
 
-  def phase = @organization.provisioning_phase
+  def running? = @organization.requested? || @organization.processing? || finale?
 
-  def percent = PERCENT.fetch(phase)
+  def phase = finale? ? PHASES.last : @organization.provisioning_phase
+
+  def percent = finale? ? 100 : PERCENT.fetch(phase)
 
   def phase_state(key)
+    return :done if finale?
+
     index = PHASES.index(key)
     current = PHASES.index(phase)
     if index < current then :done
@@ -58,5 +70,9 @@ class ProvisioningStatus < Ui::Base
               organization_status_template_value: t("provisioning_status.available_in", minutes: "%{minutes}") } }
   end
 
-  def root = root_attributes(id: "provisioning-status", data: { state: state }, class: CARD)
+  def root
+    root_attributes(id: "provisioning-status", class: "group/finale flex flex-col",
+                    data: { state:, controller: "provisioning-motion", provisioning_motion_finale_value: finale?,
+                            provisioning_motion_intro_value: state == :requested && phase == PHASES.first })
+  end
 end

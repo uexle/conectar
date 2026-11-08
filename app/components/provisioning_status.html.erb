@@ -1,7 +1,6 @@
-<% if state == :success %>
-  <%= render EnvironmentCard.new(organization: @organization, origin: @origin, variant: :welcome) %>
-<% else %>
 <%= tag.section(**root) do %>
+<% if state != :success || finale? %>
+<%= tag.div(class: finale? ? "#{CARD} #{FINALE}" : CARD) do %>
   <div class="<%= BLOCK %>" aria-live="polite">
     <div class="flex items-start gap-3">
       <% if state == :error %>
@@ -13,7 +12,7 @@
       </div>
     </div>
     <% if running? %>
-      <%= render Ui::Progress.new(label: @organization.provisioning_phase_label, value: percent, id: "provisioning-progress") %>
+      <%= render Ui::Progress.new(label: @organization.provisioning_phase_label(phase), value: percent, id: "provisioning-progress") %>
     <% end %>
     <% if state == :canceled || state == :error %>
       <div class="flex flex-wrap items-center gap-3">
@@ -57,6 +56,11 @@
       <% end %>
     </div>
   <% end %>
-
+<% end %>
+<% end %>
+<% if state == :success %>
+  <div class="<%= WELCOME %>">
+    <%= render EnvironmentCard.new(organization: @organization, origin: @origin, variant: :welcome) %>
+  </div>
 <% end %>
 <% end %>

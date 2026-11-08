@@ -8,6 +8,8 @@ class ProvisioningStatusTest < ViewComponent::TestCase
 
     assert_selector "section#provisioning-status[data-state=requested] h2", text: "Request for Acme"
     assert_selector "progress[value='10'][aria-label='Request received']"
+    # The bar is drawn at its phase; provisioning-motion starts it at 0 so it glides up on arrival.
+    assert_selector "section[data-controller=provisioning-motion][data-provisioning-motion-intro-value=true]"
     assert_selector "li[data-phase=received][aria-current=step]", text: "Request received"
     assert_selector "form[action='/cancel'][method=post] button[type=submit]", text: "Cancel request"
     assert_text "You can cancel only before creation starts."
@@ -31,6 +33,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     assert_text "Creating Acme"
     assert_text "Creation has started: it can no longer be canceled."
     assert_no_selector "form"
+    assert_selector "section[data-provisioning-motion-intro-value=false]"
   end
 
   test "canceling has no phases and no action" do
@@ -74,10 +77,29 @@ class ProvisioningStatusTest < ViewComponent::TestCase
   test "success is the welcome card of the environment" do
     render_status(status: "success")
 
+    assert_selector "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=false] > div > #environment-card[data-variant=welcome]"
+    assert_no_selector "progress, form, li[data-phase]"
+  end
+
+  test "the finale puts the checklist with every phase done before the welcome card" do
+    render_status(status: "success", finale: true)
+
+    root = "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=true]"
+    assert_selector "#{root} > div.hidden.group-data-\\[finale\\=playing\\]\\/finale\\:flex + div > #environment-card[data-variant=welcome]"
+    assert_equal %w[ done ] * 5, page.all("li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_selector "#provisioning-progress progress[value='100']"
+    assert_no_selector "[aria-current=step], form"
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_selector "input[readonly][value='#{ORIGIN}'][aria-label=Address]"
     assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank][rel~=noopener]", text: "Open environment"
-    assert_no_selector "progress, form"
+  end
+
+  test "on the ready card, Open sits on the line of the name and the address has its own line below" do
+    render_status(status: "success")
+
+    assert_selector "#environment-card div:has(> span[aria-hidden=true] + div > h2) a#provisioning-open"
+    assert_selector "#environment-card input[aria-label=Address]"
+    assert_no_selector "#environment-card div:has(input[aria-label=Address]):not(:has(h2)) a#provisioning-open"
   end
 
   test "speaks pt-BR" do
@@ -96,14 +118,14 @@ class ProvisioningStatusTest < ViewComponent::TestCase
   test "every preview scenario renders" do
     ProvisioningStatusPreview.public_instance_methods(false).each do |scenario|
       render_preview(scenario)
-      assert_selector "section#provisioning-status, #environment-card", count: 1
+      assert_selector "section#provisioning-status", count: 1
     end
   end
 
   private
   def organization(**attributes) = Platform::Organization.new(name: "Acme", slug: "acme", plan: "test", **attributes)
 
-  def render_status(**attributes)
-    render_inline(ProvisioningStatus.new(organization: organization(**attributes), origin: ORIGIN, cancel_path: "/cancel", retry_path: "/retry"))
+  def render_status(finale: false, **attributes)
+    render_inline(ProvisioningStatus.new(organization: organization(**attributes), origin: ORIGIN, cancel_path: "/cancel", retry_path: "/retry", finale:))
   end
 end

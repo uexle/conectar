@@ -227,8 +227,9 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url
     assert_select "#setup[data-screen=ready]"
     assert_select "main h1 + p", text: "All set. Open the environment to begin."
-    assert_select "ol > li .sr-only", text: "(done)", count: 4
-    assert_select "ol > li[aria-current]", false
+    assert_select "[data-transition-keep=setup-steps] ol > li .sr-only", text: "(done)", count: 4
+    assert_select "[data-transition-keep=setup-steps] ol > li[aria-current]", false
+    assert_select "#provisioning-status[data-provisioning-motion-finale-value=true] li[data-phase-state=done]", count: 5
     assert_select "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_select "#environment-card input[readonly][value=?]", "http://acme.conectar.localhost"
     assert_select "a#provisioning-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Open environment"
@@ -240,6 +241,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=return]"
     assert_select "main h1 + p", text: "Acme is ready."
     assert_select "ol[aria-label]", false
+    assert_select "#provisioning-status[data-provisioning-motion-finale-value=false]"
     assert_select "#environment-card[data-variant=welcome]"
   end
 

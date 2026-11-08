@@ -213,6 +213,14 @@ class TenantShellTest < ApplicationSystemTestCase
     submit_open_dialog "Add person"
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
     assert_selector "#toasts [data-flash=notice][role=status]", text: "Created"
+    # On a wide screen the toast sits in the bottom right corner, clear of the top bar.
+    gaps = page.evaluate_script(<<~JS)
+      (() => { const box = document.querySelector("#toasts [data-flash=notice]").getBoundingClientRect()
+               return [ innerWidth - box.right, innerHeight - box.bottom, box.width ] })()
+    JS
+    assert_in_delta 16, gaps[0], 1
+    assert_in_delta 16, gaps[1], 1
+    assert_operator gaps[2], :<=, 360
     assert_selector "tr[aria-current=true]", text: "Grace Hopper"
 
     # Ctrl+Enter saves and opens the dialog again, as the record panel does, also the second time.

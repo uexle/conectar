@@ -48,7 +48,9 @@ class AccountSwitchTest < ApplicationSystemTestCase
     end
     organization.update!(status: "success")
     deliver_broadcasts
-    assert_selector "#environment-card[data-variant=welcome] h2", text: "Switch Second"
+    # The finished checklist held for a moment (finale), then the card rose in where it was.
+    assert_selector "#provisioning-status[data-finale=done] #environment-card[data-variant=welcome] h2", text: "Switch Second"
+    assert_selector "#provisioning-status li[data-phase=ready][data-phase-state=done]", visible: :hidden
 
     assert page.evaluate_script("window.sameDocument"), "the tab reloaded"
   end

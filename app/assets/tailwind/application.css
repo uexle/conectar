@@ -1452,6 +1452,7 @@ html[data-nav="none"]::view-transition-new(*) {
 @keyframes page-in-start { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes page-fade-out { to { opacity: 0; } }
 @keyframes page-fade-in { from { opacity: 0; } }
+@keyframes provisioning-card-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes crumb-in { from { opacity: 0; transform: translateX(-6px); } }
 @keyframes crumb-out { to { opacity: 0; transform: translateX(-6px); } }
 @keyframes part-in-start { from { opacity: 0; transform: translateX(-100%); } }
