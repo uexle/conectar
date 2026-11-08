@@ -11,6 +11,9 @@ class SettingsLayout < Ui::Base
   LINK = "rounded-ui-md px-2.5 py-1.5 text-ui-body text-ui-text-2 no-underline transition-colors duration-[200ms] ease-ui " \
          "hover:bg-ui-muted hover:text-ui-text aria-[current=location]:bg-ui-muted aria-[current=location]:text-ui-text #{FOCUS_RING}"
 
+  # The sidebar's section kicker, so the navigation reads as "where you are in this page".
+  KICKER = "px-2.5 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"
+
   renders_one :description
   renders_one :rail
 

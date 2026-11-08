@@ -83,7 +83,7 @@
 
     <% else %>
       <%= render ProvisioningStatus.new(organization: @organization, origin: organization_origin(@organization.slug),
-            cancel_path: cancel_organization_path, retry_path: dashboard_path(step: "environment")) %>
+            cancel_path: cancel_organization_path, retry_path: dashboard_path(step: "environment"), finale: @ready) %>
     <% end %>
   </div>
 <% end %>

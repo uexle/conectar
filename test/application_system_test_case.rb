@@ -140,4 +140,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   def assert_eventually(message)
     page.document.synchronize { raise Capybara::ExpectationNotMet, message unless yield }
   end
+
+  # The box of the first element matching `selector`, in viewport pixels ("left", "right", "top", "bottom", "width").
+  def box_of(selector)
+    page.evaluate_script(<<~JS, selector)
+      (({ left, right, top, bottom, width }) => ({ left, right, top, bottom, width }))(document.querySelector(arguments[0]).getBoundingClientRect())
+    JS
+  end
 end

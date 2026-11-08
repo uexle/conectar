@@ -47,7 +47,7 @@ class EmailCodeSignInTest < ApplicationSystemTestCase
     ActiveJob::Base.queue_adapter = :test
     submit_main "Create environment"
     assert_selector "#provisioning-status[data-state=requested]"
-    assert_selector "li[data-phase=received][aria-current=step]", text: "Request received"
+    assert_selector "li[data-phase=queued][aria-current=step]", text: "Request sent"
     assert_selector "turbo-cable-stream-source[channel=OrganizationProvisioningChannel][connected]", visible: :all
 
     organization = Platform::Organization.find_by!(slug: SLUG)

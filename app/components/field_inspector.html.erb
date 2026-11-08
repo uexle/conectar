@@ -140,7 +140,7 @@
     </div>
 
     <% if editable? || deletable? %>
-      <footer class="flex h-14 shrink-0 items-center gap-2 border-t border-ui-border px-4">
+      <footer class="flex h-14 shrink-0 items-center gap-2 border-t border-ui-border px-4" data-side-panel-foot>
         <% if editable? %>
           <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
           <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>

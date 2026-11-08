@@ -17,6 +17,13 @@ class Ui::BreadcrumbTest < ViewComponent::TestCase
     assert_selector "nav[aria-label=Breadcrumb] ol > li", count: 3
   end
 
+  test "below sm only the current page shows: the ancestors and their slashes hide" do
+    render_trail
+
+    assert_selector "li.hidden.sm\\:inline-flex", count: 2
+    assert_selector "li:last-child.inline-flex:not(.hidden)", text: "C"
+  end
+
   test "labels the nav in pt-BR" do
     I18n.with_locale(:"pt-BR") { render_trail }
 

@@ -14,13 +14,8 @@ class AppShell
     LOCKUP = "inline-flex w-[7.5rem] shrink-0 items-center overflow-hidden rounded-ui-sm pr-2 transition-[width,padding,visibility] duration-[220ms] ease-ui " \
              "motion-reduce:transition-none group-data-[collapsed=true]/side:invisible group-data-[collapsed=true]/side:w-0 group-data-[collapsed=true]/side:pr-0 #{Ui::Base::FOCUS_RING}"
 
-    HOST_LABEL = "flex h-8 shrink-0 items-center gap-2 px-2.5 text-ui-text-3"
-    # The shield marks the admin; the portal has only its kicker.
-    HOST_ICONS = { admin: "shield" }.freeze
-
-    def initialize(entries:, home_path:, account:, project:, projects:, docked:, collapsed:, host: :tenant)
+    def initialize(entries:, home_path:, account:, project:, projects:, docked:, collapsed:)
       @entries = entries
-      @host = host
       @home_path = home_path
       @account = account
       @project = project
@@ -48,7 +43,6 @@ class AppShell
                 app_shell_collapse_label: t("app_shell.collapse"), app_shell_expand_label: t("app_shell.expand") } }
     end
 
-    def host_label? = @project.nil? && @host != :tenant
 
     def toggle_label = @collapsed ? t("app_shell.expand") : t("app_shell.collapse")
   end

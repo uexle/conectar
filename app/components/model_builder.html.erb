@@ -104,7 +104,7 @@
 
     <div class="flex min-h-0 min-w-0 flex-1 max-xl:hidden"><%= render(canvas) { |canvas| canvas.with_action { @new_table } if @new_table } %></div>
 
-    <%= tag.turbo_frame(id: FieldInspector::FRAME, class: FRAME, data: { model_builder_target: "frame", transition_part: "builder-inspector", transition_motion: "end" }) do %><%= render inspector_component %><% end %>
+    <%= tag.turbo_frame(id: FieldInspector::FRAME, class: FRAME, data: { model_builder_target: "frame", transition_part: "builder-inspector", transition_motion: "end", side_panel: true }) do %><%= render inspector_component %><% end %>
     <template data-model-builder-target="skeleton">
       <%# The inspector as it will come: header with close, title, then fields (label over a 32 px control). %>
       <%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface", aria: { busy: true, label: t("field_inspector.loading") }) do %>

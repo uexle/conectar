@@ -178,6 +178,8 @@ en:
         views: Views
       presence:
         label: Also in this table
+  settings_layout:
+    on_this_page: On this page
   app_shell:
     skip: Skip to content
     navigation: Navigation
@@ -190,9 +192,6 @@ en:
     logout: Log out
     search: Search or go to…
     search_tip: Search or go to… (⌘ K)
-    hosts:
-      admin: Administration
-      portal: Portal
     nav:
       home: Home
       projects: Projects
@@ -642,6 +641,7 @@ en:
       hint_unrequested: Request an environment. You can cancel until creation starts.
   provisioning:
     phases:
+      queued: Request sent
       received: Request received
       database: Environment database
       structure: Initial structure

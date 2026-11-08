@@ -1439,6 +1439,22 @@ html[data-nav="none"]::view-transition-new(*) {
   animation: none;
 }
 
+/* The toasts keep clear of a side panel ([data-side-panel]: RecordPanel::Frame, the builder's
+   inspector) and of the actions at its foot ([data-side-panel-foot]). From lg, where the panel shares
+   the row with the page, the stack sits at the bottom right of the page, beside the panel. Below lg,
+   where a field or a key covers the screen, it sits above the foot. With no panel open (an empty frame
+   is hidden, so it is no anchor) or without anchor positioning, it keeps the edge of the screen. */
+@supports (anchor-name: --side-panel) {
+  @media (width >= 64rem) {
+    [data-side-panel] { anchor-name: --side-panel; }
+    #toasts { right: anchor(--side-panel left, 0px); margin-right: 1rem; }
+  }
+  @media (width < 64rem) {
+    [data-side-panel]:not(:has([data-mode=table])) [data-side-panel-foot] { anchor-name: --side-panel-foot; }
+    #toasts { bottom: anchor(--side-panel-foot top, 0px); margin-bottom: 1rem; }
+  }
+}
+
 /* Under reduced motion there is no transition: the page only fades in. */
 @media (prefers-reduced-motion: reduce) {
   html:is([data-nav="deeper"], [data-nav="up"], [data-nav="sibling"], [data-nav="same"], [data-nav="shell"]) [data-shell-page] {
@@ -1452,6 +1468,7 @@ html[data-nav="none"]::view-transition-new(*) {
 @keyframes page-in-start { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes page-fade-out { to { opacity: 0; } }
 @keyframes page-fade-in { from { opacity: 0; } }
+@keyframes provisioning-card-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes crumb-in { from { opacity: 0; transform: translateX(-6px); } }
 @keyframes crumb-out { to { opacity: 0; transform: translateX(-6px); } }
 @keyframes part-in-start { from { opacity: 0; transform: translateX(-100%); } }
