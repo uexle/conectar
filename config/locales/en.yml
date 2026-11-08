@@ -143,10 +143,11 @@ en:
           search: search or go to
     models:
       index:
+        title: Tables
+      new_table:
         new: New table
         create: Create
         cancel: Cancel
-        title: Tables
     records:
       bulk:
         deleted:
@@ -1018,6 +1019,27 @@ en:
       duplicate_keys:
         one: "A record group already repeats a unique key and must be fixed first (%{sample})."
         other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
+  publication_review:
+    title: Publication
+    draft: Publish draft
+    changes: Publish changes
+    blocked:
+      one: 1 blocker
+      other: "%{count} blockers"
+    error: Publishing failed
+    publishing: Publishing…
+    published: Published
+    idle_draft: Draft
+    publish: Publish
+    failed: Publishing failed.
+    operations:
+      one: 1 change to publish
+      other: "%{count} changes to publish"
+    blocks:
+      one: 1 blocker
+      other: "%{count} blockers"
+    blocked_note: Fix the blockers to publish.
+    save_first: Save the field before publishing
   schema_canvas:
     label: Project diagram
     tables: Tables
@@ -1054,27 +1076,6 @@ en:
     status:
       draft: Draft
       unpublished: Unpublished changes
-      publishing: Publishing
-      published: Published
-      error: Error
-    publish: Publish
-    save_first: Save or discard the field before publishing.
-    publishing: Publishing this table.
-    publish_failed: Publishing failed.
-    pending: Pending changes
-    pending_blocked: Publishing is blocked until this is fixed.
-    summary:
-      publishing: Publishing
-      failed: Publishing failed
-      errors:
-        one: 1 error
-        other: "%{count} errors"
-      pending:
-        one: 1 pending
-        other: "%{count} pending"
-      blocks:
-        one: 1 blocking
-        other: "%{count} blocking"
     plan_usage: "%{count} of %{limit} published tables"
     display_default: Default (first text)
     "yes": "Yes"

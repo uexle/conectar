@@ -47,9 +47,9 @@ class Tenant::Models::PublicationsControllerTest < ActionDispatch::IntegrationTe
     end
 
     assert_response :unprocessable_content
-    assert_select "#pending-changes li", text: "2 attributes are required and the table already has records (Code (1) and Region (1)): set a default value so they can be filled."
-    assert_select "#pending-changes li", text: "Add column Code"
-    assert_select "#pending-changes li", text: "Add column Region"
+    assert_select "#publication-review-panel li", text: "2 attributes are required and the table already has records (Code (1) and Region (1)): set a default value so they can be filled."
+    assert_select "#publication-review-panel li", text: "Add column Code"
+    assert_select "#publication-review-panel li", text: "Add column Region"
     assert_select "form[action=?] button#model-builder-publish[disabled]", tenant_model_publication_path(project, model), text: "Publish"
     Tenancy::Record.with_tenant("acme") { assert_not model.reload.publication_publishing? }
   end

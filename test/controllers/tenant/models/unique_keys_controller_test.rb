@@ -86,7 +86,7 @@ class Tenant::Models::UniqueKeysControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "#unique-keys a", text: /Removal pending publication/
-    assert_select "#pending-changes li", text: "Remove the unique key Company + Code"
+    assert_select "#publication-review-panel li", text: "Remove the unique key Company + Code"
   end
 
   test "forbids a member without schema permission" do

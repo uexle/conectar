@@ -4,7 +4,13 @@
       data: { transition_part: "schema-canvas", transition_motion: "frame", controller: "schema-canvas", schema_canvas_key_value: helpers.tenant_models_path(@project), schema_canvas_selected_value: @selected&.id,
               action: "turbo:morph@document->schema-canvas#place wheel->schema-canvas#wheel focusin->schema-canvas#reveal" }) do %>
   <div class="absolute top-3 left-4 z-10 flex flex-wrap items-center gap-1.5">
-    <%= render(Ui::Button.new(variant: :secondary, size: :sm, data: { action: "schema-canvas#organize" })) { t("schema_canvas.organize") } %>
+    <%# Text on the catalog, icon alone on a table's page; each button its own part, so it shrinks or grows between them. %>
+    <% organize = { action: "schema-canvas#organize", transition_part: "canvas-organize", transition_motion: "frame" } %>
+    <% if compact? %>
+      <%= render Ui::IconButton.new(icon: "tree-structure", label: t("schema_canvas.organize"), variant: :secondary, size: :sm, data: organize) %>
+    <% else %>
+      <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "tree-structure", data: organize)) { t("schema_canvas.organize") } %>
+    <% end %>
     <%= render Ui::IconButton.new(icon: "minus", label: t("schema_canvas.zoom_out"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomOut" }) %>
     <output class="min-w-11 text-center text-ui-caption tabular-nums text-ui-text-3" aria-label="<%= t("schema_canvas.zoom") %>" data-schema-canvas-target="zoom">100%</output>
     <%= render Ui::IconButton.new(icon: "plus", label: t("schema_canvas.zoom_in"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomIn" }) %>
@@ -33,17 +39,18 @@
             <% model = card.model %>
             <%= tag.li(id: "schema-card-#{model.id}", class: card_classes(model), data: { schema_canvas_target: "card", id: model.id, x: card.x, y: card.y }, aria: { current: ("page" if selected?(model)) }) do %>
               <div class="relative flex h-9 items-center gap-1.5 border-b border-ui-border px-2.5">
+                <% if pending?(model) %>
+                  <span class="size-1.5 shrink-0 rounded-full bg-ui-warning" title="<%= t("model_builder.status.unpublished") %>"></span>
+                  <span class="sr-only"><%= t("model_builder.status.unpublished") %></span>
+                <% end %>
                 <%= link_to model.name, model_url(model), draggable: "false",
                       class: "min-w-0 truncate text-ui-body font-semibold text-ui-text no-underline outline-none hover:underline #{"after:absolute after:inset-0 after:content-['']" unless selected?(model)}",
                       data: (@link_data if selected?(model)) %>
-                <% case state(model) %>
+                <% case badge(model) %>
                 <% when :junction %>
-                  <span class="shrink-0 rounded-ui-sm border border-ui-border px-1 font-ui-mono text-ui-kicker text-ui-text-3"><%= t("schema_canvas.junction") %></span>
+                  <span class="ml-auto shrink-0 rounded-ui-sm border border-ui-border px-1 font-ui-mono text-ui-kicker text-ui-text-3"><%= t("schema_canvas.junction") %></span>
                 <% when :draft %>
-                  <span class="shrink-0 text-ui-caption text-ui-text-3"><%= t("model_builder.status.draft") %></span>
-                <% when :pending %>
-                  <span class="size-1.5 shrink-0 rounded-full bg-ui-warning" title="<%= t("model_builder.status.unpublished") %>"></span>
-                  <span class="sr-only"><%= t("model_builder.status.unpublished") %></span>
+                  <span class="ml-auto shrink-0 text-ui-caption text-ui-text-3"><%= t("model_builder.status.draft") %></span>
                 <% end %>
               </div>
               <ul class="flex flex-col py-1" role="list">

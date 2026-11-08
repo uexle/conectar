@@ -4,49 +4,7 @@
               "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed turbo:before-stream-render@document->model-builder#hold" }) do %>
   <div class="relative flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
     <div class="<%= PENDING %>" data-transition-part="builder-pending">
-      <%# Below sm the corner has room for the pill and Publish only; the pending changes still say it. %>
-      <div class="max-sm:hidden">
-        <%= render Ui::Status.new(tone: STATUS_TONES.fetch(status), id: "model-builder-status") do %><%= t("model_builder.status.#{status}") %><% end %>
-      </div>
-      <% if waiting? %>
-      <%= render Ui::Popover.new(label: t("model_builder.pending"), placement: :bottom_end, open: pending_open?, id: "pending-changes") do |popover| %>
-        <% popover.with_trigger_element do %>
-          <button type="button" popovertarget="pending-changes-panel" aria-haspopup="dialog" aria-expanded="false" id="pending-changes-toggle"
-                  class="inline-flex h-8 max-w-[calc(100vw-8rem)] items-center gap-1.5 rounded-full border border-ui-border bg-ui-surface px-3 text-ui-cell font-medium text-ui-text shadow-ui-1 hover:bg-ui-muted <%= Ui::Base::FOCUS_RING %>">
-            <%= helpers.icon(PENDING_ICONS.fetch(pending_tone), class: "size-4 shrink-0 #{PENDING_COLORS.fetch(pending_tone)}", "aria-hidden": "true") %>
-            <span class="truncate"><%= pending_summary %></span>
-            <%= helpers.icon("caret-down", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
-          </button>
-        <% end %>
-        <div class="flex flex-col divide-y divide-ui-border">
-          <% if base_errors.any? %>
-            <%= pending_part(:danger) do %>
-              <ul class="flex flex-col gap-1"><% base_errors.each do |message| %><li><%= message %></li><% end %></ul>
-            <% end %>
-          <% end %>
-          <% if @model.publication_publishing? %>
-            <div class="<%= PART %>"><%= render JobProgress.new(state: :running, title: t("model_builder.publishing")) %></div>
-          <% elsif @model.publication_error? %>
-            <div class="<%= PART %>"><%= render JobProgress.new(state: :failed, title: t("model_builder.publish_failed"), detail: @model.publication_error) %></div>
-          <% end %>
-          <% if operations.any? %>
-            <%= pending_part(blocks.any? ? :warning : :info, title: t("model_builder.pending")) do %>
-              <% if blocks.any? %>
-                <p class="mb-1 text-ui-text"><%= t("model_builder.pending_blocked") %></p>
-                <ul class="mb-2 flex flex-col gap-1 text-ui-text"><% blocks.each do |block| %><li><%= Organizations::Model::Publication.message_for(block) %></li><% end %></ul>
-              <% end %>
-              <ul class="flex flex-col gap-1 text-ui-text-2"><% operations.each do |operation| %><li><%= operation.description %></li><% end %></ul>
-            <% end %>
-          <% end %>
-        </div>
-      <% end %>
-      <% end %>
-      <% if publish? %>
-        <p id="<%= PUBLISH %>-hint" class="rounded-ui-md bg-ui-surface px-2 py-1 text-ui-caption text-ui-text-3" hidden><%= t("model_builder.save_first") %></p>
-        <%= form_with url: helpers.tenant_model_publication_path(@project, @model), method: :post, data: { turbo_frame: "_top" } do %>
-          <%= render(Ui::Button.new(type: :submit, size: :sm, id: PUBLISH, disabled: publish_blocked?, data: { blocked: ("" if publish_blocked?) }, aria: { describedby: "#{PUBLISH}-hint" })) { t("model_builder.publish") } %>
-        <% end %>
-      <% end %>
+      <%= render review %>
     </div>
 
     <%# Coming from the tables, the panels slide in at the sides and the canvas narrows between them. %>
@@ -144,7 +102,7 @@
       <% end %>
     </div>
 
-    <div class="flex min-h-0 min-w-0 flex-1 max-xl:hidden"><%= render canvas %></div>
+    <div class="flex min-h-0 min-w-0 flex-1 max-xl:hidden"><%= render(canvas) { |canvas| canvas.with_action { @new_table } if @new_table } %></div>
 
     <%= tag.turbo_frame(id: FieldInspector::FRAME, class: FRAME, data: { model_builder_target: "frame", transition_part: "builder-inspector", transition_motion: "end" }) do %><%= render inspector_component %><% end %>
     <template data-model-builder-target="skeleton">

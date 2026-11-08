@@ -1,0 +1,62 @@
+<% if button? %>
+  <%= render Panel.new(label: t("publication_review.title"), placement: :bottom_end, open: open?, id: ID) do |popover| %>
+    <% popover.with_trigger_element do %>
+      <%= tag.button(type: "button", id: "#{ID}-toggle", class: pill_classes, aria: { haspopup: "dialog", expanded: "false", label: label },
+            data: { state: state }, popovertarget: "#{ID}-panel") do %>
+        <% if circle? %>
+          <span class="inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-ui-accent text-[11px] leading-none text-ui-on-accent" aria-hidden="true">
+            <% if state == :changes %><%= count %><% else %><%= helpers.icon(look.fetch(:icon), class: "size-3", "aria-hidden": "true") %><% end %>
+          </span>
+        <% else %>
+          <%= helpers.icon(look.fetch(:icon), class: "size-4 shrink-0 #{look.fetch(:icon_class)}", "aria-hidden": "true") %>
+        <% end %>
+        <span class="max-sm:hidden"><%= label %></span>
+        <%= helpers.icon("caret-down", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
+      <% end %>
+    <% end %>
+    <div class="flex flex-col">
+      <div class="flex max-h-[calc(60vh-3rem)] flex-col gap-2 overflow-y-auto px-3.5 py-3">
+        <% if @base_errors.any? %>
+          <div role="alert" class="flex items-start gap-2.5 text-ui-cell text-ui-danger">
+            <%= helpers.icon("warning-circle", class: "mt-0.5 size-4 shrink-0", "aria-hidden": "true") %>
+            <ul class="flex flex-col gap-1"><% @base_errors.each do |message| %><li><%= message %></li><% end %></ul>
+          </div>
+        <% end %>
+        <% if state == :error %>
+          <%= render JobProgress.new(state: :failed, title: t("publication_review.failed"), detail: @error) %>
+        <% end %>
+        <% if @blocks.any? %>
+          <div role="note">
+            <p class="text-ui-body font-medium text-ui-text"><%= t("publication_review.blocks", count: @blocks.size) %></p>
+            <ul class="mt-1 flex flex-col gap-1 text-ui-cell text-ui-text"><% @blocks.each do |block| %><li><%= Organizations::Model::Publication.message_for(block) %></li><% end %></ul>
+          </div>
+        <% end %>
+        <% if @operations.any? %>
+          <div role="note">
+            <p class="text-ui-body font-medium text-ui-text"><%= t("publication_review.operations", count: @operations.size) %></p>
+            <ul class="mt-1 flex flex-col gap-1 text-ui-cell text-ui-text-2"><% @operations.each do |operation| %><li><%= operation.description %></li><% end %></ul>
+          </div>
+        <% end %>
+      </div>
+      <% if @can_publish %>
+        <div class="flex h-12 shrink-0 items-center justify-between gap-3 border-t border-ui-border px-3.5">
+          <div class="min-w-0 text-ui-caption text-ui-text-3">
+            <% if note %><p id="<%= PUBLISH %>-reason"><%= note %></p><% end %>
+            <p id="<%= HINT %>" hidden><%= t("publication_review.save_first") %></p>
+          </div>
+          <%= form_with url: helpers.tenant_model_publication_path(@project, @model), method: :post, data: { turbo_frame: "_top" } do %>
+            <%= render(Ui::Button.new(variant: :accent, type: :submit, size: :sm, id: PUBLISH, disabled: disabled?, data: { blocked: ("" if disabled?) }, aria: { describedby: [ (("#{PUBLISH}-reason") if note), HINT ].compact.join(" ") })) { t("publication_review.publish") } %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% elsif state == :publishing %>
+  <%= tag.span(id: ID, role: "status", class: pill_classes, aria: { busy: "true" }, data: { state: state }) do %>
+    <span class="size-4 <%= Ui::Spinner::RING %>" aria-hidden="true"></span><%= label %>
+  <% end %>
+<% else %>
+  <%= tag.span(id: ID, role: "status", class: pill_classes, data: { state: state }) do %>
+    <%= helpers.icon(look.fetch(:icon), class: "size-4 shrink-0 #{look.fetch(:icon_class)}", "aria-hidden": "true") %><%= label %>
+  <% end %>
+<% end %>

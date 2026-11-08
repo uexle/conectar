@@ -142,10 +142,11 @@ pt-BR:
           search: buscar ou ir para
     models:
       index:
+        title: Tabelas
+      new_table:
         new: Nova tabela
         create: Criar
         cancel: Cancelar
-        title: Tabelas
     records:
       bulk:
         deleted:
@@ -1060,6 +1061,27 @@ pt-BR:
       duplicate_keys:
         one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
         other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
+  publication_review:
+    title: Publicação
+    draft: Publicar rascunho
+    changes: Publicar alterações
+    blocked:
+      one: 1 bloqueio
+      other: "%{count} bloqueios"
+    error: Falhou ao publicar
+    publishing: Publicando…
+    published: Publicado
+    idle_draft: Rascunho
+    publish: Publicar
+    failed: A publicação falhou.
+    operations:
+      one: 1 alteração a publicar
+      other: "%{count} alterações a publicar"
+    blocks:
+      one: 1 bloqueio
+      other: "%{count} bloqueios"
+    blocked_note: Resolva os bloqueios para publicar.
+    save_first: Salve o campo antes de publicar
   schema_canvas:
     label: Diagrama do projeto
     tables: Tabelas
@@ -1096,27 +1118,6 @@ pt-BR:
     status:
       draft: Rascunho
       unpublished: Alterações não publicadas
-      publishing: Publicando
-      published: Publicado
-      error: Erro
-    publish: Publicar
-    save_first: Salve ou descarte o campo antes de publicar.
-    publishing: Publicando esta tabela.
-    publish_failed: A publicação falhou.
-    pending: Alterações pendentes
-    pending_blocked: A publicação fica bloqueada até isto ser corrigido.
-    summary:
-      publishing: Publicando
-      failed: A publicação falhou
-      errors:
-        one: 1 erro
-        other: "%{count} erros"
-      pending:
-        one: 1 pendente
-        other: "%{count} pendentes"
-      blocks:
-        one: 1 bloqueio
-        other: "%{count} bloqueios"
     plan_usage: "%{count} de %{limit} tabelas publicadas"
     display_default: Padrão (primeiro texto)
     "yes": Sim
