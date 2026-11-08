@@ -15,7 +15,7 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "section h3", text: "What they can do"
     assert_selector "section a[href='/roles'][data-turbo-frame=_top]", text: "See roles"
     assert_selector "div", text: /Password\s*Set/
-    assert_selector "button", text: "Remove from the environment"
+    assert_selector "button", text: "Remove"
     assert_text "Ends the sessions and takes them out of the groups."
   end
 

@@ -1566,7 +1566,7 @@ pt-BR:
       confirm: "Remover %{name}? Encerra as sessões e tira dos grupos."
       note: Encerra as sessões e tira dos grupos.
       label:
-        tenant: Remover do ambiente
+        tenant: Remover
         platform: Remover da plataforma
       blocked:
         self: Você não pode remover a própria conta.

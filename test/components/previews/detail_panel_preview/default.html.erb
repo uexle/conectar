@@ -12,7 +12,7 @@
       <%= render(DetailPanel::Fact.new(term: "Email")) { render(Ui::Status.new(tone: :success)) { "Verified" } } %>
     <% end %>
     <% sheet.with_danger_zone(note: "Ends the sessions and takes them out of the groups.") do %>
-      <%= render(Ui::Button.new(variant: :danger, size: :sm)) { "Remove from the environment" } %>
+      <%= render(Ui::Button.new(variant: :danger, size: :sm)) { "Remove" } %>
     <% end %>
   <% end %>
 </div>

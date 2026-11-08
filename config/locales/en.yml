@@ -1524,7 +1524,7 @@ en:
       confirm: "Remove %{name}? This ends their sessions and takes them out of the groups."
       note: Ends the sessions and takes them out of the groups.
       label:
-        tenant: Remove from the environment
+        tenant: Remove
         platform: Remove from the platform
       blocked:
         self: You cannot remove your own account.
