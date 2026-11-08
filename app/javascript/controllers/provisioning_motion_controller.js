@@ -13,7 +13,7 @@ const CLOSING_MS = 250
 const FINALE_MS = 600
 
 export default class extends Controller {
-  static values = { intro: Boolean, finale: Boolean, closing: Number }
+  static values = { intro: Boolean, finale: Boolean, closing: Number, closingLabel: String }
 
   #timers = []
 
@@ -29,10 +29,10 @@ export default class extends Controller {
   finaleValueChanged(finale) {
     if (!finale || this.#reduced) return
 
-    const bar = this.#bar
-    const full = bar?.value
-    this.#beat("closing", () => { if (bar) bar.value = this.closingValue })
-    this.#later(CLOSING_MS, () => this.#beat("playing", () => { if (bar) bar.value = full }))
+    const full = this.#bar?.value
+    const ready = this.#part("label")?.textContent
+    this.#beat("closing", () => this.#show(this.closingValue, this.closingLabelValue))
+    this.#later(CLOSING_MS, () => this.#beat("playing", () => this.#show(full, ready)))
     this.#later(CLOSING_MS + FINALE_MS, () => this.#beat("done"))
   }
 
@@ -41,8 +41,24 @@ export default class extends Controller {
     if (!bar) return
 
     const value = bar.value
-    bar.value = 0
-    afterPageTransition().then(() => requestAnimationFrame(() => requestAnimationFrame(() => { bar.value = value })))
+    this.#show(0)
+    afterPageTransition().then(() => requestAnimationFrame(() => requestAnimationFrame(() => this.#show(value))))
+  }
+
+  // The bar, its number and (when given) its label move together.
+  #show(value, label) {
+    const bar = this.#bar
+    if (!bar || value === undefined) return
+
+    bar.value = value
+    const number = this.#part("value")
+    if (number) number.textContent = `${value}%`
+    const name = this.#part("label")
+    if (name && label) name.textContent = label
+  }
+
+  #part(name) {
+    return this.element.querySelector(`[data-progress-part=${name}]`)
   }
 
   #beat(name, change = () => {}) {

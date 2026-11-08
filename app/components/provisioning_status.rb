@@ -83,6 +83,7 @@ class ProvisioningStatus < Ui::Base
   def root
     root_attributes(id: "provisioning-status", class: "group/finale flex flex-col",
                     data: { state:, controller: "provisioning-motion", provisioning_motion_finale_value: finale?, provisioning_motion_closing_value: closing_percent,
+                            provisioning_motion_closing_label_value: @organization.provisioning_phase_label(PHASES[-2]),
                             provisioning_motion_intro_value: state == :requested && phase == PHASES.first })
   end
 end

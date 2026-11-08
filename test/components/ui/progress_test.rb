@@ -11,6 +11,15 @@ class Ui::ProgressTest < ViewComponent::TestCase
     assert_selector "progress.\\[\\&\\:\\:-webkit-progress-value\\]\\:bg-ui-warning"
   end
 
+  test "the label and the number are marked for a script that moves the bar" do
+    render_inline(Ui::Progress.new(label: "Importing orders", value: 65))
+
+    assert_selector "[data-progress-part=label]", text: "Importing orders"
+    assert_selector "[data-progress-part=value]", text: "65%"
+    render_inline(Ui::Progress.new(label: "Importing orders"))
+    assert_no_selector "[data-progress-part=value]"
+  end
+
   test "renders a progressbar with its range, value and label" do
     render_inline(Ui::Progress.new(label: "Importing orders", value: 65))
 

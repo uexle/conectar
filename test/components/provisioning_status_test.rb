@@ -86,7 +86,9 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     render_status(status: "success", finale: true)
 
     root = "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=true]"
-    assert_selector "#{root}[data-provisioning-motion-closing-value='80'] > div.hidden + div > #environment-card[data-variant=welcome]"
+    assert_selector "#{root}[data-provisioning-motion-closing-value='80'][data-provisioning-motion-closing-label-value='First project, Owners and Members'] > div.hidden + div > #environment-card[data-variant=welcome]"
+    assert_selector "#provisioning-progress [data-progress-part=label]", text: "Ready to sign in"
+    assert_selector "#provisioning-progress [data-progress-part=value]", text: "100%"
     assert_selector "#{root} > div.group-data-\\[finale\\=closing\\]\\/finale\\:flex.group-data-\\[finale\\=playing\\]\\/finale\\:flex"
     # While closing, the ready phase still looks upcoming; its check comes on the next beat.
     assert_selector "li[data-phase=ready] span.group-data-\\[finale\\=closing\\]\\/finale\\:hidden svg"

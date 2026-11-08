@@ -1,6 +1,7 @@
 module Ui
   # A bar with a label and a tabular percentage (`detail:` says it in other words, "3 of 5").
-  # Without a value it is indeterminate. The bar is a
+  # Without a value it is indeterminate. The label and the number carry `data-progress-part` (label,
+  # value), so a script that moves the bar can say the same. The bar is a
   # native <progress>, so the fill needs no inline style (the CSP refuses it) and the browser
   # exposes the role, range and value.
   class Progress < Base

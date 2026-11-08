@@ -39,7 +39,8 @@ class AccountSwitchTest < ApplicationSystemTestCase
       window.barFrames = []
       const frame = () => {
         const bar = document.querySelector("#provisioning-progress progress")
-        if (bar) window.barFrames.push([ bar.value, Boolean(document.activeViewTransition) ])
+        const number = document.querySelector("#provisioning-progress [data-progress-part=value]")?.textContent
+        if (bar) window.barFrames.push([ bar.value, Boolean(document.activeViewTransition), number ])
         if (window.barFrames.length < 120) requestAnimationFrame(frame)
       }
       requestAnimationFrame(frame)
@@ -51,7 +52,9 @@ class AccountSwitchTest < ApplicationSystemTestCase
     frames = page.evaluate_script("window.barFrames")
     assert_equal 0, frames.first.first
     assert frames.any? { |_value, moving| moving }, "no page swap was seen"
-    assert frames.select { |_value, moving| moving }.all? { |value, _moving| value.zero? }, "the bar moved during the swap: #{frames.inspect}"
+    assert frames.select { |_value, moving| moving }.all? { |value, _moving, number| value.zero? && number == "0%" }, "the bar moved during the swap: #{frames.inspect}"
+    # The number says what the bar shows.
+    assert frames.all? { |value, _moving, number| number == "#{value}%" }, frames.inspect
 
     organization = Platform::Organization.find_by!(slug: SLUGS.second)
     organization.update!(status: "processing", provisioning_phase: "database")
@@ -68,7 +71,8 @@ class AccountSwitchTest < ApplicationSystemTestCase
       const root = document.getElementById("provisioning-status")
       new MutationObserver(() => {
         const check = root.querySelector("li[data-phase=ready] svg")
-        window.finaleBeats.push([ root.dataset.finale, Boolean(check?.checkVisibility()), root.querySelector("progress")?.value ])
+        const part = (name) => root.querySelector(`[data-progress-part=${name}]`)?.textContent
+        window.finaleBeats.push([ root.dataset.finale, Boolean(check?.checkVisibility()), root.querySelector("progress")?.value, part("value"), part("label") ])
       }).observe(root, { attributes: true, attributeFilter: [ "data-finale" ] })
     JS
     organization.update!(status: "success")
@@ -77,7 +81,9 @@ class AccountSwitchTest < ApplicationSystemTestCase
     assert_selector "#provisioning-status[data-finale=done] #environment-card[data-variant=welcome] h2", text: "Switch Second"
     assert_selector "#provisioning-status li[data-phase=ready][data-phase-state=done]", visible: :hidden
     # First the phase that ran ends (bar at 80), then the ready one is checked and the bar fills.
-    assert_equal [ [ "closing", false, 80 ], [ "playing", true, 100 ], [ "done", false, 100 ] ], page.evaluate_script("window.finaleBeats")
+    assert_equal [ [ "closing", false, 80, "80%", "First project, Owners and Members" ],
+                   [ "playing", true, 100, "100%", "Ready to sign in" ],
+                   [ "done", false, 100, "100%", "Ready to sign in" ] ], page.evaluate_script("window.finaleBeats")
 
     assert page.evaluate_script("window.sameDocument"), "the tab reloaded"
   end
