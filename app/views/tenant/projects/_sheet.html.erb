@@ -35,10 +35,10 @@
   <% if permitted_projects?(:delete) %>
     <% last = @total_projects <= 1 %>
     <% sheet.with_danger_zone(note: t(last ? "project_screens.last" : "project_screens.delete_hint")) do %>
-      <% if last %><%= render(Ui::Button.new(variant: :danger, disabled: true)) { t("project_screens.delete") } %>
+      <% if last %><%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", disabled: true)) { t("project_screens.delete") } %>
       <% else %>
         <%= render Ui::Dialog.new(title: t("project_screens.delete"), id: "delete-project", size: :sm) do |dialog| %>
-          <% dialog.with_trigger(label: t("project_screens.delete"), variant: :danger) %>
+          <% dialog.with_trigger(label: t("project_screens.delete"), leading_icon: "trash", variant: :danger, size: :sm) %>
           <%= form_with url: path, method: :delete, id: "delete-project-form", data: { turbo_frame: "_top" } do %>
             <%= hidden_field_tag :surface, "panel", id: nil if panel %>
             <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>

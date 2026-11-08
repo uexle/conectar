@@ -9,6 +9,13 @@ module AccountHelper
     /Mac OS X|Macintosh/ => "macOS", /CrOS/ => "ChromeOS", /Linux|X11/ => "Linux"
   }.freeze
 
+  # The e-mail and, on the tenant, the environment after a 12 px gap in `text-3` (no "·" between them).
+  def account_description
+    return account_user.email unless account_host == :tenant
+
+    safe_join([ account_user.email, tag.span(t("accounts.show.in_environment", environment: account_environment), class: "ms-3 text-ui-text-3") ])
+  end
+
   # "Chrome on macOS" from the client-supplied User-Agent. Only names from the lists above are ever
   # shown, never the raw header.
   def session_device(session)

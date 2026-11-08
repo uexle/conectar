@@ -4,7 +4,7 @@
   <%= render SettingsLayout.new(title: account_user.name, avatar: account_user.name, nav_label: t(".nav_label"),
         sections: account_sections.map { |section| { id: "account-#{section}", label: t("accounts.#{section}.title") } }) do |layout| %>
     <% layout.with_description do %>
-      <%= account_host == :tenant ? t(".email_in_environment", email: account_user.email, environment: account_environment) : account_user.email %>
+      <%= account_description %>
     <% end %>
     <% layout.with_rail do %>
       <%= render "accounts/rail" %>

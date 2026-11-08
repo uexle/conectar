@@ -127,7 +127,7 @@ pt-BR:
         rail:
           label: Sobre estas configurações
           who: Quem pode mudar
-          who_text: Papéis com Configurações · editar. Quem só vê encontra os campos travados.
+          who_text: Papéis que podem editar Configurações. Quem só vê encontra os campos travados.
           on_save: Ao salvar
           on_save_text: Cada opção que muda grava um evento em
           activity: Atividade
@@ -818,7 +818,7 @@ pt-BR:
           compare: Comparar planos
           continue: Continuar
           test:
-            name: Teste · Grátis
+            name: Teste (grátis)
             summary: Para conhecer o conectar e começar a montar.
           standard:
             name: Padrão
@@ -882,7 +882,7 @@ pt-BR:
     show:
       title: Conta
       nav_label: Secções da conta
-      email_in_environment: "%{email} · em %{environment}"
+      in_environment: "em %{environment}"
     rail:
       label: Sobre esta conta
       account: Esta conta
@@ -953,7 +953,7 @@ pt-BR:
       unknown_device: Dispositivo desconhecido
       current: Esta sessão
       unknown: Desconhecido
-      details: "IP %{ip} · última atividade %{last_activity}"
+      details: "IP %{ip}, última atividade %{last_activity}"
       sign_out: Sair
       sign_out_hint: Você vai precisar entrar de novo neste dispositivo.
       confirm_sign_out: Sair desta sessão?

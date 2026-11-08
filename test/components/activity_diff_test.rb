@@ -17,8 +17,8 @@ class ActivityDiffTest < ViewComponent::TestCase
 
     assert_selector ".sr-only", text: "Added"
     assert_selector ".sr-only", text: "Removed"
-    assert_text "emails · read"
-    assert_text "roles · read"
+    assert_text "emails read"
+    assert_text "roles read"
   end
 
   test "structured values and deleted model types keep their recorded meaning and escape HTML" do
@@ -34,7 +34,7 @@ class ActivityDiffTest < ViewComponent::TestCase
   test "tenant permissions preserve the project and ownership scope in readable words" do
     event = Organizations::AuditEvent.new(action: "role.permissions_replaced", diff: { "added" => [ "orders:update [sales] (own)" ] })
     render_inline(ActivityDiff.new(event:))
-    assert_text "orders · edit · Project sales · their own records"
+    assert_text "orders edit Project sales their own records"
   end
 
   test "no diff has an explicit empty state" do

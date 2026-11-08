@@ -89,16 +89,16 @@
       <% label = t("groups.delete.label") %>
       <% if @deletion[:allowed] %>
         <%= render Ui::Dialog.new(title: t("groups.delete.title", name: group.name), size: :sm, id: "group-#{group.id}-delete") do |dialog| %>
-          <% dialog.with_trigger(label:, variant: :danger, size: :sm) %>
+          <% dialog.with_trigger(label:, leading_icon: "trash", variant: :danger, size: :sm) %>
           <%= form_with url: group_url, method: :delete, id: "group-#{group.id}-delete-form", data: { turbo_frame: "_top" } do %><% end %>
-          <%= render(Ui::Callout.new(tone: :warning)) { t("groups.delete.confirm") } %>
+          <%= render DetailPanel::Note.new(text: t("groups.delete.confirm")) %>
           <% dialog.with_footer do %>
             <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
             <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "group-#{group.id}-delete-form")) { label } %>
           <% end %>
         <% end %>
       <% else %>
-        <%= render(Ui::Button.new(variant: :danger, size: :sm, disabled: true)) { label } %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", disabled: true)) { label } %>
       <% end %>
     <% end %>
   <% end %>

@@ -37,7 +37,7 @@ class EmailCodeSignInTest < ApplicationSystemTestCase
 
     assert_no_text "Check your email"
     assert_current_path dashboard_path
-    within("#setup-plan") { assert_checked_field "Test · Free" }
+    within("#setup-plan") { assert_checked_field "Test (free)" }
     press "Continue"
     fill_labeled "Name", with: "Code Journey"
     fill_labeled "Address", with: SLUG

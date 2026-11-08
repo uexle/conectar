@@ -1,5 +1,5 @@
 <% if changes.empty? %>
-  <%= render(Ui::Callout.new) { t("activity.no_changes") } %>
+  <%= render DetailPanel::Note.new(text: t("activity.no_changes")) %>
 <% else %>
   <div class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-cell" data-activity-diff>
     <% if set? %>
