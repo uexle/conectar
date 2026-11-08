@@ -86,6 +86,8 @@ Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/f
 6. DNS no painel: A `@` e A `*` proxied para `KAMAL_HOST`; CNAME `www` → apex. **Depois** do kamal-proxy em 443. Não mexer em MX, SPF, `pages` nem túneis já existentes.
 7. `https://$APP_HOST/up` → 200. Volume Docker **começa vazio** — o boot faz `db:prepare` + seed do staff com a senha do Secret. Restaurar backup de `storage/` se for a mesma produção. Só então desligar a VM antiga.
 
+No Cloudflare, mantenha [Email Address Obfuscation](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/) **desligado** em Security Settings: conteúdo carregado por Turbo pode chegar depois da execução do script de decodificação e exibir `[email protected]`. Se a opção voltar a ser ligada, envolva o e-mail que precisa sempre aparecer com os marcadores de exclusão, por exemplo em ERB: `<!--email_off--><%= user.email %><!--/email_off-->`.
+
 ### Scripts na VM
 
 Rodam **na VM**, como `ubuntu` (sudo). Copiar com `scp` e executar por SSH. Não leem `.env`.
