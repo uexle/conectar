@@ -34,8 +34,24 @@ class AccountSwitchTest < ApplicationSystemTestCase
     assert_equal %w[keep-setup-header keep-setup-steps], page.evaluate_script(
       "Array.from(document.querySelectorAll('[data-transition-keep]'), (element) => element.style.viewTransitionName)")
     fill_labeled "Address", with: SLUGS.second
+    # Each frame, the bar's value and whether the page swap is still on screen.
+    page.execute_script(<<~JS)
+      window.barFrames = []
+      const frame = () => {
+        const bar = document.querySelector("#provisioning-progress progress")
+        if (bar) window.barFrames.push([ bar.value, Boolean(document.activeViewTransition) ])
+        if (window.barFrames.length < 120) requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+    JS
     submit_main "Create environment"
     assert_selector STREAM_CONNECTED, visible: :all
+    # The bar holds 0 while the page moves in, and only then glides to the queue's 10%.
+    assert_eventually("the bar never reached 10") { page.evaluate_script("window.barFrames.some(([ value ]) => value === 10)") }
+    frames = page.evaluate_script("window.barFrames")
+    assert_equal 0, frames.first.first
+    assert frames.any? { |_value, moving| moving }, "no page swap was seen"
+    assert frames.select { |_value, moving| moving }.all? { |value, _moving| value.zero? }, "the bar moved during the swap: #{frames.inspect}"
 
     organization = Platform::Organization.find_by!(slug: SLUGS.second)
     organization.update!(status: "processing", provisioning_phase: "database")
@@ -46,11 +62,22 @@ class AccountSwitchTest < ApplicationSystemTestCase
       deliver_broadcasts
       assert_selector "li[data-phase=#{phase}][aria-current=step]"
     end
+    # The beats of the finale, and whether the ready phase showed its check in each.
+    page.execute_script(<<~JS)
+      window.finaleBeats = []
+      const root = document.getElementById("provisioning-status")
+      new MutationObserver(() => {
+        const check = root.querySelector("li[data-phase=ready] svg")
+        window.finaleBeats.push([ root.dataset.finale, Boolean(check?.checkVisibility()), root.querySelector("progress")?.value ])
+      }).observe(root, { attributes: true, attributeFilter: [ "data-finale" ] })
+    JS
     organization.update!(status: "success")
     deliver_broadcasts
     # The finished checklist held for a moment (finale), then the card rose in where it was.
     assert_selector "#provisioning-status[data-finale=done] #environment-card[data-variant=welcome] h2", text: "Switch Second"
     assert_selector "#provisioning-status li[data-phase=ready][data-phase-state=done]", visible: :hidden
+    # First the phase that ran ends (bar at 80), then the ready one is checked and the bar fills.
+    assert_equal [ [ "closing", false, 80 ], [ "playing", true, 100 ], [ "done", false, 100 ] ], page.evaluate_script("window.finaleBeats")
 
     assert page.evaluate_script("window.sameDocument"), "the tab reloaded"
   end

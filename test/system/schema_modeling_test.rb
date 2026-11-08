@@ -130,6 +130,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#model-builder-publish", count: 0, visible: :all
     submit_form "Save"
     within("ul[aria-label=Fields]") { assert_text "Subject" }
+    # The toast keeps clear of the inspector's actions: beside it on a wide screen, above its foot on a phone.
+    assert_in_delta 16, box_of("[data-side-panel]")["left"] - box_of("#toasts [data-flash=notice]")["right"], 1
+    page.current_window.resize_to(375, 800)
+    assert_eventually("the toast covers the inspector's foot") do
+      box_of("[data-side-panel-foot]")["top"] - box_of("#toasts [data-flash=notice]")["bottom"] > 15
+    end
+    page.current_window.resize_to(1400, 1400)
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Subject"
 
     open_field "Code"

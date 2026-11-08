@@ -21,9 +21,10 @@ class ProvisioningStatusTest < ViewComponent::TestCase
       page.find("progress")["value"].to_i
     end
 
-    assert_equal percents.sort, percents
-    assert_equal percents.uniq, percents
+    assert_equal [ 20, 40, 60, 80, 100 ], percents
     assert_equal ProvisioningStatus::PERCENT.keys, Platform::Organization::PROVISIONING_PHASES
+    # The queue is below the first phase, so leaving it moves the bar.
+    assert_operator ProvisioningStatus::QUEUED, :<, percents.first
 
     render_status(status: "processing", provisioning_phase: "structure")
     assert_equal %w[ done done current upcoming upcoming ], page.all("li[data-phase]").map { |li| li["data-phase-state"] }
@@ -85,7 +86,12 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     render_status(status: "success", finale: true)
 
     root = "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=true]"
-    assert_selector "#{root} > div.hidden.group-data-\\[finale\\=playing\\]\\/finale\\:flex + div > #environment-card[data-variant=welcome]"
+    assert_selector "#{root}[data-provisioning-motion-closing-value='80'] > div.hidden + div > #environment-card[data-variant=welcome]"
+    assert_selector "#{root} > div.group-data-\\[finale\\=closing\\]\\/finale\\:flex.group-data-\\[finale\\=playing\\]\\/finale\\:flex"
+    # While closing, the ready phase still looks upcoming; its check comes on the next beat.
+    assert_selector "li[data-phase=ready] span.group-data-\\[finale\\=closing\\]\\/finale\\:hidden svg"
+    assert_selector "li[data-phase=ready] span.hidden.group-data-\\[finale\\=closing\\]\\/finale\\:inline-flex.border"
+    assert_no_selector "li[data-phase=project] span.hidden"
     assert_equal %w[ done ] * 5, page.all("li[data-phase]").map { |li| li["data-phase-state"] }
     assert_selector "#provisioning-progress progress[value='100']"
     assert_no_selector "[aria-current=step], form"
@@ -106,7 +112,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     I18n.with_locale(:"pt-BR") { render_status(status: "processing", provisioning_phase: "database") }
 
     assert_text "Criando Acme"
-    assert_selector "progress[value='30'][aria-label='Banco de dados do ambiente']"
+    assert_selector "progress[value='40'][aria-label='Banco de dados do ambiente']"
     assert_selector "ol[aria-label='Fases da criação']"
   end
 

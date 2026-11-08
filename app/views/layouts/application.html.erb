@@ -24,7 +24,8 @@
   </head>
 
   <body class="min-h-dvh">
-    <%= render "layouts/flash" %>
     <%= content_for?(:content) ? yield(:content) : yield %>
+    <%# After the page: the stack anchors to a side panel, and an anchor must come first in the document. %>
+    <%= render "layouts/flash" %>
   </body>
 </html>

@@ -1,38 +1,61 @@
 import { Controller } from "@hotwired/stimulus"
+import { afterPageTransition } from "page_transitions"
 
-// The two moves of the provisioning card (ProvisioningStatus). A new request starts its bar at 0 and
-// lets it glide to the first phase. When the refresh that turns the status ready brings the finale
-// (the checklist with every phase done), it holds for FINALE_MS before the environment card rises in.
+// The two moves of the provisioning card (ProvisioningStatus).
+// - A new request starts its bar at 0 and, once the page swap is over (so the move is seen whole),
+//   lets it glide to the queue's percent.
+// - When the refresh that turns the status ready brings the finale (the checklist with every phase
+//   done), it closes in beats: `closing` shows the phase that ran done and the bar at its percent;
+//   CLOSING_MS later `playing` checks the ready phase and fills the bar; FINALE_MS later `done`
+//   lets the environment card rise in.
 // Without the finale, or with reduced motion, the card shows at once.
+const CLOSING_MS = 250
 const FINALE_MS = 600
 
 export default class extends Controller {
-  static values = { intro: Boolean, finale: Boolean }
+  static values = { intro: Boolean, finale: Boolean, closing: Number }
 
-  #timer = null
+  #timers = []
 
   connect() {
     if (this.introValue && !this.#reduced) this.#glideFromZero()
   }
 
   disconnect() {
-    window.clearTimeout(this.#timer)
+    this.#timers.forEach((timer) => window.clearTimeout(timer))
+    this.#timers = []
   }
 
   finaleValueChanged(finale) {
     if (!finale || this.#reduced) return
 
-    this.element.dataset.finale = "playing"
-    this.#timer = window.setTimeout(() => { this.element.dataset.finale = "done" }, FINALE_MS)
+    const bar = this.#bar
+    const full = bar?.value
+    this.#beat("closing", () => { if (bar) bar.value = this.closingValue })
+    this.#later(CLOSING_MS, () => this.#beat("playing", () => { if (bar) bar.value = full }))
+    this.#later(CLOSING_MS + FINALE_MS, () => this.#beat("done"))
   }
 
   #glideFromZero() {
-    const bar = this.element.querySelector("progress[value]")
+    const bar = this.#bar
     if (!bar) return
 
     const value = bar.value
     bar.value = 0
-    requestAnimationFrame(() => requestAnimationFrame(() => { bar.value = value }))
+    afterPageTransition().then(() => requestAnimationFrame(() => requestAnimationFrame(() => { bar.value = value })))
+  }
+
+  #beat(name, change = () => {}) {
+    this.element.dataset.finale = name
+    change()
+  }
+
+  #later(ms, callback) {
+    this.#timers.push(window.setTimeout(callback, ms))
+  }
+
+  get #bar() {
+    return this.element.querySelector("progress[value]")
   }
 
   get #reduced() {

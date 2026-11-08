@@ -155,7 +155,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1 + p", text: "Seu ambiente está sendo criado."
     assert_select "#provisioning-status h2", text: "Criando Acme"
     assert_select "#provisioning-status p", text: /Pode fechar esta página/
-    assert_select "progress[value=55][aria-label=?]", "Estrutura inicial"
+    assert_select "progress[value=60][aria-label=?]", "Estrutura inicial"
     assert_equal %w[ done done current upcoming upcoming ], css_select("#provisioning-status li[data-phase]").map { |li| li["data-phase-state"] }
     assert_select "#provisioning-status p", text: "A criação começou: não é mais possível cancelar."
     assert_select "form[action=?]", cancel_organization_path, false

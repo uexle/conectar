@@ -35,6 +35,9 @@
         <%= tag.li class: "flex items-center gap-3", data: { phase: key, phase_state: look }, aria: { current: ("step" if look == :current) } do %>
           <% if look == :current %>
             <span class="<%= Ui::Spinner::RING %> size-5" aria-hidden="true"></span>
+          <% elsif look == :done && finale? && last_phase?(key) %>
+            <span class="<%= MARKERS[:done] %> <%= CLOSING_HIDE %>" aria-hidden="true"><%= helpers.icon "check", class: "size-3" %></span>
+            <span class="<%= CLOSING_MARKER %>" aria-hidden="true"></span>
           <% elsif look == :done %>
             <span class="<%= MARKERS[:done] %>" aria-hidden="true"><%= helpers.icon "check", class: "size-3" %></span>
           <% else %>
