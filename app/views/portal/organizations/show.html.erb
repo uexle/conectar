@@ -1,7 +1,7 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <% origin = organization_origin(@organization.slug) %>
 <%= page_main(id: "environment-sheet", class: "mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8") do %>
-  <%= render EnvironmentIdentity.new(organization: @organization, origin:, heading: :h1, open_id: "environment-open") %>
+  <%= render EnvironmentIdentity.new(organization: @organization, origin:, heading: :h1, open_id: "environment-open", data: { page_head: "" }) %>
   <%# Narrow: one card, the address on its own line and the rest as Fact lines (telas.md § Desenho mobile). %>
   <div class="sm:hidden">
     <%= render Ui::Card.new(as: :section, aria: { label: t(".details") }) do %>

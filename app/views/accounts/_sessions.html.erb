@@ -1,5 +1,7 @@
 <% current_id = Current.session.id %>
-<%= render SettingsSection.new(title: t(".title"), description: t(".hint"), id: "account-sessions") do |section| %>
+<%# Below sm the rail's word on expiry follows the hint, inside the section, so it goes with its tab. %>
+<% description = safe_join([ t(".hint"), tag.span(t("accounts.rail.sessions_expire"), class: "sm:hidden") ], " ") %>
+<%= render SettingsSection.new(title: t(".title"), description:, id: "account-sessions") do |section| %>
   <% if @account_sessions.size > 1 %>
     <% section.with_actions do %>
       <%= form_with url: other_sessions_path, method: :delete do %>
@@ -10,9 +12,7 @@
   <% @account_sessions.each do |account_session| %>
     <% current = account_session.id == current_id %>
     <% ip = account_session.ip_address.presence || t(".unknown") %>
-    <%# The current one: a green dot before its name, its words left to screen readers. %>
-    <% label = current ? safe_join([ render(Ui::Status.new(tone: :success)) { tag.span(t(".current"), class: "sr-only") }, session_device(account_session) ], " ") : session_device(account_session) %>
-    <%= render SettingsSection::Row.new(layout: :line, label:,
+    <%= render SettingsSection::Row.new(layout: :line, label: session_label(account_session, current:),
           hint: t(".details", ip:, last_activity: l(account_session.last_seen_at))) do %>
       <div class="flex shrink-0 items-center gap-3">
         <% if current %>
@@ -34,7 +34,4 @@
       </div>
     <% end %>
   <% end %>
-<% end %>
-<% if narrow_settings_section %>
-  <p class="<%= class_names("-mt-4 text-ui-caption text-ui-text-2 sm:hidden", hidden: narrow_settings_hidden?("account-sessions")) %>"><%= t("accounts.rail.sessions_expire") %></p>
 <% end %>

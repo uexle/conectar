@@ -57,15 +57,15 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     # the plan's name is itself the link to the plans (no third column).
     assert_select "div.sm\\:hidden section[aria-label=?]", "Detalhes do ambiente" do
       assert_select "input[readonly][value=?]", "http://acme.conectar.localhost"
-      lines = css_select("div.min-h-11").map { |line| line.css("> span").map { |part| part.text.squish }.join(" ") }
+      lines = css_select("[data-fact]").map { |line| line.css("> span").map { |part| part.text.squish }.join(" ") }
       assert_equal [ "Plano Teste", "Identificador acme" ], lines.first(2)
-      assert_select "div.min-h-11 a[href=?]", plan_path, text: "Teste" do
+      assert_select "[data-fact] a[href=?]", plan_path, text: "Teste" do
         assert_select "svg[aria-hidden]"
       end
       assert_select "a", text: "Ver plano", count: 0
       assert_match(/\ACriado em \d{2}\/\d{2}\/\d{4}\z/, lines.last)
     end
-    assert_select "div.hidden.sm\\:flex dl", count: 4
+    assert_equal %w[Endereço Plano Identificador Criado\ em], css_select("div.hidden.sm\\:flex dt").map { |term| term.text.squish }
     # One sentence, the way in at its end.
     assert_select "p", text: "Pessoas, uso do plano e configurações ficam dentro do ambiente. Abrir configurações." do
       assert_select "a[href=?]", "http://acme.conectar.localhost/settings", text: "Abrir configurações"

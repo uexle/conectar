@@ -13,7 +13,7 @@ class DetailPanel::Fact < ViewComponent::Base
   end
 
   def call
-    tag.div(class: class_names("flex min-h-11 items-center gap-3 py-1.5 font-ui text-ui-cell", "border-b border-ui-border last:border-b-0": @divider)) do
+    tag.div(class: class_names("flex min-h-11 items-center gap-3 py-1.5 font-ui text-ui-cell", "border-b border-ui-border last:border-b-0": @divider), data: { fact: "" }) do
       safe_join([
         tag.span(@term, class: "w-32 shrink-0 text-ui-text-2"),
         tag.span(value, class: class_names("min-w-0 flex-1 break-words text-ui-text", "font-ui-mono": @mono)),

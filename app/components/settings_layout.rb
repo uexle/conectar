@@ -35,15 +35,10 @@ class SettingsLayout < Ui::Base
     return if @sections.size < 2
 
     @current = @sections.find { |section| section[:id] == helpers.params[:section] } || @sections.first
-    helpers.narrow_settings_section = @current[:id]
+    helpers.settings_tabs(@sections.pluck(:id), @current[:id])
   end
 
   private
-
-  def section_url(section)
-    query = helpers.request.query_parameters.merge("section" => section[:id])
-    "#{helpers.request.path}?#{query.to_query}"
-  end
 
   def layout_attributes = root_attributes(data: { controller: "settings-nav", action: "scroll->settings-nav#sync resize@window->settings-nav#sync" }, class: ROOT)
 end

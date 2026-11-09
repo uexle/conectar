@@ -5,11 +5,9 @@
       close_url: roles_list_path(**list_query, **list_page), page_url: (role_page_path(role) if panel), key: "role-#{role.id}") do |sheet| %>
   <% if @editable %>
     <% sheet.with_actions do %>
-      <% if panel %>
-        <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: role_edit_path(role), data: { turbo_frame: "_top" })) { t("roles.sheet.edit") } %>
-      <% else %>
-        <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: role_edit_path(role, from: "show"), data: { record_page_target: "edit" })) { t("roles.sheet.edit") } %>
-      <% end %>
+      <%# Beside the list it leaves the frame; on its own page E presses it and Discard comes back here. %>
+      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), data: { record_page_target: "edit" } } %>
+      <%= render(Ui::Button.new(variant: :secondary, size: :sm, **edit)) { t("roles.sheet.edit") } %>
     <% end %>
   <% end %>
 
@@ -35,7 +33,7 @@
       <% if protected_role %>
         <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", disabled: true)) { t("role_page.delete.label") } %>
       <% else %>
-        <%= render "roles/delete", role:, size: :sm %>
+        <%= render "roles/delete", role: %>
         <%= render "roles/delete_form", role: %>
       <% end %>
     <% end %>

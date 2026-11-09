@@ -2,7 +2,7 @@
 <% breadcrumb({ label: @person.email, path: person_page_path(@person) }, t(".title")) %>
 <% content_for :title, "#{t(".title")} · conectar" %>
 <%= page_main(class: "mx-auto flex w-full max-w-2xl flex-col gap-4 pt-6 pb-8") do %>
-  <%= render PageHeader.new(title: t(".title"), gutter: false) %>
+  <%= render PageHeader.new(title: t(".title"), inset: false) %>
   <%= form_with model: @person, url: person_page_path(@person), method: :patch, class: "flex flex-col gap-4" do |form| %>
     <%= render "people/name_fields", form: %>
     <%= render Ui::Field.new(label: @person.class.human_attribute_name(:email), name: "email", hint: t("people.fields.email_hint")) do |field| %>

@@ -1,6 +1,6 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <%= page_main(class: "w-full pb-8") do %>
-  <%= render PageHeader.new(title: t(".greeting", first_name: current_tenant_user.first_name), gutter: false) %>
+  <%= render PageHeader.new(title: t(".greeting", first_name: current_tenant_user.first_name), inset: false) %>
   <div class="flex flex-col gap-4">
     <%= render Ui::Card.new do %>
       <%= render Ui::Section.new(title: t(".projects"), description: t(@can_read_projects ? ".choose" : ".unavailable")) do %>

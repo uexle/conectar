@@ -30,11 +30,11 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form#account-profile.max-sm\\:hidden"
     %w[account-groups account-preferences account-sessions].each { |id| assert_select "section##{id}.max-sm\\:hidden" }
     assert_select "p.sm\\:hidden", text: /in Acme\. The portal one is another/
-    assert_select "p.sm\\:hidden.hidden", text: /expire after 7 days/
+    # The rail's word on expiry rides inside the sessions section, so it hides with its tab.
+    assert_select "section#account-sessions.max-sm\\:hidden header span.sm\\:hidden", text: /expire after 7 days/
 
     get tenant_account_url(host: tenant_host, section: "account-sessions")
-    assert_select "section#account-sessions:not(.max-sm\\:hidden)"
-    assert_select "p.sm\\:hidden:not(.hidden)", text: /expire after 7 days/
+    assert_select "section#account-sessions:not(.max-sm\\:hidden) header span.sm\\:hidden", text: /expire after 7 days/
   end
 
   test "shows the account form when signed in" do
@@ -93,7 +93,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
       organizations_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path, reason: :set_password)
+    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path(section: "account-security"), reason: :set_password)
     Tenancy::Record.with_tenant("acme") { assert_nil tenant_user.password_digest }
   end
 

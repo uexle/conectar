@@ -37,7 +37,7 @@
       <div class="-mx-4 -mb-2 sm:hidden">
         <%= render Ui::Tabs.new(label: t("detail_panel.sections", title: @title)) do |tabs| %>
           <% sections.each do |section| %>
-            <% tabs.with_tab(href: section_url(section), current: section.equal?(@current), count: section.count, data: tab_data) { section.title } %>
+            <% tabs.with_tab(href: helpers.section_tab_path(section.key), current: section.equal?(@current), count: section.count, data: tab_data) { section.title } %>
           <% end %>
         <% end %>
       </div>
@@ -46,6 +46,6 @@
     <% sections.each do |section| %><%= section %><% end %>
 
     <%# Below sm the risky action belongs to one tab (Details, or the last), not to every one. %>
-    <% if danger_zone? %><div class="<%= class_names("max-sm:hidden": tabbed? && !@current.equal?(danger_tab)) %>"><%= danger_zone %></div><% end %>
+    <% if danger_zone? %><%= tag.div(danger_zone, class: ("max-sm:hidden" if tabbed? && !@current.equal?(danger_tab))) %><% end %>
   </div>
 <% end %>

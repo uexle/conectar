@@ -202,7 +202,7 @@ Composições da casca (ver as capturas da visão alvo):
 | Paleta de comandos | Diálogo de 640 px, raio 12, camada 2, sobre o véu; grupos em kicker mono (Ir para, Registros, Ações); atalhos visíveis no rodapé |
 | Autenticação | Login, código, cadastro, senha e reautenticação dos três hosts (layout `auth`): coluna de 400 px centrada, marca acima, `AuthCard` (`surface`, hairline, raio 12, folga 28). Título 24/600 e linha de apoio 13 `text-2`; cabeçalho de ambiente no tenant (iniciais, nome, host em mono) ou kicker "Administração" com `shield` no admin. Corpo com `Ui::Field` 40 px e botão 40 px de largura inteira; alternativas sob "ou" (`Ui::Divider` com rótulo) em secundário; rodapé 13 px centrado. Erro de credencial em `Ui::Callout` `danger` no cartão; indisponível em `info`; limite de taxa no toast |
 | Fluxo em passos | Cabeçalho de fluxo com marca reduzida, stepper (feito = `text`, atual = `accent`), resumo à direita e ações no pé |
-| Ambiente | `EnvironmentIdentity` (monograma, nome, status) é a cabeça do cartão de pronto (`EnvironmentCard` welcome), do compacto e da tela do ambiente. **Acessar fica na linha da identidade, nunca ao lado do endereço**: o `Ui::CopyField` da URL ocupa sozinho a linha de baixo; em 375 px o botão desce para baixo do nome, na largura toda. Provisionamento (`ProvisioningStatus`): a barra marca o passo: fila 0 ("Pedido enviado", nada corre ainda), recebido pelo job 10 ("Pedido recebido", meio degrau, com o envio marcado), depois degraus de 20 (banco 40, estrutura 60, projeto 80, pronto 100). Toda mudança de status ou fase move a barra. Na primeira vista do pronto após acompanhar a criação: a fase que corria fecha, ~250 ms depois "Pronto" é marcado e a barra enche; tudo marcado fica ~600 ms e o cartão entra com fade e 8 px em 220 ms `ease-ui`. Com movimento reduzido, direto |
+| Ambiente | `EnvironmentIdentity` (monograma, nome, status) é a cabeça do cartão de pronto (`EnvironmentCard` welcome), do compacto e da tela do ambiente. **Acessar fica na linha da identidade, nunca ao lado do endereço**: o `Ui::CopyField` da URL ocupa sozinho a linha de baixo; abaixo de `sm` o botão continua na linha do nome e diz só "Abrir" (o nome inteiro no `aria-label`). Provisionamento (`ProvisioningStatus`): a barra marca o passo: fila 0 ("Pedido enviado", nada corre ainda), recebido pelo job 10 ("Pedido recebido", meio degrau, com o envio marcado), depois degraus de 20 (banco 40, estrutura 60, projeto 80, pronto 100). Toda mudança de status ou fase move a barra. Na primeira vista do pronto após acompanhar a criação: a fase que corria fecha, ~250 ms depois "Pronto" é marcado e a barra enche; tudo marcado fica ~600 ms e o cartão entra com fade e 8 px em 220 ms `ease-ui`. Com movimento reduzido, direto |
 
 ## Painéis, diálogos e faixas
 
@@ -215,7 +215,7 @@ Um padrão só para painel lateral, diálogo, drawer e lista: a ação principal
 | Barra da casca (`AppShell::Topbar`) | 48 | 16 (24 em `md`+) |
 | Barra do painel (`DetailPanel`, `RecordPanel`, `FieldInspector`) | 48 | 16 |
 | Cabeçalho do `Ui::Dialog` e do `Ui::Drawer`, com hairline embaixo | 48 | 16 |
-| Rodapé com botões (`Ui::Dialog`, `Ui::Drawer`, `SettingsSection`) | 56 (botão de 32 + 12) | 16 (20 no `SettingsSection`, que é cartão de página) |
+| Rodapé com botões (`Ui::Dialog`, `Ui::Drawer`, `SettingsSection`) | 56 (botão de 32 + 12) | 16 (20 a partir de `sm` no `SettingsSection`, que é cartão de página) |
 | Rodapé de lista (`Collection::Footer`: contagem e páginas) | 48 | 16 (24 em `md`+) |
 | Rodapé de popover com botão `sm` | 48 | 14 |
 
@@ -231,7 +231,8 @@ Título do diálogo 16/600. A barra do painel não tem título: só ↑ ↓, "Ab
 
 **Conteúdo do painel** (`DetailPanel` e o corpo do `RecordPanel`)
 
-- Corpo com padding de 20 e 24 de espaço entre blocos (cabeçalho, secções, zona de risco).
+- Corpo com padding de 16 abaixo de `sm` e 20 a partir dele, e 24 de espaço entre blocos (cabeçalho, secções, zona de risco). Na própria página a ficha não tem caixa com rolagem: rola a página.
+- **Abas no estreito.** Abaixo de `sm`, um `DetailPanel` com duas ou mais secções e um `SettingsLayout` mostram as secções como `Ui::Tabs` (links para `?section=`, sem JS) e só a atual aparece. Cada `DetailPanel::Section` tem `key:` fixo, nunca o título traduzido, e a aba de uma lista leva a contagem; a zona de risco fica na aba Detalhes (ou na última). No `SettingsLayout` o id de cada secção é a sua aba, um id fora de `sections:` é erro, e o que a coluna de contexto diz vira nota no cabeçalho. Uma ação que sai da página (salvar rejeitado, reautenticação) volta à aba de onde partiu.
 - Cabeçalho: avatar de 40 (opcional), título 20/600, linha de apoio 13 `text-2`, ações à direita no topo.
 - Secção (`DetailPanel::Section`): título 14/600 com o link opcional à direita; 8 entre o título e o conteúdo; legenda (`DetailPanel::Caption`) 12 `text-3`.
 - Linha de informação (`DetailPanel::Fact`), uma medida só: 44 de altura mínima, termo em 128 (13 `text-2`), valor 13 `text` que quebra dentro da coluna, ação opcional à direita; hairline entre linhas, nenhuma antes da primeira nem depois da última. `Ui::DescriptionList` `:inline` num painel segue a mesma medida.

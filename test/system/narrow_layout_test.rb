@@ -54,7 +54,7 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_actions_on_the_right "dialog[open] div.justify-end.border-t", "Add person"
   end
 
-  test "the page title sits 16 px from the edge on every host at 375 px, and the account reads as tabs" do
+  test "tenant: the title sits 16 px in and 24 px under the top bar at 375 px, and the account reads as tabs" do
     sign_in_tenant
     page.current_window.resize_to(375, 812)
     [ tenant_root_path, tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
@@ -67,24 +67,30 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_selector "#account-security", visible: true
     assert_no_selector "#account-profile", visible: true
     within("#account-password") { assert_selector "button[type=submit]", text: "Change password", visible: true }
+  end
 
+  test "portal: the title sits 16 px in and 24 px under the top bar at 375 px, Open on the name's line" do
     on_host "conectar.localhost"
     visit login_path
     fill_labeled "Email", with: platform_users(:one).email
     fill_labeled "Password", with: "password"
     activate "Log in"
     assert_no_current_path login_path
+    page.current_window.resize_to(375, 812)
     [ dashboard_path, account_path, organization_path ].each { |path| assert_gutter path }
     open_box = evaluate_script("(() => { const a = document.getElementById('environment-open').getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); return { top: a.top < h.bottom && a.bottom > h.top, right: Math.round(window.innerWidth - a.right) }; })()")
     assert open_box["top"], "Open sits on the line of the name"
     assert_equal 16, open_box["right"], "Open ends at the gutter"
+  end
 
+  test "admin: the title sits 16 px in and 24 px under the top bar at 375 px, the organization reads as tabs" do
     on_host "admin.conectar.localhost"
     visit staff_login_path
     fill_labeled "Email", with: platform_users(:staff).email
     fill_labeled "Password", with: "password"
     activate "Log in"
     assert_no_current_path staff_login_path
+    page.current_window.resize_to(375, 812)
     [ staff_root_path, staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
     organization = Platform::Organization.find_by!(slug: "acme")
     visit staff_organization_path(organization)
@@ -101,32 +107,26 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     self.default_url_options = { host: }
   end
 
-  # The page's title starts 16 px from the left edge (the shell's gutter, nothing added) and nothing scrolls sideways.
+  # The page's title block (`data-page-head`: PageHeader, SettingsLayout, the environment's identity)
+  # starts 16 px from the left edge (the shell's gutter, nothing added) and 24 px under the top bar,
+  # keeps 24 px above what follows it, and nothing scrolls sideways.
   def assert_gutter(path)
     visit path
-    assert_selector "main h1"
-    # The title's row: its header, or the line it shares with an avatar or a tile.
-    left = evaluate_script(<<~JS)
-      (() => { const h1 = document.querySelector("main h1"), row = h1.closest("header") || h1.parentElement.parentElement;
-        return Math.round(Math.min(...[...row.children].filter(c => c.offsetParent).map(c => c.getBoundingClientRect().left))); })()
-    JS
-    assert_equal 16, left, "the title of #{path} starts 16 px from the edge"
-    assert_equal 24, header_gap, "24 px between the title (and its lines) and the content of #{path}"
-    top = evaluate_script("Math.round(document.querySelector('main h1').getBoundingClientRect().top - document.querySelector('header[class*=shell-top]').getBoundingClientRect().bottom)")
-    assert_equal 24, top, "the title of #{path} starts 24 px under the top bar"
-    assert_no_sideways_scroll
-  end
-
-  # From the last line of the title's block (title, subtitle, note) to the first thing after it.
-  def header_gap
-    evaluate_script(<<~JS)
-      (() => { const h1 = document.querySelector("main h1"), head = h1.closest("header") || h1.parentElement.parentElement;
+    assert_selector "main [data-page-head] h1"
+    box = evaluate_script(<<~JS)
+      (() => { const head = document.querySelector("main [data-page-head]"), h1 = head.querySelector("h1");
         const shown = e => e.offsetParent && e.getBoundingClientRect().height > 0;
+        const left = Math.min(...[...head.children].filter(shown).map(c => c.getBoundingClientRect().left));
         const bottom = Math.max(...[...head.querySelectorAll("h1, p, span")].filter(shown).map(e => e.getBoundingClientRect().bottom));
         let el = head, next = null;
         while (el && !next) { let s = el.nextElementSibling; while (s && !shown(s)) s = s.nextElementSibling; next = s; el = el.parentElement; }
-        return Math.round(next.getBoundingClientRect().top - bottom); })()
+        const bar = document.querySelector("header[class*=shell-top]").getBoundingClientRect().bottom;
+        return { left: Math.round(left), gap: Math.round(next.getBoundingClientRect().top - bottom), top: Math.round(h1.getBoundingClientRect().top - bar) }; })()
     JS
+    assert_equal 16, box["left"], "the title of #{path} starts 16 px from the edge"
+    assert_equal 24, box["gap"], "24 px between the title (and its lines) and the content of #{path}"
+    assert_equal 24, box["top"], "the title of #{path} starts 24 px under the top bar"
+    assert_no_sideways_scroll
   end
 
   # The last button ends at the row's right edge (within 24 px) and no button starts at its left edge.

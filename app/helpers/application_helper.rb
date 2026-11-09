@@ -5,13 +5,6 @@ module ApplicationHelper
   end
 
   # The page's landmark: a `div` inside the AppShell's `main#main`, so there is only one `main`.
-  # The section a SettingsLayout shows below `sm`, where its sections are tabs: SettingsSection hides
-  # the others there. Set by the layout before its content renders; nil outside one.
-  attr_accessor :narrow_settings_section
-
-  # Whether the section (or the form around it) with this id waits behind another tab below `sm`.
-  def narrow_settings_hidden?(id) = narrow_settings_section.present? && id.present? && id != narrow_settings_section
-
   def page_main(**options, &)
     tag.div(**options, &)
   end

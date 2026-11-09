@@ -82,7 +82,7 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
       delete account_identity_url(identity)
     end
 
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path, reason: :disconnect_google)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path(section: "account-security"), reason: :disconnect_google)
   end
 
   test "disconnect refuses to remove the last way in" do

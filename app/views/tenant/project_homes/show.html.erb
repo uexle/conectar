@@ -1,6 +1,6 @@
 <% content_for :title, "#{@project.name} · conectar" %>
 <%= page_main(class: "w-full pb-8") do %>
-  <%= render PageHeader.new(title: @project.name, description: t(".description"), gutter: false) %>
+  <%= render PageHeader.new(title: @project.name, description: t(".description"), inset: false) %>
   <div class="flex flex-col gap-4">
     <%= render Ui::Card.new do %>
       <%= render Ui::Section.new(title: t(".tables"), description: (@published_models.empty? ? t(".empty") : nil)) do |section| %>

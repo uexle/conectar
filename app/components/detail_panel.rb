@@ -46,11 +46,6 @@ class DetailPanel < ViewComponent::Base
 
   def danger_tab = sections.find { |section| section.key == "details" } || sections.last
 
-  def section_url(section)
-    query = helpers.request.query_parameters.merge("section" => section.key)
-    "#{helpers.request.path}?#{query.to_query}"
-  end
-
   def tab_data = page? ? {} : { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" }
 
   def close_data = page? ? { record_panel_target: "close" } : { turbo_frame: RecordPanel::FRAME, turbo_action: "advance", record_panel_target: "close" }

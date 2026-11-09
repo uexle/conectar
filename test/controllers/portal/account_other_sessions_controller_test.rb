@@ -35,7 +35,7 @@ class Portal::AccountOtherSessionsControllerTest < ActionDispatch::IntegrationTe
 
     delete account_other_sessions_url
 
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path, reason: :other_sessions)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path(section: "account-sessions"), reason: :other_sessions)
     assert Platform::Session.exists?(@other.id)
   end
 end

@@ -3,7 +3,7 @@
 # `?section=`, `count:` goes beside its label): there the section of another tab is hidden and the
 # title, which the tab already says, is left to screen readers.
 class DetailPanel::Section < ViewComponent::Base
-  attr_reader :title, :count
+  attr_reader :title, :key, :count
   attr_writer :tab
 
   # `key:` names the section's tab, fixed and never the translated title, so a tab's link reads the same in
@@ -15,13 +15,11 @@ class DetailPanel::Section < ViewComponent::Base
     @count = count
   end
 
-  attr_reader :key
-
   def call
     id = "detail-section-#{key || @title.parameterize}"
     tag.section(class: class_names("flex flex-col gap-2", "max-sm:hidden": @tab == :other), aria: { labelledby: id }) do
       safe_join([
-        tag.div(class: class_names("flex items-center justify-between gap-2", "max-sm:hidden": @tab && !@link)) do
+        tag.div(class: class_names("flex items-center justify-between gap-2", "max-sm:sr-only": @tab && !@link)) do
           safe_join([
             tag.h3(@title, id:, class: class_names("text-ui-body font-semibold text-ui-text", "max-sm:sr-only": @tab)),
             (render(Ui::Link.new(href: @link[:href], data: { turbo_frame: "_top" })) { @link[:label] } if @link)

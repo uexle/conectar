@@ -13,7 +13,7 @@
     <div class="col-start-1 mx-auto flex w-full min-w-0 max-w-[768px] flex-col gap-6 px-4 py-6 sm:px-6 xl:col-start-2 xl:px-0">
       <%# Narrow: what the side rail says becomes a note in the header (so the tabs keep 24 px below it). Beside
           an avatar it goes under the whole row (avatar, name, email), not into the name's column. %>
-      <header class="flex flex-col gap-3">
+      <header class="flex flex-col gap-3" data-page-head>
         <div class="flex items-center gap-3">
           <% if @avatar %><%= render Ui::Avatar.new(name: @avatar, size: :xl) %><% end %>
           <div class="flex min-w-0 flex-col gap-0.5">
@@ -28,7 +28,7 @@
         <div class="-mx-4 -mb-2 sm:hidden">
           <%= render Ui::Tabs.new(label: @nav_label) do |tabs| %>
             <% @sections.each do |section| %>
-              <% tabs.with_tab(href: section_url(section), current: section.equal?(@current)) { section[:label] } %>
+              <% tabs.with_tab(href: helpers.section_tab_path(section[:id]), current: section.equal?(@current)) { section[:label] } %>
             <% end %>
           <% end %>
         </div>

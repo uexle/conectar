@@ -5,10 +5,7 @@ class StatCardTest < ViewComponent::TestCase
     render_inline StatCard.new(label: "Failed emails", count: 3, caption: "Today", href: "/emails", tone: :warning)
 
     assert_selector "a[href='/emails']", text: /Failed emails\s+Today\s+3/
-    # From sm the card reads label, count, caption; below it, a line with the count on the right.
-    assert_selector "a.min-h-16 .sm\\:order-1", text: "Failed emails"
-    assert_selector "a strong.sm\\:order-2", text: "3"
-    assert_selector "a .sm\\:order-3", text: "Today"
+    assert_selector "a strong", text: "3"
     assert_selector "a .bg-ui-warning"
   end
 

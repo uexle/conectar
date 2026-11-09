@@ -207,9 +207,14 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
   test "turning both schemes off is 422 with the toast, the error and what was chosen" do
     sign_in_tenant
 
-    patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
+    get tenant_settings_url(host: tenant_host)
+    assert_select "form#settings-api[action=?]", tenant_settings_path(section: "settings-api")
+    patch tenant_settings_url(host: tenant_host, section: "settings-api"), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
 
     assert_response :unprocessable_content
+    # A narrow screen stays on the API tab, where the error is.
+    assert_select "nav a[aria-current=page]", text: "API"
+    assert_select "form#settings-api:not(.max-sm\\:hidden)"
     assert_select "#toasts [data-flash=alert]"
     assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0

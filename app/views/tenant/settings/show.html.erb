@@ -51,7 +51,7 @@
       <% end %>
     <% end %>
 
-    <%= form_with model: @access, scope: :access, url: tenant_settings_path, method: :patch, id: "settings-api", class: class_names("scroll-mt-6", "max-sm:hidden": narrow_settings_hidden?("settings-api")) do |form| %>
+    <%= settings_section_form_with id: "settings-api", model: @access, scope: :access, url: tenant_settings_path(section: "settings-api"), method: :patch do |form| %>
       <%= render SettingsSection.new(title: t(".api"), description: t(".api_lede")) do |section| %>
         <%= render SettingsSection::Row.new(layout: :stack) do %>
           <%= render Ui::Switch.new(form:, attribute: :jwt_enabled, label: t(".jwt"), hint: t(".jwt_hint"), disabled: !editable) %>
