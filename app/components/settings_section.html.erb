@@ -8,9 +8,9 @@
   </header>
   <div class="flex flex-col divide-y divide-ui-border"><%= content %></div>
   <% if footer? || note? %>
-    <footer class="flex flex-col items-center gap-3 min-h-14 border-t border-ui-border px-5 py-3 sm:flex-row sm:justify-between sm:gap-4">
+    <footer class="flex flex-col items-stretch gap-3 min-h-14 border-t border-ui-border px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <% if note? %><p class="w-full min-w-0 text-ui-caption text-ui-text-2 sm:w-auto"><%= note %></p><% end %>
-      <% if footer? %><div class="flex shrink-0 items-center gap-2 sm:ms-auto"><%= footer %></div><% end %>
+      <% if footer? %><div class="flex shrink-0 flex-wrap items-center justify-end gap-2 self-end sm:ms-auto"><%= footer %></div><% end %>
     </footer>
   <% end %>
 <% end %>

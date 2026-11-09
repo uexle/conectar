@@ -63,6 +63,20 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#schema-canvas g[data-schema-canvas-target=edge][data-row='4']", count: 1
     assert_equal "same page", page.evaluate_script("window.builderVisit")
     assert_no_selector "#publication-review-panel", visible: true
+    # The chip stays on the canvas toolbar's line and clear of it, at 1280 and 1440 px.
+    [ 1280, 1440 ].each do |width|
+      page.current_window.resize_to(width, 900)
+      assert_eventually("the chip leaves the toolbar's line at #{width} px") do
+        bars = page.evaluate_script(<<~JS)
+          (() => { const box = (el) => el.getBoundingClientRect();
+            const tools = box(document.querySelector("#schema-canvas [data-schema-canvas-target=zoom]").parentElement);
+            const chip = box(document.getElementById("publication-review-toggle"));
+            return { top: Math.abs(chip.top - tools.top), gap: chip.left - tools.right }; })()
+        JS
+        bars["top"] <= 4 && bars["gap"] >= 8
+      end
+    end
+    page.current_window.resize_to(1400, 1400)
     find("#publication-review-toggle", text: "Publish draft").click
     within("#publication-review-panel") do
       assert_text "Create the table with 5 fields"
@@ -130,11 +144,28 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "#model-builder-publish", count: 0, visible: :all
     submit_form "Save"
     within("ul[aria-label=Fields]") { assert_text "Subject" }
-    # The toast keeps clear of the inspector's actions: beside it on a wide screen, above its foot on a phone.
-    assert_in_delta 16, box_of("[data-side-panel]")["left"] - box_of("#toasts [data-flash=notice]")["right"], 1
+    # With the canvas showing, the toast sits at the canvas's bottom right corner; on a phone, above the
+    # inspector's foot.
+    # Measured once the toast's entrance has settled.
+    assert_eventually("the toast sits at the canvas's corner at 1400 px") do
+      canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
+      (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
+    end
+    page.current_window.resize_to(1280, 800)
+    # With the canvas showing, the inspector is at its narrowest: Discard and Save still share the title's line.
+    assert_eventually("Discard and Save sit on the inspector's title line at 1280 px") do
+      title, save = box_of("#field-inspector-title"), box_of("button[form=field-inspector-form]")
+      save["top"] < title["bottom"] && save["left"] > title["right"]
+    end
+    assert_eventually("the toast leaves the canvas's corner at 1280 px") do
+      canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
+      (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
+    end
+    # On a phone the inspector has no foot: Save sits on the title line, clear of the toast at the bottom.
     page.current_window.resize_to(375, 800)
-    assert_eventually("the toast covers the inspector's foot") do
-      box_of("[data-side-panel-foot]")["top"] - box_of("#toasts [data-flash=notice]")["bottom"] > 15
+    assert_eventually("Save is on the inspector's title line, above the toast") do
+      box_of("#field-inspector-title")["top"] <= box_of("button[form=field-inspector-form]")["bottom"] &&
+        box_of("button[form=field-inspector-form]")["bottom"] < box_of("#toasts [data-flash=notice]")["top"]
     end
     page.current_window.resize_to(1400, 1400)
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Subject"

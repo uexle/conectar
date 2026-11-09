@@ -130,13 +130,14 @@ O item **Ambiente** do portal mostra a ficha (PortalAmbiente) quando o ambiente 
 
 ## Revisão final
 
-Decisão do dono de 30/10/2026: acessibilidade, layout mobile, tema escuro, auditoria e transições não se revisam tela a tela. Saíram do critério de pronto de cada fatia e formam a fase F9, depois da remoção da casca (#345): primeiro #346 (transições), depois #347 (escuro, 375–1440 px, WCAG 2.2 AA em todas as telas). Valem as ressalvas do [roadmap](../../../docs/product/roadmap.md#revisão-da-plataforma): o que os primitivos `Ui::` já garantem continua; a landing fica fora, com redesenho próprio; telas das ondas 5 a 8 seguem as regras que a F9 deixar. O `criteria/specify.md` e o `criteria/review.md` pedem viewport estreito só depois da F9.
+Decisão do dono de 30/10/2026: acessibilidade, layout mobile, tema escuro, auditoria e transições não se revisam tela a tela. Saíram do critério de pronto de cada fatia e formam a fase F9, depois da remoção da casca (#345): primeiro #346 (transições), depois #347 (escuro, 375–1440 px, WCAG 2.2 AA em todas as telas). Valem as ressalvas do [roadmap](../../../docs/product/roadmap.md#revisão-da-plataforma): o que os primitivos `Ui::` já garantem continua; a landing fica fora, com redesenho próprio; telas das ondas 5 a 8 seguem as regras que a F9 deixar. O `criteria/specify.md` e o `criteria/review.md` pedem viewport estreito (375 px) desde a #347.
 
 Anotado para a F9:
 
 - As pranchetas foram desenhadas a 1440 px, salvo a API, em 1920. Nenhuma tem versão mobile.
 - `Padroes`: a coluna de contexto e o painel lateral precisam de regra abaixo de 1440 px.
 - `Papel`: a matriz é a tela mais difícil em telefone.
+- Layout estreito: feito na #347 (ações à direita no estreito, switch à direita, inspetor do construtor no padrão de painel; [style.md § Painéis, diálogos e faixas](../../../docs/reference/style.md#painéis-diálogos-e-faixas)). Auditoria e análise nos comentários da #347. Seguem: respiro no mobile e cinco telas redesenhadas (#409), tema escuro (#410) e WCAG 2.2 AA com a passada manual de teclado (#411).
 - Transições: feitas na #346 (troca de página, casca, assistente, skeletons); regras em [style.md § Movimento da casca](../../../docs/reference/style.md#movimento-da-casca). Painel lateral e diálogo já animavam.
 
 ## Mapa de ajustes

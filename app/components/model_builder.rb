@@ -37,9 +37,9 @@ class ModelBuilder < ViewComponent::Base
         "hover:border-ui-text-3 hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
 
   # Floats over the top right corner of the canvas, left of the inspector; below lg, of the fields.
-  # From xl it sits under the canvas's toolbar (a narrow canvas has no room beside it) until 2xl.
+  # The canvas toolbar is icons only (#398), so the chip stays on its line at every width.
   PENDING = "absolute top-3 right-4 z-30 flex max-w-[calc(100%-2rem)] flex-wrap items-center justify-end gap-2 " \
-            "lg:right-[calc(50%+1rem)] xl:top-14 xl:right-[calc(20rem+1rem)] 2xl:top-3"
+            "lg:right-[calc(50%+1rem)] xl:right-[calc(20rem+1rem)]"
 
   def initialize(model:, project:, inspector:, related_models:, can_update:, can_delete:, models: [ model ], new_table: nil)
     @model = model

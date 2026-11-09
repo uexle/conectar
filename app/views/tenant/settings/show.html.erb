@@ -54,10 +54,10 @@
     <%= form_with model: @access, scope: :access, url: tenant_settings_path, method: :patch, id: "settings-api", class: "scroll-mt-6" do |form| %>
       <%= render SettingsSection.new(title: t(".api"), description: t(".api_lede")) do |section| %>
         <%= render SettingsSection::Row.new(layout: :stack) do %>
-          <%= render Ui::Switch.new(form:, attribute: :jwt_enabled, trailing: true, label: t(".jwt"), hint: t(".jwt_hint"), disabled: !editable) %>
+          <%= render Ui::Switch.new(form:, attribute: :jwt_enabled, label: t(".jwt"), hint: t(".jwt_hint"), disabled: !editable) %>
         <% end %>
         <%= render SettingsSection::Row.new(layout: :stack) do %>
-          <%= render Ui::Switch.new(form:, attribute: :basic_enabled, trailing: true, label: t(".basic"), hint: t(".basic_hint"), disabled: !editable, error: @access.errors[:base].first) %>
+          <%= render Ui::Switch.new(form:, attribute: :basic_enabled, label: t(".basic"), hint: t(".basic_hint"), disabled: !editable, error: @access.errors[:base].first) %>
         <% end %>
         <%= render SettingsSection::Row.new(layout: :stack, label: t(".quick_test")) do %>
           <%= render Ui::CopyField.new(label: t(".quick_test_token"), value: %(curl -X POST #{base}/api/tokens -H "Content-Type: application/json" -d '{"email":"…","password":"…"}')) %>

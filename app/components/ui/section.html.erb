@@ -4,7 +4,7 @@
       <%= content_tag "h#{@level}", @title, id: @title_id, class: "text-ui-section font-semibold text-ui-text" %>
       <% if @description %><p class="text-ui-cell text-ui-text-2"><%= @description %></p><% end %>
     </div>
-    <% if actions? %><div class="flex shrink-0 items-center gap-2"><%= actions %></div><% end %>
+    <% if actions? %><div class="ms-auto flex shrink-0 flex-wrap items-center justify-end gap-2"><%= actions %></div><% end %>
   </div>
   <%= content %>
 <% end %>
