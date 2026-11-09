@@ -22,7 +22,8 @@
     </header>
   <% end %>
 
-  <div class="<%= class_names("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", page? ? "max-sm:overflow-x-hidden max-sm:px-0 max-sm:pb-5 sm:p-5" : "px-4 py-5 sm:px-5") %>">
+  <%# On its own page the page scrolls: no box of its own that would clip a list opening below a field. %>
+  <div class="<%= class_names("flex min-h-0 flex-1 flex-col gap-6", page? ? "max-sm:px-0 max-sm:pb-5 sm:p-5" : "overflow-y-auto px-4 py-5 sm:px-5") %>">
     <div class="flex items-start gap-3">
       <% if @avatar %><span aria-hidden="true"><%= render Ui::Avatar.new(name: @avatar, size: :panel) %></span><% end %>
       <div class="flex min-w-0 flex-1 flex-col">

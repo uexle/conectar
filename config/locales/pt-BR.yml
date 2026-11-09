@@ -1353,7 +1353,6 @@ pt-BR:
     people:
       one: 1 pessoa
       other: "%{count} pessoas"
-    summary: O que este papel permite
     no_changes: Sem alterações
     one_change: 1 alteração
     many_changes: "%{count} alterações"
@@ -1365,17 +1364,12 @@ pt-BR:
       profile: Escolher o perfil do projeto aberto
       save: Salvar
       discard: Descartar
-      edit: Editar
       back: Voltar à lista
     rail:
       profiles: Perfis
       profiles_text: Um perfil preenche as caixas do projeto. Depois dele, você ainda ajusta cada tabela.
       records: Quais registros
       records_text: '"Os seus" só alcança o que a pessoa criou. "Todos" alcança qualquer registro da tabela.'
-      reading: O que você vê
-      reading_text: Um cartão por lugar que o papel alcança, em frases. Projeto em que o papel não dá nada diz isso.
-      changing: Para mudar
-      changing_text: Editar abre as caixas de cada projeto. Quem tem este papel passa a ter o novo acesso na próxima requisição.
       on_save: Ao salvar
       on_save_text: Quem tem este papel passa a ter o novo acesso na próxima requisição.
     delete:

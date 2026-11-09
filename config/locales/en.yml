@@ -1311,7 +1311,6 @@ en:
     people:
       one: 1 person
       other: "%{count} people"
-    summary: What this role allows
     no_changes: No changes
     one_change: 1 change
     many_changes: "%{count} changes"
@@ -1323,17 +1322,12 @@ en:
       profile: Pick the open project's profile
       save: Save
       discard: Discard
-      edit: Edit
       back: Back to the list
     rail:
       profiles: Profiles
       profiles_text: A profile fills the project's boxes. After it, you can still adjust each table.
       records: Which records
       records_text: '"Their own" only reaches what the person created. "All" reaches any record in the table.'
-      reading: What you see
-      reading_text: One card per place the role reaches, in sentences. A project the role gives nothing in says so.
-      changing: To change it
-      changing_text: Edit opens the boxes of each project. Whoever has this role gets the new access on their next request.
       on_save: On save
       on_save_text: People with this role get the new access on their next request.
     delete:
