@@ -140,11 +140,8 @@
     </div>
 
     <% if editable? || deletable? %>
+      <%# Risk alone on the left; Discard, then Save last on the right, as in a dialog's foot. %>
       <footer class="flex h-14 shrink-0 items-center gap-2 border-t border-ui-border px-4" data-side-panel-foot>
-        <% if editable? %>
-          <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
-          <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
-        <% end %>
         <% if deletable? %>
           <%= render Ui::Dialog.new(title: delete_label, size: :sm) do |dialog| %>
             <% dialog.with_trigger(label: delete_label, variant: :danger) %>
@@ -156,6 +153,12 @@
               <% end %>
             <% end %>
           <% end %>
+        <% end %>
+        <% if editable? %>
+          <div class="ms-auto flex items-center gap-2">
+            <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
+            <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
+          </div>
         <% end %>
       </footer>
     <% end %>

@@ -1455,6 +1455,18 @@ html[data-nav="none"]::view-transition-new(*) {
   }
 }
 
+/* In the builder, while the canvas shows (xl, where it is not hidden), the stack sits at the bottom right
+   of the canvas, as it sits at the bottom right of the main content on the other screens. */
+@supports (anchor-name: --toast-canvas) {
+  @media (width >= 80rem) {
+    [data-toast-canvas] { anchor-name: --toast-canvas; }
+    body:has([data-toast-canvas]) #toasts {
+      right: anchor(--toast-canvas right, 0px); bottom: anchor(--toast-canvas bottom, 0px);
+      margin-right: 1rem; margin-bottom: 1rem;
+    }
+  }
+}
+
 /* Under reduced motion there is no transition: the page only fades in. */
 @media (prefers-reduced-motion: reduce) {
   html:is([data-nav="deeper"], [data-nav="up"], [data-nav="sibling"], [data-nav="same"], [data-nav="shell"]) [data-shell-page] {

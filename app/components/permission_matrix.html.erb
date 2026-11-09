@@ -9,14 +9,14 @@
           <p class="text-ui-cell text-ui-text-2"><%= card.subtitle %></p>
         </div>
         <% if !card.general && !platform? && !card.locked %>
-          <div class="hidden group-data-[open=true]:block">
+          <div class="ms-auto hidden group-data-[open=true]:block">
             <%= render Ui::SegmentedControl.new(label: t("permission_matrix.profile_label", name: card.title), name: "profile[#{card.id}]",
                   options: profile_options, selected: card.profile || "custom", disabled: disabled?(card),
                   data: { permission_matrix_target: "profile", action: "change->permission-matrix#choose" }) %>
           </div>
         <% end %>
         <% if accordion? %>
-          <div class="flex items-center gap-3 group-data-[open=true]:hidden">
+          <div class="ms-auto flex items-center gap-3 group-data-[open=true]:hidden">
             <span class="text-ui-cell text-ui-text-2" data-permission-matrix-target="profileLabel"><%= closed_label(card) %></span>
             <%= render(Ui::Button.new(variant: :secondary, size: :sm, data: { action: "permission-matrix#open", card: card.id })) { toggle_label(card) } %>
           </div>

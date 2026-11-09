@@ -8,7 +8,7 @@
         </h1>
         <%= render RoleHolders.new(audience: @audience) %>
       </div>
-      <% if actions? %><div class="flex flex-wrap items-center gap-2"><%= actions %></div><% end %>
+      <% if actions? %><div class="flex flex-wrap items-center justify-end gap-2"><%= actions %></div><% end %>
     </header>
     <a href="<%= @back_url %>" hidden data-record-page-target="cancel"><%= t("role_page.shortcuts.back") %></a>
     <section class="flex flex-col gap-2" aria-labelledby="role-summary-title">
