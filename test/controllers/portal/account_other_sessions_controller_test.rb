@@ -21,7 +21,7 @@ class Portal::AccountOtherSessionsControllerTest < ActionDispatch::IntegrationTe
 
     delete account_other_sessions_url
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-sessions", anchor: "account-sessions")
     assert_equal "Sessions ended", flash[:notice]
     assert_equal [ current.id ], @user.sessions.pluck(:id)
     assert Platform::Session.exists?(@stranger.id)

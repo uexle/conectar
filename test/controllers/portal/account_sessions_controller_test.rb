@@ -41,7 +41,7 @@ class Portal::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_broadcast_on("action_cable/#{@user.to_gid_param}", type: "disconnect", reconnect: true) { delete account_session_url(@other) }
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-sessions", anchor: "account-sessions")
     assert_equal "Session ended", flash[:notice]
     assert_not Platform::Session.exists?(@other.id)
 

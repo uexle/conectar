@@ -32,7 +32,7 @@ class Tenant::AccountOtherSessionsControllerTest < ActionDispatch::IntegrationTe
 
     delete tenant_account_other_sessions_url(host: tenant_host)
 
-    assert_redirected_to tenant_account_url(host: tenant_host)
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-sessions", anchor: "account-sessions")
     assert_equal "Sessions ended", flash[:notice]
     Tenancy::Record.with_tenant("acme") do
       assert_equal 1, user.sessions.count

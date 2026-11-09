@@ -266,7 +266,7 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert_equal "Google connected", flash[:notice]
     assert_equal "one@example.com", @user.reload.email
     assert_not Platform::Session.exists?(other.id)
@@ -283,7 +283,7 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
       google_callback
     end
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert_equal "This Google account cannot be connected", flash[:alert]
     assert Platform::Session.exists?(other.id)
   end

@@ -67,7 +67,7 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
       delete account_identity_url(identity)
     end
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert_equal "Google disconnected", flash[:notice]
     assert_not Platform::Session.exists?(other.id)
     assert Platform::Session.exists?(Current.session.id)
@@ -97,7 +97,7 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert_equal "Set a password or verify your email before disconnecting Google", flash[:alert]
     assert Platform::Session.exists?(other.id)
   end

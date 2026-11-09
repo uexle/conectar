@@ -46,7 +46,7 @@ class Tenant::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_broadcast_on(channel, type: "disconnect", reconnect: true) { delete tenant_account_session_url(host: tenant_host, id: other.id) }
 
-    assert_redirected_to tenant_account_url(host: tenant_host)
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-sessions", anchor: "account-sessions")
     assert_equal "Session ended", flash[:notice]
     assert_not session_exists?(other.id)
 
