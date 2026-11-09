@@ -6,6 +6,7 @@
     <% layout.with_description do %>
       <%= account_description %>
     <% end %>
+    <% layout.with_note { account_about } %>
     <% layout.with_rail do %>
       <%= render "accounts/rail" %>
     <% end %>

@@ -29,7 +29,10 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Environment settings"
     assert_select "header p", text: /These apply to everyone in Acme/
     assert_select "header p a[href=?]", tenant_account_path, text: "Account"
-    assert_equal %w[#settings-environment #settings-api], css_select("nav[aria-label='Settings sections'] a").map { |link| link["href"] }
+    assert_equal %w[#settings-environment #settings-api], css_select(".xl\\:block nav[aria-label='Settings sections'] a").map { |link| link["href"] }
+    assert_select "div.sm\\:hidden nav a[aria-current=page]", text: "Environment"
+    assert_select "section#settings-environment:not(.max-sm\\:hidden)"
+    assert_select "form#settings-api.max-sm\\:hidden"
     assert_select "#settings-environment input[value=?]", "acme.conectar.localhost"
     assert_select "#settings-environment", text: /Acme/
     assert_select "#settings-api label", text: "Token (JWT)"
@@ -44,7 +47,7 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "1" } }
 
-    assert_redirected_to tenant_settings_url(host: tenant_host)
+    assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-api")
     follow_redirect!
     assert_select "input[name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[name=?][checked]", "access[basic_enabled]"

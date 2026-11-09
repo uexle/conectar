@@ -33,6 +33,8 @@ en:
     relations: Related records
     shortcuts: Shortcuts
     updated_html: "Updated %{date}"
+  detail_panel:
+    sections: "Sections of %{title}"
   record_panel:
     back: Back to the list
     cancel: Cancel
@@ -691,6 +693,7 @@ en:
     homes:
       show:
         title: Home
+        summary: Summary
         morning: "Good morning, %{first_name}"
         afternoon: "Good afternoon, %{first_name}"
         evening: "Good evening, %{first_name}"
@@ -810,6 +813,7 @@ en:
         slug: Identifier
         plan: Plan
         see_plan: See plan
+        details: Environment details
         created: Created on
         note: People, plan usage and settings live inside the environment.
         settings: Open settings

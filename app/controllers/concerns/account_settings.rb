@@ -93,7 +93,8 @@ module AccountSettings
   # A new name, language or password reaches the shell, the header and the sessions at once.
   def reload_account
     toast_account_updated!
-    redirect_to "#{account_settings_path}#account-#{@account_section}", status: :see_other
+    # `section`: the tab a narrow screen comes back to; the anchor, the section on a wide one.
+    redirect_to "#{account_settings_path}?section=account-#{@account_section}#account-#{@account_section}", status: :see_other
   end
 
   # An account without a password has none to confirm, so setting the first one needs a recent

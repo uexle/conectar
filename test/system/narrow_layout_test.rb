@@ -54,7 +54,65 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_actions_on_the_right "dialog[open] div.justify-end.border-t", "Add person"
   end
 
+  test "the page title sits 16 px from the edge on every host at 375 px, and the account reads as tabs" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    [ tenant_root_path, tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
+
+    visit tenant_account_path
+    assert_selector "#account-profile", visible: true
+    assert_no_selector "#account-security", visible: true
+    press "Security"
+    assert_selector "nav a[aria-current=page]", text: "Security"
+    assert_selector "#account-security", visible: true
+    assert_no_selector "#account-profile", visible: true
+    within("#account-password") { assert_selector "button[type=submit]", text: "Change password", visible: true }
+
+    on_host "conectar.localhost"
+    visit login_path
+    fill_labeled "Email", with: platform_users(:one).email
+    fill_labeled "Password", with: "password"
+    activate "Log in"
+    assert_no_current_path login_path
+    [ dashboard_path, account_path, organization_path ].each { |path| assert_gutter path }
+    open_box = evaluate_script("(() => { const a = document.getElementById('environment-open').getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); return { top: a.top < h.bottom && a.bottom > h.top, right: Math.round(window.innerWidth - a.right) }; })()")
+    assert open_box["top"], "Open sits on the line of the name"
+    assert_equal 16, open_box["right"], "Open ends at the gutter"
+
+    on_host "admin.conectar.localhost"
+    visit staff_login_path
+    fill_labeled "Email", with: platform_users(:staff).email
+    fill_labeled "Password", with: "password"
+    activate "Log in"
+    assert_no_current_path staff_login_path
+    [ staff_root_path, staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
+    organization = Platform::Organization.find_by!(slug: "acme")
+    visit staff_organization_path(organization)
+    assert_selector "main h2", text: "Acme"
+    press "Audit"
+    assert_selector "#audit-timeline", visible: true
+    assert_no_sideways_scroll
+  end
+
   private
+
+  def on_host(host)
+    Capybara.app_host = "http://#{host}"
+    self.default_url_options = { host: }
+  end
+
+  # The page's title starts 16 px from the left edge (the shell's gutter, nothing added) and nothing scrolls sideways.
+  def assert_gutter(path)
+    visit path
+    assert_selector "main h1"
+    # The title's row: its header, or the line it shares with an avatar or a tile.
+    left = evaluate_script(<<~JS)
+      (() => { const h1 = document.querySelector("main h1"), row = h1.closest("header") || h1.parentElement.parentElement;
+        return Math.round(Math.min(...[...row.children].filter(c => c.offsetParent).map(c => c.getBoundingClientRect().left))); })()
+    JS
+    assert_equal 16, left, "the title of #{path} starts 16 px from the edge"
+    assert_no_sideways_scroll
+  end
 
   # The last button ends at the row's right edge (within 24 px) and no button starts at its left edge.
   def assert_actions_on_the_right(row_selector, last_label)
@@ -74,6 +132,6 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   end
 
   def assert_no_sideways_scroll
-    assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the page scrolls sideways at 390 px"
+    assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the page scrolls sideways"
   end
 end

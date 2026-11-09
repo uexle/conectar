@@ -1,13 +1,13 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <%= page_main(class: "w-full pb-8") do %>
-  <%= render PageHeader.new(title: @greeting, description: t(".description")) %>
+  <%= render PageHeader.new(title: @greeting, description: t(".description"), gutter: false) %>
 
   <% if @cards.any? %>
-    <div class="grid grid-cols-1 gap-3 px-4 md:grid-cols-2 md:px-6 lg:grid-cols-4">
+    <%= tag.nav(class: StatCard::LIST, aria: { label: t(".summary") }) do %>
       <% @cards.each do |card| %>
         <%= render card %>
       <% end %>
-    </div>
+    <% end %>
   <% else %>
     <%= render Ui::EmptyState.new(title: t(".empty")) %>
   <% end %>

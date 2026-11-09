@@ -87,4 +87,34 @@ class DetailPanelTest < ViewComponent::TestCase
     @page = nil
     assert_selector "[role=alert]", text: "Could not open the record"
   end
+
+  test "below sm, two sections or more are tabs: links to ?section=, the first current, the others hidden there" do
+    with_request_url("/organizations/1?tab=all", host: "admin.conectar.localhost") do
+      render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/staff/organizations")) do |panel|
+        panel.with_section(title: "Details", key: "details") { "Facts" }
+        panel.with_section(title: "Audit", key: "audit", count: 3) { "Events" }
+      end
+    end
+
+    assert_selector "div.sm\\:hidden nav[aria-label='Sections of Acme'] a[href='/organizations/1?section=details&tab=all'][aria-current=page][data-turbo-frame=record_panel]", text: "Details"
+    assert_selector "div.sm\\:hidden nav a[href='/organizations/1?section=audit&tab=all']", text: /Audit\s+3/
+    assert_no_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-details]"
+    assert_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-audit]", text: "Events"
+    assert_selector "h3.max-sm\\:sr-only", text: "Details"
+  end
+
+  test "the section in ?section= is current; one section has no tabs" do
+    with_request_url("/organizations/1?section=audit", host: "admin.conectar.localhost") do
+      render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/", surface: :page)) do |panel|
+        panel.with_section(title: "Details", key: "details") { "Facts" }
+        panel.with_section(title: "Audit", key: "audit") { "Events" }
+      end
+    end
+    assert_selector "nav a[aria-current=page]:not([data-turbo-frame])", text: "Audit"
+    assert_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-details]"
+
+    render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/")) { |panel| panel.with_section(title: "Details") { "Facts" } }
+    assert_no_selector "nav[aria-label='Sections of Acme']"
+    assert_no_selector "h3.max-sm\\:sr-only"
+  end
 end

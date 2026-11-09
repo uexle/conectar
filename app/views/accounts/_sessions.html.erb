@@ -10,11 +10,12 @@
   <% @account_sessions.each do |account_session| %>
     <% current = account_session.id == current_id %>
     <% ip = account_session.ip_address.presence || t(".unknown") %>
-    <%= render SettingsSection::Row.new(label: session_device(account_session),
+    <%# The current one: a green dot before its name, its words left to screen readers. %>
+    <% label = current ? safe_join([ render(Ui::Status.new(tone: :success)) { tag.span(t(".current"), class: "sr-only") }, session_device(account_session) ], " ") : session_device(account_session) %>
+    <%= render SettingsSection::Row.new(layout: :line, label:,
           hint: t(".details", ip:, last_activity: l(account_session.last_seen_at))) do %>
       <div class="flex shrink-0 items-center gap-3">
         <% if current %>
-          <%= render(Ui::Status.new(tone: :success)) { t(".current") } %>
           <%= render Ui::Dialog.new(title: t(".confirm_sign_out"), size: :sm) do |dialog| %>
             <% dialog.with_trigger(label: t(".sign_out"), size: :sm) %>
             <%= t(".sign_out_hint") %>
@@ -33,4 +34,7 @@
       </div>
     <% end %>
   <% end %>
+<% end %>
+<% if narrow_settings_section %>
+  <p class="<%= class_names("-mt-4 text-ui-caption text-ui-text-2 sm:hidden", hidden: narrow_settings_hidden?("account-sessions")) %>"><%= t("accounts.rail.sessions_expire") %></p>
 <% end %>

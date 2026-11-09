@@ -1,13 +1,11 @@
-<%= tag.div(**root_attributes(class: "flex flex-wrap items-center gap-x-4 gap-y-3 font-ui")) do %>
+<%= tag.div(**root_attributes(class: "flex items-center gap-3 font-ui sm:gap-4")) do %>
   <span class="<%= TILE %>" aria-hidden="true"><%= initial %></span>
-  <div class="flex min-w-40 flex-1 flex-col items-start gap-0.5">
-    <%= content_tag @heading, name, class: HEADINGS.fetch(@heading) %>
+  <div class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+    <%= content_tag @heading, name, class: [ HEADINGS.fetch(@heading), "max-w-full truncate" ], title: name %>
     <%= render(Ui::Status.new(tone: :success)) { t("environment_identity.ready") } %>
     <% if @address %><span class="break-all font-ui-mono text-ui-cell text-ui-text-2"><%= host %></span><% end %>
   </div>
   <% if @open %>
-    <div class="flex w-full flex-col sm:w-auto">
-      <%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: @open_id)) { t("environment_identity.open") } %>
-    </div>
+    <span class="flex shrink-0"><%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: @open_id)) { t("environment_identity.open") } %></span>
   <% end %>
 <% end %>

@@ -3,6 +3,8 @@
 # 720 px between two 260 px columns stuck to the top, the navigation and the ContextRail in the `rail` slot.
 # `sections:` [ { id:, label: } ] are the anchors of the SettingsSections in the content (settings-nav
 # scrolls to them and marks the one being read). `avatar:` a name puts its initials beside the title.
+# Below `sm` the sections are tabs instead (Ui::Tabs, links to `?section=`, no JS): only the current one
+# shows, and `note` says there what the rail says from `xl` up.
 class SettingsLayout < Ui::Base
   # `relative`: what is positioned inside (an sr-only input) scrolls here instead of stretching the document.
   ROOT = "relative min-h-0 flex-1 overflow-y-auto font-ui text-ui-text"
@@ -16,6 +18,7 @@ class SettingsLayout < Ui::Base
 
   renders_one :description
   renders_one :rail
+  renders_one :note
 
   def initialize(title:, nav_label:, sections: [], avatar: nil, **html)
     super(**html)
@@ -28,7 +31,19 @@ class SettingsLayout < Ui::Base
     @avatar = avatar
   end
 
+  def before_render
+    return if @sections.size < 2
+
+    @current = @sections.find { |section| section[:id] == helpers.params[:section] } || @sections.first
+    helpers.narrow_settings_section = @current[:id]
+  end
+
   private
+
+  def section_url(section)
+    query = helpers.request.query_parameters.merge("section" => section[:id])
+    "#{helpers.request.path}?#{query.to_query}"
+  end
 
   def layout_attributes = root_attributes(data: { controller: "settings-nav", action: "scroll->settings-nav#sync resize@window->settings-nav#sync" }, class: ROOT)
 end

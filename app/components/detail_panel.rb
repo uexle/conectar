@@ -28,9 +28,27 @@ class DetailPanel < ViewComponent::Base
     @key = key || "detail-#{id}"
   end
 
+  # Below `sm`, more than one section reads as tabs (links to `?section=`, no JS): the first one, or
+  # the one the URL names, is shown and the others wait behind their tab.
+  def before_render
+    return if sections.size < 2
+
+    @current = sections.find { |section| section.key == helpers.params[:section] } || sections.first
+    sections.each { |section| section.tab = section.equal?(@current) ? :current : :other }
+  end
+
   private
 
   def page? = @surface == :page
+
+  def tabbed? = @current.present?
+
+  def section_url(section)
+    query = helpers.request.query_parameters.merge("section" => section.key)
+    "#{helpers.request.path}?#{query.to_query}"
+  end
+
+  def tab_data = page? ? {} : { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" }
 
   def close_data = page? ? { record_panel_target: "close" } : { turbo_frame: RecordPanel::FRAME, turbo_action: "advance", record_panel_target: "close" }
 end

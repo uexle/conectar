@@ -10,6 +10,9 @@ module AccountHelper
   }.freeze
 
   # The e-mail and, on the tenant, the environment after a 12 px gap in `text-3` (no "·" between them).
+  # Whose account this is, which the rail says from `xl` up and a note under the title below `sm`.
+  def account_about = account_host == :tenant ? t("accounts.rail.account_tenant", environment: account_environment) : t("accounts.rail.account_#{account_host}")
+
   def account_description
     return account_user.email unless account_host == :tenant
 

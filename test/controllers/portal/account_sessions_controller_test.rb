@@ -27,7 +27,7 @@ class Portal::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#account-sessions form[action*='/account/sessions/']", count: 3
     assert_select "#account-sessions", text: /Safari on macOS.*203\.0\.113\.7/m
     assert_select "#account-sessions", text: /Unknown device/
-    assert_select "#account-sessions", text: /This session/, count: 1
+    assert_select "#account-sessions .bg-ui-success + .sr-only", text: "This session", count: 1
     assert_select "#account-sessions script", false
     assert_no_match "alert(1)", response.body
     assert_no_match "192.0.2.99", response.body

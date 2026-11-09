@@ -6,8 +6,8 @@ class SettingsLayoutTest < ViewComponent::TestCase
   test "one link per section, in order, anchored to its id" do
     render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" }
 
-    assert_equal %w[#profile #security], page.all("nav[aria-label=Sections] a").map { |link| link[:href] }
-    assert_equal %w[Profile Security], page.all("nav a").map(&:text)
+    assert_equal %w[#profile #security], page.all(".xl\\:block nav[aria-label=Sections] a").map { |link| link[:href] }
+    assert_equal %w[Profile Security], page.all(".xl\\:block nav a").map(&:text)
     assert_selector "h1", text: "Ana Lima"
     assert_selector ".max-w-\\[768px\\]", text: "Body"
   end
@@ -57,5 +57,37 @@ class SettingsLayoutTest < ViewComponent::TestCase
       render_preview(scenario, from: SettingsLayoutPreview)
       assert_no_selector "[style]"
     end
+  end
+
+  # Which sections hide below sm is asserted on the pages (accounts and settings controller tests).
+  test "below sm the sections are tabs, the first one current" do
+    with_request_url("/dashboard/account", host: "conectar.localhost") do
+      render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" }
+    end
+
+    assert_selector "div.sm\\:hidden nav[aria-label=Sections] a[href='/dashboard/account?section=profile'][aria-current=page]", text: "Profile"
+    assert_selector "div.sm\\:hidden nav a[href='/dashboard/account?section=security']:not([aria-current])", text: "Security"
+  end
+
+  test "the tab in ?section= is the one shown, an unknown one falls back to the first" do
+    with_request_url("/dashboard/account?section=security", host: "conectar.localhost") do
+      render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" }
+    end
+    assert_selector "div.sm\\:hidden nav a[aria-current=page]", text: "Security"
+
+    with_request_url("/dashboard/account?section=nope", host: "conectar.localhost") do
+      render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" }
+    end
+    assert_selector "div.sm\\:hidden nav a[aria-current=page]", text: "Profile"
+  end
+
+  test "one section has no tabs, and the note shows only below sm" do
+    render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS.first(1))) do |layout|
+      layout.with_note { "Whose account this is" }
+      "Body"
+    end
+
+    assert_no_selector "div.sm\\:hidden nav"
+    assert_selector "p.sm\\:hidden", text: "Whose account this is"
   end
 end

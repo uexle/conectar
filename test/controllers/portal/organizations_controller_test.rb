@@ -49,6 +49,14 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dl dd", text: /Teste/
     assert_select "dl dd a[href=?]", plan_path, text: "Ver plano"
     assert_select "dl dt", text: "Criado em"
+    # Narrow: one card, the address to copy on its own line and the rest as Fact lines.
+    assert_select "div.sm\\:hidden section[aria-label=?]", "Detalhes do ambiente" do
+      assert_select "input[readonly][value=?]", "http://acme.conectar.localhost"
+      lines = css_select("div.min-h-11").map { |line| line.css("> span").map { |part| part.text.squish }.join(" ") }
+      assert_equal [ "Plano Teste Ver plano", "Identificador acme" ], lines.first(2)
+      assert_match(/\ACriado em \d{2}\/\d{2}\/\d{4}\z/, lines.last)
+    end
+    assert_select "div.hidden.sm\\:flex dl", count: 4
     assert_select "p", text: "Pessoas, uso do plano e configurações ficam dentro do ambiente."
     assert_select "a[href=?]", "http://acme.conectar.localhost/settings", text: "Abrir configurações"
     assert_select "aside a[data-nav-key=organization][aria-current=page]"

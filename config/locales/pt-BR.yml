@@ -32,6 +32,8 @@ pt-BR:
     relations: Registros relacionados
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
+  detail_panel:
+    sections: "Seções de %{title}"
   record_panel:
     back: Voltar à lista
     cancel: Cancelar
@@ -733,6 +735,7 @@ pt-BR:
     homes:
       show:
         title: Início
+        summary: Resumo
         morning: "Bom dia, %{first_name}"
         afternoon: "Boa tarde, %{first_name}"
         evening: "Boa noite, %{first_name}"
@@ -852,6 +855,7 @@ pt-BR:
         slug: Identificador
         plan: Plano
         see_plan: Ver plano
+        details: Detalhes do ambiente
         created: Criado em
         note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
         settings: Abrir configurações
