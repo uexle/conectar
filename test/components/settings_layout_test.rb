@@ -90,4 +90,20 @@ class SettingsLayoutTest < ViewComponent::TestCase
     assert_no_selector "div.sm\\:hidden nav"
     assert_selector "p.sm\\:hidden", text: "Whose account this is"
   end
+
+  test "beside an avatar the note goes under the whole row, without one it stays in the title's column" do
+    render_inline(SettingsLayout.new(title: "Ana Lima", avatar: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) do |layout|
+      layout.with_description { "ana@example.com" }
+      layout.with_note { "Whose account this is" }
+      "Body"
+    end
+    assert_selector "header > p.sm\\:hidden", text: "Whose account this is"
+    assert_no_selector "header h1 ~ p.sm\\:hidden"
+
+    render_inline(SettingsLayout.new(title: "Settings", nav_label: "Sections", sections: SECTIONS)) do |layout|
+      layout.with_note { "What this page holds" }
+      "Body"
+    end
+    assert_selector "header h1 ~ p.sm\\:hidden", text: "What this page holds"
+  end
 end

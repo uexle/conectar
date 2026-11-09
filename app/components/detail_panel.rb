@@ -32,6 +32,7 @@ class DetailPanel < ViewComponent::Base
   # the one the URL names, is shown and the others wait behind their tab.
   def before_render
     return if sections.size < 2
+    raise ArgumentError, "#{self.class.name}: each section needs a key: once there are tabs" if sections.any? { |section| section.key.blank? }
 
     @current = sections.find { |section| section.key == helpers.params[:section] } || sections.first
     sections.each { |section| section.tab = section.equal?(@current) ? :current : :other }
@@ -42,6 +43,8 @@ class DetailPanel < ViewComponent::Base
   def page? = @surface == :page
 
   def tabbed? = @current.present?
+
+  def danger_tab = sections.find { |section| section.key == "details" } || sections.last
 
   def section_url(section)
     query = helpers.request.query_parameters.merge("section" => section.key)

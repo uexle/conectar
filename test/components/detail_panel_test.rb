@@ -113,8 +113,21 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "nav a[aria-current=page]:not([data-turbo-frame])", text: "Audit"
     assert_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-details]"
 
-    render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/")) { |panel| panel.with_section(title: "Details") { "Facts" } }
+    render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/")) { |panel| panel.with_section(title: "Details", key: "details") { "Facts" } }
     assert_no_selector "nav[aria-label='Sections of Acme']"
     assert_no_selector "h3.max-sm\\:sr-only"
+  end
+
+  test "below sm the risky action sits only on the Details tab, whatever its place" do
+    sheet = lambda do |panel|
+      panel.with_section(title: "Details", key: "details") { "Facts" }
+      panel.with_section(title: "Groups", key: "groups") { "Chips" }
+      panel.with_danger_zone(note: "Gone for good") { "Delete" }
+    end
+    with_request_url("/projects/1", host: "acme.conectar.localhost") { render_inline(DetailPanel.new(id: 1, title: "Shop", close_url: "/", surface: :page), &sheet) }
+    assert_selector "div:not(.max-sm\\:hidden) > div.border-t", text: "Gone for good"
+
+    with_request_url("/projects/1?section=groups", host: "acme.conectar.localhost") { render_inline(DetailPanel.new(id: 1, title: "Shop", close_url: "/", surface: :page), &sheet) }
+    assert_selector "div.max-sm\\:hidden > div.border-t", text: "Gone for good"
   end
 end

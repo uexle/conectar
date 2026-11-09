@@ -2,7 +2,7 @@
 <% breadcrumb @role.name %>
 <% content_for :title, "#{@role.name} · conectar" %>
 <% deletable = @deletable && !@role.protected_record? %>
-<%= page_main(class: "flex w-full flex-col pt-6 pb-8") do %>
+<%= page_main(class: "flex w-full flex-col pb-8") do %>
   <%= render RoleOverview.new(role: @role, audience: @audience, summary: @summary, outside: @outside, back_url: roles_list_path(record: @role.id),
         editable: @editable, platform: people_host == :platform) do |page| %>
     <% if deletable || @editable %>

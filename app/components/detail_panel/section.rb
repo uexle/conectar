@@ -6,17 +6,19 @@ class DetailPanel::Section < ViewComponent::Base
   attr_reader :title, :count
   attr_writer :tab
 
-  def initialize(title:, link: nil, key: nil, count: nil)
+  # `key:` names the section's tab, fixed and never the translated title, so a tab's link reads the same in
+  # every language; DetailPanel asks for it once it has tabs. A section on its own (a dialog's preview) needs none.
+  def initialize(title:, key: nil, link: nil, count: nil)
     @title = title
     @link = link
     @key = key
     @count = count
   end
 
-  def key = @key || @title.parameterize
+  attr_reader :key
 
   def call
-    id = "detail-section-#{key}"
+    id = "detail-section-#{key || @title.parameterize}"
     tag.section(class: class_names("flex flex-col gap-2", "max-sm:hidden": @tab == :other), aria: { labelledby: id }) do
       safe_join([
         tag.div(class: class_names("flex items-center justify-between gap-2", "max-sm:hidden": @tab && !@link)) do

@@ -112,6 +112,8 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     JS
     assert_equal 16, left, "the title of #{path} starts 16 px from the edge"
     assert_equal 24, header_gap, "24 px between the title (and its lines) and the content of #{path}"
+    top = evaluate_script("Math.round(document.querySelector('main h1').getBoundingClientRect().top - document.querySelector('header[class*=shell-top]').getBoundingClientRect().bottom)")
+    assert_equal 24, top, "the title of #{path} starts 24 px under the top bar"
     assert_no_sideways_scroll
   end
 

@@ -1,6 +1,6 @@
 # Who the user's environment is: monogram, name, status and Open. It is the head of the ready card
 # at Início and of the environment sheet, so both read as the same thing. `heading:` is the level
-# of the name (h1 on the sheet, h2 inside a card); `address:` adds the host under the status and
+# of the name (h1 on the sheet, h2 inside a card); `address:` adds the host under the whole row and
 # `open: false` leaves the button out. Open stays on this line, never beside an address, and never
 # wraps under the name: a long name truncates instead (also on a narrow screen).
 class EnvironmentIdentity < Ui::Base

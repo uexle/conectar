@@ -22,7 +22,7 @@
     </header>
   <% end %>
 
-  <div class="<%= class_names("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto py-5", page? ? "max-sm:overflow-x-hidden max-sm:px-0 sm:px-5" : "px-4 sm:px-5") %>">
+  <div class="<%= class_names("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", page? ? "max-sm:overflow-x-hidden max-sm:px-0 max-sm:pb-5 sm:p-5" : "px-4 py-5 sm:px-5") %>">
     <div class="flex items-start gap-3">
       <% if @avatar %><span aria-hidden="true"><%= render Ui::Avatar.new(name: @avatar, size: :panel) %></span><% end %>
       <div class="flex min-w-0 flex-1 flex-col">
@@ -44,6 +44,7 @@
 
     <% sections.each do |section| %><%= section %><% end %>
 
-    <%= danger_zone %>
+    <%# Below sm the risky action belongs to one tab (Details, or the last), not to every one. %>
+    <% if danger_zone? %><div class="<%= class_names("max-sm:hidden": tabbed? && !@current.equal?(danger_tab)) %>"><%= danger_zone %></div><% end %>
   </div>
 <% end %>
