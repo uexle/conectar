@@ -142,7 +142,7 @@ Anotado para a F9:
 
 ### Desenho mobile (#409)
 
-Decisão do dono de 09/11/2026, sobre as opções do canvas [Redesenho mobile](https://claude.ai/artifact/LSCnsLVWL9H2w6T6TydQuj). As pranchetas aprovadas estão na página **Mobile (#409)** de `target/` (`Mobile*.dc.html`, capturas em `screenshots/Mobile*.png`). Valem abaixo de `sm`; o desktop não muda.
+Decisão do dono de 09/11/2026, entre opções desenhadas para cada tela. As pranchetas aprovadas estão na página **Mobile (#409)** de [`target/`](./target/) (`Mobile*.dc.html`, capturas em [`screenshots/`](./target/screenshots/), como [MobilePapel.png](./target/screenshots/MobilePapel.png)). Valem abaixo de `sm`; o desktop não muda.
 
 | Regra comum | Decisão |
 | --- | --- |
