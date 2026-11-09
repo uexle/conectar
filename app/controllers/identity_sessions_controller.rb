@@ -3,6 +3,7 @@
 # current account. Every refusal says the same thing and never quotes the provider.
 class IdentitySessionsController < ApplicationController
   include Authentication::RecentAuthentication
+  include AccountSectionPath
 
   allow_unauthenticated_access
   limit_rate :identity, only: :create, with: -> {
@@ -32,7 +33,6 @@ class IdentitySessionsController < ApplicationController
     return if performed?
 
     identity = Platform::Identity.connect(current_platform_user, profile)
-    # Back to the Security tab, where Google lives (SettingsLayout below sm).
     security = account_section_path(:security)
     return refuse_identity(:identity_unavailable, to: security) unless identity
 

@@ -93,7 +93,6 @@ module AccountSettings
   # A new name, language or password reaches the shell, the header and the sessions at once.
   def reload_account
     toast_account_updated!
-    # `section`: the tab a narrow screen comes back to; the anchor, the section on a wide one.
     redirect_to account_section_path(@account_section), status: :see_other
   end
 

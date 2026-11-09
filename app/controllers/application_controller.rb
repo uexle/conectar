@@ -4,7 +4,6 @@ class ApplicationController < ActionController::Base
   include Localizable
   include FlashToast
   include RateLimits
-  include AccountSectionPath
 
   prepend_before_action :redirect_www_host
 

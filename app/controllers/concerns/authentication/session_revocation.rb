@@ -14,7 +14,6 @@ module Authentication::SessionRevocation
       redirect_to unauthenticated_url, status: :see_other
     else
       toast_notice!(t("flash.sessions_revoked", count: others.size))
-      # Back to the Sessions tab on a narrow screen (SettingsLayout), the section on a wide one.
       redirect_to account_section_path(:sessions), status: :see_other
     end
   end

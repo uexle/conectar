@@ -1,5 +1,6 @@
 class StaffController < ApplicationController
   include Permission
+  include AccountSectionPath
 
   layout "staff"
   before_action :require_staff

@@ -74,8 +74,8 @@ module Authentication::Reauthentication
     end
   end
 
-  # Only a path of this app comes back: anything with a host, scheme or protocol-relative form
-  # falls back to Account.
+  # Only a path of this app comes back, with its query and anchor (the tab and section it left):
+  # anything with a host, scheme or protocol-relative form falls back to Account.
   def reauthentication_return_to
     @reauthentication_return_to ||= internal_path(params[:return_to]) || account_settings_path
   end
