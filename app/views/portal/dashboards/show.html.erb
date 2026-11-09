@@ -7,7 +7,7 @@
 <% end %>
 <%= page_main(id: "setup", class: "mx-auto flex w-full max-w-3xl flex-col pb-8", data: { screen: }) do %>
   <%= render PageHeader.new(title: t(".greeting", name: current_platform_user.first_name), description: t(".lede.#{screen}", name: @organization.name), keep: "setup-header", gutter: false) %>
-  <div class="flex flex-col gap-6 pt-3">
+  <div class="flex flex-col gap-6">
     <% if current_step %>
       <%# The list and, on a narrow screen, its summary stay put while the step under them moves. %>
       <div data-transition-keep="setup-steps"><%= render Ui::Stepper.new(steps: setup_steps, current: current_step, label: t(".steps.label")) %></div>

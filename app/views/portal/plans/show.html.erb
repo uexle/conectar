@@ -2,7 +2,7 @@
 <% description = @organization ? t(".description.current", name: @organization.name, plan: t("layouts.chrome.plans.#{@organization.plan}")) : t(".description.none") %>
 <%= page_main(id: "plans", class: "mx-auto flex w-full max-w-3xl flex-col pb-8") do %>
   <%= render PageHeader.new(title: t(".heading"), description:, gutter: false) %>
-  <div class="flex flex-col gap-6 pt-3">
+  <div class="flex flex-col gap-6">
     <%= render PlanComparison.new(current: @organization&.plan, create_path: (dashboard_path(step: "environment") unless @organization)) %>
     <%= render PlanNotes.new(usage_href: (("#{organization_origin(@organization.slug)}/settings") if @organization&.success?)) %>
   </div>

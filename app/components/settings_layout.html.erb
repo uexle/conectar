@@ -16,9 +16,10 @@
         <div class="flex min-w-0 flex-col gap-0.5">
           <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
           <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
+          <%# Narrow: what the side rail says, as a third line of the header (so the tabs keep 24 px below it). %>
+          <% if note? %><p class="pt-1 text-ui-caption text-ui-text-2 sm:hidden"><%= note %></p><% end %>
         </div>
       </header>
-      <% if note? %><p class="-mt-4 text-ui-caption text-ui-text-2 sm:hidden"><%= note %></p><% end %>
       <% if @current %>
         <div class="-mx-4 -mb-2 sm:hidden">
           <%= render Ui::Tabs.new(label: @nav_label) do |tabs| %>

@@ -232,7 +232,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#provisioning-status[data-provisioning-motion-finale-value=true] li[data-phase-state=done]", count: 6
     assert_select "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_select "#environment-card input[readonly][value=?]", "http://acme.conectar.localhost"
-    assert_select "a#provisioning-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Open environment"
+    assert_select "a#provisioning-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost", "Open environment"
     assert_select "#environment-card p", text: /code sent to your email/
     assert_select "#environment-card li", count: 2
     assert_select "#environment-card", text: /wave|onda/i, count: 0

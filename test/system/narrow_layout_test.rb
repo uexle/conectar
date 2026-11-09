@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 # The narrow-screen rules of style.md § Painéis, diálogos e faixas, at 390 px: the actions that sit on the
 # right on desktop stay on the right (never on the left, centred or full width), switches line up on the
-# right edge, and no page scrolls sideways.
+# right edge, no page scrolls sideways, and the title's block keeps 24 px above the content.
 class NarrowLayoutTest < ApplicationSystemTestCase
   self.use_transactional_tests = false
 
@@ -111,7 +111,20 @@ class NarrowLayoutTest < ApplicationSystemTestCase
         return Math.round(Math.min(...[...row.children].filter(c => c.offsetParent).map(c => c.getBoundingClientRect().left))); })()
     JS
     assert_equal 16, left, "the title of #{path} starts 16 px from the edge"
+    assert_equal 24, header_gap, "24 px between the title (and its lines) and the content of #{path}"
     assert_no_sideways_scroll
+  end
+
+  # From the last line of the title's block (title, subtitle, note) to the first thing after it.
+  def header_gap
+    evaluate_script(<<~JS)
+      (() => { const h1 = document.querySelector("main h1"), head = h1.closest("header") || h1.parentElement.parentElement;
+        const shown = e => e.offsetParent && e.getBoundingClientRect().height > 0;
+        const bottom = Math.max(...[...head.querySelectorAll("h1, p, span")].filter(shown).map(e => e.getBoundingClientRect().bottom));
+        let el = head, next = null;
+        while (el && !next) { let s = el.nextElementSibling; while (s && !shown(s)) s = s.nextElementSibling; next = s; el = el.parentElement; }
+        return Math.round(next.getBoundingClientRect().top - bottom); })()
+    JS
   end
 
   # The last button ends at the row's right edge (within 24 px) and no button starts at its left edge.

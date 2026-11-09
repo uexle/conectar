@@ -6,6 +6,6 @@
     <% if @address %><span class="break-all font-ui-mono text-ui-cell text-ui-text-2"><%= host %></span><% end %>
   </div>
   <% if @open %>
-    <span class="flex shrink-0"><%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: @open_id)) { t("environment_identity.open") } %></span>
+    <span class="flex shrink-0"><%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: @open_id, aria: { label: t("environment_identity.open") })) do %><span class="sm:hidden"><%= t("environment_identity.open_short") %></span><span class="max-sm:hidden"><%= t("environment_identity.open") %></span><% end %></span>
   <% end %>
 <% end %>

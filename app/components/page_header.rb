@@ -1,4 +1,5 @@
-# The top of an area (P2): the title (20/600) and one line that says what the area is for. The tabs
+# The top of an area (P2): the title (20/600) and one line that says what the area is for, 24 px above
+# whatever comes first (a list's tabs or toolbar, a card): the same rhythm as SettingsLayout and DetailPanel. The tabs
 # of the area, when it has more than one list, come right under it (Ui::Tabs with `bleed:`).
 class PageHeader < ViewComponent::Base
   # keep: names the header for the page transition, so a screen that shares it (a step, a tab) only
@@ -13,7 +14,7 @@ class PageHeader < ViewComponent::Base
   end
 
   def call
-    tag.header(class: [ "flex shrink-0 flex-col gap-1 pt-6 pb-3 font-ui", ("px-4 md:px-6" if @gutter) ], data: { transition_keep: @keep }.compact) do
+    tag.header(class: [ "flex shrink-0 flex-col gap-1 pt-6 pb-6 font-ui", ("px-4 md:px-6" if @gutter) ], data: { transition_keep: @keep }.compact) do
       safe_join([
         tag.h1(@title, class: "text-ui-page font-semibold text-ui-text"),
         (tag.p(@description, class: "text-ui-body text-ui-text-2") if @description.present?)

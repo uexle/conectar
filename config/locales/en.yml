@@ -652,6 +652,7 @@ en:
   environment_identity:
     ready: Ready
     open: Open environment
+    open_short: Open
   environment_card:
     address: Address
     sign_in: Sign in with your password or with a code sent to your email.
