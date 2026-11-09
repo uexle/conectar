@@ -152,6 +152,11 @@ class SchemaModelingTest < ApplicationSystemTestCase
       (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
     end
     page.current_window.resize_to(1280, 800)
+    # With the canvas showing, the inspector is at its narrowest: Discard and Save still share the title's line.
+    assert_eventually("Discard and Save sit on the inspector's title line at 1280 px") do
+      title, save = box_of("#field-inspector-title"), box_of("button[form=field-inspector-form]")
+      save["top"] < title["bottom"] && save["left"] > title["right"]
+    end
     assert_eventually("the toast leaves the canvas's corner at 1280 px") do
       canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
       (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
