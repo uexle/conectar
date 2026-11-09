@@ -80,7 +80,7 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
 
     get staff_role_url(role, host: admin_host)
     assert_response :success
-    assert_select "h1", text: "Staff"
+    assert_select "#detail-panel-title", text: "Staff"
     assert_select "[data-access-summary]"
     assert_select "a[href=?]", edit_staff_role_path(role, from: "show"), text: "Edit"
     assert_select "input[type=checkbox]", count: 0

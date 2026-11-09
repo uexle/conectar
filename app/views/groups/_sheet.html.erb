@@ -26,11 +26,11 @@
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("groups.sheet.access")) do %>
+  <% sheet.with_section(title: t("groups.sheet.access"), key: "access") do %>
     <%= render AccessSummary.new(summary: @summary) %>
   <% end %>
 
-  <% sheet.with_section(title: t("groups.sheet.members")) do %>
+  <% sheet.with_section(title: t("groups.sheet.members"), key: "members", count: @member_items.size) do %>
     <% if @blocked_section == :members && group.errors.any? %>
       <%= render(Ui::Callout.new(tone: :danger)) { group.errors.full_messages.to_sentence } %>
     <% end %>
@@ -47,7 +47,7 @@
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("groups.sheet.roles"),
+  <% sheet.with_section(title: t("groups.sheet.roles"), key: "roles", count: @role_items.size + (@fixed_role_name.present? ? 1 : 0),
         link: ({ label: t("people.sheet.see_roles"), href: people_roles_path } if @roles_readable)) do %>
     <% if @blocked_section == :roles && group.errors.any? %>
       <%= render(Ui::Callout.new(tone: :danger)) { group.errors.full_messages.to_sentence } %>
@@ -76,7 +76,7 @@
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("groups.sheet.details")) do %>
+  <% sheet.with_section(title: t("groups.sheet.details"), key: "details") do %>
     <div class="flex flex-col">
       <%= render DetailPanel::Fact.new(term: t("groups.sheet.since")) do %>
         <%= l(group.created_at.to_date) %>

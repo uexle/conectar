@@ -50,14 +50,14 @@ class Tenant::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     sign_in_tenant
 
     perform_enqueued_jobs { post tenant_account_email_code_url(host: tenant_host) }
-    assert_redirected_to tenant_account_url(host: tenant_host)
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-security", anchor: "account-security")
     mail = ActionMailer::Base.deliveries.last
     assert_equal [ platform_users(:one).email ], mail.to
     assert_no_match(/\d{6}/, mail.subject)
     code = delivered_code
 
     patch tenant_account_email_code_url(host: tenant_host), params: { code: }
-    assert_redirected_to tenant_account_url(host: tenant_host)
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-security", anchor: "account-security")
     follow_redirect!
     assert_select "#toasts [data-flash=notice]", /Email verified/
     assert_select "#account-email", text: /Verified/

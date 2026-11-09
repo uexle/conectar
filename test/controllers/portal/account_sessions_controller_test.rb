@@ -27,7 +27,7 @@ class Portal::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#account-sessions form[action*='/account/sessions/']", count: 3
     assert_select "#account-sessions", text: /Safari on macOS.*203\.0\.113\.7/m
     assert_select "#account-sessions", text: /Unknown device/
-    assert_select "#account-sessions", text: /This session/, count: 1
+    assert_select "#account-sessions .bg-ui-success + .sr-only", text: "This session", count: 1
     assert_select "#account-sessions script", false
     assert_no_match "alert(1)", response.body
     assert_no_match "192.0.2.99", response.body
@@ -41,7 +41,7 @@ class Portal::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_broadcast_on("action_cable/#{@user.to_gid_param}", type: "disconnect", reconnect: true) { delete account_session_url(@other) }
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-sessions", anchor: "account-sessions")
     assert_equal "Session ended", flash[:notice]
     assert_not Platform::Session.exists?(@other.id)
 

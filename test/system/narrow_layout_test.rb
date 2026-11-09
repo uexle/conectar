@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 # The narrow-screen rules of style.md § Painéis, diálogos e faixas, at 390 px: the actions that sit on the
 # right on desktop stay on the right (never on the left, centred or full width), switches line up on the
-# right edge, and no page scrolls sideways.
+# right edge, no page scrolls sideways, and the title's block keeps 24 px above the content.
 class NarrowLayoutTest < ApplicationSystemTestCase
   self.use_transactional_tests = false
 
@@ -54,7 +54,80 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_actions_on_the_right "dialog[open] div.justify-end.border-t", "Add person"
   end
 
+  test "tenant: the title sits 16 px in and 24 px under the top bar at 375 px, and the account reads as tabs" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    [ tenant_root_path, tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
+
+    visit tenant_account_path
+    assert_selector "#account-profile", visible: true
+    assert_no_selector "#account-security", visible: true
+    press "Security"
+    assert_selector "nav a[aria-current=page]", text: "Security"
+    assert_selector "#account-security", visible: true
+    assert_no_selector "#account-profile", visible: true
+    within("#account-password") { assert_selector "button[type=submit]", text: "Change password", visible: true }
+  end
+
+  test "portal: the title sits 16 px in and 24 px under the top bar at 375 px, Open on the name's line" do
+    on_host "conectar.localhost"
+    visit login_path
+    fill_labeled "Email", with: platform_users(:one).email
+    fill_labeled "Password", with: "password"
+    activate "Log in"
+    assert_no_current_path login_path
+    page.current_window.resize_to(375, 812)
+    [ dashboard_path, account_path, organization_path ].each { |path| assert_gutter path }
+    open_box = evaluate_script("(() => { const a = document.getElementById('environment-open').getBoundingClientRect(), h = document.querySelector('main h1').getBoundingClientRect(); return { top: a.top < h.bottom && a.bottom > h.top, right: Math.round(window.innerWidth - a.right) }; })()")
+    assert open_box["top"], "Open sits on the line of the name"
+    assert_equal 16, open_box["right"], "Open ends at the gutter"
+  end
+
+  test "admin: the title sits 16 px in and 24 px under the top bar at 375 px, the organization reads as tabs" do
+    on_host "admin.conectar.localhost"
+    visit staff_login_path
+    fill_labeled "Email", with: platform_users(:staff).email
+    fill_labeled "Password", with: "password"
+    activate "Log in"
+    assert_no_current_path staff_login_path
+    page.current_window.resize_to(375, 812)
+    [ staff_root_path, staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
+    organization = Platform::Organization.find_by!(slug: "acme")
+    visit staff_organization_path(organization)
+    assert_selector "main h2", text: "Acme"
+    press "Audit"
+    assert_selector "#audit-timeline", visible: true
+    assert_no_sideways_scroll
+  end
+
   private
+
+  def on_host(host)
+    Capybara.app_host = "http://#{host}"
+    self.default_url_options = { host: }
+  end
+
+  # The page's title block (`data-page-head`: PageHeader, SettingsLayout, the environment's identity)
+  # starts 16 px from the left edge (the shell's gutter, nothing added) and 24 px under the top bar,
+  # keeps 24 px above what follows it, and nothing scrolls sideways.
+  def assert_gutter(path)
+    visit path
+    assert_selector "main [data-page-head] h1"
+    box = evaluate_script(<<~JS)
+      (() => { const head = document.querySelector("main [data-page-head]"), h1 = head.querySelector("h1");
+        const shown = e => e.offsetParent && e.getBoundingClientRect().height > 0;
+        const left = Math.min(...[...head.children].filter(shown).map(c => c.getBoundingClientRect().left));
+        const bottom = Math.max(...[...head.querySelectorAll("h1, p, span")].filter(shown).map(e => e.getBoundingClientRect().bottom));
+        let el = head, next = null;
+        while (el && !next) { let s = el.nextElementSibling; while (s && !shown(s)) s = s.nextElementSibling; next = s; el = el.parentElement; }
+        const bar = document.querySelector("header[class*=shell-top]").getBoundingClientRect().bottom;
+        return { left: Math.round(left), gap: Math.round(next.getBoundingClientRect().top - bottom), top: Math.round(h1.getBoundingClientRect().top - bar) }; })()
+    JS
+    assert_equal 16, box["left"], "the title of #{path} starts 16 px from the edge"
+    assert_equal 24, box["gap"], "24 px between the title (and its lines) and the content of #{path}"
+    assert_equal 24, box["top"], "the title of #{path} starts 24 px under the top bar"
+    assert_no_sideways_scroll
+  end
 
   # The last button ends at the row's right edge (within 24 px) and no button starts at its left edge.
   def assert_actions_on_the_right(row_selector, last_label)
@@ -74,6 +147,6 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   end
 
   def assert_no_sideways_scroll
-    assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the page scrolls sideways at 390 px"
+    assert evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"), "the page scrolls sideways"
   end
 end

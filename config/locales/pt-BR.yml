@@ -32,6 +32,8 @@ pt-BR:
     relations: Registros relacionados
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
+  detail_panel:
+    sections: "Seções de %{title}"
   record_panel:
     back: Voltar à lista
     cancel: Cancelar
@@ -692,6 +694,7 @@ pt-BR:
   environment_identity:
     ready: Pronto
     open: Abrir ambiente
+    open_short: Abrir
   environment_card:
     address: Endereço
     sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
@@ -733,6 +736,7 @@ pt-BR:
     homes:
       show:
         title: Início
+        summary: Resumo
         morning: "Bom dia, %{first_name}"
         afternoon: "Boa tarde, %{first_name}"
         evening: "Boa noite, %{first_name}"
@@ -852,6 +856,7 @@ pt-BR:
         slug: Identificador
         plan: Plano
         see_plan: Ver plano
+        details: Detalhes do ambiente
         created: Criado em
         note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
         settings: Abrir configurações
@@ -1348,7 +1353,6 @@ pt-BR:
     people:
       one: 1 pessoa
       other: "%{count} pessoas"
-    summary: O que este papel permite
     no_changes: Sem alterações
     one_change: 1 alteração
     many_changes: "%{count} alterações"
@@ -1360,17 +1364,12 @@ pt-BR:
       profile: Escolher o perfil do projeto aberto
       save: Salvar
       discard: Descartar
-      edit: Editar
       back: Voltar à lista
     rail:
       profiles: Perfis
       profiles_text: Um perfil preenche as caixas do projeto. Depois dele, você ainda ajusta cada tabela.
       records: Quais registros
       records_text: '"Os seus" só alcança o que a pessoa criou. "Todos" alcança qualquer registro da tabela.'
-      reading: O que você vê
-      reading_text: Um cartão por lugar que o papel alcança, em frases. Projeto em que o papel não dá nada diz isso.
-      changing: Para mudar
-      changing_text: Editar abre as caixas de cada projeto. Quem tem este papel passa a ter o novo acesso na próxima requisição.
       on_save: Ao salvar
       on_save_text: Quem tem este papel passa a ter o novo acesso na próxima requisição.
     delete:

@@ -115,13 +115,16 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_role_url(id: role.id, host: tenant_host)
     assert_response :success
-    assert_select "h1", text: "Viewer"
-    assert_select "[data-role-holders]", text: /1 person has this role/
-    assert_select "[data-role-holders]", text: /Reception/
-    assert_select "a[href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
+    # The same sheet as beside the list, on its own page: no bar, no way to "open" the page it is.
+    assert_select "#detail-panel-title", text: "Viewer"
+    assert_select "section[aria-labelledby=detail-panel-title] > header", count: 0
+    assert_select "a", text: "Open in its own page", count: 0
+    assert_select "[data-role-groups]", text: /Reception/
+    assert_select "[data-controller=record-page] a[data-record-page-target=edit][href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
     assert_select "button", text: "Delete role"
-    assert_select "aside, [aria-label='Shortcuts and tips']", minimum: 1
-    assert_select "a[hidden][href=?]", tenant_roles_path(record: role.id)
+    assert_select "[data-controller=record-page] a[hidden][data-record-page-target=cancel][href=?]", tenant_roles_path(record: role.id)
+    # Below sm the sections read as tabs, the first one shown.
+    assert_select "nav a[aria-current=page][href*='section=access']"
     assert_select "[data-access-summary]"
     assert_select "[data-outside][aria-label=?]", project[:name], text: /No permission in this project/
     assert_select "input[type=checkbox], input[name=?]", "organizations_role[name]", count: 0

@@ -19,10 +19,10 @@
     <% end %>
     <%= render(Ui::Button.new(href: tenant_project_path(project_identifier: project.identifier), size: :sm, data: { turbo_frame: "_top" })) { t("project_screens.open") } %>
   <% end %>
-  <% sheet.with_section(title: t("project_screens.details")) do %>
+  <% sheet.with_section(title: t("project_screens.details"), key: "details") do %>
     <%= render DetailPanel::Identifier.new(label: t("project_screens.identifier"), value: project.identifier, hint: t("project_screens.identifier_hint")) %>
   <% end %>
-  <% sheet.with_section(title: t("project_screens.groups")) do %>
+  <% sheet.with_section(title: t("project_screens.groups"), key: "groups", count: project_groups(project).size) do %>
     <% groups = project_groups(project) %>
     <% if groups.any? %>
       <%= render Ui::Field.new(label: t("people.sheet.groups_label"), name: "project_group_ids", id: "project-group-ids") do |field| %>

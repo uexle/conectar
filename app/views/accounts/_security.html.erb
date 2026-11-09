@@ -20,11 +20,12 @@
           <% end %>
         <% end %>
       </div>
+      <%# The submit belongs to the password form, not to the section's footer. %>
+      <div class="flex justify-end">
+        <%= render(Ui::Button.new(type: :submit)) { t(has_password ? ".change_password" : ".set_password") } %>
+      </div>
     <% end %>
   <% end %>
   <%= render "accounts/google" if identities_available? %>
   <% section.with_note { t(".note") } if password_definition_available? %>
-  <% section.with_footer do %>
-    <%= render(Ui::Button.new(type: :submit, form: "account-password")) { t(has_password ? ".change_password" : ".set_password") } %>
-  <% end %>
 <% end %>

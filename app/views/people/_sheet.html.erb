@@ -22,13 +22,13 @@
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("people.sheet.access"),
+  <% sheet.with_section(title: t("people.sheet.access"), key: "access",
         link: ({ label: t("people.sheet.see_roles"), href: people_roles_path } if people_allowed?(:roles, :read))) do %>
     <%= render AccessSummary.new(summary: @summary) %>
   <% end %>
 
   <% if @groups_readable %>
-    <% sheet.with_section(title: t("people.sheet.groups")) do %>
+    <% sheet.with_section(title: t("people.sheet.groups"), key: "groups", count: @fixed_groups.size + @group_items.size) do %>
       <% if @fixed_groups.any? %>
         <div class="flex flex-wrap gap-1" data-fixed-groups>
           <% @fixed_groups.each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
@@ -48,7 +48,7 @@
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("people.sheet.entry")) do %>
+  <% sheet.with_section(title: t("people.sheet.entry"), key: "sign-in") do %>
     <div class="flex flex-col">
       <%= render DetailPanel::Fact.new(term: t("people.sheet.password")) do |fact| %>
         <% if updatable %>

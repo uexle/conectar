@@ -31,7 +31,7 @@ class Tenant::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#account-sessions form[action*='/account/sessions/']", count: 2
     assert_select "#account-sessions", text: /Firefox on Linux.*203\.0\.113\.7/m
-    assert_select "#account-sessions", text: /This session/, count: 1
+    assert_select "#account-sessions .bg-ui-success + .sr-only", text: "This session", count: 1
     assert_select "#account-sessions form[action=?]", tenant_account_session_path(other)
     assert_select "#account-sessions form[action=?]", tenant_account_other_sessions_path
     assert_no_match "192.0.2.99", response.body
@@ -46,7 +46,7 @@ class Tenant::AccountSessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_broadcast_on(channel, type: "disconnect", reconnect: true) { delete tenant_account_session_url(host: tenant_host, id: other.id) }
 
-    assert_redirected_to tenant_account_url(host: tenant_host)
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-sessions", anchor: "account-sessions")
     assert_equal "Session ended", flash[:notice]
     assert_not session_exists?(other.id)
 

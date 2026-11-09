@@ -48,7 +48,7 @@ class AppShell < ViewComponent::Base
   def main_classes
     return "relative flex min-h-0 flex-1 flex-col overflow-hidden #{PAGE_TRANSITION}" if @bleed
 
-    [ "relative min-h-0 flex-1 px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto"), PAGE_TRANSITION ]
+    [ "relative min-h-0 flex-1 px-4 md:px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto"), PAGE_TRANSITION ]
   end
 
   def page_classes
