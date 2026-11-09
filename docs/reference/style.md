@@ -213,9 +213,9 @@ Um padrão só para painel lateral, diálogo, drawer e lista: a ação principal
 | Faixa | Altura | Padding horizontal |
 | --- | --- | --- |
 | Barra da casca (`AppShell::Topbar`) | 48 | 16 (24 em `md`+) |
-| Barra do painel (`DetailPanel`, `RecordPanel`) | 48 | 16 |
+| Barra do painel (`DetailPanel`, `RecordPanel`, `FieldInspector`) | 48 | 16 |
 | Cabeçalho do `Ui::Dialog` e do `Ui::Drawer`, com hairline embaixo | 48 | 16 |
-| Rodapé com botões (`Ui::Dialog`, `Ui::Drawer`, `FieldInspector`, `SettingsSection`) | 56 (botão de 32 + 12) | 16 (20 no `SettingsSection`, que é cartão de página) |
+| Rodapé com botões (`Ui::Dialog`, `Ui::Drawer`, `SettingsSection`) | 56 (botão de 32 + 12) | 16 (20 no `SettingsSection`, que é cartão de página) |
 | Rodapé de lista (`Collection::Footer`: contagem e páginas) | 48 | 16 (24 em `md`+) |
 | Rodapé de popover com botão `sm` | 48 | 14 |
 
@@ -226,7 +226,7 @@ Título do diálogo 16/600. A barra do painel não tem título: só ↑ ↓, "Ab
 - Painel lateral: as ações de editor (Editar, Adicionar pessoa…) ficam **na linha do título, à direita**, no máximo duas visíveis; o resto vai para um `Ui::Menu`. O painel **não tem rodapé**.
 - Diálogo e drawer: ações no rodapé, **à direita**: Cancelar (secundário) e depois a principal (padrão neutro). Se a ação destrói, ela ocupa o lugar da principal com a variante Perigo. Nunca accent, salvo publicar.
 - `SettingsSection`: nota à esquerda e ações à direita, a principal por último.
-- Inspetor do construtor (`FieldInspector`): como o rodapé do diálogo, Descartar e Salvar à direita, Salvar por último; Excluir sozinho na ponta esquerda.
+- Inspetor do construtor (`FieldInspector`): é um painel. Descartar e Salvar na linha do título, Salvar por último, sem rodapé; Excluir na zona de risco, último bloco do conteúdo. Desenho próprio só no canvas, no arrastar dos campos e no editor de valores da enumeração.
 - **No estreito** (abaixo de `sm`) as ações não mudam de lado: as da linha do título (`RecordPage`, `RolePage`, `Ui::Section`, `DetailPanel`) descem para uma linha própria alinhada à direita, na ordem do desktop; no `SettingsSection` a nota fica em cima, na largura toda, e os botões embaixo, à direita; rodapés de diálogo e drawer seguem à direita e quebram para a direita. Nunca à esquerda nem centrados, nem em largura total, nem numa barra fixa no fim da tela. Exceções que já empilham na largura toda: o `AuthCard` (botão único do formulário) e o `Ui::EmptyState`.
 
 **Conteúdo do painel** (`DetailPanel` e o corpo do `RecordPanel`)
@@ -276,7 +276,7 @@ A navegação é a D1, estática: Home e Projects soltos no topo, depois secçõ
 
 ## Flash
 
-`notice`, `alert` e `warning` viram `Ui::Toast` `variant: :neutral` com tom `success`, `danger` e `warning` (`alert` leva `role="alert"`, os outros `role="status"`), 5 s, pausa com ponteiro ou foco e `x` para fechar. A pilha é a `div#toasts`, sempre no DOM, nos três hosts e no portal: em `md`+ no canto inferior direito (16 px das bordas, até 360 px, alinhada à direita, o mais novo embaixo); abaixo de `md`, embaixo na largura inteira. Nunca cobre a barra do topo nem as ações de um painel lateral (`data-side-panel`: `RecordPanel::Frame`, inspetor do construtor): a partir de `lg` fica à esquerda do painel aberto; abaixo, acima do rodapé dele (`data-side-panel-foot`). No construtor, com o canvas visível (`xl`+), fica no canto inferior direito do canvas (`data-toast-canvas`). Âncora CSS, e sem suporte volta ao canto. Fica no fim do `body`, depois da página, para poder se ancorar; o "Desfazer" (`flash[:undo]`) é um `Ui::Toast` com ação. As falhas da grade e do construtor de modelos usam o mesmo componente.
+`notice`, `alert` e `warning` viram `Ui::Toast` `variant: :neutral` com tom `success`, `danger` e `warning` (`alert` leva `role="alert"`, os outros `role="status"`), 5 s, pausa com ponteiro ou foco e `x` para fechar. A pilha é a `div#toasts`, sempre no DOM, nos três hosts e no portal: em `md`+ no canto inferior direito (16 px das bordas, até 360 px, alinhada à direita, o mais novo embaixo); abaixo de `md`, embaixo na largura inteira. Nunca cobre a barra do topo nem as ações de um painel lateral (`data-side-panel`: `RecordPanel::Frame`, inspetor do construtor): a partir de `lg` fica à esquerda do painel aberto; abaixo, no fim da tela (os painéis têm as ações na linha do título). No construtor, com o canvas visível (`xl`+), fica no canto inferior direito do canvas (`data-toast-canvas`). Âncora CSS, e sem suporte volta ao canto. Fica no fim do `body`, depois da página, para poder se ancorar; o "Desfazer" (`flash[:undo]`) é um `Ui::Toast` com ação. As falhas da grade e do construtor de modelos usam o mesmo componente.
 
 ## Páginas de erro estáticas
 

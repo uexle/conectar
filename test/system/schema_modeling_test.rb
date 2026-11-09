@@ -146,17 +146,21 @@ class SchemaModelingTest < ApplicationSystemTestCase
     within("ul[aria-label=Fields]") { assert_text "Subject" }
     # With the canvas showing, the toast sits at the canvas's bottom right corner; on a phone, above the
     # inspector's foot.
-    canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
-    assert_in_delta 16, canvas["right"] - toast["right"], 1
-    assert_in_delta 16, canvas["bottom"] - toast["bottom"], 1
+    # Measured once the toast's entrance has settled.
+    assert_eventually("the toast sits at the canvas's corner at 1400 px") do
+      canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
+      (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
+    end
     page.current_window.resize_to(1280, 800)
     assert_eventually("the toast leaves the canvas's corner at 1280 px") do
       canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
       (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
     end
+    # On a phone the inspector has no foot: Save sits on the title line, clear of the toast at the bottom.
     page.current_window.resize_to(375, 800)
-    assert_eventually("the toast covers the inspector's foot") do
-      box_of("[data-side-panel-foot]")["top"] - box_of("#toasts [data-flash=notice]")["bottom"] > 15
+    assert_eventually("Save is on the inspector's title line, above the toast") do
+      box_of("#field-inspector-title")["top"] <= box_of("button[form=field-inspector-form]")["bottom"] &&
+        box_of("button[form=field-inspector-form]")["bottom"] < box_of("#toasts [data-flash=notice]")["top"]
     end
     page.current_window.resize_to(1400, 1400)
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Subject"

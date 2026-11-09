@@ -16,10 +16,10 @@ class FieldInspectorTest < ViewComponent::TestCase
       assert_selector "button[type=submit][form=field-inspector-form]", text: "Save"
       assert_selector "button", text: "Delete table"
     end
-    # As in a dialog's foot: the risk alone on the left, then Discard and Save last on the right.
-    footer = page.find("section[data-mode=table] > footer")
-    assert_equal "Delete table", footer.first("button[aria-haspopup], button[type]", visible: :all).text.strip
-    assert_equal [ "Discard", "Save" ], page.all("section[data-mode=table] > footer > div.ms-auto > a, section[data-mode=table] > footer > div.ms-auto > button").map { |node| node.text.strip }
+    # As in a DetailPanel: Discard and Save last on the title line, no foot, Delete in the danger zone at the end.
+    assert_no_selector "section[data-mode=table] > footer"
+    assert_equal [ "Discard", "Save" ], page.all("#field-inspector-title + div > a, #field-inspector-title + div > button").map { |node| node.text.strip }
+    assert_selector "section[data-mode=table] div.overflow-y-auto > div.border-t:last-child button", text: "Delete table"
   end
 
   test "an applied enumeration keeps its type and value names, changes colors and appends values" do
