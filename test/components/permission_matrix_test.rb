@@ -98,10 +98,43 @@ class PermissionMatrixTest < ViewComponent::TestCase
     assert_no_selector "button", text: "Edit"
   end
 
+  test "narrow rows: each action is a toggle with its name and the scoped rows get a bare Which select that is never posted" do
+    render_matrix({ [ "clinic", "patients" ] => { actions: %w[ read ], scope: "own" } })
+    row = "section[data-card=clinic] tr[data-key=patients]"
+    assert_selector "#{row} label:has(input[type=checkbox][value=read][checked])", text: "See", visible: :all
+    assert_selector "#{row} label input[type=checkbox]", count: 4, visible: :all
+    assert_selector "#{row} select[data-scope-pick][name='scope_pick[clinic][patients]'][aria-label='Which records of Patients'] option[value=own][selected]", visible: :all
+    assert_no_selector "select[name^='permissions']", visible: :all
+    assert_no_selector "section[data-card=clinic] tr[data-key=rooms] select", visible: :all
+    assert_equal 1, page.all("input[type=radio][name='permissions[clinic][patients][scope]'][checked]", visible: :all).size
+  end
+
+  test "narrow headers: a bare profile select that is never posted and a whole-header opener on each card" do
+    render_matrix
+    assert_selector "section[data-card=clinic] select[data-profile-pick][name='profile_pick[clinic]'][data-action='change->permission-matrix#choose'] option", count: 6, visible: :all
+    assert_no_selector "section[data-card='*general'] select[data-profile-pick]", visible: :all
+    assert_selector "section[data-card=clinic] button[data-opener][data-card=clinic][aria-label='Clinic: Give access']", visible: :all
+    assert_selector "section[data-card=clinic] p[data-permission-matrix-target=profileLabel]", text: "No access", visible: :all
+  end
+
+  test "the saved role in sentences sits above the cards, the projects it misses last" do
+    summary = Authorization::AccessSummary::Block
+    stub = Struct.new(:blocks).new([ summary.new(reach: "*", label: "Acme", sentences: [ "Sees people in the same group." ], via: [], hidden: 0),
+                                     summary.new(reach: "clinic", label: "Clinic", sentences: [ "Sees everything" ], via: [], hidden: 0) ])
+    render_matrix(summary: stub, outside: [ "Store" ])
+    assert_selector "[data-matrix-summary].sm\\:hidden", text: "Sees people in the same group. Clinic: Sees everything. No access in Store."
+
+    render_matrix(summary: Struct.new(:blocks).new([]))
+    assert_selector "[data-matrix-summary]", text: "No permissions yet."
+    render_matrix
+    assert_no_selector "[data-matrix-summary]"
+  end
+
   test "platform is General alone, without scope or profiles" do
     render_inline PermissionMatrix.new(matrix: {}, kind: :platform)
     assert_selector "section[data-card]", count: 1
     assert_no_selector "input[type=radio]", visible: :all
+    assert_no_selector "select", visible: :all
     assert_selector "input[type=checkbox][name='permissions[*][organizations][actions][]']", count: 4, visible: :all
   end
 

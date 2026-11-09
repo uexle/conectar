@@ -3,6 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // The role editor: the profiles of PermissionMatrix only fill its boxes, and touching a box finds
 // the profile again (or "Custom", which is shown but fills nothing). One card is open at a time. It
 // counts what changed and takes the shortcuts: 1-5 (profile of the card in focus), ⌘/Ctrl+S, Esc.
+// Below `sm` the open card goes to the top and the others keep their order; the bare selects there
+// (profile and "Which") are copies of the radios that are posted.
 export default class extends Controller {
   static targets = [ "card", "row", "box", "name", "count", "discard", "submit" ]
   static values = { profiles: Object, labels: Object }
@@ -11,13 +13,34 @@ export default class extends Controller {
     this.order = Object.keys(this.profilesValue)
     this.initial = this.rowTargets.map((row) => this.signature(row))
     this.focused = this.cardTargets.find((card) => card.dataset.open === "true")
+    this.home = [ ...this.cardTargets ]
+    this.narrow = window.matchMedia("(max-width: 39.99rem)")
+    this.arrange = this.arrange.bind(this)
+    this.narrow.addEventListener("change", this.arrange)
+    this.arrange()
     this.refreshCount()
+  }
+
+  disconnect() {
+    this.narrow?.removeEventListener("change", this.arrange)
   }
 
   open(event) {
     const card = this.cardTargets.find((item) => item.dataset.card === event.currentTarget.dataset.card)
     this.cardTargets.forEach((item) => { item.dataset.open = String(item === card) })
     this.focused = card
+    if (!this.narrow.matches) return
+
+    this.arrange()
+    card.querySelector("h3")?.focus()
+    card.scrollIntoView({ block: "start" })
+  }
+
+  // Narrow: the open card first, the others in their own order. Wide: always their own order.
+  arrange() {
+    const open = this.narrow.matches && this.home.find((card) => card.dataset.open === "true")
+    const order = open ? [ open, ...this.home.filter((card) => card !== open) ] : this.home
+    order.forEach((card) => card.parentElement.append(card))
   }
 
   choose(event) {
@@ -30,8 +53,9 @@ export default class extends Controller {
   }
 
   changed(event) {
-    if (event.target.name?.startsWith("profile[")) return
+    if (event.target.name?.startsWith("profile")) return
 
+    if (event.target.matches?.("select[data-scope-pick]")) this.pickScope(event.target)
     const row = event.target.closest("tr")
     if (row) this.showScope(row)
     const card = event.target.closest("section[data-card]")
@@ -82,16 +106,20 @@ export default class extends Controller {
     const found = this.order.find((profile) => this.rowsOf(card).every((row) => this.matches(row, this.profilesValue[profile])))
     card.dataset.profile = found || ""
     card.querySelectorAll("input[name^='profile[']").forEach((radio) => { radio.checked = radio.value === (found || "custom") })
-    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
-    if (label) label.textContent = this.labelsValue[found || "custom"]
+    card.querySelectorAll("select[data-profile-pick]").forEach((select) => { select.value = found || "custom" })
+    this.labelsOf(card).forEach((label) => { label.textContent = this.labelsValue[found || "custom"] })
   }
 
   // How many areas of General grant something, for its closed header.
   markGeneral(card) {
     const count = this.rowsOf(card).filter((row) => this.checkedVerbs(row).length > 0).length
-    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
-    if (!label) return
-    label.textContent = count === 0 ? this.labelsValue.general_none : (count === 1 ? this.labelsValue.general_one : this.labelsValue.general_many.replace("%{count}", count))
+    const text = count === 0 ? this.labelsValue.general_none : (count === 1 ? this.labelsValue.general_one : this.labelsValue.general_many.replace("%{count}", count))
+    this.labelsOf(card).forEach((label) => { label.textContent = text })
+  }
+
+  // The bare "Which" select of a narrow row checks the radio that is posted.
+  pickScope(select) {
+    this.scopeRadios(select.closest("tr")).forEach((radio) => { radio.checked = radio.value === select.value })
   }
 
   matches(row, spec) {
@@ -119,6 +147,8 @@ export default class extends Controller {
   showScope(row) {
     const wrapper = row.querySelector("[data-permission-matrix-target~=scope]")
     if (wrapper) wrapper.hidden = this.checkedVerbs(row).length === 0
+    const pick = row.querySelector("select[data-scope-pick]")
+    if (pick) pick.value = this.scopeOf(row)
   }
 
   signature(row) {
@@ -131,6 +161,7 @@ export default class extends Controller {
     return row.querySelector("input[type=hidden][name$='[scope]']")?.value
   }
 
+  labelsOf(card) { return card.querySelectorAll("[data-permission-matrix-target~=profileLabel]") }
   rowsOf(card) { return this.rowTargets.filter((row) => row.dataset.card === card.dataset.card) }
   boxesOf(row) { return this.boxTargets.filter((box) => row.contains(box)) }
   checkedVerbs(row) { return this.boxesOf(row).filter((box) => box.checked).map((box) => box.dataset.verb).sort() }

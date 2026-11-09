@@ -100,6 +100,26 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_no_sideways_scroll
   end
 
+  test "admin: the role editor reads as toggles at 390 px and saves what was toggled" do
+    role = Platform::Role.create!(name: "Auditor")
+    on_host "admin.conectar.localhost"
+    visit staff_login_path
+    fill_labeled "Email", with: platform_users(:staff).email
+    fill_labeled "Password", with: "password"
+    activate "Log in"
+    assert_no_current_path staff_login_path
+    page.current_window.resize_to(390, 844)
+    visit edit_staff_role_path(role)
+    assert_no_selector "section[data-card] thead"
+    assert_no_selector "section[data-card] select"
+    page.execute_script("arguments[0].click()", find("tr[data-key=audit] label", text: "See"))
+    assert_selector "tr[data-key=audit] input[type=checkbox]:checked", visible: :all
+    assert_no_sideways_scroll
+    submit_form "Save"
+    assert_no_current_path edit_staff_role_path(role)
+    assert role.reload.permissions.exists?(resource: "audit", action: "read")
+  end
+
   private
 
   def on_host(host)

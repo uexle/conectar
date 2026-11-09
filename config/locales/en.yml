@@ -1337,6 +1337,10 @@ en:
       protected: A protected role cannot be deleted.
       confirm: Groups that have this role lose the access that came from it.
   permission_matrix:
+    summary:
+      in: "%{reach}: %{sentences}"
+      outside: "No access in %{projects}."
+      empty: No permissions yet.
     general: General
     general_hint: Access to the whole environment. It applies to every project.
     platform_hint: Control-plane access. Host access is membership in a restricted group.
