@@ -1,4 +1,5 @@
-<%= tag.section(class: class_names("flex min-h-0 flex-col bg-ui-surface font-ui", page? ? "mx-auto w-full max-w-2xl" : "h-full"),
+<%# On its own page, below sm, the sheet is the page itself: no white panel and the shell's gutter. %>
+<%= tag.section(class: class_names("flex min-h-0 flex-col bg-ui-surface font-ui", page? ? "mx-auto w-full max-w-2xl max-sm:bg-transparent" : "h-full"),
       aria: { labelledby: "detail-panel-title" }, data: { record_panel_target: "panel", key: @key, record_id: @id }) do %>
   <% unless page? %>
     <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-4">
@@ -21,7 +22,8 @@
     </header>
   <% end %>
 
-  <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
+  <%# On its own page the page scrolls: no box of its own that would clip a list opening below a field. %>
+  <div class="<%= class_names("flex min-h-0 flex-1 flex-col gap-6", page? ? "max-sm:px-0 max-sm:pb-5 sm:p-5" : "overflow-y-auto px-4 py-5 sm:px-5") %>">
     <div class="flex items-start gap-3">
       <% if @avatar %><span aria-hidden="true"><%= render Ui::Avatar.new(name: @avatar, size: :panel) %></span><% end %>
       <div class="flex min-w-0 flex-1 flex-col">
@@ -31,8 +33,19 @@
       <% if actions? %><div class="flex shrink-0 items-center gap-2"><%= actions %></div><% end %>
     </div>
 
+    <% if tabbed? %>
+      <div class="-mx-4 -mb-2 sm:hidden">
+        <%= render Ui::Tabs.new(label: t("detail_panel.sections", title: @title)) do |tabs| %>
+          <% sections.each do |section| %>
+            <% tabs.with_tab(href: helpers.section_tab_path(section.key), current: section.equal?(@current), count: section.count, data: tab_data) { section.title } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
     <% sections.each do |section| %><%= section %><% end %>
 
-    <%= danger_zone %>
+    <%# Below sm the risky action belongs to one tab (Details, or the last), not to every one. %>
+    <% if danger_zone? %><%= tag.div(danger_zone, class: ("max-sm:hidden" if tabbed? && !@current.equal?(danger_tab))) %><% end %>
   </div>
 <% end %>

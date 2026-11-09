@@ -21,7 +21,7 @@ class Ui::CardTest < ViewComponent::TestCase
   test "changes the padding" do
     render_inline(Ui::Card.new(padding: :lg)) { "x" }
 
-    assert_selector ".p-6"
+    assert_selector ".p-4.sm\\:p-6"
   end
 
   test "refuses an element or padding outside the list" do

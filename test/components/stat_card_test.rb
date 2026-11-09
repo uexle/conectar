@@ -4,7 +4,8 @@ class StatCardTest < ViewComponent::TestCase
   test "links the label, count and caption together with the supplied status tone" do
     render_inline StatCard.new(label: "Failed emails", count: 3, caption: "Today", href: "/emails", tone: :warning)
 
-    assert_selector "a[href='/emails']", text: /Failed emails\s+3\s+Today/
+    assert_selector "a[href='/emails']", text: /Failed emails\s+Today\s+3/
+    assert_selector "a strong", text: "3"
     assert_selector "a .bg-ui-warning"
   end
 

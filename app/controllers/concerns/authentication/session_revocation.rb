@@ -14,7 +14,7 @@ module Authentication::SessionRevocation
       redirect_to unauthenticated_url, status: :see_other
     else
       toast_notice!(t("flash.sessions_revoked", count: others.size))
-      redirect_to account_settings_path, status: :see_other
+      redirect_to account_section_path(:sessions), status: :see_other
     end
   end
 end

@@ -20,6 +20,23 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to tenant_login_url(host: tenant_host)
   end
 
+  test "below sm the sections are tabs: ?section= picks the one shown, the others hide there, the rail becomes a note" do
+    sign_in_tenant
+    get tenant_account_url(host: tenant_host, section: "account-security")
+
+    assert_select "div.sm\\:hidden nav[aria-label='Account sections'] a", count: 5
+    assert_select "div.sm\\:hidden nav a[aria-current=page][href=?]", "/account?section=account-security", text: "Security"
+    assert_select "section#account-security:not(.max-sm\\:hidden)"
+    assert_select "form#account-profile.max-sm\\:hidden"
+    %w[account-groups account-preferences account-sessions].each { |id| assert_select "section##{id}.max-sm\\:hidden" }
+    assert_select "p.sm\\:hidden", text: /in Acme\. The portal one is another/
+    # The rail's word on expiry rides inside the sessions section, so it hides with its tab.
+    assert_select "section#account-sessions.max-sm\\:hidden header span.sm\\:hidden", text: /expire after 7 days/
+
+    get tenant_account_url(host: tenant_host, section: "account-sessions")
+    assert_select "section#account-sessions:not(.max-sm\\:hidden) header span.sm\\:hidden", text: /expire after 7 days/
+  end
+
   test "shows the account form when signed in" do
     sign_in_tenant
     owners_id = Tenancy::Record.with_tenant("acme") { Organizations::Group.find_by!(identifier: "owners").id }
@@ -29,7 +46,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Account · conectar"
     assert_select "h1", text: "One User"
     assert_select "header p", text: "one@example.com in Acme"
-    assert_equal %w[#account-profile #account-groups #account-preferences #account-security #account-sessions], css_select("nav[aria-label='Account sections'] a").map { |link| link["href"] }
+    assert_equal %w[#account-profile #account-groups #account-preferences #account-security #account-sessions], css_select(".xl\\:block nav[aria-label='Account sections'] a").map { |link| link["href"] }
     assert_select "form[action=?]", tenant_account_path, count: 5
     assert_select "#account-google", false
     assert_select "aside[aria-label=?]", "About this account", text: /in Acme\. The portal one is another/
@@ -63,7 +80,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
       organizations_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to tenant_account_url(host: tenant_host, anchor: "account-security")
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-security", anchor: "account-security")
     Tenancy::Record.with_tenant("acme") { assert tenant_user.authenticate("new-password") }
   end
 
@@ -76,7 +93,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
       organizations_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path, reason: :set_password)
+    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path(section: "account-security", anchor: "account-security"), reason: :set_password)
     Tenancy::Record.with_tenant("acme") { assert_nil tenant_user.password_digest }
   end
 
@@ -120,7 +137,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
       organizations_user: { first_name: "Ada", last_name: "Lovelace" }
     }, as: :turbo_stream
 
-    assert_redirected_to tenant_account_url(host: tenant_host, anchor: "account-profile")
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-profile", anchor: "account-profile")
     Tenancy::Record.with_tenant("acme") do
       assert_equal "Ada", Organizations::User.find_by!(email: platform_users(:one).email).first_name
     end
@@ -148,7 +165,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
       organizations_user: { locale: "pt-BR" }
     }, as: :turbo_stream
 
-    assert_redirected_to tenant_account_url(host: tenant_host, anchor: "account-preferences")
+    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-preferences", anchor: "account-preferences")
     follow_redirect!
     assert_select "html[lang=?]", "pt-BR"
     assert_select "aside a[href=?]", tenant_account_path, text: /Conta/
