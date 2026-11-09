@@ -20,4 +20,11 @@ class SectionTabsHelperTest < ActionView::TestCase
     assert_not settings_tab_hidden?(nil)
     assert_raises(ArgumentError) { settings_tab_hidden?("account-typo") }
   end
+
+  test "a form that is a section keeps the caller's classes beside the tab's" do
+    settings_tabs(%w[ settings-environment settings-api ], "settings-environment")
+
+    html = settings_section_form_with(id: "settings-api", url: "/settings", class: "extra") { "" }
+    assert_includes html, 'class="scroll-mt-6 extra max-sm:hidden"'
+  end
 end

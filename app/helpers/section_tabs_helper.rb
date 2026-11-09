@@ -23,6 +23,7 @@ module SectionTabsHelper
 
   # A form that is itself one of the layout's sections: its id is the section's anchor and tab.
   def settings_section_form_with(id:, **options, &)
-    form_with(id:, class: class_names("scroll-mt-6", "max-sm:hidden": settings_tab_hidden?(id)), **options, &)
+    classes = class_names("scroll-mt-6", options.delete(:class), "max-sm:hidden": settings_tab_hidden?(id))
+    form_with(id:, class: classes, **options, &)
   end
 end

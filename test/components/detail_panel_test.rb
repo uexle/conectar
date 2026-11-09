@@ -100,7 +100,8 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "div.sm\\:hidden nav a[href='/organizations/1?section=audit&tab=all']", text: /Audit\s+3/
     assert_no_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-details]"
     assert_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-audit]", text: "Events"
-    assert_selector "h3.max-sm\\:sr-only", text: "Details"
+    # The tab already says the title: below sm it is left to screen readers (the whole line, without a link).
+    assert_selector ".max-sm\\:sr-only > h3", text: "Details"
   end
 
   test "the section in ?section= is current; one section has no tabs" do

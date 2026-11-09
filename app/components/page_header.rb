@@ -1,6 +1,7 @@
 # The top of an area (P2): the title (20/600) and one line that says what the area is for, 24 px above
 # whatever comes first (a list's tabs or toolbar, a card): the rhythm of SettingsLayout and DetailPanel.
 # The area's tabs, when it has more than one list, come right under it (Ui::Tabs with `bleed:`).
+# `data-page-head` marks the title block for the narrow layout test (as on SettingsLayout's header).
 class PageHeader < ViewComponent::Base
   # keep: names the header for the page transition, so a screen that shares it (a step, a tab) only
   # moves what is under it (style.md § Movimento da casca).

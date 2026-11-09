@@ -33,7 +33,7 @@ class IdentitySessionsController < ApplicationController
 
     identity = Platform::Identity.connect(current_platform_user, profile)
     # Back to the Security tab, where Google lives (SettingsLayout below sm).
-    security = account_path(section: "account-security", anchor: "account-security")
+    security = account_section_path(:security)
     return refuse_identity(:identity_unavailable, to: security) unless identity
 
     current_platform_user.revoke_html_sessions(keep: Current.session)

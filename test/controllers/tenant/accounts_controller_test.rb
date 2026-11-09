@@ -93,7 +93,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
       organizations_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path(section: "account-security"), reason: :set_password)
+    assert_redirected_to new_tenant_account_reauthentication_url(host: tenant_host, return_to: tenant_account_path(section: "account-security", anchor: "account-security"), reason: :set_password)
     Tenancy::Record.with_tenant("acme") { assert_nil tenant_user.password_digest }
   end
 

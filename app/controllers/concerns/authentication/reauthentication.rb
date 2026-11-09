@@ -84,7 +84,7 @@ module Authentication::Reauthentication
     uri = URI.parse(value.to_s)
     return unless uri.scheme.nil? && uri.host.nil? && uri.path.start_with?("/") && !uri.path.start_with?("//")
 
-    [ uri.path, uri.query ].compact.join("?")
+    [ uri.path, uri.query ].compact.join("?") + (uri.fragment ? "##{uri.fragment}" : "")
   rescue URI::InvalidURIError
     nil
   end

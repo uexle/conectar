@@ -20,7 +20,7 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     get account_url
 
     assert_select "#account-google form[action='/auth/google_oauth2']", false
-    assert_select "#account-google a[href=?]", new_account_reauthentication_path(return_to: account_path)
+    assert_select "#account-google a[href=?]", new_account_reauthentication_path(return_to: account_path(section: "account-security", anchor: "account-security"))
   end
 
   test "the card shows the connected account and offers to disconnect" do
@@ -82,7 +82,7 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
       delete account_identity_url(identity)
     end
 
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path(section: "account-security"), reason: :disconnect_google)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path(section: "account-security", anchor: "account-security"), reason: :disconnect_google)
   end
 
   test "disconnect refuses to remove the last way in" do

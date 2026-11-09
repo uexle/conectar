@@ -1,5 +1,6 @@
 # A line of a DetailPanel section, one measure: 44 px at least, the term in 128 px, the value (it wraps
 # inside its column) and, on the right, an action ("Set new"). A hairline between lines, none after the last.
+# `data-fact` marks the line for tests, which read the lines without leaning on their classes.
 class DetailPanel::Fact < ViewComponent::Base
   renders_one :action
 

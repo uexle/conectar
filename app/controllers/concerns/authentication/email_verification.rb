@@ -40,7 +40,7 @@ module Authentication::EmailVerification
     @account_user = account_user
     respond_to do |format|
       format.turbo_stream { render "accounts/email_code", status: }
-      format.html { redirect_to "#{account_settings_path}?section=account-security#account-security" }
+      format.html { redirect_to account_section_path(:security) }
     end
   end
 end

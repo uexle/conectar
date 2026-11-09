@@ -94,7 +94,7 @@ module AccountSettings
   def reload_account
     toast_account_updated!
     # `section`: the tab a narrow screen comes back to; the anchor, the section on a wide one.
-    redirect_to "#{account_settings_path}?section=account-#{@account_section}#account-#{@account_section}", status: :see_other
+    redirect_to account_section_path(@account_section), status: :see_other
   end
 
   # An account without a password has none to confirm, so setting the first one needs a recent

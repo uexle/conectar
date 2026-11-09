@@ -21,7 +21,7 @@ class DetailPanel::Section < ViewComponent::Base
       safe_join([
         tag.div(class: class_names("flex items-center justify-between gap-2", "max-sm:sr-only": @tab && !@link)) do
           safe_join([
-            tag.h3(@title, id:, class: class_names("text-ui-body font-semibold text-ui-text", "max-sm:sr-only": @tab)),
+            tag.h3(@title, id:, class: class_names("text-ui-body font-semibold text-ui-text", "max-sm:sr-only": @tab && @link)),
             (render(Ui::Link.new(href: @link[:href], data: { turbo_frame: "_top" })) { @link[:label] } if @link)
           ].compact)
         end,
