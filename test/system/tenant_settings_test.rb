@@ -17,6 +17,27 @@ class TenantSettingsTest < ApplicationSystemTestCase
     Platform::Organization.delete_all
   end
 
+  # The appearance applies in the browser (data-theme), with no reload: the lockup follows it by CSS.
+  test "the sidebar lockup follows a live appearance change, over either system scheme" do
+    sign_in_tenant
+    visit tenant_account_path
+    lockup = ->(src) { assert_selector "aside img[alt=conectar][src='#{src}']", count: 1 }
+
+    lockup.call "/brand/full-logo-light.svg"
+    choose_appearance "Dark"
+    lockup.call "/brand/full-logo-dark.svg"
+    choose_appearance "Light"
+    lockup.call "/brand/full-logo-light.svg"
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
+    choose_appearance "System"
+    lockup.call "/brand/full-logo-dark.svg"
+    choose_appearance "Light"
+    lockup.call "/brand/full-logo-light.svg"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+  end
+
   test "the side navigation scrolls inside the page and follows it, on one scroll" do
     sign_in_tenant
     page.current_window.resize_to(1600, 600)
@@ -120,4 +141,10 @@ class TenantSettingsTest < ApplicationSystemTestCase
     visit tenant_settings_path
     assert_selector "h1", text: "You don't have access to this page"
   end
+
+  private
+    def choose_appearance(label)
+      page.execute_script("arguments[0].click()", find("label", text: label, exact_text: true))
+      assert_eventually("the theme follows #{label}") { evaluate_script("document.documentElement.dataset.theme || 'system'") == { "Dark" => "conectar-dark", "Light" => "conectar", "System" => "system" }.fetch(label) }
+    end
 end

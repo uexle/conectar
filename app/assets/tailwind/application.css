@@ -124,6 +124,23 @@
   }
 }
 
+/* An image per theme (the lockup): the effective theme hides the other one, so a live appearance
+   change (data-theme set in the browser) swaps it with no reload. Unlayered: beats any utility. */
+[data-theme="conectar"] .theme-dark-only,
+[data-theme="conectar-dark"] .theme-light-only {
+  display: none;
+}
+@media not (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-dark-only {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-light-only {
+    display: none;
+  }
+}
+
 /* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. In the base layer so a
    utility (`scrollbar-none`) can override it: unlayered, `*` beats every utility. */
 @layer base {
