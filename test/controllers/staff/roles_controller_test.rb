@@ -36,6 +36,16 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][name=?]", "permissions[*][audit][actions][]", count: 1
   end
 
+  test "the editor's summary follows the boxes, marks what is new and saves nothing" do
+    sign_in_as platform_users(:staff)
+    role = Platform::Role.create!(name: "Auditor")
+
+    post staff_role_summary_url(role, host: admin_host), params: { permissions: { "*" => { "audit" => { "actions" => %w[ read ] } } } }
+    assert_response :success
+    assert_select "turbo-frame#role_summary mark", count: 1
+    assert_empty role.reload.permissions
+  end
+
   test "saves the boxes without scope and ignores actions a resource does not have" do
     sign_in_as platform_users(:staff)
     role = platform_roles(:staff)

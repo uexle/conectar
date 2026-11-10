@@ -36,6 +36,13 @@ class Ui::SelectTest < ViewComponent::TestCase
     assert_selector "select[name='page[status]'] option[value=draft][selected]"
   end
 
+  test "bare drops the border and the surface and stays 40 px tall" do
+    render_inline(Ui::Select.new(name: "which", options: OPTIONS, bare: true, aria: { label: "Which" }))
+
+    assert_selector "select.h-10.bg-transparent[aria-label=Which]"
+    assert_no_selector "select.border"
+  end
+
   test "needs options, a name and refuses class" do
     assert_raises(ArgumentError) { Ui::Select.new(name: "s") }
     assert_raises(ArgumentError) { Ui::Select.new(options: OPTIONS) }

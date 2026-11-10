@@ -1379,6 +1379,10 @@ pt-BR:
       protected: Um papel protegido não pode ser apagado.
       confirm: Os grupos que têm este papel perdem o acesso que vinha daqui.
   permission_matrix:
+    summary:
+      in: "%{reach}: %{sentences}"
+      outside: "Sem acesso em %{projects}."
+      empty: Sem acesso ainda.
     general: Geral
     general_hint: Acesso do ambiente inteiro. Vale para todos os projetos.
     platform_hint: Acesso do plano de controle. O acesso ao host é por grupo restrito.

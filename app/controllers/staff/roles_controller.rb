@@ -14,6 +14,7 @@ class Staff::RolesController < StaffController
   def roles_list_path(**query) = staff_roles_path(**query)
   def role_page_path(role) = staff_role_path(role)
   def role_edit_path(role, **query) = edit_staff_role_path(role, **query)
+  def role_summary_path(role) = staff_role_summary_path(role)
   def people_users_path = staff_users_path
   def people_users_resource = "platform_users"
   def groups_list_path = staff_groups_path
