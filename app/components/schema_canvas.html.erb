@@ -3,7 +3,7 @@
       aria: { label: t("schema_canvas.label") },
       data: { transition_part: "schema-canvas", transition_motion: "frame", controller: "schema-canvas", schema_canvas_key_value: helpers.tenant_models_path(@project), schema_canvas_selected_value: @selected&.id,
               action: "turbo:morph@document->schema-canvas#place wheel->schema-canvas#wheel focusin->schema-canvas#reveal" }) do %>
-  <div class="absolute top-3 left-4 z-10 flex flex-wrap items-center gap-1.5">
+  <div class="absolute top-3 left-4 z-10 flex flex-wrap items-center gap-1.5" data-schema-canvas-target="toolbar">
     <%# Text on the catalog, icon alone on a table's page; each button its own part, so it shrinks or grows between them. %>
     <% organize = { action: "schema-canvas#organize", transition_part: "canvas-organize", transition_motion: "frame" } %>
     <% if compact? %>
@@ -38,13 +38,13 @@
           <% cards.each do |card| %>
             <% model = card.model %>
             <%= tag.li(id: "schema-card-#{model.id}", class: card_classes(model), data: { schema_canvas_target: "card", id: model.id, x: card.x, y: card.y }, aria: { current: ("page" if selected?(model)) }) do %>
-              <div class="relative flex h-9 items-center gap-1.5 border-b border-ui-border px-2.5">
+              <div class="flex h-9 items-center gap-1.5 border-b border-ui-border px-2.5">
                 <% if pending?(model) %>
                   <span class="size-1.5 shrink-0 rounded-full bg-ui-warning" title="<%= t("model_builder.status.unpublished") %>"></span>
                   <span class="sr-only"><%= t("model_builder.status.unpublished") %></span>
                 <% end %>
                 <%= link_to model.name, model_url(model), draggable: "false",
-                      class: "min-w-0 truncate text-ui-body font-semibold text-ui-text no-underline outline-none hover:underline #{"after:absolute after:inset-0 after:content-['']" unless selected?(model)}",
+                      class: "min-w-0 truncate text-ui-body font-semibold text-ui-text no-underline hover:underline #{Ui::Base::FOCUS_RING} #{"after:absolute after:inset-0 after:content-['']" unless selected?(model)}",
                       data: (@link_data if selected?(model)) %>
                 <% case badge(model) %>
                 <% when :junction %>
@@ -63,7 +63,7 @@
                   <li data-row="<%= index %>">
                     <% if selected?(model) %>
                       <%= link_to field_url(attribute), draggable: "false",
-                            class: "flex h-6 items-center justify-between gap-2 px-2.5 text-ui-text no-underline outline-none hover:bg-ui-muted focus-visible:bg-ui-muted aria-[current=page]:bg-ui-accent-soft",
+                            class: "flex h-6 items-center justify-between gap-2 px-2.5 text-ui-text no-underline hover:bg-ui-muted focus-visible:bg-ui-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-accent aria-[current=page]:bg-ui-accent-soft",
                             aria: { current: ("page" if attribute.id == @field) }, data: { **@link_data, model_builder_target: "link", selection: attribute.id } do %>
                         <span class="truncate"><%= attribute.name %></span><span class="shrink-0 truncate <%= kind_class %>"><%= label %></span>
                       <% end %>

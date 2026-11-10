@@ -26,6 +26,20 @@ class SchemaModelingTest < ApplicationSystemTestCase
     end
     activate "Tables"
     assert_selector "#schema-canvas li[data-schema-canvas-target=card]", count: 1, text: /Customer.*Name/m
+
+    page.current_window.resize_to(375, 812)
+    page.execute_script("arguments[0].focus()", find_button("New table"))
+    page.driver.browser.action.send_keys(:tab).perform
+    assert evaluate_script(<<~JS), "Tab focuses the table below the wrapped toolbar"
+      (() => {
+        const link = document.activeElement
+        const box = link.getBoundingClientRect()
+        return link.matches("#schema-canvas li a:focus-visible") &&
+          box.top >= document.querySelector("#schema-canvas output").parentElement.getBoundingClientRect().bottom &&
+          getComputedStyle(link).outlineStyle === "solid"
+      })()
+    JS
+    page.current_window.resize_to(1400, 1400)
     activate "New table"
     within "dialog[open]" do
       assert_no_field "Identifier"
