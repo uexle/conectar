@@ -464,7 +464,7 @@ Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme
 
 ### HTML só no servidor
 
-JS não monta markup. Se precisar de HTML novo no cliente, buscar partial renderizado.
+JS não monta markup. Se precisar de HTML novo no cliente, buscar partial renderizado. Uma prévia que envia o formulário inteiro usa POST com os campos no corpo para caber além do limite de query do servidor.
 
 ```javascript
 // BAD: XSS, fura helper Rails
@@ -553,7 +553,7 @@ Collection render usa `to_partial_path` e cacheia melhor.
 - `tag.div`, `tag.p`, `tag.a` em vez de HTML concatenado.
 - `link_to` navega; `button_to` muda estado (POST/PATCH/DELETE).
 - Texto de tela: `t(".key")` (`en` e `pt-BR`). Lookup preguiçoso resolve pelo path da view. Identifiers, rotas e chaves JSON em inglês.
-- `number_to_currency`, `number_with_delimiter`, `time_ago_in_words` — não formatar na mão.
+- Use `number_to_currency`, `number_with_delimiter` e `time_ago_in_words` para formatar. Defina `support.array` no locale quando usar `to_sentence` em textos localizados.
 - Sem `<script>` no ERB. Comportamento via `data-controller` / `data-action`.
 
 ### HTML safety

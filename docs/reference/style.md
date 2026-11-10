@@ -27,6 +27,8 @@ Três cubos isométricos (favo), faces preenchidas, sem traço, **sem rotação*
 
 Não inventar colorway, campo atrás do símbolo nem outro lockup. Não reconstruir o nome em HTML/CSS — usar o SVG.
 
+Em telas com troca de aparência ao vivo, deixe o CSS escolher a imagem pelo `data-theme` e use `prefers-color-scheme` como fallback.
+
 | Arquivo | Uso |
 | --- | --- |
 | [`/brand/full-logo-light.svg`](../../public/brand/full-logo-light.svg) | Lockup no tema claro (sidebar, topo, auth) |
@@ -303,6 +305,10 @@ A navegação é a D1, estática: Home e Projects soltos no topo, depois secçõ
 ## Flash
 
 `notice`, `alert` e `warning` viram `Ui::Toast` `variant: :neutral` com tom `success`, `danger` e `warning` (`alert` leva `role="alert"`, os outros `role="status"`), 5 s, pausa com ponteiro ou foco e `x` para fechar. A pilha é a `div#toasts`, sempre no DOM, nos três hosts e no portal: em `md`+ no canto inferior direito (16 px das bordas, até 360 px, alinhada à direita, o mais novo embaixo); abaixo de `md`, embaixo na largura inteira. Nunca cobre a barra do topo nem as ações de um painel lateral (`data-side-panel`: `RecordPanel::Frame`, inspetor do construtor): a partir de `lg` fica à esquerda do painel aberto; abaixo, no fim da tela (os painéis têm as ações na linha do título). No construtor, com o canvas visível (`xl`+), fica no canto inferior direito do canvas (`data-toast-canvas`). Âncora CSS, e sem suporte volta ao canto. Fica no fim do `body`, depois da página, para poder se ancorar; o "Desfazer" (`flash[:undo]`) é um `Ui::Toast` com ação. As falhas da grade e do construtor de modelos usam o mesmo componente.
+
+## E-mails transacionais
+
+Aplique os tokens claros como estilos inline. Use URL absoluta para imagens e texto alternativo que sustente a mensagem quando o cliente bloquear a imagem ou não renderizar SVG.
 
 ## Páginas de erro estáticas
 
