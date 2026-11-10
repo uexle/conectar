@@ -88,13 +88,18 @@ class TenantRolesTest < ApplicationSystemTestCase
     project = "section[data-card='#{@project_identifier}']"
     assert_selector "[data-matrix-summary]", text: "No access in #{@project_name}."
     assert_no_selector "#{general} thead"
+    name, save = evaluate_script("[document.getElementById('role-name'), [...document.querySelectorAll('#role-form > header button')].pop()].map(e => Math.round(e.getBoundingClientRect().top))")
+    assert_in_delta name, save, 8, "Save sits on the name's line"
+    assert_operator evaluate_script("document.querySelector('[data-permission-matrix-target=count]').getBoundingClientRect().width"), :<=, 1, "the count is for screen readers only"
 
     people = "#{general} tr[data-key=users]"
     assert_no_selector "#{people} select"
     toggle = find("#{people} label", text: "See")
     assert_equal 40, evaluate_script("Math.round(arguments[0].getBoundingClientRect().height)", toggle)
     page.execute_script("arguments[0].click()", toggle)
-    assert_selector "#{people} label.max-sm\\:has-checked\\:bg-ui-accent-soft:has(input:checked)", text: "See"
+    assert_selector "#{people} label:has(input:checked)", text: "See"
+    assert_selector "[data-badge-count]", text: "1"
+    assert_selector "turbo-frame#role_summary mark", text: /people/i
     pick "#{people} select[aria-label='Which records of People']", "all"
     assert_selector "#{people} input[type=radio][value=all]:checked", visible: :all
     assert_no_sideways_scroll
@@ -123,9 +128,12 @@ class TenantRolesTest < ApplicationSystemTestCase
     assert_selector "[data-matrix-summary]", text: /their own/i
     page.execute_script("arguments[0].click()", find("#{project} button[data-opener]"))
     assert_equal [ @project_identifier, "*general", "*" ], card_order
+    page.current_window.resize_to(850, 900)
+    assert_no_selector "#{project} thead"
+    assert_equal [ @project_identifier, "*general", "*" ], card_order, "a matrix under 48rem keeps the rows"
     page.current_window.resize_to(1400, 1400)
-    assert_equal [ "*general", "*", @project_identifier ], card_order, "wide screens keep the order"
-    assert_selector "#{general} thead", visible: :all
+    assert_selector "#{project} thead"
+    assert_equal [ "*general", "*", @project_identifier ], card_order, "where the table fits the order is fixed"
   end
 
   private

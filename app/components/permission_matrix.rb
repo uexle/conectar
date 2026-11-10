@@ -11,11 +11,13 @@
 # `matrix`: [ section, resource ] => { actions:, scope: } as Role#permission_matrix gives it.
 # `projects`: [ { id:, name:, tables: [ { identifier:, name:, owned: } ] } ]; `tables`: the same
 # rows across projects. `kind: :platform` is the control plane: only General, no scope, no profiles.
-# Below `sm` the same inputs lay out as the approved mobile design (MobilePapel): each row is the
-# name with "Which" as a bare select, then the four actions as toggles that split the width; the
-# open card goes to the top (the controller moves it). The selects there (`scope_pick`, `profile_pick`)
-# are never read by the server: the controller copies them to the radios that are posted, so no field
-# is posted twice. `summary`/`outside`: the saved role in sentences, a callout shown only there.
+# The layout follows the matrix's own width (a container query), not the window's: under 48rem the
+# same inputs lay out as the approved mobile design (MobilePapel): each row is the name with "Which"
+# as a bare select, then the four actions as toggles that split the width, and the open card goes to
+# the top (the controller moves it); the table only where it fits. The selects there (`scope_pick`,
+# `profile_pick`) are never read by the server: the controller copies them to the radios that are
+# posted, so no field is posted twice. `summary`/`outside`: the saved role in sentences, a callout
+# above the cards that `summary_url` refreshes while the boxes change (RoleSummary).
 # `locked`: the role has `*` in "*" (outside the matrix): it covers every box, a notice says so and
 # the boxes are shown as they are, off.
 class PermissionMatrix < ViewComponent::Base
@@ -28,18 +30,18 @@ class PermissionMatrix < ViewComponent::Base
     "all" => { "owned" => [ ACTIONS, "all" ], "unowned" => [ ACTIONS, "all" ], "schema" => nil },
     "admin" => { "owned" => [ ACTIONS, "all" ], "unowned" => [ ACTIONS, "all" ], "schema" => [ ACTIONS, "all" ] }
   }.freeze
-  CARD = "group flex flex-col rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-text data-[open=true]:border-ui-accent"
-  CHECK = "peer m-0 size-4 cursor-pointer accent-ui-accent disabled:cursor-not-allowed max-sm:sr-only #{Ui::Base::FOCUS_RING}"
-  ROW = "max-sm:grid max-sm:grid-cols-4 max-sm:gap-2 max-sm:px-4 max-sm:py-3"
-  # A checkbox on a wide screen; below `sm`, a 40 px toggle with the action's name (44 px to touch).
-  TOGGLE = "inline-flex items-center justify-center max-sm:relative max-sm:h-10 max-sm:w-full max-sm:cursor-pointer max-sm:gap-1 " \
-           "max-sm:rounded-ui-md max-sm:border max-sm:border-ui-border max-sm:bg-ui-surface max-sm:text-ui-cell max-sm:text-ui-text " \
-           "max-sm:after:absolute max-sm:after:inset-x-0 max-sm:after:-inset-y-0.5 " \
-           "max-sm:has-checked:border-ui-accent max-sm:has-checked:bg-ui-accent-soft max-sm:has-checked:font-medium max-sm:has-checked:text-ui-accent " \
-           "max-sm:has-focus-visible:outline-2 max-sm:has-focus-visible:outline-offset-2 max-sm:has-focus-visible:outline-ui-accent " \
-           "max-sm:has-disabled:cursor-not-allowed max-sm:has-disabled:opacity-50"
-  # The whole header of a closed card opens it below `sm`; the chevron sits at its right edge.
-  OPENER = "absolute inset-0 flex cursor-pointer items-center justify-end rounded-ui-lg px-4 sm:hidden group-data-[open=true]:hidden #{Ui::Base::FOCUS_RING}"
+  CARD = "group flex scroll-mt-4 flex-col rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-text"
+  CHECK = "m-0 size-4 cursor-pointer accent-ui-accent disabled:cursor-not-allowed @max-3xl:sr-only #{Ui::Base::FOCUS_RING}"
+  ROW = "@max-3xl:grid @max-3xl:grid-cols-4 @max-3xl:gap-2 @max-3xl:px-4 @max-3xl:py-3"
+  # A checkbox in the table; in rows, a 40 px toggle with the action's name (44 px to touch).
+  TOGGLE = "inline-flex items-center justify-center @max-3xl:relative @max-3xl:h-10 @max-3xl:w-full @max-3xl:cursor-pointer " \
+           "@max-3xl:rounded-ui-md @max-3xl:border @max-3xl:border-ui-border @max-3xl:bg-ui-surface @max-3xl:text-ui-cell @max-3xl:text-ui-text " \
+           "@max-3xl:after:absolute @max-3xl:after:inset-x-0 @max-3xl:after:-inset-y-0.5 " \
+           "@max-3xl:has-checked:border-ui-accent @max-3xl:has-checked:bg-ui-accent-soft @max-3xl:has-checked:font-medium @max-3xl:has-checked:text-ui-accent " \
+           "@max-3xl:has-focus-visible:outline-2 @max-3xl:has-focus-visible:outline-offset-2 @max-3xl:has-focus-visible:outline-ui-accent " \
+           "@max-3xl:has-disabled:cursor-not-allowed @max-3xl:has-disabled:opacity-50"
+  # The whole header of a closed card opens it in rows; the chevron sits at its right edge.
+  OPENER = "absolute inset-0 flex cursor-pointer items-center justify-end rounded-ui-lg px-4 @3xl:hidden group-data-[open=true]:hidden #{Ui::Base::FOCUS_RING}"
   HEAD = "px-3 py-2 text-ui-caption font-medium text-ui-text-2"
   CELL = "px-3 py-2"
 
@@ -49,9 +51,10 @@ class PermissionMatrix < ViewComponent::Base
   end
   Card = Data.define(:id, :title, :subtitle, :rows, :profile, :open, :locked, :general)
 
-  def initialize(matrix:, kind: :tenant, projects: [], tables: [], editable: true, locked: false, environment: nil, summary: nil, outside: [])
+  def initialize(matrix:, kind: :tenant, projects: [], tables: [], editable: true, locked: false, environment: nil, summary: nil, outside: [], summary_url: nil)
     @matrix = matrix
     @summary = summary
+    @summary_url = summary_url
     @outside = outside
     @kind = kind
     @projects = projects
@@ -64,15 +67,6 @@ class PermissionMatrix < ViewComponent::Base
 
   def platform? = @kind == :platform
 
-  # The environment's sentences as they are, each project's after its name, then the projects it misses.
-  def summary_text
-    parts = @summary.blocks.map do |block|
-      sentences = block.sentences.map { |sentence| sentence.match?(/[.!?]\z/) ? sentence : "#{sentence}." }.join(" ")
-      block.reach == "*" ? sentences : t("permission_matrix.summary.in", reach: block.label, sentences:)
-    end
-    parts << t("permission_matrix.summary.outside", projects: @outside.to_sentence) if @outside.any?
-    parts.any? ? parts.join(" ") : t("permission_matrix.summary.empty")
-  end
 
   def catalog = platform? ? Platform::Catalog : Authorization::Catalog
 

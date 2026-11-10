@@ -134,6 +134,28 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=hidden][name=from][value=show]"
   end
 
+  test "the editor's summary says what the boxes would allow, marks what the saved role lacks and saves nothing" do
+    project = create_project_with_table
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") do
+      Organizations::Role.create!(name: "Clerk").tap { |r| r.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all") }
+    end
+
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "[data-matrix-summary][data-url=?] turbo-frame#role_summary", tenant_role_summary_path(id: role.id)
+    assert_select "turbo-frame#role_summary mark", count: 0
+
+    get tenant_role_summary_url(id: role.id, host: tenant_host), params: {
+      permissions: { project[:id] => { project[:table] => { actions: %w[read], scope: "all" } }, "*" => { "projects" => { actions: %w[read], scope: "all" } } }
+    }
+    assert_response :success
+    assert_select "turbo-frame#role_summary", count: 1
+    assert_select "turbo-frame#role_summary mark", count: 1
+    assert_select "turbo-frame#role_summary mark", text: /\A#{Regexp.escape(project[:name])}: /
+    assert_select "turbo-frame#role_summary", text: /projects/i
+    Tenancy::Record.with_tenant("acme") { assert_equal [ "projects" ], role.reload.permissions.pluck(:resource) }
+  end
+
   test "saving the boxes derives manage, administers a whole project and clears with the matrix flag" do
     project = create_project_with_table
     sign_in_tenant
@@ -310,6 +332,8 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Edit", count: 0
     assert_select "button", text: "Delete role", count: 0
     get edit_tenant_role_url(id: owner.id, host: tenant_host)
+    assert_response :not_found
+    get tenant_role_summary_url(id: owner.id, host: tenant_host)
     assert_response :not_found
     patch tenant_role_url(id: owner.id, host: tenant_host), params: { organizations_role: { name: "X" } }
     assert_response :not_found

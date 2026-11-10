@@ -3,10 +3,12 @@ import { Controller } from "@hotwired/stimulus"
 // The role editor: the profiles of PermissionMatrix only fill its boxes, and touching a box finds
 // the profile again (or "Custom", which is shown but fills nothing). One card is open at a time. It
 // counts what changed and takes the shortcuts: 1-5 (profile of the card in focus), ⌘/Ctrl+S, Esc.
-// Below `sm` the open card goes to the top and the others keep their order; the bare selects there
-// (profile and "Which") are copies of the radios that are posted.
+// When the matrix lays out as rows (its own width under 48rem: the table head is gone) the open card
+// goes to the top and the others keep their order; the bare selects there (profile and "Which") are
+// copies of the radios that are posted. Each change refreshes the summary (`role_summary` frame) and
+// its badge, the count of changes.
 export default class extends Controller {
-  static targets = [ "card", "row", "box", "name", "count", "discard", "submit" ]
+  static targets = [ "card", "row", "box", "name", "count", "discard", "submit", "badge", "summary" ]
   static values = { profiles: Object, labels: Object }
 
   connect() {
@@ -14,31 +16,48 @@ export default class extends Controller {
     this.initial = this.rowTargets.map((row) => this.signature(row))
     this.focused = this.cardTargets.find((card) => card.dataset.open === "true")
     this.home = [ ...this.cardTargets ]
-    this.narrow = window.matchMedia("(max-width: 39.99rem)")
-    this.arrange = this.arrange.bind(this)
-    this.narrow.addEventListener("change", this.arrange)
+    this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+    this.rows = this.isRows()
     this.arrange()
+    const root = this.element.querySelector("[data-permission-matrix-root]")
+    if (root) {
+      this.observer = new ResizeObserver(() => {
+        if (this.isRows() === this.rows) return
+        this.rows = !this.rows
+        this.arrange()
+      })
+      this.observer.observe(root)
+    }
     this.refreshCount()
   }
 
   disconnect() {
-    this.narrow?.removeEventListener("change", this.arrange)
+    this.observer?.disconnect()
+    clearTimeout(this.pending)
+  }
+
+  isRows() {
+    const head = this.element.querySelector("[data-permission-matrix-root] thead")
+    return !!head && getComputedStyle(head).display === "none"
   }
 
   open(event) {
     const card = this.cardTargets.find((item) => item.dataset.card === event.currentTarget.dataset.card)
     this.cardTargets.forEach((item) => { item.dataset.open = String(item === card) })
     this.focused = card
-    if (!this.narrow.matches) return
+    if (!this.rows) return
 
     this.arrange()
-    card.querySelector("h3")?.focus()
-    card.scrollIntoView({ block: "start" })
+    card.querySelector("h3")?.focus({ preventScroll: true })
+    // It went to the top: scroll there and let it rise into place (only a fade under reduced motion).
+    card.scrollIntoView({ block: "start", behavior: this.reduced.matches ? "auto" : "smooth" })
+    const frames = this.reduced.matches ? [ { opacity: 0 }, { opacity: 1 } ] : [ { opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" } ]
+    card.animate(frames, { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" })
   }
 
-  // Narrow: the open card first, the others in their own order. Wide: always their own order.
+  // Rows: the open card first, the others in their own order. Table: always their own order.
   arrange() {
-    const open = this.narrow.matches && this.home.find((card) => card.dataset.open === "true")
+    const open = this.rows && this.home.find((card) => card.dataset.open === "true")
     const order = open ? [ open, ...this.home.filter((card) => card !== open) ] : this.home
     order.forEach((card) => card.parentElement.append(card))
   }
@@ -134,6 +153,20 @@ export default class extends Controller {
 
   afterChange() {
     this.refreshCount()
+    this.refreshSummary()
+  }
+
+  // The summary of what the boxes would allow, from the server, a moment after the last change.
+  refreshSummary() {
+    if (!this.hasSummaryTarget) return
+    const url = this.summaryTarget.closest("[data-url]")?.dataset.url
+    if (!url) return
+    clearTimeout(this.pending)
+    this.pending = setTimeout(() => {
+      const query = new URLSearchParams()
+      new FormData(this.element).forEach((value, key) => { if (key.startsWith("permissions[")) query.append(key, value) })
+      this.summaryTarget.src = `${url}?${query}`
+    }, 300)
   }
 
   refreshCount() {
@@ -142,6 +175,17 @@ export default class extends Controller {
     const renamed = this.hasNameTarget && this.nameTarget.value !== this.nameTarget.defaultValue ? 1 : 0
     const total = rows + renamed
     this.countTarget.textContent = total === 0 ? this.labelsValue.no_changes : this.labelsValue[total === 1 ? "one_change" : "many_changes"].replace("%{count}", total)
+    this.showBadge(total)
+  }
+
+  // The summary's mark: the info icon with nothing changed, else a circle with the count (1-9, then +).
+  showBadge(total) {
+    if (!this.hasBadgeTarget) return
+    const count = this.badgeTarget.querySelector("[data-badge-count]")
+    this.badgeTarget.querySelector("[data-badge-info]").hidden = total > 0
+    count.classList.toggle("hidden", total === 0)
+    count.classList.toggle("flex", total > 0)
+    count.textContent = total > 9 ? "+" : String(total)
   }
 
   showScope(row) {

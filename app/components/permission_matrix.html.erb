@@ -1,7 +1,13 @@
-<div class="flex flex-col gap-4" data-permission-matrix-root>
+<div class="@container flex flex-col gap-4" data-permission-matrix-root>
   <% if @locked && !platform? %><%= render(Ui::Callout.new(tone: :info)) { t("permission_matrix.locked") } %><% end %>
   <% if @summary %>
-    <div class="sm:hidden" data-matrix-summary><%= render(Ui::Callout.new(tone: :info)) { summary_text } %></div>
+    <div class="<%= Ui::Callout::ROOT %>" role="note" data-matrix-summary data-url="<%= @summary_url %>">
+      <span class="mt-0.5 flex size-4.5 shrink-0 items-center justify-center" data-permission-matrix-target="badge">
+        <span class="flex" data-badge-info><%= helpers.icon("info", class: "size-4 text-ui-accent", "aria-hidden": "true") %></span>
+        <span class="hidden size-4.5 items-center justify-center rounded-full bg-ui-accent font-ui-mono text-ui-kicker font-semibold text-ui-on-accent" aria-hidden="true" data-badge-count></span>
+      </span>
+      <div class="min-w-0 text-ui-cell text-ui-text-2"><%= render RoleSummary.new(summary: @summary, outside: @outside) %></div>
+    </div>
   <% end %>
   <% cards.each do |card| %>
     <%= tag.section(class: CARD, aria: { labelledby: "matrix-#{card.id.parameterize}" },
@@ -9,25 +15,25 @@
       <header class="relative flex flex-wrap items-center justify-between gap-3 px-4 py-4">
         <div class="flex min-w-0 flex-col gap-0.5">
           <h3 id="matrix-<%= card.id.parameterize %>" class="text-ui-section font-semibold outline-hidden" tabindex="-1"><%= card.title %></h3>
-          <p class="text-ui-cell text-ui-text-2 <%= "max-sm:group-data-[open=false]:hidden" if accordion? %>"><%= card.subtitle %></p>
+          <p class="text-ui-cell text-ui-text-2 <%= "@max-3xl:group-data-[open=false]:hidden" if accordion? %>"><%= card.subtitle %></p>
           <% if accordion? %>
-            <p class="hidden text-ui-cell text-ui-text-2 max-sm:group-data-[open=false]:block" data-permission-matrix-target="profileLabel"><%= closed_label(card) %></p>
+            <p class="hidden text-ui-cell text-ui-text-2 @max-3xl:group-data-[open=false]:block" data-permission-matrix-target="profileLabel"><%= closed_label(card) %></p>
           <% end %>
         </div>
         <% if !card.general && !platform? && !card.locked %>
-          <div class="ms-auto hidden sm:group-data-[open=true]:block">
+          <div class="ms-auto hidden @3xl:group-data-[open=true]:block">
             <%= render Ui::SegmentedControl.new(label: t("permission_matrix.profile_label", name: card.title), name: "profile[#{card.id}]",
                   options: profile_options, selected: card.profile || "custom", disabled: disabled?(card),
                   data: { permission_matrix_target: "profile", action: "change->permission-matrix#choose" }) %>
           </div>
-          <div class="ms-auto hidden max-sm:group-data-[open=true]:block">
+          <div class="ms-auto hidden @max-3xl:group-data-[open=true]:block">
             <%= render Ui::Select.new(name: "profile_pick[#{card.id}]", options: profile_options, selected: card.profile || "custom", bare: true,
                   disabled: disabled?(card), aria: { label: t("permission_matrix.profile_label", name: card.title) },
                   data: { profile_pick: true, action: "change->permission-matrix#choose" }) %>
           </div>
         <% end %>
         <% if accordion? %>
-          <div class="ms-auto flex items-center gap-3 group-data-[open=true]:hidden max-sm:hidden">
+          <div class="ms-auto flex items-center gap-3 group-data-[open=true]:hidden @max-3xl:hidden">
             <span class="text-ui-cell text-ui-text-2" data-permission-matrix-target="profileLabel"><%= closed_label(card) %></span>
             <%= render(Ui::Button.new(variant: :secondary, size: :sm, data: { action: "permission-matrix#open", card: card.id })) { toggle_label(card) } %>
           </div>
@@ -39,43 +45,42 @@
       </header>
       <% body = capture do %>
         <div class="overflow-x-auto border-t border-ui-border">
-          <table class="w-full text-left text-ui-cell max-sm:block">
-            <thead class="max-sm:hidden">
+          <table class="w-full text-left text-ui-cell @max-3xl:block">
+            <thead class="@max-3xl:hidden">
               <tr class="border-b border-ui-border">
                 <th scope="col" class="<%= HEAD %>"><%= card.general ? t("permission_matrix.area") : t("permission_matrix.table") %></th>
                 <% ACTIONS.each do |action| %><th scope="col" class="<%= HEAD %> text-center"><%= t("permission_matrix.actions.#{action}") %></th><% end %>
                 <% unless platform? %><th scope="col" class="<%= HEAD %>"><%= card.general ? t("permission_matrix.reach_title") : t("permission_matrix.records") %></th><% end %>
               </tr>
             </thead>
-            <tbody class="divide-y divide-ui-border max-sm:block">
+            <tbody class="divide-y divide-ui-border @max-3xl:block">
               <% card.rows.each do |row| %>
                 <%= tag.tr(class: ROW, data: { permission_matrix_target: "row", card: card.id, kind: row.kind, owned: row.owned.to_s, scoped: row.scoped.to_s, key: row.key }) do %>
-                  <th scope="row" class="<%= CELL %> font-normal max-sm:row-start-1 max-sm:self-center max-sm:p-0 <%= row.scoped && !platform? ? "max-sm:col-span-2" : "max-sm:col-span-4" %>">
+                  <th scope="row" class="<%= CELL %> font-normal @max-3xl:row-start-1 @max-3xl:self-center @max-3xl:p-0 <%= row.scoped && !platform? ? "@max-3xl:col-span-2" : "@max-3xl:col-span-4" %>">
                     <span class="block text-ui-body text-ui-text"><%= row.label %></span>
                     <% if row.hint %><span class="block text-ui-caption text-ui-text-3"><%= row.hint %></span><% end %>
                   </th>
                   <% ACTIONS.each do |action| %>
-                    <td class="<%= CELL %> text-center max-sm:row-start-2 max-sm:p-0">
+                    <td class="<%= CELL %> text-center @max-3xl:row-start-2 @max-3xl:p-0">
                       <% if action_applies?(row, action) %>
                         <label class="<%= TOGGLE %>">
                           <%= check_box_tag "#{field(row, "actions")}[]", action, row.actions.include?(action), id: box_id(row, action), class: CHECK,
                                 disabled: disabled?(card), aria: { label: "#{row.label} · #{t("permission_matrix.actions.#{action}")}" },
                                 data: { permission_matrix_target: "box", verb: action, action: "change->permission-matrix#changed" } %>
-                          <%= helpers.icon("check", class: "hidden size-3.5 max-sm:peer-checked:inline-block", "aria-hidden": "true") %>
-                          <span class="sm:hidden" aria-hidden="true"><%= t("permission_matrix.actions.#{action}") %></span>
+                          <span class="@3xl:hidden" aria-hidden="true"><%= t("permission_matrix.actions.#{action}") %></span>
                         </label>
                       <% end %>
                     </td>
                   <% end %>
                   <% unless platform? %>
-                    <td class="<%= CELL %> <%= row.scoped ? "max-sm:col-span-2 max-sm:row-start-1 max-sm:self-center max-sm:p-0" : "max-sm:hidden" %>">
+                    <td class="<%= CELL %> <%= row.scoped ? "@max-3xl:col-span-2 @max-3xl:row-start-1 @max-3xl:self-center @max-3xl:p-0" : "@max-3xl:hidden" %>">
                       <% if row.scoped %>
                         <%= tag.span(class: "block", data: { permission_matrix_target: "scope" }, hidden: row.actions.empty?) do %>
-                          <span class="block max-sm:hidden">
+                          <span class="block @max-3xl:hidden">
                             <%= render Ui::SegmentedControl.new(label: t("permission_matrix.records_of", name: row.label), name: field(row, "scope"), options: scope_options(row),
                                   selected: row.scope, disabled: disabled?(card), data: { action: "change->permission-matrix#changed" }) %>
                           </span>
-                          <span class="block sm:hidden">
+                          <span class="block @3xl:hidden">
                             <%= render Ui::Select.new(name: "scope_pick[#{row.section}][#{row.key}]", options: scope_options(row), selected: row.scope, bare: true,
                                   disabled: disabled?(card), aria: { label: t("permission_matrix.records_of", name: row.label) }, data: { scope_pick: true }) %>
                           </span>

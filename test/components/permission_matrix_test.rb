@@ -117,12 +117,16 @@ class PermissionMatrixTest < ViewComponent::TestCase
     assert_selector "section[data-card=clinic] p[data-permission-matrix-target=profileLabel]", text: "No access", visible: :all
   end
 
-  test "the saved role in sentences sits above the cards, the projects it misses last" do
+  test "the role in sentences sits above the cards with the badge, the projects it misses last" do
     summary = Authorization::AccessSummary::Block
     stub = Struct.new(:blocks).new([ summary.new(reach: "*", label: "Acme", sentences: [ "Sees people in the same group." ], via: [], hidden: 0),
                                      summary.new(reach: "clinic", label: "Clinic", sentences: [ "Sees everything" ], via: [], hidden: 0) ])
-    render_matrix(summary: stub, outside: [ "Store" ])
-    assert_selector "[data-matrix-summary].sm\\:hidden", text: "Sees people in the same group. Clinic: Sees everything. No access in Store."
+    render_matrix(summary: stub, outside: [ "Store" ], summary_url: "/roles/1/summary")
+    assert_selector "[data-matrix-summary][data-url='/roles/1/summary'] turbo-frame#role_summary",
+      text: "Sees people in the same group. Clinic: Sees everything. No access in Store."
+    assert_selector "[data-matrix-summary] [data-permission-matrix-target=badge] [data-badge-info]"
+    assert_selector "[data-matrix-summary] [data-badge-count]", visible: :all
+    assert_no_selector "[data-matrix-summary] mark"
 
     render_matrix(summary: Struct.new(:blocks).new([]))
     assert_selector "[data-matrix-summary]", text: "No permissions yet."
