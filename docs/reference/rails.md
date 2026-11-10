@@ -102,6 +102,10 @@ class Invoice
 end
 ```
 
+### Constantes
+
+Sem módulo só de constantes: as constantes moram na classe dona (`AppShell::READING`, `AppShell::PANEL`); módulo só organiza classes.
+
 ### `private`
 
 Não indentar os métodos sob `private`. Sem linha em branco entre `private` e o primeiro método. Exceção: módulo que só tem métodos private — `private` no topo, com linha em branco depois, e sem indentar.

@@ -1,16 +1,11 @@
 <%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface font-ui", aria: { labelledby: "field-inspector-title" },
       data: { model_builder_target: "inspector", key:, mode: @mode, selected: selected_param.values.first, unsaved: ("" if unsaved?) }) do %>
-  <%# The panel bar (48, style.md § Painéis): the kicker on the left, the identifier and close on the right. %>
+  <%# The panel bar (48, style.md § Painéis): the kicker on the left, close on the right. %>
   <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-4">
     <p class="min-w-0 truncate font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= kicker %></p>
-    <div class="flex min-w-0 items-center gap-2">
-      <% if identifier %>
-        <code class="min-w-0 truncate font-ui-mono text-ui-cell text-ui-text-3"><%= identifier %></code>
-      <% end %>
-      <% unless table? %>
-        <%= render Ui::IconButton.new(icon: "x", label: t("field_inspector.close"), size: :sm, href: close_url, data: { **advance, model_builder_target: "close" }) %>
-      <% end %>
-    </div>
+    <% unless table? %>
+      <%= render Ui::IconButton.new(icon: "x", label: t("field_inspector.close"), size: :sm, href: close_url, data: { **advance, model_builder_target: "close" }) %>
+    <% end %>
   </header>
 
   <% if missing? %>

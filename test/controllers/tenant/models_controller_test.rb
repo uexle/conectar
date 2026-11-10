@@ -107,7 +107,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#unique-keys a[href=?]", tenant_model_path(project, model, key: "new")
     assert_select "turbo-frame#field_inspector section[data-mode=table]" do
       assert_select "header p", text: "Table"
-      assert_select "header code", text: "customers"
+      assert_select "header code", count: 0
       assert_select "input#organizations_model_name[value=Customer]"
       assert_select "input[name='organizations_model[identifier]']", false
       assert_select "button[type=submit][form=field-inspector-form]", text: "Save"

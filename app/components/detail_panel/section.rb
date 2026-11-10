@@ -1,5 +1,5 @@
 # One section of a DetailPanel: a 14/600 title, an optional link on its right ("See roles") and the
-# body. With more than one section the panel turns them into tabs (ShellLayout::TABS; `key:` names the tab in
+# body. With more than one section the panel turns them into tabs (AppShell::TABS; `key:` names the tab in
 # `?section=`, `count:` goes beside its label): there the section of another tab is hidden and the
 # title, which the tab already says, is left to screen readers.
 class DetailPanel::Section < ViewComponent::Base
@@ -18,11 +18,11 @@ class DetailPanel::Section < ViewComponent::Base
   def call
     id = "detail-section-#{key || @title.parameterize}"
     surface = @surface || :panel
-    tag.section(class: class_names("flex flex-col gap-2", ShellLayout::TAB_HIDDEN.fetch(surface) => @tab == :other), aria: { labelledby: id }) do
+    tag.section(class: class_names("flex flex-col gap-2", AppShell::TAB_HIDDEN.fetch(surface) => @tab == :other), aria: { labelledby: id }) do
       safe_join([
-        tag.div(class: class_names("flex items-center justify-between gap-2", ShellLayout::TAB_SR_ONLY.fetch(surface) => @tab && !@link)) do
+        tag.div(class: class_names("flex items-center justify-between gap-2", AppShell::TAB_SR_ONLY.fetch(surface) => @tab && !@link)) do
           safe_join([
-            tag.h3(@title, id:, class: class_names("text-ui-body font-semibold text-ui-text", ShellLayout::TAB_SR_ONLY.fetch(surface) => @tab && @link)),
+            tag.h3(@title, id:, class: class_names("text-ui-body font-semibold text-ui-text", AppShell::TAB_SR_ONLY.fetch(surface) => @tab && @link)),
             (render(Ui::Link.new(href: @link[:href], data: { turbo_frame: "_top" })) { @link[:label] } if @link)
           ].compact)
         end,

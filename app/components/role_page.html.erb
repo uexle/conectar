@@ -1,4 +1,4 @@
-<div class="mx-auto grid w-full min-w-0 <%= ShellLayout::WIDE %> gap-x-6 font-ui xl:grid-cols-[minmax(0,1fr)_260px]">
+<div class="mx-auto grid w-full min-w-0 <%= AppShell::WIDE %> gap-x-6 font-ui xl:grid-cols-[minmax(0,1fr)_260px]">
   <%= form_with url: @form_url, method: :patch, id: "role-form", class: "flex min-w-0 flex-col gap-5",
         data: { controller: "permission-matrix", action: "keydown@window->permission-matrix#shortcut input->permission-matrix#changed",
                 permission_matrix_profiles_value: PermissionMatrix::PROFILES.to_json, permission_matrix_labels_value: labels.to_json } do |form| %>

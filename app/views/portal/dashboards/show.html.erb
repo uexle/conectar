@@ -5,7 +5,7 @@
 <% if @organization.persisted? %>
   <%= turbo_stream_from @organization, :provisioning, channel: OrganizationProvisioningChannel %>
 <% end %>
-<%= page_main(id: "setup", class: "mx-auto flex w-full #{ShellLayout::READING} flex-col pb-8", data: { screen: }) do %>
+<%= page_main(id: "setup", class: "mx-auto flex w-full #{AppShell::READING} flex-col pb-8", data: { screen: }) do %>
   <%= render PageHeader.new(title: t(".greeting", name: current_platform_user.first_name), description: t(".lede.#{screen}", name: @organization.name), keep: "setup-header", inset: false) %>
   <div class="flex flex-col gap-6">
     <% if current_step %>

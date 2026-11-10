@@ -99,7 +99,7 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 | Véu (atrás de diálogo e painel lateral) | `rgba(28,29,27,.28)` (escuro: `rgba(0,0,0,.5)`), token `--ui-veil` |
 | Foco | Anel de 2 px em `accent`, afastado 2 px; sempre visível com teclado. Nos botões, links e abas o clique do mouse não o mostra (`:focus-visible`); nos campos de texto (`Input`, `Textarea`, `Select`, `NumberInput`, `DateInput`) o navegador também o mostra ao clicar, e isso é aceito |
 | Movimento | 120 ms hover e press; 160 ms menu e popover; 220 ms painel e diálogo; 250 ms troca de página; curva `cubic-bezier(.2,.8,.2,1)`. Com `prefers-reduced-motion`, só fade |
-| Layout | Sidebar 240 px (56 recolhida); topo 48 px; painel lateral, navegação de secções e largura de página por viewport nas tabelas de [Painéis, diálogos e faixas](#painéis-diálogos-e-faixas) (constantes em `ShellLayout`) |
+| Layout | Sidebar 240 px (56 recolhida); topo 48 px; painel lateral, navegação de secções e largura de página por viewport nas tabelas de [Painéis, diálogos e faixas](#painéis-diálogos-e-faixas) (constantes em `AppShell`) |
 
 Cartão só para bloco real (configurações, resumos). Tela de dados fica direto no canvas.
 
@@ -208,23 +208,23 @@ Composições da casca (ver as capturas da visão alvo):
 
 Um padrão só para painel lateral, diálogo, drawer e lista: a ação principal sempre no mesmo lugar, o risco sempre no fim, as faixas com duas alturas.
 
-**Painel × viewport × largura** (`sm` 640, `md` 768, `lg` 1024, `xl` 1280; constantes em `ShellLayout`, salvo onde a linha diz outra)
+**Painel × viewport × largura** (`sm` 640, `md` 768, `lg` 1024, `xl` 1280; constantes em `AppShell`, salvo onde a linha diz outra)
 
 | Peça | Abaixo de `md` | `md`–`lg` | `lg`–`xl` | `xl`+ |
 | --- | --- | --- | --- | --- |
 | Menu (`AppShell::Sidebar`) | `Ui::Drawer` à esquerda | 240 (56 recolhido) | 240 (56) | 240 (56) |
-| Painel do registro (`RecordPanel`) e de detalhe (`DetailPanel`), `ShellLayout::PANEL` | tela inteira | tela inteira | 480, flutua sobre a lista encostado à direita (camada 2, sem véu; a lista não encolhe) | 480, ao lado da lista |
+| Painel do registro (`RecordPanel`) e de detalhe (`DetailPanel`), `AppShell::PANEL` | tela inteira | tela inteira | 480, flutua sobre a lista encostado à direita (camada 2, sem véu; a lista não encolhe) | 480, ao lado da lista |
 | Inspetor do construtor (`FieldInspector`, `ModelBuilder`) | tela inteira | tela inteira | metade da tela | 320 |
-| "Nesta página" (`SettingsLayout`) e coluna de atalhos (`ContextRail`), `ShellLayout::ASIDE` | não | não | não | 260 |
-| Abas de secção numa página (`SettingsLayout`, `DetailPanel` em página), `ShellLayout::TABS[:page]` | sim | sim | sim | não ("Nesta página" ou secções empilhadas) |
-| Abas de secção no painel (`DetailPanel` em painel), `ShellLayout::TABS[:panel]` | sim (tela inteira) | sim (tela inteira) | não (secções empilhadas) | não |
+| "Nesta página" (`SettingsLayout`) e coluna de atalhos (`ContextRail`), `AppShell::ASIDE` | não | não | não | 260 |
+| Abas de secção numa página (`SettingsLayout`, `DetailPanel` em página), `AppShell::TABS[:page]` | sim | sim | sim | não ("Nesta página" ou secções empilhadas) |
+| Abas de secção no painel (`DetailPanel` em painel), `AppShell::TABS[:panel]` | sim (tela inteira) | sim (tela inteira) | não (secções empilhadas) | não |
 
 **Largura máxima por tipo de página**
 
 | Tipo | Largura | Onde |
 | --- | --- | --- |
-| Leitura e formulário (`ShellLayout::READING`) | 720 | Conta, Configurações, ficha em página (`DetailPanel` `surface: :page`), edição de pessoa e de grupo, Ambiente e as páginas do portal |
-| Página larga (`ShellLayout::WIDE`) | 1152 | Página do registro (`RecordPage`) e do papel (`RolePage`) |
+| Leitura e formulário (`AppShell::READING`) | 720 | Conta, Configurações, ficha em página (`DetailPanel` `surface: :page`), edição de pessoa e de grupo, Ambiente e as páginas do portal |
+| Página larga (`AppShell::WIDE`) | 1152 | Página do registro (`RecordPage`) e do papel (`RolePage`) |
 | Lista e grade | largura toda (até a da casca, 1440) | Listas de leitura e grade de registros |
 
 Autenticação (400), landing e páginas de erro têm medida própria.
@@ -252,6 +252,7 @@ Título do diálogo 16/600. A barra do painel não tem título: o kicker mono do
 
 **Conteúdo do painel** (`DetailPanel` e o corpo do `RecordPanel`)
 
+- O painel lateral é sempre opaco: sem opacidade nem no carregamento (o skeleton já sinaliza) nem ao abrir e fechar (anima só `translate` e largura).
 - Título 20/600; bloco do título e corpo com padding lateral de 16 abaixo de `sm` e 20 a partir dele, 20 em cima, e 24 de espaço entre blocos (cabeçalho, secções, zona de risco). Na própria página a ficha não tem caixa com rolagem: rola a página.
 - **Abas de secção.** Onde a tabela acima diz (página abaixo de `xl`; painel enquanto ocupa a tela), um `DetailPanel` com duas ou mais secções e um `SettingsLayout` mostram as secções como `Ui::Tabs` (links para `?section=`, sem JS) e só a atual aparece. Cada `DetailPanel::Section` tem `key:` fixo, nunca o título traduzido, e a aba de uma lista leva a contagem; a zona de risco fica na aba Detalhes (ou na última). No `SettingsLayout` o id de cada secção é a sua aba, um id fora de `sections:` é erro, e o que a coluna de contexto diz vira nota no cabeçalho. Uma ação que sai da página (salvar rejeitado, reautenticação) volta à aba de onde partiu.
 - Cabeçalho: avatar de 40 (opcional), título 20/600, linha de apoio 13 `text-2`, ações à direita no topo.

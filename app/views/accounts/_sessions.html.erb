@@ -1,6 +1,6 @@
 <% current_id = Current.session.id %>
 <%# Below sm the rail's word on expiry follows the hint, inside the section, so it goes with its tab. %>
-<% description = safe_join([ t(".hint"), tag.span(t("accounts.rail.sessions_expire"), class: ShellLayout::TABS[:page]) ], " ") %>
+<% description = safe_join([ t(".hint"), tag.span(t("accounts.rail.sessions_expire"), class: AppShell::TABS[:page]) ], " ") %>
 <%= render SettingsSection.new(title: t(".title"), description:, id: "account-sessions") do |section| %>
   <% if @account_sessions.size > 1 %>
     <% section.with_actions do %>

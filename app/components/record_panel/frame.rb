@@ -9,8 +9,8 @@ class RecordPanel::Frame < ViewComponent::Base
   # preview and then the answer, Back, a reload) shows it in place, without sliding twice. Closing, record-panel sets
   # data-closing and lets the frame empty once the transition ends. The content keeps its width
   # meanwhile, clipped, so it does not reflow at every step.
-  FRAME = "flex min-h-0 flex-col overflow-hidden border-ui-border bg-ui-surface empty:hidden lg:aria-busy:opacity-60 " \
-          "transition-[width,translate,opacity] duration-[220ms] ease-ui data-opening:starting:opacity-0 data-closing:opacity-0 " \
+  FRAME = "flex min-h-0 flex-col overflow-hidden border-ui-border bg-ui-surface empty:hidden " \
+          "transition-[width,translate] duration-[220ms] ease-ui " \
           "max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:data-opening:starting:translate-x-full max-lg:data-closing:translate-x-full " \
           "lg:shrink-0 lg:border-l lg:data-opening:starting:w-0 lg:data-closing:w-0 lg:*:shrink-0 motion-reduce:transition-none " \
           "lg:max-xl:absolute lg:max-xl:inset-y-0 lg:max-xl:right-0 lg:max-xl:z-30 lg:max-xl:shadow-ui-2"
@@ -21,7 +21,7 @@ class RecordPanel::Frame < ViewComponent::Base
   SHAPES = %i[ record detail ].freeze
 
   # panel: the RecordPanel to show, or nil; the content of the block, when given, is shown instead.
-  # width: the shape of the panel; both are ShellLayout::PANEL wide.
+  # width: the shape of the panel; both are AppShell::PANEL wide.
   def initialize(panel: nil, width: :record)
     raise ArgumentError, "#{self.class.name} width: is one of #{SHAPES.inspect}" unless SHAPES.include?(width)
 

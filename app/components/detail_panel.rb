@@ -33,7 +33,7 @@ class DetailPanel < ViewComponent::Base
     @key = key || "detail-#{id}"
   end
 
-  # More than one section reads as tabs (links to `?section=`, no JS) where ShellLayout::TABS says: on
+  # More than one section reads as tabs (links to `?section=`, no JS) where AppShell::TABS says: on
   # its own page below xl, in the panel while it takes the screen (below lg). The first one, or the one
   # the URL names, is shown and the others wait behind their tab.
   def before_render

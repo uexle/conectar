@@ -1,4 +1,4 @@
-# Where ShellLayout::TABS says, a DetailPanel and a SettingsLayout read as tabs (Ui::Tabs): each tab is a
+# Where AppShell::TABS says, a DetailPanel and a SettingsLayout read as tabs (Ui::Tabs): each tab is a
 # link to the same page with `?section=` and only the current section shows.
 module SectionTabsHelper
   # The current page with the tab's `section`, the rest of the query kept.
@@ -23,7 +23,7 @@ module SectionTabsHelper
 
   # A form that is itself one of the layout's sections: its id is the section's anchor and tab.
   def settings_section_form_with(id:, **options, &)
-    classes = class_names("scroll-mt-6", options.delete(:class), ShellLayout::TAB_HIDDEN[:page] => settings_tab_hidden?(id))
+    classes = class_names("scroll-mt-6", options.delete(:class), AppShell::TAB_HIDDEN[:page] => settings_tab_hidden?(id))
     form_with(id:, class: classes, **options, &)
   end
 end

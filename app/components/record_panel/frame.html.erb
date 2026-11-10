@@ -1,6 +1,6 @@
 <div class="contents" data-controller="record-panel"
      data-action="keydown@document->record-panel#navigate turbo:load@document->record-panel#sync turbo:before-frame-render->record-panel#leave turbo:frame-load->record-panel#settle turbo:morph@document->record-panel#settle turbo:before-morph-element->record-panel#keep turbo:submit-start->record-panel#submitting turbo:before-fetch-request->record-panel#loading turbo:fetch-request-error->record-panel#failed turbo:frame-missing->record-panel#missing">
-  <%= tag.turbo_frame(id: RecordPanel::FRAME, class: [ FRAME, ShellLayout::PANEL ], data: { record_panel_target: "frame", side_panel: true }) do %><% if content? %><%= content %><% elsif @panel %><%= render @panel %><% end %><% end %>
+  <%= tag.turbo_frame(id: RecordPanel::FRAME, class: [ FRAME, AppShell::PANEL ], data: { record_panel_target: "frame", side_panel: true }) do %><% if content? %><%= content %><% elsif @panel %><%= render @panel %><% end %><% end %>
   <template data-record-panel-target="skeleton">
     <%# The frame of the panel as it will come (header, close, title, tabs), with blocks only where the values go. %>
     <%= tag.section(class: "flex h-full min-h-0 flex-col", aria: { busy: true, label: t("record_panel.loading") }) do %>

@@ -25,6 +25,11 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "dt", text: "Invoice"
   end
 
+  test "the frame never turns translucent: no opacity while loading, opening or closing" do
+    assert_no_match(/opacity/, RecordPanel::Frame::FRAME)
+    assert_no_match(/opacity/, AppShell::PANEL)
+  end
+
   test "Edit has no icon and sits by the title; Delete comes last, apart, with no icon" do
     render_panel(mode: :show)
 

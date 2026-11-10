@@ -6,7 +6,7 @@ class FieldInspectorTest < ViewComponent::TestCase
 
     within "section[data-mode=table]" do
       assert_selector "header p", text: "Table"
-      assert_selector "header code", text: "orders"
+      assert_no_selector "header code"
       assert_no_selector "header a[aria-label='Close inspector']"
       assert_selector "form#field-inspector-form[action='/loja00000001/models/1'][data-turbo-frame=_top]"
       assert_selector "input#organizations_model_name[value=Orders][aria-required=true]"
@@ -34,7 +34,7 @@ class FieldInspectorTest < ViewComponent::TestCase
 
     within "section[data-mode=field][data-selected='12']" do
       assert_selector "header p", text: "Field"
-      assert_selector "header code", text: "status"
+      assert_no_selector "header code"
       assert_selector "header a[aria-label='Close inspector'][href='/loja00000001/models/1'][data-model-builder-target=close]"
       assert_selector "form[action='/loja00000001/models/1/attributes/12'][data-controller=schema-attribute]"
       assert_selector "select#organizations_model_attribute_kind[disabled][data-schema-locked=true]"
