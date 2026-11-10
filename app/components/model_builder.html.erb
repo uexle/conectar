@@ -51,7 +51,7 @@
           <% end %>
         <% end %>
         <% if @can_update %>
-          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: advance do %>
+          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: { **advance, model_builder_target: "link", selection: "field-new" } do %>
             <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_field") %>
           <% end %>
         <% end %>
@@ -83,7 +83,7 @@
             <ul class="flex flex-col gap-0.5" role="list">
               <% unique_keys.each do |key| %>
                 <li>
-                  <%= link_to key_url(key), class: "flex min-h-9 items-center gap-2 rounded-ui-md border border-transparent px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted aria-[current=page]:border-ui-accent aria-[current=page]:bg-ui-muted #{Ui::Base::FOCUS_RING}",
+                  <%= link_to key_url(key), class: "flex min-h-9 max-sm:min-h-11 items-center gap-2 rounded-ui-md border border-transparent px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted aria-[current=page]:border-ui-accent aria-[current=page]:bg-ui-muted #{Ui::Base::FOCUS_RING}",
                         aria: { current: ("page" if key.id == selected_key) }, data: { **advance, model_builder_target: "link", selection: "key-#{key.id}" } do %>
                     <%= helpers.icon("key", class: "size-4 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
                     <span class="min-w-0 flex-1 truncate"><%= key.label %></span>
@@ -94,7 +94,7 @@
             </ul>
           <% end %>
           <% if new_key? %>
-            <%= link_to new_key_url, id: "add-schema-unique-key", class: ADD, data: advance do %>
+            <%= link_to new_key_url, id: "add-schema-unique-key", class: ADD, data: { **advance, model_builder_target: "link", selection: "key-new" } do %>
               <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_unique_key") %>
             <% end %>
           <% end %>

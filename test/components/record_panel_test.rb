@@ -26,8 +26,9 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "dt", text: "Invoice"
   end
 
-  test "the frame never turns translucent: no opacity while loading, opening or closing" do
-    assert_no_match(/opacity/, RecordPanel::Frame::FRAME)
+  test "only revealing keyboard focus behind the floating frame can change its opacity" do
+    opacity_classes = RecordPanel::Frame::FRAME.split.grep(/opacity/)
+    assert_equal [ "lg:max-xl:data-reveal-background-focus:opacity-0" ], opacity_classes
     assert_no_match(/opacity/, AppShell::PANEL)
   end
 

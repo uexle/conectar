@@ -88,6 +88,10 @@ export default class extends Controller {
   // A restored page (Back, Forward) can bring a snapshot whose inspector is not the one of its
   // address: the address wins.
   sync() {
+    // A pending frame visit owns the next address. A load event for the previous visit
+    // can arrive while the frame shows its skeleton and the address still points there.
+    if (this.frameTarget.hasAttribute("busy")) return
+
     const params = new URL(window.location.href).searchParams
     const wanted = params.get("field") ? `field-${params.get("field")}` : params.get("key") ? `key-${params.get("key")}` : "table"
     if (this.#shown !== wanted && !this.#inspectorKey?.match(/-[0-9a-f]{8}$/)) this.frameTarget.src = window.location.href

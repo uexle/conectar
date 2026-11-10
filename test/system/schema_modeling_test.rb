@@ -12,6 +12,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   teardown do
+    page.current_window.resize_to(1400, 1400)
     ActiveJob::Base.queue_adapter = @previous_adapter
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }
@@ -213,6 +214,21 @@ class SchemaModelingTest < ApplicationSystemTestCase
     submit_form "Create"
     within("#unique-keys") { assert_text "Code + Subject" }
     assert_selector "#model-builder-publish:not([disabled])", visible: :all
+
+    page.current_window.resize_to(375, 812)
+    visit tenant_model_url(project, model)
+    assert_selector "section[data-mode=table]"
+    key_link = find("#unique-keys li a", text: "Code + Subject")
+    assert_operator evaluate_script("arguments[0].getBoundingClientRect().height", key_link), :>=, 44
+
+    %w[add-schema-attribute add-schema-unique-key].each do |opener|
+      find("##{opener}").send_keys(:enter)
+      assert_selector "turbo-frame[aria-modal=true]"
+      page.driver.browser.action.send_keys(:escape).perform
+      assert_selector "section[data-mode=table]"
+      assert_selector "##{opener}:focus"
+    end
+    page.current_window.resize_to(1400, 1400)
 
     open_field "Code"
     fill_labeled "Name", with: "Number"
