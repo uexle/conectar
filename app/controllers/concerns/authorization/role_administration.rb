@@ -45,7 +45,8 @@ module Authorization::RoleAdministration
   end
 
   # The editor's summary while the boxes change: what they would allow, the sentences the saved role
-  # lacks marked new. Nothing is saved; the same rows `update` would write.
+  # lacks marked new. Nothing is saved; the same rows `update` would write. POST, because a role over
+  # many projects does not fit in a query string.
   def summary
     role = find_role(:update)
     preload_role(role)

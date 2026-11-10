@@ -145,7 +145,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-matrix-summary][data-url=?] turbo-frame#role_summary", tenant_role_summary_path(id: role.id)
     assert_select "turbo-frame#role_summary mark", count: 0
 
-    get tenant_role_summary_url(id: role.id, host: tenant_host), params: {
+    post tenant_role_summary_url(id: role.id, host: tenant_host), params: {
       permissions: { project[:id] => { project[:table] => { actions: %w[read], scope: "all" } }, "*" => { "projects" => { actions: %w[read], scope: "all" } } }
     }
     assert_response :success
@@ -333,7 +333,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Delete role", count: 0
     get edit_tenant_role_url(id: owner.id, host: tenant_host)
     assert_response :not_found
-    get tenant_role_summary_url(id: owner.id, host: tenant_host)
+    post tenant_role_summary_url(id: owner.id, host: tenant_host)
     assert_response :not_found
     patch tenant_role_url(id: owner.id, host: tenant_host), params: { organizations_role: { name: "X" } }
     assert_response :not_found

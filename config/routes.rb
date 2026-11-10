@@ -87,7 +87,7 @@ Rails.application.routes.draw do
     get "roles" => "staff/roles#index", as: :staff_roles
     post "roles" => "staff/roles#create"
     get "roles/:id/edit" => "staff/roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
-    get "roles/:id/summary" => "staff/roles#summary", as: :staff_role_summary, constraints: { id: /\d+/ }
+    post "roles/:id/summary" => "staff/roles#summary", as: :staff_role_summary, constraints: { id: /\d+/ }
     get "roles/:id" => "staff/roles#show", as: :staff_role, constraints: { id: /\d+/ }
     patch "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
     put "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
@@ -214,7 +214,7 @@ Rails.application.routes.draw do
     post "roles" => "tenant/roles#create"
     get "roles/:id/edit" => "tenant/roles#edit", as: :edit_tenant_role,
         constraints: { id: /\d+/ }
-    get "roles/:id/summary" => "tenant/roles#summary", as: :tenant_role_summary, constraints: { id: /\d+/ }
+    post "roles/:id/summary" => "tenant/roles#summary", as: :tenant_role_summary, constraints: { id: /\d+/ }
     patch "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }
     put "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }
     delete "roles/:id" => "tenant/roles#destroy", constraints: { id: /\d+/ }

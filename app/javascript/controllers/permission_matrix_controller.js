@@ -32,6 +32,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.request?.abort()
     this.observer?.disconnect()
     clearTimeout(this.pending)
   }
@@ -156,17 +157,30 @@ export default class extends Controller {
     this.refreshSummary()
   }
 
-  // The summary of what the boxes would allow, from the server, a moment after the last change.
+  // The summary of what the boxes would allow, from the server, a moment after the last change. A
+  // POST: a role over many projects does not fit in a query string. A newer change drops the older answer.
   refreshSummary() {
     if (!this.hasSummaryTarget) return
     const url = this.summaryTarget.closest("[data-url]")?.dataset.url
     if (!url) return
     clearTimeout(this.pending)
-    this.pending = setTimeout(() => {
-      const query = new URLSearchParams()
-      new FormData(this.element).forEach((value, key) => { if (key.startsWith("permissions[")) query.append(key, value) })
-      this.summaryTarget.src = `${url}?${query}`
-    }, 300)
+    this.pending = setTimeout(() => this.fetchSummary(url), 300)
+  }
+
+  async fetchSummary(url) {
+    this.request?.abort()
+    const request = this.request = new AbortController()
+    const body = new FormData()
+    new FormData(this.element).forEach((value, key) => { if (key.startsWith("permissions[")) body.append(key, value) })
+    try {
+      const response = await fetch(url, { method: "POST", body, signal: request.signal,
+        headers: { Accept: "text/html", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content ?? "" } })
+      if (!response.ok) return
+      const frame = new DOMParser().parseFromString(await response.text(), "text/html").getElementById(this.summaryTarget.id)
+      if (frame && this.request === request) this.summaryTarget.replaceChildren(...frame.childNodes)
+    } catch (error) {
+      if (error.name !== "AbortError") throw error
+    }
   }
 
   refreshCount() {
