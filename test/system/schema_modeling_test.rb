@@ -120,6 +120,53 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "output[data-schema-canvas-target=zoom]", text: "100%"
   end
 
+  test "pinching the diagram on a narrow touch screen updates its zoom without opening a table" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      project.models.create!(name: "Customer", identifier: "customers")
+      project
+    end
+    browser = page.driver.browser
+    browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: true)
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 2)
+    visit tenant_models_url(project)
+
+    zoom = "output[data-schema-canvas-target=zoom]"
+    assert_selector zoom, text: "100%"
+
+    card = find("#schema-canvas a", text: "Customer")
+    x, y = card.evaluate_script("(({ x, y, height }) => [x + 8, y + height / 2])(this.getBoundingClientRect())").map(&:round)
+    first = { id: 0, x:, y: }
+    second = { id: 1, x: x + 80, y: }
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first, second ])
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 100) ])
+    assert_selector zoom, text: "125%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 160) ])
+    assert_selector zoom, text: "150%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 40) ])
+    assert_selector zoom, text: "50%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+
+    assert_current_path tenant_models_path(project)
+    activate "Organize"
+    assert_selector zoom, text: "100%"
+    assert_button "Organize"
+    assert_button "New table"
+    assert_operator box_of(zoom)["left"], :>, box_of("[data-transition-part=canvas-new-table]")["right"]
+    zoom_in = find_button("Zoom in")
+    assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :<=, 1
+    page.execute_script("arguments[0].focus()", zoom_in)
+    assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :>, 1
+    page.execute_script("arguments[0].blur()", zoom_in)
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first ])
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+    assert_no_current_path tenant_models_path(project)
+  ensure
+    browser&.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+    browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   test "creating a table from a table that is open" do
     sign_in_tenant
     project, model = Tenancy::Record.with_tenant("acme") do
