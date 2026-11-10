@@ -105,16 +105,6 @@ class Platform::Organization < ApplicationRecord
     (errored? || canceled?) && !retry_waiting?
   end
 
-  def display_status
-    return "unrequested" if new_record? || retry_allowed?
-
-    status
-  end
-
-  def progress_status
-    new_record? ? "unrequested" : status
-  end
-
   # A coluna só guarda o passo do job; antes dele e no fim a fase sai do status. Em `error`, onde parou.
   def provisioning_phase
     case status
