@@ -241,7 +241,7 @@ Autenticação (400), landing e páginas de erro têm medida própria.
 | Rodapé de lista (`Collection::Footer`: contagem e páginas) | 48 | 16 (24 em `md`+) |
 | Rodapé de popover com botão `sm` | 48 | 14 |
 
-Título do diálogo 16/600. A barra do painel não tem título: o kicker mono do tipo à esquerda e, à direita, ↑ ↓, "Abrir em página" e fechar (o mesmo nos três painéis).
+Título do diálogo 16/600. A barra do painel tem o kicker mono do tipo à esquerda. Nos painéis de detalhe e de registro, a navegação ↑ ↓ e o botão **Abrir**, quando presentes, ficam à direita, antes de fechar.
 
 **Ações**
 
