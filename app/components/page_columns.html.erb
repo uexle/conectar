@@ -1,0 +1,18 @@
+<%= tag.div(**layout_attributes) do %>
+  <div class="<%= COLUMNS %>">
+    <% if @sections.any? %>
+      <div class="<%= AppShell::ASIDE %>">
+        <%= tag.nav(aria: { label: @nav_label }, class: "sticky top-0 flex flex-col gap-0.5 py-6") do %>
+          <p class="<%= KICKER %>"><%= t("page_columns.on_this_page") %></p>
+          <% @sections.each do |section| %>
+            <%= link_to section[:label], "##{section[:id]}", class: LINK, data: { settings_nav_target: "link", action: "settings-nav#go" } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="<%= CONTENT %>">
+      <%= content %>
+    </div>
+    <%= rail %>
+  </div>
+<% end %>

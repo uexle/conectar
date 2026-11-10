@@ -39,7 +39,7 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_selector "#record_panel h2", text: "Acme"
     panel_key "ArrowDown"
     assert_selector "#record_panel h2", text: "Store"
-    within("#record_panel") { press "Open in its own page" }
+    within("#record_panel") { activate_nav "Open" }
     # The panel sits inside main and also says "Store": wait for the visit to replace the page.
     assert_no_selector "#record_panel"
     assert_selector "main h2", text: "Store"
@@ -66,7 +66,7 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_selector "#record_panel h2", text: "Acme"
     assert_selector "#record_panel", text: "Test"
     assert_selector "#audit-timeline"
-    within("#record_panel") { press "Open in its own page" }
+    within("#record_panel") { activate_nav "Open" }
     assert_selector "main h2", text: "Acme"
     visit staff_organizations_path(tab: "error")
     assert_text "No organizations in this state."

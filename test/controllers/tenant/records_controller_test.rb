@@ -321,7 +321,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Hello · conectar"
     assert_select "main section[aria-labelledby=record-page-title]" do
       assert_select "h1#record-page-title", text: "Hello"
-      assert_select "a[aria-label='Open in its own page']", count: 0
+      assert_select "a[data-turbo-frame=_top].bg-transparent", count: 0
       assert_select "a[href=?][aria-label='Back to the list']", tenant_records_path(project, "notes", record: record.id)
       assert_select "a[href=?]", edit_tenant_record_path(project, "notes", record), text: /Edit\s*E/
       assert_select "dd", text: "Hello"
@@ -995,7 +995,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel section[aria-labelledby=record-panel-title]" do
       assert_select "p", text: "Backlog ##{record.id}"
       assert_select "h2#record-panel-title", text: "Ship"
-      assert_select "a[href=?][aria-label='Open in its own page'][data-turbo-frame=_top]", tenant_record_path(project, "backlog", record, sort: "title")
+      assert_select "a[href=?][data-turbo-frame=_top].bg-transparent", tenant_record_path(project, "backlog", record, sort: "title"), text: "Open"
       assert_select "a[href=?][aria-label='Close panel'][data-turbo-frame=record_panel][data-turbo-action=advance]",
         tenant_records_path(project, "backlog", sort: "title")
       assert_select "a[href=?]", tenant_records_path(project, "backlog", sort: "title", record: record.id, edit: 1), text: "Edit"

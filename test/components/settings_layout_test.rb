@@ -28,7 +28,7 @@ class SettingsLayoutTest < ViewComponent::TestCase
     assert_selector "[data-controller=settings-nav].relative.overflow-y-auto[data-action='scroll->settings-nav#sync resize@window->settings-nav#sync']"
     assert_selector "nav a[data-settings-nav-target=link][data-action='settings-nav#go']", count: 2
     assert_selector "div.hidden.xl\\:block > nav.sticky.top-0"
-    assert_includes SettingsLayout::COLUMNS, "xl:grid-cols-[260px_minmax(0,720px)_260px]"
+    assert_includes PageColumns::COLUMNS, "xl:grid-cols-[260px_minmax(0,720px)_260px]"
   end
 
   test "the avatar and the description come with the header, and the rail after the content" do

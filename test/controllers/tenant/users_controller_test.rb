@@ -96,7 +96,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-frame#record_panel section[data-record-id=?]", person_id.to_s do
       assert_select "h2", text: "Ada Lovelace"
-      assert_select "a[href=?]", tenant_user_path(id: person_id), text: "Open in its own page"
+      assert_select "a[href=?]", tenant_user_path(id: person_id), text: /\AOpen\z/
       assert_select "a[href=?][data-turbo-frame=record_panel]", tenant_users_path(q: "ada")
       assert_select "h3", text: "What they can do"
       assert_select "a[href=?]", tenant_roles_path, text: "See roles"
@@ -116,7 +116,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Ada Lovelace · conectar"
     assert_select "h2", text: "Ada Lovelace"
-    assert_select "a", text: "Open in its own page", count: 0
+    assert_select "a", text: /\AOpen\z/, count: 0
   end
 
   test "the row menu edits in the sheet's dialog and a bad name keeps that dialog open" do

@@ -201,12 +201,17 @@ class NarrowLayoutTest < ApplicationSystemTestCase
 
       visit tenant_user_path(ada)
       assert_selector "h2#detail-panel-title", text: "Ada Lovelace"
-      page_tabs = "main nav[aria-label='Sections of Ada Lovelace']"
+      page_tabs = "main div.xl\\:hidden nav[aria-label='Sections of Ada Lovelace']"
       if width < 1280
         assert_selector page_tabs, visible: true
         assert_equal 1, all("main section[aria-labelledby^=detail-section-]", visible: true).size, "the person's page shows one section at #{width}"
       else
         assert_no_selector page_tabs, visible: true
+        assert_selector "main nav.sticky a[href='#detail-access']", visible: true
+        assert_selector "main aside[aria-label='Page context']", visible: true
+        click_js "main nav.sticky a[href='#detail-sign-in']"
+        assert_selector "main nav.sticky a[href='#detail-sign-in'][aria-current=location]"
+        assert_equal "detail-sign-in", evaluate_script("document.activeElement.id")
       end
       assert_no_sideways_scroll
     end

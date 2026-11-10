@@ -1,4 +1,5 @@
 <% breadcrumb_root t("project_screens.title") %>
 <% breadcrumb @project.name %>
 <% content_for :title, "#{@project.name} · conectar" %>
-<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %><%= render "sheet", project: @project, surface: :page %><% end %>
+<% content_for :chrome_bleed, true %>
+<%= render "sheet", project: @project, surface: :page %>

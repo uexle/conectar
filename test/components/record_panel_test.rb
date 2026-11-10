@@ -8,7 +8,8 @@ class RecordPanelTest < ViewComponent::TestCase
 
     assert_selector "section[aria-labelledby=record-panel-title][data-key='show-1042'][data-record-id='1042']"
     assert_selector "header p", text: "Order #1042"
-    assert_selector "header a[href='/store0000001/orders/1042'][aria-label='Open in its own page'][data-turbo-frame=_top]"
+    assert_link "Open", href: "/store0000001/orders/1042", exact: true
+    assert_selector "header a[data-turbo-frame=_top].bg-transparent:has(svg[aria-hidden=true]) + a[aria-label='Close panel']"
     assert_selector "header a[href='/store/orders?'][aria-label='Close panel'][data-turbo-frame=record_panel][data-turbo-action=advance][data-record-panel-target=close]"
     assert_selector "header kbd", text: "↑"
     assert_selector "h2#record-panel-title[tabindex='-1']", text: "Mariana Souza"
@@ -87,7 +88,7 @@ class RecordPanelTest < ViewComponent::TestCase
     render_panel(mode: :new, record: Order.new)
     assert_selector "section[data-key^='new-']"
     assert_selector "header p", text: "New Order"
-    assert_no_selector "header a[aria-label='Open in its own page']"
+    assert_no_selector "header a[data-turbo-frame=_top].bg-transparent"
     assert_selector "form[action='/store0000001/orders'][method=post]"
     assert_selector "input[name=continue][data-record-panel-target=continue]", visible: :all
     assert_selector "input[name='record[title]'][autofocus]"
@@ -119,7 +120,7 @@ class RecordPanelTest < ViewComponent::TestCase
   test "opening the standalone page carries the listing query without the page number" do
     render_panel(mode: :show, query: { "q" => "Mariana", "dir" => "desc", "page" => "2" })
 
-    assert_selector "header a[aria-label='Open in its own page'][href='/store0000001/orders/1042?dir=desc&q=Mariana']"
+    assert_selector "header a[data-turbo-frame=_top].bg-transparent[href='/store0000001/orders/1042?dir=desc&q=Mariana']"
   end
 
   test "the bar has the mono kicker on the left; the title is 20/600, 16 and then 20 from the sides, 20 on top" do

@@ -37,19 +37,23 @@ class DetailPanel < ViewComponent::Base
   # its own page below xl, in the panel while it takes the screen (below lg). The first one, or the one
   # the URL names, is shown and the others wait behind their tab.
   def before_render
+    sections.each { |section| section.surface = @surface }
     return if sections.size < 2
     raise ArgumentError, "#{self.class.name}: each section needs a key: once there are tabs" if sections.any? { |section| section.key.blank? }
 
     @current = sections.find { |section| section.key == helpers.params[:section] } || sections.first
     sections.each do |section|
       section.tab = section.equal?(@current) ? :current : :other
-      section.surface = @surface
     end
   end
 
   private
 
   def page? = @surface == :page
+
+  def columns? = page? && @kind != :role
+
+  def page_sections = sections.map { |section| { id: section.anchor_id, label: section.title } }
 
   def tabbed? = @current.present?
 

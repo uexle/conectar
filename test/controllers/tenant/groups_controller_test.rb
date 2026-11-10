@@ -68,7 +68,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-frame#record_panel section[data-record-id=?]", group_id.to_s do
       assert_select "h2", text: "Design"
-      assert_select "a[href=?]", tenant_group_path(id: group_id), text: "Open in its own page"
+      assert_select "a[href=?]", tenant_group_path(id: group_id), text: /\AOpen\z/
       assert_select "a[href=?][data-turbo-frame=record_panel]", tenant_groups_path(q: "des")
       assert_select "h3", text: "What the group can do"
       assert_select "h3", text: "Members"
@@ -91,7 +91,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Design · conectar"
     assert_select "h2", text: "Design"
-    assert_select "a", text: "Open in its own page", count: 0
+    assert_select "a", text: /\AOpen\z/, count: 0
   end
 
   test "creates a group, searches, and keeps a blank name in the dialog" do

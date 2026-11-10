@@ -8,7 +8,7 @@
         <span class="hidden items-center gap-0.5 pr-1 lg:inline-flex" title="<%= t("record_panel.switch") %>" aria-hidden="true">
           <%= render(Ui::Kbd.new) { "↑" } %><%= render(Ui::Kbd.new) { "↓" } %>
         </span>
-        <%= render Ui::IconButton.new(icon: "arrows-out", label: t("record_panel.open_page"), size: :sm, href: page_url, data: { turbo_frame: "_top" }) %>
+        <%= render RecordPanel::OpenButton.new(href: page_url) %>
       <% end %>
       <%= render Ui::IconButton.new(icon: "x", label: t("record_panel.close"), size: :sm, href: close_url, data: { **advance, record_panel_target: "close" }) %>
     </div>

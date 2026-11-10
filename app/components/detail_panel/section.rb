@@ -15,10 +15,12 @@ class DetailPanel::Section < ViewComponent::Base
     @count = count
   end
 
+  def anchor_id = "detail-#{key.presence || @title.parameterize}"
+
   def call
     id = "detail-section-#{key || @title.parameterize}"
     surface = @surface || :panel
-    tag.section(class: class_names("flex flex-col gap-2", AppShell::TAB_HIDDEN.fetch(surface) => @tab == :other), aria: { labelledby: id }) do
+    tag.section(id: (anchor_id if surface == :page), class: class_names("flex flex-col gap-2", AppShell::TAB_HIDDEN.fetch(surface) => @tab == :other), aria: { labelledby: id }) do
       safe_join([
         tag.div(class: class_names("flex items-center justify-between gap-2", AppShell::TAB_SR_ONLY.fetch(surface) => @tab && !@link)) do
           safe_join([
