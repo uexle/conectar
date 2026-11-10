@@ -19,7 +19,7 @@ Ao fechar um checkpoint, mude **Estado** nesta tabela (`feito` / `parcial` / `pe
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | parcial |
 
-**Próximo:** onda 5 da [revisão da plataforma](#revisão-da-plataforma), API e saída de dados, com arquivamento de projeto (12). Convite (10) e configurações do admin (11) entram na onda 6.
+**Próximo:** onda 4 da [revisão da plataforma](#revisão-da-plataforma) (programa #332: F5, F6, F8 e F9, com acesso, portal, admin, fim da casca antiga e revisão final; a F8, com a casca antiga e a flag removidas, está feita). As features começam na onda 5: o 12 entra nela; 10 e 11, na 6.
 
 ### Fila restante (v1)
 
@@ -59,7 +59,7 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | 1 — fundação | R0, R1, R2 | F0, F1 | ADR de configurações; ADR da passagem entre hosts | feito |
 | 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
 | 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; credenciais de navegador presas ao tenant (#324); apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | feito (#297) |
-| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | feito (#332) |
+| 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | em curso (#332) |
 | 5 — API e saída de dados | chaves de unicidade na descoberta; OpenAPI dinâmica; histórico de mudanças do esquema no evento `model.published` | página de referência da API e diálogo de exportação | exportação CSV e XLSX (ADR da gem); arquivar projeto (12); arquivar atributo e modelo | pendente |
 | 6 — identidade | R5 | convite e settings do admin nas telas já migradas | cadastro por método; convite (10); settings do admin (11); login automático do dashboard; Google no tenant | pendente |
 | 7 — entrada de dados | chave de importação (upsert); tipos brasileiros e validações por atributo | F4 modo de ensaio; F7 importação | importação de planilha; modelar a partir de planilhas | pendente |
@@ -91,11 +91,11 @@ Cada onda tem três frentes (backend, interface, features) que andam uma por fai
 | F6 Portal, auth e admin | Auth nos três hosts, provisionamento como assistente ao vivo, plano, admin nos mesmos padrões. A landing é redesenhada no fim, depois das features | Cadastro → ambiente pronto sem tela genérica |
 | F7 Fluxos novos | Importação, templates, onboarding, kanban, formulário público, homes do tenant e do projeto em painel | De uma planilha a uma tabela com dados em menos de 10 min |
 | F8 Fim da casca (feita) | E-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
-| F9 Revisão final (feita) | Transições, tema escuro, mobile, auditoria WCAG 2.2 AA, em todas as telas | Todas as telas operadas pelo teclado, com contraste AA nos dois temas e layout de 375 a 1440 px; *reduced motion* respeitado |
+| F9 Revisão final | Transições, tema escuro, mobile, auditoria WCAG 2.2 AA, em todas as telas | Todas as telas operadas pelo teclado, com contraste AA nos dois temas e layout de 375 a 1440 px; *reduced motion* respeitado |
 
 **Critério de pronto por tela (decisão do dono, 2026-10-30; substitui o de [interface.md](../../.agents/references/revision/interface.md) § Plano de revisão).** Enquanto a migração durar, cada tela entrega: só componentes, sem classe de cor, tipo, borda ou raio na view; os padrões P1–P8 de [telas.md](../../.agents/references/revision/telas.md); estados vazio, carregando e erro; textos em `en` e `pt-BR`; ação principal em até dois cliques; prints de desktop na PR; system test do fluxo atualizado.
 
-**Revisão final (F9).** Acessibilidade, layout mobile, tema escuro e transições não são critério de nenhuma tela durante a migração: revisam-se de uma vez, depois da remoção da casca (#345), para tratar cada assunto num padrão só e não refazer tela. A landing tem redesenho próprio. Telas das ondas 5 a 8 seguem os padrões consolidados em [style.md](../reference/style.md). Depois da auditoria #347, o acabamento fechou o respiro e as telas no estreito (#409), o tema escuro (#410), o editor de papéis (#413), as larguras e os painéis (#416, #417) e a passada de teclado e foco (#411).
+**Revisão final (F9).** Acessibilidade, layout mobile, tema escuro e transições não são critério de nenhuma tela durante a migração: revisam-se de uma vez, depois da remoção da casca (#345), para tratar cada assunto num padrão só e não refazer tela. O que os primitivos `Ui::` já garantem (foco visível, rótulo acessível) continua valendo. Fica fora da F9 a landing, que tem redesenho próprio. Telas das ondas 5 a 8 nascem na identidade nova e seguem as regras que a F9 deixar. Layout de 375 a 1440 px fechado na #347 (ações à direita no estreito, switch à direita, [style.md](../reference/style.md#painéis-diálogos-e-faixas)); seguem respiro no mobile e seis telas com desenho próprio (#409, [telas.md § Desenho mobile](../../.agents/references/revision/telas.md#desenho-mobile-409)), tema escuro (#410) e WCAG (#411).
 
 **Como entra na esteira.**
 

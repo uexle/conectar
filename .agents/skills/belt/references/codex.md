@@ -39,7 +39,7 @@ Use Standard quando selecionável; não ative Fast/Ultrafast automaticamente. Na
 - CLI sem ferramenta de worktree do aplicativo: use o caminho do playbook. No desktop, confira primeiro o caminho canônico `.agents/worktrees/{n}`. Quando a ferramenta ou a política de escrita exigir uma worktree gerenciada pelo aplicativo, reutilize ou crie uma com `list_artifacts`/`create_worktree`. Registre o caminho absoluto real e a razão da exceção no briefing e no log da issue para orientar os sensores e o fecho. Não crie outra worktree por trabalhador se ele vai apenas revisar.
 - No fecho, siga `belt-human`; worktree gerenciada pelo aplicativo deve ser arquivada com `archive_worktree`, após conferir que está limpa, em vez de removida com git. Limpe a branch da demanda como no playbook. Confira de qual checkout a sessão depende antes de arquivar. Se o app recusar a operação, registre o caminho que ainda precisa de limpeza. Preserve a checkout principal do repositório e os portões de merge.
 - `.claude/settings.json` não oferece proteção aqui. Preserve pre-push e portões de `belt.rb`/GitHub. Não afirme que uma proibição está tecnicamente bloqueada só por constar no prompt. Respeite sandbox e aprovação do Codex; não altere permissões globais para destravar a belt.
-- Processo longo: `exec_command` retorna sessão; acompanhe com `write_stdin`. Leituras em lote, sem despejar logs grandes; finalize servidores da demanda antes do handoff.
+- Processo longo: `exec_command` retorna sessão; acompanhe com `write_stdin`. Leituras em lote, sem despejar logs grandes; finalize servidores da demanda antes do handoff, salvo a demonstração mantida pela sessão `belt-local` durante a revisão.
 
 ## Supervisão e execução agendada
 
