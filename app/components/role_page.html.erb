@@ -4,18 +4,16 @@
                 permission_matrix_profiles_value: PermissionMatrix::PROFILES.to_json, permission_matrix_labels_value: labels.to_json } do |form| %>
     <%= hidden_field_tag :matrix, "1", id: nil %>
     <%= hidden_field_tag :from, @from, id: nil if @from %>
-    <header class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 sm:gap-x-4">
-      <div class="flex min-w-0 flex-col gap-1.5">
-        <%= tag.input(type: :text, name: name_param, id: "role-name", value: @role.name, required: true, autocomplete: "off",
-              class: NAME, aria: { label: t("role_page.name"), invalid: ("true" if @role.errors[:name].any?) },
-              data: { permission_matrix_target: "name" }) %>
-        <%= holders %>
-      </div>
+    <header class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:gap-x-4">
+      <%= tag.input(type: :text, name: name_param, id: "role-name", value: @role.name, required: true, autocomplete: "off",
+            class: NAME, aria: { label: t("role_page.name"), invalid: ("true" if @role.errors[:name].any?) },
+            data: { permission_matrix_target: "name" }) %>
       <div class="flex items-center justify-end gap-1 sm:gap-2">
         <span class="text-ui-cell text-ui-text-2 max-sm:sr-only" aria-live="polite" data-permission-matrix-target="count"><%= t("role_page.no_changes") %></span>
         <%= render(Ui::Button.new(variant: :ghost, href: @discard_url, data: { permission_matrix_target: "discard" })) { t("role_page.discard") } %>
         <%= render(Ui::Button.new(type: :submit, data: { permission_matrix_target: "submit" })) { t("role_page.save") } %>
       </div>
+      <div class="col-span-2 min-w-0"><%= holders %></div>
     </header>
     <% if @role.errors.any? %>
       <%= render(Ui::Callout.new(tone: :danger)) { @role.errors.full_messages.to_sentence } %>
