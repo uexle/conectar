@@ -159,8 +159,9 @@ class SchemaModelingTest < ApplicationSystemTestCase
     page.execute_script("arguments[0].focus()", zoom_in)
     assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :>, 1
     page.execute_script("arguments[0].blur()", zoom_in)
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first ])
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+    tap = browser.action
+    tap.add_pointer_input(:touch, "finger")
+    tap.click(find("#schema-canvas a", text: "Customer").native, device: "finger").perform
     assert_no_current_path tenant_models_path(project)
   ensure
     browser&.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
