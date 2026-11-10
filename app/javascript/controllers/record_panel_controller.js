@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { OverlayFocus } from "overlay_focus"
 
 // The record panel beside the grid (RecordPanel in the record_panel frame). ↑/↓ open the next or
 // previous row of the grid and Esc closes, unless the person is typing. When the panel shows
@@ -13,10 +14,44 @@ export default class extends Controller {
   #key = null
   #submitting = false
   #recordId = null
+  #overlay = new OverlayFocus()
 
   connect() {
     this.#key = this.#panelKey
     this.#recordId = this.#panelRecordId
+    this.syncBackground()
+  }
+
+  disconnect() {
+    this.clearBackground()
+  }
+
+  syncBackground() {
+    this.#overlay.sync(this.frameTarget, this.hasTitleTarget ? this.titleTarget : null)
+  }
+
+  clearBackground() {
+    this.#overlay.clear()
+    this.restorePanel()
+  }
+
+  // A floating panel yields while keyboard focus is on a control completely behind it.
+  // Its address and any unsaved form stay in place when focus returns.
+  revealFocus(event) {
+    const target = event.target
+    if (!this.hasPanelTarget) return
+    if (!target.matches(":focus-visible") || target.closest("dialog[open], [popover]:popover-open")) return
+    if (this.frameTarget.contains(target) || getComputedStyle(this.frameTarget).position !== "absolute") return
+
+    const control = target.getBoundingClientRect()
+    const panel = this.frameTarget.getBoundingClientRect()
+    if (control.left < panel.left || control.right > panel.right || control.top < panel.top || control.bottom > panel.bottom) return
+
+    this.frameTarget.setAttribute("data-reveal-background-focus", "")
+  }
+
+  restorePanel() {
+    if (this.hasFrameTarget) this.frameTarget.removeAttribute("data-reveal-background-focus")
   }
 
   navigate(event) {
@@ -70,6 +105,7 @@ export default class extends Controller {
   settle() {
     this.#submitting = false
     delete this.frameTarget.dataset.closing
+    this.syncBackground()
     this.#markRow()
     const key = this.#panelKey
     if (key === this.#key) return
@@ -183,6 +219,7 @@ export default class extends Controller {
 
   #show(template) {
     this.frameTarget.replaceChildren(template.content.cloneNode(true))
+    this.syncBackground()
   }
 
   #typing(element) {

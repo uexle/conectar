@@ -14,10 +14,10 @@ class ResourceList < ViewComponent::Base
   ROW = "relative border-t border-ui-border transition-colors duration-[120ms] ease-ui hover:bg-ui-muted " \
         "aria-[current=true]:bg-ui-accent-soft sm:h-12 " \
         "max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-0.5 max-sm:py-2 max-sm:pr-1 max-sm:pl-3 max-sm:first:border-t-0"
-  # Below sm: the first column fills the first line beside the actions (36 px and the 12 px gap); the
+  # Below sm: the first column fills the first line beside the actions (44 px and the 12 px gap); the
   # others wrap to the second line, in 12 px text-3.
-  LEAD = "max-sm:order-1 max-sm:w-[calc(100%-3rem)]"
-  ACTIONS = "max-sm:order-2 max-sm:w-9"
+  LEAD = "max-sm:order-1 max-sm:w-[calc(100%-3.5rem)]"
+  ACTIONS = "max-sm:order-2 max-sm:w-11"
   REST = "max-sm:order-3 max-sm:max-w-full max-sm:truncate max-sm:text-ui-caption max-sm:text-ui-text-3"
   # The second line starts under the name, past the 32 px avatar and its 10 px gap.
   INDENT = "max-sm:ml-[2.625rem]"

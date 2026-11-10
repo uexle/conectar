@@ -1,5 +1,5 @@
 <%= tag.div(class: "flex min-h-0 flex-1 flex-col font-ui", data: { controller: "model-builder",
-      action: "keydown@document->model-builder#escape turbo:load@document->model-builder#sync turbo:frame-load->model-builder#settle " \
+      action: "keydown@document->model-builder#escape resize@window->model-builder#syncBackground turbo:before-cache@document->model-builder#clearBackground turbo:load@document->model-builder#sync turbo:frame-load->model-builder#settle " \
               "turbo:before-fetch-request->model-builder#loading turbo:fetch-request-error->model-builder#failed turbo:frame-missing->model-builder#missing " \
               "input->model-builder#track change->model-builder#track turbo:morph@document->model-builder#morphed turbo:before-stream-render@document->model-builder#hold" }) do %>
   <div class="relative flex min-h-0 flex-1 max-lg:flex-col max-lg:overflow-y-auto">
@@ -27,11 +27,11 @@
               <%= tag.li(class: "group flex items-center gap-0.5 rounded-ui-md border border-transparent has-[[aria-current=page]]:border-ui-accent has-[[aria-current=page]]:bg-ui-muted data-dragging:opacity-50",
                     draggable: (@can_update || nil), data: { field_order_target: "item", id: attribute.id, name: attribute.name }) do %>
                 <% if @can_update %>
-                  <button type="button" class="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-ui-md text-ui-text-3 hover:text-ui-text <%= Ui::Base::FOCUS_RING %>"
+                  <button type="button" class="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-ui-md text-ui-text-3 hover:text-ui-text <%= Ui::Base::FOCUS_RING %> <%= Ui::Base::TOUCH_TARGET %>"
                           aria-label="<%= t("model_builder.order.handle", name: attribute.name) %>" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                           data-action="keydown->field-order#key"><%= helpers.icon("dots-six-vertical", class: "size-4", "aria-hidden": "true") %></button>
                 <% end %>
-                <%= link_to field_url(attribute), class: "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-ui-md px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted #{Ui::Base::FOCUS_RING}",
+                <%= link_to field_url(attribute), class: "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-ui-md px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted #{Ui::Base::FOCUS_RING} max-sm:min-h-11",
                       aria: { current: ("page" if attribute.id == selected_field) }, data: { **advance, model_builder_target: "link", selection: attribute.id } do %>
                   <%= helpers.icon(icon_for(attribute), class: "size-4 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
                   <span class="min-w-0 flex-1 truncate"><%= attribute.name %></span>
@@ -51,7 +51,7 @@
           <% end %>
         <% end %>
         <% if @can_update %>
-          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: advance do %>
+          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: { **advance, model_builder_target: "link", selection: "field-new" } do %>
             <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_field") %>
           <% end %>
         <% end %>
@@ -83,7 +83,7 @@
             <ul class="flex flex-col gap-0.5" role="list">
               <% unique_keys.each do |key| %>
                 <li>
-                  <%= link_to key_url(key), class: "flex min-h-9 items-center gap-2 rounded-ui-md border border-transparent px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted aria-[current=page]:border-ui-accent aria-[current=page]:bg-ui-muted #{Ui::Base::FOCUS_RING}",
+                  <%= link_to key_url(key), class: "flex min-h-9 max-sm:min-h-11 items-center gap-2 rounded-ui-md border border-transparent px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted aria-[current=page]:border-ui-accent aria-[current=page]:bg-ui-muted #{Ui::Base::FOCUS_RING}",
                         aria: { current: ("page" if key.id == selected_key) }, data: { **advance, model_builder_target: "link", selection: "key-#{key.id}" } do %>
                     <%= helpers.icon("key", class: "size-4 shrink-0 text-ui-text-3", "aria-hidden": "true") %>
                     <span class="min-w-0 flex-1 truncate"><%= key.label %></span>
@@ -94,7 +94,7 @@
             </ul>
           <% end %>
           <% if new_key? %>
-            <%= link_to new_key_url, id: "add-schema-unique-key", class: ADD, data: advance do %>
+            <%= link_to new_key_url, id: "add-schema-unique-key", class: ADD, data: { **advance, model_builder_target: "link", selection: "key-new" } do %>
               <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_unique_key") %>
             <% end %>
           <% end %>

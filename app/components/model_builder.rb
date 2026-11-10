@@ -34,7 +34,7 @@ class ModelBuilder < ViewComponent::Base
 
   # The last row of a list: where the next field or key goes.
   ADD = "flex min-h-9 items-center gap-2 rounded-ui-md border border-dashed border-ui-border-strong px-2 text-ui-body text-ui-text-2 no-underline " \
-        "hover:border-ui-text-3 hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
+        "hover:border-ui-text-3 hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}"
 
   # Floats over the top right corner of the canvas, left of the inspector; below lg, of the fields.
   # The canvas toolbar is icons only (#398), so the chip stays on its line at every width.

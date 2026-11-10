@@ -9,7 +9,7 @@ class AppShell
     KICKER = "px-2.5 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3 #{AppShell::RAIL_FADE}"
     # Rows that open and close their height (grid 0fr/1fr), so the sections do not jump when the rail starts.
     ROW = "grid transition-[grid-template-rows] duration-[220ms] ease-ui motion-reduce:transition-none"
-    SEARCH = "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-ui-md px-2.5 text-left text-ui-body text-ui-text-3 transition-colors duration-[120ms] ease-ui " \
+    SEARCH = "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-ui-md px-2.5 text-left text-ui-body text-ui-text-3 transition-colors duration-[120ms] ease-ui #{Ui::Base::TOUCH_TARGET} " \
              "hover:bg-ui-muted #{Ui::Base::FOCUS_RING}"
     LOCKUP = "inline-flex w-[7.5rem] shrink-0 items-center overflow-hidden rounded-ui-sm pr-2 transition-[width,padding,visibility] duration-[220ms] ease-ui " \
              "motion-reduce:transition-none group-data-[collapsed=true]/side:invisible group-data-[collapsed=true]/side:w-0 group-data-[collapsed=true]/side:pr-0 #{Ui::Base::FOCUS_RING}"

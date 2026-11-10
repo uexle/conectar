@@ -185,8 +185,8 @@ html {
 }
 
 /* Landing skip/hash targets: no focus ring (any modality). */
-[tabindex="-1"]:focus,
-[tabindex="-1"]:focus-visible {
+.landing-surface [tabindex="-1"]:focus,
+.landing-surface [tabindex="-1"]:focus-visible {
   outline: none;
 }
 

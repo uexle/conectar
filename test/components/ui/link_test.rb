@@ -8,6 +8,7 @@ class Ui::LinkTest < ViewComponent::TestCase
 
     assert_selector "a[href='/docs']", text: "Docs"
     assert_no_selector "a[target]"
+    assert_selector "a.underline", text: "Docs"
   end
 
   test "external opens in a new tab and says so to screen readers only" do

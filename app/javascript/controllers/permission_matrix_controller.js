@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 // copies of the radios that are posted. Each change refreshes the summary (`role_summary` frame) and
 // its badge, the count of changes.
 export default class extends Controller {
-  static targets = [ "card", "row", "box", "name", "count", "discard", "submit", "badge", "summary" ]
+  static targets = [ "card", "row", "box", "scroller", "name", "count", "discard", "submit", "badge", "summary" ]
   static values = { profiles: Object, labels: Object }
 
   connect() {
@@ -22,11 +22,29 @@ export default class extends Controller {
     const root = this.element.querySelector("[data-permission-matrix-root]")
     if (root) {
       this.observer = new ResizeObserver(() => {
-        if (this.isRows() === this.rows) return
-        this.rows = !this.rows
-        this.arrange()
+        const rows = this.isRows()
+        if (rows !== this.rows) {
+          this.rows = rows
+          this.arrange()
+        }
+        this.scrollerTargets.forEach((scroller) => {
+          const scrollable = scroller.scrollWidth > scroller.clientWidth
+          if (scrollable) {
+            scroller.setAttribute("role", "region")
+            scroller.setAttribute("aria-labelledby", scroller.closest("section").getAttribute("aria-labelledby"))
+            scroller.tabIndex = 0
+          } else {
+            scroller.removeAttribute("role")
+            scroller.removeAttribute("aria-labelledby")
+            scroller.removeAttribute("tabindex")
+          }
+        })
       })
       this.observer.observe(root)
+      this.scrollerTargets.forEach((scroller) => {
+        this.observer.observe(scroller)
+        this.observer.observe(scroller.firstElementChild)
+      })
     }
     this.refreshCount()
   }
@@ -46,10 +64,10 @@ export default class extends Controller {
     const card = this.cardTargets.find((item) => item.dataset.card === event.currentTarget.dataset.card)
     this.cardTargets.forEach((item) => { item.dataset.open = String(item === card) })
     this.focused = card
+    if (this.rows) this.arrange()
+    card.querySelector("h3")?.focus({ preventScroll: this.rows })
     if (!this.rows) return
 
-    this.arrange()
-    card.querySelector("h3")?.focus({ preventScroll: true })
     // It went to the top: scroll there and let it rise into place (only a fade under reduced motion).
     card.scrollIntoView({ block: "start", behavior: this.reduced.matches ? "auto" : "smooth" })
     const frames = this.reduced.matches ? [ { opacity: 0 }, { opacity: 1 } ] : [ { opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" } ]
@@ -203,8 +221,8 @@ export default class extends Controller {
   }
 
   showScope(row) {
-    const wrapper = row.querySelector("[data-permission-matrix-target~=scope]")
-    if (wrapper) wrapper.hidden = this.checkedVerbs(row).length === 0
+    const hidden = this.checkedVerbs(row).length === 0
+    row.querySelectorAll("[data-permission-matrix-target~=scope]").forEach((wrapper) => { wrapper.hidden = hidden })
     const pick = row.querySelector("select[data-scope-pick]")
     if (pick) pick.value = this.scopeOf(row)
   }

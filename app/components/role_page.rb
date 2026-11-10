@@ -7,7 +7,7 @@
 # the editor was opened from (the role's page, or the list with its sheet); `from` keeps it past a 422.
 class RolePage < ViewComponent::Base
   NAME = "w-full min-w-0 truncate rounded-ui-md bg-transparent px-1 -mx-1 text-ui-page font-semibold text-ui-text " \
-         "placeholder:text-ui-text-3 aria-invalid:text-ui-danger #{Ui::Base::FOCUS_RING}"
+         "placeholder:text-ui-text-3 aria-invalid:text-ui-danger #{Ui::Base::FOCUS_RING} max-sm:min-h-11"
 
   renders_one :holders
 

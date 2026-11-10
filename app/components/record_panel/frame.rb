@@ -13,7 +13,8 @@ class RecordPanel::Frame < ViewComponent::Base
           "transition-[width,translate] duration-[220ms] ease-ui " \
           "max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:data-opening:starting:translate-x-full max-lg:data-closing:translate-x-full " \
           "lg:shrink-0 lg:border-l lg:data-opening:starting:w-0 lg:data-closing:w-0 lg:*:shrink-0 motion-reduce:transition-none " \
-          "lg:max-xl:absolute lg:max-xl:inset-y-0 lg:max-xl:right-0 lg:max-xl:z-30 lg:max-xl:shadow-ui-2"
+          "lg:max-xl:absolute lg:max-xl:inset-y-0 lg:max-xl:right-0 lg:max-xl:z-30 lg:max-xl:shadow-ui-2 " \
+          "lg:max-xl:data-reveal-background-focus:pointer-events-none lg:max-xl:data-reveal-background-focus:opacity-0"
   # Label and value rows the loading record panel draws, about what fits before the fold.
   PAIRS = 6
 

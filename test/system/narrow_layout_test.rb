@@ -227,6 +227,10 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     tap_row row
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
 
+    assert_selector "turbo-frame#record_panel[role=dialog][aria-modal=true]"
+    page.driver.browser.action.send_keys(:tab).perform
+    assert evaluate_script("!!document.activeElement.closest('turbo-frame#record_panel')"), "Tab stays in the full-screen panel"
+
     # ↑ ↓, Esc and the focus on the title in the floating panel at 1024.
     page.current_window.resize_to(1024, 900)
     visit tenant_users_path

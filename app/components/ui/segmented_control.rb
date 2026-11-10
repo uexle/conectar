@@ -43,9 +43,9 @@ module Ui
       root_attributes(own)
     end
 
-    def option_class = [ OPTION, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
+    def option_class = [ OPTION, TOUCH_TARGET, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
 
-    def link_class = [ LINK, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
+    def link_class = [ LINK, TOUCH_TARGET, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
 
     def wrapper_class = @full ? "flex w-full flex-col gap-1.5" : "flex w-fit max-w-full flex-col gap-1.5"
 

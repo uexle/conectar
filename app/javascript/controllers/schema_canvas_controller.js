@@ -12,11 +12,9 @@ const MIN = 0.5
 const MAX = 1.5
 const STEP = 0.1
 const MARGIN = 24
-// The band under the toolbar (Organize, zoom), where a card would sit beneath the buttons.
-const TOP = 64
 
 export default class extends Controller {
-  static targets = ["viewport", "world", "card", "edge", "zoom"]
+  static targets = ["toolbar", "viewport", "world", "card", "edge", "zoom"]
   static values = { key: String, selected: String }
 
   connect() {
@@ -115,23 +113,23 @@ export default class extends Controller {
   }
 
   reveal(event) {
-    const card = event.target.closest("[data-schema-canvas-target=card]")
-    if (card) this.#bringIn(card)
+    if (event.target.closest("[data-schema-canvas-target=card]")) this.#bringIn(event.target)
   }
 
   get #selected() {
     return this.cardTargets.find((card) => card.dataset.id === this.selectedValue)
   }
 
-  #bringIn(card) {
+  #bringIn(element) {
     if (!this.hasViewportTarget) return
 
     const view = this.viewportTarget.getBoundingClientRect()
-    const box = card.getBoundingClientRect()
+    const top = this.toolbarTarget.getBoundingClientRect().bottom + MARGIN / 2
+    const box = element.getBoundingClientRect()
     if (box.left < view.left) this.view.x += view.left - box.left + MARGIN
     else if (box.right > view.right) this.view.x -= Math.min(box.right - view.right + MARGIN, box.left - view.left - MARGIN)
-    if (box.top < view.top + TOP) this.view.y += view.top + TOP - box.top
-    else if (box.bottom > view.bottom) this.view.y -= Math.min(box.bottom - view.bottom + MARGIN, box.top - view.top - TOP)
+    if (box.top < top) this.view.y += top - box.top
+    else if (box.bottom > view.bottom) this.view.y -= Math.min(box.bottom - view.bottom + MARGIN, box.top - top)
     this.#apply()
   }
 

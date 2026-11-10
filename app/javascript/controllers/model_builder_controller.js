@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { OverlayFocus } from "overlay_focus"
 
 // The model builder (ModelBuilder): the list of fields and keys, and the inspector in its frame.
 // When the inspector shows something else the focus goes to it (the first control with an error,
@@ -10,12 +11,28 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["frame", "inspector", "title", "close", "form", "link", "skeleton", "error"]
   #key = null
+  #overlay = new OverlayFocus()
+  #selection = null
   #initial = null
   #dirty = false
   #held = false
 
   connect() {
     this.#key = this.#inspectorKey
+    this.#selection = this.#shown
+    this.syncBackground()
+  }
+
+  disconnect() {
+    this.clearBackground()
+  }
+
+  syncBackground() {
+    this.#overlay.sync(this.frameTarget, this.hasTitleTarget ? this.titleTarget : null)
+  }
+
+  clearBackground() {
+    this.#overlay.clear()
   }
 
   // What the form holds when it arrives is what is saved, the baseline of "changed", unless it came
@@ -46,12 +63,23 @@ export default class extends Controller {
   }
 
   settle() {
+    this.syncBackground()
     this.#mark()
     const key = this.#inspectorKey
     if (key === this.#key) return
 
     this.#key = key
+    const previous = this.#selection
+    this.#selection = this.#shown
     if (!this.hasInspectorTarget) return
+
+    if (this.#selection === "table" && previous && previous !== "table") {
+      const opener = this.linkTargets.find((link) => previous === link.dataset.selection || previous === `field-${link.dataset.selection}`)
+      if (opener) {
+        opener.focus()
+        return
+      }
+    }
 
     const field = this.inspectorTarget.querySelector("[aria-invalid=true]") || this.#firstControl
     ;(field || (this.hasTitleTarget ? this.titleTarget : null))?.focus()
@@ -60,6 +88,10 @@ export default class extends Controller {
   // A restored page (Back, Forward) can bring a snapshot whose inspector is not the one of its
   // address: the address wins.
   sync() {
+    // A pending frame visit owns the next address. A load event for the previous visit
+    // can arrive while the frame shows its skeleton and the address still points there.
+    if (this.frameTarget.hasAttribute("busy")) return
+
     const params = new URL(window.location.href).searchParams
     const wanted = params.get("field") ? `field-${params.get("field")}` : params.get("key") ? `key-${params.get("key")}` : "table"
     if (this.#shown !== wanted && !this.#inspectorKey?.match(/-[0-9a-f]{8}$/)) this.frameTarget.src = window.location.href
@@ -158,5 +190,6 @@ export default class extends Controller {
 
   #show(template) {
     this.frameTarget.replaceChildren(template.content.cloneNode(true))
+    this.syncBackground()
   }
 }

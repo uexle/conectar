@@ -1,5 +1,5 @@
 <div class="flex w-full flex-col items-center gap-8">
-  <%= link_to @home_path, class: "rounded-ui-sm #{Ui::Base::FOCUS_RING}" do %>
+  <%= link_to @home_path, class: "inline-flex items-center rounded-ui-sm #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}" do %>
     <%= helpers.render "layouts/lockup", surface: :page, html_class: "h-8 w-28" %>
   <% end %>
   <%= tag.section(**card_attributes) do %>

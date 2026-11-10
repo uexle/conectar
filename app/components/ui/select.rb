@@ -23,7 +23,7 @@ module Ui
     private
 
     BARE = "h-10 w-full cursor-pointer appearance-none rounded-ui-md bg-transparent pr-6 text-right font-ui text-ui-cell text-ui-text-2 " \
-           "disabled:cursor-not-allowed disabled:text-ui-text-3 #{FOCUS_RING}"
+           "disabled:cursor-not-allowed disabled:text-ui-text-3 #{FOCUS_RING} #{TOUCH_TARGET}"
     BARE_ICON = "pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-ui-text-2"
     ICON = "pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-ui-text-2 peer-disabled:text-ui-text-3"
 
