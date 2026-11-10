@@ -39,6 +39,6 @@ class ActivityDiff < ViewComponent::Base
                t("activity.permission_parts.#{action}", default: action) ]
     labels << t("activity.permission_project", identifier: project) if project
     labels << t("activity.permission_parts.#{scope}", default: scope) if scope
-    labels.join(" · ")
+    tag.span(safe_join(labels, " "), class: "inline-flex flex-wrap gap-x-3")
   end
 end

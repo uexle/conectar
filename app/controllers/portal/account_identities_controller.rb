@@ -14,6 +14,6 @@ class Portal::AccountIdentitiesController < PortalController
     else
       toast_alert!(:identity_last_method)
     end
-    redirect_to account_path, status: :see_other
+    redirect_to account_section_path(:security), status: :see_other
   end
 end

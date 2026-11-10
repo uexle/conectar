@@ -3,21 +3,64 @@ import { Controller } from "@hotwired/stimulus"
 // The role editor: the profiles of PermissionMatrix only fill its boxes, and touching a box finds
 // the profile again (or "Custom", which is shown but fills nothing). One card is open at a time. It
 // counts what changed and takes the shortcuts: 1-5 (profile of the card in focus), ⌘/Ctrl+S, Esc.
+// When the matrix lays out as rows (its own width under 48rem: the table head is gone) the open card
+// goes to the top and the others keep their order; the bare selects there (profile and "Which") are
+// copies of the radios that are posted. Each change refreshes the summary (`role_summary` frame) and
+// its badge, the count of changes.
 export default class extends Controller {
-  static targets = [ "card", "row", "box", "name", "count", "discard", "submit" ]
+  static targets = [ "card", "row", "box", "name", "count", "discard", "submit", "badge", "summary" ]
   static values = { profiles: Object, labels: Object }
 
   connect() {
     this.order = Object.keys(this.profilesValue)
     this.initial = this.rowTargets.map((row) => this.signature(row))
     this.focused = this.cardTargets.find((card) => card.dataset.open === "true")
+    this.home = [ ...this.cardTargets ]
+    this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+    this.rows = this.isRows()
+    this.arrange()
+    const root = this.element.querySelector("[data-permission-matrix-root]")
+    if (root) {
+      this.observer = new ResizeObserver(() => {
+        if (this.isRows() === this.rows) return
+        this.rows = !this.rows
+        this.arrange()
+      })
+      this.observer.observe(root)
+    }
     this.refreshCount()
+  }
+
+  disconnect() {
+    this.request?.abort()
+    this.observer?.disconnect()
+    clearTimeout(this.pending)
+  }
+
+  isRows() {
+    const head = this.element.querySelector("[data-permission-matrix-root] thead")
+    return !!head && getComputedStyle(head).display === "none"
   }
 
   open(event) {
     const card = this.cardTargets.find((item) => item.dataset.card === event.currentTarget.dataset.card)
     this.cardTargets.forEach((item) => { item.dataset.open = String(item === card) })
     this.focused = card
+    if (!this.rows) return
+
+    this.arrange()
+    card.querySelector("h3")?.focus({ preventScroll: true })
+    // It went to the top: scroll there and let it rise into place (only a fade under reduced motion).
+    card.scrollIntoView({ block: "start", behavior: this.reduced.matches ? "auto" : "smooth" })
+    const frames = this.reduced.matches ? [ { opacity: 0 }, { opacity: 1 } ] : [ { opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" } ]
+    card.animate(frames, { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" })
+  }
+
+  // Rows: the open card first, the others in their own order. Table: always their own order.
+  arrange() {
+    const open = this.rows && this.home.find((card) => card.dataset.open === "true")
+    const order = open ? [ open, ...this.home.filter((card) => card !== open) ] : this.home
+    order.forEach((card) => card.parentElement.append(card))
   }
 
   choose(event) {
@@ -30,8 +73,9 @@ export default class extends Controller {
   }
 
   changed(event) {
-    if (event.target.name?.startsWith("profile[")) return
+    if (event.target.name?.startsWith("profile")) return
 
+    if (event.target.matches?.("select[data-scope-pick]")) this.pickScope(event.target)
     const row = event.target.closest("tr")
     if (row) this.showScope(row)
     const card = event.target.closest("section[data-card]")
@@ -82,16 +126,20 @@ export default class extends Controller {
     const found = this.order.find((profile) => this.rowsOf(card).every((row) => this.matches(row, this.profilesValue[profile])))
     card.dataset.profile = found || ""
     card.querySelectorAll("input[name^='profile[']").forEach((radio) => { radio.checked = radio.value === (found || "custom") })
-    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
-    if (label) label.textContent = this.labelsValue[found || "custom"]
+    card.querySelectorAll("select[data-profile-pick]").forEach((select) => { select.value = found || "custom" })
+    this.labelsOf(card).forEach((label) => { label.textContent = this.labelsValue[found || "custom"] })
   }
 
   // How many areas of General grant something, for its closed header.
   markGeneral(card) {
     const count = this.rowsOf(card).filter((row) => this.checkedVerbs(row).length > 0).length
-    const label = card.querySelector("[data-permission-matrix-target~=profileLabel]")
-    if (!label) return
-    label.textContent = count === 0 ? this.labelsValue.general_none : (count === 1 ? this.labelsValue.general_one : this.labelsValue.general_many.replace("%{count}", count))
+    const text = count === 0 ? this.labelsValue.general_none : (count === 1 ? this.labelsValue.general_one : this.labelsValue.general_many.replace("%{count}", count))
+    this.labelsOf(card).forEach((label) => { label.textContent = text })
+  }
+
+  // The bare "Which" select of a narrow row checks the radio that is posted.
+  pickScope(select) {
+    this.scopeRadios(select.closest("tr")).forEach((radio) => { radio.checked = radio.value === select.value })
   }
 
   matches(row, spec) {
@@ -106,6 +154,33 @@ export default class extends Controller {
 
   afterChange() {
     this.refreshCount()
+    this.refreshSummary()
+  }
+
+  // The summary of what the boxes would allow, from the server, a moment after the last change. A
+  // POST: a role over many projects does not fit in a query string. A newer change drops the older answer.
+  refreshSummary() {
+    if (!this.hasSummaryTarget) return
+    const url = this.summaryTarget.closest("[data-url]")?.dataset.url
+    if (!url) return
+    clearTimeout(this.pending)
+    this.pending = setTimeout(() => this.fetchSummary(url), 300)
+  }
+
+  async fetchSummary(url) {
+    this.request?.abort()
+    const request = this.request = new AbortController()
+    const body = new FormData()
+    new FormData(this.element).forEach((value, key) => { if (key.startsWith("permissions[")) body.append(key, value) })
+    try {
+      const response = await fetch(url, { method: "POST", body, signal: request.signal,
+        headers: { Accept: "text/html", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content ?? "" } })
+      if (!response.ok) return
+      const frame = new DOMParser().parseFromString(await response.text(), "text/html").getElementById(this.summaryTarget.id)
+      if (frame && this.request === request) this.summaryTarget.replaceChildren(...frame.childNodes)
+    } catch (error) {
+      if (error.name !== "AbortError") throw error
+    }
   }
 
   refreshCount() {
@@ -114,11 +189,24 @@ export default class extends Controller {
     const renamed = this.hasNameTarget && this.nameTarget.value !== this.nameTarget.defaultValue ? 1 : 0
     const total = rows + renamed
     this.countTarget.textContent = total === 0 ? this.labelsValue.no_changes : this.labelsValue[total === 1 ? "one_change" : "many_changes"].replace("%{count}", total)
+    this.showBadge(total)
+  }
+
+  // The summary's mark: the info icon with nothing changed, else a circle with the count (1-9, then +).
+  showBadge(total) {
+    if (!this.hasBadgeTarget) return
+    const count = this.badgeTarget.querySelector("[data-badge-count]")
+    this.badgeTarget.querySelector("[data-badge-info]").hidden = total > 0
+    count.classList.toggle("hidden", total === 0)
+    count.classList.toggle("flex", total > 0)
+    count.textContent = total > 9 ? "+" : String(total)
   }
 
   showScope(row) {
     const wrapper = row.querySelector("[data-permission-matrix-target~=scope]")
     if (wrapper) wrapper.hidden = this.checkedVerbs(row).length === 0
+    const pick = row.querySelector("select[data-scope-pick]")
+    if (pick) pick.value = this.scopeOf(row)
   }
 
   signature(row) {
@@ -131,6 +219,7 @@ export default class extends Controller {
     return row.querySelector("input[type=hidden][name$='[scope]']")?.value
   }
 
+  labelsOf(card) { return card.querySelectorAll("[data-permission-matrix-target~=profileLabel]") }
   rowsOf(card) { return this.rowTargets.filter((row) => row.dataset.card === card.dataset.card) }
   boxesOf(row) { return this.boxTargets.filter((box) => row.contains(box)) }
   checkedVerbs(row) { return this.boxesOf(row).filter((box) => box.checked).map((box) => box.dataset.verb).sort() }

@@ -23,7 +23,7 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @platform_user
 
     perform_enqueued_jobs { post account_email_code_url }
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
     assert_select "#toasts [data-flash=notice]", /Verification code sent/
     mail = ActionMailer::Base.deliveries.last
@@ -33,7 +33,7 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\A\d{6}\z/, code)
 
     patch account_email_code_url, params: { code: }
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
     assert_select "#toasts [data-flash=notice]", /Email verified/
     assert_select "#account-email", text: /Verified/
@@ -61,7 +61,7 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
     patch account_email_code_url, params: { code: wrong }
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
     assert_select "#toasts [data-flash=alert]", /invalid or has expired/
     assert_not_predicate @platform_user.reload, :email_verified?

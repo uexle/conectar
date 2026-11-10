@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ambiente · v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--muted:#EEEDE8;--border:#E4E2DC;--bs:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--success:#1C7342;background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1;box-sizing:border-box}
+.cx *{box-sizing:border-box}
+a{color:#5030DE;text-decoration:none}
+button,input{font-family:inherit;font-size:14px}
+.top{height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:500}
+.ib{width:40px;height:40px;margin-left:-10px;border:0;background:transparent;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+.b{height:40px;padding:0 14px;border-radius:6px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.bp{border:0;background:var(--text);color:var(--bg)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.cap{margin:0;font-size:13px;line-height:20px;color:var(--text2)}
+.mono{font-family:'Geist Mono',monospace;font-size:13px}
+.fact{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 16px;border-top:1px solid var(--border)}
+.fact .l{font-size:13px;color:var(--text2)}
+.copy{display:flex;align-items:center;height:40px;border:1px solid var(--bs);border-radius:6px;background:var(--surface);overflow:hidden}
+.copy input{flex:1;min-width:0;height:38px;border:0;padding:0 12px;background:transparent;color:var(--text);font-family:'Geist Mono',monospace;font-size:13px;outline:0}
+.copy button{width:40px;height:38px;border:0;border-left:1px solid var(--border);background:transparent;color:var(--text2);display:inline-flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div class="cx" style="width: 390px; height: 900px; overflow: hidden">
+<div class="top"><button class="ib" aria-label="Abrir navegação"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><span>Ambiente</span></div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 8px; background: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex: none">A</span>
+<div style="display: flex; flex-direction: column; flex: 1; min-width: 0"><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Acme</h1><span class="cap" style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: var(--success)"></span>Pronto</span></div>
+<a href="#" class="b bp" style="flex: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M7 17L17 7M9 7h8v8"></path></svg>Abrir ambiente</a>
+</div>
+
+<section class="card" aria-label="Detalhes do ambiente">
+<div style="padding: 12px 16px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+<label for="amb-v2-url" class="cap">Endereço</label>
+<div class="copy"><input id="amb-v2-url" readonly value="https://acme.conectar.app"><button aria-label="Copiar endereço"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
+</div>
+<div class="fact"><span class="l">Plano</span><span style="display: flex; gap: 12px; align-items: center"><span>Teste</span><a href="#">Ver plano</a></span></div>
+<div class="fact"><span class="l">Identificador</span><span class="mono">acme</span></div>
+<div class="fact"><span class="l">Criado em</span><span>09/11/2026</span></div>
+</section>
+
+<p class="cap">Pessoas, uso do plano e configurações ficam dentro do ambiente.</p>
+<p class="cap" style="color: var(--text3)">Duas colunas na linha do título: ícone, nome e estado à esquerda (o nome trunca se for longo); Abrir ambiente à direita, sem quebrar.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

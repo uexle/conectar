@@ -115,13 +115,16 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_role_url(id: role.id, host: tenant_host)
     assert_response :success
-    assert_select "h1", text: "Viewer"
-    assert_select "[data-role-holders]", text: /1 person has this role/
-    assert_select "[data-role-holders]", text: /Reception/
-    assert_select "a[href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
+    # The same sheet as beside the list, on its own page: no bar, no way to "open" the page it is.
+    assert_select "#detail-panel-title", text: "Viewer"
+    assert_select "section[aria-labelledby=detail-panel-title] > header", count: 0
+    assert_select "a", text: "Open in its own page", count: 0
+    assert_select "[data-role-groups]", text: /Reception/
+    assert_select "[data-controller=record-page] a[data-record-page-target=edit][href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
     assert_select "button", text: "Delete role"
-    assert_select "aside, [aria-label='Shortcuts and tips']", minimum: 1
-    assert_select "a[hidden][href=?]", tenant_roles_path(record: role.id)
+    assert_select "[data-controller=record-page] a[hidden][data-record-page-target=cancel][href=?]", tenant_roles_path(record: role.id)
+    # Below sm the sections read as tabs, the first one shown.
+    assert_select "nav a[aria-current=page][href*='section=access']"
     assert_select "[data-access-summary]"
     assert_select "[data-outside][aria-label=?]", project[:name], text: /No permission in this project/
     assert_select "input[type=checkbox], input[name=?]", "organizations_role[name]", count: 0
@@ -129,6 +132,28 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     get edit_tenant_role_url(id: role.id, from: "show", host: tenant_host)
     assert_select "a[href=?]", tenant_role_path(id: role.id), text: "Discard"
     assert_select "input[type=hidden][name=from][value=show]"
+  end
+
+  test "the editor's summary says what the boxes would allow, marks what the saved role lacks and saves nothing" do
+    project = create_project_with_table
+    sign_in_tenant
+    role = Tenancy::Record.with_tenant("acme") do
+      Organizations::Role.create!(name: "Clerk").tap { |r| r.permissions.create!(project: "*", resource: "projects", action: "read", scope: "all") }
+    end
+
+    get edit_tenant_role_url(id: role.id, host: tenant_host)
+    assert_select "[data-matrix-summary][data-url=?] turbo-frame#role_summary", tenant_role_summary_path(id: role.id)
+    assert_select "turbo-frame#role_summary mark", count: 0
+
+    post tenant_role_summary_url(id: role.id, host: tenant_host), params: {
+      permissions: { project[:id] => { project[:table] => { actions: %w[read], scope: "all" } }, "*" => { "projects" => { actions: %w[read], scope: "all" } } }
+    }
+    assert_response :success
+    assert_select "turbo-frame#role_summary", count: 1
+    assert_select "turbo-frame#role_summary mark", count: 1
+    assert_select "turbo-frame#role_summary mark", text: /\A#{Regexp.escape(project[:name])}: /
+    assert_select "turbo-frame#role_summary", text: /projects/i
+    Tenancy::Record.with_tenant("acme") { assert_equal [ "projects" ], role.reload.permissions.pluck(:resource) }
   end
 
   test "saving the boxes derives manage, administers a whole project and clears with the matrix flag" do
@@ -307,6 +332,8 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Edit", count: 0
     assert_select "button", text: "Delete role", count: 0
     get edit_tenant_role_url(id: owner.id, host: tenant_host)
+    assert_response :not_found
+    post tenant_role_summary_url(id: owner.id, host: tenant_host)
     assert_response :not_found
     patch tenant_role_url(id: owner.id, host: tenant_host), params: { organizations_role: { name: "X" } }
     assert_response :not_found

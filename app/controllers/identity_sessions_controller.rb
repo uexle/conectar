@@ -3,6 +3,7 @@
 # current account. Every refusal says the same thing and never quotes the provider.
 class IdentitySessionsController < ApplicationController
   include Authentication::RecentAuthentication
+  include AccountSectionPath
 
   allow_unauthenticated_access
   limit_rate :identity, only: :create, with: -> {
@@ -32,12 +33,13 @@ class IdentitySessionsController < ApplicationController
     return if performed?
 
     identity = Platform::Identity.connect(current_platform_user, profile)
-    return refuse_identity(:identity_unavailable, to: account_path) unless identity
+    security = account_section_path(:security)
+    return refuse_identity(:identity_unavailable, to: security) unless identity
 
     current_platform_user.revoke_html_sessions(keep: Current.session)
     notify_connected(current_platform_user)
     toast_notice!(:identity_connected)
-    redirect_to account_path
+    redirect_to security
   end
 
   def notify_connected(user)

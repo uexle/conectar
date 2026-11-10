@@ -1,10 +1,10 @@
 # The model editor as a builder: the fields on the left (drag or Alt+↑/↓ to reorder, a click opens
 # one), the system fields and the unique keys under them, the project's SchemaCanvas in the middle
 # (from xl; the other tables are a click away) and the FieldInspector on the right, in a Turbo Frame
-# that follows `?field=` / `?key=`. What stops or waits for the publication (errors, publishing, the
-# pending changes and their blocks) folds into a pill in the top right corner of the canvas, or of
-# the fields without it; the status and Publish sit by it, so what is left to publish and the button
-# that publishes it are one place, whatever the inspector shows. The top bar keeps only Data |
+# that follows `?field=` / `?key=`. Where the publication stands (the draft, the changes and their
+# blocks, the progress, the error, or nothing left to publish) is one PublicationReview in the top
+# right corner of the canvas, or of the fields without it, whatever the inspector shows; Publish is
+# in its popover. The top bar keeps only Data |
 # Structure (ModelBuilder::Actions). model-builder keeps the list marked, the focus and Publish in
 # step with the inspector.
 class ModelBuilder < ViewComponent::Base
@@ -16,8 +16,6 @@ class ModelBuilder < ViewComponent::Base
   end
 
   def self.dot_class(color) = dot_classes.fetch(color.to_s, Ui::Status::TONES.fetch(:neutral))
-
-  STATUS_TONES = { "draft" => :neutral, "unpublished" => :warning, "publishing" => :accent, "published" => :success, "error" => :danger }.freeze
 
   def self.status(model)
     return "publishing" if model.publication_publishing?
@@ -39,12 +37,11 @@ class ModelBuilder < ViewComponent::Base
         "hover:border-ui-text-3 hover:bg-ui-muted hover:text-ui-text #{Ui::Base::FOCUS_RING}"
 
   # Floats over the top right corner of the canvas, left of the inspector; below lg, of the fields.
+  # The canvas toolbar is icons only (#398), so the chip stays on its line at every width.
   PENDING = "absolute top-3 right-4 z-30 flex max-w-[calc(100%-2rem)] flex-wrap items-center justify-end gap-2 " \
             "lg:right-[calc(50%+1rem)] xl:right-[calc(20rem+1rem)]"
 
-  PUBLISH = "model-builder-publish"
-
-  def initialize(model:, project:, inspector:, related_models:, can_update:, can_delete:, models: [ model ])
+  def initialize(model:, project:, inspector:, related_models:, can_update:, can_delete:, models: [ model ], new_table: nil)
     @model = model
     @models = models.map { |other| other.id == model.id ? model : other }
     @project = project
@@ -52,6 +49,7 @@ class ModelBuilder < ViewComponent::Base
     @related_models = related_models
     @can_update = can_update && !model.publication_publishing?
     @can_delete = can_delete
+    @new_table = new_table
   end
 
   private
@@ -92,7 +90,7 @@ class ModelBuilder < ViewComponent::Base
     label = t("model_builder.kinds.#{attribute.kind}")
     return label unless attribute.kind == "relation"
 
-    [ label, attribute.related_model&.name, (t("model_builder.cardinalities.n_to_n") if attribute.n_to_n?) ].compact.join(" · ")
+    safe_join([ label, attribute.related_model&.name, (tag.span(t("schema_canvas.junction"), class: "text-ui-accent") if attribute.n_to_n?) ].compact, " ")
   end
 
   def new_key? = @can_update && !@model.junction? &&
@@ -117,64 +115,21 @@ class ModelBuilder < ViewComponent::Base
 
   def nested_draft? = @model.junction? && @model.published_at.blank?
 
+  # What there is to publish, for whoever reads the schema too: Publish itself is for who may update it.
   def publication
     return @publication if defined?(@publication)
 
-    pending = @can_update && !nested_draft? && @model.unpublished_changes?
-    @publication = (Organizations::Model::Publication.new(@model) if pending)
+    @publication = (Organizations::Model::Publication.new(@model) unless nested_draft? || !@model.unpublished_changes?)
   end
-
-  def status = self.class.status(@model)
-
-  # Who may update it, with something to publish, outside a publication and not on a junction draft.
-  def publish? = publication.present?
-
-  def publish_blocked? = publication.blocks.any?
 
   def operations = publication&.operations || []
 
-  def blocks = operations.any? ? publication.blocks : []
-
-  def base_errors = @model.errors[:base]
-
-  def waiting? = base_errors.any? || @model.publication_publishing? || @model.publication_error? || operations.any?
-
-  def pending_tone
-    return :danger if base_errors.any? || @model.publication_error?
-    return :warning if blocks.any?
-
-    @model.publication_publishing? ? :accent : :info
+  def review
+    PublicationReview.new(status: ModelBuilder.status(@model), model: @model, project: @project, operations:, blocks: operations.any? ? publication.blocks : [],
+                          base_errors: @model.errors[:base], error: @model.publication_error, can_publish: @can_update)
   end
 
-  # The spacing of each part of the pending panel, between its dividers.
-  PART = "py-2.5 first:pt-0 last:pb-0"
-
-  # One part of the pending panel: a Callout's icon and text without its frame, the panel being the one.
-  def pending_part(tone, title: nil, **html, &block)
-    look = Ui::Callout::TONES.fetch(tone)
-    tag.div(role: (tone == :danger ? "alert" : "note"), class: "flex items-start gap-2.5 #{PART}", **html) do
-      text = [ (tag.p(title, class: "text-ui-body font-medium text-ui-text") if title), (tag.div(capture(&block), class: "text-ui-cell text-ui-text-2") if block) ]
-      helpers.icon(look.fetch(:icon), class: "mt-0.5 size-4 shrink-0 #{look.fetch(:color)}", "aria-hidden": "true") +
-        tag.div(safe_join(text.compact), class: "flex min-w-0 flex-col gap-0.5")
-    end
-  end
-
-  PENDING_ICONS = { danger: "warning-circle", warning: "warning", accent: "arrow-clockwise", info: "info" }.freeze
-  PENDING_COLORS = { danger: "text-ui-danger", warning: "text-ui-warning", accent: "text-ui-accent", info: "text-ui-text-2" }.freeze
-
-  def pending_summary
-    parts = []
-    parts << t("model_builder.summary.publishing") if @model.publication_publishing?
-    parts << t("model_builder.summary.failed") if @model.publication_error?
-    parts << t("model_builder.summary.errors", count: base_errors.size) if base_errors.any?
-    parts << t("model_builder.summary.pending", count: operations.size) if operations.any?
-    parts << t("model_builder.summary.blocks", count: blocks.size) if blocks.any?
-    parts.join(" · ")
-  end
-
-  # An error says itself: the panel opens with it.
-  def pending_open? = base_errors.any? || @model.publication_error?
-
+  # `new_table`: the New table dialog (a rendered partial) for who may create tables, last in the canvas's toolbar.
   def canvas
     SchemaCanvas.new(models: @models, project: @project, selected: @model, field: selected_field, link_data: advance)
   end

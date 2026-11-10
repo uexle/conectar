@@ -1,16 +1,8 @@
 <% breadcrumb_root t("roles.index.title") %>
 <% breadcrumb @role.name %>
 <% content_for :title, "#{@role.name} · conectar" %>
-<% deletable = @deletable && !@role.protected_record? %>
-<%= page_main(class: "flex w-full flex-col px-4 pt-6 pb-8 md:px-6") do %>
-  <%= render RoleOverview.new(role: @role, audience: @audience, summary: @summary, outside: @outside, back_url: roles_list_path(record: @role.id),
-        editable: @editable, platform: people_host == :platform) do |page| %>
-    <% if deletable || @editable %>
-      <% page.with_actions do %>
-        <%= render "roles/delete", role: @role, size: :md if deletable %>
-        <%= render(Ui::Button.new(href: role_edit_path(@role, from: "show"), data: { record_page_target: "edit" })) { t("roles.sheet.edit") } if @editable %>
-      <% end %>
-    <% end %>
-  <% end %>
-  <%= render "roles/delete_form", role: @role if deletable %>
+<%# The same sheet as beside the list; E edits and Esc goes back to the list. %>
+<%= page_main(class: "flex w-full flex-col pb-8", data: { controller: "record-page", action: "keydown@window->record-page#shortcut" }) do %>
+  <a href="<%= roles_list_path(record: @role.id) %>" hidden data-record-page-target="cancel"><%= t("role_page.shortcuts.back") %></a>
+  <%= render "roles/sheet", role: @role, surface: :page %>
 <% end %>

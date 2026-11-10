@@ -136,18 +136,12 @@ class AppShellTest < ViewComponent::TestCase
     assert_not AppShell::Topbar.new(trail: []).respond_to?(:with_actions)
   end
 
-  test "without a project the admin shows its label with the shield and the portal its kicker" do
-    shell(host: :admin, project: nil, projects: [])
-    assert_selector "aside#app-shell-sidebar [data-host=admin] svg[aria-hidden=true]"
-    assert_selector "aside#app-shell-sidebar [data-host=admin]", text: "Administration"
-    assert_no_selector "aside [aria-label=Project]", visible: :all
-
-    shell(host: :portal, project: nil, projects: [])
-    assert_selector "aside#app-shell-sidebar [data-host=portal]", text: "Portal"
-    assert_no_selector "aside [data-host] svg"
-
+  test "without a project the sidebar goes from the lockup straight to the search, with no host label" do
     shell(project: nil, projects: [])
+    assert_no_selector "aside [aria-label=Project]", visible: :all
     assert_no_selector "aside [data-host]"
+    assert_no_text "Administration"
+    assert_selector "aside#app-shell-sidebar > div:has(> a) + div button[aria-haspopup=dialog]", text: "Search"
   end
 
   test "the palette gets the screens an area stands for, with the area as hint" do

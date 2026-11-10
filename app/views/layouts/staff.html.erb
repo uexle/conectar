@@ -2,7 +2,6 @@
   <% page = yield %>
   <%= render AppShell.new(
         **shell_navigation(staff_shell_layout, current_platform_user, "layouts.staff_sidebar"),
-        host: :admin,
         home_path: staff_root_path,
         trail: chrome_trail(staff_nav_items, "layouts.staff_sidebar"),
         account: { name: current_platform_user.name, caption: t("layouts.chrome.staff"), path: staff_account_path, logout_path: staff_logout_path },

@@ -7,8 +7,11 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     render_status(status: "requested")
 
     assert_selector "section#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_selector "progress[value='10'][aria-label='Request received']"
-    assert_selector "li[data-phase=received][aria-current=step]", text: "Request received"
+    # Nothing runs yet: the bar is empty, and the job taking the request is the first move.
+    assert_selector "progress[value='0'][aria-label='Request sent']"
+    assert_selector "[data-progress-part=value]", text: "0%"
+    assert_selector "li[data-phase=queued][aria-current=step]", text: "Request sent"
+    assert_selector "li[data-phase=received][data-phase-state=upcoming]", text: "Request received"
     assert_selector "form[action='/cancel'][method=post] button[type=submit]", text: "Cancel request"
     assert_text "You can cancel only before creation starts."
   end
@@ -19,12 +22,13 @@ class ProvisioningStatusTest < ViewComponent::TestCase
       page.find("progress")["value"].to_i
     end
 
-    assert_equal percents.sort, percents
-    assert_equal percents.uniq, percents
+    assert_equal [ 10, 40, 60, 80, 100 ], percents
     assert_equal ProvisioningStatus::PERCENT.keys, Platform::Organization::PROVISIONING_PHASES
+    # The job taking the request checks the queue off and moves the bar.
+    assert_operator ProvisioningStatus::PERCENT.fetch("queued"), :<, percents.first
 
     render_status(status: "processing", provisioning_phase: "structure")
-    assert_equal %w[ done done current upcoming upcoming ], page.all("li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_equal %w[ done done done current upcoming upcoming ], page.all("li[data-phase]").map { |li| li["data-phase-state"] }
     assert_selector "li[data-phase=structure] span.motion-safe\\:animate-spin[aria-hidden=true]"
     assert_selector "li[data-phase=database] .sr-only", text: "(done)"
     assert_selector "li[data-phase=structure] .sr-only", text: "(in progress)"
@@ -74,17 +78,43 @@ class ProvisioningStatusTest < ViewComponent::TestCase
   test "success is the welcome card of the environment" do
     render_status(status: "success")
 
+    assert_selector "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=false] > div > #environment-card[data-variant=welcome]"
+    assert_no_selector "progress, form, li[data-phase]"
+  end
+
+  test "the finale puts the checklist with every phase done before the welcome card" do
+    render_status(status: "success", finale: true)
+
+    root = "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=true]"
+    assert_selector "#{root}[data-provisioning-motion-closing-value='80'][data-provisioning-motion-closing-label-value='First project, Owners and Members'] > div.hidden + div > #environment-card[data-variant=welcome]"
+    assert_selector "#provisioning-progress [data-progress-part=label]", text: "Ready to sign in"
+    assert_selector "#provisioning-progress [data-progress-part=value]", text: "100%"
+    assert_selector "#{root} > div.group-data-\\[finale\\=closing\\]\\/finale\\:flex.group-data-\\[finale\\=playing\\]\\/finale\\:flex"
+    # While closing, the ready phase still looks upcoming; its check comes on the next beat.
+    assert_selector "li[data-phase=ready] span.group-data-\\[finale\\=closing\\]\\/finale\\:hidden svg"
+    assert_selector "li[data-phase=ready] span.hidden.group-data-\\[finale\\=closing\\]\\/finale\\:inline-flex.border"
+    assert_no_selector "li[data-phase=project] span.hidden"
+    assert_equal %w[ done ] * 6, page.all("li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_selector "#provisioning-progress progress[value='100']"
+    assert_no_selector "[aria-current=step], form"
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_selector "input[readonly][value='#{ORIGIN}'][aria-label=Address]"
     assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank][rel~=noopener]", text: "Open environment"
-    assert_no_selector "progress, form"
+  end
+
+  test "on the ready card, Open sits on the line of the name and the address has its own line below" do
+    render_status(status: "success")
+
+    assert_selector "#environment-card div:has(> span[aria-hidden=true] + div > h2) a#provisioning-open"
+    assert_selector "#environment-card input[aria-label=Address]"
+    assert_no_selector "#environment-card div:has(input[aria-label=Address]):not(:has(h2)) a#provisioning-open"
   end
 
   test "speaks pt-BR" do
     I18n.with_locale(:"pt-BR") { render_status(status: "processing", provisioning_phase: "database") }
 
     assert_text "Criando Acme"
-    assert_selector "progress[value='30'][aria-label='Banco de dados do ambiente']"
+    assert_selector "progress[value='40'][aria-label='Banco de dados do ambiente']"
     assert_selector "ol[aria-label='Fases da criação']"
   end
 
@@ -96,14 +126,14 @@ class ProvisioningStatusTest < ViewComponent::TestCase
   test "every preview scenario renders" do
     ProvisioningStatusPreview.public_instance_methods(false).each do |scenario|
       render_preview(scenario)
-      assert_selector "section#provisioning-status, #environment-card", count: 1
+      assert_selector "section#provisioning-status", count: 1
     end
   end
 
   private
   def organization(**attributes) = Platform::Organization.new(name: "Acme", slug: "acme", plan: "test", **attributes)
 
-  def render_status(**attributes)
-    render_inline(ProvisioningStatus.new(organization: organization(**attributes), origin: ORIGIN, cancel_path: "/cancel", retry_path: "/retry"))
+  def render_status(finale: false, **attributes)
+    render_inline(ProvisioningStatus.new(organization: organization(**attributes), origin: ORIGIN, cancel_path: "/cancel", retry_path: "/retry", finale:))
   end
 end

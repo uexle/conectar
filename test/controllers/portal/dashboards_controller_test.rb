@@ -21,8 +21,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#chrome", false
     assert_select "main", count: 1
     assert_select "main#main h1", text: "Hi, One"
-    assert_select "aside#app-shell-sidebar [data-host=portal]", text: "Portal"
-    assert_select "aside#app-shell-sidebar [data-host=portal] svg", false
+    assert_select "aside#app-shell-sidebar [data-host]", false
     assert_equal %w[ home organization plan ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["data-nav-key"] }
     assert_equal [ "Home", "Environment", "Plan" ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["aria-label"] }
     assert_select "aside#app-shell-sidebar nav p", false
@@ -41,7 +40,6 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url, headers: { "Accept-Language" => "pt-BR" }
 
     assert_equal [ "Início", "Ambiente", "Plano" ], css_select("aside#app-shell-sidebar nav a[data-nav-key]").map { |link| link["aria-label"] }
-    assert_select "aside#app-shell-sidebar [data-host=portal]", text: "Portal"
   end
 
   test "staff signed in on the portal still has no admin link" do
@@ -142,8 +140,8 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=requested]"
     assert_select "ol > li[aria-current=step]", text: /Creation/
     assert_select "#provisioning-status[data-state=requested] h2", text: "Request for Acme"
-    assert_select "progress[value=10][aria-label=?]", "Request received"
-    assert_select "#provisioning-status li[data-phase=received][aria-current=step]"
+    assert_select "progress[value=0][aria-label=?]", "Request sent"
+    assert_select "#provisioning-status li[data-phase=queued][aria-current=step]"
     assert_select "#provisioning-status form[action=?] button", cancel_organization_path, text: "Cancel request"
     signed = Turbo::StreamsChannel.signed_stream_name([ organization, :provisioning ])
     assert_select "turbo-cable-stream-source[channel=OrganizationProvisioningChannel][signed-stream-name=?]", signed, count: 1
@@ -157,8 +155,8 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1 + p", text: "Seu ambiente está sendo criado."
     assert_select "#provisioning-status h2", text: "Criando Acme"
     assert_select "#provisioning-status p", text: /Pode fechar esta página/
-    assert_select "progress[value=55][aria-label=?]", "Estrutura inicial"
-    assert_equal %w[ done done current upcoming upcoming ], css_select("#provisioning-status li[data-phase]").map { |li| li["data-phase-state"] }
+    assert_select "progress[value=60][aria-label=?]", "Estrutura inicial"
+    assert_equal %w[ done done done current upcoming upcoming ], css_select("#provisioning-status li[data-phase]").map { |li| li["data-phase-state"] }
     assert_select "#provisioning-status p", text: "A criação começou: não é mais possível cancelar."
     assert_select "form[action=?]", cancel_organization_path, false
   end
@@ -229,11 +227,12 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_url
     assert_select "#setup[data-screen=ready]"
     assert_select "main h1 + p", text: "All set. Open the environment to begin."
-    assert_select "ol > li .sr-only", text: "(done)", count: 4
-    assert_select "ol > li[aria-current]", false
+    assert_select "[data-transition-keep=setup-steps] ol > li .sr-only", text: "(done)", count: 4
+    assert_select "[data-transition-keep=setup-steps] ol > li[aria-current]", false
+    assert_select "#provisioning-status[data-provisioning-motion-finale-value=true] li[data-phase-state=done]", count: 6
     assert_select "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_select "#environment-card input[readonly][value=?]", "http://acme.conectar.localhost"
-    assert_select "a#provisioning-open[href=?][target=_blank]", "http://acme.conectar.localhost", text: "Open environment"
+    assert_select "a#provisioning-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost", "Open environment"
     assert_select "#environment-card p", text: /code sent to your email/
     assert_select "#environment-card li", count: 2
     assert_select "#environment-card", text: /wave|onda/i, count: 0
@@ -242,6 +241,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=return]"
     assert_select "main h1 + p", text: "Acme is ready."
     assert_select "ol[aria-label]", false
+    assert_select "#provisioning-status[data-provisioning-motion-finale-value=false]"
     assert_select "#environment-card[data-variant=welcome]"
   end
 

@@ -124,6 +124,23 @@
   }
 }
 
+/* An image per theme (the lockup): the effective theme hides the other one, so a live appearance
+   change (data-theme set in the browser) swaps it with no reload. Unlayered: beats any utility. */
+[data-theme="conectar"] .theme-dark-only,
+[data-theme="conectar-dark"] .theme-light-only {
+  display: none;
+}
+@media not (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-dark-only {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-light-only {
+    display: none;
+  }
+}
+
 /* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. In the base layer so a
    utility (`scrollbar-none`) can override it: unlayered, `*` beats every utility. */
 @layer base {
@@ -1384,6 +1401,22 @@ html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page
   overflow: clip;
 }
 
+/* The publication pill changes width between tables (draft, changes, published): both looks keep
+   their size, pinned to the right end, and cross-fade while the group resizes, never stretched. */
+::view-transition-old(part-builder-pending),
+::view-transition-new(part-builder-pending) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: none;
+  object-position: right center;
+}
+
+/* The canvas's toolbar buttons (each its own part) shrink to an icon or grow a label over the canvas. */
+::view-transition-group(part-canvas-organize),
+::view-transition-group(part-canvas-new-table) {
+  z-index: 1;
+}
+
 ::view-transition-old(*.frame),
 ::view-transition-new(*.frame) {
   block-size: 100%;
@@ -1423,6 +1456,30 @@ html[data-nav="none"]::view-transition-new(*) {
   animation: none;
 }
 
+/* The toasts keep clear of a side panel ([data-side-panel]: RecordPanel::Frame, the builder's
+   inspector). From lg, where the panel shares the row with the page, the stack sits at the bottom right
+   of the page, beside the panel. Below lg the panels keep their actions on the title line, so the stack
+   keeps the bottom of the screen. With no panel open (an empty frame is hidden, so it is no anchor) or
+   without anchor positioning, it keeps the edge of the screen. */
+@supports (anchor-name: --side-panel) {
+  @media (width >= 64rem) {
+    [data-side-panel] { anchor-name: --side-panel; }
+    #toasts { right: anchor(--side-panel left, 0px); margin-right: 1rem; }
+  }
+}
+
+/* In the builder, while the canvas shows (xl, where it is not hidden), the stack sits at the bottom right
+   of the canvas, as it sits at the bottom right of the main content on the other screens. */
+@supports (anchor-name: --toast-canvas) {
+  @media (width >= 80rem) {
+    [data-toast-canvas] { anchor-name: --toast-canvas; }
+    body:has([data-toast-canvas]) #toasts {
+      right: anchor(--toast-canvas right, 0px); bottom: anchor(--toast-canvas bottom, 0px);
+      margin-right: 1rem; margin-bottom: 1rem;
+    }
+  }
+}
+
 /* Under reduced motion there is no transition: the page only fades in. */
 @media (prefers-reduced-motion: reduce) {
   html:is([data-nav="deeper"], [data-nav="up"], [data-nav="sibling"], [data-nav="same"], [data-nav="shell"]) [data-shell-page] {
@@ -1436,6 +1493,7 @@ html[data-nav="none"]::view-transition-new(*) {
 @keyframes page-in-start { from { opacity: 0; transform: translateX(-16px); } }
 @keyframes page-fade-out { to { opacity: 0; } }
 @keyframes page-fade-in { from { opacity: 0; } }
+@keyframes provisioning-card-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes crumb-in { from { opacity: 0; transform: translateX(-6px); } }
 @keyframes crumb-out { to { opacity: 0; transform: translateX(-6px); } }
 @keyframes part-in-start { from { opacity: 0; transform: translateX(-100%); } }

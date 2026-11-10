@@ -6,6 +6,8 @@ class ProjectCardsTest < ViewComponent::TestCase
     assert_selector "li[data-record-id='2'][aria-current=true]"
     assert_selector "[aria-current=true]", count: 1
     assert_selector "li[data-record-id='1']", text: "Current"
+    assert_selector "li[data-record-id='1'] span.text-ui-text > span.bg-ui-accent[aria-hidden=true]"
+    assert_no_selector ".text-ui-accent"
     assert_selector "li[data-record-id='1'] a[data-turbo-frame=record_panel][href='/projects?q=loja&record=1']"
     %w[ Pedidos Clientes Produtos ].each { |name| assert_selector "li[data-record-id='1']", text: name }
     assert_no_selector "li[data-record-id='1']", text: "Fornecedores"

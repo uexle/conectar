@@ -22,13 +22,13 @@
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("people.sheet.access"),
+  <% sheet.with_section(title: t("people.sheet.access"), key: "access",
         link: ({ label: t("people.sheet.see_roles"), href: people_roles_path } if people_allowed?(:roles, :read))) do %>
     <%= render AccessSummary.new(summary: @summary) %>
   <% end %>
 
   <% if @groups_readable %>
-    <% sheet.with_section(title: t("people.sheet.groups")) do %>
+    <% sheet.with_section(title: t("people.sheet.groups"), key: "groups", count: @fixed_groups.size + @group_items.size) do %>
       <% if @fixed_groups.any? %>
         <div class="flex flex-wrap gap-1" data-fixed-groups>
           <% @fixed_groups.each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
@@ -43,12 +43,12 @@
           <% end %>
         <% end %>
       <% elsif @fixed_groups.empty? %>
-        <%= render(Ui::Callout.new(tone: :info)) { t("people.sheet.no_groups") } %>
+        <%= render DetailPanel::Note.new(text: t("people.sheet.no_groups")) %>
       <% end %>
     <% end %>
   <% end %>
 
-  <% sheet.with_section(title: t("people.sheet.entry")) do %>
+  <% sheet.with_section(title: t("people.sheet.entry"), key: "sign-in") do %>
     <div class="flex flex-col">
       <%= render DetailPanel::Fact.new(term: t("people.sheet.password")) do |fact| %>
         <% if updatable %>
@@ -87,16 +87,16 @@
       <% label = t("people.remove.label.#{people_host}") %>
       <% if @removal[:allowed] %>
         <%= render Ui::Dialog.new(title: t("people.remove.title", name: person.name), size: :sm, id: "person-#{person.id}-remove") do |dialog| %>
-          <% dialog.with_trigger(label:, variant: :danger, size: :sm) %>
+          <% dialog.with_trigger(label:, leading_icon: "trash", variant: :danger, size: :sm) %>
           <%= form_with url: person_url, method: :delete, id: "person-#{person.id}-remove-form", data: { turbo_frame: "_top" } do %><% end %>
-          <%= render(Ui::Callout.new(tone: :warning)) { t("people.remove.note") } %>
+          <%= render DetailPanel::Note.new(text: t("people.remove.note")) %>
           <% dialog.with_footer do %>
             <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
             <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "person-#{person.id}-remove-form")) { label } %>
           <% end %>
         <% end %>
       <% else %>
-        <%= render(Ui::Button.new(variant: :danger, size: :sm, disabled: true)) { label } %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", disabled: true)) { label } %>
       <% end %>
     <% end %>
   <% end %>

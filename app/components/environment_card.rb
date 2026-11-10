@@ -4,7 +4,7 @@
 class EnvironmentCard < Ui::Base
   VARIANTS = %i[ welcome compact ].freeze
   NEXT_STEPS = { table: "table", team: "users-three" }.freeze
-  BLOCK = "flex flex-col gap-4 p-6"
+  BLOCK = "flex flex-col gap-4 p-4 sm:p-6"
   TEXT = "text-ui-cell text-ui-text-2"
   KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
   STEP_ICON = "inline-flex size-8 shrink-0 items-center justify-center rounded-ui-md bg-ui-muted text-ui-text"
