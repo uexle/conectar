@@ -28,13 +28,11 @@ class ActivityFeedTest < ViewComponent::TestCase
   end
 
   test "the Portuguese feed uses the date format available in the application" do
-    I18n.with_locale(:"pt-BR") do
-      travel_to Time.zone.local(2026, 11, 4, 12) do
-        render_preview(:default, from: ActivityFeedPreview)
-        @page = nil
-        assert_selector "section[aria-label='Hoje · 04/11/2026']"
-        assert_selector "time[title='04/11/2026 12:00']"
-      end
+    travel_to Time.zone.local(2026, 11, 4, 12) do
+      render_preview(:default, from: ActivityFeedPreview, params: { locale: "pt-BR" })
+      @page = nil
+      assert_selector "section[aria-label='Hoje · 04/11/2026']"
+      assert_selector "time[title='04/11/2026 12:00']"
     end
   end
 
