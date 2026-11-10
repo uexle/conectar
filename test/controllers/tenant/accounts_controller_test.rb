@@ -24,17 +24,17 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     sign_in_tenant
     get tenant_account_url(host: tenant_host, section: "account-security")
 
-    assert_select "div.sm\\:hidden nav[aria-label='Account sections'] a", count: 5
-    assert_select "div.sm\\:hidden nav a[aria-current=page][href=?]", "/account?section=account-security", text: "Security"
-    assert_select "section#account-security:not(.max-sm\\:hidden)"
-    assert_select "form#account-profile.max-sm\\:hidden"
-    %w[account-groups account-preferences account-sessions].each { |id| assert_select "section##{id}.max-sm\\:hidden" }
-    assert_select "p.sm\\:hidden", text: /in Acme\. The portal one is another/
+    assert_select "div.xl\\:hidden nav[aria-label='Account sections'] a", count: 5
+    assert_select "div.xl\\:hidden nav a[aria-current=page][href=?]", "/account?section=account-security", text: "Security"
+    assert_select "section#account-security:not(.max-xl\\:hidden)"
+    assert_select "form#account-profile.max-xl\\:hidden"
+    %w[account-groups account-preferences account-sessions].each { |id| assert_select "section##{id}.max-xl\\:hidden" }
+    assert_select "p.xl\\:hidden", text: /in Acme\. The portal one is another/
     # The rail's word on expiry rides inside the sessions section, so it hides with its tab.
-    assert_select "section#account-sessions.max-sm\\:hidden header span.sm\\:hidden", text: /expire after 7 days/
+    assert_select "section#account-sessions.max-xl\\:hidden header span.xl\\:hidden", text: /expire after 7 days/
 
     get tenant_account_url(host: tenant_host, section: "account-sessions")
-    assert_select "section#account-sessions:not(.max-sm\\:hidden) header span.sm\\:hidden", text: /expire after 7 days/
+    assert_select "section#account-sessions:not(.max-xl\\:hidden) header span.xl\\:hidden", text: /expire after 7 days/
   end
 
   test "shows the account form when signed in" do

@@ -25,6 +25,6 @@ class SectionTabsHelperTest < ActionView::TestCase
     settings_tabs(%w[ settings-environment settings-api ], "settings-environment")
 
     html = settings_section_form_with(id: "settings-api", url: "/settings", class: "extra") { "" }
-    assert_includes html, 'class="scroll-mt-6 extra max-sm:hidden"'
+    assert_includes html, 'class="scroll-mt-6 extra max-xl:hidden"'
   end
 end

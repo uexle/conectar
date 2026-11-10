@@ -34,7 +34,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     submit_open_dialog "Create"
 
     assert_selector "#schema-canvas li[aria-current=page]", text: "Anotação"
-    assert_text(/anotacao_[a-z0-9]{6}/)
+    assert_field "Identifier", with: /anotacao_[a-z0-9]{6}/, disabled: true
     assert_text "ID"
     assert_text "Created at"
     assert_text "Updated at"

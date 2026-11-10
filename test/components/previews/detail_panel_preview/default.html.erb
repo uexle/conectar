@@ -1,5 +1,5 @@
 <div class="flex h-[720px] w-[480px] max-w-full flex-col border border-ui-border bg-ui-surface">
-  <%= render DetailPanel.new(id: 2, title: "Rafael Lima", subtitle: "rafael@acme.example", avatar: "Rafael Lima", close_url: "/users",
+  <%= render DetailPanel.new(kind: :person, id: 2, title: "Rafael Lima", subtitle: "rafael@acme.example", avatar: "Rafael Lima", close_url: "/users",
         page_url: "/users/2", surface:) do |sheet| %>
     <% sheet.with_actions do %><%= render(Ui::Button.new(variant: :secondary, size: :sm)) { "Edit" } %><% end %>
     <% sheet.with_section(title: "What they can do", key: "access", link: { label: "See roles", href: "/roles" }) do %>

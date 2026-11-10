@@ -20,6 +20,6 @@ class SettingsSection < Ui::Base
 
   private
 
-  # Below `sm` a SettingsLayout shows one section at a time (its tabs): another tab's section hides.
-  def section_attributes = root_attributes(aria: { labelledby: @title_id }, class: [ ROOT, ("max-sm:hidden" if helpers.settings_tab_hidden?(@html[:id])) ])
+  # Below `xl` a SettingsLayout shows one section at a time (its tabs): another tab's section hides.
+  def section_attributes = root_attributes(aria: { labelledby: @title_id }, class: [ ROOT, (AppShell::TAB_HIDDEN[:page] if helpers.settings_tab_hidden?(@html[:id])) ])
 end

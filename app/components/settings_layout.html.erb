@@ -1,7 +1,7 @@
 <%= tag.div(**layout_attributes) do %>
   <div class="<%= COLUMNS %>">
     <% if @sections.any? %>
-      <div class="hidden xl:block">
+      <div class="<%= AppShell::ASIDE %>">
         <%= tag.nav(aria: { label: @nav_label }, class: "sticky top-0 flex flex-col gap-0.5 py-6") do %>
           <p class="<%= KICKER %>"><%= t("settings_layout.on_this_page") %></p>
           <% @sections.each do |section| %>
@@ -10,7 +10,7 @@
         <% end %>
       </div>
     <% end %>
-    <div class="col-start-1 mx-auto flex w-full min-w-0 max-w-[768px] flex-col gap-6 px-4 py-6 sm:px-6 xl:col-start-2 xl:px-0">
+    <div class="<%= CONTENT %>">
       <%# Narrow: what the side rail says becomes a note in the header (so the tabs keep 24 px below it). Beside
           an avatar it goes under the whole row (avatar, name, email), not into the name's column. %>
       <header class="flex flex-col gap-3" data-page-head>
@@ -19,13 +19,13 @@
           <div class="flex min-w-0 flex-col gap-0.5">
             <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
             <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
-            <% if note? && !@avatar %><p class="pt-1 text-ui-caption text-ui-text-2 sm:hidden"><%= note %></p><% end %>
+            <% if note? && !@avatar %><p class="pt-1 text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
           </div>
         </div>
-        <% if note? && @avatar %><p class="text-ui-caption text-ui-text-2 sm:hidden"><%= note %></p><% end %>
+        <% if note? && @avatar %><p class="text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
       </header>
       <% if @current %>
-        <div class="-mx-4 -mb-2 sm:hidden">
+        <div class="-mx-4 -mb-2 sm:-mx-6 <%= AppShell::TABS[:page] %>">
           <%= render Ui::Tabs.new(label: @nav_label) do |tabs| %>
             <% @sections.each do |section| %>
               <% tabs.with_tab(href: helpers.section_tab_path(section[:id]), current: section.equal?(@current)) { section[:label] } %>

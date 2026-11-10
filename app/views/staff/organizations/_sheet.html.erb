@@ -1,4 +1,4 @@
-<%= render DetailPanel.new(id: organization.id, title: organization.name, subtitle: organization.slug, avatar: organization.name, surface:, close_url: staff_organizations_path(**organization_query), page_url: (staff_organization_path(organization) if surface == :panel)) do |sheet| %>
+<%= render DetailPanel.new(kind: :organization, id: organization.id, title: organization.name, subtitle: organization.slug, avatar: organization.name, surface:, close_url: staff_organizations_path(**organization_query), page_url: (staff_organization_path(organization) if surface == :panel)) do |sheet| %>
   <% sheet.with_section(title: t("organization_screens.details"), key: "details") do %>
     <div class="flex flex-col">
       <%= render(DetailPanel::Fact.new(term: t("organization_screens.state"))) { t("organization_screens.status.#{organization.status}") } %>

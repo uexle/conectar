@@ -35,7 +35,7 @@
         <% nav.with_tab(href: tab_url(key), current: key == current_tab) { name } %>
       <% end %>
     <% end %>
-    <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+    <div class="min-h-0 flex-1 overflow-y-auto <%= BODY %>">
       <% if (list = relation_list) %>
         <section class="flex flex-col gap-2" data-controller="frame-search" data-frame-search-url-value="<%= list[:url] %>">
           <%= render Ui::Input.new(type: :search, name: "q", id: "linked-#{list[:title].parameterize}", autocomplete: "off",
@@ -83,7 +83,7 @@
         </div>
       </div>
       <%# relative: the file input, absolute and visually hidden, stays inside the scroll. %>
-      <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">
+      <div class="relative min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6 sm:px-5">
         <%= render RecordForm.new(form:, record: @record, relations: @relations, autofocus: @mode == :new) %>
         <% if @mode == :new %>
           <p class="mt-4 hidden items-center gap-1 text-ui-caption text-ui-text-3 sm:flex">

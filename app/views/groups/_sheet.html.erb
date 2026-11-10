@@ -6,7 +6,7 @@
 <% updatable = permitted_groups?(:update) %>
 <% editable = updatable && @manageable %>
 <% heading = group.name.presence || group.name_in_database %>
-<%= render DetailPanel.new(id: group.id, title: heading, subtitle: group.identifier,
+<%= render DetailPanel.new(kind: :group, id: group.id, title: heading, subtitle: group.identifier,
       avatar: heading, surface:, close_url: groups_list_path(**list_query, **list_page), page_url: (group_url if panel), key: "group-#{group.id}") do |sheet| %>
   <% if updatable %>
     <% sheet.with_actions do %>

@@ -32,6 +32,22 @@ class ResourceListTest < ViewComponent::TestCase
     assert_selector "div.relative.shrink-0.overflow-x-auto"
   end
 
+  test "below sm a row reads in two lines, without the table head; from sm up, the table" do
+    render_inline(ResourceList.new(label: "People", columns: ResourceListPreview::COLUMNS, rows: ResourceListPreview::ROWS))
+
+    assert_selector "table.max-sm\\:block > thead.max-sm\\:hidden th", text: "Person"
+    assert_selector "tbody.max-sm\\:block > tr.max-sm\\:flex.max-sm\\:flex-wrap.sm\\:h-12", count: 3
+    row = page.find("tr[data-record-id='2']")
+    # First line: the identity, the menu at its end; second line: the columns not collapsed, in 12 px text-3.
+    row.assert_selector "td.max-sm\\:order-1:first-child a", text: "Rafael Lima"
+    row.assert_selector "td.max-sm\\:order-2:last-child button[aria-label='Actions for Rafael Lima']"
+    row.assert_selector "td.max-sm\\:order-3.max-sm\\:text-ui-caption.max-sm\\:text-ui-text-3", minimum: 1
+    # The second line starts under the name; the tags read as text with +N there, chips from sm up.
+    row.assert_selector "td.max-sm\\:ml-\\[2\\.625rem\\] span.sm\\:hidden", text: /Design, Members\s+\+2/
+    row.assert_selector "span.max-sm\\:hidden .rounded-full", text: "+2"
+    assert_selector "td.max-sm\\:ml-\\[2\\.625rem\\]", count: 3
+  end
+
   test "every column has a least width by its kind" do
     columns = [ { key: :person, label: "Person", kind: :identity }, { key: :groups, label: "Groups", kind: :tags },
                 { key: :entry, label: "Sign-in", kind: :status }, { key: :seen, label: "Seen", kind: :text } ]

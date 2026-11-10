@@ -50,13 +50,6 @@ class FieldInspector < ViewComponent::Base
 
   def kicker = t("field_inspector.kickers.#{@mode}")
 
-  def identifier
-    return @model.identifier if table?
-    return @attribute.identifier if field? && @attribute.persisted?
-
-    nil
-  end
-
   def title
     case @mode
     when :table then @model.name

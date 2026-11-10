@@ -19,8 +19,22 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_text "Ends the sessions and takes them out of the groups."
   end
 
+  test "the bar names the kind in a mono kicker on the left; the title is 20/600 with 16 and then 20 at the sides" do
+    render_preview(:default, from: DetailPanelPreview)
+    @page = nil
+
+    assert_selector "header > p.font-ui-mono.uppercase:first-child", text: "Person"
+    assert_selector "header > p + div kbd", text: "↑"
+    assert_selector "h2#detail-panel-title.text-ui-page"
+    assert_selector "div.px-4.py-5.sm\\:px-5 h2#detail-panel-title"
+  end
+
+  test "refuses a kind it cannot name" do
+    assert_raises(ArgumentError) { DetailPanel.new(kind: :invoice, id: 1, title: "X", close_url: "/") }
+  end
+
   test "a sealed record carries the keyhole by the title, with its name and no text" do
-    render_inline DetailPanel.new(id: 1, title: "Owner", seal: "Protected", close_url: "/roles")
+    render_inline DetailPanel.new(kind: :person, id: 1, title: "Owner", seal: "Protected", close_url: "/roles")
     assert_selector "h2#detail-panel-title [role=img][aria-label=Protected]"
     assert_selector "h2", text: "Owner", exact_text: true
   end
@@ -43,7 +57,7 @@ class DetailPanelTest < ViewComponent::TestCase
   end
 
   test "the editor actions sit on the title's line, on the right" do
-    render_inline(DetailPanel.new(id: 1, title: "Ana", close_url: "/x", surface: :page)) { |panel| panel.with_actions { "Edit" } }
+    render_inline(DetailPanel.new(kind: :person, id: 1, title: "Ana", close_url: "/x", surface: :page)) { |panel| panel.with_actions { "Edit" } }
 
     assert_selector "div.items-start > div.shrink-0", text: "Edit"
     assert_selector "div.items-start > div.flex-1 h2", text: "Ana"
@@ -75,7 +89,7 @@ class DetailPanelTest < ViewComponent::TestCase
   end
 
   test "refuses an unknown surface" do
-    assert_raises(ArgumentError) { DetailPanel.new(id: 1, title: "X", close_url: "/", surface: :modal) }
+    assert_raises(ArgumentError) { DetailPanel.new(kind: :person, id: 1, title: "X", close_url: "/", surface: :modal) }
   end
 
   test "the loading and error previews render" do
@@ -88,47 +102,49 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "[role=alert]", text: "Could not open the record"
   end
 
-  test "below sm, two sections or more are tabs: links to ?section=, the first current, the others hidden there" do
+  test "in the panel, two sections or more are tabs while it takes the screen (below lg): links to ?section=, the first current" do
     with_request_url("/organizations/1?tab=all", host: "admin.conectar.localhost") do
-      render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/staff/organizations")) do |panel|
+      render_inline(DetailPanel.new(kind: :organization, id: 1, title: "Acme", close_url: "/staff/organizations")) do |panel|
         panel.with_section(title: "Details", key: "details") { "Facts" }
         panel.with_section(title: "Audit", key: "audit", count: 3) { "Events" }
       end
     end
 
-    assert_selector "div.sm\\:hidden nav[aria-label='Sections of Acme'] a[href='/organizations/1?section=details&tab=all'][aria-current=page][data-turbo-frame=record_panel]", text: "Details"
-    assert_selector "div.sm\\:hidden nav a[href='/organizations/1?section=audit&tab=all']", text: /Audit\s+3/
-    assert_no_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-details]"
-    assert_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-audit]", text: "Events"
-    # The tab already says the title: below sm it is left to screen readers (the whole line, without a link).
-    assert_selector ".max-sm\\:sr-only > h3", text: "Details"
+    assert_selector "div.lg\\:hidden nav[aria-label='Sections of Acme'] a[href='/organizations/1?section=details&tab=all'][aria-current=page][data-turbo-frame=record_panel]", text: "Details"
+    assert_selector "div.lg\\:hidden nav a[href='/organizations/1?section=audit&tab=all']", text: /Audit\s+3/
+    assert_no_selector "section.max-lg\\:hidden[aria-labelledby=detail-section-details]"
+    assert_selector "section.max-lg\\:hidden[aria-labelledby=detail-section-audit]", text: "Events"
+    # The tab already says the title: below lg it is left to screen readers (the whole line, without a link).
+    assert_selector ".max-lg\\:sr-only > h3", text: "Details"
   end
 
   test "the section in ?section= is current; one section has no tabs" do
     with_request_url("/organizations/1?section=audit", host: "admin.conectar.localhost") do
-      render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/", surface: :page)) do |panel|
+      render_inline(DetailPanel.new(kind: :person, id: 1, title: "Acme", close_url: "/", surface: :page)) do |panel|
         panel.with_section(title: "Details", key: "details") { "Facts" }
         panel.with_section(title: "Audit", key: "audit") { "Events" }
       end
     end
-    assert_selector "nav a[aria-current=page]:not([data-turbo-frame])", text: "Audit"
-    assert_selector "section.max-sm\\:hidden[aria-labelledby=detail-section-details]"
+    # On its own page the tabs last until xl, where "On this page" would be; the sheet is a reading page.
+    assert_selector "div.xl\\:hidden nav a[aria-current=page]:not([data-turbo-frame])", text: "Audit"
+    assert_selector "section.max-w-\\[720px\\]"
+    assert_selector "section.max-xl\\:hidden[aria-labelledby=detail-section-details]"
 
-    render_inline(DetailPanel.new(id: 1, title: "Acme", close_url: "/")) { |panel| panel.with_section(title: "Details", key: "details") { "Facts" } }
+    render_inline(DetailPanel.new(kind: :person, id: 1, title: "Acme", close_url: "/")) { |panel| panel.with_section(title: "Details", key: "details") { "Facts" } }
     assert_no_selector "nav[aria-label='Sections of Acme']"
-    assert_no_selector "h3.max-sm\\:sr-only"
+    assert_no_selector "h3.max-lg\\:sr-only"
   end
 
-  test "below sm the risky action sits only on the Details tab, whatever its place" do
+  test "on its own page, below xl the risky action sits only on the Details tab, whatever its place" do
     sheet = lambda do |panel|
       panel.with_section(title: "Details", key: "details") { "Facts" }
       panel.with_section(title: "Groups", key: "groups") { "Chips" }
       panel.with_danger_zone(note: "Gone for good") { "Delete" }
     end
-    with_request_url("/projects/1", host: "acme.conectar.localhost") { render_inline(DetailPanel.new(id: 1, title: "Shop", close_url: "/", surface: :page), &sheet) }
-    assert_selector "div:not(.max-sm\\:hidden) > div.border-t", text: "Gone for good"
+    with_request_url("/projects/1", host: "acme.conectar.localhost") { render_inline(DetailPanel.new(kind: :person, id: 1, title: "Shop", close_url: "/", surface: :page), &sheet) }
+    assert_selector "div:not(.max-xl\\:hidden) > div.border-t", text: "Gone for good"
 
-    with_request_url("/projects/1?section=groups", host: "acme.conectar.localhost") { render_inline(DetailPanel.new(id: 1, title: "Shop", close_url: "/", surface: :page), &sheet) }
-    assert_selector "div.max-sm\\:hidden > div.border-t", text: "Gone for good"
+    with_request_url("/projects/1?section=groups", host: "acme.conectar.localhost") { render_inline(DetailPanel.new(kind: :person, id: 1, title: "Shop", close_url: "/", surface: :page), &sheet) }
+    assert_selector "div.max-xl\\:hidden > div.border-t", text: "Gone for good"
   end
 end

@@ -1,7 +1,7 @@
 <% breadcrumb_root t("groups.index.title") %>
 <% breadcrumb({ label: @group.name, path: group_page_path(@group) }, t(".title")) %>
 <% content_for :title, "#{t(".title")} · conectar" %>
-<%= page_main(class: "mx-auto flex w-full max-w-2xl flex-col gap-4 pt-6 pb-8") do %>
+<%= page_main(class: "mx-auto flex w-full #{AppShell::READING} flex-col gap-4 pt-6 pb-8") do %>
   <%= render PageHeader.new(title: t(".title"), inset: false) %>
   <%= form_with model: @group, url: group_page_path(@group), method: :patch, class: "flex flex-col gap-4" do |form| %>
     <%= render Ui::Field.new(label: @group.class.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>

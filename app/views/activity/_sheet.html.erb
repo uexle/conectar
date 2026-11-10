@@ -1,6 +1,6 @@
 <% audit = activity_kind == :audit %>
 <% result = audit ? event.outcome : event.status %>
-<%= render DetailPanel.new(id: event.id, title: activity_title(event), subtitle: (audit ? event.action : event.to_address),
+<%= render DetailPanel.new(kind: :event, id: event.id, title: activity_title(event), subtitle: (audit ? event.action : event.to_address),
       avatar: (activity_actor(event).split(" (").first if audit), surface:, close_url: activity_list_path(**activity_query),
       page_url: (activity_page_path(event, **activity_query) if surface == :panel),
       previous_url: (@previous_event && activity_list_path(**activity_query, record: @previous_event.id)),
