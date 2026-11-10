@@ -1,6 +1,5 @@
 <% breadcrumb_root t("people.index.title") %>
 <% breadcrumb @person.name %>
 <% content_for :title, "#{@person.name} · conectar" %>
-<%= page_main(class: "flex w-full flex-col pb-8") do %>
-  <%= render "people/sheet", person: @person, surface: :page %>
-<% end %>
+<% content_for :chrome_bleed, true %>
+<%= render "people/sheet", person: @person, surface: :page %>

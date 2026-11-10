@@ -62,7 +62,7 @@ en:
       title: Record not found
     new: "New %{model}"
     new_title: New record
-    open_page: Open in its own page
+    open_page: Open
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
@@ -187,8 +187,10 @@ en:
         views: Views
       presence:
         label: Also in this table
-  settings_layout:
+  page_columns:
     on_this_page: On this page
+    context: Page context
+    shortcuts: Shortcuts
   app_shell:
     skip: Skip to content
     navigation: Navigation
@@ -820,8 +822,8 @@ en:
         address: Address
         slug: Identifier
         plan: Plan
-        see_plan: See plan
         details: Environment details
+        section: Details
         created: Created on
         note: People, plan usage and settings live inside the environment.
         settings: Open settings

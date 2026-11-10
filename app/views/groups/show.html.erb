@@ -1,6 +1,5 @@
 <% breadcrumb_root t("groups.index.title") %>
 <% breadcrumb @group.name %>
 <% content_for :title, "#{@group.name} · conectar" %>
-<%= page_main(class: "flex w-full flex-col pb-8") do %>
-  <%= render "groups/sheet", group: @group, surface: :page %>
-<% end %>
+<% content_for :chrome_bleed, true %>
+<%= render "groups/sheet", group: @group, surface: :page %>

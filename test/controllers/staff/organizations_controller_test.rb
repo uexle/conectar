@@ -159,7 +159,8 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "main h2", text: "Acme"
     assert_select "div#audit-timeline", count: 0
-    assert_select "nav[aria-label='Sections of Acme']", false
+    assert_select "nav[aria-label='Sections of Acme'] a[href='#detail-details']", count: 1
+    assert_select "nav[aria-label='Sections of Acme'] a[href='#detail-audit']", count: 0
     assert_empty queries
   end
 

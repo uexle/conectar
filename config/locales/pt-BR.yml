@@ -61,7 +61,7 @@ pt-BR:
       title: Registro não encontrado
     new: "Novo %{model}"
     new_title: Novo registro
-    open_page: Abrir em página própria
+    open_page: Abrir
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
@@ -186,8 +186,10 @@ pt-BR:
         views: Visões
       presence:
         label: Também nesta tabela
-  settings_layout:
+  page_columns:
     on_this_page: Nesta página
+    context: Contexto da página
+    shortcuts: Atalhos
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação
@@ -862,8 +864,8 @@ pt-BR:
         address: Endereço
         slug: Identificador
         plan: Plano
-        see_plan: Ver plano
         details: Detalhes do ambiente
+        section: Detalhes
         created: Criado em
         note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
         settings: Abrir configurações

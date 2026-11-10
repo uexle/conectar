@@ -1,40 +1,26 @@
-<%= tag.div(**layout_attributes) do %>
-  <div class="<%= COLUMNS %>">
-    <% if @sections.any? %>
-      <div class="<%= AppShell::ASIDE %>">
-        <%= tag.nav(aria: { label: @nav_label }, class: "sticky top-0 flex flex-col gap-0.5 py-6") do %>
-          <p class="<%= KICKER %>"><%= t("settings_layout.on_this_page") %></p>
-          <% @sections.each do |section| %>
-            <%= link_to section[:label], "##{section[:id]}", class: LINK, data: { settings_nav_target: "link", action: "settings-nav#go" } %>
-          <% end %>
-        <% end %>
+<%= render PageColumns.new(nav_label: @nav_label, sections: @sections, **@html) do |columns| %>
+  <% columns.with_rail { rail.to_s } if rail? %>
+  <%# Narrow: what the side rail says becomes a note in the header (so the tabs keep 24 px below it). Beside
+      an avatar it goes under the whole row (avatar, name, email), not into the name's column. %>
+  <header class="flex flex-col gap-3" data-page-head>
+    <div class="flex items-center gap-3">
+      <% if @avatar %><%= render Ui::Avatar.new(name: @avatar, size: :xl) %><% end %>
+      <div class="flex min-w-0 flex-col gap-0.5">
+        <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
+        <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
+        <% if note? && !@avatar %><p class="pt-1 text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
       </div>
-    <% end %>
-    <div class="<%= CONTENT %>">
-      <%# Narrow: what the side rail says becomes a note in the header (so the tabs keep 24 px below it). Beside
-          an avatar it goes under the whole row (avatar, name, email), not into the name's column. %>
-      <header class="flex flex-col gap-3" data-page-head>
-        <div class="flex items-center gap-3">
-          <% if @avatar %><%= render Ui::Avatar.new(name: @avatar, size: :xl) %><% end %>
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <h1 class="truncate text-ui-page font-semibold"><%= @title %></h1>
-            <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
-            <% if note? && !@avatar %><p class="pt-1 text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
-          </div>
-        </div>
-        <% if note? && @avatar %><p class="text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
-      </header>
-      <% if @current %>
-        <div class="-mx-4 -mb-2 sm:-mx-6 <%= AppShell::TABS[:page] %>">
-          <%= render Ui::Tabs.new(label: @nav_label) do |tabs| %>
-            <% @sections.each do |section| %>
-              <% tabs.with_tab(href: helpers.section_tab_path(section[:id]), current: section.equal?(@current)) { section[:label] } %>
-            <% end %>
-          <% end %>
-        </div>
-      <% end %>
-      <%= content %>
     </div>
-    <%= rail %>
-  </div>
+    <% if note? && @avatar %><p class="text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
+  </header>
+  <% if @current %>
+    <div class="-mx-4 -mb-2 sm:-mx-6 <%= AppShell::TABS[:page] %>">
+      <%= render Ui::Tabs.new(label: @nav_label) do |tabs| %>
+        <% @sections.each do |section| %>
+          <% tabs.with_tab(href: helpers.section_tab_path(section[:id]), current: section.equal?(@current)) { section[:label] } %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= content %>
 <% end %>

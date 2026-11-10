@@ -87,7 +87,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     sign_in_tenant
     activate "Note"
     find("tbody a[href*='record=#{record.id}']").click
-    within("#record_panel") { find("a[aria-label='Open in its own page']").click }
+    within("#record_panel") { find_link("Open", exact: true).click }
     assert_current_path tenant_record_path(project, "notes", record.id)
     assert_no_selector "#record_panel"
     assert_selector "main h1", text: "First"
@@ -135,7 +135,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       find("[role=option]", text: "Padaria Bom Dia").click
       click_on "Create"
       assert_selector "dd a", text: "Padaria Bom Dia"
-      find("a[aria-label='Open in its own page']").click
+      find_link("Open", exact: true).click
     end
 
     assert_selector "main h1"

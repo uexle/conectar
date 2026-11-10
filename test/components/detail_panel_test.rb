@@ -7,7 +7,8 @@ class DetailPanelTest < ViewComponent::TestCase
 
     assert_selector "section[data-record-panel-target=panel][data-record-id='2'][data-key=detail-2][aria-labelledby=detail-panel-title]"
     assert_selector "header kbd", text: "↑"
-    assert_selector "header a[href='/users/2'][data-turbo-frame=_top]", text: "Open in its own page"
+    assert_link "Open", href: "/users/2", exact: true
+    assert_selector "header a[data-turbo-frame=_top].bg-transparent:has(svg[aria-hidden=true]) + a[aria-label='Close panel']"
     assert_selector "header a[href='/users'][aria-label='Close panel'][data-turbo-frame=record_panel][data-turbo-action=advance][data-record-panel-target=close]"
     assert_selector "h2#detail-panel-title[data-record-panel-target=title]", text: "Rafael Lima"
     assert_selector "h2 + p", text: "rafael@acme.example"
@@ -44,7 +45,7 @@ class DetailPanelTest < ViewComponent::TestCase
     @page = nil
 
     assert_no_selector "header kbd"
-    assert_no_text "Open in its own page"
+    assert_no_link "Open", exact: true
     assert_selector "h2", text: "Rafael Lima"
   end
 
@@ -125,7 +126,10 @@ class DetailPanelTest < ViewComponent::TestCase
         panel.with_section(title: "Audit", key: "audit") { "Events" }
       end
     end
-    # On its own page the tabs last until xl, where "On this page" would be; the sheet is a reading page.
+    assert_selector "nav.sticky a[href='#detail-details']", text: "Details"
+    assert_selector "nav.sticky a[href='#detail-audit']", text: "Audit"
+    assert_selector "section#detail-audit", text: "Events"
+    assert_selector "aside[aria-label='Page context'] kbd", text: "⌘ K"
     assert_selector "div.xl\\:hidden nav a[aria-current=page]:not([data-turbo-frame])", text: "Audit"
     assert_selector "section.max-w-\\[720px\\]"
     assert_selector "section.max-xl\\:hidden[aria-labelledby=detail-section-details]"

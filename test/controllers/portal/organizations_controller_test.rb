@@ -46,26 +46,18 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
       assert_select "span.sm\\:hidden", text: "Abrir"
       assert_select "span.max-sm\\:hidden", text: "Abrir ambiente"
     end
-    assert_select "dl dt", text: "Endereço"
-    assert_select "dl input[readonly][value=?]", "http://acme.conectar.localhost"
-    assert_select "dl dt", text: "Identificador"
-    assert_select "dl dd", text: "acme"
-    assert_select "dl dd", text: /Teste/
-    assert_select "div.hidden.sm\\:flex dl dd a[href=?]", plan_path, text: "Ver plano"
-    assert_select "dl dt", text: "Criado em"
-    # Narrow: one card, the address to copy on its own line and the rest as two-column Fact lines;
-    # the plan's name is itself the link to the plans (no third column).
-    assert_select "div.sm\\:hidden section[aria-label=?]", "Detalhes do ambiente" do
+    assert_select "nav.sticky a[href='#environment-details']", text: "Detalhes"
+    assert_select "aside[aria-label='Contexto da página'] kbd", text: "⌘ K"
+    assert_select "input[readonly][value=?]", "http://acme.conectar.localhost", count: 1
+    assert_select "section#environment-details[aria-label=?]", "Detalhes do ambiente" do
       assert_select "input[readonly][value=?]", "http://acme.conectar.localhost"
       lines = css_select("[data-fact]").map { |line| line.css("> span").map { |part| part.text.squish }.join(" ") }
       assert_equal [ "Plano Teste", "Identificador acme" ], lines.first(2)
       assert_select "[data-fact] a[href=?]", plan_path, text: "Teste" do
         assert_select "svg[aria-hidden]"
       end
-      assert_select "a", text: "Ver plano", count: 0
       assert_match(/\ACriado em \d{2}\/\d{2}\/\d{4}\z/, lines.last)
     end
-    assert_equal %w[Endereço Plano Identificador Criado\ em], css_select("div.hidden.sm\\:flex dt").map { |term| term.text.squish }
     # One sentence, the way in at its end.
     assert_select "p", text: "Pessoas, uso do plano e configurações ficam dentro do ambiente. Abrir configurações." do
       assert_select "a[href=?]", "http://acme.conectar.localhost/settings", text: "Abrir configurações"
