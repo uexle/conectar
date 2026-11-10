@@ -25,7 +25,7 @@
         labels: @columns.to_h { |column| [ column.key, column.label ] }, search_label: t(".search", model: @schema_model.name)) do %>
     <%= new_button %>
   <% end %>
-  <div class="flex min-h-0 flex-1">
+  <div class="relative flex min-h-0 flex-1">
     <div class="flex min-w-0 flex-1 flex-col">
       <% if @listing.page.empty? && @listing.resettable? %>
         <%= render Ui::EmptyState.new(title: t(".no_results.title"), description: t(".no_results.description"), icon: "magnifying-glass") do |empty| %>

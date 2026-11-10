@@ -4,7 +4,7 @@
 <% stay = panel ? { surface: "panel", **list_query } : {} %>
 <% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
 <% updatable = permitted_people?(:update) %>
-<%= render DetailPanel.new(id: person.id, title: person.name, subtitle: person.email, avatar: person.name, surface:,
+<%= render DetailPanel.new(kind: :person, id: person.id, title: person.name, subtitle: person.email, avatar: person.name, surface:,
       close_url: people_list_path(**list_query), page_url: (person_url if panel), key: "person-#{person.id}") do |sheet| %>
   <% if updatable %>
     <% sheet.with_actions do %>

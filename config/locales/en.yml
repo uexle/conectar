@@ -34,6 +34,13 @@ en:
     shortcuts: Shortcuts
     updated_html: "Updated %{date}"
   detail_panel:
+    kinds:
+      event: Event
+      group: Group
+      organization: Organization
+      person: Person
+      project: Project
+      role: Role
     sections: "Sections of %{title}"
   record_panel:
     back: Back to the list

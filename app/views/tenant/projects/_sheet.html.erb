@@ -1,7 +1,7 @@
 <% panel = surface == :panel %>
 <% saved_name = project.name.presence || project.name_in_database %>
 <% path = tenant_project_show_path(id: project.id) %>
-<%= render DetailPanel.new(id: project.id, title: saved_name, subtitle: project.identifier, avatar: saved_name, surface:, close_url: tenant_projects_path(**project_query), page_url: (path if panel)) do |sheet| %>
+<%= render DetailPanel.new(kind: :project, id: project.id, title: saved_name, subtitle: project.identifier, avatar: saved_name, surface:, close_url: tenant_projects_path(**project_query), page_url: (path if panel)) do |sheet| %>
   <% sheet.with_actions do %>
     <% if permitted_projects?(:update) %>
       <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "edit-project", open: @open_dialog == :name) do |dialog| %>

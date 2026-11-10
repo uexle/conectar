@@ -70,7 +70,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
 
     page.current_window.resize_to(390, 844)
     assert_no_selector ".xl\\:block nav[aria-label='Account sections']"
-    assert_selector "div.sm\\:hidden nav[aria-label='Account sections'] a[aria-current=page]", text: "Profile"
+    assert_selector "div.xl\\:hidden nav[aria-label='Account sections'] a[aria-current=page]", text: "Profile"
   end
 
   test "on a narrow screen one button sits under the code boxes and turns into Verify" do

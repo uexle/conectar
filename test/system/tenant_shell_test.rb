@@ -245,8 +245,8 @@ class TenantShellTest < ApplicationSystemTestCase
     page.execute_script("arguments[0].click()", find("a[role=menuitem]", text: "Edit", visible: :all))
     assert_selector "turbo-frame#record_panel dialog[open] h2", text: "Edit name"
 
-    # A phone keeps the page inside its width: the secondary columns fold away, and what is still too
-    # wide (a long e-mail) scrolls inside the list, not the page.
+    # A phone keeps the page inside its width: each row reads in two lines, the secondary columns fold
+    # away, and what is still too wide (a long e-mail) is cut in its line, so neither the page nor the list scrolls.
     Tenancy::Record.with_tenant("acme") do
       Organizations::User.create!(first_name: "Maria Eduarda", last_name: "Albuquerque de Vasconcelos Pimentel", password: "password", password_confirmation: "password",
         email: "maria.eduarda.albuquerque.vasconcelos.pimentel@empresa-com-nome-bem-comprido.com.br")
@@ -255,7 +255,7 @@ class TenantShellTest < ApplicationSystemTestCase
     visit tenant_users_path
     assert_selector "tr[data-record-id]", minimum: 3
     assert_eventually("the page scrolls sideways") { page.evaluate_script("document.documentElement.scrollWidth") == 390 }
-    assert_eventually("the table does not scroll inside its card") { page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth > card.clientWidth && getComputedStyle(card).overflowX == 'auto' })()") }
+    assert_eventually("the list scrolls sideways inside its card") { page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth <= card.clientWidth })()") }
   end
 
   test "a collapsed sidebar stays collapsed through cached previews and the Back button" do

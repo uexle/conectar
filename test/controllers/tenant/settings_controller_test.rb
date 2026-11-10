@@ -30,9 +30,9 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header p", text: /These apply to everyone in Acme/
     assert_select "header p a[href=?]", tenant_account_path, text: "Account"
     assert_equal %w[#settings-environment #settings-api], css_select(".xl\\:block nav[aria-label='Settings sections'] a").map { |link| link["href"] }
-    assert_select "div.sm\\:hidden nav a[aria-current=page]", text: "Environment"
-    assert_select "section#settings-environment:not(.max-sm\\:hidden)"
-    assert_select "form#settings-api.max-sm\\:hidden"
+    assert_select "div.xl\\:hidden nav a[aria-current=page]", text: "Environment"
+    assert_select "section#settings-environment:not(.max-xl\\:hidden)"
+    assert_select "form#settings-api.max-xl\\:hidden"
     assert_select "#settings-environment input[value=?]", "acme.conectar.localhost"
     assert_select "#settings-environment", text: /Acme/
     assert_select "#settings-api label", text: "Token (JWT)"
@@ -214,7 +214,7 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     # A narrow screen stays on the API tab, where the error is.
     assert_select "nav a[aria-current=page]", text: "API"
-    assert_select "form#settings-api:not(.max-sm\\:hidden)"
+    assert_select "form#settings-api:not(.max-xl\\:hidden)"
     assert_select "#toasts [data-flash=alert]"
     assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0

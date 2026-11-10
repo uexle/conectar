@@ -117,6 +117,28 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "header a[aria-label='Open in its own page'][href='/store0000001/orders/1042?dir=desc&q=Mariana']"
   end
 
+  test "the bar has the mono kicker on the left; the title is 20/600, 16 and then 20 from the sides, 20 on top" do
+    render_panel(mode: :show)
+
+    assert_selector "header > p.font-ui-mono.uppercase:first-child", text: "Order #1042"
+    assert_selector "div.px-4.pt-5.sm\\:px-5 > h2#record-panel-title.text-ui-page"
+    assert_selector "div.overflow-y-auto.px-4.sm\\:px-5 dl"
+  end
+
+  test "the frame is the screen below lg, 480 over the list from lg and beside it from xl" do
+    render_inline(RecordPanel::Frame.new)
+    frame = page.find("turbo-frame#record_panel")[:class].split
+
+    assert_includes frame, "max-lg:fixed"
+    assert_includes frame, "lg:w-[480px]"
+    %w[ lg:max-xl:absolute lg:max-xl:right-0 lg:max-xl:shadow-ui-2 ].each { |name| assert_includes frame, name }
+    assert_not frame.any? { |name| name.start_with?("lg:w-[420px]") }
+
+    render_inline(RecordPanel::Frame.new(width: :detail))
+    assert_includes page.find("turbo-frame#record_panel")[:class].split, "lg:w-[480px]"
+    assert_raises(ArgumentError) { RecordPanel::Frame.new(width: :wide) }
+  end
+
   test "a record that is not there says so" do
     render_panel(mode: :missing, record: nil)
 
@@ -146,7 +168,7 @@ class RecordPanelTest < ViewComponent::TestCase
 
     render_inline(RecordPanel::Frame.new(width: :detail))
     detail = template("record-panel")
-    assert detail.at_css("header > button[aria-label='Close panel']:only-child"), "the detail header holds Close alone"
+    assert detail.at_css("header > div[aria-hidden] + button[aria-label='Close panel']"), "the detail header: the kicker, then Close"
   end
 
   private

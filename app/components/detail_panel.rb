@@ -1,19 +1,24 @@
-# A resource beside its list (P6), inside RecordPanel::Frame (`width: :detail`, 480 px): the bar (↑ ↓,
-# "Open in page", close), the header (avatar, title 20/600, a supporting line and the actions), the
+# A resource beside its list (P6), inside RecordPanel::Frame (`width: :detail`, 480 px): the bar (the
+# kind in a mono kicker on the left; ↑ ↓, "Open in page" and close on the right), the header (avatar, title 20/600, a supporting line and the actions), the
 # sections (14/600) and, last, the risky action with its reason when it is off. No RecordForm: the
 # sections hold what the screen composes. `surface: :page` is the same sheet as the resource's own
 # page: no bar links into the frame, the close goes back to the list. record-panel finds the panel,
 # its title and its close through the data targets, as with RecordPanel.
 class DetailPanel < ViewComponent::Base
   SURFACES = %i[ panel page ].freeze
+  # What the bar's kicker names (detail_panel.kinds).
+  KINDS = %i[ person group project event organization role ].freeze
 
   renders_one :actions
   renders_many :sections, DetailPanel::Section
   renders_one :danger_zone, DetailPanel::DangerZone
 
-  def initialize(id:, title:, close_url:, subtitle: nil, avatar: nil, page_url: nil, surface: :panel, key: nil, previous_url: nil, next_url: nil, navigation: false, seal: nil)
+  def initialize(id:, title:, kind:, close_url:, subtitle: nil, avatar: nil, page_url: nil, surface: :panel, key: nil, previous_url: nil, next_url: nil, navigation: false, seal: nil)
     @seal = seal
     raise ArgumentError, "#{self.class.name} surface: is one of #{SURFACES.inspect}" unless SURFACES.include?(surface)
+    raise ArgumentError, "#{self.class.name} kind: is one of #{KINDS.inspect}" unless KINDS.include?(kind)
+
+    @kind = kind
 
     @navigation = navigation
     @previous_url = previous_url
@@ -28,14 +33,18 @@ class DetailPanel < ViewComponent::Base
     @key = key || "detail-#{id}"
   end
 
-  # Below `sm`, more than one section reads as tabs (links to `?section=`, no JS): the first one, or
-  # the one the URL names, is shown and the others wait behind their tab.
+  # More than one section reads as tabs (links to `?section=`, no JS) where ShellLayout::TABS says: on
+  # its own page below xl, in the panel while it takes the screen (below lg). The first one, or the one
+  # the URL names, is shown and the others wait behind their tab.
   def before_render
     return if sections.size < 2
     raise ArgumentError, "#{self.class.name}: each section needs a key: once there are tabs" if sections.any? { |section| section.key.blank? }
 
     @current = sections.find { |section| section.key == helpers.params[:section] } || sections.first
-    sections.each { |section| section.tab = section.equal?(@current) ? :current : :other }
+    sections.each do |section|
+      section.tab = section.equal?(@current) ? :current : :other
+      section.surface = @surface
+    end
   end
 
   private
@@ -43,6 +52,8 @@ class DetailPanel < ViewComponent::Base
   def page? = @surface == :page
 
   def tabbed? = @current.present?
+
+  def kicker = t("detail_panel.kinds.#{@kind}")
 
   def danger_tab = sections.find { |section| section.key == "details" } || sections.last
 

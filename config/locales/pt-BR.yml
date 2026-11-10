@@ -33,6 +33,13 @@ pt-BR:
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
   detail_panel:
+    kinds:
+      event: Evento
+      group: Grupo
+      organization: Organização
+      person: Pessoa
+      project: Projeto
+      role: Papel
     sections: "Seções de %{title}"
   record_panel:
     back: Voltar à lista

@@ -22,6 +22,13 @@ class FieldInspectorTest < ViewComponent::TestCase
     assert_selector "section[data-mode=table] div.overflow-y-auto > div.border-t:last-child button", text: "Delete table"
   end
 
+  test "the bar has the mono kicker on the left; the title is 20/600, 16 and then 20 from the sides" do
+    preview("table")
+
+    assert_selector "section[data-mode=table] header > p.font-ui-mono.uppercase:first-child", text: "Table"
+    assert_selector "section[data-mode=table] div.px-4.py-5.sm\\:px-5 h2#field-inspector-title.text-ui-page"
+  end
+
   test "an applied enumeration keeps its type and value names, changes colors and appends values" do
     preview("enumeration")
 
