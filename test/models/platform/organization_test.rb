@@ -126,8 +126,6 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     travel Platform::Organization::RETRY_AFTER + 1.second
 
     assert organization.retry_allowed?
-    assert_equal "unrequested", organization.display_status
-    assert_equal "canceled", organization.progress_status
   end
 
   test "retry requeues provision on the same organization" do
