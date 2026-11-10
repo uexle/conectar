@@ -68,8 +68,8 @@ class Staff::AuditEventsControllerTest < ActionDispatch::IntegrationTest
 
     get staff_audit_event_path(event)
 
-    assert_select "main", text: /emails · read/
-    assert_select "main", text: /roles · read/
+    assert_select "main", text: /emails read/
+    assert_select "main", text: /roles read/
     assert_select "main .sr-only", text: "Added"
     assert_select "main .sr-only", text: "Removed"
   end
@@ -238,7 +238,7 @@ class Staff::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Atividade"
     assert_select "#record_panel h3", text: "O que mudou"
-    assert_select "[data-activity-diff]", text: /e-mails · ler/
+    assert_select "[data-activity-diff]", text: /e-mails ler/
   end
 
   private

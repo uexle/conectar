@@ -1,5 +1,10 @@
 # Mesma estrutura de chaves do en.yml; sem traduzir identifier, rota nem chave JSON.
 pt-BR:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " e "
+      last_word_connector: " e "
   collection:
     footer:
       range: "%{from}–%{to} de %{total}"
@@ -27,6 +32,8 @@ pt-BR:
     relations: Registros relacionados
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
+  detail_panel:
+    sections: "Seções de %{title}"
   record_panel:
     back: Voltar à lista
     cancel: Cancelar
@@ -127,7 +134,7 @@ pt-BR:
         rail:
           label: Sobre estas configurações
           who: Quem pode mudar
-          who_text: Papéis com Configurações · editar. Quem só vê encontra os campos travados.
+          who_text: Papéis que podem editar Configurações. Quem só vê encontra os campos travados.
           on_save: Ao salvar
           on_save_text: Cada opção que muda grava um evento em
           activity: Atividade
@@ -137,10 +144,11 @@ pt-BR:
           search: buscar ou ir para
     models:
       index:
+        title: Tabelas
+      new_table:
         new: Nova tabela
         create: Criar
         cancel: Cancelar
-        title: Tabelas
     records:
       bulk:
         deleted:
@@ -171,6 +179,8 @@ pt-BR:
         views: Visões
       presence:
         label: Também nesta tabela
+  settings_layout:
+    on_this_page: Nesta página
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação
@@ -183,9 +193,6 @@ pt-BR:
     logout: Sair
     search: Buscar ou ir para…
     search_tip: Buscar ou ir para… (⌘ K)
-    hosts:
-      admin: Administração
-      portal: Portal
     nav:
       home: Início
       projects: Projetos
@@ -678,6 +685,7 @@ pt-BR:
       hint_unrequested: Solicite um ambiente. Você pode cancelar até o início da criação.
   provisioning:
     phases:
+      queued: Pedido enviado
       received: Pedido recebido
       database: Banco de dados do ambiente
       structure: Estrutura inicial
@@ -686,6 +694,7 @@ pt-BR:
   environment_identity:
     ready: Pronto
     open: Abrir ambiente
+    open_short: Abrir
   environment_card:
     address: Endereço
     sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
@@ -727,6 +736,7 @@ pt-BR:
     homes:
       show:
         title: Início
+        summary: Resumo
         morning: "Bom dia, %{first_name}"
         afternoon: "Boa tarde, %{first_name}"
         evening: "Boa noite, %{first_name}"
@@ -818,7 +828,7 @@ pt-BR:
           compare: Comparar planos
           continue: Continuar
           test:
-            name: Teste · Grátis
+            name: Teste (grátis)
             summary: Para conhecer o conectar e começar a montar.
           standard:
             name: Padrão
@@ -846,6 +856,7 @@ pt-BR:
         slug: Identificador
         plan: Plano
         see_plan: Ver plano
+        details: Detalhes do ambiente
         created: Criado em
         note: Pessoas, uso do plano e configurações ficam dentro do ambiente.
         settings: Abrir configurações
@@ -882,7 +893,7 @@ pt-BR:
     show:
       title: Conta
       nav_label: Secções da conta
-      email_in_environment: "%{email} · em %{environment}"
+      in_environment: "em %{environment}"
     rail:
       label: Sobre esta conta
       account: Esta conta
@@ -953,7 +964,7 @@ pt-BR:
       unknown_device: Dispositivo desconhecido
       current: Esta sessão
       unknown: Desconhecido
-      details: "IP %{ip} · última atividade %{last_activity}"
+      details: "IP %{ip}, última atividade %{last_activity}"
       sign_out: Sair
       sign_out_hint: Você vai precisar entrar de novo neste dispositivo.
       confirm_sign_out: Sair desta sessão?
@@ -1055,6 +1066,27 @@ pt-BR:
       duplicate_keys:
         one: "Um grupo de registros já repete uma chave única e precisa ser corrigido antes (%{sample})."
         other: "%{count} grupos de registros já repetem uma chave única e precisam ser corrigidos antes (%{sample})."
+  publication_review:
+    title: Publicação
+    draft: Publicar rascunho
+    changes: Publicar alterações
+    blocked:
+      one: 1 bloqueio
+      other: "%{count} bloqueios"
+    error: Falhou ao publicar
+    publishing: Publicando…
+    published: Publicado
+    idle_draft: Rascunho
+    publish: Publicar
+    failed: A publicação falhou.
+    operations:
+      one: 1 alteração a publicar
+      other: "%{count} alterações a publicar"
+    blocks:
+      one: 1 bloqueio
+      other: "%{count} bloqueios"
+    blocked_note: Resolva os bloqueios para publicar.
+    save_first: Salve o campo antes de publicar
   schema_canvas:
     label: Diagrama do projeto
     tables: Tabelas
@@ -1091,27 +1123,6 @@ pt-BR:
     status:
       draft: Rascunho
       unpublished: Alterações não publicadas
-      publishing: Publicando
-      published: Publicado
-      error: Erro
-    publish: Publicar
-    save_first: Salve ou descarte o campo antes de publicar.
-    publishing: Publicando esta tabela.
-    publish_failed: A publicação falhou.
-    pending: Alterações pendentes
-    pending_blocked: A publicação fica bloqueada até isto ser corrigido.
-    summary:
-      publishing: Publicando
-      failed: A publicação falhou
-      errors:
-        one: 1 erro
-        other: "%{count} erros"
-      pending:
-        one: 1 pendente
-        other: "%{count} pendentes"
-      blocks:
-        one: 1 bloqueio
-        other: "%{count} bloqueios"
     plan_usage: "%{count} de %{limit} tabelas publicadas"
     display_default: Padrão (primeiro texto)
     "yes": Sim
@@ -1342,7 +1353,6 @@ pt-BR:
     people:
       one: 1 pessoa
       other: "%{count} pessoas"
-    summary: O que este papel permite
     no_changes: Sem alterações
     one_change: 1 alteração
     many_changes: "%{count} alterações"
@@ -1354,17 +1364,12 @@ pt-BR:
       profile: Escolher o perfil do projeto aberto
       save: Salvar
       discard: Descartar
-      edit: Editar
       back: Voltar à lista
     rail:
       profiles: Perfis
       profiles_text: Um perfil preenche as caixas do projeto. Depois dele, você ainda ajusta cada tabela.
       records: Quais registros
       records_text: '"Os seus" só alcança o que a pessoa criou. "Todos" alcança qualquer registro da tabela.'
-      reading: O que você vê
-      reading_text: Um cartão por lugar que o papel alcança, em frases. Projeto em que o papel não dá nada diz isso.
-      changing: Para mudar
-      changing_text: Editar abre as caixas de cada projeto. Quem tem este papel passa a ter o novo acesso na próxima requisição.
       on_save: Ao salvar
       on_save_text: Quem tem este papel passa a ter o novo acesso na próxima requisição.
     delete:
@@ -1374,6 +1379,10 @@ pt-BR:
       protected: Um papel protegido não pode ser apagado.
       confirm: Os grupos que têm este papel perdem o acesso que vinha daqui.
   permission_matrix:
+    summary:
+      in: "%{reach}: %{sentences}"
+      outside: "Sem acesso em %{projects}."
+      empty: Sem acesso ainda.
     general: Geral
     general_hint: Acesso do ambiente inteiro. Vale para todos os projetos.
     platform_hint: Acesso do plano de controle. O acesso ao host é por grupo restrito.
@@ -1417,7 +1426,7 @@ pt-BR:
       groups: Grupos
       roles: Papéis
       projects: Projetos
-      api: Chaves de API
+      api: Acesso à API
       emails: E-mails enviados
       audit: Registro de auditoria
       settings: Configurações
@@ -1566,7 +1575,7 @@ pt-BR:
       confirm: "Remover %{name}? Encerra as sessões e tira dos grupos."
       note: Encerra as sessões e tira dos grupos.
       label:
-        tenant: Remover do ambiente
+        tenant: Remover
         platform: Remover da plataforma
       blocked:
         self: Você não pode remover a própria conta.
@@ -1602,7 +1611,7 @@ pt-BR:
       groups: grupos
       roles: papéis
       projects: projetos
-      api: chaves de API
+      api: a API
       emails: e-mails
       audit: o registro de auditoria
       settings: configurações

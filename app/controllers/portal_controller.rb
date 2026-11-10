@@ -3,6 +3,7 @@
 # as StaffController / TenantController.
 class PortalController < ApplicationController
   include Permission
+  include AccountSectionPath
 
   layout "dashboard"
 

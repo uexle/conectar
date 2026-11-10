@@ -141,6 +141,14 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "main h1"
     activate "Edit"
     assert_current_path(%r{/edit$})
+    # Three levels: the whole trail on a wide screen, only the current page on a phone.
+    trail = "header nav[aria-label=Breadcrumb] li"
+    assert_selector trail, count: 3
+    page.current_window.resize_to(375, 800)
+    assert_selector trail, count: 1
+    assert_selector "#{trail}:last-child [aria-current=page]", text: "Edit"
+    page.current_window.resize_to(1400, 1400)
+    assert_selector trail, count: 3
     combo = find("input[role=combobox]")
     combo.click
     assert_selector "input[role=combobox][aria-expanded=true]"

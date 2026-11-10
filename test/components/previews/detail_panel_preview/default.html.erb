@@ -2,17 +2,17 @@
   <%= render DetailPanel.new(id: 2, title: "Rafael Lima", subtitle: "rafael@acme.example", avatar: "Rafael Lima", close_url: "/users",
         page_url: "/users/2", surface:) do |sheet| %>
     <% sheet.with_actions do %><%= render(Ui::Button.new(variant: :secondary, size: :sm)) { "Edit" } %><% end %>
-    <% sheet.with_section(title: "What they can do", link: { label: "See roles", href: "/roles" }) do %>
+    <% sheet.with_section(title: "What they can do", key: "access", link: { label: "See roles", href: "/roles" }) do %>
       <%= render AccessSummary.new(summary: AccessSummaryPreview.summary) %>
     <% end %>
-    <% sheet.with_section(title: "Sign-in") do %>
+    <% sheet.with_section(title: "Sign-in", key: "sign-in") do %>
       <%= render DetailPanel::Caption.new(text: "Sign-in details for this person.") %>
       <%= render DetailPanel::Identifier.new(label: "Identifier", value: "rafael-lima", hint: "This identifier cannot be changed.") %>
       <%= render(DetailPanel::Fact.new(term: "Password")) { "Set" } %>
       <%= render(DetailPanel::Fact.new(term: "Email")) { render(Ui::Status.new(tone: :success)) { "Verified" } } %>
     <% end %>
     <% sheet.with_danger_zone(note: "Ends the sessions and takes them out of the groups.") do %>
-      <%= render(Ui::Button.new(variant: :danger, size: :sm)) { "Remove from the environment" } %>
+      <%= render(Ui::Button.new(variant: :danger, size: :sm)) { "Remove" } %>
     <% end %>
   <% end %>
 </div>

@@ -37,6 +37,8 @@ Seis telas da primeira rodada, com as logos de `public/brand/` e os tokens propo
 
 Segunda rodada, 2026-10-30: mesmos dados e tokens, nas abas **Telas pendentes** e **API** do canvas (o link da visão alvo acima). `target/` guarda o fonte de cada prancheta (`Nome.dc.html`) e a captura (`screenshots/Nome.png`); a lista por tela e por issue está no [inventário de telas.md](./telas.md#inventário). Interativas: `Pessoas`, `PessoaNova`, `Papel`, `Registro`, `Portal`, `Plano`, `Api`. Os outros estados delas estão em `screenshots/estados/` (provisionamento completo em `Portal-*.png`; rotas da API em `Api-*.png`). Para abrir ou capturar um estado, acrescente `?state=` com JSON à URL, como `Portal.dc.html?state={"mode":"erro"}`.
 
+Terceira rodada, 2026-11-09: a página **Mobile (#409)** do mesmo canvas, com as seis telas que têm desenho próprio a 375 px (`Mobile*.dc.html`; interativas: `MobilePapel`, `MobileOrganizacao`, `MobileConta`). Decisões em [telas.md § Desenho mobile](./telas.md#desenho-mobile-409).
+
 ## Abrir as telas
 
 Para abrir as telas interativas, sirva a raiz do repo por HTTP (o [`support.js`](./target/support.js) lê o fonte de cada tela, e o navegador bloqueia isso em `file://`):

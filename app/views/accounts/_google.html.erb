@@ -11,6 +11,6 @@
       <%= render(Ui::Button.new(variant: :secondary, type: :submit)) { t(".connect") } %>
     <% end %>
   <% else %>
-    <%= render(Ui::Button.new(variant: :secondary, href: new_account_reauthentication_path(return_to: account_path))) { t(".confirm_to_connect") } %>
+    <%= render(Ui::Button.new(variant: :secondary, href: new_account_reauthentication_path(return_to: account_section_path(:security)))) { t(".confirm_to_connect") } %>
   <% end %>
 <% end %>

@@ -29,8 +29,8 @@ Prancheta **Padrões**. Valem para toda tela, nova ou já migrada.
 | P3 | Barra da lista | Abaixo das abas. Busca sempre primeiro (280 px), depois filtros em chips e “+ Filtro”; à direita a contagem e as ações, principal por último |
 | P4 | Lista | Tabela de leitura num cartão com hairline, ou cartões quando o assunto pede (Grupos, Papéis, Projetos). Linha 48 px, primeira coluna com nome e segunda linha em 12 px, ações da linha em menu no fim, linha aberta em `accent-soft` |
 | P5 | Tags | Coluna ou cartão de tags mostra até 2 (3 em Projetos) e um “+N” com os demais no `title` e no nome acessível, como a pilha de avatares da presença |
-| P6 | Painel lateral | Ao lado da lista, sem véu, 480 px, a medida do painel do registro (as pranchetas desenham 440). Barra: ↑ ↓, “Abrir em página”, fechar. Cabeçalho: avatar, título 20/600, linha de apoio. Secções 14/600. Ação de risco por último, com o motivo quando bloqueada |
-| P7 | Ações de editor | Registro e papel: na linha do título, à direita. Configurações e conta: no rodapé de cada secção |
+| P6 | Painel lateral | Ao lado da lista, sem véu, 480 px, a medida do painel do registro (as pranchetas desenham 440). Medidas, ações, zona de risco e mensagens: [style.md § Painéis, diálogos e faixas](../../../docs/reference/style.md#painéis-diálogos-e-faixas) |
+| P7 | Ações de editor | Registro e papel: na linha do título, à direita, e o painel sem rodapé. Configurações e conta: no rodapé de cada secção. Diálogo: Cancelar e a principal à direita ([style.md](../../../docs/reference/style.md#painéis-diálogos-e-faixas)) |
 | P8 | Coluna de contexto | Opcional, 260 px, só a partir de 1440 px. Nada essencial mora nela: detalhes de apoio em kicker + 13 px, sem cartões, e os atalhos da tela sempre no fim. Não aparece junto do painel lateral |
 
 O breakpoint de 1440 px é uma escolha de desenho (a prancheta tem essa largura); o pedido falava em telas grandes como 1080p, então pode subir para 1536 ou 1920 sem mudar nada na tela.
@@ -130,14 +130,34 @@ O item **Ambiente** do portal mostra a ficha (PortalAmbiente) quando o ambiente 
 
 ## Revisão final
 
-Decisão do dono de 30/10/2026: acessibilidade, layout mobile, tema escuro, auditoria e transições não se revisam tela a tela. Saíram do critério de pronto de cada fatia e formam a fase F9, depois da remoção da casca (#345): primeiro #346 (transições), depois #347 (escuro, 375–1440 px, WCAG 2.2 AA em todas as telas). Valem as ressalvas do [roadmap](../../../docs/product/roadmap.md#revisão-da-plataforma): o que os primitivos `Ui::` já garantem continua; a landing fica fora, com redesenho próprio; telas das ondas 5 a 8 seguem as regras que a F9 deixar. O `criteria/specify.md` e o `criteria/review.md` pedem viewport estreito só depois da F9.
+Decisão do dono de 30/10/2026: acessibilidade, layout mobile, tema escuro, auditoria e transições não se revisam tela a tela. Saíram do critério de pronto de cada fatia e formam a fase F9, depois da remoção da casca (#345): primeiro #346 (transições), depois #347 (escuro, 375–1440 px, WCAG 2.2 AA em todas as telas). Valem as ressalvas do [roadmap](../../../docs/product/roadmap.md#revisão-da-plataforma): o que os primitivos `Ui::` já garantem continua; a landing fica fora, com redesenho próprio; telas das ondas 5 a 8 seguem as regras que a F9 deixar. O `criteria/specify.md` e o `criteria/review.md` pedem viewport estreito (375 px) desde a #347.
 
 Anotado para a F9:
 
 - As pranchetas foram desenhadas a 1440 px, salvo a API, em 1920. Nenhuma tem versão mobile.
 - `Padroes`: a coluna de contexto e o painel lateral precisam de regra abaixo de 1440 px.
 - `Papel`: a matriz é a tela mais difícil em telefone.
+- Layout estreito: feito na #347 (ações à direita no estreito, switch à direita, inspetor do construtor no padrão de painel; [style.md § Painéis, diálogos e faixas](../../../docs/reference/style.md#painéis-diálogos-e-faixas)). Auditoria e análise nos comentários da #347. Seguem: respiro no mobile e seis telas redesenhadas (#409, desenho abaixo), tema escuro (#410) e WCAG 2.2 AA com a passada manual de teclado (#411).
 - Transições: feitas na #346 (troca de página, casca, assistente, skeletons); regras em [style.md § Movimento da casca](../../../docs/reference/style.md#movimento-da-casca). Painel lateral e diálogo já animavam.
+
+### Desenho mobile (#409)
+
+Decisão do dono de 09/11/2026, entre opções desenhadas para cada tela. As pranchetas aprovadas estão na página **Mobile (#409)** de [`target/`](./target/) (`Mobile*.dc.html`, capturas em [`screenshots/`](./target/screenshots/), como [MobilePapel.png](./target/screenshots/MobilePapel.png)). Valem abaixo de `sm`; o desktop não muda.
+
+| Regra comum | Decisão |
+| --- | --- |
+| Respiro | Página com 16 px de margem lateral em todo host (24 a partir de `md`); cartão de página com 16 px de padding (20/24 a partir de `sm`); sem cartão dentro de cartão: o bloco interno vira secção com hairline. Telas de entrada mantêm o cartão |
+| Controles | 40 px no estreito, alvo de toque de 44; tabela que não cabe vira linhas, sem rolagem lateral |
+| Abas reutilizáveis | `Ui::Tabs` (links, sem JS) no lugar de navegação e de secções empilhadas: o `DetailPanel` ganha abas quando tem mais de uma secção (página e painel lateral); o `SettingsLayout` troca a navegação lateral por abas, uma por secção |
+
+| Tela | Decisão | Prancheta |
+| --- | --- | --- |
+| Papel (editar), tenant e admin | Cada área ou tabela é uma linha: nome à esquerda e "Quais" como select mínimo (sem borda) na mesma linha; abaixo, Ver, Criar, Editar e Excluir como botões de alternar que dividem a largura em quatro colunas (a que não se aplica deixa a coluna vazia). O perfil do projeto é o mesmo select no cabeçalho do cartão. Um cartão aberto por vez, e o aberto sobe para o topo; fechado mostra o perfil ou o resumo. O resumo em frases fica acima dos cartões | `MobilePapel` |
+| Ambiente (portal) | Linha do título em duas colunas: ícone, nome e estado; Abrir ambiente à direita. Um cartão só: endereço em linha inteira para copiar e linhas de Plano, Identificador e Criado em (padrão `DetailPanel::Fact`) | `MobileAmbiente` |
+| Início do portal | A mesma linha de identidade com Abrir ambiente ao lado; "Depois de abrir" vira secção do mesmo cartão | `MobilePortalInicio` |
+| Início do admin | Os quatro contadores num cartão de lista: linhas de 64 px com rótulo e legenda à esquerda, número e seta à direita; cada linha abre a lista filtrada | `MobileAdminInicio` |
+| Organização (admin) | Sem o painel branco; abas Detalhes e Auditoria (com a contagem) no `DetailPanel`; eventos como linhas de lista num cartão | `MobileOrganizacao` |
+| Conta (3 hosts) | Abas Perfil, Grupos, Preferências, Segurança e Sessões no lugar das secções empilhadas (as que o host não tem somem: Grupos só no ambiente, Google só no portal). Trocar senha fica dentro do formulário de senha. Sessão: duas linhas à esquerda e a ação à direita; a atual leva um ponto verde antes do nome, em vez de "Esta sessão". O texto da coluna de contexto vira nota sob o título ou sob a secção | `MobileConta` |
 
 ## Mapa de ajustes
 

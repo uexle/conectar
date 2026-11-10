@@ -213,6 +213,12 @@ class TenantShellTest < ApplicationSystemTestCase
     submit_open_dialog "Add person"
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
     assert_selector "#toasts [data-flash=notice][role=status]", text: "Created"
+    # On a wide screen the toast sits at the bottom right of the page, clear of the top bar and beside
+    # the open panel, whose actions it does not cover.
+    toast = box_of("#toasts [data-flash=notice]")
+    assert_in_delta 16, box_of("turbo-frame#record_panel")["left"] - toast["right"], 1
+    assert_in_delta 16, page.evaluate_script("innerHeight") - toast["bottom"], 1
+    assert_operator toast["width"], :<=, 360
     assert_selector "tr[aria-current=true]", text: "Grace Hopper"
 
     # Ctrl+Enter saves and opens the dialog again, as the record panel does, also the second time.
@@ -308,6 +314,8 @@ class TenantShellTest < ApplicationSystemTestCase
     JS
 
     click_js("tbody a[href*='record=#{record.id}']")
+    # Waits for the loaded panel: a click while the frame still settles is lost.
+    assert_selector "#record_panel h2", text: "First"
     within("#record_panel") { click_js("a[aria-label='Open in its own page']") }
     assert_current_path tenant_record_path(@project, "notes", record.id)
     assert_navigation "deeper"
@@ -321,7 +329,8 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "header [aria-current]", text: "Structure"
     assert_navigation "same"
     # The builder's canvas and panels move on their own (from the tables they slide in at the sides).
-    assert_equal [ "part-builder-pending part", "part-builder-fields part start", "part-schema-canvas part frame", "part-builder-inspector part end" ],
+    assert_equal [ "part-builder-pending part", "part-builder-fields part start", "part-schema-canvas part frame", "part-canvas-organize part frame",
+                   "part-canvas-new-table part frame", "part-builder-inspector part end" ],
       page.evaluate_script("Array.from(document.querySelectorAll('[data-transition-part]'), (part) => `${part.style.viewTransitionName} ${part.style.viewTransitionClass}`)")
 
     # A field picked in the builder (or the answer to its forms) is the same screen: it changes in place.

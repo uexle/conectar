@@ -11,7 +11,7 @@ module Authorization::RoleAdministration
 
   included do
     helper_method :roles_list_path, :role_page_path, :role_edit_path, :permitted_roles?,
-      :list_query, :list_page, :people_roles_path, :people_environment, :people_host, :editor_return_path
+      :list_query, :list_page, :people_roles_path, :people_environment, :people_host, :editor_return_path, :role_summary_path
     before_action :enforce_roles_access
   end
 
@@ -42,6 +42,21 @@ module Authorization::RoleAdministration
       load_list
       render "roles/index", status: :unprocessable_entity
     end
+  end
+
+  # The editor's summary while the boxes change: what they would allow, the sentences the saved role
+  # lacks marked new. Nothing is saved; the same rows `update` would write. POST, because a role over
+  # many projects does not fit in a query string.
+  def summary
+    role = find_role(:update)
+    preload_role(role)
+    saved = permissions_summary(role.permissions)
+    draft = if role_locked?(role) then saved
+    else
+      klass = role_class.reflect_on_association(:permissions).klass
+      permissions_summary((permission_tuples_from_params + preserved_permission_tuples(role)).map { |tuple| klass.new(tuple) })
+    end
+    render RoleSummary.new(summary: draft, saved:, outside: projects_without_access(draft, role), saved_outside: projects_without_access(saved, role)), layout: false
   end
 
   def update

@@ -1,7 +1,7 @@
-<%# locals: role, size (:sm, :md). The trigger and its confirmation; the form is `roles/delete_form`, apart, so the dialog may sit inside another form. %>
+<%# locals: role. The trigger and its confirmation; the form is `roles/delete_form`, apart, so the dialog may sit inside another form. %>
 <%= render Ui::Dialog.new(title: t("role_page.delete.title", name: role.name_in_database.presence || role.name), size: :sm, id: "role-#{role.id}-delete") do |dialog| %>
-  <% dialog.with_trigger(label: t("role_page.delete.label"), variant: :danger, size:) %>
-  <%= render(Ui::Callout.new(tone: :warning)) { t("role_page.delete.confirm") } %>
+  <% dialog.with_trigger(label: t("role_page.delete.label"), leading_icon: "trash", variant: :danger, size: :sm) %>
+  <%= render DetailPanel::Note.new(text: t("role_page.delete.confirm")) %>
   <% dialog.with_footer do %>
     <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
     <%= render(Ui::Button.new(variant: :danger, type: :submit, form: "role-#{role.id}-delete-form")) { t("role_page.delete.label") } %>

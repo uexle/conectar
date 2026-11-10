@@ -136,6 +136,13 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     assert_not_predicate Current.session.reload, :recently_authenticated?
   end
 
+  test "an account section's return_to keeps its tab and anchor" do
+    sign_in_as @platform_user
+
+    post account_reauthentication_url, params: { password: "password", return_to: "/dashboard/account?section=account-security#account-security" }
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
+  end
+
   test "an external return_to is ignored" do
     sign_in_as @platform_user
 

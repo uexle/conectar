@@ -69,6 +69,18 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "New table", count: 0
   end
 
+  test "a reader of the schema sees the builder without New table" do
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { project.models.create!(name: "Customer", identifier: "customers") }
+    sign_in_member(project, %w[ read ])
+
+    get tenant_model_url(project, model, host: tenant_host)
+
+    assert_response :success
+    assert_select "section#schema-canvas"
+    assert_select "button", text: "New table", count: 0
+  end
+
   test "shows the builder: the fields, the system fields and the table in the inspector" do
     sign_in_tenant
     project = seeded_project
@@ -86,7 +98,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "ul[aria-label=Fields] li[draggable=true]", count: 2
     assert_select "ul[aria-label=Fields] li a[href=?][data-turbo-frame=field_inspector][data-turbo-action=advance]",
       tenant_model_path(project, model, field: title.id), text: /Title\s+Text/
-    assert_select "ul[aria-label=Fields] li a", text: /Company.*Relation · Company/m
+    assert_select "ul[aria-label=Fields] li a", text: /Company.*Relation Company/m
     assert_select "ul[aria-label=Fields] button[aria-keyshortcuts='Alt+ArrowUp Alt+ArrowDown'][aria-label=?]", "Move Title. Drag, or press Alt+Up or Alt+Down."
     assert_select "a[href=?]", tenant_model_path(project, model, field: "new"), text: "Add field"
     assert_select "#model-builder-system ~ ul li", text: /ID/
@@ -102,7 +114,9 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
       assert_select "button", text: "Delete table"
       assert_select "p", text: "0 of 30 published tables"
     end
-    assert_select "#model-builder-status", text: "Draft"
+    assert_select "#publication-review-toggle[data-state=draft]", text: "Publish draft"
+    assert_select "#model-builder-status", false
+    assert_select "button[aria-haspopup=dialog][aria-label=?]", "New table"
     assert_select "form[action=?] button#model-builder-publish", tenant_model_publication_path(project, model), text: "Publish"
     assert_select "nav[aria-label='Data or structure']", false
   end
@@ -250,14 +264,14 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     get tenant_model_url(project, model, host: tenant_host)
 
     assert_response :success
-    assert_select "#model-builder-status", text: "Unpublished changes"
+    assert_select "#publication-review-toggle[data-state=changes]", text: /Publish changes/
     assert_select "ul[aria-label=Fields] li", text: /Notes.*Not published yet/m
-    assert_select "#pending-changes [role=note]", text: /Pending changes/
-    assert_select "#pending-changes li", count: 1
-    assert_select "#pending-changes li", text: "Add column Notes"
+    assert_select "#publication-review-panel [role=note]", text: /1 change to publish/
+    assert_select "#publication-review-panel li", count: 1
+    assert_select "#publication-review-panel li", text: "Add column Notes"
     assert_select "form[action=?] button#model-builder-publish:not([disabled]):not([data-blocked])", tenant_model_publication_path(project, model), text: "Publish"
-    assert_select "#model-builder-publish-hint[hidden]", text: "Save or discard the field before publishing."
-    assert_select "#pending-changes [role=alert]", count: 0
+    assert_select "#model-builder-publish-hint[hidden]", text: "Save the field before publishing"
+    assert_select "#publication-review-panel [role=alert]", count: 0
   end
 
   test "a published model without pending changes shows no pending card" do
@@ -273,8 +287,8 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_model_url(project, model, host: tenant_host)
 
-    assert_select "#pending-changes", count: 0
-    assert_select "#model-builder-status", text: "Published"
+    assert_select "#publication-review-panel", false
+    assert_select "#publication-review[data-state=published]", text: "Published"
     assert_select "#model-builder-publish", false
   end
 

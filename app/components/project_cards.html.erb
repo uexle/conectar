@@ -10,7 +10,7 @@
             <span class="truncate font-mono text-ui-caption text-ui-text-3"><%= project[:identifier] %></span>
           </div>
           <% if project[:id] == @current %>
-            <span class="inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-full bg-ui-accent-soft px-2 text-ui-caption font-medium text-ui-accent"><span class="size-1.5 rounded-full bg-ui-accent" aria-hidden="true"></span><%= t("project_screens.current") %></span>
+            <%= render(Ui::Status.new(tone: :accent)) { t("project_screens.current") } %>
           <% end %>
         </div>
         <div class="flex min-h-9 min-w-0 items-center gap-1.5 px-4 pb-2">

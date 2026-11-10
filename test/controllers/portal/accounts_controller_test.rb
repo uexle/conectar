@@ -14,8 +14,8 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     get account_url
 
     assert_response :success
-    assert_select "nav[aria-label=?] a", "Account sections", count: 4
-    assert_equal %w[#account-profile #account-preferences #account-security #account-sessions], css_select("nav[aria-label='Account sections'] a").map { |link| link["href"] }
+    assert_select ".xl\\:block nav[aria-label=?] a", "Account sections", count: 4
+    assert_equal %w[#account-profile #account-preferences #account-security #account-sessions], css_select(".xl\\:block nav[aria-label='Account sections'] a").map { |link| link["href"] }
     assert_equal %w[Profile Preferences Security Sessions], css_select("#account-settings section > header h2").map { |title| title.text.strip }
     assert_select "#account-groups", false
     assert_select "h1", text: @platform_user.name
@@ -35,7 +35,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { first_name: "Ada", last_name: "Lovelace" }
     }
 
-    assert_redirected_to account_url(anchor: "account-profile")
+    assert_redirected_to account_url(section: "account-profile", anchor: "account-profile")
     @platform_user.reload
     assert_equal "Ada", @platform_user.first_name
     assert_equal "Lovelace", @platform_user.last_name
@@ -48,7 +48,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { first_name: "Ada", last_name: "Lovelace" }
     }, as: :turbo_stream
 
-    assert_redirected_to account_url(anchor: "account-profile")
+    assert_redirected_to account_url(section: "account-profile", anchor: "account-profile")
     assert_equal "Ada", @platform_user.reload.first_name
   end
 
@@ -59,7 +59,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { first_name: "Ada", email: "ada@example.com" }
     }
 
-    assert_redirected_to account_url(anchor: "account-profile")
+    assert_redirected_to account_url(section: "account-profile", anchor: "account-profile")
     @platform_user.reload
     assert_equal "Ada", @platform_user.first_name
     assert_equal "one@example.com", @platform_user.email
@@ -72,7 +72,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { locale: "pt-BR" }
     }
 
-    assert_redirected_to account_url(anchor: "account-preferences")
+    assert_redirected_to account_url(section: "account-preferences", anchor: "account-preferences")
     follow_redirect!
     assert_select "html[lang=?]", "pt-BR"
     assert_equal "pt-BR", @platform_user.reload.locale
@@ -85,7 +85,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { appearance: "dark" }
     }
 
-    assert_redirected_to account_url(anchor: "account-preferences")
+    assert_redirected_to account_url(section: "account-preferences", anchor: "account-preferences")
     follow_redirect!
     assert_equal "dark", @platform_user.reload.appearance
     assert_select "html[data-theme=?]", "conectar-dark"
@@ -115,7 +115,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert @platform_user.reload.authenticate("new-password")
   end
 
@@ -132,7 +132,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert Platform::Session.exists?(current.id)
     refute Platform::Session.exists?(sibling.id)
 
@@ -149,7 +149,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "password" }
     }, as: :turbo_stream
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     refute Platform::Session.exists?(sibling.id)
     follow_redirect!
     assert_select "#account-sessions", text: /203\.0\.113\.77/, count: 0
@@ -170,7 +170,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert_equal digest, @platform_user.reload.password_digest
   end
 
@@ -202,7 +202,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert user.reload.authenticate("new-password")
     assert Platform::Session.exists?(current.id)
     assert_not Platform::Session.exists?(sibling.id)
@@ -215,7 +215,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password" }
     }, as: :turbo_stream
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
     assert_select "#account-password input[name=?]", "platform_user[password_challenge]"
   end
@@ -229,7 +229,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password" }
     }
 
-    assert_redirected_to new_account_reauthentication_url(return_to: account_path, reason: :set_password)
+    assert_redirected_to new_account_reauthentication_url(return_to: account_path(section: "account-security", anchor: "account-security"), reason: :set_password)
     assert_nil user.reload.password_digest
   end
 
@@ -251,7 +251,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "x" }
     }
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert user.reload.authenticate("new-password")
   end
 
@@ -275,7 +275,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { password: "new-password", password_confirmation: "new-password", password_challenge: "password" }
     }
 
-    assert_redirected_to account_url(anchor: "account-security")
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert @platform_user.reload.authenticate("new-password")
   end
 
@@ -367,7 +367,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "turbo-stream[action=replace][target=account-security]" do
       assert_select "input[name=?][aria-invalid=true]", "platform_user[password_challenge]"
-      assert_select "button[form=account-password]", text: "Change password"
+      assert_select "#account-password button[type=submit]", text: "Change password"
     end
   end
 

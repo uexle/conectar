@@ -104,7 +104,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[type=hidden][name='group_ids[]']"
       assert_select "p", text: "Only groups whose roles you also have show up."
       assert_select "span", text: "Not verified"
-      assert_select "button", text: "Remove from the environment"
+      assert_select "button", text: "Remove"
     end
     assert_select "tr[data-record-id=?][aria-current=true]", person_id.to_s
 
@@ -380,7 +380,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     owner_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).id }
 
     get tenant_users_url(record: owner_id, host: tenant_host)
-    assert_select "button[disabled]", text: "Remove from the environment"
+    assert_select "button[disabled]", text: "Remove"
     assert_select "p", text: "You cannot remove your own account."
 
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::User.count } } do

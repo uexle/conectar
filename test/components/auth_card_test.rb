@@ -6,8 +6,9 @@ class AuthCardTest < ViewComponent::TestCase
   test "renders the lockup, a section named by its one title, the lede and the body" do
     render_inline(AuthCard.new(title: "Log in", lede: "Use your account.", home_path: "/login")) { "The form" }
 
-    assert_selector "a[href='/login'] picture source[srcset='/brand/full-logo-dark.svg'][media='(prefers-color-scheme: dark)']"
-    assert_selector "a[href='/login'] picture img[src='/brand/full-logo-light.svg'][alt=conectar]"
+    assert_selector "a[href='/login'] img.theme-light-only[src='/brand/full-logo-light.svg'][alt=conectar]"
+    assert_selector "a[href='/login'] img.theme-dark-only[src='/brand/full-logo-dark.svg'][alt=conectar]"
+    assert_no_selector "a[href='/login'] picture"
     assert_selector "section[aria-labelledby=auth-card-title] h1#auth-card-title", text: "Log in"
     assert_selector "h1", count: 1
     assert_selector "header p", text: "Use your account."

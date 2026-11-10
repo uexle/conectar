@@ -2,13 +2,8 @@
   <% if welcome? %>
     <%= render Ui::Card.new(as: :section, padding: :none) do %>
       <div class="<%= BLOCK %>" aria-live="polite">
-        <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, open: false) %>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div class="min-w-0 flex-1"><%= render Ui::CopyField.new(value: @origin, label: t("environment_card.address")) %></div>
-          <div class="flex flex-col sm:w-auto">
-            <%= render(Ui::Button.new(href: @origin, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: "provisioning-open")) { t("environment_identity.open") } %>
-          </div>
-        </div>
+        <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, open_id: "provisioning-open") %>
+        <%= render Ui::CopyField.new(value: @origin, label: t("environment_card.address")) %>
         <p class="<%= TEXT %>"><%= t("environment_card.sign_in") %></p>
       </div>
       <%= render Ui::Divider.new %>

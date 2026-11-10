@@ -1,7 +1,7 @@
 <%= tag.section(class: "flex h-full min-h-0 flex-col bg-ui-surface font-ui", aria: { labelledby: "field-inspector-title" },
       data: { model_builder_target: "inspector", key:, mode: @mode, selected: selected_param.values.first, unsaved: ("" if unsaved?) }) do %>
-  <%# h-9, like the panel of a record: the kicker on the left, the identifier on the right. %>
-  <header class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-4">
+  <%# The panel bar (48, style.md § Painéis): the kicker on the left, the identifier and close on the right. %>
+  <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-4">
     <p class="min-w-0 truncate font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= kicker %></p>
     <div class="flex min-w-0 items-center gap-2">
       <% if identifier %>
@@ -19,8 +19,17 @@
     </div>
     <h2 id="field-inspector-title" class="sr-only" tabindex="-1" data-model-builder-target="title"><%= title %></h2>
   <% else %>
-    <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-      <h2 id="field-inspector-title" tabindex="-1" class="break-words text-ui-section font-semibold text-ui-text outline-none" data-model-builder-target="title"><%= title %></h2>
+    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-5 sm:px-5">
+      <%# As in a DetailPanel: the editor's actions on the title line, on the right, Save last; no foot. %>
+      <div class="flex flex-wrap items-start justify-end gap-x-3 gap-y-2">
+        <h2 id="field-inspector-title" tabindex="-1" class="min-w-0 flex-[1_1_5rem] break-words text-ui-page font-semibold text-ui-text outline-none" data-model-builder-target="title"><%= title %></h2>
+        <% if editable? %>
+          <div class="flex shrink-0 items-center gap-2">
+            <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
+            <%= render(Ui::Button.new(type: :submit, size: :sm, form: FORM)) { save_label } %>
+          </div>
+        <% end %>
+      </div>
 
       <% if loose_errors.any? %>
         <%= render Ui::Callout.new(tone: :danger, title: t("field_inspector.errors")) do %>
@@ -137,18 +146,12 @@
         <% end %>
       <% end %>
 
-    </div>
-
-    <% if editable? || deletable? %>
-      <footer class="flex shrink-0 items-center gap-2 border-t border-ui-border px-4 py-3">
-        <% if editable? %>
-          <%= render(Ui::Button.new(type: :submit, form: FORM)) { save_label } %>
-          <%= render(Ui::Button.new(variant: :secondary, href: discard_url, data: { **advance, model_builder_target: "discard" })) { t("field_inspector.discard") } %>
-        <% end %>
-        <% if deletable? %>
+      <% if deletable? %>
+        <%# The risk is the last block of the content (DetailPanel::DangerZone), apart from Save. %>
+        <%= render DetailPanel::DangerZone.new do %>
           <%= render Ui::Dialog.new(title: delete_label, size: :sm) do |dialog| %>
-            <% dialog.with_trigger(label: delete_label, variant: :danger) %>
-            <p class="text-ui-body text-ui-text-2"><%= t("field_inspector.delete.body", name: title) %></p>
+            <% dialog.with_trigger(label: delete_label, leading_icon: "trash", variant: :danger, size: :sm) %>
+            <%= render DetailPanel::Note.new(text: t("field_inspector.delete.body", name: title)) %>
             <% dialog.with_footer do %>
               <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("field_inspector.cancel") } %>
               <%= form_with url: delete_url, method: :delete, data: form_data do %>
@@ -157,7 +160,8 @@
             <% end %>
           <% end %>
         <% end %>
-      </footer>
-    <% end %>
+      <% end %>
+    </div>
+
   <% end %>
 <% end %>

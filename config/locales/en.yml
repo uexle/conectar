@@ -1,6 +1,11 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " and "
+      last_word_connector: ", and "
   collection:
     footer:
       range: "%{from}–%{to} of %{total}"
@@ -28,6 +33,8 @@ en:
     relations: Related records
     shortcuts: Shortcuts
     updated_html: "Updated %{date}"
+  detail_panel:
+    sections: "Sections of %{title}"
   record_panel:
     back: Back to the list
     cancel: Cancel
@@ -128,7 +135,7 @@ en:
         rail:
           label: About these settings
           who: Who can change
-          who_text: Roles with Settings · edit. Whoever can only view finds the fields locked.
+          who_text: Roles that can edit Settings. Whoever can only view finds the fields locked.
           on_save: On save
           on_save_text: Each option that changes records an event in
           activity: Activity
@@ -138,10 +145,11 @@ en:
           search: search or go to
     models:
       index:
+        title: Tables
+      new_table:
         new: New table
         create: Create
         cancel: Cancel
-        title: Tables
     records:
       bulk:
         deleted:
@@ -172,6 +180,8 @@ en:
         views: Views
       presence:
         label: Also in this table
+  settings_layout:
+    on_this_page: On this page
   app_shell:
     skip: Skip to content
     navigation: Navigation
@@ -184,9 +194,6 @@ en:
     logout: Log out
     search: Search or go to…
     search_tip: Search or go to… (⌘ K)
-    hosts:
-      admin: Administration
-      portal: Portal
     nav:
       home: Home
       projects: Projects
@@ -636,6 +643,7 @@ en:
       hint_unrequested: Request an environment. You can cancel until creation starts.
   provisioning:
     phases:
+      queued: Request sent
       received: Request received
       database: Environment database
       structure: Initial structure
@@ -644,6 +652,7 @@ en:
   environment_identity:
     ready: Ready
     open: Open environment
+    open_short: Open
   environment_card:
     address: Address
     sign_in: Sign in with your password or with a code sent to your email.
@@ -685,6 +694,7 @@ en:
     homes:
       show:
         title: Home
+        summary: Summary
         morning: "Good morning, %{first_name}"
         afternoon: "Good afternoon, %{first_name}"
         evening: "Good evening, %{first_name}"
@@ -776,7 +786,7 @@ en:
           compare: Compare plans
           continue: Continue
           test:
-            name: Test · Free
+            name: Test (free)
             summary: To get to know conectar and start building.
           standard:
             name: Standard
@@ -804,6 +814,7 @@ en:
         slug: Identifier
         plan: Plan
         see_plan: See plan
+        details: Environment details
         created: Created on
         note: People, plan usage and settings live inside the environment.
         settings: Open settings
@@ -840,7 +851,7 @@ en:
     show:
       title: Account
       nav_label: Account sections
-      email_in_environment: "%{email} · in %{environment}"
+      in_environment: "in %{environment}"
     rail:
       label: About this account
       account: This account
@@ -911,7 +922,7 @@ en:
       unknown_device: Unknown device
       current: This session
       unknown: Unknown
-      details: "IP %{ip} · last activity %{last_activity}"
+      details: "IP %{ip}, last activity %{last_activity}"
       sign_out: Sign out
       sign_out_hint: You will need to log in again on this device.
       confirm_sign_out: Sign out of this session?
@@ -1013,6 +1024,27 @@ en:
       duplicate_keys:
         one: "A record group already repeats a unique key and must be fixed first (%{sample})."
         other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
+  publication_review:
+    title: Publication
+    draft: Publish draft
+    changes: Publish changes
+    blocked:
+      one: 1 blocker
+      other: "%{count} blockers"
+    error: Publishing failed
+    publishing: Publishing…
+    published: Published
+    idle_draft: Draft
+    publish: Publish
+    failed: Publishing failed.
+    operations:
+      one: 1 change to publish
+      other: "%{count} changes to publish"
+    blocks:
+      one: 1 blocker
+      other: "%{count} blockers"
+    blocked_note: Fix the blockers to publish.
+    save_first: Save the field before publishing
   schema_canvas:
     label: Project diagram
     tables: Tables
@@ -1049,27 +1081,6 @@ en:
     status:
       draft: Draft
       unpublished: Unpublished changes
-      publishing: Publishing
-      published: Published
-      error: Error
-    publish: Publish
-    save_first: Save or discard the field before publishing.
-    publishing: Publishing this table.
-    publish_failed: Publishing failed.
-    pending: Pending changes
-    pending_blocked: Publishing is blocked until this is fixed.
-    summary:
-      publishing: Publishing
-      failed: Publishing failed
-      errors:
-        one: 1 error
-        other: "%{count} errors"
-      pending:
-        one: 1 pending
-        other: "%{count} pending"
-      blocks:
-        one: 1 blocking
-        other: "%{count} blocking"
     plan_usage: "%{count} of %{limit} published tables"
     display_default: Default (first text)
     "yes": "Yes"
@@ -1300,7 +1311,6 @@ en:
     people:
       one: 1 person
       other: "%{count} people"
-    summary: What this role allows
     no_changes: No changes
     one_change: 1 change
     many_changes: "%{count} changes"
@@ -1312,17 +1322,12 @@ en:
       profile: Pick the open project's profile
       save: Save
       discard: Discard
-      edit: Edit
       back: Back to the list
     rail:
       profiles: Profiles
       profiles_text: A profile fills the project's boxes. After it, you can still adjust each table.
       records: Which records
       records_text: '"Their own" only reaches what the person created. "All" reaches any record in the table.'
-      reading: What you see
-      reading_text: One card per place the role reaches, in sentences. A project the role gives nothing in says so.
-      changing: To change it
-      changing_text: Edit opens the boxes of each project. Whoever has this role gets the new access on their next request.
       on_save: On save
       on_save_text: People with this role get the new access on their next request.
     delete:
@@ -1332,6 +1337,10 @@ en:
       protected: A protected role cannot be deleted.
       confirm: Groups that have this role lose the access that came from it.
   permission_matrix:
+    summary:
+      in: "%{reach}: %{sentences}"
+      outside: "No access in %{projects}."
+      empty: No permissions yet.
     general: General
     general_hint: Access to the whole environment. It applies to every project.
     platform_hint: Control-plane access. Host access is membership in a restricted group.
@@ -1375,7 +1384,7 @@ en:
       groups: Groups
       roles: Roles
       projects: Projects
-      api: API keys
+      api: API access
       emails: Sent emails
       audit: Audit trail
       settings: Settings
@@ -1524,7 +1533,7 @@ en:
       confirm: "Remove %{name}? This ends their sessions and takes them out of the groups."
       note: Ends the sessions and takes them out of the groups.
       label:
-        tenant: Remove from the environment
+        tenant: Remove
         platform: Remove from the platform
       blocked:
         self: You cannot remove your own account.
@@ -1560,7 +1569,7 @@ en:
       groups: groups
       roles: roles
       projects: projects
-      api: API keys
+      api: the API
       emails: emails
       audit: the audit log
       settings: settings
