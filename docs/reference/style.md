@@ -90,7 +90,7 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 | Fundamento | Valores |
 | --- | --- |
 | Grade | 4 px; espaços 4, 8, 12, 16, 24, 32, 48 |
-| Altura de controle | 28 (sm), 32 (md, padrão), 40 (lg); alvo de toque ≥ 44 no mobile |
+| Altura de controle | 28 (sm), 32 (md, padrão), 40 (lg); alvo de toque ≥ 44 × 44 no mobile para controles independentes. Links em frases e ações internas da grade que seguem a densidade escolhida têm áreas próprias, conforme o mínimo e o espaçamento do WCAG 2.2 AA |
 | Linha da grade | 32 compacto, 36 padrão, 44 confortável (escolha da pessoa) |
 | Raio | 4 kbd e skeleton; 6 controles; 8 painéis, cartões, menus e toast; 12 diálogos e painel lateral; pílula em chips e avatares |
 | Camada 0 | Plano, com hairline `border` |
@@ -150,7 +150,7 @@ Controle cujo texto visível some num estado (trilho recolhido, só ícone) leva
 | `Ui::Breadcrumb` | `nav` com `ol`, 14 px, intervalo 6 px. Ancestrais `text-3` sem sublinhado (hover `text`), separador `/` `text-3` oculto do leitor; o último item é a página atual: texto sem link, `text` 500, `aria-current="page"`. Abaixo de `sm` (640 px) só a página atual: ancestrais e barras ficam ocultos; a partir de `sm`, quebra de linha |
 | `Ui::Pagination` | Anterior/próxima em `Ui::IconButton` ghost 28 px; números de 28 px, raio 6, 13 px `text-2` tabular, hover `muted`; atual `muted` + `text` 500 sem link. Janela: até 7 páginas todas, acima `1`, `página ± 2` e a última, com `…`. Estreito (< 640 px): só anterior, atual e próxima. Sem texto de intervalo |
 | `Ui::Stepper` | Passos só de leitura, `ol` 13 px. Marcador de 20 px em pílula, 11 px: feito `text` com `check` na cor `bg` (e "(concluída)" só para leitor de tela); atual `accent` + `on-accent`, rótulo `text` 500; futuro hairline `border-strong` e `text-3`. Conector 20 × 1 px `border-strong`. Estreito: quebra de linha |
-| `Ui::Link` | `accent`, sem sublinhado, hover `accent-hover`. Externo: nova aba com aviso só para leitor de tela. Desabilitado: sem `href`, `text-3` |
+| `Ui::Link` | `accent`, sublinhado visível, hover `accent-hover`. Externo: nova aba com aviso só para leitor de tela. Desabilitado: sem `href`, `text-3` |
 | `Ui::Field` | Rótulo 13 px `text-2` acima; um controle por slot (`with_input`, `with_textarea`, `with_select`, `with_number_input`, `with_date_input`, `with_file_drop`, `with_combobox`); ajuda 12 px `text-3` e erro 12 px `danger` abaixo, ligados por `aria-describedby`. Erro: contorno `danger`. `required: true`: `*` em `danger` no rótulo (escondido do leitor de tela) e `aria-required` no controle. `with_label_link` põe um `Ui::Link` no fim da linha do rótulo ("Esqueci a senha") |
 | `Ui::CodeInput` | Código de uso único: seis caixas de 48 px em grade, `surface`, contorno `border-strong`, raio 6, 16 px tabular, centradas. Só dígitos; colar em qualquer caixa preenche as seis e descarta o resto; Backspace na caixa vazia volta; a sexta envia o form uma vez. O form manda **um** campo (`code`): sem JS é esse campo único (`one-time-code`, `inputmode=numeric`), com JS ele some e recebe os dígitos. Grupo `role="group"` com o nome do rótulo; cada caixa diz "Dígito n de 6". Ajuda e erro como o `Ui::Field` |
 | `Ui::Input` / `Ui::Textarea` / `Ui::Select` | Controle 28/32/40 (textarea em linhas), `surface`, contorno `border-strong`, raio 6, 14 px; identifier e documento em mono 13 px; placeholder `text-3`. `aria-invalid` → contorno `danger`. O `Select` troca a seta nativa por `caret-down` (16 px, a 10 px da borda direita); `bare: true` tira contorno e fundo (40 px, texto 13 px `text-2` à direita), para escolher dentro de uma linha de texto |
@@ -220,6 +220,8 @@ Um padrão só para painel lateral, diálogo, drawer e lista: a ação principal
 | Abas de secção numa página (`SettingsLayout`, `DetailPanel` em página), `AppShell::TABS[:page]` | sim | sim | sim | não ("Nesta página" ou secções empilhadas) |
 | Abas de secção no painel (`DetailPanel` em painel), `AppShell::TABS[:panel]` | sim (tela inteira) | sim (tela inteira) | não (secções empilhadas) | não |
 
+Em tela inteira, o painel mantém o foco na camada até fechar. Entre `lg` e `xl`, se um controle da lista em foco pelo teclado estiver totalmente coberto, o painel fica transparente enquanto esse controle tem foco. A ficha aberta e os dados em edição permanecem na tela ao sair desse controle.
+
 **Largura máxima por tipo de página**
 
 | Tipo | Largura | Onde |
@@ -253,7 +255,7 @@ Título do diálogo 16/600. A barra do painel tem o kicker mono do tipo à esque
 
 **Conteúdo do painel** (`DetailPanel` e o corpo do `RecordPanel`)
 
-- O painel lateral é sempre opaco: sem opacidade nem no carregamento (o skeleton já sinaliza) nem ao abrir e fechar (anima só `translate` e largura).
+- O painel lateral é opaco no carregamento e nas animações de abertura e fechamento. O skeleton sinaliza o carregamento e o movimento usa apenas `translate` e largura.
 - Título 20/600; bloco do título e corpo com padding lateral de 16 abaixo de `sm` e 20 a partir dele, 20 em cima, e 24 de espaço entre blocos (cabeçalho, secções, zona de risco). Na própria página a ficha não tem caixa com rolagem: rola a página.
 - **Abas de secção.** Onde a tabela acima diz (página abaixo de `xl`; painel enquanto ocupa a tela), um `DetailPanel` com duas ou mais secções e um `SettingsLayout` mostram as secções como `Ui::Tabs` (links para `?section=`, sem JS) e só a atual aparece. Cada `DetailPanel::Section` tem `key:` fixo, nunca o título traduzido, e a aba de uma lista leva a contagem; a zona de risco fica na aba Detalhes (ou na última). No `SettingsLayout` o id de cada secção é a sua aba, um id fora de `sections:` é erro, e o que a coluna de contexto diz vira nota no cabeçalho. Uma ação que sai da página (salvar rejeitado, reautenticação) volta à aba de onde partiu.
 - Cabeçalho: avatar de 40 (opcional), título 20/600, linha de apoio 13 `text-2`, ações à direita no topo.

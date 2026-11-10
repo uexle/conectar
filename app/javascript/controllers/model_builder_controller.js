@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { OverlayFocus } from "overlay_focus"
 
 // The model builder (ModelBuilder): the list of fields and keys, and the inspector in its frame.
 // When the inspector shows something else the focus goes to it (the first control with an error,
@@ -10,12 +11,28 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["frame", "inspector", "title", "close", "form", "link", "skeleton", "error"]
   #key = null
+  #overlay = new OverlayFocus()
+  #selection = null
   #initial = null
   #dirty = false
   #held = false
 
   connect() {
     this.#key = this.#inspectorKey
+    this.#selection = this.#shown
+    this.syncBackground()
+  }
+
+  disconnect() {
+    this.clearBackground()
+  }
+
+  syncBackground() {
+    this.#overlay.sync(this.frameTarget, this.hasTitleTarget ? this.titleTarget : null)
+  }
+
+  clearBackground() {
+    this.#overlay.clear()
   }
 
   // What the form holds when it arrives is what is saved, the baseline of "changed", unless it came
@@ -46,12 +63,23 @@ export default class extends Controller {
   }
 
   settle() {
+    this.syncBackground()
     this.#mark()
     const key = this.#inspectorKey
     if (key === this.#key) return
 
     this.#key = key
+    const previous = this.#selection
+    this.#selection = this.#shown
     if (!this.hasInspectorTarget) return
+
+    if (this.#selection === "table" && previous && previous !== "table") {
+      const opener = this.linkTargets.find((link) => previous === link.dataset.selection || previous === `field-${link.dataset.selection}`)
+      if (opener) {
+        opener.focus()
+        return
+      }
+    }
 
     const field = this.inspectorTarget.querySelector("[aria-invalid=true]") || this.#firstControl
     ;(field || (this.hasTitleTarget ? this.titleTarget : null))?.focus()
@@ -158,5 +186,6 @@ export default class extends Controller {
 
   #show(template) {
     this.frameTarget.replaceChildren(template.content.cloneNode(true))
+    this.syncBackground()
   }
 }

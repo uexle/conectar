@@ -29,7 +29,7 @@
       <div class="flex items-start gap-3">
         <% if @avatar %><span aria-hidden="true"><%= render Ui::Avatar.new(name: @avatar, size: :panel) %></span><% end %>
         <div class="flex min-w-0 flex-1 flex-col">
-          <h2 id="detail-panel-title" tabindex="-1" class="break-words text-ui-page font-semibold text-ui-text outline-none" data-record-panel-target="title"><%= @title %><% if @seal %><span class="ml-1.5 inline-flex align-middle text-ui-text-3" role="img" aria-label="<%= @seal %>" title="<%= @seal %>"><%= helpers.icon("keyhole", class: "size-4", "aria-hidden": "true") %></span><% end %></h2>
+          <h2 id="detail-panel-title" tabindex="-1" class="break-words text-ui-page font-semibold text-ui-text <%= Ui::Base::FOCUS_RING %>" data-record-panel-target="title"><%= @title %><% if @seal %><span class="ml-1.5 inline-flex align-middle text-ui-text-3" role="img" aria-label="<%= @seal %>" title="<%= @seal %>"><%= helpers.icon("keyhole", class: "size-4", "aria-hidden": "true") %></span><% end %></h2>
           <% if @subtitle.present? %><p class="truncate text-ui-cell text-ui-text-2"><%= @subtitle %></p><% end %>
         </div>
         <% if actions? %><div class="flex shrink-0 items-center gap-2"><%= actions %></div><% end %>

@@ -4,7 +4,7 @@
     <% text, value = option %>
     <% if @cards %>
       <% details = option_details(option) %>
-      <label class="<%= CARD %>">
+      <label class="<%= CARD %> <%= TOUCH_TARGET %>">
         <%= radio_button_tag field_name, value, checked?(value), id: nil, disabled: @disabled || details[:disabled], class: [ RADIO, "mt-0.5" ] %>
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="font-medium"><%= text %></span>
@@ -13,7 +13,7 @@
         <% if details[:mark].present? %><%= render(Ui::Chip.new) { details[:mark] } %><% end %>
       </label>
     <% else %>
-      <label class="flex w-fit cursor-pointer items-center gap-2 text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
+      <label class="flex w-fit <%= TOUCH_TARGET %> cursor-pointer items-center gap-2 text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
         <%= radio_button_tag field_name, value, checked?(value), id: nil, disabled: @disabled, class: RADIO %>
         <%= text %>
       </label>

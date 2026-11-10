@@ -12,7 +12,7 @@ class RecordPanel < ViewComponent::Base
   # actions (Edit; or Cancel and Save).
   # 16 px from the sides below sm and 20 from it, 20 on top, as in every panel (style.md, Painéis).
   TITLE_ROW = "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-5 pb-3 sm:px-5"
-  TITLE = "min-w-0 flex-[1_1_12rem] break-words text-ui-page font-semibold text-ui-text outline-none"
+  TITLE = "min-w-0 flex-[1_1_12rem] break-words text-ui-page font-semibold text-ui-text #{Ui::Base::FOCUS_RING}"
   # The body under the tabs, on the same sides as the title.
   BODY = "px-4 py-4 sm:px-5"
 

@@ -36,7 +36,7 @@ class PermissionMatrix < ViewComponent::Base
   # A checkbox in the table; in rows, a 40 px toggle with the action's name (44 px to touch).
   TOGGLE = "inline-flex items-center justify-center @max-3xl:relative @max-3xl:h-10 @max-3xl:w-full @max-3xl:cursor-pointer " \
            "@max-3xl:rounded-ui-md @max-3xl:border @max-3xl:border-ui-border @max-3xl:bg-ui-surface @max-3xl:text-ui-cell @max-3xl:text-ui-text " \
-           "@max-3xl:after:absolute @max-3xl:after:inset-x-0 @max-3xl:after:-inset-y-0.5 " \
+           "@max-3xl:after:absolute @max-3xl:after:inset-x-0 @max-3xl:after:-inset-y-[3px] " \
            "@max-3xl:has-checked:border-ui-accent @max-3xl:has-checked:bg-ui-accent-soft @max-3xl:has-checked:font-medium @max-3xl:has-checked:text-ui-accent " \
            "@max-3xl:has-focus-visible:outline-2 @max-3xl:has-focus-visible:outline-offset-2 @max-3xl:has-focus-visible:outline-ui-accent " \
            "@max-3xl:has-disabled:cursor-not-allowed @max-3xl:has-disabled:opacity-50"

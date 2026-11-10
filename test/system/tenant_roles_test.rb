@@ -102,6 +102,11 @@ class TenantRolesTest < ApplicationSystemTestCase
     assert_selector "turbo-frame#role_summary mark", text: /people/i
     pick "#{people} select[aria-label='Which records of People']", "all"
     assert_selector "#{people} input[type=radio][value=all]:checked", visible: :all
+    scope = find("#{people} select[aria-label='Which records of People']")
+    page.execute_script("arguments[0].focus()", scope)
+    page.driver.browser.action.send_keys(:tab).perform
+    assert evaluate_script("document.activeElement.matches(arguments[0])", "#{people} input[type=checkbox][value=read]"),
+      "Tab from Which records should reach the first toggle on the same row"
     assert_no_sideways_scroll
 
     page.execute_script("arguments[0].click()", find("#{project} button[data-opener]"))

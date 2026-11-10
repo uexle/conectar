@@ -27,8 +27,8 @@
       <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, address: true, open_id: "environment-open") %>
     <% end %>
     <div class="flex flex-wrap gap-x-5 gap-y-2 px-1">
-      <%= render(Ui::Link.new(href: helpers.organization_path)) { t("environment_card.details") } %>
-      <%= render(Ui::Link.new(href: helpers.plan_path)) { t("environment_card.plan", plan: plan_name) } %>
+      <%= render(Ui::Link.new(href: helpers.organization_path, standalone: true)) { t("environment_card.details") } %>
+      <%= render(Ui::Link.new(href: helpers.plan_path, standalone: true)) { t("environment_card.plan", plan: plan_name) } %>
     </div>
   <% end %>
 <% end %>

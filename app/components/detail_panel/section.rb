@@ -25,7 +25,7 @@ class DetailPanel::Section < ViewComponent::Base
         tag.div(class: class_names("flex items-center justify-between gap-2", AppShell::TAB_SR_ONLY.fetch(surface) => @tab && !@link)) do
           safe_join([
             tag.h3(@title, id:, class: class_names("text-ui-body font-semibold text-ui-text", AppShell::TAB_SR_ONLY.fetch(surface) => @tab && @link)),
-            (render(Ui::Link.new(href: @link[:href], data: { turbo_frame: "_top" })) { @link[:label] } if @link)
+            (render(Ui::Link.new(href: @link[:href], standalone: true, data: { turbo_frame: "_top" })) { @link[:label] } if @link)
           ].compact)
         end,
         content

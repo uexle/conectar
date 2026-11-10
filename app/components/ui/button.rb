@@ -3,7 +3,7 @@ module Ui
     BASE = "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-ui-md border font-ui " \
            "no-underline cursor-pointer transition-colors duration-[120ms] ease-ui " \
            "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 " \
-           "#{FOCUS_RING}"
+           "#{FOCUS_RING} #{TOUCH_TARGET}"
     VARIANTS = {
       default: "border-transparent bg-ui-text text-ui-bg font-medium hover:brightness-95",
       accent: "border-transparent bg-ui-accent text-ui-on-accent font-medium hover:bg-ui-accent-hover",
