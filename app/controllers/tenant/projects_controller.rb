@@ -62,7 +62,13 @@ class Tenant::ProjectsController < TenantController
   def permitted_projects?(action) = current_tenant_user.allow?(:projects, action)
   def project_scope(action) = Organizations::Project.visible_to(current_tenant_user, resource: "projects", action:)
   def project_params = params.expect(organizations_project: [ :name ])
-  def return_path = params[:surface] == "panel" ? tenant_projects_path(**project_query, record: @project.id) : tenant_project_show_path(id: @project.id)
+  def return_path
+    if params[:surface] == "panel"
+      tenant_projects_path(**project_query, record: @project.id, **section_query)
+    else
+      tenant_project_show_path(id: @project.id, **section_query)
+    end
+  end
 
   def load_list
     scope = project_scope(:read)

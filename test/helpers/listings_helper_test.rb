@@ -1,6 +1,15 @@
 require "test_helper"
 
 class ListingsHelperTest < ActionView::TestCase
+  test "query_fields carries a query through a form, with arrays and nested hashes" do
+    html = query_fields(section: "groups", q: "ada", group: [ "1", "2" ], f: { status: "open" })
+
+    assert_includes html, %(name="section" value="groups")
+    assert_includes html, %(name="q" value="ada")
+    assert_equal 2, html.scan(%(name="group[]")).size
+    assert_includes html, %(name="f[status]" value="open")
+  end
+
   test "listings_path_with uses the index path from a member or create request" do
     {
       "update" => "3",

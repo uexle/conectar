@@ -13,6 +13,8 @@ module Ui
     LINK = "inline-flex items-center rounded-ui-md px-2.5 text-ui-text-2 no-underline transition-colors duration-[120ms] ease-ui " \
            "hover:text-ui-text aria-[current=page]:bg-ui-muted aria-[current=page]:font-medium aria-[current=page]:text-ui-text #{FOCUS_RING}"
     SIZES = { sm: "h-7 text-ui-cell", md: "h-8 text-ui-body" }.freeze
+    # Inside the track, a step under TOUCH_PADDING: the options already sit on the track's padding.
+    MOBILE_PADDING = "max-sm:px-3"
 
     def initialize(label:, options:, name: nil, selected: nil, size: :sm, disabled: false, error: nil, navigation: false, full: false, **html)
       super(**html)
@@ -43,9 +45,9 @@ module Ui
       root_attributes(own)
     end
 
-    def option_class = [ OPTION, TOUCH_TARGET, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
+    def option_class = [ OPTION, TOUCH_TARGET, SIZES.fetch(@size), MOBILE_PADDING, ("flex-1 justify-center" if @full) ]
 
-    def link_class = [ LINK, TOUCH_TARGET, SIZES.fetch(@size), ("flex-1 justify-center" if @full) ]
+    def link_class = [ LINK, TOUCH_TARGET, SIZES.fetch(@size), MOBILE_PADDING, ("flex-1 justify-center" if @full) ]
 
     def wrapper_class = @full ? "flex w-full flex-col gap-1.5" : "flex w-fit max-w-full flex-col gap-1.5"
 

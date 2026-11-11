@@ -1,7 +1,7 @@
 <%# locals: group, surface (:panel beside the list, :page on its own). %>
 <% panel = surface == :panel %>
 <% group_url = group_page_path(group) %>
-<% stay = panel ? { surface: "panel", **list_query, **list_page } : {} %>
+<% stay = detail_return_query(surface, { **list_query, **list_page }) %>
 <% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
 <% updatable = permitted_groups?(:update) %>
 <% editable = updatable && @manageable %>
@@ -13,7 +13,7 @@
       <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "group-#{group.id}-name", open: @open_dialog == :name) do |dialog| %>
         <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
         <%= form_with model: group, url: group_url, method: :patch, id: "group-#{group.id}-name-form", data: submit_data do |form| %>
-          <%= groups_query_fields(stay) %>
+          <%= query_fields(stay) %>
           <%= render Ui::Field.new(label: group.class.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
             <% field.with_input(autofocus: true) %>
           <% end %>
@@ -36,7 +36,7 @@
     <% end %>
     <% if editable %>
       <%= form_with url: group_url, method: :patch, id: "group-#{group.id}-members", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
-        <%= groups_query_fields(stay) %>
+        <%= query_fields(stay) %>
         <%= render Ui::Combobox.new(name: "member_ids[]", id: "group-#{group.id}-member-ids",
               src: group_member_choices_path(group), selected: @member_items, multiple: true, aria: { label: t("groups.sheet.members") }) %>
       <% end %>
@@ -59,7 +59,7 @@
     <% end %>
     <% if editable && @roles_readable %>
       <%= form_with url: group_url, method: :patch, id: "group-#{group.id}-roles", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
-        <%= groups_query_fields(stay) %>
+        <%= query_fields(stay) %>
         <%= hidden_field_tag "role_ids[]", @protected_role_id, id: nil if @protected_role_id %>
         <%= render Ui::Combobox.new(name: "role_ids[]", id: "group-#{group.id}-role-ids",
               src: group_role_choices_path(group), selected: @role_items, multiple: true,

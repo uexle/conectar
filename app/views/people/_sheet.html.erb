@@ -1,7 +1,7 @@
 <%# locals: person, surface (:panel beside the list, :page on its own). %>
 <% panel = surface == :panel %>
 <% person_url = person_page_path(person) %>
-<% stay = panel ? { surface: "panel", **list_query } : {} %>
+<% stay = detail_return_query(surface, list_query) %>
 <% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
 <% updatable = permitted_people?(:update) %>
 <%= render DetailPanel.new(kind: :person, id: person.id, title: person.name, subtitle: person.email, avatar: person.name, surface:,
@@ -11,7 +11,7 @@
       <%= render Ui::Dialog.new(title: t("people.sheet.edit_title"), size: :sm, id: "person-#{person.id}-name", open: @open_dialog == :name) do |dialog| %>
         <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
         <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-name-form", data: submit_data do |form| %>
-          <%= people_query_fields(stay) %>
+          <%= query_fields(stay) %>
           <%= render "people/name_fields", form: %>
         <% end %>
         <% dialog.with_footer do %>
@@ -36,7 +36,7 @@
       <% end %>
       <% if updatable %>
         <%= form_with url: person_url, method: :patch, id: "person-#{person.id}-groups", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
-          <%= people_query_fields(stay) %>
+          <%= query_fields(stay) %>
           <%= hidden_field_tag "group_ids[]", "", id: nil %>
           <%= render Ui::Field.new(label: t("people.sheet.groups_label"), name: "group_ids[]", id: "person-#{person.id}-group-ids", hint: t("people.fields.groups_hint")) do |field| %>
             <% field.with_combobox(src: people_group_choices_path, selected: @group_items, multiple: true) %>
@@ -56,7 +56,7 @@
             <%= render Ui::Dialog.new(title: t("people.sheet.password_title"), size: :sm, id: "person-#{person.id}-password", open: @open_dialog == :password) do |dialog| %>
               <% dialog.with_trigger(label: t(person.password_set? ? "people.sheet.password_new" : "people.sheet.password_set"), variant: :ghost, size: :sm) %>
               <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-password-form", class: "flex flex-col gap-4", data: submit_data do |form| %>
-                <%= people_query_fields(stay) %>
+                <%= query_fields(stay) %>
                 <%= render Ui::Field.new(label: person.class.human_attribute_name(:password), form:, attribute: :password, hint: t("people.fields.password_hint")) do |field| %>
                   <% field.with_input(type: :password, autocomplete: "new-password", value: nil) %>
                 <% end %>

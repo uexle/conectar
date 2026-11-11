@@ -12,7 +12,7 @@ class Staff::GroupsController < StaffController
   def people_users_path = staff_users_path
   def people_users_resource = "platform_users"
   def groups_list_path(**query) = staff_groups_path(**query)
-  def group_page_path(group) = staff_group_path(group)
+  def group_page_path(group, **query) = staff_group_path(group, **query)
   def group_member_choices_path(group, **query) = staff_group_member_choices_path(group, **query)
   def group_role_choices_path(group, **query) = staff_group_role_choices_path(group, **query)
   def people_roles_path = staff_roles_path

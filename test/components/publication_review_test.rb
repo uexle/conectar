@@ -83,7 +83,7 @@ class PublicationReviewTest < ViewComponent::TestCase
                                         operations: [ PublicationReviewPreview::Step.new("Create the table") ], can_publish: true))
 
     assert_selector "#publication-review[data-ui--popover-open-value=true]"
-    assert_selector "#publication-review-panel > div > div [role=alert].text-ui-danger", text: "Add a field before publishing.", visible: :all
+    assert_selector "#publication-review-panel > div > [role=alert].text-ui-danger", text: "Add a field before publishing.", visible: :all
   end
 
   private

@@ -83,7 +83,7 @@ module Authorization::PeopleAdministration
     if ok
       toast_updated!
       redirect_to return_path(@person)
-    elsif (values.key?(:first_name) || values.key?(:last_name)) && !panel?
+    elsif (values.key?(:first_name) || values.key?(:last_name)) && edit_page?
       render "people/edit", status: :unprocessable_entity
     else
       named = values.key?(:first_name) || values.key?(:last_name)
@@ -126,6 +126,8 @@ module Authorization::PeopleAdministration
   def permitted_people?(action) = people_allowed?(people_resource, action)
 
   def panel? = params[:surface] == "panel"
+  # The form of the edit page sends no surface; the sheet's forms send `panel` or `page`.
+  def edit_page? = params[:surface].blank?
 
   # Entering with a code by email needs the mail to go out (ADR 0002).
   def email_code_available? = ApplicationMailer.configured?
@@ -135,7 +137,13 @@ module Authorization::PeopleAdministration
     params.permit(:q, group: []).to_h.compact_blank.symbolize_keys
   end
 
-  def return_path(person) = panel? ? people_list_path(record: person.id, **list_query) : person_page_path(person)
+  def return_path(person)
+    if panel?
+      people_list_path(record: person.id, **list_query, **section_query)
+    else
+      person_page_path(person, **section_query)
+    end
+  end
 
   def group_ids_param
     Array(params[:group_ids]).map(&:to_i).reject(&:zero?).uniq
