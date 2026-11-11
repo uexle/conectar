@@ -9,6 +9,7 @@ class ModelBuilder::ActionsTest < ViewComponent::TestCase
 
     assert_selector "nav[aria-label='Data or structure'] a[href='/loja00000001/orders']", text: "Data"
     assert_selector "nav a[aria-current=page][href='/loja00000001/models/1']", text: "Structure"
+    assert_selector "div.sm\\:hidden a[href='/loja00000001/orders']", text: "Data"
     assert_no_selector "#model-builder-status"
     assert_no_selector "#model-builder-publish"
   end
@@ -17,6 +18,7 @@ class ModelBuilder::ActionsTest < ViewComponent::TestCase
     render_inline(ModelBuilder::Actions.new(model: MODEL, project: PROJECT, current: :data, data_path: "/loja00000001/orders"))
 
     assert_selector "nav a[aria-current=page][href='/loja00000001/orders']", text: "Data"
+    assert_selector "div.sm\\:hidden a[href='/loja00000001/models/1']", text: "Structure"
   end
 
   test "without the records' path it renders nothing" do

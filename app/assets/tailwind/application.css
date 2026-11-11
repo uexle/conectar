@@ -1379,6 +1379,30 @@ html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page
   animation: none;
 }
 
+/* Fade between mobile destinations within the new bounds, keeping both snapshots at their size. */
+@media (width < 40rem) {
+  html[data-nav="same"]::view-transition-group(shell-modes) {
+    animation: none;
+    overflow: clip;
+  }
+
+  html[data-nav="same"]::view-transition-old(shell-modes),
+  html[data-nav="same"]::view-transition-new(shell-modes) {
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: none;
+    object-position: right center;
+  }
+
+  html[data-nav="same"]::view-transition-old(shell-modes) {
+    animation: page-fade-out var(--ui-duration-fast) var(--ui-ease) both;
+  }
+
+  html[data-nav="same"]::view-transition-new(shell-modes) {
+    animation: page-fade-in var(--ui-duration-fast) var(--ui-ease) both;
+  }
+}
+
 /* A crumb or a tool only one of the pages has comes in or goes; the shared ones keep their place. */
 ::view-transition-new(*.crumb):only-child,
 ::view-transition-new(*.tool):only-child { animation: crumb-in var(--ui-duration-panel) var(--ui-ease) both; }

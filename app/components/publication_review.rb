@@ -1,5 +1,5 @@
 # What a table still has to publish, as one element in the corner of the builder: a pill that opens a
-# popover with the operations (and the blocks, and the error) and carries Publish in its 48 px footer.
+# popover with the operations (and the blocks, and the error) and carries Publish in its footer.
 # Seven looks, from the table's status and its plan: a draft, changes, blocked and failed are buttons;
 # publishing, published and a draft with nothing to publish are plain text with no popover, so the
 # corner always says where the table stands. Without `can_publish` the footer is left out.
@@ -36,7 +36,9 @@ class PublicationReview < ViewComponent::Base
 
   # Wider than a Popover, with the footer reaching the edges.
   class Panel < Ui::Popover
-    PANEL = Ui::Popover::PANEL.sub("w-max max-w-80", "w-[340px] max-w-[calc(100vw-2rem)]").sub(" p-3 ", " p-0 ")
+    PANEL = Ui::Popover::PANEL.sub("w-max max-w-80", "w-[340px] max-w-[calc(100vw-2rem)]")
+                            .sub("overflow-auto", "overflow-hidden flex-col [&:popover-open]:flex")
+                            .sub(" p-3 ", " p-0 ")
   end
 
   # status: ModelBuilder.status; operations/blocks: the Publication's, blocks only with operations;

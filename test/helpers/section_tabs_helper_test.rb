@@ -1,6 +1,14 @@
 require "test_helper"
 
 class SectionTabsHelperTest < ActionView::TestCase
+  test "carries the active section, search and multiple filter values through a detail form" do
+    html = detail_query_fields(section: "groups", q: "ada", group: [ "1", "2" ])
+
+    assert_includes html, %(name="section" value="groups")
+    assert_includes html, %(name="q" value="ada")
+    assert_equal 2, html.scan(%(name="group[]")).size
+  end
+
   test "a tab's path keeps the query and sets the section" do
     controller.request.path = "/account"
     controller.request.query_string = "q=ana&section=old"

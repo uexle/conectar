@@ -265,6 +265,7 @@ export default class extends Controller {
 
   #apply() {
     if (this.hasWorldTarget) this.worldTarget.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.zoom})`
-    if (this.hasZoomTarget) this.zoomTarget.textContent = `${Math.round(this.view.zoom * 100)}%`
+    const percentage = `${Math.round(this.view.zoom * 100)}%`
+    if (this.zoomTarget.textContent !== percentage) this.zoomTarget.textContent = percentage
   }
 }

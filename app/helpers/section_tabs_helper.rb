@@ -6,6 +6,14 @@ module SectionTabsHelper
     "#{request.path}?#{request.query_parameters.merge("section" => key).to_query}"
   end
 
+  # A detail form returns to its section and the list filters that opened it.
+  def detail_query_fields(query)
+    safe_join(query.flat_map do |key, value|
+      name = value.is_a?(Array) ? "#{key}[]" : key.to_s
+      Array(value).map { |item| hidden_field_tag(name, item, id: nil) }
+    end)
+  end
+
   # The SettingsLayout names its sections before its content renders, so each one (a SettingsSection,
   # or the form around one) knows whether it waits behind another tab.
   def settings_tabs(ids, current)

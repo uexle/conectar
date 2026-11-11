@@ -132,6 +132,14 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel #group-#{group_id}-name[data-ui--dialog-open-value=true]"
     assert_select "li[data-record-id=?]", group_id.to_s
 
+    get tenant_group_url(id: group_id, host: tenant_host)
+    assert_select "form[id=?] input[name=surface][value=page]", "group-#{group_id}-name-form"
+
+    patch tenant_group_url(id: group_id, host: tenant_host),
+      params: { surface: "page", organizations_group: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "#group-#{group_id}-name[data-ui--dialog-open-value=true]"
+
     get edit_tenant_group_url(id: group_id, host: tenant_host)
     assert_response :success
     assert_select "input[name=?]", "organizations_group[name]"
@@ -148,8 +156,11 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.delete_all }
 
     patch tenant_group_url(id: group.id, host: tenant_host),
-      params: { surface: "panel", member_ids: [ "", user.id ] }
-    assert_redirected_to tenant_groups_url(record: group.id, host: tenant_host)
+      params: { surface: "panel", section: "members", member_ids: [ "", user.id ] }
+    assert_redirected_to tenant_groups_url(record: group.id, section: "members", host: tenant_host)
+    follow_redirect!
+    assert_select "form[id=?] input[name=section][value=members]", "group-#{group.id}-members"
+    assert_select "a[aria-current=page][href*=?]", "section=members"
     Tenancy::Record.with_tenant("acme") do
       group.reload
       assert_equal [ user.id ], group.organizations_user_ids
@@ -159,8 +170,8 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.delete_all }
     patch tenant_group_url(id: group.id, host: tenant_host),
-      params: { surface: "panel", role_ids: [ "", member_role.id ] }
-    assert_redirected_to tenant_groups_url(record: group.id, host: tenant_host)
+      params: { section: "roles", role_ids: [ "", member_role.id ] }
+    assert_redirected_to tenant_group_url(id: group.id, section: "roles", host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
       group.reload
       assert_equal [ member_role.id ], group.role_ids
