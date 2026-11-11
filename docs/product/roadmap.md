@@ -4,6 +4,18 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 
 [Comportamento atual](./behavior.md) · [Arquitetura](../architecture/overview.md) · [Integração e release](../guides/infra.md)
 
+## Mapa de leitura
+
+| Precisa de | Leia |
+| --- | --- |
+| Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–8 |
+| Abrir ou corrigir a onda corrente | [Abertura da onda 5](#abertura-da-onda-5) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
+| Entregas adiadas | [V1.x](#v1x-após-a-landing) e [V2](#v2) |
+| Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
+| Restrições e decisões anteriores | [Decisões do dono](#decisões-do-dono) |
+
+A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com/uexle/projeto-api/pull/429). Os relatórios de origem e as issues antigas preservam contexto; não definem prioridade. Estado operacional, dependências e aceite ficam no programa GitHub.
+
 ## Estado
 
 | # | Checkpoint | Estado |
@@ -21,7 +33,7 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | parcial |
 
-**Próximo passo.** Abrir a [onda 5, acesso e identidade](#abertura-da-onda-5), a partir da base concluída na onda 4 (#332).
+**Próximo passo.** Especificar a [onda 5, acesso e identidade](#abertura-da-onda-5), aberta no [programa #435](https://github.com/uexle/projeto-api/issues/435), a partir da base concluída na onda 4 (#332). A execução depende de iniciar a esteira; abrir o programa não inicia trabalho.
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 tem suporte no código e fecha com a validação de SMTP em produção na onda 5, junto da validação do Google. A configuração segue o [guia de infra](../guides/infra.md).
 
@@ -55,7 +67,7 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 
 ### Abertura da onda 5
 
-Programa **Wave 5: access and identity**. Abra como programa bloqueado e use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). O aceite detalhado e os números das dependências ficam nas issues.
+Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. Abra primeiro A e E; B, C e D ficam “a criar” até seus pré-requisitos concluírem, conforme [entrada na esteira](#como-entra-na-esteira).
 
 | Fatia | Tipo | Prioridade | Faixa | Depende de |
 | --- | --- | --- | --- | --- |
@@ -90,6 +102,10 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 
 **Remanejamento.** As entregas pendentes continuam previstas nas ondas 5–8, na V1.x ou na V2; a reorganização muda a ordem e a versão de entrega, sem cancelar funcionalidades. Itens já fora do plano permanecem fora.
 
+## Etapas de referência
+
+R0–R4 e F0–F6/F8–F9 registram a fundação entregue; R5 e F7 seguem a alocação vigente nas ondas e versões acima. As tabelas de fases não são uma segunda fila.
+
 **Backend.** Cada etapa mantém o comportamento observável: os testes existentes passam sem mudar asserções, e a etapa acrescenta os testes que fixam o ganho.
 
 **Desempenho, fatia futura.** A listagem de Papéis do tenant mantém o orçamento de 19 consultas da nova composição (#332). Na fatia de otimização, medir tempo de resposta, consultas e volume carregado. Em Papéis, avaliar carregar só os avatares exibidos e a contagem de membros distintos, respeitando a visibilidade dos grupos.
@@ -122,7 +138,7 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 
 **Revisão final (F9).** Acessibilidade, layout mobile, tema escuro e transições não são critério de nenhuma tela durante a migração: revisam-se de uma vez, depois da remoção da casca (#345), para tratar cada assunto num padrão só e não refazer tela. A landing tem redesenho próprio. Telas novas seguem os padrões consolidados em [style.md](../reference/style.md). Depois da auditoria #347, o acabamento cobriu o respiro e as telas no estreito (#409), o tema escuro (#410), o editor de papéis (#413), as larguras e os painéis (#416, #417) e a passada de teclado e foco (#411).
 
-**Como entra na esteira.**
+## Como entra na esteira
 
 - Uma onda = um programa: âncora `blocked` com as fatias, filhas com `Programa: #n`. Só a onda corrente tem issues.
 - Quando a âncora fecha, o líder marca a onda `feito` na tabela, propõe o lote `belt-learn` e abre a onda seguinte com o dono (`belt-intake`), a partir das tabelas acima e das seções da origem. O lote da onda também acerta estas tabelas com o que mudou no caminho (nomes, etapas movidas).
@@ -131,7 +147,9 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 - A decisão de uma onda vem antes dela. Sem resposta, a fatia espera em `blocked` com `question`, e as outras frentes andam.
 - O motivo é evitar specs velhas e fila cheia: uma spec escrita muito antes do código envelhece, porque R1–R2 mudam nomes e contratos. Dezenas de issues abertas também diluem prioridade e WIP.
 
-**Decisões do dono por onda.** A recomendação vale até a resposta; decidido traz a data.
+## Decisões do dono
+
+Decisões históricas preservam suas datas; a alocação vigente está na tabela de ondas e versões. A recomendação vale até a resposta; decidido traz a data.
 
 | Onda | Decisão | Recomendação |
 | --- | --- | --- |

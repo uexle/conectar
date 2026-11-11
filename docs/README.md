@@ -8,7 +8,7 @@ Em conflito entre ficheiros:
 
 1. **Comportamento visível / URL / HTTP / API / negativos de teste** → [product/behavior.md](./product/behavior.md)
 2. **Host, identidade, stack in/out, módulos** → [architecture/](./architecture/)
-3. **Estado do checkpoint** → [product/roadmap.md](./product/roadmap.md) (não re-especificar behavior)
+3. **Estado, prioridade, onda e versão de entrega** → [product/roadmap.md](./product/roadmap.md) (não re-especificar behavior; o contrato atual continua vigente até a entrega ou decisão que o altere)
 4. **Como implementar / testar / chrome** → [reference/](./reference/)
 5. **Git, CI, Kamal** → [guides/infra.md](./guides/infra.md) (`AGENTS.md` só resume)
 6. **Fila da esteira** → [../.agents/](../.agents/) (não duplicar processo em `docs/`)
@@ -26,7 +26,7 @@ Em conflito entre ficheiros:
 | Hosts, identidades, módulos | [architecture/hosts-and-modules.md](./architecture/hosts-and-modules.md) |
 | ADRs (decisões grandes: o porquê e o que não “corrigir”) | [architecture/decisions/](./architecture/decisions/) |
 | Diagramas de invariantes | [architecture/diagrams/](./architecture/diagrams/) |
-| Checkpoint / o que falta no v1 | [product/roadmap.md](./product/roadmap.md) |
+| Estado / prioridade / ondas / V1.x e V2 | [product/roadmap.md](./product/roadmap.md) |
 | Comportamento, URLs, API, testes exigidos | [product/behavior.md](./product/behavior.md) |
 | Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
 | Como escrever testes | [reference/testing.md](./reference/testing.md) |
