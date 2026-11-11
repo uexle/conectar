@@ -34,7 +34,7 @@ module Ui
 
     def validate!(duration)
       if @tone
-        choice!(:tone, @tone, Status::TONES.keys)
+        choice!(:tone, @tone, Callout::TONES.keys)
         raise ArgumentError, "#{self.class.name}: tone: only goes with variant: :neutral" unless @variant == :neutral
       end
       raise ArgumentError, "#{self.class.name}: duration: is a number of milliseconds, 0 or more" if duration && !(duration.is_a?(Integer) && duration >= 0)
@@ -50,8 +50,12 @@ module Ui
                               action: "pointerenter->ui--toast#hold pointerleave->ui--toast#release focusin->ui--toast#hold focusout->ui--toast#release submit->ui--toast#acted" })
     end
 
-    def dot
-      tag.span(class: "size-2 shrink-0 rounded-full #{Status::TONES.fetch(@tone)}", aria: { hidden: true }) if @tone
+    # The tone is an icon in its color, as on Ui::Callout; the text stays readable.
+    def tone_icon
+      return unless @tone
+
+      tone = Callout::TONES.fetch(@tone)
+      helpers.icon(tone.fetch(:icon), class: "size-4 shrink-0 #{tone.fetch(:color)}", "aria-hidden": "true")
     end
 
     def action_form

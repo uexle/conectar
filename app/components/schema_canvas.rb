@@ -34,6 +34,9 @@ class SchemaCanvas < ViewComponent::Base
     @link_data = link_data
   end
 
+  # On a table's page the toolbar shows icons only; the catalog spells them out.
+  def compact? = @selected.present?
+
   def cards = layout.first
 
   def edges = layout.last
@@ -60,6 +63,16 @@ class SchemaCanvas < ViewComponent::Base
     end
   end
 
+  # Where each card sits, in the page's first paint: a full load paints before the scripts run, and
+  # without it every card would wait at the top left corner, under the toolbar, for schema-canvas.
+  # The CSP drops an inline style="", so it goes in a <style> with the request's nonce; schema-canvas
+  # still places them (moved cards, and a Turbo visit, whose nonce the page's CSP may not know).
+  def placement
+    rules = [ "#schema-canvas-world{width:#{width.to_i}px;height:#{height.to_i}px}" ]
+    cards.each { |card| rules << "#schema-card-#{card.model.id.to_i}{left:#{card.x.to_i}px;top:#{card.y.to_i}px}" }
+    rules.join.html_safe # integers only
+  end
+
   def end_point(edge)
     source, target = card_for(edge.from), card_for(edge.to)
     x = target.x >= source.right && source != target ? target.x : target.right
@@ -83,11 +96,13 @@ class SchemaCanvas < ViewComponent::Base
     attribute.n_to_n? ? t("schema_canvas.n_to_n", table: target) : t("schema_canvas.points_to", table: target)
   end
 
-  def state(model)
-    return :junction if model.junction?
-    return :draft if model.published_at.blank?
+  # Independent of the badge: a junction can wait for its publication too. A draft waits as a whole.
+  def pending?(model) = model.published_at.present? && model.unpublished_changes?
 
-    :pending if model.unpublished_changes?
+  def badge(model)
+    return :junction if model.junction?
+
+    :draft if model.published_at.blank?
   end
 
   def card_classes(model)

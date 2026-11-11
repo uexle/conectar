@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="light dark">
+    <title><%= t(".title") %> · conectar</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/error.css">
+  </head>
+  <body>
+    <main>
+      <picture>
+        <source srcset="/brand/full-logo-dark.svg" media="(prefers-color-scheme: dark)">
+        <img class="logo" src="/brand/full-logo-light.svg" alt="conectar" width="77" height="22">
+      </picture>
+      <h1><%= t(".title") %></h1>
+      <p class="lede"><%= @host ? t(".address_html", host: tag.code(@host)) : t(".generic") %></p>
+      <div class="actions">
+        <%= link_to t(".portal"), @portal_url, class: "portal-link" %>
+      </div>
+    </main>
+  </body>
+</html>

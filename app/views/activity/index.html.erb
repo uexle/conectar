@@ -1,0 +1,30 @@
+<% breadcrumb_root t("activity.title") %>
+<% breadcrumb t("activity.tabs.#{activity_kind}") %>
+<% content_for :title, "#{t("activity.title")} · conectar" %>
+<% content_for :chrome_fill, true %>
+<% content_for :chrome_bleed, true %>
+<%= page_main(class: "flex min-h-0 flex-1", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <%= render PageHeader.new(title: t("activity.title"), description: [t("activity.description"), (t("activity.smtp_hint") if activity_kind == :emails)].compact.join(" "), keep: "activity-header") %>
+    <%= render "activity/tabs" %>
+    <%= render ResourceToolbar.new(path: activity_list_path, query: activity_query, search_label: t("activity.search.#{activity_kind}"), filters: @filters) %>
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-6 md:px-6">
+      <% if @events.empty? && activity_query.except(:page).any? %>
+        <%= render Ui::EmptyState.new(title: t("activity.no_results.title"), description: t("activity.no_results.description"), icon: "magnifying-glass") do |empty| %>
+          <% empty.with_primary_action(href: activity_list_path) { t("activity.no_results.reset") } %>
+        <% end %>
+      <% else %>
+        <%= render ActivityFeed.new(rows: activity_rows(@events), current: @event&.id) %>
+      <% end %>
+    </div>
+    <%= render Collection::Footer.new(page: @page, url: ->(**changes) { activity_list_path(**activity_query, **changes) }) %>
+  </div>
+  <% if @event || @missing %>
+  <%= render RecordPanel::Frame.new(width: :detail) do %>
+    <% if @missing %><%= render "activity/missing" %>
+    <% elsif @event %><%= render "activity/sheet", event: @event, surface: :panel %><% end %>
+  <% end %>
+  <% else %>
+    <%= render RecordPanel::Frame.new(width: :detail) %>
+  <% end %>
+<% end %>

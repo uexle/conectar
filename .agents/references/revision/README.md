@@ -12,7 +12,7 @@ Os três relatórios, o protótipo e o desenho das telas pendentes que deram ori
 | Relatório | Cobre |
 | --- | --- |
 | [backend.md](./backend.md) | Mapa do backend, 17 achados (A1–A17) com medição, preparação para as features, backlog do #158, etapas R0–R5 e a ordem em seis ondas |
-| [interface.md](./interface.md) | Diagnóstico da casca atual, direção de estilo, fundamentos, interações, biblioteca `Ui::`, catálogo de componentes, composições de tela, visão alvo, fases F0–F8 |
+| [interface.md](./interface.md) | Diagnóstico da casca de partida (histórico), direção de estilo, fundamentos, interações, biblioteca `Ui::`, catálogo de componentes, composições de tela, visão alvo, fases F0–F8 |
 | [posicionamento.md](./posicionamento.md) | Onde o conectar está, mercado e concorrentes, perfis, casos de uso, jornadas, funcionalidades, usabilidade, infraestrutura, riscos |
 | [telas.md](./telas.md) | Telas pendentes (2026-10-30): padrões P1–P8, decisões D1–D14, inventário por issue, jornadas e ajustes mapeados. É o guia das fatias de interface da onda 4 |
 
@@ -36,6 +36,8 @@ Seis telas da primeira rodada, com as logos de `public/brand/` e os tokens propo
 ## Telas pendentes
 
 Segunda rodada, 2026-10-30: mesmos dados e tokens, nas abas **Telas pendentes** e **API** do canvas (o link da visão alvo acima). `target/` guarda o fonte de cada prancheta (`Nome.dc.html`) e a captura (`screenshots/Nome.png`); a lista por tela e por issue está no [inventário de telas.md](./telas.md#inventário). Interativas: `Pessoas`, `PessoaNova`, `Papel`, `Registro`, `Portal`, `Plano`, `Api`. Os outros estados delas estão em `screenshots/estados/` (provisionamento completo em `Portal-*.png`; rotas da API em `Api-*.png`). Para abrir ou capturar um estado, acrescente `?state=` com JSON à URL, como `Portal.dc.html?state={"mode":"erro"}`.
+
+Terceira rodada, 2026-11-09: a página **Mobile (#409)** do mesmo canvas, com as seis telas que têm desenho próprio a 375 px (`Mobile*.dc.html`; interativas: `MobilePapel`, `MobileOrganizacao`, `MobileConta`). Decisões em [telas.md § Desenho mobile](./telas.md#desenho-mobile-409).
 
 ## Abrir as telas
 

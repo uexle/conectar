@@ -182,14 +182,14 @@ assert_redirected_to tenant_model_url(project, model, field: attribute.id, host:
       params: { organizations_model_attribute: { name: "Code", required: "0", unique: "0" } }
     assert_redirected_to tenant_model_url(project, model, field: code.id, host: tenant_host)
     follow_redirect!
-    assert_select "#pending-changes li", text: "Make Code optional"
-    assert_select "#pending-changes li", text: "Remove uniqueness from Code"
+    assert_select "#publication-review-panel li", text: "Make Code optional"
+    assert_select "#publication-review-panel li", text: "Remove uniqueness from Code"
 
     patch tenant_model_attribute_url(project, model, note, host: tenant_host),
       params: { organizations_model_attribute: { name: "Note", unique: "1" } }
     assert_redirected_to tenant_model_url(project, model, field: note.id, host: tenant_host)
     follow_redirect!
-    assert_select "#pending-changes li", text: "Make Note unique"
+    assert_select "#publication-review-panel li", text: "Make Note unique"
   end
 
   test "an applied enumeration takes new values at the end and explains why it refuses the rest" do
@@ -239,9 +239,9 @@ assert_redirected_to tenant_model_url(project, model, field: attribute.id, host:
     assert_redirected_to tenant_model_url(project, model, field: note.id, host: tenant_host)
 
     follow_redirect!
-    assert_select "#pending-changes li", text: "Make Note required"
-    assert_select "#pending-changes li", text: /Note \(1\) has empty records/
-    assert_select "#pending-changes li", text: /Region \(1\) is required and the table already has records/
+    assert_select "#publication-review-panel li", text: "Make Note required"
+    assert_select "#publication-review-panel li", text: /Note \(1\) has empty records/
+    assert_select "#publication-review-panel li", text: /Region \(1\) is required and the table already has records/
     assert_select "form[action=?] button#model-builder-publish[disabled][data-blocked]", tenant_model_publication_path(project, model), text: "Publish"
 
     patch tenant_model_attribute_url(project, model, note, host: tenant_host),
@@ -251,8 +251,8 @@ assert_redirected_to tenant_model_url(project, model, field: attribute.id, host:
       region.update!(default_value: "north")
     end
     get tenant_model_url(project, model, host: tenant_host)
-    assert_select "#pending-changes li", text: "Make Note required, filling the empty ones with n/a"
-    assert_select "#pending-changes", text: /blocked/, count: 0
+    assert_select "#publication-review-panel li", text: "Make Note required, filling the empty ones with n/a"
+    assert_select "#publication-review-panel", text: /blocker/, count: 0
     assert_select "#model-builder-publish:not([disabled])"
 
     post tenant_model_publication_url(project, model, host: tenant_host)
@@ -279,8 +279,8 @@ assert_redirected_to tenant_model_url(project, model, field: attribute.id, host:
     patch tenant_model_attribute_url(project, model, code, host: tenant_host),
       params: { organizations_model_attribute: { name: "Code", unique: "1" } }
     follow_redirect!
-    assert_select "#pending-changes li", text: "Make Code unique"
-    assert_select "#pending-changes li", text: "1 value is repeated in 3 records and blocks the unique constraint (Code: A (3)): fix the records and publish again."
+    assert_select "#publication-review-panel li", text: "Make Code unique"
+    assert_select "#publication-review-panel li", text: "1 value is repeated in 3 records and blocks the unique constraint (Code: A (3)): fix the records and publish again."
     assert_select "form[action=?] button#model-builder-publish[disabled]", tenant_model_publication_path(project, model), text: "Publish"
   end
 

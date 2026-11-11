@@ -5,8 +5,8 @@ class Ui::SwitchTest < ViewComponent::TestCase
 
   Account = Struct.new(:active, keyword_init: true)
 
-  test "trailing keeps the control beside the whole text, not over the hint" do
-    render_inline(Ui::Switch.new(name: "on", label: "Token", hint: "A long explanation", trailing: true))
+  test "the control sits on the right edge beside the whole text, not over the hint" do
+    render_inline(Ui::Switch.new(name: "on", label: "Token", hint: "A long explanation"))
 
     assert_selector "div.relative.pe-13 > label input.absolute.end-0.top-1\\/2[role=switch]"
     assert_no_selector "input.relative"

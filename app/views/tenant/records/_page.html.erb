@@ -1,8 +1,8 @@
-<%# The record's own page: the record panel filling the content area, with the page's links. %>
 <%# locals: (record:, mode:) %>
-<% content_for :chrome_fill, true %>
-<% content_for :chrome_bleed, true %>
-<%= page_main(class: "flex min-h-0 flex-1 flex-col") do %>
-  <%= render RecordPanel.new(record:, mode:, model: @schema_model, project: @project, url: page_url, relations: record_relations(record),
-        tab: params[:tab], surface: :page, **(mode == :show ? record_abilities(record) : {})) %>
+<% breadcrumb_root(@schema_model.name, path: tenant_records_path(@project, @schema_model.identifier,
+     **page_query.symbolize_keys, record: (record.id if record.persisted?))) %>
+<%= page_main do %>
+  <%= render RecordPage.new(record:, mode:, model: @schema_model, project: @project, relations: record_relations(record),
+        query: page_query, tab: params[:tab], title: @page_title, neighbors: (record_neighbors if record.persisted?) || [nil, nil],
+        **(mode == :show ? record_abilities(record) : {})) %>
 <% end %>

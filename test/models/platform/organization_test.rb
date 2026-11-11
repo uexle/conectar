@@ -126,8 +126,6 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     travel Platform::Organization::RETRY_AFTER + 1.second
 
     assert organization.retry_allowed?
-    assert_equal "unrequested", organization.display_status
-    assert_equal "canceled", organization.progress_status
   end
 
   test "retry requeues provision on the same organization" do
@@ -153,7 +151,7 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     assert_equal "acmewest", retried.slug
     assert_nil retried.retry_available_at
     assert_nil retried.reload.read_attribute(:provisioning_phase)
-    assert_equal "received", retried.provisioning_phase
+    assert_equal "queued", retried.provisioning_phase
   end
 
   test "retry does not reset a standard plan" do
@@ -229,14 +227,14 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
   end
 
   test "the provisioning phase follows the status, and the recorded step while processing or where an error stopped" do
-    assert_equal %w[ received database structure project ready ], Platform::Organization::PROVISIONING_PHASES
+    assert_equal %w[ queued received database structure project ready ], Platform::Organization::PROVISIONING_PHASES
     organization = register
 
-    assert_equal "received", organization.provisioning_phase
+    assert_equal "queued", organization.provisioning_phase
     organization.update!(status: "canceling")
-    assert_equal "received", organization.provisioning_phase
+    assert_equal "queued", organization.provisioning_phase
     organization.update!(status: "canceled", provisioning_phase: "structure")
-    assert_equal "received", organization.provisioning_phase
+    assert_equal "queued", organization.provisioning_phase
 
     organization.update!(status: "processing", provisioning_phase: nil)
     assert_equal "received", organization.provisioning_phase
@@ -254,16 +252,16 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
 
   test "each phase has a label in English and Portuguese" do
     organization = register
-    english = [ "Request received", "Environment database", "Initial structure", "First project, Owners and Members", "Ready to sign in" ]
-    portuguese = [ "Pedido recebido", "Banco de dados do ambiente", "Estrutura inicial", "Primeiro projeto, Donos e Membros", "Pronto para entrar" ]
+    english = [ "Request sent", "Request received", "Environment database", "Initial structure", "First project, Owners and Members", "Ready to sign in" ]
+    portuguese = [ "Pedido enviado", "Pedido recebido", "Banco de dados do ambiente", "Estrutura inicial", "Primeiro projeto, Donos e Membros", "Pronto para entrar" ]
 
     I18n.with_locale(:en) do
       assert_equal english, Platform::Organization::PROVISIONING_PHASES.map { |phase| organization.provisioning_phase_label(phase) }
-      assert_equal "Request received", organization.provisioning_phase_label
+      assert_equal "Request sent", organization.provisioning_phase_label
     end
     I18n.with_locale(:"pt-BR") do
       assert_equal portuguese, Platform::Organization::PROVISIONING_PHASES.map { |phase| organization.provisioning_phase_label(phase) }
-      assert_equal "Pedido recebido", organization.provisioning_phase_label
+      assert_equal "Pedido enviado", organization.provisioning_phase_label
     end
   end
 

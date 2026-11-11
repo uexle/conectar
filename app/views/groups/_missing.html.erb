@@ -1,0 +1,5 @@
+<section class="flex h-full flex-col items-center justify-center gap-3 p-4" data-record-panel-target="panel" data-key="missing">
+  <%= render Ui::EmptyState.new(title: t("groups.missing.title"), description: t("groups.missing.description"), icon: "warning") do |empty| %>
+    <% empty.with_primary_action(href: groups_list_path(**list_query, **list_page), data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance", record_panel_target: "close" }) { t("record_panel.close") } %>
+  <% end %>
+</section>

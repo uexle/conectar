@@ -1,4 +1,4 @@
-<%= form_with model: @account_user, url: account_settings_path, id: "account-profile", class: "scroll-mt-6" do |form| %>
+<%= settings_section_form_with id: "account-profile", model: @account_user, url: account_settings_path do |form| %>
   <%= render SettingsSection.new(title: t(".title")) do |section| %>
     <%= render SettingsSection::Row.new(layout: :stack) do %>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

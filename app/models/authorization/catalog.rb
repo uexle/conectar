@@ -7,6 +7,9 @@ class Authorization::Catalog
   TENANT_RESOURCES = %w[ * users groups roles projects api emails audit settings ].freeze
   PROJECT_RESOURCES = %w[ * schema ].freeze
   UI_ACTIONS = %w[ read create update delete ].freeze
+  # Tenant-wide resources whose `own` scope means something (people, groups, roles of the actor's
+  # groups); on the others the role editors save `all`.
+  SCOPED_RESOURCES = %w[ users groups roles ].freeze
   # Resources with fewer actions than the full set: the role editors offer only these and a
   # permission with another action is invalid. The email log and the audit trail are only read;
   # `api` is the API gate (ADR 0007); settings are declared in code, so they are read and updated.
@@ -51,7 +54,7 @@ class Authorization::Catalog
     [
       {
         id: "*",
-        label: I18n.t("tenant_roles.general"),
+        label: I18n.t("permission_matrix.general"),
         kind: :tenant,
         resources: tenant_resources
       },

@@ -1,10 +1,9 @@
 module Ui
   class Menu
     class Item < Base
-      # `!`: application.css has a global `[tabindex="-1"]:focus-visible { outline: none }` (landing) that would hide the ring on these items.
       ROOT = "flex h-8 w-full cursor-default items-center gap-2 rounded-ui-md px-2 text-left text-ui-body no-underline " \
              "hover:bg-ui-muted focus-visible:bg-ui-muted focus-visible:outline-2! focus-visible:-outline-offset-2 focus-visible:outline-ui-accent! " \
-             "aria-disabled:pointer-events-none aria-disabled:text-ui-text-3"
+             "aria-disabled:pointer-events-none aria-disabled:text-ui-text-3 #{TOUCH_TARGET}"
       TONES = { default: "text-ui-text", danger: "text-ui-danger" }.freeze
 
       def initialize(label:, href: nil, data: nil, icon: nil, shortcut: nil, tone: :default, disabled: false, current: false, method: nil, **html)

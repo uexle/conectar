@@ -10,9 +10,10 @@ module Ui
     end
 
     def call
+      value = @value.nil? ? field_value : @value unless @type == :password
       tag.input(**root_attributes(
         type: @type, name: field_name, id: field_id, disabled: disabled_attribute,
-        value: (field_value unless @type == :password),
+        value:,
         class: [ SURFACE, SIZES.fetch(@size), @mono && "font-ui-mono text-ui-cell" ]
       ))
     end

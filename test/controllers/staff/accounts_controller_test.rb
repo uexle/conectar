@@ -16,7 +16,7 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Account · conectar"
     assert_select "h1", text: platform_users(:staff).name
-    assert_equal %w[#account-profile #account-preferences #account-security], css_select("nav[aria-label='Account sections'] a").map { |link| link["href"] }
+    assert_equal %w[#account-profile #account-preferences #account-security], css_select(".xl\\:block nav[aria-label='Account sections'] a").map { |link| link["href"] }
     assert_select "#account-sessions", false
     assert_select "#account-google", false
     assert_select "form[action=?]", staff_account_path, count: 5
@@ -69,7 +69,7 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
       platform_user: { first_name: "Ada", last_name: "Admin" }
     }, as: :turbo_stream
 
-    assert_redirected_to staff_account_url(host: "admin.conectar.localhost", anchor: "account-profile")
+    assert_redirected_to staff_account_url(host: "admin.conectar.localhost", section: "account-profile", anchor: "account-profile")
     assert_equal "Ada", platform_users(:staff).reload.first_name
   end
 
@@ -95,12 +95,6 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
-    assert_select "turbo-stream[action=replace][target=chrome-sidebar-lockup]" do
-      assert_select "a[href=?]", staff_root_path
-    end
-    assert_select "turbo-stream[action=replace][target=chrome-navbar-lockup]" do
-      assert_select "a[href=?]", staff_root_path
-    end
     assert_equal "light", platform_users(:staff).reload.appearance
   end
 

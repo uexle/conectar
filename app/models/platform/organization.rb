@@ -9,7 +9,7 @@ class Platform::Organization < ApplicationRecord
   DEFAULT_PLAN = TEST
   SLUG_FORMAT = /\A[a-z0-9]{3,32}\z/
   RETRY_AFTER = 1.hour
-  PROVISIONING_PHASES = %w[ received database structure project ready ].freeze
+  PROVISIONING_PHASES = %w[ queued received database structure project ready ].freeze
   WELCOME_DAYS = 7
   WELCOME_VIEWS = 3
 
@@ -105,20 +105,10 @@ class Platform::Organization < ApplicationRecord
     (errored? || canceled?) && !retry_waiting?
   end
 
-  def display_status
-    return "unrequested" if new_record? || retry_allowed?
-
-    status
-  end
-
-  def progress_status
-    new_record? ? "unrequested" : status
-  end
-
   # A coluna só guarda o passo do job; antes dele e no fim a fase sai do status. Em `error`, onde parou.
   def provisioning_phase
     case status
-    when "requested", "canceling", "canceled" then "received"
+    when "requested", "canceling", "canceled" then "queued"
     when "success" then "ready"
     else super || "received"
     end

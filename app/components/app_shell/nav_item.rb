@@ -4,7 +4,7 @@ class AppShell
   class NavItem < ViewComponent::Base
     # px-2.5: the icon sits at the centre of the 56 px rail already, so it does not move while it collapses.
     LINK = "flex h-8 w-full items-center gap-2.5 rounded-ui-md px-2.5 text-ui-body text-ui-text-2 no-underline transition-colors duration-[120ms] ease-ui " \
-           "hover:bg-ui-muted aria-[current=page]:bg-ui-muted aria-[current=page]:font-medium aria-[current=page]:text-ui-text #{Ui::Base::FOCUS_RING}"
+           "hover:bg-ui-muted aria-[current=page]:bg-ui-muted aria-[current=page]:font-medium aria-[current=page]:text-ui-text #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}"
 
     def initialize(key:, label:, path:, icon:, current: false)
       @key = key

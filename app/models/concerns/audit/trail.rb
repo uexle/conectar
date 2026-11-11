@@ -24,11 +24,6 @@ module Audit::Trail
   PURGE_BATCH_SIZE = 1000
 
   included do
-    include Formable::Presentable
-    include Formable::Queryable
-
-    shown_by :created_at, :outcome, :action, :actor_label, :auditable_label, :source, :ip_address, :request_id
-
     normalizes :actor_label, :auditable_label, with: ->(value) { value&.truncate(255) }
 
     before_validation { self.category = action.to_s.split(".").first if category.blank? }
@@ -51,20 +46,9 @@ module Audit::Trail
       action_names = @audit_catalog.flat_map { |category, names| names.map { |name| "#{category}.#{name}" } }.freeze
 
       validates :action, inclusion: { in: action_names }, if: -> { action.present? }
-      listed_by columns: %w[ created_at outcome action actor_label auditable_label ],
-                types: {
-                  created_at: :datetime,
-                  outcome: { kind: :enumeration, values: OUTCOMES, colors: { success: "success", failure: "error", denied: "warning" } },
-                  action: { kind: :enumeration, values: action_names },
-                  actor_label: :text,
-                  auditable_label: :text
-                },
-                search: %w[ action actor_label auditable_label outcome ],
-                filters: { category: @audit_catalog.keys },
-                sorts: %w[ created_at ],
-                default_sort: "created_at",
-                default_dir: "desc"
     end
+
+    def audit_categories = @audit_catalog.keys
 
     # Quem age quando o chamador não diz: o usuário da superfície desta trilha (`Current.…`).
     def current_actor

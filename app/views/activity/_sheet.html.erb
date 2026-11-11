@@ -1,0 +1,52 @@
+<% audit = activity_kind == :audit %>
+<% result = audit ? event.outcome : event.status %>
+<%= render DetailPanel.new(kind: :event, id: event.id, title: activity_title(event), subtitle: (audit ? event.action : event.to_address),
+      avatar: (activity_actor(event).split(" (").first if audit), surface:, close_url: activity_list_path(**activity_query),
+      page_url: (activity_page_path(event, **activity_query) if surface == :panel),
+      previous_url: (@previous_event && activity_list_path(**activity_query, record: @previous_event.id)),
+      next_url: (@next_event && activity_list_path(**activity_query, record: @next_event.id)), navigation: true) do |sheet| %>
+  <% sheet.with_section(title: t("activity.details"), key: "details") do %>
+    <%= render Ui::DescriptionList.new(layout: :inline) do |list| %>
+      <% list.with_item(term: t("activity.outcome")) { render(Ui::Status.new(tone: activity_tone(result))) { t("activity.outcomes.#{result}") } } %>
+      <% list.with_item(term: t("activity.when")) { l(event.created_at) } %>
+      <% if audit %>
+        <% list.with_item(term: t("activity.who")) { activity_reference(event, actor: true) } %>
+        <% list.with_item(term: t("activity.record")) { activity_reference(event) } %>
+        <% list.with_item(term: t("activity.source")) { activity_label(event.class, :source, event.source) } %>
+        <% list.with_item(term: t("activity.ip"), mono: true) { event.ip_address } %>
+      <% else %>
+        <% list.with_item(term: t("activity.recipient")) { event.to_address } %>
+        <% list.with_item(term: t("activity.subject")) { event.subject } %>
+        <% list.with_item(term: t("activity.mailer"), mono: true) { event.mailer } %>
+        <% list.with_item(term: t("activity.message_id"), mono: true) { event.message_id } %>
+      <% end %>
+      <% list.with_item(term: t("activity.request_id"), mono: true) { event.request_id } %>
+    <% end %>
+    <% if audit %><%= render DetailPanel::Caption.new(text: t("activity.historical_hint")) %><% end %>
+  <% end %>
+  <% if audit %>
+    <% sheet.with_section(title: t("activity.changes"), key: "changes") do %>
+      <%= render ActivityDiff.new(event:) %>
+      <%= render DetailPanel::Caption.new(text: t("activity.filtered_hint")) %>
+    <% end %>
+    <% if event.metadata.present? %>
+      <% sheet.with_section(title: t("activity.metadata"), key: "metadata") do %>
+        <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
+          <% event.metadata.each do |key, value| %>
+            <% list.with_item(term: key.humanize) { render(Ui::Code.new(block: true)) { value.is_a?(Hash) || value.is_a?(Array) ? JSON.pretty_generate(value) : value.to_s.presence || "—" } } %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% sheet.with_section(title: t("activity.delivery"), key: "delivery") do %>
+      <%= render DetailPanel::Caption.new(text: t("activity.smtp_hint")) %>
+      <% if event.status == "failed" %>
+        <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
+          <% list.with_item(term: t("activity.error_class")) { event.error_class } %>
+          <% list.with_item(term: t("activity.error_message")) { event.error_message } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

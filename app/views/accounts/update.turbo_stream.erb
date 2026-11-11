@@ -10,17 +10,4 @@
 
 <% if @account_user.saved_change_to_appearance? %>
   <%= tag.turbo_stream action: "set_document_theme", theme: html_theme %>
-  <%= turbo_stream.replace "chrome-sidebar-lockup" do %>
-    <%= link_to chrome_home_path, id: "chrome-sidebar-lockup", class: "hidden h-8 items-center group-data-[collapsed=false]:inline-flex" do %>
-      <%= render "layouts/lockup", surface: :dark, html_class: "h-8 w-[7rem] max-w-none" %>
-    <% end %>
-  <% end %>
-  <%= turbo_stream.replace "chrome-sidebar-mark" do %>
-    <%= render "layouts/mark", id: "chrome-sidebar-mark", alt: "" %>
-  <% end %>
-  <%= turbo_stream.replace "chrome-navbar-lockup" do %>
-    <%= link_to chrome_home_path, id: "chrome-navbar-lockup", class: "inline-flex shrink-0 items-center" do %>
-      <%= render "layouts/lockup", surface: :dark %>
-    <% end %>
-  <% end %>
 <% end %>

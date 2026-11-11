@@ -4,7 +4,7 @@ module Ui
   # object, like the Rails helpers; without one, `name:` is required and the id comes from it.
   # Neither mode wraps the control in `div.field_with_errors`.
   class Control < Base
-    SIZES = { sm: "h-7", md: "h-8", lg: "h-10" }.freeze
+    SIZES = { sm: "h-7", md: "h-8 #{TOUCH_TARGET}", lg: "h-10 #{TOUCH_TARGET}" }.freeze
     # The visual of `.field input` in docs/reference/preview.html. `aria-invalid` turns the outline danger.
     SURFACE = "w-full rounded-ui-md border border-ui-border-strong bg-ui-surface px-2.5 font-ui text-ui-body text-ui-text " \
               "placeholder:text-ui-text-3 transition-colors duration-[120ms] ease-ui aria-invalid:border-ui-danger " \

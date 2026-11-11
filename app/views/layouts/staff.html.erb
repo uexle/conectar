@@ -1,28 +1,15 @@
 <% content_for :content do %>
-  <% if new_interface? %>
-    <% page = yield %>
-    <%= render AppShell.new(
-          **shell_navigation(staff_shell_layout, current_platform_user, "layouts.staff_sidebar"),
-          host: :admin,
-          home_path: staff_root_path,
-          trail: chrome_trail(staff_nav_items, shell: true),
-          account: { name: current_platform_user.name, caption: t("layouts.chrome.staff"), path: staff_account_path, logout_path: staff_logout_path },
-          collapsed: chrome_collapsed?,
-          fill: content_for?(:chrome_fill),
-          wide: content_for?(:chrome_wide),
-          bleed: content_for?(:chrome_bleed)) do %>
-      <%= page %>
-    <% end %>
-  <% else %>
-    <%= render "layouts/chrome",
-          items: staff_nav_items,
-          home_path: staff_root_path,
-          account: current_platform_user,
-          logout_url: staff_logout_path,
-          account_caption: t("layouts.chrome.staff"),
-          i18n_scope: "layouts.staff_sidebar" do %>
-      <%= yield %>
-    <% end %>
+  <% page = yield %>
+  <%= render AppShell.new(
+        **shell_navigation(staff_shell_layout, current_platform_user, "layouts.staff_sidebar"),
+        home_path: staff_root_path,
+        trail: chrome_trail(staff_nav_items, "layouts.staff_sidebar"),
+        account: { name: current_platform_user.name, caption: t("layouts.chrome.staff"), path: staff_account_path, logout_path: staff_logout_path },
+        collapsed: chrome_collapsed?,
+        fill: content_for?(:chrome_fill),
+        wide: content_for?(:chrome_wide),
+        bleed: content_for?(:chrome_bleed)) do %>
+    <%= page %>
   <% end %>
 <% end %>
 <%= render template: "layouts/application" %>

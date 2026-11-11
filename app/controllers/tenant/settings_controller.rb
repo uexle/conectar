@@ -10,7 +10,8 @@ class Tenant::SettingsController < TenantController
   def update
     if @access.update(access_params)
       toast_settings_updated!
-      redirect_to tenant_settings_path
+      # The API form is the only one: a narrow screen comes back to its tab.
+      redirect_to tenant_settings_path(section: "settings-api")
     else
       toast_alert!(@access.errors.full_messages, now: true)
       prepare_page

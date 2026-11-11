@@ -12,4 +12,10 @@
       </section>
     <% end %>
   <% end %>
+  <% @outside.each do |name| %>
+    <section class="flex flex-col gap-1 rounded-ui-lg border border-ui-border px-3 py-2.5" aria-label="<%= name %>" data-outside>
+      <h4 class="text-ui-cell font-semibold text-ui-text-2"><%= name %></h4>
+      <p class="text-ui-cell text-ui-text-3"><%= t("access_summary.no_access") %></p>
+    </section>
+  <% end %>
 </div>

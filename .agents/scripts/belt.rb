@@ -626,9 +626,7 @@ def pr_snapshot(issue)
     return snap.merge("reason" => "mergeable unknown")
   end
 
-  # O ruleset exige a branch em dia: o --auto não atualiza sozinho.
-  return snap.merge("action" => "merge", "reason" => "approved, behind develop (update-branch first)") if pr["mergeStateStatus"].to_s == "BEHIND"
-
+  # Branch atrás de develop sem conflito também entra: o ruleset não exige a branch em dia.
   snap.merge("action" => "merge", "reason" => "approved and mergeable")
 end
 

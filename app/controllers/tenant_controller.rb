@@ -3,6 +3,7 @@ class TenantController < ApplicationController
   include Organizations::ProjectContext
   include Organizations::RecentNav
   include Permission
+  include AccountSectionPath
 
   layout "tenant"
 

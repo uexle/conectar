@@ -1,0 +1,8 @@
+<% breadcrumb_root t("roles.index.title") %>
+<% breadcrumb @role.name %>
+<% content_for :title, "#{@role.name} · conectar" %>
+<%# The same sheet as beside the list; E edits and Esc goes back to the list. %>
+<%= page_main(class: "flex w-full flex-col pb-8", data: { controller: "record-page", action: "keydown@window->record-page#shortcut" }) do %>
+  <a href="<%= roles_list_path(record: @role.id) %>" hidden data-record-page-target="cancel"><%= t("role_page.shortcuts.back") %></a>
+  <%= render "roles/sheet", role: @role, surface: :page %>
+<% end %>

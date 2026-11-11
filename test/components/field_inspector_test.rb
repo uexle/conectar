@@ -6,7 +6,7 @@ class FieldInspectorTest < ViewComponent::TestCase
 
     within "section[data-mode=table]" do
       assert_selector "header p", text: "Table"
-      assert_selector "header code", text: "orders"
+      assert_no_selector "header code"
       assert_no_selector "header a[aria-label='Close inspector']"
       assert_selector "form#field-inspector-form[action='/loja00000001/models/1'][data-turbo-frame=_top]"
       assert_selector "input#organizations_model_name[value=Orders][aria-required=true]"
@@ -16,10 +16,17 @@ class FieldInspectorTest < ViewComponent::TestCase
       assert_selector "button[type=submit][form=field-inspector-form]", text: "Save"
       assert_selector "button", text: "Delete table"
     end
-    # Save, Discard and Delete, in that order, at the start of the footer.
-    footer = page.find("section[data-mode=table] > footer")
-    assert_equal [ "Save", "Discard", "Delete table" ], footer.all("a, button[type], button[aria-haspopup]", visible: :all).map { |node| node.text.strip }.reject(&:empty?).first(3)
-    assert_not_includes footer[:class], "justify-end"
+    # As in a DetailPanel: Discard and Save last on the title line, no foot, Delete in the danger zone at the end.
+    assert_no_selector "section[data-mode=table] > footer"
+    assert_equal [ "Discard", "Save" ], page.all("#field-inspector-title + div > a, #field-inspector-title + div > button").map { |node| node.text.strip }
+    assert_selector "section[data-mode=table] div.overflow-y-auto > div.border-t:last-child button", text: "Delete table"
+  end
+
+  test "the bar has the mono kicker on the left; the title is 20/600, 16 and then 20 from the sides" do
+    preview("table")
+
+    assert_selector "section[data-mode=table] header > p.font-ui-mono.uppercase:first-child", text: "Table"
+    assert_selector "section[data-mode=table] div.px-4.py-5.sm\\:px-5 h2#field-inspector-title.text-ui-page"
   end
 
   test "an applied enumeration keeps its type and value names, changes colors and appends values" do
@@ -27,7 +34,7 @@ class FieldInspectorTest < ViewComponent::TestCase
 
     within "section[data-mode=field][data-selected='12']" do
       assert_selector "header p", text: "Field"
-      assert_selector "header code", text: "status"
+      assert_no_selector "header code"
       assert_selector "header a[aria-label='Close inspector'][href='/loja00000001/models/1'][data-model-builder-target=close]"
       assert_selector "form[action='/loja00000001/models/1/attributes/12'][data-controller=schema-attribute]"
       assert_selector "select#organizations_model_attribute_kind[disabled][data-schema-locked=true]"

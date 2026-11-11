@@ -22,15 +22,12 @@ class Staff::UsersController < StaffController
   def summary_names = {}
 
   def people_list_path(**query) = staff_users_path(**query)
-  def person_page_path(person) = staff_user_path(person)
+  def people_users_path = staff_users_path
+  def people_users_resource = "platform_users"
+  def groups_list_path = staff_groups_path
+  def person_page_path(person, **query) = staff_user_path(person, **query)
   def person_edit_path(person) = edit_staff_user_path(person)
   def people_group_choices_path(**query) = staff_user_group_choices_path(**query)
   def people_access_preview_path(**query) = staff_user_access_preview_path(**query)
   def people_roles_path = staff_roles_path
-
-  def people_tabs
-    [ { key: :users, path: staff_users_path, resource: "platform_users" },
-      { key: :groups, path: staff_groups_path, resource: "groups" },
-      { key: :roles, path: staff_roles_path, resource: "roles" } ]
-  end
 end

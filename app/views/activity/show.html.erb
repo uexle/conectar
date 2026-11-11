@@ -1,0 +1,5 @@
+<% breadcrumb_root t("activity.title") %>
+<% breadcrumb({ label: t("activity.tabs.#{activity_kind}"), path: activity_list_path(**activity_query) }, activity_title(@event)) %>
+<% content_for :title, "#{activity_title(@event)} · conectar" %>
+<% content_for :chrome_bleed, true %>
+<%= render "activity/sheet", event: @event, surface: :page %>

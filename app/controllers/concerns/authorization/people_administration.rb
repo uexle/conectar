@@ -4,6 +4,7 @@
 # scopes of people and groups, the paths, the permission resource and its `allow?` context.
 module Authorization::PeopleAdministration
   extend ActiveSupport::Concern
+  include Authorization::PeopleArea
 
   PER_PAGE = 50
   CHOICE_LIMIT = 20
@@ -11,8 +12,8 @@ module Authorization::PeopleAdministration
 
   included do
     helper_method :people_list_path, :person_page_path, :person_edit_path, :people_group_choices_path,
-      :people_access_preview_path, :people_roles_path, :people_tabs, :people_environment, :people_host,
-      :permitted_people?, :people_allowed?, :list_query, :email_code_available?, :plan_limit_reached?
+      :people_access_preview_path, :people_roles_path, :people_environment, :people_host,
+      :permitted_people?, :list_query, :email_code_available?, :plan_limit_reached?
   end
 
   def index
@@ -82,7 +83,7 @@ module Authorization::PeopleAdministration
     if ok
       toast_updated!
       redirect_to return_path(@person)
-    elsif (values.key?(:first_name) || values.key?(:last_name)) && !panel?
+    elsif (values.key?(:first_name) || values.key?(:last_name)) && edit_page?
       render "people/edit", status: :unprocessable_entity
     else
       named = values.key?(:first_name) || values.key?(:last_name)
@@ -124,10 +125,9 @@ module Authorization::PeopleAdministration
   private
   def permitted_people?(action) = people_allowed?(people_resource, action)
 
-  # Whether the actor may `action` on `resource` here (the tenant reads with `scope: :own`).
-  def people_allowed?(resource, action) = permission_user.allow?(resource, action, **people_context)
-
   def panel? = params[:surface] == "panel"
+  # The form of the edit page sends no surface; the sheet's forms send `panel` or `page`.
+  def edit_page? = params[:surface].blank?
 
   # Entering with a code by email needs the mail to go out (ADR 0002).
   def email_code_available? = ApplicationMailer.configured?
@@ -137,7 +137,13 @@ module Authorization::PeopleAdministration
     params.permit(:q, group: []).to_h.compact_blank.symbolize_keys
   end
 
-  def return_path(person) = panel? ? people_list_path(record: person.id, **list_query) : person_page_path(person)
+  def return_path(person)
+    if panel?
+      people_list_path(record: person.id, **list_query, **section_query)
+    else
+      person_page_path(person, **section_query)
+    end
+  end
 
   def group_ids_param
     Array(params[:group_ids]).map(&:to_i).reject(&:zero?).uniq

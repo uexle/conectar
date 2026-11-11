@@ -1,0 +1,9 @@
+<p class="flex flex-wrap items-center gap-1.5 font-ui text-ui-cell text-ui-text-2" data-role-holders>
+  <% if nobody? %>
+    <span><%= t("role_page.no_groups") %></span>
+  <% else %>
+    <span><%= t("role_page.holders", count: @audience[:people].size) %></span>
+    <% shown.each do |group| %><%= render(Ui::Chip.new) { group[:name] } %><% end %>
+    <% if more.positive? %><%= render(Ui::Chip.new) { t("role_page.more_groups", count: more) } %><% end %>
+  <% end %>
+</p>

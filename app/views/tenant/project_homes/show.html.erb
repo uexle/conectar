@@ -1,0 +1,27 @@
+<% content_for :title, "#{@project.name} · conectar" %>
+<%= page_main(class: "w-full pb-8") do %>
+  <%= render PageHeader.new(title: @project.name, description: t(".description"), inset: false) %>
+  <div class="flex flex-col gap-4">
+    <%= render Ui::Card.new do %>
+      <%= render Ui::Section.new(title: t(".tables"), description: (@published_models.empty? ? t(".empty") : nil)) do |section| %>
+        <% if @can_open_models %>
+          <% section.with_actions do %>
+            <%= render Ui::Button.new(href: tenant_models_path(@project), variant: :secondary).with_content(t("layouts.tenant_sidebar.models")) %>
+          <% end %>
+        <% end %>
+        <% if @published_models.any? %>
+          <div class="flex flex-wrap gap-2">
+            <% @published_models.each do |model| %>
+              <%= render Ui::Button.new(href: tenant_records_path(@project, model.identifier), variant: :secondary).with_content(model.name) %>
+            <% end %>
+          </div>
+        <% end %>
+        <% if @draft_count.positive? %>
+          <p><%= t(".drafts", count: @draft_count) %></p>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render "tenant/homes/recents", items: @recents %>
+  </div>
+<% end %>

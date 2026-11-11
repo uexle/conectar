@@ -11,7 +11,7 @@ module Ui
       [ name, { renders: ->(**args) { klass.new(**control_arguments(args)) }, as: name } ]
     }
     # A link on the label's line, at the right ("Forgot password" beside "Password").
-    renders_one :label_link, Ui::Link
+    renders_one :label_link, ->(**args) { Ui::Link.new(standalone: true, **args) }
 
     # `required:` marks the label and sets aria-required; the server still says what is missing.
     def initialize(label:, hint: nil, error: nil, required: false, form: nil, attribute: nil, name: nil, id: nil, **html)

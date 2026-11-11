@@ -3,7 +3,7 @@ module Ui
   # into a check for 2 s and a live region tells screen readers the result.
   class CopyField < Base
     ROOT = "flex items-center gap-1.5"
-    INPUT = "h-8 min-w-0 grow rounded-ui-md border border-ui-border-strong bg-ui-surface px-2.5 font-ui-mono text-ui-cell text-ui-text #{FOCUS_RING}"
+    INPUT = "h-8 min-w-0 grow rounded-ui-md border border-ui-border-strong bg-ui-surface px-2.5 font-ui-mono text-ui-cell text-ui-text #{FOCUS_RING} max-sm:min-h-11"
 
     def initialize(value:, label:, disabled: false, **html)
       super(**html)

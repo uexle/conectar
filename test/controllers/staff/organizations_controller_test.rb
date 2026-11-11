@@ -113,12 +113,14 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h3", text: "Audit"
-    assert_select "div#audit-timeline > div", count: 2
-    assert_select "div#audit-timeline > div:first-child a[href=?]", staff_audit_event_path(newer), text: /Organization status changed/
-    assert_select "div#audit-timeline > div:first-child", text: /Ana Silva/
-    assert_select "div#audit-timeline > div:first-child", text: /Failure/
-    assert_select "div#audit-timeline > div:last-child a[href=?]", staff_audit_event_path(older), text: /Organization created/
-    assert_select "div#audit-timeline > div:last-child", text: /Success/
+    assert_select "nav[aria-label='Sections of Acme'] a[href=?][aria-current=page]", staff_organization_path(organization, section: "details"), text: "Details"
+    assert_select "nav[aria-label='Sections of Acme'] a[href=?]", staff_organization_path(organization, section: "audit"), text: /Audit\s+2/
+    assert_select "#audit-timeline li", count: 2
+    assert_select "#audit-timeline li:first-child a[href=?]", staff_audit_event_path(newer), text: /Organization status changed/
+    assert_select "#audit-timeline li:first-child", text: /Ana Silva/
+    assert_select "#audit-timeline li:first-child", text: /Failure/
+    assert_select "#audit-timeline li:last-child a[href=?]", staff_audit_event_path(older), text: /Organization created/
+    assert_select "#audit-timeline li:last-child", text: /Success/
     assert_select "div#audit-timeline", text: /Organization plan changed/, count: 0
   end
 
@@ -131,7 +133,7 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     queries = audit_queries { get staff_organization_url(organization) }
 
     assert_equal 1, queries.size, queries.join("\n")
-    assert_select "div#audit-timeline > div", count: 20
+    assert_select "#audit-timeline li", count: 20
   end
 
   test "an organization without events shows an empty line" do
@@ -157,6 +159,8 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "main h2", text: "Acme"
     assert_select "div#audit-timeline", count: 0
+    assert_select "nav[aria-label='Sections of Acme'] a[href='#detail-details']", count: 1
+    assert_select "nav[aria-label='Sections of Acme'] a[href='#detail-audit']", count: 0
     assert_empty queries
   end
 

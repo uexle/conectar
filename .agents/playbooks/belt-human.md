@@ -26,7 +26,7 @@ Para.
 
 ### `merge`
 
-Se o corpo ainda não tiver `Closes #{n}` / `Fixes #{n}` / `Resolves #{n}`, acrescenta `Closes #{n}` com `gh pr edit` **antes** do merge. `merge_state` `BEHIND` (o ruleset exige a branch em dia e o `--auto` não a atualiza) → `gh pr update-branch {pr}` antes. `gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Comando aceito não prova merge concluído: releia `pr-state`. Só `action: finalize` / PR `MERGED` permite finalizar neste tick (`done` + `mark-learn` se couber); aguardando CI/auto-merge → `release`, fica `human`.
+Se o corpo ainda não tiver `Closes #{n}` / `Fixes #{n}` / `Resolves #{n}`, acrescenta `Closes #{n}` com `gh pr edit` **antes** do merge. `merge_state` `BEHIND` não pede `gh pr update-branch`: o ruleset não exige a branch em dia, e atualizar só gasta outro CI. `gh pr merge {pr} --merge --auto` (o `--auto` espera o CI se ainda estiver pending). Não uses `--squash` nem `--rebase`. Falhou (ruleset, CI, dirty) → `log` com o erro, `release`, fica `human`. Comando aceito não prova merge concluído: releia `pr-state`. Só `action: finalize` / PR `MERGED` permite finalizar neste tick (`done` + `mark-learn` se couber); aguardando CI/auto-merge → `release`, fica `human`.
 
 ### `conflicts`
 

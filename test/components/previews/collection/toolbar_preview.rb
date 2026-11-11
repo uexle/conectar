@@ -10,7 +10,7 @@ class Collection::ToolbarPreview < ViewComponent::Preview
   private
 
   def render_toolbar(dark: false, **params)
-    listing = Formable::Table.for(Platform::Organization.none, ActionController::Parameters.new(params))
+    listing = Formable::Listing.for(Platform::Organization.none, ActionController::Parameters.new(params))
     url = ->(**changes) { "?#{params.merge(changes).compact.to_query}" }
     toolbar = Collection::Toolbar.new(listing:, path: "#", url:, labels: { "status" => "Status" }, search_label: "Search organizations")
     render_with_template(template: "collection/toolbar_preview/toolbar", locals: { toolbar:, dark: })

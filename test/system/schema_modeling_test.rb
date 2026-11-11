@@ -12,6 +12,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
   end
 
   teardown do
+    page.current_window.resize_to(1400, 1400)
     ActiveJob::Base.queue_adapter = @previous_adapter
     Capybara.app_host = "http://conectar.localhost"
     self.default_url_options = { host: "conectar.localhost" }
@@ -26,6 +27,20 @@ class SchemaModelingTest < ApplicationSystemTestCase
     end
     activate "Tables"
     assert_selector "#schema-canvas li[data-schema-canvas-target=card]", count: 1, text: /Customer.*Name/m
+
+    page.current_window.resize_to(375, 812)
+    page.execute_script("arguments[0].focus()", find_button("New table"))
+    page.driver.browser.action.send_keys(:tab).perform
+    assert evaluate_script(<<~JS), "Tab focuses the table below the top toolbar"
+      (() => {
+        const link = document.activeElement
+        const box = link.getBoundingClientRect()
+        return link.matches("#schema-canvas li a:focus-visible") &&
+          box.top >= document.querySelector("#schema-canvas [data-schema-canvas-target=toolbar]").getBoundingClientRect().bottom &&
+          getComputedStyle(link).outlineStyle === "solid"
+      })()
+    JS
+    page.current_window.resize_to(1400, 1400)
     activate "New table"
     within "dialog[open]" do
       assert_no_field "Identifier"
@@ -34,7 +49,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     submit_open_dialog "Create"
 
     assert_selector "#schema-canvas li[aria-current=page]", text: "Anotação"
-    assert_text(/anotacao_[a-z0-9]{6}/)
+    assert_field "Identifier", with: /anotacao_[a-z0-9]{6}/, disabled: true
     assert_text "ID"
     assert_text "Created at"
     assert_text "Updated at"
@@ -62,12 +77,29 @@ class SchemaModelingTest < ApplicationSystemTestCase
     within("#schema-canvas li[aria-current=page]") { assert_text(/Title.*Points.*Done.*Stage.*Customer\s*→ Customer/m) }
     assert_selector "#schema-canvas g[data-schema-canvas-target=edge][data-row='4']", count: 1
     assert_equal "same page", page.evaluate_script("window.builderVisit")
-    assert_no_selector "#pending-changes-panel", visible: true
-    find("#pending-changes-toggle", text: "1 pending").click
-    within("#pending-changes-panel") { assert_text "Create the table with 5 fields" }
-    activate_nav "Publish"
-    assert_text "Published"
-    assert_no_selector "#pending-changes"
+    assert_no_selector "#publication-review-panel", visible: true
+    # The chip stays on the canvas toolbar's line and clear of it, at 1280 and 1440 px.
+    [ 1280, 1440 ].each do |width|
+      page.current_window.resize_to(width, 900)
+      assert_eventually("the chip leaves the toolbar's line at #{width} px") do
+        bars = page.evaluate_script(<<~JS)
+          (() => { const box = (el) => el.getBoundingClientRect();
+            const tools = box(document.querySelector("#schema-canvas [data-schema-canvas-target=toolbar]"));
+            const chip = box(document.getElementById("publication-review-toggle"));
+            return { top: Math.abs(chip.top - tools.top), gap: chip.left - tools.right }; })()
+        JS
+        bars["top"] <= 4 && bars["gap"] >= 8
+      end
+    end
+    page.current_window.resize_to(1400, 1400)
+    open_publication_review "Publish draft"
+    within("#publication-review-panel") do
+      assert_text "Create the table with 5 fields"
+      press "Publish"
+    end
+    assert_selector "#publication-review[data-state=published]", text: "Published"
+    assert_no_selector "#publication-review-toggle"
+    assert_no_selector "#publication-review button, #publication-review [aria-haspopup]"
 
     activate "Zoom in"
     assert_selector "output[data-schema-canvas-target=zoom]", text: "110%"
@@ -88,6 +120,88 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "output[data-schema-canvas-target=zoom]", text: "100%"
   end
 
+  test "pinching the diagram on a narrow touch screen updates its zoom without opening a table" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      project.models.create!(name: "Customer", identifier: "customers")
+      project
+    end
+    browser = page.driver.browser
+    browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: false)
+    visit tenant_models_url(project)
+
+    zoom = "output[data-schema-canvas-target=zoom]"
+    assert_selector zoom, text: "100%"
+    canvas = box_of("#schema-canvas")
+    assert_in_delta canvas["right"] - 16, box_of("[data-transition-part=canvas-new-table]")["right"], 1
+    assert_in_delta canvas["bottom"] - 12, box_of("button[aria-label='Zoom in']")["bottom"], 1
+    activate "Zoom in"
+    assert_selector zoom, text: "110%"
+    activate "Zoom out"
+    assert_selector zoom, text: "100%"
+
+    browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: true)
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 2)
+    visit tenant_models_url(project)
+    assert_selector zoom, text: "100%"
+
+    card = find("#schema-canvas a", text: "Customer")
+    x, y = card.evaluate_script("(({ x, y, height }) => [x + 8, y + height / 2])(this.getBoundingClientRect())").map(&:round)
+    first = { id: 0, x:, y: }
+    second = { id: 1, x: x + 80, y: }
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first, second ])
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 100) ])
+    assert_selector zoom, text: "125%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 160) ])
+    assert_selector zoom, text: "150%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 40) ])
+    assert_selector zoom, text: "50%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+
+    assert_current_path tenant_models_path(project)
+    activate "Organize"
+    assert_selector zoom, text: "100%"
+    assert_button "Organize"
+    assert_button "New table"
+    organize = box_of("[data-transition-part=canvas-organize]")
+    new_table = box_of("[data-transition-part=canvas-new-table]")
+    mobile_zoom = box_of(zoom)
+    canvas = box_of("#schema-canvas")
+    assert_in_delta canvas["left"] + 16, organize["left"], 1
+    assert_in_delta canvas["right"] - 16, new_table["right"], 1
+    assert_in_delta new_table["right"], mobile_zoom["right"], 1
+    assert_in_delta canvas["bottom"] - 12, mobile_zoom["bottom"], 1
+    zoom_in = find_button("Zoom in")
+    assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :<=, 1
+    page.execute_script("arguments[0].focus()", zoom_in)
+    assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :>, 1
+    page.execute_script("arguments[0].blur()", zoom_in)
+    tap = browser.action
+    tap.add_pointer_input(:touch, "finger")
+    tap.click(find("#schema-canvas a", text: "Customer").native, device: "finger").perform
+    assert_no_current_path tenant_models_path(project)
+  ensure
+    browser&.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+    browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  test "creating a table from a table that is open" do
+    sign_in_tenant
+    project, model = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      [ project, project.models.create!(name: "Customer", identifier: "customers") ]
+    end
+    visit tenant_model_url(project, model)
+    assert_selector "#schema-canvas li[aria-current=page]", text: "Customer"
+    activate "New table"
+    within("dialog[open]") { fill_labeled "Name", with: "Invoice" }
+    submit_open_dialog "Create"
+
+    assert_selector "#schema-canvas li[aria-current=page]", text: "Invoice"
+    assert_selector "#schema-canvas li[data-schema-canvas-target=card]", count: 2
+  end
+
   test "editing a field in the inspector: error beside it, discard, close, reorder, a unique key and the records" do
     sign_in_tenant
     project, model = Tenancy::Record.with_tenant("acme") do
@@ -104,12 +218,37 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_field "Title"
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Title"
     assert_focused "#organizations_model_attribute_name"
+    assert_equal "Unique", find("[data-schema-attribute-target=unique] label").text
     assert_current_path(/field=/)
 
     fill_labeled "Name", with: "Subject"
-    assert_selector "#model-builder-publish", count: 0
+    assert_selector "#model-builder-publish", count: 0, visible: :all
     submit_form "Save"
     within("ul[aria-label=Fields]") { assert_text "Subject" }
+    # With the canvas showing, the toast sits at the canvas's bottom right corner; on a phone, above the
+    # inspector's foot.
+    # Measured once the toast's entrance has settled.
+    assert_eventually("the toast sits at the canvas's corner at 1400 px") do
+      canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
+      (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
+    end
+    page.current_window.resize_to(1280, 800)
+    # With the canvas showing, the inspector is at its narrowest: Discard and Save still share the title's line.
+    assert_eventually("Discard and Save sit on the inspector's title line at 1280 px") do
+      title, save = box_of("#field-inspector-title"), box_of("button[form=field-inspector-form]")
+      save["top"] < title["bottom"] && save["left"] > title["right"]
+    end
+    assert_eventually("the toast leaves the canvas's corner at 1280 px") do
+      canvas, toast = box_of("[data-toast-canvas]"), box_of("#toasts [data-flash=notice]")
+      (canvas["right"] - toast["right"] - 16).abs <= 1 && (canvas["bottom"] - toast["bottom"] - 16).abs <= 1
+    end
+    # On a phone the inspector has no foot: Save sits on the title line, clear of the toast at the bottom.
+    page.current_window.resize_to(375, 800)
+    assert_eventually("Save is on the inspector's title line, above the toast") do
+      box_of("#field-inspector-title")["top"] <= box_of("button[form=field-inspector-form]")["bottom"] &&
+        box_of("button[form=field-inspector-form]")["bottom"] < box_of("#toasts [data-flash=notice]")["top"]
+    end
+    page.current_window.resize_to(1400, 1400)
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", text: "Subject"
 
     open_field "Code"
@@ -140,16 +279,32 @@ class SchemaModelingTest < ApplicationSystemTestCase
     within("section[data-mode=key]") { assert_text "New unique key" }
     submit_form "Create"
     within("#unique-keys") { assert_text "Code + Subject" }
-    assert_selector "#model-builder-publish:not([disabled])"
+    assert_selector "#model-builder-publish:not([disabled])", visible: :all
+
+    page.current_window.resize_to(375, 812)
+    visit tenant_model_url(project, model)
+    assert_selector "section[data-mode=table]"
+    key_link = find("#unique-keys li a", text: "Code + Subject")
+    assert_operator evaluate_script("arguments[0].getBoundingClientRect().height", key_link), :>=, 44
+
+    %w[add-schema-attribute add-schema-unique-key].each do |opener|
+      find("##{opener}").send_keys(:enter)
+      assert_selector "turbo-frame[aria-modal=true]"
+      page.driver.browser.action.send_keys(:escape).perform
+      assert_selector "section[data-mode=table]"
+      assert_selector "##{opener}:focus"
+    end
+    page.current_window.resize_to(1400, 1400)
 
     open_field "Code"
     fill_labeled "Name", with: "Number"
-    assert_selector "#model-builder-publish[disabled]"
-    assert_text "Save or discard the field before publishing."
+    assert_selector "#model-builder-publish[disabled]", visible: :all
+    open_publication_review
+    assert_selector "#model-builder-publish-hint:not([hidden])", text: "Save the field before publishing"
     activate "Discard"
     assert_field "Name", with: "Code"
-    assert_selector "#model-builder-publish:not([disabled])"
-    assert_no_text "Save or discard the field before publishing."
+    assert_selector "#model-builder-publish:not([disabled])", visible: :all
+    assert_selector "#model-builder-publish-hint[hidden]", visible: :all
 
     within("nav[aria-label='Data or structure']") { activate_nav "Data" }
     assert_current_path tenant_records_path(project, "tickets")
@@ -171,6 +326,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       select "Patient", from: "Related table"
       select "Many to many", from: "Relation"
       assert_field "Auxiliary table name", disabled: false
+      assert_equal "Unique pair", find("[data-schema-attribute-target=unique] label").text
       fill_labeled "Auxiliary table name", with: "Consulta"
     end
 
@@ -181,8 +337,9 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     visit tenant_models_url(project)
     open_table "Doctor"
-    activate_nav "Publish"
-    assert_text "Published"
+    open_publication_review
+    within("#publication-review-panel") { press "Publish" }
+    assert_selector "#publication-review[data-state=published]", text: "Published"
 
     visit tenant_models_url(project)
     open_table "Consulta"
@@ -228,33 +385,34 @@ class SchemaModelingTest < ApplicationSystemTestCase
       project.models.create!(name: "Customer", identifier: "customers").tap { |customer| customer.model_attributes.create!(name: "Name", kind: "text") }
     end
     visit tenant_model_url(project, model)
-    assert_selector "#model-builder-status", text: "Draft"
+    assert_selector "#publication-review-toggle", text: "Publish draft"
     page.execute_script("window.builderVisit = 'same page'; window.streams = 0; " \
                         "document.addEventListener('turbo:before-stream-render', () => window.streams++)")
 
     using_session(:mate) do
       sign_in_tenant
       visit tenant_model_url(project, model)
-      activate_nav "Publish"
-      assert_selector "#model-builder-status", text: "Published"
+      open_publication_review
+      within("#publication-review-panel") { press "Publish" }
+      assert_selector "#publication-review[data-state=published]", text: "Published"
     end
-    assert_selector "#model-builder-status", text: "Published"
-    assert_no_selector "#pending-changes"
+    assert_selector "#publication-review[data-state=published]", text: "Published"
+    assert_no_selector "#publication-review-toggle"
 
     # A step that fails shows its reason in the pill, opened even though the pill was already there.
     Tenancy::Record.with_tenant("acme") do
       model.reload.update_columns(publication_status: "publishing")
       model.broadcast_publication
     end
-    assert_selector "#pending-changes-toggle", text: "Publishing"
-    assert_no_selector "#pending-changes-panel"
+    assert_selector "#publication-review[data-state=publishing]", text: "Publishing"
+    assert_no_selector "#publication-review-panel"
     Tenancy::Record.with_tenant("acme") do
       model.define_singleton_method(:bump_catalog_version) { raise "Disk full" }
       assert_not model.apply_publication!
     end
-    assert_selector "#model-builder-status", text: "Error"
-    within("#pending-changes-panel") { assert_selector "[role=alert]", text: /Publishing failed\.\s+Disk full/ }
-    below = "document.getElementById('pending-changes-panel').getBoundingClientRect().top >= document.getElementById('pending-changes-toggle').getBoundingClientRect().bottom"
+    assert_selector "#publication-review-toggle[data-state=error]"
+    within("#publication-review-panel") { assert_selector "[role=alert]", text: /Publishing failed\.\s+Disk full/ }
+    below = "document.getElementById('publication-review-panel').getBoundingClientRect().top >= document.getElementById('publication-review-toggle').getBoundingClientRect().bottom"
     assert_eventually("the panel opens under its pill, still anchored after the morph") { page.evaluate_script(below) }
 
     # A field changed and not saved holds the refresh: the edit stays until it is undone.
@@ -264,11 +422,11 @@ class SchemaModelingTest < ApplicationSystemTestCase
     Tenancy::Record.with_tenant("acme") { assert Organizations::Model.find(model.id).publish_later }
     assert_eventually("no refresh yet") { page.evaluate_script("window.streams") > received }
     assert_field "Name", with: "Full name"
-    assert_selector "#model-builder-status", text: "Error"
+    assert_selector "#publication-review-toggle[data-state=error]"
 
     fill_labeled "Name", with: "Name"
-    assert_selector "#model-builder-status", text: "Published"
-    assert_no_selector "#pending-changes"
+    assert_selector "#publication-review[data-state=published]", text: "Published"
+    assert_no_selector "#publication-review-toggle"
     assert_equal "same page", page.evaluate_script("window.builderVisit")
   end
 
@@ -279,6 +437,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
     visit find("#schema-canvas li[data-schema-canvas-target=card] > div a", exact_text: name, visible: :all)[:href]
     assert_selector "#schema-canvas li[aria-current=page] > div a", exact_text: name
     assert_link "Add field"
+  end
+
+  # The pill opens its popover by script: the first native click on a page can be lost
+  # (docs/reference/testing.md), and then the panel never opens.
+  def open_publication_review(text = nil)
+    page.execute_script("arguments[0].click()", find("#publication-review-toggle", **{ text: }.compact))
+    assert_selector "#publication-review-panel"
   end
 
   def assert_focused(css)

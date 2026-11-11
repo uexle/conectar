@@ -96,7 +96,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-frame#record_panel section[data-record-id=?]", person_id.to_s do
       assert_select "h2", text: "Ada Lovelace"
-      assert_select "a[href=?]", tenant_user_path(id: person_id), text: "Open in its own page"
+      assert_select "a[href=?]", tenant_user_path(id: person_id), text: /\AOpen\z/
       assert_select "a[href=?][data-turbo-frame=record_panel]", tenant_users_path(q: "ada")
       assert_select "h3", text: "What they can do"
       assert_select "a[href=?]", tenant_roles_path, text: "See roles"
@@ -104,7 +104,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[type=hidden][name='group_ids[]']"
       assert_select "p", text: "Only groups whose roles you also have show up."
       assert_select "span", text: "Not verified"
-      assert_select "button", text: "Remove from the environment"
+      assert_select "button", text: "Remove"
     end
     assert_select "tr[data-record-id=?][aria-current=true]", person_id.to_s
 
@@ -116,7 +116,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Ada Lovelace · conectar"
     assert_select "h2", text: "Ada Lovelace"
-    assert_select "a", text: "Open in its own page", count: 0
+    assert_select "a", text: /\AOpen\z/, count: 0
   end
 
   test "the row menu edits in the sheet's dialog and a bad name keeps that dialog open" do
@@ -239,8 +239,11 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: actor.email, password: "password" }
     Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.delete_all }
 
-    patch tenant_user_url(id: person.id, host: tenant_host), params: { surface: "panel", q: "pep", group_ids: [ "", crew_id ] }
-    assert_redirected_to tenant_users_url(record: person.id, q: "pep", host: tenant_host)
+    patch tenant_user_url(id: person.id, host: tenant_host), params: { surface: "panel", q: "pep", section: "groups", group_ids: [ "", crew_id ] }
+    assert_redirected_to tenant_users_url(record: person.id, q: "pep", section: "groups", host: tenant_host)
+    follow_redirect!
+    assert_select "form[id=?] input[name=section][value=groups]", "person-#{person.id}-groups"
+    assert_select "a[aria-current=page][href*=?]", "section=groups"
     Tenancy::Record.with_tenant("acme") do
       assert_equal [ crew_id ], person.groups.pluck(:id)
       assert_equal 1, Organizations::AuditEvent.where(action: "group.members_changed").count
@@ -294,6 +297,14 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_user_url(id: user.id, host: tenant_host), params: { organizations_user: { first_name: "" } }
     assert_response :unprocessable_entity
+
+    get tenant_user_url(id: user.id, host: tenant_host)
+    assert_select "form[id=?] input[name=surface][value=page]", "person-#{user.id}-name-form"
+
+    patch tenant_user_url(id: user.id, host: tenant_host),
+      params: { surface: "page", organizations_user: { first_name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "#person-#{user.id}-name[data-ui--dialog-open-value=true]"
   end
 
   test "setting a password from the sheet revokes that person's sessions" do
@@ -380,7 +391,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     owner_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).id }
 
     get tenant_users_url(record: owner_id, host: tenant_host)
-    assert_select "button[disabled]", text: "Remove from the environment"
+    assert_select "button[disabled]", text: "Remove"
     assert_select "p", text: "You cannot remove your own account."
 
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::User.count } } do

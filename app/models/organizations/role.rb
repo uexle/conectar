@@ -1,7 +1,6 @@
 class Organizations::Role < Tenancy::Record
   include Audit::Auditable
   include Authorization::RoleGrant
-  include Formable::Presentable
   include Formable::Queryable
 
   has_identifier
@@ -9,15 +8,10 @@ class Organizations::Role < Tenancy::Record
 
   PERMISSION_KEYS = %i[ project resource action scope ].freeze
 
-  shown_by :id, :name, :identifier
-  edited_by :name
-  created_with :name
-
-  listed_by columns: %w[id name identifier],
-            types: { id: :integer, name: :text, identifier: :text },
-            search: %w[name],
-            sorts: %w[id name identifier],
-            default_sort: "name"
+  queried_by types: { id: :integer, name: :text, identifier: :text },
+             search: %w[name],
+             sorts: %w[id name identifier],
+             default_sort: "name"
 
   has_many :group_roles, dependent: :destroy, inverse_of: :role
   has_many :groups, through: :group_roles

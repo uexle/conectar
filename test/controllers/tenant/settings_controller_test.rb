@@ -29,7 +29,10 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Environment settings"
     assert_select "header p", text: /These apply to everyone in Acme/
     assert_select "header p a[href=?]", tenant_account_path, text: "Account"
-    assert_equal %w[#settings-environment #settings-api], css_select("nav[aria-label='Settings sections'] a").map { |link| link["href"] }
+    assert_equal %w[#settings-environment #settings-api], css_select(".xl\\:block nav[aria-label='Settings sections'] a").map { |link| link["href"] }
+    assert_select "div.xl\\:hidden nav a[aria-current=page]", text: "Environment"
+    assert_select "section#settings-environment:not(.max-xl\\:hidden)"
+    assert_select "form#settings-api.max-xl\\:hidden"
     assert_select "#settings-environment input[value=?]", "acme.conectar.localhost"
     assert_select "#settings-environment", text: /Acme/
     assert_select "#settings-api label", text: "Token (JWT)"
@@ -44,7 +47,7 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "1" } }
 
-    assert_redirected_to tenant_settings_url(host: tenant_host)
+    assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-api")
     follow_redirect!
     assert_select "input[name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[name=?][checked]", "access[basic_enabled]"
@@ -204,10 +207,15 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
   test "turning both schemes off is 422 with the toast, the error and what was chosen" do
     sign_in_tenant
 
-    patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
+    get tenant_settings_url(host: tenant_host)
+    assert_select "form#settings-api[action=?]", tenant_settings_path(section: "settings-api")
+    patch tenant_settings_url(host: tenant_host, section: "settings-api"), params: { access: { jwt_enabled: "0", basic_enabled: "0" } }
 
     assert_response :unprocessable_content
-    assert_select ".toast [data-flash=alert]"
+    # A narrow screen stays on the API tab, where the error is.
+    assert_select "nav a[aria-current=page]", text: "API"
+    assert_select "form#settings-api:not(.max-xl\\:hidden)"
+    assert_select "#toasts [data-flash=alert]"
     assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0
     assert_select "#settings-api [id$=-error]"

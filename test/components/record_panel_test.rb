@@ -8,7 +8,8 @@ class RecordPanelTest < ViewComponent::TestCase
 
     assert_selector "section[aria-labelledby=record-panel-title][data-key='show-1042'][data-record-id='1042']"
     assert_selector "header p", text: "Order #1042"
-    assert_selector "header a[href='/store0000001/orders/1042'][aria-label='Open in its own page'][data-turbo-frame=_top]"
+    assert_link "Open", href: "/store0000001/orders/1042", exact: true
+    assert_selector "header a[data-turbo-frame=_top].bg-transparent:has(svg[aria-hidden=true]) + a[aria-label='Close panel']"
     assert_selector "header a[href='/store/orders?'][aria-label='Close panel'][data-turbo-frame=record_panel][data-turbo-action=advance][data-record-panel-target=close]"
     assert_selector "header kbd", text: "↑"
     assert_selector "h2#record-panel-title[tabindex='-1']", text: "Mariana Souza"
@@ -23,6 +24,12 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "dd", text: "sent"
     assert_selector "dd", text: "Loja Aurora"
     assert_selector "dt", text: "Invoice"
+  end
+
+  test "only revealing keyboard focus behind the floating frame can change its opacity" do
+    opacity_classes = RecordPanel::Frame::FRAME.split.grep(/opacity/)
+    assert_equal [ "lg:max-xl:data-reveal-background-focus:opacity-0" ], opacity_classes
+    assert_no_match(/opacity/, AppShell::PANEL)
   end
 
   test "Edit has no icon and sits by the title; Delete comes last, apart, with no icon" do
@@ -82,7 +89,7 @@ class RecordPanelTest < ViewComponent::TestCase
     render_panel(mode: :new, record: Order.new)
     assert_selector "section[data-key^='new-']"
     assert_selector "header p", text: "New Order"
-    assert_no_selector "header a[aria-label='Open in its own page']"
+    assert_no_selector "header a[data-turbo-frame=_top].bg-transparent"
     assert_selector "form[action='/store0000001/orders'][method=post]"
     assert_selector "input[name=continue][data-record-panel-target=continue]", visible: :all
     assert_selector "input[name='record[title]'][autofocus]"
@@ -111,34 +118,32 @@ class RecordPanelTest < ViewComponent::TestCase
     assert_selector "dd span", text: "—", count: 1
   end
 
-  test "on its own page the links go to the page and the forms answer there" do
-    render_panel(mode: :show, surface: :page)
-    assert_no_selector "header a[aria-label='Open in its own page']"
-    assert_no_selector "header kbd"
-    assert_selector "header a[href='/store/orders?'][aria-label='Back to the list']:not([data-turbo-frame])"
-    assert_selector "nav a[href='/store/orders?record=1042&tab=files']:not([data-turbo-frame])", text: "Files"
-    assert_no_selector "input[name=surface]", visible: :all
+  test "opening the standalone page carries the listing query without the page number" do
+    render_panel(mode: :show, query: { "q" => "Mariana", "dir" => "desc", "page" => "2" })
 
-    render_panel(mode: :edit, surface: :page)
-    assert_selector "form[action='/store0000001/orders/1042'] input[name=_method][value=patch]", visible: :all
-    assert_no_selector "input[name=surface]", visible: :all
-
-    render_panel(mode: :new, record: Order.new, surface: :page)
-    assert_selector "form[action='/store0000001/orders'][method=post]"
-    assert_no_selector "input[name=surface]", visible: :all
-    assert_no_selector "input[name=continue]", visible: :all
-    assert_no_selector "kbd"
+    assert_selector "header a[data-turbo-frame=_top].bg-transparent[href='/store0000001/orders/1042?dir=desc&q=Mariana']"
   end
 
-  test "on its own page the values go in two columns and a long text takes the whole line" do
-    render_panel(mode: :show, surface: :page, record: Order.new(id: 7, title: "a" * 81, status: "open"))
-    assert_selector "dl.lg\\:grid-cols-2"
-    assert_selector "dl > div.lg\\:col-span-2 dt", text: "Title"
-    assert_selector "dl > div:not(.lg\\:col-span-2) dt", text: "Status"
-
+  test "the bar has the mono kicker on the left; the title is 20/600, 16 and then 20 from the sides, 20 on top" do
     render_panel(mode: :show)
-    assert_no_selector "dl.lg\\:grid-cols-2"
-    assert_no_selector ".lg\\:col-span-2"
+
+    assert_selector "header > p.font-ui-mono.uppercase:first-child", text: "Order #1042"
+    assert_selector "div.px-4.pt-5.sm\\:px-5 > h2#record-panel-title.text-ui-page"
+    assert_selector "div.overflow-y-auto.px-4.sm\\:px-5 dl"
+  end
+
+  test "the frame is the screen below lg, 480 over the list from lg and beside it from xl" do
+    render_inline(RecordPanel::Frame.new)
+    frame = page.find("turbo-frame#record_panel")[:class].split
+
+    assert_includes frame, "max-lg:fixed"
+    assert_includes frame, "lg:w-[480px]"
+    %w[ lg:max-xl:absolute lg:max-xl:right-0 lg:max-xl:shadow-ui-2 ].each { |name| assert_includes frame, name }
+    assert_not frame.any? { |name| name.start_with?("lg:w-[420px]") }
+
+    render_inline(RecordPanel::Frame.new(width: :detail))
+    assert_includes page.find("turbo-frame#record_panel")[:class].split, "lg:w-[480px]"
+    assert_raises(ArgumentError) { RecordPanel::Frame.new(width: :wide) }
   end
 
   test "a record that is not there says so" do
@@ -156,6 +161,23 @@ class RecordPanelTest < ViewComponent::TestCase
     end
   end
 
+  test "while it loads, the panel keeps its frame and only the values are blocks" do
+    render_inline(RecordPanel::Frame.new)
+    skeleton = template("record-panel")
+
+    # Where they sit is measured in tenant_records_test; here, what the frame holds.
+    assert skeleton.at_css("section[aria-busy=true][aria-label='Loading record']")
+    assert skeleton.at_css("header > div[aria-hidden] + button[aria-label='Close panel'][data-action='record-panel#close']"), "the kicker, then Close"
+    title, tabs, values = skeleton.css("section > div[aria-hidden]")
+    assert title.at_css("[role=status][aria-busy=true]"), "a block for the title"
+    assert_empty tabs.element_children, "the band of the tabs"
+    assert_equal RecordPanel::Frame::PAIRS, values.element_children.size
+
+    render_inline(RecordPanel::Frame.new(width: :detail))
+    detail = template("record-panel")
+    assert detail.at_css("header > div[aria-hidden] + button[aria-label='Close panel']"), "the detail header: the kicker, then Close"
+  end
+
   private
 
   def order
@@ -163,12 +185,12 @@ class RecordPanelTest < ViewComponent::TestCase
               customer: RecordPanelPreview::Customer.new(7, "Loja Aurora"))
   end
 
-  def render_panel(mode:, record: order, tab: nil, tabs: [], surface: :panel, can_update: true, can_delete: true)
+  def render_panel(mode:, record: order, tab: nil, tabs: [], query: {}, can_update: true, can_delete: true)
     model = RecordPanelPreview::Model.new(1, "Order", "orders")
     project = RecordPanelPreview::Project.new("store0000001")
     render_inline(RecordPanel.new(
       record:, mode:, model:, project:, url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" },
-      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, surface:, can_update:, can_delete:
+      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, query:, can_update:, can_delete:
     ))
   end
 end

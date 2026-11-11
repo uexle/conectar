@@ -1,6 +1,6 @@
 #!/bin/sh
 # Bloqueia push direto para main/deploy e apagar develop/deploy/main. Recusa o push se o job lint local falhar
-# (o mesmo que .github/workflows/ci.yml → lint: RuboCop + Herb).
+# (o lint do job checks de .github/workflows/ci.yml: RuboCop + Herb).
 # Ativar: git config core.hooksPath .githooks  (bin/setup faz isso)
 
 if [ -d "$HOME/.rbenv/shims" ]; then

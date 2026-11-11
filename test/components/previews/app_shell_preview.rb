@@ -11,9 +11,9 @@ class AppShellPreview < ViewComponent::Preview
     render_with_template(template: "app_shell_preview/switcher", locals: { project: PROJECTS.first, projects: PROJECTS })
   end
 
-  def admin = render_shell(host: :admin, entries: ADMIN, project: nil, projects: [], caption: "Staff")
+  def admin = render_shell(tenant: false, entries: ADMIN, project: nil, projects: [], caption: "Staff")
 
-  def portal = render_shell(host: :portal, entries: PORTAL, project: nil, projects: [], caption: "Test")
+  def portal = render_shell(tenant: false, entries: PORTAL, project: nil, projects: [], caption: "Test")
 
   def dark = render_shell(dark: true)
 
@@ -51,10 +51,10 @@ class AppShellPreview < ViewComponent::Preview
 
   private
 
-  def render_shell(collapsed: false, dark: false, host: :tenant, entries: ENTRIES, caption: "Owner", project: PROJECTS.first, projects: PROJECTS)
-    shell = AppShell.new(entries:, host:, home_path: "#", trail: [ { label: "Orders" } ],
+  def render_shell(collapsed: false, dark: false, tenant: true, entries: ENTRIES, caption: "Owner", project: PROJECTS.first, projects: PROJECTS)
+    shell = AppShell.new(entries:, home_path: "#", trail: [ { label: "Orders" } ],
                          account: { name: "Ana Lima", caption:, path: "#", logout_path: "#" },
                          project: project && { name: project[:name] }, projects:, collapsed:)
-    render_with_template(template: "app_shell_preview/shell", locals: { shell:, dark:, tenant: host == :tenant })
+    render_with_template(template: "app_shell_preview/shell", locals: { shell:, dark:, tenant: })
   end
 end

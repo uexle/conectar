@@ -6,13 +6,14 @@ module Ui
     renders_one :primary_action, ->(**args) { Ui::Button.new(**args, variant: :default) }
     renders_one :secondary_action, ->(**args) { Ui::Button.new(**args, variant: :secondary) }
 
-    def initialize(title:, description: nil, icon: nil, level: 2, **html)
+    def initialize(title:, description: nil, icon: nil, icon_variant: :duotone, level: 2, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a title" if title.blank?
 
       @title = title
       @description = description.presence
       @icon = icon
+      @icon_variant = icon_variant
       @level = choice!(:level, level, LEVELS)
     end
 

@@ -1,0 +1,5 @@
+<% breadcrumb_root t("groups.index.title") %>
+<% breadcrumb @group.name %>
+<% content_for :title, "#{@group.name} · conectar" %>
+<% content_for :chrome_bleed, true %>
+<%= render "groups/sheet", group: @group, surface: :page %>
