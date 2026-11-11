@@ -36,7 +36,7 @@ class TenantGroupsTest < ApplicationSystemTestCase
     sign_in_tenant
     visit tenant_groups_path
     assert_current_path tenant_groups_path
-    click_link "Design"
+    activate "Design"
     assert_selector "#record_panel h2", text: "Design"
 
     within "#record_panel" do
