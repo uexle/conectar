@@ -73,7 +73,8 @@ class AccountDensityTest < ApplicationSystemTestCase
     assert_equal 36, row_height.call
 
     visit tenant_account_path
-    within("#account-preferences") { find("label", text: "Compact").click }
+    # A native click right after the visit can be lost (docs/reference/testing.md): the radio stays on Standard.
+    within("#account-preferences") { page.execute_script("arguments[0].click()", find("label", text: "Compact")) }
     assert_text "Account updated"
     assert_selector "#account-preferences label:has(input:checked)", text: "Compact"
 

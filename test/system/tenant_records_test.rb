@@ -86,7 +86,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
     sign_in_tenant
     activate "Note"
-    find("tbody a[href*='record=#{record.id}']").click
+    loading_panel { click_js("tbody a[href*='record=#{record.id}']") }
     within("#record_panel") { find_link("Open", exact: true).click }
     assert_current_path tenant_record_path(project, "notes", record.id)
     assert_no_selector "#record_panel"

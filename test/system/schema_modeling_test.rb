@@ -92,10 +92,10 @@ class SchemaModelingTest < ApplicationSystemTestCase
       end
     end
     page.current_window.resize_to(1400, 1400)
-    find("#publication-review-toggle", text: "Publish draft").click
+    open_publication_review "Publish draft"
     within("#publication-review-panel") do
       assert_text "Create the table with 5 fields"
-      click_button "Publish"
+      press "Publish"
     end
     assert_selector "#publication-review[data-state=published]", text: "Published"
     assert_no_selector "#publication-review-toggle"
@@ -299,7 +299,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     open_field "Code"
     fill_labeled "Name", with: "Number"
     assert_selector "#model-builder-publish[disabled]", visible: :all
-    find("#publication-review-toggle").click
+    open_publication_review
     assert_selector "#model-builder-publish-hint:not([hidden])", text: "Save the field before publishing"
     activate "Discard"
     assert_field "Name", with: "Code"
@@ -337,8 +337,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     visit tenant_models_url(project)
     open_table "Doctor"
-    find("#publication-review-toggle").click
-    within("#publication-review-panel") { click_button "Publish" }
+    open_publication_review
+    within("#publication-review-panel") { press "Publish" }
     assert_selector "#publication-review[data-state=published]", text: "Published"
 
     visit tenant_models_url(project)
@@ -392,8 +392,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     using_session(:mate) do
       sign_in_tenant
       visit tenant_model_url(project, model)
-      find("#publication-review-toggle").click
-      within("#publication-review-panel") { click_button "Publish" }
+      open_publication_review
+      within("#publication-review-panel") { press "Publish" }
       assert_selector "#publication-review[data-state=published]", text: "Published"
     end
     assert_selector "#publication-review[data-state=published]", text: "Published"
@@ -437,6 +437,13 @@ class SchemaModelingTest < ApplicationSystemTestCase
     visit find("#schema-canvas li[data-schema-canvas-target=card] > div a", exact_text: name, visible: :all)[:href]
     assert_selector "#schema-canvas li[aria-current=page] > div a", exact_text: name
     assert_link "Add field"
+  end
+
+  # The pill opens its popover by script: the first native click on a page can be lost
+  # (docs/reference/testing.md), and then the panel never opens.
+  def open_publication_review(text = nil)
+    page.execute_script("arguments[0].click()", find("#publication-review-toggle", **{ text: }.compact))
+    assert_selector "#publication-review-panel"
   end
 
   def assert_focused(css)
