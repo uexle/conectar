@@ -271,7 +271,7 @@ Título do diálogo 16/600. A barra do painel tem o kicker mono do tipo à esque
 
 - Último bloco do painel: hairline em cima e 16 de padding superior.
 - Uma linha por ação, grade `auto | 1fr` com 12 de gap: à esquerda o botão com ícone e rótulo (Excluir: Perigo com `trash`; Arquivar: secundário com `archive-box`), à direita a nota 12/16 `text-2`. A nota não desce para baixo do botão (em 375 px quebra dentro da própria coluna).
-- Ordem: Arquivar antes de Excluir. Arquivar ainda não existe (onda 5): o lugar está previsto.
+- Na zona de risco, Arquivar precede Excluir quando ambas as ações estiverem disponíveis.
 - Bloqueada: o botão fica desabilitado e o motivo ocupa o lugar da nota.
 
 **Mensagens.** Dentro de cartão, secção de painel ou célula: texto direto (`DetailPanel::Note`), sem `Ui::Callout`. O `Ui::Callout` fica para o topo de página ou de formulário e para erro ou aviso que bloqueia uma ação (`danger`, `warning`).

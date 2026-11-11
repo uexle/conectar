@@ -21,7 +21,7 @@ Reduzir a barreira de entrada sem baixar a segurança. O risco clássico do logi
 - Um agente não deve vincular por e-mail sem as duas verificações, usar o e-mail como chave de identidade, tratar o Google como reautenticação, nem expor o botão no tenant/admin.
 - Passo humano por ambiente: criar o OAuth client e cadastrar credentials e a URI de redirecionamento ([infra.md](../../guides/infra.md)).
 
-## Extensão futura: Google no tenant (onda 6 da revisão da plataforma)
+## Extensão futura: Google no tenant
 
 O Google exige redirect URIs exatas, sem curinga por slug, então um client por tenant não escala. Desenho para quando entrar:
 
@@ -30,7 +30,7 @@ O Google exige redirect URIs exatas, sem curinga por slug, então um client por 
 3. O tenant a consome e abre a própria Session (cookie host-only) por `start_new_session_for`.
 4. A identidade é a do tenant: **tabela de identidades por tenant**, `sub` único, nunca `platform_identities`.
 
-Deixou de ser "fora do v1": a decisão do SSO portal ↔ tenant foi tomada no 0008. A fatia do Google no tenant ainda precisa do próprio ADR (vínculo por `sub`, e-mail sem conta no tenant, tabela de identidades); este texto só fixa o formato.
+A [onda de acesso e identidade](../../product/roadmap.md#abertura-da-onda-5) implementa a passagem antes do Google no tenant. A fatia do Google no tenant precisa de ADR próprio para vínculo por `sub`, tratamento de e-mail sem conta correspondente e tabela de identidades.
 
 ## Alternativas rejeitadas
 
