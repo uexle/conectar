@@ -1,6 +1,6 @@
 # Roadmap
 
-A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e API. Depois da revisão de teclado e atalhos, a publicação da nova landing encerra a V1.0. As entregas de planilha seguem na V1.x, e os novos fluxos de produto ficam na V2.
+A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e API. O fechamento reúne o redesenho das homes do tenant e do projeto, a revisão de teclado e atalhos e, por último, a publicação da nova landing. As entregas de planilha seguem na V1.x, e os novos fluxos de produto ficam na V2.
 
 [Comportamento atual](./behavior.md) · [Arquitetura](../architecture/overview.md) · [Integração e release](../guides/infra.md)
 
@@ -45,11 +45,11 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 5 — acesso e identidade | R5, Google no tenant e políticas de entrada e cadastro | configuração por método e jornadas de entrada | abrir o tenant pelo dashboard, login com Google, SMTP e OAuth validados em produção. Iniciar a revisão do ADR de auditoria em preparação para a onda 6 | pendente |
 | 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | pendente |
 | 7 — documentação da API | chaves compostas na descoberta e OpenAPI dinâmico por projeto | guia público no portal e referência autenticada no tenant | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | pendente |
-| 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
+| 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
 
 **Referência da API.** O guia público usa exemplos fictícios de autenticação, requisições, respostas e erros comuns. A referência autenticada é renderizada a partir do mesmo OpenAPI e mostra apenas os modelos publicados e as operações autorizadas no projeto. Mudanças de endpoint entram no contrato e no Postman na mesma fatia.
 
-**Portão da V1.0.** Validar em conjunto o acesso ao ambiente, a publicação de tabela, o CRUD web e API e a consulta ao histórico. Depois dos ajustes e da passada de atalhos, a landing apresenta essas jornadas e aponta para o guia público.
+**Portão da V1.0.** Validar em conjunto o acesso ao ambiente, a publicação de tabela, o CRUD web e API e a consulta ao histórico. A sequência final é: ajustes essenciais → redesenho das homes do tenant e do projeto → revisão de teclado e atalhos cobrindo também essas homes → landing. As três últimas entregas ficam juntas no fechamento da onda 8. A landing apresenta as jornadas disponíveis e aponta para o guia público.
 
 **Ordem.** As ondas 2 a 4 consolidaram a plataforma antes de abrir as novas features. A partir da onda 5, telas novas seguem os padrões de [style.md](../reference/style.md).
 
@@ -74,19 +74,21 @@ Programa **Wave 5: access and identity**. Abra como programa bloqueado e use est
 
 | Ordem | Entrega |
 | --- | --- |
-| 1 | Exportação e importação de planilhas. Começar com exportação CSV e importação CSV para tabela existente, com prévia, validação por linha e atualização por chave marcada no modelo. XLSX segue com ADR da biblioteca. Modelar a partir da planilha é uma entrega separada. |
+| 1 | Exportação e importação de planilhas. Começar com exportação CSV e importação CSV para tabela existente, com prévia, validação por linha e atualização por chave marcada no modelo. XLSX segue com ADR da biblioteca. Modelar a partir da planilha continua previsto na V1.x como entrega separada da importação para tabela existente. |
 | 2 | Arquivamento reversível de projeto (12). Preserva os dados, sai do seletor de ativos e bloqueia escrita e publicação na web e na API. Preservar ao menos um projeto ativo. Fechar na spec a consulta de arquivados, a reativação e o efeito no limite do plano. A exclusão segue o contrato atual da V1.0. |
-| 3 | Convite com aceite próprio (10) se houver uma lacuna além de adicionar a pessoa e deixá-la entrar por código. Configurações do plano de controle no admin (11) conforme a necessidade operacional. |
+| 3 | Convite com aceite próprio (10) se houver uma lacuna além de adicionar a pessoa e deixá-la entrar por código. Configurações do plano de controle no admin (11): flags, tetos e grupo padrão do portal, conforme a necessidade operacional; sem acesso ao banco do tenant. O convite preserva a identidade exclusiva do tenant e usa token próprio, distinto do reset, para o colega aceitar e definir a senha. |
 
 A exportação segue os filtros e permissões da listagem. Relações usam rótulo e ID, arquivos usam links que expiram, e volumes acima de cerca de 5.000 linhas rodam em job. Na importação, a prévia permite escolher o tratamento de conflitos, com atualização como padrão e normalização por regras.
 
 ### V2
 
-- Kanban, formulário público, templates, visões salvas, onboarding ampliado e painéis iniciais do tenant e do projeto.
+- Kanban, formulário público, templates, visões salvas e onboarding ampliado.
 - Clonar e exportar modelos, arquivar atributos e modelos, e mudanças destrutivas de esquema, com decisão sobre recuperação antes de implementar.
 - Modo de ensaio do construtor, tipos brasileiros e validações configuráveis além do necessário para importar planilhas.
 
 API keys, acesso do admin às configurações de um tenant, cobrança, webhooks, SSO com cookie compartilhado, host `dashboard.`, denylist de JWT, TOTP/MFA e rota dedicada de preços seguem fora deste plano.
+
+**Remanejamento.** As entregas pendentes continuam previstas nas ondas 5–8, na V1.x ou na V2; a reorganização muda a ordem e a versão de entrega, sem cancelar funcionalidades. Itens já fora do plano permanecem fora.
 
 **Backend.** Cada etapa mantém o comportamento observável: os testes existentes passam sem mudar asserções, e a etapa acrescenta os testes que fixam o ganho.
 
@@ -112,7 +114,7 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 | F4 Estrutura | Editor de modelo como construtor, inspetor de campo, canvas do projeto, progresso ao vivo | Criar tabela com três campos e uma relação sem trocar de página |
 | F5 Acesso e configuração | Pessoas e acesso (pessoas, grupos, papéis com matriz e perfis), projetos, configurações, conta, atividade; telas próprias, sem a grade de registros | Dar acesso “só aos seus registros” em menos de um minuto |
 | F6 Portal, auth e admin | Auth nos três hosts, provisionamento como assistente ao vivo, plano, admin nos mesmos padrões | Cadastro → ambiente pronto sem tela genérica |
-| F7 Fluxos novos | Interface de importação na V1.x. Demais fluxos no [backlog da V2](#v2) | De uma planilha a uma tabela com dados em menos de 10 min na entrega de importação |
+| F7 Fluxos novos | Homes do tenant e do projeto no fechamento da onda 8; importação na V1.x; demais fluxos no [backlog da V2](#v2) | De uma planilha a uma tabela com dados em menos de 10 min na entrega de importação |
 | F8 Fim da casca (feita) | E-mails e erros estáticos, remoção da casca antiga | Nenhuma classe de cor ou tipo em view fora dos componentes, salvo a landing até o redesenho; flag removida |
 | F9 Revisão final (feita) | Transições, tema escuro, mobile, auditoria WCAG 2.2 AA, em todas as telas | Todas as telas operadas pelo teclado, com contraste AA nos dois temas e layout de 375 a 1440 px; *reduced motion* respeitado |
 
@@ -138,7 +140,7 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 | 1 | Biblioteca de componentes | **Decidido (2026-10-21):** ViewComponent + Lookbook |
 | 1 | daisyUI na migração | **Decidido (2026-10-21):** Base dos primitivos, só dentro dos componentes; sair dele fica para depois |
 | 1 | Configurações | **Decidido (2026-10-22, [ADR 0007](../architecture/decisions/0007-configuracoes.md)):** mecanismo central com uma classe por persistência (tenant e plataforma), linhas tipadas por chave com registro em secções; preferência de pessoa não é setting; sem `/api/access` |
-| 3 | “Publicar” na casca nova | **Decidido (2026-10-24):** continua explícito na F4 (pendências + Publish, com progresso ao vivo) |
+| 3 | “Publicar” na casca nova | **Decidido (2026-10-24):** continua explícito na F4 (pendências + Publish, com progresso ao vivo). A possibilidade de esconder a ação em mudanças aditivas continua prevista para avaliação de posicionamento na onda 8; qualquer mudança exige decisão própria antes da implementação |
 | 3 | Apagar registro | **Decidido (2026-10-24):** imediato com Desfazer já na F3, com lixeira; o contrato vem num ADR antes do código |
 | 3 | Campo de exibição | **Decidido (2026-10-24):** o modelo marca um atributo (texto, inteiro, enumeração ou data); sem marca, o primeiro de texto; sem nenhum, “Modelo #id”; vale na hora, sem Publish; a API não muda nesta onda |
 | 4 | Transições e ajustes finos de interface | **Decidido (2026-10-25; movido para a F9 em 2026-10-30):** ficam para a revisão final, quando todas as telas estiverem na casca nova e der para tratar o movimento num padrão só; até lá as fases F3–F8 não animam troca de página. O cross-fade Dados ⇄ Estrutura testado na #306 foi desfeito por isso |
@@ -156,7 +158,8 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 | 4 | Perfis da matriz de permissões | **Decidido (2026-10-29):** predefinições na tela que preenchem a matriz; o papel guarda só as permissões, sem migration |
 | 4 | Escopo da F8 | **Decidido (2026-10-29; revisto em 2026-10-30):** F8 na onda 4: casca antiga e flag removidas, `style.md` reescrito, e-mails e erros estáticos. Transições, escuro, mobile e WCAG 2.2 AA vão para a F9 |
 | 4 | Provisionamento no portal | **Decidido (2026-10-29):** etapas ao vivo pelo Cable; o `behavior.md` deixa o "atualiza no próximo request" |
-| 8 | Teclado e atalhos | **Decidido (2026-11-10):** passada dedicada depois das jornadas essenciais da V1.0 e antes da landing. Mapa único por tela e área, com `G` + letra para navegar e atalhos para Salvar, Descartar, Novo e Editar, visível na paleta, no `Ui::Kbd` e na coluna de contexto quando aplicável. Preservar as teclas do navegador e de leitores de tela. Telas novas registram as ações na paleta. A operabilidade por teclado da F9 (#411) já foi revisada. |
+| 8 | Homes do tenant e do projeto | **Decidido (2026-11-10):** redesenhar como painéis com base nas funcionalidades já disponíveis, no fechamento da V1.0 e próximo da landing. Fazer antes da revisão final de atalhos para que ela cubra também essas telas. O início do admin já entregue permanece separado. |
+| 8 | Teclado e atalhos | **Decidido (2026-11-10):** passada dedicada depois das jornadas essenciais e do redesenho das homes da V1.0, imediatamente antes da landing. Mapa único por tela e área, com `G` + letra para navegar e atalhos para Salvar, Descartar, Novo e Editar, visível na paleta, no `Ui::Kbd` e na coluna de contexto quando aplicável. Preservar as teclas do navegador e de leitores de tela. Telas novas registram as ações na paleta. A operabilidade por teclado da F9 (#411) já foi revisada. |
 | 8 | Landing | **Decidido (2026-11-10):** fecha a V1.0, com link para o guia público da API. O conteúdo apresenta as jornadas já disponíveis. Perfil primário (gestor de PME ou consultor) e destaque dado à API entram na definição editorial. |
 | 4 | Telas com desenho próprio no mobile | **Decidido (2026-11-09):** respiro de 16 px; Papel em linhas com ações em quatro colunas, um cartão aberto por vez e no topo; Ambiente e início do portal com Abrir ao lado da identidade; início do admin em lista; Organização e Conta em abas (`Ui::Tabs` no `DetailPanel` e no `SettingsLayout`). Detalhe em [telas.md § Desenho mobile](../../.agents/references/revision/telas.md#desenho-mobile-409) (#409) |
 | — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
