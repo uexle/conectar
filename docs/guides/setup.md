@@ -46,7 +46,7 @@ bin/dev
 - Catálogo de componentes (só development): http://conectar.localhost:3000/lookbook. ([style.md](../reference/style.md))
 - API (Postman): importar `postman/conectar.postman_collection.json` e o environment `postman/conectar.local.postman_environment.json` (seleccionar **conectar local**; `email`/`password` = owner do tenant)
 
-Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
+Testes: `bin/rails test`. Push: o hook corre o lint do job `checks` do CI (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
 
 Extensões (`.vscode/extensions.json`): Ruby LSP (`Shopify.ruby-lsp`), Herb LSP (`marcoroth.herb-lsp`), Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`). Formatter Herb no editor (experimental); CI só `bin/herb analyze`. Dev Server: `bin/dev-herb`.
 

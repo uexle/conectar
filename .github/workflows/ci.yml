@@ -1,4 +1,3 @@
-
 name: CI
 
 on:
@@ -18,12 +17,14 @@ concurrency:
   cancel-in-progress: ${{ inputs.isolate_concurrency != true }}
 
 jobs:
-  # PR só com .md: os jobs de código ficam "skipped". Qualquer outro caso roda tudo,
-  # inclusive se este job falhar (fail-closed: !cancelled() nos jobs abaixo garante isso).
-  changes:
+  # Tudo o que leva segundos fica num job só: o GitHub cobra cada job por minuto cheio.
+  # Este job também decide o que a PR precisa (fail-closed: na dúvida, roda tudo).
+  checks:
     runs-on: ubuntu-latest
+    env:
+      RUBOCOP_CACHE_ROOT: tmp/rubocop
     outputs:
-      code: ${{ steps.filter.outputs.code }}
+      code: ${{ steps.changes.outputs.code }}
 
     steps:
       - name: Checkout code
@@ -31,65 +32,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Detect changes outside Markdown
-        id: filter
+      # code=false: a PR só toca docs, Postman ou modelos do GitHub; os testes ficam "skipped".
+      # Exceções, porque há testes que as leem: docs/reference/style.md e as skills.
+      # gems=false: a PR não toca Gemfile, Gemfile.lock nem a config do audit; o bundler-audit fica com o workflow
+      # Audit (um aviso novo numa gem não barra PRs que não mexem em gems).
+      # Push, workflow_call ou erro neste passo: roda tudo.
+      - name: Detect what the pull request touches
+        id: changes
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          NO_TESTS: '\.md$|^docs/|^postman/|^\.agents/references/|^\.github/ISSUE_TEMPLATE/|^\.github/dependabot\.yml$|^\.vscode/'
+          READ_BY_TESTS: '^\.agents/skills/|^docs/reference/style\.md$'
+          GEMS: '^Gemfile(\.lock)?$|^config/bundler-audit\.yml$'
         run: |
-          if [ "$EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only "$BASE_SHA"...HEAD) && ! grep -qvE '\.md$' <<< "$files"; then
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=true" >> "$GITHUB_OUTPUT"
+          code=true
+          gems=true
+          if [ "$EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only "$BASE_SHA"...HEAD) && [ -n "$files" ]; then
+            if ! grep -qvE "$NO_TESTS" <<< "$files" && ! grep -qE "$READ_BY_TESTS" <<< "$files"; then
+              code=false
+            fi
+            grep -qE "$GEMS" <<< "$files" || gems=false
           fi
-
-  scan_ruby:
-    needs: changes
-    if: "!cancelled() && needs.changes.outputs.code != 'false'"
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Scan for common Rails security vulnerabilities using static analysis
-        run: bin/brakeman --no-pager
-
-      - name: Scan for known security vulnerabilities in gems used
-        run: bin/bundler-audit
-
-  scan_js:
-    needs: changes
-    if: "!cancelled() && needs.changes.outputs.code != 'false'"
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          bundler-cache: true
-
-      - name: Scan for security vulnerabilities in JavaScript dependencies
-        run: bin/importmap audit
-
-  lint:
-    needs: changes
-    if: "!cancelled() && needs.changes.outputs.code != 'false'"
-    runs-on: ubuntu-latest
-    env:
-      RUBOCOP_CACHE_ROOT: tmp/rubocop
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+          echo "code=$code gems=$gems"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "gems=$gems" >> "$GITHUB_OUTPUT"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -106,23 +73,30 @@ jobs:
           restore-keys: |
             rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
 
+      # Os passos seguintes correm mesmo que um anterior falhe: o job mostra todos os erros de uma vez.
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
       - name: Analyze HTML+ERB templates
+        if: "!cancelled()"
         run: bin/herb analyze
 
-  test:
-    needs: changes
-    if: "!cancelled() && needs.changes.outputs.code != 'false'"
-    runs-on: ubuntu-latest
+      - name: Scan for common Rails security vulnerabilities using static analysis
+        if: "!cancelled() && steps.changes.outputs.code != 'false'"
+        run: bin/brakeman --no-pager
 
-    # services:
-    #   redis:
-    #     image: valkey/valkey:8
-    #     ports:
-    #       - 6379:6379
-    #     options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+      - name: Scan for known security vulnerabilities in gems used
+        if: "!cancelled() && steps.changes.outputs.gems != 'false'"
+        run: bin/bundler-audit
+
+      - name: Scan for security vulnerabilities in JavaScript dependencies
+        if: "!cancelled() && steps.changes.outputs.code != 'false'"
+        run: bin/importmap audit
+
+  test:
+    needs: checks
+    if: "!cancelled() && needs.checks.outputs.code != 'false'"
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
@@ -136,23 +110,14 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
         run: |
           bin/rails db:test:prepare
           bin/retry-tests test
 
   system-test:
-    needs: changes
-    if: "!cancelled() && needs.changes.outputs.code != 'false'"
+    needs: checks
+    if: "!cancelled() && needs.checks.outputs.code != 'false'"
     runs-on: ubuntu-latest
-
-    # services:
-    #   redis:
-    #     image: valkey/valkey:8
-    #     ports:
-    #       - 6379:6379
-    #     options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
 
     steps:
       - name: Checkout code
@@ -166,8 +131,6 @@ jobs:
       - name: Run System Tests
         env:
           RAILS_ENV: test
-          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-          # REDIS_URL: redis://localhost:6379/0
         run: |
           bin/rails db:test:prepare
           bin/retry-tests test:system
