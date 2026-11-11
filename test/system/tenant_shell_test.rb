@@ -199,7 +199,7 @@ class TenantShellTest < ApplicationSystemTestCase
     sign_in_tenant
     visit tenant_users_path(q: "ada")
 
-    page.execute_script("arguments[0].click()", find("tr[data-record-id] a", text: "Ada Lovelace"))
+    loading_panel { click_js("tr[data-record-id] a", text: "Ada Lovelace") }
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
     assert_selector "tr[aria-current=true]", text: "Ada Lovelace"
     assert_current_path(/record=\d+/)
@@ -324,8 +324,7 @@ class TenantShellTest < ApplicationSystemTestCase
       };
     JS
 
-    click_js("tbody a[href*='record=#{record.id}']")
-    # Waits for the loaded panel: a click while the frame still settles is lost.
+    loading_panel { click_js("tbody a[href*='record=#{record.id}']") }
     assert_selector "#record_panel h2", text: "First"
     within("#record_panel") { activate_nav "Open" }
     assert_current_path tenant_record_path(@project, "notes", record.id)

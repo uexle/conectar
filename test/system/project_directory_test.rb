@@ -35,9 +35,9 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     within("dialog[open]") { fill_labeled "Name", with: "Store" }
     submit_open_dialog "Save"
     assert_selector "#record_panel h2", text: "Store"
-    panel_key "ArrowUp"
+    loading_panel { panel_key "ArrowUp" }
     assert_selector "#record_panel h2", text: "Acme"
-    panel_key "ArrowDown"
+    loading_panel { panel_key "ArrowDown" }
     assert_selector "#record_panel h2", text: "Store"
     within("#record_panel") { activate_nav "Open" }
     # The panel sits inside main and also says "Store": wait for the visit to replace the page.
