@@ -6,6 +6,13 @@ module SectionTabsHelper
     "#{request.path}?#{request.query_parameters.merge("section" => key).to_query}"
   end
 
+  # What a DetailPanel's form sends so its controller comes back to the same surface and tab: beside
+  # the list, also the list's search, filters and page; on its own page, the sheet (not the edit page).
+  def detail_return_query(surface, list = {})
+    base = surface == :panel ? { surface: "panel", **list } : { surface: "page" }
+    base.merge(section_query)
+  end
+
   # The SettingsLayout names its sections before its content renders, so each one (a SettingsSection,
   # or the form around one) knows whether it waits behind another tab.
   def settings_tabs(ids, current)

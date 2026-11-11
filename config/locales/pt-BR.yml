@@ -1901,8 +1901,8 @@ pt-BR:
       one: "rascunho"
       other: "rascunhos"
     groups_count:
-      one: "grupo com acesso"
-      other: "grupos com acesso"
+      one: "grupo"
+      other: "grupos"
     limit: O plano Teste permite até 5 projetos.
     new: Novo projeto
     create: Criar projeto

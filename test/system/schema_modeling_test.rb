@@ -31,12 +31,12 @@ class SchemaModelingTest < ApplicationSystemTestCase
     page.current_window.resize_to(375, 812)
     page.execute_script("arguments[0].focus()", find_button("New table"))
     page.driver.browser.action.send_keys(:tab).perform
-    assert evaluate_script(<<~JS), "Tab focuses the table below the wrapped toolbar"
+    assert evaluate_script(<<~JS), "Tab focuses the table below the top toolbar"
       (() => {
         const link = document.activeElement
         const box = link.getBoundingClientRect()
         return link.matches("#schema-canvas li a:focus-visible") &&
-          box.top >= document.querySelector("#schema-canvas output").parentElement.getBoundingClientRect().bottom &&
+          box.top >= document.querySelector("#schema-canvas [data-schema-canvas-target=toolbar]").getBoundingClientRect().bottom &&
           getComputedStyle(link).outlineStyle === "solid"
       })()
     JS
@@ -84,7 +84,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       assert_eventually("the chip leaves the toolbar's line at #{width} px") do
         bars = page.evaluate_script(<<~JS)
           (() => { const box = (el) => el.getBoundingClientRect();
-            const tools = box(document.querySelector("#schema-canvas [data-schema-canvas-target=zoom]").parentElement);
+            const tools = box(document.querySelector("#schema-canvas [data-schema-canvas-target=toolbar]"));
             const chip = box(document.getElementById("publication-review-toggle"));
             return { top: Math.abs(chip.top - tools.top), gap: chip.left - tools.right }; })()
         JS
@@ -118,6 +118,72 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_selector "output[data-schema-canvas-target=zoom]", text: "110%"
     activate "Organize"
     assert_selector "output[data-schema-canvas-target=zoom]", text: "100%"
+  end
+
+  test "pinching the diagram on a narrow touch screen updates its zoom without opening a table" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      project.models.create!(name: "Customer", identifier: "customers")
+      project
+    end
+    browser = page.driver.browser
+    browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: false)
+    visit tenant_models_url(project)
+
+    zoom = "output[data-schema-canvas-target=zoom]"
+    assert_selector zoom, text: "100%"
+    canvas = box_of("#schema-canvas")
+    assert_in_delta canvas["right"] - 16, box_of("[data-transition-part=canvas-new-table]")["right"], 1
+    assert_in_delta canvas["bottom"] - 12, box_of("button[aria-label='Zoom in']")["bottom"], 1
+    activate "Zoom in"
+    assert_selector zoom, text: "110%"
+    activate "Zoom out"
+    assert_selector zoom, text: "100%"
+
+    browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 800, deviceScaleFactor: 1, mobile: true)
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 2)
+    visit tenant_models_url(project)
+    assert_selector zoom, text: "100%"
+
+    card = find("#schema-canvas a", text: "Customer")
+    x, y = card.evaluate_script("(({ x, y, height }) => [x + 8, y + height / 2])(this.getBoundingClientRect())").map(&:round)
+    first = { id: 0, x:, y: }
+    second = { id: 1, x: x + 80, y: }
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first, second ])
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 100) ])
+    assert_selector zoom, text: "125%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 160) ])
+    assert_selector zoom, text: "150%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 40) ])
+    assert_selector zoom, text: "50%"
+    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+
+    assert_current_path tenant_models_path(project)
+    activate "Organize"
+    assert_selector zoom, text: "100%"
+    assert_button "Organize"
+    assert_button "New table"
+    organize = box_of("[data-transition-part=canvas-organize]")
+    new_table = box_of("[data-transition-part=canvas-new-table]")
+    mobile_zoom = box_of(zoom)
+    canvas = box_of("#schema-canvas")
+    assert_in_delta canvas["left"] + 16, organize["left"], 1
+    assert_in_delta canvas["right"] - 16, new_table["right"], 1
+    assert_in_delta new_table["right"], mobile_zoom["right"], 1
+    assert_in_delta canvas["bottom"] - 12, mobile_zoom["bottom"], 1
+    zoom_in = find_button("Zoom in")
+    assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :<=, 1
+    page.execute_script("arguments[0].focus()", zoom_in)
+    assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :>, 1
+    page.execute_script("arguments[0].blur()", zoom_in)
+    tap = browser.action
+    tap.add_pointer_input(:touch, "finger")
+    tap.click(find("#schema-canvas a", text: "Customer").native, device: "finger").perform
+    assert_no_current_path tenant_models_path(project)
+  ensure
+    browser&.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+    browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
   test "creating a table from a table that is open" do

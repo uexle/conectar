@@ -83,9 +83,13 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     sign_in_tenant
     project = seeded_project
 
-    patch tenant_project_show_url(id: project.id, host: tenant_host), params: { organizations_project: { name: "Shop" } }
+    get tenant_project_show_url(id: project.id, section: "groups", host: tenant_host)
+    assert_select "#edit-project-form input[name=surface][value=page]"
+    assert_select "#edit-project-form input[name=section][value=groups]"
 
-    assert_redirected_to tenant_project_show_url(id: project.id, host: tenant_host)
+    patch tenant_project_show_url(id: project.id, host: tenant_host), params: { section: "groups", organizations_project: { name: "Shop" } }
+
+    assert_redirected_to tenant_project_show_url(id: project.id, section: "groups", host: tenant_host)
     assert_equal I18n.t("flash.updated"), flash[:notice]
 
     Tenancy::Record.with_tenant("acme") { assert_equal "Shop", project.reload.name }

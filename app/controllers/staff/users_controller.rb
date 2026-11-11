@@ -25,7 +25,7 @@ class Staff::UsersController < StaffController
   def people_users_path = staff_users_path
   def people_users_resource = "platform_users"
   def groups_list_path = staff_groups_path
-  def person_page_path(person) = staff_user_path(person)
+  def person_page_path(person, **query) = staff_user_path(person, **query)
   def person_edit_path(person) = edit_staff_user_path(person)
   def people_group_choices_path(**query) = staff_user_group_choices_path(**query)
   def people_access_preview_path(**query) = staff_user_access_preview_path(**query)

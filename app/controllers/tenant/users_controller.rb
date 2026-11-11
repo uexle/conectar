@@ -29,7 +29,7 @@ class Tenant::UsersController < TenantController
   def people_users_path = tenant_users_path
   def people_users_resource = "users"
   def groups_list_path = tenant_groups_path
-  def person_page_path(person) = tenant_user_path(id: person.id)
+  def person_page_path(person, **query) = tenant_user_path(id: person.id, **query)
   def person_edit_path(person) = edit_tenant_user_path(id: person.id)
   def people_group_choices_path(**query) = tenant_user_group_choices_path(**query)
   def people_access_preview_path(**query) = tenant_user_access_preview_path(**query)

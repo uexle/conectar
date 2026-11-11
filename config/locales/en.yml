@@ -1842,8 +1842,8 @@ en:
       one: "draft"
       other: "drafts"
     groups_count:
-      one: "group with access"
-      other: "groups with access"
+      one: "group"
+      other: "groups"
     limit: The Test plan allows up to 5 projects.
     new: New project
     create: Create project

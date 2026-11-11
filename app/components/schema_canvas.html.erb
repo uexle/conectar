@@ -2,19 +2,32 @@
       "bg-[radial-gradient(var(--color-ui-border-strong)_1px,transparent_1px)] bg-size-[16px_16px]",
       aria: { label: t("schema_canvas.label") },
       data: { transition_part: "schema-canvas", transition_motion: "frame", controller: "schema-canvas", schema_canvas_key_value: helpers.tenant_models_path(@project), schema_canvas_selected_value: @selected&.id,
-              action: "turbo:morph@document->schema-canvas#place wheel->schema-canvas#wheel focusin->schema-canvas#reveal" }) do %>
-  <div class="absolute top-3 left-4 z-10 flex flex-wrap items-center gap-1.5" data-schema-canvas-target="toolbar">
-    <%# Text on the catalog, icon alone on a table's page; each button its own part, so it shrinks or grows between them. %>
-    <% organize = { action: "schema-canvas#organize", transition_part: "canvas-organize", transition_motion: "frame" } %>
-    <% if compact? %>
-      <%= render Ui::IconButton.new(icon: "tree-structure", label: t("schema_canvas.organize"), variant: :secondary, size: :sm, data: organize) %>
-    <% else %>
-      <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "tree-structure", data: organize)) { t("schema_canvas.organize") } %>
-    <% end %>
-    <%= render Ui::IconButton.new(icon: "minus", label: t("schema_canvas.zoom_out"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomOut" }) %>
-    <output class="min-w-11 text-center text-ui-caption tabular-nums text-ui-text-3" aria-label="<%= t("schema_canvas.zoom") %>" data-schema-canvas-target="zoom">100%</output>
-    <%= render Ui::IconButton.new(icon: "plus", label: t("schema_canvas.zoom_in"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomIn" }) %>
-    <%= action %>
+              action: "turbo:morph@document->schema-canvas#place wheel->schema-canvas#wheel focusin->schema-canvas#reveal " \
+                      "pointermove@window->schema-canvas#move pointerup@window->schema-canvas#release " \
+                      "pointercancel@window->schema-canvas#release blur@window->schema-canvas#resetGesture" }) do %>
+  <div class="pointer-events-none absolute inset-0 z-10">
+    <div class="absolute top-3 left-4 flex flex-wrap items-center gap-1.5 max-lg:static max-lg:justify-between max-lg:px-4 max-lg:pt-3 [&>[data-transition-part]]:pointer-events-auto"
+         data-schema-canvas-target="toolbar">
+      <%# Text on the catalog, icon alone on a table's page; each button its own part, so it shrinks or grows between them. %>
+      <% organize = { action: "schema-canvas#organize", transition_part: "canvas-organize", transition_motion: "frame" } %>
+      <% if compact? %>
+        <%= render Ui::IconButton.new(icon: "tree-structure", label: t("schema_canvas.organize"), variant: :secondary, size: :sm, data: organize) %>
+      <% else %>
+        <%= render(Ui::Button.new(variant: :secondary, size: :sm, icon: "tree-structure", data: organize)) { t("schema_canvas.organize") } %>
+      <% end %>
+      <div class="flex items-center gap-1.5 max-lg:absolute max-lg:right-4 max-lg:bottom-3">
+        <% zoom_control = "pointer-events-auto max-lg:pointer-coarse:not-focus-within:sr-only" %>
+        <div class="<%= zoom_control %>">
+          <%= render Ui::IconButton.new(icon: "minus", label: t("schema_canvas.zoom_out"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomOut" }) %>
+        </div>
+        <output class="min-w-11 text-center text-ui-caption tabular-nums text-ui-text-3 max-lg:pointer-coarse:text-right"
+                aria-label="<%= t("schema_canvas.zoom") %>" data-schema-canvas-target="zoom">100%</output>
+        <div class="<%= zoom_control %>">
+          <%= render Ui::IconButton.new(icon: "plus", label: t("schema_canvas.zoom_in"), variant: :secondary, size: :sm, data: { action: "schema-canvas#zoomIn" }) %>
+        </div>
+      </div>
+      <%= action %>
+    </div>
   </div>
 
   <% if cards.empty? %>

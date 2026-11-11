@@ -44,20 +44,8 @@ class ResourceToolbar < ViewComponent::Base
   end
 
   def hidden_query
-    fields = @filters.flat_map do |filter|
-      chosen(filter).map { |value| hidden_field_tag("#{filter[:param]}[]", value, id: nil) }
-    end
-    others = @query.except("q", "record", "page", *@filters.map { |filter| filter[:param].to_s })
-    fields.concat(others.flat_map { |key, value| query_fields(key, value) })
-    safe_join(fields)
-  end
-
-  def query_fields(key, value)
-    case value
-    when Hash then value.flat_map { |name, item| query_fields("#{key}[#{name}]", item) }
-    when Array then value.map { |item| hidden_field_tag("#{key}[]", item, id: nil) }
-    else [ hidden_field_tag(key, value, id: nil) ]
-    end
+    filters = @filters.to_h { |filter| [ filter[:param].to_s, chosen(filter) ] }
+    helpers.query_fields(filters.merge(@query.except("q", "record", "page", *filters.keys)))
   end
 
   def count? = !@count.nil?

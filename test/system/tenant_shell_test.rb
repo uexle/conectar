@@ -176,9 +176,20 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "header button[aria-label='Open navigation'][aria-expanded=false]"
 
     find("header button[aria-label='Open navigation']").send_keys(:enter)
+    page.execute_script(<<~JS)
+      const drawer = document.querySelector("header dialog[data-drawer]");
+      window.drawerNavigation = [];
+      drawer.addEventListener("transitionend", (event) => {
+        if (event.propertyName === "translate" && !drawer.open) window.drawerNavigation.push("closed");
+      });
+      document.addEventListener("turbo:render", () => window.drawerNavigation.push("rendered"), { once: true });
+    JS
     find("dialog[open] nav a[data-nav-key=access]").click
     assert_current_path tenant_users_path
     assert_no_selector "dialog[open]"
+    assert_eventually("the drawer did not finish closing before rendering") do
+      page.evaluate_script("window.drawerNavigation") == [ "closed", "rendered" ]
+    end
   end
 
   test "people: the sheet opens beside the list and a person is added through the dialog" do

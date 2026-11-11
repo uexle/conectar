@@ -1,14 +1,14 @@
 <% panel = surface == :panel %>
 <% saved_name = project.name.presence || project.name_in_database %>
 <% path = tenant_project_show_path(id: project.id) %>
+<% stay = detail_return_query(surface, project_query) %>
 <%= render DetailPanel.new(kind: :project, id: project.id, title: saved_name, subtitle: project.identifier, avatar: saved_name, surface:, close_url: tenant_projects_path(**project_query), page_url: (path if panel)) do |sheet| %>
   <% sheet.with_actions do %>
     <% if permitted_projects?(:update) %>
       <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "edit-project", open: @open_dialog == :name) do |dialog| %>
         <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
         <%= form_with model: project, url: path, method: :patch, id: "edit-project-form", data: { turbo_frame: "_top", turbo_action: "replace" } do |form| %>
-          <%= hidden_field_tag :surface, "panel", id: nil if panel %>
-          <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
+          <%= query_fields(stay) %>
           <%= render Ui::Field.new(label: t("project_screens.name"), form:, attribute: :name, required: true) do |field| %><% field.with_input(autofocus: true) %><% end %>
         <% end %>
         <% dialog.with_footer do %>
@@ -40,8 +40,7 @@
         <%= render Ui::Dialog.new(title: t("project_screens.delete"), id: "delete-project", size: :sm) do |dialog| %>
           <% dialog.with_trigger(label: t("project_screens.delete"), leading_icon: "trash", variant: :danger, size: :sm) %>
           <%= form_with url: path, method: :delete, id: "delete-project-form", data: { turbo_frame: "_top" } do %>
-            <%= hidden_field_tag :surface, "panel", id: nil if panel %>
-            <%= hidden_field_tag :q, params[:q], id: nil if params[:q].present? %>
+            <%= query_fields(stay) %>
             <%= render Ui::Field.new(label: t("project_screens.confirm", name: project.name), name: :confirmation, id: "project-confirmation") do |field| %><% field.with_input(autocomplete: "off") %><% end %>
           <% end %>
           <% dialog.with_footer do %>

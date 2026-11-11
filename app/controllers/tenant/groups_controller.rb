@@ -12,7 +12,7 @@ class Tenant::GroupsController < TenantController
   def people_users_path = tenant_users_path
   def people_users_resource = "users"
   def groups_list_path(**query) = tenant_groups_path(**query)
-  def group_page_path(group) = tenant_group_path(id: group.id)
+  def group_page_path(group, **query) = tenant_group_path(id: group.id, **query)
   def group_member_choices_path(group, **query) = tenant_group_member_choices_path(id: group.id, **query)
   def group_role_choices_path(group, **query) = tenant_group_role_choices_path(id: group.id, **query)
   def people_roles_path = tenant_roles_path

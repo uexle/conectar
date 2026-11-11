@@ -239,8 +239,11 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: actor.email, password: "password" }
     Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.delete_all }
 
-    patch tenant_user_url(id: person.id, host: tenant_host), params: { surface: "panel", q: "pep", group_ids: [ "", crew_id ] }
-    assert_redirected_to tenant_users_url(record: person.id, q: "pep", host: tenant_host)
+    patch tenant_user_url(id: person.id, host: tenant_host), params: { surface: "panel", q: "pep", section: "groups", group_ids: [ "", crew_id ] }
+    assert_redirected_to tenant_users_url(record: person.id, q: "pep", section: "groups", host: tenant_host)
+    follow_redirect!
+    assert_select "form[id=?] input[name=section][value=groups]", "person-#{person.id}-groups"
+    assert_select "a[aria-current=page][href*=?]", "section=groups"
     Tenancy::Record.with_tenant("acme") do
       assert_equal [ crew_id ], person.groups.pluck(:id)
       assert_equal 1, Organizations::AuditEvent.where(action: "group.members_changed").count
@@ -294,6 +297,14 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_user_url(id: user.id, host: tenant_host), params: { organizations_user: { first_name: "" } }
     assert_response :unprocessable_entity
+
+    get tenant_user_url(id: user.id, host: tenant_host)
+    assert_select "form[id=?] input[name=surface][value=page]", "person-#{user.id}-name-form"
+
+    patch tenant_user_url(id: user.id, host: tenant_host),
+      params: { surface: "page", organizations_user: { first_name: "" } }
+    assert_response :unprocessable_entity
+    assert_select "#person-#{user.id}-name[data-ui--dialog-open-value=true]"
   end
 
   test "setting a password from the sheet revokes that person's sessions" do
