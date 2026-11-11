@@ -31,6 +31,9 @@ production:
   purge_organizations_discarded_records:
     command: "Tenancy::Record.with_each_tenant { Organizations::PurgeDiscardedRecordsJob.perform_later }"
     schedule: every day at 6am
+  purge_organizations_handoff_consumptions:
+    command: "Tenancy::Record.with_each_tenant { Organizations::PurgeHandoffConsumptionsJob.perform_later }"
+    schedule: every day at 6:30am
   snapshot_organizations:
     command: "Tenancy::Record.with_each_tenant { Organizations::SnapshotJob.perform_later }"
     schedule: every sunday at 3am

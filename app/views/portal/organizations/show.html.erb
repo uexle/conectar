@@ -7,7 +7,7 @@
     <%= render ContextRail.new(label: t("page_columns.context"), shortcuts_title: t("page_columns.shortcuts"),
           shortcuts: [ { keys: "⌘ K", label: t("app_shell.search") } ]) %>
   <% end %>
-  <%= render EnvironmentIdentity.new(organization: @organization, origin:, heading: :h1, open_id: "environment-open", data: { page_head: "" }) %>
+  <%= render EnvironmentIdentity.new(organization: @organization, origin:, open_href: organization_handoff_url(@organization), heading: :h1, open_id: "environment-open", data: { page_head: "" }) %>
   <%= render Ui::Card.new(as: :section, id: "environment-details", aria: { label: t(".details") }) do %>
     <%= render DetailPanel::Identifier.new(label: t(".address"), value: origin) %>
     <div class="flex flex-col pt-2">

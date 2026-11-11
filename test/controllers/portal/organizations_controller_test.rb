@@ -42,7 +42,7 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1", text: "Acme"
     assert_select "#environment-sheet span", text: "Pronto"
     # Narrow says only "Abrir"; the name of the link is the whole "Abrir ambiente" on every width.
-    assert_select "a#environment-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost", "Abrir ambiente" do
+    assert_select "a#environment-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost/handoff/new", "Abrir ambiente" do
       assert_select "span.sm\\:hidden", text: "Abrir"
       assert_select "span.max-sm\\:hidden", text: "Abrir ambiente"
     end

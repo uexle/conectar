@@ -112,6 +112,9 @@ en:
         sign_in_failed: "%{actor} failed to sign in as %{target}"
         signed_out: "%{actor} signed out of the account of %{target}"
         revoked: "%{actor} revoked sessions for %{target}"
+        handoff_issued: "%{actor} issued a sign-in handoff for %{target}"
+        handoff_denied: "%{actor} was denied a sign-in handoff for %{target}"
+        handoff_rejected: "%{actor} rejected a sign-in handoff in %{target}"
       account:
         signed_up: "%{actor} created an account for %{target}"
       password:

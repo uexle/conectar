@@ -232,8 +232,8 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#provisioning-status[data-provisioning-motion-finale-value=true] li[data-phase-state=done]", count: 6
     assert_select "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_select "#environment-card input[readonly][value=?]", "http://acme.conectar.localhost"
-    assert_select "a#provisioning-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost", "Open environment"
-    assert_select "#environment-card p", text: /code sent to your email/
+    assert_select "a#provisioning-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost/handoff/new", "Open environment"
+    assert_select "#environment-card p", text: /visit this address directly/
     assert_select "#environment-card li", count: 2
     assert_select "#environment-card", text: /wave|onda/i, count: 0
 
@@ -270,7 +270,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#setup[data-screen=shortcut]"
     assert_select "main h1 + p", text: "Your shortcuts to pick up where you left off."
     assert_select "#environment-card[data-variant=compact] h2", text: "Acme"
-    assert_select "#environment-card a#environment-open[href=?][target=_blank]", "http://acme.conectar.localhost"
+    assert_select "#environment-card a#environment-open[href=?][target=_blank]", "http://acme.conectar.localhost/handoff/new"
     assert_select "#environment-card a[href=?]", organization_path
     assert_select "#environment-card a[href=?]", plan_path, text: "Test plan"
     assert_select "#environment-card input", false
@@ -306,7 +306,7 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     register.update_columns(status: "success", ready_at: Time.current)
     get dashboard_url
 
-    assert_select "a#provisioning-open[href=?]", "https://acme.conectar.localhost"
+    assert_select "a#provisioning-open[href=?]", "https://acme.conectar.localhost/handoff/new"
   end
 
   test "shows only the signed-in user's own environment" do

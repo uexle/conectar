@@ -24,6 +24,8 @@ Rails.application.routes.draw do
     patch "password/:token" => "portal/passwords#update", as: :update_password
     put "password/:token" => "portal/passwords#update"
 
+    get "handoff/issue" => "portal/handoffs#show", as: :portal_handoff, format: false
+
     get "dashboard" => "portal/dashboards#show", as: :dashboard
     get "dashboard/organization" => "portal/organizations#show", as: :organization
     post "dashboard/organization" => "portal/organizations#create"
@@ -106,7 +108,12 @@ Rails.application.routes.draw do
     root "staff/homes#show", as: :staff_root
   end
 
+  constraints ->(request) { Tenancy::HostConstraint.handoff_consumption?(request) } do
+    get Tenancy::HostConstraint::HANDOFF_CONSUME_PATH => "tenant/handoffs#consume", as: :consume_tenant_handoff, format: false
+  end
+
   constraints Tenancy::HostConstraint.new(:tenant) do
+    get "handoff/new" => "tenant/handoffs#new", as: :new_tenant_handoff, format: false
     scope path: "api", module: "api", as: :api, defaults: { format: :json } do
       post "tokens" => "tokens#create"
       get "account" => "accounts#show"

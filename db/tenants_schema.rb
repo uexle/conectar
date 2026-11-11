@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_120000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -63,6 +63,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
     t.datetime "updated_at", null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_organizations_groups_on_identifier", unique: true
+  end
+
+  create_table "organizations_handoff_consumptions", force: :cascade do |t|
+    t.string "jti", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_organizations_handoff_consumptions_on_expires_at"
+    t.index ["jti"], name: "index_organizations_handoff_consumptions_on_jti", unique: true
   end
 
   create_table "organizations_mail_deliveries", force: :cascade do |t|

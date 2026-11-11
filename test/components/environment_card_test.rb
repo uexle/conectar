@@ -9,7 +9,7 @@ class EnvironmentCardTest < ViewComponent::TestCase
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_selector "input[readonly][value='#{ORIGIN}'][aria-label=Address]"
     assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank]", text: "Open environment"
-    assert_text "code sent to your email"
+    assert_text "If you visit this address directly"
     assert_selector "h3", text: "After opening"
     assert_selector "li", count: 2
     assert_no_text(/wave|onda/i)
