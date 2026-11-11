@@ -6,7 +6,9 @@ class Portal::HandoffsController < ApplicationController
   }
 
   def show
-    organization = Platform::Organization.find_by(slug:) if slug
+    slug = params[:slug]
+    host = Tenancy::Host.tenant_hostname(slug)
+    organization = Platform::Organization.find_by(slug:) if host
     unless organization&.success? && organization.created_by_platform_user_id == current_platform_user.id &&
         current_platform_user.email_verified? && challenge
       audit_handoff("handoff_denied", organization, outcome: "failure")
@@ -15,16 +17,11 @@ class Portal::HandoffsController < ApplicationController
 
     token = Tenancy::Handoff.issue(slug: organization.slug, email: current_platform_user.email, challenge:)
     audit_handoff("handoff_issued", organization)
-    origin = Tenancy::Host.origin(slug: organization.slug, scheme: request.scheme, port: request.port)
-    redirect_to "#{origin}#{consume_tenant_handoff_path(token:)}", allow_other_host: true
+    protocol, port = Rails.env.local? ? [ request.protocol, request.port ] : [ "https", 443 ]
+    redirect_to consume_tenant_handoff_url(host:, protocol:, port:, token:), allow_other_host: true
   end
 
   private
-
-  def slug
-    value = params[:slug]
-    value if value.is_a?(String) && value.match?(/\A#{Tenancy::Host::LABEL}\z/)
-  end
 
   def challenge
     value = params[:challenge]
@@ -32,6 +29,8 @@ class Portal::HandoffsController < ApplicationController
   end
 
   def request_authentication
+    slug = params[:slug]
+    slug = nil unless Tenancy::Host.tenant_hostname(slug)
     session[:return_to_after_authenticating] = portal_handoff_path(slug:, challenge:)
     redirect_to unauthenticated_url
   end

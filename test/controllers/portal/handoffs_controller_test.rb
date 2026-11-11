@@ -15,7 +15,9 @@ class Portal::HandoffsControllerTest < ActionDispatch::IntegrationTest
     Current.session.update!(authenticated_at: 1.hour.ago)
 
     assert_difference -> { Platform::AuditEvent.where(action: "session.handoff_issued").count }, 1 do
-      get portal_handoff_path, params: @params.merge(return_to: "https://example.com")
+      get portal_handoff_path, params: @params.merge(
+        return_to: "https://example.com", host: "example.com", protocol: "http", port: 8080, token: "injected"
+      )
     end
 
     assert_response :found
@@ -57,6 +59,17 @@ class Portal::HandoffsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal first_body, response.body
     assert_nil Platform::AuditEvent.where(action: "session.handoff_denied").last.organization_id
+  end
+
+  test "a reserved host never receives a proof even if a registry row exists" do
+    @organization.update_columns(slug: "admin")
+    sign_in_as @creator
+
+    get portal_handoff_path, params: @params.merge(slug: "admin")
+
+    assert_response :not_found
+    assert_nil response.location
+    assert_not Platform::AuditEvent.exists?(action: "session.handoff_issued")
   end
 
   test "unverified creators, non-ready environments and malformed challenges are denied" do

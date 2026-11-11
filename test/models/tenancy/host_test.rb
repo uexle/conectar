@@ -37,6 +37,14 @@ class Tenancy::HostTest < ActiveSupport::TestCase
     assert_nil Tenancy::Host.tenant_slug("www.conectar.localhost")
   end
 
+  test "builds a hostname only for a tenant slug" do
+    assert_equal "acme.conectar.localhost", Tenancy::Host.tenant_hostname("acme")
+
+    [ "admin", "dashboard", "ACME", "acme:8080", "https://example.com", "acme.example.com", [ "acme" ], nil ].each do |slug|
+      assert_nil Tenancy::Host.tenant_hostname(slug)
+    end
+  end
+
   test "builds a tenant origin for the current environment" do
     assert_equal "https://acme.conectar.localhost", Tenancy::Host.origin(slug: "acme")
     assert_equal "http://acme.conectar.localhost:3000", Tenancy::Host.origin(slug: "acme", scheme: "http", port: 3000)
