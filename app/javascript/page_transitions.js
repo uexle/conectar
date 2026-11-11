@@ -23,7 +23,8 @@ let closingDrawer = null
 
 document.addEventListener("turbo:visit", ({ detail }) => {
   pendingVisit = { url: new URL(detail.url, window.location.href), action: detail.action }
-  const drawer = document.querySelector("[data-mobile-navigation] dialog[open]")
+  // A visit from a drawer (the mobile navigation) slides it out before the page changes.
+  const drawer = document.querySelector("dialog[data-drawer][open]")
   if (drawer) {
     drawer.close()
     closingDrawer = reducedMotion.matches ? null : Promise.allSettled(drawer.getAnimations().map((animation) => animation.finished))

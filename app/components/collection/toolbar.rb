@@ -8,7 +8,7 @@ class Collection::Toolbar < ViewComponent::Base
   # The height of the search, so chips, this and the field line up.
   ADD_FILTER = "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-dashed border-ui-border-strong " \
                "px-3 font-ui text-ui-cell text-ui-text-2 transition-colors duration-[120ms] ease-ui hover:bg-ui-muted hover:text-ui-text " \
-               "#{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET} max-sm:px-4"
+               "#{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET} #{Ui::Base::TOUCH_PADDING}"
 
   def initialize(listing:, path:, url:, labels:, search_label:)
     @listing = listing

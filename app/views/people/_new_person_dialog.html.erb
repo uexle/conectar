@@ -8,7 +8,7 @@
   <%= form_with model: person, url: people_list_path, id: "new-person-form", class: "group flex flex-col gap-4",
         data: { turbo_frame: "_top", turbo_action: "replace", controller: "access-preview submit-shortcut", access_preview_url_value: people_access_preview_path,
                 action: "change->access-preview#refresh keydown->submit-shortcut#submit" } do |form| %>
-    <%= detail_query_fields(list_query) %>
+    <%= query_fields(list_query) %>
     <% if person.errors[:base].any? %>
       <%= render(Ui::Callout.new(tone: :danger)) { person.errors[:base].to_sentence } %>
     <% end %>

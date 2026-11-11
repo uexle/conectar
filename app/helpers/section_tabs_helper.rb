@@ -6,12 +6,11 @@ module SectionTabsHelper
     "#{request.path}?#{request.query_parameters.merge("section" => key).to_query}"
   end
 
-  # A detail form returns to its section and the list filters that opened it.
-  def detail_query_fields(query)
-    safe_join(query.flat_map do |key, value|
-      name = value.is_a?(Array) ? "#{key}[]" : key.to_s
-      Array(value).map { |item| hidden_field_tag(name, item, id: nil) }
-    end)
+  # What a DetailPanel's form sends so its controller comes back to the same surface and tab: beside
+  # the list, also the list's search, filters and page; on its own page, the sheet (not the edit page).
+  def detail_return_query(surface, list = {})
+    base = surface == :panel ? { surface: "panel", **list } : { surface: "page" }
+    base.merge(section_query)
   end
 
   # The SettingsLayout names its sections before its content renders, so each one (a SettingsSection,

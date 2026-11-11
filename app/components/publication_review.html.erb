@@ -1,7 +1,7 @@
 <% if button? %>
   <%= render Panel.new(label: t("publication_review.title"), placement: :bottom_end, open: open?, id: ID) do |popover| %>
     <% popover.with_trigger_element do %>
-      <%= tag.button(type: "button", id: "#{ID}-toggle", class: pill_classes, aria: { haspopup: "dialog", expanded: "false", label: label },
+      <%= tag.button(type: "button", id: "#{ID}-toggle", class: [ pill_classes, Ui::Base::INSET_TOUCH_TARGET ], aria: { haspopup: "dialog", expanded: "false", label: label },
             data: { state: state }, popovertarget: "#{ID}-panel") do %>
         <% if circle? %>
           <span class="inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-ui-accent text-[11px] leading-none text-ui-on-accent" aria-hidden="true">

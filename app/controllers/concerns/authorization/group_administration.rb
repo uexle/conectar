@@ -58,7 +58,7 @@ module Authorization::GroupAdministration
     if ok
       toast_updated!
       redirect_to return_path(@group)
-    elsif values.key?(:name) && !panel? && params[:surface] != "page"
+    elsif values.key?(:name) && edit_page?
       render "groups/edit", status: :unprocessable_entity
     else
       @open_dialog = :name if values.key?(:name)
@@ -103,6 +103,8 @@ module Authorization::GroupAdministration
   def permitted_groups?(action) = people_allowed?(:groups, action)
 
   def panel? = params[:surface] == "panel"
+  # The form of the edit page sends no surface; the sheet's forms send `panel` or `page`.
+  def edit_page? = params[:surface].blank?
 
   def list_query
     params.permit(:q).to_h.compact_blank.symbolize_keys

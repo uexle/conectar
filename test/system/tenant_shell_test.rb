@@ -177,7 +177,7 @@ class TenantShellTest < ApplicationSystemTestCase
 
     find("header button[aria-label='Open navigation']").send_keys(:enter)
     page.execute_script(<<~JS)
-      const drawer = document.querySelector("[data-mobile-navigation] dialog");
+      const drawer = document.querySelector("header dialog[data-drawer]");
       window.drawerNavigation = [];
       drawer.addEventListener("transitionend", (event) => {
         if (event.propertyName === "translate" && !drawer.open) window.drawerNavigation.push("closed");

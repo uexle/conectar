@@ -3,8 +3,8 @@ module Ui
     BASE = "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-ui-md border font-ui " \
            "no-underline cursor-pointer transition-colors duration-[120ms] ease-ui " \
            "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 #{FOCUS_RING}"
-    INSET_TOUCH_TARGET = "max-sm:relative max-sm:h-8 max-sm:min-w-11 max-sm:px-3 max-sm:after:absolute " \
-                         "max-sm:after:inset-x-0 max-sm:after:top-1/2 max-sm:after:h-11 max-sm:after:-translate-y-1/2"
+    # `inset_touch: true`: 32 px tall below sm whatever the size, its 44 px target around it.
+    INSET = "#{INSET_TOUCH_TARGET} max-sm:h-8 max-sm:px-3"
     VARIANTS = {
       default: "border-transparent bg-ui-text text-ui-bg font-medium hover:brightness-95",
       accent: "border-transparent bg-ui-accent text-ui-on-accent font-medium hover:bg-ui-accent-hover",
@@ -48,10 +48,9 @@ module Ui
 
     def tag_name = @href ? :a : :button
 
-    def size_classes = [ SIZES.fetch(@size), ("max-sm:px-4" unless @inset_touch || @size == :lg) ]
+    def size_classes = [ SIZES.fetch(@size), (TOUCH_PADDING unless @inset_touch || @size == :lg) ]
 
-    # The pseudo-element extends the clickable area without increasing the visible button.
-    def touch_target = @inset_touch ? INSET_TOUCH_TARGET : TOUCH_TARGET
+    def touch_target = @inset_touch ? INSET : TOUCH_TARGET
 
     def element_attributes
       root_attributes(own_attributes.merge(class: [ BASE, VARIANTS.fetch(@variant), size_classes, touch_target ]))

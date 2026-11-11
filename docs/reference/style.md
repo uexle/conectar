@@ -92,7 +92,7 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 | Fundamento | Valores |
 | --- | --- |
 | Grade | 4 px; espaços 4, 8, 12, 16, 24, 32, 48 |
-| Altura de controle | 28 (sm), 32 (md, padrão), 40 (lg); alvo de toque ≥ 44 × 44 no mobile para controles independentes. Links em frases e ações internas da grade que seguem a densidade escolhida têm áreas próprias, conforme o mínimo e o espaçamento do WCAG 2.2 AA |
+| Altura de controle | 28 (sm), 32 (md, padrão), 40 (lg); alvo de toque ≥ 44 × 44 no mobile para controles independentes (`Ui::Base::TOUCH_TARGET`). Abaixo de `sm`, o controle com rótulo que cresce para 44 px ganha 16 px laterais (`TOUCH_PADDING`; 12 px nas opções do `Ui::SegmentedControl`, dentro do trilho). O que mantém 32 px visíveis (ferramenta do topo, pílula sobre o diagrama) leva a área de 44 px num pseudo-elemento (`INSET_TOUCH_TARGET`; no botão, `inset_touch: true`). Links em frases e ações internas da grade que seguem a densidade escolhida têm áreas próprias, conforme o mínimo e o espaçamento do WCAG 2.2 AA |
 | Linha da grade | 32 compacto, 36 padrão, 44 confortável (escolha da pessoa) |
 | Raio | 4 kbd e skeleton; 6 controles; 8 painéis, cartões, menus e toast; 12 diálogos e painel lateral; pílula em chips e avatares |
 | Camada 0 | Plano, com hairline `border` |
