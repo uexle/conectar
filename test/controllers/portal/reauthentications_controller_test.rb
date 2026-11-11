@@ -136,6 +136,13 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     assert_not_predicate Current.session.reload, :recently_authenticated?
   end
 
+  test "an account section's return_to keeps its tab and anchor" do
+    sign_in_as @platform_user
+
+    post account_reauthentication_url, params: { password: "password", return_to: "/dashboard/account?section=account-security#account-security" }
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
+  end
+
   test "an external return_to is ignored" do
     sign_in_as @platform_user
 
@@ -218,7 +225,7 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
       assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_reauthentication_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
+      assert_select "#toasts [data-flash=alert]", /Wait a few minutes and try again/
     end
   end
 

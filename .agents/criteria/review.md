@@ -17,7 +17,7 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 2. **Matriz aceite → prova.** Para cada item do Aceite da issue: o teste (`arquivo:linha`) que o asserta e corre verde, ou a jornada/print do head na PR. Abre o teste e confirma que ele verifica o comportamento (não só que roda). Item sem prova = blocker.
 3. **Falha-antes / passa-depois.** Bug: o teste novo falha **no assert do comportamento** com o código de `origin/develop` (NameError, erro de setup/`ensure` ou de fixture não contam) e passa no head (worktree descartável: `git checkout origin/develop -- app/ config/ db/` e roda só o teste). Feature em lente crítica: o mesmo para o teste principal. Registra o comando. Não deu para provar → diz no parecer e `would_auto: no`.
 4. **Lentes** que o diff toca. Na dúvida se uma lente se aplica, aplique.
-5. **Jornada** (HTML mudou): percorre no browser, ou confirma prints do head na PR, desktop e, depois da F9 ([roadmap](../../docs/product/roadmap.md#revisão-da-plataforma)), estreito se a issue pediu UI. Walk só no chat não conta. Faltam prints → blocker.
+5. **Jornada** (HTML mudou): percorre no browser, ou confirma prints do head na PR, desktop e estreito (375 px) se a issue pediu UI. Walk só no chat não conta. Faltam prints → blocker.
 6. Veredito: blocker → `revising`; sem blocker → `human` + `would_auto` + `human_reasons`. Guardrail real → `mark-learn`.
 
 ## Lentes
@@ -51,8 +51,8 @@ Revisor com contexto limpo, **nunca** quem construiu. Objetivo: achar buraco com
 - Sem chrome cosmético (`assert_select` de layout), sem FactoryBot/RSpec, system só jornada
 
 **UI** (ERB, CSS, Stimulus) — vale também para quem constrói
-- Tela nova (flag "nova interface"): tokens e componentes `Ui::` de `style.md`, Tailwind só de layout. Tela de hoje: `legacy-shell.md` + `.agents/references/daisyui/`. Botão padrão neutro; cromático só se pedido; tipo, raios e ícones da folha que vale para a tela; logos só em `public/brand/`
-- Tela irmã do mesmo host como referência (ficha do grupo vs ficha do usuário). Extras na ficha Formable em `Formable::RelationList` / `card card-border bg-base-200`; picker N:N de edição no card de gestão; `main` com extras em `gap-4`
+- Tokens e componentes `Ui::` de `style.md`, Tailwind só de layout (a landing é a exceção declarada do lint). Botão padrão neutro; cromático só se pedido; tipo, raios e ícones de `style.md`; logos só em `public/brand/`
+- Tela irmã do mesmo host como referência (ficha do grupo vs ficha do usuário). Extras da ficha (membros, papéis, grupos) na composição da tela; N:N de edição em `Ui::Combobox` múltiplo no próprio painel, não como field solto
 - Controle óbvio, erro visível, item ativo na nav, teclado/label; hover/foco no controle que mudou
 - Chrome vazio (rodapé/faixa sem conteúdo) não passa. Gancho desabilitado = `<button disabled>` nativo. Marcador "atual" segue o valor persistido
 - Utilitário Tailwind novo só se o CSS compilado o incluir

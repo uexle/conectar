@@ -26,7 +26,7 @@ module Ui
 
     private
 
-    def list_attributes = root_attributes(aria: { label: @label.presence || t("ui.stepper.label") }, class: LIST)
+    def list_attributes = root_attributes(aria: { label: @label.presence || t("ui.stepper.label") }, class: LIST, data: { step_current: position })
 
     def position = [ @current, @steps.size ].min
 

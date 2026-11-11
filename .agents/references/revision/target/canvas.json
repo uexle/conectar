@@ -38,7 +38,13 @@
     "AdminOrgs.dc.html": { "page": "pendentes", "expand": "fill", "h": 900, "title": "Admin · organizações", "w": 1440, "x": 0, "y": 12260 },
     "AdminConfig.dc.html": { "page": "pendentes", "expand": "fill", "h": 1100, "title": "Admin · início e configurações", "w": 1440, "x": 1520, "y": 12260 },
 
-    "Estados.dc.html": { "page": "pendentes", "expand": "fill", "h": 1100, "title": "Estados · 403, 404, erro, vazio e e-mail", "w": 1440, "x": 0, "y": 13960 }
+    "Estados.dc.html": { "page": "pendentes", "expand": "fill", "h": 1100, "title": "Estados · 403, 404, erro, vazio e e-mail", "w": 1440, "x": 0, "y": 13960 },
+    "MobilePapel.dc.html": { "page": "mobile", "h": 1500, "is_interactive": true, "title": "Papel · editar (interativa: cartões)", "w": 390, "x": 0, "y": 0 },
+    "MobileAmbiente.dc.html": { "page": "mobile", "h": 900, "title": "Ambiente (portal)", "w": 390, "x": 470, "y": 0 },
+    "MobilePortalInicio.dc.html": { "page": "mobile", "h": 1000, "title": "Início do portal", "w": 390, "x": 940, "y": 0 },
+    "MobileAdminInicio.dc.html": { "page": "mobile", "h": 900, "title": "Início do admin", "w": 390, "x": 1410, "y": 0 },
+    "MobileOrganizacao.dc.html": { "page": "mobile", "h": 1100, "is_interactive": true, "title": "Organização (admin) (interativa: abas)", "w": 390, "x": 1880, "y": 0 },
+    "MobileConta.dc.html": { "page": "mobile", "h": 1300, "is_interactive": true, "title": "Conta, três hosts (interativa: abas)", "w": 390, "x": 2350, "y": 0 }
   },
   "createdOnFiles": { "at": "2026-10-20T15:00:00Z", "v": 1 },
   "designSystems": [],
@@ -46,7 +52,8 @@
   "pages": [
     { "id": "alvo", "name": "Visão alvo" },
     { "id": "pendentes", "name": "Telas pendentes" },
-    { "id": "api", "name": "API" }
+    { "id": "api", "name": "API" },
+    { "id": "mobile", "name": "Mobile (#409)" }
   ],
   "notes": {
     "title": { "kind": "title1", "maxW": 2960, "text": "conectar — visão alvo", "w": 240, "x": 0, "y": -300 },
@@ -57,7 +64,8 @@
     "pData": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Registro (F3 revisto) e exportar", "x": 0, "y": 7540 },
     "pPortal": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Portal e autenticação · F6", "x": 0, "y": 9240 },
     "pAdmin": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Admin · F6 e onda 6", "x": 0, "y": 11960 },
-    "pStates": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Estados · F8", "x": 0, "y": 13660 }
+    "pStates": { "page": "pendentes", "kind": "title1", "maxW": 2960, "text": "Estados · F8", "x": 0, "y": 13660 },
+    "mTitle": { "page": "mobile", "kind": "title1", "maxW": 2740, "text": "conectar — telas com desenho próprio a 375 px (#409)", "x": 0, "y": -300 }
   },
   "order": [
     "Main.dc.html",
@@ -89,7 +97,13 @@
     "Plano.dc.html",
     "AdminOrgs.dc.html",
     "AdminConfig.dc.html",
-    "Estados.dc.html"
+    "Estados.dc.html",
+    "MobilePapel.dc.html",
+    "MobileAmbiente.dc.html",
+    "MobilePortalInicio.dc.html",
+    "MobileAdminInicio.dc.html",
+    "MobileOrganizacao.dc.html",
+    "MobileConta.dc.html"
   ],
   "title": "conectar — visão alvo"
 }

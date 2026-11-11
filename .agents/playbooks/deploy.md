@@ -74,7 +74,7 @@ Verde só se, ao mesmo tempo:
 
 - `headRefOid` é o SHA promovido agora (staging: `LOTE`; produção: a ponta de `origin/deploy`)
 - `mergeStateStatus` é `CLEAN`
-- `scan_ruby`, `scan_js`, `lint`, `test` e `system-test` estão concluídos com sucesso nesse SHA
+- `checks`, `test` e `system-test` estão concluídos com sucesso nesse SHA
 - não há check `PENDING`, `QUEUED`, vazio, `FAILURE`, `CANCELLED` ou `SKIPPED`
 - em cada evento (`push`, `pull_request`), o run **mais recente** desse SHA está `completed` / `success`; um sucesso anterior não cobre falha nem run novo
 
@@ -114,7 +114,7 @@ Com o CI do `LOTE` verde e zero bloqueios, parar:
 Pronto para deploy
 Lote: <N> commits (<sha curto do LOTE>)
 PR: <url>
-CI: verde neste SHA (scan_ruby, scan_js, lint, test, system-test)
+CI: verde neste SHA (checks, test, system-test)
 Avisos: <nenhum, ou uma linha cada>
 Fora do lote: <PRs abertas para develop, ou nenhuma>
 

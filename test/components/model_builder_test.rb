@@ -7,7 +7,7 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "h2#model-builder-fields", text: /Fields\s+4/
     assert_selector "[data-controller=field-order][data-field-order-url-value='/loja00000001/models/1/attribute_order']"
     assert_selector "ul[aria-label=Fields] li[draggable=true][data-field-order-target=item]", count: 4
-    assert_selector "ul[aria-label=Fields] li[data-id='11'] a", text: /Customer\s+Relation · Customers/
+    assert_selector "ul[aria-label=Fields] li[data-id='11'] a", text: /Customer\s+Relation Customers/
     assert_selector "ul[aria-label=Fields] a[aria-current=page][href='/loja00000001/models/1?field=12']", text: /Status/
     assert_selector "ul[aria-label=Fields] a[aria-current=page]", count: 1
     assert_selector "button[aria-label='Move Status. Drag, or press Alt+Up or Alt+Down.'][data-action='keydown->field-order#key']"
@@ -36,71 +36,77 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_selector "#unique-keys p", text: /Records cannot repeat/
   end
 
-  test "the pending changes fold into a pill over the canvas, and the inspector sits in its frame" do
+  test "where the publication stands is one element over the canvas, and the inspector sits in its frame" do
     preview("table")
 
-    assert_selector "div.absolute.top-3.right-4 > [data-controller=ui--popover]#pending-changes"
-    assert_selector "button#pending-changes-toggle[popovertarget=pending-changes-panel][aria-expanded=false]", text: "1 pending"
-    assert_selector "#pending-changes-toggle svg.text-ui-text-2"
-    assert_selector "#pending-changes-panel[popover=auto][role=dialog][aria-label='Pending changes'] [role=note]", text: /Pending changes.*Create the table/m
-    assert_no_selector "#pending-changes-panel .rounded-ui-lg.border"
-    assert_no_selector "#model-builder-fields ~ #pending-changes, [data-controller=model-builder] > #pending-changes"
+    assert_selector "div.absolute.top-3.right-4 > [data-controller=ui--popover]#publication-review", count: 1
+    assert_selector "div.absolute.top-3.right-4 > *", count: 1
+    assert_no_selector "#model-builder-status, #pending-changes"
+    assert_selector "button#publication-review-toggle[popovertarget=publication-review-panel][aria-expanded=false]", text: "Publish draft"
+    assert_selector "#publication-review-panel[popover=auto][role=dialog] li", text: "Create the table", visible: :all
     assert_selector "turbo-frame#field_inspector[data-model-builder-target=frame] section[data-mode=table]"
     assert_selector "template[data-model-builder-target=skeleton]", visible: :all
+    skeleton = template("model-builder")
+    assert skeleton.at_css("section[aria-busy=true] header button[data-action='model-builder#close']")
+    assert_equal 4, skeleton.at_css("section > div[aria-hidden]").element_children.size, "the title and three fields"
     assert_selector "template[data-model-builder-target=error]", visible: :all
   end
 
-  test "the status and Publish sit in the corner by the pending pill, the hint ready for an unsaved inspector" do
+  test "Publish is in the popover's footer, the hint ready for an unsaved inspector" do
     preview("table")
 
-    corner = "div.absolute.top-3.right-4"
-    assert_selector "#{corner} > div > #model-builder-status", text: "Draft"
-    assert_selector "#{corner} > #pending-changes + p#model-builder-publish-hint[hidden]", text: "Save or discard the field before publishing.", visible: :all
-    assert_selector "#{corner} > form[action$='/publication'][data-turbo-frame=_top] button#model-builder-publish:not([disabled])[aria-describedby=model-builder-publish-hint]", text: "Publish"
+    assert_selector "#publication-review-panel form[action$='/publication'][data-turbo-frame=_top] button#model-builder-publish:not([disabled])[aria-describedby~=model-builder-publish-hint]", text: "Publish", visible: :all
+    assert_selector "#publication-review-panel p#model-builder-publish-hint[hidden]", text: "Save the field before publishing", visible: :all
   end
 
-  test "no Publish without permission, while publishing, with nothing to publish or on a junction draft" do
+  test "who cannot update sees the changes without Publish; a publication or a junction draft has none to offer" do
     preview("read_only")
-    assert_selector "#model-builder-status", text: "Unpublished changes"
-    assert_no_selector "#model-builder-publish"
+    assert_selector "#publication-review-toggle[data-state=changes]"
+    assert_no_selector "#model-builder-publish", visible: :all
 
     preview("publishing")
-    assert_selector "#model-builder-status", text: "Publishing"
-    assert_no_selector "#model-builder-publish"
+    assert_selector "#publication-review[data-state=publishing]", text: "Publishing"
+    assert_no_selector "#model-builder-publish", visible: :all
 
     render_inline(builder(stub_model(published: true, pending: false)))
-    assert_selector "#model-builder-status", text: "Published"
-    assert_no_selector "#model-builder-publish"
+    assert_selector "#publication-review[data-state=published]", text: "Published"
+    assert_no_selector "button#publication-review-toggle"
 
     render_inline(builder(stub_model(junction: true)))
-    assert_selector "#model-builder-status", text: "Draft"
-    assert_no_selector "#model-builder-publish"
+    assert_selector "#publication-review[data-state=idle_draft]", text: "Draft"
+    assert_no_selector "#model-builder-publish", visible: :all
   end
 
-  test "an error opens the pill in the danger tone" do
+  test "a refused publication opens the panel with the error on top" do
     preview("refused")
 
-    assert_selector "#pending-changes[data-ui--popover-open-value=true]"
-    assert_selector "#pending-changes-toggle", text: "1 error · 1 pending"
-    assert_selector "#pending-changes-toggle svg.text-ui-danger"
-    assert_selector "#pending-changes-panel[popover=manual]", text: "Add a field before publishing."
+    assert_selector "#publication-review[data-ui--popover-open-value=true]"
+    assert_selector "#publication-review-panel[popover=manual] [role=alert]", text: "Add a field before publishing.", visible: :all
   end
 
-  test "a publication under way shows its progress in the pill, without polling the page" do
+  test "a publication under way shows its progress, without polling the page" do
     preview("publishing")
 
-    assert_selector "#pending-changes-toggle", text: /Publishing/
-    assert_selector "#pending-changes-panel [role=status][aria-busy=true][data-state=running]", text: "Publishing this table."
+    assert_selector "#publication-review[role=status][aria-busy=true]", text: "Publishing"
     assert_no_selector "[data-controller~=publication-status]"
     assert_selector "[data-controller=model-builder][data-action*='turbo:before-stream-render@document->model-builder#hold']"
   end
 
-  test "a failed publication opens the pill with the reason" do
+  test "a failed publication opens the panel with the reason" do
     preview("failed")
 
-    assert_selector "#pending-changes[data-ui--popover-open-value=true]"
-    assert_selector "#pending-changes-toggle svg.text-ui-danger"
-    assert_selector "#pending-changes-panel [role=alert][data-state=failed]", text: /Publishing failed\.\s+UNIQUE constraint failed: orders\.code/
+    assert_selector "#publication-review[data-ui--popover-open-value=true]"
+    assert_selector "#publication-review-panel [role=alert][data-state=failed]", text: /Publishing failed\.\s+UNIQUE constraint failed: orders\.code/, visible: :all
+  end
+
+  test "a relation's kind has the table after the type and N:N apart, in accent" do
+    model = ModelBuilderPreview.new.send(:orders)
+    model.model_attributes.first.cardinality = "n_to_n"
+    render_inline(ModelBuilder.new(model:, project: Organizations::Project.new(identifier: "loja00000001"), inspector: { mode: :missing }, related_models: [], can_update: true, can_delete: true))
+
+    assert_selector "li[data-id='11'] a > span.truncate", text: "Relation Customers N:N"
+    assert_selector "li[data-id='11'] span.text-ui-accent", text: "N:N"
+    assert_no_text "·"
   end
 
   test "the project diagram sits between the fields and the inspector from xl, the open table and field marked" do
@@ -130,7 +136,7 @@ class ModelBuilderTest < ViewComponent::TestCase
     assert_no_selector "button[aria-label^=Move]"
     assert_no_link "Add field"
     assert_no_selector "#add-schema-unique-key"
-    assert_no_selector "#pending-changes"
+    assert_no_selector "#model-builder-publish", visible: :all
   end
 
   test "status follows the publication" do

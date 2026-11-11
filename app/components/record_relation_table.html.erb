@@ -1,0 +1,34 @@
+<% if records.empty? %>
+  <%= render Ui::EmptyState.new(title: t("tenant_records.choice_none"), icon: "magnifying-glass", level: 2) %>
+<% else %>
+  <%= render Ui::Card.new(padding: :none) do %>
+    <div class="overflow-x-auto rounded-ui-lg focus-visible:outline-2 focus-visible:outline-ui-accent" tabindex="0" role="region" aria-label="<%= t("record_page.relations") %>">
+      <table class="w-full border-collapse text-ui-cell" aria-label="<%= t("record_page.relations") %>">
+        <thead class="border-b border-ui-border text-ui-text-2">
+          <tr>
+            <th scope="col" class="px-3 py-2 text-start font-medium"><%= record_heading %></th>
+            <% columns.each do |column| %>
+              <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium <%= column.numeric? ? "text-end" : "text-start" %>">
+                <span class="inline-flex items-center gap-1.5">
+                  <%= helpers.icon(column.icon, class: "size-4", "aria-hidden": true) %><%= column.label %>
+                </span>
+              </th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ui-border">
+          <% records.each do |record| %>
+            <tr class="h-9 hover:bg-ui-muted">
+              <th scope="row" class="px-3 py-1.5 text-start font-medium">
+                <%= link_to helpers.record_label(record), path(record), class: "block min-w-32 wrap-anywhere text-ui-text underline underline-offset-2 #{Ui::Base::FOCUS_RING}" %>
+              </th>
+              <% columns.each do |column| %>
+                <td class="px-3 py-1.5 <%= column.numeric? ? "text-end" : "text-start" %>"><%= render column.cell(record) %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+<% end %>

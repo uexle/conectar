@@ -51,25 +51,6 @@ class SentMailLogTest < ActiveSupport::TestCase
     assert_equal [ boundary.id, fresh.id ].sort, Platform::MailDelivery.pluck(:id).sort
   end
 
-  test "lists newest first and searches recipient, subject and mailer" do
-    older = build_delivery(to_address: "ana@example.com", subject: "Welcome", mailer: "UsersMailer#welcome").tap(&:save!)
-    newer = build_delivery(to_address: "bob@example.com", subject: "Reset", mailer: "PasswordsMailer#reset", status: "failed").tap(&:save!)
-    Platform::MailDelivery.where(id: older.id).update_all(created_at: 2.days.ago)
-
-    assert_equal [ newer.id, older.id ], Platform::MailDelivery.listing.pluck(:id)
-    assert_equal [ older.id ], Platform::MailDelivery.listing(q: "ana@").pluck(:id)
-    assert_equal [ older.id ], Platform::MailDelivery.listing(q: "Welcome").pluck(:id)
-    assert_equal [ newer.id ], Platform::MailDelivery.listing(q: "PasswordsMailer").pluck(:id)
-    assert_equal [ newer.id ], Platform::MailDelivery.listing(filter: "failed").pluck(:id)
-  end
-
-  test "breaks ties on the same instant from the newest to the oldest" do
-    moment = Time.current.change(usec: 0)
-    first, second, third = 3.times.map { build_delivery.tap { |delivery| delivery.created_at = moment }.tap(&:save!) }
-
-    assert_equal [ third.id, second.id, first.id ], Platform::MailDelivery.listing.pluck(:id)
-  end
-
   private
   def build_delivery(**overrides)
     Platform::MailDelivery.new({

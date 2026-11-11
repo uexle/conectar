@@ -1,1 +1,2 @@
-<%= render "error_page", title: t("not_found.title"), description: t("not_found.body"), icon: "magnifying-glass" %>
+<% shortcut = render Ui::Kbd.new.with_content("⌘K") %>
+<%= render "error_page", title: t("not_found.title"), description: t("not_found.body_html", shortcut:), icon: "magnifying-glass" %>

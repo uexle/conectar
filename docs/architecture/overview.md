@@ -21,7 +21,7 @@ Dois caminhos (detalhe visual: [diagrams/jornada-portal.md](./diagrams/jornada-p
 
 No tenant: projetos, modelos, publicação, CRUD UI + API REST (JWT/Basic), RBAC aditivo, anexos. Sem webhooks de saída. Portal = landing/cadastro/dashboard (não o produto). Staff só em `admin.app.com`. Identidades portal ≠ tenant.
 
-Público inicial: TCC e protótipos CRUD isolados por cliente. Resultado esperado: três hosts, provisionamento, modelagem dinâmica, API gerada, RBAC, SQLite por org num monolito Rails.
+O núcleo atende ao TCC e a protótipos CRUD isolados por cliente. A V1.0 completa as jornadas de acesso, auditoria e documentação da API e fecha com a landing. O [roadmap](../product/roadmap.md) separa esse lançamento das planilhas na V1.x e dos fluxos da V2.
 
 ## Stack
 
@@ -62,7 +62,7 @@ UI em HTML no monolito, não SPA. A UI não consome a API gerada.
 | Recurso | Alvo de permissão: identifier de modelo, `*`, `schema`, `projects`, `users`, `groups`, `roles`, `api`, `emails`. |
 | Registro de e-mail | Metadados de cada envio (nunca corpo, link ou código), na persistência de quem enviou. `sent` = aceite pelo SMTP, não “chegou”. Lista somente leitura em `/emails` (admin e tenant). [ADR 0004](./decisions/0004-registro-de-emails-enviados.md). |
 | Grupo `owners` / papel `owner` | Seed do tenant: acesso total naquele ambiente (`manage` em `*` em todos os projetos, escopo `all`). O comprador entra nesse grupo. |
-| Grupo `members` | Seed do tenant: papel mínimo para entrar e usar o tenant depois de convite/criação. |
+| Grupo `members` | Seed do tenant: papel mínimo de entrada no tenant. |
 | Clone de credencial | Na criação do tenant, copia e-mail, nome, sobrenome, `password_digest` (nulo ou não) e `email_verified_at` do `Platform::User` para um `Organizations::User` novo. Depois as senhas **divergem**. |
 | Conta sem senha | `password_digest` nulo é estado válido: a pessoa entra por código (ou Google, no portal) e pode *definir* uma senha depois. Só a API e o staff exigem senha. [ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md). |
 | E-mail verificado | `email_verified_at` preenchido: a posse do e-mail foi provada. O e-mail é **imutável** e toda criação de conta o prova (exceto as criadas por owner/staff, que verificam depois). |
@@ -85,21 +85,19 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - TOTP, recovery codes, MFA (obrigatório ou na API), SAML e outros provedores além do Google (**gancho:** emissão de Session **por superfície**). O código por e-mail **não** é MFA ([ADR 0001](./decisions/0001-codigo-por-email.md)); TOTP/MFA ficou fora por decisão do dono e, se voltar, é programa próprio
-- Google no `admin.*` (o portal já tem Google). O Google no `{slug}` e o login automático do dashboard no tenant **entram** na onda 6 da [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma) por uma passagem assinada de uso único ([ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)); o SSO que continua fora é o de cookie compartilhado entre hosts
+- Google no `admin.*` e SSO por cookie compartilhado. O acesso do dashboard e o Google no tenant usam a passagem planejada no [ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md) e mantêm sessões próprias por host.
 - Troca ou recuperação de e-mail (o e-mail é imutável, [ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md))
-- Convite de Platform::User como “membro da org” para usar o produto. O convite por e-mail de um colega no `{slug}` é o checkpoint 10 do [roadmap](../product/roadmap.md); hoje o owner cria a conta do colega (com ou sem senha) e ele entra por código ou senha
+- Conta de portal como membro de um tenant. Colegas usam `Organizations::User`, na persistência do próprio tenant.
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)
 - Telefone, notificações por conta
-- Página de documentação no apex
-- Feature flags do plano de controle: gancho na HTML `/settings` do `admin.*` (**depois** do CP8), no mecanismo de configurações do [ADR 0007](decisions/0007-configuracoes.md). Não leem o SQLite do tenant. Staff abrir as `/settings` de um tenant: depois. Auditoria: registro próprio por persistência ([ADR 0005](decisions/0005-trilha-de-auditoria.md)); o plano de controle existe, o do tenant e os eventos de autenticação seguem no programa #145. Rollout percentual / experimento: fora.
+- Rollout percentual e experimentos.
 - API keys opacas (**gancho:** substituem ou somam ao Basic; tela no tenant; esquema `api_key` no tenant)
 - Webhooks HTTP de saída (**fora**, sem gancho)
-- OpenAPI (**desejável**, não prioridade)
 - HATEOAS, GraphQL, gRPC, SQL arbitrário na API
 - Banco compartilhado com `tenant_id` entre clientes; Postgres/MySQL como datastore do tenant
 - Redis/Sidekiq; Packwerk, engines, microsserviços
 - Construtor de telas além do CRUD
-- Mudança destrutiva de schema
+- Mudança destrutiva de esquema, no [backlog da V2](../product/roadmap.md#v2).
 - Multi-região / vários hosts web compartilhando SQLite
 - White-label / domínio customizado além do subdomínio
 - App mobile nativo; colaboração simultânea (presência / CRDT)

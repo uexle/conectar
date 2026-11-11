@@ -11,10 +11,11 @@ module Ui
       brand: "border-transparent bg-ui-brand text-ui-text font-medium"
     }.freeze
     SIZES = { sm: "h-[22px] px-2", md: "h-8 px-3" }.freeze
-    LINK = "min-w-0 truncate rounded-full no-underline hover:underline #{FOCUS_RING}"
+    LINK = "min-w-0 truncate rounded-full no-underline hover:underline #{FOCUS_RING} max-sm:inline-flex max-sm:items-center #{TOUCH_TARGET}"
     REMOVE = "-my-px inline-flex shrink-0 items-center justify-center rounded-full text-ui-text-2 " \
              "transition-colors duration-[120ms] ease-ui hover:bg-ui-muted disabled:cursor-not-allowed disabled:text-ui-text-3 #{FOCUS_RING}"
-    REMOVE_SIZES = { sm: "-mr-2 size-[22px]", md: "-mr-1.5 size-6" }.freeze
+    # Below sm the remove control sits on the TOUCH_PADDING edge, as far in as it sits on the pill's.
+    REMOVE_SIZES = { sm: "-mr-2 size-[22px] max-sm:-mr-4", md: "-mr-1.5 size-6 max-sm:-mr-4" }.freeze
     REMOVE_KEYS = %i[label href data].freeze
 
     def initialize(variant: :neutral, size: :sm, tone: nil, href: nil, remove: nil, disabled: false, **html)
@@ -33,9 +34,9 @@ module Ui
     end
 
     def call
-      return tag.a(label, href: @href, **root_attributes(class: classes("hover:bg-ui-muted #{FOCUS_RING}"))) if link_only?
+      return tag.a(label, href: @href, **root_attributes(class: classes("hover:bg-ui-muted #{FOCUS_RING} #{TOUCH_TARGET} #{TOUCH_PADDING}"))) if link_only?
 
-      tag.span(**root_attributes(class: classes)) { safe_join([ dot, label_node, remove_node ]) }
+      tag.span(**root_attributes(class: classes(("max-sm:min-h-11 #{TOUCH_PADDING}" if @remove)))) { safe_join([ dot, label_node, remove_node ]) }
     end
 
     private
@@ -76,7 +77,7 @@ module Ui
       return unless @remove
 
       icon = helpers.icon("x", class: "size-3", "aria-hidden": "true")
-      attributes = { class: [ REMOVE, REMOVE_SIZES.fetch(@size) ], aria: { label: @remove[:label] }, data: @remove[:data] }
+      attributes = { class: [ REMOVE, REMOVE_SIZES.fetch(@size), TOUCH_TARGET ], aria: { label: @remove[:label] }, data: @remove[:data] }
       return tag.a(icon, href: @remove[:href], **attributes) if @remove[:href] && !@disabled
 
       tag.button(icon, type: "button", disabled: @disabled || nil, **attributes)

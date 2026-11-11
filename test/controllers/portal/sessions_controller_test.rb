@@ -86,7 +86,7 @@ class Portal::SessionsControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to login_url
       assert_nil cookies[:session_token]
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", "Too many attempts. Wait a few minutes and try again."
+      assert_select "#toasts [data-flash=alert]", "Too many attempts. Wait a few minutes and try again."
     end
   end
 

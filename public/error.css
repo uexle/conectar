@@ -85,13 +85,19 @@ h1 {
   line-height: 20px;
 }
 
+.lede code {
+  font-family: "Geist Mono", ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
 .actions {
   display: flex;
   gap: 8px;
   margin-top: 20px;
 }
 
-.btn {
+.btn,
+.portal-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -111,17 +117,20 @@ h1 {
   border-color: var(--text);
 }
 
-.btn-secondary {
+.btn-secondary,
+.portal-link {
   background: var(--surface);
   color: var(--text);
   border-color: var(--border);
 }
 
-.btn:focus {
+.btn:focus,
+.portal-link:focus {
   outline: none;
 }
 
-.btn:focus-visible {
+.btn:focus-visible,
+.portal-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

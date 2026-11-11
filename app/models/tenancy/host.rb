@@ -25,6 +25,11 @@ class Tenancy::Host
       type == :tenant ? label : nil
     end
 
+    def tenant_address?(host)
+      label = subdomain(hostname(host))
+      label.present? && label != "admin" && !RESERVED.include?(label)
+    end
+
     def www?(host)
       hostname(host) == "www.#{apex}"
     end
@@ -44,15 +49,20 @@ class Tenancy::Host
         host.to_s.downcase.split(":").first
       end
 
+      def subdomain(name)
+        suffix = ".#{apex}"
+        return unless name&.end_with?(suffix)
+
+        label = name.delete_suffix(suffix)
+        label if label.present? && !label.include?(".")
+      end
+
       def classify(host)
         name = hostname(host)
         return [ :apex, nil ] if name == apex || name == "www.#{apex}"
 
-        suffix = ".#{apex}"
-        return [ :unknown, nil ] unless name.end_with?(suffix)
-
-        label = name.delete_suffix(suffix)
-        return [ :unknown, nil ] if label.blank? || label.include?(".")
+        label = subdomain(name)
+        return [ :unknown, nil ] unless label
         return [ :admin, nil ] if label == "admin"
         return [ :reserved, label ] if RESERVED.include?(label)
         return [ :tenant, label ] if label.match?(/\A#{LABEL}\z/)

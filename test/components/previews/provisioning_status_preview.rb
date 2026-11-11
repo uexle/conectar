@@ -24,10 +24,13 @@ class ProvisioningStatusPreview < ViewComponent::Preview
   # Ready: the address, Open and the next steps.
   def success = status(status: "success")
 
+  # Ready, first look after watching: the finished checklist (shown only while the motion plays) and the card.
+  def success_finale = status(finale: true, status: "success")
+
   private
 
-  def status(**attributes)
+  def status(finale: false, **attributes)
     organization = Platform::Organization.new(name: "Loja Aurora", slug: "lojaaurora", plan: "test", **attributes)
-    render ProvisioningStatus.new(organization:, origin: "https://lojaaurora.conectar.app", cancel_path: "#cancel", retry_path: "#retry")
+    render ProvisioningStatus.new(organization:, origin: "https://lojaaurora.conectar.app", cancel_path: "#cancel", retry_path: "#retry", finale:)
   end
 end

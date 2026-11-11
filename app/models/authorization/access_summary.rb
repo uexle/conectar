@@ -10,13 +10,25 @@ class Authorization::AccessSummary
   Block = Data.define(:reach, :label, :sentences, :via, :hidden)
   VERBS = %w[ read create update delete ].freeze
 
+  # A role (or permissions still being edited) read as one source, for the role screens: it names
+  # no group. `permissions` answer `project`, `resource`, `action` and `scope`; `project` and `scope`
+  # may be nil (the control plane has neither).
+  Source = Struct.new(:id, :name, :roles)
+  Holder = Struct.new(:permissions)
+  Grant = Struct.new(:project, :resource, :action, :scope)
+
   attr_reader :blocks
 
-  def initialize(groups:, environment:, projects: {}, resources: {}, readable: nil)
+  def self.for_permissions(permissions, **options)
+    new(groups: [ Source.new(0, "", [ Holder.new(permissions) ]) ], anonymous: true, **options)
+  end
+
+  def initialize(groups:, environment:, projects: {}, resources: {}, readable: nil, anonymous: false)
     @environment = environment
     @projects = projects
     @resources = resources
     @readable = readable&.to_set
+    @anonymous = anonymous
     @blocks = build(groups)
   end
 
@@ -39,12 +51,12 @@ class Authorization::AccessSummary
     end
 
     reaches.sort_by { |reach, _| [ reach == "*" ? 0 : 1, reach_label(reach) ] }.map do |reach, entry|
-      names = entry[:groups].select { |group| @readable.nil? || @readable.include?(group.id) }.map(&:name).sort
-      Block.new(reach:, label: reach_label(reach), sentences: sentences(entry[:grants]), via: names, hidden: entry[:groups].size - names.size)
+      names = @anonymous ? [] : entry[:groups].select { |group| @readable.nil? || @readable.include?(group.id) }.map(&:name).sort
+      Block.new(reach:, label: reach_label(reach), sentences: sentences(entry[:grants]), via: names, hidden: @anonymous ? 0 : entry[:groups].size - names.size)
     end
   end
 
-  def reach_label(reach) = reach == "*" ? @environment : @projects.fetch(reach, reach)
+  def reach_label(reach) = reach == "*" ? I18n.t("access_summary.environment", name: @environment) : @projects.fetch(reach, reach)
 
   # Resources with the same actions share a sentence; what reaches every record comes first, then
   # what reaches only the person's own.

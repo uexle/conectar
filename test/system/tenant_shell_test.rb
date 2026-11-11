@@ -176,31 +176,19 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_selector "header button[aria-label='Open navigation'][aria-expanded=false]"
 
     find("header button[aria-label='Open navigation']").send_keys(:enter)
+    page.execute_script(<<~JS)
+      const drawer = document.querySelector("header dialog[data-drawer]");
+      window.drawerNavigation = [];
+      drawer.addEventListener("transitionend", (event) => {
+        if (event.propertyName === "translate" && !drawer.open) window.drawerNavigation.push("closed");
+      });
+      document.addEventListener("turbo:render", () => window.drawerNavigation.push("rendered"), { once: true });
+    JS
     find("dialog[open] nav a[data-nav-key=access]").click
     assert_current_path tenant_users_path
     assert_no_selector "dialog[open]"
-  end
-
-  test "on a narrow screen the legacy sidebar overlay takes the focus and gives it back" do
-    with_new_interface(false) do
-      sign_in_tenant
-      page.current_window.resize_to(375, 800)
-      visit tenant_project_path(@project)
-
-      find("button[aria-controls=chrome-sidebar][aria-expanded=false]").click
-      assert_selector "#chrome[data-shell=overlay]"
-      assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=true]", visible: :all
-      assert_selector "#chrome-sidebar :focus"
-      press_key :escape
-      assert_selector "#chrome[data-shell=bar]"
-      assert_equal "chrome-sidebar", focused["aria-controls"]
-      assert_selector "button[aria-controls=chrome-sidebar][aria-expanded=false]"
-
-      find("button[aria-controls=chrome-sidebar]").click
-      assert_selector "#chrome-sidebar :focus"
-      page.driver.browser.action.move_to_location(360, 400).click.perform
-      assert_selector "#chrome[data-shell=bar]"
-      assert_equal "chrome-sidebar", focused["aria-controls"]
+    assert_eventually("the drawer did not finish closing before rendering") do
+      page.evaluate_script("window.drawerNavigation") == [ "closed", "rendered" ]
     end
   end
 
@@ -211,7 +199,7 @@ class TenantShellTest < ApplicationSystemTestCase
     sign_in_tenant
     visit tenant_users_path(q: "ada")
 
-    page.execute_script("arguments[0].click()", find("tr[data-record-id] a", text: "Ada Lovelace"))
+    loading_panel { click_js("tr[data-record-id] a", text: "Ada Lovelace") }
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
     assert_selector "tr[aria-current=true]", text: "Ada Lovelace"
     assert_current_path(/record=\d+/)
@@ -235,6 +223,13 @@ class TenantShellTest < ApplicationSystemTestCase
     end
     submit_open_dialog "Add person"
     assert_selector "turbo-frame#record_panel h2", text: "Grace Hopper"
+    assert_selector "#toasts [data-flash=notice][role=status]", text: "Created"
+    # On a wide screen the toast sits at the bottom right of the page, clear of the top bar and beside
+    # the open panel, whose actions it does not cover.
+    toast = box_of("#toasts [data-flash=notice]")
+    assert_in_delta 16, box_of("turbo-frame#record_panel")["left"] - toast["right"], 1
+    assert_in_delta 16, page.evaluate_script("innerHeight") - toast["bottom"], 1
+    assert_operator toast["width"], :<=, 360
     assert_selector "tr[aria-current=true]", text: "Grace Hopper"
 
     # Ctrl+Enter saves and opens the dialog again, as the record panel does, also the second time.
@@ -261,8 +256,8 @@ class TenantShellTest < ApplicationSystemTestCase
     page.execute_script("arguments[0].click()", find("a[role=menuitem]", text: "Edit", visible: :all))
     assert_selector "turbo-frame#record_panel dialog[open] h2", text: "Edit name"
 
-    # A phone keeps the page inside its width: the secondary columns fold away, and what is still too
-    # wide (a long e-mail) scrolls inside the list, not the page.
+    # A phone keeps the page inside its width: each row reads in two lines, the secondary columns fold
+    # away, and what is still too wide (a long e-mail) is cut in its line, so neither the page nor the list scrolls.
     Tenancy::Record.with_tenant("acme") do
       Organizations::User.create!(first_name: "Maria Eduarda", last_name: "Albuquerque de Vasconcelos Pimentel", password: "password", password_confirmation: "password",
         email: "maria.eduarda.albuquerque.vasconcelos.pimentel@empresa-com-nome-bem-comprido.com.br")
@@ -271,10 +266,125 @@ class TenantShellTest < ApplicationSystemTestCase
     visit tenant_users_path
     assert_selector "tr[data-record-id]", minimum: 3
     assert_eventually("the page scrolls sideways") { page.evaluate_script("document.documentElement.scrollWidth") == 390 }
-    assert_eventually("the table does not scroll inside its card") { page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth > card.clientWidth && getComputedStyle(card).overflowX == 'auto' })()") }
+    assert_eventually("the list scrolls sideways inside its card") { page.evaluate_script("(function(){ var card = document.querySelector('table').parentElement; return card.scrollWidth <= card.clientWidth })()") }
+  end
+
+  test "a collapsed sidebar stays collapsed through cached previews and the Back button" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    # Every render, the preview from Turbo's cache included, leaves its state here.
+    page.execute_script(<<~JS)
+      window.sidebarStates = [];
+      document.addEventListener("turbo:render", () => window.sidebarStates.push(document.getElementById("app-shell-sidebar").dataset.collapsed));
+    JS
+
+    # People is cached with the sidebar open; it is collapsed on Settings and People is visited again.
+    click_js("aside a[data-nav-key=access]")
+    assert_current_path tenant_users_path
+    click_js("aside a[data-nav-key=settings]")
+    assert_selector "aside a[data-nav-key=settings][aria-current=page]"
+    click_js("aside button[aria-label='Collapse sidebar']")
+    assert_selector "aside[data-collapsed=true]"
+    page.execute_script("window.sidebarStates = []")
+    click_js("aside a[data-nav-key=access]")
+    assert_selector "aside a[data-nav-key=access][aria-current=page]"
+    assert_no_selector "html[data-turbo-preview]", visible: :all
+    assert_equal [ "true" ], page.evaluate_script("window.sidebarStates").uniq
+    assert_selector "aside button[aria-expanded=false][aria-label='Expand sidebar']"
+
+    # Back restores Settings from the cache, taken with the sidebar collapsed; it was expanded since.
+    click_js("aside button[aria-label='Expand sidebar']")
+    assert_selector "aside[data-collapsed=false]"
+    page.execute_script("window.sidebarStates = []")
+    page.go_back
+    assert_selector "aside a[data-nav-key=settings][aria-current=page]"
+    assert_equal [ "false" ], page.evaluate_script("window.sidebarStates").uniq
+    assert_selector "aside button[aria-expanded=true][aria-label='Collapse sidebar']"
+  end
+
+  test "each visit tells the page transition how the screens relate, with each transition name once" do
+    model, field, record = Tenancy::Record.with_tenant("acme") do
+      model = @project.models.create!(name: "Note", identifier: "notes")
+      field = model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      [ model, field, Organizations::Model::Entry.for(model).create!(title: "First") ]
+    end
+    sign_in_tenant
+    visit tenant_records_path(@project, "notes")
+    assert_unique_transition_names
+    # Counts the transitions that run, and any the browser drops (a name used twice, say).
+    page.execute_script(<<~JS)
+      window.transitions = { ran: [], dropped: [] };
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (update) => {
+        const transition = start(update);
+        transition.ready.then(() => window.transitions.ran.push(document.documentElement.dataset.nav), (error) => window.transitions.dropped.push(error.message));
+        return transition;
+      };
+    JS
+
+    loading_panel { click_js("tbody a[href*='record=#{record.id}']") }
+    assert_selector "#record_panel h2", text: "First"
+    within("#record_panel") { activate_nav "Open" }
+    assert_current_path tenant_record_path(@project, "notes", record.id)
+    assert_navigation "deeper"
+
+    # The crumb goes back to the list with the record still open beside it.
+    click_js("#shell-trail a", text: "Note")
+    assert_current_path tenant_records_path(@project, "notes", record: record.id)
+    assert_navigation "up"
+
+    click_js("header a", text: "Structure")
+    assert_selector "header [aria-current]", text: "Structure"
+    assert_navigation "same"
+    # The builder's canvas and panels move on their own (from the tables they slide in at the sides).
+    assert_equal [ "part-builder-pending part", "part-builder-fields part start", "part-schema-canvas part frame", "part-canvas-organize part frame",
+                   "part-canvas-new-table part frame", "part-builder-inspector part end" ],
+      page.evaluate_script("Array.from(document.querySelectorAll('[data-transition-part]'), (part) => `${part.style.viewTransitionName} ${part.style.viewTransitionClass}`)")
+
+    # A field picked in the builder (or the answer to its forms) is the same screen: it changes in place.
+    page.execute_script("Turbo.visit(arguments[0])", tenant_model_path(@project, model, field: field.id))
+    assert_current_path tenant_model_path(@project, model, field: field.id)
+    assert_navigation "none"
+
+    click_js("aside a[data-nav-key=access]")
+    assert_current_path tenant_users_path
+    assert_navigation "sibling"
+
+    # Another tab of the area: its title and tabs stay put, only the list under them moves.
+    click_js("nav[data-transition-keep=access-tabs] a", text: "Roles")
+    assert_selector "nav[data-transition-keep=access-tabs] [aria-current=page]", text: "Roles"
+    assert_navigation "sibling"
+    assert_equal %w[keep-access-header keep-access-tabs], page.evaluate_script(<<~JS.gsub("\n", " "))
+      Array.from(document.querySelectorAll("[data-transition-keep]"), (element) => element.style.viewTransitionName)
+    JS
+
+    page.go_back
+    assert_current_path tenant_users_path
+    assert_navigation "none"
+    assert_eventually("the transitions did not all run") { page.evaluate_script("window.transitions.ran.length") == 5 }
+    assert_equal({ "ran" => %w[deeper up same sibling sibling], "dropped" => [] }, page.evaluate_script("window.transitions"))
   end
 
   private
+    def assert_navigation(kind)
+      assert_selector "html[data-nav=#{kind}]", visible: :all
+      assert_unique_transition_names
+    end
+
+    # A name used twice makes the browser drop the whole transition, with no error on the page.
+    def assert_unique_transition_names
+      names = page.evaluate_script(<<~JS.gsub("\n", " "))
+        Array.from(document.querySelectorAll("body *"))
+          .filter((element) => element.checkVisibility())
+          .map((element) => getComputedStyle(element).viewTransitionName)
+          .filter((name) => name !== "none")
+      JS
+      assert_includes names, "shell-page"
+      assert_equal names.uniq, names, "a view-transition-name repeats"
+    end
+
     def press_key(*keys)
       page.driver.browser.action.send_keys(*keys).perform
     end

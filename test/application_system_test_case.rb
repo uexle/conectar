@@ -1,5 +1,23 @@
 require "test_helper"
 
+# A matcher that reads a node while Turbo swaps the page can get it half gone. Chromedriver usually
+# says so as a stale element, which Capybara's waiting retries; sometimes it answers
+# `unknown error: ... Node with given id does not belong to the document` instead, which ends the
+# test at once. It is the same stale node, so it is retried the same way.
+module RetryDetachedNode
+  DETACHED = "Node with given id does not belong to the document"
+
+  protected
+
+  def catch_error?(error, errors = nil)
+    if error.is_a?(Selenium::WebDriver::Error::UnknownError) && error.message.include?(DETACHED)
+      error = Selenium::WebDriver::Error::StaleElementReferenceError.new(error.message)
+    end
+    super
+  end
+end
+Capybara::Node::Base.prepend(RetryDetachedNode)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include MailTestHelper
 
@@ -71,6 +89,21 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     delivered_code
   end
 
+  # Clicks what the selector finds through JS: native clicks get lost now and then in headless Chrome.
+  def click_js(selector, **options)
+    page.execute_script("arguments[0].click()", find(selector, **options))
+  end
+
+  # For a step that loads the record panel from a row (data-turbo-action=advance). Once the frame
+  # shows the record, Turbo still starts a visit of its own for the address, and that visit cancels
+  # any visit started before it: Open, Close panel or a crumb clicked as soon as the title appears
+  # is lost. Waits for Turbo's visit to end (its turbo:load).
+  def loading_panel
+    page.execute_script("window.panelVisit = 'pending'; document.addEventListener('turbo:load', () => window.panelVisit = 'done', { once: true })")
+    yield
+    assert_eventually("the panel's visit did not end") { page.evaluate_script("window.panelVisit") == "done" }
+  end
+
   def activate(name)
     page.execute_script("arguments[0].click()", find("main").find(:link_or_button, name))
   end
@@ -134,5 +167,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # a bare `assert page.evaluate_script(...)` reads once, right after the action.
   def assert_eventually(message)
     page.document.synchronize { raise Capybara::ExpectationNotMet, message unless yield }
+  end
+
+  # The box of the first element matching `selector`, in viewport pixels ("left", "right", "top", "bottom", "width").
+  def box_of(selector)
+    page.evaluate_script(<<~JS, selector)
+      (({ left, right, top, bottom, width }) => ({ left, right, top, bottom, width }))(document.querySelector(arguments[0]).getBoundingClientRect())
+    JS
   end
 end

@@ -1,0 +1,41 @@
+<%# locals: role, surface (:panel beside the list, :page on its own). Reading only: editing is on the role's editor. %>
+<% surface = local_assigns.fetch(:surface, :panel) %>
+<% panel = surface == :panel %>
+<%= render DetailPanel.new(kind: :role, id: role.id, title: role.name, seal: (t("roles.cards.protected") if role.protected_record?), surface:,
+      close_url: roles_list_path(**list_query, **list_page), page_url: (role_page_path(role) if panel), key: "role-#{role.id}") do |sheet| %>
+  <% if @editable %>
+    <% sheet.with_actions do %>
+      <%# Beside the list it leaves the frame; on its own page E presses it and Discard comes back here. %>
+      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), data: { record_page_target: "edit" } } %>
+      <%= render(Ui::Button.new(variant: :secondary, size: :sm, **edit)) { t("roles.sheet.edit") } %>
+    <% end %>
+  <% end %>
+
+  <% sheet.with_section(title: t("roles.sheet.access"), key: "access") do %>
+    <%= render AccessSummary.new(summary: @summary, outside: @outside, empty: t("roles.sheet.no_permissions")) %>
+  <% end %>
+
+  <% sheet.with_section(title: t("roles.sheet.applies_to"), key: "applies-to") do %>
+    <%= render RoleAudience.new(audience: @audience) %>
+  <% end %>
+
+  <% sheet.with_section(title: t("roles.sheet.details"), key: "details") do %>
+    <div class="flex flex-col">
+      <%= render DetailPanel::Fact.new(term: t("roles.sheet.since")) do %>
+        <%= l(role.created_at.to_date) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @deletable %>
+    <% protected_role = role.protected_record? %>
+    <% sheet.with_danger_zone(note: protected_role ? t("role_page.delete.protected") : t("role_page.delete.note")) do %>
+      <% if protected_role %>
+        <%= render(Ui::Button.new(variant: :danger, size: :sm, icon: "trash", disabled: true)) { t("role_page.delete.label") } %>
+      <% else %>
+        <%= render "roles/delete", role: %>
+        <%= render "roles/delete_form", role: %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

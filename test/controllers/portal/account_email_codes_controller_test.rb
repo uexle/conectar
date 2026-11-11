@@ -23,9 +23,9 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @platform_user
 
     perform_enqueued_jobs { post account_email_code_url }
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
-    assert_select ".toast [data-flash=notice]", /Verification code sent/
+    assert_select "#toasts [data-flash=notice]", /Verification code sent/
     mail = ActionMailer::Base.deliveries.last
     assert_equal [ @platform_user.email ], mail.to
     assert_no_match(/\d{6}/, mail.subject)
@@ -33,9 +33,9 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\A\d{6}\z/, code)
 
     patch account_email_code_url, params: { code: }
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
-    assert_select ".toast [data-flash=notice]", /Email verified/
+    assert_select "#toasts [data-flash=notice]", /Email verified/
     assert_select "#account-email", text: /Verified/
     assert_select "#account-email-code", false
     assert_predicate @platform_user.reload, :email_verified?
@@ -61,9 +61,9 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
     patch account_email_code_url, params: { code: wrong }
 
-    assert_redirected_to account_url
+    assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     follow_redirect!
-    assert_select ".toast [data-flash=alert]", /invalid or has expired/
+    assert_select "#toasts [data-flash=alert]", /invalid or has expired/
     assert_not_predicate @platform_user.reload, :email_verified?
     assert_equal 1, Platform::EmailCode.last.attempts
   end
@@ -131,7 +131,7 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       end
       assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post account_email_code_url }
       follow_redirect!
-      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
+      assert_select "#toasts [data-flash=alert]", /Wait a few minutes and try again/
 
       travel 1.hour do
         assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post account_email_code_url }
@@ -158,7 +158,7 @@ class Portal::AccountEmailCodesControllerTest < ActionDispatch::IntegrationTest
       patch account_email_code_url, params: { code: }
       follow_redirect!
 
-      assert_select ".toast [data-flash=alert]", /Wait a few minutes and try again/
+      assert_select "#toasts [data-flash=alert]", /Wait a few minutes and try again/
       assert_not_predicate @platform_user.reload, :email_verified?
     end
   end

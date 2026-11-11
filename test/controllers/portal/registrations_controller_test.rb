@@ -155,7 +155,7 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p.text-ui-danger", count: 2
     assert_select "p#platform_user_password_confirmation-error", /não coincide/
     assert_select "p#platform_user_email-error", /já está em uso/
-    assert_select "[data-controller=toast]", false
+    assert_select "[data-controller=ui--toast]", false
   end
 
   test "redirects an authenticated user to the dashboard" do

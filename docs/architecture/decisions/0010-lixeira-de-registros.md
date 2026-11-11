@@ -22,7 +22,7 @@ Apagar um registro de modelo publicado hoje é `destroy` físico, na web (com co
 
 - `behavior.md` § CRUD web troca "delete com confirmação" por "delete imediato, com toast Desfazer; vai à lixeira por 30 dias" na PR da #300, junto com o código; § API registra que `DELETE` não é mais físico. `style.md` não muda.
 - Um agente não deve ler uma tabela de modelo sem o escopo da lixeira fora da classe do registro (o `unscoped` só na restauração, na purga e nas pré-checagens da publicação), nem tirar a linha apagada da conta da unicidade para "liberar" o valor.
-- As pré-checagens da publicação (vazios, repetidos, chave composta) contam também as linhas da lixeira: elas estão na tabela e voltam com o Desfazer. As mudanças destrutivas da onda 8 (remover atributo, converter tipo, remover valor de enumeração) valem para elas também.
+- As pré-checagens da publicação (vazios, repetidos, chave composta) contam também as linhas da lixeira: elas estão na tabela e voltam com o Desfazer. As mudanças destrutivas previstas na [V2](../../product/roadmap.md#v2) (remover atributo, converter tipo, remover valor de enumeração) valem para elas também.
 - O snapshot semanal (R4) copia o arquivo inteiro, lixeira inclusive; restaurá-lo devolve a lixeira daquele momento, e a purga segue a partir das datas gravadas.
 - A purga apaga quem aponta antes do alvo quando os dois vencem na mesma rodada do job.
 - Apagar em massa (#304) usa o mesmo caminho e o mesmo Desfazer.

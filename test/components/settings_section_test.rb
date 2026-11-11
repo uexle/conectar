@@ -19,8 +19,16 @@ class SettingsSectionTest < ViewComponent::TestCase
     end
 
     assert_selector "header", text: "Top"
-    assert_selector "footer.flex-col.items-center.sm\\:flex-row p", text: "A note"
-    assert_selector "footer", text: "Save"
+    assert_selector "footer.flex-col.sm\\:flex-row p", text: "A note"
+    # On a narrow screen the note goes over the actions and the actions stay on the right, as on desktop.
+    assert_selector "footer > div.self-end.justify-end", text: "Save"
+    assert_no_selector "footer.items-center:not(.sm\\:items-center)"
+  end
+
+  test "the footer is 56 px at least" do
+    render_inline(SettingsSection.new(title: "Security")) { |section| section.with_footer { "Save" } }
+
+    assert_selector "footer.min-h-14"
   end
 
   test "needs a title and refuses classes" do

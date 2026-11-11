@@ -43,10 +43,10 @@ bin/dev
 - Admin: http://admin.conectar.localhost:3000
 - Tenant de exemplo: http://acme.conectar.localhost:3000
 - Health: http://localhost:3000/up
-- Catálogo de componentes (só development): http://conectar.localhost:3000/lookbook. A nova interface é o padrão; a antiga: `LEGACY_INTERFACE=1 bin/dev` ([style.md](../reference/style.md))
+- Catálogo de componentes (só development): http://conectar.localhost:3000/lookbook. ([style.md](../reference/style.md))
 - API (Postman): importar `postman/conectar.postman_collection.json` e o environment `postman/conectar.local.postman_environment.json` (seleccionar **conectar local**; `email`/`password` = owner do tenant)
 
-Testes: `bin/rails test`. Push: o hook corre o job `lint` (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
+Testes: `bin/rails test`. Push: o hook corre o lint do job `checks` do CI (`bin/rubocop` e `bin/herb analyze`); se já clonou sem `bin/setup`, `git config core.hooksPath .githooks`.
 
 Extensões (`.vscode/extensions.json`): Ruby LSP (`Shopify.ruby-lsp`), Herb LSP (`marcoroth.herb-lsp`), Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`). Formatter Herb no editor (experimental); CI só `bin/herb analyze`. Dev Server: `bin/dev-herb`.
 
@@ -85,6 +85,8 @@ Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/f
 5. `bin/kamal setup` (Docker na VM) e `script/create-deploy-user.sh` se `deploy` ainda não existir.
 6. DNS no painel: A `@` e A `*` proxied para `KAMAL_HOST`; CNAME `www` → apex. **Depois** do kamal-proxy em 443. Não mexer em MX, SPF, `pages` nem túneis já existentes.
 7. `https://$APP_HOST/up` → 200. Volume Docker **começa vazio** — o boot faz `db:prepare` + seed do staff com a senha do Secret. Restaurar backup de `storage/` se for a mesma produção. Só então desligar a VM antiga.
+
+No Cloudflare, mantenha [Email Address Obfuscation](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/) **desligado** em Security Settings: conteúdo carregado por Turbo pode chegar depois da execução do script de decodificação e exibir `[email protected]`. Se a opção voltar a ser ligada, envolva o e-mail que precisa sempre aparecer com os marcadores de exclusão, por exemplo em ERB: `<!--email_off--><%= user.email %><!--/email_off-->`.
 
 ### Scripts na VM
 

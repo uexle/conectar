@@ -21,7 +21,7 @@ Documentar quando a mudança for:
 | Convenção reutilizável | Padrão Rails/teste/estilo que o próximo agente deve repetir |
 | Processo | Git/CI/Kamal, esteira (contrato), setup |
 
-**Não** documentar em `docs/`: nome de classe, concern, helper ou chave de cache que o código já mostra; caminho de arquivo; assinatura de método; valor interno; passo a passo de implementação; microcomportamento coberto por teste; changelog de PR, tutoriais genéricos de Rails, o que RuboCop/CI já garantem, catálogo daisyUI (fica em [`.agents/references/daisyui/`](../../.agents/references/daisyui/)), spec de issue da esteira (fica na issue GitHub).
+**Não** documentar em `docs/`: nome de classe, concern, helper ou chave de cache que o código já mostra; caminho de arquivo; assinatura de método; valor interno; passo a passo de implementação; microcomportamento coberto por teste; changelog de PR, tutoriais genéricos de Rails, o que RuboCop/CI já garantem, catálogo de classes (os primitivos `Ui::` e o Lookbook já o mostram), spec de issue da esteira (fica na issue GitHub).
 
 ### Checklist de delta (doc PR ou fatia com contrato)
 

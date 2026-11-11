@@ -1,0 +1,14 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<%= page_main(class: "w-full pb-8") do %>
+  <%= render PageHeader.new(title: @greeting, description: t(".description"), inset: false) %>
+
+  <% if @cards.any? %>
+    <%= render StatCard::List.new(label: t(".summary")) do %>
+      <% @cards.each do |card| %>
+        <%= render card %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render Ui::EmptyState.new(title: t(".empty")) %>
+  <% end %>
+<% end %>

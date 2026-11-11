@@ -1,21 +1,57 @@
 import { Controller } from "@hotwired/stimulus"
+import { OverlayFocus } from "overlay_focus"
 
 // The record panel beside the grid (RecordPanel in the record_panel frame). ↑/↓ open the next or
 // previous row of the grid and Esc closes, unless the person is typing. When the panel shows
 // something else the focus goes to it (the first field with an error, the first field of a new
 // record, else the title) and the row is marked; when it closes the focus goes back to the row.
 // While the frame loads it shows a skeleton, and an error with "Try again" when the request fails.
-// Closing slides the panel out before the frame empties. After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
+// Opening from the page slides the panel in (data-opening, only for that transition); a page that
+// arrives with the panel open shows it in place. Closing slides the panel out before the frame empties. After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
 // record's form it also asks for an empty form again.
 export default class extends Controller {
   static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "error"]
   #key = null
   #submitting = false
   #recordId = null
+  #overlay = new OverlayFocus()
 
   connect() {
     this.#key = this.#panelKey
     this.#recordId = this.#panelRecordId
+    this.syncBackground()
+  }
+
+  disconnect() {
+    this.clearBackground()
+  }
+
+  syncBackground() {
+    this.#overlay.sync(this.frameTarget, this.hasTitleTarget ? this.titleTarget : null)
+  }
+
+  clearBackground() {
+    this.#overlay.clear()
+    this.restorePanel()
+  }
+
+  // A floating panel yields while keyboard focus is on a control completely behind it.
+  // Its address and any unsaved form stay in place when focus returns.
+  revealFocus(event) {
+    const target = event.target
+    if (!this.hasPanelTarget) return
+    if (!target.matches(":focus-visible") || target.closest("dialog[open], [popover]:popover-open")) return
+    if (this.frameTarget.contains(target) || getComputedStyle(this.frameTarget).position !== "absolute") return
+
+    const control = target.getBoundingClientRect()
+    const panel = this.frameTarget.getBoundingClientRect()
+    if (control.left < panel.left || control.right > panel.right || control.top < panel.top || control.bottom > panel.bottom) return
+
+    this.frameTarget.setAttribute("data-reveal-background-focus", "")
+  }
+
+  restorePanel() {
+    if (this.hasFrameTarget) this.frameTarget.removeAttribute("data-reveal-background-focus")
   }
 
   navigate(event) {
@@ -69,6 +105,7 @@ export default class extends Controller {
   settle() {
     this.#submitting = false
     delete this.frameTarget.dataset.closing
+    this.syncBackground()
     this.#markRow()
     const key = this.#panelKey
     if (key === this.#key) return
@@ -108,6 +145,7 @@ export default class extends Controller {
     if (event.target !== this.frameTarget) return
     if (this.hasPanelTarget && !this.frameTarget.querySelector("[role=alert]")) return
 
+    if (this.frameTarget.childElementCount === 0) this.#opening()
     this.#show(this.skeletonTarget)
   }
 
@@ -153,7 +191,7 @@ export default class extends Controller {
   }
 
   get #rows() {
-    return Array.from(document.querySelectorAll("tr[data-record-id], article[data-record-id]"))
+    return Array.from(document.querySelectorAll("tr[data-record-id], article[data-record-id], li[data-record-id]"))
   }
 
   #markRow() {
@@ -164,8 +202,24 @@ export default class extends Controller {
     })
   }
 
+  // Marks the frame for the slide in and unmarks it once it ends, so a cached snapshot of the page
+  // (Back, the preview of a visit) never carries it.
+  #opening() {
+    const frame = this.frameTarget
+    frame.dataset.opening = ""
+    const done = () => {
+      frame.removeEventListener("transitionend", ended)
+      clearTimeout(timer)
+      delete frame.dataset.opening
+    }
+    const ended = (end) => { if (end.target === frame) done() }
+    frame.addEventListener("transitionend", ended)
+    const timer = setTimeout(done, 400)
+  }
+
   #show(template) {
     this.frameTarget.replaceChildren(template.content.cloneNode(true))
+    this.syncBackground()
   }
 
   #typing(element) {

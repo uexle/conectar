@@ -5,6 +5,7 @@ module Ui
       sm: "size-5 text-[10px]",
       md: "size-6 text-[10px]",
       lg: "size-8 text-[13px]",
+      panel: "size-10 text-[15px]",
       xl: "size-12 text-[17px]"
     }.freeze
     CIRCLE = "inline-flex shrink-0 items-center justify-center rounded-full bg-ui-muted font-ui font-semibold leading-none text-ui-text-2"

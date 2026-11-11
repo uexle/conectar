@@ -102,6 +102,10 @@ class Invoice
 end
 ```
 
+### Constantes
+
+Sem módulo só de constantes: as constantes moram na classe dona (`AppShell::READING`, `AppShell::PANEL`); módulo só organiza classes.
+
 ### `private`
 
 Não indentar os métodos sob `private`. Sem linha em branco entre `private` e o primeiro método. Exceção: módulo que só tem métodos private — `private` no topo, com linha em branco depois, e sem indentar.
@@ -324,7 +328,7 @@ end
 
 - `includes(:assoc)` quando toca a associação em cada record.
 - `preload(:assoc)` quando não precisa dela no WHERE.
-- `eager_load(:assoc)` quando precisa (LEFT OUTER JOIN).
+- `eager_load(:assoc)` quando precisa (LEFT OUTER JOIN). Em listas paginadas, limitar os registros no banco antes de carregar as associações; cumprir o teto de consultas carregando a coleção inteira e fatiando em memória não é aceitável.
 - Development e test: `strict_loading` no modo `:n_plus_one_only`.
 
 ```ruby
@@ -460,7 +464,7 @@ Drive troca `<body>` e mescla `<head>`; `<html>` permanece. `lang` e `data-theme
 
 ### HTML só no servidor
 
-JS não monta markup. Se precisar de HTML novo no cliente, buscar partial renderizado.
+JS não monta markup. Se precisar de HTML novo no cliente, buscar partial renderizado. Uma prévia que envia o formulário inteiro usa POST com os campos no corpo para caber além do limite de query do servidor.
 
 ```javascript
 // BAD: XSS, fura helper Rails
@@ -505,59 +509,24 @@ export default class extends Controller {
 }
 ```
 
-Modal: componente daisyUI ([legacy-shell.md](./legacy-shell.md)) na casca atual; diálogo `Ui::` ([style.md](./style.md#componentes)) na nova. Nunca `<dialog>` solto.
+Modal: diálogo `Ui::` ([style.md](./style.md#componentes)). Nunca `<dialog>` solto.
 
 ### Listagens
 
-Query no modelo (`listed_by` + `Model.listing`). Ações de tela (`new` / `show` / `edit` / `destroy`) no controller, porque dependem da rota daquela superfície — não do record. Células saem de `columns`: atributo, tradução em `listings.catalogs` se existir, ou `.name` na associação. `types:` declara o `kind` de cada coluna (os mesmos do catálogo publicado: texto, inteiro, decimal, boolean, data, enumeração, arquivo, relação). A view formata pelo tipo (`listings_cell` / `record_display`); enumeração usa `enum_badge` e pode trazer `values` + `colors` (tons em `Formable::Catalog::ENUM_COLORS`). A coluna de relação na lista de modelo publicado continua a FK (`*_id`) para ordenar; arquivo e N:N (contagem) entram nas colunas mas não no `sorts`; modelo com dono lista `owned_by`; o funil usa a primeira enumeração (senão o primeiro boolean); `equals` casa `id` e inteiros quando a busca é um número; `false` e `0` não são vazio. `Formable::Table#resettable?` liga **Redefinir** quando busca, filtro ou ordenação saem do default.
+Consulta no modelo (`include Formable::Queryable` + `queried_by`); colunas, ações e chrome ficam na composição da tela (`DataGrid`, `Collection::Toolbar`, galerias das fatias de acesso, projetos e organizações), nunca no model. `types:` declara o `kind` de cada coluna (os mesmos do catálogo publicado: texto, inteiro, decimal, boolean, data, enumeração, arquivo, relação); enumeração pode trazer `values` + `colors` (tons em `Formable::Catalog::ENUM_COLORS`). A coluna de relação na lista de modelo publicado continua a FK (`*_id`) para ordenar; arquivo e N:N (contagem) não entram no `sorts`; o funil usa a primeira enumeração (senão o primeiro boolean); `equals` casa `id` e inteiros quando a busca é um número; `false` e `0` não são vazio. `search:` também alimenta `matching_choices` (combobox de escolha).
 
 ```ruby
 class Platform::Organization < ApplicationRecord
   include Formable::Queryable
 
-  listed_by columns: %w[name slug status plan created_by],
-            types: {
-              name: :text,
-              slug: :text,
-              status: { kind: :enumeration, values: STATUSES, colors: { success: "success", error: "error" } },
-              plan: { kind: :enumeration, values: PLANS },
-              created_by: :relation
-            },
-            search: %w[name slug],
-            filters: { status: STATUSES },
-            sorts: %w[name slug status plan],
-            default_sort: "slug",
-            includes: [ :created_by ]
+  queried_by search: %w[name slug], filters: { status: STATUSES },
+             sorts: %w[name slug status plan], default_sort: "slug", includes: [ :created_by ]
 end
 ```
 
-```ruby
-def index
-  @listing = Formable::Table.for(Platform::Organization, params, id: "staff-organizations")
-end
-```
+`Formable::Listing.for(scope, params)` lê `q`, `filter`, `sort`, `dir` e `page` dos params e aplica o catálogo: dá `records`, `page` (`Formable::Page`, sem gem), `filters`, `sort_value` / `dir_value`, `label(attribute, value)` (rótulo em `listings.catalogs.<model_i18n_key>.<attribute>.<value>`, senão o do `kind`) e `resettable?`, que liga **Redefinir** quando busca, filtro ou ordenação saem do default. Telas com consulta própria usam `Model.listing(...)` + `Formable::Page`. Links de busca, filtro, ordenação e página usam `listings_path_with` / `listings_collection_path` (a **index**), nunca `request.path`: de um membro, o href voltaria para a ficha.
 
-```erb
-<%= render "listings/panel", listing: @listing %>
-```
-
-Quando a tela tiver a rota, passar `create_path` (modal de criação a partir de `created_with` no model) e, por record, `show_path` / `edit_path` / `destroy_path` (lambda). Omitir um path desliga o controle. Sem `created_with`, não há Novo. Rótulos de coluna e de valor em `listings.catalogs.<model_i18n_key>`. Partial: `listings/_panel` dentro de `turbo_frame_tag` com `data-turbo-action="advance"` — busca, filtro, ordenação e paginação trocam só o quadro e atualizam a URL. Toolbar e paginação usam `listings_path_with` / `listings_collection_path` (a **index**), nunca `request.path`: o mesmo partial re-renderiza em `turbo_stream` a partir do create/update do membro, e um href de membro com `Turbo-Frame` da listagem vira “Content missing”. **Acessar** abre a ficha (`_top`); **Editar** e **Novo** usam modal no painel; **Excluir** confirma em modal. Botões de linha: ícone + texto. Menus da toolbar: popover daisyUI, não `<details>`. Sem registros: cabeçalho de colunas e rodapé permanecem, corpo sem linhas. Paginação: `Formable::Page` (sem gem). Index de listagem: `content_for :chrome_fill` para a casca não rolar; o card estica até a base da sidebar; o scroll fica no corpo da tabela só quando o conteúdo transborda (sem `scrollbar-gutter`) e o rodapé da caixa permanece visível.
-
-### Ficha Formable
-
-No model, ao lado de `listed_by`:
-
-```ruby
-shown_by :id, :name, :identifier
-edited_by :name
-created_with :name
-```
-
-- Ficha (show/edit): campos de `shown_by`. Em edição, só `edited_by` vira input (`edited_by` ⊆ `shown_by`).
-- Criação: só `created_with`, sempre pelo modal da listagem (sem tela `new`).
-- Concern `Formable::Screen`: `show_record` / `edit_record` renderizam `formable/show` e `formable/edit` se o controller não tiver template próprio. Show e edit compartilham `formable/_record` (página ou modal). Troca de modo na página via Turbo Drive; modais via turbo-frame + dialog daisyUI.
-- Extra na ficha (membros, papéis, grupos do usuário): `Formable::RelationList` só leitura no show; edição N:N no picker, no **mesmo** card de gestão (`card card-border bg-base-200`). `main` com extras: `gap-4` (show do grupo), não o `gap-6` da account. Templates tenant/admin iguais são aceitáveis se o controller já mapeia `path`.
-- Interseção de `has_many :groups` com `Group.visible_to` (os dois fazem `joins(:memberships)`): `where(id: visible_to)`, não `merge` — o merge AND-a o mesmo join e esconde o grupo partilhado.
+Interseção de `has_many :groups` com `Group.visible_to` (os dois fazem `joins(:memberships)`): `where(id: visible_to)`, não `merge` — o merge AND-a o mesmo join e esconde o grupo partilhado.
 
 ### Partials e DOM
 
@@ -584,7 +553,7 @@ Collection render usa `to_partial_path` e cacheia melhor.
 - `tag.div`, `tag.p`, `tag.a` em vez de HTML concatenado.
 - `link_to` navega; `button_to` muda estado (POST/PATCH/DELETE).
 - Texto de tela: `t(".key")` (`en` e `pt-BR`). Lookup preguiçoso resolve pelo path da view. Identifiers, rotas e chaves JSON em inglês.
-- `number_to_currency`, `number_with_delimiter`, `time_ago_in_words` — não formatar na mão.
+- Use `number_to_currency`, `number_with_delimiter` e `time_ago_in_words` para formatar. Defina `support.array` no locale quando usar `to_sentence` em textos localizados.
 - Sem `<script>` no ERB. Comportamento via `data-controller` / `data-action`.
 
 ### HTML safety
@@ -620,7 +589,7 @@ rescue ExternalAPI::ClientError => e
 end
 ```
 
-`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([legacy-shell.md](./legacy-shell.md#erros-não-tratados)). API: JSON, sem diálogo nativo do browser.
+`rescue_from` no controller da **superfície**. HTML: 404/403 de domínio são resposta da app. Páginas estáticas em `public/` são o erro **não tratado** ([style.md](./style.md#páginas-de-erro-estáticas)). API: JSON, sem diálogo nativo do browser.
 
 ```ruby
 class ApplicationController < ActionController::Base
@@ -671,8 +640,7 @@ app/
     platform/authentication.rb      # overlay do plano de controle (apex e admin)
     organizations/authentication.rb # overlay do tenant (`{slug}`)
   controllers/api/                  # ActionController::API; overlay Api::Authentication
-  models/formable/             # Catalog, Page, Queryable, Table, Presentable, Form
-  controllers/concerns/formable/ # Screen (show/edit genéricos)
+  models/formable/             # Catalog, Page, Queryable, Listing (só consulta)
   models/concerns/             # transversais; authentication/ = o que o fluxo de credenciais partilha
   controllers/concerns/authentication/ # fluxos de credencial (SignIn, SignUp, …)
   models/authorization/        # Checker, Graph, Authorizable

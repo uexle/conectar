@@ -24,9 +24,9 @@ Desenvolvimento **sempre** entra em `develop` primeiro. No GitHub a branch padr�
 
 **Proibido:** `git push` para `main` (direto ou `--force`). O GitHub rejeita. Merge só pela PR `deploy` → `main`. Não commitar direto em `main` nem em `deploy`.
 
-Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o mesmo que o job `lint` do CI: `bin/rubocop` e `bin/herb analyze`. Não corre `bin/rails test` nem `test:system` — isso é o CI (e o self-check antes de abrir a PR). `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
+Hook local: `.githooks/pre-push` — bloqueia push para `main` e corre o lint do job `checks` do CI: `bin/rubocop` e `bin/herb analyze`. Não corre `bin/rails test` nem `test:system` — isso é o CI (e o self-check antes de abrir a PR). `bin/setup` liga com `git config core.hooksPath .githooks`. Sem isso o hook não corre.
 
-Merge em `develop`, `deploy` e `main` só com PR e com os jobs do CI verdes (`scan_ruby`, `scan_js`, `lint`, `test`, `system-test`). O GitHub recusa merge se algum falhar. Ruleset **Require green CI**.
+Merge em `develop`, `deploy` e `main` só com PR e com os jobs do CI verdes (`checks`, `test`, `system-test`). O GitHub recusa merge se algum falhar. Ruleset **Require green CI**, **sem** exigir a branch em dia: PR verde atrás de `develop` e sem conflito entra sem `update-branch` (cada atualização custava outro CI inteiro). O risco é duas PRs verdes que só quebram juntas; a rede é o CI da PR `develop` → `deploy`, que roda sobre o lote todo antes de produção.
 
 Fluxo:
 
@@ -84,7 +84,18 @@ Um assunto por commit e por PR. Repositório GitHub **privado** no início.
 
 ### CI
 
-`.github/workflows/ci.yml` — PR e push em `develop` e `deploy`. Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por SHA cancela o duplicado push+PR do mesmo commit; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Jobs: Brakeman, bundler-audit, importmap audit, RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), `bin/rails test` e `test:system` via `bin/retry-tests` (só os testes que falharam voltam a correr, até 3 execuções por teste; ver [testing.md](../reference/testing.md)). Job `changes` decide antes: PR cujos ficheiros são todos `.md` → os cinco jobs ficam `skipped`; qualquer outro ficheiro, push, `workflow_call` ou erro no próprio `changes` → corre tudo (fail-closed). Se o ruleset não aceitar `skipped` como verde, o merge de PR só de docs fica bloqueado: confirmar na primeira PR só de docs.
+`.github/workflows/ci.yml` — só em PR (sem CI no push em `develop`). Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por PR cancela o run anterior da mesma PR; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Três jobs, porque o GitHub cobra cada job por minuto cheio:
+
+- `checks` — tudo o que leva segundos: RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), Brakeman, bundler-audit, importmap audit. Também decide o que a PR precisa.
+- `test` e `system-test` — `bin/rails test` e `test:system` via `bin/retry-tests` (só os testes que falharam voltam a correr, até 3 execuções por teste; ver [testing.md](../reference/testing.md)).
+
+PR que só toca `.md`, `docs/`, `postman/`, `.agents/references/`, modelos do GitHub ou `dependabot.yml` → `test` e `system-test` ficam `skipped` (o ruleset aceita como verde), Brakeman e importmap audit também; exceção: `docs/reference/style.md` e `.agents/skills/` são lidos por testes e rodam tudo. O bundler-audit só corre em PR que toca `Gemfile`, `Gemfile.lock` ou `config/bundler-audit.yml`: um aviso novo numa gem não barra PRs que não mexem em gems. Push, `workflow_call` ou erro na detecção → corre tudo (fail-closed).
+
+`.github/workflows/audit.yml` — bundler-audit diário em `develop` (e `workflow_dispatch`); `main` já passa pelo bundler-audit no CD antes de cada deploy. Run vermelho = abrir uma PR que atualiza a gem. O agendamento só começa quando o arquivo chega a `main` (o GitHub agenda pela branch padrão).
+
+Teste que falhou: `gh run rerun {id} --failed` (só os jobs vermelhos). “Re-run all jobs” repete `checks` e o job que passou.
+
+Dependabot agrupa minor e patch de gems numa PR por semana, e as actions noutra; major vem em PR própria.
 
 ### CD
 

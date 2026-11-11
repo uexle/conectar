@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The project diagram (SchemaCanvas). The server places the cards (data-x, data-y: the CSP drops an
-// inline style="", so they are set here through the CSSOM) and draws the lines; this pans (drag the
-// background, or scroll), zooms (the buttons, or Ctrl/⌘ + scroll), drags a card on the screen only
+// The project diagram (SchemaCanvas). The server places the cards (a <style> with the CSP nonce, for
+// the first paint, and data-x, data-y, set again here through the CSSOM: a Turbo visit may carry a
+// nonce the page's CSP does not know) and draws the lines; this pans (drag the
+// background, or scroll), zooms (pinch, the buttons, or Ctrl/⌘ + scroll), drags a card on the screen only
 // and draws its lines again from where the cards are. Nothing is saved: the view and the moved cards
 // last while the project's pages are open (one table to the next keeps them), and Organize puts the
 // cards back where the server placed them. The focus on a card off the view brings it in.
@@ -11,12 +12,14 @@ const MIN = 0.5
 const MAX = 1.5
 const STEP = 0.1
 const MARGIN = 24
-// The band under the toolbar (Organize, zoom), where a card would sit beneath the buttons.
-const TOP = 64
 
 export default class extends Controller {
-  static targets = ["viewport", "world", "card", "edge", "zoom"]
+  static targets = ["toolbar", "viewport", "world", "card", "edge", "zoom"]
   static values = { key: String, selected: String }
+
+  initialize() {
+    this.pointers = new Map()
+  }
 
   connect() {
     const known = views.has(this.keyValue)
@@ -26,7 +29,19 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.resetGesture()
     views.set(this.keyValue, this.view)
+  }
+
+  viewportTargetDisconnected() {
+    this.resetGesture()
+  }
+
+  resetGesture() {
+    if (this.drag?.card) delete this.drag.card.dataset.dragging
+    this.drag = null
+    this.pinch = null
+    this.pointers.clear()
   }
 
   place() {
@@ -73,64 +88,113 @@ export default class extends Controller {
     }
   }
 
-  // A press on a card drags it (past a few pixels: a click stays a click); anywhere else pans.
+  // A press on a card drags it after a few pixels. On the background, it pans.
   press(event) {
     if (event.button !== 0 || event.target.closest("button")) return
 
-    const card = event.target.closest("[data-schema-canvas-target=card]")
-    const start = { x: event.clientX, y: event.clientY, view: { ...this.view }, card: card && this.#position(card) }
-    let dragging = false
+    const first = this.pointers.values().next().value
+    if (first && (first.pointerType !== "touch" || event.pointerType !== "touch")) return
 
-    const move = (moved) => {
-      const dx = moved.clientX - start.x
-      const dy = moved.clientY - start.y
-      if (!dragging && Math.hypot(dx, dy) < 4) return
-
-      dragging = true
-      if (card) {
-        card.dataset.dragging = ""
-        this.view.moved[card.dataset.id] = [start.card[0] + dx / this.view.zoom, start.card[1] + dy / this.view.zoom]
-        card.style.left = `${this.view.moved[card.dataset.id][0]}px`
-        card.style.top = `${this.view.moved[card.dataset.id][1]}px`
-        this.edgeTargets.filter((edge) => edge.dataset.from === card.dataset.id || edge.dataset.to === card.dataset.id).forEach((edge) => this.#route(edge))
-      } else {
-        this.view.x = start.view.x + dx
-        this.view.y = start.view.y + dy
-        this.#apply()
+    this.pointers.set(event.pointerId, event)
+    if (!first) {
+      const card = event.target.closest("[data-schema-canvas-target=card]")
+      this.drag = { start: event, view: { ...this.view }, card, position: card && this.#position(card) }
+    } else {
+      if (this.drag?.card) delete this.drag.card.dataset.dragging
+      this.drag = null
+      if (this.pointers.size === 2) {
+        this.viewportTarget.setPointerCapture(first.pointerId)
+        this.#startPinch()
       }
+      this.viewportTarget.setPointerCapture(event.pointerId)
     }
-    const up = () => {
-      window.removeEventListener("pointermove", move)
-      if (card) delete card.dataset.dragging
-      if (!dragging) return
+  }
 
-      // The click that ends a drag does not follow the link.
-      const swallow = (click) => { click.preventDefault(); click.stopPropagation() }
-      window.addEventListener("click", swallow, { capture: true, once: true })
-      setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0)
+  move(event) {
+    if (!this.pointers.has(event.pointerId)) return
+
+    this.pointers.set(event.pointerId, event)
+    if (this.pinch) {
+      const { x, y, distance } = this.#pinchPoints()
+      this.view.x += x - this.pinch.x
+      this.view.y += y - this.pinch.y
+      this.#zoomAt(this.pinch.zoom * distance / this.pinch.distance, x, y)
+      this.pinch.x = x
+      this.pinch.y = y
+    } else if (this.drag) {
+      this.#moveDrag(event)
     }
-    window.addEventListener("pointermove", move)
-    window.addEventListener("pointerup", up, { once: true })
+  }
+
+  release(event) {
+    if (!this.pointers.delete(event.pointerId)) return
+
+    if (this.drag?.card) delete this.drag.card.dataset.dragging
+    this.drag = null
+    if (this.pointers.size >= 2) this.#startPinch()
+    else this.pinch = null
+  }
+
+  #moveDrag(event) {
+    const { start, view, card, position } = this.drag
+    const dx = event.clientX - start.clientX
+    const dy = event.clientY - start.clientY
+    if (!this.drag.active) {
+      if (Math.hypot(dx, dy) < 4) return
+
+      this.drag.active = true
+      // A captured release lands on the viewport, so a drag does not follow a card link.
+      this.viewportTarget.setPointerCapture(event.pointerId)
+    }
+
+    if (card) {
+      card.dataset.dragging = ""
+      const x = position[0] + dx / this.view.zoom
+      const y = position[1] + dy / this.view.zoom
+      this.view.moved[card.dataset.id] = [x, y]
+      card.style.left = `${x}px`
+      card.style.top = `${y}px`
+      this.edgeTargets.filter((edge) => edge.dataset.from === card.dataset.id || edge.dataset.to === card.dataset.id).forEach((edge) => this.#route(edge))
+    } else {
+      this.view.x = view.x + dx
+      this.view.y = view.y + dy
+      this.#apply()
+    }
+  }
+
+  #startPinch() {
+    const { x, y, distance } = this.#pinchPoints()
+    this.pinch = { x, y, distance: Math.max(1, distance), zoom: this.view.zoom }
+  }
+
+  #pinchPoints() {
+    const [first, second] = this.pointers.values()
+    const box = this.viewportTarget.getBoundingClientRect()
+    return {
+      x: (first.clientX + second.clientX) / 2 - box.left,
+      y: (first.clientY + second.clientY) / 2 - box.top,
+      distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
+    }
   }
 
   reveal(event) {
-    const card = event.target.closest("[data-schema-canvas-target=card]")
-    if (card) this.#bringIn(card)
+    if (event.target.closest("[data-schema-canvas-target=card]")) this.#bringIn(event.target)
   }
 
   get #selected() {
     return this.cardTargets.find((card) => card.dataset.id === this.selectedValue)
   }
 
-  #bringIn(card) {
+  #bringIn(element) {
     if (!this.hasViewportTarget) return
 
     const view = this.viewportTarget.getBoundingClientRect()
-    const box = card.getBoundingClientRect()
+    const top = this.toolbarTarget.getBoundingClientRect().bottom + MARGIN / 2
+    const box = element.getBoundingClientRect()
     if (box.left < view.left) this.view.x += view.left - box.left + MARGIN
     else if (box.right > view.right) this.view.x -= Math.min(box.right - view.right + MARGIN, box.left - view.left - MARGIN)
-    if (box.top < view.top + TOP) this.view.y += view.top + TOP - box.top
-    else if (box.bottom > view.bottom) this.view.y -= Math.min(box.bottom - view.bottom + MARGIN, box.top - view.top - TOP)
+    if (box.top < top) this.view.y += top - box.top
+    else if (box.bottom > view.bottom) this.view.y -= Math.min(box.bottom - view.bottom + MARGIN, box.top - top)
     this.#apply()
   }
 
@@ -201,6 +265,7 @@ export default class extends Controller {
 
   #apply() {
     if (this.hasWorldTarget) this.worldTarget.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.zoom})`
-    if (this.hasZoomTarget) this.zoomTarget.textContent = `${Math.round(this.view.zoom * 100)}%`
+    const percentage = `${Math.round(this.view.zoom * 100)}%`
+    if (this.hasZoomTarget && this.zoomTarget.textContent !== percentage) this.zoomTarget.textContent = percentage
   }
 }

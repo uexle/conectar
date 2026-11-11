@@ -4,12 +4,13 @@ module Ui
   class Tabs < Base
     WRAP = "border-b border-ui-border"
     # overflow-x: auto also clips vertically; the 4 px of padding (cancelled by the negative margin) leave room for the ring.
-    NAV = "-my-1 flex gap-5 overflow-x-auto px-4 py-1 font-ui text-ui-body"
+    # The row scrolls without a bar (the cut tab at the edge says there is more), and ui--tabs keeps the current one in view.
+    NAV = "-my-1 flex gap-5 overflow-x-auto px-4 py-1 font-ui text-ui-body [scrollbar-width:none]"
 
     class Tab < Base
       # px-1/-mx-1: side room so the ring (2 px offset + 2 px) is not clipped by the nav's overflow.
       LINK = "-mx-1 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-1 text-ui-body no-underline " \
-             "transition-colors duration-[120ms] ease-ui #{FOCUS_RING}"
+             "transition-colors duration-[120ms] ease-ui #{FOCUS_RING} #{TOUCH_TARGET}"
       CURRENT = "border-ui-text font-medium text-ui-text"
       IDLE = "border-transparent text-ui-text-2 hover:text-ui-text"
       DISABLED = "border-transparent text-ui-text-3 cursor-not-allowed"
@@ -62,6 +63,6 @@ module Ui
 
     private
 
-    def nav_attributes = root_attributes(aria: { label: @label }, class: [ NAV, ("md:px-6" if @bleed) ])
+    def nav_attributes = root_attributes(aria: { label: @label }, class: [ NAV, ("md:px-6" if @bleed) ], data: { controller: "ui--tabs" })
   end
 end

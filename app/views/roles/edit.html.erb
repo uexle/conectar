@@ -1,0 +1,11 @@
+<% breadcrumb_root t("roles.index.title") %>
+<% breadcrumb({ label: @role.name_in_database.presence || @role.name, path: role_page_path(@role) }, t("role_page.edit")) %>
+<% content_for :title, "#{@role.name_in_database.presence || @role.name} · conectar" %>
+<%= page_main(class: "flex w-full flex-col pb-8") do %>
+  <%= render RolePage.new(role: @role, form_url: role_page_path(@role), discard_url: editor_return_path(@role),
+        from: params[:from].presence_in(%w[ show ]), platform: people_host == :platform) do |page| %>
+    <% page.with_holders { render RoleHolders.new(audience: @audience) } %>
+    <%= render PermissionMatrix.new(matrix: @matrix, kind: (people_host == :platform ? :platform : :tenant), projects: @projects, tables: @tables, locked: @locked,
+          summary: @summary, outside: @outside, summary_url: role_summary_path(@role)) %>
+  <% end %>
+<% end %>

@@ -77,4 +77,10 @@ class Ui::StepperTest < ViewComponent::TestCase
   test "preview has the six scenarios" do
     assert_preview_scenarios Ui::StepperPreview
   end
+
+  test "the list carries the current position for the page transition to know forward from back" do
+    render_inline(Ui::Stepper.new(steps: STEPS, current: 3))
+
+    assert_selector "ol[data-step-current='3']"
+  end
 end

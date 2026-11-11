@@ -4,7 +4,7 @@ module Ui
     # the controller reads the elements with role="option", their data-value and their text.
     class Option < Base
       ROOT = "group flex h-8 cursor-default items-center justify-between gap-2 rounded-ui-md px-2 font-ui text-ui-body text-ui-text " \
-             "aria-selected:bg-ui-accent-soft data-active:bg-ui-muted"
+             "aria-selected:bg-ui-accent-soft data-active:bg-ui-muted #{TOUCH_TARGET}"
 
       def initialize(value:, label:, selected: false, **html)
         super(**html)

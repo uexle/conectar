@@ -10,11 +10,6 @@
 
   <% if @project %>
     <%= render AppShell::ProjectSwitcher.new(project: @project, projects: @projects) %>
-  <% elsif host_label? %>
-    <div class="<%= HOST_LABEL %>" data-host="<%= @host %>">
-      <% if HOST_ICONS[@host] %><%= helpers.icon HOST_ICONS[@host], class: "size-4 shrink-0", "aria-hidden": "true" %><% end %>
-      <span class="<%= [ "min-w-0 truncate font-ui-mono text-ui-kicker uppercase tracking-widest", AppShell::RAIL_FADE ].join(" ") %>"><%= t("app_shell.hosts.#{@host}") %></span>
-    </div>
   <% end %>
 
   <div class="flex [&>span]:w-full">

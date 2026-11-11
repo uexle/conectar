@@ -98,15 +98,6 @@ module ActiveSupport
       end
     end
 
-    # The new-interface flag is read from config at each use, so a test can flip it.
-    def with_new_interface(enabled)
-      was = Rails.configuration.x.new_interface
-      Rails.configuration.x.new_interface = enabled
-      yield
-    ensure
-      Rails.configuration.x.new_interface = was
-    end
-
     # A tenanted model only connects inside a tenant: never ask it for its schema untenanted.
     def tenant_column_names(model, slug: "schemacols")
       Tenancy::Record.create_tenant(slug)
@@ -148,5 +139,12 @@ end
 class ActionDispatch::IntegrationTest
   setup do
     host! "conectar.localhost"
+  end
+end
+
+class ViewComponent::TestCase
+  # A <template> keeps its markup out of the parsed page: read it from the source.
+  def template(controller, target = "skeleton")
+    Nokogiri::HTML5.fragment(rendered_content[%r{<template data-#{controller}-target="#{target}">(.*?)</template>}m, 1])
   end
 end

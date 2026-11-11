@@ -72,37 +72,38 @@ Rails.application.routes.draw do
     put "users/:id" => "staff/users#update", constraints: { id: /\d+/ }
     delete "users/:id" => "staff/users#destroy", constraints: { id: /\d+/ }
 
-    get "groups" => "staff_groups#index", as: :staff_groups
-    post "groups" => "staff_groups#create"
-    get "groups/:id/edit" => "staff_groups#edit", as: :edit_staff_group, constraints: { id: /\d+/ }
-    get "groups/:id/member_choices" => "staff_groups#member_choices", as: :staff_group_member_choices,
+    get "groups" => "staff/groups#index", as: :staff_groups
+    post "groups" => "staff/groups#create"
+    get "groups/:id/edit" => "staff/groups#edit", as: :edit_staff_group, constraints: { id: /\d+/ }
+    get "groups/:id/member_choices" => "staff/groups#member_choices", as: :staff_group_member_choices,
         constraints: { id: /\d+/ }
-    get "groups/:id/role_choices" => "staff_groups#role_choices", as: :staff_group_role_choices,
+    get "groups/:id/role_choices" => "staff/groups#role_choices", as: :staff_group_role_choices,
         constraints: { id: /\d+/ }
-    get "groups/:id" => "staff_groups#show", as: :staff_group, constraints: { id: /\d+/ }
-    patch "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
-    put "groups/:id" => "staff_groups#update", constraints: { id: /\d+/ }
-    delete "groups/:id" => "staff_groups#destroy", constraints: { id: /\d+/ }
+    get "groups/:id" => "staff/groups#show", as: :staff_group, constraints: { id: /\d+/ }
+    patch "groups/:id" => "staff/groups#update", constraints: { id: /\d+/ }
+    put "groups/:id" => "staff/groups#update", constraints: { id: /\d+/ }
+    delete "groups/:id" => "staff/groups#destroy", constraints: { id: /\d+/ }
 
-    get "roles" => "staff_roles#index", as: :staff_roles
-    post "roles" => "staff_roles#create"
-    get "roles/:id/edit" => "staff_roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
-    get "roles/:id" => "staff_roles#show", as: :staff_role, constraints: { id: /\d+/ }
-    patch "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
-    put "roles/:id" => "staff_roles#update", constraints: { id: /\d+/ }
-    delete "roles/:id" => "staff_roles#destroy", constraints: { id: /\d+/ }
+    get "roles" => "staff/roles#index", as: :staff_roles
+    post "roles" => "staff/roles#create"
+    get "roles/:id/edit" => "staff/roles#edit", as: :edit_staff_role, constraints: { id: /\d+/ }
+    post "roles/:id/summary" => "staff/roles#summary", as: :staff_role_summary, constraints: { id: /\d+/ }
+    get "roles/:id" => "staff/roles#show", as: :staff_role, constraints: { id: /\d+/ }
+    patch "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
+    put "roles/:id" => "staff/roles#update", constraints: { id: /\d+/ }
+    delete "roles/:id" => "staff/roles#destroy", constraints: { id: /\d+/ }
 
-    get "emails" => "staff_emails#index", as: :staff_emails
-    get "emails/:id" => "staff_emails#show", as: :staff_email, constraints: { id: /\d+/ }
+    get "emails" => "staff/emails#index", as: :staff_emails
+    get "emails/:id" => "staff/emails#show", as: :staff_email, constraints: { id: /\d+/ }
 
-    get "audit" => "staff_audit_events#index", as: :staff_audit_events
-    get "audit/:id" => "staff_audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
+    get "audit" => "staff/audit_events#index", as: :staff_audit_events
+    get "audit/:id" => "staff/audit_events#show", as: :staff_audit_event, constraints: { id: /\d+/ }
 
     get "account" => "staff/accounts#show", as: :staff_account
     patch "account" => "staff/accounts#update"
     put "account" => "staff/accounts#update"
 
-    root "staff_homes#show", as: :staff_root
+    root "staff/homes#show", as: :staff_root
   end
 
   constraints Tenancy::HostConstraint.new(:tenant) do
@@ -195,37 +196,38 @@ Rails.application.routes.draw do
     get "users/:id" => "tenant/users#show", as: :tenant_user,
         constraints: { id: /\d+/ }
 
-    get "groups" => "tenant_groups#index", as: :tenant_groups
-    post "groups" => "tenant_groups#create"
-    get "groups/:id/edit" => "tenant_groups#edit", as: :edit_tenant_group,
+    get "groups" => "tenant/groups#index", as: :tenant_groups
+    post "groups" => "tenant/groups#create"
+    get "groups/:id/edit" => "tenant/groups#edit", as: :edit_tenant_group,
         constraints: { id: /\d+/ }
-    get "groups/:id/member_choices" => "tenant_groups#member_choices", as: :tenant_group_member_choices,
+    get "groups/:id/member_choices" => "tenant/groups#member_choices", as: :tenant_group_member_choices,
         constraints: { id: /\d+/ }
-    get "groups/:id/role_choices" => "tenant_groups#role_choices", as: :tenant_group_role_choices,
+    get "groups/:id/role_choices" => "tenant/groups#role_choices", as: :tenant_group_role_choices,
         constraints: { id: /\d+/ }
-    patch "groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
-    put "groups/:id" => "tenant_groups#update", constraints: { id: /\d+/ }
-    delete "groups/:id" => "tenant_groups#destroy", constraints: { id: /\d+/ }
-    get "groups/:id" => "tenant_groups#show", as: :tenant_group,
-        constraints: { id: /\d+/ }
-
-    get "roles" => "tenant_roles#index", as: :tenant_roles
-    post "roles" => "tenant_roles#create"
-    get "roles/:id/edit" => "tenant_roles#edit", as: :edit_tenant_role,
-        constraints: { id: /\d+/ }
-    patch "roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
-    put "roles/:id" => "tenant_roles#update", constraints: { id: /\d+/ }
-    delete "roles/:id" => "tenant_roles#destroy", constraints: { id: /\d+/ }
-    get "roles/:id" => "tenant_roles#show", as: :tenant_role,
+    patch "groups/:id" => "tenant/groups#update", constraints: { id: /\d+/ }
+    put "groups/:id" => "tenant/groups#update", constraints: { id: /\d+/ }
+    delete "groups/:id" => "tenant/groups#destroy", constraints: { id: /\d+/ }
+    get "groups/:id" => "tenant/groups#show", as: :tenant_group,
         constraints: { id: /\d+/ }
 
-    get "emails" => "tenant_emails#index", as: :tenant_emails
-    get "emails/:id" => "tenant_emails#show", as: :tenant_email, constraints: { id: /\d+/ }
+    get "roles" => "tenant/roles#index", as: :tenant_roles
+    post "roles" => "tenant/roles#create"
+    get "roles/:id/edit" => "tenant/roles#edit", as: :edit_tenant_role,
+        constraints: { id: /\d+/ }
+    post "roles/:id/summary" => "tenant/roles#summary", as: :tenant_role_summary, constraints: { id: /\d+/ }
+    patch "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }
+    put "roles/:id" => "tenant/roles#update", constraints: { id: /\d+/ }
+    delete "roles/:id" => "tenant/roles#destroy", constraints: { id: /\d+/ }
+    get "roles/:id" => "tenant/roles#show", as: :tenant_role,
+        constraints: { id: /\d+/ }
 
-    get "palette/records" => "tenant_palette_records#index", as: :tenant_palette_records
+    get "emails" => "tenant/emails#index", as: :tenant_emails
+    get "emails/:id" => "tenant/emails#show", as: :tenant_email, constraints: { id: /\d+/ }
 
-    get "audit" => "tenant_audit_events#index", as: :tenant_audit_events
-    get "audit/:id" => "tenant_audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
+    get "palette/records" => "tenant/palette_records#index", as: :tenant_palette_records
+
+    get "audit" => "tenant/audit_events#index", as: :tenant_audit_events
+    get "audit/:id" => "tenant/audit_events#show", as: :tenant_audit_event, constraints: { id: /\d+/ }
 
     scope ":project_identifier", constraints: { project_identifier: /[a-z0-9]{12}/ } do
       resources :models, controller: "tenant/models", as: :tenant_models, only: %i[ index show create update destroy ] do
@@ -253,10 +255,14 @@ Rails.application.routes.draw do
       end
     end
 
-    get ":project_identifier" => "tenant_project_homes#show", as: :tenant_project,
+    get ":project_identifier" => "tenant/project_homes#show", as: :tenant_project,
         constraints: { project_identifier: /[a-z0-9]{12}/ }
 
-    root "tenant_homes#show", as: :tenant_root
+    root "tenant/homes#show", as: :tenant_root
+  end
+
+  constraints Tenancy::MissingEnvironmentConstraint.new do
+    get "(*path)" => "tenant/missing_environments#show"
   end
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)

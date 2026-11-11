@@ -28,12 +28,26 @@ class AccountSwitchTest < ApplicationSystemTestCase
     sign_in @second
     press "Continue"
     fill_labeled "Name", with: "Switch Second"
+    # Plan → Environment is a step forward of the wizard: the page moves as one level deeper.
+    assert_selector "html[data-nav=deeper]", visible: :all
+    # Only the step moves: the greeting and the steps above it stay put.
+    assert_equal %w[keep-setup-header keep-setup-steps], page.evaluate_script(
+      "Array.from(document.querySelectorAll('[data-transition-keep]'), (element) => element.style.viewTransitionName)")
     fill_labeled "Address", with: SLUGS.second
     submit_main "Create environment"
     assert_selector STREAM_CONNECTED, visible: :all
+    # In the queue the bar is empty; the job taking the request checks the queue off and moves it to 10.
+    assert_selector "#provisioning-progress progress[value='0']"
+    assert_selector "#provisioning-progress [data-progress-part=value]", text: "0%"
 
     organization = Platform::Organization.find_by!(slug: SLUGS.second)
-    organization.update!(status: "processing", provisioning_phase: "database")
+    organization.update!(status: "processing")
+    deliver_broadcasts
+    assert_selector "#provisioning-progress progress[value='10']"
+    assert_selector "#provisioning-progress [data-progress-part=value]", text: "10%"
+    assert_selector "#provisioning-progress [data-progress-part=label]", text: "Request received"
+    assert_selector "li[data-phase=queued][data-phase-state=done]"
+    organization.update!(provisioning_phase: "database")
     deliver_broadcasts
     assert_selector "li[data-phase=database][aria-current=step]"
     %w[ structure project ].each do |phase|
@@ -41,9 +55,25 @@ class AccountSwitchTest < ApplicationSystemTestCase
       deliver_broadcasts
       assert_selector "li[data-phase=#{phase}][aria-current=step]"
     end
+    # The beats of the finale, and whether the ready phase showed its check in each.
+    page.execute_script(<<~JS)
+      window.finaleBeats = []
+      const root = document.getElementById("provisioning-status")
+      new MutationObserver(() => {
+        const check = root.querySelector("li[data-phase=ready] svg")
+        const part = (name) => root.querySelector(`[data-progress-part=${name}]`)?.textContent
+        window.finaleBeats.push([ root.dataset.finale, Boolean(check?.checkVisibility()), root.querySelector("progress")?.value, part("value"), part("label") ])
+      }).observe(root, { attributes: true, attributeFilter: [ "data-finale" ] })
+    JS
     organization.update!(status: "success")
     deliver_broadcasts
-    assert_selector "#environment-card[data-variant=welcome] h2", text: "Switch Second"
+    # The finished checklist held for a moment (finale), then the card rose in where it was.
+    assert_selector "#provisioning-status[data-finale=done] #environment-card[data-variant=welcome] h2", text: "Switch Second"
+    assert_selector "#provisioning-status li[data-phase=ready][data-phase-state=done]", visible: :hidden
+    # First the phase that ran ends (bar at 80), then the ready one is checked and the bar fills.
+    assert_equal [ [ "closing", false, 80, "80%", "First project, Owners and Members" ],
+                   [ "playing", true, 100, "100%", "Ready to sign in" ],
+                   [ "done", false, 100, "100%", "Ready to sign in" ] ], page.evaluate_script("window.finaleBeats")
 
     assert page.evaluate_script("window.sameDocument"), "the tab reloaded"
   end

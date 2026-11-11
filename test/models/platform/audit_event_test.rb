@@ -47,10 +47,8 @@ class Platform::AuditEventTest < ActiveSupport::TestCase
     assert Platform::AuditEvent.exists?(fresh.id)
   end
 
-  test "lists newest first with a category filter" do
-    assert_equal "created_at", Platform::AuditEvent.listing_catalog.default_sort
-    assert_equal "desc", Platform::AuditEvent.listing_catalog.default_dir
-    assert_equal :category, Platform::AuditEvent.listing_catalog.filter_attribute.to_sym
-    assert_includes Platform::AuditEvent.listing_catalog.filter_values, "organization"
+  test "exposes only the control-plane audit categories" do
+    assert_includes Platform::AuditEvent.audit_categories, "organization"
+    assert_not_includes Platform::AuditEvent.audit_categories, "project"
   end
 end

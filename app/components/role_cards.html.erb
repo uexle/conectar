@@ -1,0 +1,31 @@
+<div class="@container font-ui text-ui-text">
+  <ul class="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3" aria-label="<%= t("roles.index.title") %>">
+    <% @items.each do |role| %>
+      <%= tag.li(class: "relative flex min-w-0 flex-col gap-2.5 rounded-ui-lg border border-ui-border bg-ui-surface px-4 py-3.5 aria-[current=true]:bg-ui-accent-soft", data: { record_id: role[:id] }, aria: { current: ("true" if current?(role)) }) do %>
+        <div class="flex min-w-0 items-center gap-1.5">
+          <%= link_to role[:name], role[:url], class: "min-w-0 truncate text-ui-body font-medium text-ui-text outline-hidden after:absolute after:inset-0 after:rounded-ui-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ui-accent", data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
+          <% if role[:protected] %>
+            <span class="relative z-10 inline-flex shrink-0 text-ui-text-3" role="img" aria-label="<%= t("roles.cards.protected") %>" title="<%= t("roles.cards.protected") %>">
+              <%= helpers.icon("keyhole", class: "size-3.5", "aria-hidden": "true") %>
+            </span>
+          <% end %>
+        </div>
+        <p class="min-h-5 text-ui-cell text-ui-text-2"><%= role[:summary] || t("roles.cards.no_permissions") %></p>
+        <div class="flex min-h-6 min-w-0 items-center gap-2 text-ui-cell">
+          <% shown_groups(role).each do |name| %><%= render(Ui::Chip.new) { name } %><% end %>
+          <% if role[:groups].empty? && role[:hidden_groups].zero? %><span class="text-ui-text-3"><%= t("roles.cards.no_groups") %></span><% end %>
+          <% if extra_count(role).positive? %>
+            <span class="relative z-10 shrink-0 text-ui-caption text-ui-text-2" title="<%= extra_groups(role).join(", ") %>" aria-label="<%= extra_label(role) %>">+<%= extra_count(role) %></span>
+          <% end %>
+          <% if role[:people].any? %>
+            <span class="relative z-10 ml-auto shrink-0">
+              <%= render Ui::AvatarStack.new(label: t("roles.cards.people", count: role[:people].size), max: PEOPLE) do |stack| %>
+                <% role[:people].each do |person| %><% stack.with_avatar(name: person[:name]) %><% end %>
+              <% end %>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </ul>
+</div>

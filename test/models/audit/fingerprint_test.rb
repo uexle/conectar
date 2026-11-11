@@ -10,6 +10,8 @@ class Audit::FingerprintTest < ActiveSupport::TestCase
 
     assert_not_equal one, Audit::Fingerprint.of("bob@example.com")
     assert_match(/\A\h{32}\z/, one)
-    assert_no_match(/ada|example/, one)
+    # Only non-hex fragments: the digest is hex, so "ada" could appear in it by chance.
+    assert_no_match(/example|@/, one)
+    assert_not_equal "ada@example.com", one
   end
 end

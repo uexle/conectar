@@ -22,5 +22,8 @@ module Ui
     def size_classes = nil
 
     def dialog_classes = [ self.class::DIALOG, SIDES.fetch(@side) ]
+
+    # page_transitions.js closes an open drawer that starts a visit before the next page renders.
+    def dialog_attributes = super.deep_merge(data: { drawer: "" })
   end
 end

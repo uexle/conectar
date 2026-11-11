@@ -1,3 +1,3 @@
-<div id="toasts" class="toast toast-top toast-center z-50 hidden has-[[data-flash]]:flex">
+<div id="toasts" class="pointer-events-none fixed inset-x-4 bottom-4 z-50 hidden flex-col items-stretch gap-2 has-[[data-flash]]:flex *:pointer-events-auto *:w-full *:max-w-full md:inset-x-auto md:right-4 md:w-90 md:items-end md:*:w-fit">
   <%= render "layouts/flash_toasts" %>
 </div>

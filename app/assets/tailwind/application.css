@@ -124,6 +124,23 @@
   }
 }
 
+/* An image per theme (the lockup): the effective theme hides the other one, so a live appearance
+   change (data-theme set in the browser) swaps it with no reload. Unlayered: beats any utility. */
+[data-theme="conectar"] .theme-dark-only,
+[data-theme="conectar-dark"] .theme-light-only {
+  display: none;
+}
+@media not (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-dark-only {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-light-only {
+    display: none;
+  }
+}
+
 /* Thin, quiet thumbs. Track is empty so the bar stays visible without chrome. In the base layer so a
    utility (`scrollbar-none`) can override it: unlayered, `*` beats every utility. */
 @layer base {
@@ -153,103 +170,6 @@
   }
 }
 
-/* Graphite / Night-2 chrome: Ink thumbs disappear on Graphite. Use Paper. */
-#chrome-sidebar,
-#chrome-project-menu {
-  scrollbar-color: color-mix(in oklab, var(--color-neutral-content) 42%, transparent) transparent;
-}
-
-#chrome-sidebar::-webkit-scrollbar-thumb,
-#chrome-project-menu::-webkit-scrollbar-thumb {
-  background-color: color-mix(in oklab, var(--color-neutral-content) 42%, transparent);
-}
-
-#chrome-sidebar::-webkit-scrollbar-thumb:hover,
-#chrome-project-menu::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in oklab, var(--color-neutral-content) 58%, transparent);
-}
-
-/* Caret das secções da sidebar e do seletor de projetos: o desenho do `select` (daisyUI) como
-   elemento próprio, virado para a direita quando o `aria-expanded` do botão é false. */
-.chrome-caret {
-  width: 8px;
-  height: 4px;
-  opacity: 0.6;
-  background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, #0000 50%);
-  background-position: 0 0, 3.9px 0;
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
-  transition: transform 150ms ease;
-}
-button[aria-expanded="false"] > .chrome-caret {
-  transform: rotate(-90deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .chrome-caret {
-    transition: none;
-  }
-}
-
-/* Menus e rótulos do trilho (popover na camada superior): entrada curta, sem animar com movimento reduzido. */
-.chrome-flyout:popover-open {
-  animation: chrome-flyout-in 120ms ease-out;
-}
-@keyframes chrome-flyout-in {
-  from {
-    opacity: 0;
-    transform: translateX(-4px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chrome-flyout:popover-open {
-    animation: none;
-  }
-}
-
-/* Nav list: one column, scroll when it overflows (expanded, overlay, and rail). Thumb hidden. */
-#chrome-nav-items {
-  flex-wrap: nowrap;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-#chrome-nav-items::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
-/* O fade das bordas com itens além da vista é uma máscara cujos comprimentos transitam:
-   some e volta suave, em vez de piscar quando o scroll chega ao fim. */
-@property --nav-fade-top {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --nav-fade-bottom {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-#chrome-nav-items {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--nav-fade-top), #000 calc(100% - var(--nav-fade-bottom)), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--nav-fade-top), #000 calc(100% - var(--nav-fade-bottom)), transparent);
-  transition: --nav-fade-top 200ms ease, --nav-fade-bottom 200ms ease;
-}
-#chrome-nav-items[data-overflow-start] {
-  --nav-fade-top: 1.5rem;
-}
-#chrome-nav-items[data-overflow-end] {
-  --nav-fade-bottom: 1.5rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  #chrome-nav-items {
-    transition: none;
-  }
-}
 .modal-box {
   width: min(91.666667%, calc(100% - 2rem));
   max-width: min(32rem, calc(100% - 2rem));
@@ -259,58 +179,21 @@ button[aria-expanded="false"] > .chrome-caret {
   flex-wrap: wrap;
 }
 
-#chrome-project-wrap .chrome-folder-open {
-  display: none;
-}
-
-#chrome-project-wrap:has(:popover-open) .chrome-folder {
-  display: none;
-}
-
-#chrome-project-wrap:has(:popover-open) .chrome-folder-open {
-  display: inline;
-}
-
-#chrome-project-trigger {
-  anchor-name: --chrome-project-menu;
-}
-
-/* Popover UA style is inset: 0 (viewport). Named anchor only works after that is cleared. */
-#chrome-project-menu {
-  position-anchor: --chrome-project-menu;
-}
-
-/* Sem fade de saída: ao minimizar, o gatilho vira display:none a meio do fade e o menu, preso à âncora
-   (largura e posição), perderia a âncora e encolheria à vista. Fecha de uma vez. */
-#chrome-project-menu:not(:popover-open) {
-  transition: none;
-}
-
-#chrome-project-menu:popover-open {
-  position-area: unset;
-  inset: unset;
-  margin: 0.25rem 0 0;
-  top: anchor(bottom);
-  left: anchor(left);
-  width: anchor-size(width);
-}
-
 /* Portal landing */
 html {
   scroll-padding-top: 5.5rem;
 }
 
 /* Landing skip/hash targets: no focus ring (any modality). */
-[tabindex="-1"]:focus,
-[tabindex="-1"]:focus-visible {
+.landing-surface [tabindex="-1"]:focus,
+.landing-surface [tabindex="-1"]:focus-visible {
   outline: none;
 }
 
-/* daisyUI .toast uses max-width: 100vw — with a vertical scrollbar that is wider than
-   the layout viewport and expands document scrollWidth (classic notebook x-scroll).
-   % on fixed elements resolves against the layout viewport, not 100vw. */
-.toast {
-  max-width: min(24rem, calc(100% - 2rem));
+/* The landing paints its own surface: the layout's body is the shell's canvas. */
+.landing-surface {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
 }
 
 /* Shared content width — matches how-it-works stage grid (90rem) */
@@ -1444,4 +1327,213 @@ html {
   .landing-docs-caret {
     display: none !important;
   }
+}
+
+/* Page transitions of the shell (style.md § Movimento da casca). page_transitions.js puts the kind of
+   move on html[data-nav] and runs the View Transition, except under reduced motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The pictures of the transition sit over the page: clicks go through to the new page underneath. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--ui-duration-page);
+  animation-timing-function: var(--ui-ease);
+}
+
+::view-transition-old(shell-page),
+::view-transition-new(shell-page) {
+  animation-duration: var(--ui-duration-page);
+  animation-timing-function: var(--ui-ease);
+  animation-fill-mode: both;
+}
+
+html[data-nav="deeper"]::view-transition-old(shell-page) { animation-name: page-out-start; }
+html[data-nav="deeper"]::view-transition-new(shell-page) { animation-name: page-in-end; }
+html[data-nav="up"]::view-transition-old(shell-page) { animation-name: page-out-end; }
+html[data-nav="up"]::view-transition-new(shell-page) { animation-name: page-in-start; }
+
+html:is([data-nav="sibling"], [data-nav="same"])::view-transition-old(shell-page) {
+  animation: page-fade-out var(--ui-duration-fast) var(--ui-ease) both;
+}
+
+html:is([data-nav="sibling"], [data-nav="same"])::view-transition-new(shell-page) {
+  animation: page-fade-in var(--ui-duration-menu) var(--ui-ease) 60ms both;
+}
+
+/* The chrome (top bar, sidebar, the tools of the bar, Turbo's bar) and the parts both pages keep
+   (data-transition-keep) do not cross-fade: the new picture is there at once, so nothing blinks. */
+::view-transition-old(*.chrome),
+::view-transition-old(*.keep) {
+  display: none;
+}
+
+::view-transition-new(*.chrome),
+::view-transition-new(*.keep),
+::view-transition-group(*.keep) {
+  animation: none;
+}
+
+/* Fade between mobile destinations within the new bounds, keeping both snapshots at their size. */
+@media (width < 40rem) {
+  html[data-nav="same"]::view-transition-group(shell-modes) {
+    animation: none;
+    overflow: clip;
+  }
+
+  html[data-nav="same"]::view-transition-old(shell-modes),
+  html[data-nav="same"]::view-transition-new(shell-modes) {
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: none;
+    object-position: right center;
+  }
+
+  html[data-nav="same"]::view-transition-old(shell-modes) {
+    animation: page-fade-out var(--ui-duration-fast) var(--ui-ease) both;
+  }
+
+  html[data-nav="same"]::view-transition-new(shell-modes) {
+    animation: page-fade-in var(--ui-duration-fast) var(--ui-ease) both;
+  }
+}
+
+/* A crumb or a tool only one of the pages has comes in or goes; the shared ones keep their place. */
+::view-transition-new(*.crumb):only-child,
+::view-transition-new(*.tool):only-child { animation: crumb-in var(--ui-duration-panel) var(--ui-ease) both; }
+::view-transition-old(*.crumb):only-child,
+::view-transition-old(*.tool):only-child { display: block; animation: crumb-out var(--ui-duration-menu) var(--ui-ease) both; }
+
+/* A part (data-transition-part) both pages have: the panels stay put, the frame (the canvas) takes
+   its new size cut, not stretched. One page alone has it: it slides in or out at its side, or fades. */
+::view-transition-old(*.start),
+::view-transition-old(*.end) {
+  display: none;
+}
+
+::view-transition-new(*.start),
+::view-transition-new(*.end) {
+  animation: none;
+}
+
+::view-transition-group(*.frame) {
+  overflow: clip;
+}
+
+/* The publication pill changes width between tables (draft, changes, published): both looks keep
+   their size, pinned to the right end, and cross-fade while the group resizes, never stretched. */
+::view-transition-old(part-builder-pending),
+::view-transition-new(part-builder-pending) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: none;
+  object-position: right center;
+}
+
+/* The canvas's toolbar buttons (each its own part) shrink to an icon or grow a label over the canvas. */
+::view-transition-group(part-canvas-organize),
+::view-transition-group(part-canvas-new-table) {
+  z-index: 1;
+}
+
+::view-transition-old(*.frame),
+::view-transition-new(*.frame) {
+  block-size: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+/* The chrome stays over what moves in the page (a panel sliding in passes under the sidebar), and
+   Turbo's bar over the chrome. */
+::view-transition-group(*.chrome),
+::view-transition-group(*.crumb) {
+  z-index: 1;
+}
+
+::view-transition-group(turbo-progress) {
+  z-index: 2;
+}
+
+::view-transition-old(*.part):only-child { display: block; animation: page-fade-out var(--ui-duration-fast) var(--ui-ease) both; }
+::view-transition-new(*.part):only-child { animation: page-fade-in var(--ui-duration-menu) var(--ui-ease) 60ms both; }
+::view-transition-new(*.start):only-child { animation: part-in-start var(--ui-duration-page) var(--ui-ease) both; }
+::view-transition-old(*.start):only-child { animation: part-out-start var(--ui-duration-panel) var(--ui-ease) both; }
+::view-transition-new(*.end):only-child { animation: part-in-end var(--ui-duration-page) var(--ui-ease) both; }
+::view-transition-old(*.end):only-child { animation: part-out-end var(--ui-duration-panel) var(--ui-ease) both; }
+
+html[data-nav="shell"]::view-transition-old(shell-side):only-child,
+html[data-nav="shell"]::view-transition-old(shell-top):only-child { display: block; }
+html[data-nav="shell"]::view-transition-new(shell-side):only-child { animation: shell-side-in var(--ui-duration-page) var(--ui-ease) both; }
+html[data-nav="shell"]::view-transition-old(shell-side):only-child { animation: shell-side-out var(--ui-duration-panel) var(--ui-ease) both; }
+html[data-nav="shell"]::view-transition-new(shell-top):only-child { animation: shell-top-in var(--ui-duration-page) var(--ui-ease) 40ms both; }
+html[data-nav="shell"]::view-transition-old(shell-top):only-child { animation: shell-top-out var(--ui-duration-panel) var(--ui-ease) both; }
+
+/* A new visit (Back, a click) while a transition still runs: the running one stops where it is. */
+html[data-nav="none"]::view-transition-group(*),
+html[data-nav="none"]::view-transition-old(*),
+html[data-nav="none"]::view-transition-new(*) {
+  animation: none;
+}
+
+/* The toasts keep clear of a side panel ([data-side-panel]: RecordPanel::Frame, the builder's
+   inspector). From lg, where the panel shares the row with the page, the stack sits at the bottom right
+   of the page, beside the panel. Below lg the panels keep their actions on the title line, so the stack
+   keeps the bottom of the screen. With no panel open (an empty frame is hidden, so it is no anchor) or
+   without anchor positioning, it keeps the edge of the screen. */
+@supports (anchor-name: --side-panel) {
+  @media (width >= 64rem) {
+    [data-side-panel] { anchor-name: --side-panel; }
+    #toasts { right: anchor(--side-panel left, 0px); margin-right: 1rem; }
+  }
+}
+
+/* In the builder, while the canvas shows (xl, where it is not hidden), the stack sits at the bottom right
+   of the canvas, as it sits at the bottom right of the main content on the other screens. */
+@supports (anchor-name: --toast-canvas) {
+  @media (width >= 80rem) {
+    [data-toast-canvas] { anchor-name: --toast-canvas; }
+    body:has([data-toast-canvas]) #toasts {
+      right: anchor(--toast-canvas right, 0px); bottom: anchor(--toast-canvas bottom, 0px);
+      margin-right: 1rem; margin-bottom: 1rem;
+    }
+  }
+}
+
+/* Under reduced motion there is no transition: the page only fades in. */
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-nav="deeper"], [data-nav="up"], [data-nav="sibling"], [data-nav="same"], [data-nav="shell"]) [data-shell-page] {
+    animation: page-fade-in 150ms linear;
+  }
+}
+
+@keyframes page-out-start { to { opacity: 0; transform: translateX(-16px); } }
+@keyframes page-in-end { from { opacity: 0; transform: translateX(16px); } }
+@keyframes page-out-end { to { opacity: 0; transform: translateX(16px); } }
+@keyframes page-in-start { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes page-fade-out { to { opacity: 0; } }
+@keyframes page-fade-in { from { opacity: 0; } }
+@keyframes provisioning-card-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes crumb-in { from { opacity: 0; transform: translateX(-6px); } }
+@keyframes crumb-out { to { opacity: 0; transform: translateX(-6px); } }
+@keyframes part-in-start { from { opacity: 0; transform: translateX(-100%); } }
+@keyframes part-out-start { to { opacity: 0; transform: translateX(-100%); } }
+@keyframes part-in-end { from { opacity: 0; transform: translateX(100%); } }
+@keyframes part-out-end { to { opacity: 0; transform: translateX(100%); } }
+@keyframes shell-side-in { from { transform: translateX(-100%); } }
+@keyframes shell-side-out { to { transform: translateX(-100%); } }
+@keyframes shell-top-in { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes shell-top-out { to { opacity: 0; transform: translateY(-100%); } }
+
+/* Turbo's bar for a page that takes more than 500 ms, in the accent. Named, it stays above the
+   sidebar while a transition runs instead of going under it. */
+.turbo-progress-bar {
+  height: 2px;
+  background-color: var(--ui-accent);
+  view-transition-name: turbo-progress;
+  view-transition-class: chrome;
 }

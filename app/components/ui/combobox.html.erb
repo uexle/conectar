@@ -5,7 +5,7 @@
       <%= hidden_field_tag(@multiple ? values_name : field_name, value, id: nil, disabled: @disabled, data: { "ui--combobox-target": "value" }) %>
     <% end %>
   </div>
-  <%= tag.div(class: [ BOX, BOX_SIZES.fetch(@size) ], data: { "ui--combobox-target": "box", action: "click->ui--combobox#focus" }) do %>
+  <%= tag.div(class: [ BOX, BOX_SIZES.fetch(@size), TOUCH_TARGET ], data: { "ui--combobox-target": "box", action: "click->ui--combobox#focus" }) do %>
     <% if @multiple %><% @selected.each do |label, value| %><%= chip_for(label, value) %><% end %><% end %>
     <%# The input and the caret wrap together, so the caret never ends up alone on a line. %>
     <div class="flex min-w-28 flex-1 items-center gap-1">

@@ -17,8 +17,8 @@ export default class extends Controller {
     if (this.hasJunctionTarget) this.#toggle(this.junctionTarget, manyToMany)
     if (this.hasRequiredTarget) this.#toggle(this.requiredTarget, !manyToMany)
     this.#syncDefault(kind)
-    // The switch's label is its last text: "Unique", or "Unique pair" on a many-to-many.
-    const label = this.hasUniqueTarget ? this.uniqueTarget.querySelector("label")?.lastChild : null
+    // The switch's text sits in the span beside the control: "Unique", or "Unique pair" on a many-to-many.
+    const label = this.hasUniqueTarget ? this.uniqueTarget.querySelector("label > span") : null
     if (label) label.textContent = manyToMany ? this.uniquePairValue : this.uniqueValue
   }
 

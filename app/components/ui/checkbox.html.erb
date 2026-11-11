@@ -1,8 +1,8 @@
 <div class="flex flex-col gap-1 font-ui <%= root_class %>">
-  <label class="flex <%= label_class %> cursor-pointer items-center gap-2 text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
+  <label class="<%= label_class %> <%= TOUCH_TARGET %> cursor-pointer items-center text-ui-body text-ui-text has-disabled:cursor-not-allowed has-disabled:text-ui-text-3">
     <% if @form %><%= hidden_field_tag field_name, "0", id: nil, disabled: @disabled %><% end %>
     <%= tag.input(**control_attributes) %>
-    <%= @label %>
+    <span class="<%= "order-first text-ui-cell text-ui-text-2" if @stacked %>"><%= @label %></span>
   </label>
   <% if @hint %><p id="<%= hint_id %>" class="<%= text_indent %> text-ui-caption text-ui-text-3"><%= @hint %></p><% end %>
   <% if @error %><p id="<%= error_id %>" class="<%= text_indent %> text-ui-caption text-ui-danger"><%= @error %></p><% end %>

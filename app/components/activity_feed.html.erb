@@ -1,0 +1,42 @@
+<% if @state == :loading %>
+  <%# A day of rows as they will come: time, outcome dot, text and source. %>
+  <div class="flex flex-col gap-2 font-ui" aria-busy="true" aria-label="<%= t("activity.loading") %>">
+    <div class="w-20" aria-hidden="true"><%= render Ui::Skeleton.new(lines: 1) %></div>
+    <ol class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface" aria-hidden="true">
+      <% 6.times do %>
+        <li class="flex min-h-12 items-center gap-3 border-t border-ui-border px-3 py-2 first:border-t-0">
+          <div class="w-10 shrink-0"><%= render Ui::Skeleton.new(lines: 1) %></div>
+          <span class="size-6 shrink-0"></span>
+          <div class="min-w-0 flex-1"><%= render Ui::Skeleton.new(lines: 1) %></div>
+          <div class="w-24 shrink-0"><%= render Ui::Skeleton.new(lines: 1) %></div>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+<% elsif @state == :error %>
+  <%= render Ui::EmptyState.new(title: t("activity.error.title"), description: t("activity.error.description"), icon: "warning") do |empty| %>
+    <% empty.with_primary_action(href: @retry_url) { t("record_panel.error.retry") } if @retry_url %>
+  <% end %>
+<% elsif @rows.empty? %>
+  <%= render Ui::EmptyState.new(title: t("activity.empty.title"), description: t("activity.empty.description"), icon: "pulse") %>
+<% else %>
+  <div class="flex flex-col gap-4 font-ui" data-activity-feed>
+    <% days.each do |day, rows| %>
+      <section class="flex flex-col gap-2" aria-label="<%= day_label(day) %>">
+        <h2 class="font-ui-mono text-ui-kicker font-medium uppercase text-ui-text-3"><%= day_label(day) %></h2>
+        <ol class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface">
+          <% rows.each do |row| %>
+            <%= tag.li(class: ROW, data: { record_id: row[:id] }, aria: { current: ("true" if row[:id].to_s == @current) }) do %>
+              <%= tag.time(l(row[:at].in_time_zone, format: "%H:%M"), datetime: row[:at].iso8601, title: l(row[:at].in_time_zone), class: "w-10 shrink-0 font-ui-mono text-ui-caption text-ui-text-3") %>
+              <%= tag.span(role: "img", aria: { label: row[:outcome_label] }, title: row[:outcome_label], class: "flex size-6 shrink-0 items-center justify-center") do %>
+                <span class="size-2 shrink-0 rounded-full <%= Ui::Status::TONES.fetch(row[:tone] || :neutral) %>" aria-hidden="true"></span>
+              <% end %>
+              <%= link_to row[:text], row[:url], class: OPEN, data: { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
+              <span class="max-w-40 shrink-0 truncate font-ui-mono text-ui-caption text-ui-text-3" title="<%= row[:source] %>"><%= row[:source] %></span>
+            <% end %>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+  </div>
+<% end %>

@@ -1,7 +1,7 @@
 # The band over a resource list (P3): the search first, the active filters as chips that remove
-# themselves and "+ Filter" with every value; on the right "X of Y" and the block's content, the
-# actions with the main one last. Without `count:` the band has no "X of Y" (a list whose footer already
-# says which records of how many it shows). `path` is the list's; `query` the current one (search, filters,
+# themselves and "+ Filter" with every value; on the right the block's actions, the main one last.
+# Counts belong in the footer; omit `count:` to avoid repeating them in the search/filter band.
+# The optional count remains available for existing consumers. `path` is the list's; `query` the current one (search, filters,
 # the open record), which the links keep; `filters`: [{ param:, label:, options: [[label, value]] }],
 # the chosen values read from `query[param]`. Search and filters travel in the query string, so the
 # side panel and Back keep them. `note:` says, in the band, why an action is off.
@@ -44,20 +44,8 @@ class ResourceToolbar < ViewComponent::Base
   end
 
   def hidden_query
-    fields = @filters.flat_map do |filter|
-      chosen(filter).map { |value| hidden_field_tag("#{filter[:param]}[]", value, id: nil) }
-    end
-    others = @query.except("q", "record", "page", *@filters.map { |filter| filter[:param].to_s })
-    fields.concat(others.flat_map { |key, value| query_fields(key, value) })
-    safe_join(fields)
-  end
-
-  def query_fields(key, value)
-    case value
-    when Hash then value.flat_map { |name, item| query_fields("#{key}[#{name}]", item) }
-    when Array then value.map { |item| hidden_field_tag("#{key}[]", item, id: nil) }
-    else [ hidden_field_tag(key, value, id: nil) ]
-    end
+    filters = @filters.to_h { |filter| [ filter[:param].to_s, chosen(filter) ] }
+    helpers.query_fields(filters.merge(@query.except("q", "record", "page", *filters.keys)))
   end
 
   def count? = !@count.nil?

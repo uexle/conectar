@@ -1,6 +1,11 @@
 # Screen strings arrive with the screens that use them, through t(".key") in the views.
 # Identifiers, routes and JSON keys stay in English and are not translated.
 en:
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " and "
+      last_word_connector: ", and "
   collection:
     footer:
       range: "%{from}–%{to} of %{total}"
@@ -13,6 +18,30 @@ en:
       fields: Fields
       files: Files
       links: Relations
+  record_page:
+    actions: Record actions
+    api: In the API
+    api_request: API request
+    context: Record context
+    created_by_html: "Created by %{name} on %{date}"
+    created_html: "Created on %{date}"
+    discard: Discard
+    navigate: Previous and next record
+    next: Next record
+    previous: Previous record
+    related_record: Record
+    relations: Related records
+    shortcuts: Shortcuts
+    updated_html: "Updated %{date}"
+  detail_panel:
+    kinds:
+      event: Event
+      group: Group
+      organization: Organization
+      person: Person
+      project: Project
+      role: Role
+    sections: "Sections of %{title}"
   record_panel:
     back: Back to the list
     cancel: Cancel
@@ -33,7 +62,7 @@ en:
       title: Record not found
     new: "New %{model}"
     new_title: New record
-    open_page: Open in its own page
+    open_page: Open
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
@@ -58,6 +87,29 @@ en:
     select: "Select record %{id}"
     select_all: Select all on this page
   tenant:
+    missing_environments:
+      show:
+        title: This address has no environment
+        address_html: "%{host} does not exist. Check the name with whoever sent you the link."
+        generic: Check the address with whoever sent you the link.
+        portal: Go to conectar
+    project_homes:
+      show:
+        description: Open the published tables in this project.
+        tables: Published tables
+        empty: No published tables yet.
+        drafts:
+          one: "%{count} draft"
+          other: "%{count} drafts"
+    homes:
+      show:
+        greeting: "Welcome, %{first_name}"
+        projects: Projects
+        title: Home
+        choose: Open a project to continue.
+        open_projects: Open Projects
+        unavailable: You do not have access to a project yet.
+        recents: Recent
     settings:
       show:
         title: Settings
@@ -90,7 +142,7 @@ en:
         rail:
           label: About these settings
           who: Who can change
-          who_text: Roles with Settings · edit. Whoever can only view finds the fields locked.
+          who_text: Roles that can edit Settings. Whoever can only view finds the fields locked.
           on_save: On save
           on_save_text: Each option that changes records an event in
           activity: Activity
@@ -100,10 +152,11 @@ en:
           search: search or go to
     models:
       index:
+        title: Tables
+      new_table:
         new: New table
         create: Create
         cancel: Cancel
-        title: Tables
     records:
       bulk:
         deleted:
@@ -134,6 +187,10 @@ en:
         views: Views
       presence:
         label: Also in this table
+  page_columns:
+    on_this_page: On this page
+    context: Page context
+    shortcuts: Shortcuts
   app_shell:
     skip: Skip to content
     navigation: Navigation
@@ -146,9 +203,6 @@ en:
     logout: Log out
     search: Search or go to…
     search_tip: Search or go to… (⌘ K)
-    hosts:
-      admin: Administration
-      portal: Portal
     nav:
       home: Home
       projects: Projects
@@ -281,11 +335,13 @@ en:
       payload_too_large: The request is too large.
       unavailable: Try again later.
   forbidden:
-    title: Not allowed
+    title: You don't have access to this page
+    tenant_body: Your access in %{environment} does not include this page. Whoever manages people can change that.
+    groups: See your groups
     body: You do not have permission to see this page. If you need it, ask whoever manages the account for access.
   not_found:
     title: Page not found
-    body: This address does not exist or the item was removed.
+    body_html: The address may have changed or the item was removed. Search with %{shortcut}.
   error_page:
     back_home: Back to start
   layouts:
@@ -299,21 +355,14 @@ en:
       login: Log in
       dashboard: Dashboard
       menu: Menu
-    toast:
-      close: Close
     chrome:
       search: Search
-      logout: Log out
-      collapse: Collapse sidebar
-      open: Open sidebar
-      close: Close sidebar
       plans:
         test: Test
         standard: Standard
       staff: Staff
       owner: Owner
       member: Member
-      project: Project
     dashboard_sidebar:
       home: Home
       organization: Organization
@@ -328,11 +377,6 @@ en:
       emails: Emails
       audit: Audit
       account: Account
-      sections:
-        platform: Platform
-        access: Access
-        activity: Activity
-        settings: Configuration
     tenant_sidebar:
       home: Home
       projects: Projects
@@ -344,53 +388,18 @@ en:
       audit: Audit
       settings: Settings
       account: Account
-      sections:
-        models: Tables
-        access: Access
-        activity: Activity
-        settings: Configuration
   listings:
     search: Search
     search_in: "Search %{name}"
-    filters: Filters
-    filter_all: All
-    clear_filter: Clear filter
-    reset: Reset
-    sort: Sort
-    direction: Order
-    sort_asc: Ascending
-    sort_desc: Descending
+    search_failed: The search did not finish. Check your connection and try again.
     new: New
-    open: Open
-    actions: Actions
-    show: View
     edit: Edit
-    destroy: Delete
-    save: Save
-    create: Create
-    confirm_destroy: Delete this record?
     cancel: Cancel
     remove: "Remove %{name}"
-    empty: Records will appear here.
-    none: No records match.
     "yes": "Yes"
     "no": "No"
-    previous: Previous
-    next: Next
-    pagination: Pagination
-    range: "%{from}–%{to}"
-    results:
-      one: "%{count} result found"
-      other: "%{count} results found"
     catalogs:
       platform/organization:
-        columns:
-          id: ID
-          name: Name
-          slug: Slug
-          status: Status
-          plan: Plan
-          created_by: Created by
         status:
           requested: Requested
           canceling: Canceling
@@ -398,36 +407,11 @@ en:
           success: Ready
           error: Error
           canceled: Canceled
-        plan:
-          test: Test
-          standard: Standard
       platform/mail_delivery:
-        columns:
-          created_at: Date
-          status: Status
-          to_address: Recipient
-          subject: Subject
-          mailer: Mailer
-          error_class: Error class
-          error_message: Error message
-          message_id: Message ID
-          request_id: Request ID
         status:
           sent: Sent
           failed: Failed
       platform/audit_event:
-        columns:
-          created_at: Date
-          outcome: Outcome
-          action: Action
-          actor_label: Actor
-          auditable_label: Record
-          category: Category
-          source: Source
-          ip_address: IP address
-          request_id: Request ID
-          diff: Changes
-          metadata: Details
         outcome:
           success: Success
           failure: Failure
@@ -488,18 +472,6 @@ en:
           request:
             denied: Request denied
       organizations/audit_event:
-        columns:
-          created_at: Date
-          outcome: Outcome
-          action: Action
-          actor_label: Actor
-          auditable_label: Record
-          category: Category
-          source: Source
-          ip_address: IP address
-          request_id: Request ID
-          diff: Changes
-          metadata: Details
         outcome:
           success: Success
           failure: Failure
@@ -566,63 +538,9 @@ en:
           request:
             denied: Request denied
       organizations/mail_delivery:
-        columns:
-          created_at: Date
-          status: Status
-          to_address: Recipient
-          subject: Subject
-          mailer: Mailer
-          error_class: Error class
-          error_message: Error message
-          message_id: Message ID
-          request_id: Request ID
         status:
           sent: Sent
           failed: Failed
-      organizations/project:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      organizations/group:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      organizations/role:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      platform/group:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      platform/role:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-      organizations/model:
-        columns:
-          id: ID
-          name: Name
-          identifier: Identifier
-          publication_status: Status
-          owned: Owned records
-          junction: Kind
-        publication_status:
-          draft: Draft
-          publishing: Publishing
-          published: Published
-          error: Error
-        owned:
-          "true": Yes
-          "false": No
-        junction:
-          "true": Auxiliary
-          "false": Table
   date:
     formats:
       default: "%Y-%m-%d"
@@ -734,6 +652,7 @@ en:
       hint_unrequested: Request an environment. You can cancel until creation starts.
   provisioning:
     phases:
+      queued: Request sent
       received: Request received
       database: Environment database
       structure: Initial structure
@@ -742,6 +661,7 @@ en:
   environment_identity:
     ready: Ready
     open: Open environment
+    open_short: Open
   environment_card:
     address: Address
     sign_in: Sign in with your password or with a code sent to your email.
@@ -779,10 +699,29 @@ en:
       title: "Could not create %{name}"
       description: Nothing was left half done. The conectar team sees the failure in the admin.
       retry: Try again
-  staff_homes:
-    show:
-      title: Home
-      empty: A summary of what matters will appear here.
+  staff:
+    homes:
+      show:
+        title: Home
+        summary: Summary
+        morning: "Good morning, %{first_name}"
+        afternoon: "Good afternoon, %{first_name}"
+        evening: "Good evening, %{first_name}"
+        description: "What needs attention today. Each card opens the corresponding list."
+        empty: A summary of what matters will appear here.
+        errors:
+          label: Environments with errors
+          oldest: "Oldest: %{distance} ago"
+          none: None
+        creating:
+          label: Queued or creating
+          caption: Live
+        failed_emails:
+          label: Failed emails
+          caption: In the last 24 hours
+        new_users:
+          label: New sign-ups
+          caption: In the last 7 days
   staff_organizations:
     index:
       title: Organizations
@@ -809,20 +748,6 @@ en:
   tenant_audit_events:
     index:
       title: Audit
-  staff_groups:
-    index:
-      title: Groups
-      empty: Groups will appear here.
-    members: Members
-    roles: Roles
-    members_empty: No members to show.
-    roles_empty: No roles to show.
-  staff_roles:
-    index:
-      title: Roles
-      empty: Roles will appear here.
-    general: General
-    general_hint: Control-plane access — organizations, platform users, groups, roles, billing, sent emails, and the audit trail. Host access is membership in a restricted group.
   plans:
     show:
       free: Free
@@ -870,7 +795,7 @@ en:
           compare: Compare plans
           continue: Continue
           test:
-            name: Test · Free
+            name: Test (free)
             summary: To get to know conectar and start building.
           standard:
             name: Standard
@@ -897,7 +822,8 @@ en:
         address: Address
         slug: Identifier
         plan: Plan
-        see_plan: See plan
+        details: Environment details
+        section: Details
         created: Created on
         note: People, plan usage and settings live inside the environment.
         settings: Open settings
@@ -934,7 +860,7 @@ en:
     show:
       title: Account
       nav_label: Account sections
-      email_in_environment: "%{email} · in %{environment}"
+      in_environment: "in %{environment}"
     rail:
       label: About this account
       account: This account
@@ -1005,7 +931,7 @@ en:
       unknown_device: Unknown device
       current: This session
       unknown: Unknown
-      details: "IP %{ip} · last activity %{last_activity}"
+      details: "IP %{ip}, last activity %{last_activity}"
       sign_out: Sign out
       sign_out_hint: You will need to log in again on this device.
       confirm_sign_out: Sign out of this session?
@@ -1061,13 +987,6 @@ en:
       restart: Use another email
       resend: Resend code
       resend_in: Resend in %{time}
-  tenant_homes:
-    show:
-      title: Home
-      choose: Open a project to continue.
-      open_projects: Open Projects
-      unavailable: You do not have access to a project yet.
-      recents: Recent
   tenant_projects:
     index:
       title: Projects
@@ -1114,6 +1033,27 @@ en:
       duplicate_keys:
         one: "A record group already repeats a unique key and must be fixed first (%{sample})."
         other: "%{count} record groups already repeat a unique key and must be fixed first (%{sample})."
+  publication_review:
+    title: Publication
+    draft: Publish draft
+    changes: Publish changes
+    blocked:
+      one: 1 blocker
+      other: "%{count} blockers"
+    error: Publishing failed
+    publishing: Publishing…
+    published: Published
+    idle_draft: Draft
+    publish: Publish
+    failed: Publishing failed.
+    operations:
+      one: 1 change to publish
+      other: "%{count} changes to publish"
+    blocks:
+      one: 1 blocker
+      other: "%{count} blockers"
+    blocked_note: Fix the blockers to publish.
+    save_first: Save the field before publishing
   schema_canvas:
     label: Project diagram
     tables: Tables
@@ -1150,27 +1090,6 @@ en:
     status:
       draft: Draft
       unpublished: Unpublished changes
-      publishing: Publishing
-      published: Published
-      error: Error
-    publish: Publish
-    save_first: Save or discard the field before publishing.
-    publishing: Publishing this table.
-    publish_failed: Publishing failed.
-    pending: Pending changes
-    pending_blocked: Publishing is blocked until this is fixed.
-    summary:
-      publishing: Publishing
-      failed: Publishing failed
-      errors:
-        one: 1 error
-        other: "%{count} errors"
-      pending:
-        one: 1 pending
-        other: "%{count} pending"
-      blocks:
-        one: 1 blocking
-        other: "%{count} blocking"
     plan_usage: "%{count} of %{limit} published tables"
     display_default: Default (first text)
     "yes": "Yes"
@@ -1262,41 +1181,6 @@ en:
   tenant_records:
     choice_prompt: Type to search
     choice_none: No records match.
-  tenant_groups:
-    index:
-      title: Groups
-      empty: Groups will appear here.
-    members: Members
-    roles: Roles
-    members_empty: No members to show.
-    roles_empty: No roles to show.
-  tenant_roles:
-    index:
-      title: Roles
-      empty: Roles will appear here.
-    permissions: Permissions
-    permissions_empty: This role has no permissions yet.
-    general: General
-    general_hint: Tenant-wide access — groups, roles, projects list, sent emails, the audit trail, and API gate. Use * for everything in the environment.
-    project_hint: Product access for this project — schema and published tables. Use * for every resource here.
-    project: Project
-    resource: Resource
-    actions_label: Actions
-    scope: Scope
-    actions:
-      read: Read
-      create: Create
-      update: Update
-      delete: Delete
-    scopes:
-      own: Own
-      all: All
-  tenant_project_homes:
-    show:
-      empty: No published tables yet.
-      drafts:
-        one: "%{count} draft"
-        other: "%{count} drafts"
   registrations:
     new:
       title: Create account
@@ -1377,6 +1261,198 @@ en:
       link_set: this page
       reason: "You received this because someone asked to reset the password of the account for %{email}."
       reason_set: "You received this because someone asked to set a password for the account for %{email}."
+  roles:
+    index:
+      title: Roles
+      description: What each group can do in the environment. Groups receive roles; access comes from them.
+      search: Search roles
+      new: New role
+      empty:
+        title: No roles yet
+        description: Create a role to define what a group can do.
+      no_results:
+        title: No roles found
+        description: Nothing matches this search.
+        reset: Clear search
+    cards:
+      protected: Protected
+      no_permissions: No access yet
+      no_groups: In no group
+      people:
+        one: 1 person
+        other: "%{count} people"
+      more_groups:
+        one: 1 more group
+        other: "%{count} more groups"
+      more_named:
+        one: "1 more group: %{names}"
+        other: "%{count} more groups: %{names}"
+    missing:
+      title: Role not found
+      description: It was removed, or you cannot see it.
+    new:
+      title: New role
+      submit: Create role
+    sheet:
+      access: What the role allows
+      applies_to: Who has this role
+      details: Details
+      edit: Edit
+      no_groups: No group has this role yet.
+      no_people: Nobody in this group yet
+      holders: "%{people} in %{groups}"
+      groups:
+        one: 1 group
+        other: "%{count} groups"
+      no_permissions: No access yet.
+      since: Created on
+  role_page:
+    name: Role name
+    edit: Edit
+    holders:
+      zero: Nobody has this role yet
+      one: 1 person has this role
+      other: "%{count} people have this role"
+    more_groups:
+      one: +1 group
+      other: "+%{count} groups"
+    no_groups: No groups yet
+    people:
+      one: 1 person
+      other: "%{count} people"
+    no_changes: No changes
+    one_change: 1 change
+    many_changes: "%{count} changes"
+    discard: Discard
+    save: Save
+    context: Shortcuts and tips
+    shortcuts_title: Shortcuts
+    shortcuts:
+      profile: Pick the open project's profile
+      save: Save
+      discard: Discard
+      back: Back to the list
+    rail:
+      profiles: Profiles
+      profiles_text: A profile fills the project's boxes. After it, you can still adjust each table.
+      records: Which records
+      records_text: '"Their own" only reaches what the person created. "All" reaches any record in the table.'
+      on_save: On save
+      on_save_text: People with this role get the new access on their next request.
+    delete:
+      label: Delete role
+      title: "Delete %{name}?"
+      note: Asks for confirmation. Groups stop receiving this role.
+      protected: A protected role cannot be deleted.
+      confirm: Groups that have this role lose the access that came from it.
+  permission_matrix:
+    summary:
+      in: "%{reach}: %{sentences}"
+      outside: "No access in %{projects}."
+      empty: No permissions yet.
+    general: General
+    general_hint: Access to the whole environment. It applies to every project.
+    platform_hint: Control-plane access. Host access is membership in a restricted group.
+    all_projects: All projects
+    all_projects_hint: Applies to the tables that exist today in any project.
+    locked: This role has access to everything in the environment. That is not edited here.
+    tables:
+      one: 1 table
+      other: "%{count} tables"
+    schema: Table structure
+    table: Table
+    area: Area
+    records: Which records
+    reach_title: Reach
+    records_of: "Which records of %{name}"
+    profile_label: "Profile in %{name}"
+    edit: Edit
+    give_access: Give access
+    view: View
+    general_count:
+      zero: No access
+      one: 1 area
+      other: "%{count} areas"
+    scopes:
+      own: Their own
+      same_group: Same group
+      all: All
+    reach:
+      all: The whole environment
+    actions:
+      read: See
+      create: Create
+      update: Edit
+      delete: Delete
+    hints:
+      owned: Records have an owner
+      unowned: Records without an owner
+      schema: Create and change tables
+    areas:
+      users: People
+      groups: Groups
+      roles: Roles
+      projects: Projects
+      api: API access
+      emails: Sent emails
+      audit: Audit trail
+      settings: Settings
+      organizations: Organizations
+      platform_users: Platform people
+      billing: Billing
+    profiles:
+      none: No access
+      read: Read
+      own: Edits their own
+      all: Edits everything
+      admin: Administers
+      custom: Custom
+  groups:
+    index:
+      title: Groups
+      description: Who enters this environment and what each person can do. Access comes from groups; groups receive roles.
+      search: Search groups
+      new: New group
+      empty:
+        title: No groups yet
+        description: Create a group to give the same access to several people.
+      no_results:
+        title: No groups found
+        description: Nothing matches this search.
+        reset: Clear search
+    edit:
+      title: Rename group
+    cards:
+      members: Members
+      roles: Roles
+      nobody: Nobody yet
+      no_roles: None
+      protected: Protected
+      people:
+        one: 1 person
+        other: "%{count} people"
+      more_roles:
+        one: "1 more role: %{names}"
+        other: "%{count} more roles: %{names}"
+    missing:
+      title: Group not found
+      description: It was removed, or you cannot see it.
+    sheet:
+      access: What the group can do
+      members: Members
+      roles: Roles
+      details: Details
+      since: Created
+      cover_note: You only attach roles you already have. That way nobody climbs in access by joining a stronger group.
+    new:
+      title: New group
+      submit: Create group
+    delete:
+      label: Delete group
+      title: "Delete %{name}?"
+      confirm: Members lose the access that came from here.
+      note: "Asks for confirmation: members lose the access that came from here."
+      protected: This group is part of the system.
   people:
     platform: the platform
     tabs:
@@ -1466,7 +1542,7 @@ en:
       confirm: "Remove %{name}? This ends their sessions and takes them out of the groups."
       note: Ends the sessions and takes them out of the groups.
       label:
-        tenant: Remove from the environment
+        tenant: Remove
         platform: Remove from the platform
       blocked:
         self: You cannot remove your own account.
@@ -1481,6 +1557,8 @@ en:
       one: "1 more group: %{names}"
       other: "%{count} more groups: %{names}"
   access_summary:
+    environment: "General access in %{name}"
+    no_access: No permission in this project.
     empty: Cannot do anything here yet.
     via: "via %{groups}"
     other_groups:
@@ -1500,7 +1578,7 @@ en:
       groups: groups
       roles: roles
       projects: projects
-      api: API keys
+      api: the API
       emails: emails
       audit: the audit log
       settings: settings
@@ -1753,15 +1831,19 @@ en:
       apply to all projects.
     search: Search projects
     current: Current
-    table_count:
-      one: "%{count} table"
-      other: "%{count} tables"
-    draft_count:
-      one: "%{count} draft"
-      other: "%{count} drafts"
-    group_count:
-      one: "%{count} group"
-      other: "%{count} groups"
+    no_tables: No tables yet
+    more_tables:
+      one: "1 more table: %{names}"
+      other: "%{count} more tables: %{names}"
+    tables_count:
+      one: "table"
+      other: "tables"
+    drafts_count:
+      one: "draft"
+      other: "drafts"
+    groups_count:
+      one: "group"
+      other: "groups"
     limit: The Test plan allows up to 5 projects.
     new: New project
     create: Create project

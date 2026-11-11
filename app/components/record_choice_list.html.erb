@@ -1,0 +1,13 @@
+<% if @choices.blank? %>
+  <p class="px-2 py-1.5 font-ui text-ui-cell text-ui-text-3"><%= t("tenant_records.choice_none") %></p>
+<% else %>
+  <ul class="flex max-h-60 flex-col overflow-y-auto font-ui" role="list">
+    <% @choices.each do |row| %>
+      <li>
+        <%= link_to label(row), path(row),
+              class: "flex h-8 w-full min-w-0 items-center truncate rounded-ui-md px-2 text-ui-body text-ui-text no-underline hover:bg-ui-muted #{Ui::Base::FOCUS_RING}",
+              data: { turbo_frame: "_top" } %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

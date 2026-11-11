@@ -16,6 +16,7 @@ class RecordFormTest < ViewComponent::TestCase
     assert_selector "input[type=hidden][name='record[total]']", visible: :all
     assert_selector "input[type=hidden][name='record[placed_on]']", visible: :all
     assert_selector "input[type=checkbox][name='record[paid]']"
+    assert_selector "label:has(input#record_paid) > span.order-first", text: "Paid"
     assert_selector "input[role=combobox]#record_customer_id[value='Loja Aurora']"
     assert_selector "[data-ui--combobox-src-value='/store0000001/orders/relation_choices?attribute=customer&mode=pick']"
     assert_selector "input[type=hidden][name='record[customer_id]'][value='7']", visible: :all

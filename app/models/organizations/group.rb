@@ -2,7 +2,6 @@ class Organizations::Group < Tenancy::Record
   include Audit::Auditable
   include Authorization::GroupAssignment
   include Authorization::Graph
-  include Formable::Presentable
   include Formable::Queryable
 
   has_identifier
@@ -10,15 +9,10 @@ class Organizations::Group < Tenancy::Record
   DEFAULT_IDENTIFIER = "members"
   PROTECTED_ROLES = { "owners" => "owner" }.freeze
 
-  shown_by :id, :name, :identifier
-  edited_by :name
-  created_with :name
-
-  listed_by columns: %w[id name identifier],
-            types: { id: :integer, name: :text, identifier: :text },
-            search: %w[name],
-            sorts: %w[id name identifier],
-            default_sort: "name"
+  queried_by types: { id: :integer, name: :text, identifier: :text },
+             search: %w[name],
+             sorts: %w[id name identifier],
+             default_sort: "name"
 
   has_many :organizations_users, through: :memberships, source: :organizations_user,
            class_name: "Organizations::User"

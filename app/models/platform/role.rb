@@ -2,7 +2,6 @@ class Platform::Role < ApplicationRecord
   include Audit::Auditable
   include Authorization::RoleGrant
   include Tenancy::Identifier
-  include Formable::Presentable
   include Formable::Queryable
 
   has_identifier
@@ -11,15 +10,10 @@ class Platform::Role < ApplicationRecord
 
   PERMISSION_KEYS = %i[ resource action ].freeze
 
-  shown_by :id, :name, :identifier
-  edited_by :name
-  created_with :name
-
-  listed_by columns: %w[id name identifier],
-            types: { id: :integer, name: :text, identifier: :text },
-            search: %w[name],
-            sorts: %w[id name identifier],
-            default_sort: "name"
+  queried_by types: { id: :integer, name: :text, identifier: :text },
+             search: %w[name],
+             sorts: %w[id name identifier],
+             default_sort: "name"
 
   has_many :group_roles, dependent: :destroy, inverse_of: :role
   has_many :groups, through: :group_roles

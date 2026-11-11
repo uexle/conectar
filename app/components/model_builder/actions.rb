@@ -13,10 +13,21 @@ class ModelBuilder::Actions < ViewComponent::Base
   def render? = @data_path.present?
 
   def call
-    render Ui::SegmentedControl.new(label: t("model_builder.views.label"), options: views, selected: selected_view, navigation: true)
+    desktop = tag.div(class: "flex max-sm:hidden") do
+      render Ui::SegmentedControl.new(label: t("model_builder.views.label"), options: views, selected: selected_view, navigation: true)
+    end
+    safe_join([ desktop, mobile_link ])
   end
 
   private
+
+  def mobile_link
+    label, href, icon = @current == :structure ? [ t("model_builder.views.data"), @data_path, "table" ] :
+      [ t("model_builder.views.structure"), structure_path, "tree-structure" ]
+    tag.div(class: "flex h-11 items-center sm:hidden") do
+      render(Ui::Button.new(variant: :secondary, size: :sm, href:, icon:, inset_touch: true)) { label }
+    end
+  end
 
   def structure_path = helpers.tenant_model_path(@project, @model)
 

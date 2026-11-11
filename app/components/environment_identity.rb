@@ -1,13 +1,14 @@
 # Who the user's environment is: monogram, name, status and Open. It is the head of the ready card
 # at Início and of the environment sheet, so both read as the same thing. `heading:` is the level
-# of the name (h1 on the sheet, h2 inside a card); `address:` adds the host under the status and
-# `open: false` leaves the button out (the welcome card puts it beside the address).
+# of the name (h1 on the sheet, h2 inside a card); `address:` adds the host under the whole row and
+# `open: false` leaves the button out. Open stays on this line, never beside an address, and never
+# wraps under the name: a long name truncates instead (also on a narrow screen).
 class EnvironmentIdentity < Ui::Base
   HEADINGS = {
     h1: "text-ui-page font-semibold text-ui-text",
     h2: "text-ui-section font-semibold text-ui-text"
   }.freeze
-  TILE = "inline-flex size-12 shrink-0 items-center justify-center rounded-ui-lg bg-ui-muted font-ui text-ui-section font-semibold text-ui-text"
+  TILE = "inline-flex size-10 shrink-0 items-center justify-center rounded-ui-lg bg-ui-muted font-ui text-ui-section font-semibold text-ui-text sm:size-12"
 
   def initialize(organization:, origin:, heading: :h2, address: false, open: true, open_id: nil, **html)
     super(**html)

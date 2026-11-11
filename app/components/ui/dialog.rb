@@ -1,7 +1,8 @@
 module Ui
   # A modal on the native <dialog>: the browser traps the focus, closes on Esc and gives it back to
   # the trigger. ui--dialog opens it (also at load for the catalog), closes it from the veil and
-  # keeps a non-dismissible one open.
+  # keeps a non-dismissible one open. The header is 48 px with a hairline and the footer 56 px, the
+  # actions on the right: Cancel, then the main action (Danger when it destroys).
   class Dialog < Base
     SIZES = { sm: "w-[min(400px,calc(100%-2rem))]", md: "w-[min(520px,calc(100%-2rem))]", lg: "w-[min(640px,calc(100%-2rem))]" }.freeze
     # The veil is the dialog's ::backdrop; both fade in. Reduced motion keeps only the fade.
@@ -14,9 +15,9 @@ module Ui
              "motion-reduce:scale-100 motion-reduce:open:starting:scale-100"
     INNER = "flex max-h-[inherit] min-h-0 flex-col"
 
-    renders_one :trigger, ->(label:, icon: nil, variant: :secondary, size: :md, disabled: false) {
+    renders_one :trigger, ->(label:, icon: nil, leading_icon: nil, variant: :secondary, size: :md, disabled: false) {
       attributes = { variant:, size:, disabled:, aria: { haspopup: "dialog", expanded: false }, data: { action: "ui--dialog#open", "ui--dialog-target": "trigger" } }
-      icon ? IconButton.new(icon:, label:, **attributes) : Button.new(**attributes).with_content(label)
+      icon ? IconButton.new(icon:, label:, **attributes) : Button.new(icon: leading_icon, **attributes).with_content(label)
     }
     renders_one :footer
 
@@ -44,7 +45,7 @@ module Ui
     def dialog_classes = [ self.class::DIALOG, size_classes ]
 
     def wrapper_attributes
-      root_attributes(class: "inline-flex", data: { controller: "ui--dialog", "ui--dialog-open-value": (true if @open), "ui--dialog-dismissible-value": @dismissible }.compact)
+      root_attributes(class: "inline-flex", data: { controller: "ui--dialog", action: "turbo:before-morph-element->ui--dialog#beforeMorph turbo:morph-element->ui--dialog#afterMorph", "ui--dialog-open-value": (true if @open), "ui--dialog-dismissible-value": @dismissible }.compact)
     end
 
     def dialog_attributes

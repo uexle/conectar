@@ -1,0 +1,5 @@
+<ul role="listbox">
+  <% roles.each do |role| %>
+    <%= render Ui::Combobox::Option.new(value: role.id, label: role.name) %>
+  <% end %>
+</ul>

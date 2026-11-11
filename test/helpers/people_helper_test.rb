@@ -11,11 +11,4 @@ class PeopleHelperTest < ActionView::TestCase
     assert_equal "yesterday", last_access_label(NOW - 1.day, now: NOW)
     assert_equal "2026-10-20", last_access_label(Time.zone.local(2026, 10, 20, 9), now: NOW)
   end
-
-  test "carries the list's search and filter as hidden fields" do
-    html = people_query_fields(q: "ada", group: [ "1", "2" ])
-
-    assert_includes html, %(name="q" value="ada")
-    assert_equal 2, html.scan(%(name="group[]")).size
-  end
 end
