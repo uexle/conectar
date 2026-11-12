@@ -6,7 +6,10 @@ Rails.application.configure do
     slug = Tenancy::Host.tenant_slug(request.host)
     # Let the branded 404 render without opening a tenant database. Other formats and API
     # requests keep the original resolver, including its missing-database response.
-    if slug && Tenancy::MissingEnvironmentConstraint.html_page?(request)
+    if Tenancy::HostConstraint.handoff_consumption?(request)
+      # Only consumption is independent of the registry. TenantSelector still requires a local database.
+      slug
+    elsif slug && Tenancy::MissingEnvironmentConstraint.html_page?(request)
       Tenancy::HostConstraint.ready_tenant_slug(request)
     else
       slug

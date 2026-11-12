@@ -112,6 +112,9 @@ pt-BR:
         sign_in_failed: "%{actor} falhou ao entrar como %{target}"
         signed_out: "%{actor} saiu da conta de %{target}"
         revoked: "%{actor} revogou sessões de %{target}"
+        handoff_issued: "%{actor} emitiu uma passagem de login para %{target}"
+        handoff_denied: "%{actor} teve a passagem de login recusada para %{target}"
+        handoff_rejected: "%{actor} recusou uma passagem de login em %{target}"
       account:
         signed_up: "%{actor} criou uma conta para %{target}"
       password:

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -95,6 +95,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
     t.boolean "restricted", default: false, null: false
     t.string "name", null: false
     t.index ["identifier"], name: "index_platform_groups_on_identifier", unique: true
+  end
+
+  create_table "platform_handoff_intents", force: :cascade do |t|
+    t.integer "platform_session_id", null: false
+    t.string "slug", null: false
+    t.string "start_token_digest", null: false
+    t.string "intent_token_digest"
+    t.string "challenge"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_platform_handoff_intents_on_expires_at"
+    t.index ["intent_token_digest"], name: "index_platform_handoff_intents_on_intent_token_digest", unique: true
+    t.index ["platform_session_id"], name: "index_platform_handoff_intents_on_platform_session_id"
+    t.index ["start_token_digest"], name: "index_platform_handoff_intents_on_start_token_digest", unique: true
   end
 
   create_table "platform_identities", force: :cascade do |t|
@@ -203,6 +218,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_130000) do
   add_foreign_key "platform_email_codes", "platform_users", column: "user_id"
   add_foreign_key "platform_group_roles", "platform_groups", column: "group_id"
   add_foreign_key "platform_group_roles", "platform_roles", column: "role_id"
+  add_foreign_key "platform_handoff_intents", "platform_sessions", on_delete: :cascade
   add_foreign_key "platform_identities", "platform_users"
   add_foreign_key "platform_memberships", "platform_groups", column: "group_id"
   add_foreign_key "platform_memberships", "platform_users"

@@ -664,7 +664,7 @@ en:
     open_short: Open
   environment_card:
     address: Address
-    sign_in: Sign in with your password or with a code sent to your email.
+    sign_in: If you visit this address directly, sign in with your password or an email code.
     next: After opening
     next_steps:
       table:

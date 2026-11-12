@@ -6,7 +6,7 @@ class Platform::AuditEvent < ApplicationRecord
                 "role" => %w[ created updated destroyed permissions_replaced ],
                 "organization" => %w[ created updated status_changed plan_changed destroyed ],
                 "setting" => %w[ created updated destroyed ],
-                "session" => %w[ signed_in sign_in_failed signed_out revoked ],
+                "session" => %w[ signed_in sign_in_failed signed_out revoked handoff_issued handoff_denied ],
                 "account" => %w[ signed_up ],
                 "password" => %w[ reset_requested reset_completed ],
                 "email" => %w[ verified ],

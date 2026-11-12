@@ -57,7 +57,12 @@ module Authentication
   end
 
   def start_new_session_for(user, method: :password)
-    user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |auth_session|
+    attributes = { user_agent: request.user_agent, ip_address: request.remote_ip }
+    if method == :handoff
+      attributes[:authenticated_at] = Authentication::SessionLifecycle::RECENT_AUTHENTICATION_WINDOW.ago
+    end
+
+    user.sessions.create!(attributes).tap do |auth_session|
       Current.session = auth_session
       audit_authentication("session.signed_in", auditable: user, metadata: { method: })
       cookies.signed.permanent[:session_token] = {
@@ -67,6 +72,10 @@ module Authentication
         secure: Rails.env.production?
       }
     end
+  end
+
+  def session_allowed?(_user)
+    true
   end
 
   def terminate_session(audit: true)

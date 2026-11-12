@@ -706,7 +706,7 @@ pt-BR:
     open_short: Abrir
   environment_card:
     address: Endereço
-    sign_in: Entre com a sua senha ou com um código enviado ao seu e-mail.
+    sign_in: Se visitar este endereço diretamente, entre com sua senha ou um código por e-mail.
     next: Depois de abrir
     next_steps:
       table:

@@ -39,10 +39,6 @@ module Authentication::SignIn
     { email: params.expect(:email), password: params.expect(:password) }
   end
 
-  def session_allowed?(_user)
-    true
-  end
-
   def user_class
     raise NotImplementedError, "#{self.class} must define #user_class"
   end

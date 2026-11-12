@@ -56,7 +56,7 @@ Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams
 3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`, aparência `system` / `light` / `dark`). Telefone e notificações: fora. Aparência omissa = sistema (`prefers-color-scheme`); uma escolha explícita prevalece ([style.md](../reference/style.md)).
 4. Plano: a org nasce no **teste** (`plan=test`; ninguém escolhe na criação). O **padrão** (`standard`) não tem tetos de contagem; neste slice não há pedido nem editor staff — só o gancho na UI. Pago / página `/pricing` / gateway = **depois**. Não implementar checkout. Os tetos de usuários, projetos e modelos publicados lêem `Platform::Organization.plan` no plano de controle pelo slug do tenant (`limited_for?`). Sem coluna de plano no SQLite do cliente e sem módulo Billing.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
-6. Quando `success`: a tela da organização mostra o link e abre `{slug}.app.com` numa nova aba. Cookie do apex **não** autentica o slug.
+6. Quando `success`: **Abrir ambiente** no dashboard abre `{slug}.app.com` numa nova aba. O criador com e-mail verificado pode entrar na conta correspondente com a passagem de uso único ([ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)). Cada host mantém seu cookie.
 
 Limites comerciais (invariante v1; `Billing` só acrescenta SKUs pagos depois):
 
