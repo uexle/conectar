@@ -87,22 +87,23 @@ class TenantHandoffTest < ActionDispatch::IntegrationTest
   end
 
   test "all cross-host redirects use HTTPS 443 outside local environments" do
-    original_env = Rails.env
+    environment = Rails.env
     original_host = ENV["APP_HOST"]
-    Rails.env = "production"
+    # Exercise the nonlocal URL policy while retaining the test SQLite configuration.
+    environment.define_singleton_method(:local?) { false }
     ENV["APP_HOST"] = "conectar.localhost"
-    log_in_to_portal("https://conectar.localhost")
+    log_in_to_portal
 
-    post "https://conectar.localhost:3443#{start_portal_handoff_path(slug: "acme")}"
+    post "#{PORTAL}:3443#{start_portal_handoff_path(slug: "acme")}"
     assert_redirected_to_host "https://acme.conectar.localhost"
     start = URI.parse(response.location)
     get "#{TENANT}:3443#{start.request_uri}"
     assert_redirected_to_host "https://conectar.localhost"
     callback = URI.parse(response.location)
-    get "https://conectar.localhost:3443#{callback.request_uri}"
+    get "#{PORTAL}:3443#{callback.request_uri}"
     assert_redirected_to_host "https://acme.conectar.localhost"
   ensure
-    Rails.env = original_env
+    environment.singleton_class.remove_method(:local?)
     ENV["APP_HOST"] = original_host
   end
 
@@ -195,6 +196,7 @@ class TenantHandoffTest < ActionDispatch::IntegrationTest
   end
 
   def assert_redirected_to_host(url)
+    assert_response :redirect
     expected = URI.parse(url)
     actual = URI.parse(response.location)
     assert_equal [ expected.scheme, expected.host, expected.port ], [ actual.scheme, actual.host, actual.port ]
