@@ -20,8 +20,17 @@ class Tenancy::Handoff
       )
     end
 
-    def verify(token, slug:, verifier:)
-      claims = decrypt(token)
+    # The signed return of the Google sign-in (ADR 0011): its own origin, and a purpose that names
+    # the tenant, so a dashboard proof never opens here and this one never opens the dashboard path.
+    def issue_google(slug:, sub:, email:, email_verified:, challenge:)
+      encryptor.encrypt_and_sign(
+        { jti: SecureRandom.uuid, slug:, sub:, email:, email_verified:, challenge:, origin: "google", expires_at: TTL.from_now.to_f },
+        purpose: purpose_for("google", slug)
+      )
+    end
+
+    def verify(token, slug:, verifier:, origin: "portal")
+      claims = decrypt(token, origin, slug)
       browser_challenge = challenge_for(verifier.to_s)
       matches_browser = ActiveSupport::SecurityUtils.secure_compare(browser_challenge, claims&.fetch("challenge") || EMPTY_CHALLENGE)
 
@@ -40,12 +49,16 @@ class Tenancy::Handoff
 
     private
 
-    def decrypt(token)
+    def decrypt(token, origin, slug)
       input = token.is_a?(String) && token.bytesize <= MAX_TOKEN_BYTES ? token : ""
-      claims = encryptor.decrypt_and_verify(input, purpose: PURPOSE)
-      claims if claims && claims["origin"] == "portal"
+      claims = encryptor.decrypt_and_verify(input, purpose: purpose_for(origin, slug))
+      claims if claims && claims["origin"] == origin
     rescue ActiveSupport::MessageEncryptor::InvalidMessage
       nil
+    end
+
+    def purpose_for(origin, slug)
+      origin == "portal" ? PURPOSE : "#{PURPOSE}:#{origin}:#{slug}"
     end
 
     def encryptor

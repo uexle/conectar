@@ -21,6 +21,35 @@ class Organizations::SettingTest < ActiveSupport::TestCase
     end
   end
 
+  test "Google sign-in is off without a row, for new and existing tenants alike" do
+    Tenancy::Record.with_tenant("setorg") do
+      assert_not Organizations::Setting[:authentication].google_enabled
+      assert Organizations::Setting[:access].update(jwt_enabled: false)
+      assert_not Organizations::Setting[:authentication].google_enabled
+    end
+  end
+
+  test "Google sign-in turns on only with credentials, and on or off is audited by key" do
+    Tenancy::Record.with_tenant("setorg") do
+      section = Organizations::Setting[:authentication]
+      assert_not section.update(google_enabled: true)
+      assert section.errors.added?(:google_enabled, :unavailable)
+
+      ENV["GOOGLE_CLIENT_ID"] = "id"
+      ENV["GOOGLE_CLIENT_SECRET"] = "secret"
+      Organizations::AuditEvent.delete_all
+      assert Organizations::Setting[:authentication].update(google_enabled: true)
+      assert Organizations::Setting[:authentication].google_enabled
+      assert Organizations::Setting[:authentication].update(google_enabled: false)
+
+      assert_equal [ [ "setting.created", "Google" ], [ "setting.updated", "Google" ] ],
+        Organizations::AuditEvent.order(:id).pluck(:action, :auditable_label)
+    end
+  ensure
+    ENV.delete("GOOGLE_CLIENT_ID")
+    ENV.delete("GOOGLE_CLIENT_SECRET")
+  end
+
   test "refuses turning both schemes off" do
     Tenancy::Record.with_tenant("setorg") do
       access = Organizations::Setting[:access]

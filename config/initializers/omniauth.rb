@@ -1,4 +1,5 @@
-# Google sign-in for the portal only (see docs/product/behavior.md § Google). The strategy answers
+# Google sign-in at the apex only, for the portal and, by a one-use intent, for the tenants (ADR 0003, 0011;
+# docs/product/behavior.md). The strategy uses `state` and PKCE S256 and answers
 # at the apex host and only while credentials exist (credentials `google.client_id` /
 # `google.client_secret`, or GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET); everywhere else the paths
 # are plain 404s from the router. The request phase is POST-only with the Rails CSRF token
@@ -24,6 +25,7 @@ omniauth_gate = Class.new do
       use OmniAuth::Strategies::GoogleOauth2, nil, nil,
         scope: "openid,email,profile",
         access_type: "online",
+        pkce: true,
         overridable_authorize_options: [],
         setup: ->(env) { env["omniauth.strategy"].options.merge!(Platform::Identity.google_credentials) }
       run app

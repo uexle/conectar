@@ -5,7 +5,7 @@ class Platform::SettingTest < ActiveSupport::TestCase
     assert_empty Platform::Setting.sections
     assert_nil Platform::Setting.definition("access.jwt_enabled")
     assert_raises(KeyError) { Platform::Setting[:access] }
-    assert_equal %w[ access ], Organizations::Setting.sections.keys
+    assert_equal %w[ access authentication ], Organizations::Setting.sections.keys
     assert_equal "platform_settings", Platform::Setting.table_name
     assert_equal "organizations_settings", Organizations::Setting.table_name
   end

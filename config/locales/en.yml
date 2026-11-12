@@ -139,6 +139,12 @@ en:
         quick_test_token: Get a token
         quick_test_collection: List a table
         save: Save API
+        authentication: Authentication
+        authentication_lede: How people sign in to this environment, besides email and password.
+        google: Sign in with Google
+        google_hint: Anyone with a verified account here can use the Google account they connect or that has the same verified email. Permissions stay the ones of the account in this environment.
+        google_unavailable: Google sign-in is not available in this installation yet. There are no credentials configured.
+        save_authentication: Save authentication
         rail:
           label: About these settings
           who: Who can change
@@ -957,6 +963,11 @@ en:
       password: Password
       submit: Log in
       footer: No code, Google or sign up here.
+  google_entries:
+    show:
+      title: Continue with Google
+      lede: We are taking you to Google to confirm who you are.
+      submit: Continue with Google
   tenant_sessions:
     new:
       title: Log in to %{name}
@@ -965,6 +976,7 @@ en:
       forgot: Forgot password
       submit: Log in
       code: Get a code by email
+      identity: Continue with Google
       footer: Your account here belongs to this environment. The portal one is another.
   session_email_codes:
     new:
@@ -1591,12 +1603,18 @@ en:
       organizations/setting/access:
         jwt_enabled: JWT
         basic_enabled: HTTP Basic
+      organizations/setting/authentication:
+        google_enabled: Google
     errors:
       models:
         organizations/setting/access:
           attributes:
             base:
               all_disabled: Keep at least one authentication method.
+        organizations/setting/authentication:
+          attributes:
+            google_enabled:
+              unavailable: Google sign-in has no credentials in this installation.
   activerecord:
     models:
       organizations/setting: Setting

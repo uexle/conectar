@@ -138,6 +138,12 @@ pt-BR:
         quick_test_token: Obter um token
         quick_test_collection: Listar uma tabela
         save: Salvar API
+        authentication: Autenticação
+        authentication_lede: Como as pessoas entram neste ambiente, além de e-mail e senha.
+        google: Entrar com Google
+        google_hint: Quem tem conta verificada aqui pode usar a conta Google que conectar ou que tenha o mesmo e-mail verificado. As permissões continuam as da conta neste ambiente.
+        google_unavailable: O login com Google ainda não está disponível nesta instalação. Não há credenciais configuradas.
+        save_authentication: Salvar autenticação
         rail:
           label: Sobre estas configurações
           who: Quem pode mudar
@@ -999,6 +1005,11 @@ pt-BR:
       password: Senha
       submit: Entrar
       footer: Sem código, Google nem cadastro aqui.
+  google_entries:
+    show:
+      title: Continuar com Google
+      lede: Estamos levando você ao Google para confirmar quem é.
+      submit: Continuar com Google
   tenant_sessions:
     new:
       title: Entrar em %{name}
@@ -1007,6 +1018,7 @@ pt-BR:
       forgot: Esqueci a senha
       submit: Entrar
       code: Receber código por e-mail
+      identity: Continuar com Google
       footer: Sua conta aqui é deste ambiente. A do portal é outra.
   session_email_codes:
     new:
@@ -1633,12 +1645,18 @@ pt-BR:
       organizations/setting/access:
         jwt_enabled: JWT
         basic_enabled: HTTP Basic
+      organizations/setting/authentication:
+        google_enabled: Google
     errors:
       models:
         organizations/setting/access:
           attributes:
             base:
               all_disabled: Mantenha pelo menos um método de autenticação.
+        organizations/setting/authentication:
+          attributes:
+            google_enabled:
+              unavailable: O login com Google não tem credenciais nesta instalação.
   activerecord:
     models:
       organizations/setting: Configuração

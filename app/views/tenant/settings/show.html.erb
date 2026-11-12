@@ -4,7 +4,7 @@
 <% base = request.base_url %>
 <%= page_main(id: "tenant-settings", class: "flex min-h-0 flex-1 flex-col") do %>
   <%= render SettingsLayout.new(title: t(".heading"), nav_label: t(".nav_label"),
-        sections: [ { id: "settings-environment", label: t(".environment") }, { id: "settings-api", label: t(".api") } ]) do |layout| %>
+        sections: [ { id: "settings-environment", label: t(".environment") }, { id: "settings-authentication", label: t(".authentication") }, { id: "settings-api", label: t(".api") } ]) do |layout| %>
     <% layout.with_description do %>
       <%= t(".lede", environment: @organization.name) %>
       <%= render(Ui::Link.new(href: tenant_account_path)) { t(".account_link") } %>.
@@ -46,6 +46,21 @@
             <% @plan_usage.each do |usage| %>
               <% list.with_item(term: t(".usage.#{usage[:key]}")) { usage[:count].to_s } %>
             <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= settings_section_form_with id: "settings-authentication", model: @authentication, scope: :authentication, url: tenant_settings_path(section: "settings-authentication"), method: :patch do |form| %>
+      <%= render SettingsSection.new(title: t(".authentication"), description: t(".authentication_lede")) do |section| %>
+        <%= render SettingsSection::Row.new(layout: :stack) do %>
+          <%= render Ui::Switch.new(form:, attribute: :google_enabled, label: t(".google"),
+                hint: @google_available ? t(".google_hint") : t(".google_unavailable"),
+                disabled: !editable || !@google_available, error: @authentication.errors[:google_enabled].first) %>
+        <% end %>
+        <% if editable && @google_available %>
+          <% section.with_footer do %>
+            <%= render(Ui::Button.new(type: :submit)) { t(".save_authentication") } %>
           <% end %>
         <% end %>
       <% end %>

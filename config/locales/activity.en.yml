@@ -115,6 +115,7 @@ en:
         handoff_issued: "%{actor} issued a sign-in handoff for %{target}"
         handoff_denied: "%{actor} was denied a sign-in handoff for %{target}"
         handoff_rejected: "%{actor} rejected a sign-in handoff in %{target}"
+        google_rejected: "%{actor} rejected a Google sign-in in %{target}"
       account:
         signed_up: "%{actor} created an account for %{target}"
       password:

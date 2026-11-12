@@ -14,6 +14,11 @@ class Tenant::SessionsController < TenantController
     new_tenant_session_email_code_path
   end
 
+  # The button shows only with the credentials and the option on in /settings.
+  def identity_path_for_session
+    tenant_google_sign_in_path if Platform::Identity.google_configured? && Organizations::Setting[:authentication].google_enabled
+  end
+
   def password_path_for_session
     new_tenant_password_path
   end

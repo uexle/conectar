@@ -1,31 +1,35 @@
 class Tenant::SettingsController < TenantController
   require_permission "settings"
 
-  before_action :set_access
+  before_action :set_sections
 
   def show
     prepare_page
   end
 
   def update
-    if @access.update(access_params)
+    name = params.key?(:authentication) ? :authentication : :access
+    section = instance_variable_get("@#{name}")
+    if section.update(section_params(name))
       toast_settings_updated!
-      # The API form is the only one: a narrow screen comes back to its tab.
-      redirect_to tenant_settings_path(section: "settings-api")
+      # A narrow screen comes back to the tab of the form it sent.
+      redirect_to tenant_settings_path(section: name == :access ? "settings-api" : "settings-authentication")
     else
-      toast_alert!(@access.errors.full_messages, now: true)
+      toast_alert!(section.errors.full_messages, now: true)
       prepare_page
       render :show, status: :unprocessable_content
     end
   end
 
   private
-  def set_access
+  def set_sections
     @access = Organizations::Setting[:access]
+    @authentication = Organizations::Setting[:authentication]
+    @google_available = Platform::Identity.google_configured?
   end
 
-  def access_params
-    params.expect(access: [ :jwt_enabled, :basic_enabled ])
+  def section_params(name)
+    name == :access ? params.expect(access: [ :jwt_enabled, :basic_enabled ]) : params.expect(authentication: [ :google_enabled ])
   end
 
   def prepare_page

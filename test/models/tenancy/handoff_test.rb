@@ -39,6 +39,20 @@ class Tenancy::HandoffTest < ActiveSupport::TestCase
     assert_equal [ nil, :invalid_token ], verify(encryptor.encrypt_and_sign(claims.merge("origin" => "other"), purpose: Tenancy::Handoff::PURPOSE))
   end
 
+  test "the Google proof has its own origin and a purpose that names the tenant" do
+    token = Tenancy::Handoff.issue_google(slug: "acme", sub: "sub-1", email: @email, email_verified: true, challenge: @challenge)
+    claims, reason = Tenancy::Handoff.verify(token, slug: "acme", verifier: @verifier, origin: "google")
+
+    assert_nil reason
+    assert_equal [ "acme", "sub-1", @email, true, "google" ], claims.values_at("slug", "sub", "email", "email_verified", "origin")
+    refute_includes token, "sub-1"
+    assert_equal [ nil, :invalid_token ], Tenancy::Handoff.verify(token, slug: "acme", verifier: @verifier)
+    assert_equal [ nil, :invalid_token ], Tenancy::Handoff.verify(token, slug: "other", verifier: @verifier, origin: "google")
+
+    portal = Tenancy::Handoff.issue(slug: "acme", email: @email, challenge: @challenge)
+    assert_equal [ nil, :invalid_token ], Tenancy::Handoff.verify(portal, slug: "acme", verifier: @verifier, origin: "google")
+  end
+
   private
 
   def verify(token)

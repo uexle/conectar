@@ -34,6 +34,9 @@ production:
   purge_platform_handoff_intents:
     command: "Platform::HandoffIntent.purge_expired"
     schedule: every hour
+  purge_platform_google_intents:
+    command: "Platform::GoogleIntent.purge_expired"
+    schedule: every hour
   purge_organizations_handoff_consumptions:
     command: "Tenancy::Record.with_each_tenant { Organizations::PurgeHandoffConsumptionsJob.perform_later }"
     schedule: every day at 6:30am

@@ -49,6 +49,7 @@ Rails.application.routes.draw do
       get "auth/:provider/callback" => "identity_sessions#create", as: :identity_session,
           constraints: { provider: /google_oauth2/ }
       get "auth/failure" => "identity_failures#show", as: :identity_failure
+      get "google/entry" => "google_entries#show", as: :google_entry, format: false
       delete "dashboard/account/identities/:id" => "portal/account_identities#destroy", as: :account_identity,
              constraints: { id: /\d+/ }, format: false
     end
@@ -158,6 +159,8 @@ Rails.application.routes.draw do
 
     get "login" => "tenant/sessions#new", as: :tenant_login
     post "login" => "tenant/sessions#create"
+    post "login/google" => "tenant/google_sign_ins#create", as: :tenant_google_sign_in, format: false
+    get "login/google/consume" => "tenant/google_sign_ins#show", as: :consume_tenant_google_sign_in, format: false
     delete "logout" => "tenant/sessions#destroy", as: :tenant_logout
     resource :tenant_session_email_code, path: "login/code", controller: "tenant/session_email_codes", only: %i[ new create show update ]
 
