@@ -33,7 +33,7 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | parcial |
 
-**Próximo passo.** Especificar a [onda 5, acesso e identidade](#abertura-da-onda-5), aberta no [programa #435](https://github.com/uexle/projeto-api/issues/435), a partir da base concluída na onda 4 (#332). A execução depende de iniciar a esteira; abrir o programa não inicia trabalho.
+**Próximo passo.** Implementar o Google no tenant conforme o [ADR 0011](../architecture/decisions/0011-google-no-tenant.md), na [onda 5 de acesso e identidade](#abertura-da-onda-5).
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 tem suporte no código e fecha com a validação de SMTP em produção na onda 5, junto da validação do Google. A configuração segue o [guia de infra](../guides/infra.md).
 
@@ -67,18 +67,19 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 
 ### Abertura da onda 5
 
-Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. Abra primeiro A e E; B, C e D ficam “a criar” até seus pré-requisitos concluírem, conforme [entrada na esteira](#como-entra-na-esteira).
+Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. A passagem do dashboard (A) já foi entregue e a [implementação da B](https://github.com/uexle/projeto-api/issues/448) está pendente. Para as demais dependências, siga a [entrada na esteira](#como-entra-na-esteira).
 
 | Fatia | Tipo | Prioridade | Faixa | Depende de |
 | --- | --- | --- | --- | --- |
 | A — Open the tenant from the dashboard with a one-time handoff | feature | p1 | dominio | — |
-| B — Enable Google sign-in in the tenant | feature | p1 | dominio | A, com ADR próprio de vínculo e identidade |
+| B — Enable Google sign-in in the tenant | feature | p1 | dominio | A, com [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) de vínculo e identidade |
 | C — Configure tenant sign-in and sign-up by method | feature | p1 | dominio | B para validar a matriz completa |
 | D — Verify production email and Google sign-in | chore | p1 | plataforma | A–C para a validação completa. SMTP e OAuth podem ser preparados antes |
 | E — Define the audit trail for custom records | docs | p1 | plataforma | — |
 
-- **A e B.** Seguir os [ADRs 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md) e [0003](../architecture/decisions/0003-google-no-portal.md). A passagem é curta, de uso único, presa ao slug e ao navegador, e abre uma sessão própria no tenant. O criador sem usuário verificado correspondente cai no login normal.
-- **C.** Reusar as configurações do tenant ([ADR 0007](../architecture/decisions/0007-configuracoes.md)). Entrada e cadastro são controles distintos. Base para a spec: senha e código ligados quando disponíveis, Google e cadastro desligados por padrão, novos usuários em `members`. A configuração preserva uma forma de entrada utilizável pelo owner. O fluxo atual de adicionar colegas continua disponível.
+- **A.** A passagem do dashboard segue o [ADR 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md). O criador sem usuário verificado correspondente cai no login normal.
+- **B.** O [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) define a identidade e a passagem do Google no tenant. A fatia inclui a ativação por organização, desligada por padrão.
+- **C.** Ampliar a seção de autenticação da B preservando a escolha sobre Google ([ADR 0007](../architecture/decisions/0007-configuracoes.md)). Entrada e cadastro são controles distintos. Base para a spec: senha e código ligados quando disponíveis, cadastro desligado por padrão, novos usuários em `members`. A configuração preserva uma forma de entrada utilizável pelo owner. O fluxo atual de adicionar colegas continua disponível.
 - **D.** Confirmar cadastro, código e reset por e-mail e o acesso ao tenant pelo dashboard e pelo Google em produção. Configuração e callback no [guia de infra](../guides/infra.md).
 - **E.** Preparar a revisão do [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md), que mantém o contrato vigente até a revisão. A implementação vem na onda 6. Decidir captura, diff, retenção e visibilidade para criação, edição, lixeira e restauração, incluindo web, API, grade e lote conforme a superfície.
 

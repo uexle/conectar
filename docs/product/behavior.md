@@ -186,7 +186,7 @@ Código de uso único para `verify_email` e `reauthenticate` (Account), `sign_in
 
 ### Google (portal)
 
-Entrar com o Google (OpenID Connect) **só no apex**: em `admin.*` e `{slug}` os caminhos `/auth/…` respondem 404 e o login do tenant e do staff não tem o botão. Decisões, vínculo e extensão ao tenant: [ADR 0003](../architecture/decisions/0003-google-no-portal.md).
+Entrar com o Google (OpenID Connect) **só no apex**: em `admin.*` e `{slug}` os caminhos `/auth/…` respondem 404 e o login do tenant e do staff não tem o botão. O [ADR 0003](../architecture/decisions/0003-google-no-portal.md) define o fluxo vigente. O [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) registra a decisão para o tenant, com implementação pendente.
 
 - **Disponibilidade:** credentials `google.client_id` e `google.client_secret` (ver [infra.md](../guides/infra.md)). Sem elas não há botão, card nem rotas (404).
 - **Início:** `POST /auth/google_oauth2` com o token CSRF do Rails (GET responde 404). Qualquer falha do fluxo: redirect ao login com **uma** mensagem genérica.
