@@ -14,7 +14,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
 
   teardown { destroy_tenant "acme" }
 
-  test "starts with a one-use intent, a host-only verifier and only the intent on the way to the apex" do
+  test "starts with a signed intent, a host-only verifier and only the intent on the way to the apex" do
     freeze_time do
       post_to_tenant tenant_google_sign_in_path
       uri = URI.parse(response.location)
@@ -22,25 +22,24 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :see_other
       assert_equal [ "conectar.localhost", google_entry_path ], [ uri.host, uri.path ]
-      assert_equal %w[ intent_token ], URI.decode_www_form(uri.query).map(&:first)
+      assert_equal %w[ intent ], URI.decode_www_form(uri.query).map(&:first)
       assert_match(/google_verifier=.*; path=\/; expires=#{Regexp.escape(10.minutes.from_now.httpdate)}; httponly; samesite=lax/i, cookie)
       assert_no_match(/domain=/i, cookie)
       assert_equal "no-store", headers["Cache-Control"]
       assert_equal "no-referrer", headers["Referrer-Policy"]
-      assert_match(/intent_token=\[FILTERED\]/, response.filtered_location)
+      assert_match(/intent=\[FILTERED\]/, response.filtered_location)
 
-      intent = Platform::GoogleIntent.peek(URI.decode_www_form(uri.query).to_h.fetch("intent_token"))
-      assert_equal %w[ acme sign_in ], intent.values_at(:slug, :purpose)
-      assert_equal Tenancy::Handoff.challenge_for(signed_cookie(:google_verifier)), intent.challenge
+      claims = Authentication::Handoff.verify_intent(URI.decode_www_form(uri.query).to_h.fetch("intent"))
+      assert_equal %w[ acme sign_in ], claims.values_at("slug", "purpose")
+      assert_equal Authentication::Handoff.challenge_for(signed_cookie(:google_verifier)), claims["challenge"]
+      assert_in_delta 10.minutes.from_now.to_f, claims["expires_at"], 1
     end
   end
 
   test "starting needs the CSRF token" do
     ActionController::Base.allow_forgery_protection = true
 
-    assert_no_difference -> { Platform::GoogleIntent.count } do
-      post_to_tenant tenant_google_sign_in_path
-    end
+    post_to_tenant tenant_google_sign_in_path
     assert_response :unprocessable_content
     assert_nil cookies[:google_verifier]
   ensure
@@ -51,10 +50,9 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     token = google_proof
     verifier = cookies[:google_verifier]
     tenant { Organizations::Setting[:authentication].update(google_enabled: false) }
-    assert_no_difference -> { Platform::GoogleIntent.count } do
-      post_to_tenant tenant_google_sign_in_path
-    end
+    post_to_tenant tenant_google_sign_in_path
     assert_response :not_found
+    assert_nil headers["Location"]
     assert_equal verifier, cookies[:google_verifier]
     get tenant_login_url(host: tenant_host)
     assert_select "form[action=?]", tenant_google_sign_in_path, false
@@ -168,7 +166,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_rejection(token, :expired)
 
     challenge = google_challenge
-    assert_rejection(Tenancy::Handoff.issue_google(slug: "other", sub: "sub-1", email: @creator.email, email_verified: true, challenge:), :invalid_token)
+    assert_rejection(Authentication::Handoff.issue_google(slug: "other", sub: "sub-1", email: @creator.email, email_verified: true, challenge:), :invalid_token)
 
     challenge = google_challenge
     changed = google_proof_for(challenge)
@@ -176,7 +174,30 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_rejection(changed, :invalid_token)
 
     challenge = google_challenge
-    assert_rejection(Tenancy::Handoff.issue(slug: "acme", email: @creator.email, challenge:), :invalid_token)
+    assert_rejection(Authentication::Handoff.issue(slug: "acme", email: @creator.email, challenge:), :invalid_token)
+  end
+
+  test "an intent is not a proof and a proof is not an intent" do
+    intent = start_google
+    verifier = cookies[:google_verifier]
+    assert_rejection(intent, :invalid_token)
+
+    cookies[:google_verifier] = verifier
+    assert_nil Authentication::Handoff.verify_intent(google_proof)
+    assert_nil Authentication::Handoff.verify_intent(handoff_proof_as_intent)
+  end
+
+  test "an intent of another tenant returns to that tenant, which only opens its own proofs" do
+    host! tenant_host
+    other = Authentication::Handoff.issue_intent(slug: "other", challenge: Authentication::Handoff.challenge_for("v"))
+    mock_google(sub: "sub-1", email: @creator.email)
+    host! "conectar.localhost"
+
+    post "/auth/google_oauth2?#{{ intent: other }.to_query}"
+    follow_redirect!
+
+    assert_match %r{\Ahttp://other\.conectar\.localhost/login/google/consume\?token=}, response.location
+    assert_nil Authentication::Handoff.verify(Rack::Utils.parse_query(URI(response.location).query)["token"], slug: "acme", verifier: "v", origin: "google").first
   end
 
   test "a Google proof does not open the dashboard consumption" do
@@ -197,12 +218,12 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
 
   test "the tenant flow ignores a portal session at the apex and never connects the portal account" do
     sign_in_as(@creator)
-    intent_token = start_google
+    intent = start_google
     mock_google(sub: "sub-1", email: @creator.email)
     host! "conectar.localhost"
 
     assert_no_difference -> { Platform::Identity.count } do
-      post "/auth/google_oauth2?intent_token=#{intent_token}"
+      post "/auth/google_oauth2?#{{ intent: }.to_query}"
       follow_redirect!
     end
 
@@ -211,15 +232,15 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "no-referrer", headers["Referrer-Policy"]
   end
 
-  test "an invalid, spent or expired intent never falls into the portal flow" do
+  test "an invalid, altered, expired, foreign-purpose or foreign-tenant intent never falls into the portal flow" do
     sign_in_as(@creator)
     mock_google(sub: "sub-1", email: @creator.email)
     host! "conectar.localhost"
 
-    [ "0" * 64, "junk" ].each do |intent_token|
+    [ "0" * 64, "junk", tampered_intent, other_purpose_intent, handoff_proof_as_intent ].each do |intent|
       assert_no_difference -> { Platform::Identity.count } do
         assert_no_difference -> { Platform::Session.count } do
-          post "/auth/google_oauth2?intent_token=#{intent_token}"
+          post "/auth/google_oauth2?#{{ intent: }.to_query}"
           follow_redirect!
         end
       end
@@ -227,26 +248,24 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
       assert_equal "We could not sign you in with Google. Try again or use another method", flash[:alert]
     end
 
-    intent_token = start_google
+    intent = start_google
     host! "conectar.localhost"
-    travel Platform::GoogleIntent::TTL + 1.second
-    post "/auth/google_oauth2?intent_token=#{intent_token}"
+    travel Authentication::Handoff::VERIFIER_TTL + 1.second
+    post "/auth/google_oauth2?#{{ intent: }.to_query}"
     follow_redirect!
     assert_redirected_to login_url
     assert_equal 0, Platform::Identity.count
   end
 
-  test "a provider failure in the tenant flow spends the intent and ends at the tenant's login" do
-    intent_token = start_google
+  test "a provider failure in the tenant flow ends at the tenant's login" do
+    intent = start_google
     OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
     host! "conectar.localhost"
 
-    assert_difference -> { Platform::GoogleIntent.count }, -1 do
-      post "/auth/google_oauth2?intent_token=#{intent_token}"
-      follow_redirect!
-      assert_redirected_to "/auth/failure"
-      follow_redirect!
-    end
+    post "/auth/google_oauth2?#{{ intent: }.to_query}"
+    follow_redirect!
+    assert_redirected_to "/auth/failure"
+    follow_redirect!
     assert_equal "no-store", headers["Cache-Control"]
     assert_equal "no-referrer", headers["Referrer-Policy"]
     assert_nil flash[:alert]
@@ -259,10 +278,10 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a portal failure never reuses the intent of an earlier, unfinished tenant failure" do
-    intent_token = start_google
+    intent = start_google
     OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
     host! "conectar.localhost"
-    post "/auth/google_oauth2?intent_token=#{intent_token}"
+    post "/auth/google_oauth2?#{{ intent: }.to_query}"
     follow_redirect!
     assert_redirected_to "/auth/failure"
 
@@ -270,16 +289,16 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     follow_redirect!
     assert_redirected_to login_url
-    assert_equal 1, Platform::GoogleIntent.count
+    assert_equal "We could not sign you in with Google. Try again or use another method", flash[:alert]
   end
 
-  test "a provider failure without a live intent stays at the portal's login" do
-    intent_token = start_google
-    travel Platform::GoogleIntent::TTL + 1.second
+  test "a provider failure without a valid intent stays at the portal's login" do
+    intent = start_google
+    travel Authentication::Handoff::VERIFIER_TTL + 1.second
     OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
     host! "conectar.localhost"
 
-    post "/auth/google_oauth2?intent_token=#{intent_token}"
+    post "/auth/google_oauth2?#{{ intent: }.to_query}"
     follow_redirect!
     follow_redirect!
     assert_redirected_to login_url
@@ -287,15 +306,17 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the apex entry shows the forwarding form only for a live intent" do
-    intent_token = start_google
+    intent = start_google
     host! "conectar.localhost"
 
-    get google_entry_path(intent_token:)
+    get google_entry_path(intent:)
     assert_response :success
     assert_equal "no-store", headers["Cache-Control"]
-    assert_select "form[action=?][method=post]", "/auth/google_oauth2?intent_token=#{intent_token}"
+    assert_select "form[action=?][method=post]", "/auth/google_oauth2?#{{ intent: }.to_query}"
 
-    get google_entry_path(intent_token: "0" * 64)
+    get google_entry_path(intent: "0" * 64)
+    assert_redirected_to login_path
+    get google_entry_path(intent: handoff_proof_as_intent)
     assert_redirected_to login_path
     get google_entry_path
     assert_redirected_to login_path
@@ -332,16 +353,29 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
   def start_google
     host! tenant_host
     post tenant_google_sign_in_path
-    Rack::Utils.parse_query(URI.parse(response.location).query).fetch("intent_token")
+    Rack::Utils.parse_query(URI.parse(response.location).query).fetch("intent")
+  end
+
+  def tampered_intent
+    intent = Authentication::Handoff.issue_intent(slug: "acme", challenge: Authentication::Handoff.challenge_for("v"))
+    intent.dup.tap { |token| token[5] = token[5] == "a" ? "b" : "a" }
+  end
+
+  def other_purpose_intent
+    Authentication::Handoff.issue_intent(slug: "acme", challenge: Authentication::Handoff.challenge_for("v"), purpose: "link")
+  end
+
+  def handoff_proof_as_intent
+    Authentication::Handoff.issue(slug: "acme", email: @creator.email, challenge: Authentication::Handoff.challenge_for("v"))
   end
 
   # The whole trip: tenant, apex entry, OAuth (simulated), apex callback, then the tenant's consumption.
   def round_trip(sub:, email:, email_verified: true)
-    intent_token = start_google
+    intent = start_google
     mock_google(sub:, email:, email_verified:)
     host! "conectar.localhost"
-    get google_entry_path(intent_token:)
-    post "/auth/google_oauth2?intent_token=#{intent_token}"
+    get google_entry_path(intent:)
+    post "/auth/google_oauth2?#{{ intent: }.to_query}"
     follow_redirect!
     assert_response :redirect
     host! tenant_host
@@ -350,11 +384,11 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
 
   def google_challenge
     start_google
-    Tenancy::Handoff.challenge_for(signed_cookie(:google_verifier))
+    Authentication::Handoff.challenge_for(signed_cookie(:google_verifier))
   end
 
   def google_proof_for(challenge, sub: "sub-1", email: @creator.email)
-    Tenancy::Handoff.issue_google(slug: "acme", sub:, email:, email_verified: true, challenge:)
+    Authentication::Handoff.issue_google(slug: "acme", sub:, email:, email_verified: true, challenge:)
   end
 
   def google_proof(sub: "sub-1", email: @creator.email)

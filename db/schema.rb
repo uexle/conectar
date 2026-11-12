@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -76,18 +76,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_120000) do
     t.datetime "created_at", null: false
     t.index ["email", "purpose"], name: "index_platform_email_codes_on_email_and_purpose"
     t.index ["user_id", "purpose"], name: "index_platform_email_codes_on_user_id_and_purpose"
-  end
-
-  create_table "platform_google_intents", force: :cascade do |t|
-    t.string "slug", null: false
-    t.string "purpose", null: false
-    t.string "token_digest", null: false
-    t.string "challenge", null: false
-    t.datetime "expires_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["expires_at"], name: "index_platform_google_intents_on_expires_at"
-    t.index ["token_digest"], name: "index_platform_google_intents_on_token_digest", unique: true
   end
 
   create_table "platform_group_roles", force: :cascade do |t|

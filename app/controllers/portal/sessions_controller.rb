@@ -15,7 +15,7 @@ class Portal::SessionsController < ApplicationController
   end
 
   def identity_path_for_session
-    Platform::Identity.authorization_path if Platform::Identity.google_configured?
+    Authentication::Google.authorization_path if Authentication::Google.configured?
   end
 
   def password_path_for_session

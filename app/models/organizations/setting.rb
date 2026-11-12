@@ -15,6 +15,6 @@ class Organizations::Setting < Tenancy::Record
   section :authentication do
     boolean :google_enabled, default: false
 
-    validate_section { errors.add(:google_enabled, :unavailable) if google_enabled && !Platform::Identity.google_configured? }
+    validate_section { errors.add(:google_enabled, :unavailable) if google_enabled && !Authentication::Google.configured? }
   end
 end

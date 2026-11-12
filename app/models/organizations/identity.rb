@@ -13,7 +13,7 @@ class Organizations::Identity < Tenancy::Record
   class << self
     # Google sign-in in this tenant: credentials in the environment and the option on in /settings.
     def google_available?
-      Platform::Identity.google_configured? && Organizations::Setting[:authentication].google_enabled
+      Authentication::Google.configured? && Organizations::Setting[:authentication].google_enabled
     end
 
     # The local user for a Google sign-in, or nil. The link by `sub` comes first and keeps the

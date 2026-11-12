@@ -1,5 +1,5 @@
 class Portal::HandoffsController < ApplicationController
-  include HandoffResponse
+  include Authentication::HandoffResponse
 
   prepend_before_action :protect_handoff_response
   limit_rate :handoff_start, only: :create, with: -> { handoff_rate_limited }
@@ -18,7 +18,7 @@ class Portal::HandoffsController < ApplicationController
       return deny_handoff
     end
 
-    token = Tenancy::Handoff.issue(slug: @organization.slug, email: current_platform_user.email, challenge:)
+    token = Authentication::Handoff.issue(slug: @organization.slug, email: current_platform_user.email, challenge:)
     audit_handoff("handoff_issued")
     redirect_to consume_tenant_handoff_url(host: @host, token:, **Tenancy::Host.handoff_url_options(request)),
       allow_other_host: true

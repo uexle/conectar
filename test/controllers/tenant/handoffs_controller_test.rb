@@ -20,7 +20,7 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal [ "conectar.localhost", portal_handoff_path ], [ uri.host, uri.path ]
       assert_equal %w[ challenge intent_token slug ], URI.decode_www_form(uri.query).map(&:first).sort
-      assert_match(Tenancy::Handoff::CHALLENGE_FORMAT, challenge)
+      assert_match(Authentication::Handoff::CHALLENGE_FORMAT, challenge)
       assert_match(/handoff_verifier=.*; path=\/; expires=#{Regexp.escape(10.minutes.from_now.httpdate)}; httponly; samesite=lax/i, cookie)
       assert_no_match(/domain=/i, cookie)
       assert_no_match(/secure/i, cookie.split(";").drop(1).join(";"))
@@ -117,7 +117,7 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
     assert_rejection(changed, :invalid_token)
 
     challenge = start_handoff
-    wrong_purpose = Tenancy::Handoff.send(:encryptor).encrypt_and_sign({ challenge: }, purpose: "wrong")
+    wrong_purpose = Authentication::Handoff.send(:encryptor).encrypt_and_sign({ challenge: }, purpose: "wrong")
     assert_rejection(wrong_purpose, :invalid_token)
   end
 
@@ -173,7 +173,7 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def issue(challenge, slug: "acme", email: @creator.email)
-    Tenancy::Handoff.issue(slug:, email:, challenge:)
+    Authentication::Handoff.issue(slug:, email:, challenge:)
   end
 
   def tenant(&block)

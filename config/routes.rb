@@ -45,7 +45,7 @@ Rails.application.routes.draw do
 
     # Google sign-in: the request phase (POST /auth/google_oauth2) lives in the OmniAuth middleware;
     # without credentials these routes do not exist (404), as on admin.* and the tenants.
-    constraints ->(_request) { Platform::Identity.google_configured? } do
+    constraints ->(_request) { Authentication::Google.configured? } do
       get "auth/:provider/callback" => "identity_sessions#create", as: :identity_session,
           constraints: { provider: /google_oauth2/ }
       get "auth/failure" => "identity_failures#show", as: :identity_failure

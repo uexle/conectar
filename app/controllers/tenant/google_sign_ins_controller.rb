@@ -1,9 +1,9 @@
-# Sign-in with Google in the tenant (ADR 0011). `create` starts it: a short one-use intent at the
-# control plane and a verifier that stays in this browser. `show` takes the signed return from the
+# Sign-in with Google in the tenant (ADR 0011). `create` starts it: a signed intent for the apex
+# and a verifier that stays in this browser. `show` takes the signed return from the
 # apex, spends it once and opens the session by the common path, never with the credit of a fresh
 # sign-in. Every refusal is the same generic message at the login.
 class Tenant::GoogleSignInsController < TenantController
-  include Organizations::HandoffProof
+  include Authentication::HandoffProof
 
   allow_unauthenticated_access
   redirect_authenticated_users only: :create
@@ -14,9 +14,9 @@ class Tenant::GoogleSignInsController < TenantController
 
   def create
     verifier = SecureRandom.hex(32)
-    intent_token = Platform::GoogleIntent.start(slug: Tenancy::Record.current_tenant, challenge: Tenancy::Handoff.challenge_for(verifier))
+    intent = Authentication::Handoff.issue_intent(slug: Tenancy::Record.current_tenant, challenge: Authentication::Handoff.challenge_for(verifier))
     remember_handoff_verifier(:google_verifier, verifier)
-    redirect_to google_entry_url(host: Tenancy::Host.apex, intent_token:, **Tenancy::Host.handoff_url_options(request)),
+    redirect_to google_entry_url(host: Tenancy::Host.apex, intent:, **Tenancy::Host.handoff_url_options(request)),
       allow_other_host: true, status: :see_other
   end
 

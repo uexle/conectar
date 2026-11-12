@@ -1,15 +1,15 @@
 # The tenant's side of a signed handoff (ADR 0008, 0011): a verifier that stays in this browser
 # while the apex works, and the one-time consumption of the proof that comes back.
-module Organizations::HandoffProof
+module Authentication::HandoffProof
   extend ActiveSupport::Concern
 
-  include HandoffResponse
+  include Authentication::HandoffResponse
 
   private
   def remember_handoff_verifier(cookie, verifier)
     cookies.signed[cookie] = {
       value: verifier, httponly: true, same_site: :lax, secure: Rails.env.production?,
-      expires: Tenancy::Handoff::VERIFIER_TTL.from_now
+      expires: Authentication::Handoff::VERIFIER_TTL.from_now
     }
   end
 
@@ -23,12 +23,12 @@ module Organizations::HandoffProof
     verifier = cookies.signed[cookie]
     forget_handoff_verifier(cookie)
 
-    claims, reason = Tenancy::Handoff.verify(params[:token], slug: Tenancy::Record.current_tenant, verifier:, origin:)
+    claims, reason = Authentication::Handoff.verify(params[:token], slug: Tenancy::Record.current_tenant, verifier:, origin:)
     claimed = Organizations::HandoffConsumption.claim(claims&.fetch("jti"),
       expires_at: claims && Time.at(claims.fetch("expires_at")))
     return [ nil, reason ] if reason
     return [ nil, :replayed ] unless claimed
-    return [ nil, :expired ] if Tenancy::Handoff.expired?(claims)
+    return [ nil, :expired ] if Authentication::Handoff.expired?(claims)
 
     [ claims, nil ]
   end

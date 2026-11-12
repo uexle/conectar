@@ -1,15 +1,14 @@
 # Where OmniAuth failures land (state mismatch, denied consent, provider error). The reason stays in
-# the log; the browser gets one generic message. A failure in a tenant's flow (ADR 0011) spends the
-# intent and ends at that tenant: its consumption, without a proof, refuses with its own generic message.
+# the log; the browser gets one generic message. A failure in a tenant's flow (ADR 0011) ends at that
+# tenant: its consumption, without a proof, refuses with its own generic message.
 class IdentityFailuresController < ApplicationController
-  include HandoffResponse
+  include Authentication::HandoffResponse
 
   allow_unauthenticated_access
 
   def show
-    intent = Platform::GoogleIntent.claim(session.delete(:google_failed_intent))
-    host = intent&.tenant_host
-    return return_to_tenant(host) if host
+    claims = Authentication::Handoff.verify_intent(session.delete(:google_failed_intent))
+    return return_to_tenant(Tenancy::Host.tenant_hostname(claims["slug"])) if claims
 
     toast_alert!(:identity_failed)
     redirect_to login_path

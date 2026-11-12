@@ -1,5 +1,5 @@
 class Tenant::HandoffsController < TenantController
-  include Organizations::HandoffProof
+  include Authentication::HandoffProof
 
   allow_unauthenticated_access
   prepend_before_action :protect_handoff_response
@@ -12,7 +12,7 @@ class Tenant::HandoffsController < TenantController
   def new
     slug = Tenancy::Record.current_tenant
     verifier = SecureRandom.hex(32)
-    challenge = Tenancy::Handoff.challenge_for(verifier)
+    challenge = Authentication::Handoff.challenge_for(verifier)
     intent_token = Platform::HandoffIntent.bind(params[:start_token], slug:, challenge:)
     return head :not_found unless intent_token
 

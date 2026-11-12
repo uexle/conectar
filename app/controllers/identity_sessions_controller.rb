@@ -4,7 +4,7 @@
 class IdentitySessionsController < ApplicationController
   include Authentication::RecentAuthentication
   include AccountSectionPath
-  include HandoffResponse
+  include Authentication::HandoffResponse
 
   allow_unauthenticated_access
   limit_rate :identity, only: :create, with: -> {
@@ -14,8 +14,8 @@ class IdentitySessionsController < ApplicationController
 
   def create
     # An intent from a tenant decides the flow, valid or not: it never falls into the portal's.
-    intent_token = request.env["omniauth.params"]&.dig("intent_token")
-    return return_to_tenant(intent_token) if intent_token
+    intent = request.env["omniauth.params"]&.dig("intent")
+    return return_to_tenant(intent) if intent
 
     profile = Platform::Identity::Profile.from(request.env["omniauth.auth"])
     return refuse_identity(:identity_failed) unless profile
@@ -24,20 +24,19 @@ class IdentitySessionsController < ApplicationController
   end
 
   private
-  # The tenant's sign-in (ADR 0011): spends the intent, then hands the verified subject back to the
-  # tenant, which alone resolves the account and opens the session. Nothing here reads or changes
-  # the portal session.
-  def return_to_tenant(intent_token)
+  # The tenant's sign-in (ADR 0011): turns the verified subject into a signed proof for the tenant,
+  # which alone resolves the account and opens the session. Nothing here reads or changes the
+  # portal session.
+  def return_to_tenant(intent)
     protect_handoff_response
-    intent = Platform::GoogleIntent.claim(intent_token)
-    host = intent&.tenant_host
-    return refuse_identity(:identity_failed) unless host
+    claims = Authentication::Handoff.verify_intent(intent)
+    return refuse_identity(:identity_failed) unless claims
 
     profile = Platform::Identity::Profile.from(request.env["omniauth.auth"])
-    token = Tenancy::Handoff.issue_google(slug: intent.slug, challenge: intent.challenge, sub: profile&.uid,
+    token = Authentication::Handoff.issue_google(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
       email: profile&.email, email_verified: profile&.email_verified_boolean? || false)
-    redirect_to consume_tenant_google_sign_in_url(host:, token:, **Tenancy::Host.handoff_url_options(request)),
-      allow_other_host: true
+    redirect_to consume_tenant_google_sign_in_url(host: Tenancy::Host.tenant_hostname(claims["slug"]), token:,
+      **Tenancy::Host.handoff_url_options(request)), allow_other_host: true
   end
 
   def sign_in_with_identity(profile)
