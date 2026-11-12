@@ -1,6 +1,6 @@
 # 0008 — Passagem assinada entre hosts
 
-Programa #205 (revisão da plataforma, etapa R5); ADR da fatia #215, implementação no R5 (`Authentication::Handoff`). Cookies e hosts: [hosts-and-modules.md](../hosts-and-modules.md). Caminho único de sessão: [0002](./0002-credenciais-e-metodos-de-login.md). Extensão ao Google no tenant: [0011](./0011-google-no-tenant.md), com implementação pendente. Auditoria: [0005](./0005-trilha-de-auditoria.md).
+Programa #205 (revisão da plataforma, etapa R5); ADR da fatia #215, implementação no R5 (`Authentication::Handoff`). Cookies e hosts: [hosts-and-modules.md](../hosts-and-modules.md). Caminho único de sessão: [0002](./0002-credenciais-e-metodos-de-login.md). Extensão ao Google no tenant: [0011](./0011-google-no-tenant.md). Auditoria: [0005](./0005-trilha-de-auditoria.md).
 
 ## Contexto
 

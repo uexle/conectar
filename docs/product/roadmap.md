@@ -67,7 +67,7 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 
 ### Abertura da onda 5
 
-Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. A passagem do dashboard (A) já foi entregue e a [implementação da B](https://github.com/uexle/projeto-api/issues/448) está pendente. Para as demais dependências, siga a [entrada na esteira](#como-entra-na-esteira).
+Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. A passagem do dashboard (A) já foi entregue e o [login Google da B](https://github.com/uexle/projeto-api/issues/448) também; a conexão em Conta segue em [#450](https://github.com/uexle/projeto-api/issues/450). Para as demais dependências, siga a [entrada na esteira](#como-entra-na-esteira).
 
 | Fatia | Tipo | Prioridade | Faixa | Depende de |
 | --- | --- | --- | --- | --- |
