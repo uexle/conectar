@@ -85,7 +85,7 @@ Não entra no caminho crítico. Itens **gancho** devem permanecer fáceis de acr
 - Vários ambientes por Platform::User (v1 é 1:1)
 - Sincronizar senha/e-mail entre portal e tenant depois do clone na criação
 - TOTP, recovery codes, MFA (obrigatório ou na API), SAML e outros provedores além do Google (**gancho:** emissão de Session **por superfície**). O código por e-mail **não** é MFA ([ADR 0001](./decisions/0001-codigo-por-email.md)); TOTP/MFA ficou fora por decisão do dono e, se voltar, é programa próprio
-- Google no `admin.*` e SSO por cookie compartilhado. O acesso do dashboard e o Google no tenant usam a passagem planejada no [ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md) e mantêm sessões próprias por host.
+- Google no `admin.*` e SSO por cookie compartilhado. O acesso do dashboard usa a passagem do [ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md) e mantém sessões próprias por host. O [ADR 0011](./decisions/0011-google-no-tenant.md) define a extensão ao Google no tenant, ainda pendente.
 - Troca ou recuperação de e-mail (o e-mail é imutável, [ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md))
 - Conta de portal como membro de um tenant. Colegas usam `Organizations::User`, na persistência do próprio tenant.
 - Staff impersonar / abrir o SQLite do tenant (**fora** no v1; admin não é backoffice do cliente)

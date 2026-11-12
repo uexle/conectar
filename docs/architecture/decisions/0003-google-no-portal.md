@@ -1,6 +1,6 @@
-# 0003 — Entrar com Google (só no portal)
+# 0003 — Entrar com Google no portal
 
-Programa #137, fatia #152 (a extensão ao tenant: ver [0008](./0008-passagem-assinada-entre-hosts.md)). Modelo de credenciais: [0002](./0002-credenciais-e-metodos-de-login.md). Contrato observável: [behavior.md § Google](../../product/behavior.md).
+Programa #137, fatia #152. A extensão aprovada para o tenant está no [ADR 0011](./0011-google-no-tenant.md), com implementação pendente. Modelo de credenciais: [0002](./0002-credenciais-e-metodos-de-login.md). Contrato observável: [behavior.md § Google](../../product/behavior.md).
 
 ## Contexto
 
@@ -8,7 +8,7 @@ Reduzir a barreira de entrada sem baixar a segurança. O risco clássico do logi
 
 ## Decisão
 
-- **Só o portal (apex).** `admin.*` e `{slug}` não têm Google: a identidade do tenant é separada da do portal e o owner do tenant, criado sem senha, entra por código.
+- **Escopo do portal (apex).** O Google do portal autentica contas da plataforma nesse host. O staff não usa Google e as contas do tenant pertencem à própria persistência.
 - **A identidade é o `sub`** do provedor (estável), nunca o e-mail. Uma tabela de identidades por persistência dona da conta (hoje só `platform_identities`), única por (provedor, `sub`).
 - **Vínculo automático por e-mail só com as duas pontas verificadas** (e-mail local verificado **e** `email_verified` verdadeiro no Google). `email_verified` falso ou ausente conta como não verificado. Conta local não verificada nunca se vincula sozinha: entra-se por outro método e conecta-se em Account. Conta nova por Google nasce verificada, sem senha, e o Google é a prova (dispensa o código).
 - **Conectar e desconectar exigem autenticação recente** e revogam as outras Sessions; não se desconecta o último método de entrada.
@@ -18,19 +18,8 @@ Reduzir a barreira de entrada sem baixar a segurança. O risco clássico do logi
 
 ## Consequências
 
-- Um agente não deve vincular por e-mail sem as duas verificações, usar o e-mail como chave de identidade, tratar o Google como reautenticação, nem expor o botão no tenant/admin.
+- Um agente não deve vincular por e-mail sem as duas verificações, usar o e-mail como chave de identidade, tratar o Google como reautenticação, nem usar a identidade do portal para abrir sessão no tenant ou no admin.
 - Passo humano por ambiente: criar o OAuth client e cadastrar credentials e a URI de redirecionamento ([infra.md](../../guides/infra.md)).
-
-## Extensão futura: Google no tenant
-
-O Google exige redirect URIs exatas, sem curinga por slug, então um client por tenant não escala. Desenho para quando entrar:
-
-1. **Um único OAuth client** com callback fixo no apex.
-2. Ao concluir, o apex devolve ao `{slug}` uma **passagem assinada de uso único**, curta e presa ao tenant e ao navegador que pediu: a peça é a do [ADR 0008](./0008-passagem-assinada-entre-hosts.md), que também serve o login automático do dashboard.
-3. O tenant a consome e abre a própria Session (cookie host-only) por `start_new_session_for`.
-4. A identidade é a do tenant: **tabela de identidades por tenant**, `sub` único, nunca `platform_identities`.
-
-A [onda de acesso e identidade](../../product/roadmap.md#abertura-da-onda-5) implementa a passagem antes do Google no tenant. A fatia do Google no tenant precisa de ADR próprio para vínculo por `sub`, tratamento de e-mail sem conta correspondente e tabela de identidades.
 
 ## Alternativas rejeitadas
 
