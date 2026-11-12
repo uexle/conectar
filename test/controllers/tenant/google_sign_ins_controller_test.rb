@@ -236,6 +236,41 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, Platform::Identity.count
   end
 
+  test "a provider failure in the tenant flow spends the intent and ends at the tenant's login" do
+    intent_token = start_google
+    OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
+    host! "conectar.localhost"
+
+    assert_difference -> { Platform::GoogleIntent.count }, -1 do
+      post "/auth/google_oauth2?intent_token=#{intent_token}"
+      follow_redirect!
+      assert_redirected_to "/auth/failure"
+      follow_redirect!
+    end
+    assert_equal "no-store", headers["Cache-Control"]
+    assert_equal "no-referrer", headers["Referrer-Policy"]
+    assert_nil flash[:alert]
+    assert_equal tenant_host, URI(response.location).host
+
+    host! tenant_host
+    get response.location
+    assert_generic_failure
+    assert cookies[:google_verifier].blank?
+  end
+
+  test "a provider failure without a live intent stays at the portal's login" do
+    intent_token = start_google
+    travel Platform::GoogleIntent::TTL + 1.second
+    OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
+    host! "conectar.localhost"
+
+    post "/auth/google_oauth2?intent_token=#{intent_token}"
+    follow_redirect!
+    follow_redirect!
+    assert_redirected_to login_url
+    assert_equal "We could not sign you in with Google. Try again or use another method", flash[:alert]
+  end
+
   test "the apex entry shows the forwarding form only for a live intent" do
     intent_token = start_google
     host! "conectar.localhost"

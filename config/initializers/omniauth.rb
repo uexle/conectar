@@ -8,7 +8,12 @@ OmniAuth.config.logger = Rails.logger
 OmniAuth.config.allowed_request_methods = %i[ post ]
 OmniAuth.config.failure_raise_out_environments = []
 # Failures never carry provider detail to the browser: one generic page (IdentityFailuresController).
-OmniAuth.config.on_failure = ->(_env) {
+# A tenant's intent (ADR 0011) rides in the session, never in the URL, so the failure page can send
+# the browser back to that tenant's login instead of the portal's.
+OmniAuth.config.on_failure = ->(env) {
+  session = env["rack.session"]
+  params = env["omniauth.params"].presence || session&.[]("omniauth.params") || {}
+  session&.[]=("google_failed_intent", params["intent_token"]) if session && params["intent_token"].is_a?(String)
   Rack::Response.new(nil, 302, "Location" => "#{OmniAuth.config.path_prefix}/failure").finish
 }
 # The redirect URI must be the registered one: the public apex over https in production.
