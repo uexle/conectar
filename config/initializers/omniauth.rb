@@ -13,7 +13,8 @@ OmniAuth.config.failure_raise_out_environments = []
 OmniAuth.config.on_failure = ->(env) {
   session = env["rack.session"]
   params = env["omniauth.params"].presence || session&.[]("omniauth.params") || {}
-  session&.[]=("google_failed_intent", params["intent_token"]) if session && params["intent_token"].is_a?(String)
+  # Always written, so a failure without an intent never reuses an older one.
+  session&.[]=("google_failed_intent", params["intent_token"].is_a?(String) ? params["intent_token"] : nil)
   Rack::Response.new(nil, 302, "Location" => "#{OmniAuth.config.path_prefix}/failure").finish
 }
 # The redirect URI must be the registered one: the public apex over https in production.

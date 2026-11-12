@@ -2,14 +2,14 @@
 # one callback of the apex. Only the digest of the token is stored; the token travels as a
 # temporary reference and is claimed atomically, so it opens one flow at most.
 class Platform::GoogleIntent < ApplicationRecord
+  include OneUseIntent
+
   TTL = 10.minutes
   PURPOSES = %w[ sign_in ].freeze
 
-  scope :live, -> { where.not(expires_at: ..Time.current) }
-
   class << self
     def start(slug:, challenge:, purpose: "sign_in")
-      token = SecureRandom.hex(32)
+      token = new_token
       create!(slug:, purpose:, challenge:, token_digest: digest(token), expires_at: TTL.from_now)
       token
     end
@@ -24,22 +24,12 @@ class Platform::GoogleIntent < ApplicationRecord
       intent = peek(token)
       intent if intent && where(id: intent.id).delete_all == 1
     end
-
-    def purge_expired
-      where(expires_at: ..Time.current).delete_all
-    end
-
-    private
-
-    def valid_token?(token)
-      token.is_a?(String) && Platform::HandoffIntent::TOKEN_FORMAT.match?(token)
-    end
-
-    def digest(token)
-      Digest::SHA256.hexdigest(token.to_s)
-    end
   end
 
   validates :slug, :challenge, presence: true
   validates :purpose, inclusion: { in: PURPOSES }
+
+  def tenant_host
+    Tenancy::Host.tenant_hostname(slug)
+  end
 end

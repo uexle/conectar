@@ -258,6 +258,21 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:google_verifier].blank?
   end
 
+  test "a portal failure never reuses the intent of an earlier, unfinished tenant failure" do
+    intent_token = start_google
+    OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
+    host! "conectar.localhost"
+    post "/auth/google_oauth2?intent_token=#{intent_token}"
+    follow_redirect!
+    assert_redirected_to "/auth/failure"
+
+    post "/auth/google_oauth2"
+    follow_redirect!
+    follow_redirect!
+    assert_redirected_to login_url
+    assert_equal 1, Platform::GoogleIntent.count
+  end
+
   test "a provider failure without a live intent stays at the portal's login" do
     intent_token = start_google
     travel Platform::GoogleIntent::TTL + 1.second

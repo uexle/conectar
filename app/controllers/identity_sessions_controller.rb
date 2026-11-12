@@ -4,6 +4,7 @@
 class IdentitySessionsController < ApplicationController
   include Authentication::RecentAuthentication
   include AccountSectionPath
+  include HandoffResponse
 
   allow_unauthenticated_access
   limit_rate :identity, only: :create, with: -> {
@@ -27,10 +28,9 @@ class IdentitySessionsController < ApplicationController
   # tenant, which alone resolves the account and opens the session. Nothing here reads or changes
   # the portal session.
   def return_to_tenant(intent_token)
-    response.set_header("Referrer-Policy", "no-referrer")
-    response.set_header("Cache-Control", "no-store")
+    protect_handoff_response
     intent = Platform::GoogleIntent.claim(intent_token)
-    host = Tenancy::Host.tenant_hostname(intent.slug) if intent
+    host = intent&.tenant_host
     return refuse_identity(:identity_failed) unless host
 
     profile = Platform::Identity::Profile.from(request.env["omniauth.auth"])

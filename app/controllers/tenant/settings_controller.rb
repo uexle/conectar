@@ -1,4 +1,10 @@
 class Tenant::SettingsController < TenantController
+  # Each form of the page: the fields it may send and the tab a narrow screen comes back to.
+  SECTIONS = {
+    access: { fields: %i[ jwt_enabled basic_enabled ], tab: "settings-api" },
+    authentication: { fields: %i[ google_enabled ], tab: "settings-authentication" }
+  }.freeze
+
   require_permission "settings"
 
   before_action :set_sections
@@ -8,12 +14,11 @@ class Tenant::SettingsController < TenantController
   end
 
   def update
-    name = params.key?(:authentication) ? :authentication : :access
-    section = instance_variable_get("@#{name}")
-    if section.update(section_params(name))
+    name = SECTIONS.keys.find { params.key?(it) } || :access
+    section = { access: @access, authentication: @authentication }.fetch(name)
+    if section.update(params.expect(name => SECTIONS.dig(name, :fields)))
       toast_settings_updated!
-      # A narrow screen comes back to the tab of the form it sent.
-      redirect_to tenant_settings_path(section: name == :access ? "settings-api" : "settings-authentication")
+      redirect_to tenant_settings_path(section: SECTIONS.dig(name, :tab))
     else
       toast_alert!(section.errors.full_messages, now: true)
       prepare_page
@@ -26,10 +31,6 @@ class Tenant::SettingsController < TenantController
     @access = Organizations::Setting[:access]
     @authentication = Organizations::Setting[:authentication]
     @google_available = Platform::Identity.google_configured?
-  end
-
-  def section_params(name)
-    name == :access ? params.expect(access: [ :jwt_enabled, :basic_enabled ]) : params.expect(authentication: [ :google_enabled ])
   end
 
   def prepare_page

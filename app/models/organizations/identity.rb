@@ -11,6 +11,11 @@ class Organizations::Identity < Tenancy::Record
   validates :uid, presence: true, uniqueness: { scope: :provider }
 
   class << self
+    # Google sign-in in this tenant: credentials in the environment and the option on in /settings.
+    def google_available?
+      Platform::Identity.google_configured? && Organizations::Setting[:authentication].google_enabled
+    end
+
     # The local user for a Google sign-in, or nil. The link by `sub` comes first and keeps the
     # person whatever happens to the email at Google. Without one, the first link needs a verified
     # local account with the same email and `email_verified` as the boolean `true`. Nothing is
@@ -22,7 +27,7 @@ class Organizations::Identity < Tenancy::Record
       return existing.user if existing
       return unless email_verified == true && email.present?
 
-      account = Organizations::User.find_by(email: email.to_s.strip.downcase)
+      account = Organizations::User.find_by(email: email.to_s)
       return unless account&.email_verified?
 
       account.identities.create!(provider: PROVIDER, uid: sub).user
