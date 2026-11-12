@@ -2,7 +2,7 @@
   <% if welcome? %>
     <%= render Ui::Card.new(as: :section, padding: :none) do %>
       <div class="<%= BLOCK %>" aria-live="polite">
-        <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, open_href: @open_href, open_id: "provisioning-open") %>
+        <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, open_id: "provisioning-open") %>
         <%= render Ui::CopyField.new(value: @origin, label: t("environment_card.address")) %>
         <p class="<%= TEXT %>"><%= t("environment_card.sign_in") %></p>
       </div>
@@ -24,7 +24,7 @@
     <% end %>
   <% else %>
     <%= render Ui::Card.new(as: :section, padding: :lg) do %>
-      <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, open_href: @open_href, address: true, open_id: "environment-open") %>
+      <%= render EnvironmentIdentity.new(organization: @organization, origin: @origin, address: true, open_id: "environment-open") %>
     <% end %>
     <div class="flex flex-wrap gap-x-5 gap-y-2 px-1">
       <%= render(Ui::Link.new(href: helpers.organization_path, standalone: true)) { t("environment_card.details") } %>

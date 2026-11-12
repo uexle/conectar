@@ -24,13 +24,12 @@ class ProvisioningStatus < Ui::Base
   CLOSING_MARKER = MARKERS[:upcoming].sub("inline-flex", "hidden group-data-[finale=closing]/finale:inline-flex")
   ERROR_ICON = { icon: "warning-circle", class: "mt-0.5 size-5 shrink-0 text-ui-danger" }.freeze
 
-  def initialize(organization:, origin:, cancel_path:, retry_path:, open_href: origin, finale: false, **html)
+  def initialize(organization:, origin:, cancel_path:, retry_path:, finale: false, **html)
     super(**html)
     raise ArgumentError, "#{self.class.name} needs a requested organization" unless Platform::Organization::STATUSES.include?(organization&.status)
 
     @organization = organization
     @origin = origin
-    @open_href = open_href
     @cancel_path = cancel_path
     @retry_path = retry_path
     @finale = finale

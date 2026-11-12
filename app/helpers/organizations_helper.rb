@@ -34,10 +34,6 @@ module OrganizationsHelper
 
   def setup_steps = SETUP_STEPS.map { |key| t("portal.dashboards.show.steps.#{key}") }
 
-  def organization_handoff_url(organization)
-    "#{organization_origin(organization.slug)}#{new_tenant_handoff_path}" if organization.success?
-  end
-
   def organization_origin(slug)
     return if slug.blank?
 

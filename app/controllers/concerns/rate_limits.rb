@@ -15,6 +15,7 @@ module RateLimits
     password_reset: { to: 10 },
     reauthentication: { to: 10 },
     identity: { to: 10 },
+    handoff_start: { to: 10 },
     handoff_issue: { to: 10 },
     handoff_consume: { to: 10 },
     email_code_request: { to: 10 },

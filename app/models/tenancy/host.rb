@@ -41,6 +41,10 @@ class Tenancy::Host
       hostname(host) == "www.#{apex}"
     end
 
+    def handoff_url_options(request)
+      Rails.env.local? ? { protocol: request.scheme, port: request.port } : { protocol: "https", port: 443 }
+    end
+
     def origin(slug:, scheme: "https", port: nil)
       host = "#{slug}.#{apex}"
       default_port = scheme == "https" ? 443 : 80

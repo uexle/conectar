@@ -9,13 +9,12 @@ class EnvironmentCard < Ui::Base
   KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
   STEP_ICON = "inline-flex size-8 shrink-0 items-center justify-center rounded-ui-md bg-ui-muted text-ui-text"
 
-  def initialize(organization:, origin:, open_href: origin, variant: :welcome, **html)
+  def initialize(organization:, origin:, variant: :welcome, **html)
     super(**html)
     raise ArgumentError, "#{self.class.name} needs a ready organization" unless organization&.success?
 
     @organization = organization
     @origin = origin
-    @open_href = open_href
     @variant = choice!(:variant, variant, VARIANTS)
   end
 

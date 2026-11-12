@@ -63,7 +63,7 @@
 <% end %>
 <% if state == :success %>
   <div class="<%= WELCOME %>">
-    <%= render EnvironmentCard.new(organization: @organization, origin: @origin, open_href: @open_href, variant: :welcome) %>
+    <%= render EnvironmentCard.new(organization: @organization, origin: @origin, variant: :welcome) %>
   </div>
 <% end %>
 <% end %>

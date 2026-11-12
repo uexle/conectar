@@ -62,7 +62,7 @@ class EmailCodeSignInTest < ApplicationSystemTestCase
     deliver_broadcasts
     ActiveJob::Base.queue_adapter = :inline
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Code Journey"
-    assert_link "Open environment", href: %r{\Ahttp://#{SLUG}\.conectar\.localhost}
+    assert_button "Open environment"
 
     Capybara.app_host = "http://#{SLUG}.conectar.localhost"
     self.default_url_options = { host: "#{SLUG}.conectar.localhost" }

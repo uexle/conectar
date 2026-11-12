@@ -6,30 +6,49 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @creator = platform_users(:one).verify_email!
     provision_organization(@creator, "acme")
+    @portal_session = @creator.sessions.create!
     host! "acme.conectar.localhost"
   end
 
   teardown { destroy_tenant "acme" }
 
-  test "starts from a ready tenant with a signed host-only verifier and only a slug and challenge" do
+  test "starts from a ready tenant with a signed host-only verifier and only the callback parameters" do
     freeze_time do
       challenge = start_handoff
       uri = URI.parse(response.location)
       cookie = Array(headers["Set-Cookie"]).join("\n")
 
       assert_equal [ "conectar.localhost", portal_handoff_path ], [ uri.host, uri.path ]
-      assert_equal %w[ challenge slug ], URI.decode_www_form(uri.query).map(&:first).sort
+      assert_equal %w[ challenge intent_token slug ], URI.decode_www_form(uri.query).map(&:first).sort
       assert_match(Tenancy::Handoff::CHALLENGE_FORMAT, challenge)
       assert_match(/handoff_verifier=.*; path=\/; expires=#{Regexp.escape(10.minutes.from_now.httpdate)}; httponly; samesite=lax/i, cookie)
       assert_no_match(/domain=/i, cookie)
       assert_no_match(/secure/i, cookie.split(";").drop(1).join(";"))
       assert_equal "no-store", headers["Cache-Control"]
       assert_equal "no-referrer", headers["Referrer-Policy"]
+      assert_equal "http://conectar.localhost/handoff/issue?challenge=[FILTERED]&intent_token=[FILTERED]&slug=acme", response.filtered_location
 
       first_cookie = cookies[:handoff_verifier]
       assert_not_equal challenge, start_handoff
       assert_not_equal first_cookie, cookies[:handoff_verifier]
     end
+  end
+
+  test "does not set or replace a verifier without a live start token for this tenant" do
+    get new_tenant_handoff_path
+    assert_response :not_found
+    assert_nil cookies[:handoff_verifier]
+
+    get new_tenant_handoff_path(start_token: start_token(slug: "other"))
+    assert_response :not_found
+    assert_nil cookies[:handoff_verifier]
+
+    used_token = start_token
+    start_handoff(used_token)
+    first_cookie = cookies[:handoff_verifier]
+    get new_tenant_handoff_path(start_token: used_token)
+    assert_response :not_found
+    assert_equal first_cookie, cookies[:handoff_verifier]
   end
 
   test "consumes once through the session lifecycle and logs only the sign-in method" do
@@ -143,10 +162,14 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
 
   private
 
-  def start_handoff
-    get new_tenant_handoff_path
+  def start_handoff(token = start_token)
+    get new_tenant_handoff_path(start_token: token)
     assert_response :found
     URI.decode_www_form(URI.parse(response.location).query).to_h.fetch("challenge")
+  end
+
+  def start_token(slug: "acme")
+    Platform::HandoffIntent.start(session: @portal_session, slug:)
   end
 
   def issue(challenge, slug: "acme", email: @creator.email)

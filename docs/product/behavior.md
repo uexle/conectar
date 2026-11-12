@@ -195,7 +195,7 @@ Entrar com o Google (OpenID Connect) **só no apex**: em `admin.*` e `{slug}` os
 
 ### Sessão HTML
 
-**Abrir ambiente pelo dashboard.** O criador com e-mail verificado usa a sessão do portal para abrir em nova aba a conta verificada com o mesmo e-mail no tenant, com os acessos que ela já tem. A passagem é de uso único e depende do cookie temporário do navegador no slug. A sessão criada no tenant é independente e nasce sem crédito de autenticação recente. O login normal continua disponível para acesso direto ao endereço e para falhas da passagem. Emissão e consumo têm limite de 10 pedidos por IP em 3 minutos em cada superfície. [ADR 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md).
+**Abrir ambiente pelo dashboard.** O criador com e-mail verificado usa a sessão do portal para abrir em nova aba a conta verificada com o mesmo e-mail no tenant, com os acessos que ela já tem. O clique envia um POST protegido por CSRF, que cria uma intenção de 10 minutos vinculada à sessão do portal e ao slug. O tenant vincula à intenção o challenge do cookie temporário do navegador. O portal só emite após validar e consumir a intenção no retorno. O token final vale 30 segundos e pode ser consumido uma vez pelo navegador no slug. A sessão criada no tenant é independente e nasce sem crédito de autenticação recente. O login normal continua disponível para acesso direto ao endereço e para falhas da passagem. Início, emissão e consumo têm limite de 10 pedidos por IP em 3 minutos cada. Redirecionamentos entre hosts usam HTTPS na porta 443 fora do ambiente local. Em local, preservam esquema e porta. [ADR 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md).
 
 Cookie host-only `session_token` (permanente no cliente; a política vive no servidor). Nas três superfícies (portal, staff, tenant), com a Session daquela identidade:
 
@@ -240,7 +240,8 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal; só com credentials, 404 sem elas |
 | `/password` | reset de senha do **portal** |
 | `/dashboard` | assistente de configuração (Plano → Ambiente → Criação → Pronto); `?step=environment` abre o passo do ambiente |
-| `/handoff/issue` (`GET`) | emissão para o criador verificado de ambiente pronto, com `slug` e `challenge`; sessão ausente vai ao login e volta a este caminho |
+| `/handoff/start/:slug` (`POST`) | clique de “Abrir ambiente” com CSRF, que cria a intenção e redireciona ao tenant em nova aba |
+| `/handoff/issue` (`GET`) | retorno do tenant com `slug`, `intent_token` e `challenge`; exige a intenção válida vinculada à mesma sessão do criador verificado e ao ambiente pronto. Sessão ausente leva ao login e depois ao dashboard |
 | `/dashboard/organization` | `GET`: ficha do ambiente só em `success` (senão volta a `/dashboard`); `POST` cria, `cancel` cancela |
 | `/dashboard/plan` | tabela única de comparação: teste (default, tetos) e padrão (sem tetos de contagem); três estados (no Teste, sem ambiente, no Padrão); solicitar padrão desabilitado |
 | `/dashboard/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), contas conectadas, sessões activas, locale, aparência |
@@ -270,7 +271,8 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | Caminho | Uso |
 | --- | --- |
 | `/login`, `/login/code` | sessão Organizations::User (senha ou código) |
-| `/handoff/new`, `/handoff/consume` (`GET`) | inicia a passagem no navegador e aceita o token uma vez no slug; falhas de validação retornam ao login com a mensagem genérica |
+| `/handoff/new` (`GET`) | vincula uma prova de partida válida ao challenge do navegador no slug e volta ao portal. Prova ausente, expirada ou usada recebe 404 |
+| `/handoff/consume` (`GET`) | aceita o token uma vez no slug. Falhas de validação levam ao login com a mensagem genérica |
 | `/password` | reset de senha do **tenant** |
 | `/account` | nome, sobrenome, e-mail (só leitura; verificar), senha (trocar ou definir), sessões activas, locale, aparência |
 | `/account/reauthentication/new` | confirmar a identidade (senha ou código) para ação sensível; `?return_to=` interno, `?reason=` de lista fechada |

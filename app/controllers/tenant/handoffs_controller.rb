@@ -8,13 +8,18 @@ class Tenant::HandoffsController < TenantController
   }
 
   def new
+    slug = Tenancy::Record.current_tenant
     verifier = SecureRandom.hex(32)
+    challenge = Tenancy::Handoff.challenge_for(verifier)
+    intent_token = Platform::HandoffIntent.bind(params[:start_token], slug:, challenge:)
+    return head :not_found unless intent_token
+
     cookies.signed[:handoff_verifier] = {
       value: verifier, httponly: true, same_site: :lax, secure: Rails.env.production?,
       expires: Tenancy::Handoff::VERIFIER_TTL.from_now
     }
-    redirect_to portal_handoff_url(host: Tenancy::Host.apex, port: request.port,
-      slug: Tenancy::Record.current_tenant, challenge: Tenancy::Handoff.challenge_for(verifier)), allow_other_host: true
+    redirect_to portal_handoff_url(host: Tenancy::Host.apex, slug:, intent_token:, challenge:,
+      **Tenancy::Host.handoff_url_options(request)), allow_other_host: true
   end
 
   def consume

@@ -7,7 +7,12 @@
       <%= render(Ui::Status.new(tone: :success)) { t("environment_identity.ready") } %>
     </div>
     <% if @open %>
-      <span class="flex shrink-0"><%= render(Ui::Button.new(href: @open_href, size: :lg, icon: "arrow-up-right", target: "_blank", rel: "noopener noreferrer", id: @open_id, aria: { label: t("environment_identity.open") })) do %><span class="sm:hidden"><%= t("environment_identity.open_short") %></span><span class="max-sm:hidden"><%= t("environment_identity.open") %></span><% end %></span>
+      <%= form_with url: helpers.start_portal_handoff_path(slug: @organization.slug), method: :post,
+            class: "flex shrink-0", html: { target: "_blank", rel: "noopener" }, data: { turbo: false } do %>
+        <%= render(Ui::Button.new(type: :submit, size: :lg, icon: "arrow-up-right", id: @open_id, aria: { label: t("environment_identity.open") })) do %>
+          <span class="sm:hidden"><%= t("environment_identity.open_short") %></span><span class="max-sm:hidden"><%= t("environment_identity.open") %></span>
+        <% end %>
+      <% end %>
     <% end %>
   </div>
   <% if @address %><span class="break-all font-ui-mono text-ui-cell text-ui-text-2"><%= host %></span><% end %>

@@ -12,13 +12,16 @@ class TenantHandoffSystemTest < ApplicationSystemTestCase
   teardown { destroy_tenant "acme" }
 
   test "the creator opens the ready environment in a new tab without logging in again" do
+    original_protection = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+
     visit login_path
     fill_labeled "Email", with: @creator.email
     fill_labeled "Password", with: "password"
     activate "Log in"
     assert_current_path dashboard_path
 
-    tenant_tab = window_opened_by { activate("Open environment") }
+    tenant_tab = window_opened_by { click_button("Open environment") }
     within_window tenant_tab do
       assert_current_path @project_path
       assert_equal "acme.conectar.localhost", URI.parse(current_url).host
@@ -27,5 +30,7 @@ class TenantHandoffSystemTest < ApplicationSystemTestCase
     end
 
     assert_current_path dashboard_path
+  ensure
+    ActionController::Base.allow_forgery_protection = original_protection
   end
 end

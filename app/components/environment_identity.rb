@@ -10,13 +10,12 @@ class EnvironmentIdentity < Ui::Base
   }.freeze
   TILE = "inline-flex size-10 shrink-0 items-center justify-center rounded-ui-lg bg-ui-muted font-ui text-ui-section font-semibold text-ui-text sm:size-12"
 
-  def initialize(organization:, origin:, open_href: origin, heading: :h2, address: false, open: true, open_id: nil, **html)
+  def initialize(organization:, origin:, heading: :h2, address: false, open: true, open_id: nil, **html)
     super(**html)
     raise ArgumentError, "#{self.class.name} needs a ready organization" unless organization&.success?
 
     @organization = organization
     @origin = origin
-    @open_href = open_href
     @heading = choice!(:heading, heading, HEADINGS.keys)
     @address = address
     @open = open

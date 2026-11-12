@@ -77,7 +77,69 @@ class TenantHandoffTest < ActionDispatch::IntegrationTest
     assert_redirected_to "#{PORTAL}#{login_path}"
   end
 
+  test "all cross-host redirects keep the local scheme and port" do
+    portal = "https://conectar.localhost:3443"
+    tenant = "https://acme.conectar.localhost:3443"
+    post "#{portal}#{login_path}", params: { email: @creator.email, password: "password" }
+
+    assert_match(%r{\A#{Regexp.escape(tenant)}/handoff/consume\?}, start_from_dashboard(portal:))
+    assert_redirected_to_host tenant
+  end
+
+  test "all cross-host redirects use HTTPS 443 outside local environments" do
+    original_env = Rails.env
+    original_host = ENV["APP_HOST"]
+    Rails.env = "production"
+    ENV["APP_HOST"] = "conectar.localhost"
+    log_in_to_portal("https://conectar.localhost")
+
+    post "https://conectar.localhost:3443#{start_portal_handoff_path(slug: "acme")}"
+    assert_redirected_to_host "https://acme.conectar.localhost"
+    start = URI.parse(response.location)
+    get "#{TENANT}:3443#{start.request_uri}"
+    assert_redirected_to_host "https://conectar.localhost"
+    callback = URI.parse(response.location)
+    get "https://conectar.localhost:3443#{callback.request_uri}"
+    assert_redirected_to_host "https://acme.conectar.localhost"
+  ensure
+    Rails.env = original_env
+    ENV["APP_HOST"] = original_host
+  end
+
+  test "only staff audit can see a denied handoff with its target organization" do
+    log_in_to_portal(PORTAL, user: platform_users(:two))
+    post "#{PORTAL}#{start_portal_handoff_path(slug: "acme")}"
+    assert_response :not_found
+    event = Platform::AuditEvent.find_by!(action: "session.handoff_denied")
+    assert_equal @organization.id, event.organization_id
+    assert_equal [ "Platform::Organization", @organization.id ], [ event.auditable_type, event.auditable_id ]
+    assert_nil event.metadata
+
+    get "#{PORTAL}#{staff_audit_event_path(event)}"
+    assert_response :not_found
+    get "#{ADMIN}#{staff_audit_event_path(event)}"
+    assert_redirected_to "#{ADMIN}#{staff_login_path}"
+
+    post "#{ADMIN}#{staff_login_path}", params: { email: platform_users(:staff).email, password: "password" }
+    get "#{ADMIN}#{staff_audit_event_path(event)}"
+    assert_response :success
+    assert_select "main", text: /session\.handoff_denied/
+    assert_select "main", text: /Acme \(acme\)/
+    get "#{ADMIN}#{staff_audit_events_path}", params: { filter: "session" }
+    assert_select "[data-activity-feed]", text: /was denied a sign-in handoff for Acme/
+
+    post "#{TENANT}#{tenant_login_path}", params: { email: @creator.email, password: "password" }
+    get "#{TENANT}#{tenant_audit_events_path}"
+    assert_response :success
+    assert_select "[data-activity-feed]"
+    assert_select "[data-activity-feed]", text: /was denied a sign-in handoff/, count: 0
+  end
+
   test "handoff routes stay on their own hosts and cannot open a missing SQLite database" do
+    post "#{ADMIN}#{start_portal_handoff_path(slug: "acme")}"
+    assert_response :not_found
+    post "#{TENANT}#{start_portal_handoff_path(slug: "acme")}"
+    assert_response :not_found
     get "#{ADMIN}#{portal_handoff_path}"
     assert_response :not_found
     get "#{ADMIN}#{new_tenant_handoff_path}"
@@ -110,18 +172,31 @@ class TenantHandoffTest < ActionDispatch::IntegrationTest
 
   private
 
-  def log_in_to_portal
-    post "#{PORTAL}#{login_path}", params: { email: @creator.email, password: "password" }
-    assert_redirected_to "#{PORTAL}#{dashboard_path}"
+  def log_in_to_portal(portal = PORTAL, user: @creator)
+    post "#{portal}#{login_path}", params: { email: user.email, password: "password" }
+    assert_redirected_to "#{portal}#{dashboard_path}"
   end
 
-  def start_from_dashboard
-    get "#{PORTAL}#{dashboard_path}"
-    start_url = css_select("#environment-card a[target=_blank]").first["href"]
-    get start_url
-    assert_equal "conectar.localhost", URI.parse(response.location).host
+  def start_from_dashboard(portal: PORTAL)
+    get "#{portal}#{dashboard_path}"
+    form = css_select("#environment-card form[target=_blank][method=post]").sole
+    post "#{portal}#{form["action"]}"
+    portal_uri = URI.parse(portal)
+    tenant = URI.join(portal, "/")
+    tenant.host = "acme.#{portal_uri.host}"
+    assert_redirected_to_host tenant.to_s
+
     follow_redirect!
-    assert_equal "acme.conectar.localhost", URI.parse(response.location).host
+    assert_redirected_to_host portal
+
+    follow_redirect!
+    assert_redirected_to_host tenant.to_s
     response.location
+  end
+
+  def assert_redirected_to_host(url)
+    expected = URI.parse(url)
+    actual = URI.parse(response.location)
+    assert_equal [ expected.scheme, expected.host, expected.port ], [ actual.scheme, actual.host, actual.port ]
   end
 end

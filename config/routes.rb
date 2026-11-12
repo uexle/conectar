@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     patch "password/:token" => "portal/passwords#update", as: :update_password
     put "password/:token" => "portal/passwords#update"
 
+    post "handoff/start/:slug" => "portal/handoffs#create", as: :start_portal_handoff, format: false
     get "handoff/issue" => "portal/handoffs#show", as: :portal_handoff, format: false
 
     get "dashboard" => "portal/dashboards#show", as: :dashboard
