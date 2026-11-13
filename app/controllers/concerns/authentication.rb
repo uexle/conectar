@@ -56,9 +56,11 @@ module Authentication
     session.delete(:return_to_after_authenticating) || authenticated_root_url
   end
 
-  def start_new_session_for(user, method: :password)
+  # `recent: false` opens the session without the credit of a fresh sign-in (a sensitive action
+  # right after asks for a password or code), as the signed handoff does.
+  def start_new_session_for(user, method: :password, recent: true)
     attributes = { user_agent: request.user_agent, ip_address: request.remote_ip }
-    if method == :handoff
+    unless recent
       attributes[:authenticated_at] = Authentication::SessionLifecycle::RECENT_AUTHENTICATION_WINDOW.ago
     end
 

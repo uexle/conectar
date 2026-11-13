@@ -10,4 +10,11 @@ class Organizations::Setting < Tenancy::Record
 
     validate_section { errors.add(:base, :all_disabled) unless jwt_enabled || basic_enabled }
   end
+
+  # Entrar com Google no tenant (ADR 0011). Só liga com as credenciais do ambiente.
+  section :authentication do
+    boolean :google_enabled, default: false
+
+    validate_section { errors.add(:google_enabled, :unavailable) if google_enabled && !Authentication::ExternalProvider.configured? }
+  end
 end

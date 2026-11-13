@@ -7,7 +7,7 @@
     <% end %>
   <% elsif Current.session.recently_authenticated? %>
     <%# Turbo off: the response redirects to the provider, another origin. %>
-    <%= form_with url: Platform::Identity.authorization_path, method: :post, data: { turbo: false } do %>
+    <%= form_with url: Authentication::ExternalProvider.authorization_path, method: :post, data: { turbo: false } do %>
       <%= render(Ui::Button.new(variant: :secondary, type: :submit)) { t(".connect") } %>
     <% end %>
   <% else %>

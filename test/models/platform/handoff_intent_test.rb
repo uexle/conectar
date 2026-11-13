@@ -5,7 +5,7 @@ class Platform::HandoffIntentTest < ActiveSupport::TestCase
 
   setup do
     @session = platform_users(:one).sessions.create!
-    @challenge = Tenancy::Handoff.challenge_for("browser")
+    @challenge = Authentication::Handoff.challenge_for("browser")
     @start_token = Platform::HandoffIntent.start(session: @session, slug: "acme")
   end
 
@@ -14,12 +14,12 @@ class Platform::HandoffIntentTest < ActiveSupport::TestCase
     intent_token = bind
     assert_predicate intent_token, :present?
     assert_nil Platform::HandoffIntent.bind(intent_token, slug: "acme", challenge: @challenge)
-    assert_nil bind(challenge: Tenancy::Handoff.challenge_for("other browser"))
+    assert_nil bind(challenge: Authentication::Handoff.challenge_for("other browser"))
 
     other_session = @session.platform_user.sessions.create!
     refute claim(intent_token, session: other_session)
     refute claim(intent_token, slug: "other")
-    refute claim(intent_token, challenge: Tenancy::Handoff.challenge_for("other browser"))
+    refute claim(intent_token, challenge: Authentication::Handoff.challenge_for("other browser"))
     refute claim(@start_token)
     assert claim(intent_token)
     refute claim(intent_token)

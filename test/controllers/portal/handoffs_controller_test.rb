@@ -6,7 +6,7 @@ class Portal::HandoffsControllerTest < ActionDispatch::IntegrationTest
     @organization = Platform::Organization.register(platform_user: @creator, name: "Acme", slug: "acme")
     @organization.update_columns(status: "success")
     @verifier = SecureRandom.hex(32)
-    @challenge = Tenancy::Handoff.challenge_for(@verifier)
+    @challenge = Authentication::Handoff.challenge_for(@verifier)
   end
 
   test "a direct GET with a challenge cannot issue a handoff" do
@@ -73,7 +73,7 @@ class Portal::HandoffsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "acme.conectar.localhost", 3443, consume_tenant_handoff_path ], [ uri.host, uri.port, uri.path ]
     query = URI.decode_www_form(uri.query)
     assert_equal [ "token" ], query.map(&:first)
-    claims, reason = Tenancy::Handoff.verify(query.first.last, slug: "acme", verifier: @verifier)
+    claims, reason = Authentication::Handoff.verify(query.first.last, slug: "acme", verifier: @verifier)
     assert_nil reason
     assert_equal @creator.email, claims.fetch("email")
     assert_equal "no-referrer", headers["Referrer-Policy"]
@@ -156,7 +156,7 @@ class Portal::HandoffsControllerTest < ActionDispatch::IntegrationTest
     other.update_columns(status: "success")
     params = bound_intent
 
-    get portal_handoff_path, params: params.merge(challenge: Tenancy::Handoff.challenge_for("unrelated"))
+    get portal_handoff_path, params: params.merge(challenge: Authentication::Handoff.challenge_for("unrelated"))
     assert_response :not_found
     get portal_handoff_path, params: params.except(:intent_token)
     assert_response :not_found

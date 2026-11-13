@@ -39,7 +39,7 @@ class Platform::HandoffIntent < ApplicationRecord
     end
 
     def valid_challenge?(challenge)
-      challenge.is_a?(String) && Tenancy::Handoff::CHALLENGE_FORMAT.match?(challenge)
+      challenge.is_a?(String) && Authentication::Handoff::CHALLENGE_FORMAT.match?(challenge)
     end
 
     def digest(token)

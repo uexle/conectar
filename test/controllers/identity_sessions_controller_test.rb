@@ -167,6 +167,8 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{\Ahttps://accounts\.google\.com/o/oauth2/auth\?}, response.location
     query = Rack::Utils.parse_query(URI(response.location).query)
     assert query["state"].present?
+    assert_equal "S256", query["code_challenge_method"]
+    assert query["code_challenge"].present?
     assert_equal "openid email profile", query["scope"]
     assert_equal "http://conectar.localhost/auth/google_oauth2/callback", query["redirect_uri"]
 

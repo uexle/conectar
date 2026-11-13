@@ -1,31 +1,36 @@
 class Tenant::SettingsController < TenantController
+  # Each form of the page: the fields it may send and the tab a narrow screen comes back to.
+  SECTIONS = {
+    access: { fields: %i[ jwt_enabled basic_enabled ], tab: "settings-api" },
+    authentication: { fields: %i[ google_enabled ], tab: "settings-authentication" }
+  }.freeze
+
   require_permission "settings"
 
-  before_action :set_access
+  before_action :set_sections
 
   def show
     prepare_page
   end
 
   def update
-    if @access.update(access_params)
+    name = SECTIONS.keys.find { params.key?(it) } || :access
+    section = { access: @access, authentication: @authentication }.fetch(name)
+    if section.update(params.expect(name => SECTIONS.dig(name, :fields)))
       toast_settings_updated!
-      # The API form is the only one: a narrow screen comes back to its tab.
-      redirect_to tenant_settings_path(section: "settings-api")
+      redirect_to tenant_settings_path(section: SECTIONS.dig(name, :tab))
     else
-      toast_alert!(@access.errors.full_messages, now: true)
+      toast_alert!(section.errors.full_messages, now: true)
       prepare_page
       render :show, status: :unprocessable_content
     end
   end
 
   private
-  def set_access
+  def set_sections
     @access = Organizations::Setting[:access]
-  end
-
-  def access_params
-    params.expect(access: [ :jwt_enabled, :basic_enabled ])
+    @authentication = Organizations::Setting[:authentication]
+    @google_available = Authentication::ExternalProvider.configured?
   end
 
   def prepare_page

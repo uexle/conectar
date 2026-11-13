@@ -1,5 +1,7 @@
 class Portal::HandoffsController < ApplicationController
-  prepend_before_action :protect_response
+  include Authentication::HandoffResponse
+
+  prepend_before_action :protect_handoff_response
   limit_rate :handoff_start, only: :create, with: -> { handoff_rate_limited }
   limit_rate :handoff_issue, only: :show, with: -> { handoff_rate_limited }
   before_action :authorize_handoff
@@ -16,7 +18,7 @@ class Portal::HandoffsController < ApplicationController
       return deny_handoff
     end
 
-    token = Tenancy::Handoff.issue(slug: @organization.slug, email: current_platform_user.email, challenge:)
+    token = Authentication::Handoff.issue(slug: @organization.slug, email: current_platform_user.email, challenge:)
     audit_handoff("handoff_issued")
     redirect_to consume_tenant_handoff_url(host: @host, token:, **Tenancy::Host.handoff_url_options(request)),
       allow_other_host: true
@@ -47,11 +49,6 @@ class Portal::HandoffsController < ApplicationController
   def request_authentication
     session[:return_to_after_authenticating] = dashboard_path
     redirect_to unauthenticated_url, status: :see_other
-  end
-
-  def protect_response
-    response.set_header("Referrer-Policy", "no-referrer")
-    response.set_header("Cache-Control", "no-store")
   end
 
   def audit_handoff(action, **options)
