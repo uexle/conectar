@@ -7,7 +7,7 @@ module AccountSettings
   included do
     helper_method :account_user, :account_settings_path, :account_host, :account_sections, :email_verification_available?,
       :email_status_available?, :password_definition_available?, :active_sessions_available?, :active_session_path,
-      :other_sessions_path, :identities_available?
+      :other_sessions_path, :identities_available?, :identity_path, :identity_connect_path, :reauthentication_path
     before_action -> { require_recent_authentication(reason: :set_password) }, only: :update, if: :defining_password?
   end
 

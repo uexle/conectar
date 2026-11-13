@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Organizations::IdentityTest < ActiveSupport::TestCase
+  include MailTestHelper
+
   self.use_transactional_tests = false
 
   setup do
@@ -83,6 +85,41 @@ class Organizations::IdentityTest < ActiveSupport::TestCase
       assert_nil resolve("sub-1", email: "nobody@example.com")
     end
     assert user
+  end
+
+  test "connect links the sub to the user whatever the email, and refuses a taken sub or a second Google" do
+    in_tenant do
+      user = verified_user
+      other = Organizations::User.create!(first_name: "Bob", last_name: "B", email: "bob@example.com")
+
+      assert_nil Organizations::Identity.connect(user, sub: "")
+      assert_equal [ user.id, "sub-1" ], Organizations::Identity.connect(user, sub: "sub-1").then { |i| [ i.organizations_user_id, i.uid ] }
+      assert_nil Organizations::Identity.connect(other, sub: "sub-1")
+      assert_nil Organizations::Identity.connect(user, sub: "sub-2")
+      assert_equal [ "sub-1" ], Organizations::Identity.pluck(:uid)
+    end
+  end
+
+  test "disconnect needs a password or a verified email that can receive a code" do
+    in_tenant do
+      user = verified_user
+      identity = user.identities.create!(provider: "google_oauth2", uid: "sub-1")
+      user.update_columns(password_digest: nil)
+
+      with_mail_unconfigured do
+        assert_not identity.disconnectable?
+        assert_not identity.disconnect
+        assert_includes identity.errors.full_messages.join, "password"
+      end
+      assert_equal 1, Organizations::Identity.count
+
+      user.update_columns(email_verified_at: nil)
+      assert_not identity.reload.disconnectable?
+
+      user.update!(password: "password", password_confirmation: "password")
+      assert identity.reload.disconnect
+      assert_equal 0, Organizations::Identity.count
+    end
   end
 
   private

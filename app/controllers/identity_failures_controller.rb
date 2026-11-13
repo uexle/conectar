@@ -8,7 +8,7 @@ class IdentityFailuresController < ApplicationController
 
   def show
     claims = Authentication::Handoff.verify_intent(session.delete(:google_failed_intent))
-    return return_to_tenant(Tenancy::Host.tenant_hostname(claims["slug"])) if claims
+    return return_to_tenant(claims) if claims
 
     toast_alert!(:identity_failed)
     redirect_to login_path
@@ -16,9 +16,11 @@ class IdentityFailuresController < ApplicationController
 
   private
 
-  def return_to_tenant(host)
+  # A connection goes back to Account, a sign-in to the login: each refuses a request without a proof.
+  def return_to_tenant(claims)
     protect_handoff_response
-    redirect_to consume_tenant_google_sign_in_url(host:, **Tenancy::Host.handoff_url_options(request)),
-      allow_other_host: true
+    options = { host: Tenancy::Host.tenant_hostname(claims["slug"]), **Tenancy::Host.handoff_url_options(request) }
+    url = claims["purpose"] == "connect" ? consume_tenant_account_google_url(**options) : consume_tenant_google_sign_in_url(**options)
+    redirect_to url, allow_other_host: true
   end
 end

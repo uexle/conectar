@@ -33,10 +33,16 @@ class IdentitySessionsController < ApplicationController
     return refuse_identity(:identity_failed) unless claims
 
     profile = Platform::Identity::Profile.from(request.env["omniauth.auth"])
-    token = Authentication::Handoff.issue_google(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
-      email: profile&.email, email_verified: profile&.email_verified_boolean? || false)
-    redirect_to consume_tenant_google_sign_in_url(host: Tenancy::Host.tenant_hostname(claims["slug"]), token:,
-      **Tenancy::Host.handoff_url_options(request)), allow_other_host: true
+    options = { host: Tenancy::Host.tenant_hostname(claims["slug"]), **Tenancy::Host.handoff_url_options(request) }
+    if claims["purpose"] == "connect"
+      token = Authentication::Handoff.issue_google_connect(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
+        session_id: claims["session_id"], user_id: claims["user_id"])
+      redirect_to consume_tenant_account_google_url(token:, **options), allow_other_host: true
+    else
+      token = Authentication::Handoff.issue_google(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
+        email: profile&.email, email_verified: profile&.email_verified_boolean? || false)
+      redirect_to consume_tenant_google_sign_in_url(token:, **options), allow_other_host: true
+    end
   end
 
   def sign_in_with_identity(profile)

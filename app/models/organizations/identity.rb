@@ -34,5 +34,29 @@ class Organizations::Identity < Tenancy::Record
     rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
       nil
     end
+
+    # Links the `sub` to a user already signed in (Account → Security), whatever the provider says
+    # about the email. The identity, or nil when the `sub` belongs to someone else or the user
+    # already has Google.
+    def connect(user, sub:)
+      return if sub.blank?
+
+      identity = user.identities.create(provider: PROVIDER, uid: sub)
+      identity if identity.persisted?
+    rescue ActiveRecord::RecordNotUnique
+      nil
+    end
+  end
+
+  # Another way in must remain: a password, or a verified email that can receive a sign-in code.
+  def disconnectable?
+    user.password_set? || (user.email_verified? && ApplicationMailer.configured?)
+  end
+
+  def disconnect
+    return destroy if disconnectable?
+
+    errors.add(:base, :last_method)
+    false
   end
 end

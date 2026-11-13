@@ -1,6 +1,8 @@
 require "test_helper"
 
 class IdentityMailerTest < ActionMailer::TestCase
+  self.use_transactional_tests = false
+
   test "connected is a notice without code, link or secret" do
     user = platform_users(:one)
     mail = IdentityMailer.connected(user)
@@ -29,5 +31,16 @@ class IdentityMailerTest < ActionMailer::TestCase
     assert_enqueued_with(job: MailDeliveryJob) do
       IdentityMailer.connected(platform_users(:one)).deliver_later
     end
+  end
+
+  test "connected also warns a tenant user" do
+    creator = platform_users(:one).verify_email!
+    provision_organization(creator, "mailtenant")
+    mail = Tenancy::Record.with_tenant("mailtenant") { IdentityMailer.connected(Organizations::User.find_by!(email: creator.email)) }
+
+    assert_equal [ creator.email ], mail.to
+    assert_match "Google was connected", mail.text_part.body.to_s
+  ensure
+    destroy_tenant "mailtenant"
   end
 end
