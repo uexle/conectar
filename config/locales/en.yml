@@ -1709,6 +1709,10 @@ en:
           attributes:
             base:
               last_method: Set a password or verify your email before disconnecting.
+        organizations/identity:
+          attributes:
+            base:
+              last_method: Set a password or verify your email before disconnecting.
         platform/user:
           escalation: Only groups whose roles you also have can be given.
           attributes:

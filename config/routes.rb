@@ -179,6 +179,10 @@ Rails.application.routes.draw do
     patch "account/email_code" => "tenant/account_email_codes#update"
     delete "account/sessions/:id" => "tenant/account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
     delete "account/other_sessions" => "tenant/account_other_sessions#destroy", as: :tenant_account_other_sessions
+    post "account/google" => "tenant/account_identities#create", as: :tenant_account_google, format: false
+    get "account/google/consume" => "tenant/account_identities#show", as: :consume_tenant_account_google, format: false
+    delete "account/identities/:id" => "tenant/account_identities#destroy", as: :tenant_account_identity,
+           constraints: { id: /\d+/ }, format: false
     get "account/reauthentication/new" => "tenant/reauthentications#new", as: :new_tenant_account_reauthentication
     post "account/reauthentication" => "tenant/reauthentications#create", as: :tenant_account_reauthentication
     post "account/reauthentication/code" => "tenant/reauthentication_codes#create", as: :tenant_account_reauthentication_code

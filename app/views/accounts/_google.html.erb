@@ -2,15 +2,15 @@
 <%= render SettingsSection::Row.new(id: "account-google", label: t(".google"),
       hint: (google && !google.disconnectable?) ? t(".last_method_hint") : t(google ? ".connected" : ".not_connected")) do %>
   <% if google %>
-    <%= form_with url: account_identity_path(google), method: :delete do %>
+    <%= form_with url: identity_path(google), method: :delete do %>
       <%= render(Ui::Button.new(variant: :secondary, type: :submit)) { t(".disconnect") } %>
     <% end %>
   <% elsif Current.session.recently_authenticated? %>
     <%# Turbo off: the response redirects to the provider, another origin. %>
-    <%= form_with url: Authentication::ExternalProvider.authorization_path, method: :post, data: { turbo: false } do %>
+    <%= form_with url: identity_connect_path, method: :post, data: { turbo: false } do %>
       <%= render(Ui::Button.new(variant: :secondary, type: :submit)) { t(".connect") } %>
     <% end %>
   <% else %>
-    <%= render(Ui::Button.new(variant: :secondary, href: new_account_reauthentication_path(return_to: account_section_path(:security)))) { t(".confirm_to_connect") } %>
+    <%= render(Ui::Button.new(variant: :secondary, href: reauthentication_form_path(return_to: account_section_path(:security)))) { t(".confirm_to_connect") } %>
   <% end %>
 <% end %>

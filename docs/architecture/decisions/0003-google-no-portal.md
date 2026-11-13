@@ -1,6 +1,6 @@
 # 0003 — Entrar com Google no portal
 
-Programa #137, fatia #152. A extensão ao tenant está no [ADR 0011](./0011-google-no-tenant.md): login entregue na #448; conectar e desconectar em Conta pendentes em [#450](https://github.com/uexle/projeto-api/issues/450). Modelo de credenciais: [0002](./0002-credenciais-e-metodos-de-login.md). Contrato observável: [behavior.md § Google](../../product/behavior.md).
+Programa #137, fatia #152. A extensão ao tenant está no [ADR 0011](./0011-google-no-tenant.md): login entregue na #448; conectar e desconectar em Conta na [#450](https://github.com/uexle/projeto-api/issues/450). Modelo de credenciais: [0002](./0002-credenciais-e-metodos-de-login.md). Contrato observável: [behavior.md § Google](../../product/behavior.md).
 
 ## Contexto
 

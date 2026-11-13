@@ -17,6 +17,8 @@ module RateLimits
     identity: { to: 10 },
     google_sign_in_start: { to: 10 },
     google_sign_in_consume: { to: 10 },
+    google_connect_start: { to: 10 },
+    google_connect_consume: { to: 10 },
     handoff_start: { to: 10 },
     handoff_issue: { to: 10 },
     handoff_consume: { to: 10 },

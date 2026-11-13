@@ -1757,6 +1757,10 @@ pt-BR:
           attributes:
             base:
               last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
+        organizations/identity:
+          attributes:
+            base:
+              last_method: Defina uma senha ou verifique seu e-mail antes de desconectar.
         platform/user:
           escalation: Só dá para dar grupos cujos papéis você também tem.
           attributes:

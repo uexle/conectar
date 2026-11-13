@@ -1,6 +1,6 @@
 # 0011 — Entrar com Google no tenant
 
-Decisão aprovada em 2026-11-12 para a fatia B da [onda 5](../../product/roadmap.md#abertura-da-onda-5). Entregue na [#448](https://github.com/uexle/projeto-api/issues/448): identidade e vínculo, login e a opção em `/settings`. Conectar e desconectar em Conta → Segurança seguem pendentes na [#450](https://github.com/uexle/projeto-api/issues/450). O comportamento vigente está em [behavior.md § Google (tenant)](../../product/behavior.md#google-tenant) e [§ Google (portal)](../../product/behavior.md#google-portal).
+Decisão aprovada em 2026-11-12 para a fatia B da [onda 5](../../product/roadmap.md#abertura-da-onda-5). Entregue na [#448](https://github.com/uexle/projeto-api/issues/448) (identidade e vínculo, login e a opção em `/settings`) e na [#450](https://github.com/uexle/projeto-api/issues/450) (conectar e desconectar em Conta → Segurança). O comportamento vigente está em [behavior.md § Google (tenant)](../../product/behavior.md#google-tenant) e [§ Google (portal)](../../product/behavior.md#google-portal).
 
 ## Contexto
 

@@ -2,6 +2,8 @@
 # stable subject (`sub`), never the email, and it only means something here: the same `sub` in
 # another tenant or in the portal is another link.
 class Organizations::Identity < Tenancy::Record
+  include Authentication::LinkedIdentity
+
   PROVIDER = "google_oauth2".freeze
 
   belongs_to :user, class_name: "Organizations::User", foreign_key: :organizations_user_id, inverse_of: :identities

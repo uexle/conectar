@@ -177,6 +177,13 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_rejection(Authentication::Handoff.issue(slug: "acme", email: @creator.email, challenge:), :invalid_token)
   end
 
+  test "a connect proof does not open a session" do
+    challenge = google_challenge
+    proof = Authentication::Handoff.issue_google_connect(slug: "acme", sub: "sub-1", challenge:, session_id: 1, user_id: 1)
+
+    assert_rejection(proof, :invalid_token)
+  end
+
   test "an intent is not a proof and a proof is not an intent" do
     intent = start_google
     verifier = cookies[:google_verifier]

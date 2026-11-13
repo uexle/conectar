@@ -97,12 +97,12 @@ class Platform::IdentityTest < ActiveSupport::TestCase
     platform_users(:two).identities.create!(provider: "google_oauth2", uid: "sub-1")
 
     assert_no_difference -> { Platform::Identity.count } do
-      assert_nil Platform::Identity.connect(@user, profile)
+      assert_nil Platform::Identity.connect(@user, provider: "google_oauth2", uid: "sub-1")
     end
   end
 
-  test "connect keeps the account email whatever the Google email is" do
-    identity = Platform::Identity.connect(@user, profile(email: "other@example.com"))
+  test "connect leaves the account email as it is" do
+    identity = Platform::Identity.connect(@user, provider: "google_oauth2", uid: "sub-1")
 
     assert identity.persisted?
     assert_equal "one@example.com", @user.reload.email

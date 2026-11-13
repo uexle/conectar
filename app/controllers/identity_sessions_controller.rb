@@ -33,10 +33,16 @@ class IdentitySessionsController < ApplicationController
     return refuse_identity(:identity_failed) unless claims
 
     profile = Platform::Identity::Profile.from(request.env["omniauth.auth"])
-    token = Authentication::Handoff.issue_google(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
-      email: profile&.email, email_verified: profile&.email_verified_boolean? || false)
-    redirect_to consume_tenant_google_sign_in_url(host: Tenancy::Host.tenant_hostname(claims["slug"]), token:,
-      **Tenancy::Host.handoff_url_options(request)), allow_other_host: true
+    options = { host: Tenancy::Host.tenant_hostname(claims["slug"]), **Tenancy::Host.handoff_url_options(request) }
+    if claims["purpose"] == "connect"
+      token = Authentication::Handoff.issue_google_connect(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
+        session_id: claims["session_id"], user_id: claims["user_id"])
+      redirect_to consume_tenant_account_google_url(token:, **options), allow_other_host: true
+    else
+      token = Authentication::Handoff.issue_google(slug: claims["slug"], challenge: claims["challenge"], sub: profile&.uid,
+        email: profile&.email, email_verified: profile&.email_verified_boolean? || false)
+      redirect_to consume_tenant_google_sign_in_url(token:, **options), allow_other_host: true
+    end
   end
 
   def sign_in_with_identity(profile)
@@ -52,11 +58,12 @@ class IdentitySessionsController < ApplicationController
     require_recent_authentication(reason: :connect_google)
     return if performed?
 
-    identity = Platform::Identity.connect(current_platform_user, profile)
+    identity = Platform::Identity.connect(current_platform_user, provider: profile.provider, uid: profile.uid)
     security = account_section_path(:security)
     return refuse_identity(:identity_unavailable, to: security) unless identity
 
-    current_platform_user.revoke_html_sessions(keep: Current.session)
+    audit_authentication("session.google_connected", auditable: audit_trail.current_actor, metadata: { provider: identity.provider })
+    audit_revoked_sessions(current_platform_user.revoke_html_sessions(keep: Current.session))
     notify_connected(current_platform_user)
     toast_notice!(:identity_connected)
     redirect_to security
