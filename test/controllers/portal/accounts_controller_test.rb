@@ -340,9 +340,10 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     patch account_url, params: { platform_user: { first_name: "", last_name: "Kept" } }, as: :turbo_stream
 
     assert_response :unprocessable_entity
-    assert_select "turbo-stream[action=update][target=toasts]"
+    assert_select "turbo-stream[action=update][target=toasts] [data-flash=alert]", count: 0
     assert_select "turbo-stream[action=replace][target=account-profile]" do
-      assert_select "input[name=?][aria-invalid=true]", "platform_user[first_name]"
+      assert_select "input[name=?][aria-invalid=true][aria-describedby~=?]", "platform_user[first_name]", "platform_user_first_name-error"
+      assert_select "[id=platform_user_first_name-error]", count: 1
       assert_select "input[name=?][value=?]", "platform_user[last_name]", "Kept"
     end
     assert_select "turbo-stream[target=account-preferences]", false
@@ -365,6 +366,7 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     }, as: :turbo_stream
 
     assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target=toasts] [data-flash=alert]", count: 0
     assert_select "turbo-stream[action=replace][target=account-security]" do
       assert_select "input[name=?][aria-invalid=true]", "platform_user[password_challenge]"
       assert_select "#account-password button[type=submit]", text: "Change password"
@@ -387,8 +389,26 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     patch account_url, params: { platform_user: { grid_density: "huge" } }, as: :turbo_stream
 
     assert_response :unprocessable_entity
-    assert_select "turbo-stream[action=replace][target=account-preferences]"
+    assert_select "turbo-stream[action=update][target=toasts] [data-flash=alert]", count: 0
+    assert_select "turbo-stream[action=replace][target=account-preferences] [role=radiogroup][aria-invalid=true]"
     assert_equal "standard", @platform_user.reload.grid_density
+  end
+
+  test "an error with no control in the section stays in the toast, once" do
+    sign_in_as @platform_user
+    # The permitted params never carry the email; forcing it makes the :immutable error appear.
+    original = Portal::AccountsController.instance_method(:account_params)
+    Portal::AccountsController.define_method(:account_params) { original.bind_call(self).merge(email: "other@example.com") }
+    Portal::AccountsController.send(:private, :account_params)
+    begin
+      patch account_url, params: { platform_user: { first_name: "Ada" } }, as: :turbo_stream
+    ensure
+      Portal::AccountsController.define_method(:account_params, original)
+      Portal::AccountsController.send(:private, :account_params)
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target=toasts] [data-flash=alert]", count: 1
   end
 
   test "the security note goes with the actions that need a recent authentication" do
