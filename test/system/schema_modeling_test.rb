@@ -152,12 +152,17 @@ class SchemaModelingTest < ApplicationSystemTestCase
     x, y = card.evaluate_script("(({ x, y, height }) => [x + 8, y + height / 2])(this.getBoundingClientRect())").map(&:round)
     first = { id: 0, x:, y: }
     second = { id: 1, x: x + 80, y: }
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first, second ])
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 100) ])
+    # Chrome reads the speed of a released touch from the event timestamps: a pinch let go while the
+    # fingers still move starts a fling, and the tap at the end then only stops the fling, without a
+    # click. The moves carry timestamps 100 ms apart, ending a second before the release.
+    start = Time.now.to_f - 1.5
+    touch = ->(type, points, step) { browser.execute_cdp("Input.dispatchTouchEvent", type:, touchPoints: points, timestamp: start + step / 10.0) }
+    touch.("touchStart", [ first, second ], 0)
+    touch.("touchMove", [ first, second.merge(x: x + 100) ], 1)
     assert_selector zoom, text: "125%"
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 160) ])
+    touch.("touchMove", [ first, second.merge(x: x + 160) ], 2)
     assert_selector zoom, text: "150%"
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 40) ])
+    touch.("touchMove", [ first, second.merge(x: x + 40) ], 3)
     assert_selector zoom, text: "50%"
     browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
 
