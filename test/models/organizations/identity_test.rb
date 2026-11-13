@@ -2,6 +2,7 @@ require "test_helper"
 
 class Organizations::IdentityTest < ActiveSupport::TestCase
   include MailTestHelper
+  include GoogleTestHelper
 
   self.use_transactional_tests = false
 
@@ -131,6 +132,29 @@ class Organizations::IdentityTest < ActiveSupport::TestCase
       user.update!(password: "password", password_confirmation: "password")
       assert identity.reload.disconnect
       assert_equal 0, Organizations::Identity.count
+    end
+  end
+
+  test "disconnect only counts the methods turned on in Settings, so a Google-only account keeps its link" do
+    configure_google
+    in_tenant do
+      user = verified_user
+      identity = user.identities.create!(provider: "google_oauth2", uid: "sub-1")
+      assert user.password_set?
+      methods = Organizations::Setting[:authentication]
+
+      assert methods.update(google_enabled: true, password_enabled: false)
+      assert identity.reload.disconnectable?
+
+      assert methods.update(email_code_enabled: false)
+      assert_not identity.reload.disconnectable?
+      assert_not identity.disconnect
+      assert_equal 1, Organizations::Identity.count
+
+      assert methods.update(password_enabled: true)
+      google_only = Organizations::User.sign_up_with_google(sub: "sub-2", email: "new@example.com", first_name: "Ada", last_name: "L")
+      assert_not google_only.identities.sole.disconnectable?
+      assert identity.reload.disconnectable?
     end
   end
 

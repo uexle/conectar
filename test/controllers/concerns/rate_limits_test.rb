@@ -19,7 +19,7 @@ class RateLimitsTest < ActiveSupport::TestCase
   test "the catalog keeps the documented ceilings and windows" do
     expected = {
       sign_in: 10, sign_up: 10, password_reset: 10, reauthentication: 10, identity: 10,
-      google_sign_in_start: 10, google_sign_in_consume: 10, google_connect_start: 10, google_connect_consume: 10, handoff_start: 10, handoff_issue: 10, handoff_consume: 10,
+      google_sign_in_start: 10, google_sign_in_consume: 10, google_sign_up_start: 10, google_sign_up_consume: 10, google_connect_start: 10, google_connect_consume: 10, handoff_start: 10, handoff_issue: 10, handoff_consume: 10,
       email_code_request: 10, email_code_verify: 20, reauthentication_code_request: 10, direct_uploads: 30,
       api_tokens: 10, api_basic_fail: 10, api_basic_ok: 120, api_jwt_invalid: 30, api_jwt_valid: 300,
       api_json_file: 30
