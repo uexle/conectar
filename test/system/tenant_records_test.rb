@@ -91,21 +91,20 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_current_path tenant_record_path(project, "notes", record.id)
     assert_no_selector "#record_panel"
     assert_selector "main h1", text: "First"
-    keys :arrow_down
+    shortcut "ArrowDown"
     assert_selector "main h1", text: "Hello"
 
-    keys "e"
+    shortcut "e"
     assert_current_path(%r{/edit$})
     fill_labeled "Title", with: ""
-    click_on "Save"
+    submit_form "Save"
     assert_selector "p#record_title-error", text: "can't be blank"
     fill_labeled "Title", with: "Later"
-    find_field("Title").send_keys([ :control, "s" ])
+    shortcut "s", ctrlKey: true
     assert_selector "main h1", text: "Later"
     assert_selector "dd", text: "Later"
 
-    find("h1").click
-    keys :escape
+    shortcut "Escape"
     within("#record_panel") { assert_selector "h2", text: "Later" }
     assert_selector "tbody tr", text: "Later"
   end
@@ -554,6 +553,16 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
   # To the page, not to a field: the panel's ↑/↓ and Esc.
   def keys(*keys) = page.driver.browser.action.send_keys(*keys).perform
+
+  # The record page's shortcuts, as a keydown from the focused element. After a Turbo visit the
+  # headless Chrome window can lose its focus (blur on history.pushState); the next native key
+  # gives it back but never reaches the page.
+  def shortcut(key, **modifiers)
+    page.execute_script(
+      "(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true, ...arguments[1] }))",
+      key, modifiers
+    )
+  end
 
   def mini_png
     [ "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082" ].pack("H*")
