@@ -117,6 +117,8 @@ en:
         handoff_rejected: "%{actor} rejected a sign-in handoff in %{target}"
         google_rejected: "%{actor} rejected a Google sign-in in %{target}"
         google_connect_rejected: "%{actor} rejected connecting Google in %{target}"
+        google_connected: "%{actor} connected Google to the account of %{target}"
+        google_disconnected: "%{actor} disconnected Google from the account of %{target}"
       account:
         signed_up: "%{actor} created an account for %{target}"
       password:
@@ -136,6 +138,8 @@ en:
         sign_in_failed: "%{actor} failed to sign in"
         signed_out: "%{actor} signed out"
         revoked: "%{actor} revoked their sessions"
+        google_connected: "%{actor} connected Google"
+        google_disconnected: "%{actor} disconnected Google"
       account:
         signed_up: "%{actor} signed up"
       password:

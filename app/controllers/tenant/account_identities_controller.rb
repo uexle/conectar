@@ -35,7 +35,8 @@ class Tenant::AccountIdentitiesController < TenantController
     identity = Organizations::Identity.connect(current_tenant_user, sub: claims["sub"])
     return reject_connection(:sub_unavailable, message: :identity_unavailable) unless identity
 
-    current_tenant_user.revoke_html_sessions(keep: Current.session)
+    audit_authentication("session.google_connected", auditable: audit_trail.current_actor, metadata: { provider: identity.provider })
+    revoke_other_sessions
     IdentityMailer.connected(current_tenant_user).deliver_later if ApplicationMailer.configured?
     toast_notice!(:identity_connected)
     redirect_to account_section_path(:security)
@@ -44,7 +45,8 @@ class Tenant::AccountIdentitiesController < TenantController
   def destroy
     identity = current_tenant_user.identities.find(params[:id])
     if identity.disconnect
-      current_tenant_user.revoke_html_sessions(keep: Current.session)
+      audit_authentication("session.google_disconnected", auditable: audit_trail.current_actor, metadata: { provider: identity.provider })
+      revoke_other_sessions
       toast_notice!(:identity_disconnected)
     else
       toast_alert!(:identity_last_method)
@@ -53,6 +55,12 @@ class Tenant::AccountIdentitiesController < TenantController
   end
 
   private
+  # Same record as Tenant::AccountOtherSessions: one `session.revoked` with the ids that ended.
+  def revoke_other_sessions
+    ended = current_tenant_user.revoke_html_sessions(keep: Current.session)
+    audit_authentication("session.revoked", auditable: audit_trail.current_actor, metadata: { count: ended.size, session_ids: ended.map(&:id) }) if ended.any?
+  end
+
   def same_requester?(claims)
     claims["session_id"] == Current.session.id && claims["user_id"] == current_tenant_user.id
   end

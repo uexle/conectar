@@ -21,7 +21,7 @@ class TenantGoogleConnectSystemTest < ApplicationSystemTestCase
     Platform::Organization.delete_all
   end
 
-  test "a signed-in member connects Google in Account, then signs in with it and disconnects it" do
+  test "a signed-in member connects Google in Account and disconnects it" do
     sign_in_tenant
     mock_google(sub: "sub-1", email: "other@example.com", email_verified: false)
     visit tenant_account_path(section: "account-security")

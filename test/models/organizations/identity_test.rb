@@ -100,6 +100,18 @@ class Organizations::IdentityTest < ActiveSupport::TestCase
     end
   end
 
+  test "connect answers nil when a concurrent insert wins the unique index" do
+    in_tenant do
+      user = verified_user
+      racing = Object.new
+      racing.define_singleton_method(:create) { |*| raise ActiveRecord::RecordNotUnique }
+
+      user.define_singleton_method(:identities) { racing }
+      assert_nil Organizations::Identity.connect(user, sub: "sub-1")
+      assert_equal 0, Organizations::Identity.count
+    end
+  end
+
   test "disconnect needs a password or a verified email that can receive a code" do
     in_tenant do
       user = verified_user

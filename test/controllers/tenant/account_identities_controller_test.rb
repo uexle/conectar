@@ -115,6 +115,55 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "connecting and disconnecting are audited, with the ended sessions recorded like Account sessions do" do
+    extra = tenant { user.sessions.create! }
+    round_trip(sub: "sub-1", email: "x@example.com")
+    identity = tenant { Organizations::Identity.first }
+    extra_two = tenant { user.sessions.create! }
+    delete tenant_account_identity_url(identity, host: tenant_host)
+
+    events = tenant { Organizations::AuditEvent.where(action: %w[ session.google_connected session.google_disconnected session.revoked ]).order(:id).map { |e| [ e.action, e.outcome, e.metadata ] } }
+    assert_equal [ "session.google_connected", "success", { "provider" => "google_oauth2" } ], events[0]
+    assert_equal [ "session.revoked", "success", { "count" => 1, "session_ids" => [ extra.id ] } ], events[1]
+    assert_equal [ "session.google_disconnected", "success", { "provider" => "google_oauth2" } ], events[2]
+    assert_equal [ "session.revoked", "success", { "count" => 1, "session_ids" => [ extra_two.id ] } ], events[3]
+    I18n.available_locales.each do |locale|
+      %w[ google_connected google_disconnected ].each do |action|
+        assert I18n.exists?("activity.sentences.session.#{action}", locale), "#{locale} #{action}"
+        assert I18n.exists?("activity.self_sentences.session.#{action}", locale), "#{locale} self #{action}"
+      end
+    end
+  end
+
+  test "starting the connection needs the CSRF token" do
+    ActionController::Base.allow_forgery_protection = true
+
+    post tenant_account_google_url(host: tenant_host)
+    assert_response :unprocessable_entity
+    assert cookies[:google_connect_verifier].blank?
+
+    get tenant_account_url(host: tenant_host)
+    token = css_select("#account-google form[action='#{tenant_account_google_path}'] input[name=authenticity_token]").first["value"]
+    post tenant_account_google_url(host: tenant_host), params: { authenticity_token: token }
+    assert_response :see_other
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  test "an open portal session in the same browser neither blocks nor is touched by the connection" do
+    host! "conectar.localhost"
+    post login_url(host: "conectar.localhost"), params: { email: platform_users(:one).email, password: "password" }
+    host! tenant_host
+
+    round_trip(sub: "sub-1", email: "x@example.com")
+
+    assert_equal "Google connected", flash[:notice]
+    assert_equal 1, tenant { Organizations::Identity.count }
+    host! "conectar.localhost"
+    get account_url(host: "conectar.localhost")
+    assert_response :success
+  end
+
   test "no mail is queued without a configured mailer" do
     with_mail_unconfigured do
       assert_no_enqueued_jobs { round_trip(sub: "sub-1", email: "x@example.com") }
