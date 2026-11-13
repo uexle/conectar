@@ -4,19 +4,19 @@
 # recently authenticated session. Disconnecting is the portal's (Authentication::IdentityDisconnection).
 # Connecting needs a recent authentication and ends the user's other sessions.
 class Tenant::AccountIdentitiesController < TenantController
-  include Authentication::GoogleHandoff
+  include Authentication::ProviderHandoff
   include Authentication::IdentityDisconnection
 
   VERIFIER_COOKIE = :google_connect_verifier
 
   prepend_before_action :protect_handoff_response, only: %i[ create show ]
-  before_action :require_google, only: :create
+  before_action :require_provider, only: :create
   before_action -> { require_recent_authentication(reason: :connect_google) }, only: :create
-  limit_rate :google_connect_start, only: :create, with: -> { google_rate_limited(VERIFIER_COOKIE, to: account_section_path(:security)) }
-  limit_rate :google_connect_consume, only: :show, with: -> { google_rate_limited(VERIFIER_COOKIE, to: account_section_path(:security)) }
+  limit_rate :google_connect_start, only: :create, with: -> { provider_rate_limited(VERIFIER_COOKIE, to: account_section_path(:security)) }
+  limit_rate :google_connect_consume, only: :show, with: -> { provider_rate_limited(VERIFIER_COOKIE, to: account_section_path(:security)) }
 
   def create
-    start_google_handoff(VERIFIER_COOKIE, purpose: "connect", session_id: Current.session.id, user_id: current_tenant_user.id)
+    start_provider_handoff(VERIFIER_COOKIE, purpose: "connect", session_id: Current.session.id, user_id: current_tenant_user.id)
   end
 
   def show

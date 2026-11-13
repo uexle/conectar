@@ -3,17 +3,17 @@
 # apex, spends it once and opens the session by the common path, never with the credit of a fresh
 # sign-in. Every refusal is the same generic message at the login.
 class Tenant::GoogleSignInsController < TenantController
-  include Authentication::GoogleHandoff
+  include Authentication::ProviderHandoff
 
   allow_unauthenticated_access
   redirect_authenticated_users only: :create
   prepend_before_action :protect_handoff_response
-  before_action :require_google, only: :create
-  limit_rate :google_sign_in_start, only: :create, with: -> { google_rate_limited(:google_verifier, to: tenant_login_path) }
-  limit_rate :google_sign_in_consume, only: :show, with: -> { google_rate_limited(:google_verifier, to: tenant_login_path) }
+  before_action :require_provider, only: :create
+  limit_rate :google_sign_in_start, only: :create, with: -> { provider_rate_limited(:google_verifier, to: tenant_login_path) }
+  limit_rate :google_sign_in_consume, only: :show, with: -> { provider_rate_limited(:google_verifier, to: tenant_login_path) }
 
   def create
-    start_google_handoff(:google_verifier)
+    start_provider_handoff(:google_verifier)
   end
 
   def show
