@@ -1005,7 +1005,7 @@ pt-BR:
       password: Senha
       submit: Entrar
       footer: Sem código, Google nem cadastro aqui.
-  google_entries:
+  identity_entries:
     show:
       title: Continuar com Google
       lede: Estamos levando você ao Google para confirmar quem é.

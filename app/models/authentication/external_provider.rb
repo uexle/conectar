@@ -1,6 +1,8 @@
-# The Google provider's configuration (ADR 0003, 0011), shared by the portal and the tenants. No
-# table: only where the credentials come from and where OmniAuth answers.
-class Authentication::Google
+# The external sign-in provider's configuration (today only Google; ADR 0003, 0011), shared by the
+# portal and the tenants. No table: only where the credentials come from and where OmniAuth answers.
+# Named after the capability, not the provider (docs/reference/rails.md).
+class Authentication::ExternalProvider
+  PROVIDER = "google_oauth2"
   SIMULATED_CREDENTIALS = { client_id: "simulated.apps.googleusercontent.com", client_secret: "simulated" }.freeze
 
   class << self
@@ -25,7 +27,7 @@ class Authentication::Google
       credentials.present?
     end
 
-    def authorization_path(provider = "google_oauth2")
+    def authorization_path(provider = PROVIDER)
       "#{OmniAuth.config.path_prefix}/#{provider}"
     end
   end

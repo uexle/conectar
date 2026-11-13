@@ -7,6 +7,6 @@ class Portal::RegistrationsController < ApplicationController
   end
 
   def identity_path_for_signup
-    Authentication::Google.authorization_path if Authentication::Google.configured?
+    Authentication::ExternalProvider.authorization_path if Authentication::ExternalProvider.configured?
   end
 end

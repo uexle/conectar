@@ -963,7 +963,7 @@ en:
       password: Password
       submit: Log in
       footer: No code, Google or sign up here.
-  google_entries:
+  identity_entries:
     show:
       title: Continue with Google
       lede: We are taking you to Google to confirm who you are.

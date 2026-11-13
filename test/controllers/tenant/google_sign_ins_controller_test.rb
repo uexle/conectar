@@ -21,7 +21,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
       cookie = Array(headers["Set-Cookie"]).join("\n")
 
       assert_response :see_other
-      assert_equal [ "conectar.localhost", google_entry_path ], [ uri.host, uri.path ]
+      assert_equal [ "conectar.localhost", identity_entry_path("google_oauth2") ], [ uri.host, uri.path ]
       assert_equal %w[ intent ], URI.decode_www_form(uri.query).map(&:first)
       assert_match(/google_verifier=.*; path=\/; expires=#{Regexp.escape(10.minutes.from_now.httpdate)}; httponly; samesite=lax/i, cookie)
       assert_no_match(/domain=/i, cookie)
@@ -309,16 +309,16 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     intent = start_google
     host! "conectar.localhost"
 
-    get google_entry_path(intent:)
+    get identity_entry_path("google_oauth2", intent:)
     assert_response :success
     assert_equal "no-store", headers["Cache-Control"]
     assert_select "form[action=?][method=post]", "/auth/google_oauth2?#{{ intent: }.to_query}"
 
-    get google_entry_path(intent: "0" * 64)
+    get identity_entry_path("google_oauth2", intent: "0" * 64)
     assert_redirected_to login_path
-    get google_entry_path(intent: handoff_proof_as_intent)
+    get identity_entry_path("google_oauth2", intent: handoff_proof_as_intent)
     assert_redirected_to login_path
-    get google_entry_path
+    get identity_entry_path("google_oauth2")
     assert_redirected_to login_path
   end
 
@@ -374,7 +374,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     intent = start_google
     mock_google(sub:, email:, email_verified:)
     host! "conectar.localhost"
-    get google_entry_path(intent:)
+    get identity_entry_path("google_oauth2", intent:)
     post "/auth/google_oauth2?#{{ intent: }.to_query}"
     follow_redirect!
     assert_response :redirect

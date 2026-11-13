@@ -1,25 +1,25 @@
 require "test_helper"
 
-class Authentication::GoogleTest < ActiveSupport::TestCase
+class Authentication::ExternalProviderTest < ActiveSupport::TestCase
   test "development simulates Google without credentials; test and production never do" do
-    assert_not Authentication::Google.configured?
+    assert_not Authentication::ExternalProvider.configured?
     with_rails_env("development") do
-      assert Authentication::Google.configured?
+      assert Authentication::ExternalProvider.configured?
       ENV["GOOGLE_SIMULATE"] = "0"
-      assert_not Authentication::Google.configured?
+      assert_not Authentication::ExternalProvider.configured?
     end
-    with_rails_env("production") { assert_not Authentication::Google.configured? }
+    with_rails_env("production") { assert_not Authentication::ExternalProvider.configured? }
   ensure
     ENV.delete("GOOGLE_SIMULATE")
   end
 
   test "credentials come from the environment and an absent pair means unconfigured" do
-    assert_not Authentication::Google.configured?
+    assert_not Authentication::ExternalProvider.configured?
 
     ENV["GOOGLE_CLIENT_ID"] = "id"
-    assert_not Authentication::Google.configured?
+    assert_not Authentication::ExternalProvider.configured?
     ENV["GOOGLE_CLIENT_SECRET"] = "secret"
-    assert_equal({ client_id: "id", client_secret: "secret" }, Authentication::Google.credentials)
+    assert_equal({ client_id: "id", client_secret: "secret" }, Authentication::ExternalProvider.credentials)
   ensure
     ENV.delete("GOOGLE_CLIENT_ID")
     ENV.delete("GOOGLE_CLIENT_SECRET")

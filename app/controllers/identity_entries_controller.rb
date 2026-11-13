@@ -1,7 +1,7 @@
 # Where a tenant's Google sign-in reaches the apex (ADR 0011): the signed intent the tenant made. The
 # page only forwards it to the POST that starts OAuth, which keeps the Rails CSRF token; a proof
 # comes out only after the callback.
-class GoogleEntriesController < ApplicationController
+class IdentityEntriesController < ApplicationController
   include Authentication::HandoffResponse
 
   allow_unauthenticated_access
@@ -10,7 +10,7 @@ class GoogleEntriesController < ApplicationController
   def show
     return refuse unless Authentication::Handoff.verify_intent(params[:intent])
 
-    @authorization_path = "#{Authentication::Google.authorization_path}?#{{ intent: params[:intent] }.to_query}"
+    @authorization_path = "#{Authentication::ExternalProvider.authorization_path(params[:provider])}?#{{ intent: params[:intent] }.to_query}"
     render layout: "auth"
   end
 

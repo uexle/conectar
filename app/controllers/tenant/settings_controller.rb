@@ -30,7 +30,7 @@ class Tenant::SettingsController < TenantController
   def set_sections
     @access = Organizations::Setting[:access]
     @authentication = Organizations::Setting[:authentication]
-    @google_available = Authentication::Google.configured?
+    @google_available = Authentication::ExternalProvider.configured?
   end
 
   def prepare_page

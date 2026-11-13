@@ -33,7 +33,7 @@ omniauth_gate = Class.new do
         access_type: "online",
         pkce: true,
         overridable_authorize_options: [],
-        setup: ->(env) { env["omniauth.strategy"].options.merge!(Authentication::Google.credentials) }
+        setup: ->(env) { env["omniauth.strategy"].options.merge!(Authentication::ExternalProvider.credentials) }
       run app
     end.to_app
   end
@@ -47,7 +47,7 @@ omniauth_gate = Class.new do
     return false unless env["PATH_INFO"].to_s.start_with?("#{OmniAuth.config.path_prefix}/")
 
     host = ActionDispatch::Request.new(env).host
-    Tenancy::Host.kind(host) == :apex && !Tenancy::Host.www?(host) && Authentication::Google.configured?
+    Tenancy::Host.kind(host) == :apex && !Tenancy::Host.www?(host) && Authentication::ExternalProvider.configured?
   end
 end
 
