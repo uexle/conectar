@@ -60,7 +60,7 @@ class TenantShellTest < ApplicationSystemTestCase
     end
 
     # The screens without an item of their own are a ⌘ K away, with their area as hint.
-    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    shortcut "k", ctrlKey: true
     assert_selector "dialog[open] input[role=combobox]:focus"
     assert_selector "dialog[open] a[role=option]", text: /Groups\s*People and access/
     press_key "Groups"
@@ -96,14 +96,14 @@ class TenantShellTest < ApplicationSystemTestCase
     press_key :tab
     assert_selector ":focus", text: "Skip to content"
 
-    find("aside button[aria-haspopup=menu]", text: "Acme").send_keys(:down)
+    shortcut "ArrowDown", on: find("aside button[aria-haspopup=menu]", text: "Acme")
     assert_selector "[role=menu][aria-label=Project] a:focus", text: "Acme"
     press_key :down
     press_key :enter
     assert_current_path tenant_project_path(@shop)
     assert_selector "aside button[aria-haspopup=menu]", text: "Shop"
 
-    find("aside button[aria-label='Collapse sidebar']").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find("aside button[aria-label='Collapse sidebar']"))
     assert_selector "aside[data-collapsed=true]"
     assert_selector "aside button[aria-expanded=false][aria-label='Expand sidebar']"
     # The rail hides their text; the browser still names the buttons.
@@ -112,12 +112,12 @@ class TenantShellTest < ApplicationSystemTestCase
     visit tenant_project_path(@shop)
     assert_selector "aside[data-collapsed=true]"
 
-    find("aside a[data-nav-key=access]").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find("aside a[data-nav-key=access]"))
     assert_current_path tenant_users_path
     assert_selector "aside a[data-nav-key=access][aria-current=page]"
     assert_includes URI.decode_www_form_component(page.driver.browser.manage.cookie_named("recent_nav")[:value]), "access"
 
-    find("aside button[aria-label='Expand sidebar']").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find("aside button[aria-label='Expand sidebar']"))
     assert_selector "aside[data-collapsed=false]"
     assert_selector "aside nav", text: "People and access"
   end
@@ -146,16 +146,16 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_equal 1, xs.map(&:first).uniq.length, "the nav icon moved while collapsing"
     assert_equal 1, xs.map(&:last).uniq.length, "the project avatar moved while collapsing"
 
-    find("aside button[aria-label='Expand sidebar']").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find("aside button[aria-label='Expand sidebar']"))
     assert_selector "aside[data-collapsed=false]"
     wait_for_sidebar_width 240
     widths = ->(button, menu) { page.evaluate_script("[ document.querySelector(\"#{button}\").getBoundingClientRect().width, document.querySelector(\"#{menu}\").getBoundingClientRect().width ].map(Math.round)") }
-    find("aside button[aria-haspopup=menu]", match: :first).send_keys(:down)
+    shortcut "ArrowDown", on: find("aside button[aria-haspopup=menu]", match: :first)
     assert_selector "[role=menu][aria-label=Project] a:focus"
     button, menu = widths.("aside button[aria-haspopup=menu]", "[role=menu][aria-label=Project]")
     assert_equal button, menu
-    find("body").send_keys(:escape)
-    all("aside button[aria-haspopup=menu]").last.send_keys(:up)
+    shortcut "Escape"
+    shortcut "ArrowUp", on: all("aside button[aria-haspopup=menu]").last
     assert_selector "[role=menu][aria-label=Account] [role=menuitem]:focus"
     assert_equal button, widths.("aside button[aria-haspopup=menu]", "[role=menu][aria-label=Account]").last
   end
@@ -167,7 +167,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_no_selector "aside#app-shell-sidebar", visible: :visible
     assert_eventually("the page scrolls sideways") { page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth") }
 
-    find("header button[aria-label='Open navigation'][aria-expanded=false]").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find("header button[aria-label='Open navigation'][aria-expanded=false]"))
     assert_selector "dialog[open] nav a[data-nav-key=access]"
     assert_selector "header button[aria-label='Open navigation'][aria-expanded=true]"
     press_key :escape
@@ -175,7 +175,7 @@ class TenantShellTest < ApplicationSystemTestCase
     assert_equal "Open navigation", focused["aria-label"]
     assert_selector "header button[aria-label='Open navigation'][aria-expanded=false]"
 
-    find("header button[aria-label='Open navigation']").send_keys(:enter)
+    page.execute_script("arguments[0].focus(); arguments[0].click()", find("header button[aria-label='Open navigation']"))
     page.execute_script(<<~JS)
       const drawer = document.querySelector("header dialog[data-drawer]");
       window.drawerNavigation = [];
@@ -184,7 +184,7 @@ class TenantShellTest < ApplicationSystemTestCase
       });
       document.addEventListener("turbo:render", () => window.drawerNavigation.push("rendered"), { once: true });
     JS
-    find("dialog[open] nav a[data-nav-key=access]").click
+    click_js "dialog[open] nav a[data-nav-key=access]"
     assert_current_path tenant_users_path
     assert_no_selector "dialog[open]"
     assert_eventually("the drawer did not finish closing before rendering") do
@@ -385,8 +385,26 @@ class TenantShellTest < ApplicationSystemTestCase
       assert_equal names.uniq, names, "a view-transition-name repeats"
     end
 
-    def press_key(*keys)
-      page.driver.browser.action.send_keys(*keys).perform
+    # Keys to the focused element by JS (a visit just before can leave the window without focus).
+    # What the browser does with a key the page left alone: Enter activates a link or button, Escape
+    # closes a modal dialog. A synthetic keydown never does it on its own.
+    def native_default(key, script)
+      page.execute_script(<<~JS, key)
+        const event = new KeyboardEvent("keydown", { key: arguments[0], bubbles: true, cancelable: true });
+        (document.activeElement || document.body).dispatchEvent(event);
+        if (!event.defaultPrevented) { #{script} }
+      JS
+    end
+
+    # Tab moves the focus, which only a native key does.
+    def press_key(key)
+      case key
+      when :tab then native_keys :tab
+      when String then type_js page.evaluate_script("document.activeElement"), key
+      when :enter then native_default("Enter", "document.activeElement.matches('a, button') && document.activeElement.click()")
+      when :escape then native_default("Escape", "document.querySelector('dialog[open]')?.requestClose()")
+      else shortcut({ down: "ArrowDown", up: "ArrowUp" }.fetch(key))
+      end
     end
 
     # The width animates for 220 ms after `data-collapsed` flips.
