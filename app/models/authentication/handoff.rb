@@ -7,7 +7,12 @@ class Authentication::Handoff
   KEY_SALT = "tenant-handoff:v1"
   CIPHER = "aes-256-gcm"
   INTENT_PURPOSE = "tenant-handoff:intent"
-  INTENT_PURPOSES = %w[ sign_in connect ].freeze
+  # Intent purpose => [ origin of its proof, fields of its proof ].
+  GOOGLE_PROOFS = {
+    "sign_in" => [ "google", %i[ sub email email_verified ] ],
+    "connect" => [ "google_connect", %i[ sub session_id user_id ] ]
+  }.freeze
+  INTENT_PURPOSES = GOOGLE_PROOFS.keys.freeze
   MAX_TOKEN_BYTES = 2.kilobytes
 
   class << self
@@ -22,22 +27,18 @@ class Authentication::Handoff
       )
     end
 
-    # The signed return of the Google sign-in (ADR 0011): its own origin, and a purpose that names
-    # the tenant, so a dashboard proof never opens here and this one never opens the dashboard path.
-    def issue_google(slug:, sub:, email:, email_verified:, challenge:)
-      encryptor.encrypt_and_sign(
-        { jti: SecureRandom.uuid, slug:, sub:, email:, email_verified:, challenge:, origin: "google", expires_at: TTL.from_now.to_f },
-        purpose: purpose_for("google", slug)
-      )
-    end
+    # The signed return of Google to the tenant (ADR 0011), one per intent purpose, each with its own
+    # origin and a cryptographic purpose that names the tenant: a dashboard proof never opens here, a
+    # sign-in proof never connects and a connect proof never signs in. Each purpose takes exactly its
+    # fields: signing in, what the provider says about the email; connecting, the session and user
+    # that asked, and no email (the link follows the `sub` alone). An unknown purpose raises.
+    def issue_google(purpose:, slug:, challenge:, **fields)
+      origin, names = GOOGLE_PROOFS.fetch(purpose) { raise ArgumentError, "unknown Google purpose: #{purpose.inspect}" }
+      raise ArgumentError, "a #{purpose} proof takes #{names.join(", ")}" unless fields.keys.sort == names.sort
 
-    # The signed return of connecting Google in Account: another origin and purpose, so a sign-in proof
-    # never connects and this one never signs in. It names the session and user that asked, and no
-    # email: the link follows the `sub` alone, whatever the provider says about the email.
-    def issue_google_connect(slug:, sub:, challenge:, session_id:, user_id:)
       encryptor.encrypt_and_sign(
-        { jti: SecureRandom.uuid, slug:, sub:, session_id:, user_id:, challenge:, origin: "google_connect", expires_at: TTL.from_now.to_f },
-        purpose: purpose_for("google_connect", slug)
+        { jti: SecureRandom.uuid, slug:, **fields, challenge:, origin:, expires_at: TTL.from_now.to_f },
+        purpose: purpose_for(origin, slug)
       )
     end
 
