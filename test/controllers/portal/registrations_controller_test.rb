@@ -80,6 +80,21 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "s3cret-pass", performed_jobs.map { |job| job[:args] }.inspect
   end
 
+  test "the queued job carries the staged account only sealed, and no log holds it" do
+    logs = capture_debug_logs do
+      post signup_url, params: { platform_user: signup_params(first_name: "Augusta", last_name: "Byronesque") }
+    end
+    arguments = queued_arguments
+    logs += capture_debug_logs { perform_enqueued_jobs }
+
+    digest = Platform::EmailCode.sign_up.last.payload.fetch("password_digest")
+    sealed = performed_jobs.last[:args].last.fetch("payload")
+    assert_kind_of String, sealed
+    [ digest, "Augusta", "Byronesque" ].each { |value| assert_no_match value, arguments }
+    [ digest, "Byronesque", sealed ].each { |value| assert_no_match value, logs }
+    assert_equal [ "ada@example.com" ], ActionMailer::Base.deliveries.last.to
+  end
+
   test "create refuses anything but a single address and sends nothing" do
     [ "ada@example.com, bob@example.com", "ada@example.com;bob@example.com", "ada@example.com bob@example.com",
       "ada@example.com\r\nBcc: bob@example.com" ].each do |email|
@@ -169,6 +184,11 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+  # The serialized arguments, as Solid Queue keeps them in solid_queue_jobs.arguments.
+  def queued_arguments
+    enqueued_jobs.map { |job| job[:args] }.to_json
+  end
+
   def signup_params(**extra)
     { first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", password: "password", password_confirmation: "password" }.merge(extra)
   end

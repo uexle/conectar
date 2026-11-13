@@ -105,14 +105,22 @@ class Tenant::RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "an email that has an account here gets the same answer as a new one, and no code" do
     set_authentication(sign_up_enabled: true)
 
-    post tenant_signup_path, params: { organizations_user: signup_params(email: "new@example.com") }
+    assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) do
+      post tenant_signup_path, params: { organizations_user: signup_params(email: "new@example.com") }
+    end
     fresh = [ response.status, response.location, flash.to_hash ]
     assert_redirected_to tenant_registration_email_code_path
+    assert_kind_of String, enqueued_jobs.last[:args].last["payload"]
+    clear_enqueued_jobs
     cookies.delete("sign_up_code")
 
     existing = platform_users(:one).email
     assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::EmailCode.count } } do
-      perform_enqueued_jobs { post tenant_signup_path, params: { organizations_user: signup_params(email: existing) } }
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) do
+        post tenant_signup_path, params: { organizations_user: signup_params(email: existing) }
+      end
+      assert_kind_of String, enqueued_jobs.last[:args].last["payload"]
+      perform_enqueued_jobs
     end
     assert_equal fresh, [ response.status, response.location, flash.to_hash ]
     follow_redirect!
@@ -123,6 +131,22 @@ class Tenant::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     # Resending answers the same too.
     post tenant_registration_email_code_path
     assert_redirected_to tenant_registration_email_code_path
+  end
+
+  test "the queued job carries the staged account only sealed, and no log holds it" do
+    set_authentication(sign_up_enabled: true)
+
+    logs = capture_debug_logs do
+      post tenant_signup_path, params: { organizations_user: signup_params(first_name: "Augusta", last_name: "Byronesque") }
+    end
+    arguments = enqueued_jobs.map { |job| job[:args] }.to_json
+    sealed = enqueued_jobs.last[:args].last["payload"]
+    logs += capture_debug_logs { perform_enqueued_jobs }
+
+    digest = Tenancy::Record.with_tenant("acme") { Organizations::EmailCode.sign_up.last.payload.fetch("password_digest") }
+    assert_kind_of String, sealed
+    [ digest, "Augusta", "Byronesque" ].each { |value| assert_no_match value, arguments }
+    [ digest, "Byronesque", sealed ].each { |value| assert_no_match value, logs }
   end
 
   test "invalid fields come back under each field, without the password check when it is off" do
