@@ -371,10 +371,30 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     # A narrow screen stays on the API tab, where the error is.
     assert_select "nav a[aria-current=page]", text: "API"
     assert_select "form#settings-api:not(.max-xl\\:hidden)"
-    assert_select "#toasts [data-flash=alert]"
+    assert_select "#toasts [data-flash=alert]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0
-    assert_select "#settings-api [id$=-error]"
+    assert_select "#settings-api input[name=?][aria-invalid=true][aria-describedby~=?]", "access[basic_enabled]", "access_basic_enabled-error"
+    assert_select "#settings-api [id$=-error]", count: 1, text: /Keep at least one/
+  end
+
+  test "google refused as unavailable shows the error on its switch only, with no toast" do
+    configure_google
+    sign_in_tenant
+    # Configured when the page loads, gone by the time the form is checked.
+    original = Authentication::ExternalProvider.method(:configured?)
+    calls = 0
+    Authentication::ExternalProvider.define_singleton_method(:configured?) { (calls += 1) == 1 }
+    begin
+      patch tenant_settings_url(host: tenant_host, section: "settings-authentication"), params: { authentication: { google_enabled: "1" } }
+    ensure
+      Authentication::ExternalProvider.define_singleton_method(:configured?, original)
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#toasts [data-flash=alert]", count: 0
+    assert_select "#settings-authentication input[name=?][aria-invalid=true]", "authentication[google_enabled]"
+    assert_select "#settings-authentication [id$=-error]", count: 1
   end
 
   test "api read alone no longer opens settings" do

@@ -5,6 +5,9 @@ class Tenant::SettingsController < TenantController
     authentication: { fields: %i[ password_enabled email_code_enabled google_enabled sign_up_enabled ], tab: "settings-authentication" }
   }.freeze
 
+  # The attributes whose error a switch of the section already shows.
+  CONTROLLED_ERRORS = { access: %i[ base ], authentication: %i[ google_enabled ] }.freeze
+
   require_permission "settings"
 
   before_action :set_sections
@@ -20,7 +23,7 @@ class Tenant::SettingsController < TenantController
       toast_settings_updated!
       redirect_to tenant_settings_path(section: SECTIONS.dig(name, :tab))
     else
-      toast_alert!(section.errors.full_messages, now: true)
+      toast_alert_without_control!(section, CONTROLLED_ERRORS.fetch(name))
       prepare_page
       render :show, status: :unprocessable_content
     end
