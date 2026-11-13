@@ -97,9 +97,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # For a step that loads the record panel from a row (data-turbo-action=advance). Once the frame
   # shows the record, Turbo still starts a visit of its own for the address, and that visit cancels
   # any visit started before it: Open, Close panel or a crumb clicked as soon as the title appears
-  # is lost. Waits for Turbo's visit to end (its turbo:load).
+  # is lost. Waits for Turbo's visit to end: the first turbo:load after the frame's turbo:frame-load,
+  # so a page visit still ending when the block starts (activate "Note") does not count.
   def loading_panel
-    page.execute_script("window.panelVisit = 'pending'; document.addEventListener('turbo:load', () => window.panelVisit = 'done', { once: true })")
+    page.execute_script(<<~JS)
+      window.panelVisit = "pending"
+      document.addEventListener("turbo:frame-load", () => {
+        document.addEventListener("turbo:load", () => window.panelVisit = "done", { once: true })
+      }, { once: true })
+    JS
     yield
     assert_eventually("the panel's visit did not end") { page.evaluate_script("window.panelVisit") == "done" }
   end
