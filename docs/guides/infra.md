@@ -168,7 +168,7 @@ Não misturar. Cada um responde uma pergunta.
 | --- | --- | --- | --- |
 | `.env` | Para onde o deploy aponta? | [`.env.example`](../../.env.example) lista os nomes. Valores: Variables da environment `production` (o CD grava o `.env`). Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
 | Secrets do Kamal | Como o deploy entra na VM e abre o Rails? | GitHub Secrets da environment `production`. `.kamal/secrets` só faz `$(cat arquivo)` — não guarda valor. | `RAILS_MASTER_KEY` e `CONNECTAR_STAFF_PASSWORD` sim (`env.secret`). Certificado e chave TLS ficam no proxy. `SSH_PRIVATE_KEY` não: só o Actions usa para SSH, e não está em `.kamal/secrets`. |
-| Credentials | O que a aplicação lê depois de subir? | `config/credentials.yml.enc` no git. Editar com a master key de produção: `bin/rails credentials:edit --environment production`. | Não como arquivo solto. O Rails abre com a master key que o Kamal injetou. |
+| Credentials | O que a aplicação lê depois de subir? | `config/credentials.yml.enc` no git. Editar com a master key de produção: `bin/rails credentials:edit` (sem `--environment`, que cria outra chave e o container não a recebe). | Não como arquivo solto. O Rails abre com a master key que o Kamal injetou. |
 
 Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máquina do deploy → `.kamal/secrets` → variável no container → Rails decifra `credentials.yml.enc`.
 
