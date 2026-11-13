@@ -108,6 +108,7 @@ def default_meta
     "human_reasons" => [],
     "lane" => "",
     "developed_by" => "",
+    "builders" => [],
     "reviewed_by" => "",
     "question" => "",
     "human_at" => "",
@@ -690,10 +691,7 @@ def cmd_next(args)
   pick = lambda do |status, allow_claimed: false, only_stale: false|
     candidates = scope.select { |issue| issue["_meta"]["status"] == status }
     if status == "review" && !agent.empty?
-      candidates.reject! do |issue|
-        developed = issue["_meta"]["developed_by"].to_s
-        !developed.empty? && developed == agent && issue["_meta"]["solo"] != true
-      end
+      candidates.reject! { |issue| built_by?(issue["_meta"], agent) }
     end
     candidates.select! { |issue| only_stale ? stale_claim?(issue) : (allow_claimed || !claimed?(issue)) }
     candidates.reject!(&lane_full) if status == "ready"
@@ -755,6 +753,7 @@ def cmd_show(number)
   puts "pr: #{meta['pr']}" unless meta["pr"].to_s.empty?
   puts "branch: #{meta['branch']}" unless meta["branch"].to_s.empty?
   puts "developed_by: #{meta['developed_by']}" unless meta["developed_by"].to_s.empty?
+  puts "builders: #{builders_of(meta).join(', ')}" if builders_of(meta).any?
   puts "reviewed_by: #{meta['reviewed_by']}" unless meta["reviewed_by"].to_s.empty?
   puts "would_auto: #{meta['would_auto']}" unless meta["would_auto"].to_s.empty?
   puts "solo: #{meta['solo']}"
@@ -878,9 +877,7 @@ def cmd_claim(number, args)
 
   nonce = SecureRandom.hex(8)
   meta = issue["_meta"]
-  meta["claim"] = { "by" => agent, "stage" => stage, "at" => Time.now.iso8601, "nonce" => nonce }
-  meta["status"] = stage if %w[specifying developing review revising].include?(stage)
-  renew_hold(meta, agent)
+  apply_claim(meta, agent, stage, nonce)
   save_body(number, meta, issue["_markdown"])
   sync_status_labels(number, issue, meta["status"])
 
@@ -892,6 +889,14 @@ def cmd_claim(number, args)
   warn_clock_skew(again)
   clear_revise_label(again) if stage == "revising"
   puts "claimed: ##{number} by #{agent} stage #{stage}"
+end
+
+# Mutação do meta no claim, sem gh: quem pega developing/revising entra em builders.
+def apply_claim(meta, agent, stage, nonce)
+  meta["claim"] = { "by" => agent, "stage" => stage, "at" => Time.now.iso8601, "nonce" => nonce }
+  meta["status"] = stage if %w[specifying developing review revising].include?(stage)
+  record_builder(meta, agent) if BUILD_STATUSES.include?(stage)
+  renew_hold(meta, agent)
 end
 
 def cmd_hold(number, args)
@@ -948,6 +953,21 @@ end
 # diferente de quem construiu (salvo solo) e da classificação would_auto.
 # Portões mecânicos da PR no handoff para review: um label de tipo que faltava
 # custou uma rodada inteira de revising na #203 (PR #218).
+def builders_of(meta)
+  (Array(meta["builders"]) + [ meta["developed_by"] ]).map(&:to_s).reject(&:empty?).uniq
+end
+
+# builders guarda todas as rodadas (developing e cada revising); developed_by é o último.
+def record_builder(meta, agent)
+  meta["builders"] = (builders_of(meta) + [ agent.to_s ]).uniq
+  meta["developed_by"] = agent.to_s
+end
+
+# Predicado único do portão human e do pick de review no next.
+def built_by?(meta, agent)
+  meta["solo"] != true && builders_of(meta).include?(agent.to_s)
+end
+
 def pr_handoff_gaps(issue)
   number = pr_number_from(issue)
   return [ "meta pr is not a pull request URL" ] if number.nil?
@@ -971,8 +991,7 @@ def gate_status!(issue, status, agent)
     abort "review needs the PR gates first: #{gaps.join('; ')}" unless gaps.empty?
   when "human"
     abort "human needs --agent (the reviewer id)" if agent.to_s.empty?
-    developer = meta["developed_by"].to_s
-    if !developer.empty? && developer == agent && meta["solo"] != true
+    if built_by?(meta, agent)
       abort "human needs an independent review: #{agent} developed ##{issue['number']} (solo is false)"
     end
     abort "human needs would_auto yes|no (set N --would-auto)" unless %w[yes no].include?(meta["would_auto"].to_s)
@@ -1014,12 +1033,13 @@ def cmd_set(number, args)
   {
     "--pr" => "pr",
     "--branch" => "branch",
-    "--would-auto" => "would_auto",
-    "--developed-by" => "developed_by"
+    "--would-auto" => "would_auto"
   }.each do |cli, key|
     value = flag(args, cli)
     meta[key] = value unless value.nil?
   end
+  developer = flag(args, "--developed-by")
+  record_builder(meta, developer) unless developer.to_s.empty?
   lane = flag(args, "--lane")
   unless lane.nil?
     validate_lane!(lane)
