@@ -58,11 +58,12 @@ class IdentitySessionsController < ApplicationController
     require_recent_authentication(reason: :connect_google)
     return if performed?
 
-    identity = Platform::Identity.connect(current_platform_user, profile)
+    identity = Platform::Identity.connect(current_platform_user, provider: profile.provider, uid: profile.uid)
     security = account_section_path(:security)
     return refuse_identity(:identity_unavailable, to: security) unless identity
 
-    current_platform_user.revoke_html_sessions(keep: Current.session)
+    audit_authentication("session.google_connected", auditable: audit_trail.current_actor, metadata: { provider: identity.provider })
+    audit_revoked_sessions(current_platform_user.revoke_html_sessions(keep: Current.session))
     notify_connected(current_platform_user)
     toast_notice!(:identity_connected)
     redirect_to security

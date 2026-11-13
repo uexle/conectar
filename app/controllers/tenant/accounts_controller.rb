@@ -12,7 +12,6 @@ class Tenant::AccountsController < TenantController
   def identities_available? = Organizations::Identity.google_available? || account_user.identities.exists?
   def identity_path(identity) = tenant_account_identity_path(identity)
   def identity_connect_path = tenant_account_google_path
-  def reauthentication_path(**params) = new_tenant_account_reauthentication_path(**params)
   def active_session_path(session) = tenant_account_session_path(session)
   def other_sessions_path = tenant_account_other_sessions_path
 

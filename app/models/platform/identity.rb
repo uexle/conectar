@@ -1,6 +1,8 @@
 # A sign-in provider account linked to a Platform::User. The key is the provider's stable subject
 # (`sub`), never the email. The portal's accounts only: staff keep their own paths, and a tenant's users have their own links (Organizations::Identity).
 class Platform::Identity < ApplicationRecord
+  include Authentication::LinkedIdentity
+
   PROVIDERS = %w[ google_oauth2 ].freeze
 
   Result = Data.define(:user, :status)
@@ -27,18 +29,9 @@ class Platform::Identity < ApplicationRecord
       end
     end
 
-    # Links to an account that is already signed in. Returns the identity or nil when the
-    # subject belongs to another account (or the account already has this provider).
-    def connect(user, profile)
-      identity = user.identities.create(provider: profile.provider, uid: profile.uid)
-      identity if identity.persisted?
-    rescue ActiveRecord::RecordNotUnique
-      nil
-    end
-
     private
     def link(account, profile)
-      identity = connect(account, profile)
+      identity = connect(account, provider: profile.provider, uid: profile.uid)
       Result.new(account, :linked) if identity
     end
 
@@ -52,17 +45,5 @@ class Platform::Identity < ApplicationRecord
     rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
       nil
     end
-  end
-
-  # Another way in must remain: a password, or a verified email that can receive a sign-in code.
-  def disconnectable?
-    user.password_set? || (user.email_verified? && ApplicationMailer.configured?)
-  end
-
-  def disconnect
-    return destroy if disconnectable?
-
-    errors.add(:base, :last_method)
-    false
   end
 end

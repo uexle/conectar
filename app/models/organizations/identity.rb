@@ -2,6 +2,8 @@
 # stable subject (`sub`), never the email, and it only means something here: the same `sub` in
 # another tenant or in the portal is another link.
 class Organizations::Identity < Tenancy::Record
+  include Authentication::LinkedIdentity
+
   PROVIDER = "google_oauth2".freeze
 
   belongs_to :user, class_name: "Organizations::User", foreign_key: :organizations_user_id, inverse_of: :identities
@@ -34,29 +36,5 @@ class Organizations::Identity < Tenancy::Record
     rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
       nil
     end
-
-    # Links the `sub` to a user already signed in (Account → Security), whatever the provider says
-    # about the email. The identity, or nil when the `sub` belongs to someone else or the user
-    # already has Google.
-    def connect(user, sub:)
-      return if sub.blank?
-
-      identity = user.identities.create(provider: PROVIDER, uid: sub)
-      identity if identity.persisted?
-    rescue ActiveRecord::RecordNotUnique
-      nil
-    end
-  end
-
-  # Another way in must remain: a password, or a verified email that can receive a sign-in code.
-  def disconnectable?
-    user.password_set? || (user.email_verified? && ApplicationMailer.configured?)
-  end
-
-  def disconnect
-    return destroy if disconnectable?
-
-    errors.add(:base, :last_method)
-    false
   end
 end

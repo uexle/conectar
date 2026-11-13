@@ -92,10 +92,10 @@ class Organizations::IdentityTest < ActiveSupport::TestCase
       user = verified_user
       other = Organizations::User.create!(first_name: "Bob", last_name: "B", email: "bob@example.com")
 
-      assert_nil Organizations::Identity.connect(user, sub: "")
-      assert_equal [ user.id, "sub-1" ], Organizations::Identity.connect(user, sub: "sub-1").then { |i| [ i.organizations_user_id, i.uid ] }
-      assert_nil Organizations::Identity.connect(other, sub: "sub-1")
-      assert_nil Organizations::Identity.connect(user, sub: "sub-2")
+      assert_nil Organizations::Identity.connect(user, provider: Organizations::Identity::PROVIDER, uid: "")
+      assert_equal [ user.id, "sub-1" ], Organizations::Identity.connect(user, provider: Organizations::Identity::PROVIDER, uid: "sub-1").then { |i| [ i.organizations_user_id, i.uid ] }
+      assert_nil Organizations::Identity.connect(other, provider: Organizations::Identity::PROVIDER, uid: "sub-1")
+      assert_nil Organizations::Identity.connect(user, provider: Organizations::Identity::PROVIDER, uid: "sub-2")
       assert_equal [ "sub-1" ], Organizations::Identity.pluck(:uid)
     end
   end
@@ -107,7 +107,7 @@ class Organizations::IdentityTest < ActiveSupport::TestCase
       racing.define_singleton_method(:create) { |*| raise ActiveRecord::RecordNotUnique }
 
       user.define_singleton_method(:identities) { racing }
-      assert_nil Organizations::Identity.connect(user, sub: "sub-1")
+      assert_nil Organizations::Identity.connect(user, provider: Organizations::Identity::PROVIDER, uid: "sub-1")
       assert_equal 0, Organizations::Identity.count
     end
   end

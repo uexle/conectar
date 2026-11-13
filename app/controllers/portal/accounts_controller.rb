@@ -13,7 +13,6 @@ class Portal::AccountsController < PortalController
   def identities_available? = Authentication::ExternalProvider.configured?
   def identity_path(identity) = account_identity_path(identity)
   def identity_connect_path = Authentication::ExternalProvider.authorization_path
-  def reauthentication_path(**params) = new_account_reauthentication_path(**params)
   def active_session_path(session) = account_session_path(session)
   def other_sessions_path = account_other_sessions_path
 end

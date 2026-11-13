@@ -3,21 +3,17 @@
 # apex, spends it once and opens the session by the common path, never with the credit of a fresh
 # sign-in. Every refusal is the same generic message at the login.
 class Tenant::GoogleSignInsController < TenantController
-  include Authentication::HandoffProof
+  include Authentication::GoogleHandoff
 
   allow_unauthenticated_access
   redirect_authenticated_users only: :create
   prepend_before_action :protect_handoff_response
   before_action :require_google, only: :create
-  limit_rate :google_sign_in_start, only: :create, with: -> { google_rate_limited }
-  limit_rate :google_sign_in_consume, only: :show, with: -> { google_rate_limited }
+  limit_rate :google_sign_in_start, only: :create, with: -> { google_rate_limited(:google_verifier, to: tenant_login_path) }
+  limit_rate :google_sign_in_consume, only: :show, with: -> { google_rate_limited(:google_verifier, to: tenant_login_path) }
 
   def create
-    verifier = SecureRandom.hex(32)
-    intent = Authentication::Handoff.issue_intent(slug: Tenancy::Record.current_tenant, challenge: Authentication::Handoff.challenge_for(verifier))
-    remember_handoff_verifier(:google_verifier, verifier)
-    redirect_to identity_entry_url(Authentication::ExternalProvider::PROVIDER, host: Tenancy::Host.apex, intent:, **Tenancy::Host.handoff_url_options(request)),
-      allow_other_host: true, status: :see_other
+    start_google_handoff(:google_verifier)
   end
 
   def show
@@ -44,16 +40,6 @@ class Tenant::GoogleSignInsController < TenantController
       signed_in = true
     end
     signed_in
-  end
-
-  def require_google
-    head :not_found unless Organizations::Identity.google_available?
-  end
-
-  def google_rate_limited
-    forget_handoff_verifier(:google_verifier)
-    toast_alert!(:rate_limited)
-    redirect_to tenant_login_path
   end
 
   def reject_google(reason)
