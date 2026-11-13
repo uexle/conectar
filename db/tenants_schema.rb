@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_13_120000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -34,7 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_120000) do
   end
 
   create_table "organizations_email_codes", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.integer "user_id"
     t.string "purpose", null: false
     t.string "email", null: false
     t.string "code_digest", null: false
@@ -44,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_120000) do
     t.datetime "consumed_at"
     t.string "ip_address"
     t.datetime "created_at", null: false
+    t.index ["email", "purpose"], name: "index_organizations_email_codes_on_email_and_purpose"
     t.index ["user_id", "purpose"], name: "index_organizations_email_codes_on_user_id_and_purpose"
   end
 

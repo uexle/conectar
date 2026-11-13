@@ -61,10 +61,36 @@ class Authentication::HandoffTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", challenge: @challenge, **sign_in) }
     assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", challenge: @challenge, **connect, email: @email) }
     assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, sub: "sub-1") }
-    [ "sign_up", "link", :sign_in, nil ].each do |purpose|
+    [ "link", :sign_in, nil ].each do |purpose|
       assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose:, slug: "acme", challenge: @challenge, **sign_in) }
     end
     assert_equal Authentication::Handoff::GOOGLE_PROOFS.keys, Authentication::Handoff::INTENT_PURPOSES
+  end
+
+  test "the sign-up proof takes the email and the names, and opens only as a sign-up" do
+    sign_up = { sub: "sub-1", email: @email, email_verified: true, first_name: "Ada", last_name: "Lovelace" }
+    assert_includes Authentication::Handoff::INTENT_PURPOSES, "sign_up"
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_up", slug: "acme", challenge: @challenge, **sign_up.except(:last_name)) }
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_up", slug: "acme", challenge: @challenge, **sign_up, user_id: 1) }
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, **sign_up) }
+
+    token = Authentication::Handoff.issue_google(purpose: "sign_up", slug: "acme", challenge: @challenge, **sign_up)
+    claims, reason = Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier, origin: "google_sign_up")
+    assert_nil reason
+    assert_equal [ "sub-1", @email, true, "Ada", "Lovelace", "google_sign_up" ], claims.values_at("sub", "email", "email_verified", "first_name", "last_name", "origin")
+    %w[ google google_connect portal ].each do |origin|
+      assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier, origin:)
+    end
+    assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(token, slug: "other", verifier: @verifier, origin: "google_sign_up")
+    assert_nil Authentication::Handoff.verify_intent(token)
+
+    sign_in = Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, sub: "sub-1", email: @email, email_verified: true)
+    connect = Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", challenge: @challenge, sub: "sub-1", session_id: 1, user_id: 2)
+    [ sign_in, connect ].each do |other|
+      assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(other, slug: "acme", verifier: @verifier, origin: "google_sign_up")
+    end
+    intent = Authentication::Handoff.issue_intent(slug: "acme", challenge: @challenge, purpose: "sign_up")
+    assert_equal "sign_up", Authentication::Handoff.verify_intent(intent)["purpose"]
   end
 
   test "Google proofs keep the purposes and the format of before, in both directions" do

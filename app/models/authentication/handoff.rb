@@ -10,7 +10,8 @@ class Authentication::Handoff
   # Intent purpose => [ origin of its proof, fields of its proof ].
   GOOGLE_PROOFS = {
     "sign_in" => [ "google", %i[ sub email email_verified ] ],
-    "connect" => [ "google_connect", %i[ sub session_id user_id ] ]
+    "connect" => [ "google_connect", %i[ sub session_id user_id ] ],
+    "sign_up" => [ "google_sign_up", %i[ sub email email_verified first_name last_name ] ]
   }.freeze
   INTENT_PURPOSES = GOOGLE_PROOFS.keys.freeze
   MAX_TOKEN_BYTES = 2.kilobytes
@@ -28,10 +29,11 @@ class Authentication::Handoff
     end
 
     # The signed return of Google to the tenant (ADR 0011), one per intent purpose, each with its own
-    # origin and a cryptographic purpose that names the tenant: a dashboard proof never opens here, a
-    # sign-in proof never connects and a connect proof never signs in. Each purpose takes exactly its
+    # origin and a cryptographic purpose that names the tenant: a dashboard proof never opens here, and
+    # a sign-in, connect or sign-up proof opens only its own consumption. Each purpose takes exactly its
     # fields: signing in, what the provider says about the email; connecting, the session and user
-    # that asked, and no email (the link follows the `sub` alone). An unknown purpose raises.
+    # that asked, and no email (the link follows the `sub` alone); signing up, the email and the names
+    # of the new account. An unknown purpose raises.
     def issue_google(purpose:, slug:, challenge:, **fields)
       origin, names = GOOGLE_PROOFS.fetch(purpose) { raise ArgumentError, "unknown Google purpose: #{purpose.inspect}" }
       raise ArgumentError, "a #{purpose} proof takes #{names.join(", ")}" unless fields.keys.sort == names.sort

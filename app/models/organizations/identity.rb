@@ -12,6 +12,14 @@ class Organizations::Identity < Tenancy::Record
   validates :provider, uniqueness: { scope: :organizations_user_id }
   validates :uid, presence: true, uniqueness: { scope: :provider }
 
+  # Another way in must remain, among the methods turned on here (Settings → Authentication): a
+  # password, or a verified email that can receive a sign-in code.
+  def disconnectable?
+    methods = Organizations::Setting[:authentication]
+    (methods.password_enabled && user.password_set?) ||
+      (methods.email_code_enabled && user.email_verified? && ApplicationMailer.configured?)
+  end
+
   class << self
     # Google sign-in in this tenant: credentials in the environment and the option on in /settings.
     def google_available?

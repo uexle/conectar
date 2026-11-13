@@ -116,6 +116,7 @@ en:
         handoff_denied: "%{actor} was denied a sign-in handoff for %{target}"
         handoff_rejected: "%{actor} rejected a sign-in handoff in %{target}"
         google_rejected: "%{actor} rejected a Google sign-in in %{target}"
+        google_sign_up_rejected: "%{actor} rejected a Google sign-up in %{target}"
         google_connect_rejected: "%{actor} rejected connecting Google in %{target}"
         google_connected: "%{actor} connected Google to the account of %{target}"
         google_disconnected: "%{actor} disconnected Google from the account of %{target}"

@@ -162,6 +162,99 @@ class Organizations::UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "the email code sign up creates the staged account, verified and in members, with or without its password" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      digest = BCrypt::Password.create("secret-pass", cost: BCrypt::Engine::MIN_COST)
+      payload = { first_name: "Ada", last_name: "Lovelace", password_digest: digest }
+      code = Organizations::EmailCode.issue(purpose: :sign_up, email: "ada@example.com", nonce: "n", payload:)
+
+      assert_nil Organizations::User.sign_up_with_email_code(email: "ada@example.com", code: "000000", nonce: "x", password: true)
+      user = Organizations::User.sign_up_with_email_code(email: "ada@example.com", code:, nonce: "n", password: true)
+
+      assert user.persisted?
+      assert user.email_verified?
+      assert user.authenticate("secret-pass")
+      assert_equal %w[ members ], user.groups.pluck(:identifier)
+      assert_nil Organizations::User.sign_up_with_email_code(email: "ada@example.com", code:, nonce: "n", password: true)
+
+      code = Organizations::EmailCode.issue(purpose: :sign_up, email: "bob@example.com", nonce: "n", payload: payload.merge(first_name: "Bob"))
+      user = Organizations::User.sign_up_with_email_code(email: "bob@example.com", code:, nonce: "n", password: false)
+      assert_not user.password_set?
+      assert_equal "Bob", user.first_name
+    end
+  end
+
+  test "the email code sign up creates no account past the plan limit or for an email that exists" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      payload = { first_name: "Ada", last_name: "Lovelace" }
+      existing = platform_users(:one).email
+      code = Organizations::EmailCode.issue(purpose: :sign_up, email: existing, nonce: "n", payload:)
+      assert_no_difference -> { Organizations::User.count } do
+        assert_not Organizations::User.sign_up_with_email_code(email: existing, code:, nonce: "n", password: true).persisted?
+      end
+
+      fill_plan
+      code = Organizations::EmailCode.issue(purpose: :sign_up, email: "late@example.com", nonce: "n", payload:)
+      user = Organizations::User.sign_up_with_email_code(email: "late@example.com", code:, nonce: "n", password: true)
+      assert_not user.persisted?
+      assert user.errors.of_kind?(:base, :plan_limit)
+    end
+  end
+
+  test "the Google sign up creates a verified account without a password, in members and linked to the sub" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      user = Organizations::User.sign_up_with_google(sub: "sub-1", email: "Ada@Example.com", first_name: "Ada", last_name: "Lovelace")
+
+      assert_equal [ "ada@example.com", "Ada", "Lovelace" ], [ user.email, user.first_name, user.last_name ]
+      assert user.email_verified?
+      assert_not user.password_set?
+      assert_equal %w[ members ], user.groups.pluck(:identifier)
+      assert_equal [ [ "google_oauth2", "sub-1" ] ], user.identities.pluck(:provider, :uid)
+    end
+  end
+
+  test "the Google sign up never links nor creates for a linked sub, an existing email, a blank claim or a full plan" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.find_by!(email: platform_users(:one).email)
+      owner.identities.create!(provider: "google_oauth2", uid: "sub-owner")
+      counts = -> { [ Organizations::User.count, Organizations::Identity.count, Organizations::Membership.count ] }
+      before = counts.call
+
+      assert_nil Organizations::User.sign_up_with_google(sub: "sub-owner", email: "new@example.com", first_name: "N", last_name: "W")
+      assert_nil Organizations::User.sign_up_with_google(sub: "sub-2", email: owner.email.upcase, first_name: "N", last_name: "W")
+      assert_nil Organizations::User.sign_up_with_google(sub: "", email: "new@example.com", first_name: "N", last_name: "W")
+      assert_nil Organizations::User.sign_up_with_google(sub: "sub-2", email: nil, first_name: "N", last_name: "W")
+      fill_plan
+      before = counts.call
+      assert_nil Organizations::User.sign_up_with_google(sub: "sub-3", email: "late@example.com", first_name: "L", last_name: "T")
+      assert_equal before, counts.call
+      assert_equal [ "sub-owner" ], owner.identities.pluck(:uid)
+    end
+  end
+
+  test "owners_locked_out? asks whether every owner keeps a method they can use" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.find_by!(email: platform_users(:one).email)
+
+      assert_not Organizations::User.owners_locked_out?(password: true, email_code: false, google: false)
+      assert_not Organizations::User.owners_locked_out?(password: false, email_code: true, google: false)
+      assert Organizations::User.owners_locked_out?(password: false, email_code: false, google: true)
+
+      owner.identities.create!(provider: "google_oauth2", uid: "sub-1")
+      assert_not Organizations::User.owners_locked_out?(password: false, email_code: false, google: true)
+
+      other = Organizations::User.create!(first_name: "No", last_name: "Pass", email: "nopass@example.com")
+      other.memberships.create!(group: Organizations::Group.find_by!(identifier: "owners"))
+      assert Organizations::User.owners_locked_out?(password: true, email_code: false, google: true)
+      assert_not Organizations::User.owners_locked_out?(password: true, email_code: true, google: false)
+    end
+  end
+
   test "allows a sixteenth user on the standard plan" do
     Platform::Organization.create!(
       name: "Acme",
@@ -270,6 +363,13 @@ class Organizations::UserTest < ActiveSupport::TestCase
       assert_not owners.admit!(person, actor: lead)
       assert_includes owners.errors.details[:base], { error: :escalation }
       assert_not person.groups.exists?(owners.id)
+    end
+  end
+
+  private
+  def fill_plan
+    (Organizations::User::PLAN_LIMIT - Organizations::User.count).times do |index|
+      Organizations::User.create!(first_name: "Fill", last_name: index.to_s, email: "fill#{index}@example.com")
     end
   end
 end
