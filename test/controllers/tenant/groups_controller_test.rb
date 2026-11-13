@@ -188,6 +188,8 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     patch tenant_group_url(id: crew_id, host: tenant_host),
       params: { surface: "panel", member_ids: [ "", 999_999 ] }
     assert_response :unprocessable_entity
+    assert_select "#toasts [data-flash=alert]", count: 1
+    assert_select "#group-#{crew_id}-members [role=alert], #group-#{crew_id}-roles [role=alert]", count: 0
     Tenancy::Record.with_tenant("acme") do
       assert_equal [ actor.id ], Organizations::Group.find(crew_id).organizations_user_ids
       assert_equal 0, Organizations::AuditEvent.where(action: "group.members_changed").count

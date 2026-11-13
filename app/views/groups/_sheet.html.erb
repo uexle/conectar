@@ -31,9 +31,6 @@
   <% end %>
 
   <% sheet.with_section(title: t("groups.sheet.members"), key: "members", count: @member_items.size) do %>
-    <% if @blocked_section == :members && group.errors.any? %>
-      <%= render(Ui::Callout.new(tone: :danger)) { group.errors.full_messages.to_sentence } %>
-    <% end %>
     <% if editable %>
       <%= form_with url: group_url, method: :patch, id: "group-#{group.id}-members", data: { controller: "auto-submit", action: "change->auto-submit#submit", **submit_data } do %>
         <%= query_fields(stay) %>
@@ -49,9 +46,6 @@
 
   <% sheet.with_section(title: t("groups.sheet.roles"), key: "roles", count: @role_items.size + (@fixed_role_name.present? ? 1 : 0),
         link: ({ label: t("people.sheet.see_roles"), href: people_roles_path } if @roles_readable)) do %>
-    <% if @blocked_section == :roles && group.errors.any? %>
-      <%= render(Ui::Callout.new(tone: :danger)) { group.errors.full_messages.to_sentence } %>
-    <% end %>
     <% if @fixed_role_name.present? %>
       <div class="flex flex-wrap gap-1">
         <%= render(Ui::Chip.new) { @fixed_role_name } %>

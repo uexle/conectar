@@ -62,8 +62,7 @@ module Authorization::GroupAdministration
       render "groups/edit", status: :unprocessable_entity
     else
       @open_dialog = :name if values.key?(:name)
-      @blocked_section = :members if params.key?(:member_ids)
-      @blocked_section = :roles if params.key?(:role_ids)
+      toast_alert!(@group.errors.full_messages, now: true) if params.key?(:member_ids) || params.key?(:role_ids)
       load_list if panel?
       load_sheet(@group)
       render(panel? ? "groups/index" : "groups/show", status: :unprocessable_entity)

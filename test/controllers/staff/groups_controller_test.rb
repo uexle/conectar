@@ -70,6 +70,19 @@ class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to staff_login_url(host: admin_host)
   end
 
+  test "a refused member or role change shows one toast and no callout in the section" do
+    sign_in_as platform_users(:staff)
+    group = Platform::Group.create!(name: "Ops")
+
+    [ { member_ids: [ "", 999_999 ] }, { role_ids: [ "", 999_999 ] } ].each do |change|
+      patch staff_group_url(group, host: admin_host), params: { surface: "panel" }.merge(change)
+
+      assert_response :unprocessable_entity
+      assert_select "#toasts [data-flash=alert]", count: 1
+      assert_select "turbo-frame#record_panel [role=alert]", count: 0
+    end
+  end
+
   test "searches staff members and roles without listing the excluded id" do
     sign_in_as platform_users(:staff)
     group = Platform::Group.create!(name: "Ops")
