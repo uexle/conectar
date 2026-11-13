@@ -4,8 +4,9 @@
 # recently authenticated session. Disconnecting is the portal's (Authentication::IdentityDisconnection).
 # Connecting needs a recent authentication and ends the user's other sessions.
 class Tenant::AccountIdentitiesController < TenantController
-  include Authentication::ProviderHandoff
+  include Authentication::IdentityConnection
   include Authentication::IdentityDisconnection
+  include Authentication::ProviderHandoff
 
   VERIFIER_COOKIE = :google_connect_verifier
 
@@ -29,11 +30,7 @@ class Tenant::AccountIdentitiesController < TenantController
     identity = Organizations::Identity.connect(current_tenant_user, provider: Organizations::Identity::PROVIDER, uid: claims["sub"])
     return reject_connection(:sub_unavailable, message: :identity_unavailable) unless identity
 
-    audit_authentication("session.google_connected", auditable: audit_trail.current_actor, metadata: { provider: identity.provider })
-    audit_revoked_sessions(current_tenant_user.revoke_html_sessions(keep: Current.session))
-    IdentityMailer.connected(current_tenant_user).deliver_later if ApplicationMailer.configured?
-    toast_notice!(:identity_connected)
-    redirect_to account_section_path(:security)
+    complete_identity_connection(current_tenant_user, identity, to: account_section_path(:security))
   end
 
   private

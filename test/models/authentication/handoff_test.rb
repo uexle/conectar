@@ -40,7 +40,7 @@ class Authentication::HandoffTest < ActiveSupport::TestCase
   end
 
   test "the Google proof has its own origin and a purpose that names the tenant" do
-    token = Authentication::Handoff.issue_google(slug: "acme", sub: "sub-1", email: @email, email_verified: true, challenge: @challenge)
+    token = Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", sub: "sub-1", email: @email, email_verified: true, challenge: @challenge)
     claims, reason = Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier, origin: "google")
 
     assert_nil reason
@@ -51,6 +51,46 @@ class Authentication::HandoffTest < ActiveSupport::TestCase
 
     portal = Authentication::Handoff.issue(slug: "acme", email: @email, challenge: @challenge)
     assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(portal, slug: "acme", verifier: @verifier, origin: "google")
+  end
+
+  test "each Google proof takes exactly the fields of its purpose and an unknown purpose raises" do
+    sign_in = { sub: "sub-1", email: @email, email_verified: true }
+    connect = { sub: "sub-1", session_id: 1, user_id: 2 }
+
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, **connect) }
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", challenge: @challenge, **sign_in) }
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", challenge: @challenge, **connect, email: @email) }
+    assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, sub: "sub-1") }
+    [ "sign_up", "link", :sign_in, nil ].each do |purpose|
+      assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose:, slug: "acme", challenge: @challenge, **sign_in) }
+    end
+    assert_equal Authentication::Handoff::GOOGLE_PROOFS.keys, Authentication::Handoff::INTENT_PURPOSES
+  end
+
+  test "Google proofs keep the purposes and the format of before, in both directions" do
+    encryptor = Authentication::Handoff.send(:encryptor)
+    expires_at = 30.seconds.from_now.to_f
+    before = {
+      "google" => { "jti" => SecureRandom.uuid, "slug" => "acme", "sub" => "sub-1", "email" => @email, "email_verified" => true,
+        "challenge" => @challenge, "origin" => "google", "expires_at" => expires_at },
+      "google_connect" => { "jti" => SecureRandom.uuid, "slug" => "acme", "sub" => "sub-1", "session_id" => 1, "user_id" => 2,
+        "challenge" => @challenge, "origin" => "google_connect", "expires_at" => expires_at }
+    }
+    now = {
+      "google" => Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, sub: "sub-1", email: @email, email_verified: true),
+      "google_connect" => Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", challenge: @challenge, sub: "sub-1", session_id: 1, user_id: 2)
+    }
+
+    before.each do |origin, claims|
+      old_token = encryptor.encrypt_and_sign(claims, purpose: "tenant-handoff:#{origin}:acme")
+      assert_equal claims, Authentication::Handoff.verify(old_token, slug: "acme", verifier: @verifier, origin:).first
+
+      new_claims = encryptor.decrypt_and_verify(now.fetch(origin), purpose: "tenant-handoff:#{origin}:acme")
+      assert_equal claims.keys, new_claims.keys
+      assert_equal claims.except("jti", "expires_at"), new_claims.except("jti", "expires_at")
+    end
+    assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(now["google"], slug: "acme", verifier: @verifier, origin: "google_connect")
+    assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(now["google_connect"], slug: "acme", verifier: @verifier, origin: "google")
   end
 
   test "the intent is signed, encrypted and lives as long as the verifier" do
@@ -78,7 +118,7 @@ class Authentication::HandoffTest < ActiveSupport::TestCase
     assert_nil Authentication::Handoff.verify_intent(Authentication::Handoff.issue_intent(slug: "acme", challenge: @challenge, purpose: "link"))
     assert_nil Authentication::Handoff.verify_intent(Authentication::Handoff.issue_intent(slug: "acme", challenge: "short"))
     assert_nil Authentication::Handoff.verify_intent(Authentication::Handoff.issue(slug: "acme", email: @email, challenge: @challenge))
-    assert_nil Authentication::Handoff.verify_intent(Authentication::Handoff.issue_google(slug: "acme", sub: "s", email: @email, email_verified: true, challenge: @challenge))
+    assert_nil Authentication::Handoff.verify_intent(Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", sub: "s", email: @email, email_verified: true, challenge: @challenge))
     assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier)
     assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier, origin: "google")
   end

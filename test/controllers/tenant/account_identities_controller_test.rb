@@ -211,7 +211,7 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
   test "a sign-in proof never connects" do
     start_connect
     challenge = Authentication::Handoff.challenge_for(signed_cookie(:google_connect_verifier))
-    login_proof = Authentication::Handoff.issue_google(slug: "acme", sub: "sub-1", email: platform_users(:one).email, email_verified: true, challenge:)
+    login_proof = Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", sub: "sub-1", email: platform_users(:one).email, email_verified: true, challenge:)
 
     assert_rejection(login_proof, :invalid_token)
   end
@@ -221,7 +221,7 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     cookies.delete("google_connect_verifier")
     assert_rejection(token, :missing_verifier)
 
-    other = Authentication::Handoff.issue_google_connect(slug: "other", sub: "sub-1", challenge: connect_claims["challenge"], session_id: 1, user_id: 1)
+    other = Authentication::Handoff.issue_google(purpose: "connect", slug: "other", sub: "sub-1", challenge: connect_claims["challenge"], session_id: 1, user_id: 1)
     assert_rejection(other, :invalid_token)
 
     token = connect_proof
@@ -308,7 +308,7 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
 
   def connect_proof(user_id: nil)
     claims = connect_claims
-    Authentication::Handoff.issue_google_connect(slug: "acme", sub: "sub-1", challenge: claims["challenge"],
+    Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", sub: "sub-1", challenge: claims["challenge"],
       session_id: claims["session_id"], user_id: user_id || claims["user_id"])
   end
 

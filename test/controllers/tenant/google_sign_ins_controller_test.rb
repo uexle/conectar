@@ -166,7 +166,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_rejection(token, :expired)
 
     challenge = google_challenge
-    assert_rejection(Authentication::Handoff.issue_google(slug: "other", sub: "sub-1", email: @creator.email, email_verified: true, challenge:), :invalid_token)
+    assert_rejection(Authentication::Handoff.issue_google(purpose: "sign_in", slug: "other", sub: "sub-1", email: @creator.email, email_verified: true, challenge:), :invalid_token)
 
     challenge = google_challenge
     changed = google_proof_for(challenge)
@@ -179,7 +179,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
 
   test "a connect proof does not open a session" do
     challenge = google_challenge
-    proof = Authentication::Handoff.issue_google_connect(slug: "acme", sub: "sub-1", challenge:, session_id: 1, user_id: 1)
+    proof = Authentication::Handoff.issue_google(purpose: "connect", slug: "acme", sub: "sub-1", challenge:, session_id: 1, user_id: 1)
 
     assert_rejection(proof, :invalid_token)
   end
@@ -312,6 +312,26 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "We could not sign you in with Google. Try again or use another method", flash[:alert]
   end
 
+  test "an intent of an unknown purpose returns no proof and never reaches a tenant, after the callback or a failure" do
+    sign_in_as(@creator)
+    mock_google(sub: "sub-1", email: @creator.email)
+    intent = Authentication::Handoff.issue_intent(slug: "acme", challenge: Authentication::Handoff.challenge_for("v"), purpose: "sign_up")
+    host! "conectar.localhost"
+
+    [ OmniAuth.config.mock_auth[:google_oauth2], :access_denied ].each do |auth|
+      OmniAuth.config.mock_auth[:google_oauth2] = auth
+      assert_no_difference -> { Platform::Identity.count } do
+        assert_no_difference -> { Platform::Session.count } do
+          post "/auth/google_oauth2?#{{ intent: }.to_query}"
+          follow_redirect!
+          follow_redirect! if response.location.end_with?("/auth/failure")
+        end
+      end
+      assert_redirected_to login_url
+      assert_equal "We could not sign you in with Google. Try again or use another method", flash[:alert]
+    end
+  end
+
   test "the apex entry shows the forwarding form only for a live intent" do
     intent = start_google
     host! "conectar.localhost"
@@ -395,7 +415,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def google_proof_for(challenge, sub: "sub-1", email: @creator.email)
-    Authentication::Handoff.issue_google(slug: "acme", sub:, email:, email_verified: true, challenge:)
+    Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", sub:, email:, email_verified: true, challenge:)
   end
 
   def google_proof(sub: "sub-1", email: @creator.email)
