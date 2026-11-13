@@ -53,11 +53,6 @@
 
     <%= settings_section_form_with id: "settings-authentication", model: @authentication, scope: :authentication, url: tenant_settings_path(section: "settings-authentication"), method: :patch do |form| %>
       <%= render SettingsSection.new(title: t(".authentication"), description: t(".authentication_lede")) do |section| %>
-        <% if (error = @authentication.errors[:base].first) %>
-          <%= render SettingsSection::Row.new(layout: :stack) do %>
-            <%= render Ui::Callout.new(tone: :danger, title: error) %>
-          <% end %>
-        <% end %>
         <%= render SettingsSection::Row.new(layout: :stack, label: t(".sign_in")) do %>
           <%= render Ui::Switch.new(form:, attribute: :password_enabled, label: t(".password"), hint: t(".password_hint"), disabled: !editable) %>
           <%= render Ui::Switch.new(form:, attribute: :email_code_enabled, label: t(".email_code"),

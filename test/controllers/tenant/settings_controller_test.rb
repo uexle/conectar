@@ -179,7 +179,8 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
       params: { authentication: { password_enabled: "0", email_code_enabled: "0", sign_up_enabled: "0" } }
     assert_response :unprocessable_content
     assert_select "nav a[aria-current=page]", text: "Authentication"
-    assert_select "#settings-authentication [role=note], #settings-authentication [role=alert]", text: /Keep at least one sign-in method on/
+    assert_select "#toasts [data-flash=alert]", text: /Keep at least one sign-in method on/
+    assert_select "#settings-authentication [role=note], #settings-authentication [role=alert]", count: 0
     assert_select "input[name=?]:not([checked])", "authentication[password_enabled]"
 
     Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).update_column(:password_digest, nil) }
@@ -187,8 +188,8 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
       patch tenant_settings_url(host: tenant_host, section: "settings-authentication"), params: { authentication: { password_enabled: "1" } }
     end
     assert_response :unprocessable_content
-    assert_select "#settings-authentication", text: /An owner of this environment would have no way to sign in/
-    assert_select "#toasts [data-flash=alert]"
+    assert_select "#toasts [data-flash=alert]", text: /An owner of this environment would have no way to sign in/
+    assert_select "#settings-authentication [role=note], #settings-authentication [role=alert]", count: 0
     Tenancy::Record.with_tenant("acme") { assert_empty Organizations::Setting.all }
   end
 
