@@ -53,12 +53,25 @@
 
     <%= settings_section_form_with id: "settings-authentication", model: @authentication, scope: :authentication, url: tenant_settings_path(section: "settings-authentication"), method: :patch do |form| %>
       <%= render SettingsSection.new(title: t(".authentication"), description: t(".authentication_lede")) do |section| %>
-        <%= render SettingsSection::Row.new(layout: :stack) do %>
+        <% if (error = @authentication.errors[:base].first) %>
+          <%= render SettingsSection::Row.new(layout: :stack) do %>
+            <%= render Ui::Callout.new(tone: :danger, title: error) %>
+          <% end %>
+        <% end %>
+        <%= render SettingsSection::Row.new(layout: :stack, label: t(".sign_in")) do %>
+          <%= render Ui::Switch.new(form:, attribute: :password_enabled, label: t(".password"), hint: t(".password_hint"), disabled: !editable) %>
+          <%= render Ui::Switch.new(form:, attribute: :email_code_enabled, label: t(".email_code"),
+                hint: @mail_available ? t(".email_code_hint") : t(".email_code_unavailable"), disabled: !editable || !@mail_available) %>
           <%= render Ui::Switch.new(form:, attribute: :google_enabled, label: t(".google"),
                 hint: @google_available ? t(".google_hint") : t(".google_unavailable"),
                 disabled: !editable || !@google_available, error: @authentication.errors[:google_enabled].first) %>
         <% end %>
-        <% if editable && @google_available %>
+        <%= render SettingsSection::Row.new(layout: :stack, label: t(".sign_up")) do %>
+          <%= render Ui::Switch.new(form:, attribute: :sign_up_enabled, label: t(".sign_up_open"),
+                hint: @mail_available || @google_available ? t(".sign_up_hint") : t(".sign_up_unavailable"),
+                disabled: !editable || !(@mail_available || @google_available)) %>
+        <% end %>
+        <% if editable %>
           <% section.with_footer do %>
             <%= render(Ui::Button.new(type: :submit)) { t(".save_authentication") } %>
           <% end %>
