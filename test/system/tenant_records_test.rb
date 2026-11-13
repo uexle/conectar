@@ -33,45 +33,45 @@ class TenantRecordsTest < ApplicationSystemTestCase
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Hello"
       attach_file "Photo", @photo, make_visible: true
-      find_field("Title").send_keys([ :control, :enter ])
+      shortcut "Enter", ctrlKey: true
     end
     assert_selector "tbody tr", text: "Hello"
     within "#record_panel" do
       assert_field "Title", with: ""
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "World"
-      click_on "Create"
+      press "Create"
       assert_selector "h2", text: "World"
     end
     assert_selector "tbody tr[aria-current=true]", text: "World"
     assert_current_path(/record=\d+/)
 
-    within("#record_panel") { click_on "Edit" }
+    within("#record_panel") { press "Edit" }
     within "#record_panel" do
       fill_labeled "Title", with: ""
-      click_on "Save"
+      press "Save"
       assert_selector "p#record_title-error", text: "can't be blank"
       assert_selector "input#record_title[aria-invalid=true]"
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Later"
-      click_on "Save"
+      press "Save"
       assert_selector "h2", text: "Later"
     end
     assert_selector "tbody tr[aria-current=true]", text: "Later"
 
-    keys :arrow_up
+    shortcut "ArrowUp"
     within("#record_panel") { assert_selector "h2", text: "Hello" }
     assert_selector "tbody tr[aria-current=true]", text: "Hello"
     within("#record_panel") { assert_text "photo.png" }
-    keys :arrow_down
+    shortcut "ArrowDown"
     within("#record_panel") { assert_selector "h2", text: "Later" }
 
-    within("#record_panel") { click_on "Delete" }
+    within("#record_panel") { press "Delete" }
     assert_no_selector "dialog[open]"
     assert_no_selector "tbody tr", text: "Later"
     assert_selector "#record_panel:empty", visible: :all
     assert_no_current_path(/record=/)
-    within("#toasts") { click_on "Undo" }
+    within("#toasts") { press "Undo" }
     assert_selector "tbody tr[aria-current=true]", text: "Later"
     within("#record_panel") { assert_selector "h2", text: "Later" }
   end
@@ -129,12 +129,12 @@ class TenantRecordsTest < ApplicationSystemTestCase
     activate "Order"
     activate "New record"
     within "#record_panel" do
-      find("input[role=combobox]").send_keys("pada")
+      type_js find("input[role=combobox]"), "pada"
       assert_selector "[role=option]", count: 1
-      find("[role=option]", text: "Padaria Bom Dia").click
-      click_on "Create"
+      click_js "[role=option]", text: "Padaria Bom Dia"
+      press "Create"
       assert_selector "dd a", text: "Padaria Bom Dia"
-      find_link("Open", exact: true).click
+      page.execute_script("arguments[0].click()", find_link("Open", exact: true))
     end
 
     assert_selector "main h1"
@@ -149,9 +149,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
     assert_selector trail, count: 3
     combo = find("input[role=combobox]")
-    combo.click
+    page.execute_script("arguments[0].click()", combo)
     assert_selector "input[role=combobox][aria-expanded=true]"
-    combo.send_keys([ :control, "s" ])
+    shortcut "s", on: combo, ctrlKey: true
     assert_no_current_path(%r{/edit$})
     assert_selector "dd a", text: "Padaria Bom Dia"
   end
@@ -175,12 +175,12 @@ class TenantRecordsTest < ApplicationSystemTestCase
     visit tenant_records_path(project, "tasks")
     assert_equal %w[ Alpha Beta Gamma ], grid_titles
 
-    find("input[name=q]").send_keys("gam")
+    type_js find("input[name=q]"), "gam"
     # `count:` next to `text:` counts only the matching rows: on its own it does not wait for the search.
     assert_selector "tbody tr", count: 1
     assert_selector "tbody tr", text: "Gamma"
     assert_selector "input[name=q]:focus"
-    find("input[name=q]").send_keys(*([ :backspace ] * 3))
+    type_js find("input[name=q]"), ""
     assert_selector "tbody tr", count: 3
 
     activate "Filter"
@@ -244,6 +244,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     sign_in_tenant
     visit tenant_records_path(project, "tasks")
+    await_window_focus
     find(title).click
     assert_focused title
     assert_selector "#record_panel:empty", visible: :all
@@ -345,6 +346,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
     # Enter on a cell still saving opens its editor when the answer arrives, with the value saved.
     execute_script("window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    await_window_focus
     find(title).click
     keys :enter, "Alpha 2", :enter, :enter
     assert_no_selector "#{title} input"
@@ -386,6 +388,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "tbody tr", text: "From Ana"
     within("#record_panel") { assert_field "Title", with: "Draft" }
 
+    await_window_focus
     find("tbody tr", text: "From Ana").find("td:nth-child(3)").click
     keys :enter
     find("tbody td:nth-child(3) input").send_keys("Mine")
@@ -422,6 +425,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     sign_in_tenant
     visit tenant_records_path(project, "tasks")
     assert_no_selector "[role=toolbar]"
+    await_window_focus
     box("Alpha").click
     box("Gamma").click(:shift)
     assert_selector "tbody tr[data-selected]", count: 3
@@ -456,7 +460,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_selector "#toasts", text: "2 records deleted"
     assert_equal %w[ Beta Gamma ], grid_titles
     assert_no_selector "[role=toolbar]"
-    within("#toasts") { click_on "Undo" }
+    within("#toasts") { press "Undo" }
     assert_selector "#toasts", text: "2 records restored"
     assert_equal %w[ Alpha Beta Gamma Delta ], grid_titles
   end
@@ -552,17 +556,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
   def grid_titles = all("tbody td:nth-child(3)").map(&:text)
 
   # To the page, not to a field: the panel's ↑/↓ and Esc.
-  def keys(*keys) = page.driver.browser.action.send_keys(*keys).perform
-
-  # The record page's shortcuts, as a keydown from the focused element. After a Turbo visit the
-  # headless Chrome window can lose its focus (blur on history.pushState); the next native key
-  # gives it back but never reaches the page.
-  def shortcut(key, **modifiers)
-    page.execute_script(
-      "(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true, ...arguments[1] }))",
-      key, modifiers
-    )
-  end
+  def keys(*keys) = native_keys(*keys)
 
   def mini_png
     [ "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000A49444154789C63000100000500010D0A2DB40000000049454E44AE426082" ].pack("H*")
