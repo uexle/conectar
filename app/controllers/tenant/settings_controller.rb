@@ -2,7 +2,7 @@ class Tenant::SettingsController < TenantController
   # Each form of the page: the fields it may send and the tab a narrow screen comes back to.
   SECTIONS = {
     access: { fields: %i[ jwt_enabled basic_enabled ], tab: "settings-api" },
-    authentication: { fields: %i[ google_enabled ], tab: "settings-authentication" }
+    authentication: { fields: %i[ password_enabled email_code_enabled google_enabled sign_up_enabled ], tab: "settings-authentication" }
   }.freeze
 
   require_permission "settings"
@@ -16,7 +16,7 @@ class Tenant::SettingsController < TenantController
   def update
     name = SECTIONS.keys.find { params.key?(it) } || :access
     section = { access: @access, authentication: @authentication }.fetch(name)
-    if section.update(params.expect(name => SECTIONS.dig(name, :fields)))
+    if section.update(params.expect(name => SECTIONS.dig(name, :fields)).except(*locked_keys))
       toast_settings_updated!
       redirect_to tenant_settings_path(section: SECTIONS.dig(name, :tab))
     else
@@ -31,6 +31,13 @@ class Tenant::SettingsController < TenantController
     @access = Organizations::Setting[:access]
     @authentication = Organizations::Setting[:authentication]
     @google_available = Authentication::ExternalProvider.configured?
+    @mail_available = ApplicationMailer.configured?
+  end
+
+  # Switches drawn disabled because the installation lacks what they need: saving keeps their value.
+  def locked_keys
+    [ (:google_enabled unless @google_available), (:email_code_enabled unless @mail_available),
+      (:sign_up_enabled unless @mail_available || @google_available) ].compact
   end
 
   def prepare_page

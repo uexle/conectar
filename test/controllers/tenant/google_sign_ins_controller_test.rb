@@ -315,7 +315,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
   test "an intent of an unknown purpose returns no proof and never reaches a tenant, after the callback or a failure" do
     sign_in_as(@creator)
     mock_google(sub: "sub-1", email: @creator.email)
-    intent = Authentication::Handoff.issue_intent(slug: "acme", challenge: Authentication::Handoff.challenge_for("v"), purpose: "sign_up")
+    intent = Authentication::Handoff.issue_intent(slug: "acme", challenge: Authentication::Handoff.challenge_for("v"), purpose: "link")
     host! "conectar.localhost"
 
     [ OmniAuth.config.mock_auth[:google_oauth2], :access_denied ].each do |auth|

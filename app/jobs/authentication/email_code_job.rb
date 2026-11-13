@@ -16,7 +16,7 @@ class Authentication::EmailCodeJob < ApplicationJob
     user = user_class.find_by(email:)
     code =
       if purpose.to_s == "sign_up"
-        Platform::EmailCode.issue(purpose:, email:, ip_address:, nonce:, payload:) unless user
+        user_class.reflect_on_association(:email_codes).klass.issue(purpose:, email:, ip_address:, nonce:, payload:) unless user
       else
         user&.issue_email_code(purpose:, ip_address:, nonce:)
       end

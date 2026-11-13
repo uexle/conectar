@@ -43,6 +43,9 @@ class Settings::Section
 
   def persisted? = true
 
+  # Whether `name` differs from the value in effect (the saved row or the default).
+  def changing?(name) = public_send(name) != store[section_name].public_send(name)
+
   def update(attributes)
     assign_attributes(attributes)
     save

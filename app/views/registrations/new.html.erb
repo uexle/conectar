@@ -13,24 +13,24 @@
       <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.email"), hint: t("#{signup_i18n_scope}.email_hint"), form:, attribute: :email) do |field| %>
         <% field.with_input(type: :email, size: :lg, required: true, autocomplete: "email") %>
       <% end %>
-      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password"), form:, attribute: :password) do |field| %>
-        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
-      <% end %>
-      <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password_confirmation"), form:, attribute: :password_confirmation) do |field| %>
-        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+      <% if signup_with_password? %>
+        <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password"), form:, attribute: :password) do |field| %>
+          <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+        <% end %>
+        <%= render Ui::Field.new(label: t("#{signup_i18n_scope}.password_confirmation"), form:, attribute: :password_confirmation) do |field| %>
+          <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "new-password", maxlength: 72) %>
+        <% end %>
       <% end %>
       <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t("#{signup_i18n_scope}.submit") } %></div>
     <% end %>
+  <% elsif identity_path_for_signup %>
+    <%# Google is the only way to sign up here: it is the body, with no "or". %>
+    <%= render "registrations/identity" %>
   <% else %>
     <%= render(Ui::Callout.new(tone: :info)) { t("#{signup_i18n_scope}.unavailable") } %>
   <% end %>
-  <% if identity_path_for_signup %>
-    <% card.with_alternatives do %>
-      <%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
-      <%= form_with url: identity_path_for_signup, method: :post, data: { turbo: false }, class: "grid" do %>
-        <%= render(Ui::Button.new(type: :submit, variant: :secondary, size: :lg, icon: :google)) { t("#{signup_i18n_scope}.identity") } %>
-      <% end %>
-    <% end %>
+  <% if signup_available? && identity_path_for_signup %>
+    <% card.with_alternatives { render "registrations/identity" } %>
   <% end %>
   <% card.with_footer do %>
     <%= t("#{signup_i18n_scope}.login_prompt") %> <%= render(Ui::Link.new(href: login_path_for_signup)) { t("#{signup_i18n_scope}.login_action") } %>

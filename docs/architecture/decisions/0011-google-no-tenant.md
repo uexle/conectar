@@ -42,3 +42,7 @@ O Google exige uma URI de callback exata. Um callback por slug exigiria cadastra
 
 A intenção do passo 1 passa a ser cifrada e assinada, sem registro no plano de controle (`Authentication::Handoff.issue_intent` e `verify_intent`): slug, finalidade, challenge e prazo do verificador, com finalidade criptográfica própria, distinta das provas do dashboard e do Google. O apex a recebe como parâmetro `intent`, a repassa ao POST do OmniAuth e a guarda na sessão do OmniAuth, e o callback a valida em vez de "reivindicá-la". A unicidade de uso vem do `state` do OAuth e do `jti` da prova de volta; o vínculo ao navegador, do verificador. A presença de `intent` ainda decide o fluxo: intenção adulterada, vencida, de outra finalidade ou ilegível recusa e nunca cai no fluxo do portal.
 
+
+## Emenda de 2026-11-13: cadastro pelo Google
+
+A fatia C abre o cadastro no tenant quando o owner liga “Cadastro aberto” em Settings → Autenticação. O login pelo Google continua sem criar nada. O cadastro usa uma intenção e uma prova de finalidade `sign_up`, com origem `google_sign_up` e verificador próprio, e por isso não abre login nem conexão, e as provas dessas finalidades não cadastram. A conta nasce verificada, sem senha, em `members`, com o `sub` ligado na mesma transação que abre a sessão. Exige `email_verified` booleano `true`. `sub` já ligado e e-mail já em uso recebem a mesma recusa genérica, sem vincular a conta existente; quem já tem conta entra e conecta o Google em Conta. Desconectar passa a considerar só os métodos ligados.

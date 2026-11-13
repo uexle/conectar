@@ -165,6 +165,11 @@ Rails.application.routes.draw do
     get "login/google/consume" => "tenant/google_sign_ins#show", as: :consume_tenant_google_sign_in, format: false
     delete "logout" => "tenant/sessions#destroy", as: :tenant_logout
     resource :tenant_session_email_code, path: "login/code", controller: "tenant/session_email_codes", only: %i[ new create show update ]
+    get "signup" => "tenant/registrations#new", as: :tenant_signup
+    post "signup" => "tenant/registrations#create"
+    resource :tenant_registration_email_code, path: "signup/code", controller: "tenant/registration_email_codes", only: %i[ show create update ]
+    post "signup/google" => "tenant/google_sign_ups#create", as: :tenant_google_sign_up, format: false
+    get "signup/google/consume" => "tenant/google_sign_ups#show", as: :consume_tenant_google_sign_up, format: false
 
     get "password" => "tenant/passwords#new", as: :new_tenant_password
     post "password" => "tenant/passwords#create", as: :tenant_password

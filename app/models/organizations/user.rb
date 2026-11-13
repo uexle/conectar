@@ -38,6 +38,35 @@ class Organizations::User < Tenancy::Record
     count >= PLAN_LIMIT
   end
 
+  # The tenant's open sign up by email code (Tenant::RegistrationEmailCodesController): the account
+  # the code staged, verified, in `members`. Without `password` (turned off since the code was sent)
+  # it is created without one. Nil when the code is wrong; not persisted when it cannot be created.
+  def self.sign_up_with_email_code(email:, code:, nonce:, password:)
+    record = Organizations::EmailCode.verify(purpose: :sign_up, email:, code:, nonce:)
+    return unless record
+
+    staged = record.payload.symbolize_keys.slice(:first_name, :last_name, *(:password_digest if password))
+    create(email:, email_verified_at: Time.current, **staged)
+  rescue ActiveRecord::RecordNotUnique
+    new(email:)
+  end
+
+  # The tenant's open sign up with Google (Tenant::GoogleSignUpsController): a verified account in
+  # `members`, without a password, linked to the `sub`. Nil when the email has an account here or the
+  # `sub` is linked already (never a link to an existing account: that is the sign-in's), or the plan is full.
+  def self.sign_up_with_google(sub:, email:, first_name:, last_name:)
+    return if sub.blank? || email.blank?
+    return if Organizations::Identity.exists?(provider: Organizations::Identity::PROVIDER, uid: sub)
+
+    transaction do
+      user = create!(email:, first_name:, last_name:, email_verified_at: Time.current)
+      user.identities.create!(provider: Organizations::Identity::PROVIDER, uid: sub)
+      user
+    end
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    nil
+  end
+
   def self.visible_to(user, action:)
     return none unless user.allow?(:users, action, scope: :own)
 
@@ -75,6 +104,17 @@ class Organizations::User < Tenancy::Record
     owners = Organizations::Group.find_by(identifier: "owners")
     ids = owners ? owners.memberships.limit(2).pluck(:organizations_user_id) : []
     ids.first if ids.one?
+  end
+
+  # Whether a member of `owners` would have no usable way in with these sign-in methods (Settings →
+  # Authentication): a code reaches every account; a password, only who has one; Google, only who linked it.
+  def self.owners_locked_out?(password:, email_code:, google:)
+    return false if email_code
+
+    owners = joins(:groups).where(organizations_groups: { identifier: "owners" })
+    owners = owners.where(password_digest: nil) if password
+    owners = owners.where.not(id: Organizations::Identity.select(:organizations_user_id)) if google
+    owners.exists?
   end
 
   def sole_owner?

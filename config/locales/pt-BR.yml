@@ -139,10 +139,20 @@ pt-BR:
         quick_test_collection: Listar uma tabela
         save: Salvar API
         authentication: Autenticação
-        authentication_lede: Como as pessoas entram neste ambiente, além de e-mail e senha.
+        authentication_lede: Como as pessoas entram neste ambiente e se qualquer pessoa pode criar conta aqui.
+        sign_in: Entrada
+        password: E-mail e senha
+        password_hint: A API (token e Basic) também usa a senha, seja qual for esta opção.
+        email_code: Código por e-mail
+        email_code_hint: Um código de 6 dígitos enviado ao e-mail da conta, que só vale no navegador que pediu.
+        email_code_unavailable: O e-mail não está configurado nesta instalação, então nenhum código pode ser enviado.
         google: Entrar com Google
         google_hint: Quem tem conta verificada aqui pode usar a conta Google que conectar ou que tenha o mesmo e-mail verificado. As permissões continuam as da conta neste ambiente.
         google_unavailable: O login com Google ainda não está disponível nesta instalação. Não há credenciais configuradas.
+        sign_up: Cadastro
+        sign_up_open: Cadastro aberto
+        sign_up_hint: Qualquer pessoa pode criar conta aqui com os métodos de entrada ligados acima. Novas contas entram no grupo members.
+        sign_up_unavailable: O cadastro precisa de e-mail ou Google configurado nesta instalação.
         save_authentication: Salvar autenticação
         rail:
           label: Sobre estas configurações
@@ -326,6 +336,7 @@ pt-BR:
     identity_connected: Google conectado
     identity_disconnected: Google desconectado
     identity_last_method: Defina uma senha ou verifique seu e-mail antes de desconectar o Google
+    google_sign_up_failed: Não conseguimos criar sua conta com Google. Tente de novo ou cadastre-se de outro jeito
     sessions_revoked:
       one: Sessão encerrada
       other: Sessões encerradas
@@ -1020,6 +1031,8 @@ pt-BR:
       code: Receber código por e-mail
       identity: Continuar com Google
       footer: Sua conta aqui é deste ambiente. A do portal é outra.
+      signup_prompt: Não tem conta aqui?
+      signup: Criar conta
   session_email_codes:
     new:
       title: Receber código por e-mail
@@ -1239,6 +1252,21 @@ pt-BR:
     new:
       title: Criar conta
       lede: Grátis. Depois você cria o seu ambiente.
+      first_name: Nome
+      last_name: Sobrenome
+      email: E-mail
+      email_hint: Não muda depois. Vamos confirmar com um código.
+      password: Senha
+      password_confirmation: Confirmar senha
+      submit: Criar conta
+      identity: Continuar com Google
+      login_prompt: Já tem conta?
+      login_action: Entrar
+      unavailable: O cadastro está indisponível no momento. Entre se já tiver uma conta.
+  tenant_registrations:
+    new:
+      title: Criar conta
+      lede: Sua conta é deste ambiente e entra no grupo members.
       first_name: Nome
       last_name: Sobrenome
       email: E-mail
@@ -1646,7 +1674,10 @@ pt-BR:
         jwt_enabled: JWT
         basic_enabled: HTTP Basic
       organizations/setting/authentication:
+        password_enabled: Senha
+        email_code_enabled: Código por e-mail
         google_enabled: Google
+        sign_up_enabled: Cadastro
     errors:
       models:
         organizations/setting/access:
@@ -1655,6 +1686,9 @@ pt-BR:
               all_disabled: Mantenha pelo menos um método de autenticação.
         organizations/setting/authentication:
           attributes:
+            base:
+              all_disabled: Mantenha pelo menos um método de entrada ligado.
+              owner_locked_out: Um owner deste ambiente ficaria sem como entrar. Mantenha ligado um método que ele consiga usar.
             google_enabled:
               unavailable: O login com Google não tem credenciais nesta instalação.
   activerecord:
