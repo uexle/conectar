@@ -16,8 +16,13 @@ module Authentication::ProviderReturn
     token = Authentication::Handoff.issue_google(purpose: purpose.name, slug: claims["slug"], challenge: claims["challenge"],
       sub: profile&.uid, **proof_fields(purpose, claims, profile)) if proof
 
-    redirect_to public_send(purpose.return_route, **{ token: }.compact, host: Tenancy::Host.tenant_hostname(claims["slug"]),
-      **Tenancy::Host.handoff_url_options(request)), allow_other_host: true
+    redirect_to tenant_return_url(purpose, claims["slug"], token), allow_other_host: true
+  end
+
+  # The tenant's route for the purpose, on the tenant's own host (the slug was signed into the intent).
+  def tenant_return_url(purpose, slug, token)
+    public_send(purpose.return_route, **{ token: }.compact, host: Tenancy::Host.tenant_hostname(slug),
+      **Tenancy::Host.handoff_url_options(request))
   end
 
   # What the purpose takes from the provider's profile and from the intent, besides the `sub`.
