@@ -122,6 +122,19 @@ class Tenant::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     end
   end
 
+  test "resend without a staged account queues a job without payload, which sends nothing" do
+    sign_up
+    tenant { Organizations::EmailCode.delete_all }
+
+    assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post tenant_registration_email_code_path }
+    assert_nil enqueued_jobs.last[:args].last["payload"]
+    assert_no_difference [ -> { tenant { Organizations::EmailCode.count } }, -> { ActionMailer::Base.deliveries.size } ] do
+      perform_enqueued_jobs
+    end
+
+    assert_redirected_to tenant_registration_email_code_path
+  end
+
   test "an expired code creates nothing" do
     sign_up
     code = delivered_code
