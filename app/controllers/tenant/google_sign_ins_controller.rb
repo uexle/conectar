@@ -12,7 +12,7 @@ class Tenant::GoogleSignInsController < TenantController
   consumes_provider_proof :sign_in
 
   def create
-    start_provider_handoff(self.class.provider_purpose.verifier_cookie)
+    start_provider_handoff
   end
 
   def show

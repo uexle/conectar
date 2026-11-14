@@ -15,7 +15,7 @@ class Tenant::GoogleSignUpsController < TenantController
   def create
     return redirect_to tenant_signup_path if Organizations::User.plan_limit_reached?
 
-    start_provider_handoff(self.class.provider_purpose.verifier_cookie, purpose: self.class.provider_purpose.name)
+    start_provider_handoff
   end
 
   def show

@@ -6,29 +6,26 @@
 class Tenant::AccountIdentitiesController < TenantController
   include Authentication::IdentityConnection
   include Authentication::IdentityDisconnection
+  include Authentication::ProofConsumption
   include Authentication::ProviderHandoff
 
-  VERIFIER_COOKIE = :google_connect_verifier
-
-  prepend_before_action :protect_handoff_response, only: %i[ create show ]
   before_action :require_provider, only: :create
   before_action -> { require_recent_authentication(reason: :connect_google) }, only: :create
-  limit_rate :google_connect_start, only: :create, with: -> { provider_rate_limited(VERIFIER_COOKIE, to: account_section_path(:security)) }
-  limit_rate :google_connect_consume, only: :show, with: -> { provider_rate_limited(VERIFIER_COOKIE, to: account_section_path(:security)) }
+  consumes_provider_proof :connect
 
   def create
-    start_provider_handoff(VERIFIER_COOKIE, purpose: "connect", session_id: Current.session.id, user_id: current_tenant_user.id)
+    start_provider_handoff(session_id: Current.session.id, user_id: current_tenant_user.id)
   end
 
   def show
-    claims, reason = consume_handoff_proof(VERIFIER_COOKIE, origin: "google_connect")
+    claims, reason = consume_proof
     reason ||= :unavailable unless Organizations::Identity.google_available?
     reason ||= :other_session unless claims && same_requester?(claims)
     reason ||= :not_recent unless Current.session.recently_authenticated?
-    return reject_connection(reason) if reason
+    return refuse_proof(reason) if reason
 
     identity = Organizations::Identity.connect(current_tenant_user, provider: Organizations::Identity::PROVIDER, uid: claims["sub"])
-    return reject_connection(:sub_unavailable, message: :identity_unavailable) unless identity
+    return refuse_proof(:sub_unavailable, message: :identity_unavailable) unless identity
 
     complete_identity_connection(current_tenant_user, identity, to: account_section_path(:security))
   end
@@ -38,9 +35,8 @@ class Tenant::AccountIdentitiesController < TenantController
     claims["session_id"] == Current.session.id && claims["user_id"] == current_tenant_user.id
   end
 
-  def reject_connection(reason, message: :identity_failed)
-    audit_authentication("session.google_connect_rejected", outcome: "failure", metadata: { reason: })
-    toast_alert!(message)
-    redirect_to account_section_path(:security)
-  end
+  # Signed in here: the refusal records the user, and the toast says it in Account → Security.
+  def proof_refusal_actor = :current
+  def proof_refusal_path = account_section_path(:security)
+  def show_proof_refusal(message: :identity_failed) = toast_alert!(message)
 end
