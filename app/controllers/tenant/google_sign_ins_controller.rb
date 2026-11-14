@@ -3,28 +3,27 @@
 # apex, spends it once and opens the session by the common path, never with the credit of a fresh
 # sign-in. Every refusal is the same generic message at the login.
 class Tenant::GoogleSignInsController < TenantController
+  include Authentication::ProofConsumption
   include Authentication::ProviderHandoff
 
   allow_unauthenticated_access
   redirect_authenticated_users only: :create
-  prepend_before_action :protect_handoff_response
   before_action :require_provider, only: :create
-  limit_rate :google_sign_in_start, only: :create, with: -> { provider_rate_limited(:google_verifier, to: tenant_login_path) }
-  limit_rate :google_sign_in_consume, only: :show, with: -> { provider_rate_limited(:google_verifier, to: tenant_login_path) }
+  consumes_provider_proof :sign_in
 
   def create
-    start_provider_handoff(:google_verifier)
+    start_provider_handoff(self.class.provider_purpose.verifier_cookie)
   end
 
   def show
-    claims, reason = consume_handoff_proof(:google_verifier, origin: "google")
-    return reject_google(reason) if reason
-    return reject_google(:unavailable) unless Organizations::Identity.google_available?
-    return reject_google(:unresolved) unless sign_in_with(claims)
+    claims, reason = consume_proof
+    return refuse_proof(reason) if reason
+    return refuse_proof(:unavailable) unless Organizations::Identity.google_available?
+    return refuse_proof(:unresolved) unless sign_in_with(claims)
 
     redirect_to tenant_root_path
   rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordInvalid
-    reject_google(:session_unavailable)
+    refuse_proof(:session_unavailable)
   end
 
   private
@@ -40,11 +39,5 @@ class Tenant::GoogleSignInsController < TenantController
       signed_in = true
     end
     signed_in
-  end
-
-  def reject_google(reason)
-    audit_authentication("session.google_rejected", outcome: "failure", actor: nil, metadata: { reason: })
-    flash[:auth_error] = "invalid_credentials"
-    redirect_to tenant_login_path
   end
 end
