@@ -21,6 +21,53 @@ class AllowSignupOrganizationsEmailCodesTest < ActiveSupport::TestCase
     end
   end
 
+  test "going up keeps the pending codes of sign in, reauthenticate and verify email, still redeemable once" do
+    Tenancy::Record.with_tenant("migorg") do
+      run_tenant_migration(AllowSignupOrganizationsEmailCodes, :down)
+      user = Organizations::User.first
+      codes = %i[ sign_in reauthenticate verify_email ].index_with { |purpose| Organizations::EmailCode.issue(user, purpose:) }
+      before = connection.select_rows("SELECT id, user_id, purpose, email, code_digest FROM organizations_email_codes ORDER BY id")
+      assert_equal 3, before.size
+
+      run_tenant_migration(AllowSignupOrganizationsEmailCodes, :up)
+      Organizations::EmailCode.reset_column_information
+
+      assert_equal before, connection.select_rows("SELECT id, user_id, purpose, email, code_digest FROM organizations_email_codes ORDER BY id")
+      codes.each do |purpose, code|
+        assert Organizations::EmailCode.verify(user, purpose:, code:), "#{purpose} should be accepted"
+        assert_equal false, Organizations::EmailCode.verify(user, purpose:, code:), "#{purpose} is single use"
+      end
+    end
+  end
+
+  test "going down keeps the rows that have a user and brings NOT NULL back" do
+    Tenancy::Record.with_tenant("migorg") do
+      user = Organizations::User.first
+      %i[ sign_in verify_email ].each { |purpose| Organizations::EmailCode.issue(user, purpose:) }
+      before = connection.select_rows("SELECT id, purpose FROM organizations_email_codes ORDER BY id")
+      assert_equal 2, before.size
+
+      run_tenant_migration(AllowSignupOrganizationsEmailCodes, :down)
+
+      assert_equal before, connection.select_rows("SELECT id, purpose FROM organizations_email_codes ORDER BY id")
+      assert_not column_null?
+      run_tenant_migration(AllowSignupOrganizationsEmailCodes, :up)
+    end
+  end
+
+  test "going down fails and loses nothing while a pending sign up code (no user) exists: the rollback is not lossless" do
+    Tenancy::Record.with_tenant("migorg") do
+      Organizations::EmailCode.issue(purpose: :sign_up, email: "new@example.com")
+      Organizations::EmailCode.issue(Organizations::User.first, purpose: :sign_in)
+      before = connection.select_rows("SELECT id, user_id, purpose FROM organizations_email_codes ORDER BY id")
+
+      assert_raises(ActiveRecord::ActiveRecordError) { run_tenant_migration(AllowSignupOrganizationsEmailCodes, :down) }
+
+      assert column_null?
+      assert_equal before, connection.select_rows("SELECT id, user_id, purpose FROM organizations_email_codes ORDER BY id")
+    end
+  end
+
   private
   def connection = Tenancy::Record.lease_connection
 

@@ -156,7 +156,7 @@ class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
 
     set_authentication(sign_up_enabled: true)
     get tenant_login_path
-        assert_select "div", text: /No account here\? +Create account/
+    assert_select "div", text: /No account here\? +Create account/
     assert_select "a[href=?]", tenant_signup_path, text: "Create account"
     assert_select "div", text: "Your account here belongs to this environment. The portal one is another.", count: 0
 
