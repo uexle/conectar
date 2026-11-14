@@ -613,6 +613,7 @@ Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` s�
 ## Segurança no código
 
 - CSRF ligado. Sem desligar `protect_from_forgery`.
+- Página que posta para uma rota com verificação de origem (formulário, auto-submit) não leva `Referrer-Policy: no-referrer`, nem o formulário `rel=noreferrer`: o Chrome manda `Origin: null` e o Rails recusa o POST. Use `same-origin` e `rel=noopener`. Só um system test com `allow_forgery_protection` ligado prova isso; o request test não manda o cabeçalho.
 - URL assinado do Active Storage não autoriza o download. Quem autoriza é a leitura do registro (`visible_to` para `read`); o `signed_id` só expira (10 minutos). O hop que entrega os bytes repete a mesma verificação.
 - Cookie de sessão **sem** `Domain=.apex`. `httponly`, `same_site: :lax`, `secure` em produção.
 
