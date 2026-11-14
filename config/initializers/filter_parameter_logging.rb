@@ -5,5 +5,6 @@
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
-  :authorization, :state, :challenge, :verifier, :intent, /\Acode(_digest)?\z/
+  :authorization, :state, :challenge, :verifier, :intent, /\Acode(_digest)?\z/,
+  /\Apayload\z/ # email_codes.payload stages a sign up: names and the password digest
 ]

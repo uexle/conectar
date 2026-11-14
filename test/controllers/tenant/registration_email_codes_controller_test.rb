@@ -100,12 +100,37 @@ class Tenant::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     tenant { assert_nil Organizations::User.find_by(email: "ada@example.com") }
   end
 
-  test "the code screen resends to the staged account" do
-    sign_up
-    travel 61.seconds do
-      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post tenant_registration_email_code_path }
+  test "the code screen resends to the staged account, sealed, and the new code creates it" do
+    with_rate_limit_cache do
+      with_fixed_code(111_111) { sign_up }
+      travel 61.seconds do
+        with_fixed_code(222_222) do
+          assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post tenant_registration_email_code_path }
+          resent = enqueued_jobs.last[:args]
+          assert_kind_of String, resent.last["payload"]
+          assert_no_match "Lovelace", resent.to_json
+          perform_enqueued_jobs
+        end
+      end
+      assert_redirected_to tenant_registration_email_code_path
+
+      patch tenant_registration_email_code_path, params: { code: "111111" }
+      assert_nil cookies[:session_token].presence
+      patch tenant_registration_email_code_path, params: { code: "222222" }
+      assert_redirected_to tenant_root_url(host: "acme.conectar.localhost")
+      tenant { assert Organizations::User.find_by!(email: "ada@example.com").authenticate("secret123") }
     end
-    assert_redirected_to tenant_registration_email_code_path
+  end
+
+  test "an expired code creates nothing" do
+    sign_up
+    code = delivered_code
+
+    travel Authentication::OneTimeCode::TTL + 1.minute do
+      assert_no_difference -> { tenant { Organizations::User.count } } do
+        patch tenant_registration_email_code_path, params: { code: }
+      end
+    end
   end
 
   private

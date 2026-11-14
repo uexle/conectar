@@ -18,7 +18,9 @@ module Authentication::EmailCodeDelivery
   end
 
   # The one place a request hands a code to the job queue (the code itself is issued in the job).
-  def enqueue_email_code(user_class, email, purpose, **options)
+  # A staged sign up account is always sealed here, whether or not the address has an account.
+  def enqueue_email_code(user_class, email, purpose, payload: nil, **options)
+    options[:payload] = Authentication::EmailCodeJob.seal_payload(user_class, email, payload) if payload
     Authentication::EmailCodeJob.perform_later(user_class, email, purpose, request.remote_ip, **options)
   end
 
