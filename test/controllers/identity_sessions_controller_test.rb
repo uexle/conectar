@@ -291,4 +291,17 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "This Google account cannot be connected", flash[:alert]
     assert Platform::Session.exists?(other.id)
   end
+
+  test "the return to a tenant raises on a purpose the registry does not know, before any redirect" do
+    controller = IdentitySessionsController.new
+    controller.set_request!(ActionDispatch::TestRequest.create)
+    controller.set_response!(ActionDispatch::TestResponse.new)
+
+    [ "link", nil ].each do |purpose|
+      claims = { "purpose" => purpose, "slug" => "acme", "challenge" => Authentication::Handoff.challenge_for("v") }
+      assert_raises(ArgumentError) { controller.send(:redirect_to_tenant, claims, proof: true) }
+      assert_raises(ArgumentError) { controller.send(:redirect_to_tenant, claims) }
+    end
+    assert_nil controller.response.location
+  end
 end
