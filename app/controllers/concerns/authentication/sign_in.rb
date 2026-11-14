@@ -44,10 +44,6 @@ module Authentication::SignIn
     true
   end
 
-  def user_class
-    raise NotImplementedError, "#{self.class} must define #user_class"
-  end
-
   def login_path_for_session
     login_path
   end

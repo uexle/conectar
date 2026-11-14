@@ -2,10 +2,6 @@ class Tenant::PasswordsController < TenantController
   include Authentication::PasswordReset
 
   private
-  def user_class
-    Organizations::User
-  end
-
   def password_request_path
     new_tenant_password_path
   end

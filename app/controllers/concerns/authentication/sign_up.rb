@@ -84,10 +84,6 @@ module Authentication::SignUp
     params.expect(user_class.model_name.param_key => fields)
   end
 
-  def user_class
-    raise NotImplementedError, "#{self.class} must define #user_class"
-  end
-
   def signup_path_for_registration
     signup_path
   end

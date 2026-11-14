@@ -14,6 +14,11 @@ module Organizations::Authentication
     Organizations::Session
   end
 
+  # The accounts the sign-in, sign up, code and password flows look up in this tenant.
+  def user_class
+    Organizations::User
+  end
+
   def audit_trail
     Organizations::AuditEvent
   end
@@ -24,5 +29,10 @@ module Organizations::Authentication
 
   def authenticated_root_url
     tenant_root_path
+  end
+
+  # Settings → Authentication: which ways in and sign up this tenant has on.
+  def authentication_settings
+    @authentication_settings ||= Organizations::Setting[:authentication]
   end
 end

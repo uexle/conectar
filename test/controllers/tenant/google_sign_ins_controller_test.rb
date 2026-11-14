@@ -360,6 +360,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     get consume_tenant_google_sign_in_path(token:), headers: ip
 
     assert_redirected_to tenant_login_path
+    assert_equal I18n.t("flash.rate_limited"), flash[:alert]
     assert cookies[:google_verifier].blank?
     assert_nil cookies[:session_token]
   ensure
@@ -454,5 +455,6 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "no-referrer", headers["Referrer-Policy"]
     event = tenant { Organizations::AuditEvent.where(action: "session.google_rejected").last }
     assert_equal({ "reason" => reason.to_s }, event.metadata)
+    assert_equal [ "failure", nil, nil, "system" ], [ event.outcome, event.actor_type, event.actor_id, event.actor_label ]
   end
 end

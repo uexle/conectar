@@ -64,12 +64,11 @@ class Authentication::HandoffTest < ActiveSupport::TestCase
     [ "link", :sign_in, nil ].each do |purpose|
       assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose:, slug: "acme", challenge: @challenge, **sign_in) }
     end
-    assert_equal Authentication::Handoff::GOOGLE_PROOFS.keys, Authentication::Handoff::INTENT_PURPOSES
   end
 
   test "the sign-up proof takes the email and the names, and opens only as a sign-up" do
     sign_up = { sub: "sub-1", email: @email, email_verified: true, first_name: "Ada", last_name: "Lovelace" }
-    assert_includes Authentication::Handoff::INTENT_PURPOSES, "sign_up"
+    assert_includes Authentication::ProviderPurpose::ALL.keys, "sign_up"
     assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_up", slug: "acme", challenge: @challenge, **sign_up.except(:last_name)) }
     assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_up", slug: "acme", challenge: @challenge, **sign_up, user_id: 1) }
     assert_raises(ArgumentError) { Authentication::Handoff.issue_google(purpose: "sign_in", slug: "acme", challenge: @challenge, **sign_up) }
@@ -117,6 +116,39 @@ class Authentication::HandoffTest < ActiveSupport::TestCase
     end
     assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(now["google"], slug: "acme", verifier: @verifier, origin: "google_connect")
     assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(now["google_connect"], slug: "acme", verifier: @verifier, origin: "google")
+  end
+
+  test "proofs and intents sealed by hand with today's literals open in the registry's code, each only in its own origin" do
+    key = Rails.application.key_generator.generate_key("tenant-handoff:v1", ActiveSupport::MessageEncryptor.key_len("aes-256-gcm"))
+    encryptor = ActiveSupport::MessageEncryptor.new(key, cipher: "aes-256-gcm", serializer: JSON)
+    common = { "jti" => SecureRandom.uuid, "slug" => "acme", "challenge" => @challenge, "expires_at" => 30.seconds.from_now.to_f }
+    sealed = {
+      "portal" => [ "tenant-handoff", { "email" => @email } ],
+      "google" => [ "tenant-handoff:google:acme", { "sub" => "sub-1", "email" => @email, "email_verified" => true } ],
+      "google_connect" => [ "tenant-handoff:google_connect:acme", { "sub" => "sub-1", "session_id" => 1, "user_id" => 2 } ],
+      "google_sign_up" => [ "tenant-handoff:google_sign_up:acme",
+        { "sub" => "sub-1", "email" => @email, "email_verified" => true, "first_name" => "Ada", "last_name" => "Lovelace" } ]
+    }.to_h do |origin, (purpose, fields)|
+      claims = common.merge(fields, "origin" => origin, "jti" => SecureRandom.uuid)
+      [ origin, [ claims, encryptor.encrypt_and_sign(claims, purpose:) ] ]
+    end
+
+    sealed.each do |origin, (claims, token)|
+      assert_equal [ claims, nil ], Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier, origin:)
+      (sealed.keys - [ origin ]).each do |other|
+        assert_equal [ nil, :invalid_token ], Authentication::Handoff.verify(token, slug: "acme", verifier: @verifier, origin: other)
+      end
+    end
+
+    intent = ->(purpose, **ids) do
+      encryptor.encrypt_and_sign({ "slug" => "acme", "challenge" => @challenge, "purpose" => purpose, "session_id" => nil, "user_id" => nil,
+        "origin" => "intent", "expires_at" => 10.minutes.from_now.to_f }.merge(ids.stringify_keys), purpose: "tenant-handoff:intent")
+    end
+    %w[ sign_in sign_up ].each { |purpose| assert_equal purpose, Authentication::Handoff.verify_intent(intent.(purpose))["purpose"] }
+    assert_equal [ 1, 2 ], Authentication::Handoff.verify_intent(intent.("connect", session_id: 1, user_id: 2)).values_at("session_id", "user_id")
+    assert_nil Authentication::Handoff.verify_intent(intent.("connect"))
+    assert_nil Authentication::Handoff.verify_intent(intent.("connect", session_id: "1", user_id: 2))
+    assert_nil Authentication::Handoff.verify_intent(intent.("link"))
   end
 
   test "the intent is signed, encrypted and lives as long as the verifier" do

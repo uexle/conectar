@@ -149,6 +149,7 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
       get consume_tenant_handoff_path(token:), headers: ip
     end
     assert_redirected_to tenant_login_path
+    assert_equal I18n.t("flash.rate_limited"), flash[:alert]
     assert cookies[:handoff_verifier].blank?
     follow_redirect!
     assert_select "[role=alert]", /try again/i
@@ -202,5 +203,6 @@ class Tenant::HandoffsControllerTest < ActionDispatch::IntegrationTest
     event = tenant { Organizations::AuditEvent.where(action: "session.handoff_rejected").last }
     assert_equal "failure", event.outcome
     assert_equal({ "reason" => reason.to_s }, event.metadata)
+    assert_equal [ nil, nil, "system" ], [ event.actor_type, event.actor_id, event.actor_label ]
   end
 end
