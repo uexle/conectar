@@ -65,6 +65,7 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "conectar.localhost", identity_entry_path("google_oauth2") ], [ uri.host, uri.path ]
     assert_equal [ "acme", "connect", tenant { Organizations::Session.last.id }, tenant { user.id } ], claims.values_at("slug", "purpose", "session_id", "user_id")
     assert_equal "no-store", headers["Cache-Control"]
+    assert_equal "no-referrer", headers["Referrer-Policy"]
     assert_match(/google_connect_verifier=/, Array(headers["Set-Cookie"]).join)
     assert_no_match(/domain=/i, Array(headers["Set-Cookie"]).join)
   end
@@ -180,6 +181,7 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "This Google account cannot be connected", flash[:alert]
     assert_equal [ other.id ], tenant { Organizations::Identity.pluck(:organizations_user_id) }
     assert_equal 1, rejections("sub_unavailable")
+    assert_rejection_event "sub_unavailable"
   end
 
   test "refuses a different session, user, stale authentication, option off or replay" do
@@ -227,6 +229,24 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     token = connect_proof
     travel 31.seconds
     assert_rejection(token, :expired)
+  end
+
+  test "a rate limited consumption drops a live verifier and goes back to Account with the toast" do
+    with_rate_limit_cache do
+      ip = { "REMOTE_ADDR" => "203.0.113.9" }
+      10.times { get consume_tenant_account_google_path(token: "invalid"), headers: ip }
+      token = connect_proof
+      assert cookies[:google_connect_verifier].present?
+
+      get consume_tenant_account_google_path(token:), headers: ip
+
+      assert_redirected_to tenant_account_url(host: tenant_host, section: "account-security", anchor: "account-security")
+      assert_equal I18n.t("flash.rate_limited"), flash[:alert]
+      assert cookies[:google_connect_verifier].blank?
+      assert_equal 0, tenant { Organizations::Identity.count }
+      assert_equal "no-store", headers["Cache-Control"]
+      assert_equal "no-referrer", headers["Referrer-Policy"]
+    end
   end
 
   test "a provider failure in the connect flow ends in Account" do
@@ -346,5 +366,15 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "no-store", headers["Cache-Control"]
     assert_operator rejections(reason.to_s), :>=, 1
     assert_equal identities, tenant { Organizations::Identity.count }
+    assert_equal "no-referrer", headers["Referrer-Policy"]
+    assert_equal I18n.t("flash.identity_failed"), flash[:alert]
+    assert_rejection_event reason.to_s
+  end
+
+  # The refusal is recorded with only its reason, and the signed-in user as the actor.
+  def assert_rejection_event(reason)
+    event = tenant { Organizations::AuditEvent.where(action: "session.google_connect_rejected").last }
+    assert_equal [ "failure", { "reason" => reason } ], [ event.outcome, event.metadata ]
+    assert_equal [ "Organizations::User", tenant { user.id } ], [ event.actor_type, event.actor_id ]
   end
 end

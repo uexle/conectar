@@ -25,6 +25,7 @@ class Tenant::GoogleSignUpsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Authentication::Handoff.challenge_for(signed_cookie(:google_sign_up_verifier)), claims["challenge"]
     assert_nil cookies[:google_verifier]
     assert_equal "no-store", headers["Cache-Control"]
+    assert_equal "no-referrer", headers["Referrer-Policy"]
   end
 
   test "the whole trip creates a verified account in members, links the sub, opens the session and records the sign up" do
@@ -203,6 +204,25 @@ class Tenant::GoogleSignUpsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a rate limited consumption drops a live verifier and goes back to /signup with the toast" do
+    with_rate_limit_cache do
+      ip = { "REMOTE_ADDR" => "203.0.113.8" }
+      host! tenant_host
+      10.times { get consume_tenant_google_sign_up_path(token: "invalid"), headers: ip }
+      token = sign_up_proof(google_challenge)
+      assert cookies[:google_sign_up_verifier].present?
+
+      assert_no_difference -> { tenant { Organizations::User.count } } do
+        get consume_tenant_google_sign_up_path(token:), headers: ip
+      end
+      assert_redirected_to tenant_signup_path
+      assert_equal I18n.t("flash.rate_limited"), flash[:alert]
+      assert cookies[:google_sign_up_verifier].blank?
+      assert_equal "no-store", headers["Cache-Control"]
+      assert_equal "no-referrer", headers["Referrer-Policy"]
+    end
+  end
+
   private
   def tenant(&) = Tenancy::Record.with_tenant("acme", &)
   def tenant_host = "acme.conectar.localhost"
@@ -271,5 +291,10 @@ class Tenant::GoogleSignUpsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:google_sign_up_verifier].blank?
     assert_equal "no-store", headers["Cache-Control"]
     assert_equal({ "reason" => reason.to_s }, tenant { Organizations::AuditEvent.where(action: "session.google_sign_up_rejected").last.metadata })
+    assert_equal "no-referrer", headers["Referrer-Policy"]
+    assert_equal I18n.t("flash.google_sign_up_failed"), flash[:alert]
+    assert_nil flash[:auth_error]
+    event = tenant { Organizations::AuditEvent.where(action: "session.google_sign_up_rejected").last }
+    assert_equal [ "failure", nil, nil, "system" ], [ event.outcome, event.actor_type, event.actor_id, event.actor_label ]
   end
 end
