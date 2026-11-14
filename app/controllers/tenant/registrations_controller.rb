@@ -1,7 +1,6 @@
 # The tenant's open sign up (Settings → Authentication), by email code; Google has its own
 # controller (Tenant::GoogleSignUpsController). Off, none of it exists. On with a full plan or no
-# way open, the screen says it is unavailable. An email that already has an account here gets the
-# same answer as a new one, and no code.
+# way open, the screen says it is unavailable.
 class Tenant::RegistrationsController < TenantController
   include Authentication::SignUp
 
@@ -10,13 +9,6 @@ class Tenant::RegistrationsController < TenantController
   before_action -> { redirect_to tenant_signup_path if Organizations::User.plan_limit_reached? }, only: :create
 
   private
-  # The account is created where the code is checked; here, only "taken" would tell an address apart.
-  def valid_registration?(user)
-    super
-    user.errors.delete(:email, :taken)
-    user.errors.empty?
-  end
-
   def signup_available?
     authentication_settings.email_sign_up? && !Organizations::User.plan_limit_reached?
   end
