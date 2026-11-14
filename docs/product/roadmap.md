@@ -9,7 +9,7 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 | Precisa de | Leia |
 | --- | --- |
 | Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–8 |
-| Abrir ou corrigir a onda corrente | [Abertura da onda 5](#abertura-da-onda-5) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
+| Abrir ou corrigir a onda corrente | [Abertura da onda 6](#abertura-da-onda-6) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
 | Entregas adiadas | [V1.x](#v1x-após-a-landing) e [V2](#v2) |
 | Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
 | Restrições e decisões anteriores | [Decisões do dono](#decisões-do-dono) |
@@ -33,9 +33,9 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** Fechar a [onda 5 de acesso e identidade](#abertura-da-onda-5): resta a fatia E (trilha de auditoria dos registros) e a pendência de plataforma [#486](https://github.com/uexle/projeto-api/issues/486) (valores de token nos logs).
+**Próximo passo.** Entregar a [onda 6 de histórico e auditoria](#abertura-da-onda-6), programa [#488](https://github.com/uexle/projeto-api/issues/488). A onda 5 fechou em 2026-11-14 (#435).
 
-O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores sensíveis, registrados na #486, ainda aberta. A configuração segue o [guia de infra](../guides/infra.md).
+O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores de uso único nos logs de acesso, aceitos como risco documentado até haver observabilidade (#486). A configuração segue o [guia de infra](../guides/infra.md).
 
 A trilha de auditoria da plataforma e do tenant, incluindo eventos de autenticação e retenção (#145), e a publicação por operações, incluindo chaves compostas e evolução não destrutiva (#158), estão entregues. A auditoria dos registros customizados e o detalhe das operações de publicação entram na onda 6.
 
@@ -54,7 +54,7 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 2 — consolidação | R3 (#266), R4 (#270) | F2 (inclui o 13) | — | feito |
 | 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; credenciais de navegador presas ao tenant (#324); apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | feito (#297) |
 | 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | feito (#332) |
-| 5 — acesso e identidade | R5, Google no tenant e políticas de entrada e cadastro | configuração por método e jornadas de entrada | abrir o tenant pelo dashboard, login com Google, SMTP e OAuth validados em produção. Iniciar a revisão do ADR de auditoria em preparação para a onda 6 | pendente |
+| 5 — acesso e identidade | R5, Google no tenant e políticas de entrada e cadastro | configuração por método e jornadas de entrada | abrir o tenant pelo dashboard, login com Google, SMTP e OAuth validados em produção. Iniciar a revisão do ADR de auditoria em preparação para a onda 6 | feito (#435) |
 | 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | pendente |
 | 7 — documentação da API | chaves compostas na descoberta e OpenAPI dinâmico por projeto | guia público no portal e referência autenticada no tenant | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | pendente |
 | 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
@@ -65,23 +65,26 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 
 **Ordem.** As ondas 2 a 4 consolidaram a plataforma antes de abrir as novas features. A partir da onda 5, telas novas seguem os padrões de [style.md](../reference/style.md).
 
-### Abertura da onda 5
+### Abertura da onda 6
 
-Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. A passagem do dashboard (A) já foi entregue e o [login Google da B](https://github.com/uexle/projeto-api/issues/448) e a conexão em Conta ([#450](https://github.com/uexle/projeto-api/issues/450)) também. Para as demais dependências, siga a [entrada na esteira](#como-entra-na-esteira).
+Programa [**Wave 6: history and audit — #488**](https://github.com/uexle/projeto-api/issues/488). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, estado e dependências ficam nas issues. O contrato da captura e da leitura é o [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md) § Revisão para a onda 6, decidido na onda 5 (#444).
 
 | Fatia | Tipo | Prioridade | Faixa | Depende de |
 | --- | --- | --- | --- | --- |
-| A — Open the tenant from the dashboard with a one-time handoff | feature | p1 | dominio | — |
-| B — Enable Google sign-in in the tenant | feature | p1 | dominio | A, com [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) de vínculo e identidade |
-| C — Configure tenant sign-in and sign-up by method | feature | p1 | dominio | B para validar a matriz completa |
-| D — Verify production email and Google sign-in | chore | p1 | plataforma | A–C; entregue (#456), com a #486 pendente |
-| E — Define the audit trail for custom records | docs | p1 | plataforma | — |
+| A — Record field changes in custom record history | feature | p1 | dominio | — |
+| D — Authorize custom record history reads | feature | p1 | dominio | A |
+| B — Show association changes in record history | feature | p1 | dominio | A, D |
+| E — Show history on the record page | feature | p1 | interface | D |
+| F — Query record history in Activity | feature | p1 | interface | D, E |
+| C — List applied operations in `model.published` | feature | p2 | dominio | — |
 
-- **A.** A passagem do dashboard segue o [ADR 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md). O criador sem usuário verificado correspondente cai no login normal.
-- **B.** O [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) define a identidade e a passagem do Google no tenant. A fatia inclui a ativação por organização, desligada por padrão.
-- **C.** Ampliar a seção de autenticação da B preservando a escolha sobre Google ([ADR 0007](../architecture/decisions/0007-configuracoes.md)). Entrada e cadastro são controles distintos. Base para a spec: senha e código ligados quando disponíveis, cadastro desligado por padrão, novos usuários em `members`. A configuração preserva uma forma de entrada utilizável pelo owner. O fluxo atual de adicionar colegas continua disponível.
-- **D.** Confirmar cadastro, código e reset por e-mail e o acesso ao tenant pelo dashboard e pelo Google em produção. Configuração e callback no [guia de infra](../guides/infra.md).
-- **E.** Preparar a revisão do [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md), que mantém o contrato vigente até a revisão. A implementação vem na onda 6. Decidir captura, diff, retenção e visibilidade para criação, edição, lixeira e restauração, incluindo web, API, grade e lote conforme a superfície.
+Ordem com até dois construtores: A → D → (B ∥ E) → (C ∥ F). C pode ser antecipada quando a faixa ficar livre.
+
+- **A.** Um evento por registro criado, alterado, enviado à lixeira ou restaurado, em formulário, grade, API e lote, na mesma transação. Inclui a opção por atributo de guardar valores no histórico. Até a F, os eventos de registro ficam fora da Atividade, que ainda não aplica a autorização por registro.
+- **D.** A consulta autorizada que a página do registro e a Atividade reutilizam, com o filtro aplicado antes de busca, contagem e paginação.
+- **B.** Vínculos no histórico das pontas afetadas, com a regra da D aplicada a cada ponta.
+- **E e F.** A aba Histórico na página do registro e a consulta em Atividade por projeto, modelo e registro. A F retira a ocultação da A e fecha a revisão do ADR 0005 como contrato vigente.
+- **C.** As operações de esquema aplicadas no `model.published`, legíveis na ficha da Atividade.
 
 ### V1.x após a landing
 
@@ -181,6 +184,9 @@ Decisões históricas preservam suas datas; a alocação vigente está na tabela
 | 8 | Teclado e atalhos | **Decidido (2026-11-10):** passada dedicada depois das jornadas essenciais e do redesenho das homes da V1.0, imediatamente antes da landing. Mapa único por tela e área, com `G` + letra para navegar e atalhos para Salvar, Descartar, Novo e Editar, visível na paleta, no `Ui::Kbd` e na coluna de contexto quando aplicável. Preservar as teclas do navegador e de leitores de tela. Telas novas registram as ações na paleta. A operabilidade por teclado da F9 (#411) já foi revisada. |
 | 8 | Landing | **Decidido (2026-11-10):** fecha a V1.0, com link para o guia público da API. O conteúdo apresenta as jornadas já disponíveis. Perfil primário (gestor de PME ou consultor) e destaque dado à API entram na definição editorial. |
 | 4 | Telas com desenho próprio no mobile | **Decidido (2026-11-09):** respiro de 16 px; Papel em linhas com ações em quatro colunas, um cartão aberto por vez e no topo; Ambiente e início do portal com Abrir ao lado da identidade; início do admin em lista; Organização e Conta em abas (`Ui::Tabs` no `DetailPanel` e no `SettingsLayout`). Detalhe em [telas.md § Desenho mobile](../../.agents/references/revision/telas.md#desenho-mobile-409) (#409) |
+| 6 | Valores no histórico de registros | **Decidido (2026-11-14):** só campos com a opção por atributo “Guardar valores no histórico”, desligada por padrão e indisponível para arquivo; os demais registram apenas que o campo mudou |
+| 6 | Histórico na API | **Decidido (2026-11-14):** sem endpoint de histórico na onda 6 |
+| 6 | Onde o histórico aparece | **Decidido (2026-11-14):** na página própria do registro; o painel lateral da grade só leva um link para ela |
 | — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
 
 ## Entregáveis
