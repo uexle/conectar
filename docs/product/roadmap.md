@@ -31,11 +31,11 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 8 | API gerada | feito |
 | 9 | RBAC além do owner | feito |
 | 13 | Casca e acessibilidade básica (F2) | feito |
-| 14 | SMTP em produção (cadastro, códigos e reset) | parcial |
+| 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** Implementar o Google no tenant conforme o [ADR 0011](../architecture/decisions/0011-google-no-tenant.md), na [onda 5 de acesso e identidade](#abertura-da-onda-5).
+**Próximo passo.** Fechar a [onda 5 de acesso e identidade](#abertura-da-onda-5): resta a fatia E (trilha de auditoria dos registros) e a pendência de plataforma [#486](https://github.com/uexle/projeto-api/issues/486) (valores de token nos logs).
 
-O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 tem suporte no código e fecha com a validação de SMTP em produção na onda 5, junto da validação do Google. A configuração segue o [guia de infra](../guides/infra.md).
+O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores sensíveis, registrados na #486, ainda aberta. A configuração segue o [guia de infra](../guides/infra.md).
 
 A trilha de auditoria da plataforma e do tenant, incluindo eventos de autenticação e retenção (#145), e a publicação por operações, incluindo chaves compostas e evolução não destrutiva (#158), estão entregues. A auditoria dos registros customizados e o detalhe das operações de publicação entram na onda 6.
 
@@ -74,7 +74,7 @@ Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/pro
 | A — Open the tenant from the dashboard with a one-time handoff | feature | p1 | dominio | — |
 | B — Enable Google sign-in in the tenant | feature | p1 | dominio | A, com [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) de vínculo e identidade |
 | C — Configure tenant sign-in and sign-up by method | feature | p1 | dominio | B para validar a matriz completa |
-| D — Verify production email and Google sign-in | chore | p1 | plataforma | A–C para a validação completa. SMTP e OAuth podem ser preparados antes |
+| D — Verify production email and Google sign-in | chore | p1 | plataforma | A–C; entregue (#456), com a #486 pendente |
 | E — Define the audit trail for custom records | docs | p1 | plataforma | — |
 
 - **A.** A passagem do dashboard segue o [ADR 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md). O criador sem usuário verificado correspondente cai no login normal.
@@ -207,4 +207,4 @@ Decisões históricas preservam suas datas; a alocação vigente está na tabela
 
 **13 — Casca.** Heading visível nas telas de auth (`h1`); forbidden autenticado com saída; overlay da sidebar com `aria-expanded` e foco; erros Formable com `role="alert"`; cadastro nome/sobrenome empilha abaixo de `sm`. Alinha [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) (teclado, heading, alvo) à casca que `style.md` já descreve — sem novo token de marca.
 
-**14 — SMTP.** Código entregue, incluindo registro de e-mails. Configurar e validar os fluxos reais em produção na onda 5.
+**14 — SMTP.** Código entregue, incluindo registro de e-mails. Configurado e validado em produção na onda 5 (#456).
