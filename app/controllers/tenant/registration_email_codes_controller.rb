@@ -5,17 +5,13 @@
 class Tenant::RegistrationEmailCodesController < TenantController
   include Authentication::EmailCodeEntry
 
-  prepend_before_action -> { head :not_found unless sign_up_methods.email_sign_up? }
+  prepend_before_action -> { head :not_found unless authentication_settings.email_sign_up? }
   before_action -> { redirect_to tenant_signup_path if Organizations::User.plan_limit_reached? }, only: %i[ create update ]
 
   private
   def code_purpose = :sign_up
   def entry_path = tenant_registration_email_code_path
   def restart_path = tenant_signup_path
-
-  def sign_up_methods
-    @sign_up_methods ||= Organizations::Setting[:authentication]
-  end
 
   # The staged account (names and password digest) lives in the previous code row. An address that
   # already has an account here has none, and the answer is the same as for one that does (no mail).
@@ -27,7 +23,7 @@ class Tenant::RegistrationEmailCodesController < TenantController
 
   def complete_code(code, request)
     user = Organizations::User.sign_up_with_email_code(email: request["email"], code:, nonce: request["nonce"],
-      password: sign_up_methods.password_enabled)
+      password: authentication_settings.password_enabled)
     return unless user&.persisted?
 
     audit_authentication("account.signed_up", auditable: user, actor: user, metadata: { method: :email_code })

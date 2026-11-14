@@ -5,17 +5,13 @@
 class Tenant::RegistrationsController < TenantController
   include Authentication::SignUp
 
-  prepend_before_action -> { head :not_found unless sign_up_methods.sign_up_enabled }
-  prepend_before_action -> { head :not_found unless sign_up_methods.email_sign_up? }, only: :create
+  prepend_before_action -> { head :not_found unless authentication_settings.sign_up_enabled }
+  prepend_before_action -> { head :not_found unless authentication_settings.email_sign_up? }, only: :create
   before_action -> { redirect_to tenant_signup_path if Organizations::User.plan_limit_reached? }, only: :create
 
   private
   def user_class
     Organizations::User
-  end
-
-  def sign_up_methods
-    @sign_up_methods ||= Organizations::Setting[:authentication]
   end
 
   # The account is created where the code is checked; here, only "taken" would tell an address apart.
@@ -26,15 +22,15 @@ class Tenant::RegistrationsController < TenantController
   end
 
   def signup_available?
-    sign_up_methods.email_sign_up? && !Organizations::User.plan_limit_reached?
+    authentication_settings.email_sign_up? && !Organizations::User.plan_limit_reached?
   end
 
   def signup_with_password?
-    sign_up_methods.password_enabled
+    authentication_settings.password_enabled
   end
 
   def identity_path_for_signup
-    tenant_google_sign_up_path if sign_up_methods.google_sign_up? && !Organizations::User.plan_limit_reached?
+    tenant_google_sign_up_path if authentication_settings.google_sign_up? && !Organizations::User.plan_limit_reached?
   end
 
   def signup_path_for_registration

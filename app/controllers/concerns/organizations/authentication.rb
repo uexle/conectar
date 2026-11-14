@@ -25,4 +25,9 @@ module Organizations::Authentication
   def authenticated_root_url
     tenant_root_path
   end
+
+  # Settings → Authentication: which ways in and sign up this tenant has on.
+  def authentication_settings
+    @authentication_settings ||= Organizations::Setting[:authentication]
+  end
 end

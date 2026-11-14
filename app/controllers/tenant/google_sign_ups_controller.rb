@@ -10,7 +10,7 @@ class Tenant::GoogleSignUpsController < TenantController
   allow_unauthenticated_access
   redirect_authenticated_users only: :create
   consumes_provider_proof :sign_up
-  prepend_before_action -> { head :not_found unless Organizations::Setting[:authentication].google_sign_up? }
+  prepend_before_action -> { head :not_found unless authentication_settings.google_sign_up? }
 
   def create
     return redirect_to tenant_signup_path if Organizations::User.plan_limit_reached?
