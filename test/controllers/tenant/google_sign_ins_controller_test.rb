@@ -339,6 +339,7 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     get identity_entry_path("google_oauth2", intent:)
     assert_response :success
     assert_equal "no-store", headers["Cache-Control"]
+    assert_equal "same-origin", headers["Referrer-Policy"]
     assert_select "form[action=?][method=post]", "/auth/google_oauth2?#{{ intent: }.to_query}"
 
     get identity_entry_path("google_oauth2", intent: "0" * 64)
@@ -347,6 +348,24 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to login_path
     get identity_entry_path("google_oauth2")
     assert_redirected_to login_path
+  end
+
+  test "the entry form starts OAuth with the token and the apex origin, never with a null origin" do
+    ActionController::Base.allow_forgery_protection = true
+    intent = start_google_with_token
+    mock_google(sub: "sub-1", email: @creator.email)
+    host! "conectar.localhost"
+    get identity_entry_path("google_oauth2", intent:)
+    action = css_select("form[method=post]").first["action"]
+    token = css_select("form input[name=authenticity_token]").first["value"]
+
+    post action, params: { authenticity_token: token }, headers: { "Origin" => "http://conectar.localhost" }
+    assert_equal "/auth/google_oauth2/callback", URI.parse(response.location).path
+
+    post action, params: { authenticity_token: token }, headers: { "Origin" => "null" }
+    assert_equal "/auth/failure", URI.parse(response.location).path
+  ensure
+    ActionController::Base.allow_forgery_protection = false
   end
 
   test "consumption limits requests per IP and deletes the verifier" do
@@ -381,6 +400,14 @@ class Tenant::GoogleSignInsControllerTest < ActionDispatch::IntegrationTest
   def start_google
     host! tenant_host
     post tenant_google_sign_in_path
+    Rack::Utils.parse_query(URI.parse(response.location).query).fetch("intent")
+  end
+
+  # The tenant's login page gives the button its token, as a browser would see it.
+  def start_google_with_token
+    host! tenant_host
+    get tenant_login_path
+    post tenant_google_sign_in_path, params: { authenticity_token: css_select("form[action='#{tenant_google_sign_in_path}'] input[name=authenticity_token]").first["value"] }
     Rack::Utils.parse_query(URI.parse(response.location).query).fetch("intent")
   end
 
