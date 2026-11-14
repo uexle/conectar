@@ -25,7 +25,7 @@ class Portal::OrganizationsController < PortalController
       toast_organization_requested!
       redirect_to dashboard_path
     else
-      toast_alert!(@organization.errors.full_messages, now: true)
+      toast_alert_without_control!(@organization, %i[ name slug ])
       render_environment_step
     end
   end
