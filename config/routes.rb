@@ -24,6 +24,9 @@ Rails.application.routes.draw do
     patch "password/:token" => "portal/passwords#update", as: :update_password
     put "password/:token" => "portal/passwords#update"
 
+    post "handoff/start/:slug" => "portal/handoffs#create", as: :start_portal_handoff, format: false
+    get "handoff/issue" => "portal/handoffs#show", as: :portal_handoff, format: false
+
     get "dashboard" => "portal/dashboards#show", as: :dashboard
     get "dashboard/organization" => "portal/organizations#show", as: :organization
     post "dashboard/organization" => "portal/organizations#create"
@@ -40,12 +43,15 @@ Rails.application.routes.draw do
     post "dashboard/account/reauthentication" => "portal/reauthentications#create", as: :account_reauthentication
     post "dashboard/account/reauthentication/code" => "portal/reauthentication_codes#create", as: :account_reauthentication_code
 
-    # Google sign-in: the request phase (POST /auth/google_oauth2) lives in the OmniAuth middleware;
+    # Google sign-in: the request phase (POST /auth/google_oauth2) lives in the OmniAuth middleware, which
+    # answers only that path and the callback, so the tenant's entry page under /auth/ reaches the app;
     # without credentials these routes do not exist (404), as on admin.* and the tenants.
-    constraints ->(_request) { Platform::Identity.google_configured? } do
+    constraints ->(_request) { Authentication::ExternalProvider.configured? } do
       get "auth/:provider/callback" => "identity_sessions#create", as: :identity_session,
           constraints: { provider: /google_oauth2/ }
       get "auth/failure" => "identity_failures#show", as: :identity_failure
+      get "auth/:provider/entry" => "identity_entries#show", as: :identity_entry,
+          constraints: { provider: /google_oauth2/ }, format: false
       delete "dashboard/account/identities/:id" => "portal/account_identities#destroy", as: :account_identity,
              constraints: { id: /\d+/ }, format: false
     end
@@ -106,7 +112,12 @@ Rails.application.routes.draw do
     root "staff/homes#show", as: :staff_root
   end
 
+  constraints ->(request) { Tenancy::HostConstraint.handoff_consumption?(request) } do
+    get Tenancy::HostConstraint::HANDOFF_CONSUME_PATH => "tenant/handoffs#consume", as: :consume_tenant_handoff, format: false
+  end
+
   constraints Tenancy::HostConstraint.new(:tenant) do
+    get "handoff/new" => "tenant/handoffs#new", as: :new_tenant_handoff, format: false
     scope path: "api", module: "api", as: :api, defaults: { format: :json } do
       post "tokens" => "tokens#create"
       get "account" => "accounts#show"
@@ -150,8 +161,15 @@ Rails.application.routes.draw do
 
     get "login" => "tenant/sessions#new", as: :tenant_login
     post "login" => "tenant/sessions#create"
+    post "login/google" => "tenant/google_sign_ins#create", as: :tenant_google_sign_in, format: false
+    get "login/google/consume" => "tenant/google_sign_ins#show", as: :consume_tenant_google_sign_in, format: false
     delete "logout" => "tenant/sessions#destroy", as: :tenant_logout
     resource :tenant_session_email_code, path: "login/code", controller: "tenant/session_email_codes", only: %i[ new create show update ]
+    get "signup" => "tenant/registrations#new", as: :tenant_signup
+    post "signup" => "tenant/registrations#create"
+    resource :tenant_registration_email_code, path: "signup/code", controller: "tenant/registration_email_codes", only: %i[ show create update ]
+    post "signup/google" => "tenant/google_sign_ups#create", as: :tenant_google_sign_up, format: false
+    get "signup/google/consume" => "tenant/google_sign_ups#show", as: :consume_tenant_google_sign_up, format: false
 
     get "password" => "tenant/passwords#new", as: :new_tenant_password
     post "password" => "tenant/passwords#create", as: :tenant_password
@@ -166,6 +184,10 @@ Rails.application.routes.draw do
     patch "account/email_code" => "tenant/account_email_codes#update"
     delete "account/sessions/:id" => "tenant/account_sessions#destroy", as: :tenant_account_session, constraints: { id: /\d+/ }, format: false
     delete "account/other_sessions" => "tenant/account_other_sessions#destroy", as: :tenant_account_other_sessions
+    post "account/google" => "tenant/account_identities#create", as: :tenant_account_google, format: false
+    get "account/google/consume" => "tenant/account_identities#show", as: :consume_tenant_account_google, format: false
+    delete "account/identities/:id" => "tenant/account_identities#destroy", as: :tenant_account_identity,
+           constraints: { id: /\d+/ }, format: false
     get "account/reauthentication/new" => "tenant/reauthentications#new", as: :new_tenant_account_reauthentication
     post "account/reauthentication" => "tenant/reauthentications#create", as: :tenant_account_reauthentication
     post "account/reauthentication/code" => "tenant/reauthentication_codes#create", as: :tenant_account_reauthentication_code

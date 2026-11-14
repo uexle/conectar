@@ -1,6 +1,7 @@
-# Public sign up: nothing is created before the email code. `create` validates, stages the
-# account in the code (names and the bcrypt digest, never the password) and sends the code;
-# Portal::RegistrationEmailCodesController creates the user when the code is right.
+# Public sign up, on the portal and in a tenant with open sign up: nothing is created before the
+# email code. `create` validates, stages the account in the code (names and the bcrypt digest, never
+# the password) and sends the code; the registration email codes controller creates the user when
+# the code is right.
 module Authentication::SignUp
   extend ActiveSupport::Concern
 
@@ -17,7 +18,7 @@ module Authentication::SignUp
     }
     before_action :require_mail_configured, only: :create
     helper_method :signup_path_for_registration, :login_path_for_signup, :signup_i18n_scope, :signup_available?,
-      :identity_path_for_signup
+      :identity_path_for_signup, :signup_with_password?
   end
 
   def new
@@ -34,7 +35,7 @@ module Authentication::SignUp
       redirect_to signup_path_for_registration
     else
       send_signup_code(@signup_user)
-      redirect_to registration_email_code_path
+      redirect_to signup_code_path
     end
   end
 
@@ -43,12 +44,23 @@ module Authentication::SignUp
     :sign_up
   end
 
-  # The password is required here (the model allows none, for staff-made accounts).
+  # The password is required here when the form asks for it (the model allows none, for staff-made
+  # accounts and for a tenant with the password turned off).
   def valid_registration?(user)
     user.valid?
-    user.errors.add(:password, :blank) if user.password.blank?
-    user.errors.add(:password_confirmation, :blank) if user.password_confirmation.blank?
+    if signup_with_password?
+      user.errors.add(:password, :blank) if user.password.blank?
+      user.errors.add(:password_confirmation, :blank) if user.password_confirmation.blank?
+    end
     user.errors.empty?
+  end
+
+  def signup_with_password?
+    true
+  end
+
+  def signup_code_path
+    registration_email_code_path
   end
 
   # The messages sit under each field (Ui::Field reads the model errors).
@@ -67,11 +79,9 @@ module Authentication::SignUp
   end
 
   def registration_params
-    params.expect(user_class.model_name.param_key => [ :first_name, :last_name, :email, :password, :password_confirmation ])
-  end
-
-  def user_class
-    raise NotImplementedError, "#{self.class} must define #user_class"
+    fields = %i[ first_name last_name email ]
+    fields += %i[ password password_confirmation ] if signup_with_password?
+    params.expect(user_class.model_name.param_key => fields)
   end
 
   def signup_path_for_registration

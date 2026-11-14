@@ -8,8 +8,8 @@ class EnvironmentCardTest < ViewComponent::TestCase
 
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_selector "input[readonly][value='#{ORIGIN}'][aria-label=Address]"
-    assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank]", text: "Open environment"
-    assert_text "code sent to your email"
+    assert_selector "form[action='/handoff/start/acme'][method=post][target=_blank] button#provisioning-open", text: "Open environment"
+    assert_text "If you visit this address directly"
     assert_selector "h3", text: "After opening"
     assert_selector "li", count: 2
     assert_no_text(/wave|onda/i)
@@ -20,7 +20,7 @@ class EnvironmentCardTest < ViewComponent::TestCase
 
     assert_selector "#environment-card[data-variant=compact] h2", text: "Acme"
     assert_text "acme.conectar.app"
-    assert_selector "a#environment-open[href='#{ORIGIN}'][target=_blank]"
+    assert_selector "form[action='/handoff/start/acme'][method=post][target=_blank] button#environment-open"
     assert_selector "a[href='/dashboard/organization']", text: "See environment details"
     assert_selector "a[href='/dashboard/plan']", text: "Test plan"
     assert_no_selector "input, li, h3"
@@ -29,7 +29,7 @@ class EnvironmentCardTest < ViewComponent::TestCase
   test "speaks pt-BR" do
     I18n.with_locale(:"pt-BR") { render_inline(EnvironmentCard.new(organization: organization, origin: ORIGIN, variant: :compact)) }
 
-    assert_selector "a", text: "Abrir ambiente"
+    assert_button "Abrir ambiente"
     assert_selector "a", text: "Plano Teste"
   end
 

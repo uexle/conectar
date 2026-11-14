@@ -25,6 +25,13 @@ class Tenancy::Host
       type == :tenant ? label : nil
     end
 
+    def tenant_hostname(slug)
+      return unless slug.is_a?(String)
+
+      host = "#{slug}.#{apex}"
+      host if tenant_slug(host) == slug
+    end
+
     def tenant_address?(host)
       label = subdomain(hostname(host))
       label.present? && label != "admin" && !RESERVED.include?(label)
@@ -32,6 +39,10 @@ class Tenancy::Host
 
     def www?(host)
       hostname(host) == "www.#{apex}"
+    end
+
+    def handoff_url_options(request)
+      Rails.env.local? ? { protocol: request.scheme, port: request.port } : { protocol: "https", port: 443 }
     end
 
     def origin(slug:, scheme: "https", port: nil)

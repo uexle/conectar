@@ -15,18 +15,6 @@ class Platform::IdentityTest < ActiveSupport::TestCase
     ))
   end
 
-  test "development simulates Google without credentials; test and production never do" do
-    assert_not Platform::Identity.google_configured?
-    with_rails_env("development") do
-      assert Platform::Identity.google_configured?
-      ENV["GOOGLE_SIMULATE"] = "0"
-      assert_not Platform::Identity.google_configured?
-    end
-    with_rails_env("production") { assert_not Platform::Identity.google_configured? }
-  ensure
-    ENV.delete("GOOGLE_SIMULATE")
-  end
-
   test "provider and uid are unique, in the model and in the table" do
     @user.identities.create!(provider: "google_oauth2", uid: "sub-1")
 
@@ -109,12 +97,12 @@ class Platform::IdentityTest < ActiveSupport::TestCase
     platform_users(:two).identities.create!(provider: "google_oauth2", uid: "sub-1")
 
     assert_no_difference -> { Platform::Identity.count } do
-      assert_nil Platform::Identity.connect(@user, profile)
+      assert_nil Platform::Identity.connect(@user, provider: "google_oauth2", uid: "sub-1")
     end
   end
 
-  test "connect keeps the account email whatever the Google email is" do
-    identity = Platform::Identity.connect(@user, profile(email: "other@example.com"))
+  test "connect leaves the account email as it is" do
+    identity = Platform::Identity.connect(@user, provider: "google_oauth2", uid: "sub-1")
 
     assert identity.persisted?
     assert_equal "one@example.com", @user.reload.email
@@ -152,27 +140,5 @@ class Platform::IdentityTest < ActiveSupport::TestCase
     identity = user.identities.create!(provider: "google_oauth2", uid: "sub-2")
 
     assert_not identity.disconnectable?
-  end
-
-  test "credentials come from the environment and an absent pair means unconfigured" do
-    assert_not Platform::Identity.google_configured?
-
-    ENV["GOOGLE_CLIENT_ID"] = "id"
-    assert_not Platform::Identity.google_configured?
-    ENV["GOOGLE_CLIENT_SECRET"] = "secret"
-    assert_equal({ client_id: "id", client_secret: "secret" }, Platform::Identity.google_credentials)
-  ensure
-    ENV.delete("GOOGLE_CLIENT_ID")
-    ENV.delete("GOOGLE_CLIENT_SECRET")
-  end
-
-  private
-
-  def with_rails_env(name)
-    previous = Rails.env
-    Rails.env = name
-    yield
-  ensure
-    Rails.env = previous
   end
 end

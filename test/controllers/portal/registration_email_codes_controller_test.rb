@@ -92,7 +92,12 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
       assert_nil cookies[:session_token].presence
       patch registration_email_code_url, params: { code: "222222" }
       assert_redirected_to dashboard_url
-      assert Platform::User.find_by!(email: "ada@example.com").authenticate("secret123")
+      user = Platform::User.find_by!(email: "ada@example.com")
+      assert user.authenticate("secret123")
+
+      resent = performed_jobs.last[:args]
+      assert_kind_of String, resent.last["payload"]
+      [ user.password_digest, "Lovelace" ].each { |value| assert_no_match value, resent.to_json }
     end
   end
 

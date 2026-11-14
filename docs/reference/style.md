@@ -274,7 +274,7 @@ Título do diálogo 16/600. A barra do painel tem o kicker mono do tipo à esque
 - Na zona de risco, Arquivar precede Excluir quando ambas as ações estiverem disponíveis.
 - Bloqueada: o botão fica desabilitado e o motivo ocupa o lugar da nota.
 
-**Mensagens.** Dentro de cartão, secção de painel ou célula: texto direto (`DetailPanel::Note`), sem `Ui::Callout`. O `Ui::Callout` fica para o topo de página ou de formulário e para erro ou aviso que bloqueia uma ação (`danger`, `warning`).
+**Mensagens.** Dentro de cartão, secção de painel ou célula: texto direto (`DetailPanel::Note`), sem `Ui::Callout`. O erro de uma ação aparece uma vez: no controle (campo, switch, grupo de opções, com `aria-invalid` e `aria-describedby`) quando a tela tem o controle daquele erro; no toast `danger` quando não tem (`:base` sem dono, ação de lista, destroy que redireciona, limite de taxa). O `Ui::Callout` fica para o topo de página ou de formulário e para erro ou aviso que bloqueia uma ação (`danger`, `warning`).
 
 **Separadores.** O "·" só aparece no `<title>` da aba ("Pedidos · conectar") e entre itens do mesmo tipo numa linha densa (atalhos da paleta). Nos outros lugares, a segunda informação vem depois de um gap de 12, em `text-3`, ou vira um `Ui::Badge`; em texto de locale, vírgula ou frase.
 

@@ -28,12 +28,21 @@ class Organizations::EmailCodeTest < ActiveSupport::TestCase
     end
   end
 
-  test "a tenant has no sign up codes" do
+  test "a sign up code has no user yet; the other purposes still need one" do
     Tenancy::Record.with_tenant(@slug) do
-      assert_raises(ActiveRecord::RecordInvalid) do
-        Organizations::EmailCode.issue(purpose: :sign_up, email: "new@example.com")
+      code = Organizations::EmailCode.issue(purpose: :sign_up, email: "new@example.com", nonce: "n", payload: { first_name: "Ada" })
+
+      record = Organizations::EmailCode.sign_up.find_by!(email: "new@example.com")
+      assert_nil record.user_id
+      assert_equal({ "first_name" => "Ada" }, record.payload)
+      assert_not Organizations::EmailCode.verify(purpose: :sign_up, email: "new@example.com", code:, nonce: "other")
+      assert Organizations::EmailCode.verify(purpose: :sign_up, email: "new@example.com", code: Organizations::EmailCode.issue(purpose: :sign_up, email: "new@example.com", nonce: "n"), nonce: "n")
+
+      %i[ sign_in verify_email reauthenticate ].each do |purpose|
+        assert_raises(ActiveRecord::RecordInvalid) { Organizations::EmailCode.issue(purpose:, email: "new@example.com") }
       end
     end
+    Tenancy::Record.with_tenant(@other_slug) { assert_equal 0, Organizations::EmailCode.count }
   end
 
   test "a sign in code is bound to the nonce and redeems once" do

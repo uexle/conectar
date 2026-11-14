@@ -1,5 +1,6 @@
 # Sign in with an email code on the portal and on the tenant (never on admin.*: no route there).
-# The including controller defines user_class, entry_path, restart_path and login_return_path.
+# The including controller defines entry_path, restart_path and login_return_path; user_class comes
+# from the surface (Platform::Authentication, Organizations::Authentication).
 module Authentication::CodeSignIn
   extend ActiveSupport::Concern
 

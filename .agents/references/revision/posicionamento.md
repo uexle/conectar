@@ -1,5 +1,8 @@
 # conectar — análise de posicionamento e produto
 
+> Referência histórica: a ordem de ondas e versões abaixo foi substituída pelo [roadmap vigente](../../../docs/product/roadmap.md#mapa-de-leitura). Consulte-o antes de usar este material no intake.
+
+
 2026-10-20 · Weslei
 
 ## Recomendação

@@ -139,6 +139,22 @@ en:
         quick_test_token: Get a token
         quick_test_collection: List a table
         save: Save API
+        authentication: Authentication
+        authentication_lede: How people sign in to this environment and whether anyone can create an account here.
+        sign_in: Sign in
+        password: Email and password
+        password_hint: Also needed for the API (token and Basic), whatever this option says.
+        email_code: Email code
+        email_code_hint: A 6-digit code sent to the account's email, valid only in the browser that asked for it.
+        email_code_unavailable: Email is not configured in this installation, so no code can be sent.
+        google: Sign in with Google
+        google_hint: Anyone with a verified account here can use the Google account they connect or that has the same verified email. Permissions stay the ones of the account in this environment.
+        google_unavailable: Google sign-in is not available in this installation yet. There are no credentials configured.
+        sign_up: Sign up
+        sign_up_open: Open sign up
+        sign_up_hint: Anyone can create an account here with the sign-in methods turned on above. New accounts join the members group.
+        sign_up_unavailable: Sign up needs email or Google configured in this installation.
+        save_authentication: Save authentication
         rail:
           label: About these settings
           who: Who can change
@@ -321,6 +337,7 @@ en:
     identity_connected: Google connected
     identity_disconnected: Google disconnected
     identity_last_method: Set a password or verify your email before disconnecting Google
+    google_sign_up_failed: We could not create your account with Google. Try again or sign up another way
     sessions_revoked:
       one: Session ended
       other: Sessions ended
@@ -664,7 +681,7 @@ en:
     open_short: Open
   environment_card:
     address: Address
-    sign_in: Sign in with your password or with a code sent to your email.
+    sign_in: If you visit this address directly, sign in with your password or an email code.
     next: After opening
     next_steps:
       table:
@@ -957,6 +974,11 @@ en:
       password: Password
       submit: Log in
       footer: No code, Google or sign up here.
+  identity_entries:
+    show:
+      title: Continue with Google
+      lede: We are taking you to Google to confirm who you are.
+      submit: Continue with Google
   tenant_sessions:
     new:
       title: Log in to %{name}
@@ -965,7 +987,10 @@ en:
       forgot: Forgot password
       submit: Log in
       code: Get a code by email
+      identity: Continue with Google
       footer: Your account here belongs to this environment. The portal one is another.
+      signup_prompt: No account here?
+      signup: Create account
   session_email_codes:
     new:
       title: Get a code by email
@@ -1185,6 +1210,21 @@ en:
     new:
       title: Create account
       lede: Free. You create your environment afterwards.
+      first_name: First name
+      last_name: Last name
+      email: Email
+      email_hint: It does not change later. We will confirm it with a code.
+      password: Password
+      password_confirmation: Confirm password
+      submit: Create account
+      identity: Continue with Google
+      login_prompt: Already have an account?
+      login_action: Log in
+      unavailable: Sign up is unavailable at the moment. Log in if you already have an account.
+  tenant_registrations:
+    new:
+      title: Create account
+      lede: Your account belongs to this environment and joins the members group.
       first_name: First name
       last_name: Last name
       email: Email
@@ -1591,12 +1631,24 @@ en:
       organizations/setting/access:
         jwt_enabled: JWT
         basic_enabled: HTTP Basic
+      organizations/setting/authentication:
+        password_enabled: Password
+        email_code_enabled: Email code
+        google_enabled: Google
+        sign_up_enabled: Sign up
     errors:
       models:
         organizations/setting/access:
           attributes:
             base:
               all_disabled: Keep at least one authentication method.
+        organizations/setting/authentication:
+          attributes:
+            base:
+              all_disabled: Keep at least one sign-in method on.
+              owner_locked_out: An owner of this environment would have no way to sign in. Keep a method they can use on.
+            google_enabled:
+              unavailable: Google sign-in has no credentials in this installation.
   activerecord:
     models:
       organizations/setting: Setting
@@ -1688,6 +1740,10 @@ en:
         immutable: cannot be changed
       models:
         platform/identity:
+          attributes:
+            base:
+              last_method: Set a password or verify your email before disconnecting.
+        organizations/identity:
           attributes:
             base:
               last_method: Set a password or verify your email before disconnecting.

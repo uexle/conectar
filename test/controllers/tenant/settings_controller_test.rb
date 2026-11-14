@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
+  include GoogleTestHelper
+
   self.use_transactional_tests = false
 
   setup do
@@ -29,7 +31,7 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Environment settings"
     assert_select "header p", text: /These apply to everyone in Acme/
     assert_select "header p a[href=?]", tenant_account_path, text: "Account"
-    assert_equal %w[#settings-environment #settings-api], css_select(".xl\\:block nav[aria-label='Settings sections'] a").map { |link| link["href"] }
+    assert_equal %w[#settings-environment #settings-authentication #settings-api], css_select(".xl\\:block nav[aria-label='Settings sections'] a").map { |link| link["href"] }
     assert_select "div.xl\\:hidden nav a[aria-current=page]", text: "Environment"
     assert_select "section#settings-environment:not(.max-xl\\:hidden)"
     assert_select "form#settings-api.max-xl\\:hidden"
@@ -105,6 +107,160 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     patch tenant_settings_url(host: tenant_host), params: { access: { jwt_enabled: "0", basic_enabled: "1" } }
     assert_response :forbidden
     Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:access].jwt_enabled }
+  end
+
+  test "authentication shows Google off by default, unavailable without credentials and saved when on" do
+    sign_in_tenant
+    get tenant_settings_url(host: tenant_host)
+
+    assert_select "#settings-authentication label", text: "Sign in with Google"
+    assert_select "#settings-authentication input[type=checkbox][name=?][disabled]", "authentication[google_enabled]"
+    assert_select "#settings-authentication", text: /no credentials configured/
+    assert_select "#settings-authentication button[type=submit]", text: "Save authentication"
+    assert_not_includes response.body, "test-secret"
+
+    # The disabled switch keeps its value whatever the request says.
+    patch tenant_settings_url(host: tenant_host), params: { authentication: { google_enabled: "1" } }
+    assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-authentication")
+    Tenancy::Record.with_tenant("acme") do
+      assert_not Organizations::Setting[:authentication].google_enabled
+      assert_empty Organizations::Setting.all
+    end
+
+    configure_google
+    get tenant_settings_url(host: tenant_host)
+    assert_select "#settings-authentication input[type=checkbox][name=?]:not([disabled]):not([checked])", "authentication[google_enabled]"
+    assert_select "#settings-authentication button[type=submit]", text: "Save authentication"
+
+    patch tenant_settings_url(host: tenant_host), params: { authentication: { google_enabled: "1" } }
+    assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-authentication")
+    Current.reset
+    Tenancy::Record.with_tenant("acme") do
+      assert Organizations::Setting[:authentication].google_enabled
+      assert_equal [ "authentication.google_enabled" ], Organizations::Setting.pluck(:key)
+      assert_equal [ [ "setting.created", "Google", { "value" => [ false, true ] } ] ],
+        Organizations::AuditEvent.where(action: "setting.created").pluck(:action, :auditable_label, :diff)
+    end
+    follow_redirect!
+    assert_select "input[name=?][checked]", "authentication[google_enabled]"
+    assert_select "input[name=?][checked]", "access[jwt_enabled]"
+  end
+
+  test "authentication groups the sign-in methods and the open sign up, with one save" do
+    sign_in_tenant
+    get tenant_settings_url(host: tenant_host)
+
+    assert_select "#settings-authentication" do
+      assert_select "p", text: "Sign in"
+      assert_select "p", text: "Sign up"
+      assert_select "input[type=checkbox][role=switch][name=?][checked]:not([disabled])", "authentication[password_enabled]"
+      assert_select "input[type=checkbox][role=switch][name=?][checked]:not([disabled])", "authentication[email_code_enabled]"
+      assert_select "input[type=checkbox][role=switch][name=?]:not([checked])[disabled]", "authentication[google_enabled]"
+      assert_select "input[type=checkbox][role=switch][name=?]:not([checked]):not([disabled])", "authentication[sign_up_enabled]"
+      assert_select "*", text: /New accounts join the members group/
+      assert_select "button[type=submit]", count: 1, text: "Save authentication"
+    end
+
+    patch tenant_settings_url(host: tenant_host, section: "settings-authentication"),
+      params: { authentication: { password_enabled: "1", email_code_enabled: "0", google_enabled: "0", sign_up_enabled: "1" } }
+
+    assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-authentication")
+    Tenancy::Record.with_tenant("acme") do
+      assert_equal({ "authentication.email_code_enabled" => false, "authentication.sign_up_enabled" => true },
+        Organizations::Setting.order(:key).pluck(:key, :value).to_h)
+      assert_equal [ "Email code", "Sign up" ], Organizations::AuditEvent.where(action: "setting.created").order(:id).pluck(:auditable_label)
+    end
+  end
+
+  test "authentication refuses every method off and an owner left out, with the message in the section" do
+    sign_in_tenant
+
+    patch tenant_settings_url(host: tenant_host, section: "settings-authentication"),
+      params: { authentication: { password_enabled: "0", email_code_enabled: "0", sign_up_enabled: "0" } }
+    assert_response :unprocessable_content
+    assert_select "nav a[aria-current=page]", text: "Authentication"
+    assert_select "#toasts [data-flash=alert]", text: /Keep at least one sign-in method on/
+    assert_select "#settings-authentication [role=note], #settings-authentication [role=alert]", count: 0
+    assert_select "input[name=?]:not([checked])", "authentication[password_enabled]"
+
+    Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).update_column(:password_digest, nil) }
+    with_mail_unconfigured do
+      patch tenant_settings_url(host: tenant_host, section: "settings-authentication"), params: { authentication: { password_enabled: "1" } }
+    end
+    assert_response :unprocessable_content
+    assert_select "#toasts [data-flash=alert]", text: /An owner of this environment would have no way to sign in/
+    assert_select "#settings-authentication [role=note], #settings-authentication [role=alert]", count: 0
+    Tenancy::Record.with_tenant("acme") { assert_empty Organizations::Setting.all }
+  end
+
+  test "without mail the code switch is locked with its reason, and sign up too unless Google can take it" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:authentication].update(sign_up_enabled: true) }
+
+    with_mail_unconfigured do
+      get tenant_settings_url(host: tenant_host)
+      assert_select "input[name=?][disabled][checked]", "authentication[email_code_enabled]"
+      assert_select "#settings-authentication", text: /Email is not configured in this installation/
+      assert_select "input[name=?][disabled][checked]", "authentication[sign_up_enabled]"
+      assert_select "#settings-authentication", text: /Sign up needs email or Google configured/
+
+      patch tenant_settings_url(host: tenant_host, section: "settings-authentication"),
+        params: { authentication: { password_enabled: "1", email_code_enabled: "0", sign_up_enabled: "0" } }
+      assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-authentication")
+      Tenancy::Record.with_tenant("acme") do
+        assert Organizations::Setting[:authentication].email_code_enabled
+        assert Organizations::Setting[:authentication].sign_up_enabled
+      end
+
+      configure_google
+      get tenant_settings_url(host: tenant_host)
+      assert_select "input[name=?]:not([disabled])", "authentication[sign_up_enabled]"
+    end
+  end
+
+  test "authentication read-only person sees it locked and cannot save" do
+    configure_google
+    Tenancy::Record.with_tenant("acme") do
+      user = Organizations::User.create!(first_name: "Read", last_name: "Er", email: "reader@example.com", password: "password")
+      grant_tenant!(user, "settings", %w[ read ])
+    end
+    sign_in_tenant_as "reader@example.com"
+
+    get tenant_settings_url(host: tenant_host)
+    %w[ password_enabled email_code_enabled google_enabled sign_up_enabled ].each do |key|
+      assert_select "input[type=checkbox][name=?][disabled]", "authentication[#{key}]"
+    end
+    assert_select "button", text: "Save authentication", count: 0
+
+    patch tenant_settings_url(host: tenant_host), params: { authentication: { google_enabled: "1", sign_up_enabled: "1", password_enabled: "0" } }
+    assert_response :forbidden
+    Tenancy::Record.with_tenant("acme") do
+      assert_not Organizations::Setting[:authentication].google_enabled
+      assert_empty Organizations::Setting.all
+    end
+  end
+
+  test "another environment keeps its own sign-in, sign up and Google choices" do
+    configure_google
+    provision_organization(platform_users(:two), "other")
+    sign_in_tenant
+    patch tenant_settings_url(host: tenant_host, section: "settings-authentication"),
+      params: { authentication: { password_enabled: "0", email_code_enabled: "1", google_enabled: "1", sign_up_enabled: "1" } }
+    assert_redirected_to tenant_settings_url(host: tenant_host, section: "settings-authentication")
+
+    Tenancy::Record.with_tenant("other") do
+      section = Organizations::Setting[:authentication]
+      assert_equal [ true, true, false, false ], section.attributes.values_at("password_enabled", "email_code_enabled", "google_enabled", "sign_up_enabled")
+      assert_empty Organizations::Setting.all
+    end
+    host! "other.conectar.localhost"
+    get "/login"
+    assert_select "input[name=password]"
+    assert_select "a[href=?]", "/signup", false
+    get "/signup"
+    assert_response :not_found
+  ensure
+    destroy_tenant "other"
   end
 
   test "the test plan shows the use against each limit, with the warning from 80 percent" do
@@ -215,10 +371,30 @@ class Tenant::SettingsControllerTest < ActionDispatch::IntegrationTest
     # A narrow screen stays on the API tab, where the error is.
     assert_select "nav a[aria-current=page]", text: "API"
     assert_select "form#settings-api:not(.max-xl\\:hidden)"
-    assert_select "#toasts [data-flash=alert]"
+    assert_select "#toasts [data-flash=alert]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[jwt_enabled]", count: 0
     assert_select "input[type=checkbox][name=?][checked]", "access[basic_enabled]", count: 0
-    assert_select "#settings-api [id$=-error]"
+    assert_select "#settings-api input[name=?][aria-invalid=true][aria-describedby~=?]", "access[basic_enabled]", "access_basic_enabled-error"
+    assert_select "#settings-api [id$=-error]", count: 1, text: /Keep at least one/
+  end
+
+  test "google refused as unavailable shows the error on its switch only, with no toast" do
+    configure_google
+    sign_in_tenant
+    # Configured when the page loads, gone by the time the form is checked.
+    original = Authentication::ExternalProvider.method(:configured?)
+    calls = 0
+    Authentication::ExternalProvider.define_singleton_method(:configured?) { (calls += 1) == 1 }
+    begin
+      patch tenant_settings_url(host: tenant_host, section: "settings-authentication"), params: { authentication: { google_enabled: "1" } }
+    ensure
+      Authentication::ExternalProvider.define_singleton_method(:configured?, original)
+    end
+
+    assert_response :unprocessable_content
+    assert_select "#toasts [data-flash=alert]", count: 0
+    assert_select "#settings-authentication input[name=?][aria-invalid=true]", "authentication[google_enabled]"
+    assert_select "#settings-authentication [id$=-error]", count: 1
   end
 
   test "api read alone no longer opens settings" do

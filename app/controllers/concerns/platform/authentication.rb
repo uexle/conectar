@@ -15,6 +15,11 @@ module Platform::Authentication
     Platform::Session
   end
 
+  # The accounts the sign-in, sign up, code and password flows look up on the apex and admin.
+  def user_class
+    Platform::User
+  end
+
   def audit_trail
     Platform::AuditEvent
   end

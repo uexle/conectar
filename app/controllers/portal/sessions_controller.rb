@@ -2,10 +2,6 @@ class Portal::SessionsController < ApplicationController
   include Authentication::SignIn
 
   private
-  def user_class
-    Platform::User
-  end
-
   def signup_path_for_session
     signup_path
   end
@@ -15,7 +11,7 @@ class Portal::SessionsController < ApplicationController
   end
 
   def identity_path_for_session
-    Platform::Identity.authorization_path if Platform::Identity.google_configured?
+    Authentication::ExternalProvider.authorization_path if Authentication::ExternalProvider.configured?
   end
 
   def password_path_for_session

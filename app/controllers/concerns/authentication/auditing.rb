@@ -14,6 +14,14 @@ module Authentication::Auditing
     Audit::Recorder.record(trail: audit_trail, action:, outcome:, strict: false, **options)
   end
 
+  # Sessões encerradas pela própria conta (Conta → Sessões, ou ao conectar e desconectar um provedor):
+  # um `session.revoked` com os ids, só se alguma acabou.
+  def audit_revoked_sessions(sessions)
+    return if sessions.empty?
+
+    audit_authentication("session.revoked", auditable: audit_trail.current_actor, metadata: { count: sessions.size, session_ids: sessions.map(&:id) })
+  end
+
   # Falha de login ou de token. Com conta, o registro auditado é ela; sem conta, só a impressão do
   # e-mail tentado (nunca o texto). Repetidas na janela viram poucos eventos (Audit::Burst).
   def audit_failed_attempt(action, email: nil, user: nil, metadata: {})

@@ -5,28 +5,23 @@
   <% if flash[:auth_error] == "invalid_credentials" %>
     <%= render Ui::Callout.new(tone: :danger, title: t("auth_card.invalid_credentials")) %>
   <% end %>
-  <%= form_with url: login_path_for_session, class: "flex flex-col gap-4" do |form| %>
-    <%= render Ui::Field.new(label: t("#{scope}.email"), name: :email) do |field| %>
-      <% field.with_input(type: :email, size: :lg, value: params[:email], required: true, autofocus: true, autocomplete: "username") %>
-    <% end %>
-    <%= render Ui::Field.new(label: t("#{scope}.password"), name: :password) do |field| %>
-      <% field.with_label_link(href: password_path_for_session) { t("#{scope}.forgot") } if password_path_for_session %>
-      <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "current-password", maxlength: 72) %>
-    <% end %>
-    <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t("#{scope}.submit") } %></div>
-  <% end %>
-  <% if code_path_for_session || identity_path_for_session %>
-    <% card.with_alternatives do %>
-      <% if code_path_for_session %>
-        <%= render(Ui::Button.new(href: code_path_for_session, variant: :secondary, size: :lg, icon: "envelope-simple")) { t("#{scope}.code") } %>
+  <% if password_sign_in? %>
+    <%= form_with url: login_path_for_session, class: "flex flex-col gap-4" do |form| %>
+      <%= render Ui::Field.new(label: t("#{scope}.email"), name: :email) do |field| %>
+        <% field.with_input(type: :email, size: :lg, value: params[:email], required: true, autofocus: true, autocomplete: "username") %>
       <% end %>
-      <% if identity_path_for_session %>
-        <%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
-        <%= form_with url: identity_path_for_session, method: :post, data: { turbo: false }, class: "grid" do %>
-          <%= render(Ui::Button.new(type: :submit, variant: :secondary, size: :lg, icon: :google)) { t("#{scope}.identity") } %>
-        <% end %>
+      <%= render Ui::Field.new(label: t("#{scope}.password"), name: :password) do |field| %>
+        <% field.with_label_link(href: password_path_for_session) { t("#{scope}.forgot") } if password_path_for_session %>
+        <% field.with_input(type: :password, size: :lg, required: true, autocomplete: "current-password", maxlength: 72) %>
       <% end %>
+      <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t("#{scope}.submit") } %></div>
     <% end %>
+    <% if code_path_for_session || identity_path_for_session %>
+      <% card.with_alternatives { render "sessions/alternatives", scope: } %>
+    <% end %>
+  <% else %>
+    <%# Without the password form (a tenant's choice) the other ways in are the body, with no "or". %>
+    <%= render "sessions/alternatives", scope: %>
   <% end %>
   <% if signup_path_for_session %>
     <% card.with_footer do %>

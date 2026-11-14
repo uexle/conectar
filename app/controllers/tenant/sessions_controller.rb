@@ -1,9 +1,12 @@
 class Tenant::SessionsController < TenantController
   include Authentication::SignIn
 
+  # Settings → Authentication: with the password off, no form and no route opens a session with it.
+  prepend_before_action -> { head :not_found unless password_sign_in? }, only: :create
+
   private
-  def user_class
-    Organizations::User
+  def password_sign_in?
+    authentication_settings.password_enabled
   end
 
   def login_path_for_session
@@ -11,7 +14,17 @@ class Tenant::SessionsController < TenantController
   end
 
   def code_path_for_session
-    new_tenant_session_email_code_path
+    new_tenant_session_email_code_path if authentication_settings.email_code_enabled
+  end
+
+  # Only while a way to sign up is open and the plan has room.
+  def signup_path_for_session
+    tenant_signup_path if (authentication_settings.email_sign_up? || authentication_settings.google_sign_up?) && !Organizations::User.plan_limit_reached?
+  end
+
+  # The button shows only with the credentials and the option on in /settings.
+  def identity_path_for_session
+    tenant_google_sign_in_path if Organizations::Identity.google_available?
   end
 
   def password_path_for_session

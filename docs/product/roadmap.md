@@ -4,6 +4,18 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 
 [Comportamento atual](./behavior.md) · [Arquitetura](../architecture/overview.md) · [Integração e release](../guides/infra.md)
 
+## Mapa de leitura
+
+| Precisa de | Leia |
+| --- | --- |
+| Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–8 |
+| Abrir ou corrigir a onda corrente | [Abertura da onda 5](#abertura-da-onda-5) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
+| Entregas adiadas | [V1.x](#v1x-após-a-landing) e [V2](#v2) |
+| Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
+| Restrições e decisões anteriores | [Decisões do dono](#decisões-do-dono) |
+
+A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com/uexle/projeto-api/pull/429). Os relatórios de origem e as issues antigas preservam contexto; não definem prioridade. Estado operacional, dependências e aceite ficam no programa GitHub.
+
 ## Estado
 
 | # | Checkpoint | Estado |
@@ -21,7 +33,7 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | parcial |
 
-**Próximo passo.** Abrir a [onda 5, acesso e identidade](#abertura-da-onda-5), a partir da base concluída na onda 4 (#332).
+**Próximo passo.** Implementar o Google no tenant conforme o [ADR 0011](../architecture/decisions/0011-google-no-tenant.md), na [onda 5 de acesso e identidade](#abertura-da-onda-5).
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 tem suporte no código e fecha com a validação de SMTP em produção na onda 5, junto da validação do Google. A configuração segue o [guia de infra](../guides/infra.md).
 
@@ -55,18 +67,19 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 
 ### Abertura da onda 5
 
-Programa **Wave 5: access and identity**. Abra como programa bloqueado e use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). O aceite detalhado e os números das dependências ficam nas issues.
+Programa [**Wave 5: access and identity — #435**](https://github.com/uexle/projeto-api/issues/435). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, números, estado e dependências ficam nas issues. A passagem do dashboard (A) já foi entregue e o [login Google da B](https://github.com/uexle/projeto-api/issues/448) e a conexão em Conta ([#450](https://github.com/uexle/projeto-api/issues/450)) também. Para as demais dependências, siga a [entrada na esteira](#como-entra-na-esteira).
 
 | Fatia | Tipo | Prioridade | Faixa | Depende de |
 | --- | --- | --- | --- | --- |
 | A — Open the tenant from the dashboard with a one-time handoff | feature | p1 | dominio | — |
-| B — Enable Google sign-in in the tenant | feature | p1 | dominio | A, com ADR próprio de vínculo e identidade |
+| B — Enable Google sign-in in the tenant | feature | p1 | dominio | A, com [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) de vínculo e identidade |
 | C — Configure tenant sign-in and sign-up by method | feature | p1 | dominio | B para validar a matriz completa |
 | D — Verify production email and Google sign-in | chore | p1 | plataforma | A–C para a validação completa. SMTP e OAuth podem ser preparados antes |
 | E — Define the audit trail for custom records | docs | p1 | plataforma | — |
 
-- **A e B.** Seguir os [ADRs 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md) e [0003](../architecture/decisions/0003-google-no-portal.md). A passagem é curta, de uso único, presa ao slug e ao navegador, e abre uma sessão própria no tenant. O criador sem usuário verificado correspondente cai no login normal.
-- **C.** Reusar as configurações do tenant ([ADR 0007](../architecture/decisions/0007-configuracoes.md)). Entrada e cadastro são controles distintos. Base para a spec: senha e código ligados quando disponíveis, Google e cadastro desligados por padrão, novos usuários em `members`. A configuração preserva uma forma de entrada utilizável pelo owner. O fluxo atual de adicionar colegas continua disponível.
+- **A.** A passagem do dashboard segue o [ADR 0008](../architecture/decisions/0008-passagem-assinada-entre-hosts.md). O criador sem usuário verificado correspondente cai no login normal.
+- **B.** O [ADR 0011](../architecture/decisions/0011-google-no-tenant.md) define a identidade e a passagem do Google no tenant. A fatia inclui a ativação por organização, desligada por padrão.
+- **C.** Ampliar a seção de autenticação da B preservando a escolha sobre Google ([ADR 0007](../architecture/decisions/0007-configuracoes.md)). Entrada e cadastro são controles distintos. Base para a spec: senha e código ligados quando disponíveis, cadastro desligado por padrão, novos usuários em `members`. A configuração preserva uma forma de entrada utilizável pelo owner. O fluxo atual de adicionar colegas continua disponível.
 - **D.** Confirmar cadastro, código e reset por e-mail e o acesso ao tenant pelo dashboard e pelo Google em produção. Configuração e callback no [guia de infra](../guides/infra.md).
 - **E.** Preparar a revisão do [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md), que mantém o contrato vigente até a revisão. A implementação vem na onda 6. Decidir captura, diff, retenção e visibilidade para criação, edição, lixeira e restauração, incluindo web, API, grade e lote conforme a superfície.
 
@@ -89,6 +102,10 @@ A exportação segue os filtros e permissões da listagem. Relações usam rótu
 API keys, acesso do admin às configurações de um tenant, cobrança, webhooks, SSO com cookie compartilhado, host `dashboard.`, denylist de JWT, TOTP/MFA e rota dedicada de preços seguem fora deste plano.
 
 **Remanejamento.** As entregas pendentes continuam previstas nas ondas 5–8, na V1.x ou na V2; a reorganização muda a ordem e a versão de entrega, sem cancelar funcionalidades. Itens já fora do plano permanecem fora.
+
+## Etapas de referência
+
+R0–R4 e F0–F6/F8–F9 registram a fundação entregue; R5 e F7 seguem a alocação vigente nas ondas e versões acima. As tabelas de fases não são uma segunda fila.
 
 **Backend.** Cada etapa mantém o comportamento observável: os testes existentes passam sem mudar asserções, e a etapa acrescenta os testes que fixam o ganho.
 
@@ -122,7 +139,7 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 
 **Revisão final (F9).** Acessibilidade, layout mobile, tema escuro e transições não são critério de nenhuma tela durante a migração: revisam-se de uma vez, depois da remoção da casca (#345), para tratar cada assunto num padrão só e não refazer tela. A landing tem redesenho próprio. Telas novas seguem os padrões consolidados em [style.md](../reference/style.md). Depois da auditoria #347, o acabamento cobriu o respiro e as telas no estreito (#409), o tema escuro (#410), o editor de papéis (#413), as larguras e os painéis (#416, #417) e a passada de teclado e foco (#411).
 
-**Como entra na esteira.**
+## Como entra na esteira
 
 - Uma onda = um programa: âncora `blocked` com as fatias, filhas com `Programa: #n`. Só a onda corrente tem issues.
 - Quando a âncora fecha, o líder marca a onda `feito` na tabela, propõe o lote `belt-learn` e abre a onda seguinte com o dono (`belt-intake`), a partir das tabelas acima e das seções da origem. O lote da onda também acerta estas tabelas com o que mudou no caminho (nomes, etapas movidas).
@@ -131,7 +148,9 @@ API keys, acesso do admin às configurações de um tenant, cobrança, webhooks,
 - A decisão de uma onda vem antes dela. Sem resposta, a fatia espera em `blocked` com `question`, e as outras frentes andam.
 - O motivo é evitar specs velhas e fila cheia: uma spec escrita muito antes do código envelhece, porque R1–R2 mudam nomes e contratos. Dezenas de issues abertas também diluem prioridade e WIP.
 
-**Decisões do dono por onda.** A recomendação vale até a resposta; decidido traz a data.
+## Decisões do dono
+
+Decisões históricas preservam suas datas; a alocação vigente está na tabela de ondas e versões. A recomendação vale até a resposta; decidido traz a data.
 
 | Onda | Decisão | Recomendação |
 | --- | --- | --- |

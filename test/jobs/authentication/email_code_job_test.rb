@@ -3,6 +3,8 @@ require "test_helper"
 class EmailCodeJobTest < ActiveJob::TestCase
   include MailTestHelper
 
+  STAGED = { "first_name" => "Ada", "last_name" => "Lovelace", "password_digest" => "digest-value" }.freeze
+
   test "issues the code inside perform and mails it" do
     user = platform_users(:one)
 
@@ -22,26 +24,59 @@ class EmailCodeJobTest < ActiveJob::TestCase
   test "a malformed address or a list of recipients is never mailed" do
     [ "#{platform_users(:one).email}, other@example.com", "x@example.com;y@example.com", "bad" ].each do |email|
       assert_no_difference [ -> { ActionMailer::Base.deliveries.size }, -> { Platform::EmailCode.count } ] do
-        Authentication::EmailCodeJob.perform_now(Platform::User, email, :sign_up, "10.0.0.1", nonce: "n", payload: {})
+        Authentication::EmailCodeJob.perform_now(Platform::User, email, :sign_up, "10.0.0.1", nonce: "n",
+          payload: Authentication::EmailCodeJob.seal_payload(Platform::User, email, STAGED))
       end
     end
   end
 
-  test "stages a sign up code with its payload for an email without account" do
-    payload = { "first_name" => "Ada", "last_name" => "Lovelace", "password_digest" => "digest" }
+  test "stages a sign up code with the sealed payload for an email without account" do
+    sealed = Authentication::EmailCodeJob.seal_payload(Platform::User, "new@example.com", STAGED)
 
-    Authentication::EmailCodeJob.perform_now(Platform::User, "new@example.com", :sign_up, "10.0.0.1", nonce: "n", payload:)
+    Authentication::EmailCodeJob.perform_now(Platform::User, "new@example.com", :sign_up, "10.0.0.1", nonce: "n", payload: sealed)
 
     record = Platform::EmailCode.last
     assert_nil record.user_id
-    assert_equal payload, record.payload
+    assert_equal STAGED, record.payload
     assert_equal [ "new@example.com" ], ActionMailer::Base.deliveries.last.to
+    assert Platform::EmailCode.verify(purpose: :sign_up, email: "new@example.com", code: delivered_code, nonce: "n")
   end
 
   test "a sign up code is not sent to an email that already has an account" do
-    assert_no_difference -> { Platform::EmailCode.count } do
-      Authentication::EmailCodeJob.perform_now(Platform::User, platform_users(:one).email, :sign_up, "10.0.0.1", nonce: "n")
+    email = platform_users(:one).email
+    sealed = Authentication::EmailCodeJob.seal_payload(Platform::User, email, STAGED)
+
+    assert_no_difference [ -> { ActionMailer::Base.deliveries.size }, -> { Platform::EmailCode.count } ] do
+      Authentication::EmailCodeJob.perform_now(Platform::User, email, :sign_up, "10.0.0.1", nonce: "n", payload: sealed)
     end
+  end
+
+  test "a tampered, foreign, expired, missing or plain payload stages nothing and logs none of it" do
+    email = "new@example.com"
+    sealed = Authentication::EmailCodeJob.seal_payload(Platform::User, email, STAGED)
+    refused = {
+      tampered: sealed.reverse,
+      other_email: Authentication::EmailCodeJob.seal_payload(Platform::User, "other@example.com", STAGED),
+      other_persistence: Authentication::EmailCodeJob.seal_payload(Organizations::User, email, STAGED),
+      missing: nil,
+      plain: STAGED
+    }
+
+    logs = capture_debug_logs do
+      refused.each_value do |payload|
+        assert_no_difference [ -> { ActionMailer::Base.deliveries.size }, -> { Platform::EmailCode.count } ] do
+          Authentication::EmailCodeJob.perform_now(Platform::User, email, :sign_up, "10.0.0.1", nonce: "n", payload:)
+        end
+      end
+      travel Authentication::OneTimeCode::TTL + 1.second do
+        assert_no_difference -> { Platform::EmailCode.count } do
+          Authentication::EmailCodeJob.perform_now(Platform::User, email, :sign_up, "10.0.0.1", nonce: "n", payload: sealed)
+        end
+      end
+    end
+
+    assert_no_match "[mail] code delivery failed", logs
+    [ "digest-value", "Lovelace", sealed, refused[:tampered] ].each { |value| assert_no_match value, logs }
   end
 
   test "the code is never an argument of the enqueued job" do

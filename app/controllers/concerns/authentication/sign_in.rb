@@ -9,7 +9,7 @@ module Authentication::SignIn
       toast_alert!(:rate_limited)
       redirect_to login_path_for_session
     }
-    helper_method :login_path_for_session, :signup_path_for_session, :password_path_for_session,
+    helper_method :password_sign_in?, :login_path_for_session, :signup_path_for_session, :password_path_for_session,
       :code_path_for_session, :identity_path_for_session, :session_home_path, :session_i18n_scope
   end
 
@@ -39,12 +39,9 @@ module Authentication::SignIn
     { email: params.expect(:email), password: params.expect(:password) }
   end
 
-  def session_allowed?(_user)
+  # The email and password form; only the tenant can turn it off (Settings → Authentication).
+  def password_sign_in?
     true
-  end
-
-  def user_class
-    raise NotImplementedError, "#{self.class} must define #user_class"
   end
 
   def login_path_for_session

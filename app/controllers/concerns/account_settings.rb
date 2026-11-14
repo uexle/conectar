@@ -3,11 +3,17 @@ module AccountSettings
   include Authentication::RecentAuthentication
 
   PREFERENCES = %w[locale appearance grid_density].freeze
+  # The attributes each section draws a control for, which show their own error.
+  CONTROLLED_ATTRIBUTES = {
+    profile: %i[ first_name last_name ],
+    security: %i[ password password_confirmation password_challenge ],
+    preferences: %i[ locale appearance grid_density ]
+  }.freeze
 
   included do
     helper_method :account_user, :account_settings_path, :account_host, :account_sections, :email_verification_available?,
       :email_status_available?, :password_definition_available?, :active_sessions_available?, :active_session_path,
-      :other_sessions_path, :identities_available?
+      :other_sessions_path, :identities_available?, :identity_path, :identity_connect_path, :reauthentication_form_path
     before_action -> { require_recent_authentication(reason: :set_password) }, only: :update, if: :defining_password?
   end
 
@@ -28,7 +34,7 @@ module AccountSettings
       account_user.reload
       I18n.locale = @account_user.locale if @account_user.locale.present?
     else
-      toast_alert!(@account_user.errors.full_messages, now: true)
+      toast_alert_without_control!(@account_user, controlled_account_attributes)
     end
 
     respond_to do |format|
@@ -85,6 +91,11 @@ module AccountSettings
     return :security if keys.include?("password")
 
     keys.intersect?(PREFERENCES) ? :preferences : :profile
+  end
+
+  def controlled_account_attributes
+    attributes = CONTROLLED_ATTRIBUTES.fetch(@account_section)
+    account_user.password_set? ? attributes : attributes - %i[ password_challenge ]
   end
 
   # Appearance and density change nothing else on the page, and a radio keeps the focus this way.

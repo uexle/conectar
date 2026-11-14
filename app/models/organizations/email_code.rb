@@ -1,8 +1,8 @@
 class Organizations::EmailCode < Tenancy::Record
   include Authentication::OneTimeCode
 
-  belongs_to :user, class_name: "Organizations::User", inverse_of: :email_codes
+  # A sign_up code (the tenant's open sign up) exists before the account does.
+  belongs_to :user, class_name: "Organizations::User", inverse_of: :email_codes, optional: true
 
-  # The tenant has no public sign up: accounts there come from the owner or from staff.
-  validates :purpose, exclusion: { in: %w[ sign_up ] }
+  validates :user, presence: true, unless: :sign_up?
 end

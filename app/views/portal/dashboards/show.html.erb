@@ -79,7 +79,8 @@
       <% end %>
 
     <% when :shortcut %>
-      <%= render EnvironmentCard.new(organization: @organization, origin: organization_origin(@organization.slug), variant: :compact) %>
+      <%= render EnvironmentCard.new(organization: @organization, origin: organization_origin(@organization.slug),
+            variant: :compact) %>
 
     <% else %>
       <%= render ProvisioningStatus.new(organization: @organization, origin: organization_origin(@organization.slug),

@@ -143,6 +143,16 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a rejected profile shows the error on the field and not in the toast" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: { first_name: "", last_name: "Kept" } }, as: :turbo_stream
+
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target=toasts] [data-flash=alert]", count: 0
+    assert_select "turbo-stream[target=account-profile] input[name=?][aria-invalid=true][aria-describedby~=organizations_user_first_name-error]", "organizations_user[first_name]"
+  end
+
   test "ignores a forged email next to the name" do
     sign_in_tenant
 

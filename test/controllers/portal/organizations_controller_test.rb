@@ -41,8 +41,8 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Ambiente · conectar"
     assert_select "main h1", text: "Acme"
     assert_select "#environment-sheet span", text: "Pronto"
-    # Narrow says only "Abrir"; the name of the link is the whole "Abrir ambiente" on every width.
-    assert_select "a#environment-open[href=?][target=_blank][aria-label=?]", "http://acme.conectar.localhost", "Abrir ambiente" do
+    # Narrow says only "Abrir"; the name of the button is the whole "Abrir ambiente" on every width.
+    assert_select "form[action=?][method=post][target=_blank] button#environment-open[aria-label=?]", start_portal_handoff_path(slug: "acme"), "Abrir ambiente" do
       assert_select "span.sm\\:hidden", text: "Abrir"
       assert_select "span.max-sm\\:hidden", text: "Abrir ambiente"
     end
@@ -161,7 +161,35 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "ol > li[aria-current=step]", text: /Environment/
     assert_select "input[name=?][value=?]", "platform_organization[name]", "My Admin"
     assert_select "input#platform_organization_slug[value=admin][aria-invalid=true][aria-describedby~=platform_organization_slug-error]"
-    assert_select "#platform_organization_slug-error", text: /reserved/i
+    assert_select "#platform_organization_slug-error", text: /reserved/i, count: 1
+    assert_select "[data-flash=alert]", count: 0
+  end
+
+  test "a blank name shows on its field only" do
+    sign_in_as platform_users(:one)
+
+    post organization_url, params: { platform_organization: { name: "", slug: "acme" } }
+
+    assert_response :unprocessable_entity
+    assert_select "input[name=?][aria-invalid=true][aria-describedby~=platform_organization_name-error]", "platform_organization[name]"
+    assert_select "#platform_organization_name-error", count: 1
+    assert_select "[data-flash=alert]", count: 0
+  end
+
+  test "an error with no control on the environment step stays in the toast, once" do
+    sign_in_as platform_users(:one)
+    original = Platform::Organization.method(:register)
+    Platform::Organization.define_singleton_method(:register) do |**|
+      Platform::Organization.new.tap { it.errors.add(:base, "Provisioning is closed") }
+    end
+    begin
+      post organization_url, params: { platform_organization: { name: "Acme", slug: "acme" } }
+    ensure
+      Platform::Organization.define_singleton_method(:register, original)
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "[data-flash=alert]", text: /Provisioning is closed/, count: 1
   end
 
   test "rejects a slug already used by another organization" do
@@ -175,7 +203,8 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_nil platform_users(:one).reload.organization
     assert_select "input[name=?][value=?]", "platform_organization[name]", "Acme One"
-    assert_select "#platform_organization_slug-error", text: /taken/i
+    assert_select "#platform_organization_slug-error", text: /taken/i, count: 1
+    assert_select "[data-flash=alert]", count: 0
   end
 
   test "rejects a second organization while one is in flight" do
@@ -213,6 +242,7 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "#setup[data-screen=environment]"
+    assert_select "[data-flash=alert]", count: 0
     organization.reload
     assert organization.errored?
     assert_equal "acme", organization.slug
