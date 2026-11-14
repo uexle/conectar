@@ -11,9 +11,8 @@ class IdentityEntriesController < ApplicationController
     return refuse unless Authentication::Handoff.verify_intent(params[:intent])
 
     @authorization_path = "#{Authentication::ExternalProvider.authorization_path(params[:provider])}?#{{ intent: params[:intent] }.to_query}"
-    # The only handoff page that posts, and it posts to this same apex: under no-referrer the browser
-    # sends Origin: null and the Rails origin check refuses the POST. same-origin keeps the real
-    # Origin there and still sends no referrer to any other origin (ADR 0011).
+    # This page posts to its own origin; under no-referrer the browser sends Origin: null and Rails
+    # refuses the POST. same-origin keeps the Origin and still sends no referrer elsewhere (ADR 0011).
     response.set_header("Referrer-Policy", "same-origin")
     render layout: "auth"
   end
