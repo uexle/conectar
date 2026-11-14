@@ -2,10 +2,6 @@ class Staff::SessionsController < ApplicationController
   include Authentication::SignIn
 
   private
-  def user_class
-    Platform::User
-  end
-
   def login_path_for_session
     staff_login_path
   end

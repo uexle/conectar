@@ -9,10 +9,6 @@ class Tenant::SessionsController < TenantController
     authentication_settings.password_enabled
   end
 
-  def user_class
-    Organizations::User
-  end
-
   def login_path_for_session
     tenant_login_path
   end

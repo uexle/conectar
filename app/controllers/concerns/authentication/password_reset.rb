@@ -70,10 +70,6 @@ module Authentication::PasswordReset
     { password: params.expect(:password), password_confirmation: params.expect(:password_confirmation) }
   end
 
-  def user_class
-    raise NotImplementedError, "#{self.class} must define #user_class"
-  end
-
   def password_request_path
     new_password_path
   end

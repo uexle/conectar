@@ -14,6 +14,11 @@ module Organizations::Authentication
     Organizations::Session
   end
 
+  # The accounts the sign-in, sign up, code and password flows look up in this tenant.
+  def user_class
+    Organizations::User
+  end
+
   def audit_trail
     Organizations::AuditEvent
   end

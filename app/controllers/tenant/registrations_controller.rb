@@ -10,10 +10,6 @@ class Tenant::RegistrationsController < TenantController
   before_action -> { redirect_to tenant_signup_path if Organizations::User.plan_limit_reached? }, only: :create
 
   private
-  def user_class
-    Organizations::User
-  end
-
   # The account is created where the code is checked; here, only "taken" would tell an address apart.
   def valid_registration?(user)
     super

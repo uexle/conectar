@@ -2,10 +2,6 @@ class Portal::SessionsController < ApplicationController
   include Authentication::SignIn
 
   private
-  def user_class
-    Platform::User
-  end
-
   def signup_path_for_session
     signup_path
   end

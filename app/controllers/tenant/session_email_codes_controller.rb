@@ -5,7 +5,6 @@ class Tenant::SessionEmailCodesController < TenantController
   prepend_before_action -> { head :not_found unless authentication_settings.email_code_enabled }
 
   private
-  def user_class = Organizations::User
   def entry_path = tenant_session_email_code_path
   def restart_path = new_tenant_session_email_code_path
   def login_return_path = tenant_login_path
