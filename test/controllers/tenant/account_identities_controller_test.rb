@@ -94,11 +94,11 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
   test "connects the sub whatever the email at Google, ends the other sessions, keeps this one and warns by email" do
     tenant { user.sessions.create! }
 
-    assert_enqueued_jobs 1, only: MailDeliveryJob do
-      assert_difference -> { tenant { Organizations::Identity.count } }, 1 do
-        round_trip(sub: "sub-1", email: "someone-else@example.com", email_verified: false)
-      end
+    assert_difference -> { tenant { Organizations::Identity.count } }, 1 do
+      round_trip(sub: "sub-1", email: "someone-else@example.com", email_verified: false)
     end
+    assert_enqueued_jobs 1, only: MailDeliveryJob
+    tenant { assert_enqueued_email_with IdentityMailer, :connected, args: [ user ] }
 
     assert_redirected_to tenant_account_url(host: tenant_host, section: "account-security", anchor: "account-security")
     assert_equal "Google connected", flash[:notice]
@@ -113,6 +113,17 @@ class Tenant::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     end
     get tenant_account_url(host: tenant_host)
     assert_response :success
+  end
+
+  test "a refused connection (another session, stale authentication) sends no email" do
+    token = connect_proof
+    cookies.delete("session_token")
+    sign_in_tenant
+    assert_no_enqueued_emails { assert_rejection(token, :other_session) }
+
+    token = connect_proof
+    tenant { Organizations::Session.update_all(authenticated_at: 20.minutes.ago) }
+    assert_no_enqueued_emails { assert_rejection(token, :not_recent) }
   end
 
   test "connecting and disconnecting are audited, with the ended sessions recorded like Account sessions do" do
