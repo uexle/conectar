@@ -1,0 +1,7 @@
+<% content_for :title, "#{t(".title")} · conectar" %>
+<%= render AuthCard.new(title: t(".title"), lede: t(".lede"), home_path: root_path) do %>
+  <%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
+  <%= form_with url: @authorization_path, method: :post, data: { turbo: false, controller: "auto-submit", auto_submit_immediate_value: true }, class: "grid" do %>
+    <%= render(Ui::Button.new(type: :submit, size: :lg, icon: :google)) { t(".submit") } %>
+  <% end %>
+<% end %>

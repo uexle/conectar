@@ -10,7 +10,9 @@ class Portal::AccountsController < PortalController
   def password_definition_available? = true
   def active_sessions_available? = true
   # Connected accounts exist only on the portal and only while the provider has credentials.
-  def identities_available? = Platform::Identity.google_configured?
+  def identities_available? = Authentication::ExternalProvider.configured?
+  def identity_path(identity) = account_identity_path(identity)
+  def identity_connect_path = Authentication::ExternalProvider.authorization_path
   def active_session_path(session) = account_session_path(session)
   def other_sessions_path = account_other_sessions_path
 end

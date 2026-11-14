@@ -1,5 +1,10 @@
 class Tenancy::HostConstraint
   READY_TENANT = "conectar.ready_tenant"
+  HANDOFF_CONSUME_PATH = "/handoff/consume"
+
+  def self.handoff_consumption?(request)
+    request.get? && request.path_info == HANDOFF_CONSUME_PATH && Tenancy::Host.tenant_slug(request.host).present?
+  end
 
   def self.ready_tenant_slug(request)
     return request.get_header(READY_TENANT) if request.has_header?(READY_TENANT)

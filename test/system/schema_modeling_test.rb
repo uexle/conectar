@@ -30,7 +30,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
 
     page.current_window.resize_to(375, 812)
     page.execute_script("arguments[0].focus()", find_button("New table"))
-    page.driver.browser.action.send_keys(:tab).perform
+    native_keys :tab
     assert evaluate_script(<<~JS), "Tab focuses the table below the top toolbar"
       (() => {
         const link = document.activeElement
@@ -62,6 +62,8 @@ class SchemaModelingTest < ApplicationSystemTestCase
     add_field "Done", kind: "Boolean"
     add_field("Stage", kind: "Enumeration") do
       fill_in "Value", with: "Open"
+      # The test asserts the focus the native click gives the choice.
+      await_window_focus
       find("button[aria-label='Color: Neutral']").click
       find("label[title=Highlight]").click
       assert_selector "button[aria-label='Color: Highlight']", focused: true
@@ -150,12 +152,17 @@ class SchemaModelingTest < ApplicationSystemTestCase
     x, y = card.evaluate_script("(({ x, y, height }) => [x + 8, y + height / 2])(this.getBoundingClientRect())").map(&:round)
     first = { id: 0, x:, y: }
     second = { id: 1, x: x + 80, y: }
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [ first, second ])
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 100) ])
+    # Chrome reads the speed of a released touch from the event timestamps: a pinch let go while the
+    # fingers still move starts a fling, and the tap at the end then only stops the fling, without a
+    # click. The moves carry timestamps 100 ms apart, ending a second before the release.
+    start = Time.now.to_f - 1.5
+    touch = ->(type, points, step) { browser.execute_cdp("Input.dispatchTouchEvent", type:, touchPoints: points, timestamp: start + step / 10.0) }
+    touch.("touchStart", [ first, second ], 0)
+    touch.("touchMove", [ first, second.merge(x: x + 100) ], 1)
     assert_selector zoom, text: "125%"
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 160) ])
+    touch.("touchMove", [ first, second.merge(x: x + 160) ], 2)
     assert_selector zoom, text: "150%"
-    browser.execute_cdp("Input.dispatchTouchEvent", type: "touchMove", touchPoints: [ first, second.merge(x: x + 40) ])
+    touch.("touchMove", [ first, second.merge(x: x + 40) ], 3)
     assert_selector zoom, text: "50%"
     browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
 
@@ -177,6 +184,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     page.execute_script("arguments[0].focus()", zoom_in)
     assert_operator zoom_in.evaluate_script("this.parentElement.offsetWidth"), :>, 1
     page.execute_script("arguments[0].blur()", zoom_in)
+    await_window_focus
     tap = browser.action
     tap.add_pointer_input(:touch, "finger")
     tap.click(find("#schema-canvas a", text: "Customer").native, device: "finger").perform
@@ -262,11 +270,11 @@ class SchemaModelingTest < ApplicationSystemTestCase
     activate "Discard"
     within("section[data-mode=field]") { assert_no_text "does not fit the type" }
 
-    find("body").send_keys(:escape)
+    shortcut "Escape"
     assert_selector "section[data-mode=table]"
     assert_no_selector "ul[aria-label=Fields] a[aria-current=page]"
 
-    find("button[aria-label^='Move Code']").send_keys([ :alt, :arrow_up ])
+    shortcut "ArrowUp", on: find("button[aria-label^='Move Code']"), altKey: true
     assert_selector "[data-field-order-target=status]", text: "Code moved to position 1 of 2.", visible: :all
     within("ul[aria-label=Fields]") { assert_text(/Code.*Subject/m) }
     visit tenant_model_url(project, model)
@@ -288,9 +296,9 @@ class SchemaModelingTest < ApplicationSystemTestCase
     assert_operator evaluate_script("arguments[0].getBoundingClientRect().height", key_link), :>=, 44
 
     %w[add-schema-attribute add-schema-unique-key].each do |opener|
-      find("##{opener}").send_keys(:enter)
+      page.execute_script("arguments[0].focus(); arguments[0].click()", find("##{opener}"))
       assert_selector "turbo-frame[aria-modal=true]"
-      page.driver.browser.action.send_keys(:escape).perform
+      shortcut "Escape"
       assert_selector "section[data-mode=table]"
       assert_selector "##{opener}:focus"
     end

@@ -56,4 +56,60 @@ class BeltTest < ActiveSupport::TestCase
     end
     assert_output(nil, "") { warn_clock_skew(issue(updated_at: (Time.now - 5).iso8601)) }
   end
+
+  test "builders of a meta join the list with the last developer" do
+    assert_equal [ "a" ], builders_of({ "developed_by" => "a" })
+    assert_equal %w[a b], builders_of({ "builders" => %w[a b], "developed_by" => "b" })
+    assert_equal [], builders_of({})
+    assert_equal [], builders_of({ "builders" => [ "" ], "developed_by" => "" })
+  end
+
+  test "recording a builder keeps every round and the last one as developer" do
+    meta = default_meta
+
+    record_builder(meta, "a")
+    assert_equal [ "a" ], meta["builders"]
+    assert_equal "a", meta["developed_by"]
+
+    record_builder(meta, "b")
+    record_builder(meta, "b")
+    assert_equal %w[a b], meta["builders"]
+    assert_equal "b", meta["developed_by"]
+  end
+
+  test "a builder from any round cannot hand the review to human" do
+    built = { "number" => 9, "_meta" => { "builders" => %w[a b], "developed_by" => "b", "would_auto" => "yes" } }
+
+    _, err = capture_io { assert_raises(SystemExit) { gate_status!(built, "human", "a") } }
+    assert_match(/independent review/, err)
+    assert_nothing_raised { gate_status!(built, "human", "c") }
+
+    built["_meta"]["solo"] = true
+    assert_nothing_raised { gate_status!(built, "human", "a") }
+  end
+
+  test "the review pick skips anyone who built the issue unless solo" do
+    meta = { "builders" => [ "a" ], "developed_by" => "b" }
+
+    assert built_by?(meta, "a")
+    assert built_by?(meta, "b")
+    assert_not built_by?(meta, "c")
+    assert_not built_by?(meta.merge("solo" => true), "a")
+  end
+
+  test "only the developing and revising claims record a builder" do
+    %w[developing revising].each do |stage|
+      meta = default_meta
+      apply_claim(meta, "a", stage, "n")
+      assert_equal [ "a" ], meta["builders"], stage
+      assert_equal "a", meta["developed_by"], stage
+    end
+
+    %w[specifying review].each do |stage|
+      meta = default_meta
+      apply_claim(meta, "a", stage, "n")
+      assert_equal [], meta["builders"], stage
+      assert_equal "", meta["developed_by"], stage
+    end
+  end
 end

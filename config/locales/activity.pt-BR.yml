@@ -112,6 +112,14 @@ pt-BR:
         sign_in_failed: "%{actor} falhou ao entrar como %{target}"
         signed_out: "%{actor} saiu da conta de %{target}"
         revoked: "%{actor} revogou sessões de %{target}"
+        handoff_issued: "%{actor} emitiu uma passagem de login para %{target}"
+        handoff_denied: "%{actor} teve a passagem de login recusada para %{target}"
+        handoff_rejected: "%{actor} recusou uma passagem de login em %{target}"
+        google_rejected: "%{actor} recusou um login com Google em %{target}"
+        google_sign_up_rejected: "%{actor} recusou um cadastro com Google em %{target}"
+        google_connect_rejected: "%{actor} recusou conectar o Google em %{target}"
+        google_connected: "%{actor} conectou o Google à conta de %{target}"
+        google_disconnected: "%{actor} desconectou o Google da conta de %{target}"
       account:
         signed_up: "%{actor} criou uma conta para %{target}"
       password:
@@ -131,6 +139,8 @@ pt-BR:
         sign_in_failed: "%{actor} falhou ao entrar"
         signed_out: "%{actor} saiu"
         revoked: "%{actor} revogou suas sessões"
+        google_connected: "%{actor} conectou o Google"
+        google_disconnected: "%{actor} desconectou o Google"
       account:
         signed_up: "%{actor} criou uma conta"
       password:

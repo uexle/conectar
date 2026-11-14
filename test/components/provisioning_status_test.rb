@@ -79,7 +79,7 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     render_status(status: "success")
 
     assert_selector "section#provisioning-status[data-state=success][data-provisioning-motion-finale-value=false] > div > #environment-card[data-variant=welcome]"
-    assert_no_selector "progress, form, li[data-phase]"
+    assert_no_selector "progress, form[action='/cancel'], li[data-phase]"
   end
 
   test "the finale puts the checklist with every phase done before the welcome card" do
@@ -96,18 +96,18 @@ class ProvisioningStatusTest < ViewComponent::TestCase
     assert_no_selector "li[data-phase=project] span.hidden"
     assert_equal %w[ done ] * 6, page.all("li[data-phase]").map { |li| li["data-phase-state"] }
     assert_selector "#provisioning-progress progress[value='100']"
-    assert_no_selector "[aria-current=step], form"
+    assert_no_selector "[aria-current=step], form[action='/cancel']"
     assert_selector "#environment-card[data-variant=welcome] h2", text: "Acme"
     assert_selector "input[readonly][value='#{ORIGIN}'][aria-label=Address]"
-    assert_selector "a#provisioning-open[href='#{ORIGIN}'][target=_blank][rel~=noopener]", text: "Open environment"
+    assert_selector "form[action='/handoff/start/acme'][method=post][target=_blank][rel~=noopener] button#provisioning-open", text: "Open environment"
   end
 
   test "on the ready card, Open sits on the line of the name and the address has its own line below" do
     render_status(status: "success")
 
-    assert_selector "#environment-card div:has(> span[aria-hidden=true] + div > h2) a#provisioning-open"
+    assert_selector "#environment-card div:has(> span[aria-hidden=true] + div > h2) button#provisioning-open"
     assert_selector "#environment-card input[aria-label=Address]"
-    assert_no_selector "#environment-card div:has(input[aria-label=Address]):not(:has(h2)) a#provisioning-open"
+    assert_no_selector "#environment-card div:has(input[aria-label=Address]):not(:has(h2)) button#provisioning-open"
   end
 
   test "speaks pt-BR" do

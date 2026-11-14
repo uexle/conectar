@@ -4,7 +4,7 @@ Programa #205 (revisão da plataforma, achado A8); ADR da fatia #214, implementa
 
 ## Contexto
 
-`Access::Setting` é **uma** linha com dois booleanos (`jwt_enabled`, `basic_enabled`), protegida por `single_row` e semeada por `ensure!`. Serve a `/settings` do tenant e a `/api/access`. Cada configuração nova nessa forma custaria uma coluna, uma migration em **todos** os SQLite de tenant e um caminho de auditoria próprio. O que vem aí precisa de várias: cadastro por método, Google no tenant, e as settings do admin (checkpoint 11), que não têm tabela. O admin não abre o SQLite do tenant ([ADR 0004](./0004-registro-de-emails-enviados.md), [0005](./0005-trilha-de-auditoria.md)), então o mecanismo tem de funcionar nas duas persistências.
+`Access::Setting` é **uma** linha com dois booleanos (`jwt_enabled`, `basic_enabled`), protegida por `single_row` e semeada por `ensure!`. Serve a `/settings` do tenant e a `/api/access`. Cada configuração nova nessa forma custaria uma coluna, uma migration em **todos** os SQLite de tenant e um caminho de auditoria próprio. O que vem aí precisa de várias: cadastro por método, [Google no tenant](./0011-google-no-tenant.md), e as settings do admin (checkpoint 11), que não têm tabela. O admin não abre o SQLite do tenant ([ADR 0004](./0004-registro-de-emails-enviados.md), [0005](./0005-trilha-de-auditoria.md)), então o mecanismo tem de funcionar nas duas persistências.
 
 Configuração aqui é parametrização **de dentro** de uma organização ou da plataforma. Não é preferência de pessoa e não liga uma organização a outra.
 

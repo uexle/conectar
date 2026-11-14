@@ -56,7 +56,7 @@ Diagramas: [diagrams/jornada-portal.md](./diagrams/jornada-portal.md), [diagrams
 3. Dashboard: conta (nome, sobrenome, e-mail, senha, locale `en` / `pt-BR`, aparência `system` / `light` / `dark`). Telefone e notificações: fora. Aparência omissa = sistema (`prefers-color-scheme`); uma escolha explícita prevalece ([style.md](../reference/style.md)).
 4. Plano: a org nasce no **teste** (`plan=test`; ninguém escolhe na criação). O **padrão** (`standard`) não tem tetos de contagem; neste slice não há pedido nem editor staff — só o gancho na UI. Pago / página `/pricing` / gateway = **depois**. Não implementar checkout. Os tetos de usuários, projetos e modelos publicados lêem `Platform::Organization.plan` no plano de controle pelo slug do tenant (`limited_for?`). Sem coluna de plano no SQLite do cliente e sem módulo Billing.
 5. Criar ambiente: nome de exibição + slug. Verificações: formato, unicidade, não reservado, 1:1. Dispara provisionamento.
-6. Quando `success`: a tela da organização mostra o link e abre `{slug}.app.com` numa nova aba. Cookie do apex **não** autentica o slug.
+6. Quando `success`: **Abrir ambiente** no dashboard abre `{slug}.app.com` numa nova aba. O criador com e-mail verificado pode entrar na conta correspondente com a passagem de uso único ([ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)). Cada host mantém seu cookie.
 
 Limites comerciais (invariante v1; `Billing` só acrescenta SKUs pagos depois):
 
@@ -91,6 +91,22 @@ Falha ou cancelamento: `error` / `canceled`, nova tentativa só após 1 hora. Sl
 - Portal: não abre projetos, não faz CRUD de registros, não emite token da API gerada. Não aponta para `admin`.
 - Admin: não é o backoffice do cliente; não lê o SQLite do tenant para CRUD de negócio nem “entra no tenant como admin”. Sobre e-mails vê só os da plataforma ([ADR 0004](./decisions/0004-registro-de-emails-enviados.md)). Staff não se cadastra no fluxo público e entra só com senha.
 - Apex e `admin` nunca ativam o middleware tenanted. `Platform` não autentica `{slug}.app.com`.
+
+### Identidade: métodos por host
+
+Tirado de `bin/rails routes` e do código. No tenant, cada método depende de um switch de Settings → Autenticação (`Organizations::Setting[:authentication]`); o Google, também das credenciais (`Authentication::ExternalProvider.configured?`). Ausência é **decisão de produto** (com o doc que decide) ou **lacuna** (nenhum doc decide).
+
+| Método | Portal (apex) | Tenant (`{slug}`) | Admin (`admin.`) |
+| --- | --- | --- | --- |
+| Senha | `/login` | `/login`; `password_enabled` | `/login`, único método |
+| Código para entrar | `/login/code` | `/login/code`; `email_code_enabled` | Decisão de produto: staff só com senha ([ADR 0002](./decisions/0002-credenciais-e-metodos-de-login.md)) |
+| Cadastro por código | `/signup` → `/signup/code` | `/signup` → `/signup/code`; `sign_up_enabled` com senha ou código ligado e mailer (`email_sign_up?`) | Decisão de produto: staff não se cadastra (§ O que cada superfície não faz) |
+| Google para entrar | `/auth/google_oauth2` → callback (`IdentitySessionsController`) | `POST /login/google` → apex → `/login/google/consume`; `google_enabled` ([ADR 0011](./decisions/0011-google-no-tenant.md)) | Decisão de produto: staff não usa Google ([ADR 0003](./decisions/0003-google-no-portal.md), ADR 0002) |
+| Google para cadastrar | No mesmo callback: e-mail verificado sem conta vira conta ([ADR 0003](./decisions/0003-google-no-portal.md)) | `POST /signup/google` → apex → `/signup/google/consume`; `sign_up_enabled` e `google_enabled` (`google_sign_up?`) | Decisão de produto: staff não se cadastra |
+| Google para conectar | Callback com sessão aberta (Conta → Segurança); desconectar `DELETE /dashboard/account/identities/:id` | `POST /account/google` → apex → `/account/google/consume`; `google_enabled`; desconectar `DELETE /account/identities/:id` | Decisão de produto: staff não usa Google ([ADR 0003](./decisions/0003-google-no-portal.md)) |
+| Reautenticação | `/dashboard/account/reauthentication` (senha ou código; Google não, ADR 0003) | `/account/reauthentication` (idem) | Lacuna: nenhum doc decide; o admin não tem Conta nem ação que a peça |
+
+No tenant, os retornos assinados (Google para entrar, cadastrar e conectar; a passagem do portal, [ADR 0008](./decisions/0008-passagem-assinada-entre-hosts.md)) passam por `Authentication::ProofConsumption`; cada finalidade Google (origem, campos da prova, rota de volta, cookie, limites, evento de recusa) está em `Authentication::ProviderPurpose`. A classe de usuário e a de sessão vêm do overlay da superfície.
 
 ### Implicações (não reabrir)
 

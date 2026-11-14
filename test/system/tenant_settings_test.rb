@@ -131,7 +131,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
         first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password"
       )
     end
-    find("aside button[aria-haspopup=menu]", text: "One User").click
+    click_js "aside button[aria-haspopup=menu]", text: "One User"
     activate_nav "Log out"
     sign_in_tenant "member@example.com"
 

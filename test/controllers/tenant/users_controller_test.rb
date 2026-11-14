@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
+  include GoogleTestHelper
+
   self.use_transactional_tests = false
 
   setup do
@@ -182,6 +184,39 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_users_url(new: 1, host: tenant_host)
     assert_select "#new-person[data-ui--dialog-open-value=true]"
+  end
+
+  AUTHENTICATION_COMBINATIONS = {
+    "the default (password and code, sign up closed)" => {},
+    "password only" => { email_code_enabled: false },
+    "code only" => { password_enabled: false },
+    "Google only" => { password_enabled: false, email_code_enabled: false, google_enabled: true },
+    "everything on with sign up open" => { google_enabled: true, sign_up_enabled: true }
+  }.freeze
+
+  AUTHENTICATION_COMBINATIONS.each do |name, settings|
+    test "adding a person offers and honours both entries with #{name}" do
+      configure_google
+      sign_in_tenant
+      Tenancy::Record.with_tenant("acme") do
+        Organizations::User.find_by!(email: platform_users(:one).email).identities.create!(provider: "google_oauth2", uid: "owner-sub")
+        assert Organizations::Setting[:authentication].update(settings)
+      end
+
+      get tenant_users_url(host: tenant_host)
+      assert_select "input[type=radio][value=email_code]:not([disabled])"
+
+      post tenant_users_url(host: tenant_host), params: {
+        entry: "password", organizations_user: { first_name: "Pas", last_name: "Word", email: "pw@example.com", password: "password", password_confirmation: "password" }
+      }
+      post tenant_users_url(host: tenant_host), params: {
+        entry: "email_code", organizations_user: { first_name: "Cod", last_name: "Er", email: "cd@example.com" }
+      }
+      Tenancy::Record.with_tenant("acme") do
+        assert Organizations::User.find_by!(email: "pw@example.com").authenticate("password")
+        assert_nil Organizations::User.find_by!(email: "cd@example.com").password_digest
+      end
+    end
   end
 
   test "an add with errors keeps the dialog open with them" do

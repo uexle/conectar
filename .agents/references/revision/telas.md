@@ -1,5 +1,8 @@
 # Telas pendentes — segunda rodada da visão alvo
 
+> Referência histórica: a ordem de ondas e versões abaixo foi substituída pelo [roadmap vigente](../../../docs/product/roadmap.md#mapa-de-leitura). Consulte-o antes de usar este material no intake.
+
+
 Proposta de 29/10/2026, validada pelo dono em 30/10/2026 e já aplicada: guia das fatias de interface da onda 4 (#332). Desenhos nas abas **Telas pendentes** e **API** do canvas [conectar — visão alvo](https://claude.ai/artifact/HRPCVSu2nyqiCKmRxvS2Qn) (a aba **Visão alvo** guarda as seis telas da primeira rodada). Cópia no repositório: `target/Nome.dc.html` e `target/screenshots/Nome.png`. Como o resto desta pasta, **não é canônico**: decisões e regras já estão no [roadmap](../../../docs/product/roadmap.md) e no [`style.md`](../../../docs/reference/style.md), que prevalecem.
 
 Cada prancheta usa os tokens e componentes do `style.md` e dados fictícios da Loja Aurora. Os selos amarelos (“onda 5”, “onda 6”, “onda 8”) marcam o que só entra quando aquela onda abrir; o desenho existe agora para a tela nascer com espaço para isso. `[VALIDADE]` é um valor que ninguém decidiu ainda.

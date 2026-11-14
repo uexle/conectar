@@ -58,7 +58,7 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#account-google", false
   end
 
-  test "disconnect removes the identity and ends the other sessions" do
+  test "disconnect removes the identity, ends the other sessions and audits both" do
     identity = @user.identities.create!(provider: "google_oauth2", uid: "sub-1")
     sign_in_as @user
     other = @user.sessions.create!
@@ -71,6 +71,8 @@ class Portal::AccountIdentitiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Google disconnected", flash[:notice]
     assert_not Platform::Session.exists?(other.id)
     assert Platform::Session.exists?(Current.session.id)
+    assert_equal [ [ "session.google_disconnected", { "provider" => "google_oauth2" } ], [ "session.revoked", { "count" => 1, "session_ids" => [ other.id ] } ] ],
+      Platform::AuditEvent.where(action: %w[ session.google_disconnected session.revoked ]).order(:id).map { |event| [ event.action, event.metadata ] }
   end
 
   test "disconnect needs a recent authentication" do

@@ -89,6 +89,37 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     delivered_code
   end
 
+  # A keydown dispatched from the focused element (or `on:`), for what the page's shortcuts listen to.
+  # After a Turbo visit the headless Chrome window can lose its focus (blur on history.pushState);
+  # the next native key gives it back but never reaches the page. Use this right after a visit.
+  def shortcut(key, on: nil, **modifiers)
+    page.execute_script(
+      "(arguments[2] || document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true, ...arguments[1] }))",
+      key, modifiers, on
+    )
+  end
+
+  # Replaces the value of a field and tells the page, as typing would, without native keys.
+  def type_js(field, text)
+    page.execute_script(
+      "arguments[0].focus(); arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new InputEvent('input', { bubbles: true, data: arguments[1], inputType: 'insertText' }));",
+      field, text
+    )
+  end
+
+  # For what only a native key can show (Tab moving the focus, a touch gesture, typing into a grid
+  # cell): waits until the window has its focus, so the key does not go to giving it back.
+  def await_window_focus
+    page.execute_script("window.focus()")
+    assert_eventually("the window did not get its focus back") { page.evaluate_script("document.hasFocus()") }
+  end
+
+  # Native keys to the page, once the window has its focus.
+  def native_keys(*keys)
+    await_window_focus
+    page.driver.browser.action.send_keys(*keys).perform
+  end
+
   # Clicks what the selector finds through JS: native clicks get lost now and then in headless Chrome.
   def click_js(selector, **options)
     page.execute_script("arguments[0].click()", find(selector, **options))
@@ -97,9 +128,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # For a step that loads the record panel from a row (data-turbo-action=advance). Once the frame
   # shows the record, Turbo still starts a visit of its own for the address, and that visit cancels
   # any visit started before it: Open, Close panel or a crumb clicked as soon as the title appears
-  # is lost. Waits for Turbo's visit to end (its turbo:load).
+  # is lost. Waits for Turbo's visit to end: the first turbo:load after the frame's turbo:frame-load,
+  # so a page visit still ending when the block starts (activate "Note") does not count.
   def loading_panel
-    page.execute_script("window.panelVisit = 'pending'; document.addEventListener('turbo:load', () => window.panelVisit = 'done', { once: true })")
+    page.execute_script(<<~JS)
+      window.panelVisit = "pending"
+      document.addEventListener("turbo:frame-load", () => {
+        document.addEventListener("turbo:load", () => window.panelVisit = "done", { once: true })
+      }, { once: true })
+    JS
     yield
     assert_eventually("the panel's visit did not end") { page.evaluate_script("window.panelVisit") == "done" }
   end

@@ -82,7 +82,7 @@ O GitHub é o único estado compartilhado; worktrees, portas (`3000+n`), painel 
 | Spec (intenção, aceite, fora de escopo, plano de teste, toca) | corpo da issue ([modelo](./issue.template.md)) |
 | Claim | `belt-meta.claim` (`by`, `stage`, `at`, `nonce`; compare-and-swap) |
 | Reserva da sessão local | `belt-meta.hold` (`by`, `at`, `nonce`): não vence nem cai na troca de etapa; `done` ou `unhold` a soltam; expira após 24 h sem sinal do dono (§ Várias máquinas) |
-| Quem construiu / revisou | `developed_by` / `reviewed_by` |
+| Quem construiu / revisou | `builders` (todas as rodadas, gravado no `claim` de `developing`/`revising` e no `set --developed-by`; `developed_by` é o último) / `reviewed_by` |
 | Pergunta ao dono | `belt-meta.question` + status `blocked` sem `blocked_by` |
 | Autorização de merge | label `merge:ok` (posta por você, ou pelo líder ou pela sessão local via `authorize` quando você pede no chat), Approve, ou PR já `MERGED` |
 | Devolver da revisão humana | Request changes, label `revise`, ou comentário cuja 1ª linha começa por `revise` |
@@ -106,9 +106,9 @@ inbox ──► specifying ──► ready ──► developing ──► review
 Portões que o `belt.rb` impõe (não dependem de prosa):
 
 - `set-status N review` exige `pr` no meta e a PR com base `develop`, `Closes #N`, label de tipo e assignee.
-- `set-status N human --agent ID` exige `ID` ≠ `developed_by` (salvo `solo: true`) e `would_auto` preenchido; grava `reviewed_by`.
+- `set-status N human --agent ID` exige `ID` fora de `builders`/`developed_by` (salvo `solo: true`) e `would_auto` preenchido; grava `reviewed_by`.
 - `set-status` para uma etapa diferente da do claim fecha o claim; número de issue inválido aborta.
-- `next` não entrega `review` a quem construiu; não entrega `ready` com faixa cheia ou WIP global cheio; não entrega issue com `hold` em etapa alguma, nem merge ou finalize.
+- `next` não entrega `review` a quem construiu (mesmo predicado do portão `human`); não entrega `ready` com faixa cheia ou WIP global cheio; não entrega issue com `hold` em etapa alguma, nem merge ou finalize.
 - Merge só com `pr_action` `merge`/`finalize` ([belt-human](./playbooks/belt-human.md)).
 
 `solo: true` só quando **você** pede para pular a revisão independente; o parecer o declara.

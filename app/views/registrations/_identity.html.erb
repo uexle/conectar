@@ -1,0 +1,4 @@
+<%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
+<%= form_with url: identity_path_for_signup, method: :post, data: { turbo: false }, class: "grid" do %>
+  <%= render(Ui::Button.new(type: :submit, variant: :secondary, size: :lg, icon: :google)) { t("#{signup_i18n_scope}.identity") } %>
+<% end %>

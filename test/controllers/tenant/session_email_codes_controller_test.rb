@@ -222,6 +222,27 @@ class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "with the code turned off none of its screens exist and the login drops the button" do
+    request_code(platform_users(:one).email)
+    Tenancy::Record.with_tenant("acme") { assert Organizations::Setting[:authentication].update(email_code_enabled: false) }
+
+    get tenant_login_path
+    assert_select "a[href=?]", new_tenant_session_email_code_path, false
+    get new_tenant_session_email_code_path
+    assert_response :not_found
+    get tenant_session_email_code_path
+    assert_response :not_found
+    assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) do
+      post tenant_session_email_code_path, params: { email: platform_users(:one).email }
+    end
+    assert_response :not_found
+    assert_no_difference -> { Tenancy::Record.with_tenant("acme") { Organizations::Session.count } } do
+      patch tenant_session_email_code_path, params: { code: delivered_code }
+    end
+    assert_response :not_found
+    assert_nil cookies[:session_token]
+  end
+
   private
   def request_code(email)
     perform_enqueued_jobs { post tenant_session_email_code_path, params: { email: } }

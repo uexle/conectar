@@ -82,6 +82,6 @@ class Organizations::AuditEventTest < ActiveSupport::TestCase
   end
 
   test "exposes the tenant audit categories" do
-    assert_equal %w[ user group role project setting model session password email token request ], Organizations::AuditEvent.audit_categories
+    assert_equal %w[ user group role project setting model session account password email token request ], Organizations::AuditEvent.audit_categories
   end
 end

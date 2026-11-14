@@ -167,6 +167,8 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_match %r{\Ahttps://accounts\.google\.com/o/oauth2/auth\?}, response.location
     query = Rack::Utils.parse_query(URI(response.location).query)
     assert query["state"].present?
+    assert_equal "S256", query["code_challenge_method"]
+    assert query["code_challenge"].present?
     assert_equal "openid email profile", query["scope"]
     assert_equal "http://conectar.localhost/auth/google_oauth2/callback", query["redirect_uri"]
 
@@ -255,7 +257,7 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_account_reauthentication_url(return_to: account_path(section: "account-security", anchor: "account-security"), reason: :connect_google)
   end
 
-  test "connecting while signed in links the subject, keeps the email and ends the other sessions" do
+  test "connecting while signed in links the subject, keeps the email, ends the other sessions and audits both" do
     sign_in_as @user
     other = @user.sessions.create!
     mock_google(sub: "sub-1", email: "other@example.com")
@@ -271,6 +273,8 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "one@example.com", @user.reload.email
     assert_not Platform::Session.exists?(other.id)
     assert Platform::Session.exists?(Current.session.id)
+    assert_equal [ [ "session.google_connected", { "provider" => "google_oauth2" } ], [ "session.revoked", { "count" => 1, "session_ids" => [ other.id ] } ] ],
+      Platform::AuditEvent.where(action: %w[ session.google_connected session.revoked ]).order(:id).map { |event| [ event.action, event.metadata ] }
   end
 
   test "connecting a subject that belongs to another account is refused" do
@@ -286,5 +290,18 @@ class IdentitySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to account_url(section: "account-security", anchor: "account-security")
     assert_equal "This Google account cannot be connected", flash[:alert]
     assert Platform::Session.exists?(other.id)
+  end
+
+  test "the return to a tenant raises on a purpose the registry does not know, before any redirect" do
+    controller = IdentitySessionsController.new
+    controller.set_request!(ActionDispatch::TestRequest.create)
+    controller.set_response!(ActionDispatch::TestResponse.new)
+
+    [ "link", nil ].each do |purpose|
+      claims = { "purpose" => purpose, "slug" => "acme", "challenge" => Authentication::Handoff.challenge_for("v") }
+      assert_raises(ArgumentError) { controller.send(:redirect_to_tenant, claims, proof: true) }
+      assert_raises(ArgumentError) { controller.send(:redirect_to_tenant, claims) }
+    end
+    assert_nil controller.response.location
   end
 end

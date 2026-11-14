@@ -40,9 +40,9 @@ class TenantGroupsTest < ApplicationSystemTestCase
     assert_selector "#record_panel h2", text: "Design"
 
     within "#record_panel" do
-      find("input#group-#{@group.id}-member-ids").send_keys("Ada")
+      type_js find("input#group-#{@group.id}-member-ids"), "Ada"
       assert_selector "[role=option]", text: "Ada Lovelace"
-      find("[role=option]", text: "Ada Lovelace").click
+      click_js "[role=option]", text: "Ada Lovelace"
       assert_text "Ada Lovelace"
     end
     assert_selector "li[data-record-id='#{@group.id}']", text: "Ada"
@@ -52,7 +52,7 @@ class TenantGroupsTest < ApplicationSystemTestCase
   def create_group_and_continue
     sign_in_tenant
     visit tenant_groups_path
-    click_on "New group"
+    press "New group"
     within "dialog[open]" do
       # Exercise the server's 422 as well as the successful redirect.
       page.execute_script("arguments[0].noValidate = true", find("form"))
@@ -61,19 +61,19 @@ class TenantGroupsTest < ApplicationSystemTestCase
     assert_selector "#new-group button[aria-haspopup=dialog][aria-expanded=true]"
     within "dialog[open]" do
       assert_selector "input[aria-invalid=true]"
-      fill_in "Name", with: "Research"
+      fill_labeled "Name", with: "Research"
     end
     submit_open_dialog "Create group"
     assert_selector "#record_panel h2", text: "Research"
-    click_on "Close panel"
+    press "Close panel"
     assert_no_selector "#record_panel h2"
-    click_on "New group"
+    press "New group"
     assert_selector "dialog[open]", text: "New group"
     within "dialog[open]" do
-      click_on "Cancel"
+      press "Cancel"
     end
     assert_no_selector "dialog[open]"
-    click_link "Research"
+    press "Research"
     assert_selector "#record_panel h2", text: "Research"
   end
 end

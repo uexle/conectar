@@ -8,6 +8,10 @@ class Tenant::AccountsController < TenantController
   def email_verification_available? = ApplicationMailer.configured?
   def password_definition_available? = true
   def active_sessions_available? = true
+  # Connecting needs Google on for this tenant; a linked account can always be removed.
+  def identities_available? = Organizations::Identity.google_available? || account_user.identities.exists?
+  def identity_path(identity) = tenant_account_identity_path(identity)
+  def identity_connect_path = tenant_account_google_path
   def active_session_path(session) = tenant_account_session_path(session)
   def other_sessions_path = tenant_account_other_sessions_path
 

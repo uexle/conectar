@@ -24,6 +24,11 @@ class Platform::Identity::Profile
     [ true, "true" ].include?(@claims["email_verified"])
   end
 
+  # The tenant link is stricter: only the boolean `true` of the ID token counts (ADR 0011).
+  def email_verified_boolean?
+    @claims["email_verified"] == true
+  end
+
   def valid?
     Platform::Identity::PROVIDERS.include?(provider) && uid.present? && @claims["sub"].to_s == uid &&
       email.match?(Authentication::EmailVerifiable::EMAIL_FORMAT)

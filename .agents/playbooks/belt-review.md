@@ -1,6 +1,6 @@
 # Review
 
-Critérios: [criteria/review.md](../criteria/review.md) e [human.md](../criteria/human.md). Contexto limpo: não leia o chat de quem construiu. O `belt.rb` recusa `human` se o seu id for o `developed_by` (salvo `solo`).
+Critérios: [criteria/review.md](../criteria/review.md) e [human.md](../criteria/human.md). Contexto limpo: não leia o chat de quem construiu. O `belt.rb` recusa `human` se o seu id estiver em `builders`/`developed_by` (salvo `solo`).
 
 ## Fora da esteira
 

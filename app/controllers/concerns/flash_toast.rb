@@ -20,6 +20,13 @@ module FlashToast
     flash[:undo] = { "message" => resolve_toast_message(message_or_key), "href" => href }
   end
 
+  # The errors of `record` whose attribute has no control on the re-rendered screen: the controls
+  # (field, switch, option group) already show the others, so the toast carries only these.
+  def toast_alert_without_control!(record, controlled)
+    messages = record.errors.reject { controlled.include?(it.attribute) }.map(&:full_message)
+    toast_alert!(messages, now: true) if messages.any?
+  end
+
   def toast_notice!(message_or_key, now: false) = assign_flash_toast(:notice, message_or_key, now:)
   def toast_alert!(message_or_key, now: false) = assign_flash_toast(:alert, message_or_key, now:)
   def toast_warning!(message_or_key, now: false) = assign_flash_toast(:warning, message_or_key, now:)
