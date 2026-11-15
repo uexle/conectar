@@ -340,6 +340,49 @@ class Organizations::RecordHistoryTest < ActiveSupport::TestCase
     end
   end
 
+  test "a junction row's extras show only with all on the junction model, before count, pluck and search" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, junction, = publish_doctors_patients
+      junction.model_attributes.create!(name: "Since", identifier: "since", kind: "text", history_values: true)
+      junction.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      publish(junction)
+      rows = entry(junction)
+      this_col, other_col = entry(doctors).junction_columns(entry(doctors).link_rules.first)
+      doctor, patient = create(doctors), entry(patients).create!
+      assert rows.new.persist_payload({ this_col => doctor.id, other_col => patient.id, "since" => "2026", "note" => "Private" }, actor: admin, create: true)
+
+      ends = { doctors => "all", patients => "all" }
+      blind = user(audit: true, read: ends)
+      far_junction = publish(Organizations::Project.create!(name: "Second").models.create!(name: "Visit", identifier: junction.identifier))
+      elsewhere = user(audit: true, read: ends.merge(far_junction => "all"), email: "elsewhere@example.com")
+      seeing = user(audit: true, read: ends.merge(junction => "all"), email: "seeing@example.com")
+      extras = { "changed" => %w[ since note ], "values" => { "since" => [ nil, "2026" ] } }
+      links = ->(reader, model, record) { Organizations::RecordHistory.new(reader).for_record(model, record.id).first.diff }
+
+      [ [ doctors, doctor, patients, patient ], [ patients, patient, doctors, doctor ] ].each do |model, record, other, target|
+        [ blind, elsewhere ].each do |reader|
+          diff = links.(reader, model, record)
+          assert_equal [ [ other.id, target.id, "added" ] ], diff["links"].map { |link| link.values_at("target_model_id", "target_id", "change") }
+          assert(diff["links"].none? { |link| link.key?("changed") || link.key?("values") })
+          assert diff["link_extras_hidden"]
+          assert_not diff.key?("links_hidden")
+        end
+        diff = links.(seeing, model, record)
+        assert_equal extras, diff["links"].first.slice("changed", "values")
+        assert_not diff.key?("link_extras_hidden")
+      end
+
+      search = "EXISTS (SELECT 1 FROM json_each(diff, '$.links') WHERE json_extract(value, '$.values.since[1]') = '2026')"
+      assert_equal 2, Organizations::RecordHistory.new(seeing).events.where(search).count
+      events = Organizations::RecordHistory.new(blind).events
+      assert_equal 0, events.where(search).count
+      assert_equal 2, events.where("json_extract(diff, '$.link_extras_hidden') = 1").count
+      assert_not_includes events.pluck(:diff).to_json, "since"
+    end
+  end
+
   test "another tenant's link events never appear" do
     seed_tenant
     seed_other

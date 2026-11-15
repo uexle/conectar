@@ -4,7 +4,8 @@
 # tem de existir, estar publicado e ser do projeto. Com `all`, todos os eventos do modelo, inclusive
 # de registro na lixeira ou purgado. Só com `own`, e só em modelo com dono: os do registro ativo que
 # é do leitor e foi gravado com ele como dono. Quem não tem `all` no modelo não recebe ids de dono.
-# Os vínculos de cada evento (`diff["links"]`) seguem a mesma regra pelo modelo da outra ponta.
+# Os vínculos de cada evento (`diff["links"]`) seguem a mesma regra pelo modelo da outra ponta; os
+# extras de linha auxiliar de cada vínculo, pelo modelo auxiliar (só com `all`).
 class Organizations::RecordHistory
   OWNER_KEY = "owned_by".freeze
 
@@ -88,7 +89,9 @@ class Organizations::RecordHistory
 
   # Em `diff["links"]`, só as entradas cuja outra ponta o leitor lê: `all` no modelo dela, ou só `own`
   # (modelo com dono) com a ponta ativa, dele agora e gravada com ele como dono; destas sai o
-  # `owner_id`. Se alguma sai, `links_hidden`; se nenhuma sobra, sai `links`. Também é subconsulta.
+  # `owner_id`. Se alguma sai, `links_hidden`; se nenhuma sobra, sai `links`. Os extras de uma linha
+  # auxiliar (`changed`/`values` da entrada) só ficam com `all` no modelo auxiliar; senão saem e o diff
+  # ganha `link_extras_hidden`. Também é subconsulta.
   def cut_links(relation, every, own)
     table = Organizations::AuditEvent.arel_table
     diff = table[:diff]
@@ -102,7 +105,10 @@ class Organizations::RecordHistory
       ]))
     end
     visible = Arel::Nodes::Or.new([ seen, *owned ])
-    entry = Arel::Nodes::Case.new.when(seen).then(link[:value]).else(function("json_remove", link[:value], "$.owner_id"))
+    extras = extras_seen(every, field)
+    with_extras = function("json_type", link[:value], "$.changed").not_eq(nil).or(function("json_type", link[:value], "$.values").not_eq(nil))
+    owner = Arel::Nodes::Case.new.when(seen).then(link[:value]).else(function("json_remove", link[:value], "$.owner_id"))
+    entry = Arel::Nodes::Case.new.when(extras).then(owner).else(function("json_remove", owner, "$.changed", "$.values"))
     kept = function("json", function("json_group_array", Arel::Nodes::InfixOperation.new("ORDER BY", function("json", entry), link[:key])).filter(visible))
     hidden = [ "$.links_hidden", function("json", "true") ]
     total = Arel.star.count
@@ -112,11 +118,26 @@ class Organizations::RecordHistory
       .when(Arel::Nodes::Equality.new(shown, Arel::Nodes.build_quoted(0))).then(function("json_set", function("json_remove", diff, "$.links"), *hidden))
       .when(Arel::Nodes::LessThan.new(shown, total)).then(function("json_set", diff, "$.links", kept, *hidden))
       .else(function("json_set", diff, "$.links", kept))
-    per_link = Arel::SelectManager.new.project(summary).from(Arel::Nodes::TableAlias.new(function("json_each", diff, "$.links"), link.name))
+    stripped = Arel.star.count.filter(Arel::Nodes::And.new([ visible, Arel::Nodes::Not.new(extras), with_extras ]))
+    mark = Arel::Nodes::Case.new.when(Arel::Nodes::GreaterThan.new(stripped, Arel::Nodes.build_quoted(0))).then('{"link_extras_hidden":true}').else("{}")
+    per_link = Arel::SelectManager.new.project(function("json_patch", summary, mark)).from(Arel::Nodes::TableAlias.new(function("json_each", diff, "$.links"), link.name))
     cut = Arel::Nodes::Case.new
       .when(function("json_type", diff, "$.links").eq("array")).then(Arel::Nodes::Grouping.new(per_link.ast))
       .else(diff)
     Organizations::AuditEvent.from(relation.select(*columns(table, except: %w[ diff ]), cut.as("diff")), table.name).readonly
+  end
+
+  # A entrada vem de um auxiliar que o leitor lê com `all`: o atributo N:N dela (modelo e identifier)
+  # aponta para um desses auxiliares. Atributo removido ou renomeado não acha nada e esconde os extras.
+  def extras_seen(every, field)
+    junction_ids = every.select(&:junction?).map(&:id)
+    return Arel::Nodes::False.new if junction_ids.empty?
+
+    attributes = Organizations::ModelAttribute.arel_table
+    Organizations::ModelAttribute
+      .where(kind: "relation", cardinality: "n_to_n", junction_model_id: junction_ids)
+      .where(attributes[:model_id].eq(field.("model_id")).and(attributes[:identifier].eq(field.("attribute"))))
+      .arel.exists
   end
 
   def columns(table, except:) = (Organizations::AuditEvent.column_names - except).map { |name| table[name] }
