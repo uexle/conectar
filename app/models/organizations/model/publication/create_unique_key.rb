@@ -11,6 +11,8 @@ class Organizations::Model::Publication::CreateUniqueKey < Organizations::Model:
 
   def description = I18n.t("publication.operations.create_unique_key", name: @key.label)
 
+  def audit_entry = super.merge(attributes: @key.member_attributes.map(&:identifier), name: @key.label)
+
   def preflight
     return [] unless checkable?
 

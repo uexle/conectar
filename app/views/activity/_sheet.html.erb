@@ -29,10 +29,17 @@
       <%= render ActivityDiff.new(event:) %>
       <%= render DetailPanel::Caption.new(text: t("activity.filtered_hint")) %>
     <% end %>
-    <% if event.metadata.present? %>
+    <% operations = ActivityOperations.new(event:) %>
+    <% if operations.render? %>
+      <% sheet.with_section(title: t("activity.operations.title"), key: "operations") do %>
+        <%= render operations %>
+      <% end %>
+    <% end %>
+    <% metadata = operations.render? ? event.metadata.except("operations") : event.metadata %>
+    <% if metadata.present? %>
       <% sheet.with_section(title: t("activity.metadata"), key: "metadata") do %>
         <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>
-          <% event.metadata.each do |key, value| %>
+          <% metadata.each do |key, value| %>
             <% list.with_item(term: key.humanize) { render(Ui::Code.new(block: true)) { value.is_a?(Hash) || value.is_a?(Array) ? JSON.pretty_generate(value) : value.to_s.presence || "—" } } %>
           <% end %>
         <% end %>

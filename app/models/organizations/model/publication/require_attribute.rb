@@ -14,6 +14,9 @@ class Organizations::Model::Publication::RequireAttribute < Organizations::Model
     I18n.t("publication.operations.require_attribute_backfill", name: @attribute.name, value: @attribute.backfill_value)
   end
 
+  # Só se houve preenchimento; o valor fica fora da trilha.
+  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name, backfill: @attribute.backfill_value.present?)
+
   def preflight
     blanks = blank_rows.count
     return [] if blanks.zero?

@@ -68,6 +68,7 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
       publish(model)
 
       assert Organizations::Model.connection.column_exists?(model.assigned_table_name, "owned_by_id")
+      assert_equal [ { "type" => "add_owner_column" } ], published_operations
     end
   end
 
@@ -102,6 +103,8 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
       assert connection.indexes(junction_table).any? { |index| index.unique && index.columns.size == 2 }
       assert junction.publication_published?
       assert relation.reload.applied_at
+      assert_equal [ "create_table", "publish_junction" ], published_operations.map { |item| item["type"] }
+      assert_equal({ "type" => "publish_junction", "model" => junction.identifier, "name" => "Consulta" }, published_operations.last)
     end
   end
 
@@ -381,7 +384,46 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     end
   end
 
+  test "the published event lists the applied operations in order, with identifiers and no values" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      title = model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text", required: true, unique: true)
+      year = model.model_attributes.create!(name: "Year", identifier: "year", kind: "integer")
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      old_key = model.unique_keys.create!(attribute_ids: [ title.id, year.id ])
+      publish(model)
+      assert_equal [ "create_table", "create_unique_key" ], published_operations.map { |item| item["type"] }
+      Organizations::Model::Entry.for(model).create!(title: "A", code: "X", year: 2020, note: nil)
+
+      assert old_key.reload.remove
+      model.model_attributes.create!(name: "Amount", identifier: "amount", kind: "integer")
+      assert code.reload.update(required: false, unique: false)
+      note.reload.update!(required: true, backfill_value: "secret-fill")
+      model.unique_keys.create!(attribute_ids: [ title.id, note.id ])
+      publish(model.reload)
+
+      assert_equal [
+        { "type" => "drop_unique_key", "attributes" => [ "title", "year" ], "name" => "Title + Year" },
+        { "type" => "add_column", "attribute" => "amount", "name" => "Amount" },
+        { "type" => "drop_not_null", "attribute" => "code", "name" => "Code" },
+        { "type" => "drop_unique_index", "attribute" => "code", "name" => "Code" },
+        { "type" => "require_attribute", "attribute" => "note", "name" => "Note", "backfill" => true },
+        { "type" => "create_unique_key", "attributes" => [ "title", "note" ], "name" => "Title + Note" }
+      ], published_operations
+      event = Organizations::AuditEvent.where(action: "model.published").order(:id).last
+      assert_not_includes event.attributes.to_json, "secret-fill"
+      assert_equal "secret-fill", Organizations::Model::Entry.for(model).sole.note
+    end
+  end
+
   private
+  def published_operations
+    Organizations::AuditEvent.where(action: "model.published").order(:id).last.metadata["operations"]
+  end
+
   def seed_tenant
     creator = platform_users(:one)
     Tenancy::Record.create_tenant("modelorg") do
