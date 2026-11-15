@@ -9,8 +9,8 @@
 | Subir o construtor (lente crítica, bug de causa desconhecida, substituição pela supervisão) | No despacho do `belt-builder`, passe `model: opus` e `effort: high` no Agent tool |
 | Descer o revisor (docs/chore sem lente crítica) | No despacho do `belt-reviewer`, passe `model: sonnet` e `effort: medium` no Agent tool |
 | Esperar trabalhadores | Não faça polling: a conclusão de cada subagente chega como notificação |
-| Descrição da tarefa `#{n} {stage}` | `description` do Agent tool |
-| Sensor da supervisão | `belt_panel.rb workers`. Os hooks no frontmatter de `.claude/agents/belt-*.md` alimentam o `record` |
+| Descrição da tarefa `#{n} {stage}` | `description` do Agent tool. O hook `PostToolUse` do `Agent` em `.claude/settings.json` lê a descrição e o `agentId` do despacho em segundo plano e liga o trabalhador à issue e ao claim (`Agent id:` do prompt) por `belt_panel.rb dispatch` |
+| Sensor da supervisão | `belt_panel.rb workers`. Os hooks no frontmatter de `.claude/agents/belt-*.md` alimentam o `record`; o `PostToolUse` do `Agent` em `.claude/settings.json` liga cada trabalhador à issue por `belt_panel.rb dispatch` |
 | Aviso de sensor | Ao despachar o primeiro trabalhador, deixe `belt_panel.rb alerts --follow` na ferramenta Monitor: cada sinal novo chega como notificação. Encerre-a quando ninguém mais rodar |
 | Direcionar um trabalhador | SendMessage para o nome ou id do subagente |
 | Parar um trabalhador | TaskStop com o id do subagente |

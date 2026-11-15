@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # Painel da esteira no terminal, para qualquer ferramenta de IA: uma sessão tmux, um único leitor do GitHub
 # e um cache que todos os chats leem. Só mede e mostra; quem julga é o líder (belt-lead.md § Supervisão).
-# Uso: ruby .agents/scripts/belt_panel.rb open | watch | status [--json] | workers | alerts [--follow] | refresh | stop | record
+# Uso: ruby .agents/scripts/belt_panel.rb open | watch | status [--json] | workers | alerts [--follow] | refresh | stop | record | dispatch
 
 require "fileutils"
 require "io/console"
@@ -142,7 +142,7 @@ module BeltPanel
 
   def empty_stats(type, now)
     { "type" => type, "first_at" => now, "last_at" => now, "calls" => 0, "fails" => 0, "consecutive_fails" => 0,
-      "recent" => [], "edits" => {}, "off_path" => [], "last_failure" => "", "issue" => nil, "ended" => false }
+      "recent" => [], "edits" => {}, "off_path" => [], "last_failure" => "", "issue" => nil, "claim" => nil, "bound" => false, "ended" => false }
   end
 
   def fingerprint(tool, input)
@@ -183,6 +183,12 @@ module BeltPanel
     number&.to_i
   end
 
+  # Fallback do vínculo ao claim: o id da esteira que o próprio trabalhador passa ao belt.rb.
+  def claim_from(event)
+    text = event["tool_input"].is_a?(Hash) ? event["tool_input"].values.grep(String).join(" ") : ""
+    text[/belt\.rb\b.*?--agent[\s=]+(belt-[\w-]+)/m, 1]
+  end
+
   def apply_call(stats, event, now)
     tool = event["tool_name"].to_s
     input = event["tool_input"].is_a?(Hash) ? event["tool_input"] : {}
@@ -200,7 +206,8 @@ module BeltPanel
       "edits" => edits,
       "off_path" => off ? (stats["off_path"] + [ off ]).last(3) : stats["off_path"],
       "last_failure" => failed ? scrub(failure.gsub(/\s+/, " "))[0, 200] : stats["last_failure"],
-      "issue" => issue_from(event) || stats["issue"]
+      "issue" => stats["bound"] ? stats["issue"] : issue_from(event) || stats["issue"],
+      "claim" => stats["claim"] || claim_from(event)
     )
   end
 
@@ -208,29 +215,69 @@ module BeltPanel
   # Nunca falha: um sensor quebrado não pode atrapalhar a chamada que ele observa.
   def record(raw, now = Time.now.to_i)
     event = JSON.parse(raw)
-    id = event["agent_id"].to_s
-    return if id.empty?
-
-    path = state_path("agents", "#{id.gsub(/[^\w.-]/, '_')}.json")
-    File.open(path, File::RDWR | File::CREAT) do |file|
-      file.flock(File::LOCK_EX)
-      saved = file.read
-      stats = saved.empty? ? empty_stats(event["agent_type"].to_s, now) : JSON.parse(saved)
-      stats = event["tool_name"] ? apply_call(stats, event, now) : stats.merge("ended" => true, "last_at" => now)
-      file.rewind
-      file.truncate(0)
-      file.write(JSON.generate(stats))
+    update_agent(event["agent_id"], event["agent_type"], now) do |stats|
+      event["tool_name"] ? apply_call(stats, event, now) : stats.merge("ended" => true, "last_at" => now)
     end
   rescue StandardError
     nil
   end
 
-  def workers(now = Time.now.to_i)
+  # Um arquivo por trabalhador, sob flock. O prefixo `agent-` sai: o mesmo id pode chegar com ele ou sem ele.
+  def update_agent(id, type, now)
+    id = id.to_s.delete_prefix("agent-")
+    return if id.empty?
+
+    File.open(state_path("agents", "#{id.gsub(/[^\w.-]/, '_')}.json"), File::RDWR | File::CREAT) do |file|
+      file.flock(File::LOCK_EX)
+      saved = file.read
+      stats = yield(saved.empty? ? empty_stats(type.to_s, now) : JSON.parse(saved))
+      file.rewind
+      file.truncate(0)
+      file.write(JSON.generate(stats))
+    end
+  end
+
+  # Contrato de despacho, neutro de ferramenta: {agent_id, agent_type, issue, claim?}. Também aceita o PostToolUse do
+  # Agent do Claude Code em segundo plano, o único evento com a descrição `#{n} {stage}` e o id do subagente juntos.
+  # Do prompt sai só o id da esteira; ele nunca é gravado.
+  def dispatch_link(event)
+    return { "id" => event["agent_id"], "type" => event["agent_type"], "issue" => event["issue"], "claim" => event["claim"] } unless event.key?("tool_name")
+    return unless event["tool_name"] == "Agent"
+
+    input = event["tool_input"].is_a?(Hash) ? event["tool_input"] : {}
+    response = event["tool_response"].is_a?(Hash) ? event["tool_response"] : {}
+    return unless input["subagent_type"].to_s.start_with?("belt-") && response["status"] == "async_launched"
+
+    { "id" => response["agentId"], "type" => input["subagent_type"], "issue" => input["description"].to_s[/#(\d+)/, 1],
+      "claim" => input["prompt"].to_s[/Agent id: (belt-[\w-]+)/, 1] }
+  end
+
+  # Liga o trabalhador à issue e ao claim; não conta chamada. Nunca falha, como o record.
+  def dispatch(raw, now = Time.now.to_i)
+    link = dispatch_link(JSON.parse(raw))
+    issue = link && link["issue"].to_s[/\A#?(\d+)\z/, 1]
+    return unless issue
+
+    claim = link["claim"].to_s[/\Abelt-[\w-]+\z/]
+    update_agent(link["id"], link["type"], now) do |stats|
+      stats.merge("issue" => issue.to_i, "claim" => claim || stats["claim"], "bound" => true)
+    end
+  rescue StandardError
+    nil
+  end
+
+  # Também descarta o substituído: claim de outro id numa issue em curso, iniciado antes do claim atual
+  # (um digest atrasado não apaga o recém-despachado).
+  def workers(now = Time.now.to_i, data: board)
+    claims = (data&.fetch("running", []) || []).to_h { |item| [ item["issue"], item ] }
     Dir[state_path("agents", "*.json")].filter_map do |path|
       stats = read_json(path)
       next unless stats
 
-      if stats["ended"] || now - stats["last_at"] > AGENT_TTL_SECONDS
+      item = claims[stats["issue"]]
+      replaced = item && item["by"] && stats["claim"] && stats["claim"] != item["by"] &&
+                 stats["first_at"] < (parse_time(item["since"]) || 0)
+      if stats["ended"] || now - stats["last_at"] > AGENT_TTL_SECONDS || replaced
         FileUtils.rm_f(path)
         next
       end
@@ -266,11 +313,13 @@ module BeltPanel
   end
 
   # Em andamento vem do digest (vale em qualquer ferramenta, com ou sem hook); os hooks acrescentam sinais.
+  # Por issue vence o trabalhador do claim, senão o mais recente; os outros da mesma issue somem da tela.
   def activity(data, list, now = Time.now.to_i)
     used = []
     claims = (data&.fetch("running", []) || []).map do |item|
-      stats = list.find { |worker| worker["issue"] == item["issue"] }
-      used << stats if stats
+      mine = list.select { |worker| worker["issue"] == item["issue"] }
+      used.concat(mine)
+      stats = mine.find { |worker| worker["claim"] && worker["claim"] == item["by"] } || mine.max_by { |worker| worker["first_at"] }
       since = parse_time(item["since"]) || now
       budget = budget_seconds(item["stage"])
       found = stats ? signals(stats, now) : []
@@ -670,9 +719,9 @@ module BeltPanel
   def status(json:)
     refresh_once if attempt_age >= STALE_SECONDS
     data = board
-    return puts(JSON.generate("digest" => data, "error" => board_error, "workers" => workers)) if json
+    return puts(JSON.generate("digest" => data, "error" => board_error, "workers" => workers(data:))) if json
 
-    built = compose(data, workers, board_error, 100)
+    built = compose(data, workers(data:), board_error, 100)
     puts (built[:head] + built[:lines]).map { |line| paint(line, color: $stdout.tty?) }
   end
 
@@ -763,7 +812,7 @@ module BeltPanel
           fetching = Thread.new { fetch_digest }
         end
         data = board
-        list = workers
+        list = workers(data:)
         pending = attention(data, list)
         if seen && (pending - seen).any?
           $stdout.print "\a"
@@ -884,7 +933,8 @@ module BeltPanel
     when "refresh" then request_refresh
     when "stop" then stop
     when "record" then record($stdin.read)
-    else abort "uso: belt_panel.rb open | watch | status [--json] | workers | alerts [--follow] | refresh | stop | record"
+    when "dispatch" then dispatch($stdin.read)
+    else abort "uso: belt_panel.rb open | watch | status [--json] | workers | alerts [--follow] | refresh | stop | record | dispatch"
     end
   end
 end
