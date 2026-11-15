@@ -124,6 +124,20 @@ class FieldInspectorTest < ViewComponent::TestCase
     assert_equal "", page.find("[data-schema-enum-target=list] input[name='organizations_model_attribute[enum_values][0][value]']").value.to_s
   end
 
+  test "keep values in history: a checkbox off by default for a value field, hidden for a relation, file or many-to-many" do
+    preview("enumeration")
+    within "section[data-mode=field]" do
+      assert_selector "[data-schema-attribute-target=history]:not([hidden]) input[type=checkbox][name='organizations_model_attribute[history_values]']:not([checked])"
+      assert_text "Keep values in history"
+      kinds = page.find("[data-schema-attribute-target=history]")["data-history-kinds"].split
+      assert_equal %w[ boolean date datetime decimal enumeration integer text ], kinds.sort
+    end
+
+    preview("new_relation")
+    assert_selector "[data-schema-attribute-target=history][hidden]", visible: :all
+    assert_no_selector "[data-schema-attribute-target=history]"
+  end
+
   private
 
   # render_preview keeps the page of the previous render; this one starts afresh.

@@ -107,6 +107,11 @@ en:
         published: "%{actor} published %{target}"
         publication_failed: "%{actor} failed to publish %{target}"
         deleted: "%{actor} removed the draft %{target}"
+      record:
+        created: "%{actor} created %{target}"
+        updated: "%{actor} changed %{target}"
+        discarded: "%{actor} moved %{target} to the trash"
+        restored: "%{actor} restored %{target}"
       session:
         signed_in: "%{actor} signed in as %{target}"
         sign_in_failed: "%{actor} failed to sign in as %{target}"

@@ -579,19 +579,40 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
-  test "the records of a published model leave no audit event" do
+  test "API writes record created, updated and discarded events with the token's user and source api" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") { publish_notes(project) }
-    baseline = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.count }
-    headers = owner_headers
+    owner_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).id }
 
-    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open", amount: 2 } }, headers: headers, as: :json
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers: owner_headers, as: :json
     id = json_data["id"]
-    patch records_path(project, "notes", id), params: { data: { title: "Later" } }, headers: headers, as: :json
-    delete records_path(project, "notes", id), headers: headers, as: :json
+    patch records_path(project, "notes", id), params: { data: { amount: 2 } }, headers: basic_header(platform_users(:one).email, "password"), as: :json
+    assert_response :success
+    delete records_path(project, "notes", id), headers: owner_headers, as: :json
     assert_response :no_content
 
-    assert_equal baseline, Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.count }
+    events = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(category: "record").order(:id).to_a }
+    assert_equal %w[ record.created record.updated record.discarded ], events.map(&:action)
+    events.each do |event|
+      assert_equal [ "api", "Organizations::User", owner_id, id ], [ event.source, event.actor_type, event.actor_id, event.auditable_id ]
+      assert_nil event.actor_label
+    end
+    assert_equal({ "changed" => %w[ title status ] }, events.first.diff)
+    assert_equal({ "changed" => %w[ amount ] }, events.second.diff)
+    assert_equal({ "state" => %w[ active discarded ] }, events.third.diff)
+  end
+
+  test "keeping values in history changes neither the discovery nor the records' JSON" do
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    headers = owner_headers
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers:, as: :json
+    id = json_data["id"]
+    read = -> { [ "/api/projects/#{project.identifier}", records_path(project, "notes"), records_path(project, "notes", id) ].map { |path| get(path, headers:, as: :json) && response.parsed_body } }
+
+    before = read.call
+    Tenancy::Record.with_tenant("acme") { model.model_attributes.each { |attribute| attribute.update!(history_values: true) } }
+    assert_equal before, read.call
   end
 
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros.

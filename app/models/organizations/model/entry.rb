@@ -8,6 +8,7 @@ class Organizations::Model::Entry < Tenancy::Record
   include Links
   include Choices
   include AttachmentAccess
+  include History
 
   FILE_CONTENT_TYPES = %w[ image/png image/jpeg image/webp application/pdf ].freeze
   FILE_MAX_BYTES = 5.megabytes
@@ -105,23 +106,24 @@ class Organizations::Model::Entry < Tenancy::Record
   end
 
   # À lixeira, se nenhum registro visível aponta para este; a validação não corre (o registro sai como está).
-  def discard
+  # `actor` é quem pede (nil: o sistema), gravado no histórico junto com a marca.
+  def discard(actor: nil)
     if referenced?
       errors.add(:base, :restrict_dependent)
       return false
     end
 
-    update_columns(discarded_at: Time.current).tap { broadcast_grid_refresh }
+    change_state("discarded", Time.current, actor:)
   end
 
   # Volta da lixeira, se cada alvo das suas relações ainda está visível.
-  def restore
+  def restore(actor: nil)
     if dangling_relation?
       errors.add(:base, :dangling_relation)
       return false
     end
 
-    update_columns(discarded_at: nil).tap { broadcast_grid_refresh }
+    change_state("restored", nil, actor:)
   end
 
   # Só o sinal: quem tem a grade aberta a recarrega pelo próprio GET, no próprio recorte. Uma rajada

@@ -59,7 +59,7 @@ class Tenant::RecordsController < TenantController
 
   def destroy
     record = visible_record(:delete)
-    if record.discard
+    if record.discard(actor: current_tenant_user)
       toast_undo!(:deleted, restore_tenant_record_path(@project, @schema_model.identifier, record, **listing_query.symbolize_keys))
       redirect_to collection_path
     else
@@ -71,7 +71,7 @@ class Tenant::RecordsController < TenantController
   # Undo of a delete: the same `delete` permission and scope, checked again now.
   def restore
     record = @record_scope.discarded_record(:delete, params[:id])
-    if record.restore
+    if record.restore(actor: current_tenant_user)
       toast_notice!(:restored)
       redirect_to collection_path(record: record.id)
     else
@@ -102,7 +102,7 @@ class Tenant::RecordsController < TenantController
   def bulk_destroy
     return unless (records = bulk_records(@record_scope.visible_scope(:delete)))
 
-    if (failed = bulk_transaction(records, in_turns: true, &:discard))
+    if (failed = bulk_transaction(records, in_turns: true) { |record| record.discard(actor: current_tenant_user) })
       toast_alert!(bulk_failure(failed))
     else
       toast_undo!(t("tenant.records.bulk.deleted", count: records.size),
@@ -115,7 +115,7 @@ class Tenant::RecordsController < TenantController
   def bulk_restore
     return unless (records = bulk_records(entry_class.discarded.visible_to(current_tenant_user, @schema_model, action: :delete)))
 
-    if (failed = bulk_transaction(records, in_turns: true, &:restore))
+    if (failed = bulk_transaction(records, in_turns: true) { |record| record.restore(actor: current_tenant_user) })
       toast_alert!(bulk_failure(failed))
     else
       toast_notice!(t("tenant.records.bulk.restored", count: records.size))

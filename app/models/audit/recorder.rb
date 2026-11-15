@@ -10,17 +10,19 @@ class Audit::Recorder
   # `strict: true` (mudança de dado): o insert acontece na transação do chamador, e se falhar a
   # mudança reverte. `strict: false` (autenticação): falha vira `Rails.error.report` e nunca
   # levanta. `actor: :current` resolve o ator pela trilha (`trail.current_actor`). `extra` são
-  # colunas que só aquela trilha tem (`organization_id` no plano de controle).
-  def self.record(trail:, action:, outcome: "success", auditable: nil, actor: :current, diff: nil, metadata: nil, extra: {}, strict: true)
+  # colunas que só aquela trilha tem (`organization_id` no plano de controle). `anonymous: true`
+  # guarda o ator só por tipo e id, sem copiar nome nem e-mail para o rótulo (eventos de registro).
+  def self.record(trail:, action:, outcome: "success", auditable: nil, actor: :current, diff: nil, metadata: nil, extra: {}, strict: true, anonymous: false)
     raise ArgumentError, "#{trail.inspect} is not an audit trail" unless trail.is_a?(Class) && trail.include?(Audit::Trail)
 
     actor = trail.current_actor if actor == :current
+    actor_label = actor ? (actor.audit_label unless anonymous) : "system"
 
     begin
       trail.create!(
         **extra, action:, outcome:,
         source: Current.source || "system", request_id: Current.request_id, ip_address: Current.ip_address,
-        actor_type: actor&.class&.name, actor_id: actor&.id, actor_label: actor ? actor.audit_label : "system",
+        actor_type: actor&.class&.name, actor_id: actor&.id, actor_label:,
         auditable_type: auditable&.class&.name, auditable_id: auditable&.id, auditable_label: auditable&.audit_label,
         diff: filter(diff), metadata: filter(metadata)
       )

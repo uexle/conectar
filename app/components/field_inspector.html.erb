@@ -126,6 +126,11 @@
               <% if error %><p id="<%= value_error_id(name) %>" class="text-ui-caption text-ui-danger" role="alert"><%= error %></p><% end %>
             </div>
           <% end %>
+
+          <%= tag.div(hidden: !@attribute.accepts_history_values?, data: { schema_attribute_target: "history", history_kinds: Organizations::ModelAttribute::HISTORY_VALUE_KINDS.join(" ") }) do %>
+            <%= render Ui::Checkbox.new(form:, attribute: :history_values, label: Organizations::ModelAttribute.human_attribute_name(:history_values),
+                  hint: t("model_builder.hints.history_values"), disabled: !@can_update, data: { schema_locked: !@can_update }) %>
+          <% end %>
         <% else %>
           <%= render Ui::Status.new(tone: key_state == "applied" ? :success : :warning) do %><%= t("model_builder.unique_key_states.#{key_state}") %><% end %>
           <fieldset class="flex flex-col gap-2">
