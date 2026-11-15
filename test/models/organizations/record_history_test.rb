@@ -281,6 +281,131 @@ class Organizations::RecordHistoryTest < ActiveSupport::TestCase
     end
   end
 
+  test "a link shows only when the reader can read the other end, and the owner id only with all" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, = publish_doctors_patients(owned_patients: true)
+      member = user(audit: true, read: { doctors => "all", patients => "own" })
+      doctor = create(doctors)
+      mine, theirs, trashed, transferred = 4.times.map { entry(patients).create!(owned_by_id: member.id) }
+      theirs.update_columns(owned_by_id: admin.id)
+      update(doctor, { "patients_add_ids" => [ mine, theirs, trashed, transferred ].map(&:id) })
+      transferred.update_columns(owned_by_id: admin.id)
+      trashed.update_columns(discarded_at: Time.current)
+
+      shown = ->(reader) { Organizations::RecordHistory.new(reader).for_record(doctors, doctor.id).first.diff }
+      every = user(audit: true, read: { doctors => "all", patients => "all" }, email: "every@example.com")
+      assert_equal [ mine, theirs, trashed, transferred ].zip([ member, admin, member, member ]).map { |patient, owner| [ patient.id, owner.id ] },
+        shown.(every)["links"].map { |link| link.values_at("target_id", "owner_id") }
+      assert_not shown.(every).key?("links_hidden")
+
+      assert_equal [ { "model_id" => doctors.id, "attribute" => "patients", "target_model_id" => patients.id, "target_id" => mine.id, "change" => "added" } ], shown.(member)["links"]
+      assert shown.(member)["links_hidden"]
+
+      blind = user(audit: true, read: { doctors => "all" }, email: "blind@example.com")
+      second = Organizations::Project.create!(name: "Second")
+      far_patients = publish(second.models.create!(name: "Patient", identifier: "patients"))
+      elsewhere = user(audit: true, read: { doctors => "all", far_patients => "all" }, email: "elsewhere@example.com")
+      [ blind, elsewhere ].each { |reader| assert_equal({ "changed" => [], "links_hidden" => true }, shown.(reader)) }
+
+      update(doctor, { "patients_remove_ids" => [ mine.id, theirs.id ] })
+      assert_equal [ [ mine.id, "removed" ] ], shown.(member)["links"].map { |link| link.values_at("target_id", "change") }
+      assert shown.(member)["links_hidden"]
+      patients.update_columns(published_at: nil)
+      assert_equal({ "changed" => [], "links_hidden" => true }, shown.(every))
+    end
+  end
+
+  test "the link cut comes before count, pluck and search, for a reader with all or only own on the event's model" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, = publish_doctors_patients(owned_doctors: true)
+      member = user(audit: true, read: { doctors => "own" })
+      everyone = user(audit: true, read: { doctors => "all" }, email: "every@example.com")
+      doctor = create(doctors, {}, actor: member)
+      patient = entry(patients).create!
+      update(doctor, { "patients_add_ids" => [ patient.id ] })
+      search = [ "EXISTS (SELECT 1 FROM json_each(diff, '$.links') WHERE json_extract(value, '$.target_id') = ?)", patient.id ]
+      assert Organizations::AuditEvent.where(model_id: doctors.id).where(search).exists?
+
+      [ member, everyone ].each do |reader|
+        events = Organizations::RecordHistory.new(reader).events
+        assert_equal 2, events.count
+        assert_equal 0, events.where(search).count
+        assert_equal 1, events.where("json_extract(diff, '$.links_hidden') = 1").count
+        assert(events.pluck(:diff).map { |diff| diff.is_a?(String) ? JSON.parse(diff) : diff }.none? { |diff| diff.key?("links") })
+      end
+    end
+  end
+
+  test "a junction row's extras show only with all on the junction model, before count, pluck and search" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, junction, = publish_doctors_patients
+      junction.model_attributes.create!(name: "Since", identifier: "since", kind: "text", history_values: true)
+      junction.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      publish(junction)
+      rows = entry(junction)
+      this_col, other_col = entry(doctors).junction_columns(entry(doctors).link_rules.first)
+      doctor, patient = create(doctors), entry(patients).create!
+      assert rows.new.persist_payload({ this_col => doctor.id, other_col => patient.id, "since" => "2026", "note" => "Private" }, actor: admin, create: true)
+
+      ends = { doctors => "all", patients => "all" }
+      blind = user(audit: true, read: ends)
+      far_junction = publish(Organizations::Project.create!(name: "Second").models.create!(name: "Visit", identifier: junction.identifier))
+      elsewhere = user(audit: true, read: ends.merge(far_junction => "all"), email: "elsewhere@example.com")
+      seeing = user(audit: true, read: ends.merge(junction => "all"), email: "seeing@example.com")
+      extras = { "changed" => %w[ since note ], "values" => { "since" => [ nil, "2026" ] } }
+      links = ->(reader, model, record) { Organizations::RecordHistory.new(reader).for_record(model, record.id).first.diff }
+
+      [ [ doctors, doctor, patients, patient ], [ patients, patient, doctors, doctor ] ].each do |model, record, other, target|
+        [ blind, elsewhere ].each do |reader|
+          diff = links.(reader, model, record)
+          assert_equal [ [ other.id, target.id, "added" ] ], diff["links"].map { |link| link.values_at("target_model_id", "target_id", "change") }
+          assert(diff["links"].none? { |link| link.key?("changed") || link.key?("values") })
+          assert diff["link_extras_hidden"]
+          assert_not diff.key?("links_hidden")
+        end
+        diff = links.(seeing, model, record)
+        assert_equal extras, diff["links"].first.slice("changed", "values")
+        assert_not diff.key?("link_extras_hidden")
+      end
+
+      search = "EXISTS (SELECT 1 FROM json_each(diff, '$.links') WHERE json_extract(value, '$.values.since[1]') = '2026')"
+      assert_equal 2, Organizations::RecordHistory.new(seeing).events.where(search).count
+      events = Organizations::RecordHistory.new(blind).events
+      assert_equal 0, events.where(search).count
+      assert_equal 2, events.where("json_extract(diff, '$.link_extras_hidden') = 1").count
+      assert_not_includes events.pluck(:diff).to_json, "since"
+    end
+  end
+
+  test "another tenant's link events never appear" do
+    seed_tenant
+    seed_other
+
+    ids = Tenancy::Record.with_tenant("otherorg") do
+      doctors, patients, = publish_doctors_patients
+      doctor = create(doctors)
+      update(doctor, { "patients_add_ids" => [ entry(patients).create!.id ] })
+      [ doctors.id, doctor.id ]
+    end
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, = publish_doctors_patients
+      doctor = create(doctors)
+      entry(patients).create!
+      assert_equal ids, [ doctors.id, doctor.id ]
+
+      history = Organizations::RecordHistory.new(user(audit: true, read: { doctors => "all", patients => "all" }))
+      assert_equal [ { "changed" => [] } ], history.for_record(doctors, doctor.id).map(&:diff)
+      assert_equal 1, history.events.count
+    end
+  end
+
   test "the query budget does not grow with events or records" do
     seed_tenant
 

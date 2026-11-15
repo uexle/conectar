@@ -53,14 +53,20 @@ class RecordTimelineTest < ViewComponent::TestCase
     assert_selector "dl > div", text: /Owner\s*Ana Lima\s*→\s*to\s*Removed person/
   end
 
-  test "a kind of change it does not know is one generic line, without ids or values" do
-    diff = { "changed" => [ "title" ], "links" => { "patients" => { "added" => [ 41, 42 ] } } }
-    render_timeline([ event(1, "record.updated", diff:) ])
+  test "a link change, hidden links and hidden extras are each the generic line, without ids or extras" do
+    link = { "model_id" => 31, "attribute" => "patients", "target_model_id" => 32, "target_id" => 41, "change" => "added",
+             "owner_id" => 51, "changed" => [ "since" ], "values" => { "since" => [ nil, "Tuesday" ] } }
+    render_timeline([
+      event(1, "record.updated", diff: { "changed" => [], "links" => [ link ] }),
+      event(2, "record.updated", diff: { "changed" => [], "links_hidden" => true }),
+      event(3, "record.updated", diff: { "changed" => [ "title" ], "links" => [ link.except("changed", "values") ], "link_extras_hidden" => true })
+    ])
 
-    assert_selector "dl > div", count: 2
-    assert_selector "dl > div:last-child dt", text: "Links changed"
-    assert_no_text "41"
-    assert_no_text "patients"
+    assert_selector "li[data-event-id='1'] dl > div", count: 1, text: "Links changed"
+    assert_selector "li[data-event-id='2'] dl > div", count: 1, text: "Links changed"
+    assert_selector "li[data-event-id='3'] dl > div", count: 2
+    assert_selector "li[data-event-id='3'] dl > div:last-child", text: "Links changed"
+    %w[ 41 51 patients since Tuesday ].each { |text| assert_no_text text }
   end
 
   test "empty says only that nothing can be seen" do

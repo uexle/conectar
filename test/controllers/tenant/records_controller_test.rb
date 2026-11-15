@@ -1688,6 +1688,37 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_empty record_events
   end
 
+  test "a bulk trash and restore of junction rows records one event per end under one request; a failing end event rolls the batch back" do
+    sign_in_tenant
+    project = seeded_project
+    doctors, ids = Tenancy::Record.with_tenant("acme") do
+      doctors, patients, junction = publish_doctors_patients(project)
+      junction.model_attributes.create!(name: "Since", identifier: "since", kind: "text")
+      publish_model(junction.reload)
+      doctor_class = Organizations::Model::Entry.for(doctors)
+      this_col, other_col = doctor_class.junction_columns(doctor_class.link_rules.first)
+      doctor = doctor_class.create!
+      patient_ids = 2.times.map { Organizations::Model::Entry.for(patients).create!.id }
+      rows = patient_ids.map { |patient_id| Organizations::Model::Entry.for(junction.reload).create!(this_col => doctor.id, other_col => patient_id) }
+      [ doctors, { doctor: doctor.id, patients: patient_ids, rows: rows.map(&:id), junction: junction.identifier } ]
+    end
+    trash = -> { delete bulk_tenant_records_url(project, ids[:junction], host: tenant_host), params: { ids: ids[:rows] } }
+
+    failing_recorder(doctors) { assert_raises(RuntimeError) { trash.call } }
+    Tenancy::Record.with_tenant("acme") { assert_equal 2, Organizations::Model::Entry.for(project.models.find_by!(identifier: ids[:junction])).count }
+    assert_empty record_events
+
+    trash.call
+    post restore_bulk_tenant_records_url(project, ids[:junction], host: tenant_host), params: { ids: ids[:rows] }
+
+    events = record_events
+    assert_equal [ ids[:doctor], *ids[:patients] ] * 2, events.map(&:auditable_id)
+    assert_equal [ %w[ discarded discarded ], %w[ restored restored ] ], events.values_at(0, 3).map { |event| event.diff["links"].map { |link| link["change"] } }
+    assert_equal [ ids[:patients] ] * 2, events.values_at(0, 3).map { |event| event.diff["links"].map { |link| link["target_id"] } }
+    events.each_slice(3) { |batch| assert_equal 1, batch.map(&:request_id).uniq.size }
+    assert_equal 2, events.map(&:request_id).uniq.size
+  end
+
   test "a refused write records no event: forbidden, outside own, invalid, still pointed at, dangling" do
     sign_in_tenant
     project = seeded_project
@@ -2044,9 +2075,14 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     count
   end
 
-  def failing_recorder
+  # Sem modelo, falha todo evento; com modelo, só os dos registros dele.
+  def failing_recorder(model = nil)
     original = Audit::Recorder.method(:record)
-    Audit::Recorder.define_singleton_method(:record) { |**| raise "audit down" }
+    Audit::Recorder.define_singleton_method(:record) do |**args|
+      raise "audit down" if model.nil? || args[:auditable].class.schema_model_id == model.id
+
+      original.call(**args)
+    end
     yield
   ensure
     Audit::Recorder.define_singleton_method(:record, original)

@@ -4,6 +4,8 @@
 # tem de existir, estar publicado e ser do projeto. Com `all`, todos os eventos do modelo, inclusive
 # de registro na lixeira ou purgado. Só com `own`, e só em modelo com dono: os do registro ativo que
 # é do leitor e foi gravado com ele como dono. Quem não tem `all` no modelo não recebe ids de dono.
+# Os vínculos de cada evento (`diff["links"]`) seguem a mesma regra pelo modelo da outra ponta; os
+# extras de linha auxiliar de cada vínculo, pelo modelo auxiliar (só com `all`).
 class Organizations::RecordHistory
   OWNER_KEY = "owned_by".freeze
 
@@ -13,34 +15,37 @@ class Organizations::RecordHistory
 
   # Todos os eventos legíveis do tenant, sem ordem: quem lista (Atividade) ordena.
   def events
-    readable(Organizations::Model.all)
+    readable
   end
 
   # Os eventos de um registro, do mais recente para o mais antigo. A chave é modelo + id: o tipo
   # gravado é a classe do catálogo e muda entre versões.
   def for_record(schema_model, id)
-    readable(Organizations::Model.where(id: schema_model.id))
+    readable(schema_model.id)
       .where(model_id: schema_model.id, auditable_id: id)
       .order(created_at: :desc, id: :desc)
   end
 
   private
-  def readable(models)
+  # O evento segue o modelo do evento; cada vínculo dele, o modelo da outra ponta (de qualquer modelo).
+  def readable(model_id = nil)
     return Organizations::AuditEvent.none unless @reader.allow?("audit", :read)
 
-    every, own = grants(models)
+    every, own = grants
+    events_every, events_own = [ every, own ].map { |models| model_id ? models.select { |model| model.id == model_id } : models }
     conditions = []
-    conditions << Organizations::AuditEvent.where([ :model_id, :project_id ] => every.map { |model| [ model.id, model.project_id ] }) if every.any?
-    own.each { |model| conditions << owned_events(model) }
+    conditions << Organizations::AuditEvent.where([ :model_id, :project_id ] => events_every.map { |model| [ model.id, model.project_id ] }) if events_every.any?
+    events_own.each { |model| conditions << owned_events(model) }
     return Organizations::AuditEvent.none if conditions.empty?
 
-    redact(Organizations::AuditEvent.where(category: "record").and(conditions.reduce(:or)), own.map(&:id))
+    redacted = redact(Organizations::AuditEvent.where(category: "record").and(conditions.reduce(:or)), events_own.map(&:id))
+    cut_links(redacted, every, own)
   end
 
   # Os modelos publicados com projeto, separados por alcance: `all` e só `own` (este, só com dono).
-  def grants(models)
+  def grants
     every, own = [], []
-    models.live.joins(:project).select("organizations_models.*", "organizations_projects.identifier AS project_identifier").each do |model|
+    Organizations::Model.live.joins(:project).select("organizations_models.*", "organizations_projects.identifier AS project_identifier").each do |model|
       project = model.project_identifier
       if @reader.allow?(model.identifier, :read, project:, scope: :all)
         every << model
@@ -54,9 +59,8 @@ class Organizations::RecordHistory
   # Registro ativo do leitor e evento gravado com ele como dono: o antigo dono perde tudo, o novo
   # vê só o que foi gravado depois de ser dono.
   def owned_events(model)
-    records = Organizations::Model::Entry.for(model).where(owned_by_id: @reader.id).select(:id)
     Organizations::AuditEvent
-      .where(model_id: model.id, project_id: model.project_id, auditable_id: records)
+      .where(model_id: model.id, project_id: model.project_id, auditable_id: own_record_ids(model))
       .where("json_extract(metadata, '$.owned_by_id') = ?", @reader.id)
   end
 
@@ -66,19 +70,79 @@ class Organizations::RecordHistory
     return relation if model_ids.empty?
 
     table = Organizations::AuditEvent.arel_table
-    columns = (Organizations::AuditEvent.column_names - %w[ metadata diff ]).map { |name| table[name] }
-    owned = Organizations::AuditEvent.sanitize_sql([ "model_id IN (?)", model_ids ])
-    key = Organizations::AuditEvent.connection.quote(OWNER_KEY)
-    redacted = relation.select(*columns, Arel.sql(<<~SQL.squish), Arel.sql(<<~SQL.squish))
-      CASE WHEN #{owned} THEN json_remove(metadata, '$.owned_by_id') ELSE metadata END AS metadata
-    SQL
-      CASE WHEN #{owned} THEN json_remove(
-        CASE WHEN json_type(diff, '$.changed') = 'array'
-          THEN json_replace(diff, '$.changed', json((SELECT json_group_array(value) FROM json_each(diff, '$.changed') WHERE value <> #{key})))
-          ELSE diff END,
-        '$.values.#{OWNER_KEY}')
-      ELSE diff END AS diff
-    SQL
+    owned = table[:model_id].in(model_ids)
+    item = Arel::Table.new(:item)
+    others = Arel::SelectManager.new
+      .project(function("json_group_array", item[:value]))
+      .from(Arel::Nodes::TableAlias.new(function("json_each", table[:diff], "$.changed"), item.name))
+      .where(item[:value].not_eq(OWNER_KEY))
+    changed = Arel::Nodes::Case.new
+      .when(function("json_type", table[:diff], "$.changed").eq("array"))
+      .then(function("json_replace", table[:diff], "$.changed", function("json", Arel::Nodes::Grouping.new(others.ast))))
+      .else(table[:diff])
+    metadata = Arel::Nodes::Case.new.when(owned).then(function("json_remove", table[:metadata], "$.owned_by_id")).else(table[:metadata])
+    diff = Arel::Nodes::Case.new.when(owned).then(function("json_remove", changed, "$.values.#{OWNER_KEY}")).else(table[:diff])
+    redacted = relation.select(*columns(table, except: %w[ metadata diff ]), metadata.as("metadata"), diff.as("diff"))
     Organizations::AuditEvent.from(redacted, table.name).readonly
   end
+
+  # Em `diff["links"]`, só as entradas cuja outra ponta o leitor lê: `all` no modelo dela, ou só `own`
+  # (modelo com dono) com a ponta ativa, dele agora e gravada com ele como dono; destas sai o
+  # `owner_id`. Se alguma sai, `links_hidden`; se nenhuma sobra, sai `links`. Os extras de uma linha
+  # auxiliar (`changed`/`values` da entrada) só ficam com `all` no modelo auxiliar; senão saem e o diff
+  # ganha `link_extras_hidden`. Também é subconsulta.
+  def cut_links(relation, every, own)
+    table = Organizations::AuditEvent.arel_table
+    diff = table[:diff]
+    link = Arel::Table.new(:link)
+    field = ->(key) { function("json_extract", link[:value], "$.#{key}") }
+    seen = every.any? ? field.("target_model_id").in(every.map(&:id)) : Arel::Nodes::False.new
+    owned = own.map do |model|
+      Arel::Nodes::Grouping.new(Arel::Nodes::And.new([
+        field.("target_model_id").eq(model.id), field.("owner_id").eq(@reader.id), field.("target_id").in(own_record_ids(model).arel)
+      ]))
+    end
+    visible = Arel::Nodes::Or.new([ seen, *owned ])
+    extras = extras_seen(every, field)
+    with_extras = function("json_type", link[:value], "$.changed").not_eq(nil).or(function("json_type", link[:value], "$.values").not_eq(nil))
+    owner = Arel::Nodes::Case.new.when(seen).then(link[:value]).else(function("json_remove", link[:value], "$.owner_id"))
+    entry = Arel::Nodes::Case.new.when(extras).then(owner).else(function("json_remove", owner, "$.changed", "$.values"))
+    kept = function("json", function("json_group_array", Arel::Nodes::InfixOperation.new("ORDER BY", function("json", entry), link[:key])).filter(visible))
+    shown = Arel.star.count.filter(visible)
+    stripped = Arel.star.count.filter(Arel::Nodes::And.new([ visible, Arel::Nodes::Not.new(extras), with_extras ]))
+    links = Arel::Nodes::Case.new
+      .when(Arel::Nodes::Equality.new(shown, Arel::Nodes.build_quoted(0))).then(function("json_remove", diff, "$.links"))
+      .else(function("json_set", diff, "$.links", kept))
+    # Merge-patch: a marca NULL não entra no diff.
+    flag = ->(condition) { Arel::Nodes::Case.new.when(condition).then(function("json", "true")) }
+    marks = function("json_object",
+      "links_hidden", flag.(Arel::Nodes::LessThan.new(shown, Arel.star.count)),
+      "link_extras_hidden", flag.(Arel::Nodes::GreaterThan.new(stripped, Arel::Nodes.build_quoted(0))))
+    per_link = Arel::SelectManager.new.project(function("json_patch", links, marks)).from(Arel::Nodes::TableAlias.new(function("json_each", diff, "$.links"), link.name))
+    cut = Arel::Nodes::Case.new
+      .when(function("json_type", diff, "$.links").eq("array")).then(Arel::Nodes::Grouping.new(per_link.ast))
+      .else(diff)
+    Organizations::AuditEvent.from(relation.select(*columns(table, except: %w[ diff ]), cut.as("diff")), table.name).readonly
+  end
+
+  # Os registros ativos que são do leitor agora.
+  def own_record_ids(model) = Organizations::Model::Entry.for(model).where(owned_by_id: @reader.id).select(:id)
+
+  # A entrada vem de um auxiliar que o leitor lê com `all`: o atributo N:N dela (modelo e identifier)
+  # aponta para um desses auxiliares. Atributo removido ou renomeado não acha nada e esconde os extras.
+  def extras_seen(every, field)
+    junction_ids = every.select(&:junction?).map(&:id)
+    return Arel::Nodes::False.new if junction_ids.empty?
+
+    attributes = Organizations::ModelAttribute.arel_table
+    Organizations::ModelAttribute
+      .where(kind: "relation", cardinality: "n_to_n", junction_model_id: junction_ids)
+      .where(attributes[:model_id].eq(field.("model_id")).and(attributes[:identifier].eq(field.("attribute"))))
+      .arel.exists
+  end
+
+  def columns(table, except:) = (Organizations::AuditEvent.column_names - except).map { |name| table[name] }
+
+  # Uma função SQL como nó Arel: texto e número viram literais escapados pelo Arel, nunca SQL.
+  def function(name, *arguments) = Arel::Nodes::NamedFunction.new(name, arguments.map { |argument| Arel::Nodes.build_quoted(argument) })
 end
