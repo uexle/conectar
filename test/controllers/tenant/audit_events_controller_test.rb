@@ -249,30 +249,204 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href=?]", tenant_user_path(hidden.id), count: 0
   end
 
-  test "record history events stay out of the activity: list, search, count, filters, the sheet and the page" do
+  test "with read all on a model its record history joins the list in order, trashed and purged included, and Record is a category" do
     clear_events("acme")
-    visible = create_event("acme", action: "user.created", auditable_label: "Notes person")
-    hidden = create_event("acme", action: "record.updated", auditable_label: "notes 7", actor_label: nil, diff: { "changed" => %w[ title ] })
+    with_acme do
+      notes = publish_model(project, "Note", "notes")
+      write(notes, { "title" => "Kept" })
+      trashed = write(notes, { "title" => "Trashed" })
+      assert trashed.discard(actor: owner)
+      purged = write(notes, { "title" => "Purged" })
+      assert purged.discard(actor: owner)
+      Organizations::Model::Entry.for(notes).discarded.where(id: purged.id).update_all(discarded_at: 31.days.ago)
+      Organizations::Model::Entry.purge_discarded
+      Organizations::AuditEvent.create!(action: "user.created", actor_label: "Ada", auditable_label: "Someone")
+    end
+    records = with_acme { Organizations::AuditEvent.where(category: "record").count }
     sign_in_tenant "acme", platform_users(:one)
-    clear_events_except("acme", visible, hidden)
 
-    get tenant_audit_events_url(host: host_for("acme"), q: "notes")
+    get tenant_audit_events_url(host: host_for("acme"))
     assert_response :success
-    assert_select "[data-activity-feed] li[data-record-id]", count: 1
-    assert_select "[data-activity-feed] li[data-record-id='#{visible.id}']"
-    assert_includes response.body, "1–1 of 1"
-    assert_select "a[href*=?]", "category%5B%5D=record", count: 0
-    assert_select "a[href*=?]", "category%5B%5D=user"
+    expected = with_acme { Organizations::AuditEvent.order(created_at: :desc, id: :desc).pluck(:id) }
+    assert_equal 5, records
+    assert_equal expected, feed_ids
+    assert_select "a[href*=?]", "category%5B%5D=record"
 
     get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
-    assert_select "[data-activity-feed] li[data-record-id]", count: 0
+    assert_equal records, feed_ids.size
+  end
+
+  test "without read on a model, or own on a model without owner, its events stay out of list, search, category, count, ?record= and the page" do
+    clear_events("acme")
+    reader, hidden, visible = with_acme do
+      notes = publish_model(project, "Note", "notes")
+      tasks = publish_model(project, "Task", "tasks")
+      reader = audit_reader("scoped@example.test", read: { notes => "own", tasks => "all" })
+      hidden = write(notes, { "title" => "Hidden" }, actor: reader)
+      visible = write(tasks, { "title" => "Visible" })
+      [ reader, record_events(hidden).sole, record_events(visible).sole ]
+    end
+    sign_in_tenant "acme", reader
+
+    get tenant_audit_events_url(host: host_for("acme"))
+    assert_includes feed_ids, visible.id
+    assert_not_includes feed_ids, hidden.id
+
+    get tenant_audit_events_url(host: host_for("acme"), q: hidden.auditable_label)
+    assert_equal [], feed_ids
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    assert_equal [ visible.id ], feed_ids
+    assert_includes response.body, "1–1 of 1"
 
     get tenant_audit_events_url(host: host_for("acme"), record: hidden.id)
-    assert_response :success
     assert_select "#record_panel", text: /#{I18n.t("activity.missing.title")}/
-
     get tenant_audit_event_url(hidden, host: host_for("acme"))
     assert_response :not_found
+
+    get tenant_audit_events_url(host: host_for("acme"), record: visible.id)
+    assert_select "#record_panel h2", text: "Record created"
+    get tenant_audit_event_url(visible, host: host_for("acme"))
+    assert_response :success
+  end
+
+  test "an own reader on an owned model sees the own record's events, not another's, and the sheet has no owner, diff or metadata" do
+    clear_events("acme")
+    reader, mine, theirs = with_acme do
+      notes = publish_model(project, "Note", "notes", owned: true)
+      reader = audit_reader("own@example.test", read: { notes => "own" })
+      mine = write(notes, { "title" => "Mine" }, actor: reader)
+      write(notes, { "title" => "Mine too" }, actor: reader, record: mine)
+      theirs = write(notes, { "title" => "Theirs" })
+      [ reader, record_events(mine).order(:id).to_a, record_events(theirs).sole ]
+    end
+    assert_equal owner_id, theirs.metadata["owned_by_id"]
+    sign_in_tenant "acme", reader
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    assert_equal mine.map(&:id).reverse, feed_ids
+
+    get tenant_audit_events_url(host: host_for("acme"), record: mine.last.id)
+    assert_select "#record_panel", text: /Re Ader/
+    assert_select "#record_panel [data-activity-diff]", count: 0
+    assert_select "#record_panel", text: /#{I18n.t("activity.changes")}|#{I18n.t("activity.metadata")}|owned_by|One User/, count: 0
+
+    get tenant_audit_event_url(theirs, host: host_for("acme"))
+    assert_response :not_found
+  end
+
+  test "a record event names its actor by the current name, a removed person, or the system" do
+    clear_events("acme")
+    ids = with_acme do
+      notes = publish_model(project, "Note", "notes")
+      note = write(notes, { "title" => "One" })
+      Organizations::User.find(owner_id).update!(first_name: "Renamed")
+      removed = record_event(notes, note, actor_type: Organizations::User.name, actor_id: 999_999)
+      system = record_event(notes, note, actor_type: nil, actor_id: nil)
+      links = [ { "attribute" => "tags_secret", "added" => [ 424_242 ], "removed" => [ 535_353 ], "owner_id" => 616_161,
+                  "changed" => [ "extra_secret" ], "values" => { "extra_secret" => [ "old_secret", "new_secret" ] } } ]
+      linked = [ { "links" => links }, { "links" => links, "links_hidden" => true }, { "links" => links, "link_extras_hidden" => true } ]
+        .map { |diff| record_event(notes, note, diff:, metadata: { "owned_by_id" => 717_171 }).id }
+      { person: record_events(note).order(:id).first.id, removed: removed.id, system: system.id, linked: }
+    end
+    sign_in_tenant "acme", platform_users(:one)
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    assert_select "[data-activity-feed] li[data-record-id='#{ids[:person]}']", text: /Renamed User created/
+    assert_select "[data-activity-feed] li[data-record-id='#{ids[:removed]}']", text: /Removed person changed/
+    assert_select "[data-activity-feed] li[data-record-id='#{ids[:system]}']", text: /System changed/
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ], record: ids[:removed])
+    assert_select "#record_panel", text: /Removed person/
+    get tenant_audit_event_url(ids[:person], host: host_for("acme"))
+    assert_select "main a", text: "Renamed User"
+
+    ids[:linked].each do |id|
+      get tenant_audit_events_url(host: host_for("acme"), record: id)
+      panel = css_select("#record_panel").to_html
+      %w[ 424242 535353 616161 717171 tags_secret extra_secret old_secret new_secret owned_by ].each { |leak| assert_not_includes panel, leak }
+      get tenant_audit_event_url(id, host: host_for("acme"))
+      %w[ 424242 616161 717171 tags_secret extra_secret ].each { |leak| assert_not_includes css_select("main").to_html, leak }
+    end
+  end
+
+  test "the actors of a page resolve in one query: one or three people, the same number of queries" do
+    clear_events("acme")
+    notes = with_acme { publish_model(project, "Note", "notes") }
+    with_acme { write(notes, { "title" => "One" }) }
+    sign_in_tenant "acme", platform_users(:one)
+    url = tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    single = queries { get url }
+
+    with_acme do
+      clear_events_except("acme")
+      note = Organizations::Model::Entry.for(notes.reload).first
+      3.times { |index| record_event(notes, note, actor_id: audit_reader("person#{index}@example.test").id) }
+    end
+    assert_equal single, queries { get url }
+    assert_equal 3, feed_ids.size
+  end
+
+  test "project, model and record filters restrict the record history, offer only readable options and keep the query" do
+    clear_events("acme")
+    reader, ids = with_acme do
+      notes = publish_model(project, "Note", "notes")
+      tasks = publish_model(project, "Task", "tasks")
+      elsewhere = Organizations::Project.create!(name: "Elsewhere")
+      docs = publish_model(elsewhere, "Doc", "docs")
+      reader = audit_reader("filters@example.test", read: { notes => "all", tasks => "all" })
+      note = write(notes, { "title" => "One" })
+      write(notes, { "title" => "Two" }, record: note)
+      other = write(notes, { "title" => "Other" })
+      task = write(tasks, { "title" => "Task" })
+      write(docs, { "title" => "Doc" })
+      Organizations::AuditEvent.create!(action: "user.created", actor_label: "Ada", auditable_label: "Someone")
+      [ reader, { project: project.id, project_name: project.name, elsewhere: elsewhere.id, notes: notes.id, tasks: tasks.id, docs: docs.id,
+                  note: record_events(note).order(:id).pluck(:id), other: record_events(other).pluck(:id), task: record_events(task).pluck(:id), record: note.id } ]
+    end
+    sign_in_tenant "acme", reader
+
+    get tenant_audit_events_url(host: host_for("acme"))
+    assert_select "#resource-filters a", text: "Project: #{ids[:project_name]}"
+    assert_select "#resource-filters a", text: "Model: Note"
+    assert_select "#resource-filters a", text: "Model: Task"
+    assert_select "#resource-filters a", text: /Elsewhere|Doc/, count: 0
+
+    get tenant_audit_events_url(host: host_for("acme"), project: [ ids[:project] ])
+    assert_equal (ids[:note] + ids[:other] + ids[:task]).sort, feed_ids.sort
+    assert_select "[data-filter=project]", text: "Project: #{ids[:project_name]}"
+
+    get tenant_audit_events_url(host: host_for("acme"), model: [ ids[:notes] ], q: "notes", outcome: [ "success" ], category: [ "record" ])
+    assert_equal (ids[:note] + ids[:other]).sort, feed_ids.sort
+    get tenant_audit_events_url(host: host_for("acme"), model: [ ids[:notes] ], outcome: [ "failure" ])
+    assert_select "[data-activity-feed]", count: 0
+    get tenant_audit_events_url(host: host_for("acme"), model: [ ids[:notes] ], category: [ "user" ])
+    assert_equal [], feed_ids
+
+    query = { project: [ ids[:project].to_s ], model: [ ids[:notes].to_s ], auditable_id: ids[:record].to_s, q: "notes", category: [ "record" ], outcome: [ "success" ] }
+    get tenant_audit_events_url(host: host_for("acme"), **query, record: ids[:note].first)
+    assert_equal ids[:note].reverse, feed_ids
+    assert_select "[data-filter=auditable_id]", text: "Record: Note #{ids[:record]}"
+    assert_select "[data-filter=project] a[href]" do |links|
+      assert_equal query.except(:project, :model, :auditable_id).stringify_keys, Rack::Utils.parse_nested_query(URI(links.first["href"]).query)
+    end
+    assert_select "[data-filter=model] a[href]" do |links|
+      assert_equal query.except(:model, :auditable_id).stringify_keys, Rack::Utils.parse_nested_query(URI(links.first["href"]).query)
+    end
+    hrefs = css_select("#record_panel a[href^='/audit']").map { |link| link["href"] }
+    assert_operator hrefs.size, :>=, 3
+    hrefs.each { |href| assert_equal query.stringify_keys, Rack::Utils.parse_nested_query(URI(href).query).except("record"), href }
+
+    get tenant_audit_events_url(host: host_for("acme"), model: [ ids[:notes], ids[:tasks] ], auditable_id: ids[:record])
+    assert_equal (ids[:note] + ids[:other] + ids[:task]).sort, feed_ids.sort
+    assert_select "[data-filter=auditable_id]", count: 0
+
+    get tenant_audit_events_url(host: host_for("acme"), project: [ ids[:elsewhere] ], model: [ ids[:docs] ], auditable_id: 1)
+    assert_response :success
+    assert_select "h2", text: I18n.t("activity.no_results.title")
+    assert_select "[data-filter]", text: /Elsewhere|Doc/, count: 0
+    assert_select "[data-filter=model]", text: "Model: #{ids[:docs]}"
+    get tenant_audit_events_url(host: host_for("acme"), model: [ "999999", "x" ])
+    assert_select "h2", text: I18n.t("activity.no_results.title")
   end
 
   private
@@ -289,6 +463,59 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
 
   def clear_events_except(slug, *events)
     Tenancy::Record.with_tenant(slug) { Organizations::AuditEvent.where.not(id: events.map(&:id)).delete_all }
+  end
+
+  def with_acme(&) = Tenancy::Record.with_tenant("acme", &)
+
+  def project = Organizations::Project.order(:id).first
+
+  def owner = Organizations::User.find_by!(email: platform_users(:one).email)
+
+  def owner_id = with_acme { owner.id }
+
+  def feed_ids = css_select("[data-activity-feed] li[data-record-id]").map { |row| row["data-record-id"].to_i }
+
+  def record_events(record) = Organizations::AuditEvent.where(category: "record", auditable_id: record.id, model_id: record.class.schema_model_id)
+
+  def publish_model(project, name, identifier, owned: false)
+    model = project.models.create!(name:, identifier:, owned:)
+    model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+    assert model.publish_later
+    model.apply_publication!
+    model.reload
+  end
+
+  def write(model, payload, actor: owner, record: nil)
+    Current.source = "web"
+    record ||= Organizations::Model::Entry.for(model.reload).new
+    assert record.persist_payload(payload, actor:, create: record.new_record?)
+    record
+  ensure
+    Current.reset
+  end
+
+  def record_event(model, record, **attributes)
+    Organizations::AuditEvent.create!({ action: "record.updated", source: "web", actor_type: Organizations::User.name, actor_id: owner.id,
+      auditable_type: record.class.name, auditable_id: record.id, auditable_label: "#{model.identifier} #{record.id}",
+      model_id: model.id, project_id: model.project_id, diff: { "changed" => %w[ title ] } }.merge(attributes))
+  end
+
+  def audit_reader(email, read: {})
+    role = Organizations::Role.create!(name: "Role #{email}")
+    role.permissions.create!(project: "*", resource: "audit", action: "read", scope: "all")
+    read.each { |model, scope| role.permissions.create!(project: model.project.identifier, resource: model.identifier, action: "read", scope:) }
+    group = Organizations::Group.create!(name: "Group #{email}")
+    group.group_roles.create!(role:)
+    Organizations::User.create!(first_name: "Re", last_name: "Ader", email:, password: "password", skip_default_group: true).tap do |user|
+      user.memberships.create!(group:)
+    end
+  end
+
+  def queries
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
+    count
   end
 
   def create_event(slug, **attributes)

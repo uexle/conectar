@@ -16,6 +16,15 @@ class ActivityHelperTest < ActionView::TestCase
       end
     end
   end
+  test "a record event names its actor from the page's people: current name, removed person or system" do
+    event = ->(**actor) { Organizations::AuditEvent.new(action: "record.updated", category: "record", actor_label: nil, auditable_label: "notes 7", **actor) }
+
+    assert_equal "Ana changed notes 7", activity_sentence(event.call(actor_type: Organizations::User.name, actor_id: 5))
+    assert_equal "Removed person", activity_actor(event.call(actor_type: Organizations::User.name, actor_id: 6))
+    assert_equal "System", activity_actor(event.call(actor_type: nil, actor_id: nil))
+    assert_equal "System", activity_actor(Organizations::AuditEvent.new(action: "user.created", category: "user", actor_label: ""))
+  end
+
   test "authentication phrases join the target naturally in both languages" do
     { "pt-BR" => { "request.denied" => "Ana teve o acesso negado em auditoria", "password.reset_requested" => "Ana solicitou a redefinição de senha para auditoria", "session.signed_in" => "Ana entrou como auditoria" },
       "en" => { "request.denied" => "Ana was denied access to auditoria", "password.reset_requested" => "Ana requested a password reset for auditoria", "session.signed_in" => "Ana signed in as auditoria" } }.each do |locale, sentences|
@@ -40,4 +49,7 @@ class ActivityHelperTest < ActionView::TestCase
     event = Platform::AuditEvent.new(action: "session.signed_in", actor_label: "Ana Lima", auditable_label: "Ana Lima")
     assert_equal "Ana Lima signed in", activity_sentence(event)
   end
+
+  private
+  def activity_people = { 5 => "Ana" }
 end

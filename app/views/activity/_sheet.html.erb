@@ -1,4 +1,6 @@
 <% audit = activity_kind == :audit %>
+<%# A `record.*` keeps its owner and link ids in the diff and the metadata: the sheet shows only the event's fields. %>
+<% record_history = audit && event.category == "record" %>
 <% result = audit ? event.outcome : event.status %>
 <%= render DetailPanel.new(kind: :event, id: event.id, title: activity_title(event), subtitle: (audit ? event.action : event.to_address),
       avatar: (activity_actor(event).split(" (").first if audit), surface:, close_url: activity_list_path(**activity_query),
@@ -24,7 +26,7 @@
     <% end %>
     <% if audit %><%= render DetailPanel::Caption.new(text: t("activity.historical_hint")) %><% end %>
   <% end %>
-  <% if audit %>
+  <% if audit && !record_history %>
     <% sheet.with_section(title: t("activity.changes"), key: "changes") do %>
       <%= render ActivityDiff.new(event:) %>
       <%= render DetailPanel::Caption.new(text: t("activity.filtered_hint")) %>
@@ -46,7 +48,7 @@
         <% end %>
       <% end %>
     <% end %>
-  <% else %>
+  <% elsif !audit %>
     <% sheet.with_section(title: t("activity.delivery"), key: "delivery") do %>
       <%= render DetailPanel::Caption.new(text: t("activity.smtp_hint")) %>
       <% if event.status == "failed" %>

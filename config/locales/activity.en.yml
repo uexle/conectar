@@ -10,6 +10,8 @@ en:
       audit: Audit
       emails: Sent emails
     category: Category
+    project: Project
+    model: Model
     outcome: Outcome
     search:
       audit: Action, person or record

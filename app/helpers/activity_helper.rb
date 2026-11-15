@@ -6,7 +6,17 @@ module ActivityHelper
   end
 
   def activity_actor(event)
+    return activity_record_actor(event) if event.try(:category) == "record"
+
     event.actor_label.blank? || event.actor_label == "system" ? t("activity.system") : event.actor_label
+  end
+
+  # A `record.*` event keeps no actor label (ADR 0005): the person's current name, resolved for the
+  # whole page in one query (`activity_people`).
+  def activity_record_actor(event)
+    return t("activity.system") unless event.actor_type == Organizations::User.name && event.actor_id
+
+    activity_people.fetch(event.actor_id) { t("record_timeline.removed_person") }
   end
 
   def activity_sentence(event)
