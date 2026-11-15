@@ -571,7 +571,8 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_equal height, page.evaluate_script("document.querySelector('#record_panel section').getBoundingClientRect().height")
     page.execute_script("window.release(); window.fetch = window.realFetch")
     assert_selector "#record_panel nav a[aria-current=page]", text: "History"
-    assert_selector "#record_panel [data-history-timeline=summary] li", count: 2
+    assert_selector "#record_panel [data-history-timeline=summary] li[data-event-id]", count: 2
+    assert_selector "#record_panel [data-history-timeline=summary] li[data-more] a", text: "View full history"
     assert_selector "#record_panel [data-history-timeline=summary] [data-sentence]", text: "#{name} edited Name and Note"
     page.execute_script("arguments[0].click()", find("#record_panel a", text: "View full history"))
     assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
