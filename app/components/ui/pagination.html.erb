@@ -2,7 +2,7 @@
   <ul class="<%= LIST %>">
     <li>
       <%= render Ui::IconButton.new(icon: "caret-left", label: t("ui.pagination.previous"), size: :sm,
-            href: @url.call([ @page - 1, 1 ].max), disabled: @page == 1) %>
+            href: @url.call([ @page - 1, 1 ].max), disabled: @page == 1, data: @link_data) %>
     </li>
     <% numbers.each do |number| %>
       <% if number == @page %>
@@ -13,7 +13,7 @@
     <% end %>
     <li>
       <%= render Ui::IconButton.new(icon: "caret-right", label: t("ui.pagination.next"), size: :sm,
-            href: @url.call([ @page + 1, @pages ].min), disabled: @page == @pages) %>
+            href: @url.call([ @page + 1, @pages ].min), disabled: @page == @pages, data: @link_data) %>
     </li>
   </ul>
 <% end %>

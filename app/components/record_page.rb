@@ -1,10 +1,13 @@
-# The standalone page for reading, editing or creating a record in the tenant.
+# The standalone page for reading, editing or creating a record in the tenant. `history:` is given
+# only to who may read the trail: a callable that reads a page of it (RecordTimeline), called only
+# when History, the last tab, is the one shown.
 class RecordPage < ViewComponent::Base
   RELATIONS_FRAME = "record_page_relations"
+  HISTORY = "history"
   WIDE_TEXT = 80
 
   def initialize(record:, mode:, model:, project:, relations:, query: {}, neighbors: [ nil, nil ],
-                 tab: nil, title: nil, can_update: false, can_delete: false)
+                 tab: nil, title: nil, can_update: false, can_delete: false, history: nil)
     @record = record
     @mode = mode
     @model = model
@@ -16,6 +19,7 @@ class RecordPage < ViewComponent::Base
     @title = title
     @can_update = can_update
     @can_delete = can_delete
+    @history = history
   end
 
   private
@@ -58,8 +62,19 @@ class RecordPage < ViewComponent::Base
   def cancel_path = new? ? collection_path : member_path
   def api_path = "GET /api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}"
 
-  def tabs = @tabs ||= @relations.tabs
+  def tabs
+    @tabs ||= [ *@relations.tabs, ({ key: HISTORY, title: t("record_page.history") } if @history) ].compact
+  end
+
   def active_tab = tabs.find { |tab| tab[:key] == @tab } || tabs.first
+
+  def history? = active_tab[:key] == HISTORY
+
+  def history_timeline
+    RecordTimeline.new(**@history.call, entry_class: @record.class, retry_url: member_path(tab: HISTORY),
+      page_url: ->(number) { member_path(tab: HISTORY, history_page: (number if number > 1)) },
+      link_data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" })
+  end
 
   def relation_search_url(relation)
     "#{relation[:url]}&#{{ view: "table", listing: @query }.to_query}"

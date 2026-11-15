@@ -70,25 +70,36 @@
       <% end %>
 
       <% if (relation = active_tab) %>
-        <%= helpers.turbo_frame_tag RELATIONS_FRAME, target: "_top", class: "block min-w-0" do %>
-          <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.relations") %>"
-                   data-controller="frame-search" data-frame-search-url-value="<%= relation_search_url(relation) %>">
+        <%# aria-busy while a tab or a page of the history loads in the frame. %>
+        <%= helpers.turbo_frame_tag RELATIONS_FRAME, target: "_top", class: "block min-w-0 #{Ui::Base::BUSY}" do %>
+          <% tab_list = capture do %>
             <%= render Ui::Tabs.new(label: t("record_page.relations")) do |nav| %>
               <% tabs.each do |tab| %>
                 <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation,
                       data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" }) { tab[:title] } %>
               <% end %>
             <% end %>
-            <div class="w-full sm:max-w-72">
-              <%= render Ui::Input.new(type: :search, name: "q", id: "record-relation-search", autocomplete: "off",
-                    placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: relation[:title]) },
-                    data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
-            </div>
-            <div class="min-w-0 <%= Ui::Base::BUSY %>" data-frame-search-target="frame">
-              <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
-            </div>
-            <%= render "tenant/records/search_error" %>
-          </section>
+          <% end %>
+          <% if history? %>
+            <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.history") %>">
+              <%= tab_list %>
+              <%= render history_timeline %>
+            </section>
+          <% else %>
+            <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.relations") %>"
+                     data-controller="frame-search" data-frame-search-url-value="<%= relation_search_url(relation) %>">
+              <%= tab_list %>
+              <div class="w-full sm:max-w-72">
+                <%= render Ui::Input.new(type: :search, name: "q", id: "record-relation-search", autocomplete: "off",
+                      placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: relation[:title]) },
+                      data: { frame_search_target: "query", action: "input->frame-search#search" }) %>
+              </div>
+              <div class="min-w-0 <%= Ui::Base::BUSY %>" data-frame-search-target="frame">
+                <%= render RecordRelationTable.new(rows: relation[:rows].call, project: @project, model: @model, query: @query, parent_column: relation[:parent_column]) %>
+              </div>
+              <%= render "tenant/records/search_error" %>
+            </section>
+          <% end %>
         <% end %>
       <% end %>
     <% else %>

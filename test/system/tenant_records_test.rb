@@ -499,6 +499,70 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_field search, with: "ab"
   end
 
+  test "the history of a record: written on its page, read in the History tab and from the panel, on a phone too" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text", history_values: true)
+      customers.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      assert customers.publish_later
+      customers.apply_publication!
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation", cardinality: "n_to_one", related_model: customers.reload)
+      assert orders.publish_later
+      orders.apply_publication!
+      project
+    end
+    name = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).name }
+    sign_in_tenant
+    visit new_tenant_record_path(project, "customers")
+    fill_labeled "Name", with: "Loja Aurora"
+    submit_form "Create"
+    assert_selector "main h1", text: "Loja Aurora"
+    shortcut "e"
+    assert_current_path(%r{/edit$})
+    fill_labeled "Name", with: "Loja Aurora Centro"
+    fill_labeled "Note", with: "Call before delivering"
+    submit_form "Save"
+    assert_selector "main h1", text: "Loja Aurora Centro"
+    record = Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers")).sole }
+
+    # The tab loads in the frame, dimmed while it comes, without reloading the page.
+    frame = "turbo-frame#record_page_relations"
+    assert_selector "#{frame} nav a[aria-current=page]", text: "Order"
+    page.execute_script("window.samePage = true; window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    click_js "#{frame} nav a", text: "History"
+    assert_selector "#{frame}[aria-busy=true]"
+    page.execute_script("window.release(); window.fetch = window.realFetch")
+    assert_selector "#{frame} nav a[aria-current=page]", text: "History"
+    assert_no_selector "#{frame}[aria-busy]"
+    assert page.evaluate_script("window.samePage")
+    assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
+    within("[data-record-timeline]") do
+      assert_selector "li", text: "#{name} changed the record"
+      assert_selector "li", text: "#{name} created the record"
+      assert_selector "dl > div", text: /Name\s*Loja Aurora\s*→\s*(to\s*)?Loja Aurora Centro/
+      assert_selector "dl > div", text: /Note\s*Field changed/
+      assert_no_text "System"
+    end
+
+    visit tenant_records_path(project, "customers", record: record.id)
+    within("#record_panel") { activate_nav "View history" }
+    assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
+    assert_selector "#{frame} nav a[aria-current=page]", text: "History"
+
+    page.current_window.resize_to(375, 800)
+    visit tenant_record_path(project, "customers", record.id)
+    tab = find("#{frame} nav a", text: "History")
+    page.execute_script("arguments[0].scrollIntoView({ inline: 'nearest' })", tab)
+    page.execute_script("arguments[0].click()", tab)
+    assert_selector "#{frame} nav a[aria-current=page]", text: "History"
+    assert_selector "[data-record-timeline] dl > div", text: /Loja Aurora Centro/
+    assert page.evaluate_script("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "the loading panel keeps the header, title, tabs and first row where the record puts them" do
     record = Tenancy::Record.with_tenant("acme") do
       Organizations::Model::Entry.for(Organizations::Model.find_by!(identifier: "notes")).create!(title: "First")
