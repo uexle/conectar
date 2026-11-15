@@ -1726,6 +1726,168 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal before, record_events.size
   end
 
+  test "history: who reads the trail sees the record's events newest first, by the person's name, values only with the option" do
+    sign_in_tenant
+    project = seeded_project
+    name = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project).model_attributes.find_by!(identifier: "status").update!(history_values: true)
+      Organizations::User.find_by!(email: platform_users(:one).email).name
+    end
+    post tenant_records_url(project, "notes", host: tenant_host), params: { record: { title: "A", status: "open", amount: "" } }
+    note = Tenancy::Record.with_tenant("acme") { notes_class(project).find_by!(title: "A") }
+    url = tenant_record_url(project, "notes", note, host: tenant_host)
+    patch url, params: { record: { title: "A2", status: "closed", amount: "" } }
+
+    # No relations: History is the only tab, and the one shown.
+    get url
+    assert_response :success
+    assert_select "turbo-frame#record_page_relations nav a", count: 1
+    assert_select "turbo-frame#record_page_relations nav a[aria-current=page][href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: "History"
+    assert_equal [ "#{name} changed the record", "#{name} created the record" ],
+      css_select("[data-record-timeline] li > div > p:first-child").map { |sentence| sentence.text.squish }
+    assert_equal [ "Title Field changed", "Status open → to closed", "Title Field changed", "Status — → to open" ],
+      css_select("[data-record-timeline] dl > div").map { |line| line.text.squish }
+    assert_select "[data-record-timeline] [data-source]", text: "Web", count: 2
+    assert_select "[data-record-timeline]", text: /System/, count: 0
+
+    get tenant_records_url(project, "notes", host: tenant_host, record: note.id)
+    assert_select "a[data-turbo-frame=_top][href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: "View history"
+  end
+
+  test "history: without audit:read no tab, no link in the panel and no read of the trail" do
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      own_reader(model, action: "read", scope: "all")
+      notes_class(project).create!(title: "A", status: "open")
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+
+    unread_history do
+      get tenant_record_url(project, "notes", note, host: tenant_host, tab: "history")
+      assert_response :success
+      assert_select "h1", text: "A"
+      assert_select "turbo-frame#record_page_relations", count: 0
+      assert_select "a", text: "History", count: 0
+
+      get tenant_records_url(project, "notes", host: tenant_host, record: note.id)
+      assert_response :success
+      assert_select "a", text: "View history", count: 0
+    end
+  end
+
+  test "history: another tab does not read the trail; History is the last tab and opens with ?tab=history" do
+    sign_in_tenant
+    project = seeded_project
+    customer = Tenancy::Record.with_tenant("acme") do
+      customers, = publish_customers_orders(project)
+      Organizations::Model::Entry.for(customers).create!
+    end
+    url = tenant_record_url(project, "customers", customer, host: tenant_host)
+
+    unread_history do
+      get url
+      assert_response :success
+      tabs = css_select("turbo-frame#record_page_relations nav a").map { |tab| tab.text.strip }
+      assert_equal "History", tabs.last
+      assert_operator tabs.size, :>, 1
+      assert_select "nav a[aria-current=page]", text: tabs.first
+    end
+
+    get url, params: { tab: "history" }
+    assert_select "nav a[aria-current=page]", text: "History"
+    assert_select "h2", text: "No changes you can see"
+  end
+
+  test "history: own reader sees only the events recorded as owner, without the owner field; who reads all sees its names" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      member = own_reader(model, action: "read", scope: "own")
+      auditor = Organizations::Role.create!(name: "Auditor")
+      auditor.permissions.create!(project: "*", resource: "audit", action: "read", scope: "all")
+      Organizations::Group.create!(name: "Auditors").tap { |group| group.group_roles.create!(role: auditor) }.memberships.create!(organizations_user: member)
+      admin = Organizations::User.find_by!(email: platform_users(:one).email)
+      Current.source = "web"
+      note = notes_class(project).new
+      assert note.persist_payload({ "title" => "Before", "status" => "open" }, actor: admin, create: true)
+      note.update_columns(owned_by_id: member.id)
+      assert note.persist_payload({ "title" => "After" }, actor: member, create: false)
+      Organizations::AuditEvent.where(auditable_id: note.id, action: "record.updated")
+        .update_all(diff: { "changed" => %w[ title owned_by ], "values" => { "owned_by" => [ admin.id, member.id ] } })
+      theirs = notes_class(project).create!(title: "Theirs", status: "open", owned_by_id: admin.id)
+      { note: note.id, theirs: theirs.id, admin: admin.name }
+    ensure
+      Current.reset
+    end
+    url = tenant_record_url(project, "notes", ids[:note], host: tenant_host, tab: "history")
+
+    get url
+    assert_equal [ "Title Field changed", "Owner #{ids[:admin]} → to Mem Ber", "Title Field changed", "Status Field changed" ],
+      css_select("[data-record-timeline] dl > div").map { |line| line.text.squish }
+
+    sign_out
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+    get url
+    assert_response :success
+    assert_equal [ "Mem Ber changed the record" ], css_select("[data-record-timeline] li > div > p:first-child").map { |sentence| sentence.text.squish }
+    assert_equal [ "Title Field changed" ], css_select("[data-record-timeline] dl > div").map { |line| line.text.squish }
+
+    get tenant_record_url(project, "notes", ids[:theirs], host: tenant_host, tab: "history")
+    assert_response :not_found
+  end
+
+  test "history: 25 events a page in history_page, keeping the list query, the people in one query" do
+    sign_in_tenant
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      admin = Organizations::User.find_by!(email: platform_users(:one).email)
+      Current.source = "web"
+      note = notes_class(project).new
+      assert note.persist_payload({ "title" => "A", "status" => "open" }, actor: admin, create: true)
+      note
+    ensure
+      Current.reset
+    end
+    url = tenant_record_url(project, "notes", note, host: tenant_host, tab: "history", q: "A")
+    single = people_queries { get url }
+
+    Tenancy::Record.with_tenant("acme") do
+      admin = Organizations::User.find_by!(email: platform_users(:one).email)
+      Current.source = "web"
+      25.times { |index| assert note.persist_payload({ "amount" => (index + 1).to_s }, actor: admin, create: false) }
+    ensure
+      Current.reset
+    end
+
+    assert_equal single, people_queries { get url }
+    assert_select "[data-record-timeline] li[data-event-id]", count: 25
+    next_page = tenant_record_path(project, "notes", note, q: "A", tab: "history", history_page: 2)
+    assert_select "nav a[href=?][data-turbo-frame=record_page_relations][data-turbo-action=advance]", next_page, text: "2"
+
+    get tenant_record_url(project, "notes", note, host: tenant_host, tab: "history", q: "A", history_page: 2)
+    assert_select "[data-record-timeline] li[data-event-id]", count: 1
+    assert_select "[data-record-timeline] li[data-event-id]", text: /created the record/
+  end
+
+  test "history: a failed read shows the error in the tab and the rest of the page" do
+    sign_in_tenant
+    project = seeded_project
+    note = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "A", status: "open")
+    end
+
+    failing_history_read { get tenant_record_url(project, "notes", note, host: tenant_host, tab: "history") }
+    assert_response :success
+    assert_select "h1", text: "A"
+    assert_select "#record-page-fields", text: "Fields"
+    assert_select "turbo-frame#record_page_relations h2", text: "Could not load the history"
+    assert_select "turbo-frame#record_page_relations a[href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: "Try again"
+  end
+
   private
   def colleague(first_name)
     owner = Organizations::User.find_by!(email: platform_users(:one).email)
@@ -1856,6 +2018,30 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
   def record_events
     Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(category: "record").order(:id).to_a }
+  end
+
+  # Organizations::RecordHistory must not be built: the trail is not read.
+  def unread_history
+    Organizations::RecordHistory.singleton_class.alias_method(:original_new, :new)
+    Organizations::RecordHistory.define_singleton_method(:new) { |*| raise "the trail was read" }
+    yield
+  ensure
+    Organizations::RecordHistory.singleton_class.alias_method(:new, :original_new)
+  end
+
+  def failing_history_read
+    original = Organizations::RecordHistory.instance_method(:for_record)
+    Organizations::RecordHistory.define_method(:for_record) { |*| raise ActiveRecord::StatementInvalid, "database is locked" }
+    yield
+  ensure
+    Organizations::RecordHistory.define_method(:for_record, original)
+  end
+
+  def people_queries
+    count = 0
+    counter = ->(*, payload) { count += 1 if payload[:sql].include?(%(FROM "organizations_users")) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
+    count
   end
 
   def failing_recorder

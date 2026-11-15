@@ -25,6 +25,7 @@ pt-BR:
     created_by_html: "Criado por %{name} em %{date}"
     created_html: "Criado em %{date}"
     discard: Descartar
+    history: Histórico
     navigate: Registro anterior e próximo
     next: Próximo registro
     previous: Registro anterior
@@ -32,6 +33,28 @@ pt-BR:
     relations: Registros relacionados
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
+  record_timeline:
+    empty:
+      description: Aqui aparecem só as alterações que as suas permissões deixam ler.
+      title: Nenhuma alteração que você possa ver
+    error:
+      description: Confira a conexão e tente de novo.
+      title: Não foi possível carregar o histórico
+    field_changed: Campo alterado
+    links_changed: Vínculos alterados
+    pages: Páginas do histórico
+    removed_person: Pessoa removida
+    sentences:
+      created_html: "%{actor} criou o registro"
+      discarded_html: "%{actor} enviou o registro à lixeira"
+      other_html: "%{actor} alterou o registro"
+      restored_html: "%{actor} restaurou o registro"
+      updated_html: "%{actor} alterou o registro"
+    state: Estado
+    states:
+      active: Ativo
+      discarded: Na lixeira
+    to: para
   detail_panel:
     kinds:
       event: Evento
@@ -65,6 +88,7 @@ pt-BR:
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
+    view_history: Ver histórico
   bulk_bar:
     apply: Aplicar
     cancel: Cancelar

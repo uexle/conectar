@@ -55,6 +55,11 @@
             </div>
           <% end %>
         </dl>
+        <% if history_link? %>
+          <p class="mt-4 text-ui-body">
+            <%= render(Ui::Link.new(href: page_url(tab: RecordPage::HISTORY), data: { turbo_frame: "_top" })) { t("record_panel.view_history") } %>
+          </p>
+        <% end %>
       <% end %>
       <% if @can_delete %>
         <%# Delete goes to the trash and the toast offers Undo: no confirmation. Last, and apart. %>
