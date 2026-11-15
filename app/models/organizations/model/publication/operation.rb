@@ -12,6 +12,10 @@ class Organizations::Model::Publication::Operation
     raise NotImplementedError, "#{self.class.name} must define #description"
   end
 
+  # O que a trilha guarda (`model.published`): tipo e identificadores, nunca valores. A frase monta-se
+  # na leitura; `description` é texto do construtor e pode levar o valor de preenchimento.
+  def audit_entry = { type: self.class.name.demodulize.underscore }
+
   def apply!
     raise NotImplementedError, "#{self.class.name} must define #apply!"
   end

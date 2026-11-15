@@ -33,6 +33,24 @@ en:
     message_id: Message ID
     changes: What changed
     metadata: Additional details
+    operations:
+      title: Applied operations
+      none: No schema changes were applied.
+      create_table:
+        one: Created the table with %{count} field
+        other: Created the table with %{count} fields
+      add_column: Added the column %{name}
+      add_file: Added the file %{name}
+      add_owner_column: Added the owner column
+      publish_junction: Created the table of the relation %{name}
+      create_unique_index: Made %{name} unique
+      drop_not_null: Made %{name} optional
+      require_attribute: Made %{name} required
+      require_attribute_backfill: Made %{name} required, filling the empty ones
+      drop_unique_index: Removed uniqueness from %{name}
+      create_unique_key: Created the unique key %{name}
+      drop_unique_key: Removed the unique key %{name}
+      generic: "Applied an operation: %{type}"
     no_changes: No changes were recorded for this event.
     historical_hint: Names are those recorded at the time of the event.
     filtered_hint: Passwords, tokens and sensitive headers appear as [FILTERED]. Activity

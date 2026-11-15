@@ -12,6 +12,8 @@ class Organizations::Model::Publication::CreateUniqueIndex < Organizations::Mode
 
   def description = I18n.t("publication.operations.create_unique_index", name: @attribute.name)
 
+  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name)
+
   # Grupos de valor repetido: quantos são, quantos registros afetam e até 10 exemplos (valor e vezes).
   def preflight
     groups = duplicate_groups
