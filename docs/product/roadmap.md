@@ -33,11 +33,11 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** Entregar a [onda 6 de histórico e auditoria](#abertura-da-onda-6), programa [#488](https://github.com/uexle/projeto-api/issues/488). A onda 5 fechou em 2026-11-14 (#435).
+**Próximo passo.** A onda 6 de histórico e auditoria fechou em 2026-11-15 ([#488](https://github.com/uexle/projeto-api/issues/488)). Abrir a onda 7 (documentação da API); a abertura ainda será decidida com o dono.
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores de uso único nos logs de acesso, aceitos como risco documentado até haver observabilidade (#486). A configuração segue o [guia de infra](../guides/infra.md).
 
-A trilha de auditoria da plataforma e do tenant, incluindo eventos de autenticação e retenção (#145), e a publicação por operações, incluindo chaves compostas e evolução não destrutiva (#158), estão entregues. A auditoria dos registros customizados e o detalhe das operações de publicação entram na onda 6.
+A trilha de auditoria da plataforma e do tenant, incluindo eventos de autenticação e retenção (#145), e a publicação por operações, incluindo chaves compostas e evolução não destrutiva (#158), estão entregues. A auditoria dos registros customizados e o detalhe das operações de publicação foram entregues na onda 6 (#488).
 
 ## Revisão da plataforma
 
@@ -55,7 +55,7 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 3 — dados e estrutura | campo de exibição do registro; lixeira com Desfazer (ADR); lote e atualização ao vivo da grade; credenciais de navegador presas ao tenant (#324); apresentação e namespaces (A11, A12, A14) nas telas de registros e de modelos | F3, F4 | — | feito (#297) |
 | 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | feito (#332) |
 | 5 — acesso e identidade | R5, Google no tenant e políticas de entrada e cadastro | configuração por método e jornadas de entrada | abrir o tenant pelo dashboard, login com Google, SMTP e OAuth validados em produção. Iniciar a revisão do ADR de auditoria em preparação para a onda 6 | feito (#435) |
-| 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | pendente |
+| 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | feito (#488) |
 | 7 — documentação da API | chaves compostas na descoberta e OpenAPI dinâmico por projeto | guia público no portal e referência autenticada no tenant | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | pendente |
 | 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
 
@@ -77,14 +77,16 @@ Programa [**Wave 6: history and audit — #488**](https://github.com/uexle/proje
 | E — Show history on the record page | feature | p1 | interface | D |
 | F — Query record history in Activity | feature | p1 | interface | D, E |
 | C — List applied operations in `model.published` | feature | p2 | dominio | — |
+| G — Redesign record history views and standardize history panels | feature | p2 | interface | B, F |
 
-Ordem com até dois construtores: A → D → (B ∥ E) → (C ∥ F). C pode ser antecipada quando a faixa ficar livre.
+Ordem com até dois construtores: A → D → (B ∥ E) → (C ∥ F) → G. C pode ser antecipada quando a faixa ficar livre.
 
-- **A.** Um evento por registro criado, alterado, enviado à lixeira ou restaurado, em formulário, grade, API e lote, na mesma transação. Inclui a opção por atributo de guardar valores no histórico. Até a F, os eventos de registro ficam fora da Atividade, que ainda não aplica a autorização por registro.
+- **A.** Um evento por registro criado, alterado, enviado à lixeira ou restaurado, em formulário, grade, API e lote, na mesma transação. Inclui a opção por atributo de guardar valores no histórico. Até a F, os eventos de registro ficaram fora da Atividade, que ainda não aplicava a autorização por registro.
 - **D.** A consulta autorizada que a página do registro e a Atividade reutilizam, com o filtro aplicado antes de busca, contagem e paginação.
 - **B.** Vínculos no histórico das pontas afetadas, com a regra da D aplicada a cada ponta.
 - **E e F.** A aba Histórico na página do registro e a consulta em Atividade por projeto, modelo e registro. A F retira a ocultação da A e fecha a revisão do ADR 0005 como contrato vigente.
 - **C.** As operações de esquema aplicadas no `model.published`, legíveis na ficha da Atividade.
+- **G.** Um padrão único de histórico (linha do tempo completa e resumida, e cartão de alterações) na página e no painel do registro, na ficha da Atividade e no painel da organização do admin.
 
 ### V1.x após a landing
 
