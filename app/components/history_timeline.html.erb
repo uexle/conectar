@@ -59,11 +59,16 @@
           </div>
         </li>
       <% end %>
+      <% if @more_url %>
+        <li class="relative grid min-w-0 grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 py-1.5" data-more>
+          <span class="relative flex h-5 items-center">
+            <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ui-muted text-ui-text-2" aria-hidden="true"><%= helpers.icon("plus", class: "size-3") %></span>
+          </span>
+          <p class="min-w-0 text-ui-cell leading-5">
+            <%= render(Ui::Link.new(href: @more_url, data: { turbo_frame: "_top" })) { t("history_timeline.more_link") } %>
+          </p>
+        </li>
+      <% end %>
     </ol>
-    <% if @more_url %>
-      <p class="border-t border-ui-border pt-3 text-ui-cell">
-        <%= render(Ui::Link.new(href: @more_url, data: { turbo_frame: "_top" })) { t("history_timeline.more_link") } %>
-      </p>
-    <% end %>
   </div>
 <% end %>

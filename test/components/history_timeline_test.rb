@@ -23,7 +23,7 @@ class HistoryTimelineTest < ViewComponent::TestCase
     assert_match(/\A\d\d:\d\d ?Web\z/, page.find("li[data-event-id='1'] [data-mobile-meta]").text.squish)
     assert_selector "li[data-event-id='2'] [data-sentence]", text: "Bruno Reis created the record"
     assert_selector "li[data-event-id='3'] [data-sentence]", text: "System moved it to the trash"
-    assert_selector "li[data-event-id='3'] [role=img][aria-label=System].size-6.bg-ui-surface svg"
+    assert_selector "li[data-event-id='3'] [role=img][aria-label=System].size-6.bg-ui-muted.text-ui-text-2 svg"
     assert_selector "li[data-event-id='4'] [data-sentence]", text: "API restored it from the trash"
     assert_selector "li[data-event-id='4'] [role=img][aria-label=API] svg"
     assert_selector "li[data-event-id='3'] [data-history-changes]", text: /State\s*Active\s*→\s*to\s*In the trash/
@@ -64,6 +64,10 @@ class HistoryTimelineTest < ViewComponent::TestCase
     assert_no_selector "[data-history-changes]"
     assert_link "View full history", href: "/store/orders/1?tab=history"
     assert_selector "a[data-turbo-frame=_top]", text: "View full history"
+    assert_selector "ol > li:last-child[data-more] span.size-5.bg-ui-muted svg"
+    assert_no_selector ".border-t"
+    assert_selector "li[data-event-id='4'] [role=img].bg-ui-muted.text-ui-text-2"
+    assert_no_selector "[role=img].bg-ui-surface"
   end
 
   test "empty and error say so, with Try again; an empty summary has no link to the full history" do

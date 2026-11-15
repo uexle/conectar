@@ -105,11 +105,12 @@ class HistoryTimeline < ViewComponent::Base
   def changes(event) = HistoryChanges.new(event:, entry_class: @entry_class, people: @people, links: @links, wide: true)
 
   # A circle as large as the avatar, with an icon in place of the initials: the system or the API.
+  # Same fill and color as the person's avatar.
   def avatar(entry, size)
     return render(Ui::Avatar.new(name: entry[:actor], size:)) if entry[:person]
 
     tag.span(role: "img", aria: { label: entry[:actor] }, title: entry[:actor],
-      class: [ "inline-flex shrink-0 items-center justify-center rounded-full border border-ui-border bg-ui-surface text-ui-text-2",
+      class: [ "inline-flex shrink-0 items-center justify-center rounded-full bg-ui-muted text-ui-text-2",
                size == :md ? "size-6" : "size-5" ]) do
       helpers.icon(entry[:icon] || "gear", class: size == :md ? "size-3.5" : "size-3", "aria-hidden": "true")
     end

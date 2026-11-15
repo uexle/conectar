@@ -1,6 +1,7 @@
 ---
 pt-BR:
   activity:
+    in_project: "em %{project}"
     title: Atividade
     loading: Carregando a atividade
     description: Quem fez o quê e quando, e os e-mails enviados aqui. A auditoria

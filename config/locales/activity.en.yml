@@ -1,6 +1,7 @@
 ---
 en:
   activity:
+    in_project: "in %{project}"
     title: Activity
     loading: Loading activity
     description: Who did what and when, and the emails sent here. Audit events stay

@@ -73,7 +73,7 @@ module ActivityHelper
     path = activity_record_path(event)
     link = path ? render(Ui::Link.new(href: path, data: { turbo_frame: "_top" })) { label } : label
     project = activity_models.dig(event.model_id, :project)
-    project ? safe_join([ link, tag.span(project, class: "text-ui-caption text-ui-text-3") ], " ") : link
+    project ? safe_join([ link, tag.span(t("activity.in_project", project:), class: "text-ui-caption text-ui-text-3") ], " ") : link
   end
 
   # The Changes of a `record.*` sheet: the same card as the History tab, by today's catalog of its model.
