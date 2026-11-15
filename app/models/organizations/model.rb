@@ -161,6 +161,7 @@ class Organizations::Model < Tenancy::Record
       end
 
       transaction do
+        operations = publication.operations.map(&:audit_entry)
         publication.apply!
         now = Time.current
         model_attributes.each { |attribute| attribute.mark_applied!(now) if attribute.unpublished? }
@@ -171,7 +172,7 @@ class Organizations::Model < Tenancy::Record
           physical_table_name: assigned_table_name,
           publication_error: nil
         )
-        audit_publication("published", metadata: { requested_by: publication_requested_by }.compact)
+        audit_publication("published", metadata: { requested_by: publication_requested_by, operations: }.compact)
       end
       true
     end

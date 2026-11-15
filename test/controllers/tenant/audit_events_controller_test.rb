@@ -57,6 +57,35 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a", text: "Edit", count: 0
   end
 
+  test "a published model shows the applied operations on the page and in the panel, outside the extra details" do
+    event = create_event("acme", action: "model.published", auditable_type: "Organizations::Model", auditable_label: "Invoices",
+      metadata: { "requested_by" => "Ada Owner", "operations" => [
+        { "type" => "create_table", "attributes" => [ "number", "amount" ] },
+        { "type" => "add_column", "attribute" => "amount", "name" => "Amount" },
+        { "type" => "require_attribute", "attribute" => "title", "name" => "Title", "backfill" => true },
+        { "type" => "create_unique_key", "attributes" => [ "code", "year" ], "name" => "Code + Year" }
+      ] })
+    sign_in_tenant "acme", platform_users(:one)
+    sentences = [ "Created the table with 2 fields", "Added the column Amount", "Made Title required, filling the empty ones", "Created the unique key Code + Year" ]
+
+    get tenant_audit_event_url(event, host: host_for("acme"))
+    assert_response :success
+    assert_select "main [data-activity-operations] li", count: 4 do |items|
+      assert_equal sentences, items.map { |item| item.text.strip }
+    end
+    assert_select "main", text: /Applied operations/
+    assert_select "main", text: /Ada Owner/
+    assert_select "main code", text: /create_table/, count: 0
+
+    get tenant_audit_events_url(host: host_for("acme")), params: { record: event.id }
+    assert_response :success
+    assert_select "#record_panel [data-activity-operations] li", count: 4 do |items|
+      assert_equal sentences, items.map { |item| item.text.strip }
+    end
+    assert_select "#record_panel", text: /Ada Owner/
+    assert_select "#record_panel code", text: /create_table/, count: 0
+  end
+
   test "never lists or opens events of another tenant or of the control plane" do
     clear_events("acme")
     clear_events("beta")

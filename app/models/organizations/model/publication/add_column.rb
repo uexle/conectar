@@ -9,6 +9,8 @@ class Organizations::Model::Publication::AddColumn < Organizations::Model::Publi
 
   def description = I18n.t("publication.operations.add_column", name: @attribute.name)
 
+  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name)
+
   def preflight
     return [] unless @attribute.required?
 
