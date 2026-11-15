@@ -12,9 +12,6 @@ class TenantHandoffSystemTest < ApplicationSystemTestCase
   teardown { destroy_tenant "acme" }
 
   test "the creator opens the ready environment in a new tab without logging in again" do
-    original_protection = ActionController::Base.allow_forgery_protection
-    ActionController::Base.allow_forgery_protection = true
-
     visit login_path
     fill_labeled "Email", with: @creator.email
     fill_labeled "Password", with: "password"
@@ -30,7 +27,5 @@ class TenantHandoffSystemTest < ApplicationSystemTestCase
     end
 
     assert_current_path dashboard_path
-  ensure
-    ActionController::Base.allow_forgery_protection = original_protection
   end
 end
