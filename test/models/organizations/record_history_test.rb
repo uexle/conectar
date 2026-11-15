@@ -210,6 +210,28 @@ class Organizations::RecordHistoryTest < ActiveSupport::TestCase
     end
   end
 
+  test "an own reader loses an event whose project no longer matches the model's, and gets read-only records" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_notes(owned: true)
+      second = Organizations::Project.create!(name: "Second")
+      reader = user(audit: true, read: { notes => "own" })
+      kept = create(notes, { "title" => "Kept" }, actor: reader)
+      moved = create(notes, { "title" => "Moved" }, actor: reader)
+      Organizations::AuditEvent.where(model_id: notes.id, auditable_id: moved.id).update_all(project_id: second.id)
+
+      history = Organizations::RecordHistory.new(reader)
+
+      assert_equal [ kept.id ], history.events.map(&:auditable_id)
+      assert_empty history.for_record(notes, moved.id)
+
+      event = history.for_record(notes, kept.id).first
+      assert_raises(ActiveRecord::ReadOnlyRecord) { event.update!(auditable_label: "x") }
+      assert_raises(ActiveRecord::ReadOnlyRecord) { event.save }
+    end
+  end
+
   test "the filter comes before count, pagination and search" do
     seed_tenant
 

@@ -79,6 +79,6 @@ class Organizations::RecordHistory
         '$.values.#{OWNER_KEY}')
       ELSE diff END AS diff
     SQL
-    Organizations::AuditEvent.from(redacted, table.name)
+    Organizations::AuditEvent.from(redacted, table.name).readonly
   end
 end
