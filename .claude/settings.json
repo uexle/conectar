@@ -19,5 +19,15 @@
       "Read(.kamal/secrets*)",
       "Read(**/*.pem)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "ruby \"$CLAUDE_PROJECT_DIR/.agents/scripts/belt_panel.rb\" dispatch" }
+        ]
+      }
+    ]
   }
 }
