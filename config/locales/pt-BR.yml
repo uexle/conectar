@@ -33,24 +33,49 @@ pt-BR:
     relations: Registros relacionados
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
-  record_timeline:
+  history_timeline:
+    api: API
     empty:
-      description: Aqui aparecem só as alterações que as suas permissões deixam ler.
-      title: Nenhuma alteração que você possa ver
+      description: As mudanças deste registro aparecem aqui a partir de agora.
+      title: Nada no histórico ainda
     error:
       description: Confira a conexão e tente de novo.
       title: Não foi possível carregar o histórico
-    field_changed: Campo alterado
-    links_changed: Vínculos alterados
+    more: "+%{count}"
+    more_link: Ver histórico completo
+    newest_first: Mais recente primeiro
     pages: Páginas do histórico
     removed_person: Pessoa removida
-    sentences:
-      created_html: "%{actor} criou o registro"
-      discarded_html: "%{actor} enviou o registro à lixeira"
-      other_html: "%{actor} alterou o registro"
-      restored_html: "%{actor} restaurou o registro"
-      updated_html: "%{actor} alterou o registro"
-    state: Estado
+    today: "Hoje, %{date}"
+    verbs:
+      created: criou o registro
+      discarded: moveu para a lixeira
+      fields:
+        one: editou 1 campo
+        other: "editou %{count} campos"
+      links: alterou vínculos
+      links_in: "alterou vínculos em %{relations}"
+      named: "editou %{fields}"
+      other: alterou o registro
+      owner: mudou o responsável
+      restored: restaurou da lixeira
+    view_in_activity: Ver na Atividade
+    yesterday: "Ontem, %{date}"
+  history_changes:
+    changes:
+      added: adicionado
+      discarded: removido
+      removed: removido
+      restored: adicionado
+      updated: alterado
+    filled:
+      one: Preenchido, valor não guardado
+      other: Preenchidos, valores não guardados
+    link_extras_hidden: Alguns detalhes de vínculo não podem ser vistos
+    links: Vínculos
+    links_hidden: Há vínculos que você não pode ver
+    not_kept: Alterado, valor não guardado
+    state: Situação
     states:
       active: Ativo
       discarded: Na lixeira
@@ -88,7 +113,6 @@ pt-BR:
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
-    view_history: Ver histórico
   bulk_bar:
     apply: Aplicar
     cancel: Cancelar

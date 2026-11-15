@@ -18,12 +18,9 @@
         <% if @audit_events.empty? %>
           <%= render DetailPanel::Note.new(text: t("staff_organizations.audit_timeline.empty")) %>
         <% end %>
-        <%= render DetailPanel::EventList.new do |list| %>
-          <% @audit_events.each do |event| %>
-            <% list.with_event(href: staff_audit_event_path(event), title: activity_label(event.class, :action, event.action), meta: "#{l(event.created_at)} · #{event.actor_label}") do %>
-              <%= render(Ui::Status.new(tone: activity_tone(event.outcome))) { t("activity.outcomes.#{event.outcome}") } %>
-            <% end %>
-          <% end %>
+        <% if @audit_events.any? %>
+          <%= render HistoryTimeline.new(density: :summary, events: @audit_events,
+                describe: ->(event) { activity_history_entry(event, href: staff_audit_event_path(event)) }) %>
         <% end %>
       </div>
     <% end %>

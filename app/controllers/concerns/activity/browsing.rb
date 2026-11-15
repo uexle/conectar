@@ -3,7 +3,7 @@ module Activity::Browsing
   extend ActiveSupport::Concern
 
   included do
-    helper_method :activity_kind, :activity_query, :activity_list_path, :activity_page_path, :activity_allowed?, :activity_tabs, :activity_people
+    helper_method :activity_kind, :activity_query, :activity_list_path, :activity_page_path, :activity_allowed?, :activity_tabs, :activity_people, :activity_models
   end
 
   def index
@@ -30,6 +30,9 @@ module Activity::Browsing
 
   # Current names by person id for events that keep no actor label; only the tenant's record history has them.
   def activity_people = {}
+
+  # Current model and project names by model id, for the events that name a record by its model; only the tenant's record history.
+  def activity_models = {}
 
   def activity_allowed?(resource) = permission_user.allow?(resource, :read, **permission_context)
 

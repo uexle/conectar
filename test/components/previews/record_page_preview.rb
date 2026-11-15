@@ -28,10 +28,11 @@ class RecordPagePreview < ViewComponent::Preview
       HistoryEvent.new(2, "record.updated", "Organizations::User", 7, { "changed" => %w[ status notes ], "values" => { "status" => %w[ open sent ] } }, "web", 2.hours.ago),
       HistoryEvent.new(1, "record.created", "Organizations::User", 7, { "changed" => %w[ title status ] }, "api", 2.days.ago)
     ]
-    render_page(record: order, history: -> { { events:, people: { 7 => "Ana Lima" } } })
+    render_page(record: order, history: -> { { events:, page: HistoryPage.new(1, 1, 2), people: { 7 => "Ana Lima" } } })
   end
 
-  HistoryEvent = Struct.new(:id, :action, :actor_type, :actor_id, :diff, :source, :created_at)
+  HistoryPage = Struct.new(:page, :pages, :total)
+  HistoryEvent = Struct.new(:id, :action, :actor_type, :actor_id, :diff, :source, :created_at, :model_id)
 
   def validation_error
     record = order
@@ -51,7 +52,7 @@ class RecordPagePreview < ViewComponent::Preview
   end
 
   def render_page(record:, mode: :show, can_update: true, title: nil, history: nil)
-    project = RecordPanelPreview::Project.new("store0000001")
+    project = RecordPanelPreview::Project.new("store0000001", 3)
     model = RecordPanelPreview::Model.new(1, "Orders", "orders")
     relations = Relations.new(record, project:, model:, actor: nil)
     render RecordPage.new(record:, mode:, project:, model:, relations:, title:, neighbors: [ 1041, 1043 ], can_update:,

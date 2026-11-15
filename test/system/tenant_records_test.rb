@@ -538,16 +538,43 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_no_selector "#{frame}[aria-busy]"
     assert page.evaluate_script("window.samePage")
     assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
-    within("[data-record-timeline]") do
-      assert_selector "li", text: "#{name} changed the record"
-      assert_selector "li", text: "#{name} created the record"
-      assert_selector "dl > div", text: /Name\s*Loja Aurora\s*→\s*(to\s*)?Loja Aurora Centro/
-      assert_selector "dl > div", text: /Note\s*Field changed/
+    within("[data-history-timeline=full]") do
+      assert_selector "li [data-sentence]", text: "#{name} edited 2 fields"
+      assert_selector "li [data-sentence]", text: "#{name} created the record"
+      assert_selector "[data-history-changes] > div", text: /Name\s*Loja Aurora\s*→\s*(to\s*)?Loja Aurora Centro/
+      assert_selector "[data-history-changes] > div", text: /Note\s*Changed, value not kept/
       assert_no_text "System"
     end
+    assert_selector "#{frame} nav a[aria-current=page] span", text: "2"
 
+    # View in Activity: the Activity filtered by the project, the model and the record.
+    activity = find("a", text: "View in Activity")
+    page.execute_script("arguments[0].click()", activity)
+    assert_selector "[data-filter=project]"
+    assert_selector "[data-filter=model]", text: "Customer"
+    assert_selector "[data-filter=auditable_id]", text: "Customer ##{record.id}"
+    assert_selector "[data-activity-feed] li[data-record-id]", count: 2
+
+    # The sheet of an event goes back to the record.
+    click_js "[data-activity-feed] li[data-record-id] a", text: "Customer ##{record.id}", match: :first
+    assert_selector "#record_panel [data-history-changes]"
+    page.execute_script("arguments[0].click()", find("#record_panel a", text: "Open in the record"))
+    assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
+
+    # The panel: History is its last tab and loads its own skeleton, in the panel's frame.
     visit tenant_records_path(project, "customers", record: record.id)
-    within("#record_panel") { activate_nav "View history" }
+    assert_selector "#record_panel nav a", text: "History"
+    height = page.evaluate_script("document.querySelector('#record_panel section').getBoundingClientRect().height")
+    page.execute_script("window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    click_js "#record_panel nav a", text: "History"
+    assert_selector "#record_panel [data-history-skeleton] li", count: 5
+    assert_equal height, page.evaluate_script("document.querySelector('#record_panel section').getBoundingClientRect().height")
+    page.execute_script("window.release(); window.fetch = window.realFetch")
+    assert_selector "#record_panel nav a[aria-current=page]", text: "History"
+    assert_selector "#record_panel [data-history-timeline=summary] li[data-event-id]", count: 2
+    assert_selector "#record_panel [data-history-timeline=summary] li[data-more] a", text: "View full history"
+    assert_selector "#record_panel [data-history-timeline=summary] [data-sentence]", text: "#{name} edited Name and Note"
+    page.execute_script("arguments[0].click()", find("#record_panel a", text: "View full history"))
     assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
     assert_selector "#{frame} nav a[aria-current=page]", text: "History"
 
@@ -557,7 +584,9 @@ class TenantRecordsTest < ApplicationSystemTestCase
     page.execute_script("arguments[0].scrollIntoView({ inline: 'nearest' })", tab)
     page.execute_script("arguments[0].click()", tab)
     assert_selector "#{frame} nav a[aria-current=page]", text: "History"
-    assert_selector "[data-record-timeline] dl > div", text: /Loja Aurora Centro/
+    assert_selector "[data-history-changes] > div", text: /Loja Aurora Centro/
+    assert_selector "[data-history-timeline] [data-mobile-meta] time"
+    assert_no_selector "[data-history-timeline] [data-time]"
     assert page.evaluate_script("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
   ensure
     page.current_window.resize_to(1400, 1400)

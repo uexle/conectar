@@ -1,19 +1,25 @@
 <% audit = activity_kind == :audit %>
-<%# A `record.*` keeps its owner and link ids in the diff and the metadata: the sheet shows only the event's fields. %>
+<%# A `record.*` shows its changes as the record's History tab does; its metadata (owner and link ids) stays out. %>
 <% record_history = audit && event.category == "record" %>
+<% record_path = activity_record_path(event) if record_history %>
 <% result = audit ? event.outcome : event.status %>
 <%= render DetailPanel.new(kind: :event, id: event.id, title: activity_title(event), subtitle: (audit ? event.action : event.to_address),
       avatar: (activity_actor(event).split(" (").first if audit), surface:, close_url: activity_list_path(**activity_query),
       page_url: (activity_page_path(event, **activity_query) if surface == :panel),
       previous_url: (@previous_event && activity_list_path(**activity_query, record: @previous_event.id)),
       next_url: (@next_event && activity_list_path(**activity_query, record: @next_event.id)), navigation: true) do |sheet| %>
+  <% if record_path %>
+    <% sheet.with_actions do %>
+      <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: record_path, data: { turbo_frame: "_top" })) { t("activity.open_record") } %>
+    <% end %>
+  <% end %>
   <% sheet.with_section(title: t("activity.details"), key: "details") do %>
     <%= render Ui::DescriptionList.new(layout: :inline) do |list| %>
       <% list.with_item(term: t("activity.outcome")) { render(Ui::Status.new(tone: activity_tone(result))) { t("activity.outcomes.#{result}") } } %>
       <% list.with_item(term: t("activity.when")) { l(event.created_at) } %>
       <% if audit %>
         <% list.with_item(term: t("activity.who")) { activity_reference(event, actor: true) } %>
-        <% list.with_item(term: t("activity.record")) { activity_reference(event) } %>
+        <% list.with_item(term: t("activity.record")) { record_history ? activity_record_reference(event) : activity_reference(event) } %>
         <% list.with_item(term: t("activity.source")) { activity_label(event.class, :source, event.source) } %>
         <% list.with_item(term: t("activity.ip"), mono: true) { event.ip_address } %>
       <% else %>
@@ -26,6 +32,12 @@
     <% end %>
     <%# A `record.*` names its actor by the current name, so the hint about recorded names does not apply. %>
     <% if audit && !record_history %><%= render DetailPanel::Caption.new(text: t("activity.historical_hint")) %><% end %>
+  <% end %>
+  <% if record_history && (changes = activity_record_changes(event)).render? %>
+    <% sheet.with_section(title: t("activity.record_changes"), key: "changes") do %>
+      <%= render changes %>
+      <%= render DetailPanel::Caption.new(text: t("activity.record_changes_hint")) %>
+    <% end %>
   <% end %>
   <% if audit && !record_history %>
     <% sheet.with_section(title: t("activity.changes"), key: "changes") do %>

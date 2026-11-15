@@ -1,0 +1,74 @@
+<% if @error %>
+  <%= render Ui::EmptyState.new(title: t("history_timeline.error.title"), description: t("history_timeline.error.description"), icon: "warning", level: (full? ? 2 : 3)) do |empty| %>
+    <% empty.with_primary_action(href: @retry_url) { t("record_panel.error.retry") } if @retry_url %>
+  <% end %>
+<% elsif @events.empty? %>
+  <%= render Ui::EmptyState.new(title: t("history_timeline.empty.title"), description: t("history_timeline.empty.description"), icon: "clock-counter-clockwise", level: (full? ? 2 : 3)) %>
+<% elsif full? %>
+  <div class="flex min-w-0 flex-col gap-4 font-ui" data-history-timeline="full">
+    <% days.each do |day, events| %>
+      <section class="flex min-w-0 flex-col gap-1" aria-label="<%= day_label(day) %>">
+        <h2 class="font-ui-mono text-ui-kicker font-medium uppercase tracking-[0.06em] text-ui-text-2"><%= day_label(day) %></h2>
+        <%# The line passes through the center of the 24 px avatar: after the 44 px time column from sm. %>
+        <ol class="relative flex min-w-0 flex-col before:absolute before:inset-y-3.5 before:left-[11.5px] before:w-px before:bg-ui-border sm:before:left-[67.5px]">
+          <% events.each do |event| %>
+            <% line = entry(event) %>
+            <li class="relative grid min-w-0 grid-cols-[24px_minmax(0,1fr)] gap-x-3 py-2.5 sm:grid-cols-[44px_24px_minmax(0,1fr)]" data-event-id="<%= event.id %>">
+              <span class="hidden font-ui-mono text-ui-caption leading-6 text-ui-text-3 tabular-nums sm:block" data-time><%= time(event) %></span>
+              <span class="relative flex h-6 items-center"><%= avatar(line, :md) %></span>
+              <div class="min-w-0">
+                <p class="flex min-w-0 flex-wrap items-baseline gap-x-3 text-ui-cell leading-6 text-ui-text">
+                  <span class="min-w-0 wrap-anywhere" data-sentence><%= sentence(line) %></span>
+                  <span class="font-ui-mono text-ui-caption text-ui-text-3 max-sm:hidden" data-source><%= source(event) %></span>
+                </p>
+                <p class="flex gap-3 font-ui-mono text-ui-caption text-ui-text-3 tabular-nums sm:hidden" data-mobile-meta>
+                  <%= time(event) %><span><%= source(event) %></span>
+                </p>
+                <% if (card = changes(event)).render? %><div class="mt-2"><%= render card %></div><% end %>
+              </div>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+    <% if @page %>
+      <%= render Ui::Pagination.new(page: @page.page, pages: @page.pages, url: @page_url, link_data: @link_data, label: t("history_timeline.pages")) %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="flex min-w-0 flex-col gap-3 font-ui" data-history-timeline="summary">
+    <%# The line passes through the center of the 20 px avatar. %>
+    <ol class="relative flex min-w-0 flex-col before:absolute before:inset-y-3 before:left-[9.5px] before:w-px before:bg-ui-border">
+      <% @events.each do |event| %>
+        <% line = entry(event) %>
+        <li class="relative grid min-w-0 grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 py-1.5" data-event-id="<%= event.id %>">
+          <span class="relative flex h-5 items-center"><%= avatar(line, :sm) %></span>
+          <div class="min-w-0">
+            <p class="min-w-0 wrap-anywhere text-ui-cell text-ui-text" data-sentence>
+              <% if line[:href] %>
+                <%= link_to sentence(line), line[:href], class: "rounded-ui-sm text-ui-text no-underline hover:underline #{Ui::Base::FOCUS_RING}", data: { turbo_frame: "_top" } %>
+              <% else %>
+                <%= sentence(line) %>
+              <% end %>
+            </p>
+            <p class="flex min-w-0 flex-wrap items-center gap-x-3 text-ui-caption text-ui-text-3">
+              <%= render Ui::Timestamp.new(time: event.created_at) %>
+              <span class="font-ui-mono" data-source><%= source(event) %></span>
+              <%= line[:status] %>
+            </p>
+          </div>
+        </li>
+      <% end %>
+      <% if @more_url %>
+        <li class="relative grid min-w-0 grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 py-1.5" data-more>
+          <span class="relative flex h-5 items-center">
+            <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ui-muted text-ui-text-2" aria-hidden="true"><%= helpers.icon("plus", class: "size-3") %></span>
+          </span>
+          <p class="min-w-0 text-ui-cell leading-5">
+            <%= render(Ui::Link.new(href: @more_url, data: { turbo_frame: "_top" })) { t("history_timeline.more_link") } %>
+          </p>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+<% end %>

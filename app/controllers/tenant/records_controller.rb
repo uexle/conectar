@@ -8,6 +8,8 @@ class Tenant::RecordsController < TenantController
     :record_history
 
   HISTORY_PER = 25
+  # The History tab of the panel: the latest events, without pages; the page has them all.
+  HISTORY_LATEST = 5
 
   def index
     load_grid(params)
@@ -230,7 +232,7 @@ class Tenant::RecordsController < TenantController
     elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
       abilities = record_abilities(record)
       @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab],
-                 history: current_tenant_user.allow?("audit", :read), **abilities }
+                 history: record_history(record, latest: true), **abilities }
     else
       @panel = { record: nil, mode: :missing }
     end
@@ -258,17 +260,22 @@ class Tenant::RecordsController < TenantController
     RecordPanel::Relations.new(record, project: @project, model: @schema_model, actor: current_tenant_user)
   end
 
-  # The History tab of the record page, only with `audit:read`. The trail is read when the tab is the
-  # one shown (RecordPage calls it), through RecordHistory and nothing else: a page of it with the
-  # names of its people in one query, or `error:`.
-  def record_history(record)
+  # The History tab of the record page (a page of 25) and of the panel (`latest:`, the 5 newest), only
+  # with `audit:read`. The trail is read when the tab is the one shown (RecordPage and RecordPanel call
+  # it), through RecordHistory and nothing else: the events with the names of their people and the
+  # labels of their links, each in one query, or `error:`.
+  def record_history(record, latest: false)
     return unless current_tenant_user.allow?("audit", :read)
 
     lambda do
-      page = Formable::Page.new(Organizations::RecordHistory.new(current_tenant_user).for_record(@schema_model, record.id),
-        page: params[:history_page], per: HISTORY_PER)
-      events = page.records.to_a
-      { events:, page:, people: helpers.record_history_people(events) }
+      trail = Organizations::RecordHistory.new(current_tenant_user).for_record(@schema_model, record.id)
+      if latest
+        events = trail.limit(HISTORY_LATEST).to_a
+      else
+        page = Formable::Page.new(trail, page: params[:history_page], per: HISTORY_PER)
+        events = page.records.to_a
+      end
+      { events:, page:, people: helpers.record_history_people(events), links: helpers.record_history_links(events) }.compact
     rescue ActiveRecord::StatementInvalid
       { error: true }
     end

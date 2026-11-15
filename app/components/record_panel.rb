@@ -4,8 +4,9 @@
 # found" (:missing). It lives in the `record_panel` Turbo Frame; record-panel moves between rows and
 # keeps the focus. `url` maps query changes to the list's path, as in the grid; `relations:` is the
 # RecordPanel::Relations of the record, which RecordForm uses too; `tabs:` are the relation tabs
-# (its #tabs when not given). `history:` (who may read the trail) adds, under Fields, a link to the
-# History tab of the record's page; the panel never reads the trail itself.
+# (its #tabs when not given). `history:` is given only to who may read the trail: a callable that
+# reads its latest events, called only when History, the last tab, is the one shown (HistoryTimeline,
+# summary, closed by a link to the History tab of the record's page).
 class RecordPanel < ViewComponent::Base
   MODES = %i[show edit new missing].freeze
   FRAME = "record_panel"
@@ -17,7 +18,7 @@ class RecordPanel < ViewComponent::Base
   # The body under the tabs, on the same sides as the title.
   BODY = "px-4 py-4 sm:px-5"
 
-  def initialize(record:, mode:, model:, project:, url:, relations:, query: {}, tab: nil, tabs: nil, can_update: false, can_delete: false, history: false)
+  def initialize(record:, mode:, model:, project:, url:, relations:, query: {}, tab: nil, tabs: nil, can_update: false, can_delete: false, history: nil)
     raise ArgumentError, "#{self.class.name} mode: is one of #{MODES.inspect}" unless MODES.include?(mode)
 
     @record = record
@@ -63,7 +64,12 @@ class RecordPanel < ViewComponent::Base
 
   def page_url(**changes) = helpers.tenant_record_path(@project, @model.identifier, @record, **@query.except("page", :page).symbolize_keys, **changes)
 
-  def history_link? = @history && current_tab == "fields"
+  def history? = current_tab == RecordPage::HISTORY
+
+  def history_timeline
+    HistoryTimeline.new(density: :summary, **@history.call, entry_class: @record.class, retry_url: tab_url(RecordPage::HISTORY),
+      more_url: page_url(tab: RecordPage::HISTORY))
+  end
 
   def member_url = helpers.tenant_record_path(@project, @model.identifier, @record, **@query.symbolize_keys)
 
@@ -92,7 +98,7 @@ class RecordPanel < ViewComponent::Base
   # [key, title] of every tab; Fields first, it has no key in the address.
   def tabs
     [ [ "fields", t("record_panel.fields") ], ([ "files", t("record_panel.files") ] if file_rules.any?),
-      *relation_tabs.map { |relation| [ relation[:key], relation[:title] ] } ].compact
+      *relation_tabs.map { |relation| [ relation[:key], relation[:title] ] }, ([ RecordPage::HISTORY, t("record_page.history") ] if @history) ].compact
   end
 
   # The tab in the address when there is one by that key; Fields otherwise.

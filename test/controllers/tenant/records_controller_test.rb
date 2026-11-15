@@ -1773,16 +1773,35 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     get url
     assert_response :success
     assert_select "turbo-frame#record_page_relations nav a", count: 1
-    assert_select "turbo-frame#record_page_relations nav a[aria-current=page][href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: "History"
-    assert_equal [ "#{name} changed the record", "#{name} created the record" ],
-      css_select("[data-record-timeline] li > div > p:first-child").map { |sentence| sentence.text.squish }
-    assert_equal [ "Title Field changed", "Status open → to closed", "Title Field changed", "Status — → to open" ],
-      css_select("[data-record-timeline] dl > div").map { |line| line.text.squish }
-    assert_select "[data-record-timeline] [data-source]", text: "Web", count: 2
-    assert_select "[data-record-timeline]", text: /System/, count: 0
+    assert_select "turbo-frame#record_page_relations nav a[aria-current=page][href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: /\AHistory/
+    assert_equal [ "#{name} edited 2 fields", "#{name} created the record" ],
+      css_select("[data-history-timeline=full] [data-sentence]").map { |sentence| sentence.text.squish }
+    assert_equal [ "Title Changed, value not kept", "Status open → to closed", "Status open", "Title Filled in, value not kept" ],
+      css_select("[data-history-changes] > div").map { |line| line.text.squish }
+    assert_select "[data-history-timeline] [data-source]", text: "Web", count: 2
+    assert_select "[data-history-timeline]", text: /System/, count: 0
+    assert_select "turbo-frame#record_page_relations nav a[aria-current=page] span", text: "2"
+    assert_select "a[data-turbo-frame=_top][href=?]", tenant_audit_events_path(project: [ project.id ], model: [ note.class.schema_model_id ], auditable_id: note.id), text: "View in Activity"
 
-    get tenant_records_url(project, "notes", host: tenant_host, record: note.id)
-    assert_select "a[data-turbo-frame=_top][href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: "View history"
+    # The panel: History is its last tab; the trail is read only on it, the 5 latest, then the page.
+    panel = tenant_records_url(project, "notes", host: tenant_host, record: note.id)
+    unread_history { get panel }
+    assert_response :success
+    assert_equal "History", css_select("turbo-frame#record_panel nav a").map { |tab| tab.text.squish }.last
+    assert_select "[data-history-timeline]", count: 0
+
+    Tenancy::Record.with_tenant("acme") do
+      Current.source = "web"
+      admin = Organizations::User.find_by!(email: platform_users(:one).email)
+      4.times { |index| assert note.persist_payload({ "amount" => (index + 1).to_s }, actor: admin, create: false) }
+    ensure
+      Current.reset
+    end
+    get panel, params: { tab: "history" }
+    assert_select "turbo-frame#record_panel nav a[aria-current=page]", text: "History"
+    assert_select "[data-history-timeline=summary] li[data-event-id]", count: 5
+    assert_select "[data-history-timeline=summary] li[data-event-id]", text: /created the record/, count: 0
+    assert_select "a[data-turbo-frame=_top][href=?]", tenant_record_path(project, "notes", note, tab: "history"), text: "View full history"
   end
 
   test "history: without audit:read no tab, no link in the panel and no read of the trail" do
@@ -1801,9 +1820,11 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_select "turbo-frame#record_page_relations", count: 0
       assert_select "a", text: "History", count: 0
 
-      get tenant_records_url(project, "notes", host: tenant_host, record: note.id)
+      get tenant_records_url(project, "notes", host: tenant_host, record: note.id, tab: "history")
       assert_response :success
-      assert_select "a", text: "View history", count: 0
+      assert_select "a", text: "History", count: 0
+      assert_select "[data-history-timeline]", count: 0
+      assert_select "nav a[aria-current=page]", text: "Fields"
     end
   end
 
@@ -1827,7 +1848,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
 
     get url, params: { tab: "history" }
     assert_select "nav a[aria-current=page]", text: "History"
-    assert_select "h2", text: "No changes you can see"
+    assert_select "h2", text: "Nothing in the history yet"
   end
 
   test "history: own reader sees only the events recorded as owner, without the owner field; who reads all sees its names" do
@@ -1855,15 +1876,15 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     url = tenant_record_url(project, "notes", ids[:note], host: tenant_host, tab: "history")
 
     get url
-    assert_equal [ "Title Field changed", "Owner #{ids[:admin]} → to Mem Ber", "Title Field changed", "Status Field changed" ],
-      css_select("[data-record-timeline] dl > div").map { |line| line.text.squish }
+    assert_equal [ "Title Changed, value not kept", "Owner #{ids[:admin].split.map(&:first).join} #{ids[:admin]} → to MB Mem Ber", "Title, Status Filled in, values not kept" ],
+      css_select("[data-history-changes] > div").map { |line| line.text.squish }
 
     sign_out
     post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
     get url
     assert_response :success
-    assert_equal [ "Mem Ber changed the record" ], css_select("[data-record-timeline] li > div > p:first-child").map { |sentence| sentence.text.squish }
-    assert_equal [ "Title Field changed" ], css_select("[data-record-timeline] dl > div").map { |line| line.text.squish }
+    assert_equal [ "Mem Ber edited 1 field" ], css_select("[data-history-timeline] [data-sentence]").map { |sentence| sentence.text.squish }
+    assert_equal [ "Title Changed, value not kept" ], css_select("[data-history-changes] > div").map { |line| line.text.squish }
 
     get tenant_record_url(project, "notes", ids[:theirs], host: tenant_host, tab: "history")
     assert_response :not_found
@@ -1894,13 +1915,13 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal single, people_queries { get url }
-    assert_select "[data-record-timeline] li[data-event-id]", count: 25
+    assert_select "[data-history-timeline] li[data-event-id]", count: 25
     next_page = tenant_record_path(project, "notes", note, q: "A", tab: "history", history_page: 2)
     assert_select "nav a[href=?][data-turbo-frame=record_page_relations][data-turbo-action=advance]", next_page, text: "2"
 
     get tenant_record_url(project, "notes", note, host: tenant_host, tab: "history", q: "A", history_page: 2)
-    assert_select "[data-record-timeline] li[data-event-id]", count: 1
-    assert_select "[data-record-timeline] li[data-event-id]", text: /created the record/
+    assert_select "[data-history-timeline] li[data-event-id]", count: 1
+    assert_select "[data-history-timeline] li[data-event-id]", text: /created the record/
   end
 
   test "history: a failed read shows the error in the tab and the rest of the page" do
