@@ -21,4 +21,6 @@
 
 Despache trabalhadores independentes na mesma mensagem para rodarem em paralelo, até os limites de faixa do PROCESS §5. Agent teams (experimental) não são necessárias: subagentes bastam e retomam pelo estado na issue.
 
+Hook de `.claude/settings.json` também dispara dentro dos subagentes: subcomando que só observa o líder é idempotente e não reusa o caminho que conta chamadas. Antes de ler um campo de hook, confirmar na doc oficial em que evento ele chega.
+
 `.claude/settings.json` nega push em `main`/`deploy`, force-push, merge `--admin` e leitura de secrets.
