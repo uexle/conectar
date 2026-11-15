@@ -2,7 +2,7 @@
 
 Como escrever e organizar testes neste repositório. **O quê** deve existir (negativos obrigatórios, jornada da banca, API): [../product/behavior.md](../product/behavior.md) § Testes.
 
-Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/retry-tests test` e `bin/retry-tests test:system`.
+Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/retry-tests test` e `bin/retry-tests test:system`. System tests rodam com a proteção contra forgery ligada (token e origem, em `ApplicationSystemTestCase`); controller e integração rodam com ela desligada e ligam à mão quando o caso pede.
 
 ## Espelho 1:1
 

@@ -35,24 +35,10 @@ class TenantGoogleSignInSystemTest < ApplicationSystemTestCase
     visit tenant_login_path
     press "Continue with Google"
 
-    assert_no_current_path tenant_login_path
-    assert_equal "acme.conectar.localhost", URI.parse(current_url).host
-    assert_selector "main h1", text: "Acme"
-  end
-
-  test "with CSRF protection on, the apex entry forwards to Google and the member lands signed in" do
-    ActionController::Base.allow_forgery_protection = true
-    Tenancy::Record.with_tenant("acme") { Organizations::Setting[:authentication].update(google_enabled: true) }
-    mock_google(sub: "sub-1", email: @creator.email)
-
-    visit tenant_login_path
-    press "Continue with Google"
-
     assert_current_path %r{\Ahttp://acme\.conectar\.localhost:\d+/(?!login)}, url: true
     assert_no_field "Email"
-    assert_equal({ "method" => "google" }, Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.find_by!(action: "session.signed_in").metadata })
-  ensure
-    ActionController::Base.allow_forgery_protection = false
+    assert_selector "main h1", text: "Acme"
+    assert_equal({ "method" => "google" }, Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(action: "session.signed_in").order(:id).last.metadata })
   end
 
   test "a Google account without a matching local account goes back to the login with a generic failure" do
