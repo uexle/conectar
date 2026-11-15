@@ -419,6 +419,26 @@ class Organizations::Model::PublicationTest < ActiveSupport::TestCase
     end
   end
 
+  test "require_attribute records backfill only when empty rows were actually filled" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      note = model.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      publish(model)
+      note.reload.update!(required: true, backfill_value: "fill")
+      publish(model.reload)
+      assert_equal [ { "type" => "require_attribute", "attribute" => "note", "name" => "Note", "backfill" => false } ], published_operations
+
+      other = model.model_attributes.create!(name: "Other", identifier: "other", kind: "text")
+      publish(model.reload)
+      Organizations::Model::Entry.for(model).create!(note: "x", other: nil)
+      other.reload.update!(required: true, backfill_value: "fill")
+      publish(model.reload)
+      assert_equal true, published_operations.last["backfill"]
+    end
+  end
+
   private
   def published_operations
     Organizations::AuditEvent.where(action: "model.published").order(:id).last.metadata["operations"]

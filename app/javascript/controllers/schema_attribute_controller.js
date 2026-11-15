@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "kind", "relation", "enumeration", "cardinality", "junction", "required", "unique", "defaultValue", "defaultField", "defaultEnum" ]
+  static targets = [ "kind", "relation", "enumeration", "cardinality", "junction", "required", "unique", "defaultValue", "defaultField", "defaultEnum", "history" ]
   static values = { unique: String, uniquePair: String }
 
   connect() {
@@ -17,6 +17,7 @@ export default class extends Controller {
     if (this.hasJunctionTarget) this.#toggle(this.junctionTarget, manyToMany)
     if (this.hasRequiredTarget) this.#toggle(this.requiredTarget, !manyToMany)
     this.#syncDefault(kind)
+    if (this.hasHistoryTarget) this.#toggle(this.historyTarget, this.historyTarget.dataset.historyKinds.split(" ").includes(kind))
     // The switch's text sits in the span beside the control: "Unique", or "Unique pair" on a many-to-many.
     const label = this.hasUniqueTarget ? this.uniqueTarget.querySelector("label > span") : null
     if (label) label.textContent = manyToMany ? this.uniquePairValue : this.uniqueValue

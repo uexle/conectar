@@ -1,5 +1,5 @@
 # O corpo de um create/update (formulário ou JSON) vira valores, anexos e ligações N:N, gravados
-# numa transação.
+# numa transação com o evento do histórico.
 module Organizations::Model::Entry::Payload
   extend ActiveSupport::Concern
 
@@ -47,14 +47,17 @@ module Organizations::Model::Entry::Payload
     return false unless assign_writable(payload, actor:, relations:, values:, defaults: create)
 
     assign_owner(actor) if create
+    changed_files = files.filter_map { |name, upload| name if upload.nil? ? public_send(name).attached? : upload.present? }
     return false unless attach_files(files, json: values == :json)
 
     persisted = false
     self.class.transaction do
       saved = save
+      changes = saved_changes
       saved = apply_links(links, actor:) if saved
       raise ActiveRecord::Rollback unless saved
 
+      record_change(created: create, changes:, files: changed_files, actor:)
       persisted = saved
     end
     broadcast_grid_refresh if persisted

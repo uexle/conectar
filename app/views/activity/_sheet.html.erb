@@ -30,12 +30,13 @@
       <%= render DetailPanel::Caption.new(text: t("activity.filtered_hint")) %>
     <% end %>
     <% operations = ActivityOperations.new(event:) %>
-    <% if operations.render? %>
+    <% has_operations = operations.render? %>
+    <% if has_operations %>
       <% sheet.with_section(title: t("activity.operations.title"), key: "operations") do %>
         <%= render operations %>
       <% end %>
     <% end %>
-    <% metadata = operations.render? ? event.metadata.except("operations") : event.metadata %>
+    <% metadata = has_operations ? event.metadata.except("operations") : event.metadata %>
     <% if metadata.present? %>
       <% sheet.with_section(title: t("activity.metadata"), key: "metadata") do %>
         <%= render Ui::DescriptionList.new(layout: :stacked) do |list| %>

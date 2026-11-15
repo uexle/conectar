@@ -125,6 +125,11 @@ pt-BR:
         published: "%{actor} publicou %{target}"
         publication_failed: "%{actor} falhou ao publicar %{target}"
         deleted: "%{actor} removeu o rascunho %{target}"
+      record:
+        created: "%{actor} criou %{target}"
+        updated: "%{actor} alterou %{target}"
+        discarded: "%{actor} enviou %{target} à lixeira"
+        restored: "%{actor} restaurou %{target}"
       session:
         signed_in: "%{actor} entrou como %{target}"
         sign_in_failed: "%{actor} falhou ao entrar como %{target}"

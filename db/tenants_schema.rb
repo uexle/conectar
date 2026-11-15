@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_14_120000) do
   create_table "organizations_audit_events", force: :cascade do |t|
     t.string "action", null: false
     t.string "category", null: false
@@ -27,10 +27,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120000) do
     t.string "request_id"
     t.string "ip_address"
     t.datetime "created_at", null: false
+    t.integer "project_id"
+    t.integer "model_id"
     t.index ["action", "created_at"], name: "index_organizations_audit_events_on_action_and_created_at"
     t.index ["actor_type", "actor_id"], name: "index_organizations_audit_events_on_actor_type_and_actor_id"
     t.index ["auditable_type", "auditable_id"], name: "index_organizations_audit_events_on_auditable"
     t.index ["created_at"], name: "index_organizations_audit_events_on_created_at"
+    t.index ["model_id", "auditable_id", "created_at"], name: "index_organizations_audit_events_on_record"
   end
 
   create_table "organizations_email_codes", force: :cascade do |t|
@@ -126,6 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_120000) do
     t.json "applied_shape"
     t.string "default_value"
     t.string "backfill_value"
+    t.boolean "history_values", default: false, null: false
     t.index ["junction_model_id"], name: "index_organizations_model_attributes_on_junction_model_id"
     t.index ["model_id", "identifier"], name: "idx_on_model_id_identifier_6c6a35b9c0", unique: true
     t.index ["model_id"], name: "index_organizations_model_attributes_on_model_id"

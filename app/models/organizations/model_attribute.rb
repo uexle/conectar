@@ -8,6 +8,8 @@ class Organizations::ModelAttribute < Tenancy::Record
   IDENTIFIER_FORMAT = /\A[a-z][a-z0-9_]{1,63}\z/
   RESERVED_IDENTIFIERS = %w[ id created_at updated_at owned_by_id ].freeze
   DEFAULT_KINDS = Organizations::AttributeKind.all.select(&:accepts_default?).map(&:name).freeze
+  # Kinds whose values may go into the record history (an attachment or a link never does).
+  HISTORY_VALUE_KINDS = (KINDS - %w[ file relation ]).freeze
 
   belongs_to :model, class_name: "Organizations::Model", inverse_of: :model_attributes
   belongs_to :related_model, class_name: "Organizations::Model", optional: true
@@ -38,6 +40,8 @@ class Organizations::ModelAttribute < Tenancy::Record
   def accepts_default?
     DEFAULT_KINDS.include?(kind) && !unique?
   end
+
+  def accepts_history_values? = HISTORY_VALUE_KINDS.include?(kind)
 
   def column_name
     kind == "relation" ? "#{identifier}_id" : identifier
@@ -95,6 +99,8 @@ class Organizations::ModelAttribute < Tenancy::Record
     end
     self.enum_values = kind == "enumeration" ? enum_entries : nil
     self.required = false if n_to_n?
+    # Metadado como o padrão: vale na hora, sem publicação (não entra em `desired_shape`).
+    self.history_values = false unless accepts_history_values?
   end
 
   def identifier_not_reserved

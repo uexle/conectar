@@ -12,7 +12,8 @@ class Organizations::AuditEvent < Tenancy::Record
                 "password" => %w[ reset_requested reset_completed ],
                 "email" => %w[ verified ],
                 "token" => %w[ issued failed ],
-                "request" => %w[ denied ]
+                "request" => %w[ denied ],
+                "record" => %w[ created updated discarded restored ]
 
   def self.current_actor = Current.organizations_user
 end

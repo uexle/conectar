@@ -15,7 +15,7 @@ class Organizations::Model::Publication::RequireAttribute < Organizations::Model
   end
 
   # Só se houve preenchimento; o valor fica fora da trilha.
-  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name, backfill: @attribute.backfill_value.present?)
+  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name, backfill: fills_rows?)
 
   def preflight
     blanks = blank_rows.count
@@ -33,6 +33,8 @@ class Organizations::Model::Publication::RequireAttribute < Organizations::Model
   end
 
   private
+  def fills_rows? = @attribute.backfill_value.present? && blank_rows.exists?
+
   def block(code, rows) = { code:, count: 1, sample: [ "#{@attribute.name} (#{rows})" ] }
 
   # Vazio: NULL; texto e enumeração também `''`; boolean só NULL (`false` é um valor); arquivo sem anexo.
