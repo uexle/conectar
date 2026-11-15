@@ -13,7 +13,6 @@ module Organizations::Model::Entry::History
   STATES = { "discarded" => %w[ active discarded ], "restored" => %w[ discarded active ] }.freeze
   # A ordem das entradas da mesma ponta: numa troca, a saída antes da entrada.
   LINK_CHANGES = %w[ removed added discarded restored updated ].freeze
-  LINK_KEYS = %w[ model_id attribute target_model_id target_id change ].freeze
 
   class_methods do
     # As duas pontas de um auxiliar N:N: a coluna, o modelo e o atributo N:N (modelo que o declara e
@@ -82,7 +81,6 @@ module Organizations::Model::Entry::History
 
       links = entry[:links].uniq.map { |link| with_owner(link, records) }
       links.sort_by! { |link| [ *link.values_at("model_id", "attribute", "target_model_id", "target_id"), LINK_CHANGES.index(link["change"]) ] }
-      next if entry[:action].nil? && links.empty?
 
       diff = entry[:diff] || { "changed" => [] }
       diff = diff.merge("links" => links) if links.any?
@@ -101,11 +99,10 @@ module Organizations::Model::Entry::History
 
   def self.with_owner(link, records)
     target = records[link.values_at("target_model_id", "target_id")]
-    owner = { "owner_id" => target.owned_by_id } if target&.has_attribute?(:owned_by_id)
-    link.slice(*LINK_KEYS).merge(owner.to_h, link.except(*LINK_KEYS))
+    target&.has_attribute?(:owned_by_id) ? link.merge("owner_id" => target.owned_by_id) : link
   end
 
-  private_class_method :entry_for, :flush, :load_records, :with_owner
+  private_class_method :flush, :load_records, :with_owner
 
   # Rótulo técnico: o modelo e o id, nunca um valor de campo.
   def audit_label = "#{self.class.schema_identifier} #{id}"
@@ -154,7 +151,7 @@ module Organizations::Model::Entry::History
   end
 
   def note_event(action, diff, actor:)
-    entry = Organizations::Model::Entry::History.send(:entry_for, self.class.schema_model_id, id, actor:)
+    entry = Organizations::Model::Entry::History.entry_for(self.class.schema_model_id, id, actor:)
     entry.merge!(record: self, action:, diff:)
   end
 
@@ -178,7 +175,7 @@ module Organizations::Model::Entry::History
     columns = self.class.junction_sides.map { |side| side[:column] }
     return if columns.empty?
 
-    extras = changed_rules(ordered_rules.reject { |rule| columns.include?(rule[:column]) }, changes, files, relations: true)
+    extras = changed_rules(ordered_rules.reject { |rule| columns.include?(rule[:column]) }, changes, files)
     details = change_details(extras, changes)
     before = columns.map { |column| changes.key?(column) ? changes[column].first : read_attribute(column) }
     after = columns.map { |column| read_attribute(column) }
@@ -204,11 +201,10 @@ module Organizations::Model::Entry::History
     self.class.catalog_rules.each_with_index.sort_by { |rule, index| [ rule[:position].to_i, index ] }.map(&:first)
   end
 
-  def changed_rules(rules, changes, files, relations: false)
+  def changed_rules(rules, changes, files)
     rules.select do |rule|
       case rule[:kind]
       when "file" then files.include?(rule[:identifier])
-      when "relation" then relations && changes.key?(rule[:column])
       else changes.key?(rule[:column]) && !changes[rule[:column]].all? { |value| value.nil? || value == "" }
       end
     end
