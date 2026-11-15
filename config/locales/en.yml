@@ -34,23 +34,48 @@ en:
     relations: Related records
     shortcuts: Shortcuts
     updated_html: "Updated %{date}"
-  record_timeline:
+  history_timeline:
+    api: API
     empty:
-      description: Only the changes your permissions let you read are listed here.
-      title: No changes you can see
+      description: Changes to this record show up here from now on.
+      title: Nothing in the history yet
     error:
       description: Check the connection and try again.
       title: Could not load the history
-    field_changed: Field changed
-    links_changed: Links changed
+    more: "+%{count}"
+    more_link: View full history
+    newest_first: Newest first
     pages: Pages of the history
     removed_person: Removed person
-    sentences:
-      created_html: "%{actor} created the record"
-      discarded_html: "%{actor} moved the record to the trash"
-      other_html: "%{actor} changed the record"
-      restored_html: "%{actor} restored the record"
-      updated_html: "%{actor} changed the record"
+    today: "Today, %{date}"
+    verbs:
+      created: created the record
+      discarded: moved it to the trash
+      fields:
+        one: edited 1 field
+        other: "edited %{count} fields"
+      links: changed links
+      links_in: "changed links in %{relations}"
+      named: "edited %{fields}"
+      other: changed the record
+      owner: changed the owner
+      restored: restored it from the trash
+    view_in_activity: View in Activity
+    yesterday: "Yesterday, %{date}"
+  history_changes:
+    changes:
+      added: added
+      discarded: removed
+      removed: removed
+      restored: added
+      updated: changed
+    filled:
+      one: Filled in, value not kept
+      other: Filled in, values not kept
+    link_extras_hidden: Some link details cannot be seen
+    links: Links
+    links_hidden: There are links you cannot see
+    not_kept: Changed, value not kept
     state: State
     states:
       active: Active
@@ -89,7 +114,6 @@ en:
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
-    view_history: View history
   bulk_bar:
     apply: Apply
     cancel: Cancel

@@ -304,7 +304,7 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     get tenant_audit_events_url(host: host_for("acme"), record: visible.id)
-    assert_select "#record_panel h2", text: "Record created"
+    assert_select "#record_panel h2", text: "Task ##{visible.auditable_id} created"
     get tenant_audit_event_url(visible, host: host_for("acme"))
     assert_response :success
   end
@@ -387,6 +387,74 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 3, feed_ids.size
   end
 
+  test "a record event names its target by the model and id, in the list, the title and the chip, and the sheet shows its changes and opens the record" do
+    clear_events("acme")
+    ids = with_acme do
+      notes = publish_model(project, "Note", "notes")
+      note = write(notes, { "title" => "One" })
+      write(notes, { "title" => "Two" }, record: note)
+      purged = write(notes, { "title" => "Purged" })
+      assert purged.discard(actor: owner)
+      Organizations::Model::Entry.for(notes).discarded.where(id: purged.id).update_all(discarded_at: 31.days.ago)
+      Organizations::Model::Entry.purge_discarded
+      { project:, note: note.id, notes: notes.id, updated: record_events(note).order(:id).last.id, purged: record_events(purged).order(:id).first.id, purged_id: purged.id }
+    end
+    sign_in_tenant "acme", platform_users(:one)
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    assert_select "[data-activity-feed] li[data-record-id='#{ids[:updated]}']", text: /One User changed Note ##{ids[:note]}/
+    assert_select "[data-activity-feed] li[data-record-id='#{ids[:purged]}']", text: /One User created Note ##{ids[:purged_id]}/
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ], record: ids[:updated])
+    assert_select "#record_panel h2", text: "Note ##{ids[:note]} edited"
+    record_path = tenant_record_path(ids[:project], "notes", ids[:note], tab: "history")
+    assert_select "#record_panel a[data-turbo-frame=_top][href=?]", record_path, text: "Open in the record"
+    assert_select "#record_panel a[href=?]", record_path, text: "Note ##{ids[:note]}"
+    assert_select "#record_panel [data-history-changes]", text: /Title/
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ], record: ids[:purged])
+    assert_select "#record_panel h2", text: "Note ##{ids[:purged_id]} created"
+    assert_select "#record_panel a", text: "Open in the record", count: 0
+    assert_select "#record_panel a", text: "Note ##{ids[:purged_id]}", count: 0
+
+    get tenant_audit_events_url(host: host_for("acme"), auditable_id: ids[:note], model: [ ids[:notes] ])
+    assert_select "[data-filter=auditable_id]", text: "Record: Note ##{ids[:note]}"
+  end
+
+  test "Open in the record only while the record opens: an own reader's record, not once it is in the trash" do
+    clear_events("acme")
+    reader, event, note = with_acme do
+      notes = publish_model(project, "Note", "notes", owned: true)
+      reader = audit_reader("trashed@example.test", read: { notes => "own" })
+      note = write(notes, { "title" => "Mine" }, actor: reader)
+      [ reader, record_events(note).sole, note ]
+    end
+    sign_in_tenant "acme", reader
+
+    get tenant_audit_events_url(host: host_for("acme"), record: event.id)
+    assert_select "#record_panel a", text: "Open in the record"
+
+    sign_out
+    sign_in_tenant "acme", platform_users(:one)
+    with_acme { note.update_columns(discarded_at: Time.current) }
+    get tenant_audit_events_url(host: host_for("acme"), record: event.id)
+    assert_select "#record_panel h2", text: "Note ##{note.id} created"
+    assert_select "#record_panel a", text: "Open in the record", count: 0
+  end
+
+  test "the models of a page resolve in one query: one model or three, the same number of queries" do
+    clear_events("acme")
+    models = with_acme { %w[ notes tasks docs ].map { |identifier| publish_model(project, identifier.capitalize, identifier) } }
+    with_acme { write(models.first, { "title" => "One" }) }
+    sign_in_tenant "acme", platform_users(:one)
+    url = tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    single = queries { get url }
+
+    with_acme { models.drop(1).each { |model| write(model, { "title" => "Other" }) } }
+    assert_equal single, queries { get url }
+    assert_equal 3, feed_ids.size
+  end
+
   test "project, model and record filters restrict the record history, offer only readable options and keep the query" do
     clear_events("acme")
     reader, ids = with_acme do
@@ -408,8 +476,9 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_audit_events_url(host: host_for("acme"))
     assert_select "#resource-filters a", text: "Project: #{ids[:project_name]}"
-    assert_select "#resource-filters a", text: "Model: Note"
-    assert_select "#resource-filters a", text: "Model: Task"
+    assert_select "#resource-filters a", text: /\AModel: Note/
+    assert_select "#resource-filters a", text: /\AModel: Task/
+    assert_select "#resource-filters a [data-menu-detail]", text: ids[:project_name], minimum: 2
     assert_select "#resource-filters a", text: /Elsewhere|Doc/, count: 0
 
     get tenant_audit_events_url(host: host_for("acme"), project: [ ids[:project] ])
@@ -426,7 +495,7 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     query = { project: [ ids[:project].to_s ], model: [ ids[:notes].to_s ], auditable_id: ids[:record].to_s, q: "notes", category: [ "record" ], outcome: [ "success" ] }
     get tenant_audit_events_url(host: host_for("acme"), **query, record: ids[:note].first)
     assert_equal ids[:note].reverse, feed_ids
-    assert_select "[data-filter=auditable_id]", text: "Record: Note #{ids[:record]}"
+    assert_select "[data-filter=auditable_id]", text: "Record: Note ##{ids[:record]}"
     assert_select "[data-filter=project] a[href]" do |links|
       assert_equal query.except(:project, :model, :auditable_id).stringify_keys, Rack::Utils.parse_nested_query(URI(links.first["href"]).query)
     end
@@ -435,7 +504,7 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     end
     hrefs = css_select("#record_panel a[href^='/audit']").map { |link| link["href"] }
     assert_operator hrefs.size, :>=, 3
-    hrefs.each { |href| assert_equal query.stringify_keys, Rack::Utils.parse_nested_query(URI(href).query).except("record"), href }
+    hrefs.each { |href| assert_equal query.stringify_keys, Rack::Utils.parse_nested_query(URI(href).query).except("record", "section"), href }
 
     get tenant_audit_events_url(host: host_for("acme"), model: [ ids[:notes], ids[:tasks] ], auditable_id: ids[:record])
     assert_equal (ids[:note] + ids[:other] + ids[:task]).sort, feed_ids.sort

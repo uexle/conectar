@@ -1,6 +1,6 @@
 # The standalone page for reading, editing or creating a record in the tenant. `history:` is given
-# only to who may read the trail: a callable that reads a page of it (RecordTimeline), called only
-# when History, the last tab, is the one shown.
+# only to who may read the trail: a callable that reads a page of it (HistoryTimeline, full), called
+# only when History, the last tab, is the one shown; that tab then counts the events.
 class RecordPage < ViewComponent::Base
   RELATIONS_FRAME = "record_page_relations"
   HISTORY = "history"
@@ -70,8 +70,15 @@ class RecordPage < ViewComponent::Base
 
   def history? = active_tab[:key] == HISTORY
 
+  def history_read = @history_read ||= @history.call
+
+  def tab_count(tab) = (history_read[:page]&.total&.nonzero? if tab[:key] == HISTORY && history?)
+
+  # The Activity filtered by this record: the Project, Model and Record chips.
+  def activity_path = helpers.tenant_audit_events_path(project: [ @project.id ], model: [ @model.id ], auditable_id: @record.id)
+
   def history_timeline
-    RecordTimeline.new(**@history.call, entry_class: @record.class, retry_url: member_path(tab: HISTORY),
+    HistoryTimeline.new(density: :full, **history_read, entry_class: @record.class, retry_url: member_path(tab: HISTORY),
       page_url: ->(number) { member_path(tab: HISTORY, history_page: (number if number > 1)) },
       link_data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" })
   end

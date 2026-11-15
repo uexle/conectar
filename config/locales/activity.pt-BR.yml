@@ -34,6 +34,14 @@ pt-BR:
     mailer: Mailer
     message_id: ID da mensagem
     changes: O que mudou
+    record_changes: Alterações
+    record_changes_hint: Rótulos de hoje. Os valores aparecem conforme o campo guarda ou não o histórico.
+    open_record: Abrir no registro
+    record_titles:
+      created: "%{record} criado"
+      updated: "%{record} editado"
+      discarded: "%{record} movido para a lixeira"
+      restored: "%{record} restaurado"
     metadata: Detalhes adicionais
     operations:
       title: Operações aplicadas

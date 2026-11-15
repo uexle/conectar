@@ -37,21 +37,27 @@ class Tenant::AuditEventsController < TenantController
     @activity_people ||= helpers.record_history_people([ *@events, @event ].compact.select { |event| event.category == "record" })
   end
 
-  # Project and model options: only those with an event the reader may read, by their current name.
+  # The models of the events the reader may read, by their current name and project: one query for
+  # the filters and for naming every `record.*` of the page and the sheet ("Order #1").
+  def activity_models
+    @activity_models ||= Organizations::Model.joins(:project).where(id: record_history.distinct.select(:model_id))
+      .pluck("organizations_models.id", "organizations_models.name", "organizations_projects.id", "organizations_projects.name")
+      .to_h { |id, name, project_id, project| [ id, { name:, project_id:, project: } ] }
+  end
+
+  # Project and model options: only those with an event the reader may read, by their current name;
+  # a model shows its project beside it.
   def load_activity_context
     super
-    pairs = record_history.distinct.pluck(:project_id, :model_id)
-    models = Organizations::Model.joins(:project).where(id: pairs.map(&:last))
-      .pluck("organizations_models.id", "organizations_models.name", "organizations_projects.id", "organizations_projects.name")
-    projects = models.map { |_, _, id, name| [ name, id.to_s ] }.uniq.sort
-    model_names = models.to_h { |id, name, *| [ id.to_s, name ] }
-    chosen = activity_query[:model]
+    projects = activity_models.values.map { |model| [ model[:project], model[:project_id].to_s ] }.uniq.sort
+    models = activity_models.map { |id, model| [ model[:name], id.to_s, model[:project] ] }.sort
+    chosen = activity_models[activity_query[:model]&.first.to_i]
     record = activity_query[:auditable_id]
     @filters += [
       { param: :project, clear: %i[ model auditable_id ], label: t("activity.project"), options: projects },
-      { param: :model, clear: %i[ auditable_id ], label: t("activity.model"), options: model_names.map { |id, name| [ name, id ] }.sort },
+      { param: :model, clear: %i[ auditable_id ], label: t("activity.model"), options: models },
       { param: :auditable_id, label: t("activity.record"), options: [],
-        labels: (record && model_names[chosen.first] ? { record => "#{model_names[chosen.first]} #{record}" } : {}) }
+        labels: (record && chosen ? { record => "#{chosen[:name]} ##{record}" } : {}) }
     ]
   end
 end

@@ -10,7 +10,7 @@ import { OverlayFocus } from "overlay_focus"
 // arrives with the panel open shows it in place. Closing slides the panel out before the frame empties. After Back/Forward the panel follows the address. ⌘/Ctrl+Enter submits the form; in a new
 // record's form it also asks for an empty form again.
 export default class extends Controller {
-  static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "error"]
+  static targets = ["frame", "panel", "title", "close", "continue", "skeleton", "historySkeleton", "body", "error"]
   #key = null
   #submitting = false
   #recordId = null
@@ -141,12 +141,23 @@ export default class extends Controller {
     } else this.settle()
   }
 
+  // A record that opens gets the whole skeleton; the History tab of the record shown keeps its frame
+  // (header, title, tabs) and gets the events' skeleton in the body.
   loading(event) {
     if (event.target !== this.frameTarget) return
-    if (this.hasPanelTarget && !this.frameTarget.querySelector("[role=alert]")) return
+    const history = this.#historyRequest(event)
+    if (this.hasPanelTarget && !this.frameTarget.querySelector("[role=alert]")) {
+      if (history && this.hasBodyTarget) {
+        this.bodyTarget.setAttribute("aria-busy", "true")
+        this.bodyTarget.replaceChildren(this.historySkeletonTarget.content.cloneNode(true))
+      }
+      return
+    }
 
     if (this.frameTarget.childElementCount === 0) this.#opening()
     this.#show(this.skeletonTarget)
+    const body = history && this.frameTarget.querySelector("[data-skeleton-body]")
+    if (body) body.replaceChildren(this.historySkeletonTarget.content.cloneNode(true))
   }
 
   failed(event) {
@@ -180,6 +191,15 @@ export default class extends Controller {
     event.preventDefault()
     if (this.hasContinueTarget) this.continueTarget.value = "1"
     event.currentTarget.requestSubmit()
+  }
+
+  #historyRequest(event) {
+    const url = event.detail?.url
+    if (!url) return false
+
+    const params = new URL(url, window.location.href).searchParams
+    if (params.get("tab") !== "history" || params.get("edit")) return false
+    return !this.hasPanelTarget || params.get("record") === this.panelTarget.dataset.recordId
   }
 
   get #panelKey() {

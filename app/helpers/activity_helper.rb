@@ -16,11 +16,11 @@ module ActivityHelper
   def activity_record_actor(event)
     return t("activity.system") unless event.actor_type == Organizations::User.name && event.actor_id
 
-    activity_people.fetch(event.actor_id) { t("record_timeline.removed_person") }
+    activity_people.fetch(event.actor_id) { t("history_timeline.removed_person") }
   end
 
   def activity_sentence(event)
-    target = event.auditable_label.presence || t("activity.no_target")
+    target = activity_target(event) || t("activity.no_target")
     actor = activity_actor(event)
     key = "activity.self_sentences.#{event.action}"
     key = "activity.sentences.#{event.action}" unless (actor == target || event.auditable_label.blank?) && I18n.exists?(key)
@@ -39,7 +39,62 @@ module ActivityHelper
   end
 
   def activity_title(event)
+    return t("activity.record_titles.#{event.action.delete_prefix("record.")}", record: activity_target(event), default: activity_label(event.class, :action, event.action)) if activity_record?(event)
+
     event.respond_to?(:outcome) ? activity_label(event.class, :action, event.action) : event.subject.presence || t("activity.no_subject")
+  end
+
+  def activity_record?(event) = event.try(:category) == "record"
+
+  # What the event acts on: a `record.*` by its model's current name and id ("Order #1"), resolved for
+  # the page in one query (`activity_models`); the recorded label otherwise, or when the model is gone.
+  def activity_target(event)
+    model = activity_models[event.model_id] if activity_record?(event)
+    model ? "#{model[:name]} ##{event.auditable_id}" : event.auditable_label.presence
+  end
+
+  # The History tab of the record of a `record.*`, only when the reader may open that record: its model
+  # published, `read` on it and its project, the record there and in the reader's scope. Open sheet only.
+  def activity_record_path(event)
+    return unless activity_record?(event) && controller.is_a?(TenantController)
+
+    @activity_record_paths ||= {}
+    @activity_record_paths.fetch(event.id) do
+      model = Organizations::Model.live.includes(:project).find_by(id: event.model_id, project_id: event.project_id)
+      readable = model&.physical_table_name.present? &&
+        Organizations::Model::Entry.for(model).visible_to(current_tenant_user, model, action: :read).exists?(event.auditable_id)
+      @activity_record_paths[event.id] = (tenant_record_path(model.project, model.identifier, event.auditable_id, tab: RecordPage::HISTORY) if readable)
+    end
+  end
+
+  # The Record of a `record.*` sheet: its label, a link when the reader may open it, and its project.
+  def activity_record_reference(event)
+    label = activity_target(event) || "—"
+    path = activity_record_path(event)
+    link = path ? render(Ui::Link.new(href: path, data: { turbo_frame: "_top" })) { label } : label
+    project = activity_models.dig(event.model_id, :project)
+    project ? safe_join([ link, tag.span(project, class: "text-ui-caption text-ui-text-3") ], " ") : link
+  end
+
+  # The Changes of a `record.*` sheet: the same card as the History tab, by today's catalog of its model.
+  def activity_record_changes(event)
+    model = Organizations::Model.live.find_by(id: event.model_id)
+    entry_class = Organizations::Model::Entry.for(model) if model&.physical_table_name.present?
+    HistoryChanges.new(event:, entry_class:, people: activity_people, links: record_history_links([ event ]))
+  end
+
+  # A row of HistoryTimeline (summary) for an event of the admin: the actor without "(equipe)" (the
+  # avatar says it), the list's sentence (or the action's label when it has none), the outcome only
+  # when it is not a success, and the event's sheet.
+  def activity_history_entry(event, href:)
+    system = event.actor_label.blank? || event.actor_label == "system"
+    actor = system ? t("activity.system") : event.actor_label.sub(/ \([^)]*\)\z/, "")
+    full = activity_actor(event)
+    sentence = activity_sentence(event) if I18n.exists?("activity.sentences.#{event.action}")
+    rest = sentence&.start_with?(full) ? sentence.delete_prefix(full).strip : nil
+    rest ||= [ "·", activity_label(event.class, :action, event.action) ].join(" ")
+    status = render(Ui::Status.new(tone: activity_tone(event.outcome))) { t("activity.outcomes.#{event.outcome}") } unless event.outcome == "success"
+    { actor:, person: !system, sentence: rest, href:, status: }
   end
 
   def activity_tone(result)

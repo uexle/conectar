@@ -17,6 +17,8 @@ class RecordPanel::Frame < ViewComponent::Base
           "lg:max-xl:data-reveal-background-focus:pointer-events-none lg:max-xl:data-reveal-background-focus:opacity-0"
   # Label and value rows the loading record panel draws, about what fits before the fold.
   PAIRS = 6
+  # Events of the History tab while it loads: as many as it shows (RecordsController::HISTORY_LATEST).
+  HISTORY_ROWS = 5
 
   # The two shapes the skeleton draws while the panel loads: a record (RecordPanel) or a resource (DetailPanel).
   SHAPES = %i[ record detail ].freeze

@@ -59,10 +59,14 @@ class RecordPageTest < ViewComponent::TestCase
     render_preview(:history, from: RecordPagePreview)
 
     assert_selector "turbo-frame#record_page_relations[target=_top][class~='aria-busy:opacity-60']"
-    assert_equal [ "History" ], page.all("turbo-frame nav a").map(&:text).map(&:strip)
+    assert_equal [ "History 2" ], page.all("turbo-frame nav a").map { |tab| tab.text.squish }
     assert_selector "nav a[aria-current=page][href='/store0000001/orders/1042?tab=history'][data-turbo-frame=record_page_relations]", text: "History"
-    assert_selector "li[data-event-id='2']", text: "Ana Lima changed the record"
+    assert_selector "[data-history-timeline=full] li[data-event-id='2'] [data-sentence]", text: "Ana Lima edited 2 fields"
     assert_selector "li[data-event-id='2'] dl", text: /Status\s*open\s*→\s*to\s*sent/
+    assert_selector "nav a[aria-current=page] span", text: "2"
+    assert_text "Newest first"
+    assert_link "View in Activity", href: "/audit?auditable_id=1042&model%5B%5D=1&project%5B%5D=3", exact: true
+    assert_selector "a[data-turbo-frame=_top]", text: "View in Activity"
     assert_selector "section[aria-label=History]"
     assert_no_selector "section[aria-label=\"Related records\"]"
     assert_no_selector "input[type=search]"
@@ -77,11 +81,13 @@ class RecordPageTest < ViewComponent::TestCase
       assert_equal %w[ Deliveries History ], page.all("turbo-frame nav a").map(&:text).map(&:strip)
       assert_selector "nav a[aria-current=page]", text: "Deliveries"
       assert_selector "nav a[href='/store0000001/orders/1042?tab=history']", text: "History"
+      assert_no_selector "nav a span", text: /\d/
+      assert_no_link "View in Activity"
     end
 
     render_inline(page_with(tabs:, history: -> { { events: [] } }, tab: "history"))
     assert_selector "nav a[aria-current=page]", text: "History"
-    assert_selector "h2", text: "No changes you can see"
+    assert_selector "h2", text: "Nothing in the history yet"
 
     without_relation_table do
       render_inline(page_with(tabs:, history: nil, tab: "history"))
@@ -102,7 +108,7 @@ class RecordPageTest < ViewComponent::TestCase
   end
 
   def page_with(tabs:, history:, tab: nil)
-    project = RecordPanelPreview::Project.new("store0000001")
+    project = RecordPanelPreview::Project.new("store0000001", 3)
     model = RecordPanelPreview::Model.new(1, "Orders", "orders")
     record = RecordPagePreview::Order.new(id: 1042, title: "PED-1042", status: "sent", created_at: 2.days.ago, updated_at: 2.hours.ago)
     relations = RecordPagePreview::Relations.new(record, project:, model:, actor: nil)

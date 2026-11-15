@@ -19,7 +19,7 @@ class RecordPanelPreview < ViewComponent::Preview
 
   def dark = panel(mode: :show, dark: true)
 
-  Project = Struct.new(:identifier) do
+  Project = Struct.new(:identifier, :id) do
     def to_param = identifier
   end
   Model = Struct.new(:id, :name, :identifier)

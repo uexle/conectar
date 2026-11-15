@@ -99,13 +99,13 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Standard/
   end
 
-  test "shows the audit timeline of the organization, newest first, linking to each event" do
+  test "shows the audit timeline of the organization as a summary, newest first, linking to each event" do
     sign_in_as platform_users(:staff)
     organization = create_organization("Acme", "acme", platform_users(:one), "success")
     other = create_organization("Other", "other", platform_users(:two), "success")
     Platform::AuditEvent.delete_all
-    older = audit_event("organization.created", organization, created_at: 2.days.ago)
-    newer = audit_event("organization.status_changed", organization, outcome: "failure", actor_label: "Ana Silva (ana@example.com)")
+    older = audit_event("organization.created", organization, created_at: 2.days.ago, auditable_label: "Acme")
+    newer = audit_event("organization.status_changed", organization, outcome: "failure", actor_label: "Ana Silva (ana@example.com)", auditable_label: "Acme")
     audit_event("organization.plan_changed", other)
     audit_event("user.created", nil)
 
@@ -115,13 +115,16 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: "Audit"
     assert_select "nav[aria-label='Sections of Acme'] a[href=?][aria-current=page]", staff_organization_path(organization, section: "details"), text: "Details"
     assert_select "nav[aria-label='Sections of Acme'] a[href=?]", staff_organization_path(organization, section: "audit"), text: /Audit\s+2/
-    assert_select "#audit-timeline li", count: 2
-    assert_select "#audit-timeline li:first-child a[href=?]", staff_audit_event_path(newer), text: /Organization status changed/
-    assert_select "#audit-timeline li:first-child", text: /Ana Silva/
+    assert_select "#audit-timeline [data-history-timeline=summary] li", count: 2
+    assert_select "#audit-timeline li:first-child a[href=?][data-turbo-frame=_top]", staff_audit_event_path(newer), text: "Ana Silva changed the state of Acme"
+    assert_select "#audit-timeline li:first-child [role=img][aria-label='Ana Silva']"
+    assert_select "#audit-timeline", text: /ana@example\.com|\(staff/, count: 0
+    assert_select "#audit-timeline li:first-child [data-source]"
     assert_select "#audit-timeline li:first-child", text: /Failure/
-    assert_select "#audit-timeline li:last-child a[href=?]", staff_audit_event_path(older), text: /Organization created/
-    assert_select "#audit-timeline li:last-child", text: /Success/
-    assert_select "div#audit-timeline", text: /Organization plan changed/, count: 0
+    assert_select "#audit-timeline li:last-child a[href=?]", staff_audit_event_path(older), text: "Staff Admin requested the environment Acme"
+    assert_select "#audit-timeline li:last-child", text: /Success/, count: 0
+    assert_select "div#audit-timeline", text: /plan/, count: 0
+    assert_select "#audit-timeline a", text: /View all|See all/, count: 0
   end
 
   test "shows the 20 latest events with a single query" do
@@ -216,12 +219,12 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
   test "panel selection loads the control-plane audit without a tenant connection" do
     sign_in_as platform_users(:staff)
     organization = create_organization("Acme", "acme", platform_users(:one), "error")
-    audit_event("organization.created", organization)
+    audit_event("organization.created", organization, auditable_label: "Acme")
     queries = audit_queries { get staff_organizations_url, params: { record: organization.id, q: "acme" } }
     assert_equal 1, queries.size
     assert_response :success
     assert_select "#record_panel h2", text: "Acme"
-    assert_select "#audit-timeline a", text: /Organization created/
+    assert_select "#audit-timeline a", text: /requested the environment Acme/
     assert_select "#record_panel form", false
   end
 

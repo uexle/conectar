@@ -35,8 +35,10 @@
         <% nav.with_tab(href: tab_url(key), current: key == current_tab) { name } %>
       <% end %>
     <% end %>
-    <div class="min-h-0 flex-1 overflow-y-auto <%= BODY %>">
-      <% if (list = relation_list) %>
+    <div class="min-h-0 flex-1 overflow-y-auto <%= BODY %>" data-record-panel-target="body">
+      <% if history? %>
+        <section aria-label="<%= t("record_page.history") %>"><%= render history_timeline %></section>
+      <% elsif (list = relation_list) %>
         <section class="flex flex-col gap-2" data-controller="frame-search" data-frame-search-url-value="<%= list[:url] %>">
           <%= render Ui::Input.new(type: :search, name: "q", id: "linked-#{list[:title].parameterize}", autocomplete: "off",
                 placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: list[:title]) },
@@ -55,11 +57,6 @@
             </div>
           <% end %>
         </dl>
-        <% if history_link? %>
-          <p class="mt-4 text-ui-body">
-            <%= render(Ui::Link.new(href: page_url(tab: RecordPage::HISTORY), data: { turbo_frame: "_top" })) { t("record_panel.view_history") } %>
-          </p>
-        <% end %>
       <% end %>
       <% if @can_delete %>
         <%# Delete goes to the trash and the toast offers Undo: no confirmation. Last, and apart. %>

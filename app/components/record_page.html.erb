@@ -75,7 +75,7 @@
           <% tab_list = capture do %>
             <%= render Ui::Tabs.new(label: t("record_page.relations")) do |nav| %>
               <% tabs.each do |tab| %>
-                <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation,
+                <% nav.with_tab(href: member_path(tab: tab[:key]), current: tab == relation, count: tab_count(tab),
                       data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" }) { tab[:title] } %>
               <% end %>
             <% end %>
@@ -83,6 +83,10 @@
           <% if history? %>
             <section class="flex min-w-0 flex-col gap-3" aria-label="<%= t("record_page.history") %>">
               <%= tab_list %>
+              <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <p class="text-ui-caption text-ui-text-2"><%= t("history_timeline.newest_first") %></p>
+                <p class="text-ui-cell"><%= render(Ui::Link.new(href: activity_path, data: { turbo_frame: "_top" })) { t("history_timeline.view_in_activity") } %></p>
+              </div>
               <%= render history_timeline %>
             </section>
           <% else %>

@@ -15,7 +15,7 @@
         </div>
         <%# The band of Ui::Tabs: 40 px tabs over the hairline. %>
         <div class="box-content h-10 shrink-0 border-b border-ui-border" aria-hidden="true"></div>
-        <div class="<%= RecordPanel::BODY %> flex flex-col gap-y-2" aria-hidden="true">
+        <div class="<%= RecordPanel::BODY %> flex flex-col gap-y-2" aria-hidden="true" data-skeleton-body>
           <% PAIRS.times do %>
             <div class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] items-center gap-x-3 py-0.5">
               <div class="flex h-5 items-center"><div class="w-full"><%= render Ui::Skeleton.new(lines: 1) %></div></div>
@@ -39,6 +39,22 @@
         </div>
       <% end %>
     <% end %>
+  </template>
+  <%# The History tab as it will come (HistoryTimeline, summary): a 20 px dot and two lines per event. %>
+  <template data-record-panel-target="historySkeleton">
+    <div class="flex min-w-0 flex-col gap-3" aria-hidden="true" data-history-skeleton>
+      <ol class="flex min-w-0 flex-col">
+        <% HISTORY_ROWS.times do %>
+          <li class="grid min-w-0 grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 py-1.5">
+            <span class="flex h-5 items-center"><span class="size-5 overflow-hidden rounded-full"><%= render Ui::Skeleton.new(shape: :block, height: :sm) %></span></span>
+            <div class="flex min-w-0 flex-col">
+              <div class="flex h-5 items-center"><div class="w-full"><%= render Ui::Skeleton.new(lines: 1) %></div></div>
+              <div class="flex h-4 items-center"><div class="w-1/3"><%= render Ui::Skeleton.new(lines: 1) %></div></div>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+    </div>
   </template>
   <template data-record-panel-target="error">
     <section class="flex h-full flex-col items-center justify-center gap-3 p-4" role="alert">

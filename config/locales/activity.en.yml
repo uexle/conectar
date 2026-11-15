@@ -34,6 +34,14 @@ en:
     mailer: Mailer
     message_id: Message ID
     changes: What changed
+    record_changes: Changes
+    record_changes_hint: Today's labels. Values show when the field keeps its history.
+    open_record: Open in the record
+    record_titles:
+      created: "%{record} created"
+      updated: "%{record} edited"
+      discarded: "%{record} moved to the trash"
+      restored: "%{record} restored"
     metadata: Additional details
     operations:
       title: Applied operations
