@@ -170,26 +170,29 @@ class Tenant::RecordsController < TenantController
 
   # Runs the block on each record in one transaction; a record it refuses rolls all back and is
   # returned. With `in_turns:` the refused get another turn while a turn moves on, so records that
-  # point at each other go to the trash and come back in the order of their relations.
+  # point at each other go to the trash and come back in the order of their relations. The batch is
+  # one history operation: one event per record it touches, items and link ends alike.
   def bulk_transaction(records, in_turns: false)
     failed = nil
     entry_class.transaction do
-      pending = records
-      loop do
-        refused = if in_turns
-          pending.reject do |record|
-            record.errors.clear
-            yield(record)
+      Organizations::Model::Entry::History.operation do
+        pending = records
+        loop do
+          refused = if in_turns
+            pending.reject do |record|
+              record.errors.clear
+              yield(record)
+            end
+          else
+            [ pending.find { |record| !yield(record) } ].compact
           end
-        else
-          [ pending.find { |record| !yield(record) } ].compact
-        end
-        failed = refused.first
-        break if refused.empty? || !in_turns || refused.size == pending.size
+          failed = refused.first
+          break if refused.empty? || !in_turns || refused.size == pending.size
 
-        pending = refused
+          pending = refused
+        end
+        raise ActiveRecord::Rollback if failed
       end
-      raise ActiveRecord::Rollback if failed
     end
     failed
   end
