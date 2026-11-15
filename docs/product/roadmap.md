@@ -188,7 +188,7 @@ Decisões históricas preservam suas datas; a alocação vigente está na tabela
 | 4 | Telas com desenho próprio no mobile | **Decidido (2026-11-09):** respiro de 16 px; Papel em linhas com ações em quatro colunas, um cartão aberto por vez e no topo; Ambiente e início do portal com Abrir ao lado da identidade; início do admin em lista; Organização e Conta em abas (`Ui::Tabs` no `DetailPanel` e no `SettingsLayout`). Detalhe em [telas.md § Desenho mobile](../../.agents/references/revision/telas.md#desenho-mobile-409) (#409) |
 | 6 | Valores no histórico de registros | **Decidido (2026-11-14):** só campos com a opção por atributo “Guardar valores no histórico”, desligada por padrão e indisponível para arquivo; os demais registram apenas que o campo mudou |
 | 6 | Histórico na API | **Decidido (2026-11-14):** sem endpoint de histórico na onda 6 |
-| 6 | Onde o histórico aparece | **Decidido (2026-11-14):** na página própria do registro; o painel lateral da grade só leva um link para ela |
+| 6 | Onde o histórico aparece | **Decidido (2026-11-14), revisto em 2026-11-15 (#506):** completo na página do registro; no painel lateral, a aba Histórico com os 5 últimos em resumo e o link para a página |
 | — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
 
 ## Entregáveis
