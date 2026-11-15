@@ -26,6 +26,7 @@ en:
     created_by_html: "Created by %{name} on %{date}"
     created_html: "Created on %{date}"
     discard: Discard
+    history: History
     navigate: Previous and next record
     next: Next record
     previous: Previous record
@@ -33,6 +34,28 @@ en:
     relations: Related records
     shortcuts: Shortcuts
     updated_html: "Updated %{date}"
+  record_timeline:
+    empty:
+      description: Only the changes your permissions let you read are listed here.
+      title: No changes you can see
+    error:
+      description: Check the connection and try again.
+      title: Could not load the history
+    field_changed: Field changed
+    links_changed: Links changed
+    pages: Pages of the history
+    removed_person: Removed person
+    sentences:
+      created_html: "%{actor} created the record"
+      discarded_html: "%{actor} moved the record to the trash"
+      other_html: "%{actor} changed the record"
+      restored_html: "%{actor} restored the record"
+      updated_html: "%{actor} changed the record"
+    state: State
+    states:
+      active: Active
+      discarded: In the trash
+    to: to
   detail_panel:
     kinds:
       event: Event
@@ -66,6 +89,7 @@ en:
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
+    view_history: View history
   bulk_bar:
     apply: Apply
     cancel: Cancel

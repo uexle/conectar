@@ -178,6 +178,19 @@ class RecordPanelTest < ViewComponent::TestCase
     assert detail.at_css("header > div[aria-hidden] + button[aria-label='Close panel']"), "the detail header: the kicker, then Close"
   end
 
+  test "who reads the trail gets View history at the end of Fields, to the page's History tab" do
+    render_panel(mode: :show, history: true, query: { "q" => "ana", "page" => "2" })
+    assert_link "View history", href: "/store0000001/orders/1042?q=ana&tab=history", exact: true
+    assert_selector "a[data-turbo-frame=_top]", text: "View history"
+    assert_no_selector "nav a", text: "History"
+
+    render_panel(mode: :show, history: true, tab: "files")
+    assert_no_link "View history"
+
+    render_panel(mode: :show, history: false)
+    assert_no_link "View history"
+  end
+
   private
 
   def order
@@ -185,12 +198,12 @@ class RecordPanelTest < ViewComponent::TestCase
               customer: RecordPanelPreview::Customer.new(7, "Loja Aurora"))
   end
 
-  def render_panel(mode:, record: order, tab: nil, tabs: [], query: {}, can_update: true, can_delete: true)
+  def render_panel(mode:, record: order, tab: nil, tabs: [], query: {}, can_update: true, can_delete: true, history: false)
     model = RecordPanelPreview::Model.new(1, "Order", "orders")
     project = RecordPanelPreview::Project.new("store0000001")
     render_inline(RecordPanel.new(
       record:, mode:, model:, project:, url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" },
-      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, query:, can_update:, can_delete:
+      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, query:, can_update:, can_delete:, history:
     ))
   end
 end

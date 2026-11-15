@@ -22,6 +22,17 @@ class RecordPagePreview < ViewComponent::Preview
   def read_only = render_page(record: order, can_update: false)
   def new_record = render_page(record: Order.new(status: "open"), mode: :new)
 
+  # Who may read the trail, on a model without relations: History is the only tab, and open.
+  def history
+    events = [
+      HistoryEvent.new(2, "record.updated", "Organizations::User", 7, { "changed" => %w[ status notes ], "values" => { "status" => %w[ open sent ] } }, "web", 2.hours.ago),
+      HistoryEvent.new(1, "record.created", "Organizations::User", 7, { "changed" => %w[ title status ] }, "api", 2.days.ago)
+    ]
+    render_page(record: order, history: -> { { events:, people: { 7 => "Ana Lima" } } })
+  end
+
+  HistoryEvent = Struct.new(:id, :action, :actor_type, :actor_id, :diff, :source, :created_at)
+
   def validation_error
     record = order
     title = record.title
@@ -39,11 +50,11 @@ class RecordPagePreview < ViewComponent::Preview
               created_at: 2.days.ago, updated_at: 2.hours.ago)
   end
 
-  def render_page(record:, mode: :show, can_update: true, title: nil)
+  def render_page(record:, mode: :show, can_update: true, title: nil, history: nil)
     project = RecordPanelPreview::Project.new("store0000001")
     model = RecordPanelPreview::Model.new(1, "Orders", "orders")
     relations = Relations.new(record, project:, model:, actor: nil)
     render RecordPage.new(record:, mode:, project:, model:, relations:, title:, neighbors: [ 1041, 1043 ], can_update:,
-                          can_delete: can_update)
+                          can_delete: can_update, history:)
   end
 end

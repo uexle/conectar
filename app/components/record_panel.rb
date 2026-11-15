@@ -4,7 +4,8 @@
 # found" (:missing). It lives in the `record_panel` Turbo Frame; record-panel moves between rows and
 # keeps the focus. `url` maps query changes to the list's path, as in the grid; `relations:` is the
 # RecordPanel::Relations of the record, which RecordForm uses too; `tabs:` are the relation tabs
-# (its #tabs when not given).
+# (its #tabs when not given). `history:` (who may read the trail) adds, under Fields, a link to the
+# History tab of the record's page; the panel never reads the trail itself.
 class RecordPanel < ViewComponent::Base
   MODES = %i[show edit new missing].freeze
   FRAME = "record_panel"
@@ -16,7 +17,7 @@ class RecordPanel < ViewComponent::Base
   # The body under the tabs, on the same sides as the title.
   BODY = "px-4 py-4 sm:px-5"
 
-  def initialize(record:, mode:, model:, project:, url:, relations:, query: {}, tab: nil, tabs: nil, can_update: false, can_delete: false)
+  def initialize(record:, mode:, model:, project:, url:, relations:, query: {}, tab: nil, tabs: nil, can_update: false, can_delete: false, history: false)
     raise ArgumentError, "#{self.class.name} mode: is one of #{MODES.inspect}" unless MODES.include?(mode)
 
     @record = record
@@ -30,6 +31,7 @@ class RecordPanel < ViewComponent::Base
     @tab = tab.to_s
     @can_update = can_update
     @can_delete = can_delete
+    @history = history
   end
 
   private
@@ -59,7 +61,9 @@ class RecordPanel < ViewComponent::Base
 
   def close_url = @url.call(record: nil, edit: nil, tab: nil)
 
-  def page_url = helpers.tenant_record_path(@project, @model.identifier, @record, **@query.except("page", :page).symbolize_keys)
+  def page_url(**changes) = helpers.tenant_record_path(@project, @model.identifier, @record, **@query.except("page", :page).symbolize_keys, **changes)
+
+  def history_link? = @history && current_tab == "fields"
 
   def member_url = helpers.tenant_record_path(@project, @model.identifier, @record, **@query.symbolize_keys)
 

@@ -4,7 +4,10 @@ class Tenant::RecordsController < TenantController
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
-  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :relation_listing_query, :record_neighbors
+  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :relation_listing_query, :record_neighbors,
+    :record_history
+
+  HISTORY_PER = 25
 
   def index
     load_grid(params)
@@ -226,7 +229,8 @@ class Tenant::RecordsController < TenantController
       @panel = { record: entry_class.new_with_defaults, mode: :new } if permitted_records?(:create)
     elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
       abilities = record_abilities(record)
-      @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab], **abilities }
+      @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab],
+                 history: current_tenant_user.allow?("audit", :read), **abilities }
     else
       @panel = { record: nil, mode: :missing }
     end
@@ -252,6 +256,22 @@ class Tenant::RecordsController < TenantController
 
   def record_relations(record)
     RecordPanel::Relations.new(record, project: @project, model: @schema_model, actor: current_tenant_user)
+  end
+
+  # The History tab of the record page, only with `audit:read`. The trail is read when the tab is the
+  # one shown (RecordPage calls it), through RecordHistory and nothing else: a page of it with the
+  # names of its people in one query, or `error:`.
+  def record_history(record)
+    return unless current_tenant_user.allow?("audit", :read)
+
+    lambda do
+      page = Formable::Page.new(Organizations::RecordHistory.new(current_tenant_user).for_record(@schema_model, record.id),
+        page: params[:history_page], per: HISTORY_PER)
+      events = page.records.to_a
+      { events:, page:, people: helpers.record_history_people(events) }
+    rescue ActiveRecord::StatementInvalid
+      { error: true }
+    end
   end
 
   def page_query = navigation_query(ActionController::Parameters.new(listing_query))

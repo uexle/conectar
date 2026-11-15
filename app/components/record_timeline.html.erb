@@ -1,0 +1,50 @@
+<% if @error %>
+  <%= render Ui::EmptyState.new(title: t("record_timeline.error.title"), description: t("record_timeline.error.description"), icon: "warning") do |empty| %>
+    <% empty.with_primary_action(href: @retry_url) { t("record_panel.error.retry") } if @retry_url %>
+  <% end %>
+<% elsif @events.empty? %>
+  <%= render Ui::EmptyState.new(title: t("record_timeline.empty.title"), description: t("record_timeline.empty.description"), icon: "clock-counter-clockwise") %>
+<% else %>
+  <div class="flex min-w-0 flex-col gap-4 font-ui" data-record-timeline>
+    <% days.each do |day, events| %>
+      <section class="flex min-w-0 flex-col gap-2" aria-label="<%= day_label(day) %>">
+        <h2 class="font-ui-mono text-ui-kicker font-medium uppercase text-ui-text-3"><%= day_label(day) %></h2>
+        <ol class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface">
+          <% events.each do |event| %>
+            <li class="flex min-w-0 flex-col gap-2 border-t border-ui-border px-3 py-3 first:border-t-0" data-event-id="<%= event.id %>">
+              <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p class="min-w-0 wrap-anywhere text-ui-cell text-ui-text"><%= sentence(event) %></p>
+                <p class="flex shrink-0 items-baseline gap-2 text-ui-caption text-ui-text-3">
+                  <span class="font-ui-mono" data-source><%= source(event) %></span>
+                  <%= render Ui::Timestamp.new(time: event.created_at) %>
+                </p>
+              </div>
+              <% if (changes = lines(event)).any? %>
+                <dl class="flex min-w-0 flex-col gap-1 text-ui-cell">
+                  <% changes.each do |line| %>
+                    <div class="grid min-w-0 gap-x-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+                      <dt class="<%= class_names("min-w-0 wrap-anywhere text-ui-text-2", "font-ui-mono" => line[:mono]) %>"><%= line[:label] %></dt>
+                      <dd class="flex min-w-0 flex-wrap items-baseline gap-x-2 wrap-anywhere">
+                        <% if line.key?(:from) %>
+                          <span class="min-w-0 whitespace-pre-wrap text-ui-text-2"><%= line[:from] %></span>
+                          <span class="text-ui-text-3" aria-hidden="true">→</span>
+                          <span class="sr-only"><%= t("record_timeline.to") %></span>
+                          <span class="min-w-0 whitespace-pre-wrap text-ui-text"><%= line[:to] %></span>
+                        <% elsif line[:note] %>
+                          <span class="text-ui-text-3"><%= line[:note] %></span>
+                        <% end %>
+                      </dd>
+                    </div>
+                  <% end %>
+                </dl>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+    <% if @page %>
+      <%= render Ui::Pagination.new(page: @page.page, pages: @page.pages, url: @page_url, link_data: @link_data, label: t("record_timeline.pages")) %>
+    <% end %>
+  </div>
+<% end %>

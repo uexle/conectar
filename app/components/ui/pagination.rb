@@ -10,7 +10,7 @@ module Ui
     CURRENT = "inline-flex bg-ui-muted font-medium text-ui-text"
     SHOWN = 3
 
-    def initialize(page:, pages:, url:, label: nil, **html)
+    def initialize(page:, pages:, url:, label: nil, link_data: {}, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} page: #{page.inspect} is outside 1..#{pages}" if pages.positive? && !(1..pages).cover?(page)
 
@@ -18,6 +18,7 @@ module Ui
       @pages = pages
       @url = url
       @label = label
+      @link_data = link_data
     end
 
     def render? = @pages > 1
@@ -32,7 +33,7 @@ module Ui
     end
 
     def number_link(number)
-      link_to number, @url.call(number), class: [ NUMBER, IDLE ], aria: { label: t("ui.pagination.page", number: number) }
+      link_to number, @url.call(number), class: [ NUMBER, IDLE ], aria: { label: t("ui.pagination.page", number: number) }, data: @link_data
     end
   end
 end

@@ -48,4 +48,65 @@ class RecordPageTest < ViewComponent::TestCase
     assert_no_selector "header time, aside input[readonly]"
     assert_equal [ "⌘ S", "Esc" ], page.all("aside kbd").map(&:text)
   end
+
+  test "without the trail there is no History tab; a model without relations has no tabs at all" do
+    render_preview(:read_only, from: RecordPagePreview)
+    assert_no_selector "turbo-frame#record_page_relations"
+    assert_no_text "History"
+  end
+
+  test "with the trail and no relations the tabs show only History, open" do
+    render_preview(:history, from: RecordPagePreview)
+
+    assert_selector "turbo-frame#record_page_relations[target=_top][class~='aria-busy:opacity-60']"
+    assert_equal [ "History" ], page.all("turbo-frame nav a").map(&:text).map(&:strip)
+    assert_selector "nav a[aria-current=page][href='/store0000001/orders/1042?tab=history'][data-turbo-frame=record_page_relations]", text: "History"
+    assert_selector "li[data-event-id='2']", text: "Ana Lima changed the record"
+    assert_selector "li[data-event-id='2'] dl", text: /Status\s*open\s*→\s*to\s*sent/
+    assert_selector "section[aria-label=History]"
+    assert_no_selector "section[aria-label=\"Related records\"]"
+    assert_no_selector "input[type=search]"
+  end
+
+  test "History is the last tab and the trail is read only when it is the tab shown" do
+    tabs = [ { key: "deliveries", title: "Deliveries", rows: -> { [] }, url: "/x?" } ]
+    unread = -> { raise "the trail is read only on its tab" }
+
+    without_relation_table do
+      render_inline(page_with(tabs:, history: unread))
+      assert_equal %w[ Deliveries History ], page.all("turbo-frame nav a").map(&:text).map(&:strip)
+      assert_selector "nav a[aria-current=page]", text: "Deliveries"
+      assert_selector "nav a[href='/store0000001/orders/1042?tab=history']", text: "History"
+    end
+
+    render_inline(page_with(tabs:, history: -> { { events: [] } }, tab: "history"))
+    assert_selector "nav a[aria-current=page]", text: "History"
+    assert_selector "h2", text: "No changes you can see"
+
+    without_relation_table do
+      render_inline(page_with(tabs:, history: nil, tab: "history"))
+      assert_equal %w[ Deliveries ], page.all("turbo-frame nav a").map(&:text).map(&:strip)
+      assert_selector "nav a[aria-current=page]", text: "Deliveries"
+    end
+  end
+
+  private
+
+  # The relation tab's table needs a real model; here only the tabs matter.
+  def without_relation_table
+    RecordRelationTable.singleton_class.alias_method(:original_new, :new)
+    RecordRelationTable.define_singleton_method(:new) { |**| Ui::Skeleton.new(lines: 1) }
+    yield
+  ensure
+    RecordRelationTable.singleton_class.alias_method(:new, :original_new)
+  end
+
+  def page_with(tabs:, history:, tab: nil)
+    project = RecordPanelPreview::Project.new("store0000001")
+    model = RecordPanelPreview::Model.new(1, "Orders", "orders")
+    record = RecordPagePreview::Order.new(id: 1042, title: "PED-1042", status: "sent", created_at: 2.days.ago, updated_at: 2.hours.ago)
+    relations = RecordPagePreview::Relations.new(record, project:, model:, actor: nil)
+    relations.define_singleton_method(:tabs) { tabs }
+    RecordPage.new(record:, mode: :show, project:, model:, relations:, history:, tab:)
+  end
 end
