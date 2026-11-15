@@ -32,6 +32,16 @@ class ResourceToolbarTest < ViewComponent::TestCase
     assert_no_selector "#resource-filters"
   end
 
+  test "a chosen value outside the options takes its chip label from labels, or shows the raw value" do
+    filter = { param: :auditable_id, label: "Record", options: [] }
+    render_inline(ResourceToolbar.new(path: "/audit", query: { "auditable_id" => "7" }, search_label: "Search", filters: [ filter.merge(labels: { "7" => "Note 7" }) ]))
+    assert_selector "[data-filter=auditable_id]", text: "Record: Note 7"
+    assert_no_selector "#resource-filters"
+
+    render_inline(ResourceToolbar.new(path: "/audit", query: { "auditable_id" => "7" }, search_label: "Search", filters: [ filter ]))
+    assert_selector "[data-filter=auditable_id]", text: "Record: 7"
+  end
+
   test "the previews render" do
     %i[ default empty loading error ].each do |scenario|
       render_preview(scenario, from: ResourceToolbarPreview)

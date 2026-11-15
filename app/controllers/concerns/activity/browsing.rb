@@ -3,7 +3,7 @@ module Activity::Browsing
   extend ActiveSupport::Concern
 
   included do
-    helper_method :activity_kind, :activity_query, :activity_list_path, :activity_page_path, :activity_allowed?, :activity_tabs
+    helper_method :activity_kind, :activity_query, :activity_list_path, :activity_page_path, :activity_allowed?, :activity_tabs, :activity_people
   end
 
   def index
@@ -27,6 +27,9 @@ module Activity::Browsing
   private
 
   def activity_categories = activity_scope.audit_categories
+
+  # Current names by person id for events that keep no actor label; only the tenant's record history has them.
+  def activity_people = {}
 
   def activity_allowed?(resource) = permission_user.allow?(resource, :read, **permission_context)
 
