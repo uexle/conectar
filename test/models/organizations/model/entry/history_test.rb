@@ -195,44 +195,166 @@ class Organizations::Model::Entry::HistoryTest < ActiveSupport::TestCase
     end
   end
 
-  test "a change of links alone records nothing, and a foreign key never counts as a field" do
+  test "a many-to-one target goes to both ends: set, moved and cleared; the key stays out of changed and fields join the links" do
     seed_tenant
 
     Tenancy::Record.with_tenant("modelorg") do
       customers, orders = publish_customers_orders
       orders.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
       publish(orders)
-      doctors, patients, = publish_doctors_patients
       actor = Organizations::User.order(:id).first
       first, second = notes(customers).create!, notes(customers).create!
-      order = notes(orders).create!(customer_id: first.id)
-      patient = notes(patients).create!
-      doctor = notes(doctors).create!
+      order = notes(orders).new
+      assert order.persist_payload({ "customer_id" => first.id.to_s }, actor:, create: true)
+      assert order.persist_payload({ "customer_id" => second.id.to_s, "note" => "Call" }, actor:, create: false)
+      assert order.persist_payload({ "customer_id" => "" }, actor:, create: false)
+      assert order.persist_payload({ "customer_id" => "" }, actor:, create: false)
 
-      assert order.persist_payload({ "customer_id" => second.id.to_s }, actor:, create: false)
-      assert doctor.persist_payload({ "patients_ids" => [ patient.id.to_s ] }, actor:, create: false)
-      assert_empty record_events
-
-      assert order.persist_payload({ "customer_id" => first.id.to_s, "note" => "Call" }, actor:, create: false)
-      assert_equal({ "changed" => %w[ note ] }, record_events.sole.diff)
+      origin = ->(change, customer) { link(orders, "customer", customers, customer, change) }
+      ended = ->(change) { link(orders, "customer", orders, order, change) }
+      assert_equal [
+        [ "record.created", order.id, { "changed" => [], "links" => [ origin.("added", first) ] } ],
+        [ "record.updated", first.id, { "changed" => [], "links" => [ ended.("added") ] } ],
+        [ "record.updated", order.id, { "changed" => %w[ note ], "links" => [ origin.("removed", first), origin.("added", second) ] } ],
+        [ "record.updated", first.id, { "changed" => [], "links" => [ ended.("removed") ] } ],
+        [ "record.updated", second.id, { "changed" => [], "links" => [ ended.("added") ] } ],
+        [ "record.updated", order.id, { "changed" => [], "links" => [ origin.("removed", second) ] } ],
+        [ "record.updated", second.id, { "changed" => [], "links" => [ ended.("removed") ] } ]
+      ], record_events.map { |event| [ event.action, event.auditable_id, event.diff ] }
     end
   end
 
-  test "a junction record has no history of its own" do
+  test "a many-to-many link without extras goes to both ends with the owner of the other end; one with no effect records nothing" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, = publish_doctors_patients(owned_patients: true)
+      inverse = inverse_of(patients)
+      actor = Organizations::User.order(:id).first
+      member = reader(patients)
+      doctor = notes(doctors).create!
+      first, second = 2.times.map { notes(patients).create!(owned_by_id: actor.id) }
+      hidden = notes(patients).create!(owned_by_id: actor.id)
+
+      assert doctor.persist_payload({ "patients_add_ids" => [ first.id, second.id ] }, actor:, create: false)
+      assert doctor.persist_payload({ "patients_add_ids" => [ first.id ], "patients_remove_ids" => [ hidden.id ] }, actor:, create: false)
+      assert doctor.persist_payload({ "patients_add_ids" => [ hidden.id ] }, actor: member, create: false)
+      assert doctor.persist_payload({ "patients_ids" => [ second.id ] }, actor:, create: false)
+
+      forward = ->(change, patient) { link(doctors, "patients", patients, patient, change).merge("owner_id" => actor.id) }
+      back = ->(change) { link(patients, inverse, doctors, doctor, change) }
+      assert_equal [
+        [ doctor.id, [ forward.("added", first), forward.("added", second) ] ],
+        [ first.id, [ back.("added") ] ],
+        [ second.id, [ back.("added") ] ],
+        [ doctor.id, [ forward.("removed", first) ] ],
+        [ first.id, [ back.("removed") ] ]
+      ], record_events.map { |event| [ event.auditable_id, event.diff["links"] ] }
+      assert(record_events.all? { |event| event.action == "record.updated" && event.diff["changed"] == [] })
+      assert_equal [ nil, { "owned_by_id" => actor.id } ], record_events.map(&:metadata).uniq
+    end
+  end
+
+  test "a junction row with extras goes to both ends: created, edited, trashed, restored and moved, with values only for marked extras" do
     seed_tenant
 
     Tenancy::Record.with_tenant("modelorg") do
       doctors, patients, junction, = publish_doctors_patients
-      junction.model_attributes.create!(name: "Since", identifier: "since", kind: "text")
+      junction.model_attributes.create!(name: "Since", identifier: "since", kind: "text", history_values: true)
+      junction.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
       publish(junction)
+      inverse = inverse_of(patients)
       doctor_class = notes(doctors)
       this_col, other_col = doctor_class.junction_columns(doctor_class.link_rules.first)
       actor = Organizations::User.order(:id).first
+      doctor = doctor_class.create!
+      first, second = 2.times.map { notes(patients).create! }
       row = notes(junction).new
-      assert row.persist_payload({ this_col => doctor_class.create!.id, other_col => notes(patients).create!.id, "since" => "2026" }, actor:, create: true)
-      assert row.persist_payload({ "since" => "2027" }, actor:, create: false)
-      assert row.discard
 
+      assert row.persist_payload({ this_col => doctor.id, other_col => first.id, "since" => "2026" }, actor:, create: true)
+      assert row.persist_payload({ "since" => "2027", "note" => "Private" }, actor:, create: false)
+      assert row.persist_payload({ "note" => "Private" }, actor:, create: false)
+      assert row.discard(actor:)
+      assert row.restore(actor:)
+      assert row.persist_payload({ other_col => second.id }, actor:, create: false)
+
+      forward = ->(change, patient, details = {}) { link(doctors, "patients", patients, patient, change).merge(details) }
+      back = ->(change, details = {}) { link(patients, inverse, doctors, doctor, change).merge(details) }
+      created = { "changed" => %w[ since ], "values" => { "since" => [ nil, "2026" ] } }
+      edited = { "changed" => %w[ since note ], "values" => { "since" => %w[ 2026 2027 ] } }
+      assert_equal [
+        [ doctor.id, [ forward.("added", first, created) ] ], [ first.id, [ back.("added", created) ] ],
+        [ doctor.id, [ forward.("updated", first, edited) ] ], [ first.id, [ back.("updated", edited) ] ],
+        [ doctor.id, [ forward.("discarded", first) ] ], [ first.id, [ back.("discarded") ] ],
+        [ doctor.id, [ forward.("restored", first) ] ], [ first.id, [ back.("restored") ] ],
+        [ doctor.id, [ forward.("removed", first), forward.("added", second) ] ], [ first.id, [ back.("removed") ] ], [ second.id, [ back.("added") ] ]
+      ], record_events.map { |event| [ event.auditable_id, event.diff["links"] ] }
+      assert_equal [ doctors.id, patients.id ], record_events.map(&:model_id).uniq.sort
+      assert_not_includes record_events.to_json, "Private"
+
+      assert row.discard(actor:)
+      notes(junction).discarded.where(id: row.id).update_all(discarded_at: 31.days.ago)
+      assert_no_difference -> { record_events.size } do
+        Organizations::Model::Entry.purge_discarded
+      end
+    end
+  end
+
+  test "one operation, one event per record: a record created and linked twice gathers it all under one request" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, = publish_doctors_patients
+      actor = Organizations::User.order(:id).first
+      first, second = 2.times.map { notes(doctors).create! }
+      Current.request_id = "req-batch"
+      patient = notes(patients).new
+      Organizations::Model::Entry::History.operation do
+        assert patient.persist_payload({}, actor:, create: true)
+        [ first, second ].each { |doctor| assert doctor.persist_payload({ "patients_add_ids" => [ patient.id ] }, actor:, create: false) }
+      end
+
+      events = record_events
+      assert_equal [ [ "record.created", patient.id ], [ "record.updated", first.id ], [ "record.updated", second.id ] ], events.map { |event| [ event.action, event.auditable_id ] }
+      assert_equal [ first.id, second.id ], events.first.diff["links"].map { |entry| entry["target_id"] }
+      assert_equal %w[ req-batch ], events.map(&:request_id).uniq
+    end
+  end
+
+  test "an end that no longer exists gets no event, and the entry stays on the other end" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, = publish_doctors_patients
+      doctor = notes(doctors).create!
+      Organizations::Model::Entry::History.operation do
+        Organizations::Model::Entry::History.note_link("removed",
+          { model_id: doctors.id, id: doctor.id, declared_in: doctors.id, attribute: "patients" },
+          { model_id: patients.id, id: 999, declared_in: patients.id, attribute: inverse_of(patients) }, actor: nil)
+      end
+
+      assert_equal [ doctor.id ], record_events.map(&:auditable_id)
+      assert_equal [ link(doctors, "patients", patients, 999, "removed") ], record_events.sole.diff["links"]
+    end
+  end
+
+  test "a failing event on a link end rolls back the link and the junction row" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      doctors, patients, junction, = publish_doctors_patients
+      doctor_class = notes(doctors)
+      this_col, other_col = doctor_class.junction_columns(doctor_class.link_rules.first)
+      actor = Organizations::User.order(:id).first
+      doctor = doctor_class.create!
+      patient = notes(patients).create!
+
+      failing_recorder(patients) do
+        assert_raises(RuntimeError) { doctor.persist_payload({ "patients_add_ids" => [ patient.id ] }, actor:, create: false) }
+        assert_raises(RuntimeError) { notes(junction).new.persist_payload({ this_col => doctor.id, other_col => patient.id }, actor:, create: true) }
+      end
+
+      assert_equal 0, notes(junction).count
       assert_empty record_events
     end
   end
@@ -273,14 +395,25 @@ class Organizations::Model::Entry::HistoryTest < ActiveSupport::TestCase
     [ customers.reload, orders ]
   end
 
+  def link(model, attribute, target_model, target, change)
+    { "model_id" => model.id, "attribute" => attribute, "target_model_id" => target_model.id, "target_id" => target.is_a?(Integer) ? target : target.id, "change" => change }
+  end
+
+  def inverse_of(model) = model.model_attributes.find_by!(cardinality: "n_to_n").identifier
+
   def assert_no_personal_data(event, actor)
     stored = event.attributes.slice("actor_label", "auditable_label", "metadata", "diff").to_json
     [ actor.first_name, actor.last_name, actor.email ].each { |personal| assert_not_includes stored, personal }
   end
 
-  def failing_recorder
+  # Sem modelo, falha todo evento; com modelo, só os dos registros dele.
+  def failing_recorder(model = nil)
     original = Audit::Recorder.method(:record)
-    Audit::Recorder.define_singleton_method(:record) { |**| raise "audit down" }
+    Audit::Recorder.define_singleton_method(:record) do |**args|
+      raise "audit down" if model.nil? || args[:auditable].class.schema_model_id == model.id
+
+      original.call(**args)
+    end
     yield
   ensure
     Audit::Recorder.define_singleton_method(:record, original)

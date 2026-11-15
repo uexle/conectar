@@ -407,6 +407,39 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ids[:second], json_data["customer_id"]
   end
 
+  test "many-to-many ids and a foreign key through the API record the change at both ends" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      publish_customers_orders(project)
+      doctors, patients, = publish_doctors_patients(project)
+      customers = project.models.find_by!(identifier: "customers")
+      {
+        doctor: Organizations::Model::Entry.for(doctors).create!.id, patient: Organizations::Model::Entry.for(patients).create!.id,
+        customers: 2.times.map { Organizations::Model::Entry.for(customers).create!.id }
+      }
+    end
+    headers = owner_headers
+
+    patch records_path(project, "doctors", ids[:doctor]), params: { data: { patients_ids: [ ids[:patient] ] } }, headers:, as: :json
+    assert_response :success
+    patch records_path(project, "doctors", ids[:doctor]), params: { data: { patients_ids: [] } }, headers:, as: :json
+    assert_response :success
+    post records_path(project, "orders"), params: { data: { customer_id: ids[:customers].first } }, headers:, as: :json
+    order = json_data["id"]
+    patch records_path(project, "orders", order), params: { data: { customer_id: ids[:customers].last } }, headers:, as: :json
+    assert_response :success
+
+    events = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(category: "record").order(:id).to_a }
+    assert_equal [
+      [ ids[:doctor], [ [ ids[:patient], "added" ] ] ], [ ids[:patient], [ [ ids[:doctor], "added" ] ] ],
+      [ ids[:doctor], [ [ ids[:patient], "removed" ] ] ], [ ids[:patient], [ [ ids[:doctor], "removed" ] ] ],
+      [ order, [ [ ids[:customers].first, "added" ] ] ], [ ids[:customers].first, [ [ order, "added" ] ] ],
+      [ order, [ [ ids[:customers].first, "removed" ], [ ids[:customers].last, "added" ] ] ],
+      [ ids[:customers].first, [ [ order, "removed" ] ] ], [ ids[:customers].last, [ [ order, "added" ] ] ]
+    ], events.map { |event| [ event.auditable_id, event.diff["links"].map { |link| link.values_at("target_id", "change") } ] }
+    assert(events.all? { |event| event.source == "api" })
+  end
+
   test "replaces many-to-many ids and rejects ids when the junction has extras" do
     project = seeded_project
     ids = Tenancy::Record.with_tenant("acme") do
