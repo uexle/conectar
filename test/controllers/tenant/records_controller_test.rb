@@ -1609,6 +1609,123 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "form, panel, cell, trash and restore record the history with the actor; a write that changes nothing records none" do
+    sign_in_tenant
+    project = seeded_project
+    owner_id = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project).model_attributes.find_by!(identifier: "status").update!(history_values: true)
+      Organizations::User.find_by!(email: platform_users(:one).email).id
+    end
+
+    post tenant_records_url(project, "notes", host: tenant_host), params: { record: { title: "A", status: "open", amount: "" } }
+    post tenant_records_url(project, "notes", host: tenant_host), params: { surface: "panel", record: { title: "B", status: "", amount: "" } }
+    note = Tenancy::Record.with_tenant("acme") { notes_class(project).find_by!(title: "A") }
+    url = tenant_record_url(project, "notes", note, host: tenant_host)
+    patch url, params: { record: { title: "A2", status: "closed", amount: "" } }
+    patch url, params: { record: { title: "A2", status: "closed", amount: "" } }
+    patch url, params: { surface: "cell", column: "title", record: { title: "A3" } }, as: :turbo_stream
+    patch url, params: { surface: "cell", column: "title", record: { title: "A3" } }, as: :turbo_stream
+    delete url
+    post restore_tenant_record_url(project, "notes", note, host: tenant_host)
+
+    events = record_events
+    assert_equal [
+      [ "record.created", { "changed" => %w[ title status ], "values" => { "status" => [ nil, "open" ] } } ],
+      [ "record.created", { "changed" => %w[ title ] } ],
+      [ "record.updated", { "changed" => %w[ title status ], "values" => { "status" => %w[ open closed ] } } ],
+      [ "record.updated", { "changed" => %w[ title ] } ],
+      [ "record.discarded", { "state" => %w[ active discarded ] } ],
+      [ "record.restored", { "state" => %w[ discarded active ] } ]
+    ], events.map { |event| [ event.action, event.diff ] }
+    assert(events.all? { |event| [ event.source, event.actor_id, event.actor_label ] == [ "web", owner_id, nil ] })
+    assert_equal [ note.id ] * 4, events.values_at(0, 2, 3, 4).map(&:auditable_id)
+  end
+
+  test "a bulk action records one event per record under one request id, and a refused batch records none" do
+    sign_in_tenant
+    project = seeded_project
+    notes, held = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      customers, orders = publish_customers_orders(project)
+      held = Organizations::Model::Entry.for(customers).create!
+      Organizations::Model::Entry.for(orders).create!(customer_id: held.id)
+      [ %w[ A B C ].map { |title| notes_class(project).create!(title:, status: "open") }, [ Organizations::Model::Entry.for(customers).create!.id, held.id ] ]
+    end
+    ids = notes.map(&:id)
+
+    patch bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids:, column: "status", record: { status: "closed" } }
+    delete bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids: }
+    post restore_bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids: }
+    events = record_events
+    assert_equal %w[ record.updated record.discarded record.restored ].flat_map { |action| [ action ] * 3 }, events.map(&:action)
+    events.each_slice(3) do |batch|
+      assert_equal ids.sort, batch.map(&:auditable_id).sort
+      assert_equal 1, batch.map(&:request_id).uniq.size
+    end
+    assert_equal 3, events.map(&:request_id).uniq.size
+
+    patch bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids:, column: "title", record: { title: "Same" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    delete bulk_tenant_records_url(project, "customers", host: tenant_host), params: { ids: held }
+    assert_match(/\ANothing changed\./, flash[:alert])
+    assert_equal events.size, record_events.size
+  end
+
+  test "a failing event rolls the whole batch back" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      %w[ A B ].map { |title| notes_class(project).create!(title:, status: "open").id }
+    end
+
+    failing_recorder do
+      assert_raises(RuntimeError) { patch bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids:, column: "status", record: { status: "closed" } } }
+      assert_raises(RuntimeError) { delete bulk_tenant_records_url(project, "notes", host: tenant_host), params: { ids: } }
+    end
+
+    Tenancy::Record.with_tenant("acme") { assert_equal [ %w[ A open ], %w[ B open ] ], notes_class(project).order(:title).pluck(:title, :status) }
+    assert_empty record_events
+  end
+
+  test "a refused write records no event: forbidden, outside own, invalid, still pointed at, dangling" do
+    sign_in_tenant
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project, owned: true)
+      customers, orders = publish_customers_orders(project)
+      held = Organizations::Model::Entry.for(customers).create!
+      Organizations::Model::Entry.for(orders).create!(customer_id: held.id)
+      gone = Organizations::Model::Entry.for(customers).create!
+      order = Organizations::Model::Entry.for(orders).create!(customer_id: gone.id)
+      assert order.discard
+      assert gone.discard
+      member = own_reader(model)
+      reader = own_reader(customers, email: "reader@example.com", action: "read", scope: "all")
+      theirs = notes_class(project).create!(title: "Theirs", owned_by_id: Organizations::User.order(:id).first.id)
+      { held: held.id, order: order.id, theirs: theirs.id, member: member.email, reader: reader.email }
+    end
+    before = record_events.size
+
+    post tenant_records_url(project, "notes", host: tenant_host), params: { record: { title: "" } }
+    assert_response :unprocessable_entity
+    delete tenant_record_url(project, "customers", ids[:held], host: tenant_host)
+    post restore_tenant_record_url(project, "orders", ids[:order], host: tenant_host)
+    assert_match(/deleted record/, flash[:alert].to_s)
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:member], password: "password" }
+    patch tenant_record_url(project, "notes", ids[:theirs], host: tenant_host), params: { record: { title: "Mine now" } }
+    assert_response :not_found
+
+    delete tenant_logout_url(host: tenant_host)
+    post tenant_login_url(host: tenant_host), params: { email: ids[:reader], password: "password" }
+    post tenant_records_url(project, "customers", host: tenant_host), params: { record: { name: "x" } }
+    assert_response :forbidden
+
+    assert_equal before, record_events.size
+  end
+
   private
   def colleague(first_name)
     owner = Organizations::User.find_by!(email: platform_users(:one).email)
@@ -1735,5 +1852,17 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert model.publish_later
     model.apply_publication!
     model.reload
+  end
+
+  def record_events
+    Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(category: "record").order(:id).to_a }
+  end
+
+  def failing_recorder
+    original = Audit::Recorder.method(:record)
+    Audit::Recorder.define_singleton_method(:record) { |**| raise "audit down" }
+    yield
+  ensure
+    Audit::Recorder.define_singleton_method(:record, original)
   end
 end

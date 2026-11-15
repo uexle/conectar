@@ -505,6 +505,7 @@ en:
           email: Email
           token: API token
           request: Request
+          record: Record
         source:
           web: Web
           api: API
@@ -554,6 +555,11 @@ en:
             failed: API token refused
           request:
             denied: Request denied
+          record:
+            created: Record created
+            updated: Record updated
+            discarded: Record moved to the trash
+            restored: Record restored
       organizations/mail_delivery:
         status:
           sent: Sent
@@ -1137,6 +1143,7 @@ en:
       backfill: "Used only once, when this field becomes required after publishing, for the records that are empty. It never becomes the default value."
       required_published: "After publishing, a required field needs every record to have a value: a default value (or the table being empty) for a new one, or no empty records for an existing one."
       default_value: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
+      history_values: The record history shows the old and new value of this field. Off, it only shows that the field changed. Takes effect right away, without publishing.
       junction_name: Optional. Defaults to the two table names. Extra fields go on this auxiliary table.
       unique_keys: Records cannot repeat the same combination of values. Add a key with two or more fields.
       unique_key: Pick two or more fields. File and many-to-many fields cannot be part of a key. Records with an empty value in any of them are not checked.
@@ -1727,6 +1734,7 @@ en:
         junction_name: Auxiliary table name
         default_value: Default value
         backfill_value: Fill the empty ones with
+        history_values: Keep values in history
       organizations/group:
         identifier: Identifier
         name: Name

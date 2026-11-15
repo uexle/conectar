@@ -26,6 +26,8 @@ module Activity::Browsing
 
   private
 
+  def activity_categories = activity_scope.audit_categories
+
   def activity_allowed?(resource) = permission_user.allow?(resource, :read, **permission_context)
 
   def activity_tabs
@@ -52,7 +54,7 @@ module Activity::Browsing
 
   def load_activity_context
     @filters = if activity_kind == :audit
-      [ { param: :category, label: t("activity.category"), options: activity_scope.audit_categories.map { |value| [ helpers.activity_label(activity_scope, :category, value), value ] } },
+      [ { param: :category, label: t("activity.category"), options: activity_categories.map { |value| [ helpers.activity_label(activity_scope, :category, value), value ] } },
         { param: :outcome, label: t("activity.outcome"), options: Audit::Trail::OUTCOMES.map { |value| [ t("activity.outcomes.#{value}"), value ] } } ]
     else
       [ { param: :status, label: t("activity.outcome"), options: SentMailLog::STATUSES.map { |value| [ t("activity.outcomes.#{value}"), value ] } } ]

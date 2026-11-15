@@ -504,6 +504,7 @@ pt-BR:
           email: E-mail
           token: Token da API
           request: Requisição
+          record: Registro
         source:
           web: Web
           api: API
@@ -553,6 +554,11 @@ pt-BR:
             failed: Token da API recusado
           request:
             denied: Requisição negada
+          record:
+            created: Registro criado
+            updated: Registro alterado
+            discarded: Registro enviado à lixeira
+            restored: Registro restaurado
       organizations/mail_delivery:
         status:
           sent: Enviado
@@ -1179,6 +1185,7 @@ pt-BR:
       backfill: "Usado uma única vez, quando este campo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
       required_published: "Depois de publicar, um campo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um campo novo, ou nenhum registro vazio para um já existente."
       default_value: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
+      history_values: O histórico do registro mostra o valor anterior e o novo deste campo. Desligado, mostra só que o campo mudou. Vale na hora, sem publicar.
       junction_name: Opcional. O padrão é o nome das duas tabelas. Campos extra ficam nesta tabela auxiliar.
       unique_keys: Os registros não podem repetir a mesma combinação de valores. Adicione uma chave com dois ou mais campos.
       unique_key: Escolha dois ou mais campos. Campos de arquivo e muitos-para-muitos não entram em uma chave. Registros com valor vazio em algum deles não são conferidos.
@@ -1769,6 +1776,7 @@ pt-BR:
         junction_name: Nome da tabela auxiliar
         default_value: Valor padrão
         backfill_value: Preencher os vazios com
+        history_values: Guardar valores no histórico
       organizations/group:
         identifier: Identifier
         name: Nome

@@ -12,6 +12,9 @@ module Organizations::Model::Entry::Schema
     class_attribute :unique_key_rules, instance_accessor: false, default: []
     class_attribute :schema_display_name, instance_accessor: false
     class_attribute :schema_model_id, instance_accessor: false
+    class_attribute :schema_project_id, instance_accessor: false
+    class_attribute :schema_identifier, instance_accessor: false
+    class_attribute :schema_junction, instance_accessor: false, default: false
     class_attribute :display_rule, instance_accessor: false
   end
 
@@ -51,6 +54,9 @@ module Organizations::Model::Entry::Schema
       self.table_name = schema_model.assigned_table_name
       self.schema_display_name = schema_model.name
       self.schema_model_id = schema_model.id
+      self.schema_project_id = schema_model.project_id
+      self.schema_identifier = schema_model.identifier
+      self.schema_junction = schema_model.junction?
       reset_column_information
       columns_hash
 
@@ -127,7 +133,9 @@ module Organizations::Model::Entry::Schema
         cardinality: attribute.applied_cardinality,
         related_model_id: attribute.related_model_id,
         junction_model_id: attribute.junction_model_id,
-        default: attribute.accepts_default? ? attribute.default_value : nil
+        default: attribute.accepts_default? ? attribute.default_value : nil,
+        position: attribute.position,
+        history_values: attribute.history_values? && attribute.accepts_history_values?
       }
     end
 

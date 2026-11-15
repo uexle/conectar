@@ -220,6 +220,32 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href=?]", tenant_user_path(hidden.id), count: 0
   end
 
+  test "record history events stay out of the activity: list, search, count, filters, the sheet and the page" do
+    clear_events("acme")
+    visible = create_event("acme", action: "user.created", auditable_label: "Notes person")
+    hidden = create_event("acme", action: "record.updated", auditable_label: "notes 7", actor_label: nil, diff: { "changed" => %w[ title ] })
+    sign_in_tenant "acme", platform_users(:one)
+    clear_events_except("acme", visible, hidden)
+
+    get tenant_audit_events_url(host: host_for("acme"), q: "notes")
+    assert_response :success
+    assert_select "[data-activity-feed] li[data-record-id]", count: 1
+    assert_select "[data-activity-feed] li[data-record-id='#{visible.id}']"
+    assert_includes response.body, "1–1 of 1"
+    assert_select "a[href*=?]", "category%5B%5D=record", count: 0
+    assert_select "a[href*=?]", "category%5B%5D=user"
+
+    get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ])
+    assert_select "[data-activity-feed] li[data-record-id]", count: 0
+
+    get tenant_audit_events_url(host: host_for("acme"), record: hidden.id)
+    assert_response :success
+    assert_select "#record_panel", text: /#{I18n.t("activity.missing.title")}/
+
+    get tenant_audit_event_url(hidden, host: host_for("acme"))
+    assert_response :not_found
+  end
+
   private
   def host_for(slug) = "#{slug}.conectar.localhost"
 
@@ -230,6 +256,10 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
 
   def clear_events(slug)
     Tenancy::Record.with_tenant(slug) { Organizations::AuditEvent.delete_all }
+  end
+
+  def clear_events_except(slug, *events)
+    Tenancy::Record.with_tenant(slug) { Organizations::AuditEvent.where.not(id: events.map(&:id)).delete_all }
   end
 
   def create_event(slug, **attributes)
