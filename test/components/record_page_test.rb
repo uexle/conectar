@@ -63,6 +63,8 @@ class RecordPageTest < ViewComponent::TestCase
     assert_selector "nav a[aria-current=page][href='/store0000001/orders/1042?tab=history'][data-turbo-frame=record_page_relations]", text: "History"
     assert_selector "li[data-event-id='2']", text: "Ana Lima changed the record"
     assert_selector "li[data-event-id='2'] dl", text: /Status\s*open\s*→\s*to\s*sent/
+    assert_selector "section[aria-label=History]"
+    assert_no_selector "section[aria-label=\"Related records\"]"
     assert_no_selector "input[type=search]"
   end
 
