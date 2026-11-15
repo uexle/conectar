@@ -70,19 +70,19 @@ class Organizations::RecordHistory
     return relation if model_ids.empty?
 
     table = Organizations::AuditEvent.arel_table
-    columns = (Organizations::AuditEvent.column_names - %w[ metadata diff ]).map { |name| table[name] }
-    owned = Organizations::AuditEvent.sanitize_sql([ "model_id IN (?)", model_ids ])
-    key = Organizations::AuditEvent.connection.quote(OWNER_KEY)
-    redacted = relation.select(*columns, Arel.sql(<<~SQL.squish), Arel.sql(<<~SQL.squish))
-      CASE WHEN #{owned} THEN json_remove(metadata, '$.owned_by_id') ELSE metadata END AS metadata
-    SQL
-      CASE WHEN #{owned} THEN json_remove(
-        CASE WHEN json_type(diff, '$.changed') = 'array'
-          THEN json_replace(diff, '$.changed', json((SELECT json_group_array(value) FROM json_each(diff, '$.changed') WHERE value <> #{key})))
-          ELSE diff END,
-        '$.values.#{OWNER_KEY}')
-      ELSE diff END AS diff
-    SQL
+    owned = table[:model_id].in(model_ids)
+    item = Arel::Table.new(:item)
+    others = Arel::SelectManager.new
+      .project(function("json_group_array", item[:value]))
+      .from(Arel::Nodes::TableAlias.new(function("json_each", table[:diff], "$.changed"), item.name))
+      .where(item[:value].not_eq(OWNER_KEY))
+    changed = Arel::Nodes::Case.new
+      .when(function("json_type", table[:diff], "$.changed").eq("array"))
+      .then(function("json_replace", table[:diff], "$.changed", function("json", Arel::Nodes::Grouping.new(others.ast))))
+      .else(table[:diff])
+    metadata = Arel::Nodes::Case.new.when(owned).then(function("json_remove", table[:metadata], "$.owned_by_id")).else(table[:metadata])
+    diff = Arel::Nodes::Case.new.when(owned).then(function("json_remove", changed, "$.values.#{OWNER_KEY}")).else(table[:diff])
+    redacted = relation.select(*columns(table, except: %w[ metadata diff ]), metadata.as("metadata"), diff.as("diff"))
     Organizations::AuditEvent.from(redacted, table.name).readonly
   end
 
@@ -91,29 +91,36 @@ class Organizations::RecordHistory
   # `owner_id`. Se alguma sai, `links_hidden`; se nenhuma sobra, sai `links`. Também é subconsulta.
   def cut_links(relation, every, own)
     table = Organizations::AuditEvent.arel_table
-    seen = every.any? ? sanitize([ "json_extract(link.value, '$.target_model_id') IN (?)", every.map(&:id) ]) : "0"
+    diff = table[:diff]
+    link = Arel::Table.new(:link)
+    field = ->(key) { function("json_extract", link[:value], "$.#{key}") }
+    seen = every.any? ? field.("target_model_id").in(every.map(&:id)) : Arel::Nodes::False.new
     owned = own.map do |model|
-      records = Organizations::Model::Entry.for(model).where(owned_by_id: @reader.id).select(:id).to_sql
-      sanitize([ "(json_extract(link.value, '$.target_model_id') = ? AND json_extract(link.value, '$.owner_id') = ?", model.id, @reader.id ]) +
-        " AND json_extract(link.value, '$.target_id') IN (#{records}))"
+      records = Organizations::Model::Entry.for(model).where(owned_by_id: @reader.id).select(:id)
+      Arel::Nodes::Grouping.new(Arel::Nodes::And.new([
+        field.("target_model_id").eq(model.id), field.("owner_id").eq(@reader.id), field.("target_id").in(records.arel)
+      ]))
     end
-    visible = [ seen, *owned ].join(" OR ")
-    diff = "#{table.name}.diff"
-    kept = "json(json_group_array(json(CASE WHEN #{seen} THEN link.value ELSE json_remove(link.value, '$.owner_id') END) ORDER BY link.key) FILTER (WHERE #{visible}))"
-    shown = "count(*) FILTER (WHERE #{visible})"
-    columns = (Organizations::AuditEvent.column_names - %w[ diff ]).map { |name| table[name] }
-    cut = relation.select(*columns, Arel.sql(<<~SQL.squish))
-      CASE WHEN json_type(#{diff}, '$.links') = 'array' THEN (
-        SELECT CASE
-          WHEN count(*) = 0 THEN #{diff}
-          WHEN #{shown} = 0 THEN json_set(json_remove(#{diff}, '$.links'), '$.links_hidden', json('true'))
-          WHEN #{shown} < count(*) THEN json_set(#{diff}, '$.links', #{kept}, '$.links_hidden', json('true'))
-          ELSE json_set(#{diff}, '$.links', #{kept}) END
-        FROM json_each(#{diff}, '$.links') AS link)
-      ELSE #{diff} END AS diff
-    SQL
-    Organizations::AuditEvent.from(cut, table.name).readonly
+    visible = Arel::Nodes::Or.new([ seen, *owned ])
+    entry = Arel::Nodes::Case.new.when(seen).then(link[:value]).else(function("json_remove", link[:value], "$.owner_id"))
+    kept = function("json", function("json_group_array", Arel::Nodes::InfixOperation.new("ORDER BY", function("json", entry), link[:key])).filter(visible))
+    hidden = [ "$.links_hidden", function("json", "true") ]
+    total = Arel.star.count
+    shown = Arel.star.count.filter(visible)
+    summary = Arel::Nodes::Case.new
+      .when(total.eq(0)).then(diff)
+      .when(Arel::Nodes::Equality.new(shown, Arel::Nodes.build_quoted(0))).then(function("json_set", function("json_remove", diff, "$.links"), *hidden))
+      .when(Arel::Nodes::LessThan.new(shown, total)).then(function("json_set", diff, "$.links", kept, *hidden))
+      .else(function("json_set", diff, "$.links", kept))
+    per_link = Arel::SelectManager.new.project(summary).from(Arel::Nodes::TableAlias.new(function("json_each", diff, "$.links"), link.name))
+    cut = Arel::Nodes::Case.new
+      .when(function("json_type", diff, "$.links").eq("array")).then(Arel::Nodes::Grouping.new(per_link.ast))
+      .else(diff)
+    Organizations::AuditEvent.from(relation.select(*columns(table, except: %w[ diff ]), cut.as("diff")), table.name).readonly
   end
 
-  def sanitize(condition) = Organizations::AuditEvent.sanitize_sql(condition)
+  def columns(table, except:) = (Organizations::AuditEvent.column_names - except).map { |name| table[name] }
+
+  # Uma função SQL como nó Arel: texto e número viram literais escapados pelo Arel, nunca SQL.
+  def function(name, *arguments) = Arel::Nodes::NamedFunction.new(name, arguments.map { |argument| Arel::Nodes.build_quoted(argument) })
 end
