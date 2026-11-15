@@ -357,6 +357,7 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ], record: ids[:removed])
     assert_select "#record_panel", text: /Removed person/
+    assert_select "#record_panel", text: /#{I18n.t("activity.historical_hint")}/, count: 0
     get tenant_audit_event_url(ids[:person], host: host_for("acme"))
     assert_select "main a", text: "Renamed User"
 

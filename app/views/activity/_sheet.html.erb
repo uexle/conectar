@@ -24,7 +24,8 @@
       <% end %>
       <% list.with_item(term: t("activity.request_id"), mono: true) { event.request_id } %>
     <% end %>
-    <% if audit %><%= render DetailPanel::Caption.new(text: t("activity.historical_hint")) %><% end %>
+    <%# A `record.*` names its actor by the current name, so the hint about recorded names does not apply. %>
+    <% if audit && !record_history %><%= render DetailPanel::Caption.new(text: t("activity.historical_hint")) %><% end %>
   <% end %>
   <% if audit && !record_history %>
     <% sheet.with_section(title: t("activity.changes"), key: "changes") do %>
