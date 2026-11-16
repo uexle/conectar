@@ -1,6 +1,6 @@
 # Roadmap
 
-A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e API. O fechamento reúne o redesenho das homes do tenant e do projeto, a revisão de teclado e atalhos e, por último, a publicação da nova landing. As entregas de planilha seguem na V1.x, e os novos fluxos de produto ficam na V2.
+A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e API. O fechamento reúne o redesenho das homes do tenant e do projeto, a revisão de teclado e atalhos e, por último, a publicação da nova landing. O OpenAPI dinâmico e as entregas de planilha seguem na V1.x, e os novos fluxos de produto ficam na V2.
 
 [Comportamento atual](./behavior.md) · [Arquitetura](../architecture/overview.md) · [Integração e release](../guides/infra.md)
 
@@ -9,7 +9,7 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 | Precisa de | Leia |
 | --- | --- |
 | Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–8 |
-| Abrir ou corrigir a onda corrente | [Abertura da onda 6](#abertura-da-onda-6) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
+| Abrir ou corrigir a onda corrente | [Abertura da onda 7](#abertura-da-onda-7) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
 | Entregas adiadas | [V1.x](#v1x-após-a-landing) e [V2](#v2) |
 | Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
 | Restrições e decisões anteriores | [Decisões do dono](#decisões-do-dono) |
@@ -33,7 +33,7 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** A onda 6 de histórico e auditoria fechou em 2026-11-15 ([#488](https://github.com/uexle/projeto-api/issues/488)). Abrir a onda 7 (documentação da API); a abertura ainda será decidida com o dono.
+**Próximo passo.** A onda 6 de histórico e auditoria fechou em 2026-11-15 ([#488](https://github.com/uexle/projeto-api/issues/488)). A onda 7 (documentação da API) foi aberta em 2026-11-15, conforme a [abertura](#abertura-da-onda-7).
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores de uso único nos logs de acesso, aceitos como risco documentado até haver observabilidade (#486). A configuração segue o [guia de infra](../guides/infra.md).
 
@@ -56,45 +56,45 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | feito (#332) |
 | 5 — acesso e identidade | R5, Google no tenant e políticas de entrada e cadastro | configuração por método e jornadas de entrada | abrir o tenant pelo dashboard, login com Google, SMTP e OAuth validados em produção. Iniciar a revisão do ADR de auditoria em preparação para a onda 6 | feito (#435) |
 | 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | feito (#488) |
-| 7 — documentação da API | chaves compostas na descoberta e OpenAPI dinâmico por projeto | guia público no portal e referência autenticada no tenant | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | pendente |
+| 7 — documentação da API | chaves compostas na descoberta e descrição da API de cada projeto a partir do catálogo publicado | guia público no portal e referência autenticada no tenant, com validação e redesenho das duas telas | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | em curso |
 | 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
 
-**Referência da API.** O guia público usa exemplos fictícios de autenticação, requisições, respostas e erros comuns. A referência autenticada é renderizada a partir do mesmo OpenAPI e mostra apenas os modelos publicados e as operações autorizadas no projeto. Mudanças de endpoint entram no contrato e no Postman na mesma fatia.
+**Referência da API.** O guia público usa exemplos fictícios de autenticação, requisições, respostas e erros comuns. A referência autenticada lê uma descrição única da API do projeto, montada do catálogo publicado, e mostra apenas os modelos publicados e as operações autorizadas. Os exemplos passam pelo mesmo serializador da resposta. O OpenAPI dinâmico da V1.x lê essa mesma descrição, para que a referência e o esquema não divirjam. Mudanças de endpoint entram no contrato e no Postman na mesma fatia.
 
 **Portão da V1.0.** Validar em conjunto o acesso ao ambiente, a publicação de tabela, o CRUD web e API e a consulta ao histórico. A sequência final é: ajustes essenciais → redesenho das homes do tenant e do projeto → revisão de teclado e atalhos cobrindo também essas homes → landing. As três últimas entregas ficam juntas no fechamento da onda 8. A landing apresenta as jornadas disponíveis e aponta para o guia público.
 
 **Ordem.** As ondas 2 a 4 consolidaram a plataforma antes de abrir as novas features. A partir da onda 5, telas novas seguem os padrões de [style.md](../reference/style.md).
 
-### Abertura da onda 6
+### Abertura da onda 7
 
-Programa [**Wave 6: history and audit — #488**](https://github.com/uexle/projeto-api/issues/488). Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, estado e dependências ficam nas issues. O contrato da captura e da leitura é o [ADR 0005](../architecture/decisions/0005-trilha-de-auditoria.md) § Revisão para a onda 6, decidido na onda 5 (#444).
+Programa **Wave 7: API documentation**, aberto em 2026-11-15 sobre `origin/develop` `be713432`. Use esta lista para o [intake](../../.agents/playbooks/belt-intake.md). A âncora fica bloqueada; aceite, estado e dependências ficam nas issues. A tela do tenant segue a decisão “Referência autenticada da API” em [Decisões do dono](#decisões-do-dono) e a prancheta Api da [visão alvo](../../.agents/references/revision/telas.md), sem o download do OpenAPI.
 
 | Fatia | Tipo | Prioridade | Faixa | Depende de |
 | --- | --- | --- | --- | --- |
-| A — Record field changes in custom record history | feature | p1 | dominio | — |
-| D — Authorize custom record history reads | feature | p1 | dominio | A |
-| B — Show association changes in record history | feature | p1 | dominio | A, D |
-| E — Show history on the record page | feature | p1 | interface | D |
-| F — Query record history in Activity | feature | p1 | interface | D, E |
-| C — List applied operations in `model.published` | feature | p2 | dominio | — |
-| G — Redesign record history views and standardize history panels | feature | p2 | interface | B, F |
+| A — Expose composite unique keys in API discovery | feature | p1 | dominio | — |
+| B — Describe the project API from the published catalog | feature | p1 | dominio | A |
+| C — Publish the public API guide on the portal | feature | p1 | interface | — |
+| D — Show the authenticated API reference in the tenant | feature | p1 | interface | B, C |
+| E — Review and redesign the API documentation screens | feature | p2 | interface | C, D |
 
-Ordem com até dois construtores: A → D → (B ∥ E) → (C ∥ F) → G. C pode ser antecipada quando a faixa ficar livre.
+Ordem com até dois construtores: (A ∥ C) → B → D → E.
 
-- **A.** Um evento por registro criado, alterado, enviado à lixeira ou restaurado, em formulário, grade, API e lote, na mesma transação. Inclui a opção por atributo de guardar valores no histórico. Até a F, os eventos de registro ficaram fora da Atividade, que ainda não aplicava a autorização por registro.
-- **D.** A consulta autorizada que a página do registro e a Atividade reutilizam, com o filtro aplicado antes de busca, contagem e paginação.
-- **B.** Vínculos no histórico das pontas afetadas, com a regra da D aplicada a cada ponta.
-- **E e F.** A aba Histórico na página do registro e a consulta em Atividade por projeto, modelo e registro. A F retira a ocultação da A e fecha a revisão do ADR 0005 como contrato vigente.
-- **C.** As operações de esquema aplicadas no `model.published`, legíveis na ficha da Atividade.
-- **G.** Um padrão único de histórico (linha do tempo completa e resumida, e cartão de alterações) na página e no painel do registro, na ficha da Atividade e no painel da organização do admin.
+- **A.** A descoberta (`GET /api/projects/{identifier}`) passa a trazer as chaves únicas compostas aplicadas de cada modelo, com Postman e contrato na mesma PR.
+- **B.** Uma descrição por projeto e por pessoa: modelos e operações autorizados, campos (tipo, obrigatório, único, enumeração, alvo da relação, formato de arquivo e decimal) e exemplos de pedido e resposta gerados pelo serializador da API. Sem endpoint novo.
+- **C.** Página pública no portal com o começo (token, Bearer e Basic, envelope, paginação, erros e rate limit) e o CRUD de registros sobre um modelo fictício, com exemplos em curl, JS e Python. Constrói o layout de referência que a D reaproveita. O link Documentação da navbar passa a abrir o guia; a landing segue na onda 8.
+- **D.** Referência por projeto no tenant, a partir da B: host e identifiers reais, Bearer ou Basic, curl, JS ou Python, resposta por código e chave marcada no exemplo. Entra pela topbar, pela página do registro e pela paleta.
+- **E.** Validação do dono das telas C e D no app real (claro, escuro, estreito, teclado e leitor de tela). Os achados viram o escopo; sem achados, a fatia fecha sem código.
+
+C e D trazem capturas em claro, escuro e estreito para a validação do dono na PR.
 
 ### V1.x após a landing
 
 | Ordem | Entrega |
 | --- | --- |
-| 1 | Exportação e importação de planilhas. Começar com exportação CSV e importação CSV para tabela existente, com prévia, validação por linha e atualização por chave marcada no modelo. XLSX segue com ADR da biblioteca. Modelar a partir da planilha continua previsto na V1.x como entrega separada da importação para tabela existente. |
-| 2 | Arquivamento reversível de projeto (12). Preserva os dados, sai do seletor de ativos e bloqueia escrita e publicação na web e na API. Preservar ao menos um projeto ativo. Fechar na spec a consulta de arquivados, a reativação e o efeito no limite do plano. A exclusão segue o contrato atual da V1.0. |
-| 3 | Convite com aceite próprio (10) se houver uma lacuna além de adicionar a pessoa e deixá-la entrar por código. Configurações do plano de controle no admin (11): flags, tetos e grupo padrão do portal, conforme a necessidade operacional; sem acesso ao banco do tenant. O convite preserva a identidade exclusiva do tenant e usa token próprio, distinto do reset, para o colega aceitar e definir a senha. |
+| 1 | OpenAPI 3.1 dinâmico por projeto (`GET /api/projects/{identifier}/openapi.json`), gerado da descrição da API da onda 7, com o download na referência do tenant e um teste de que a resposta cumpre o esquema. A coleção Postman pode sair do mesmo gerador. |
+| 2 | Exportação e importação de planilhas. Começar com exportação CSV e importação CSV para tabela existente, com prévia, validação por linha e atualização por chave marcada no modelo. XLSX segue com ADR da biblioteca. Modelar a partir da planilha continua previsto na V1.x como entrega separada da importação para tabela existente. |
+| 3 | Arquivamento reversível de projeto (12). Preserva os dados, sai do seletor de ativos e bloqueia escrita e publicação na web e na API. Preservar ao menos um projeto ativo. Fechar na spec a consulta de arquivados, a reativação e o efeito no limite do plano. A exclusão segue o contrato atual da V1.0. |
+| 4 | Convite com aceite próprio (10) se houver uma lacuna além de adicionar a pessoa e deixá-la entrar por código. Configurações do plano de controle no admin (11): flags, tetos e grupo padrão do portal, conforme a necessidade operacional; sem acesso ao banco do tenant. O convite preserva a identidade exclusiva do tenant e usa token próprio, distinto do reset, para o colega aceitar e definir a senha. |
 
 A exportação segue os filtros e permissões da listagem. Relações usam rótulo e ID, arquivos usam links que expiram, e volumes acima de cerca de 5.000 linhas rodam em job. Na importação, a prévia permite escolher o tratamento de conflitos, com atualização como padrão e normalização por regras.
 
@@ -182,6 +182,7 @@ Decisões históricas preservam suas datas; a alocação vigente está na tabela
 | 4 | Perfis da matriz de permissões | **Decidido (2026-10-29):** predefinições na tela que preenchem a matriz; o papel guarda só as permissões, sem migration |
 | 4 | Escopo da F8 | **Decidido (2026-10-29; revisto em 2026-10-30):** F8 na onda 4: casca antiga e flag removidas, `style.md` reescrito, e-mails e erros estáticos. Transições, escuro, mobile e WCAG 2.2 AA vão para a F9 |
 | 4 | Provisionamento no portal | **Decidido (2026-10-29):** etapas ao vivo pelo Cable; o `behavior.md` deixa o "atualiza no próximo request" |
+| 7 | OpenAPI dinâmico | **Decidido (2026-11-15):** sai da onda 7 e entra como primeiro item da V1.x; a V1.0 não depende dele. A onda 7 entrega o guia público e a referência autenticada a partir do catálogo, e o OpenAPI lê a mesma descrição depois |
 | 8 | Homes do tenant e do projeto | **Decidido (2026-11-10):** redesenhar como painéis com base nas funcionalidades já disponíveis, no fechamento da V1.0 e próximo da landing. Fazer antes da revisão final de atalhos para que ela cubra também essas telas. O início do admin já entregue permanece separado. |
 | 8 | Teclado e atalhos | **Decidido (2026-11-10):** passada dedicada depois das jornadas essenciais e do redesenho das homes da V1.0, imediatamente antes da landing. Mapa único por tela e área, com `G` + letra para navegar e atalhos para Salvar, Descartar, Novo e Editar, visível na paleta, no `Ui::Kbd` e na coluna de contexto quando aplicável. Preservar as teclas do navegador e de leitores de tela. Telas novas registram as ações na paleta. A operabilidade por teclado da F9 (#411) já foi revisada. |
 | 8 | Landing | **Decidido (2026-11-10):** fecha a V1.0, com link para o guia público da API. O conteúdo apresenta as jornadas já disponíveis. Perfil primário (gestor de PME ou consultor) e destaque dado à API entram na definição editorial. |
@@ -209,7 +210,7 @@ Decisões históricas preservam suas datas; a alocação vigente está na tabela
 
 **7 — CRUD web.** Hotwire lista/new/edit/show/delete. Seletor N:1/1:1 visível; N:N: seleção múltipla e CRUD do auxiliar. Upload. Modelo com dono: `owners` vê tudo até a 9. Servidor autoriza o POST.
 
-**8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (HTML `/settings`, [ADR 0007](../architecture/decisions/0007-configuracoes.md)); permissão `api` (só `read`); envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. A documentação pública e o OpenAPI por projeto entram na onda 7. JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
+**8 — API.** Feito: controlador genérico no slug (`/api/projects/{project}/{model}`); JWT (1 h) e/ou Basic; flags no tenant (HTML `/settings`, [ADR 0007](../architecture/decisions/0007-configuracoes.md)); permissão `api` (só `read`); envelope `{ data, meta }`; paginação; rate limit; download de arquivo reautorizado. Sem cookie, sem `Platform::User`. A documentação pública e a referência por projeto entram na onda 7; o OpenAPI dinâmico, na V1.x. JWT sem denylist é contrato do v1 (TTL 1 h; troca de senha não mata o Bearer até `exp`).
 
 **9 — RBAC.** Grupos, papéis, permissões por projeto e recurso, escopos `own` e `all` e proteção contra escalada. UI e API usam o mesmo autorizador. Quem tem permissão adiciona colegas por e-mail para entrada por código ou define uma senha. O portal usa ownership do ambiente. [Contrato de acesso](./behavior.md#acesso-dentro-do-tenant).
 
