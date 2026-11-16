@@ -18,7 +18,7 @@ Direção, referências e canvas do redesenho da landing (onda 8) e da moldura d
 
 Desenho fiel em canvas no claude.ai (desktop 1440 px e mobile 375 px, claro e escuro). Link e export entram nesta pasta quando o desenho for aprovado: `target/Nome.dc.html` e `target/screenshots/Nome.png`, no mesmo formato da [visão alvo](../revision/README.md#abrir-as-telas).
 
-<!-- canvas-link -->
+Canvas: [conectar — landing e guia](https://claude.ai/artifact/Ln2XyU1X2K2VPCdT1QdTWw) (2026-11-16, em validação). Páginas Landing, Guia da API e Peças.
 
 ## Referências
 
