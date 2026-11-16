@@ -2,7 +2,7 @@
 
 Como escrever e organizar testes neste repositório. **O quê** deve existir (negativos obrigatórios, jornada da banca, API): [../product/behavior.md](../product/behavior.md) § Testes.
 
-Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/retry-tests test` e `bin/retry-tests test:system`. System tests rodam com a proteção contra forgery ligada (token e origem, em `ApplicationSystemTestCase`); controller e integração rodam com ela desligada e ligam à mão quando o caso pede.
+Stack: **Minitest** + **fixtures**. Sem RSpec, sem FactoryBot no v1. Sem cobertura percentual. Sem VCR até existir HTTP de saída. `parallelize` já está no `test_helper`. CI: `bin/retry-tests test` e `bin/retry-tests test:system`. System tests rodam com a proteção contra forgery ligada (token e origem, em `ApplicationSystemTestCase`); controller e integração rodam com ela desligada e ligam à mão quando o caso pede. Flag global de classe (`ActionController::Base.*`) ligada num teste volta ao valor salvo no `teardown`/`ensure`, nunca a um literal: o servidor do Capybara e os outros testes do worker dividem o processo.
 
 ## Espelho 1:1
 

@@ -615,6 +615,7 @@ Não cachear fragmento no v1 “por precaução”. `touch` / `counter_cache` s�
 - CSRF ligado. Sem desligar `protect_from_forgery`.
 - Página que posta para uma rota com verificação de origem (formulário, auto-submit) não leva `Referrer-Policy: no-referrer`, nem o formulário `rel=noreferrer`: o Chrome manda `Origin: null` e o Rails recusa o POST. Use `same-origin` e `rel=noopener`. Só o system test prova isso (roda com a proteção ligada, ver [testing.md](./testing.md)); o request test não manda o cabeçalho.
 - URL assinado do Active Storage não autoriza o download. Quem autoriza é a leitura do registro (`visible_to` para `read`); o `signed_id` só expira (10 minutos). O hop que entrega os bytes repete a mesma verificação.
+- Recorte de leitura (autorização, redação) fica na relação, antes de busca, contagem e paginação; filtrar em Ruby depois da consulta vaza IDs nos totais. Compor com uma relação que redige pelas colunas que ela devolve, nunca por `where(id: relacao.select(:id))` sobre a tabela crua, que relê a linha sem redação.
 - Cookie de sessão **sem** `Domain=.apex`. `httponly`, `same_site: :lax`, `secure` em produção.
 
 ```ruby
