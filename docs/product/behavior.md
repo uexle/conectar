@@ -428,7 +428,7 @@ Sem OAuth na API no v1.
 | 429 | rate limit |
 | 503 | SQLite busy |
 
-A documentação pública e o OpenAPI por projeto estão no [roadmap](./roadmap.md#revisão-da-plataforma).
+A documentação pública e a referência por projeto estão na [onda 7](./roadmap.md#abertura-da-onda-7); o OpenAPI dinâmico, na [V1.x](./roadmap.md#v1x-após-a-landing).
 
 **Não haverá webhooks.** Sem tabela de endpoints, sem worker de entrega HTTP, sem assinatura de payload para terceiros. Jobs internos (provisionar SQLite, publicar schema, Active Storage) não são webhook. Quem precisa de push faz polling.
 
