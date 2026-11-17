@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Peças das homes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1;box-sizing:border-box}
+.cx.dk{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-soft:rgba(139,124,246,.16);--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64}
+.cx *{box-sizing:border-box}
+.cx a{color:inherit;text-decoration:none}
+.cx a.lk,.cx .lk{color:var(--accent)}
+.cx a.lk:hover{text-decoration:underline}
+.cx a.nl{text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
+.cx a.nl:hover{text-decoration-color:var(--text)}
+.cx button,.cx input{font-family:inherit}
+.cx h1,.cx h2,.cx h3,.cx p{margin:0}
+.cx svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cx .k{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.cx .mono{font-family:'Geist Mono',monospace;font-size:12px;line-height:16px}
+.cx .h1{font-size:20px;line-height:28px;font-weight:600}
+.cx .h2{font-size:16px;line-height:24px;font-weight:600}
+.cx .s13{font-size:13px;line-height:20px;color:var(--text2)}
+.cx .s12{font-size:12px;line-height:16px;color:var(--text3)}
+.cx .card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.cx .list{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.cx .list .row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;background:var(--surface)}
+.cx .b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer}
+.cx .b.sm{height:28px;padding:0 10px;font-size:13px}
+.cx .b.bp{border-color:var(--text);background:var(--text);color:var(--bg)}
+.cx .dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block;background:var(--text3)}
+.cx .t-danger{background:var(--danger)}.cx .t-warning{background:var(--warning)}.cx .t-success{background:var(--success)}.cx .t-accent{background:var(--accent)}.cx .t-neutral{background:var(--text3)}
+.cx .av{width:24px;height:24px;border-radius:999px;background:var(--muted);color:var(--text2);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cx .av.s20{width:20px;height:20px;font-size:9px}.cx .av.s32{width:32px;height:32px;font-size:12px}
+.cx .av.stk{border:2px solid var(--surface);margin-left:-6px;width:28px;height:28px}
+.cx .kbd{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--text3);white-space:nowrap}
+.cx .chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;color:var(--text)}
+.cx .sh{display:flex;align-items:center;gap:8px;min-height:28px;margin-bottom:8px}
+.cx .pg{height:6px;border-radius:999px;background:var(--muted);overflow:hidden}
+.cx .pf{height:100%;border-radius:999px;background:var(--accent)}
+.cx .el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cx .srch{width:320px;max-width:100%;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text3);font-size:14px;text-align:left;cursor:pointer}
+.cx .ib{width:28px;height:28px;border-radius:6px;background:var(--muted);color:var(--text2);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cx .seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.cx .seg button{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap}
+.cx .seg button.on{background:var(--muted);color:var(--text);font-weight:500}
+.cx .ring{width:20px;height:20px;border-radius:999px;border:1.5px solid var(--border-strong);color:var(--text3);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+@media (max-width:1399px){.cx .ctx{display:none}}
+.cx .sk{display:block;height:12px;border-radius:4px;background:var(--muted)}
+.cx .nota{border:1px dashed var(--border-strong);border-radius:8px;padding:12px 14px;font-size:13px;line-height:20px;color:var(--text2)}
+.cx .pr{display:grid;grid-template-columns:180px repeat(4,minmax(0,1fr));gap:16px;align-items:start;padding:24px 0;border-top:1px solid var(--border)}
+.cx .pl{display:flex;flex-direction:column;gap:4px;padding-right:8px}
+.cx .cellk{margin-bottom:8px}
+</style>
+</helmet>
+<div class="cx" style="width: 1440px; padding: 48px; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 24px">
+<div class="k">conectar · homes · peças</div>
+<h1 style="font-size: 24px; line-height: 32px; font-weight: 600">Blocos novos, isolados, com seus estados</h1>
+<p class="s13" style="max-width: 820px">Tudo sai dos componentes Ui:: que já existem (Status, Avatar, Progress, Skeleton, Kbd, Chip, lista de leitura). Página inteira não tem skeleton: o estado Carregando só vale para o bloco que chega depois, num frame lazy.</p>
+</header>
+
+<div class="pr" style="border-top: 0; padding: 0 0 8px 0"><span></span><span class="k">Padrão</span><span class="k">Vazio</span><span class="k">Carregando</span><span class="k">Erro</span></div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Atenção</span><span class="s12">lista de frases, até 4 itens; o tom é o ponto do Ui::Status</span></div>
+<div class="list">
+<a href="#" class="row" style="padding: 8px 12px"><span class="dot t-danger"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">A publicação de Fornecedores falhou</span><span class="s12">há 2 h, no projeto Loja Aurora</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text3)"><path d="M9 6l6 6-6 6"></path></svg></a>
+<a href="#" class="row" style="padding: 8px 12px"><span class="dot t-warning"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">1 e-mail não foi entregue</span><span class="s12">nas últimas 24 h</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text3)"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+<div class="nota">Sem item, o bloco inteiro some, com o título. Não existe “tudo certo” ocupando espaço.</div>
+<div class="list" role="status" aria-busy="true" aria-label="Carregando atenção">
+<div class="row" style="padding: 8px 12px"><span class="sk" style="width: 8px; height: 8px; border-radius: 999px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 70%"></span><span class="sk" style="width: 40%"></span></span></div>
+<div class="row" style="padding: 8px 12px"><span class="sk" style="width: 8px; height: 8px; border-radius: 999px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 90%"></span><span class="sk" style="width: 50%"></span></span></div>
+</div>
+<div class="list"><div class="row" style="padding: 8px 12px"><span style="flex: 1; font-size: 13px; color: var(--text2)">Não deu para verificar as pendências.</span><button class="b sm">Tentar de novo</button></div></div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Atenção em contadores</span><span class="s12">alternativa no estilo da D11; o cartão inteiro é o link</span></div>
+<a href="#" class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-danger"></span>Ambientes com erro</span><span style="font-size: 24px; line-height: 32px; font-weight: 600">3</span><span class="s12">o mais antigo há 2 dias</span></a>
+<a href="#" class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-neutral"></span>Ambientes com erro</span><span style="font-size: 24px; line-height: 32px; font-weight: 600">0</span><span class="s12">nenhum agora</span></a>
+<div class="card" role="status" aria-busy="true" aria-label="Carregando contador" style="padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-neutral"></span>Ambientes com erro</span><span style="height: 32px; display: flex; align-items: center"><span class="sk" style="width: 36px; height: 20px"></span></span><span style="height: 16px; display: flex; align-items: center"><span class="sk" style="width: 60%"></span></span></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-neutral"></span>Ambientes com erro</span><span style="font-size: 24px; line-height: 32px; font-weight: 600; color: var(--text3)">–</span><span class="s12">não deu para contar</span></div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Primeiros passos</span><span class="s12">derivado do estado real; a ação principal da página é a do passo atual</span></div>
+<div class="card" style="overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px"><span style="flex: 1; font-weight: 600">Primeiros passos</span><span class="s12">1 de 5</span><span class="pg" style="width: 56px"><span class="pf" style="display: block; width: 20%"></span></span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--border)"><span class="ring" style="border-color: var(--success); color: var(--success)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 2.500"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span><span style="flex: 1; font-size: 13px; color: var(--text2)">Criar a primeira tabela</span><span class="s12">Feito</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--border)"><span class="ring" style="border-color: var(--text); color: var(--text)">2</span><span style="flex: 1; font-size: 13px; font-weight: 500">Publicar a tabela</span><a href="#" class="b sm bp">Abrir Estrutura</a></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--border)"><span class="ring">3</span><span style="flex: 1; font-size: 13px">Adicionar registros</span></div>
+</div>
+<div class="card" style="display: flex; align-items: center; gap: 10px; padding: 12px"><span class="ring" style="border-color: var(--success); color: var(--success)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 2.500"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Tudo pronto</span><span class="s12">5 de 5 passos feitos</span></span><button class="b sm">Dispensar</button></div>
+<div class="nota">Não carrega depois: os cinco sinais vêm no render da página, dentro do orçamento de consultas.</div>
+<div class="nota">Sem estado de erro próprio. Se um sinal falhar, o passo fica pendente e a ação leva à tela que mostra o erro.</div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Cartão de tabela</span><span class="s12">nome, contagem que abre a grade, última mudança; Novo só com create</span></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10"></path></svg></span><a href="#" style="flex: 1; font-weight: 500">Pedidos</a><a href="#" class="b sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo</a></div><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text2)"><a href="#" class="nl">3.912 registros</a><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px"><span class="av s20">RC</span><span class="s12">há 12 min</span></span></div></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10"></path></svg></span><a href="#" style="flex: 1; font-weight: 500">Devoluções</a><a href="#" class="b sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo</a></div><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text3)"><span>Nenhum registro ainda</span><span style="margin-left: auto" class="s12">publicada hoje</span></div></div>
+<div class="card" role="status" aria-busy="true" aria-label="Carregando tabela" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px; min-height: 28px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10"></path></svg></span><span style="flex: 1; font-weight: 500">Pedidos</span></div><div style="display: flex; align-items: center; gap: 12px; height: 20px"><span class="sk" style="width: 96px"></span><span class="sk" style="width: 64px; margin-left: auto"></span></div></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px; min-height: 28px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10"></path></svg></span><a href="#" style="flex: 1; font-weight: 500">Fornecedores</a></div><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text2)"><a href="#" class="nl">38 registros</a><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px"><span class="dot t-danger"></span>Publicação falhou</span></div></div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Cartão de projeto</span><span class="s12">sigla, nome, identifier mono, tabelas e a última mudança</span></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span class="av s32">LA</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><a href="#" style="font-weight: 500">Loja Aurora</a><span class="mono" style="color: var(--text3)">k3f9x2m1q8zt</span></span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-accent"></span>Atual</span></div><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text2)"><a href="#" class="nl">4 tabelas</a><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px"><span class="av s20">RC</span><span class="s12">há 12 min</span></span></div></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span class="av s32">NV</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><a href="#" style="font-weight: 500">Novo canal</a><span class="mono" style="color: var(--text3)">z2k8m4q1x9ft</span></span></div><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text3)"><span>Nenhuma tabela</span><a href="#" class="lk" style="margin-left: auto">Abrir Estrutura</a></div></div>
+<div class="card" role="status" aria-busy="true" aria-label="Carregando projeto" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span class="av s32">LA</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Loja Aurora</span><span class="mono" style="color: var(--text3)">k3f9x2m1q8zt</span></span></div><div style="display: flex; align-items: center; gap: 12px; height: 20px"><span class="sk" style="width: 72px"></span><span class="sk" style="width: 64px; margin-left: auto"></span></div></div>
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px"><span class="av s32">LA</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><a href="#" style="font-weight: 500">Loja Aurora</a><span class="mono" style="color: var(--text3)">k3f9x2m1q8zt</span></span></div><div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text3)"><span>Não deu para contar as tabelas</span></div></div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Item de atividade</span><span class="s12">hora mono, avatar, frase, estado só quando falhou ou foi negado, origem mono</span></div>
+<div class="list"><a href="#" class="row" style="min-height: 44px; padding: 8px 12px; gap: 10px"><span class="av">RC</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px">Rafael Costa criou o pedido PED-3912</span><span class="mono" style="color: var(--text3)">hoje 09:42 web</span></span></a></div>
+<div class="list"><div class="row" style="min-height: 44px; padding: 8px 12px"><span style="font-size: 13px; color: var(--text2)">Nada mudou ainda. O que acontecer nas suas tabelas aparece aqui.</span></div></div>
+<div class="list" role="status" aria-busy="true" aria-label="Carregando atividade"><div class="row" style="min-height: 44px; padding: 8px 12px; gap: 10px"><span class="sk" style="width: 24px; height: 24px; border-radius: 999px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 90%"></span><span class="sk" style="width: 50%"></span></span></div></div>
+<div class="list"><a href="#" class="row" style="min-height: 44px; padding: 8px 12px; gap: 10px"><span class="av">MS</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px">Marina Silva tentou abrir a auditoria</span><span class="mono" style="color: var(--text3)">ontem 18:12 web</span></span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-danger"></span>Negado</span></a></div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Uso do plano</span><span class="s12">Ui::Progress contra o teto do Teste; a quarta coluna aqui é o limite</span></div>
+<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: baseline; font-size: 13px"><span style="flex: 1">Tabelas</span><a href="#" class="nl" style="color: var(--text2)">9 de 30</a></div><div class="pg"><div class="pf" style="width: 30%"></div></div></div>
+<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: baseline; font-size: 13px"><span style="flex: 1">Tabelas</span><a href="#" class="nl" style="color: var(--text2)">0 de 30</a></div><div class="pg"><div class="pf" style="width: 0%"></div></div><span class="s12">Rascunho não conta.</span></div>
+<div class="card" role="status" aria-busy="true" aria-label="Carregando uso" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; font-size: 13px; height: 20px"><span style="flex: 1">Tabelas</span><span class="sk" style="width: 56px"></span></div><div class="pg"></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: baseline; font-size: 13px"><span style="flex: 1">Tabelas</span><a href="#" class="nl" style="color: var(--text2)">27 de 30</a></div><div class="pg"><div class="pf" style="width: 90%; background: var(--warning)"></div></div><span class="s12">A partir de 80 %: aviso, e um item em Atenção.</span></div>
+<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: baseline; font-size: 13px"><span style="flex: 1">Tabelas</span><a href="#" class="nl" style="color: var(--text2)">30 de 30</a></div><div class="pg"><div class="pf" style="width: 100%; background: var(--danger)"></div></div><span class="s12">No teto: o ambiente para de criar tabelas.</span></div>
+</div>
+</div>
+
+<div class="pr">
+<div class="pl"><span class="h2">Uso no plano Padrão</span><span class="s12">sem teto: só as contagens, cada uma abre a sua lista</span></div>
+<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px"><div style="display: flex"><span style="flex: 1">Projetos</span><a href="#" class="nl" style="color: var(--text2)">3</a></div><div style="display: flex"><span style="flex: 1">Tabelas</span><a href="#" class="nl" style="color: var(--text2)">9</a></div><div style="display: flex"><span style="flex: 1">Pessoas</span><a href="#" class="nl" style="color: var(--text2)">8</a></div></div>
+<span></span><span></span><span></span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
