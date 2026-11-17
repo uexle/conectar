@@ -211,10 +211,10 @@ body{margin:0}
 <sc-if value="{{showEquipe}}" hint-placeholder-val="{{true}}">
 <section aria-label="Equipe" style="min-width: 0; display: flex; flex-direction: column">
 <div class="sh"><h2 class="h2">Equipe</h2><a href="#" class="b sm" style="margin-left: auto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar pessoa</a></div>
-<div class="list" style="flex: 1">
-<div class="row"><span style="display: inline-flex; padding-left: 6px"><sc-for list="{{equipeAvs}}" as="a" hint-placeholder-count="4"><span class="av stk">{{a}}</span></sc-for></span><span style="flex: 1; min-width: 0; font-size: 13px; color: var(--text2)"><a href="#" class="nl" style="color: var(--text)">{{equipeTotal}}</a> em <a href="#" class="nl" style="color: var(--text)">{{equipeGrupos}}</a></span></div>
+<div class="list" style="flex: 1; align-content: start; background: var(--surface)">
+<div class="row" style="box-shadow: 0 1px 0 var(--border)"><span style="display: inline-flex; padding-left: 6px"><sc-for list="{{equipeAvs}}" as="a" hint-placeholder-count="4"><span class="av stk">{{a}}</span></sc-for></span><span style="flex: 1; min-width: 0; font-size: 13px; color: var(--text2)"><a href="#" class="nl" style="color: var(--text)">{{equipeTotal}}</a> em <a href="#" class="nl" style="color: var(--text)">{{equipeGrupos}}</a></span></div>
 <sc-for list="{{equipeRows}}" as="r" hint-placeholder-count="1">
-<a href="#" class="row"><sc-if value="{{r.ini}}" hint-placeholder-val="{{false}}"><span class="av">{{r.ini}}</span></sc-if><sc-if value="{{r.dot}}" hint-placeholder-val="{{true}}"><span class="{{r.dot}}"></span></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500">{{r.title}}</span><span class="s12">{{r.cap}}</span></span><span class="s12" style="white-space: nowrap">{{r.right}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text3)"><path d="M9 6l6 6-6 6"></path></svg></a>
+<a href="#" class="row" style="box-shadow: 0 1px 0 var(--border)"><sc-if value="{{r.ini}}" hint-placeholder-val="{{false}}"><span class="av">{{r.ini}}</span></sc-if><sc-if value="{{r.dot}}" hint-placeholder-val="{{true}}"><span class="{{r.dot}}"></span></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500">{{r.title}}</span><span class="s12">{{r.cap}}</span></span><span class="s12" style="white-space: nowrap">{{r.right}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text3)"><path d="M9 6l6 6-6 6"></path></svg></a>
 </sc-for>
 </div>
 </section>
@@ -264,7 +264,7 @@ body{margin:0}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"perfil":{"editor":"enum","options":["dona","operador","leitor","gestor","semacesso"],"default":"dona"},"momento":{"editor":"enum","options":["operacao","primeiro","retorno","limite"],"default":"operacao"},"atencao":{"editor":"enum","options":["frases","contadores"],"default":"frases"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"barra":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"perfil":{"editor":"enum","options":["dona","operador","leitor","gestor","semacesso"],"default":"dona"},"momento":{"editor":"enum","options":["operacao","primeiro","retorno","limite"],"default":"operacao"},"atencao":{"editor":"enum","options":["frases","contadores"],"default":"frases"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"barra":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1360}}'>
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
