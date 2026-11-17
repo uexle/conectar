@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>conectar · landing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-hover:#4323D1;--accent-soft:rgba(80,48,222,.10);--accent-line:rgba(80,48,222,.35);--on-accent:#FFFFFF;--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;--shadow1:0 4px 12px rgba(28,29,27,.08);--shadow2:0 16px 40px rgba(28,29,27,.14);--g-bg:#1C1D1B}
+.t-dark{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--accent-line:rgba(139,124,246,.4);--on-accent:#0E0F0E;--brand:#E0AB51;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;--shadow1:0 4px 12px rgba(0,0,0,.45);--shadow2:0 16px 40px rgba(0,0,0,.55);--g-bg:#0E0F0E}
+.gr{--bg:var(--g-bg);--surface:#181917;--sidebar:#0E0F0E;--muted:#2A2B28;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--on-accent:#0E0F0E;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;background:var(--g-bg);color:#EDECE8}
+.cx{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.cx *{box-sizing:border-box}
+.cx a{color:var(--accent);text-decoration:none}.cx a:hover{color:var(--accent-hover)}
+.cx button,.cx input,.cx select{font-family:inherit}
+.cx :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;border:1px solid transparent;text-decoration:none}
+.bp,.cx a.bp,.cx a.bp:hover{background:var(--text);color:var(--bg)}
+.bs,.cx a.bs,.cx a.bs:hover{background:var(--surface);border-color:var(--border);color:var(--text)}
+.bg,.cx a.bg{background:transparent;color:var(--text2)}
+.lg{height:40px;padding:0 16px}.sm{height:28px;padding:0 10px;font-size:13px}
+.kbd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--text3);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.opt{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--text2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.opt[aria-checked="true"],.opt[aria-selected="true"]{background:var(--muted);color:var(--text);font-weight:500}
+.av{width:20px;height:20px;border-radius:999px;background:var(--muted);color:var(--text2);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+.lp{background:var(--bg);position:relative;overflow:hidden}
+.lp-frame{max-width:1248px;margin:0 auto;padding:0 24px;border-left:1px solid var(--border);border-right:1px solid var(--border);position:relative}
+.lp-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+.cx a.lp-nl{font-size:14px;color:var(--text2);height:32px;display:inline-flex;align-items:center}.cx a.lp-nl:hover{color:var(--text)}
+.lp-h1{font-size:64px;line-height:68px;font-weight:600;letter-spacing:-.02em;margin:0}
+.lp-h2{font-size:40px;line-height:44px;font-weight:600;letter-spacing:-.02em;margin:0}
+.lp-h3{font-size:20px;line-height:28px;font-weight:600;margin:0}
+.lp-lede{font-size:18px;line-height:28px;color:var(--text2);margin:0}
+.lp-p{font-size:14px;line-height:22px;color:var(--text2);margin:0}
+.lp-sec{margin:0 -24px;padding:128px 24px;border-top:1px solid var(--border);position:relative}
+.lp-sec::before,.lp-sec::after{content:'+';position:absolute;top:-9px;font:12px/16px 'Geist Mono',ui-monospace,monospace;color:var(--text3);background:var(--bg);width:9px;text-align:center}
+.lp-sec::before{left:-5px}.lp-sec::after{right:-5px}
+.lp-nox::before,.lp-nox::after{display:none}
+.lp-head{display:flex;flex-direction:column;gap:16px;max-width:680px;margin-bottom:64px}
+.lp-kd{display:inline-flex;align-items:center;gap:8px}
+.lp-cap{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:18px 0 18px 24px;border:0;border-left:2px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;border-radius:0}
+.lp-cap[aria-selected="true"]{border-left-color:var(--text);color:var(--text)}
+.lp-cap:hover{color:var(--text)}
+.lp-tile{padding:32px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lp-mini{margin-top:24px;border:1px solid var(--border);border-radius:8px;background:var(--surface);overflow:hidden;font-size:13px}
+.lp-row{display:grid;align-items:center;height:36px;border-bottom:1px solid var(--border);padding:0 12px;gap:8px;white-space:nowrap}
+.lp-ck{width:16px;height:16px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface);display:inline-block;position:relative;flex:none}
+.lp-ck.on{background:var(--accent);border-color:var(--accent)}
+.lp-ck.on::after{content:'';position:absolute;left:3px;top:3.5px;width:8px;height:4px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(-45deg)}
+.lp-code{font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;line-height:22px;padding:14px 0;overflow-x:auto;color:var(--text2)}
+.lp-ln{white-space:pre;padding:0 16px;min-height:22px;min-width:max-content}
+.lp-li{display:flex;gap:10px;font-size:14px;line-height:22px;color:var(--text2)}
+.lp-li>span:first-child{font-family:'Geist Mono',ui-monospace,monospace;color:var(--text3);flex:none}
+.lp-lim{display:flex;align-items:baseline;gap:8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;line-height:32px;border-bottom:1px solid var(--border)}
+.lp-lim>i{flex:1}
+.cx a.lp-fl{color:#A9AAA4;font-size:14px;line-height:32px;display:block}.cx a.lp-fl:hover{color:#EDECE8}
+.lp-mrow{display:flex;align-items:center;height:56px;border-bottom:1px solid var(--border);font-size:20px;font-weight:500;color:var(--text)}
+.cx a.lp-mrow{color:var(--text)}
+.lp.m .lp-frame{padding:0 16px;border:0;max-width:none}
+.lp.m .lp-h1{font-size:40px;line-height:44px}
+.lp.m .lp-h2{font-size:28px;line-height:32px}
+.lp.m .lp-lede{font-size:16px;line-height:24px}
+.lp.m .lp-sec{margin:0 -16px;padding:64px 16px}
+.lp.m .lp-sec::before,.lp.m .lp-sec::after{display:none}
+.lp.m .lp-head{margin-bottom:32px;gap:12px}
+.lp.m .lp-tile{padding:20px}
+.lp.m .lp-pk{font-size:10px;letter-spacing:0}
+.lp.m .lp-ph{display:none}
+.lp.m .lp-row{gap:5px}
+.lp.m .lp-code{font-size:12px;line-height:20px}
+.lp.m .lp-ln{min-height:20px}
+.lp.m .b.lg{height:44px}
+.lp-h1x{display:grid}
+.lp-h1t{grid-area:1/1}
+.lp-h1s{visibility:hidden}
+.lp-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lp-cur{display:inline-block;width:2px;height:.72em;margin-left:.06em;background:var(--text);vertical-align:baseline}
+.lp-ib{position:relative;height:32px;min-width:32px;padding:0;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.lp-ib:hover{color:var(--text);background:var(--muted)}
+.lp-ib.lp-ibl{padding:0 8px 0 7px}
+.lp.m .lp-ib::after{content:'';position:absolute;inset:-6px}
+.lp.m .lp-api-h{padding:8px 12px !important}
+.lp.m .lp-api .lp-code{padding:12px 0}
+.lp.m .lp-api .lp-ln{padding:0 12px;white-space:pre-wrap;word-break:break-all;min-width:0;padding-left:calc(12px + 4ch);text-indent:-4ch}
+.lp.m .lp-api-n{padding:10px 12px !important}
+.lp-scroll{scrollbar-width:none}.lp-scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:no-preference){
+.lp-fa{animation:lp-flash-a 1.2s}.lp-fb{animation:lp-flash-b 1.2s}
+.lp-capd{animation:lp-in .22s cubic-bezier(.2,.8,.2,1)}
+.lp-cur{animation:lp-blink 1s steps(1) infinite}
+.lp-cur.lp-typing{animation:none}
+}
+@keyframes lp-flash-a{from{background:rgba(224,171,81,.5)}to{background:rgba(224,171,81,0)}}
+@keyframes lp-flash-b{from{background:rgba(224,171,81,.5)}to{background:rgba(224,171,81,0)}}
+@keyframes lp-blink{50%{opacity:0}}
+@keyframes lp-in{from{opacity:0;transform:translateY(6px)}}
+</style>
+</helmet>
+<div class="cx lp {{rootClass}}" style="{{rootStyle}}">
+
+<sc-if value="{{corpo}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{desk}}" hint-placeholder-val="{{true}}">
+<div class="lp-nav"><div class="lp-frame" style="height: 64px; display: flex; align-items: center; gap: 32px">
+<a href="#" aria-label="conectar, início" style="display: flex; margin-left: -9px"><img src="{{lockup}}" alt="conectar" style="height: 32px; width: auto; display: block"></a>
+<nav aria-label="Principal" style="display: flex; gap: 28px; flex: 1"><a class="lp-nl" href="#lp-jornada">Produto</a><a class="lp-nl" href="#lp-api">API</a><a class="lp-nl" href="#lp-precos">Preços</a><a class="lp-nl" href="GuiaAlt1.dc.html">Docs</a></nav>
+<div style="display: flex; align-items: center; gap: 8px"><a class="b bg" href="#">Entrar</a><a class="b bp" href="#">Criar conta</a></div>
+</div></div>
+</sc-if>
+<sc-if value="{{mob}}" hint-placeholder-val="{{false}}">
+<div class="lp-nav"><div style="height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 16px">
+<a href="#" aria-label="conectar, início" style="display: flex; margin-left: -8px; flex: 1"><img src="{{lockup}}" alt="conectar" style="height: 28px; width: auto; display: block"></a>
+<a class="b bp" href="#" style="height: 36px">Criar conta</a>
+<button aria-label="Abrir menu" aria-expanded="{{menuOpenStr}}" onClick="{{openMenu}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="width: 20px; height: 20px"><path d="M40 64h176M40 128h176M40 192h176"></path></svg></button>
+</div></div>
+</sc-if>
+
+<header style="position: relative">
+<div style="{{asciiBox}}"><dc-import name="Ascii" variante="{{ascii}}" tema="{{tema}}" mascara="{{asciiMask}}" altura="{{asciiH}}" realce="{{realce}}" hint-size="100%,560px"></dc-import></div>
+<div class="lp-frame">
+<div style="{{heroText}}">
+<span class="k lp-kd"><span class="dot" style="background: var(--brand); border-radius: 2px"></span>Um banco por organização</span>
+<h1 class="lp-h1 lp-h1x"><span class="lp-sr">{{h1Text}}</span><span class="lp-h1t lp-h1s" aria-hidden="true">Os dados da operação, em&nbsp;ordem.<span class="lp-cur"></span></span><span class="lp-h1t lp-h1s" aria-hidden="true">Dados organizados, API&nbsp;pronta.<span class="lp-cur"></span></span><span class="lp-h1t" aria-hidden="true">{{h1Shown}}<span class="{{curClass}}"></span></span></h1>
+<div style="{{ctaRow}}"><a class="b bp lg" href="#">Criar conta</a><a class="b bs lg" href="GuiaAlt1.dc.html">Ver o guia da API<svg aria-hidden="true" class="i" viewBox="0 0 256 256"><path d="M40 128h176M144 56l72 72-72 72"></path></svg></a></div>
+</div>
+<div style="{{winBox}}"><dc-import name="Janela" estado="grade" tema="{{tema}}" casca="cheia" compacta="{{compacta}}" altura="{{winH}}" hint-size="100%,640px"></dc-import></div>
+</div>
+</header>
+
+<sc-if value="{{showMore}}" hint-placeholder-val="{{true}}">
+<div class="lp-frame">
+
+<section class="lp-sec" id="lp-jornada" aria-labelledby="lp-jornada-t">
+<div class="lp-head"><span class="k">Jornada</span><h2 class="lp-h2" id="lp-jornada-t">Do modelo ao histórico, na mesma janela.</h2><p class="lp-lede">Cinco passos com os dados da Loja Aurora. Escolha um capítulo para ver o produto mudar de estado.</p></div>
+<sc-if value="{{desk}}" hint-placeholder-val="{{true}}">
+<div style="display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 40px; align-items: start">
+<div role="tablist" aria-label="Capítulos da jornada" aria-orientation="vertical" onKeyDown="{{capKey}}" style="display: flex; flex-direction: column">
+<sc-for list="{{caps}}" as="c" hint-placeholder-count="5">
+<button role="tab" class="lp-cap" aria-selected="{{c.on}}" onClick="{{c.pick}}">
+<span class="k lp-kd" style="color: inherit"><span class="dot" style="{{c.dot}}"></span>{{c.kicker}}</span>
+<span style="font-size: 20px; line-height: 28px; font-weight: 600">{{c.title}}</span>
+<sc-if value="{{c.open}}" hint-placeholder-val="{{false}}"><span class="lp-capd" style="font-size: 16px; line-height: 24px; color: var(--text2); max-width: 344px; padding-top: 4px">{{c.text}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+<div style="position: sticky; top: 96px"><dc-import name="Janela" estado="{{capId}}" tema="{{tema}}" casca="trilho" altura="540" hint-size="100%,540px"></dc-import></div>
+</div>
+</sc-if>
+<sc-if value="{{mob}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 48px">
+<sc-for list="{{caps}}" as="c" hint-placeholder-count="5">
+<article style="display: flex; flex-direction: column; gap: 6px">
+<span class="k">{{c.kicker}}</span>
+<h3 class="lp-h3">{{c.title}}</h3>
+<p class="lp-p" style="margin-bottom: 10px">{{c.short}}</p>
+<dc-import name="Janela" estado="{{c.estado}}" tema="{{tema}}" compacta="sim" altura="300" hint-size="100%,300px"></dc-import>
+</article>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{showAll}}" hint-placeholder-val="{{true}}">
+<section class="lp-sec" aria-labelledby="lp-reg-t">
+<div class="lp-head"><span class="k">Do registro à API</span><h2 class="lp-h2" id="lp-reg-t">O que está na grade está na API.</h2><p class="lp-lede">A mesma linha, com o mesmo recorte de acesso. Mude o status do pedido e veja a resposta mudar.</p></div>
+<div style="{{regGrid}}">
+<div style="min-width: 0">
+<div class="lp-mini" style="margin-top: 0">
+<div class="lp-row" style="{{regCols}} color: var(--text2); font-weight: 500; height: 34px"><span>Pedido</span><span>Cliente</span><span>Status</span><span style="{{regTotal}}">Total</span></div>
+<div class="lp-row" style="{{regCols}}"><span class="mono" style="font-size: 12px; color: var(--text2)">#1042</span><span><span class="chip">Mariana Souza</span></span><span style="display: inline-flex; align-items: center; gap: 6px"><span class="dot" style="background: var(--text3)"></span>Enviado</span><span style="{{regTotal}}">R$ 1.240,00</span></div>
+<div class="lp-row" style="{{regCols}} background: var(--accent-soft)"><span class="mono" style="font-size: 12px; color: var(--text2)">#1041</span><span><span class="chip">Padaria Bom Dia</span></span><button onClick="{{nextStatus}}" aria-label="Status: {{st.label}}. Mudar para o próximo valor" class="{{flashClass}}" style="align-self: stretch; margin: 0 -12px; padding: 0 12px; border: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); font-size: 13px; color: var(--text); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0"><span class="dot" style="{{st.dot}}"></span><span style="flex: 1; text-align: left">{{st.label}}</span><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="width: 12px; height: 12px; color: var(--text3)"><path d="M80 176l48 48 48-48M80 80l48-48 48 48"></path></svg></button><span style="{{regTotal}}">R$ 386,50</span></div>
+<div class="lp-row" style="{{regCols}} border-bottom: 0"><span class="mono" style="font-size: 12px; color: var(--text2)">#1040</span><span><span class="chip">João Pereira</span></span><span style="display: inline-flex; align-items: center; gap: 6px"><span class="dot" style="background: var(--accent)"></span>Pago</span><span style="{{regTotal}}">R$ 89,90</span></div>
+</div>
+<p class="mono" style="margin: 16px 0 0 0; font-size: 12px; line-height: 16px; color: var(--text3)">[+] Clique no status do pedido #1041 para editar.</p>
+</div>
+<div aria-hidden="true" class="mono" style="{{regArrow}}">{{regArrowTxt}}</div>
+<div class="gr" style="border-radius: 8px; border: 1px solid #2A2B28; min-width: 0; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-bottom: 1px solid #2A2B28; white-space: nowrap; overflow: hidden"><span class="mono" style="font-size: 11px; font-weight: 500; padding: 1px 6px; border: 1px solid #3A3B37; border-radius: 4px; color: #A9AAA4">GET</span><span class="mono" style="font-size: 12px; color: #A9AAA4; flex: 1; overflow: hidden; text-overflow: ellipsis">/api/projects/loja/pedidos/1041</span><span class="mono" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px"><span class="dot" style="background: #4CBA72; width: 6px; height: 6px"></span>200</span></div>
+<div class="lp-code lp-scroll" tabindex="0" role="region" aria-label="Resposta JSON do pedido 1041" aria-live="polite"><sc-for list="{{regJson}}" as="l" hint-placeholder-count="10"><div class="{{l.cls}}">{{l.a}}<span style="color: #EDECE8">{{l.k}}</span>{{l.b}}</div></sc-for></div>
+</div>
+</div>
+</section>
+
+<section class="lp-sec" aria-labelledby="lp-cap-t">
+<div class="lp-head"><span class="k">Capacidades</span><h2 class="lp-h2" id="lp-cap-t">O que a planilha não faz.</h2><p class="lp-lede">Quatro peças que já vêm em cada ambiente, sem configurar nada por fora.</p></div>
+<div class="lp-scroll" style="{{capGrid}}">
+
+<div class="lp-tile" style="{{tileA}}">
+<span class="k">Acesso</span><h3 class="lp-h3">Papéis com escopo</h3>
+<p class="lp-p" style="max-width: 46ch">Cada papel diz o que vê e o que altera, tabela por tabela. Com <span class="mono" style="font-size: 13px; color: var(--text)">own</span>, só os próprios registros; com <span class="mono" style="font-size: 13px; color: var(--text)">all</span>, todos.</p>
+<div class="lp-mini" aria-hidden="true">
+<div class="lp-row" style="{{permCols}} height: 40px; background: var(--bg)"><span style="font-weight: 500; display: inline-flex; align-items: center; gap: 8px"><span class="k lp-ph">Papel</span>Vendas</span><span class="k lp-pk" style="text-align: center">ler</span><span class="k lp-pk" style="text-align: center">criar</span><span class="k lp-pk" style="text-align: center">editar</span><span class="k lp-pk" style="text-align: center">apagar</span><span class="k lp-pk" style="text-align: right">escopo</span></div>
+<sc-for list="{{perms}}" as="r" hint-placeholder-count="3"><div class="lp-row" style="{{r.style}}"><span>{{r.nome}}</span><span style="text-align: center; line-height: 0"><i class="{{r.c0}}"></i></span><span style="text-align: center; line-height: 0"><i class="{{r.c1}}"></i></span><span style="text-align: center; line-height: 0"><i class="{{r.c2}}"></i></span><span style="text-align: center; line-height: 0"><i class="{{r.c3}}"></i></span><span style="justify-self: end"><span class="seg" style="border-radius: 6px"><span class="opt mono" aria-checked="{{r.own}}" style="{{r.ownStyle}}">own</span><span class="opt mono" aria-checked="{{r.all}}" style="{{r.allStyle}}">all</span></span></span></div></sc-for>
+</div>
+</div>
+
+<div class="lp-tile" style="{{tileB}}">
+<span class="k">Histórico</span><h3 class="lp-h3">Cada mudança, com autor</h3>
+<p class="lp-p" style="max-width: 46ch">O antes e o depois de cada campo ficam no registro, venha a mudança da tela ou da API.</p>
+<div aria-hidden="true" style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; gap: 10px; align-items: center; white-space: nowrap"><span class="av" style="width: 24px; height: 24px">AL</span><span style="flex: 1; overflow: hidden; text-overflow: ellipsis"><strong style="font-weight: 600">Ana Lima</strong> editou 2 campos</span><span class="mono" style="font-size: 12px; color: var(--text3)">14:32 · tela</span></div>
+<div class="lp-mini" style="margin: 0 0 0 34px">
+<div class="lp-row" style="grid-template-columns: 72px minmax(0, 1fr)"><span style="color: var(--text2)">Status</span><span style="display: inline-flex; align-items: center; gap: 6px; overflow: hidden"><span style="color: var(--text3); text-decoration: line-through">Em aberto</span>→<span class="dot" style="background: var(--accent)"></span>Pago</span></div>
+<div class="lp-row" style="grid-template-columns: 72px minmax(0, 1fr); border-bottom: 0"><span style="color: var(--text2)">Total</span><span style="display: inline-flex; align-items: center; gap: 6px; overflow: hidden"><span style="color: var(--text3); text-decoration: line-through">R$ 386,50</span>→<span>R$ 412,00</span></span></div>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; white-space: nowrap"><span class="av" style="width: 24px; height: 24px"><svg class="i" viewBox="0 0 256 256" style="width: 13px; height: 13px"><path d="M64 88l-48 40 48 40M192 88l48 40-48 40M160 40L96 216"></path></svg></span><span style="flex: 1"><strong style="font-weight: 600">API</strong> criou o registro</span><span class="mono" style="font-size: 12px; color: var(--text3)">18/10 · api</span></div>
+</div>
+</div>
+
+<div class="lp-tile gr" style="{{tileC}}">
+<span class="k">Isolamento</span><h3 class="lp-h3">Um banco por organização</h3>
+<p class="lp-p" style="max-width: 46ch">Cada ambiente tem o seu endereço e o seu arquivo de banco. Os dados de uma organização não dividem tabela com os de outra.</p>
+<pre aria-hidden="true" class="mono lp-scroll" style="margin: 24px 0 0 0; font-size: 13px; line-height: 20px; color: #A9AAA4; overflow-x: auto">conectar.app
+│
+├─ <span style="color: #EDECE8">lojaaurora</span>.conectar.app
+│  └─ lojaaurora.sqlite3
+├─ <span style="color: #EDECE8">clinicavida</span>.conectar.app
+│  └─ clinicavida.sqlite3
+└─ <span style="color: #EDECE8">oficinatorque</span>.conectar.app
+   └─ oficinatorque.sqlite3</pre>
+</div>
+
+<div class="lp-tile" style="{{tileD}}">
+<span class="k">Teclado</span><h3 class="lp-h3">Tudo a um <span class="kbd" style="font-size: 14px; line-height: 22px; padding: 0 6px; vertical-align: 2px; color: var(--text2)">⌘ K</span></h3>
+<p class="lp-p" style="max-width: 46ch">Vá a uma tabela, ache um registro ou comece um pedido sem tirar as mãos do teclado.</p>
+<div class="lp-mini" aria-hidden="true" style="box-shadow: var(--shadow1); border-radius: 12px">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-bottom: 1px solid var(--border)"><svg class="i" viewBox="0 0 256 256" style="color: var(--text3)"><path d="M192 112a80 80 0 1 1-160 0 80 80 0 0 1 160 0zM168.6 168.6L224 224"></path></svg><span style="flex: 1; font-size: 14px">pedi<span style="display: inline-block; width: 1px; height: 16px; background: var(--accent); vertical-align: -3px; margin-left: 1px"></span></span><span class="kbd">Esc</span></div>
+<div style="padding: 6px; display: flex; flex-direction: column; gap: 2px">
+<span class="k" style="padding: 6px 8px 2px 8px">Ir para</span>
+<div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 6px; background: var(--accent-soft); white-space: nowrap"><svg class="i" viewBox="0 0 256 256"><path d="M32 56h192v136a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8zM32 104h192M32 152h192M88 104v96"></path></svg><span style="flex: 1"><strong style="font-weight: 600">Pedi</strong>dos <span style="color: var(--text3)">· tabela</span></span><span class="kbd">↵</span></div>
+<span class="k" style="padding: 8px 8px 2px 8px">Registros</span>
+<div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; white-space: nowrap; overflow: hidden"><span class="mono" style="font-size: 12px; color: var(--text3); width: 40px">#1042</span><span>Mariana Souza <span style="color: var(--text3)">· Enviado</span></span></div>
+<div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; white-space: nowrap; overflow: hidden"><span class="mono" style="font-size: 12px; color: var(--text3); width: 40px">#1041</span><span>Padaria Bom Dia <span style="color: var(--text3)">· Pago</span></span></div>
+<span class="k" style="padding: 8px 8px 2px 8px">Ações</span>
+<div style="display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; white-space: nowrap"><svg class="i" viewBox="0 0 256 256" style="color: var(--text2)"><path d="M40 128h176M128 40v176"></path></svg><span>Novo pedido</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px; height: 32px; padding: 0 14px; border-top: 1px solid var(--border); background: var(--bg); font-size: 12px; color: var(--text3); white-space: nowrap"><span><span class="mono">↑↓</span> navegar</span><span><span class="mono">↵</span> abrir</span></div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section class="lp-sec" aria-labelledby="lp-quem-t">
+<div class="lp-head"><span class="k">Para quem</span><h2 class="lp-h2" id="lp-quem-t">Feito para dois jeitos de trabalhar.</h2></div>
+<div style="{{quemGrid}}">
+<div style="{{quemA}}">
+<span class="k">Quem cuida da operação</span>
+<h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600">Para quem vive em planilhas.</h3>
+<p class="lp-lede" style="font-size: 16px; line-height: 24px; max-width: 44ch">Você descreve as tabelas com as palavras do negócio, decide quem vê cada uma e para de caçar a versão certa do arquivo.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><div class="lp-li"><span>[+]</span><span>Grade com edição na célula</span></div><div class="lp-li"><span>[+]</span><span>Anexos na página do registro</span></div><div class="lp-li"><span>[+]</span><span>Histórico de quem mudou o quê</span></div></div>
+</div>
+<div style="{{quemB}}">
+<span class="k">Quem monta sistemas para clientes</span>
+<h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600">Para quem entrega sistemas.</h3>
+<p class="lp-lede" style="font-size: 16px; line-height: 24px; max-width: 44ch">Cada cliente recebe um ambiente com endereço, pessoas e banco só dele. Você modela, publica e entrega com API e controle de acesso prontos.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><div class="lp-li"><span>[+]</span><span>Um banco isolado por organização</span></div><div class="lp-li"><span>[+]</span><span>Papéis com escopo <span class="mono" style="font-size: 13px">own</span> e <span class="mono" style="font-size: 13px">all</span></span></div><div class="lp-li"><span>[+]</span><span>API REST de cada tabela publicada</span></div></div>
+</div>
+</div>
+</section>
+</sc-if>
+
+</div>
+
+<section class="gr lp-api" id="lp-api" aria-labelledby="lp-api-t" style="{{apiPad}}">
+<div style="{{apiGrid}}">
+<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<span class="k">API</span>
+<h2 class="lp-h2" id="lp-api-t">Publicou a tabela, a API já responde.</h2>
+<p class="lp-lede">Rotas REST para cada tabela publicada, com o mesmo recorte de acesso das telas.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px">
+<div class="lp-li"><span>[+]</span><span>JWT de 1 hora ou Basic</span></div>
+<div class="lp-li"><span>[+]</span><span>Envelope <span class="mono" style="font-size: 13px; color: #EDECE8">{ data, meta }</span> em toda resposta</span></div>
+<div class="lp-li"><span>[+]</span><span>Paginação por <span class="mono" style="font-size: 13px; color: #EDECE8">page</span> e <span class="mono" style="font-size: 13px; color: #EDECE8">per_page</span></span></div>
+<div class="lp-li"><span>[+]</span><span>Rate limit com <span class="mono" style="font-size: 13px; color: #EDECE8">Retry-After</span></span></div>
+</div>
+<a href="GuiaAlt1.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; margin-top: 12px; align-self: flex-start; min-height: 32px">Ver o guia da API<svg aria-hidden="true" class="i" viewBox="0 0 256 256"><path d="M40 128h176M144 56l72 72-72 72"></path></svg></a>
+</div>
+<div style="border: 1px solid #2A2B28; border-radius: 8px; background: #181917; min-width: 0; overflow: hidden">
+<div class="lp-api-h" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 8px 8px 16px; border-bottom: 1px solid #2A2B28"><span class="k" style="flex: 1; min-width: 0">Pedido</span>
+<div class="seg lp-scroll" role="tablist" aria-label="Linguagem" style="background: transparent; overflow-x: auto; min-width: 0; flex: 0 1 auto"><sc-for list="{{langs}}" as="o" hint-placeholder-count="3"><button class="opt mono" role="tab" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="{{tabH}}">{{o.label}}</button></sc-for></div>
+<button class="b sm" onClick="{{copy}}" aria-label="Copiar o pedido" style="{{copyStyle}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="width: 14px; height: 14px"><path d="{{copyIcon}}"></path></svg><span style="{{copyText}}">{{copyLabel}}</span></button></div>
+<div class="lp-code lp-scroll" tabindex="0" role="region" aria-label="Exemplo de pedido" style="color: #EDECE8"><sc-for list="{{reqLines}}" as="l" hint-placeholder-count="2"><div class="lp-ln">{{l}}</div></sc-for></div>
+<div class="lp-api-h" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 8px 8px 16px; border-top: 1px solid #2A2B28; border-bottom: 1px solid #2A2B28"><span class="k" style="flex: 1; min-width: 0">Resposta</span>
+<div class="seg lp-scroll" role="tablist" aria-label="Código da resposta" style="background: transparent; overflow-x: auto; min-width: 0; flex: 0 1 auto"><sc-for list="{{codes}}" as="o" hint-placeholder-count="4"><button class="opt mono" role="tab" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="{{tabH}}"><span class="dot" style="{{o.dot}}"></span>{{o.label}}</button></sc-for></div></div>
+<div class="lp-code lp-scroll" tabindex="0" role="region" aria-label="Exemplo de resposta" style="{{resBox}}"><sc-for list="{{resLines}}" as="l" hint-placeholder-count="12"><div class="lp-ln">{{l.a}}<span style="color: #EDECE8">{{l.k}}</span>{{l.b}}</div></sc-for></div>
+<div class="lp-api-n" style="padding: 10px 16px; border-top: 1px solid #2A2B28; font-size: 13px; line-height: 20px; color: #A9AAA4">{{resNote}}</div>
+</div>
+</div>
+</section>
+
+<sc-if value="{{showAll}}" hint-placeholder-val="{{true}}">
+<div class="lp-frame">
+<section class="lp-sec lp-nox" id="lp-precos" aria-labelledby="lp-precos-t" style="border-top: 0">
+<div style="{{planWrap}}">
+<div class="lp-head" style="{{planHead}}"><span class="k">Preços</span><h2 class="lp-h2" id="lp-precos-t">Dois planos, os dois gratuitos.</h2><p class="lp-lede">Toda conta começa no Teste. O Padrão tira os tetos e chega em breve.</p></div>
+<div style="{{planGrid}}">
+<div class="lp-tile" style="{{planCard}}">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 24px"><h3 class="lp-h3">Teste</h3><span style="font-size: 13px; color: var(--text3)">padrão ao criar a conta</span></div>
+<div style="font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.02em">Gratuito</div>
+<div style="margin: 16px 0 8px 0; border-top: 1px solid var(--border)"><div class="lp-lim"><span>projetos</span><i></i><span>5</span></div><div class="lp-lim"><span>tabelas publicadas</span><i></i><span>30</span></div><div class="lp-lim"><span>pessoas</span><i></i><span>15</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 24px"><div class="lp-li"><span>[+]</span><span>Ambiente com endereço próprio</span></div><div class="lp-li"><span>[+]</span><span>API de cada tabela publicada</span></div><div class="lp-li"><span>[+]</span><span>Grupos, papéis e histórico</span></div></div>
+<a class="b bp lg" href="#" style="align-self: flex-start; margin-top: auto">Criar conta</a>
+</div>
+<div class="lp-tile" style="{{planCard}}">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 24px"><h3 class="lp-h3">Padrão</h3><span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--brand); color: #1C1D1B; font-size: 13px; font-weight: 500">Em breve</span></div>
+<div style="font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.02em">Gratuito</div>
+<div style="margin: 16px 0 8px 0; border-top: 1px solid var(--border)"><div class="lp-lim"><span>projetos</span><i></i><span>sem limite</span></div><div class="lp-lim"><span>tabelas publicadas</span><i></i><span>sem limite</span></div><div class="lp-lim"><span>pessoas</span><i></i><span>sem limite</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 24px"><div class="lp-li"><span>[+]</span><span>Tudo o que o Teste tem</span></div></div>
+<button class="b bs lg" disabled="{{yes}}" style="align-self: flex-start; margin-top: auto; color: var(--text3); cursor: default">Ainda não disponível</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</sc-if>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{showFoot}}" hint-placeholder-val="{{true}}">
+<footer class="gr" style="{{footPad}}">
+<div style="{{footGrid}}">
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><img src="/public/brand/full-logo-dark-monotone.svg" alt="conectar" style="height: 32px; width: auto; display: block; margin-left: -9px"><p class="lp-p" style="max-width: 30ch">Os dados da operação, em ordem.</p></div>
+<nav aria-label="Produto"><span class="k" style="display: block; padding-bottom: 8px">Produto</span><a class="lp-fl" href="{{fl.jornada}}">Jornada</a><a class="lp-fl" href="{{fl.api}}">API</a><a class="lp-fl" href="{{fl.precos}}">Preços</a></nav>
+<nav aria-label="Docs"><span class="k" style="display: block; padding-bottom: 8px">Docs</span><a class="lp-fl" href="GuiaAlt1.dc.html">Guia da API</a><a class="lp-fl" href="GuiaAlt1.dc.html">Autenticação</a><a class="lp-fl" href="GuiaAlt1.dc.html">Erros</a></nav>
+<nav aria-label="Conta"><span class="k" style="display: block; padding-bottom: 8px">Conta</span><a class="lp-fl" href="#">Entrar</a><a class="lp-fl" href="#">Criar conta</a></nav>
+</div>
+<div style="{{footBar}}">
+<span class="mono" style="font-size: 12px; color: #8A8B85; flex: 1; min-width: 160px">── conectar · 2026</span>
+<div style="display: flex; align-items: center; gap: 8px"><button class="lp-ib" onClick="{{toggleTema}}" aria-label="{{temaLabel}}" title="{{temaLabel}}"><sc-if value="{{dark}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><path d="M108 40a92 92 0 1 0 108 108A76 76 0 0 1 108 40z"></path></svg></sc-if><sc-if value="{{light}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><circle cx="128" cy="128" r="52"></circle><path d="M128 44V20M128 236v-24M44 128H20M236 128h-24M68.6 68.6l-17-17M187.4 68.6l17-17M68.6 187.4l-17 17M187.4 187.4l17 17"></path></svg></sc-if></button><button class="lp-ib lp-ibl" aria-label="Idioma: Português. Mudar para English" title="Português · English"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96"></circle><path d="M32 128h192M128 32c-24 26-36 58-36 96s12 70 36 96c24-26 36-58 36-96s-12-70-36-96z"></path></svg><span class="mono" style="font-size: 11px; line-height: 16px; letter-spacing: .06em">PT</span></button></div>
+</div>
+</footer>
+</sc-if>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-label="Menu" style="position: absolute; left: 0; top: 0; width: 100%; height: 812px; z-index: 10; background: var(--bg); display: flex; flex-direction: column">
+<div style="height: 56px; flex: none; display: flex; align-items: center; padding: 0 4px 0 16px; border-bottom: 1px solid var(--border)"><span style="display: flex; margin-left: -8px; flex: 1"><img src="{{lockup}}" alt="conectar" style="height: 28px; width: auto; display: block"></span><button aria-label="Fechar menu" onClick="{{closeMenu}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="width: 20px; height: 20px"><path d="M200 56L56 200M200 200L56 56"></path></svg></button></div>
+<nav aria-label="Principal" style="padding: 8px 16px; display: flex; flex-direction: column"><sc-for list="{{menuLinks}}" as="l" hint-placeholder-count="4"><a class="lp-mrow" href="{{l.href}}" onClick="{{closeMenu}}"><span style="flex: 1">{{l.label}}</span><span class="mono" style="font-size: 12px; color: var(--text3); font-weight: 400">{{l.n}}</span></a></sc-for></nav>
+<div style="margin-top: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border)"><a class="b bp lg" href="#" style="height: 44px">Criar conta</a><a class="b bs lg" href="#" style="height: 44px">Entrar</a>
+<div style="display: flex; align-items: center; gap: 8px; padding-top: 12px; flex-wrap: wrap"><span class="mono" style="font-size: 12px; color: var(--text3); flex: 1">── tema e idioma</span><div style="display: flex; align-items: center; gap: 8px"><button class="lp-ib" onClick="{{toggleTema}}" aria-label="{{temaLabel}}" title="{{temaLabel}}"><sc-if value="{{dark}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><path d="M108 40a92 92 0 1 0 108 108A76 76 0 0 1 108 40z"></path></svg></sc-if><sc-if value="{{light}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><circle cx="128" cy="128" r="52"></circle><path d="M128 44V20M128 236v-24M44 128H20M236 128h-24M68.6 68.6l-17-17M187.4 68.6l17-17M68.6 187.4l-17 17M187.4 187.4l17 17"></path></svg></sc-if></button><button class="lp-ib lp-ibl" aria-label="Idioma: Português. Mudar para English" title="Português · English"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96"></circle><path d="M32 128h192M128 32c-24 26-36 58-36 96s12 70 36 96c24-26 36-58 36-96s-12-70-36-96z"></path></svg><span class="mono" style="font-size: 11px; line-height: 16px; letter-spacing: .06em">PT</span></button></div></div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"ascii":{"editor":"enum","options":["A","B","C","D"],"default":"A"},"recorte":{"editor":"enum","options":["inteira","destaques","hero","dobra","rodape"],"default":"inteira"},"onTema":{"editor":null},"largura":{"editor":"enum","options":["desktop","mobile"],"default":"desktop"},"menu":{"editor":"enum","options":["fechado","aberto"],"default":"fechado"},"realce":{"editor":"enum","options":["auto","nao","sim"],"default":"auto"},"$preview":{"width":1440,"height":6400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cap: 0, st: 0, flip: 0, lang: 'curl', code: 0, tema: null, menu: null, copied: false, typed: null };
+    this.h1Target = null;
+  }
+  h1For(tema) {
+    return tema === 'escuro' ? 'Dados organizados, API\u00a0pronta.' : 'Os dados da operação, em\u00a0ordem.';
+  }
+  curTema() {
+    const p = this.props, s = this.state;
+    return (p.onTema ? null : s.tema) || (p.tema === 'escuro' ? 'escuro' : 'claro');
+  }
+  typeTo(tema) {
+    const target = this.h1For(tema);
+    const from = this.state.typed !== null ? this.state.typed : this.h1For(this.h1Target || (tema === 'escuro' ? 'claro' : 'escuro'));
+    this.h1Target = tema;
+    clearTimeout(this.typeTimer);
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce || from === target) { this.setState({ typed: null }); return; }
+    let text = from;
+    const step = () => {
+      if (this.h1Target !== tema) return;
+      let wait;
+      if (text.length && !target.startsWith(text)) { text = text.slice(0, -1); wait = 25 + Math.random() * 10; }
+      else if (text.length < target.length) { text = target.slice(0, text.length + 1); wait = 45 + Math.random() * 15; }
+      else { this.setState({ typed: null }); return; }
+      this.setState({ typed: text });
+      this.typeTimer = setTimeout(step, wait);
+    };
+    this.typeTimer = setTimeout(step, 30);
+  }
+  componentDidMount() {
+    this.h1Target = this.curTema();
+  }
+  componentDidUpdate() {
+    const t = this.curTema();
+    if (this.h1Target && t !== this.h1Target) this.typeTo(t);
+  }
+  componentWillUnmount() {
+    clearTimeout(this.typeTimer);
+  }
+  lines(obj) {
+    return JSON.stringify(obj, null, 2).split('\n').map((line) => {
+      const m = line.match(/^(\s*)"([a-z_]+)"(: ?.*)$/);
+      return m ? { a: m[1] + '"', k: m[2], b: '"' + m[3] } : { a: line, k: '', b: '' };
+    });
+  }
+  renderVals() {
+    const p = this.props, s = this.state;
+    const tema = (p.onTema ? null : s.tema) || (p.tema === 'escuro' ? 'escuro' : 'claro');
+    const dark = tema === 'escuro';
+    const mob = p.largura === 'mobile';
+    const recorte = p.recorte || 'inteira';
+    const menuOpen = mob && (s.menu === null ? p.menu === 'aberto' : s.menu);
+    const CAPS = [
+      ['modelar', 'Modelar', 'Desenhe as tabelas com relações de verdade.', 'Crie o modelo Pedidos e ligue cada pedido a um cliente. Texto, número, data, enumeração, arquivo e relação, cada campo com as suas regras.', 'O modelo Pedidos ganha o campo Cliente, uma relação com Clientes.'],
+      ['publicar', 'Publicar', 'Publique quando estiver pronto.', 'O rascunho não toca nos dados. Ao publicar, a tabela nasce no banco da sua organização e as telas aparecem para a equipe.', 'O rascunho vira tabela no banco da sua organização.'],
+      ['preencher', 'Preencher', 'Trabalhe na grade, como numa planilha.', 'Edite na célula, abra o registro ao lado, anexe arquivos. Cada pessoa vê só o que o papel dela permite.', 'Edite na célula; cada pessoa vê só o que o papel permite.'],
+      ['conectar', 'Conectar', 'Leia e escreva pela API.', 'Cada tabela publicada ganha rotas REST. Autentique com JWT de 1 hora ou Basic e receba sempre { data, meta }.', 'Cada tabela publicada ganha rotas REST com { data, meta }.'],
+      ['rastrear', 'Rastrear', 'Saiba quem mudou o quê.', 'Cada alteração entra no histórico do registro, com autor, origem e o antes e depois de cada campo.', 'Autor, origem e o antes e depois de cada campo.']
+    ];
+    const caps = CAPS.map((c, i) => {
+      const on = i === s.cap;
+      return {
+        id: c[0], kicker: '0' + (i + 1) + ' · ' + c[1], title: c[2], text: c[3], short: c[4], on: on ? 'true' : 'false', open: on,
+        dot: 'border-radius: 2px; background: ' + (on ? 'var(--brand)' : 'var(--border-strong)'),
+        estado: c[0],
+        pick: () => this.setState({ cap: i })
+      };
+    });
+    const ST = [['Em aberto', 'em_aberto', 'var(--warning)', '14:32:08'], ['Pago', 'pago', 'var(--accent)', '14:35:41'], ['Enviado', 'enviado', 'var(--text3)', '16:02:17'], ['Entregue', 'entregue', 'var(--success)', '09:48:55']];
+    const cur = ST[s.st % ST.length];
+    const fl = s.flip ? (s.flip % 2 ? ' lp-fa' : ' lp-fb') : '';
+    const regJson = this.lines({ data: { id: 1041, codigo: 'PED-1041', cliente_id: 207, status: cur[1], total: '386.50', updated_at: '2026-10-18T' + cur[3] + 'Z' } }).map((l) => Object.assign(l, { cls: 'lp-ln' + (l.k === 'status' || l.k === 'updated_at' ? fl : '') }));
+    const HOST = 'https://lojaaurora.conectar.app/api/projects/loja/pedidos';
+    const REQ = {
+      curl: ['curl "' + HOST + '?page=1" \\', '  -H "Authorization: Bearer $TOKEN"'],
+      js: ['const res = await fetch(', '  "' + HOST + '?page=1",', '  { headers: { Authorization: `Bearer ${token}` } }', ');', 'const { data, meta } = await res.json();'],
+      python: ['import requests', '', 'res = requests.get(', '    "' + HOST + '",', '    params={"page": 1},', '    headers={"Authorization": f"Bearer {token}"},', ')', 'data = res.json()["data"]']
+    };
+    const err = (status, code, msg) => ({ error: { status, code, messages: [msg] } });
+    const RES = [
+      [200, { data: [{ id: 1042, codigo: 'PED-1042', cliente_id: 318, status: 'enviado', total: '1240.00' }], meta: { page: 1, per_page: 25, total: 3912 } }, 'A lista vem em data; a paginação, em meta.'],
+      [401, err(401, 'unauthorized', 'Autenticação falhou.'), 'Sem credencial, credencial inválida ou token vencido. O JWT vale 1 hora.'],
+      [403, err(403, 'forbidden', 'Você não tem acesso.'), 'A credencial vale, mas o papel não dá acesso à API ou a esta tabela.'],
+      [429, err(429, 'rate_limited', 'Tente de novo mais tarde.'), 'O cabeçalho Retry-After diz quando chamar de novo.']
+    ];
+    const res = RES[s.code];
+    const opt = (label, on, pick) => ({ label, on: on ? 'true' : 'false', pick });
+    const reqLines = REQ[s.lang];
+    const G = (cols, gap) => 'display: grid; grid-template-columns: ' + cols + '; gap: ' + gap + 'px;';
+    const cut = recorte === 'hero' ? 'height: 900px; overflow: hidden;' : (recorte === 'dobra' ? 'height: 812px; overflow: hidden;' : '');
+    const tile = (extra) => (mob ? 'flex: 0 0 327px; scroll-snap-align: start; border: 1px solid var(--border); border-radius: 8px;' : '') + extra;
+    return {
+      rootClass: (dark ? 't-dark' : 't-light') + (mob ? ' m' : ''), rootStyle: cut,
+      desk: !mob, mob, tema, dark, light: !dark, yes: true,
+      lockup: dark ? '/public/brand/full-logo-dark.svg' : '/public/brand/full-logo-light.svg',
+      ascii: p.ascii || 'A', realce: p.realce === 'sim' || p.realce === 'nao' ? p.realce : (dark ? 'nao' : 'sim'), asciiMask: mob ? 'bordas' : 'direita', asciiH: mob ? 170 : 600,
+      asciiBox: mob ? 'position: absolute; left: 0; right: 0; bottom: 330px; height: 170px' : 'position: absolute; left: 0; right: 0; top: 0; height: 600px',
+      heroText: 'position: relative; display: flex; flex-direction: column; align-items: flex-start; ' + (mob ? 'gap: 16px; padding: 40px 0 0 0' : 'gap: 24px; padding: 88px 0 0 0; max-width: 720px'),
+      ctaRow: mob ? 'display: flex; flex-direction: column; gap: 8px; align-self: stretch; padding-top: 8px' : 'display: flex; gap: 12px; padding-top: 8px',
+      winBox: 'position: relative; ' + (mob ? 'margin-top: 112px; padding-bottom: 64px' : 'margin-top: 72px; padding-bottom: 128px'),
+      winH: mob ? 316 : 640, compacta: mob ? 'sim' : 'nao',
+      corpo: recorte !== 'rodape', showFoot: recorte === 'inteira' || recorte === 'dobra' || recorte === 'rodape',
+      fl: recorte === 'rodape' ? { jornada: mob ? 'LandingMobile.dc.html' : 'Landing.dc.html', api: mob ? 'LandingMobile.dc.html' : 'Landing.dc.html', precos: mob ? 'LandingMobile.dc.html' : 'Landing.dc.html' } : { jornada: '#lp-jornada', api: '#lp-api', precos: '#lp-precos' },
+      showMore: recorte !== 'hero', showAll: recorte === 'inteira' || recorte === 'dobra',
+      caps, capId: CAPS[s.cap][0],
+      capKey: (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0);
+        if (!d) return;
+        e.preventDefault();
+        const n = (this.state.cap + d + 5) % 5;
+        this.setState({ cap: n });
+        const tabs = e.currentTarget.querySelectorAll('[role="tab"]');
+        if (tabs[n] && tabs[n].focus) tabs[n].focus();
+      },
+      st: { label: cur[0], dot: 'background: ' + cur[2] },
+      nextStatus: () => this.setState({ st: (this.state.st + 1) % ST.length, flip: this.state.flip + 1 }),
+      flashClass: fl.trim(), regJson,
+      regGrid: mob ? 'display: flex; flex-direction: column; gap: 12px' : G('minmax(0, 1fr) 56px minmax(0, 1fr)', 0) + ' align-items: center',
+      regCols: 'grid-template-columns: ' + (mob ? '52px minmax(0, 1fr) 112px;' : '64px minmax(0, 1.3fr) 128px 104px;'),
+      regTotal: mob ? 'display: none' : 'text-align: right',
+      regArrow: 'font-size: 13px; color: var(--text3); white-space: pre; ' + (mob ? 'padding-left: 16px; line-height: 14px' : 'text-align: center'),
+      regArrowTxt: mob ? '│\n▼' : '──▶',
+      capGrid: mob ? 'display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px; scroll-padding-left: 16px' : G('7fr 5fr', 0) + ' border: 1px solid var(--border); border-radius: 8px; overflow: hidden',
+      tileA: tile(mob ? '' : 'border-right: 1px solid var(--border); border-bottom: 1px solid var(--border)'),
+      tileB: tile(mob ? '' : 'border-bottom: 1px solid var(--border)'),
+      tileC: tile(mob ? 'border-color: #2A2B28' : 'grid-column: 2; grid-row: 2'),
+      tileD: tile(mob ? '' : 'grid-column: 1; grid-row: 2; border-right: 1px solid var(--border)'),
+      permCols: 'grid-template-columns: minmax(0, 1fr) ' + (mob ? 'repeat(4, 34px) 44px;' : 'repeat(4, 56px) 104px;'),
+      perms: [['Pedidos', 1, 1, 1, 0, 'own'], ['Clientes', 1, 1, 0, 0, 'all'], ['Produtos', 1, 0, 0, 0, 'all']].map((r, i) => ({
+        nome: r[0], c0: 'lp-ck' + (r[1] ? ' on' : ''), c1: 'lp-ck' + (r[2] ? ' on' : ''), c2: 'lp-ck' + (r[3] ? ' on' : ''), c3: 'lp-ck' + (r[4] ? ' on' : ''),
+        own: r[5] === 'own' ? 'true' : 'false', all: r[5] === 'all' ? 'true' : 'false',
+        ownStyle: 'height: 20px; padding: 0 6px; font-size: 12px; border-radius: 4px' + (mob && r[5] !== 'own' ? '; display: none' : ''), allStyle: 'height: 20px; padding: 0 6px; font-size: 12px; border-radius: 4px' + (mob && r[5] !== 'all' ? '; display: none' : ''),
+        style: 'grid-template-columns: minmax(0, 1fr) ' + (mob ? 'repeat(4, 34px) 44px;' : 'repeat(4, 56px) 104px;') + (i === 2 ? ' border-bottom: 0;' : '') + ' height: 40px'
+      })),
+      quemGrid: mob ? 'display: flex; flex-direction: column' : G('minmax(0, 1fr) minmax(0, 1fr)', 0),
+      quemA: 'display: flex; flex-direction: column; gap: 12px; ' + (mob ? 'padding-bottom: 32px; border-bottom: 1px solid var(--border)' : 'padding-right: 48px; border-right: 1px solid var(--border)'),
+      quemB: 'display: flex; flex-direction: column; gap: 12px; ' + (mob ? 'padding-top: 32px' : 'padding-left: 48px'),
+      apiPad: mob ? 'padding: 64px 16px' : 'padding: 128px 24px',
+      apiGrid: mob ? 'display: flex; flex-direction: column; gap: 32px' : G('minmax(0, 5fr) minmax(0, 7fr)', 64) + ' max-width: 1200px; margin: 0 auto; align-items: start',
+      langs: [['curl', 'curl'], ['js', 'JS'], ['python', 'Python']].map((l) => opt(l[1], s.lang === l[0], () => this.setState({ lang: l[0] }))),
+      codes: RES.map((r, i) => Object.assign(opt(String(r[0]), s.code === i, () => this.setState({ code: i })), { dot: 'width: 6px; height: 6px; background: ' + (r[0] < 300 ? '#4CBA72' : (r[0] === 429 || r[0] === 401 || r[0] === 403 ? '#F59E0B' : '#E86B64')) })),
+      tabH: mob ? 'height: 40px; padding: 0 12px' : '',
+      reqLines, resLines: this.lines(res[1]), resNote: res[2], resBox: mob ? '' : 'min-height: 336px',
+      copy: () => { try { navigator.clipboard.writeText(reqLines.join('\n')); } catch (e) {} this.setState({ copied: true }); clearTimeout(this.ct); this.ct = setTimeout(() => this.setState({ copied: false }), 2000); },
+      copyLabel: s.copied ? 'Copiado' : 'Copiar',
+      copyIcon: s.copied ? 'M40 144l56 56L224 72' : 'M168 168h48V40H88v48M40 88h128v128H40z',
+      copyStyle: 'background: transparent; border-color: #2A2B28; color: #A9AAA4;' + (mob ? ' height: 40px; width: 40px; padding: 0' : ''),
+      copyText: mob ? 'display: none' : '',
+      planGrid: mob ? 'display: flex; flex-direction: column; gap: 16px' : G('minmax(0, 1fr) minmax(0, 1fr)', 24),
+      planCard: 'border: 1px solid var(--border); border-radius: 8px; background: var(--surface)',
+      planWrap: mob ? '' : G('minmax(0, 5fr) minmax(0, 7fr)', 64) + ' align-items: start',
+      planHead: mob ? '' : 'margin-bottom: 0',
+      footPad: mob ? 'padding: 48px 16px 24px 16px' : 'padding: 80px 24px 32px 24px',
+      footGrid: (mob ? G('minmax(0, 1fr) minmax(0, 1fr)', 32) + ' row-gap: 32px;' : G('minmax(0, 2fr) repeat(3, minmax(0, 1fr))', 32) + ' max-width: 1200px; margin: 0 auto;'),
+      footBar: 'display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid #2A2B28; ' + (mob ? 'margin-top: 40px; padding-top: 20px' : 'max-width: 1200px; margin: 64px auto 0 auto; padding-top: 24px'),
+      toggleTema: () => { const next = dark ? 'claro' : 'escuro'; if (p.onTema) { p.onTema(next); return; } this.setState({ tema: next }); this.typeTo(next); },
+      h1Text: this.h1For(tema).replace('\u00a0', ' '), h1Shown: s.typed !== null ? s.typed : this.h1For(tema), curClass: 'lp-cur' + (s.typed !== null ? ' lp-typing' : ''),
+      temaLabel: dark ? 'Tema escuro. Mudar para o claro' : 'Tema claro. Mudar para o escuro',
+      menuOpen, menuOpenStr: menuOpen ? 'true' : 'false',
+      openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false }),
+      menuLinks: [['Produto', '#lp-jornada', '01'], ['API', '#lp-api', '02'], ['Preços', '#lp-precos', '03'], ['Docs', 'GuiaAlt1Mobile.dc.html', '04']].map((l) => ({ label: l[0], href: l[1], n: l[2] }))
+    };
+  }
+}
+</script>
+</body>
+</html>
