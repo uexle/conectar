@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autenticação · estados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3040px; min-height: 3040px; box-sizing: border-box; padding: 48px; background: #F3F2EE; color: #1C1D1B; font-family: Geist, system-ui, sans-serif; font-size: 14px; line-height: 20px; display: flex; flex-direction: column; gap: 56px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: #6B6C66">Estados · coluna do formulário · claro</div>
+<h2 style="margin: 0; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -.02em">Quando algo não é o caminho feliz</h2>
+<p style="margin: 0; max-width: 960px; font-size: 18px; line-height: 28px; color: #5C5D58">Os estados vivem na coluna de 400 px; a moldura e o painel não mudam. Erro de credencial em Callout de perigo, indisponível em Callout de informação, erro de campo junto do campo, limite de taxa no toast.</p>
+</header>
+
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: repeat(6, 466px); gap: 30px">
+<sc-for list="{{row}}" as="f" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">{{f.t}}</h3><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #5C5D58">{{f.rota}}</span></div>
+<div style="width: 464px; height: 700px; border: 1px solid #E4E2DC; border-radius: 8px; overflow: hidden; background: #FBFAF7"><dc-import name="Tela" alt="A" recorte="coluna" host="{{f.host}}" tela="{{f.tela}}" estado="{{f.estado}}" passo="{{f.passo}}" tema="claro" altura="700" hint-size="464px,700px"></dc-import></div>
+<p style="margin: 0; min-height: 60px; color: #5C5D58">{{f.nota}}</p>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 16px; padding-top: 16px; border-top: 1px solid #D3D1CA"><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: #6B6C66">Na tela inteira · 1440</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, 1442px); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Toast de limite de taxa</h3><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #5C5D58">conectar.app/login · rate_limited</span></div>
+<div style="width: 1440px; height: 900px; border: 1px solid #E4E2DC; border-radius: 8px; overflow: hidden; background: #FBFAF7"><dc-import name="Tela" alt="A" host="portal" tela="entrar" estado="limite" tema="claro" altura="900" hint-size="1440px,900px"></dc-import></div>
+<p style="margin: 0; max-width: 720px; color: #5C5D58">O toast neutro de perigo no canto inferior direito, a 16 px das bordas, como no resto do app. Ele pousa sobre o painel graphite e continua claro, com hairline e sombra de camada 1. O formulário não muda.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Tenant sem senha</h3><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #5C5D58">lojaaurora.conectar.app/login</span></div>
+<div style="width: 1440px; height: 900px; border: 1px solid #E4E2DC; border-radius: 8px; overflow: hidden; background: #FBFAF7"><dc-import name="Tela" alt="A" host="tenant" tela="entrar" estado="sem-senha" tema="claro" altura="900" hint-size="1440px,900px"></dc-import></div>
+<p style="margin: 0; max-width: 720px; color: #5C5D58">Sem o formulário de senha, as outras formas de entrar são o corpo, sem "ou". A coluna encolhe e continua centrada; o módulo de hairlines e o painel seguram a composição.</p>
+</div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3040,"height":3110}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const f = (t, rota, host, tela, estado, nota, passo) => ({ t, rota, host, tela, estado, nota, passo: passo || 'sim' });
+    return {
+      rows: [
+        [
+          f('Erro de credencial', 'conectar.app/login', 'portal', 'entrar', 'erro', 'Callout de perigo no topo do formulário. A mesma mensagem para conta inexistente ou sem senha. A senha volta vazia e com o foco.'),
+          f('Código inválido', 'conectar.app/login/code', 'portal', 'codigo', 'invalido', 'Contorno de perigo nas seis células e a mensagem logo abaixo, no lugar da ajuda. O reenvio fica liberado.'),
+          f('Reenvio em contagem', 'conectar.app/login/code', 'portal', 'codigo', 'padrao', '"Reenviar em 0:42" em mono tabular, desabilitado. A célula ativa leva o anel de foco de 2 px.'),
+          f('Reenvio liberado', 'conectar.app/login/code', 'portal', 'codigo', 'pronto', 'Fim da contagem: o botão ghost volta a "Reenviar código".'),
+          f('Código indisponível', 'conectar.app/login/code/new', 'portal', 'codigo-pedir', 'indisponivel', 'E-mail não configurado: Callout de informação no lugar do formulário. O rodapé leva à senha.'),
+          f('Cadastro desligado', 'conectar.app/signup', 'portal', 'criar', 'desligado', 'Callout de informação; sem indicador de passo, porque não há fluxo a seguir.', 'nao')
+        ],
+        [
+          f('Tenant sem senha', 'lojaaurora.conectar.app/login', 'tenant', 'entrar', 'sem-senha', 'Só código e Google, como corpo e sem "ou". O título continua dizendo o ambiente.'),
+          f('Tenant · cadastro só com Google', 'lojaaurora.conectar.app/signup', 'tenant', 'criar', 'so-google', 'O Google é o corpo. O texto de apoio diz em que grupo a conta entra.'),
+          f('Nova senha · erro de confirmação', 'conectar.app/password/:token/edit', 'portal', 'nova-senha', 'erro', 'Erro de campo: contorno de perigo e mensagem de 12 px ligada ao campo. Sem Callout.'),
+          f('Reautenticação · pedir código', 'conectar.app/dashboard/account/reauthentication/new', 'portal', 'reauth', 'codigo', 'Método Código por e-mail escolhido, antes do envio.'),
+          f('Reautenticação · erro', 'conectar.app/dashboard/account/reauthentication/new', 'portal', 'reauth', 'erro', '"Senha ou código incorretos." no mesmo Callout de perigo do login.'),
+          f('Admin · erro de credencial', 'admin.conectar.app/login', 'admin', 'entrar', 'erro', 'Mesmo Callout, com o título do admin; sem "Esqueci a senha".')
+        ]
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
