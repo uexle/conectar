@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Home do ambiente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1;box-sizing:border-box}
+.cx.dk{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-soft:rgba(139,124,246,.16);--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64}
+.cx *{box-sizing:border-box}
+.cx a{color:inherit;text-decoration:none}
+.cx a.lk,.cx .lk{color:var(--accent)}
+.cx a.lk:hover{text-decoration:underline}
+.cx a.nl{text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
+.cx a.nl:hover{text-decoration-color:var(--text)}
+.cx button,.cx input{font-family:inherit}
+.cx h1,.cx h2,.cx h3,.cx p{margin:0}
+.cx svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cx .k{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.cx .mono{font-family:'Geist Mono',monospace;font-size:12px;line-height:16px}
+.cx .h1{font-size:20px;line-height:28px;font-weight:600}
+.cx .h2{font-size:16px;line-height:24px;font-weight:600}
+.cx .s13{font-size:13px;line-height:20px;color:var(--text2)}
+.cx .s12{font-size:12px;line-height:16px;color:var(--text3)}
+.cx .card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.cx .list{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.cx .list .row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;background:var(--surface)}
+.cx .b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);cursor:pointer}
+.cx .b.sm{height:28px;padding:0 10px;font-size:13px}
+.cx .b.bp{border-color:var(--text);background:var(--text);color:var(--bg)}
+.cx .dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block;background:var(--text3)}
+.cx .t-danger{background:var(--danger)}.cx .t-warning{background:var(--warning)}.cx .t-success{background:var(--success)}.cx .t-accent{background:var(--accent)}.cx .t-neutral{background:var(--text3)}
+.cx .av{width:24px;height:24px;border-radius:999px;background:var(--muted);color:var(--text2);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cx .av.s20{width:20px;height:20px;font-size:9px}.cx .av.s32{width:32px;height:32px;font-size:12px}
+.cx .av.stk{border:2px solid var(--surface);margin-left:-6px;width:28px;height:28px}
+.cx .kbd{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--text3);white-space:nowrap}
+.cx .chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;color:var(--text)}
+.cx .sh{display:flex;align-items:center;gap:8px;min-height:28px;margin-bottom:8px}
+.cx .pg{height:6px;border-radius:999px;background:var(--muted);overflow:hidden}
+.cx .pf{height:100%;border-radius:999px;background:var(--accent)}
+.cx .el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cx .srch{width:320px;max-width:100%;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text3);font-size:14px;text-align:left;cursor:pointer}
+.cx .ib{width:28px;height:28px;border-radius:6px;background:var(--muted);color:var(--text2);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cx .seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.cx .seg button{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;white-space:nowrap}
+.cx .seg button.on{background:var(--muted);color:var(--text);font-weight:500}
+.cx .ring{width:20px;height:20px;border-radius:999px;border:1.5px solid var(--border-strong);color:var(--text3);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+@media (max-width:1399px){.cx .ctx{display:none}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="min-height: 900px; display: flex; flex-direction: column">
+
+<sc-if value="{{showBar}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--muted); border-bottom: 1px dashed var(--border-strong)">
+<span class="k">Protótipo</span>
+<span class="s12" style="margin-left: 8px">Perfil</span>
+<div class="seg" role="group" aria-label="Perfil"><sc-for list="{{perfis}}" as="p" hint-placeholder-count="5"><button class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}">{{p.label}}</button></sc-for></div>
+<span class="s12" style="margin-left: 8px">Momento da dona</span>
+<div class="seg" role="group" aria-label="Momento"><sc-for list="{{momentos}}" as="p" hint-placeholder-count="4"><button class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}">{{p.label}}</button></sc-for></div>
+<span class="s12" style="margin-left: 8px">Atenção</span>
+<div class="seg" role="group" aria-label="Forma do bloco Atenção"><sc-for list="{{modos}}" as="p" hint-placeholder-count="2"><button class="{{p.cls}}" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}">{{p.label}}</button></sc-for></div>
+<span class="mono" style="margin-left: auto; color: var(--text3)">{{stateLabel}}</span>
+</div>
+</sc-if>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 240px; display: flex"><dc-import name="Sidebar" host="tenant" perfil="{{navPerfil}}" active="home" tema="{{tema}}" hint-size="240px,900px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+
+<header style="height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border)">
+<nav aria-label="Trilha" style="flex: 1; min-width: 0"><span aria-current="page" style="font-weight: 500">Início</span></nav>
+<button aria-label="Alternar tema" style="width: 32px; height: 32px; border: 0; background: transparent; color: var(--text3); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"></path></svg></button>
+</header>
+
+<sc-if value="{{semAcesso}}" hint-placeholder-val="{{false}}">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 24px">
+<div><h1 class="h1">{{saud}}</h1><p class="s13">Sua conta faz parte de Loja Aurora.</p></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 48px 0">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.250" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text3)"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3"></path></svg>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><h2 class="h2">Você ainda não tem acesso a nenhuma área</h2><p class="s13" style="max-width: 48ch">Nenhum grupo seu abre tabelas, pessoas ou configurações deste ambiente. Quem libera o acesso é uma dona do ambiente.</p></div>
+<div style="width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px">
+<div class="k">Por quê</div>
+<p class="s13" style="color: var(--text)">Você saiu do grupo Estoque em 28/10 e não está em outro grupo com papel.</p>
+<div class="k" style="margin-top: 12px">A quem pedir</div>
+<div class="list">
+<div class="row"><span class="av">AL</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Ana Lima</span><span class="mono" style="color: var(--text3)">ana@lojaaurora.com.br</span></span><a class="b sm" href="mailto:ana@lojaaurora.com.br">Escrever e-mail</a></div>
+</div>
+<p class="s12" style="margin-top: 4px">Quando o acesso chegar, esta página passa a mostrar suas tabelas. Não é preciso sair e entrar de novo.</p>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{comAcesso}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 32px; padding: 24px 24px 48px 24px; align-items: flex-start">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="flex: 1 1 320px; min-width: 0"><h1 class="h1">{{saud}}</h1><p class="s13">{{descr}}</p></div>
+<button class="srch" aria-label="Buscar ou ir para, abre a paleta de comandos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a7 7 0 11-14 0 7 7 0 0114 0zM20 20l-3.500-3.500"></path></svg><span style="flex: 1">Buscar ou ir para…</span><span class="kbd">⌘ K</span></button>
+</div>
+
+<sc-if value="{{attFrases}}" hint-placeholder-val="{{true}}">
+<section aria-label="Atenção">
+<div class="sh"><h2 class="h2">Atenção</h2><span class="s12">{{attCount}}</span></div>
+<div class="list">
+<sc-for list="{{att}}" as="a" hint-placeholder-count="3">
+<a href="#" class="row"><span class="{{a.dot}}"></span><span style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap"><span style="font-weight: 500">{{a.frase}}</span><span class="s13" style="color: var(--text3)">{{a.capf}}</span></span><span class="lk" style="font-size: 13px; white-space: nowrap">{{a.acao}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text3)"><path d="M9 6l6 6-6 6"></path></svg></a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{attCont}}" hint-placeholder-val="{{false}}">
+<section aria-label="Atenção">
+<div class="sh"><h2 class="h2">Atenção</h2><span class="s12">cada cartão abre a lista já filtrada</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{att}}" as="a" hint-placeholder-count="3">
+<a href="#" class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="{{a.dot}}"></span><span class="el">{{a.label}}</span></span><span style="font-size: 24px; line-height: 32px; font-weight: 600">{{a.n}}</span><span class="s12">{{a.cap}}</span></a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showPassos}}" hint-placeholder-val="{{false}}">
+<section aria-label="Primeiros passos" class="card" style="overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px"><div style="flex: 1"><h2 class="h2">Primeiros passos</h2><p class="s13">Cada passo marca sozinho quando acontece. O bloco some depois do último.</p></div><span class="s13">1 de 5</span><div class="pg" role="progressbar" aria-label="Primeiros passos" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1" style="width: 120px"><div class="pf" style="width: 20%"></div></div></div>
+<sc-for list="{{passos}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px; border-top: 1px solid var(--border)">
+<sc-if value="{{s.done}}" hint-placeholder-val="{{false}}"><span class="ring" style="border-color: var(--success); color: var(--success)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 2.500"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span></sc-if>
+<sc-if value="{{s.current}}" hint-placeholder-val="{{false}}"><span class="ring" style="border-color: var(--text); color: var(--text)">{{s.n}}</span></sc-if>
+<sc-if value="{{s.pending}}" hint-placeholder-val="{{true}}"><span class="ring">{{s.n}}</span></sc-if>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="{{s.labelStyle}}">{{s.label}}</span><span class="s13">{{s.hint}}</span></span>
+<sc-if value="{{s.done}}" hint-placeholder-val="{{false}}"><span class="s12">Feito</span></sc-if>
+<sc-if value="{{s.current}}" hint-placeholder-val="{{false}}"><a href="#" class="b bp">{{s.acao}}</a></sc-if>
+</div>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{showRetorno}}" hint-placeholder-val="{{false}}">
+<section aria-label="Desde a sua última visita">
+<div class="sh"><h2 class="h2">Desde a sua última visita</h2><span class="s12">há 5 dias, em 11/11</span><a href="#" class="lk" style="margin-left: auto; font-size: 13px">Ver na Atividade</a></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{retorno}}" as="r" hint-placeholder-count="4">
+<a href="#" class="card" style="padding: 12px 14px; display: flex; align-items: baseline; gap: 8px"><span style="font-size: 20px; line-height: 28px; font-weight: 600">{{r.n}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="el" style="font-size: 13px">{{r.label}}</span><span class="s12">{{r.cap}}</span></span></a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showContinuar}}" hint-placeholder-val="{{true}}">
+<section aria-label="Continuar">
+<div class="sh"><h2 class="h2">Continuar</h2><span class="s12">o que você abriu por último</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{continuar}}" as="c" hint-placeholder-count="6">
+<a href="#" class="card" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.d}}"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="{{c.titleCls}}" style="font-weight: 500">{{c.title}}</span><span class="s12 el">{{c.sub}}</span></span><span class="s12" style="white-space: nowrap">{{c.when}}</span></a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showProjetos}}" hint-placeholder-val="{{true}}">
+<section aria-label="Projetos">
+<div class="sh"><h2 class="h2">Projetos</h2><span class="s12">{{projCount}}</span><a href="#" class="b sm" style="margin-left: auto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo projeto</a></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{projetos}}" as="p" hint-placeholder-count="3">
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><span class="av s32">{{p.ini}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><a href="Projeto.dc.html" style="font-weight: 500">{{p.name}}</a><span class="mono" style="color: var(--text3)">{{p.id}}</span></span><sc-if value="{{p.atual}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-accent"></span>Atual</span></sc-if></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text2)"><a href="#" class="nl">{{p.tabelas}}</a><sc-if value="{{p.rasc}}" hint-placeholder-val="{{false}}"><a href="#" class="nl">{{p.rasc}}</a></sc-if><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px" title="{{p.lastWho}}"><span class="av s20">{{p.lastIni}}</span><span class="s12">{{p.last}}</span></span></div>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showTabelas}}" hint-placeholder-val="{{false}}">
+<section aria-label="Tabelas">
+<div class="sh"><h2 class="h2">Tabelas</h2><span class="s12">do projeto Loja Aurora</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{tabelas}}" as="t" hint-placeholder-count="3">
+<div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 28px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10"></path></svg></span><a href="#" style="flex: 1; min-width: 0; font-weight: 500">{{t.name}}</a><sc-if value="{{t.novo}}" hint-placeholder-val="{{false}}"><a href="#" class="b sm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Novo</a></sc-if></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text2)"><a href="#" class="nl">{{t.count}}</a><sc-if value="{{t.seus}}" hint-placeholder-val="{{false}}"><a href="#" class="nl">{{t.seus}}</a></sc-if><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px"><span class="av s20">{{t.lastIni}}</span><span class="s12">{{t.last}}</span></span></div>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showTabelasVazio}}" hint-placeholder-val="{{false}}">
+<section aria-label="Tabelas">
+<div class="sh"><h2 class="h2">Tabelas</h2><span class="s12">do projeto Loja Aurora</span></div>
+<div class="card" style="display: flex; align-items: center; gap: 16px; padding: 20px 16px"><span class="ib"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10"></path></svg></span><div style="flex: 1"><div style="font-weight: 500">Nenhuma tabela publicada ainda</div><p class="s13">Clientes está em rascunho, com 6 campos. Publicar abre a grade de registros e a API.</p></div><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2)"><span class="dot t-neutral"></span>1 rascunho</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{showBaixo}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+
+<sc-if value="{{showLado}}" hint-placeholder-val="{{true}}">
+<div style="{{ladoStyle}}">
+
+<sc-if value="{{showEquipe}}" hint-placeholder-val="{{true}}">
+<section aria-label="Equipe" style="min-width: 0; display: flex; flex-direction: column">
+<div class="sh"><h2 class="h2">Equipe</h2><a href="#" class="b sm" style="margin-left: auto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Adicionar pessoa</a></div>
+<div class="list" style="flex: 1; align-content: start; background: var(--surface)">
+<div class="row" style="box-shadow: 0 1px 0 var(--border)"><span style="display: inline-flex; padding-left: 6px"><sc-for list="{{equipeAvs}}" as="a" hint-placeholder-count="4"><span class="av stk">{{a}}</span></sc-for></span><span style="flex: 1; min-width: 0; font-size: 13px; color: var(--text2)"><a href="#" class="nl" style="color: var(--text)">{{equipeTotal}}</a> em <a href="#" class="nl" style="color: var(--text)">{{equipeGrupos}}</a></span></div>
+<sc-for list="{{equipeRows}}" as="r" hint-placeholder-count="1">
+<a href="#" class="row" style="box-shadow: 0 1px 0 var(--border)"><sc-if value="{{r.ini}}" hint-placeholder-val="{{false}}"><span class="av">{{r.ini}}</span></sc-if><sc-if value="{{r.dot}}" hint-placeholder-val="{{true}}"><span class="{{r.dot}}"></span></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 500">{{r.title}}</span><span class="s12">{{r.cap}}</span></span><span class="s12" style="white-space: nowrap">{{r.right}}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text3)"><path d="M9 6l6 6-6 6"></path></svg></a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showPlano}}" hint-placeholder-val="{{true}}">
+<section aria-label="Plano e uso" style="min-width: 0; display: flex; flex-direction: column">
+<div class="sh"><h2 class="h2">Plano e uso</h2><span class="chip" style="margin-left: auto">Teste</span></div>
+<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; flex: 1">
+<sc-for list="{{uso}}" as="u" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: baseline; font-size: 13px"><span style="flex: 1">{{u.label}}</span><a href="#" class="nl" style="color: var(--text2)">{{u.txt}}</a></div><div class="pg" role="progressbar" aria-label="{{u.label}}" aria-valuemin="0" aria-valuemax="{{u.max}}" aria-valuenow="{{u.n}}"><div class="pf" style="{{u.fill}}"></div></div><sc-if value="{{u.note}}" hint-placeholder-val="{{false}}"><span class="s12">{{u.note}}</span></sc-if></div>
+</sc-for>
+<a href="#" class="lk" style="font-size: 13px; margin-top: auto">O que cada plano inclui</a>
+</div>
+</section>
+</sc-if>
+
+</div>
+</sc-if>
+
+<sc-if value="{{showAtividade}}" hint-placeholder-val="{{true}}">
+<section aria-label="Atividade" style="min-width: 0">
+<div class="sh"><h2 class="h2">Atividade</h2><span class="s12">o que mudou no ambiente</span><a href="#" class="lk" style="margin-left: auto; font-size: 13px">Ver tudo</a></div>
+<div class="list">
+<sc-for list="{{atividade}}" as="e" hint-placeholder-count="6">
+<a href="#" class="row" style="min-height: 44px; padding: 8px 12px; gap: 10px"><span class="mono" style="width: 84px; flex: none; color: var(--text3)">{{e.when}}</span><span class="av">{{e.ini}}</span><span style="flex: 1; min-width: 0; font-size: 13px">{{e.text}}</span><sc-if value="{{e.status}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); white-space: nowrap"><span class="dot t-danger"></span>{{e.status}}</span></sc-if><span class="mono" style="color: var(--text3)">{{e.src}}</span></a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+
+<aside class="ctx" aria-label="Contexto" style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 24px; padding-top: 4px">
+<sc-for list="{{ctx}}" as="s" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 6px"><div class="k">{{s.k}}</div>
+<sc-for list="{{s.lines}}" as="l" hint-placeholder-count="2"><div style="display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 20px; color: var(--text2)"><sc-if value="{{l.kbd}}" hint-placeholder-val="{{false}}"><span class="kbd">{{l.kbd}}</span></sc-if><span class="{{l.cls}}">{{l.text}}</span></div></sc-for>
+</div>
+</sc-for>
+</aside>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"perfil":{"editor":"enum","options":["dona","operador","leitor","gestor","semacesso"],"default":"dona"},"momento":{"editor":"enum","options":["operacao","primeiro","retorno","limite"],"default":"operacao"},"atencao":{"editor":"enum","options":["frases","contadores"],"default":"frases"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"barra":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const on = (v, d) => (v === undefined || v === null || v === '' ? d : v === true || v === 'true');
+    const perfil = st.perfil ?? this.props.perfil ?? 'dona';
+    const momento = perfil === 'dona' ? (st.momento ?? this.props.momento ?? 'operacao') : 'operacao';
+    const modo = st.atencao ?? this.props.atencao ?? 'frases';
+    const tema = this.props.tema ?? 'claro';
+    const view = perfil === 'dona' ? momento : perfil;
+
+    const D = {
+      table: 'M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 10h18M9 10v10',
+      rec: 'M4 7h16M4 12h16M4 17h10',
+      tela: 'M3 5h18v14H3zM3 9h18'
+    };
+    const at = (tone, n, label, cap, frase, capf, acao) => ({ dot: 'dot t-' + tone, n: n, label: label, cap: cap, frase: frase, capf: capf, acao: acao });
+    const A = {
+      pub: at('danger', '1', 'Publicação que falhou', 'Fornecedores, há 2 h', 'A publicação de Fornecedores falhou', 'há 2 h, no projeto Loja Aurora', 'Ver o erro'),
+      mail: at('warning', '1', 'E-mail não entregue', 'nas últimas 24 h', '1 e-mail não foi entregue', 'código de entrada para paulo@lojaaurora.com.br, nas últimas 24 h', 'Abrir e-mails'),
+      never: at('neutral', '2', 'Nunca entraram', 'pessoas adicionadas há mais de 7 dias', '2 pessoas nunca entraram', 'adicionadas há mais de 7 dias', 'Ver pessoas'),
+      tabs: at('warning', '27', 'Tabelas, de 30 do plano Teste', 'faltam 3 para o teto', '27 de 30 tabelas do plano Teste', 'no teto o ambiente para de criar tabelas', 'Ver plano'),
+      ppl: at('warning', '13', 'Pessoas, de 15 do plano Teste', 'faltam 2 para o teto', '13 de 15 pessoas do plano Teste', 'no teto não dá para adicionar pessoas', 'Ver plano')
+    };
+    const co = (icon, title, sub, when, mono) => ({ d: D[icon], title: title, sub: sub, when: when, titleCls: mono ? 'el mono' : 'el' });
+    const C = {
+      ped: co('table', 'Pedidos', 'Tabela em Loja Aurora', 'há 12 min'),
+      p3912: co('rec', 'PED-3912', 'Registro em Pedidos', 'há 14 min'),
+      p3907: co('rec', 'PED-3907', 'Registro em Pedidos', 'há 40 min'),
+      padaria: co('rec', 'Padaria Estrela', 'Registro em Clientes', 'há 1 h'),
+      mercado: co('rec', 'Mercado Bom Preço', 'Registro em Clientes', 'ontem'),
+      cafe: co('rec', 'Café torrado 500 g', 'Registro em Produtos', 'ontem'),
+      cli: co('table', 'Clientes', 'Tabela em Loja Aurora', 'ontem'),
+      pro: co('table', 'Produtos', 'Tabela em Loja Aurora', 'há 20 min'),
+      estr: co('tela', 'Estrutura', 'Tela do projeto Loja Aurora', 'ontem'),
+      pessoas: co('tela', 'Pessoas e acesso', 'Tela do ambiente', 'há 2 dias'),
+      grupos: co('tela', 'Grupo Vendas', 'Tela em Pessoas e acesso', 'há 1 h'),
+      papel: co('tela', 'Papel Vendedor', 'Tela em Pessoas e acesso', 'ontem')
+    };
+    const pj = (ini, name, id, tabelas, rasc, lastIni, lastWho, last, atual) => ({ ini: ini, name: name, id: id, tabelas: tabelas, rasc: rasc, lastIni: lastIni, lastWho: 'Última mudança: ' + lastWho, last: last, atual: !!atual });
+    const projetos = view === 'limite'
+      ? [pj('LA', 'Loja Aurora', 'k3f9x2m1q8zt', '12 tabelas', '1 rascunho', 'RC', 'Rafael Costa', 'há 12 min', true), pj('AT', 'Atacado', 'q8zt3f9xk2m1', '8 tabelas', '', 'MS', 'Marina Silva', 'ontem'), pj('FI', 'Financeiro', 'm1q8k3f9x2zt', '7 tabelas', '', 'AL', 'Ana Lima', 'há 3 dias')]
+      : [pj('LA', 'Loja Aurora', 'k3f9x2m1q8zt', '4 tabelas', '1 rascunho', 'RC', 'Rafael Costa', 'há 12 min', true), pj('AT', 'Atacado', 'q8zt3f9xk2m1', '2 tabelas', '', 'MS', 'Marina Silva', 'ontem'), pj('FI', 'Financeiro', 'm1q8k3f9x2zt', '3 tabelas', '', 'AL', 'Ana Lima', 'há 3 dias')];
+    const tb = (name, count, seus, lastIni, last, novo) => ({ name: name, count: count + ' registros', seus: seus, lastIni: lastIni, last: last, novo: !!novo });
+    const ev = (when, ini, text, src, status) => ({ when: when, ini: ini, text: text, src: src, status: status || '' });
+    const E = [
+      ev('hoje 09:42', 'RC', 'Rafael Costa criou o pedido PED-3912', 'web'),
+      ev('hoje 09:30', 'RC', 'Rafael Costa editou o cliente Padaria Estrela', 'web'),
+      ev('hoje 07:12', 'AL', 'Ana Lima pediu a publicação de Fornecedores', 'web', 'Falhou'),
+      ev('ontem 18:12', 'MS', 'Marina Silva tentou abrir a auditoria', 'web', 'Negado'),
+      ev('ontem 17:58', 'AL', 'Ana Lima pôs Diego Alves no grupo Equipe', 'web'),
+      ev('ontem 16:20', 'BT', 'Bruno Teixeira criou 14 registros em Pedidos', 'api')
+    ];
+    const use = (label, n, max, note) => { const pct = Math.round((n / max) * 100); return { label: label, n: n, max: max, txt: n + ' de ' + max, note: note || '', fill: 'width: ' + pct + '%' + (pct >= 80 ? '; background: var(--warning)' : '') }; };
+    const er = (ini, dot, title, cap, right) => ({ ini: ini, dot: dot ? 'dot t-' + dot : '', title: title, cap: cap, right: right });
+    const kb = (kbd, text) => ({ kbd: kbd, text: text, cls: '' });
+    const ln = (text, mono) => ({ kbd: '', text: text, cls: mono ? 'mono' : '' });
+    const atalhos = { k: 'Atalhos', lines: [kb('⌘ K', 'buscar ou ir para'), ln('Os atalhos desta tela entram na passada de teclado.')] };
+    const ctxAmb = [{ k: 'Ambiente', lines: [ln('lojaaurora.conectar.app', true), ln('Plano Teste, criado em 02/09/2026')] }, { k: 'Quem administra', lines: [ln('Ana Lima, dona do ambiente')] }, atalhos];
+    const acesso = (frase) => [{ k: 'Seu acesso', lines: [ln(frase)] }, { k: 'Quem administra', lines: [ln('Ana Lima, dona do ambiente')] }, atalhos];
+    const usoOp = [use('Projetos', 3, 5), use('Tabelas', 9, 30), use('Pessoas', 8, 15)];
+
+    const base = { nav: 'dona', nome: 'Ana', descr: 'O que pede atenção, onde você parou e o que mudou em Loja Aurora.', att: [], passos: false, retorno: false, continuar: [], projetos: [], tabelas: [], tabelasVazio: false, atividade: [], equipe: false, equipeRows: [], equipeAvs: ['AL', 'RC', 'MS', 'DA', '+4'], equipeTotal: '8 pessoas', equipeGrupos: '4 grupos', uso: [], ctx: ctxAmb };
+    const views = {
+      operacao: { att: [A.pub, A.mail, A.never], continuar: [C.ped, C.p3912, C.padaria, C.estr, C.cafe, C.pessoas], projetos: projetos, atividade: E, equipe: true, equipeRows: [er('', 'neutral', '2 nunca entraram', 'Carla Nunes e Paulo Reis', 'Ver')], uso: usoOp },
+      primeiro: { nav: 'primeiro', descr: 'Seu ambiente está pronto. Faltam quatro passos para a equipe começar a usar.', passos: true, tabelasVazio: true, atividade: [ev('hoje 09:05', 'AL', 'Ana Lima criou a tabela Clientes, em rascunho', 'web'), ev('hoje 08:58', 'AL', 'Ana Lima criou o ambiente Loja Aurora', 'web')], equipe: true, equipeAvs: ['AL'], equipeTotal: '1 pessoa', equipeGrupos: '1 grupo', equipeRows: [], uso: [use('Projetos', 1, 5), use('Tabelas', 0, 30, 'Rascunho não conta.'), use('Pessoas', 1, 15)] },
+      retorno: { descr: 'Sua última visita foi há 5 dias. Veja o que mudou nas suas tabelas.', att: [A.mail], retorno: true, continuar: [C.ped, C.p3907, C.padaria, C.estr, C.cafe, C.pessoas], projetos: projetos, atividade: E, equipe: true, equipeRows: [er('', 'neutral', '2 nunca entraram', 'Carla Nunes e Paulo Reis', 'Ver')], uso: usoOp },
+      limite: { att: [A.tabs, A.ppl, A.mail], continuar: [C.ped, C.p3912, C.padaria, C.estr, C.cafe, C.pessoas], projetos: projetos, atividade: E, equipe: true, equipeAvs: ['AL', 'RC', 'MS', 'DA', '+9'], equipeTotal: '13 pessoas', equipeGrupos: '5 grupos', equipeRows: [er('', 'neutral', '2 nunca entraram', 'Carla Nunes e Paulo Reis', 'Ver')], uso: [use('Projetos', 3, 5), use('Tabelas', 27, 30, 'Tabelas auxiliares de N:N não contam.'), use('Pessoas', 13, 15)] },
+      operador: { nav: 'operador', nome: 'Rafael', descr: 'Você edita os seus registros em Pedidos e Clientes e lê Produtos.', continuar: [C.p3912, C.p3907, C.padaria, C.ped, C.mercado, C.cli], tabelas: [tb('Pedidos', '3.912', '37 criados por você', 'RC', 'há 12 min', true), tb('Clientes', '1.284', '112 criados por você', 'RC', 'há 1 h', true), tb('Produtos', '412', '', 'AL', 'ontem')], ctx: acesso('Edita os seus registros em Pedidos e Clientes. Lê Produtos.') },
+      leitor: { nav: 'leitor', nome: 'Marina', descr: 'Você lê Pedidos, Clientes e Produtos. A busca encontra qualquer registro que você pode ver.', continuar: [C.pro, C.cafe, C.padaria, C.ped], tabelas: [tb('Pedidos', '3.912', '', 'RC', 'há 12 min'), tb('Clientes', '1.284', '', 'RC', 'há 1 h'), tb('Produtos', '412', '', 'AL', 'ontem')], ctx: acesso('Lê Pedidos, Clientes e Produtos. Não cria nem edita.') },
+      gestor: { nav: 'gestor', nome: 'Diego', descr: 'Você cuida de pessoas, grupos e papéis. Os dados das tabelas ficam fora do seu acesso.', att: [A.never], continuar: [C.pessoas, C.grupos, C.papel], equipe: true, equipeRows: [er('CN', '', 'Carla Nunes', 'adicionada há 9 dias, nunca entrou', 'Vendas'), er('PR', '', 'Paulo Reis', 'adicionado há 8 dias, nunca entrou', 'Estoque'), er('', 'neutral', '4 grupos', 'Donos, Vendas, Estoque, Equipe', 'Abrir'), er('', 'neutral', '5 papéis', '2 sem nenhum grupo', 'Abrir')], ctx: acesso('Vê e edita pessoas, grupos e papéis. Não abre tabelas.') },
+      semacesso: { nav: 'semacesso', nome: 'Mariana' }
+    };
+    const v = Object.assign({}, base, views[view] || views.operacao);
+
+    const seg = (list, cur, key, extra) => list.map((p) => ({ label: p[1], cls: p[0] === cur ? 'on' : '', pressed: p[0] === cur ? 'true' : 'false', pick: () => this.setState(Object.assign({ [key]: p[0] }, extra ? extra(p[0]) : {})) }));
+    const passos = [
+      { n: 1, label: 'Criar a primeira tabela', hint: 'Clientes, em rascunho com 6 campos.', done: true },
+      { n: 2, label: 'Publicar a tabela', hint: 'Publicar cria a tabela e libera a grade de registros e a API.', current: true, acao: 'Abrir Estrutura' },
+      { n: 3, label: 'Adicionar registros', hint: 'Direto na grade, um por um.' },
+      { n: 4, label: 'Adicionar uma pessoa', hint: 'Com e-mail e um grupo; ela entra com o acesso do grupo.' },
+      { n: 5, label: 'Testar a API', hint: 'Troque e-mail e senha por um token e liste os registros.' }
+    ].map((s) => ({ n: s.n, label: s.label, hint: s.hint, acao: s.acao || '', done: !!s.done, current: !!s.current, pending: !s.done && !s.current, labelStyle: 'font-weight: 500' + (s.done ? '; color: var(--text2)' : '') }));
+    const hasAtt = v.att.length > 0;
+    const side = v.equipe || v.uso.length > 0;
+    return {
+      rootClass: 'cx' + (tema === 'escuro' ? ' dk' : ''), tema: tema, navPerfil: v.nav,
+      showBar: on(this.props.barra, true),
+      perfis: seg([['dona', 'Dona'], ['operador', 'Operador'], ['leitor', 'Leitor'], ['gestor', 'Gestor de equipe'], ['semacesso', 'Sem acesso']], perfil, 'perfil', () => ({ momento: 'operacao' })),
+      momentos: seg([['operacao', 'Operação'], ['primeiro', 'Primeiro acesso'], ['retorno', 'Retorno'], ['limite', 'Perto do limite']], perfil === 'dona' ? momento : '', 'momento', () => ({ perfil: 'dona' })),
+      modos: seg([['frases', 'Frases'], ['contadores', 'Contadores']], modo, 'atencao'),
+      stateLabel: '?state=' + view,
+      semAcesso: view === 'semacesso', comAcesso: view !== 'semacesso',
+      saud: 'Bom dia, ' + v.nome, descr: v.descr,
+      att: v.att, attCount: v.att.length === 1 ? '1 item' : v.att.length + ' itens', attFrases: hasAtt && modo === 'frases', attCont: hasAtt && modo === 'contadores',
+      showPassos: v.passos, passos: passos,
+      showRetorno: v.retorno, retorno: [{ n: '48', label: 'Pedidos', cap: 'registros criados ou editados' }, { n: '12', label: 'Clientes', cap: 'registros criados ou editados' }, { n: '3', label: 'Produtos', cap: 'registros editados' }, { n: '2', label: 'Configuração', cap: 'papel e grupo alterados' }],
+      showContinuar: v.continuar.length > 0, continuar: v.continuar,
+      showProjetos: v.projetos.length > 0, projetos: v.projetos, projCount: v.projetos.length + ' de 5 no plano Teste',
+      showTabelas: v.tabelas.length > 0, tabelas: v.tabelas, showTabelasVazio: v.tabelasVazio,
+      showBaixo: v.atividade.length > 0 || side, showAtividade: v.atividade.length > 0, atividade: v.atividade,
+      showLado: side, ladoStyle: 'min-width: 0; display: grid; gap: 24px; align-items: stretch; grid-template-columns: ' + (v.equipe && v.uso.length > 0 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)'),
+      showEquipe: v.equipe, equipeAvs: v.equipeAvs, equipeTotal: v.equipeTotal, equipeGrupos: v.equipeGrupos, equipeRows: v.equipeRows,
+      showPlano: v.uso.length > 0, uso: v.uso,
+      ctx: v.ctx
+    };
+  }
+}
+</script>
+</body>
+</html>
