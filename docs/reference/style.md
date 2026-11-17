@@ -318,6 +318,8 @@ Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stac
 
 ## Landing
 
+Redesenho definido em 2026-11-16 e entregue na onda 8: [direção e canvas](../../.agents/references/landing/README.md). Até lá, o que segue descreve a landing em produção.
+
 Excepções e specs **só** na home pública do portal (`/`). Esta é a **exceção declarada** do lint de classes (`app/views/home/*`, `layouts/portal`, `layouts/_portal_navbar`): a landing mantém as classes daisyUI, Outfit e a paleta de hoje, com raio de 4 px e botão neutro, até ser redesenhada depois das features; a plataforma não as usa. Abaixo o que é exclusivo do marketing.
 
 | Papel | Spec |
