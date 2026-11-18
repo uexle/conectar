@@ -45,12 +45,7 @@ class Tenant::SettingsController < TenantController
 
   def prepare_page
     @organization = Platform::Organization.find_by!(slug: Tenancy::Record.current_tenant)
-    @plan_limited = Platform::Organization.limited_for?(@organization.slug)
-    @plan_usage = [
-      { key: :projects, count: Organizations::Project.count, limit: Organizations::Project::PLAN_LIMIT },
-      { key: :tables, count: Organizations::Model.counted_toward_plan_limit.count, limit: Organizations::Model::PLAN_LIMIT },
-      { key: :people, count: Organizations::User.count, limit: Organizations::User::PLAN_LIMIT }
-    ]
+    @plan_usage = Organizations::PlanUsage.new(@organization.slug)
     @sample_collection = sample_collection
   end
 

@@ -31,20 +31,20 @@
       <%= render SettingsSection::Row.new(layout: :pair, label: t(".address")) do %>
         <%= render Ui::CopyField.new(value: request.host, label: t(".address")) %>
       <% end %>
-      <%= render SettingsSection::Row.new(layout: :pair, label: t(@plan_limited ? ".plan_test" : ".plan_standard")) do %>
-        <% if @plan_limited %>
+      <%= render SettingsSection::Row.new(layout: :pair, label: t(@plan_usage.limited? ? ".plan_test" : ".plan_standard")) do %>
+        <% if @plan_usage.limited? %>
           <div class="flex flex-col gap-3">
-            <% @plan_usage.each do |usage| %>
-              <%= render Ui::Progress.new(label: t(".usage.#{usage[:key]}"), value: [ usage[:count], usage[:limit] ].min, max: usage[:limit],
-                    detail: t(".usage.of_limit", count: usage[:count], limit: usage[:limit]),
-                    hint: (t(".usage.tables_hint") if usage[:key] == :tables),
-                    tone: usage[:count] * 5 >= usage[:limit] * 4 ? :warning : :accent) %>
+            <% @plan_usage.rows.each do |usage| %>
+              <%= render Ui::Progress.new(label: t(".usage.#{usage.key}"), value: [ usage.count, usage.limit ].min, max: usage.limit,
+                    detail: t(".usage.of_limit", count: usage.count, limit: usage.limit),
+                    hint: (t(".usage.tables_hint") if usage.key == :tables),
+                    tone: usage.near? ? :warning : :accent) %>
             <% end %>
           </div>
         <% else %>
           <%= render Ui::DescriptionList.new(layout: :columns) do |list| %>
-            <% @plan_usage.each do |usage| %>
-              <% list.with_item(term: t(".usage.#{usage[:key]}")) { usage[:count].to_s } %>
+            <% @plan_usage.rows.each do |usage| %>
+              <% list.with_item(term: t(".usage.#{usage.key}")) { usage.count.to_s } %>
             <% end %>
           <% end %>
         <% end %>

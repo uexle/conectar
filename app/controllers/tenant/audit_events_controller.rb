@@ -7,17 +7,10 @@ class Tenant::AuditEventsController < TenantController
   def activity_kind = :audit
   def activity_host = :tenant
 
-  # The record history (`record.*`) enters only through the reader's authorized relation
-  # (Organizations::RecordHistory), with the redacted `metadata` and `diff` it returns: a UNION ALL by
-  # its own columns, so search, filters, count, pagination, `?record=` and `/audit/{id}` read only what
-  # the reader may read. Never re-read by id from the table: that row has no redaction.
+  # Search, filters, count, pagination, `?record=` and `/audit/{id}` read only what the reader may
+  # read (Organizations::AuditEvent.visible_to). Never re-read by id from the table: that row has no redaction.
   def activity_scope
-    @activity_scope ||= begin
-      columns = Organizations::AuditEvent.column_names.map { |name| Organizations::AuditEvent.connection.quote_column_name(name) }.join(", ")
-      others = Organizations::AuditEvent.where.not(category: "record").select(columns)
-      history = record_history.select(columns)
-      Organizations::AuditEvent.from("(#{others.to_sql} UNION ALL #{history.to_sql}) AS #{Organizations::AuditEvent.quoted_table_name}").readonly
-    end
+    @activity_scope ||= Organizations::AuditEvent.visible_to(current_tenant_user, history: record_history)
   end
 
   def record_history = @record_history ||= Organizations::RecordHistory.new(current_tenant_user).events

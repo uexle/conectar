@@ -79,8 +79,28 @@ class Organizations::User < Tenancy::Record
     end
   end
 
+  # Never came in: no Session now and no `session.signed_in` in the trail (signing out deletes the
+  # Session; the event stays).
+  def self.never_signed_in
+    signed_in = Organizations::AuditEvent.where(action: "session.signed_in", auditable_type: name).where.not(auditable_id: nil)
+    where.not(id: Organizations::Session.select(:organizations_user_id)).where.not(id: signed_in.select(:auditable_id))
+  end
+
   def name
     "#{first_name} #{last_name}"
+  end
+
+  # When the person was last here before `session`: the latest activity of her other Sessions or her
+  # latest sign-out before it (signing out deletes the Session). Nil when nothing says so.
+  def previous_visit_at(session)
+    seen = sessions.where.not(id: session.id).maximum(:last_seen_at)
+    left = own_sign_events("session.signed_out", before: session).maximum(:created_at)
+    [ seen, left ].compact.max
+  end
+
+  # Her first Session: no earlier visit and no earlier sign-in.
+  def first_session?(session)
+    previous_visit_at(session).nil? && !own_sign_events("session.signed_in", before: session).exists?
   end
 
   def audit_label = "#{name} (#{email})"
@@ -138,6 +158,10 @@ class Organizations::User < Tenancy::Record
   end
 
   private
+  def own_sign_events(action, before:)
+    Organizations::AuditEvent.where(action:, auditable_type: self.class.name, auditable_id: id, created_at: ...before.created_at)
+  end
+
   def authorization_checker_class
     Organizations::Checker
   end
