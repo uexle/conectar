@@ -8,10 +8,10 @@ module Ui
   class CodePanel < Base
     ROOT = "min-w-0 rounded-ui-lg bg-ui-graphite font-ui"
     FRAME = "overflow-hidden rounded-ui-lg border border-ui-border text-ui-text [color-scheme:dark]"
-    HEADER = "flex min-h-11 flex-wrap items-center gap-x-2 border-b border-ui-border py-1.5 pe-2 ps-4 lg:flex-nowrap max-lg:ps-3"
+    HEADER = "flex min-h-11 flex-wrap items-center gap-x-2 border-b border-ui-border py-1 pe-2 ps-4 lg:flex-nowrap max-lg:ps-3"
     KICKER = "shrink-0 font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
     SLOT = "flex min-w-0 items-center max-lg:grow max-lg:basis-0"
-    STRIP = "flex min-w-0 items-center gap-2 max-lg:order-last max-lg:-mb-1.5 max-lg:-ms-3 max-lg:-me-2 max-lg:mt-1.5 max-lg:min-h-11 " \
+    STRIP = "flex min-w-0 items-center gap-2 max-lg:order-last max-lg:-mb-1 max-lg:-ms-3 max-lg:-me-2 max-lg:mt-1.5 max-lg:min-h-11 " \
             "max-lg:w-[calc(100%+1.25rem)] max-lg:max-w-none max-lg:border-t max-lg:border-ui-border max-lg:py-1.5 max-lg:ps-3 max-lg:pe-2"
     # The row scrolls sideways when the tabs do not fit; 8 px above and below keep the ring and the touch target.
     SCROLL = "-my-2 min-w-0 overflow-x-auto py-2 [scrollbar-width:none]"

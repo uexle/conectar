@@ -29,6 +29,17 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     assert_includes copied, "https://exemplo.conectar.localhost/api/projects/loja/pedidos"
   end
 
+  test "the Request and Response panel headers are 44 px tall on desktop" do
+    visit docs_path(section: "authentication")
+
+    heights = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll("#request [role=tablist], #response [role=tablist]"))
+        .map((list) => list.closest("[class*='border-b']").getBoundingClientRect().height)
+    JS
+    assert_not_empty heights
+    assert(heights.all? { |h| h.round(1) == 44.0 }, "headers measure #{heights.inspect}, expected 44")
+  end
+
   test "error tabs move with the arrows and scroll inside the panel" do
     visit docs_path(section: "errors")
 
