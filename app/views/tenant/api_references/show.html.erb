@@ -1,0 +1,17 @@
+<% nav_label = ->(section) { t("docs.sections.#{section.i18n_key}.nav", default: t("docs.sections.#{section.i18n_key}.title", table: @guide.table_name)) } %>
+<% content_for :title, t("api_reference.title", section: t("docs.sections.#{@section.i18n_key}.title", table: @guide.table_name), table: @guide.table_name) %>
+<% content_for :chrome_bleed, true %>
+<% records_path = tenant_records_path(@project, @schema_model.identifier) %>
+<% breadcrumb_root(@project.name, path: tenant_project_path(@project)) %>
+<% breadcrumb({ label: @schema_model.name, path: (records_path if @model["operations"].any? { |operation| operation["name"] == "list" }) }, t("api_reference.crumb")) %>
+<% content_for :shell_api, render("tenant/api_references/shell_link", path: tenant_api_reference_path(@project, @schema_model.identifier), current: true) %>
+<%# Começo, this table's operations, then the other tables of the description: all from Api::Description. %>
+<% item = ->(section) { { label: nav_label.(section), href: tenant_api_reference_path(@project, @schema_model.identifier, section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id } } %>
+<% sections = @guide.sections.group_by(&:group) %>
+<% others = @description.models.reject { |model| model["identifier"] == @schema_model.identifier } %>
+<% groups = [ { label: t("docs.show.groups.start"), items: sections.fetch("start").map(&item) }, { label: @guide.table_name, items: sections.fetch("records").map(&item) } ] %>
+<% groups << { label: t("api_reference.other_tables"), items: others.map { |model| { label: model["name"], href: tenant_api_reference_path(@project, model["identifier"]) } } } if others.any? %>
+<%= page_main(class: "min-h-0 flex-1 overflow-y-auto px-4 lg:px-0") do %>
+  <%= render "docs/guide", guide: @guide, section: @section, groups: groups, search: t("api_reference.search"),
+        note: t("api_reference.note", table: @guide.table_name), notice: (t("api_reference.no_api") unless @description.api?) %>
+<% end %>

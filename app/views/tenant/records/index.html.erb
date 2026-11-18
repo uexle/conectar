@@ -10,6 +10,9 @@
 <% if current_tenant_user.allow?(:schema, :read, project: @project.identifier) %>
   <% content_for :shell_modes, render(ModelBuilder::Actions.new(model: @schema_model, project: @project, current: :data, data_path: path)) %>
 <% end %>
+<% if (api_path = tenant_api_reference_path_for(@project, @schema_model)) %>
+  <% content_for :shell_api, render("tenant/api_references/shell_link", path: api_path) %>
+<% end %>
 <%# Someone else's write only signals; the page reloads itself through this GET, in the viewer's scope. %>
 <%= turbo_stream_from Organizations::Model.stream_name(@schema_model.id, :records) %>
 <% no_records = @listing.page.empty? && !@listing.resettable? %>

@@ -1,8 +1,9 @@
 # The API guide's content (docs/product/behavior.md § API gerada): the Começo and Registros sections,
 # the request examples in curl / JS / Python with Bearer or Basic, the responses by status code and
 # the fields of each records call. One source: the public guide (/docs) shows it over a fictional
-# project, the tenant reference (#516) builds it with its own origin, project and table. The prose
-# lives in config/locales (docs.sections.*, docs.notes.*, docs.fields.*).
+# project; the tenant reference (#516) builds it over one model of an Api::Description (`model:`),
+# with the real origin, identifiers, operations, fields and example bodies. The prose lives in
+# config/locales (docs.sections.*, docs.notes.*, docs.fields.*, docs.types.*, docs.rules.*).
 class Api::Guide
   GROUPS = {
     "start" => %w[token authentication envelope pagination errors rate-limit],
@@ -38,14 +39,32 @@ class Api::Guide
   # A key of the record (or a query parameter) with its type and rule, from docs.fields.
   Field = Data.define(:key, :type, :rule)
 
-  def initialize(origin:, project: "loja", table: "pedidos")
+  # The section of each operation of a described model (Api::Description::OPERATIONS).
+  OPERATION_SECTIONS = GROUPS["records"].index_by { |id| id.delete_prefix("records-") }.freeze
+
+  attr_reader :table_name, :schemes
+
+  # model: one entry of Api::Description#models (string keys); schemes: the ones the environment allows.
+  def initialize(origin:, project: "loja", table: "pedidos", model: nil, schemes: SCHEMES.keys)
     @origin = origin
-    @base = "/api/projects/#{project}/#{table}"
+    @model = model
+    @schemes = schemes
+    @base = "/api/projects/#{project}/#{model ? model["identifier"] : table}"
+    @table_name = model ? model["name"] : I18n.t("docs.show.table")
   end
 
-  def sections = SECTIONS.map { |id| section(id) }
+  def sections = SECTIONS.filter_map { |id| section(id) if available?(id) }
+
+  # Over a model, the records sections are only the operations the person may call.
+  def available?(id)
+    return false unless SECTIONS.include?(id)
+
+    @model.nil? || GROUPS["start"].include?(id) || operation(id).present?
+  end
 
   def section(id)
+    return model_section(id, operation(id)) if @model && GROUPS["records"].include?(id)
+
     case id
     when "token"
       build(id, "POST", "/api/tokens", body: { email: "ana@example.com", password: "••••••••" },
@@ -53,9 +72,9 @@ class Api::Guide
     when "authentication"
       build(id, "GET", @base, responses: [ [ 200, list ], error(400), error(401), error(403) ])
     when "envelope"
-      build(id, responses: [ [ 200, list, :list ], [ 200, { data: { id: 1042, codigo: "PED-1042" } }, :item ] ])
+      build(id, responses: [ [ 200, list, :list ], [ 200, { data: @model ? example_item : { id: 1042, codigo: "PED-1042" } }, :item ] ])
     when "pagination"
-      build(id, "GET", "#{@base}?page=2&per_page=25", responses: [ [ 200, list ], error(401) ])
+      build(id, "GET", "#{@base}?page=#{list[:meta][:page]}&per_page=25", responses: [ [ 200, list ], error(401) ])
     when "errors"
       build(id, responses: [ 422, 401, 403, 404, 409, 413, 415, 429 ].map { |status| error(status) })
     when "rate-limit"
@@ -85,7 +104,7 @@ class Api::Guide
   # [{ match: { "auth" => "bearer", "lang" => "curl" }, code: "curl ..." }], Bearer first; without
   # a credential (getting a token) only the language varies.
   def request_variants(section)
-    schemes = section.authenticated? ? SCHEMES.keys : [ nil ]
+    schemes = section.authenticated? ? @schemes : [ nil ]
     schemes.product(LANGUAGES.keys).map do |scheme, language|
       match = { "lang" => language }
       match["auth"] = scheme if scheme
@@ -100,6 +119,87 @@ class Api::Guide
   end
 
   private
+
+  def operation(id)
+    @model && @model["operations"].find { |operation| OPERATION_SECTIONS[operation["name"]] == id }
+  end
+
+  # The same calls and codes as the public sections, with the description's paths and bodies.
+  def model_section(id, operation)
+    raise ArgumentError, "section #{id.inspect} is not an operation of #{@model["identifier"]}" unless operation
+
+    path = operation["path"].sub("{id}", Api::Description::EXAMPLE_ID.to_s)
+    success = [ operation["status"], operation["response"] ]
+    conflict = conflict_field ? [ error(409) ] : []
+    case operation["name"]
+    when "list"
+      build(id, "GET", "#{path}?page=1", responses: [ success, error(401), error(403), error(429) ], fields: read_fields(query: true))
+    when "show"
+      build(id, "GET", path, responses: [ success, error(404), error(401), error(403) ], fields: read_fields)
+    when "create"
+      build(id, "POST", path, body: operation["request"], responses: [ success, error(422), *conflict, error(403) ], fields: write_fields)
+    when "update"
+      build(id, "PATCH", path, body: operation["request"], responses: [ success, error(422), error(404), *conflict ], fields: write_fields)
+    when "delete"
+      build(id, "DELETE", path, responses: [ success, error(404), error(403), error(409, :restrict_dependent) ])
+    end
+  end
+
+  # The record as the API reads it: an operation's example, else only what every record has.
+  def example_item
+    response = @model["operations"].filter_map { |operation| operation["response"] }.first
+    return { "id" => Api::Description::EXAMPLE_ID } unless response
+
+    response["data"].is_a?(Array) ? response["data"].first : response["data"]
+  end
+
+  def attributes = @model["attributes"]
+
+  def read_fields(query: false)
+    system = SYSTEM_FIELDS + (@model["owned"] ? %w[owned_by_id] : [])
+    fields(query ? %w[page per_page] : [], system) + attributes.map do |attribute|
+      read = attribute["read"]
+      Field.new(key: read["key"], type: type(read["format"], attribute), rule: rule(attribute, file: (:read if read["format"] == "file")))
+    end
+  end
+
+  def write_fields
+    attributes.flat_map do |attribute|
+      write = attribute["write"]
+      type = write["formats"].map { |format| type(format, attribute) }.to_sentence(two_words_connector: I18n.t("docs.types.or"), last_word_connector: I18n.t("docs.types.or"))
+      write["keys"].map { |key| Field.new(key:, type:, rule: rule(attribute, file: (:write if attribute["kind"] == "file"))) }
+    end
+  end
+
+  def type(format, attribute) = I18n.t("docs.types.#{format}", table: attribute["related_identifier"])
+
+  # Field name · required · unique · enumeration values · target table · how the file goes.
+  def rule(attribute, file: nil)
+    parts = [ attribute["name"] ]
+    parts << I18n.t("docs.rules.required") if attribute["required"]
+    parts << I18n.t("docs.rules.unique") if attribute["unique"]
+    parts << attribute["enum_values"].join(", ") if attribute["enum_values"].present?
+    parts << I18n.t("docs.rules.relation", table: attribute["related_identifier"]) if attribute["related_identifier"]
+    parts << I18n.t("docs.rules.file_read", minutes: attribute.dig("read", "url_expires_in").to_i / 60) if file == :read
+    parts << I18n.t("docs.rules.file_write") if file == :write
+    "#{parts.join(" · ")}."
+  end
+
+  # [key, label, error]: the first required field, as the record reports it when blank.
+  def validation_field
+    attribute = attributes.find { |each| each["required"] && each["cardinality"] != "n_to_n" }
+    [ attribute["read"]["key"], attribute["name"], :blank ] if attribute
+  end
+
+  # The first unique field, else the first applied unique key (a base error naming its fields).
+  def conflict_field
+    if (attribute = attributes.find { |each| each["unique"] })
+      [ attribute["read"]["key"], attribute["name"], :taken ]
+    elsif (key = @model["unique_keys"].first)
+      names = attributes.index_by { |each| each["identifier"] }
+      [ :base, key["attributes"].map { |identifier| names.dig(identifier, "name") || identifier }.to_sentence, :key_taken ]
+    end
+  end
 
   def build(id, http_method = nil, path = nil, body: nil, responses:, fields: [])
     key = id.underscore
@@ -119,6 +219,8 @@ class Api::Guide
   end
 
   def list
+    return { data: [ example_item ], meta: { page: 1, per_page: Api::Description::PER_PAGE, total: 1 } } if @model
+
     { data: [ record ], meta: { page: 2, per_page: 25, total: 3912 } }
   end
 
@@ -151,10 +253,22 @@ class Api::Guide
       error[:messages] = [ text ]
       error[:fields] = { base: [ text ] }
     else
-      field, label, kind = status == 409 ? [ :codigo, "Código", :taken ] : [ :cliente_id, "Cliente", :blank ]
-      text = I18n.t("errors.messages.#{kind}")
-      error[:messages] = [ "#{label} #{text}" ]
-      error[:fields] = { field => [ text ] }
+      field, label, kind = if @model
+        status == 409 ? conflict_field : validation_field
+      else
+        status == 409 ? [ :codigo, "Código", :taken ] : [ :cliente_id, "Cliente", :blank ]
+      end
+      if kind == :key_taken
+        text = I18n.t("activerecord.errors.models.record.attributes.base.taken", attributes: label)
+        error[:messages] = [ text ]
+        error[:fields] = { base: [ text ] }
+      elsif field
+        text = I18n.t("errors.messages.#{kind}")
+        error[:messages] = [ "#{label} #{text}" ]
+        error[:fields] = { field => [ text ] }
+      else
+        error[:messages] = [ I18n.t("api.errors.validation") ]
+      end
     end
     [ status, { error: error } ]
   end

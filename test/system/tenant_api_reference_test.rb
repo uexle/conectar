@@ -1,0 +1,104 @@
+require "application_system_test_case"
+
+# The API reference of a table in the tenant shell (#516): reached from the top bar, the palette and
+# the record page; the same guide components as /docs over the person's Api::Description.
+class TenantApiReferenceTest < ApplicationSystemTestCase
+  self.use_transactional_tests = false
+
+  setup do
+    provision_organization(platform_users(:one), "acme")
+    Capybara.app_host = "http://acme.conectar.localhost"
+    self.default_url_options = { host: "acme.conectar.localhost" }
+    @project, @record = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      assert customers.publish_later
+      customers.apply_publication!
+      model = project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text", required: true)
+      model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed ])
+      assert model.publish_later
+      model.apply_publication!
+      [ project, Organizations::Model::Entry.for(model.reload).create!(title: "Alpha") ]
+    end
+  end
+
+  teardown do
+    page.current_window.resize_to(1400, 1400)
+    Capybara.app_host = "http://conectar.localhost"
+    self.default_url_options = { host: "conectar.localhost" }
+    destroy_tenant "acme"
+    Platform::Organization.delete_all
+  end
+
+  test "from the grid's API link: switch scheme and language, mark a key, go to another table" do
+    sign_in_tenant
+    page.current_window.resize_to(1440, 900)
+    visit tenant_records_path(@project, "notes")
+
+    click_js "a[data-command='API reference']"
+    assert_current_path tenant_api_reference_path(@project, "notes")
+    assert_selector "h1", text: "List Note"
+    assert_selector "a[aria-current=page]", text: "API"
+
+    within "#request" do
+      assert_text "Authorization: Bearer $TOKEN"
+      assert_text "/api/projects/#{@project.identifier}/notes?page=1"
+      click_on "Basic"
+      assert_text '-u "$EMAIL:$PASSWORD"'
+      click_on "Python"
+      assert_text "auth=(email, password)"
+    end
+
+    find("#fields button[data-key=title]").click
+    assert_selector "#response [data-field-key=title][data-marked]", visible: true
+
+    within("nav[aria-label='Guide sections']") { click_on "Customer" }
+    assert_current_path tenant_api_reference_path(@project, "customers")
+    assert_selector "h1", text: "List Customer"
+  end
+
+  test "the palette and the record page open the reference" do
+    sign_in_tenant
+    visit tenant_records_path(@project, "notes")
+
+    shortcut
+    type "api ref"
+    assert_selector "[role=group] [role=option]", text: "API reference"
+    key "Enter"
+    assert_current_path tenant_api_reference_path(@project, "notes")
+
+    visit tenant_record_path(@project, "notes", @record.id)
+    click_js "a[data-command='API reference']"
+    assert_current_path tenant_api_reference_path(@project, "notes", section: "records-show")
+    assert_selector "h1", text: "Get a record of Note"
+  end
+
+  test "at 375 px: no page scroll, the sections in On this page, the fields below the examples" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_api_reference_path(@project, "notes", section: "records-create")
+
+    assert_selector "h1", text: "Create a record in Note"
+    assert_operator evaluate_script("document.documentElement.scrollWidth"), :<=, 375
+    assert_no_selector "nav input[type=search]", visible: true
+    select "Note · Get one", from: "On this page"
+    assert_current_path tenant_api_reference_path(@project, "notes", section: "records-show")
+    assert_selector "h1", text: "Get a record of Note"
+    assert_operator evaluate_script("document.documentElement.scrollWidth"), :<=, 375
+  end
+
+  private
+
+  def shortcut
+    page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }))")
+  end
+
+  def key(name)
+    page.execute_script("(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true }))", name)
+  end
+
+  def type(text)
+    page.execute_script("const field = document.activeElement; field.value = arguments[0]; field.dispatchEvent(new Event('input', { bubbles: true }))", text)
+  end
+end

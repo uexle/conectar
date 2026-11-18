@@ -1,0 +1,31 @@
+<%# locals: (guide:, section:, groups:, note:, search:, notice: nil) %>
+<%# The body of an API guide page: the public one (/docs) and the tenant reference of a table. %>
+<% key = section.i18n_key %>
+<% nav_label = ->(each) { t("docs.sections.#{each.i18n_key}.nav", default: t("docs.sections.#{each.i18n_key}.title", table: guide.table_name)) } %>
+<% fields = section.fields %>
+<% statuses = section.responses.each_with_index.map { |response, index| { value: index.to_s, label: response.label, tone: response.tone } } %>
+<% keys = fields.map(&:key) %>
+<div class="<%= class_names("flex flex-col gap-6 pb-12 pt-4 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-0 lg:p-0", "xl:grid-cols-[232px_minmax(0,1fr)_328px]" => fields.any?) %>">
+  <div class="lg:row-span-2">
+    <%= render Ui::GuideNav.new(id: "guide-nav", label: t("docs.show.nav"), search_label: search, select_label: t("docs.show.on_this_page"), groups: groups) %>
+  </div>
+  <article class="<%= class_names("flex min-w-0 flex-col gap-6 lg:gap-5 lg:pe-8 lg:ps-10 lg:pt-10", fields.any? ? "lg:pb-6 xl:pb-12" : "lg:pb-12") %>">
+    <%= render Ui::GuideHeader.new(kicker: t("docs.show.kicker", group: t("docs.show.groups.#{section.group}"), section: nav_label.(section)),
+          title: t("docs.sections.#{key}.title", table: guide.table_name), lede: t("docs.sections.#{key}.lede", table: guide.table_name), note: note) %>
+    <% if notice %>
+      <%= render(Ui::Callout.new(tone: :warning, id: "api-notice")) { notice } %>
+    <% end %>
+    <% if section.request? %>
+      <% selectors = [] %>
+      <% selectors << { key: "auth", label: t("docs.show.authentication"), strip: t("docs.show.authentication"), tabs: guide.schemes.map { |value| { value: value, label: Api::Guide::SCHEMES.fetch(value) } } } if section.authenticated? %>
+      <% selectors << { key: "lang", label: t("docs.show.language"), mono: true, tabs: Api::Guide::LANGUAGES.map { |value, label| { value: value, label: label } } } %>
+      <%= render Ui::CodePanel.new(id: "request", label: t("docs.show.request"), region_label: t("docs.show.request_example"), selectors: selectors, variants: guide.request_variants(section), keys: keys) %>
+    <% end %>
+    <%= render Ui::CodePanel.new(id: "response", label: t("docs.show.response"), region_label: t("docs.show.response_example"), selectors: [ { key: "status", label: t("docs.show.status"), mono: true, select: statuses.size > 3, tabs: statuses } ], variants: guide.response_variants(section), keys: keys) %>
+  </article>
+  <% if fields.any? %>
+    <div class="lg:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+      <%= render Ui::GuideFields.new(id: "fields", title: t("docs.sections.#{key}.fields_title"), hint: t("docs.sections.#{key}.fields_hint"), fields: fields) %>
+    </div>
+  <% end %>
+</div>

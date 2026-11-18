@@ -1,0 +1,4 @@
+<%# locals: (path:, current: false) %>
+<%# The API link of the top bar (P1): the table's reference; there, the current page. %>
+<% html = current ? { aria: { current: "page" } } : { data: command_attributes(t("api_reference.command"), keywords: "api") } %>
+<%= render Ui::Button.new(variant: current ? :secondary : :ghost, size: :sm, href: path, inset_touch: true, **html) do %><%= t("api_reference.link") %><% end %>

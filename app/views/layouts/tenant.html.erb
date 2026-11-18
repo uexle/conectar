@@ -16,6 +16,7 @@
         bleed: content_for?(:chrome_bleed)) do |shell| %>
     <% shell.with_presence { content_for(:shell_presence) } if content_for?(:shell_presence) %>
     <% shell.with_modes { content_for(:shell_modes) } if content_for?(:shell_modes) %>
+    <% shell.with_api { content_for(:shell_api) } if content_for?(:shell_api) %>
     <%= page %>
   <% end %>
 <% end %>

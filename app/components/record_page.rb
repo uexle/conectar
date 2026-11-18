@@ -7,7 +7,7 @@ class RecordPage < ViewComponent::Base
   WIDE_TEXT = 80
 
   def initialize(record:, mode:, model:, project:, relations:, query: {}, neighbors: [ nil, nil ],
-                 tab: nil, title: nil, can_update: false, can_delete: false, history: nil)
+                 tab: nil, title: nil, can_update: false, can_delete: false, history: nil, api_reference_path: nil)
     @record = record
     @mode = mode
     @model = model
@@ -20,6 +20,7 @@ class RecordPage < ViewComponent::Base
     @can_update = can_update
     @can_delete = can_delete
     @history = history
+    @api_reference_path = api_reference_path
   end
 
   private
