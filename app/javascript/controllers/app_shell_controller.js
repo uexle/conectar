@@ -2,11 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 import { saveCollapsed, showCollapsed, readCookie, writeCookie } from "sidebar_state"
 
 const RECENT_NAV_COOKIE = "recent_nav"
-const RECENT_NAV_LIMIT = 5
+const RECENT_NAV_LIMIT = 6
 
 // The docked sidebar's rail: the state is `data-collapsed` on the aside, kept in a cookie the server
-// reads on the next render (sidebar_state). It also records the menu the person opened for the "Recents" cards of
-// the tenant home, which the old sidebar did and the home still reads.
+// reads on the next render (sidebar_state). It also records the menu the person opened for Continue on
+// the tenant home: `[[key, unix time], …]`, newest first, next to the records the server records when one
+// opens (Organizations::RecentNav). A plain key is the first format, kept with no time.
 export default class extends Controller {
   static targets = [ "sidebar" ]
 
@@ -24,9 +25,9 @@ export default class extends Controller {
     const key = this.#currentNavKey()
     if (!key) return
 
-    const keys = this.#recentNavKeys().filter((item) => item !== key)
-    keys.unshift(key)
-    writeCookie(RECENT_NAV_COOKIE, encodeURIComponent(JSON.stringify(keys.slice(0, RECENT_NAV_LIMIT))))
+    const entries = this.#recentNavEntries().filter(([ item ]) => item !== key)
+    entries.unshift([ key, Math.floor(Date.now() / 1000) ])
+    writeCookie(RECENT_NAV_COOKIE, encodeURIComponent(JSON.stringify(entries.slice(0, RECENT_NAV_LIMIT))))
   }
 
   #currentNavKey() {
@@ -37,10 +38,12 @@ export default class extends Controller {
     return null
   }
 
-  #recentNavKeys() {
+  #recentNavEntries() {
     try {
       const parsed = JSON.parse(readCookie(RECENT_NAV_COOKIE) || "[]")
-      return Array.isArray(parsed) ? parsed.map(String) : []
+      if (!Array.isArray(parsed)) return []
+
+      return parsed.map((entry) => Array.isArray(entry) ? [ String(entry[0]), Number.isInteger(entry[1]) ? entry[1] : null ] : [ String(entry), null ])
     } catch {
       return []
     }
