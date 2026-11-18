@@ -4,7 +4,7 @@
 <% records_path = tenant_records_path(@project, @schema_model.identifier) %>
 <% breadcrumb_root(@project.name, path: tenant_project_path(@project)) %>
 <% breadcrumb({ label: @schema_model.name, path: (records_path if @model["operations"].any? { |operation| operation["name"] == "list" }) }, t("api_reference.crumb")) %>
-<% content_for :shell_api, render("tenant/api_references/shell_link", path: tenant_api_reference_path(@project, @schema_model.identifier), current: true) %>
+<% content_for :shell_api, render("tenant/api_references/shell_link", path: records_path, back: true) if @model["operations"].any? { |operation| operation["name"] == "list" } %>
 <%# Começo, this table's operations, then the other tables of the description: all from Api::Description. %>
 <% item = ->(section) { { label: nav_label.(section), href: tenant_api_reference_path(@project, @schema_model.identifier, section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id } } %>
 <% sections = @guide.sections.group_by(&:group) %>

@@ -39,23 +39,26 @@ class TenantApiReferenceTest < ApplicationSystemTestCase
     click_js "a[data-command='API reference']"
     assert_current_path tenant_api_reference_path(@project, "notes")
     assert_selector "h1", text: "List Note"
-    assert_selector "a[aria-current=page]", text: "API"
+    assert_selector "a", text: "Records"
 
     within "#request" do
       assert_text "Authorization: Bearer $TOKEN"
       assert_text "/api/projects/#{@project.identifier}/notes?page=1"
-      click_on "Basic"
+      click_js "[role=tab]", text: "Basic"
       assert_text '-u "$EMAIL:$PASSWORD"'
-      click_on "Python"
+      click_js "[role=tab]", text: "Python"
       assert_text "auth=(email, password)"
     end
 
-    find("#fields button[data-key=title]").click
+    click_js "#fields button[data-key=title]"
     assert_selector "#response [data-field-key=title][data-marked]", visible: true
 
-    within("nav[aria-label='Guide sections']") { click_on "Customer" }
+    click_js "nav[aria-label='Guide sections'] a", text: "Customer"
     assert_current_path tenant_api_reference_path(@project, "customers")
     assert_selector "h1", text: "List Customer"
+
+    click_js "a", text: "Records", exact_text: true
+    assert_current_path tenant_records_path(@project, "customers")
   end
 
   test "the palette and the record page open the reference" do

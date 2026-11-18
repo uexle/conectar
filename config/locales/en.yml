@@ -2160,6 +2160,7 @@ en:
     title: "%{section} · %{table} · API · conectar"
     crumb: API
     link: API
+    back: Records
     command: API reference
     record_link: See in the reference
     note: "Fictional examples in the real shape of the %{table} table: keys, types and rules come from the published schema; the values are not your records."

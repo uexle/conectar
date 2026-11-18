@@ -41,7 +41,10 @@ class Tenant::ApiReferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", tenant_project_path(project), text: project.name
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", tenant_records_path(project, "notes"), text: "Note"
     assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "API"
-    assert_select "a[aria-current=page][href=?]", tenant_api_reference_path(project, "notes"), text: "API"
+    assert_select "a[href=?]:not([data-command])", tenant_records_path(project, "notes"), text: "Records" do
+      assert_select "svg[aria-hidden=true]", count: 1
+    end
+    assert_select "a[href=?][data-command='API reference']", tenant_api_reference_path(project, "notes"), count: 0
     assert_select "[role=tablist][aria-label=Authentication] [role=tab]", count: 2
     assert_select "[data-field-key=title]"
     assert_select "#api-notice", count: 0
@@ -195,9 +198,11 @@ class Tenant::ApiReferencesControllerTest < ActionDispatch::IntegrationTest
     link = ->(section = nil) { tenant_api_reference_path(project, "notes", section:) }
 
     get tenant_records_url(project, "notes", host: tenant_host)
-    assert_select "a[href=?][data-command='API reference']:not([aria-current])", link.(), text: "API"
+    assert_select "a.border-ui-border[href=?][data-command='API reference']", link.(), text: "API" do
+      assert_select "svg[aria-hidden=true]", count: 1
+    end
     get tenant_model_url(project, notes, host: tenant_host)
-    assert_select "a[href=?][data-command='API reference']", link.(), text: "API"
+    assert_select "a.border-ui-border[href=?][data-command='API reference']", link.(), text: "API"
     get tenant_model_url(project, draft, host: tenant_host)
     assert_select "a[href*='/api']", count: 0
     get tenant_record_url(project, "notes", record, host: tenant_host)

@@ -2219,6 +2219,7 @@ pt-BR:
     title: "%{section} · %{table} · API · conectar"
     crumb: API
     link: API
+    back: Registros
     command: Referência da API
     record_link: Ver na referência
     note: "Exemplos fictícios na forma real da tabela %{table}: chaves, tipos e regras vêm do esquema publicado; os valores não são registros seus."
