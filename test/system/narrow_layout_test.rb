@@ -92,6 +92,10 @@ class NarrowLayoutTest < ApplicationSystemTestCase
         return [Math.round(text.height), Math.round(button.height)];
       })()
     JS
+    add = "#home-team a[aria-label='Add person']"
+    assert_selector add, visible: true
+    assert_equal [ 44, 44 ], evaluate_script("(() => { const r = document.querySelector(#{add.to_json}).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()"), "Add person is a 44 px square"
+    assert_equal "", find(add).text.strip
     assert_operator heights.first, :>=, 40, "the Team header has its subtitle"
     assert_in_delta heights.last, heights.first, 4, "the header is about as tall as the button on its right"
     assert_no_sideways_scroll

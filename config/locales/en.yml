@@ -239,7 +239,6 @@ en:
         since_activity: See in Activity
         first_steps: First steps
         first_steps_caption: Each step checks itself when it happens. The block goes away after the last one.
-        steps_done: "%{done} of %{total}"
         dismiss: Dismiss
         welcome: "Welcome to %{environment}"
         continue: Continue
@@ -760,6 +759,7 @@ en:
       changed: Changed
     steps:
       done: Done
+      progress: "%{done} of %{total}"
       pending: To do
     feed:
       today: "today %{time}"

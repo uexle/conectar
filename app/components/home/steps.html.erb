@@ -1,4 +1,13 @@
-<%= tag.ol(**root_attributes(class: ROOT, aria: { label: @label })) do %>
+<%= tag.div(**root_attributes(class: ROOT)) do %>
+<div class="<%= HEADER %>">
+  <div class="flex flex-1 gap-1" aria-hidden="true">
+    <% @steps.each do |step| %>
+      <span class="<%= BAR %> <%= step[:done] ? "bg-ui-accent" : "bg-ui-muted" %>"></span>
+    <% end %>
+  </div>
+  <span class="sr-only"><%= t("home_blocks.steps.progress", done: done_count, total: @steps.size) %></span>
+</div>
+<%= tag.ol(aria: { label: @label }) do %>
   <% @steps.each_with_index do |step, index| %>
     <% state = state(index) %>
     <%= tag.li(class: ROW, aria: { current: ("step" if state == :current) }) do %>
@@ -25,4 +34,8 @@
       <% end %>
     <% end %>
   <% end %>
+<% end %>
+<% if content.present? %>
+  <div class="<%= FOOTER %>"><%= content %></div>
+<% end %>
 <% end %>

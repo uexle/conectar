@@ -238,7 +238,6 @@ pt-BR:
         since_activity: Ver na Atividade
         first_steps: Primeiros passos
         first_steps_caption: Cada passo marca sozinho quando acontece. O bloco some depois do último.
-        steps_done: "%{done} de %{total}"
         dismiss: Dispensar
         welcome: "Boas-vindas a %{environment}"
         continue: Continuar
@@ -802,6 +801,7 @@ pt-BR:
       changed: Mudou
     steps:
       done: Feito
+      progress: "%{done} de %{total}"
       pending: A fazer
     feed:
       today: "hoje %{time}"

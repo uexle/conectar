@@ -4,6 +4,9 @@
 class Home::Steps < Ui::Base
   ROOT = "overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface font-ui"
   ROW = "flex min-h-16 items-start gap-3 border-t border-ui-border px-4 py-3 first:border-t-0 sm:items-center"
+  HEADER = "flex items-center border-b border-ui-border px-4 py-2.5"
+  BAR = "h-1.5 flex-1 rounded-full transition-colors duration-500 motion-reduce:transition-none"
+  FOOTER = "flex justify-end border-t border-ui-border px-4 py-3"
   MARKER = "mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-ui-caption tabular-nums sm:mt-0"
   MARKERS = {
     done: "bg-ui-text text-ui-bg",
@@ -20,6 +23,8 @@ class Home::Steps < Ui::Base
   def render? = @steps.any?
 
   private
+
+  def done_count = @steps.count { |step| step[:done] }
 
   def current_index = @steps.index { |step| !step[:done] }
 

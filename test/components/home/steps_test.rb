@@ -15,4 +15,15 @@ class Home::StepsTest < ViewComponent::TestCase
     assert_no_selector "a[href='/one']"
     assert_no_selector "a[href='/three']"
   end
+
+  test "a header shows one bar per step, filled for the done ones, and says the count to screen readers" do
+    render_inline(Home::Steps.new(label: "First steps", steps: [
+      { label: "A", hint: "h", done: true }, { label: "B", hint: "h", done: false }, { label: "C", hint: "h", done: false }
+    ])) { "Dismiss" }
+
+    assert_selector "div[aria-hidden=true] > span.bg-ui-accent", count: 1
+    assert_selector "div[aria-hidden=true] > span.bg-ui-muted", count: 2
+    assert_selector ".sr-only", text: "1 of 3"
+    assert_operator page.native.to_html.index("Dismiss"), :>, page.native.to_html.rindex("<li")
+  end
 end
