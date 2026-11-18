@@ -45,9 +45,9 @@ class Api::GuideTest < ActiveSupport::TestCase
     assert_equal %w[id created_at updated_at codigo cliente_id status total entregar_ate nota_fiscal], list["data"].first.keys
 
     assert_equal [ 200, 400, 401, 403 ], @guide.section("authentication").responses.map(&:code)
-    assert_equal [ 422, 401, 403, 413, 415, 429 ], @guide.section("errors").responses.map(&:code)
+    assert_equal [ 422, 401, 403, 404, 409, 413, 415, 429 ], @guide.section("errors").responses.map(&:code)
     {
-      400 => "validation", 401 => "unauthorized", 403 => "forbidden", 413 => "payload_too_large",
+      400 => "validation", 401 => "unauthorized", 403 => "forbidden", 404 => "not_found", 409 => "conflict", 413 => "payload_too_large",
       415 => "unsupported_media_type", 422 => "validation", 429 => "rate_limited"
     }.each do |status, code|
       response = (@guide.section("errors").responses + @guide.section("authentication").responses).find { |each| each.code == status }
@@ -61,6 +61,99 @@ class Api::GuideTest < ActiveSupport::TestCase
   test "status tones: 2xx success, 4xx warning" do
     assert_equal %i[success warning warning warning], @guide.section("authentication").responses.map(&:tone)
     assert_equal %w[list item], @guide.section("envelope").responses.map(&:label)
+  end
+
+  test "records sections: method, path and body of each call" do
+    base = "https://exemplo.conectar.localhost/api/projects/loja/pedidos"
+    {
+      "records-list" => [ "GET", "#{base}?page=2" ], "records-show" => [ "GET", "#{base}/1042" ], "records-create" => [ "POST", base ],
+      "records-update" => [ "PATCH", "#{base}/1042" ], "records-delete" => [ "DELETE", "#{base}/1042" ]
+    }.each do |id, (http_method, url)|
+      section = @guide.section(id)
+      variants = @guide.request_variants(section)
+
+      assert_equal [ http_method, true, true ], [ section.http_method, section.route?, section.authenticated? ], id
+      assert_equal "records", section.group
+      assert_equal 6, variants.size, id
+      variants.each { |variant| assert_includes variant[:code], "\"#{url}\"", id }
+      assert_match(/\Acurl#{" -X #{http_method}" unless http_method == "GET"} "/, variants.first[:code], id)
+    end
+
+    assert_equal({ codigo: "PED-1043", cliente_id: 318, status: "em_aberto", total: "89.90", entregar_ate: "2026-11-04" }, @guide.section("records-create").body)
+    assert_equal({ status: "pago" }, @guide.section("records-update").body)
+    assert_nil @guide.section("records-delete").body
+    assert_nil @guide.section("records-list").body
+  end
+
+  test "deleting answers 204 without a body, so JS and Python do not read JSON" do
+    section = @guide.section("records-delete")
+    codes = @guide.request_variants(section).to_h { |variant| [ variant[:match].values_at("auth", "lang"), variant[:code] ] }
+
+    assert_not_includes codes[%w[bearer js]], "json()"
+    assert_not_includes codes[%w[basic python]], "json()"
+    assert_not_includes codes[%w[bearer curl]], "-d '"
+    assert_includes @guide.request_variants(@guide.section("records-show")).find { |v| v[:match]["lang"] == "js" }[:code], "await res.json()"
+    assert_equal "", section.responses.first.body
+    assert_equal "", @guide.response_variants(section).first[:code]
+  end
+
+  test "records responses in order, with 201 on create and 204 on delete" do
+    {
+      "records-list" => [ 200, 401, 403, 429 ], "records-show" => [ 200, 404, 401, 403 ], "records-create" => [ 201, 422, 409, 403 ],
+      "records-update" => [ 200, 422, 404, 409 ], "records-delete" => [ 204, 404, 403, 409 ]
+    }.each do |id, codes|
+      responses = @guide.section(id).responses
+
+      assert_equal codes, responses.map(&:code), id
+      assert_equal [ :success, :warning, :warning, :warning ], responses.map(&:tone), id
+      assert(responses.all? { |response| response.note.present? }, id)
+    end
+
+    assert_equal %w[data meta], JSON.parse(@guide.section("records-list").responses.first.body).keys
+    assert_equal 1042, JSON.parse(@guide.section("records-show").responses.first.body)["data"]["id"]
+    created = JSON.parse(@guide.section("records-create").responses.first.body)["data"]
+    assert_equal %w[id created_at updated_at codigo cliente_id status total entregar_ate], created.keys
+    assert_equal "PED-1043", created["codigo"]
+    updated = JSON.parse(@guide.section("records-update").responses.first.body)["data"]
+    assert_equal [ "pago", "2026-10-30T10:05:47Z" ], updated.values_at("status", "updated_at")
+  end
+
+  test "404 and 409 carry the code and messages of Api::BaseController" do
+    I18n.with_locale(:"pt-BR") do
+      guide = Api::Guide.new(origin: "https://exemplo.conectar.localhost")
+      not_found = JSON.parse(guide.section("records-show").responses.second.body)["error"]
+      conflict = JSON.parse(guide.section("records-create").responses.third.body)["error"]
+
+      assert_equal({ "status" => 404, "code" => "not_found", "messages" => [ I18n.t("api.errors.not_found") ] }, not_found)
+      assert_equal [ 409, "conflict" ], conflict.values_at("status", "code")
+      assert_equal [ "Código #{I18n.t("errors.messages.taken")}" ], conflict["messages"]
+      assert_equal({ "codigo" => [ I18n.t("errors.messages.taken") ] }, conflict["fields"])
+    end
+  end
+
+  test "fields by section: the record for list and show, what is written for create and update, none to delete" do
+    keys = ->(id) { @guide.section(id).fields.map(&:key) }
+    record = %w[id created_at updated_at codigo cliente_id status total entregar_ate nota_fiscal]
+    written = %w[codigo cliente_id status total entregar_ate nota_fiscal]
+
+    assert_equal %w[page per_page] + record, keys.("records-list")
+    assert_equal record, keys.("records-show")
+    assert_equal written, keys.("records-create")
+    assert_equal written, keys.("records-update")
+    assert_empty keys.("records-delete")
+    (Api::Guide::GROUPS["start"]).each { |id| assert_empty keys.(id), id }
+    assert_match(/base64/, @guide.section("records-create").fields.last.rule)
+    assert_match(/10 min/, @guide.section("records-show").fields.last.rule)
+    assert(@guide.section("records-list").fields.all? { |field| field.type.present? && field.rule.present? })
+  end
+
+  test "nothing internal in the examples" do
+    text = Api::Guide::SECTIONS.flat_map do |id|
+      section = @guide.section(id)
+      (section.request? ? @guide.request_variants(section).map { |variant| variant[:code] } : []) + section.responses.flat_map { |response| [ response.body, response.note ] }
+    end.join("\n")
+
+    assert_not_includes text, "sqlite3"
   end
 
   test "refuses an unknown section" do

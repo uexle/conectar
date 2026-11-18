@@ -1,0 +1,20 @@
+<%= tag.aside(**root) do %>
+  <div class="<%= INNER %>">
+    <h2>
+      <%= tag.button(**toggle_attributes) do %>
+        <span><%= @title %></span>
+        <span class="<%= COUNT %>"><%= @fields.size %></span>
+        <span class="<%= CARET %>"><%= helpers.icon "caret-down", class: "size-4", "aria-hidden": "true" %></span>
+      <% end %>
+    </h2>
+    <div id="<%= list_id %>" class="<%= LIST %>" data-ui--guide-fields-target="list">
+      <% if @hint.present? %><p class="<%= HINT %>"><%= @hint %></p><% end %>
+      <% @fields.each do |field| %>
+        <%= tag.button(**field_attributes(field)) do %>
+          <span class="flex items-baseline gap-2"><span class="<%= KEY %>"><%= field[:key] %></span><span class="<%= TYPE %>"><%= field[:type] %></span></span>
+          <span class="<%= RULE %>"><%= field[:rule] %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

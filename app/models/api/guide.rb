@@ -1,14 +1,24 @@
-# The API guide's content (docs/product/behavior.md § API gerada): the Começo sections, the request
-# examples in curl / JS / Python with Bearer or Basic, and the responses by status code. One source:
-# the public guide (/docs) shows it over a fictional project, the tenant reference (#516) builds it
-# with its own origin, project and table. The prose lives in config/locales (docs.sections.*).
+# The API guide's content (docs/product/behavior.md § API gerada): the Começo and Registros sections,
+# the request examples in curl / JS / Python with Bearer or Basic, the responses by status code and
+# the fields of each records call. One source: the public guide (/docs) shows it over a fictional
+# project, the tenant reference (#516) builds it with its own origin, project and table. The prose
+# lives in config/locales (docs.sections.*, docs.notes.*, docs.fields.*).
 class Api::Guide
-  SECTIONS = %w[token authentication envelope pagination errors rate-limit].freeze
+  GROUPS = {
+    "start" => %w[token authentication envelope pagination errors rate-limit],
+    "records" => %w[records-list records-show records-create records-update records-delete]
+  }.freeze
+  SECTIONS = GROUPS.values.flatten.freeze
   LANGUAGES = { "curl" => "curl", "js" => "JS", "python" => "Python" }.freeze
   SCHEMES = { "bearer" => "Bearer", "basic" => "Basic" }.freeze
 
-  Section = Data.define(:id, :http_method, :path, :body, :responses) do
+  SYSTEM_FIELDS = %w[id created_at updated_at].freeze
+  WRITE_FIELDS = %w[codigo cliente_id status total entregar_ate].freeze
+
+  Section = Data.define(:id, :http_method, :path, :body, :responses, :fields) do
     def i18n_key = id.underscore
+
+    def group = GROUPS.find { |_, ids| ids.include?(id) }.first
 
     # A section with an example request (the others only show responses).
     def request? = !path.nil?
@@ -17,12 +27,16 @@ class Api::Guide
     def authenticated? = request? && id != "token"
 
     # Listed with its method badge in the navigation: a call of its own, not a topic.
-    def route? = id == "token"
+    def route? = id == "token" || group == "records"
   end
 
+  # body is "" when the response has none (204).
   Response = Data.define(:code, :label, :body, :note) do
     def tone = code < 300 ? :success : :warning
   end
+
+  # A key of the record (or a query parameter) with its type and rule, from docs.fields.
+  Field = Data.define(:key, :type, :rule)
 
   def initialize(origin:, project: "loja", table: "pedidos")
     @origin = origin
@@ -43,9 +57,26 @@ class Api::Guide
     when "pagination"
       build(id, "GET", "#{@base}?page=2&per_page=25", responses: [ [ 200, list ], error(401) ])
     when "errors"
-      build(id, responses: [ error(422), error(401), error(403), error(413), error(415), error(429) ])
+      build(id, responses: [ 422, 401, 403, 404, 409, 413, 415, 429 ].map { |status| error(status) })
     when "rate-limit"
       build(id, responses: [ error(429) ])
+    when "records-list"
+      build(id, "GET", "#{@base}?page=2", responses: [ [ 200, list ], error(401), error(403), error(429) ],
+            fields: fields(%w[page per_page], SYSTEM_FIELDS, WRITE_FIELDS, %w[nota_fiscal]))
+    when "records-show"
+      build(id, "GET", "#{@base}/1042", responses: [ [ 200, { data: record } ], error(404), error(401), error(403) ],
+            fields: fields(SYSTEM_FIELDS, WRITE_FIELDS, %w[nota_fiscal]))
+    when "records-create"
+      build(id, "POST", @base, body: new_record,
+            responses: [ [ 201, { data: { id: 3913, created_at: "2026-10-30T10:02:11Z", updated_at: "2026-10-30T10:02:11Z", **new_record } } ],
+                         error(422), error(409), error(403) ],
+            fields: fields(WRITE_FIELDS, %w[nota_fiscal_write]))
+    when "records-update"
+      build(id, "PATCH", "#{@base}/1042", body: { status: "pago" },
+            responses: [ [ 200, { data: record.merge(status: "pago", updated_at: "2026-10-30T10:05:47Z") } ], error(422), error(404), error(409) ],
+            fields: fields(WRITE_FIELDS, %w[nota_fiscal_write]))
+    when "records-delete"
+      build(id, "DELETE", "#{@base}/1042", responses: [ [ 204, nil ], error(404), error(403), error(409) ])
     else
       raise ArgumentError, "unknown section #{id.inspect}"
     end
@@ -70,13 +101,21 @@ class Api::Guide
 
   private
 
-  def build(id, http_method = nil, path = nil, body: nil, responses:)
+  def build(id, http_method = nil, path = nil, body: nil, responses:, fields: [])
     key = id.underscore
     responses = responses.map do |code, payload, variant|
       label = variant ? I18n.t("docs.sections.#{key}.#{variant}") : code.to_s
-      Response.new(code:, label:, body: JSON.pretty_generate(payload), note: I18n.t("docs.sections.#{key}.notes.#{variant || code}"))
+      note = I18n.t("docs.sections.#{key}.notes.#{variant || code}", default: :"docs.notes.#{code}")
+      Response.new(code:, label:, body: payload.nil? ? "" : JSON.pretty_generate(payload), note:)
     end
-    Section.new(id:, http_method:, path:, body:, responses:)
+    Section.new(id:, http_method:, path:, body:, responses:, fields:)
+  end
+
+  # nota_fiscal_write: the same key, written as filename, content_type and data in base64.
+  def fields(*names)
+    names.flatten.map do |name|
+      Field.new(key: name.delete_suffix("_write"), type: I18n.t("docs.fields.#{name}.type"), rule: I18n.t("docs.fields.#{name}.rule"))
+    end
   end
 
   def list
@@ -91,20 +130,26 @@ class Api::Guide
     }
   end
 
-  # The body Api::BaseController#render_api_error writes, with the message in the reader's locale.
+  def new_record
+    { codigo: "PED-1043", cliente_id: 318, status: "em_aberto", total: "89.90", entregar_ate: "2026-11-04" }
+  end
+
+  # The body Api::BaseController#render_api_error writes, with the message in the reader's locale:
+  # 422 and 409 as render_model_failure builds them from the record's errors.
   def error(status)
     code, message = {
       400 => [ "validation", "validation" ], 401 => [ "unauthorized", "unauthorized" ], 403 => [ "forbidden", "forbidden" ],
-      413 => [ "payload_too_large", "payload_too_large" ], 415 => [ "unsupported_media_type", "unsupported_media_type" ],
-      422 => [ "validation", nil ], 429 => [ "rate_limited", "rate_limited" ]
+      404 => [ "not_found", "not_found" ], 409 => [ "conflict", nil ], 413 => [ "payload_too_large", "payload_too_large" ],
+      415 => [ "unsupported_media_type", "unsupported_media_type" ], 422 => [ "validation", nil ], 429 => [ "rate_limited", "rate_limited" ]
     }.fetch(status)
     error = { status: status, code: code }
     if message
       error[:messages] = [ I18n.t("api.errors.#{message}") ]
     else
-      blank = I18n.t("errors.messages.blank")
-      error[:messages] = [ "Cliente #{blank}" ]
-      error[:fields] = { cliente_id: [ blank ] }
+      field, label, kind = status == 409 ? [ :codigo, "Código", :taken ] : [ :cliente_id, "Cliente", :blank ]
+      text = I18n.t("errors.messages.#{kind}")
+      error[:messages] = [ "#{label} #{text}" ]
+      error[:fields] = { field => [ text ] }
     end
     [ status, { error: error } ]
   end
@@ -123,6 +168,7 @@ class Api::Guide
     parts.join(" \\\n")
   end
 
+  # DELETE answers 204 without a body: the JS and Python examples do not read JSON from it.
   def js_request(http_method, url, scheme, body)
     headers = []
     headers << "    Authorization: `Bearer ${token}`," if scheme == "bearer"
@@ -131,7 +177,8 @@ class Api::Guide
     lines = [ "const res = await fetch(\"#{url}\", {", "  method: \"#{http_method}\"," ]
     lines.push("  headers: {", *headers, "  },") if headers.any?
     lines << "  body: JSON.stringify(#{body.gsub("\n", "\n  ")})," if body
-    lines.push("});", "const { data } = await res.json();")
+    lines << "});"
+    lines << "const { data } = await res.json();" unless http_method == "DELETE"
     lines.join("\n")
   end
 
@@ -140,6 +187,8 @@ class Api::Guide
     arguments << '    headers={"Authorization": f"Bearer {token}"},' if scheme == "bearer"
     arguments << "    auth=(email, password)," if scheme == "basic"
     arguments << "    json=#{body.gsub("\n", "\n    ")}," if body
-    [ "import requests", "", "res = requests.#{http_method.downcase}(", *arguments, ")", 'data = res.json()["data"]' ].join("\n")
+    lines = [ "import requests", "", "res = requests.#{http_method.downcase}(", *arguments, ")" ]
+    lines << 'data = res.json()["data"]' unless http_method == "DELETE"
+    lines.join("\n")
   end
 end
