@@ -23,6 +23,7 @@
         <%= tag.button(**copy_button_attributes) do %>
           <span data-clipboard-target="idle"><span class="<%= COPY_LABEL %>"><%= helpers.icon "copy", class: "size-4 lg:hidden", "aria-hidden": "true" %><span class="max-lg:sr-only"><%= t("ui.code_panel.copy") %></span></span></span>
           <span data-clipboard-target="done" class="hidden"><span class="<%= COPY_LABEL %>"><%= helpers.icon "check", class: "size-4 lg:hidden", "aria-hidden": "true" %><span class="max-lg:sr-only"><%= t("ui.code_panel.copied") %></span></span></span>
+          <span data-clipboard-target="failed" class="hidden"><span class="<%= COPY_LABEL %>"><%= helpers.icon "warning-circle", class: "size-4 lg:hidden", "aria-hidden": "true" %><span class="max-lg:sr-only"><%= t("ui.code_panel.failed") %></span></span></span>
         <% end %>
         <span role="status" aria-live="polite" class="sr-only" data-clipboard-target="status"></span>
       <% end %>

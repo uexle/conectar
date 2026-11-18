@@ -28,7 +28,8 @@ module Ui
     DOT = "pointer-events-none absolute start-2.5 size-1.5 rounded-full data-[tone=success]:bg-ui-success " \
           "data-[tone=warning]:bg-ui-warning data-[tone=danger]:bg-ui-danger"
     CARET = "pointer-events-none absolute end-2 inline-flex text-ui-text-3"
-    # Text and "Copiado" on desktop; below lg only the icon (32 px, 44 px touch target), the text stays for screen readers.
+    # Text, "Copiado" and the failure on desktop; below lg only the icon (copy, check, warning-circle; 32 px,
+    # 44 px touch target), the text stays for screen readers.
     COPY = "relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-ui-md border border-ui-border " \
            "bg-transparent px-2.5 text-ui-cell font-medium text-ui-text transition-colors duration-[120ms] ease-ui hover:bg-ui-muted " \
            "after:absolute after:-inset-1.5 disabled:cursor-not-allowed disabled:text-ui-text-3 disabled:hover:bg-transparent " \

@@ -33,6 +33,15 @@ class Ui::CodePanelTest < ViewComponent::TestCase
     assert_selector "[role=status][data-clipboard-target=status]"
   end
 
+  test "Copy carries a hidden failure state: the label from lg, warning-circle below" do
+    render_inline(Ui::CodePanel.new(id: "request", label: "Request", region_label: "Request example", variants: VARIANTS))
+
+    failed = page.find("button[data-action='clipboard#copy'] [data-clipboard-target=failed].hidden", visible: :all)
+    assert_equal "Could not copy", failed.find("span.max-lg\\:sr-only", visible: :all).text(:all)
+    assert failed.has_selector?("svg.lg\\:hidden[aria-hidden=true]", visible: :all)
+    assert_equal "Could not copy", page.find("[data-controller=clipboard]", visible: :all)["data-clipboard-failed-value"]
+  end
+
   test "one block line per code line" do
     render_inline(Ui::CodePanel.new(id: "x", label: "Response", region_label: "Response example", variants: [ { match: {}, code: "{\n\n}" } ]))
 

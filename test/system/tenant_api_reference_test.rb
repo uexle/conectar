@@ -91,6 +91,33 @@ class TenantApiReferenceTest < ApplicationSystemTestCase
     assert_operator evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
 
+  test "the search announces the sections left, other tables included, and On this page waits for Enter at 375" do
+    sign_in_tenant
+    page.current_window.resize_to(1440, 900)
+    visit tenant_api_reference_path(@project, "notes")
+
+    within "nav[aria-label='Guide sections']" do
+      status = "p[role=status][aria-live=polite]"
+      find("input[type=search]").set("custom")
+      assert_link "Customer"
+      assert_selector status, visible: :all, exact_text: "1 section"
+      find("input[type=search]").set("zzz")
+      assert_selector status, visible: :all, exact_text: "No matches"
+    end
+
+    page.current_window.resize_to(375, 812)
+    visit tenant_api_reference_path(@project, "notes")
+    select = find("select", id: /-select\z/)
+    options = select.all("option").map(&:value)
+    second = options[options.index(select.value) + 1]
+    select.send_keys(:down)
+    assert_equal second, select.value
+    sleep 0.3
+    assert_current_path tenant_api_reference_path(@project, "notes")
+    select.send_keys(:enter)
+    assert_current_path second
+  end
+
   test "the API button matches its neighbour and the reference's button keeps the same box, at 1440 and 375" do
     sign_in_tenant
     # The visible control of a top bar tool (the track of Data | Structure, or the button): [ middle, height ].

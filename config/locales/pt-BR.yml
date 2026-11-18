@@ -310,6 +310,9 @@ pt-BR:
       failed: Não foi possível copiar
     guide_nav:
       empty: Nada encontrado
+      count:
+        one: "%{count} seção"
+        other: "%{count} seções"
     code_input:
       digit: Dígito %{position} de %{total}
     breadcrumb:
@@ -2133,7 +2136,7 @@ pt-BR:
           "429": Passou do teto de chamadas. Veja o cabeçalho Retry-After.
       rate_limit:
         title: Rate limit
-        lede: Cada credencial tem um teto de chamadas por janela de tempo. Passou do teto, a resposta é 429 com o tempo de espera.
+        lede: O pedido de token e as tentativas com credencial inválida contam por IP; as chamadas autenticadas contam por pessoa. Passou do teto, a resposta é 429 com o cabeçalho Retry-After.
         notes:
           "429": O cabeçalho Retry-After diz em quantos segundos chamar de novo.
       records_list:

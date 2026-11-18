@@ -95,6 +95,24 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     end
   end
 
+  test "the search announces how many sections are left, or that none is, and nothing when cleared" do
+    visit docs_path
+
+    within "nav[aria-label='Guide sections']" do
+      status = "p[role=status][aria-live=polite]"
+      assert_selector status, visible: :all, exact_text: ""
+      fill_in "Search the guide", with: "pagi"
+      assert_selector status, visible: :all, exact_text: "1 section"
+      fill_in "Search the guide", with: "at"
+      assert_selector status, visible: :all, exact_text: /\A\d+ sections\z/
+      assert_equal all("li a", visible: true).size.to_s, find(status, visible: :all).text(:all).to_i.to_s
+      fill_in "Search the guide", with: "zzz"
+      assert_selector status, visible: :all, exact_text: "No matches"
+      fill_in "Search the guide", with: ""
+      assert_selector status, visible: :all, exact_text: ""
+    end
+  end
+
   test "below lg, On this page opens the chosen section" do
     page.current_window.resize_to(375, 812)
     visit docs_path
@@ -103,6 +121,97 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     assert_current_path "/docs/errors"
     assert_selector "h1", text: "Errors"
   ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "below lg, the arrows in On this page only move the choice; Enter opens it, leaving puts the current back" do
+    page.current_window.resize_to(375, 812)
+    visit docs_path(section: "authentication")
+    select = find("select", id: /-select\z/)
+
+    select.send_keys(:down)
+    assert_equal "/docs/envelope", select.value
+    select.send_keys(:down)
+    assert_equal "/docs/pagination", select.value
+    sleep 0.3
+    assert_current_path "/docs/authentication"
+
+    execute_script("arguments[0].blur()", select)
+    assert_equal "/docs/authentication", select.value
+
+    select.send_keys(:down, :enter)
+    assert_current_path "/docs/envelope"
+    assert_selector "h1", text: "Envelope"
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "below lg, Tab out of On this page does not stop a later pointer pick from opening the section" do
+    page.current_window.resize_to(375, 812)
+    visit docs_path(section: "authentication")
+    select = find("select", id: /-select\z/)
+
+    execute_script("arguments[0].focus()", select)
+    native_keys(:tab)
+    assert_no_selector "select:focus"
+    native_keys [ :shift, :tab ]
+    execute_script("arguments[0].focus()", select)
+    native_keys(:tab)
+
+    # A pointer pick: the value changes and `change` fires with no key in between.
+    execute_script("arguments[0].focus(); arguments[0].value = '/docs/envelope'; arguments[0].dispatchEvent(new Event('change', { bubbles: true }))", select)
+    assert_current_path "/docs/envelope"
+    assert_selector "h1", text: "Envelope"
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "when copying fails, Copy shows it for 2 s in the same box: the label from lg, the warning icon below" do
+    { 1440 => true, 375 => false }.each do |width, label|
+      page.current_window.resize_to(width, 900)
+      visit docs_path(section: "token")
+      execute_script("navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))")
+
+      within "#request" do
+        button = find("button[data-action='clipboard#copy']")
+        idle = copy_box
+        button.click
+        failed = find("[data-clipboard-target=failed]")
+        assert_selector "[data-clipboard-target=status]", visible: :all, exact_text: "Could not copy"
+        if label
+          assert_equal "Could not copy", failed.text
+          assert_no_selector "[data-clipboard-target=failed] svg", visible: true
+        else
+          assert_selector "[data-clipboard-target=failed] svg", visible: true
+          assert_operator evaluate_script("document.querySelector('#request [data-clipboard-target=failed] .max-lg\\\\:sr-only').getBoundingClientRect().width"), :<=, 1
+          assert_equal idle, copy_box, "the box changed at #{width}"
+        end
+        assert_equal [ idle[1], idle[3] ], copy_box.values_at(1, 3), "top and height at #{width}"
+        assert_no_selector "[data-clipboard-target=idle]", visible: true
+
+        assert_selector "[data-clipboard-target=idle]", visible: true, wait: 3
+        assert_no_selector "[data-clipboard-target=failed]", visible: true
+        assert_equal idle, copy_box
+      end
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "contrast in light and dark: the graphite band's text and focus rings, the navigation, the badge and the note" do
+    page.current_window.resize_to(1440, 900)
+    %w[light dark].each do |scheme|
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: scheme } ])
+      visit docs_path(section: "token")
+
+      texts, rings = contrasts
+      assert_operator texts.size, :>=, 12, "#{scheme}: measured #{texts.keys}"
+      texts.each { |name, ratio| assert_operator ratio, :>=, 4.5, "#{scheme}: #{name} text #{ratio}:1" }
+      assert_equal %w[region tab], rings.keys.sort, "#{scheme}: rings measured"
+      rings.each { |name, ratio| assert_operator ratio, :>=, 3, "#{scheme}: #{name} focus ring #{ratio}:1" }
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
     page.current_window.resize_to(1400, 1400)
   end
 
@@ -255,6 +364,70 @@ class PublicApiGuideTest < ApplicationSystemTestCase
           return [panel.id, { header: header.getBoundingClientRect().height, label: header.firstElementChild.getBoundingClientRect().right,
                               selectors: shown, copy: box(panel.querySelector("button[data-action='clipboard#copy']")) }];
         })))()
+      JS
+    end
+
+    # [ left, top, width, height ] of the request panel's Copy, rounded.
+    def copy_box
+      evaluate_script("(() => { const r = document.querySelector(\"#request button[data-action='clipboard#copy']\").getBoundingClientRect(); " \
+                      "return [ r.left, r.top, r.width, r.height ].map(Math.round) })()")
+    end
+
+    # WCAG contrast of each text against the background it sits on (backgrounds composed up the tree,
+    # any CSS color read through a canvas), and of each focus ring against the graphite band.
+    def contrasts
+      evaluate_script(<<~JS)
+        (() => {
+          const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
+          const rgba = (color) => {
+            ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "#000"; ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1)
+            const [ r, g, b, a ] = ctx.getImageData(0, 0, 1, 1).data
+            return [ r, g, b, a / 255 ]
+          }
+          const over = (top, bottom) => [ 0, 1, 2 ].map((i) => top[i] * top[3] + bottom[i] * (1 - top[3])).concat(1)
+          const background = (node) => {
+            const layers = []
+            for (let n = node; n; n = n.parentElement) {
+              const color = rgba(getComputedStyle(n).backgroundColor)
+              if (color[3] > 0) layers.push(color)
+              if (color[3] >= 1) break
+            }
+            return layers.reduceRight((bottom, top) => over(top, bottom), [ 255, 255, 255, 1 ])
+          }
+          const luminance = (c) => c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+            .reduce((sum, v, i) => sum + v * [ 0.2126, 0.7152, 0.0722 ][i], 0)
+          const ratio = (a, b) => { const [ x, y ] = [ luminance(a), luminance(b) ].sort((p, q) => q - p); return Math.round((x + 0.05) / (y + 0.05) * 100) / 100 }
+          const text = (node) => { const bg = background(node); return ratio(over(rgba(getComputedStyle(node).color), bg), bg) }
+          const shown = (selector) => [ ...document.querySelectorAll(selector) ].find((n) => n.getClientRects().length && n.offsetParent)
+
+          const texts = {}
+          const measure = (name, selector) => { const node = shown(selector); if (node) texts[name] = text(node) }
+          ;[ "request", "response" ].forEach((id) => {
+            const panel = "#" + id
+            measure(id + " label", panel + " [class*=border-b] > span.me-auto")
+            measure(id + " active tab", panel + " [role=tab][aria-selected=true]")
+            measure(id + " inactive tab", panel + " [role=tab][aria-selected=false]")
+            measure(id + " code", panel + " [data-ui--code-panel-target=variant]:not([hidden]) pre code > span")
+            measure(id + " note", panel + " [data-ui--code-panel-target=variant]:not([hidden]) p")
+            measure(id + " Copy", panel + " button[data-action='clipboard#copy']")
+          })
+          const nav = "nav[aria-label='Guide sections'] "
+          measure("current item", nav + "a[aria-current=page]")
+          measure("item", nav + "a:not([aria-current])")
+          measure("method badge", nav + "a span")
+          measure("group", nav + "div > span")
+          measure("[+] note", "h1 ~ p:has(> span[aria-hidden])")
+
+          const rings = {}
+          const ring = (name, selector) => {
+            const node = shown(selector); node.focus()
+            if (node.matches(":focus-visible")) rings[name] = ratio(rgba(getComputedStyle(node).outlineColor), background(node.closest("section")))
+            node.blur()
+          }
+          ring("tab", "#request [role=tab][aria-selected=false]")
+          ring("region", "#request [role=region]")
+          return [ texts, rings ]
+        })()
       JS
     end
 
