@@ -1,0 +1,145 @@
+# The API guide's content (docs/product/behavior.md § API gerada): the Começo sections, the request
+# examples in curl / JS / Python with Bearer or Basic, and the responses by status code. One source:
+# the public guide (/docs) shows it over a fictional project, the tenant reference (#516) builds it
+# with its own origin, project and table. The prose lives in config/locales (docs.sections.*).
+class Api::Guide
+  SECTIONS = %w[token authentication envelope pagination errors rate-limit].freeze
+  LANGUAGES = { "curl" => "curl", "js" => "JS", "python" => "Python" }.freeze
+  SCHEMES = { "bearer" => "Bearer", "basic" => "Basic" }.freeze
+
+  Section = Data.define(:id, :http_method, :path, :body, :responses) do
+    def i18n_key = id.underscore
+
+    # A section with an example request (the others only show responses).
+    def request? = !path.nil?
+
+    # Getting a token is the only call without a credential.
+    def authenticated? = request? && id != "token"
+
+    # Listed with its method badge in the navigation: a call of its own, not a topic.
+    def route? = id == "token"
+  end
+
+  Response = Data.define(:code, :label, :body, :note) do
+    def tone = code < 300 ? :success : :warning
+  end
+
+  def initialize(origin:, project: "loja", table: "pedidos")
+    @origin = origin
+    @base = "/api/projects/#{project}/#{table}"
+  end
+
+  def sections = SECTIONS.map { |id| section(id) }
+
+  def section(id)
+    case id
+    when "token"
+      build(id, "POST", "/api/tokens", body: { email: "ana@example.com", password: "••••••••" },
+            responses: [ [ 200, { data: { token: "eyJhbGciOiJIUzI1NiJ9…", token_type: "Bearer", expires_in: 3600 } } ], error(401), error(429) ])
+    when "authentication"
+      build(id, "GET", @base, responses: [ [ 200, list ], error(400), error(401), error(403) ])
+    when "envelope"
+      build(id, responses: [ [ 200, list, :list ], [ 200, { data: { id: 1042, codigo: "PED-1042" } }, :item ] ])
+    when "pagination"
+      build(id, "GET", "#{@base}?page=2&per_page=25", responses: [ [ 200, list ], error(401) ])
+    when "errors"
+      build(id, responses: [ error(422), error(401), error(403), error(413), error(415), error(429) ])
+    when "rate-limit"
+      build(id, responses: [ error(429) ])
+    else
+      raise ArgumentError, "unknown section #{id.inspect}"
+    end
+  end
+
+  # [{ match: { "auth" => "bearer", "lang" => "curl" }, code: "curl ..." }], Bearer first; without
+  # a credential (getting a token) only the language varies.
+  def request_variants(section)
+    schemes = section.authenticated? ? SCHEMES.keys : [ nil ]
+    schemes.product(LANGUAGES.keys).map do |scheme, language|
+      match = { "lang" => language }
+      match["auth"] = scheme if scheme
+      { match: match, code: request(section, language, scheme) }
+    end
+  end
+
+  def response_variants(section)
+    section.responses.each_with_index.map do |response, index|
+      { match: { "status" => index.to_s }, code: response.body, note: response.note }
+    end
+  end
+
+  private
+
+  def build(id, http_method = nil, path = nil, body: nil, responses:)
+    key = id.underscore
+    responses = responses.map do |code, payload, variant|
+      label = variant ? I18n.t("docs.sections.#{key}.#{variant}") : code.to_s
+      Response.new(code:, label:, body: JSON.pretty_generate(payload), note: I18n.t("docs.sections.#{key}.notes.#{variant || code}"))
+    end
+    Section.new(id:, http_method:, path:, body:, responses:)
+  end
+
+  def list
+    { data: [ record ], meta: { page: 2, per_page: 25, total: 3912 } }
+  end
+
+  def record
+    {
+      id: 1042, created_at: "2026-10-18T14:32:08Z", updated_at: "2026-10-23T09:15:41Z",
+      codigo: "PED-1042", cliente_id: 318, status: "enviado", total: "1240.00", entregar_ate: "2026-10-25",
+      nota_fiscal: { filename: "nf-1042.pdf", content_type: "application/pdf", byte_size: 48213, url: "#{@origin}/…" }
+    }
+  end
+
+  # The body Api::BaseController#render_api_error writes, with the message in the reader's locale.
+  def error(status)
+    code, message = {
+      400 => [ "validation", "validation" ], 401 => [ "unauthorized", "unauthorized" ], 403 => [ "forbidden", "forbidden" ],
+      413 => [ "payload_too_large", "payload_too_large" ], 415 => [ "unsupported_media_type", "unsupported_media_type" ],
+      422 => [ "validation", nil ], 429 => [ "rate_limited", "rate_limited" ]
+    }.fetch(status)
+    error = { status: status, code: code }
+    if message
+      error[:messages] = [ I18n.t("api.errors.#{message}") ]
+    else
+      blank = I18n.t("errors.messages.blank")
+      error[:messages] = [ "Cliente #{blank}" ]
+      error[:fields] = { cliente_id: [ blank ] }
+    end
+    [ status, { error: error } ]
+  end
+
+  def request(section, language, scheme)
+    url = "#{@origin}#{section.path}"
+    body = JSON.pretty_generate(section.body) if section.body
+    send(:"#{language}_request", section.http_method, url, scheme, body)
+  end
+
+  def curl_request(http_method, url, scheme, body)
+    parts = [ "curl#{" -X #{http_method}" unless http_method == "GET"} \"#{url}\"" ]
+    parts << '  -H "Authorization: Bearer $TOKEN"' if scheme == "bearer"
+    parts << '  -u "$EMAIL:$PASSWORD"' if scheme == "basic"
+    parts.push('  -H "Content-Type: application/json"', "  -d '#{body}'") if body
+    parts.join(" \\\n")
+  end
+
+  def js_request(http_method, url, scheme, body)
+    headers = []
+    headers << "    Authorization: `Bearer ${token}`," if scheme == "bearer"
+    headers << "    Authorization: `Basic ${btoa(`${email}:${password}`)}`," if scheme == "basic"
+    headers << '    "Content-Type": "application/json",' if body
+    lines = [ "const res = await fetch(\"#{url}\", {", "  method: \"#{http_method}\"," ]
+    lines.push("  headers: {", *headers, "  },") if headers.any?
+    lines << "  body: JSON.stringify(#{body.gsub("\n", "\n  ")})," if body
+    lines.push("});", "const { data } = await res.json();")
+    lines.join("\n")
+  end
+
+  def python_request(http_method, url, scheme, body)
+    arguments = [ "    \"#{url}\"," ]
+    arguments << '    headers={"Authorization": f"Bearer {token}"},' if scheme == "bearer"
+    arguments << "    auth=(email, password)," if scheme == "basic"
+    arguments << "    json=#{body.gsub("\n", "\n    ")}," if body
+    [ "import requests", "", "res = requests.#{http_method.downcase}(", *arguments, ")", 'data = res.json()["data"]' ].join("\n")
+  end
+end

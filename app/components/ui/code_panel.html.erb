@@ -1,0 +1,28 @@
+<%= tag.section(**panel_attributes) do %>
+  <div class="<%= FRAME %>">
+    <div class="<%= HEADER %>">
+      <span class="<%= KICKER %>"><%= @label %></span>
+      <% @selectors.each do |selector| %>
+        <div class="<%= selector[:strip] ? STRIP : SLOT %>">
+          <% if selector[:strip] %><span class="<%= KICKER %> lg:hidden" aria-hidden="true"><%= selector[:strip] %></span><% end %>
+          <div class="<%= SCROLL %>"><%= render tab_list(selector) %></div>
+        </div>
+      <% end %>
+      <%= tag.div(**copy_attributes) do %>
+        <button type="button" class="<%= COPY %>" data-action="clipboard#copy">
+          <span data-clipboard-target="idle"><span class="inline-flex items-center gap-1.5"><%= helpers.icon "copy", class: "size-4 lg:hidden", "aria-hidden": "true" %><span class="max-lg:sr-only"><%= t("ui.code_panel.copy") %></span></span></span>
+          <span data-clipboard-target="done" class="hidden"><span class="inline-flex items-center gap-1.5"><%= helpers.icon "check", class: "size-4 lg:hidden", "aria-hidden": "true" %><span class="max-lg:sr-only"><%= t("ui.code_panel.copied") %></span></span></span>
+        </button>
+        <span role="status" aria-live="polite" class="sr-only" data-clipboard-target="status"></span>
+      <% end %>
+    </div>
+    <div id="<%= region_id %>" role="region" aria-label="<%= @region_label %>" tabindex="0" class="<%= REGION %>">
+      <% @variants.each_with_index do |variant, index| %>
+        <%= tag.div(**variant_attributes(variant, index)) do %>
+          <pre class="<%= CODE %>"><code><%= code_lines(variant[:code]) %></code></pre>
+          <% if variant[:note] %><p class="<%= NOTE %>"><%= variant[:note] %></p><% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

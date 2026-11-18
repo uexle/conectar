@@ -25,6 +25,7 @@
   --ui-success: light-dark(#1C7342, #4CBA72);
   --ui-warning: light-dark(#B45309, #F59E0B);
   --ui-danger: light-dark(#C53D34, #E86B64);
+  --ui-graphite: light-dark(#1C1D1B, #0E0F0E);
 
   --ui-font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --ui-font-mono: "Geist Mono", ui-monospace, monospace;
@@ -63,6 +64,7 @@
   --color-ui-success: var(--ui-success);
   --color-ui-warning: var(--ui-warning);
   --color-ui-danger: var(--ui-danger);
+  --color-ui-graphite: var(--ui-graphite);
   --color-ui-veil: var(--ui-veil);
 
   --font-ui: var(--ui-font-sans);

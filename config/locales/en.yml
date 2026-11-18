@@ -305,6 +305,12 @@ en:
     admin: Administration
     invalid_credentials: Incorrect email or password.
   ui:
+    code_panel:
+      copy: Copy
+      copied: Copied
+      failed: Could not copy
+    guide_nav:
+      empty: No matches
     code_input:
       digit: Digit %{position} of %{total}
     breadcrumb:
@@ -2007,3 +2013,64 @@ en:
     plans:
       test: Test
       standard: Standard
+  docs:
+    show:
+      title: "%{section} · API guide · conectar"
+      kicker: "%{group} · %{section}"
+      group: Getting started
+      nav: Guide sections
+      search: Search the guide
+      on_this_page: On this page
+      note: Example with the Pedidos table of a fictional project. In your environment, the reference uses your tables.
+      request: Request
+      response: Response
+      authentication: Authentication
+      language: Language
+      status: Response code
+      request_example: Request example
+      response_example: Response example
+    sections:
+      token:
+        title: Get a token
+        lede: "Trades email and password for a JWT, valid for 1 hour. No refresh: when it expires, ask for another."
+        notes:
+          "200": Send the token in the Authorization header of every call, as Bearer.
+          "401": "Always 401 when no token is issued: wrong password, account without a password, scheme turned off or no api permission."
+          "429": Too many attempts. The Retry-After header says in how many seconds to try again.
+      authentication:
+        title: Bearer and Basic
+        lede: Two ways to identify yourself. Bearer carries the JWT; Basic carries email and password on every call. The environment can turn either one off.
+        notes:
+          "200": The list comes in data; the pagination, in meta.
+          "400": Bearer and Basic in the same request. Send only one.
+          "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+          "403": The credential is valid, but the person lacks the api permission or access to the table.
+      envelope:
+        title: Envelope
+        lede: "Every response has the same shape: data with the content and, in lists, meta with the pagination."
+        list: list
+        item: item
+        notes:
+          list: Lists bring data and meta.
+          item: Read, create and update return one item in data.
+      pagination:
+        title: Pagination
+        lede: Lists come in pages of 25. Ask for the next one until page × per_page reaches total.
+        notes:
+          "200": total counts the records your role sees.
+          "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+      errors:
+        title: Errors
+        lede: "Every error has the same body. The code is stable and in English: use it in your code, not the text."
+        notes:
+          "422": "Validation: fields brings the error of each field."
+          "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+          "403": The credential is valid, but the person lacks the api permission or access to the table.
+          "413": A write with a body over 8 MB.
+          "415": A write without Content-Type application/json.
+          "429": Over the call limit. See the Retry-After header.
+      rate_limit:
+        title: Rate limit
+        lede: Each credential has a call limit per time window. Over the limit, the response is 429 with the wait time.
+        notes:
+          "429": The Retry-After header says in how many seconds to call again.

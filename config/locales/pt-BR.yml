@@ -304,6 +304,12 @@ pt-BR:
     admin: Administração
     invalid_credentials: E-mail ou senha incorretos.
   ui:
+    code_panel:
+      copy: Copiar
+      copied: Copiado
+      failed: Não foi possível copiar
+    guide_nav:
+      empty: Nada encontrado
     code_input:
       digit: Dígito %{position} de %{total}
     breadcrumb:
@@ -2066,3 +2072,64 @@ pt-BR:
     plans:
       test: Teste
       standard: Padrão
+  docs:
+    show:
+      title: "%{section} · Guia da API · conectar"
+      kicker: "%{group} · %{section}"
+      group: Começo
+      nav: Seções do guia
+      search: Buscar no guia
+      on_this_page: Nesta página
+      note: Exemplo com a tabela Pedidos de um projeto fictício. No seu ambiente, a referência usa as suas tabelas.
+      request: Pedido
+      response: Resposta
+      authentication: Autenticação
+      language: Linguagem
+      status: Código da resposta
+      request_example: Exemplo de pedido
+      response_example: Exemplo de resposta
+    sections:
+      token:
+        title: Obter um token
+        lede: "Troca e-mail e senha por um token JWT, válido por 1 hora. Sem refresh: quando vencer, peça outro."
+        notes:
+          "200": Use o token no cabeçalho Authorization de cada chamada, como Bearer.
+          "401": "Sempre 401 quando não emite: senha errada, conta sem senha, esquema desligado ou sem a permissão api."
+          "429": Muitas tentativas. O cabeçalho Retry-After diz em quantos segundos tentar de novo.
+      authentication:
+        title: Bearer e Basic
+        lede: Duas formas de se identificar. Bearer leva o token JWT; Basic leva e-mail e senha em cada chamada. O ambiente pode desligar qualquer uma delas.
+        notes:
+          "200": A lista vem em data; a paginação, em meta.
+          "400": Bearer e Basic no mesmo pedido. Envie só um.
+          "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+          "403": A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.
+      envelope:
+        title: Envelope
+        lede: "Toda resposta vem no mesmo formato: data com o conteúdo e, nas listas, meta com a paginação."
+        list: lista
+        item: item
+        notes:
+          list: Listas trazem data e meta.
+          item: Ler, criar e alterar devolvem um item em data.
+      pagination:
+        title: Paginação
+        lede: Listas vêm em páginas de 25. Peça a próxima até page × per_page alcançar total.
+        notes:
+          "200": total conta os registros que o seu papel vê.
+          "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+      errors:
+        title: Erros
+        lede: "Todo erro traz o mesmo corpo. O code é estável e em inglês: use-o no seu código, não o texto."
+        notes:
+          "422": "Validação: fields traz o erro de cada campo."
+          "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+          "403": A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.
+          "413": Escrita com corpo acima de 8 MB.
+          "415": Escrita sem Content-Type application/json.
+          "429": Passou do teto de chamadas. Veja o cabeçalho Retry-After.
+      rate_limit:
+        title: Rate limit
+        lede: Cada credencial tem um teto de chamadas por janela de tempo. Passou do teto, a resposta é 429 com o tempo de espera.
+        notes:
+          "429": O cabeçalho Retry-After diz em quantos segundos chamar de novo.

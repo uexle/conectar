@@ -56,6 +56,9 @@ Rails.application.routes.draw do
              constraints: { id: /\d+/ }, format: false
     end
 
+    get "docs(/:section)" => "docs#show", as: :docs, format: false,
+        constraints: { section: /token|authentication|envelope|pagination|errors|rate-limit/ }
+
     root "home#show"
   end
 

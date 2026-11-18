@@ -1,0 +1,7 @@
+<% guide = Api::Guide.new(origin: "https://exemplo.conectar.localhost") %>
+<% section = guide.section("errors") %>
+<div class="max-w-md">
+  <%= render Ui::CodePanel.new(id: "preview-errors", label: "Response", region_label: "Response example",
+        selectors: [ { key: "status", label: "Response code", mono: true, tabs: section.responses.each_with_index.map { |response, index| { value: index.to_s, label: response.label, tone: response.tone } } } ],
+        variants: guide.response_variants(section)) %>
+</div>
