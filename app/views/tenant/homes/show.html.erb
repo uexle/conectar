@@ -102,7 +102,7 @@
       <div class="grid gap-6 max-sm:order-1 lg:grid-cols-2">
         <% if @team %>
           <%= render Ui::Card.new(id: "home-team") do %>
-            <%= render Ui::Section.new(title: t(".team")) do |section| %>
+            <%= render Ui::Section.new(title: t(".team"), description: t(".team_hint")) do |section| %>
               <% if @team[:creatable] %>
                 <% section.with_actions { render Ui::Button.new(href: tenant_users_path(new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".add_person")) } %>
               <% end %>

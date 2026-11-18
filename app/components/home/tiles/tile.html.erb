@@ -4,7 +4,7 @@
       <%= link_to @title, @href, class: OPEN %>
       <% if @badge %><span class="shrink-0"><%= render Ui::Status.new(tone: :accent).with_content(@badge) %></span><% end %>
     </span>
-    <% if @caption %><span class="truncate font-ui-mono text-ui-caption text-ui-text-3"><%= @caption %></span><% end %>
+    <% if @caption %><span class="truncate font-ui-mono text-ui-caption text-ui-text-3 max-sm:hidden"><%= @caption %></span><% end %>
     <% if @summary %><span class="truncate text-ui-cell text-ui-text-2 sm:hidden"><%= @summary %></span><% end %>
   </span>
   <% if @facts.any? %>

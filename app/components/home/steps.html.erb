@@ -16,7 +16,10 @@
       <% if state == :done %>
         <span class="shrink-0 text-ui-cell text-ui-text-3"><%= t("home_blocks.steps.done") %></span>
       <% elsif state == :current && step[:action] %>
-        <span class="shrink-0"><%= render Ui::Button.new(href: step[:action][:href], size: :sm).with_content(step[:action][:label]) %></span>
+        <span class="shrink-0">
+          <span class="sm:hidden"><%= render Ui::IconButton.new(href: step[:action][:href], icon: "arrow-up-right", label: step[:action][:label], variant: :default, size: :sm) %></span>
+          <span class="max-sm:hidden"><%= render Ui::Button.new(href: step[:action][:href], size: :sm).with_content(step[:action][:label]) %></span>
+        </span>
       <% else %>
         <span class="sr-only"><%= t("home_blocks.steps.pending") %></span>
       <% end %>

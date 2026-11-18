@@ -72,6 +72,51 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     within("#account-password") { assert_selector "button[type=submit]", text: "Change password", visible: true }
   end
 
+  test "tenant home at 375 px: the first step's action is an icon button of 44 px, and the Team header is as tall as its button" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_root_path
+
+    action = "#home-first-steps li[aria-current=step] a[aria-label]"
+    assert_selector action, visible: true
+    box = evaluate_script("(() => { const r = document.querySelector(#{action.to_json}).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()")
+    assert_equal [ 44, 44 ], box, "the action is a 44 px square"
+    assert_equal "", find(action).text.strip, "no visible label on the narrow screen"
+    assert_no_selector "#home-first-steps li[aria-current=step] a:not([aria-label])", visible: true
+
+    heights = evaluate_script(<<~JS.gsub("\n", " "))
+      (() => {
+        const header = document.querySelector("#home-team section > div");
+        const button = header.lastElementChild.getBoundingClientRect();
+        const text = header.firstElementChild.getBoundingClientRect();
+        return [Math.round(text.height), Math.round(button.height)];
+      })()
+    JS
+    assert_operator heights.first, :>=, 40, "the Team header has its subtitle"
+    assert_in_delta heights.last, heights.first, 4, "the header is about as tall as the button on its right"
+    assert_no_sideways_scroll
+  end
+
+  test "tenant home at 375 px: project and table rows are 56 to 64 px tall" do
+    Tenancy::Record.with_tenant("acme") do
+      model = Organizations::Project.order(:id).first.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.publish_later
+      model.apply_publication!
+    end
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+
+    visit tenant_root_path
+    assert_selector "#home-tables li"
+    assert_row_heights "#home-tables li"
+
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Second") }
+    visit tenant_root_path
+    assert_selector "#home-projects li", minimum: 2
+    assert_row_heights "#home-projects li"
+  end
+
   test "portal: the title sits 16 px in and 24 px under the top bar at 375 px, Open on the name's line" do
     on_host "conectar.localhost"
     visit login_path
@@ -349,6 +394,11 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   end
 
   private
+
+  def assert_row_heights(selector)
+    heights = evaluate_script("[...document.querySelectorAll(#{selector.to_json})].map(r => Math.round(r.getBoundingClientRect().height))")
+    assert heights.any? && heights.all? { |h| h.between?(56, 64) }, "rows of #{selector} are 56 to 64 px tall, got #{heights}"
+  end
 
   def accept_language(value)
     agent = evaluate_script("navigator.userAgent")

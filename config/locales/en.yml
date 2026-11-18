@@ -266,6 +266,7 @@ en:
           other: "%{formatted} records"
         new_record: New
         team: Team
+        team_hint: who works in this environment
         add_person: Add person
         plan: Plan and usage
         plan_settings: What each plan includes

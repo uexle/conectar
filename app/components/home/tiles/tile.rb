@@ -3,7 +3,7 @@
 # { at:, name: } the last change, with the avatar of who made it when known; `summary:` what the
 # narrow row says under the title; `action:` { label:, href: }, a small secondary button.
 class Home::Tiles::Tile < Ui::Base
-  ROOT = "relative flex min-h-16 items-center gap-3 border-t border-ui-border px-4 py-3 first:border-t-0 hover:bg-ui-muted " \
+  ROOT = "relative flex min-h-14 items-center gap-3 border-t border-ui-border px-4 py-2.5 first:border-t-0 hover:bg-ui-muted " \
          "sm:flex-col sm:items-stretch sm:gap-3 sm:rounded-ui-lg sm:border sm:bg-ui-surface sm:p-4 sm:first:border-t"
   OPEN = "min-w-0 truncate text-ui-body font-semibold text-ui-text no-underline outline-none after:absolute after:inset-0 after:content-[''] " \
          "focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ui-accent sm:after:rounded-ui-lg"

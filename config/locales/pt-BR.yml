@@ -265,6 +265,7 @@ pt-BR:
           other: "%{formatted} registros"
         new_record: Novo
         team: Equipe
+        team_hint: quem trabalha neste ambiente
         add_person: Adicionar pessoa
         plan: Plano e uso
         plan_settings: O que cada plano inclui
