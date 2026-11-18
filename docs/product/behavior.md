@@ -121,6 +121,7 @@ Diagrama: [modelagem.md](../architecture/diagrams/modelagem.md).
 - Relação N:1 / 1:1: seletor dos registros visíveis da classe alvo (permissão + escopo). N:N: seleção múltipla em X/Y; atributos extra no CRUD do auxiliar.
 - Papéis escondem ações na UI; o servidor ainda autoriza o POST.
 - Hotwire. Decisão de widget (select vs busca) na fatia de UI, não aqui.
+- **Referência da API da tabela** (`/{project}/{model}/api`, `/api/{section}`): as seções do guia público (`/docs`) montadas pela `Api::Description` da pessoa (§ API gerada): origem do pedido, identifiers reais, só os esquemas ligados em Settings → Acesso, e em Registros só as operações que ela pode chamar (`/api` abre a primeira na ordem listar, ler, criar, alterar, excluir). Corpos e respostas de sucesso vêm da descrição; 422 e 409 citam o primeiro campo obrigatório e o primeiro único (409 só com campo ou chave única); campos com as chaves de leitura (listar, ler) ou de escrita (criar, alterar). Navegação: Começo, a tabela, Outras tabelas da descrição. Quem vê: quem tem alguma operação no modelo publicado; sem a permissão `api`, a página abre com um aviso e os exemplos. Seção desconhecida ou operação não autorizada: 404; modelo inexistente ou não publicado: 404; publicado sem operação: 403; projeto fora do alcance: o 403 das outras telas. Sem cache (`no-store`): o exemplo de arquivo traz URL assinada que expira. Entradas: link API no topo da grade e da Estrutura e link no bloco API da página do registro, só para tabela na descrição, também em Ações da paleta.
 
 ### Acesso (dentro do tenant)
 
@@ -314,6 +315,7 @@ Sem `/projects`, sem `/api`. Sem link para `admin`.
 | `/{identifier}/{model}/new` | criar |
 | `/{identifier}/{model}/{id}` | ver |
 | `/{identifier}/{model}/{id}/edit` | editar |
+| `/{identifier}/{model}/api`, `/{identifier}/{model}/api/{section}` | referência da API da tabela; `{section}` como em `/docs` (§ CRUD web) |
 | `POST /{identifier}/{model}/{id}/restore` | Desfazer o delete: tira o registro da lixeira (§ CRUD web) |
 | `PATCH` / `DELETE /{identifier}/{model}/bulk` | lote: editar um campo / mandar à lixeira os `ids[]` selecionados (§ CRUD web) |
 | `POST /{identifier}/{model}/bulk/restore` | Desfazer o apagar em lote (§ CRUD web) |

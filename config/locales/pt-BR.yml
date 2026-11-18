@@ -2083,6 +2083,7 @@ pt-BR:
       search: Buscar no guia
       on_this_page: Nesta página
       note: Exemplo com a tabela Pedidos de um projeto fictício. No seu ambiente, a referência usa as suas tabelas.
+      table: pedidos
       request: Pedido
       response: Resposta
       authentication: Autenticação
@@ -2136,15 +2137,15 @@ pt-BR:
         notes:
           "429": O cabeçalho Retry-After diz em quantos segundos chamar de novo.
       records_list:
-        title: Listar pedidos
+        title: Listar %{table}
         nav: Listar
-        lede: Devolve os pedidos que o seu papel vê, com o mesmo recorte das telas.
+        lede: Devolve os registros de %{table} que o seu papel vê, com o mesmo recorte das telas.
         fields_title: Campos do registro
         fields_hint: Vêm do esquema publicado. Clique numa chave para achá-la no exemplo.
         notes:
           "200": A lista vem em data; a paginação, em meta.
       records_show:
-        title: Ler um pedido
+        title: Ler um registro de %{table}
         nav: Ler um
         lede: Devolve um registro pelo id.
         fields_title: Campos do registro
@@ -2152,15 +2153,15 @@ pt-BR:
         notes:
           "200": O registro vem em data.
       records_create:
-        title: Criar pedido
+        title: Criar registro em %{table}
         nav: Criar
-        lede: Cria um pedido e devolve o registro completo.
+        lede: Cria um registro em %{table} e devolve o registro completo.
         fields_title: Campos
         fields_hint: As chaves são os identificadores dos campos da tabela.
         notes:
           "201": "Criado: o registro volta em data."
       records_update:
-        title: Alterar um pedido
+        title: Alterar um registro de %{table}
         nav: Alterar
         lede: "Envie só o que muda: o que você não mandar continua como está."
         fields_title: Campos
@@ -2168,7 +2169,7 @@ pt-BR:
         notes:
           "200": O registro volta em data, já alterado.
       records_delete:
-        title: Excluir um pedido
+        title: Excluir um registro de %{table}
         nav: Excluir
         lede: "Manda o registro para a lixeira por 30 dias. Pela API não há como restaurar: só pela tela."
         notes:
@@ -2193,3 +2194,35 @@ pt-BR:
       entregar_ate: { type: data ISO 8601, rule: Entregar até. }
       nota_fiscal: { type: arquivo, rule: "Nota fiscal · a url baixa o arquivo e expira em 10 min." }
       nota_fiscal_write: { type: arquivo, rule: "Nota fiscal · envie filename, content_type e data em base64." }
+      owned_by_id: { type: inteiro, rule: Dono do registro. Gerado ao criar. }
+    types:
+      or: " ou "
+      text: texto
+      integer: inteiro
+      decimal_string: decimal, em texto
+      number: número
+      boolean: verdadeiro ou falso
+      date: data ISO 8601
+      date_time: data e hora ISO 8601
+      enum: enumeração
+      file: arquivo
+      file_upload: arquivo em base64
+      id: id
+      id_array: lista de ids
+    rules:
+      required: obrigatório
+      unique: único
+      relation: aponta para %{table}
+      file_read: a url baixa o arquivo e expira em %{minutes} min
+      file_write: envie filename, content_type e data em base64
+  api_reference:
+    title: "%{section} · %{table} · API · conectar"
+    crumb: API
+    link: API
+    back: Registros
+    command: Referência da API
+    record_link: Ver na referência
+    note: "Exemplos fictícios na forma real da tabela %{table}: chaves, tipos e regras vêm do esquema publicado; os valores não são registros seus."
+    no_api: Sua conta não usa a API neste ambiente; peça acesso a quem administra.
+    other_tables: Outras tabelas
+    search: Buscar tabela ou rota

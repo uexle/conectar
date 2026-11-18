@@ -16,8 +16,8 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     {
       "token" => "Get a token", "authentication" => "Bearer and Basic", "envelope" => "Envelope",
       "pagination" => "Pagination", "errors" => "Errors", "rate-limit" => "Rate limit",
-      "records-list" => "List orders", "records-show" => "Get an order", "records-create" => "Create an order",
-      "records-update" => "Update an order", "records-delete" => "Delete an order"
+      "records-list" => "List orders", "records-show" => "Get a record of orders", "records-create" => "Create a record in orders",
+      "records-update" => "Update a record of orders", "records-delete" => "Delete a record of orders"
     }.each do |section, title|
       get docs_url(section: section)
 
@@ -69,7 +69,7 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal counts["en"], counts["pt-BR"]
-    assert_select "title", "Criar pedido · Guia da API · conectar"
+    assert_select "title", "Criar registro em pedidos · Guia da API · conectar"
     assert_select "[role=tablist][aria-label=Autenticação]"
     assert_select "aside[aria-label=Campos] p", text: "As chaves são os identificadores dos campos da tabela."
   end
@@ -151,7 +151,7 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
   test "records titles in pt-BR" do
     get docs_url(section: "records-show"), headers: { "Accept-Language" => "pt-BR" }
 
-    assert_select "title", "Ler um pedido · Guia da API · conectar"
+    assert_select "title", "Ler um registro de pedidos · Guia da API · conectar"
     assert_select "header p", text: /Registros · Ler um/
     assert_select "aside[aria-label='Campos do registro']"
   end

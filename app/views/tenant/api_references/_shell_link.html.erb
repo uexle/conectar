@@ -1,0 +1,7 @@
+<%# locals: (path:, back: false) %>
+<%# The top bar's API button: to the table's reference (brackets-curly); on the reference itself, back to the table's records (rows). %>
+<% html = back ? {} : { data: command_attributes(t("api_reference.command"), keywords: "api") } %>
+<%# Same height as its neighbour: the Data | Structure track is 34 px on desktop, a 44 px row on mobile. %>
+<div class="flex items-center max-sm:h-11 sm:[&>a]:h-8.5!">
+  <%= render Ui::Button.new(variant: :secondary, size: :sm, href: path, icon: (back ? "rows" : "brackets-curly"), inset_touch: true, **html) do %><%= t(back ? "api_reference.back" : "api_reference.link") %><% end %>
+</div>

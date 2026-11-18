@@ -2024,6 +2024,7 @@ en:
       search: Search the guide
       on_this_page: On this page
       note: Example with the Pedidos table of a fictional project. In your environment, the reference uses your tables.
+      table: orders
       request: Request
       response: Response
       authentication: Authentication
@@ -2077,15 +2078,15 @@ en:
         notes:
           "429": The Retry-After header says in how many seconds to call again.
       records_list:
-        title: List orders
+        title: List %{table}
         nav: List
-        lede: Returns the orders your role sees, with the same scope as the screens.
+        lede: Returns the %{table} records your role sees, with the same scope as the screens.
         fields_title: Record fields
         fields_hint: They come from the published schema. Click a key to find it in the example.
         notes:
           "200": The list comes in data; the pagination, in meta.
       records_show:
-        title: Get an order
+        title: Get a record of %{table}
         nav: Get one
         lede: Returns one record by id.
         fields_title: Record fields
@@ -2093,15 +2094,15 @@ en:
         notes:
           "200": The record comes in data.
       records_create:
-        title: Create an order
+        title: Create a record in %{table}
         nav: Create
-        lede: Creates an order and returns the full record.
+        lede: Creates a record in %{table} and returns the full record.
         fields_title: Fields
         fields_hint: The keys are the identifiers of the table's fields.
         notes:
           "201": "Created: the record comes back in data."
       records_update:
-        title: Update an order
+        title: Update a record of %{table}
         nav: Update
         lede: "Send only what changes: what you leave out stays as it is."
         fields_title: Fields
@@ -2109,7 +2110,7 @@ en:
         notes:
           "200": The record comes back in data, already updated.
       records_delete:
-        title: Delete an order
+        title: Delete a record of %{table}
         nav: Delete
         lede: "Sends the record to the trash for 30 days. The API cannot restore it: only the screens can."
         notes:
@@ -2134,3 +2135,35 @@ en:
       entregar_ate: { type: ISO 8601 date, rule: Entregar até. }
       nota_fiscal: { type: file, rule: "Nota fiscal · the url downloads the file and expires in 10 min." }
       nota_fiscal_write: { type: file, rule: "Nota fiscal · send filename, content_type and data in base64." }
+      owned_by_id: { type: integer, rule: Owner of the record. Generated on create. }
+    types:
+      or: " or "
+      text: text
+      integer: integer
+      decimal_string: decimal, as text
+      number: number
+      boolean: true or false
+      date: ISO 8601 date
+      date_time: ISO 8601 date and time
+      enum: enumeration
+      file: file
+      file_upload: file in base64
+      id: id
+      id_array: list of ids
+    rules:
+      required: required
+      unique: unique
+      relation: points to %{table}
+      file_read: the url downloads the file and expires in %{minutes} min
+      file_write: send filename, content_type and data in base64
+  api_reference:
+    title: "%{section} · %{table} · API · conectar"
+    crumb: API
+    link: API
+    back: Records
+    command: API reference
+    record_link: See in the reference
+    note: "Fictional examples in the real shape of the %{table} table: keys, types and rules come from the published schema; the values are not your records."
+    no_api: Your account does not use the API in this environment; ask whoever manages it for access.
+    other_tables: Other tables
+    search: Search table or route

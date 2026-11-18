@@ -134,6 +134,9 @@
       <% unless new? %>
         <% rail.with_block(title: t("record_page.api")) do %>
           <%= render Ui::CopyField.new(value: api_path, label: t("record_page.api_request")) %>
+          <% if @api_reference_path %>
+            <%= render(Ui::Link.new(href: @api_reference_path, standalone: true, data: helpers.command_attributes(t("api_reference.command"), keywords: "api"))) { t("api_reference.record_link") } %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

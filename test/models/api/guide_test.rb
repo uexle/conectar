@@ -180,4 +180,132 @@ class Api::GuideTest < ActiveSupport::TestCase
   test "refuses an unknown section" do
     assert_raises(ArgumentError) { @guide.section("list") }
   end
+
+  # Over a model of Api::Description (#516): the shape Api::DescriptionTest asserts, held here as data.
+  test "over a model: real origin, identifiers and table name, nothing of the fictional project" do
+    guide = model_guide
+    text = guide.sections.flat_map do |section|
+      (section.request? ? guide.request_variants(section).map { |variant| variant[:code] } : []) + section.responses.map(&:body)
+    end.join("\n")
+
+    assert_equal "Notas", guide.table_name
+    assert_includes text, "\"https://acme.conectar.localhost/api/projects/abcdefghijkl/notes?page=1\""
+    assert_includes text, "\"https://acme.conectar.localhost/api/projects/abcdefghijkl/notes/1\""
+    %w[exemplo. loja pedidos {id} PED-1042 codigo cliente_id].each { |fictional| assert_not_includes text, fictional }
+    assert_equal "Listar Notas", I18n.with_locale(:"pt-BR") { I18n.t("docs.sections.records_list.title", table: guide.table_name) }
+  end
+
+  test "over a model: only the operations the person may call, in the records group" do
+    guide = model_guide(operations: %w[ show update ])
+
+    assert_equal Api::Guide::GROUPS["start"] + %w[ records-show records-update ], guide.sections.map(&:id)
+    assert guide.available?("records-show")
+    assert_not guide.available?("records-list")
+    assert_not guide.available?("records-delete")
+    assert_not guide.available?("nope")
+    assert_raises(ArgumentError) { guide.section("records-delete") }
+  end
+
+  test "over a model: bodies and success responses are the description's, 204 without a body" do
+    guide = model_guide
+    operations = described["operations"].index_by { |operation| operation["name"] }
+
+    assert_equal operations["create"]["request"], guide.section("records-create").body
+    assert_equal operations["update"]["request"], guide.section("records-update").body
+    assert_equal operations["list"]["response"], JSON.parse(guide.section("records-list").responses.first.body)
+    assert_equal operations["show"]["response"], JSON.parse(guide.section("records-show").responses.first.body)
+    assert_equal [ 201, operations["create"]["response"] ], [ guide.section("records-create").responses.first.code, JSON.parse(guide.section("records-create").responses.first.body) ]
+    assert_equal [ 204, "" ], guide.section("records-delete").responses.first.then { |response| [ response.code, response.body ] }
+    assert_equal operations["show"]["response"]["data"], JSON.parse(guide.section("envelope").responses.second.body)["data"]
+  end
+
+  test "over a model: codes by operation, 409 only with a unique field or key" do
+    codes = ->(guide) { %w[ list show create update delete ].to_h { |name| [ name, guide.section("records-#{name}").responses.map(&:code) ] } }
+    expected = { "list" => [ 200, 401, 403, 429 ], "show" => [ 200, 404, 401, 403 ], "create" => [ 201, 422, 409, 403 ], "update" => [ 200, 422, 404, 409 ], "delete" => [ 204, 404, 403, 409 ] }
+
+    assert_equal expected, codes.(model_guide)
+    assert_equal expected.merge("create" => [ 201, 422, 403 ], "update" => [ 200, 422, 404 ]), codes.(model_guide(unique: false))
+    assert_equal expected, codes.(model_guide(unique: false, unique_keys: [ { "attributes" => %w[ title status ] } ]))
+  end
+
+  test "over a model: 422 and 409 name a real field, never Código or Cliente" do
+    I18n.with_locale(:"pt-BR") do
+      invalid = JSON.parse(model_guide.section("records-create").responses.second.body)["error"]
+      conflict = JSON.parse(model_guide.section("records-update").responses.last.body)["error"]
+      keyed = JSON.parse(model_guide(unique: false, unique_keys: [ { "attributes" => %w[ title status ] } ]).section("records-create").responses.third.body)["error"]
+      bare = JSON.parse(model_guide(required: false).section("records-create").responses.second.body)["error"]
+
+      assert_equal [ [ "Cliente #{I18n.t("errors.messages.blank")}" ], { "customer_id" => [ I18n.t("errors.messages.blank") ] } ], invalid.values_at("messages", "fields")
+      assert_equal [ [ "Título #{I18n.t("errors.messages.taken")}" ], { "title" => [ I18n.t("errors.messages.taken") ] } ], conflict.values_at("messages", "fields")
+      text = I18n.t("activerecord.errors.models.record.attributes.base.taken", attributes: "Título e Situação")
+      assert_equal [ [ text ], { "base" => [ text ] } ], keyed.values_at("messages", "fields")
+      assert_equal [ 422, "validation", [ I18n.t("api.errors.validation") ] ], bare.values_at("status", "code", "messages")
+      assert_not_includes [ invalid, conflict, keyed ].to_json, "Código"
+    end
+  end
+
+  test "over a model: read keys for list and show, write keys for create and update, with type and rule" do
+    I18n.with_locale(:"pt-BR") do
+      guide = model_guide(owned: true)
+      read = %w[ id created_at updated_at owned_by_id title status customer_id photo tags_ids ]
+      fields = guide.section("records-create").fields.index_by(&:key)
+
+      assert_equal %w[ page per_page ] + read, guide.section("records-list").fields.map(&:key)
+      assert_equal read, guide.section("records-show").fields.map(&:key)
+      assert_equal %w[ title status customer customer_id photo tags_ids ], fields.keys
+      assert_equal %w[ title status customer customer_id photo tags_ids ], guide.section("records-update").fields.map(&:key)
+      assert_equal [ "texto", "Título · único." ], [ fields["title"].type, fields["title"].rule ]
+      assert_equal "Situação · aberta, fechada.", fields["status"].rule
+      assert_equal [ "id", "Cliente · obrigatório · aponta para customers." ], [ fields["customer_id"].type, fields["customer_id"].rule ]
+      assert_match(/base64/, fields["photo"].rule)
+      assert_match(/10 min/, guide.section("records-show").fields.find { |field| field.key == "photo" }.rule)
+      assert_equal "lista de ids", fields["tags_ids"].type
+      assert_not_includes model_guide.section("records-show").fields.map(&:key), "owned_by_id"
+    end
+  end
+
+  test "over a model: only the schemes the environment allows" do
+    guide = model_guide(schemes: %w[ basic ])
+    variants = guide.request_variants(guide.section("records-list"))
+
+    assert_equal [ "basic" ], variants.map { |variant| variant[:match]["auth"] }.uniq
+    assert_equal 3, variants.size
+    assert_equal 3, guide.request_variants(guide.section("token")).size
+  end
+
+  private
+
+  def model_guide(schemes: Api::Guide::SCHEMES.keys, **options)
+    Api::Guide.new(origin: "https://acme.conectar.localhost", project: "abcdefghijkl", model: described(**options), schemes:)
+  end
+
+  def described(operations: %w[ list show create update delete ], unique: true, required: true, owned: false, unique_keys: [])
+    file = { "filename" => "example.pdf", "content_type" => "application/pdf", "byte_size" => 1024, "url" => "https://acme.conectar.localhost/rails/active_storage/blobs/x/example.pdf" }
+    item = { "id" => 1, "created_at" => "2026-01-15T12:00:00Z", "updated_at" => "2026-01-15T12:00:00Z", "title" => "Example", "status" => "aberta",
+             "customer_id" => 1, "photo" => file, "tags_ids" => [ 1 ] }
+    request = { "data" => { "title" => "Example", "status" => "aberta", "customer_id" => 1,
+                            "photo" => { "filename" => "example.pdf", "content_type" => "application/pdf", "data" => "JVBERi0xLjQ=" }, "tags_ids" => [ 1 ] } }
+    base = "/api/projects/abcdefghijkl/notes"
+    {
+      "identifier" => "notes", "name" => "Notas", "owned" => owned, "junction" => false,
+      "attributes" => [
+        { "identifier" => "title", "name" => "Título", "kind" => "text", "required" => false, "unique" => unique,
+          "read" => { "key" => "title", "format" => "text" }, "write" => { "keys" => [ "title" ], "formats" => [ "text" ] } },
+        { "identifier" => "status", "name" => "Situação", "kind" => "enumeration", "required" => false, "unique" => false, "enum_values" => %w[ aberta fechada ],
+          "read" => { "key" => "status", "format" => "enum" }, "write" => { "keys" => [ "status" ], "formats" => [ "enum" ] } },
+        { "identifier" => "customer", "name" => "Cliente", "kind" => "relation", "required" => required, "unique" => false, "cardinality" => "n_to_one",
+          "related_identifier" => "customers", "read" => { "key" => "customer_id", "format" => "id" }, "write" => { "keys" => %w[ customer customer_id ], "formats" => [ "id" ] } },
+        { "identifier" => "photo", "name" => "Foto", "kind" => "file", "required" => false, "unique" => false,
+          "read" => { "key" => "photo", "format" => "file", "url_expires_in" => 600 }, "write" => { "keys" => [ "photo" ], "formats" => [ "file_upload" ] } },
+        { "identifier" => "tags", "name" => "Etiquetas", "kind" => "relation", "required" => false, "unique" => false, "cardinality" => "n_to_n",
+          "related_identifier" => "tags", "read" => { "key" => "tags_ids", "format" => "id_array" }, "write" => { "keys" => [ "tags_ids" ], "formats" => [ "id_array" ] } }
+      ],
+      "unique_keys" => unique_keys,
+      "operations" => Api::Description::OPERATIONS.select { |operation| operations.include?(operation["name"]) }.map do |operation|
+        response = { "list" => { "data" => [ item ], "meta" => { "page" => 1, "per_page" => 25, "total" => 1 } }, "delete" => nil }.fetch(operation["name"], { "data" => item })
+        { **operation.slice("name", "method", "action", "status"), "path" => operation["item"] ? "#{base}/{id}" : base,
+          "request" => (request if operation["name"].in?(%w[ create update ])), "response" => response }
+      end
+    }
+  end
 end
