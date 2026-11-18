@@ -15,7 +15,7 @@
     <nav class="hidden items-center gap-6 md:flex" aria-label="<%= t(".menu") %>">
       <%= link_to t(".how"), root_path(anchor: "how-it-works"), class: "font-normal" %>
       <%= link_to t(".pricing"), root_path(anchor: "pricing"), class: "font-normal" %>
-      <%= link_to t(".documentation"), root_path(anchor: "documentation"), class: "font-normal" %>
+      <%= link_to t(".documentation"), docs_path, class: "font-normal" %>
       <button type="button" class="font-normal text-base-content/40" disabled aria-disabled="true"><%= t(".download") %></button>
     </nav>
 
@@ -41,7 +41,7 @@
           <% end %>
           <li><%= link_to t(".how"), root_path(anchor: "how-it-works") %></li>
           <li><%= link_to t(".pricing"), root_path(anchor: "pricing") %></li>
-          <li><%= link_to t(".documentation"), root_path(anchor: "documentation") %></li>
+          <li><%= link_to t(".documentation"), docs_path %></li>
           <li><button type="button" class="text-base-content/40!" disabled aria-disabled="true"><%= t(".download") %></button></li>
         </ul>
       </details>

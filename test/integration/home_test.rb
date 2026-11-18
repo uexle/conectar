@@ -11,7 +11,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "section#documentation.bg-base-100"
     assert_select "nav a[href=?]", "/#how-it-works", text: "How it works"
     assert_select "nav a[href=?]", "/#pricing", text: "Plans"
-    assert_select "nav a[href=?]", "/#documentation", text: "Documentation"
+    assert_select "nav a[href=?]", "/docs", text: "Documentation"
     assert_select "nav button[disabled]", text: "Download"
     assert_select "a.btn[href=?]", "/signup", text: "Create account"
     assert_select "a.btn[href=?]", "/login", text: "Log in"
@@ -104,7 +104,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Modele uma vez\.\s*Publique REST\./
     assert_select "nav a[href=?]", "/#how-it-works", text: "Como funciona"
     assert_select "nav a[href=?]", "/#pricing", text: "Planos"
-    assert_select "nav a[href=?]", "/#documentation", text: "Documentação"
+    assert_select "nav a[href=?]", "/docs", text: "Documentação"
     assert_select "nav button[disabled]", text: "Download"
     assert_select "header a.btn[href=?]", "/signup", text: "Criar conta"
     assert_select "header a.btn[href=?]", "/login", text: "Entrar"

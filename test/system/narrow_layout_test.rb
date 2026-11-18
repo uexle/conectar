@@ -268,6 +268,32 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert role.reload.permissions.exists?(resource: "audit", action: "read")
   end
 
+  test "public API guide at 375 px: On this page, the authentication strip, an icon Copy and wrapped code" do
+    on_host "conectar.localhost"
+    page.current_window.resize_to(375, 812)
+
+    %w[token authentication errors].each do |section|
+      visit "/docs/#{section}"
+      assert_selector "select", visible: true
+      assert_no_selector "nav[aria-label='Guide sections']", visible: true
+      assert_no_sideways_scroll
+    end
+
+    assert_equal 16, evaluate_script("Math.round(document.querySelector('main select').getBoundingClientRect().left)"), "16 px side margin"
+    assert_equal 44, evaluate_script("Math.round(document.querySelector('main select').getBoundingClientRect().height)")
+
+    visit "/docs/authentication"
+    header, strip = evaluate_script(<<~JS)
+      (() => { const tablist = document.querySelector('#request [role=tablist][aria-label=Authentication]');
+               const header = tablist.closest('.border-b').getBoundingClientRect();
+               return [header.top, tablist.getBoundingClientRect().top] })()
+    JS
+    assert_operator strip, :>, header + 40, "Bearer / Basic sits in its own row under the header"
+    copy = evaluate_script("(() => { const r = document.querySelector('#request button[data-action=\"clipboard#copy\"]').getBoundingClientRect(); return [r.width, r.height] })()")
+    assert_equal [ 32, 32 ], copy.map(&:round)
+    assert_equal "pre-wrap", evaluate_script("getComputedStyle(document.querySelector('#request pre code span')).whiteSpace")
+  end
+
   private
 
   def on_host(host)

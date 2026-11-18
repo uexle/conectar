@@ -1,0 +1,5 @@
+<% guide = ApiGuide.new(origin: "https://exemplo.conectar.localhost") %>
+<%= render Ui::CodePanel.new(id: "preview-request", label: "Request", region_label: "Request example",
+      selectors: [ { key: "auth", label: "Authentication", strip: "Authentication", tabs: ApiGuide::SCHEMES.map { |value, label| { value:, label: } } },
+                   { key: "lang", label: "Language", mono: true, tabs: ApiGuide::LANGUAGES.map { |value, label| { value:, label: } } } ],
+      variants: guide.request_variants(guide.section("authentication"))) %>
