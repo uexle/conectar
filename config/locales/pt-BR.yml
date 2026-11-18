@@ -2076,7 +2076,9 @@ pt-BR:
     show:
       title: "%{section} · Guia da API · conectar"
       kicker: "%{group} · %{section}"
-      group: Começo
+      groups:
+        start: Começo
+        records: Registros
       nav: Seções do guia
       search: Buscar no guia
       on_this_page: Nesta página
@@ -2133,3 +2135,61 @@ pt-BR:
         lede: Cada credencial tem um teto de chamadas por janela de tempo. Passou do teto, a resposta é 429 com o tempo de espera.
         notes:
           "429": O cabeçalho Retry-After diz em quantos segundos chamar de novo.
+      records_list:
+        title: Listar pedidos
+        nav: Listar
+        lede: Devolve os pedidos que o seu papel vê, com o mesmo recorte das telas.
+        fields_title: Campos do registro
+        fields_hint: Vêm do esquema publicado. Clique numa chave para achá-la no exemplo.
+        notes:
+          "200": A lista vem em data; a paginação, em meta.
+      records_show:
+        title: Ler um pedido
+        nav: Ler um
+        lede: Devolve um registro pelo id.
+        fields_title: Campos do registro
+        fields_hint: Vêm do esquema publicado. Clique numa chave para achá-la no exemplo.
+        notes:
+          "200": O registro vem em data.
+      records_create:
+        title: Criar pedido
+        nav: Criar
+        lede: Cria um pedido e devolve o registro completo.
+        fields_title: Campos
+        fields_hint: As chaves são os identificadores dos campos da tabela.
+        notes:
+          "201": "Criado: o registro volta em data."
+      records_update:
+        title: Alterar um pedido
+        nav: Alterar
+        lede: "Envie só o que muda: o que você não mandar continua como está."
+        fields_title: Campos
+        fields_hint: Todos opcionais nesta chamada.
+        notes:
+          "200": O registro volta em data, já alterado.
+      records_delete:
+        title: Excluir um pedido
+        nav: Excluir
+        lede: "Manda o registro para a lixeira por 30 dias. Pela API não há como restaurar: só pela tela."
+        notes:
+          "204": Sem corpo. O registro some das listas e das relações.
+    notes:
+      "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+      "403": A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.
+      "404": A tabela ou o registro não existe neste projeto, ou está fora do que o papel vê.
+      "409": Valor único repetido, ou registro preso por uma relação.
+      "422": "Validação: fields traz o erro de cada campo."
+      "429": Passou do teto de chamadas. Veja o cabeçalho Retry-After.
+    fields:
+      page: { type: parâmetro, rule: Padrão 1. }
+      per_page: { type: parâmetro, rule: Padrão 25. }
+      id: { type: inteiro, rule: Gerado ao criar. }
+      created_at: { type: data e hora ISO 8601, rule: Gerado ao criar. }
+      updated_at: { type: data e hora ISO 8601, rule: Muda a cada alteração. }
+      codigo: { type: texto, rule: "Código · obrigatório, único." }
+      cliente_id: { type: "relação N:1 → Clientes", rule: "Cliente · obrigatório. Id de um cliente que você vê." }
+      status: { type: enumeração, rule: "Status · em_aberto, pago, enviado, entregue, cancelado." }
+      total: { type: "decimal, em texto", rule: Total. }
+      entregar_ate: { type: data ISO 8601, rule: Entregar até. }
+      nota_fiscal: { type: arquivo, rule: "Nota fiscal · a url baixa o arquivo e expira em 10 min." }
+      nota_fiscal_write: { type: arquivo, rule: "Nota fiscal · envie filename, content_type e data em base64." }

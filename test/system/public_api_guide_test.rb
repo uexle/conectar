@@ -29,22 +29,46 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     assert_includes copied, "https://exemplo.conectar.localhost/api/projects/loja/pedidos"
   end
 
-  test "the Request and Response panel headers are 44 px tall on desktop" do
-    visit docs_path(section: "authentication")
+  test "on desktop the selectors sit right of the label, 8 px apart and 8 px before Copy, in 44 px headers" do
+    [ 1440, 1024 ].each do |width|
+      page.current_window.resize_to(width, 900)
+      %w[authentication records-create errors].each do |section|
+        visit docs_path(section: section)
 
-    heights = page.evaluate_script(<<~JS)
-      Array.from(document.querySelectorAll("#request [role=tablist], #response [role=tablist]"))
-        .map((list) => list.closest("[class*='border-b']").getBoundingClientRect().height)
-    JS
-    assert_not_empty heights
-    assert(heights.all? { |h| h.round(1) == 44.0 }, "headers measure #{heights.inspect}, expected 44")
+        panels = panel_boxes
+        assert_not_empty panels
+        panels.each do |id, box|
+          where = "#{section} ##{id} at #{width}"
+          assert_equal 44.0, box["header"].round(1), "#{where}: header height"
+          assert_operator box["selectors"].first["left"], :>, box["label"] + 24, "#{where}: selectors on the right"
+          assert_in_delta 8, box["copy"]["left"] - box["selectors"].last["right"], 1, "#{where}: 8 px before Copy"
+          box["selectors"].each_cons(2) { |a, b| assert_in_delta 8, b["left"] - a["right"], 1, "#{where}: 8 px between selectors" }
+        end
+      end
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "the eight error tabs fit in one row at 1024 and 1440" do
+    [ 1024, 1440 ].each do |width|
+      page.current_window.resize_to(width, 900)
+      visit docs_path(section: "errors")
+
+      assert_selector "#response [role=tab]", count: 8
+      assert_no_selector "#response select", visible: true
+      scroll, client = evaluate_script("(() => { const row = document.querySelector('#response [role=tablist]').parentElement; return [row.scrollWidth, row.clientWidth] })()")
+      assert_operator scroll, :<=, client, "error tabs scroll at #{width}"
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
   end
 
   test "error tabs move with the arrows and scroll inside the panel" do
     visit docs_path(section: "errors")
 
     within "#response" do
-      assert_selector "[role=tab]", count: 6
+      assert_selector "[role=tab]", count: 8
       assert_text '"code": "validation"'
       find("[role=tab][aria-selected=true]").send_keys(:right)
       assert_text '"code": "unauthorized"'
@@ -82,7 +106,158 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "below lg the response select switches the JSON, the note and Copy, and the tabs follow on desktop" do
+    page.current_window.resize_to(375, 812)
+    visit docs_path(section: "records-show")
+    record_clipboard
+
+    within "#response" do
+      assert_no_selector "[role=tablist]", visible: true
+      select "403", from: "Response code"
+      assert_text '"code": "forbidden"'
+      assert_no_text '"id": 1042'
+      assert_equal "warning", find("[data-dot]", visible: :all)["data-tone"]
+      find("button[data-action='clipboard#copy']").click
+    end
+    assert_includes evaluate_script("window.copiedText"), '"code": "forbidden"'
+
+    page.current_window.resize_to(1440, 900)
+    within "#response" do
+      assert_selector "[role=tab][aria-selected=true][tabindex='0']", text: "403"
+      assert_selector "[role=tab][aria-selected=true]", count: 1
+      click_on "404"
+      assert_text '"code": "not_found"'
+    end
+    page.current_window.resize_to(375, 812)
+    assert_equal "1", evaluate_script("document.querySelector('#response select').value")
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "deleting starts on 204 with only the note and Copy off; another code turns Copy on" do
+    visit docs_path(section: "records-delete")
+
+    within "#response" do
+      assert_text "No body."
+      assert_no_selector "pre"
+      assert_button "Copy", disabled: true
+      click_on "409"
+      assert_text '"code": "conflict"'
+      assert_button "Copy", disabled: false
+    end
+    within("#request") { assert_no_text "json()" }
+  end
+
+  test "a field key marks its lines in the examples, a marked line marks the key, and switching keeps the mark" do
+    page.current_window.resize_to(1440, 900)
+    visit docs_path(section: "records-create")
+
+    within("aside") { find("button[data-key=codigo]").click }
+    assert_selector "aside button[data-key=codigo][aria-pressed=true]"
+    assert_selector "#request [data-field-key=codigo][data-marked]", visible: true
+    assert_selector "#response [data-field-key=codigo][data-marked]", visible: true
+    assert_no_selector "[data-marked]:not([data-field-key=codigo])", visible: :all
+    marked = evaluate_script(<<~JS)
+      (() => { const line = document.querySelector("#request [data-field-key=codigo]:not([hidden] *)");
+               return [getComputedStyle(line).backgroundColor, getComputedStyle(line.querySelector("b")).color] })()
+    JS
+    assert(marked.none? { |color| color == "rgba(0, 0, 0, 0)" }, "marked line has a background and a coloured key: #{marked}")
+
+    within("#request") { click_on "Python" }
+    assert_selector "#request [data-field-key=codigo][data-marked]", visible: true, text: "PED-1043"
+
+    find("#response [data-field-key=status]", visible: true).click
+    assert_selector "aside button[data-key=status][aria-pressed=true]"
+    assert_selector "aside button[aria-pressed=true]", count: 1
+    assert_no_selector "[data-field-key=codigo][data-marked]", visible: :all
+
+    within("aside") { find("button[data-key=status]").click }
+    assert_no_selector "aside button[aria-pressed=true]"
+    assert_no_selector "[data-marked]", visible: :all
+  end
+
+  test "the fields column opens and closes from the keyboard; closed, its fields leave the Tab order" do
+    page.current_window.resize_to(1440, 900)
+    visit docs_path(section: "records-list")
+
+    toggle = find("aside h2 button[aria-expanded=true]")
+    assert_selector "#fields-list button", count: 11
+    toggle.send_keys(:enter)
+    assert_selector "aside h2 button[aria-expanded=false]"
+    assert_selector "#fields-list[hidden]", visible: :all
+    assert_no_selector "#fields-list button", visible: true
+    caret = "getComputedStyle(document.querySelector('aside h2 button span:last-child')).rotate"
+    20.times { break if evaluate_script(caret) == "-90deg"; sleep 0.05 }
+    assert_equal "-90deg", evaluate_script(caret), "closed: the caret turns right"
+    toggle.send_keys(:space)
+    assert_selector "aside h2 button[aria-expanded=true]"
+    assert_selector "#fields-list button", count: 11
+
+    page.current_window.resize_to(375, 812)
+    visit docs_path(section: "records-list")
+    assert_selector "aside h2 button[aria-expanded=false]"
+    assert_no_selector "#fields-list button", visible: true
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "records-list layout: three columns from 1280, fields below the examples at 1100, after them at 375" do
+    { 1440 => :side, 1280 => :side, 1100 => :below, 375 => :below }.each do |width, place|
+      page.current_window.resize_to(width, 900)
+      visit docs_path(section: "records-list")
+
+      box = evaluate_script(<<~JS)
+        (() => { const r = (e) => e.getBoundingClientRect();
+          const aside = document.querySelector("aside"), panel = document.querySelector("#response"), nav = document.querySelector("nav[aria-label='Guide sections']");
+          return { aside_left: r(aside).left, aside_top: r(aside).top, aside_width: r(aside).width, panel_right: r(panel).right, panel_bottom: r(panel).bottom,
+                   nav_width: nav.offsetParent ? r(nav).width : 0, toggle_top: r(aside.querySelector("h2 button")).top,
+                   border_top: parseFloat(getComputedStyle(aside).borderTopWidth), page: document.documentElement.scrollWidth, view: innerWidth } })()
+      JS
+      where = "at #{width}"
+      assert_operator box["page"], :<=, box["view"], "no sideways scroll #{where}"
+      if place == :side
+        assert_in_delta 328, box["aside_width"], 0.5, where
+        assert_in_delta 232, box["nav_width"], 0.5, where
+        assert_operator box["aside_left"], :>=, box["panel_right"], where
+      else
+        assert_operator box["aside_top"], :>=, box["panel_bottom"], where
+        assert_equal 1, box["border_top"], "hairline above the fields #{where}"
+        if width == 1100
+          assert_in_delta 24, box["aside_top"] - box["panel_bottom"], 0.5, "24 px before the hairline #{where}"
+          assert_in_delta 24, box["toggle_top"] - box["aside_top"] - 1, 0.5, "24 px after the hairline #{where}"
+        end
+      end
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "the search filters the records items too" do
+    visit docs_path(section: "records-list")
+
+    within "nav[aria-label='Guide sections']" do
+      fill_in "Search the guide", with: "upda"
+      assert_link "Update"
+      assert_no_link "Delete"
+      assert_no_link "Errors"
+    end
+  end
+
   private
+    # Per panel: label right edge, the visible selectors (tab list or select box) and Copy.
+    def panel_boxes
+      evaluate_script(<<~JS)
+        (() => Object.fromEntries(["request", "response"].map((id) => document.getElementById(id)).filter(Boolean).map((panel) => {
+          const header = panel.querySelector("[class*=border-b]");
+          const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top } };
+          const shown = [...header.querySelectorAll("[role=tablist], select")].filter((e) => e.getClientRects().length && e.offsetParent)
+            .map((e) => box(e.tagName === "SELECT" ? e.parentElement : e)).filter((b) => Math.abs(b.top - header.getBoundingClientRect().top) < 30);
+          return [panel.id, { header: header.getBoundingClientRect().height, label: header.firstElementChild.getBoundingClientRect().right,
+                              selectors: shown, copy: box(panel.querySelector("button[data-action='clipboard#copy']")) }];
+        })))()
+      JS
+    end
+
     def record_clipboard
       execute_script("navigator.clipboard.writeText = (text) => { window.copiedText = text; return Promise.resolve() }")
     end

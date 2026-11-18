@@ -11,7 +11,7 @@ module Ui
     # The panel is static; this shows the default.
     def loading = render_with_template(template: "ui/code_panel_preview/default")
 
-    # Error responses: six status tabs that scroll inside the header.
+    # Error responses: eight status tabs; below lg a select takes their place.
     def error = render_with_template(template: "ui/code_panel_preview/error")
 
     # The panel is never disabled; this shows the default.

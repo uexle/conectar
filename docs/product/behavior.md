@@ -257,7 +257,7 @@ JWT/API: inalterado (Basic cai na hora ao trocar senha; Bearer até `exp`).
 | `/auth/google_oauth2` (`POST`), `/auth/google_oauth2/callback`, `/auth/failure` | Google no portal e, com `intent`, retorno do login Google do tenant; só com credentials, 404 sem elas |
 | `/auth/google_oauth2/entry` | etapa do apex do Google do tenant: repassa a intenção ao `POST /auth/google_oauth2` |
 | `/password` | reset de senha do **portal** |
-| `/docs`, `/docs/{section}` | guia público da API, parte Começo, sobre um projeto fictício (`exemplo.{apex}`, projeto `loja`, tabela `pedidos`). `{section}`: `token`, `authentication`, `envelope`, `pagination`, `errors`, `rate-limit` (`/docs` abre `token`); outra seção 404, e `admin` e tenant não roteiam `/docs`. Registros chega com a fatia C2 |
+| `/docs`, `/docs/{section}` | guia público da API sobre um projeto fictício (`exemplo.{apex}`, projeto `loja`, tabela `pedidos`). `{section}`: Começo (`token`, `authentication`, `envelope`, `pagination`, `errors`, `rate-limit`) e Registros (`records-list`, `records-show`, `records-create`, `records-update`, `records-delete`, com a coluna de campos, menos `records-delete`); `/docs` abre `token`; outra seção 404, e `admin` e tenant não roteiam `/docs` |
 | `/dashboard` | assistente de configuração (Plano → Ambiente → Criação → Pronto); `?step=environment` abre o passo do ambiente |
 | `/handoff/start/:slug` (`POST`) | clique de “Abrir ambiente” com CSRF, que cria a intenção e redireciona ao tenant em nova aba |
 | `/handoff/issue` (`GET`) | retorno do tenant com `slug`, `intent_token` e `challenge`; exige a intenção válida vinculada à mesma sessão do criador verificado e ao ambiente pronto. Sessão ausente leva ao login e depois ao dashboard |

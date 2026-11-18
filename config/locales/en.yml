@@ -2017,7 +2017,9 @@ en:
     show:
       title: "%{section} · API guide · conectar"
       kicker: "%{group} · %{section}"
-      group: Getting started
+      groups:
+        start: Getting started
+        records: Records
       nav: Guide sections
       search: Search the guide
       on_this_page: On this page
@@ -2074,3 +2076,61 @@ en:
         lede: Each credential has a call limit per time window. Over the limit, the response is 429 with the wait time.
         notes:
           "429": The Retry-After header says in how many seconds to call again.
+      records_list:
+        title: List orders
+        nav: List
+        lede: Returns the orders your role sees, with the same scope as the screens.
+        fields_title: Record fields
+        fields_hint: They come from the published schema. Click a key to find it in the example.
+        notes:
+          "200": The list comes in data; the pagination, in meta.
+      records_show:
+        title: Get an order
+        nav: Get one
+        lede: Returns one record by id.
+        fields_title: Record fields
+        fields_hint: They come from the published schema. Click a key to find it in the example.
+        notes:
+          "200": The record comes in data.
+      records_create:
+        title: Create an order
+        nav: Create
+        lede: Creates an order and returns the full record.
+        fields_title: Fields
+        fields_hint: The keys are the identifiers of the table's fields.
+        notes:
+          "201": "Created: the record comes back in data."
+      records_update:
+        title: Update an order
+        nav: Update
+        lede: "Send only what changes: what you leave out stays as it is."
+        fields_title: Fields
+        fields_hint: All optional in this call.
+        notes:
+          "200": The record comes back in data, already updated.
+      records_delete:
+        title: Delete an order
+        nav: Delete
+        lede: "Sends the record to the trash for 30 days. The API cannot restore it: only the screens can."
+        notes:
+          "204": No body. The record leaves the lists and the relations.
+    notes:
+      "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+      "403": The credential is valid, but the person lacks the api permission or access to the table.
+      "404": The table or the record does not exist in this project, or is outside what the role sees.
+      "409": A repeated unique value, or a record held by a relation.
+      "422": "Validation: fields brings the error of each field."
+      "429": Over the call limit. See the Retry-After header.
+    fields:
+      page: { type: parameter, rule: Default 1. }
+      per_page: { type: parameter, rule: Default 25. }
+      id: { type: integer, rule: Generated on create. }
+      created_at: { type: ISO 8601 date and time, rule: Generated on create. }
+      updated_at: { type: ISO 8601 date and time, rule: Changes on every update. }
+      codigo: { type: text, rule: "Código · required, unique." }
+      cliente_id: { type: "N:1 relation → Clientes", rule: "Cliente · required. Id of a customer you see." }
+      status: { type: enumeration, rule: "Status · em_aberto, pago, enviado, entregue, cancelado." }
+      total: { type: "decimal, as text", rule: Total. }
+      entregar_ate: { type: ISO 8601 date, rule: Entregar até. }
+      nota_fiscal: { type: file, rule: "Nota fiscal · the url downloads the file and expires in 10 min." }
+      nota_fiscal_write: { type: file, rule: "Nota fiscal · send filename, content_type and data in base64." }

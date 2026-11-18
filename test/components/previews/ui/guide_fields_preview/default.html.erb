@@ -1,0 +1,4 @@
+<% section = Api::Guide.new(origin: "https://exemplo.conectar.localhost").section("records-list") %>
+<div class="max-w-[328px]">
+  <%= render Ui::GuideFields.new(id: "preview-fields", title: "Record fields", hint: "They come from the published schema. Click a key to find it in the example.", fields: section.fields) %>
+</div>

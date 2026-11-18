@@ -1,20 +1,30 @@
 <% key = @section.i18n_key %>
 <% title = t("docs.sections.#{key}.title") %>
+<% nav_label = ->(section) { t("docs.sections.#{section.i18n_key}.nav", default: t("docs.sections.#{section.i18n_key}.title")) } %>
+<% fields = @section.fields %>
 <% content_for :title, t(".title", section: title) %>
-<% items = @guide.sections.map { |section| { label: t("docs.sections.#{section.i18n_key}.title"), href: docs_path(section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id } } %>
+<% groups = @guide.sections.group_by(&:group).map { |group, sections| { label: t(".groups.#{group}"), items: sections.map { |section| { label: nav_label.(section), href: docs_path(section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id } } } } %>
 <% statuses = @section.responses.each_with_index.map { |response, index| { value: index.to_s, label: response.label, tone: response.tone } } %>
+<% keys = fields.map(&:key) %>
 <main id="main" class="mx-auto w-full max-w-[90rem] px-4 lg:px-6">
-  <div class="flex flex-col gap-6 pb-12 pt-4 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-0 lg:p-0">
-    <%= render Ui::GuideNav.new(id: "guide-nav", label: t(".nav"), search_label: t(".search"), select_label: t(".on_this_page"), groups: [ { label: t(".group"), items: items } ]) %>
-    <article class="flex min-w-0 flex-col gap-6 lg:gap-5 lg:pb-12 lg:pe-8 lg:ps-10 lg:pt-10">
-      <%= render Ui::GuideHeader.new(kicker: t(".kicker", group: t(".group"), section: title), title: title, lede: t("docs.sections.#{key}.lede"), note: t(".note")) %>
+  <div class="<%= class_names("flex flex-col gap-6 pb-12 pt-4 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-0 lg:p-0", "xl:grid-cols-[232px_minmax(0,1fr)_328px]" => fields.any?) %>">
+    <div class="lg:row-span-2">
+      <%= render Ui::GuideNav.new(id: "guide-nav", label: t(".nav"), search_label: t(".search"), select_label: t(".on_this_page"), groups: groups) %>
+    </div>
+    <article class="<%= class_names("flex min-w-0 flex-col gap-6 lg:gap-5 lg:pe-8 lg:ps-10 lg:pt-10", fields.any? ? "lg:pb-6 xl:pb-12" : "lg:pb-12") %>">
+      <%= render Ui::GuideHeader.new(kicker: t(".kicker", group: t(".groups.#{@section.group}"), section: nav_label.(@section)), title: title, lede: t("docs.sections.#{key}.lede"), note: t(".note")) %>
       <% if @section.request? %>
         <% selectors = [] %>
         <% selectors << { key: "auth", label: t(".authentication"), strip: t(".authentication"), tabs: Api::Guide::SCHEMES.map { |value, label| { value: value, label: label } } } if @section.authenticated? %>
         <% selectors << { key: "lang", label: t(".language"), mono: true, tabs: Api::Guide::LANGUAGES.map { |value, label| { value: value, label: label } } } %>
-        <%= render Ui::CodePanel.new(id: "request", label: t(".request"), region_label: t(".request_example"), selectors: selectors, variants: @guide.request_variants(@section)) %>
+        <%= render Ui::CodePanel.new(id: "request", label: t(".request"), region_label: t(".request_example"), selectors: selectors, variants: @guide.request_variants(@section), keys: keys) %>
       <% end %>
-      <%= render Ui::CodePanel.new(id: "response", label: t(".response"), region_label: t(".response_example"), selectors: [ { key: "status", label: t(".status"), mono: true, tabs: statuses } ], variants: @guide.response_variants(@section)) %>
+      <%= render Ui::CodePanel.new(id: "response", label: t(".response"), region_label: t(".response_example"), selectors: [ { key: "status", label: t(".status"), mono: true, select: statuses.size > 3, tabs: statuses } ], variants: @guide.response_variants(@section), keys: keys) %>
     </article>
+    <% if fields.any? %>
+      <div class="lg:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+        <%= render Ui::GuideFields.new(id: "fields", title: t("docs.sections.#{key}.fields_title"), hint: t("docs.sections.#{key}.fields_hint"), fields: fields) %>
+      </div>
+    <% end %>
   </div>
 </main>

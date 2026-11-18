@@ -272,7 +272,7 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     on_host "conectar.localhost"
     page.current_window.resize_to(375, 812)
 
-    %w[token authentication errors].each do |section|
+    %w[token authentication errors records-list records-create records-delete].each do |section|
       visit "/docs/#{section}"
       assert_selector "select", visible: true
       assert_no_selector "nav[aria-label='Guide sections']", visible: true
@@ -289,12 +289,84 @@ class NarrowLayoutTest < ApplicationSystemTestCase
                return [header.top, tablist.getBoundingClientRect().top] })()
     JS
     assert_operator strip, :>, header + 40, "Bearer / Basic sits in its own row under the header"
-    copy = evaluate_script("(() => { const r = document.querySelector('#request button[data-action=\"clipboard#copy\"]').getBoundingClientRect(); return [r.width, r.height] })()")
-    assert_equal [ 32, 32 ], copy.map(&:round)
     assert_equal "pre-wrap", evaluate_script("getComputedStyle(document.querySelector('#request pre code span')).whiteSpace")
+
+    visit "/docs/records-create"
+    row = evaluate_script(<<~JS)
+      (() => { const r = (e) => e.getBoundingClientRect(), panel = document.querySelector("#request");
+               const copy = r(panel.querySelector("button[data-action='clipboard#copy']"));
+               const auth = r(panel.querySelector("[role=tablist][aria-label=Authentication]")), lang = r(panel.querySelector("[role=tablist][aria-label=Language]"));
+               return { copy_left: copy.left, copy_right: copy.right, auth_right: auth.right, lang_right: lang.right,
+                        header: r(panel.querySelector("[class*=border-b]")).height } })()
+    JS
+    assert_in_delta row["copy_right"], row["auth_right"], 1, "Bearer / Basic ends on Copy's right edge"
+    assert_in_delta 8, row["copy_left"] - row["lang_right"], 1, "the language ends 8 px before Copy"
+    assert_in_delta 44 + 48, row["header"], 1, "Request at 375: a 44 px row and the strip"
+
+    record_clipboard_noop
+    %w[idle done].each do |state|
+      if state == "done"
+        %w[request response].each { |id| find("##{id} button[data-action='clipboard#copy']").click }
+        assert_selector "#response [data-clipboard-target=done]:not(.hidden)", visible: :all
+      end
+      %w[request response].each do |id|
+        box = copy_icon_offset(id)
+        assert_equal [ 32, 32 ], box["size"].map(&:round), "#{id} Copy is 32 × 32 (#{state})"
+        assert_operator box["touch"], :>=, 44, "#{id} Copy has a 44 px touch target"
+        assert_in_delta 0, box["dx"], 0.5, "#{id} Copy icon centred horizontally (#{state})"
+        assert_in_delta 0, box["dy"], 0.5, "#{id} Copy icon centred vertically (#{state})"
+      end
+    end
+  end
+
+  test "public API guide at 375 px: no Response header hides a tab, in en and pt-BR; long ones show a select" do
+    on_host "conectar.localhost"
+    page.current_window.resize_to(375, 812)
+    selects = %w[authentication errors records-list records-show records-create records-update records-delete]
+
+    { "en" => "en-US,en", "pt-BR" => "pt-BR,pt" }.each do |locale, accept|
+      accept_language(accept)
+      Api::Guide::SECTIONS.each do |section|
+        visit "/docs/#{section}"
+        assert_selector "#response[aria-label=#{locale == "en" ? "Response" : "Resposta"}]"
+        state = evaluate_script(<<~JS)
+          (() => { const panel = document.querySelector("#response");
+                   const row = panel.querySelector("[role=tablist]").parentElement;
+                   const select = panel.querySelector("select");
+                   return { tabs: !!row.offsetParent, fits: row.scrollWidth <= row.clientWidth, select: !!(select && select.offsetParent),
+                            page: document.documentElement.scrollWidth <= innerWidth } })()
+        JS
+        where = "#{section} in #{locale}"
+        assert state["page"], "no sideways scroll: #{where}"
+        assert_equal selects.include?(section), state["select"], "select shown: #{where}"
+        assert(state["select"] || (state["tabs"] && state["fits"]), "no hidden tab: #{where}")
+      end
+    end
+  ensure
+    accept_language("en-US,en")
   end
 
   private
+
+  def accept_language(value)
+    agent = evaluate_script("navigator.userAgent")
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: agent, acceptLanguage: value)
+  end
+
+  def record_clipboard_noop
+    execute_script("navigator.clipboard.writeText = () => Promise.resolve()")
+  end
+
+  # The Copy button's size, its touch target and the offset between the centres of the visible icon and the button.
+  def copy_icon_offset(id)
+    evaluate_script(<<~JS, id)
+      ((id) => { const button = document.querySelector(`#${id} button[data-action='clipboard#copy']`); if (!button) return null;
+        const icon = [...button.querySelectorAll("svg")].find((svg) => svg.getBoundingClientRect().width > 0);
+        const b = button.getBoundingClientRect(), i = icon.getBoundingClientRect();
+        const touch = parseFloat(getComputedStyle(button, "::after").height) || 0;
+        return { size: [b.width, b.height], touch: touch, dx: (i.left + i.width / 2) - (b.left + b.width / 2), dy: (i.top + i.height / 2) - (b.top + b.height / 2) } })(arguments[0])
+    JS
+  end
 
   def on_host(host)
     Capybara.app_host = "http://#{host}"

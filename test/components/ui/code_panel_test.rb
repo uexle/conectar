@@ -40,6 +40,45 @@ class Ui::CodePanelTest < ViewComponent::TestCase
     assert_no_selector "[role=tablist]"
   end
 
+  test "selectors sit on the right: the label pushes them, Copy follows without a margin of its own" do
+    render_inline(Ui::CodePanel.new(id: "request", label: "Request", region_label: "Request example", selectors: SELECTORS, variants: VARIANTS))
+
+    assert_selector "[class*=border-b] > span.me-auto", text: "Request"
+    assert_no_selector "button.ms-auto"
+  end
+
+  test "a selector with select: true becomes a native select below lg, named and pointing at the region" do
+    tabs = [ { value: "0", label: "200", tone: :success }, { value: "1", label: "404", tone: :warning } ]
+    variants = [ { match: { "status" => "0" }, code: "{}" }, { match: { "status" => "1" }, code: "{}" } ]
+    render_inline(Ui::CodePanel.new(id: "response", label: "Response", region_label: "Response example", variants: variants,
+                                    selectors: [ { key: "status", label: "Response code", mono: true, select: true, tabs: tabs } ]))
+
+    assert_selector ".max-lg\\:hidden [role=tablist][aria-label='Response code'] [role=tab]", count: 2
+    assert_selector ".lg\\:hidden select.h-11.font-ui-mono[aria-label='Response code'][aria-controls=response-code][data-key=status]"
+    assert_equal [ %w[0 200 success], %w[1 404 warning] ], page.all("select option").map { |option| [ option[:value], option.text, option["data-tone"] ] }
+    assert_selector "select option[selected]", text: "200"
+    assert_selector ".lg\\:hidden.h-7 span[data-dot][data-tone=success][aria-hidden=true]"
+  end
+
+  test "an empty code shows only the note and disables Copy" do
+    variants = [ { match: { "status" => "0" }, code: "", note: "No body." }, { match: { "status" => "1" }, code: "{}" } ]
+    render_inline(Ui::CodePanel.new(id: "response", label: "Response", region_label: "Response example", variants: variants))
+
+    assert_selector "[data-ui--code-panel-target=variant]:not([hidden]) p", text: "No body."
+    assert_no_selector "[data-ui--code-panel-target=variant]:not([hidden]) pre"
+    assert_selector "button[data-action='clipboard#copy'][disabled]"
+  end
+
+  test "lines that start with a field key can be clicked to mark it" do
+    code = "{\n  \"codigo\": \"PED-1\",\n  \"nota\": 1,\n  status: x\n}"
+    render_inline(Ui::CodePanel.new(id: "x", label: "Response", region_label: "Response example", keys: %w[codigo status], variants: [ { match: {}, code: code } ]))
+
+    assert_selector "span[data-field-key=codigo][data-action='click->ui--code-panel#mark'] b", text: "codigo"
+    assert_equal '  "codigo": "PED-1",', page.find("span[data-field-key=codigo]").text
+    assert_selector "span[data-field-key=status] b", text: "status"
+    assert_selector "pre code > span[data-field-key]", count: 2
+  end
+
   test "refuses no label and no variant" do
     assert_raises(ArgumentError) { Ui::CodePanel.new(id: "x", label: "", region_label: "r", variants: VARIANTS) }
     assert_raises(ArgumentError) { Ui::CodePanel.new(id: "x", label: "L", region_label: "r", variants: []) }
