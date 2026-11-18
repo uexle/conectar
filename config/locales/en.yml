@@ -142,13 +142,88 @@ en:
         generic: Check the address with whoever sent you the link.
         portal: Go to conectar
     project_homes:
-      show:
-        description: Open the published tables in this project.
-        tables: Published tables
-        empty: No published tables yet.
+      attention:
+        publication:
+          title: "The publication of %{model} failed"
+          caption: "%{distance} ago"
+          action: See the error
         drafts:
-          one: "%{count} draft"
-          other: "%{count} drafts"
+          title:
+            one: 1 draft not yet published
+            other: "%{count} drafts not yet published"
+          caption: "%{model}, edited %{distance} ago"
+          action: Open Structure
+      publication:
+        failed:
+          title: "%{model} was not published"
+          text: "Failed %{distance} ago: %{error}"
+          unknown: the publication stopped with an error.
+        publishing:
+          title: "%{model} is being published"
+          text: "Requested %{distance} ago. The page updates the table when it ends."
+      status:
+        draft: Draft
+        publishing: Publishing
+        error: Publication failed
+        published: Published
+      recents:
+        table: Table
+        screen: Screen of the project
+      show:
+        kicker: Project
+        description: The tables of this project, what is in draft and what changed.
+        attention: Attention
+        first_steps: First steps
+        first_steps_caption: Each step checks itself when it happens in this project.
+        publication: Publication
+        publication_caption: the last request of this project
+        see_in_structure: See in Structure
+        try_again: Try again
+        tables: Tables
+        tables_schema: "%{published}, %{drafts}"
+        published:
+          one: 1 published
+          other: "%{count} published"
+        tables_count:
+          one: 1 table
+          other: "%{count} tables"
+        open_structure: Open Structure
+        new_table: New table
+        new_record: "New record in %{table}"
+        fields:
+          one: 1 field
+          other: "%{count} fields"
+        no_tables: No table you can read yet
+        no_tables_hint: When a table of this project opens to you, it shows here.
+        no_tables_schema: Create a table in Structure and publish it to open its records grid and the API.
+        api:
+          title: API
+          caption: the address of this project's tables
+          address: Address of the project in the API
+          reference: API reference
+        continue: Continue
+        continue_caption: what you opened last in this project
+        activity: Project activity
+        activity_caption: "records and structure of %{project}"
+        see_activity: See in Activity
+        rail:
+          label: About this project
+          api: Project API
+          jwt:
+            "true": Bearer with a 1-hour token.
+            "false": Bearer is off in the environment.
+          basic:
+            "true": Basic with email and password.
+            "false": Basic is off in the environment.
+          team: Team with access
+          team_count: "%{people} in %{groups}"
+          people:
+            one: 1 person
+            other: "%{count} people"
+          groups:
+            one: 1 group
+            other: "%{count} groups"
+          access: Your access
     homes:
       recents:
         environment_screen: Environment screen
@@ -219,7 +294,6 @@ en:
         later: When access arrives, this page shows your tables. You do not need to sign out and in again.
       show:
         title: Home
-        recents: Recent
         greeting:
           morning: "Good morning, %{first_name}"
           afternoon: "Good afternoon, %{first_name}"

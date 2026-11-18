@@ -141,13 +141,88 @@ pt-BR:
         generic: Confira o endereço com quem passou o link.
         portal: Ir para o conectar
     project_homes:
-      show:
-        description: Consulte as tabelas publicadas deste projeto.
-        tables: Tabelas publicadas
-        empty: Nenhuma tabela publicada ainda.
+      attention:
+        publication:
+          title: "A publicação de %{model} falhou"
+          caption: "há %{distance}"
+          action: Ver o erro
         drafts:
-          one: "%{count} rascunho"
-          other: "%{count} rascunhos"
+          title:
+            one: 1 rascunho ainda não publicado
+            other: "%{count} rascunhos ainda não publicados"
+          caption: "%{model}, editado há %{distance}"
+          action: Abrir Estrutura
+      publication:
+        failed:
+          title: "%{model} não foi publicada"
+          text: "Falhou há %{distance}: %{error}"
+          unknown: a publicação parou com um erro.
+        publishing:
+          title: "%{model} está sendo publicada"
+          text: "Pedido há %{distance}. A tabela atualiza quando terminar."
+      status:
+        draft: Rascunho
+        publishing: Publicando
+        error: Publicação falhou
+        published: Publicada
+      recents:
+        table: Tabela
+        screen: Tela do projeto
+      show:
+        kicker: Projeto
+        description: As tabelas deste projeto, o que está em rascunho e o que mudou.
+        attention: Atenção
+        first_steps: Primeiros passos
+        first_steps_caption: Cada passo se marca quando acontece neste projeto.
+        publication: Publicação
+        publication_caption: o último pedido deste projeto
+        see_in_structure: Ver na Estrutura
+        try_again: Tentar de novo
+        tables: Tabelas
+        tables_schema: "%{published}, %{drafts}"
+        published:
+          one: 1 publicada
+          other: "%{count} publicadas"
+        tables_count:
+          one: 1 tabela
+          other: "%{count} tabelas"
+        open_structure: Abrir Estrutura
+        new_table: Nova tabela
+        new_record: "Novo registro em %{table}"
+        fields:
+          one: 1 campo
+          other: "%{count} campos"
+        no_tables: Nenhuma tabela que você lê ainda
+        no_tables_hint: Quando uma tabela deste projeto abrir para você, ela aparece aqui.
+        no_tables_schema: Crie uma tabela na Estrutura e publique para abrir a grade de registros e a API.
+        api:
+          title: API
+          caption: o endereço das tabelas deste projeto
+          address: Endereço do projeto na API
+          reference: Referência da API
+        continue: Continuar
+        continue_caption: o que você abriu por último neste projeto
+        activity: Atividade do projeto
+        activity_caption: "registros e estrutura de %{project}"
+        see_activity: Ver na Atividade
+        rail:
+          label: Sobre este projeto
+          api: API do projeto
+          jwt:
+            "true": Bearer com token de 1 hora.
+            "false": Bearer desligado no ambiente.
+          basic:
+            "true": Basic com e-mail e senha.
+            "false": Basic desligado no ambiente.
+          team: Equipe com acesso
+          team_count: "%{people} em %{groups}"
+          people:
+            one: 1 pessoa
+            other: "%{count} pessoas"
+          groups:
+            one: 1 grupo
+            other: "%{count} grupos"
+          access: Seu acesso
     homes:
       recents:
         environment_screen: Tela do ambiente
@@ -218,7 +293,6 @@ pt-BR:
         later: Quando o acesso chegar, esta página passa a mostrar suas tabelas. Não é preciso sair e entrar de novo.
       show:
         title: Início
-        recents: Recentes
         greeting:
           morning: "Bom dia, %{first_name}"
           afternoon: "Boa tarde, %{first_name}"

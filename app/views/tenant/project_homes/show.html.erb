@@ -1,28 +1,125 @@
 <% content_for :title, "#{@project.name} · conectar" %>
 <% breadcrumb_only @project.name %>
-<%= page_main(class: "w-full pb-8") do %>
-  <%= render PageHeader.new(title: @project.name, description: t(".description"), inset: false) %>
-  <div class="flex flex-col gap-4">
-    <%= render Ui::Card.new do %>
-      <%= render Ui::Section.new(title: t(".tables"), description: (@published_models.empty? ? t(".empty") : nil)) do |section| %>
-        <% if @can_open_models %>
-          <% section.with_actions do %>
-            <%= render Ui::Button.new(href: tenant_models_path(@project), variant: :secondary).with_content(t("layouts.tenant_sidebar.models")) %>
-          <% end %>
-        <% end %>
-        <% if @published_models.any? %>
-          <div class="flex flex-wrap gap-2">
-            <% @published_models.each do |model| %>
-              <%= render Ui::Button.new(href: tenant_records_path(@project, model.identifier), variant: :secondary).with_content(model.name) %>
-            <% end %>
-          </div>
-        <% end %>
-        <% if @draft_count.positive? %>
-          <p><%= t(".drafts", count: @draft_count) %></p>
+<% audit = current_tenant_user.allow?(:audit, :read) %>
+<% context = { project: @project.identifier } %>
+<% can_create_table = @schema && current_tenant_user.allow?(:schema, :create, **context) %>
+<% can_retry = @schema && current_tenant_user.allow?(:schema, :update, **context) %>
+<% drafts = Array(@unpublished).count(&:publication_draft?) %>
+<% tiled = @tables.any? || Array(@unpublished).any? %>
+<% reference = (tenant_api_reference_path(@project, @tables.first.identifier) if @tables.any?) %>
+<%= page_main(id: "project-home", class: "flex w-full gap-6 pb-8") do %>
+  <div class="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
+    <%= render Home::Header.new(title: @project.name, kicker: t(".kicker"), identifier: @project.identifier, description: @schema ? t(".description") : @access) %>
+
+    <% if @attention.any? %>
+      <%= render Ui::Section.new(id: "project-attention", title: t(".attention"), description: t("tenant.homes.show.items", count: @attention.size)) do %>
+        <%= render Home::Rows.new(label: t(".attention")) do |rows| %>
+          <% project_home_attention_rows(@project, @attention).each { |row| rows.with_row(**row) } %>
         <% end %>
       <% end %>
     <% end %>
 
-    <%= render "tenant/homes/recents", items: @recents %>
+    <% if @first_steps %>
+      <%= tag.div(id: "project-first-steps", data: { controller: "dismiss", dismiss_cookie_value: Tenant::ProjectHomesController.first_steps_cookie(@project) }) do %>
+        <%= render Ui::Section.new(title: t(".first_steps"), description: t(".first_steps_caption")) do %>
+          <%= render Home::Steps.new(steps: project_home_steps(@first_steps, @project, @tables), label: t(".first_steps")) do %>
+            <%= render Ui::Button.new(variant: :secondary, size: :sm, data: { action: "dismiss#dismiss" }).with_content(t("tenant.homes.show.dismiss")) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @publication %>
+      <% publication = project_home_publication(@publication) %>
+      <%= render Ui::Section.new(id: "project-publication", title: t(".publication"), description: t(".publication_caption")) do %>
+        <%= render Home::Publication.new(**publication) do %>
+          <% if @publication.publication_error? %>
+            <%= render Ui::Button.new(href: tenant_model_path(@project, @publication), variant: :secondary, size: :sm).with_content(t(".see_in_structure")) %>
+            <% if can_retry %>
+              <%= form_with url: tenant_model_publication_path(@project, @publication), method: :post, class: "contents", data: { turbo_frame: "_top" } do %>
+                <%= render Ui::Button.new(type: :submit, variant: :secondary, size: :sm).with_content(t(".try_again")) %>
+              <% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% description = @schema ? t(".tables_schema", published: t(".published", count: @tables.size), drafts: t("tenant.homes.show.drafts", count: drafts)) : t(".tables_count", count: @tables.size) %>
+    <%= render Ui::Section.new(id: "project-tables", title: t(".tables"), description:) do |section| %>
+      <% if @schema %>
+        <% section.with_actions do %>
+          <%= tag.span(class: ("max-sm:hidden" if tiled)) { render Ui::Button.new(href: tenant_models_path(@project), variant: :secondary, size: :sm).with_content(t(".open_structure")) } %>
+          <% if can_create_table %>
+            <span class="sm:hidden"><%= render Ui::IconButton.new(href: tenant_models_path(@project, new: 1), icon: "plus", label: t(".new_table"), variant: :secondary, size: :sm) %></span>
+            <span class="max-sm:hidden"><%= render Ui::Button.new(href: tenant_models_path(@project, new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".new_table")) %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if tiled %>
+        <%= render Home::Tiles.new(label: t(".tables")) do |tiles| %>
+          <% @tables.each do |model| %>
+            <% stats = @table_stats.fetch(model.id) %>
+            <% tiles.with_tile(**project_home_table_tile(@project, model, stats:, change: @latest_change[model.id] || { at: stats[:at] },
+                 create: current_tenant_user.allow?(model.identifier, :create, **context), schema: @schema)) %>
+          <% end %>
+          <% Array(@unpublished).each do |model| %>
+            <% tiles.with_tile(**project_home_unpublished_tile(@project, model, fields: @fields.fetch(model.id, 0))) %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= render Ui::EmptyState.new(title: t(".no_tables"), description: t(@schema ? ".no_tables_schema" : ".no_tables_hint"), icon: "table", level: 3) %>
+      <% end %>
+    <% end %>
+
+    <% if @api %>
+      <div class="min-[90rem]:hidden">
+        <%= render Ui::Section.new(id: "project-api", title: t(".api.title"), description: t(".api.caption")) do |section| %>
+          <% if reference %>
+            <% section.with_actions { render(Ui::Link.new(href: reference)) { t(".api.reference") } } %>
+          <% end %>
+          <%= render Ui::CopyField.new(value: @api[:url], label: t(".api.address")) %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @recents.any? %>
+      <%= render Ui::Section.new(id: "project-continue", title: t(".continue"), description: t(".continue_caption")) do %>
+        <%= render Home::Rows.new(label: t(".continue")) do |rows| %>
+          <% project_home_recent_rows(@recents).each { |row| rows.with_row(**row) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @activity.present? %>
+      <%= render Ui::Section.new(id: "project-activity", title: t(".activity"), description: t(".activity_caption", project: @project.name)) do |section| %>
+        <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path(project: [ @project.id ]))) { t(".see_activity") } } %>
+        <%= render Home::Feed.new(rows: tenant_home_feed_rows(@activity), label: t(".activity")) %>
+      <% end %>
+    <% end %>
   </div>
+
+  <%= render ContextRail.new(label: t(".rail.label"), wide: true, shortcuts_title: t("tenant.homes.show.rail.shortcuts"), shortcuts: [ { keys: "⌘ K", label: t("tenant.homes.show.rail.search") } ]) do |rail| %>
+    <% if @api %>
+      <% rail.with_block(title: t(".rail.api")) do %>
+        <p><%= render(Ui::Code.new) { request.host } %></p>
+        <p class="break-all"><%= render(Ui::Code.new) { @api[:path] } %></p>
+        <p><%= [ t(".rail.jwt.#{@api[:jwt]}"), t(".rail.basic.#{@api[:basic]}") ].join(" ") %></p>
+        <% if reference %><p><%= render(Ui::Link.new(href: reference)) { t(".api.reference") } %></p><% end %>
+      <% end %>
+    <% end %>
+    <% if @team %>
+      <% rail.with_block(title: t(".rail.team")) do %>
+        <div class="flex items-center gap-2">
+          <%= render Ui::AvatarStack.new(label: t(".rail.team"), size: :sm, max: Tenant::ProjectHomesController::TEAM_AVATARS) do |stack| %>
+            <% @team[:names].each { |name| stack.with_avatar(name:) } %>
+          <% end %>
+          <span><%= t(".rail.team_count", people: t(".rail.people", count: @team[:count]), groups: t(".rail.groups", count: @team[:groups])) %></span>
+        </div>
+      <% end %>
+    <% end %>
+    <% if @access %>
+      <% rail.with_block(title: t(".rail.access")) { @access } %>
+    <% end %>
+  <% end %>
 <% end %>
