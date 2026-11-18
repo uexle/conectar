@@ -15,7 +15,7 @@
     <% end %>
   </div>
   <% if tools? %>
-    <%# Named by kind: a tool both pages show stays put while the page changes. %>
-    <div class="flex shrink-0 items-center gap-3"><% if presence? %><span class="inline-flex [view-transition-name:shell-presence] [view-transition-class:chrome_tool]"><%= presence %></span><% end %><% if modes? %><span class="inline-flex [view-transition-name:shell-modes] [view-transition-class:chrome_tool]"><%= modes %></span><% end %><% if api? %><span class="inline-flex [view-transition-name:shell-api] [view-transition-class:chrome]"><%= api %></span><% end %><% if theme? %><span class="inline-flex [view-transition-name:shell-theme] [view-transition-class:chrome_tool]"><%= theme %></span><% end %></div>
+    <%# Named by kind: a tool both pages show stays put while the page changes. The API button is "keep": its label changes width, so its group must not animate (it would stretch the new picture). %>
+    <div class="flex shrink-0 items-center gap-3"><% if presence? %><span class="inline-flex [view-transition-name:shell-presence] [view-transition-class:chrome_tool]"><%= presence %></span><% end %><% if modes? %><span class="inline-flex [view-transition-name:shell-modes] [view-transition-class:chrome_tool]"><%= modes %></span><% end %><% if api? %><span class="inline-flex [view-transition-name:shell-api] [view-transition-class:keep]"><%= api %></span><% end %><% if theme? %><span class="inline-flex [view-transition-name:shell-theme] [view-transition-class:chrome_tool]"><%= theme %></span><% end %></div>
   <% end %>
 </header>

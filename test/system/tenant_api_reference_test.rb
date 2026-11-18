@@ -117,6 +117,35 @@ class TenantApiReferenceTest < ApplicationSystemTestCase
     end
   end
 
+  test "the API button swaps without a size animation of its transition group" do
+    sign_in_tenant
+    page.current_window.resize_to(1440, 900)
+    visit tenant_records_path(@project, "notes")
+    assert_selector "a[data-command='API reference']"
+
+    # Records to the reference changes the label's width (API to Records). A group animation would stretch the
+    # new picture, so no animation may run on the shell-api group while others (the page) do.
+    page.execute_script(<<~JS)
+      window.__vt = new Set()
+      const end = performance.now() + 900
+      const tick = () => {
+        document.documentElement.getAnimations({ subtree: true }).forEach((a) => {
+          const p = a.effect && a.effect.pseudoElement
+          if (p && p.startsWith("::view-transition")) window.__vt.add(p)
+        })
+        if (performance.now() < end) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    JS
+    click_js "a[data-command='API reference']"
+    assert_selector "h1", text: "List Note"
+    sleep 1
+    seen = page.evaluate_script("Array.from(window.__vt)")
+
+    assert_includes seen, "::view-transition-new(shell-page)", "the recorder saw no view transition: #{seen.inspect}"
+    assert_empty seen.grep(/shell-api/), "the API button animates in the transition: #{seen.grep(/shell-api/).inspect}"
+  end
+
   private
 
   def shortcut
