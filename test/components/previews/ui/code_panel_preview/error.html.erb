@@ -1,4 +1,4 @@
-<% guide = ApiGuide.new(origin: "https://exemplo.conectar.localhost") %>
+<% guide = Api::Guide.new(origin: "https://exemplo.conectar.localhost") %>
 <% section = guide.section("errors") %>
 <div class="max-w-md">
   <%= render Ui::CodePanel.new(id: "preview-errors", label: "Response", region_label: "Response example",

@@ -5,7 +5,7 @@ class DocsController < ApplicationController
   layout "portal"
 
   def show
-    @guide = ApiGuide.new(origin: "https://exemplo.#{request.host}")
-    @section = @guide.section(params.fetch(:section, ApiGuide::SECTIONS.first))
+    @guide = Api::Guide.new(origin: "https://exemplo.#{request.host}")
+    @section = @guide.section(params.fetch(:section, Api::Guide::SECTIONS.first))
   end
 end

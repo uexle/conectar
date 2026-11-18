@@ -1,13 +1,13 @@
 require "test_helper"
 
 # The guide's examples are contract: each one matches docs/product/behavior.md § API gerada.
-class ApiGuideTest < ActiveSupport::TestCase
-  setup { @guide = ApiGuide.new(origin: "https://exemplo.conectar.localhost") }
+class Api::GuideTest < ActiveSupport::TestCase
+  setup { @guide = Api::Guide.new(origin: "https://exemplo.conectar.localhost") }
 
   test "the route lists the same sections" do
     regexp = Rails.application.routes.routes.find { |route| route.name == "docs" }.requirements[:section]
 
-    assert_equal ApiGuide::SECTIONS, ApiGuide::SECTIONS.select { |id| regexp.match?(id) }
+    assert_equal Api::Guide::SECTIONS, Api::Guide::SECTIONS.select { |id| regexp.match?(id) }
     assert_no_match regexp, "list"
   end
 
@@ -28,7 +28,7 @@ class ApiGuideTest < ActiveSupport::TestCase
     variants = @guide.request_variants(@guide.section("authentication"))
 
     assert_equal 6, variants.size
-    assert_equal ApiGuide::SCHEMES.keys.product(ApiGuide::LANGUAGES.keys), variants.map { |variant| variant[:match].values_at("auth", "lang") }
+    assert_equal Api::Guide::SCHEMES.keys.product(Api::Guide::LANGUAGES.keys), variants.map { |variant| variant[:match].values_at("auth", "lang") }
     variants.each do |variant|
       bearer = variant[:code].include?("Bearer")
       basic = variant[:code].match?(/Basic|-u "|auth=/)

@@ -10,8 +10,8 @@
       <%= render Ui::GuideHeader.new(kicker: t(".kicker", group: t(".group"), section: title), title: title, lede: t("docs.sections.#{key}.lede"), note: t(".note")) %>
       <% if @section.request? %>
         <% selectors = [] %>
-        <% selectors << { key: "auth", label: t(".authentication"), strip: t(".authentication"), tabs: ApiGuide::SCHEMES.map { |value, label| { value: value, label: label } } } if @section.authenticated? %>
-        <% selectors << { key: "lang", label: t(".language"), mono: true, tabs: ApiGuide::LANGUAGES.map { |value, label| { value: value, label: label } } } %>
+        <% selectors << { key: "auth", label: t(".authentication"), strip: t(".authentication"), tabs: Api::Guide::SCHEMES.map { |value, label| { value: value, label: label } } } if @section.authenticated? %>
+        <% selectors << { key: "lang", label: t(".language"), mono: true, tabs: Api::Guide::LANGUAGES.map { |value, label| { value: value, label: label } } } %>
         <%= render Ui::CodePanel.new(id: "request", label: t(".request"), region_label: t(".request_example"), selectors: selectors, variants: @guide.request_variants(@section)) %>
       <% end %>
       <%= render Ui::CodePanel.new(id: "response", label: t(".response"), region_label: t(".response_example"), selectors: [ { key: "status", label: t(".status"), mono: true, tabs: statuses } ], variants: @guide.response_variants(@section)) %>

@@ -2,7 +2,7 @@
 # examples in curl / JS / Python with Bearer or Basic, and the responses by status code. One source:
 # the public guide (/docs) shows it over a fictional project, the tenant reference (#516) builds it
 # with its own origin, project and table. The prose lives in config/locales (docs.sections.*).
-class ApiGuide
+class Api::Guide
   SECTIONS = %w[token authentication envelope pagination errors rate-limit].freeze
   LANGUAGES = { "curl" => "curl", "js" => "JS", "python" => "Python" }.freeze
   SCHEMES = { "bearer" => "Bearer", "basic" => "Basic" }.freeze
