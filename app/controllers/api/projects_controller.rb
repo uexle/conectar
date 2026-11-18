@@ -79,7 +79,7 @@ class Api::ProjectsController < Api::BaseController
   def published_models_for(project)
     project.models
       .live
-      .includes(model_attributes: [ :related_model, :junction_model ])
+      .includes(model_attributes: [ :related_model, :junction_model ], unique_keys: { members: :model_attribute })
       .order(:identifier)
   end
 
@@ -89,8 +89,14 @@ class Api::ProjectsController < Api::BaseController
       "name" => model.name,
       "owned" => model.owned?,
       "junction" => model.junction?,
-      "attributes" => model.model_attributes.filter_map { |attribute| serialized_attribute(attribute) }
+      "attributes" => model.model_attributes.filter_map { |attribute| serialized_attribute(attribute) },
+      "unique_keys" => model.unique_keys.select(&:applied?).map { |key| serialized_unique_key(key) }
     }
+  end
+
+  # Só chaves aplicadas: a remoção pedida segue valendo até a publicação largar o índice.
+  def serialized_unique_key(key)
+    { "attributes" => key.members.map { |member| member.model_attribute.identifier } }
   end
 
   def serialized_attribute(attribute)

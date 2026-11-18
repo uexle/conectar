@@ -499,7 +499,7 @@
               }
             ],
             "url": "{{base_url}}/api/projects/{{project_identifier}}",
-            "description": "`models[]`: publicados, atributos aplicados. Rascunho e atributo n\u00e3o aplicado ficam de fora. Distinto de `/api/projects/{id}/{model}` (records)."
+            "description": "`models[]`: publicados, atributos aplicados. Rascunho e atributo n\u00e3o aplicado ficam de fora. Cada modelo traz `unique_keys`: chaves compostas aplicadas, na ordem, ex. `[{ \"attributes\": [\"company\", \"code\"] }]` (`[]` sem chave; rascunho fica de fora, remo\u00e7\u00e3o pedida conta at\u00e9 publicar). Distinto de `/api/projects/{id}/{model}` (records)."
           },
           "response": []
         },
