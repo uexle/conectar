@@ -91,6 +91,32 @@ class TenantApiReferenceTest < ApplicationSystemTestCase
     assert_operator evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
 
+  test "the API button matches its neighbour and the reference's button keeps the same box, at 1440 and 375" do
+    sign_in_tenant
+    # The visible control of a top bar tool (the track of Data | Structure, or the button): [ middle, height ].
+    box = ->(tool) do
+      page.evaluate_script(<<~JS)
+        (() => {
+          const link = [ ...document.querySelector("header span[class*='shell-#{tool}']").querySelectorAll("a") ].find((n) => n.getBoundingClientRect().height > 0);
+          const r = (link.closest("[class*='rounded-ui-lg']") || link).getBoundingClientRect();
+          return [ r.top + r.height / 2, r.height ].map(Math.round);
+        })()
+      JS
+    end
+
+    [ 1440, 375 ].each do |width|
+      page.current_window.resize_to(width, 900)
+      visit tenant_records_path(@project, "notes")
+      assert_selector "a[data-command='API reference']"
+      assert_equal box.("modes"), box.("api"), "API is not the box of Data | Structure at #{width}"
+      records_box = box.("api")
+
+      click_js "a[data-command='API reference']"
+      assert_selector "h1", text: "List Note"
+      assert_equal records_box, box.("api"), "the reference's button changed box at #{width}"
+    end
+  end
+
   private
 
   def shortcut
