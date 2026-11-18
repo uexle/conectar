@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // do not count), says so when none is left and announces how many are left. The narrow select opens
 // the chosen section on Enter or a pointer pick, never while the keyboard browses it (WCAG 3.2.2): a
 // key that moves the choice of the closed select fires `change` between its keydown and keyup, so a
-// change in that gap only moves the choice; leaving the field puts the current section back.
+// change in that gap only moves the choice; leaving the field puts the current section back and ends the browsing (Tab moves the focus, so its keyup
+// never reaches the select and must not count as browsing).
 export default class extends Controller {
   static targets = ["item", "group", "empty", "status"]
   static values = { one: String, other: String, empty: String }
@@ -29,7 +30,7 @@ export default class extends Controller {
     if (event.key === "Enter") {
       event.preventDefault()
       if (event.target.value !== this.current(event.target)) this.visit(event.target.value)
-    } else {
+    } else if (event.key !== "Tab") {
       this.browsing = true
     }
   }
@@ -43,6 +44,7 @@ export default class extends Controller {
   }
 
   restore(event) {
+    this.browsing = false
     if (!this.leaving) event.target.value = this.current(event.target)
   }
 

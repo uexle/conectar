@@ -146,6 +146,26 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "below lg, Tab out of On this page does not stop a later pointer pick from opening the section" do
+    page.current_window.resize_to(375, 812)
+    visit docs_path(section: "authentication")
+    select = find("select", id: /-select\z/)
+
+    execute_script("arguments[0].focus()", select)
+    native_keys(:tab)
+    assert_no_selector "select:focus"
+    native_keys [ :shift, :tab ]
+    execute_script("arguments[0].focus()", select)
+    native_keys(:tab)
+
+    # A pointer pick: the value changes and `change` fires with no key in between.
+    execute_script("arguments[0].focus(); arguments[0].value = '/docs/envelope'; arguments[0].dispatchEvent(new Event('change', { bubbles: true }))", select)
+    assert_current_path "/docs/envelope"
+    assert_selector "h1", text: "Envelope"
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "when copying fails, Copy shows it for 2 s in the same box: the label from lg, the warning icon below" do
     { 1440 => true, 375 => false }.each do |width, label|
       page.current_window.resize_to(width, 900)
