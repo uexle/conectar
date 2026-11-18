@@ -60,6 +60,19 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "the rate limit lede counts the token and failed credentials per IP and authenticated calls per person" do
+    { "pt-BR" => [ "credencial tem um teto", "por IP", "por pessoa" ], "en" => [ "credential has a call limit", "per IP", "per person" ] }.each do |locale, (old, ip, person)|
+      get docs_url(section: "rate-limit"), headers: { "Accept-Language" => locale }
+
+      lede = css_select("h1 ~ p").first.text
+      assert_no_match old, lede, locale
+      assert_includes lede, ip, locale
+      assert_includes lede, person, locale
+      assert_includes lede, "429", locale
+      assert_includes lede, "Retry-After", locale
+    end
+  end
+
   test "pt-BR and en share the structure" do
     counts = { "en" => nil, "pt-BR" => nil }.to_h do |locale, _|
       %w[authentication records-create].flat_map do |section|

@@ -311,6 +311,9 @@ en:
       failed: Could not copy
     guide_nav:
       empty: No matches
+      count:
+        one: "%{count} section"
+        other: "%{count} sections"
     code_input:
       digit: Digit %{position} of %{total}
     breadcrumb:
@@ -2074,7 +2077,7 @@ en:
           "429": Over the call limit. See the Retry-After header.
       rate_limit:
         title: Rate limit
-        lede: Each credential has a call limit per time window. Over the limit, the response is 429 with the wait time.
+        lede: Token requests and attempts with an invalid credential count per IP; authenticated calls count per person. Over the limit, the response is 429 with the Retry-After header.
         notes:
           "429": The Retry-After header says in how many seconds to call again.
       records_list:

@@ -17,11 +17,12 @@
       <% end %>
     <% end %>
     <%= tag.p(t("ui.guide_nav.empty"), class: EMPTY, hidden: any_visible?, data: { ui__guide_nav_target: "empty" }) %>
+    <p role="status" aria-live="polite" class="sr-only" data-ui--guide-nav-target="status"></p>
   </nav>
   <div class="flex flex-col gap-1.5 lg:hidden">
     <label for="<%= select_id %>" class="<%= SELECT_LABEL %>"><%= @select_label %></label>
     <span class="relative flex items-center">
-      <select id="<%= select_id %>" class="<%= SELECT %>" data-action="change->ui--guide-nav#go">
+      <select id="<%= select_id %>" class="<%= SELECT %>" data-action="<%= SELECT_ACTIONS %>">
         <% @groups.each do |group| %>
           <% group[:items].each do |item| %>
             <%= tag.option("#{group[:label]} · #{item[:label]}", value: item[:href], selected: item[:current]) %>

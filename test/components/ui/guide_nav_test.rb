@@ -18,11 +18,22 @@ class Ui::GuideNavTest < ViewComponent::TestCase
     assert_selector "p[data-ui--guide-nav-target=empty][hidden]", visible: :all, text: "No matches"
   end
 
+  test "an empty polite status region carries the counts the search announces" do
+    render_inline(Ui::GuideNav.new(label: "L", search_label: "S", select_label: "N", groups: GROUPS, query: "paginacao"))
+
+    status = page.find("nav p[role=status][aria-live=polite][data-ui--guide-nav-target=status]", visible: :all)
+    assert_empty status.text(:all)
+    root = page.find("[data-controller='ui--guide-nav']")
+    assert_equal [ "%{count} section", "%{count} sections", "No matches" ],
+                 %w[one other empty].map { |key| root["data-ui--guide-nav-#{key}-value"] }
+  end
+
   test "below lg a labelled select opens the chosen section" do
     render_inline(Ui::GuideNav.new(id: "guide", label: "L", search_label: "S", select_label: "Nesta página", groups: GROUPS))
 
     assert_selector "label[for=guide-select]", text: "Nesta página"
-    assert_selector "select#guide-select[data-action='change->ui--guide-nav#go'] option", count: 2
+    assert_selector "select#guide-select option", count: 2
+    assert_equal Ui::GuideNav::SELECT_ACTIONS, page.find("select#guide-select")["data-action"]
     assert_selector "option[selected][value='/docs/pagination']", text: "Começo · Paginação"
   end
 
