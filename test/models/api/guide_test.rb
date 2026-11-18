@@ -79,8 +79,8 @@ class Api::GuideTest < ActiveSupport::TestCase
       assert_match(/\Acurl#{" -X #{http_method}" unless http_method == "GET"} "/, variants.first[:code], id)
     end
 
-    assert_equal({ codigo: "PED-1043", cliente_id: 318, status: "em_aberto", total: "89.90", entregar_ate: "2026-11-04" }, @guide.section("records-create").body)
-    assert_equal({ status: "pago" }, @guide.section("records-update").body)
+    assert_equal({ data: { codigo: "PED-1043", cliente_id: 318, status: "em_aberto", total: "89.90", entregar_ate: "2026-11-04" } }, @guide.section("records-create").body)
+    assert_equal({ data: { status: "pago" } }, @guide.section("records-update").body)
     assert_nil @guide.section("records-delete").body
     assert_nil @guide.section("records-list").body
   end
@@ -128,6 +128,27 @@ class Api::GuideTest < ActiveSupport::TestCase
       assert_equal [ 409, "conflict" ], conflict.values_at("status", "code")
       assert_equal [ "Código #{I18n.t("errors.messages.taken")}" ], conflict["messages"]
       assert_equal({ "codigo" => [ I18n.t("errors.messages.taken") ] }, conflict["fields"])
+    end
+  end
+
+  test "create and update examples wrap the body in data, in curl, JS and Python" do
+    %w[records-create records-update].each do |id|
+      section = @guide.section(id)
+
+      assert_equal [ "data" ], section.body.keys.map(&:to_s), id
+      @guide.request_variants(section).each { |variant| assert_includes variant[:code], '"data": {', "#{id} #{variant[:match]}" }
+    end
+  end
+
+  test "the 409 of delete is the dependency restriction in base, not a repeated code" do
+    I18n.with_locale(:"pt-BR") do
+      conflict = JSON.parse(Api::Guide.new(origin: "https://exemplo.conectar.localhost").section("records-delete").responses.last.body)["error"]
+      text = I18n.t("activerecord.errors.models.record.attributes.base.restrict_dependent")
+
+      assert_equal [ 409, "conflict" ], conflict.values_at("status", "code")
+      assert_equal [ text ], conflict["messages"]
+      assert_equal({ "base" => [ text ] }, conflict["fields"])
+      assert_not_includes conflict.to_json, I18n.t("errors.messages.taken")
     end
   end
 

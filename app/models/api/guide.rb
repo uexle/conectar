@@ -67,16 +67,16 @@ class Api::Guide
       build(id, "GET", "#{@base}/1042", responses: [ [ 200, { data: record } ], error(404), error(401), error(403) ],
             fields: fields(SYSTEM_FIELDS, WRITE_FIELDS, %w[nota_fiscal]))
     when "records-create"
-      build(id, "POST", @base, body: new_record,
+      build(id, "POST", @base, body: { data: new_record },
             responses: [ [ 201, { data: { id: 3913, created_at: "2026-10-30T10:02:11Z", updated_at: "2026-10-30T10:02:11Z", **new_record } } ],
                          error(422), error(409), error(403) ],
             fields: fields(WRITE_FIELDS, %w[nota_fiscal_write]))
     when "records-update"
-      build(id, "PATCH", "#{@base}/1042", body: { status: "pago" },
+      build(id, "PATCH", "#{@base}/1042", body: { data: { status: "pago" } },
             responses: [ [ 200, { data: record.merge(status: "pago", updated_at: "2026-10-30T10:05:47Z") } ], error(422), error(404), error(409) ],
             fields: fields(WRITE_FIELDS, %w[nota_fiscal_write]))
     when "records-delete"
-      build(id, "DELETE", "#{@base}/1042", responses: [ [ 204, nil ], error(404), error(403), error(409) ])
+      build(id, "DELETE", "#{@base}/1042", responses: [ [ 204, nil ], error(404), error(403), error(409, :restrict_dependent) ])
     else
       raise ArgumentError, "unknown section #{id.inspect}"
     end
@@ -136,7 +136,8 @@ class Api::Guide
 
   # The body Api::BaseController#render_api_error writes, with the message in the reader's locale:
   # 422 and 409 as render_model_failure builds them from the record's errors.
-  def error(status)
+  # reason :restrict_dependent is the 409 of a DELETE: a base error, never a repeated code.
+  def error(status, reason = nil)
     code, message = {
       400 => [ "validation", "validation" ], 401 => [ "unauthorized", "unauthorized" ], 403 => [ "forbidden", "forbidden" ],
       404 => [ "not_found", "not_found" ], 409 => [ "conflict", nil ], 413 => [ "payload_too_large", "payload_too_large" ],
@@ -145,6 +146,10 @@ class Api::Guide
     error = { status: status, code: code }
     if message
       error[:messages] = [ I18n.t("api.errors.#{message}") ]
+    elsif reason == :restrict_dependent
+      text = I18n.t("activerecord.errors.models.record.attributes.base.restrict_dependent")
+      error[:messages] = [ text ]
+      error[:fields] = { base: [ text ] }
     else
       field, label, kind = status == 409 ? [ :codigo, "Código", :taken ] : [ :cliente_id, "Cliente", :blank ]
       text = I18n.t("errors.messages.#{kind}")
