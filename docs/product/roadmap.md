@@ -8,7 +8,8 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 
 | Precisa de | Leia |
 | --- | --- |
-| Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–8 |
+| Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–9 |
+| Endurecimento depois da V1.0 | [Onda 9](#onda-9--endurecimento-para-produção) |
 | Abrir ou corrigir a onda corrente | [Abertura da onda 7](#abertura-da-onda-7) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
 | Entregas adiadas | [V1.x](#v1x-após-a-landing) e [V2](#v2) |
 | Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
@@ -41,7 +42,7 @@ A trilha de auditoria da plataforma e do tenant, incluindo eventos de autentica�
 
 ## Revisão da plataforma
 
-As ondas 0 a 4 consolidaram o backend e a interface. As ondas 5 a 8 fecham a V1.0 na ordem abaixo. Ao fechar uma onda, atualize o estado na tabela. A PR de cada entrega atualiza o contrato canônico que ela mudar.
+As ondas 0 a 4 consolidaram o backend e a interface. As ondas 5 a 8 fecham a V1.0 na ordem abaixo. A onda 9 vem logo depois da apresentação da V1.0 e endurece a operação e a exposição pública. Ao fechar uma onda, atualize o estado na tabela. A PR de cada entrega atualiza o contrato canônico que ela mudar.
 
 Origem (não canónica: achados, medições e o porquê de cada etapa; protótipo da visão alvo): [.agents/references/revision/](../../.agents/references/revision/).
 
@@ -58,6 +59,7 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | feito (#488) |
 | 7 — documentação da API | chaves compostas na descoberta e descrição da API de cada projeto a partir do catálogo publicado | guia público no portal e referência autenticada no tenant, com validação e redesenho das duas telas | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | em curso |
 | 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
+| 9 — endurecimento para produção | monitoramento e alertas, backup fora da VPS com restauração testada, plano de recuperação e rollback documentado | páginas legais e contato, fontes locais e SEO das páginas públicas | MFA do staff, criptografia em repouso e `llms.txt` no segundo lote | pendente |
 
 **Referência da API.** O guia público usa exemplos fictícios de autenticação, requisições, respostas e erros comuns. A referência autenticada lê uma descrição única da API do projeto, montada do catálogo publicado, e mostra apenas os modelos publicados e as operações autorizadas. Os exemplos passam pelo mesmo serializador da resposta. O OpenAPI dinâmico da V1.x lê essa mesma descrição, para que a referência e o esquema não divirjam. Mudanças de endpoint entram no contrato e no Postman na mesma fatia.
 
@@ -87,6 +89,39 @@ Ordem com até dois construtores: (A ∥ C) → B → D → E.
 
 C e D trazem capturas em claro, escuro e estreito para a validação do dono na PR.
 
+### Onda 9 — endurecimento para produção
+
+A V1.0 é a prova de conceito (POC) e vai à apresentação **sem** estes itens. O dono assumiu o risco em 2026-11-17: nenhum deles bloqueia o [portão da V1.0](#revisão-da-plataforma). A onda 9 abre logo depois da apresentação, antes da V1.x, e passa pelo [intake](../../.agents/playbooks/belt-intake.md) como qualquer onda. A origem é uma checklist externa de produção, cruzada com o código, o CI e os docs em 2026-11-17. Cada item abaixo foi conferido como ausente ou parcial nessa data. O que já estava feito ou não se aplica ao produto ficou de fora.
+
+**Lote 1 — operação.** Torna a produção recuperável e observável. Não toca interface.
+
+| Item | Lacuna conferida | Pronto quando |
+| --- | --- | --- |
+| Monitoramento e alertas | Só há `GET /up`; não há monitor externo, rastreador de erros nem alerta. A varredura de logs já aceitou o risco (#486) | Um monitor externo chama `/up` e avisa o dono quando cai; o aviso foi testado |
+| Backup fora da VPS | O snapshot semanal por tenant fica no mesmo volume; o plano de controle não tem cópia agendada em `config/recurring.yml`; blobs só no volume | Cópia de tenants, plano de controle e blobs fora do host, com retenção definida |
+| Restauração testada | `tenants:restore` existe, mas não há registro de restauração real | Um restore de tenant de teste a partir da cópia externa, com o resultado anotado em `infra.md` |
+| Plano de recuperação | Não há runbook | Página curta em `docs/guides/`: quem age, ordem de restauração, RTO e RPO aceitos e comandos |
+| Rollback | O `db:prepare` roda no boot e só avança; o [playbook de deploy](../../.agents/playbooks/deploy.md) guarda contra migração destrutiva, mas não descreve o retorno | `kamal rollback` e a regra de migração em duas etapas (adicionar agora, remover no deploy seguinte) documentados e ensaiados uma vez |
+| Retenção de logs | Um arquivo de ~10 MB por contêiner; valores de uso único nos logs de acesso (#486) | Decisão registrada entre ajustar `logging.options` e enviar os logs para fora do host |
+
+**Lote 2 — exposição pública.** Precisa da landing e do guia público publicados (ondas 7 e 8).
+
+| Item | Lacuna conferida | Pronto quando |
+| --- | --- | --- |
+| Política de privacidade, termos e contato | Não existem; o cadastro coleta nome, e-mail e senha e o rodapé planejado não traz contato | Páginas publicadas e ligadas no cadastro e no rodapé, com finalidade, retenção, compartilhamento e canal do titular (LGPD) |
+| Fontes locais | O layout carrega Geist e Outfit do Google Fonts, o que envia o IP do visitante a terceiros | Fontes servidas pelo próprio host e a CSP sem os domínios de fontes |
+| Indexação por host | `public/robots.txt` é o padrão do Rails e vale também em `admin.*` e `{slug}.*` | `X-Robots-Tag: noindex` no admin e nos tenants; só a landing e o guia indexáveis |
+| SEO das páginas públicas | O layout só tem `<title>`; faltam descrição, URL canônica, Open Graph e sitemap | Cada página pública com título, descrição, canônica e imagem de compartilhamento; `sitemap.xml`; Search Console verificado e sitemap enviado |
+| Velocidade em celular | A meta de LCP < 2,5 s em 4G está na spec da landing, sem medição | Medição do build de produção anexada à PR da landing ou da onda |
+
+**Lote 3 — depois.** Sem data; entra conforme a necessidade.
+
+- **MFA do staff.** Acesso ao `admin.*` só com senha; uma conta comprometida expõe todos os tenants. Escopo restrito ao staff (TOTP). Para clientes o MFA segue fora do plano.
+- **Criptografia em repouso.** Os SQLite estão em claro. Para a V1.x, criptografia de disco na VPS; criptografia por campo só se surgir dado regulado.
+- **`llms.txt`.** Opcional, depois que o guia público existir.
+
+**Quando voltam a valer (fora da onda).** CORS, se clientes chamarem a API de um navegador em outra origem; analytics e banner de cookies, se houver rastreamento além dos cookies funcionais; política de cancelamento e reembolso, com a cobrança.
+
 ### V1.x após a landing
 
 | Ordem | Entrega |
@@ -104,9 +139,9 @@ A exportação segue os filtros e permissões da listagem. Relações usam rótu
 - Clonar e exportar modelos, arquivar atributos e modelos, e mudanças destrutivas de esquema, com decisão sobre recuperação antes de implementar.
 - Modo de ensaio do construtor, tipos brasileiros e validações configuráveis além do necessário para importar planilhas.
 
-API keys, acesso do admin às configurações de um tenant, cobrança, webhooks, SSO com cookie compartilhado, host `dashboard.`, denylist de JWT, TOTP/MFA e rota dedicada de preços seguem fora deste plano.
+API keys, acesso do admin às configurações de um tenant, cobrança, webhooks, SSO com cookie compartilhado, host `dashboard.`, denylist de JWT, TOTP/MFA de clientes e rota dedicada de preços seguem fora deste plano.
 
-**Remanejamento.** As entregas pendentes continuam previstas nas ondas 5–8, na V1.x ou na V2; a reorganização muda a ordem e a versão de entrega, sem cancelar funcionalidades. Itens já fora do plano permanecem fora.
+**Remanejamento.** As entregas pendentes continuam previstas nas ondas 5–9, na onda 9, na V1.x ou na V2; a reorganização muda a ordem e a versão de entrega, sem cancelar funcionalidades. Itens já fora do plano permanecem fora.
 
 ## Etapas de referência
 
@@ -192,6 +227,7 @@ Decisões históricas preservam suas datas; a alocação vigente está na tabela
 | 6 | Valores no histórico de registros | **Decidido (2026-11-14):** só campos com a opção por atributo “Guardar valores no histórico”, desligada por padrão e indisponível para arquivo; os demais registram apenas que o campo mudou |
 | 6 | Histórico na API | **Decidido (2026-11-14):** sem endpoint de histórico na onda 6 |
 | 8 | Design da autenticação | **Decidido (2026-11-17):** telas de entrada, código, cadastro, senha, passagem Google e reautenticação dos três hosts em painel dividido: formulário sem cartão no papel com módulos de hairlines e a logo no topo, faixa graphite à direita com ASCII e uma janela de produto por host; transições só no formulário entre passos do mesmo fluxo; mobile com faixa no topo. Sem mudança de comportamento. Desenho aprovado e spec em [`.agents/references/auth/`](../../.agents/references/auth/README.md); entra junto ou depois da landing, que lhe dá a faixa graphite e o ASCII, e a PR reescreve o § Autenticação do `style.md` |
+| 9 | Endurecimento depois da V1.0 | **Decidido (2026-11-17):** a V1.0 é a POC e segue sem monitoramento, backup externo, páginas legais, SEO e demais itens da [onda 9](#onda-9--endurecimento-para-produção), risco assumido pelo dono. A onda abre logo após a apresentação, antes da V1.x |
 | 6 | Onde o histórico aparece | **Decidido (2026-11-14), revisto em 2026-11-15 (#506):** completo na página do registro; no painel lateral, a aba Histórico com os 5 últimos em resumo e o link para a página |
 | — | Escopo do TCC | **Decidido (2026-10-21):** não limita o desenvolvimento, que segue todas as ondas; o recorte da escrita fecha à parte, conforme o tempo do dono |
 
