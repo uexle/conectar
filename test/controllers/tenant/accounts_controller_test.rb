@@ -59,7 +59,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Groups"
     assert_select "a[href=?]", tenant_group_path(id: owners_id), text: "Owners"
     assert_select "aside [role=menu][aria-label=Account] a[href=?]", tenant_account_path, text: /Account/
-    assert_select "aside a[href=?]", tenant_project_path(seeded_project), text: /Home/
+    assert_select "aside a[href=?]", tenant_root_path, text: /Home/
     assert_select "aside a[href=?]", tenant_projects_path, text: /Projects/
     assert_select "aside a[href=?]", organization_path, false
     assert_select "nav[aria-label=Breadcrumb]", text: /Account/
@@ -230,8 +230,4 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def tenant_user = Organizations::User.find_by!(email: platform_users(:one).email)
-
-  def seeded_project
-    Tenancy::Record.with_tenant("acme") { Organizations::Project.order(:id).first }
-  end
 end

@@ -1,0 +1,18 @@
+<%= tag.li(**root_attributes(class: ROOT)) do %>
+  <% if @avatar %>
+    <%= render Ui::Avatar.new(name: @avatar, size: :sm) %>
+  <% elsif @icon %>
+    <span class="flex size-6 shrink-0 items-center justify-center text-ui-text-3"><%= helpers.icon @icon, class: "size-4", "aria-hidden": "true" %></span>
+  <% elsif @tone %>
+    <span class="flex size-6 shrink-0 items-center justify-center" aria-hidden="true"><span class="size-2 rounded-full <%= Ui::Status::TONES.fetch(@tone) %>"></span></span>
+  <% end %>
+  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <%= link_to @title, @href, class: open_classes %>
+    <% if @caption %><span class="text-ui-cell text-ui-text-2"><%= @caption %></span><% end %>
+  </span>
+  <span class="flex shrink-0 items-center gap-2 text-ui-cell text-ui-text-3">
+    <% if @at %><span class="max-sm:hidden"><%= render Ui::Timestamp.new(time: @at) %></span><% end %>
+    <% if @action %><span class="max-sm:hidden text-ui-text-2"><%= @action %></span><% end %>
+    <%= helpers.icon "caret-right", class: "size-4", "aria-hidden": "true" %>
+  </span>
+<% end %>

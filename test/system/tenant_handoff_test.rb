@@ -6,7 +6,6 @@ class TenantHandoffSystemTest < ApplicationSystemTestCase
   setup do
     @creator = platform_users(:one).verify_email!
     provision_organization(@creator, "acme")
-    @project_path = Tenancy::Record.with_tenant("acme") { tenant_project_path(Organizations::Project.first) }
   end
 
   teardown { destroy_tenant "acme" }
@@ -20,10 +19,10 @@ class TenantHandoffSystemTest < ApplicationSystemTestCase
 
     tenant_tab = window_opened_by { click_button("Open environment") }
     within_window tenant_tab do
-      assert_current_path @project_path
+      assert_current_path "/"
       assert_equal "acme.conectar.localhost", URI.parse(current_url).host
       assert_no_field "Password"
-      assert_selector "main h1", text: "Acme"
+      assert_selector "#tenant-home h1", text: "One"
     end
 
     assert_current_path dashboard_path

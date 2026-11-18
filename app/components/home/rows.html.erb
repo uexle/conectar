@@ -1,0 +1,3 @@
+<%= tag.ul(**root_attributes(class: ROOT, aria: { label: @label })) do %>
+  <% rows.each do |row| %><%= row %><% end %>
+<% end %>

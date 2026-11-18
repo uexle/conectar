@@ -149,14 +149,135 @@ pt-BR:
           one: "%{count} rascunho"
           other: "%{count} rascunhos"
     homes:
+      recents:
+        environment_screen: Tela do ambiente
+        project_screen: "Tela do projeto %{project}"
+        table: "Tabela em %{project}"
+        record: "Registro em %{model}"
+      attention:
+        publication:
+          title: "A publicação de %{model} falhou"
+          caption: "há %{distance}, no projeto %{project}"
+          action: Ver o erro
+        emails:
+          title:
+            one: 1 e-mail não foi entregue
+            other: "%{count} e-mails não foram entregues"
+          caption: nas últimas 24 h
+          action: Abrir e-mails
+        never_signed_in:
+          title:
+            one: 1 pessoa nunca entrou
+            other: "%{count} pessoas nunca entraram"
+          caption: "%{names}, adicionadas há mais de 7 dias"
+          action: Ver pessoas
+        plan:
+          title:
+            projects: "%{count} de %{limit} projetos do plano Teste"
+            tables: "%{count} de %{limit} tabelas do plano Teste"
+            people: "%{count} de %{limit} pessoas do plano Teste"
+          caption:
+            projects: "faltam %{count} para o teto, onde o ambiente para de criar projetos"
+            tables: "faltam %{count} para o teto, onde o ambiente para de criar tabelas"
+            people: "faltam %{count} para o teto, onde não dá para adicionar pessoas"
+          action: Ver plano
+      since:
+        title:
+          one: "1 registro criado ou editado em %{table}"
+          other: "%{count} registros criados ou editados em %{table}"
+        activity: Ver na Atividade
+        table: Abrir tabela
+      first_steps:
+        table:
+          label: Criar a primeira tabela
+          hint: Dê um nome e os campos; ela começa em rascunho.
+          action: Abrir Estrutura
+        publish:
+          label: Publicar a tabela
+          hint: Publicar cria a tabela e libera a grade de registros e a API.
+          action: Abrir Estrutura
+        records:
+          label: Adicionar registros
+          hint: Direto na grade, um por um.
+          action: Abrir tabela
+        person:
+          label: Adicionar uma pessoa
+          hint: Com e-mail e um grupo; ela entra com o acesso do grupo.
+          action: Adicionar pessoa
+        token:
+          label: Testar a API
+          hint: Troque e-mail e senha por um token e liste os registros.
+          action: Abrir referência da API
+      no_access:
+        description: "Sua conta faz parte de %{environment}."
+        title: Você ainda não tem acesso a nenhuma área
+        reason: Nenhum grupo seu abre tabelas, pessoas ou configurações deste ambiente. Quem libera o acesso é uma dona do ambiente.
+        owners: A quem pedir
+        owners_caption: As donas do ambiente
+        write: Escrever e-mail
+        later: Quando o acesso chegar, esta página passa a mostrar suas tabelas. Não é preciso sair e entrar de novo.
       show:
-        greeting: "Olá, %{first_name}"
-        projects: Projetos
         title: Início
-        choose: Abra um projeto para continuar.
-        open_projects: Abrir projetos
-        unavailable: Você ainda não tem acesso a um projeto.
         recents: Recentes
+        greeting:
+          morning: "Bom dia, %{first_name}"
+          afternoon: "Boa tarde, %{first_name}"
+          evening: "Boa noite, %{first_name}"
+        description:
+          default: "O que pede atenção, onde você parou e o que mudou em %{environment}."
+          return: "Sua última visita foi há %{distance}. Veja o que mudou nas suas tabelas."
+          first_steps:
+            one: Seu ambiente está pronto. Falta um passo para a equipe começar a usar.
+            other: "Seu ambiente está pronto. Faltam %{count} passos para a equipe começar a usar."
+        attention: Atenção
+        items:
+          one: 1 item
+          other: "%{count} itens"
+        since: Desde a sua última visita
+        since_caption: "há %{distance}, em %{date}"
+        since_activity: Ver na Atividade
+        first_steps: Primeiros passos
+        first_steps_caption: Cada passo marca sozinho quando acontece. O bloco some depois do último.
+        dismiss: Dispensar
+        welcome: "Boas-vindas a %{environment}"
+        continue: Continuar
+        continue_caption: o que você abriu por último
+        projects: Projetos
+        projects_count:
+          one: 1 projeto
+          other: "%{count} projetos"
+        new_project: Novo projeto
+        project_tables:
+          one: 1 tabela
+          other: "%{count} tabelas"
+        drafts:
+          one: 1 rascunho
+          other: "%{count} rascunhos"
+        current: Atual
+        tables: Tabelas
+        tables_of: "do projeto %{project}"
+        structure: Estrutura
+        no_tables: Nenhuma tabela publicada ainda
+        no_tables_hint: Publicar uma tabela em Estrutura abre a grade de registros e a API.
+        records:
+          one: "%{formatted} registro"
+          other: "%{formatted} registros"
+        new_record: Novo
+        team: Equipe
+        team_hint: quem trabalha neste ambiente
+        add_person: Adicionar pessoa
+        plan: Plano e uso
+        plan_settings: O que cada plano inclui
+        activity: Atividade
+        activity_caption: o que mudou no ambiente
+        see_all: Ver tudo
+        rail:
+          label: Sobre este ambiente
+          environment: Ambiente
+          plan: "Plano %{plan}, criado em %{date}"
+          owners: Quem administra
+          shortcuts: Atalhos
+          search: buscar ou ir para
     settings:
       show:
         title: Configurações
@@ -673,6 +794,39 @@ pt-BR:
         precision: 2
         delimiter: "."
         separator: ","
+  home_blocks:
+    header:
+      search: Buscar ou ir para…
+    tiles:
+      changed: Mudou
+    steps:
+      done: Feito
+      progress: "%{done} de %{total}"
+      pending: A fazer
+    feed:
+      today: "hoje %{time}"
+      yesterday: "ontem %{time}"
+    team:
+      people:
+        one: 1 pessoa
+        other: "%{count} pessoas"
+      groups:
+        one: 1 grupo
+        other: "%{count} grupos"
+      in: em
+      never:
+        one: 1 nunca entrou
+        other: "%{count} nunca entraram"
+      more:
+        one: " e mais 1"
+        other: " e mais %{count}"
+      see: Ver
+    usage:
+      projects: Projetos
+      tables: Tabelas
+      people: Pessoas
+      of: "%{count} de %{limit}"
+      tables_hint: Tabelas auxiliares de N:N não contam.
   home:
     show:
       headline_line1: Modele uma vez.

@@ -5,7 +5,7 @@ module TenantHelper
 
   def tenant_nav_catalog
     [
-      { key: :home, path: tenant_landing_path, icon: "house" },
+      { key: :home, path: tenant_root_path, icon: "house" },
       { key: :projects, path: tenant_projects_path, icon: "folders", resource: "projects" },
       tenant_models_nav_item,
       *tenant_published_model_nav_items,
@@ -62,11 +62,6 @@ module TenantHelper
     return unless Api::Description::OPERATIONS.any? { |operation| current_tenant_user.allow?(model.identifier, operation["action"], project: project.identifier) }
 
     tenant_api_reference_path(project, model.identifier, section:)
-  end
-
-  def tenant_landing_path
-    project = current_nav_project
-    project ? tenant_project_path(project) : tenant_root_path
   end
 
   private

@@ -226,6 +226,8 @@ Um padrão só para painel lateral, diálogo, drawer e lista: a ação principal
 | Abas de secção numa página (`SettingsLayout`, `DetailPanel` em página), `AppShell::TABS[:page]` | sim | sim | sim | não ("Nesta página" ou secções empilhadas) |
 | Abas de secção no painel (`DetailPanel` em painel), `AppShell::TABS[:panel]` | sim (tela inteira) | sim (tela inteira) | não (secções empilhadas) | não |
 
+A coluna de contexto das homes (`ContextRail` com `wide:`) só aparece a partir de 1440 px (`min-[90rem]`), para o painel manter a largura entre `xl` e 1440. As peças das homes (`Home::Header`, `Rows`, `Tiles`, `Steps`, `Feed`, `Team`, `Usage`) servem às homes do ambiente, do projeto e do admin.
+
 Em tela inteira, o painel mantém o foco na camada até fechar. Entre `lg` e `xl`, se um controle da lista em foco pelo teclado estiver totalmente coberto, o painel fica transparente enquanto esse controle tem foco. A ficha aberta e os dados em edição permanecem na tela ao sair desse controle.
 
 **Largura máxima por tipo de página**

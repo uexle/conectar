@@ -37,7 +37,7 @@ class TenantGoogleSignInSystemTest < ApplicationSystemTestCase
 
     assert_current_path %r{\Ahttp://acme\.conectar\.localhost:\d+/(?!login)}, url: true
     assert_no_field "Email"
-    assert_selector "main h1", text: "Acme"
+    assert_selector "#tenant-home h1"
     assert_equal({ "method" => "google" }, Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(action: "session.signed_in").order(:id).last.metadata })
   end
 

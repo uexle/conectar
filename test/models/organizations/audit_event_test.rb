@@ -84,4 +84,36 @@ class Organizations::AuditEventTest < ActiveSupport::TestCase
   test "exposes the tenant audit categories" do
     assert_equal %w[ user group role project setting model session account password email token request record ], Organizations::AuditEvent.audit_categories
   end
+
+  test "visible_to gives nothing without audit:read and record events only of the tables she reads" do
+    Tenancy::Record.with_tenant("acme") do
+      owner = Organizations::User.order(:id).first
+      model = Organizations::Project.order(:id).first.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      Organizations::AuditEvent.create!(action: "user.created")
+      record = Organizations::AuditEvent.create!(action: "record.created", auditable_type: "Note", auditable_id: 1, model_id: model.id, project_id: model.project_id)
+      auditor = person("auditor@example.com", [ [ "*", "audit", "read", "all" ] ])
+      reader = person("reader@example.com", [ [ "*", "audit", "read", "all" ], [ model.project.identifier, "notes", "read", "all" ] ])
+      outsider = person("outsider@example.com", [])
+
+      assert_includes Organizations::AuditEvent.visible_to(owner).pluck(:id), record.id
+      assert_not_includes Organizations::AuditEvent.visible_to(auditor).pluck(:id), record.id
+      assert Organizations::AuditEvent.visible_to(auditor).exists?(action: "user.created")
+      assert_includes Organizations::AuditEvent.visible_to(reader).pluck(:id), record.id
+      assert_empty Organizations::AuditEvent.visible_to(outsider)
+    end
+  end
+
+  private
+  def person(email, grants)
+    role = Organizations::Role.create!(name: "Role #{email}")
+    grants.each { |project, resource, action, scope| role.permissions.create!(project:, resource:, action:, scope:) }
+    group = Organizations::Group.create!(name: "Group #{email}")
+    group.group_roles.create!(role:)
+    Organizations::User.create!(first_name: "Per", last_name: "Son", email:, password: "password", skip_default_group: true).tap do |user|
+      user.memberships.create!(group:)
+    end
+  end
 end

@@ -40,6 +40,7 @@ class Tenant::RecordsController < TenantController
 
   def show
     @record = visible_record(:read)
+    remember_recent_record(@schema_model, @record)
   end
 
   def edit
@@ -230,6 +231,7 @@ class Tenant::RecordsController < TenantController
     if key == "new"
       @panel = { record: entry_class.new_with_defaults, mode: :new } if permitted_records?(:create)
     elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
+      remember_recent_record(@schema_model, record)
       abilities = record_abilities(record)
       @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab],
                  history: record_history(record, latest: true), **abilities }

@@ -1,17 +1,145 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<%= page_main(class: "w-full pb-8") do %>
-  <%= render PageHeader.new(title: t(".greeting", first_name: current_tenant_user.first_name), inset: false) %>
-  <div class="flex flex-col gap-4">
-    <%= render Ui::Card.new do %>
-      <%= render Ui::Section.new(title: t(".projects"), description: t(@can_read_projects ? ".choose" : ".unavailable")) do %>
-        <% if @can_read_projects %>
-          <div>
-            <%= render Ui::Button.new(href: tenant_projects_path).with_content(t(".open_projects")) %>
-          </div>
+<% audit = current_tenant_user.allow?(:audit, :read) %>
+<% by_project = @tables.group_by(&:project_id) %>
+<%= page_main(id: "tenant-home", class: "flex w-full gap-6 pb-8") do %>
+  <div class="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
+    <%= render Home::Header.new(title: tenant_home_greeting(current_tenant_user), description: tenant_home_description(@organization, since: @since, steps: @first_steps)) %>
+
+    <% if @attention.any? %>
+      <%= render Ui::Section.new(id: "home-attention", title: t(".attention"), description: t(".items", count: @attention.size)) do %>
+        <%= render Home::Rows.new(label: t(".attention")) do |rows| %>
+          <% tenant_home_attention_rows(@attention).each { |row| rows.with_row(**row) } %>
         <% end %>
       <% end %>
     <% end %>
 
-    <%= render "tenant/homes/recents", items: @recents %>
+    <% if @since_tables.present? %>
+      <div class="max-sm:order-1">
+        <%= render Ui::Section.new(id: "home-since", title: t(".since"), description: t(".since_caption", distance: time_ago_in_words(@since), date: l(@since.to_date))) do |section| %>
+          <% if audit %>
+            <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path(model: @since_tables.map(&:id)))) { t(".since_activity") } } %>
+          <% end %>
+          <%= render Home::Rows.new(label: t(".since")) do |rows| %>
+            <% tenant_home_since_rows(@since_tables, @table_stats, audit:).each { |row| rows.with_row(**row) } %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @first_steps %>
+      <%= tag.div(id: "home-first-steps", class: "max-sm:order-1", data: { controller: "dismiss", dismiss_cookie_value: Tenant::HomesController::FIRST_STEPS_COOKIE }) do %>
+        <%= render Ui::Section.new(title: t(".first_steps"), description: t(".first_steps_caption")) do |section| %>
+          <%= render Home::Steps.new(steps: tenant_home_steps(@first_steps, @projects, @tables), label: t(".first_steps")) do %>
+            <%= render Ui::Button.new(variant: :secondary, size: :sm, data: { action: "dismiss#dismiss" }).with_content(t(".dismiss")) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @welcome %>
+      <div class="max-sm:order-1">
+        <%= render Ui::Callout.new(tone: :info, title: t(".welcome", environment: @organization.name)) do %><%= @welcome %><% end %>
+      </div>
+    <% end %>
+
+    <% if @recents.any? %>
+      <%= render Ui::Section.new(id: "home-continue", title: t(".continue"), description: t(".continue_caption")) do %>
+        <%= render Home::Rows.new(label: t(".continue")) do |rows| %>
+          <% tenant_home_recent_rows(@recents).each { |row| rows.with_row(**row) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @project_cards %>
+      <div class="max-sm:order-1">
+        <%= render Ui::Section.new(id: "home-projects", title: t(".projects"), description: t(".projects_count", count: @projects.size)) do |section| %>
+          <% if current_tenant_user.allow?(:projects, :create) && !Organizations::Project.plan_limit_reached? %>
+            <% section.with_actions { render Ui::Button.new(href: tenant_projects_path(new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".new_project")) } %>
+          <% end %>
+          <%= render Home::Tiles.new(label: t(".projects")) do |tiles| %>
+            <% @projects.each do |project| %>
+              <% tables = by_project.fetch(project.id, []) %>
+              <% drafts = @drafts.fetch(project.id, 0) %>
+              <% facts = [ { label: t(".project_tables", count: tables.size), href: tenant_project_path(project) } ] %>
+              <% facts << { label: t(".drafts", count: drafts), href: tenant_models_path(project) } if drafts.positive? %>
+              <% change = @latest_change[project.id] || ({ at: tables.filter_map { |model| @table_stats.dig(model.id, :at) }.max } if tables.any?) %>
+              <% tiles.with_tile(title: project.name, href: tenant_project_path(project), caption: project.identifier, badge: (t(".current") if project == current_project),
+                   facts:, change: (change if change&.dig(:at)), summary: facts.pluck(:label).join(" · ")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% elsif @projects.one? %>
+      <% project = @projects.first %>
+      <% schema = current_tenant_user.allow?(:schema, :read, project: project.identifier) %>
+      <% if @tables.any? || schema %>
+        <div class="max-sm:order-1">
+          <%= render Ui::Section.new(id: "home-tables", title: t(".tables"), description: [ t(".tables_of", project: project.name), (t(".drafts", count: @single_drafts) if @single_drafts.to_i.positive?) ].compact.join(" · ")) do |section| %>
+            <% if schema %>
+              <% section.with_actions { render Ui::Button.new(href: tenant_models_path(project), variant: :secondary, size: :sm).with_content(t(".structure")) } %>
+            <% end %>
+            <% if @tables.empty? %>
+              <%= render Ui::EmptyState.new(title: t(".no_tables"), description: t(".no_tables_hint"), icon: "table", level: 3) %>
+            <% else %>
+              <%= render Home::Tiles.new(label: t(".tables")) do |tiles| %>
+                <% @tables.each do |model| %>
+                  <% stats = @table_stats.fetch(model.id) %>
+                  <% records = t(".records", count: stats[:count], formatted: number_with_delimiter(stats[:count])) %>
+                  <% create = current_tenant_user.allow?(model.identifier, :create, project: project.identifier) %>
+                  <% tiles.with_tile(title: model.name, href: tenant_records_path(project, model.identifier), facts: [ { label: records, href: tenant_records_path(project, model.identifier) } ],
+                       change: ({ at: stats[:at] } if stats[:at]), summary: records, action: ({ label: t(".new_record"), href: new_tenant_record_path(project, model.identifier) } if create)) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if @team || @plan_shown %>
+      <div class="grid gap-6 max-sm:order-1 lg:grid-cols-2">
+        <% if @team %>
+          <%= render Ui::Card.new(id: "home-team") do %>
+            <%= render Ui::Section.new(title: t(".team"), description: t(".team_hint")) do |section| %>
+              <% if @team[:creatable] %>
+                <% section.with_actions do %>
+                  <span class="sm:hidden"><%= render Ui::IconButton.new(href: tenant_users_path(new: 1), icon: "plus", label: t(".add_person"), variant: :secondary, size: :sm) %></span>
+                  <span class="max-sm:hidden"><%= render Ui::Button.new(href: tenant_users_path(new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".add_person")) %></span>
+                <% end %>
+              <% end %>
+              <%= render Home::Team.new(count: @team[:count], people_href: tenant_users_path, names: @team[:names], groups: @team[:groups],
+                    groups_href: (tenant_groups_path if @team[:groups]), never: { count: @team[:never_count], names: @team[:never_names], href: tenant_users_path }) %>
+            <% end %>
+          <% end %>
+        <% end %>
+        <% if @plan_shown %>
+          <%= render Ui::Card.new(id: "home-plan") do %>
+            <%= render Ui::Section.new(title: t(".plan"), description: t("layouts.chrome.plans.#{@organization.plan}")) do |section| %>
+              <% section.with_actions { render(Ui::Link.new(href: tenant_settings_path(section: "settings-environment"))) { t(".plan_settings") } } %>
+              <%= render Home::Usage.new(rows: @plan.rows, limited: @plan.limited?) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @activity.present? %>
+      <div class="max-sm:order-1">
+        <%= render Ui::Section.new(id: "home-activity", title: t(".activity"), description: t(".activity_caption")) do |section| %>
+          <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path)) { t(".see_all") } } %>
+          <%= render Home::Feed.new(rows: tenant_home_feed_rows(@activity), label: t(".activity")) %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
+
+  <%= render ContextRail.new(label: t(".rail.label"), wide: true, shortcuts_title: t(".rail.shortcuts"), shortcuts: [ { keys: "⌘ K", label: t(".rail.search") } ]) do |rail| %>
+    <% rail.with_block(title: t(".rail.environment")) do %>
+      <p><%= request.host %></p>
+      <p><%= t(".rail.plan", plan: t("layouts.chrome.plans.#{@organization.plan}"), date: l(@organization.created_at.to_date)) %></p>
+    <% end %>
+    <% if @owners.any? %>
+      <% rail.with_block(title: t(".rail.owners")) { @owners.map(&:name).to_sentence } %>
+    <% end %>
+  <% end %>
 <% end %>
