@@ -4,7 +4,7 @@
   <% nav = shell_navigation(tenant_shell_layout(catalog), current_tenant_user, "layouts.tenant_sidebar") %>
   <%= render AppShell.new(
         **nav,
-        home_path: tenant_landing_path,
+        home_path: tenant_root_path,
         trail: chrome_trail(visible_nav_items(catalog, current_tenant_user), "layouts.tenant_sidebar"),
         account: { name: current_tenant_user.name, caption: chrome_account_caption(current_tenant_user), path: tenant_account_path, logout_path: tenant_logout_path },
         project: current_project && { name: current_project.name },

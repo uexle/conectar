@@ -150,14 +150,135 @@ en:
           one: "%{count} draft"
           other: "%{count} drafts"
     homes:
+      recents:
+        environment_screen: Environment screen
+        project_screen: "Screen of the project %{project}"
+        table: "Table in %{project}"
+        record: "Record in %{model}"
+      attention:
+        publication:
+          title: "The publication of %{model} failed"
+          caption: "%{distance} ago, in the project %{project}"
+          action: See the error
+        emails:
+          title:
+            one: 1 email was not delivered
+            other: "%{count} emails were not delivered"
+          caption: in the last 24 hours
+          action: Open emails
+        never_signed_in:
+          title:
+            one: 1 person never signed in
+            other: "%{count} people never signed in"
+          caption: "%{names}, added more than 7 days ago"
+          action: See people
+        plan:
+          title:
+            projects: "%{count} of %{limit} projects of the Test plan"
+            tables: "%{count} of %{limit} tables of the Test plan"
+            people: "%{count} of %{limit} people of the Test plan"
+          caption:
+            projects: "%{count} left before the ceiling, where the environment stops creating projects"
+            tables: "%{count} left before the ceiling, where the environment stops creating tables"
+            people: "%{count} left before the ceiling, where no one else can be added"
+          action: See plan
+      since:
+        title:
+          one: "1 record created or edited in %{table}"
+          other: "%{count} records created or edited in %{table}"
+        activity: See in Activity
+        table: Open table
+      first_steps:
+        table:
+          label: Create the first table
+          hint: Name it and add its fields; it starts as a draft.
+          action: Open Structure
+        publish:
+          label: Publish the table
+          hint: Publishing creates the table and opens the records grid and the API.
+          action: Open Structure
+        records:
+          label: Add records
+          hint: Right in the grid, one by one.
+          action: Open table
+        person:
+          label: Add a person
+          hint: With an email and a group; they come in with the group's access.
+          action: Add person
+        token:
+          label: Try the API
+          hint: Exchange email and password for a token and list the records.
+          action: Open API reference
+      no_access:
+        description: "Your account is part of %{environment}."
+        title: You do not have access to any area yet
+        reason: None of your groups opens tables, people or settings in this environment. An owner of the environment grants access.
+        owners: Who to ask
+        owners_caption: The owners of the environment
+        write: Write email
+        later: When access arrives, this page shows your tables. You do not need to sign out and in again.
       show:
-        greeting: "Welcome, %{first_name}"
-        projects: Projects
         title: Home
-        choose: Open a project to continue.
-        open_projects: Open Projects
-        unavailable: You do not have access to a project yet.
         recents: Recent
+        greeting:
+          morning: "Good morning, %{first_name}"
+          afternoon: "Good afternoon, %{first_name}"
+          evening: "Good evening, %{first_name}"
+        description:
+          default: "What needs attention, where you left off and what changed in %{environment}."
+          return: "Your last visit was %{distance} ago. See what changed in your tables."
+          first_steps:
+            one: Your environment is ready. One step left for the team to start using it.
+            other: "Your environment is ready. %{count} steps left for the team to start using it."
+        attention: Attention
+        items:
+          one: 1 item
+          other: "%{count} items"
+        since: Since your last visit
+        since_caption: "%{distance} ago, on %{date}"
+        since_activity: See in Activity
+        first_steps: First steps
+        first_steps_caption: Each step checks itself when it happens. The block goes away after the last one.
+        steps_done: "%{done} of %{total}"
+        dismiss: Dismiss
+        welcome: "Welcome to %{environment}"
+        continue: Continue
+        continue_caption: what you opened last
+        projects: Projects
+        projects_count:
+          one: 1 project
+          other: "%{count} projects"
+        new_project: New project
+        project_tables:
+          one: 1 table
+          other: "%{count} tables"
+        drafts:
+          one: 1 draft
+          other: "%{count} drafts"
+        current: Current
+        tables: Tables
+        tables_of: "of the project %{project}"
+        structure: Structure
+        no_tables: No published table yet
+        no_tables_hint: Publishing a table in Structure opens its records grid and the API.
+        records:
+          one: "%{formatted} record"
+          other: "%{formatted} records"
+        new_record: New
+        team: Team
+        add_person: Add person
+        plan: Plan and usage
+        plan_settings: What each plan includes
+        activity: Activity
+        activity_caption: what changed in the environment
+        see_all: See all
+        rail:
+          label: About this environment
+          environment: Environment
+          plan: "%{plan} plan, created on %{date}"
+          owners: Who administers
+          shortcuts: Shortcuts
+          search: search or go to
     settings:
       show:
         title: Settings
@@ -631,6 +752,38 @@ en:
     format:
       delimiter: ","
       separator: "."
+  home_blocks:
+    header:
+      search: Search or go to…
+    tiles:
+      changed: Changed
+    steps:
+      done: Done
+      pending: To do
+    feed:
+      today: "today %{time}"
+      yesterday: "yesterday %{time}"
+    team:
+      people:
+        one: 1 person
+        other: "%{count} people"
+      groups:
+        one: 1 group
+        other: "%{count} groups"
+      in: in
+      never:
+        one: 1 never signed in
+        other: "%{count} never signed in"
+      more:
+        one: " and 1 more"
+        other: " and %{count} more"
+      see: See
+    usage:
+      projects: Projects
+      tables: Tables
+      people: People
+      of: "%{count} of %{limit}"
+      tables_hint: N:N helper tables do not count.
   home:
     show:
       headline_line1: Model once.

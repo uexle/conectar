@@ -1,0 +1,25 @@
+<%= tag.ol(**root_attributes(class: ROOT, aria: { label: @label })) do %>
+  <% @steps.each_with_index do |step, index| %>
+    <% state = state(index) %>
+    <%= tag.li(class: ROW, aria: { current: ("step" if state == :current) }) do %>
+      <span class="<%= MARKER %> <%= MARKERS.fetch(state) %>">
+        <% if state == :done %>
+          <%= helpers.icon "check", class: "size-3.5", "aria-hidden": "true" %>
+        <% else %>
+          <span aria-hidden="true"><%= index + 1 %></span>
+        <% end %>
+      </span>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="text-ui-body font-medium <%= state == :done ? "text-ui-text-2" : "text-ui-text" %>"><%= step[:label] %></span>
+        <span class="text-ui-cell text-ui-text-2"><%= step[:hint] %></span>
+      </span>
+      <% if state == :done %>
+        <span class="shrink-0 text-ui-cell text-ui-text-3"><%= t("home_blocks.steps.done") %></span>
+      <% elsif state == :current && step[:action] %>
+        <span class="shrink-0"><%= render Ui::Button.new(href: step[:action][:href], size: :sm).with_content(step[:action][:label]) %></span>
+      <% else %>
+        <span class="sr-only"><%= t("home_blocks.steps.pending") %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

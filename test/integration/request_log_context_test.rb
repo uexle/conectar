@@ -26,7 +26,7 @@ class RequestLogContextTest < ActionDispatch::IntegrationTest
     get tenant_root_url(host: "acme.conectar.localhost")
 
     user_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).id }
-    assert_match(/\[actor=organizations_user:#{user_id}\] Completed 302/, @io.string)
+    assert_match(/\[actor=organizations_user:#{user_id}\] Completed 200/, @io.string)
     assert_no_match(/#{Regexp.escape(platform_users(:one).email)}/, @io.string)
   end
 

@@ -58,7 +58,9 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   test "tenant: the title sits 16 px in and 24 px under the top bar at 375 px, and the account reads as tabs" do
     sign_in_tenant
     page.current_window.resize_to(375, 812)
-    [ tenant_root_path, tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
+    # The home's search field sits 12 px under its title, as in the canvas; the content follows it.
+    assert_gutter tenant_root_path, gap: 12
+    [ tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
 
     visit tenant_account_path
     assert_selector "#account-profile", visible: true
@@ -376,7 +378,7 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   # The page's title block (`data-page-head`: PageHeader, SettingsLayout, the environment's identity)
   # starts 16 px from the left edge (the shell's gutter, nothing added) and 24 px under the top bar,
   # keeps 24 px above what follows it, and nothing scrolls sideways.
-  def assert_gutter(path)
+  def assert_gutter(path, gap: 24)
     visit path
     assert_selector "main [data-page-head] h1"
     box = evaluate_script(<<~JS)
@@ -390,7 +392,7 @@ class NarrowLayoutTest < ApplicationSystemTestCase
         return { left: Math.round(left), gap: Math.round(next.getBoundingClientRect().top - bottom), top: Math.round(h1.getBoundingClientRect().top - bar) }; })()
     JS
     assert_equal 16, box["left"], "the title of #{path} starts 16 px from the edge"
-    assert_equal 24, box["gap"], "24 px between the title (and its lines) and the content of #{path}"
+    assert_equal gap, box["gap"], "#{gap} px between the title (and its lines) and what follows it on #{path}"
     assert_equal 24, box["top"], "the title of #{path} starts 24 px under the top bar"
     assert_no_sideways_scroll
   end

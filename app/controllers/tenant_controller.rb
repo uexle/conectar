@@ -12,7 +12,7 @@ class TenantController < ApplicationController
     current_tenant_user
   end
 
-  def shell_home_path = helpers.tenant_landing_path
+  def shell_home_path = tenant_root_path
 
   # The sign-in screens name the environment: HostConstraint already let only a ready one through.
   def auth_card_header

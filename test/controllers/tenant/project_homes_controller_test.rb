@@ -31,7 +31,7 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1", text: "Acme"
     assert_select "p", text: "No published tables yet."
     assert_select "main a[href=?]", tenant_models_path(project), text: "Tables"
-    assert_select "aside a[href=?][aria-current=page]", tenant_project_path(project), text: /Home/
+    assert_select "aside#app-shell-sidebar a[aria-current=page]", count: 0
     assert_select "aside button[aria-haspopup=menu]", text: /Acme/
     assert_select "aside [role=menu][aria-label=Project] a[aria-current=true]", text: "Acme"
     assert cookies[:project_identifier]
@@ -93,7 +93,7 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href=?]", tenant_models_path(project), count: 0
   end
 
-  test "lists recently opened menus from the cookie and omits records" do
+  test "lists recently opened menus from the cookie" do
     sign_in_tenant
     project = seeded_project
     model = Tenancy::Record.with_tenant("acme") do
@@ -113,11 +113,11 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_url(project, host: tenant_host)
 
     assert_response :success
-    assert_select "main nav[aria-label=Recent] a", count: 5
+    assert_select "main nav[aria-label=Recent] a", count: 6
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_records_path(project, "notes"), text: "Note"
     assert_select "main nav[aria-label=Recent] a[href=?]", tenant_record_path(project, "notes", note), count: 0
     assert_select "main nav[aria-label=Recent] a[href=?]", new_tenant_record_path(project, "notes"), count: 0
-    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_projects_path, count: 0
+    assert_select "main nav[aria-label=Recent] a[href=?]", tenant_projects_path, text: "Projects"
     assert_select "aside [role=menu][aria-label=Account] a[href=?]", tenant_account_path
   end
 
@@ -142,7 +142,7 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "Page not found"
     assert_select "main h1", text: "Page not found"
     assert_select "main p kbd", text: "⌘K"
-    assert_select "main a[href=?]", tenant_project_path(seeded_project), text: "Back to start"
+    assert_select "main a[href=?]", tenant_root_path, text: "Back to start"
 
     get tenant_project_url("a" * 12, host: tenant_host, format: :json)
     assert_response :not_found

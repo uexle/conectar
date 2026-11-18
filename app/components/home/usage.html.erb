@@ -1,0 +1,17 @@
+<% if @limited %>
+  <%= tag.div(**root_attributes(class: "flex flex-col gap-4 font-ui")) do %>
+    <% @rows.each do |row| %>
+      <%= render Ui::Progress.new(label: label(row), value: [ row.count, row.limit ].min, max: row.limit, tone: row.near? ? :warning : :accent,
+            detail: t("home_blocks.usage.of", count: row.count, limit: row.limit), hint: (t("home_blocks.usage.tables_hint") if row.key == :tables)) %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= tag.dl(**root_attributes(class: "grid grid-cols-3 gap-4 font-ui")) do %>
+    <% @rows.each do |row| %>
+      <div class="flex flex-col gap-0.5">
+        <dt class="text-ui-caption text-ui-text-2"><%= label(row) %></dt>
+        <dd class="text-ui-section font-semibold tabular-nums text-ui-text"><%= row.count %></dd>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

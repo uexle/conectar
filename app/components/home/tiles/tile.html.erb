@@ -1,0 +1,31 @@
+<%= tag.li(**root_attributes(class: ROOT)) do %>
+  <span class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-none">
+    <span class="flex min-w-0 items-center gap-2">
+      <%= link_to @title, @href, class: OPEN %>
+      <% if @badge %><span class="shrink-0"><%= render Ui::Status.new(tone: :accent).with_content(@badge) %></span><% end %>
+    </span>
+    <% if @caption %><span class="truncate font-ui-mono text-ui-caption text-ui-text-3"><%= @caption %></span><% end %>
+    <% if @summary %><span class="truncate text-ui-cell text-ui-text-2 sm:hidden"><%= @summary %></span><% end %>
+  </span>
+  <% if @facts.any? %>
+    <span class="hidden flex-wrap gap-x-3 gap-y-1 sm:flex">
+      <% @facts.each do |fact| %>
+        <% if fact[:href] %><%= link_to fact[:label], fact[:href], class: FACT %><% else %><span class="text-ui-cell text-ui-text-2"><%= fact[:label] %></span><% end %>
+      <% end %>
+    </span>
+  <% end %>
+  <% if @change || @action %>
+    <span class="hidden items-center gap-2 sm:mt-auto sm:flex">
+      <% if @change %>
+        <span class="flex min-w-0 flex-1 items-center gap-2 text-ui-caption text-ui-text-3">
+          <% if @change[:name] %><%= render Ui::Avatar.new(name: @change[:name], size: :sm) %><% end %>
+          <span class="truncate"><%= t("home_blocks.tiles.changed") %> <%= render Ui::Timestamp.new(time: @change[:at]) %></span>
+        </span>
+      <% end %>
+      <% if @action %>
+        <span class="relative ms-auto shrink-0"><%= render Ui::Button.new(href: @action[:href], variant: :secondary, size: :sm, icon: "plus").with_content(@action[:label]) %></span>
+      <% end %>
+    </span>
+  <% end %>
+  <%= helpers.icon "caret-right", class: "size-4 shrink-0 text-ui-text-3 sm:hidden", "aria-hidden": "true" %>
+<% end %>

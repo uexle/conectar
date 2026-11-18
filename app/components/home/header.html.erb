@@ -1,0 +1,12 @@
+<%= tag.header(**root_attributes(class: "flex flex-col gap-3 font-ui sm:flex-row sm:items-end sm:justify-between sm:gap-6")) do %>
+  <div class="flex min-w-0 flex-col gap-1" data-page-head>
+    <% if @kicker %><p class="<%= KICKER %>"><%= @kicker %></p><% end %>
+    <h1 class="text-ui-page font-semibold text-ui-text"><%= @title %></h1>
+    <% if @description %><p class="text-ui-body text-ui-text-2"><%= @description %></p><% end %>
+  </div>
+  <%= tag.button(type: "button", class: SEARCH, aria: { haspopup: "dialog", keyshortcuts: "Meta+K Control+K" }, data: { action: "command-palette#open" }) do %>
+    <%= helpers.icon "magnifying-glass", class: "size-4 shrink-0", "aria-hidden": "true" %>
+    <span class="min-w-0 flex-1 truncate"><%= t("home_blocks.header.search") %></span>
+    <span class="max-sm:hidden" aria-hidden="true"><%= render Ui::Kbd.new.with_content("⌘ K") %></span>
+  <% end %>
+<% end %>

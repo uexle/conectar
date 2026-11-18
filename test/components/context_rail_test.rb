@@ -11,6 +11,13 @@ class ContextRailTest < ViewComponent::TestCase
     assert_no_selector "aside .rounded-ui-lg"
   end
 
+  test "a wide rail shows only from 1440 px" do
+    render_inline(ContextRail.new(label: "Context", wide: true)) { |rail| rail.with_block(title: "Environment") { "acme" } }
+
+    assert_selector "aside.hidden.min-\\[90rem\\]\\:block"
+    assert_no_selector "aside.xl\\:block"
+  end
+
   test "the shortcuts always close it" do
     render_inline(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘ K", label: "search" } ])) do |rail|
       rail.with_block(title: "First") { "Text" }

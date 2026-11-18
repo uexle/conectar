@@ -136,7 +136,7 @@ class TenantSettingsTest < ApplicationSystemTestCase
     sign_in_tenant "member@example.com"
 
     assert_current_path tenant_root_path
-    assert_text "You do not have access to a project yet."
+    assert_text "You do not have access to any area yet"
     assert_no_link "Settings"
     visit tenant_settings_path
     assert_selector "h1", text: "You don't have access to this page"
