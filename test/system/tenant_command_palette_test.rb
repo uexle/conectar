@@ -287,6 +287,30 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_current_path tenant_projects_path(new: 1)
   end
 
+  # The pictures of a View Transition sit above the top layer: a page that opens its dialog as it
+  # loads must not move, or the page slides over the dialog. Watched frame by frame from the window,
+  # which outlives Turbo's visits.
+  test "a New that opens its dialog on the next page opens it without the page moving over it" do
+    sign_in_tenant
+    visit tenant_root_path
+    watch_frames
+    key "n"
+    assert_selector "dialog#new-project-dialog[open]"
+    assert_dialog_never_under_a_transition
+
+    visit tenant_project_path(@project)
+    watch_frames
+    key "n"
+    assert_selector "dialog#new-table-dialog[open]"
+    assert_dialog_never_under_a_transition
+
+    visit tenant_project_path(@project)
+    watch_frames
+    click_on "New table"
+    assert_selector "dialog#new-table-dialog[open]"
+    assert_dialog_never_under_a_transition
+  end
+
   test "a single key is the field's, the open dialog's, the composition's; the browser's keys stay with the browser" do
     sign_in_tenant
     visit tenant_project_path(@project)
@@ -424,6 +448,23 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
   def click_in_page(selector)
     page.execute_script("document.querySelector(arguments[0]).click()", selector)
+  end
+
+  def watch_frames
+    page.execute_script(<<~JS)
+      window.modalUnderTransition = 0
+      const frame = () => {
+        const moving = document.documentElement.getAnimations({ subtree: true }).some((animation) => String(animation.effect?.pseudoElement).startsWith("::view-transition"))
+        if (moving && document.querySelector("dialog:modal")) window.modalUnderTransition++
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+    JS
+  end
+
+  def assert_dialog_never_under_a_transition
+    sleep 0.6
+    assert_equal 0, page.evaluate_script("window.modalUnderTransition")
   end
 
   def focused

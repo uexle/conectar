@@ -70,6 +70,9 @@ document.addEventListener("turbo:before-render", ({ detail }) => {
     running = transition
     transition.finished.finally(() => { if (running === transition) running = null })
     await transition.updateCallbackDone
+    // A page that opens a modal as it loads (?new=1, a form back with errors) does not move: the
+    // pictures of the transition sit above the top layer, so the page would slide over its dialog.
+    if (document.querySelector("dialog:modal")) transition.skipTransition()
   }
 })
 
