@@ -5,8 +5,8 @@
       close_url: roles_list_path(**list_query, **list_page), page_url: (role_page_path(role) if panel), key: "role-#{role.id}") do |sheet| %>
   <% if @editable %>
     <% sheet.with_actions do %>
-      <%# Beside the list it leaves the frame; on its own page E presses it and Discard comes back here. %>
-      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), data: { record_page_target: "edit" } } %>
+      <%# Beside the list it leaves the frame; on its own page it declares E (the keyboard presses it) and Discard comes back here. %>
+      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), **command_attributes(t("roles.sheet.edit"), icon: "pencil-simple", shortcut: "E") } %>
       <%= render(Ui::Button.new(variant: :secondary, size: :sm, **edit)) { t("roles.sheet.edit") } %>
     <% end %>
   <% end %>

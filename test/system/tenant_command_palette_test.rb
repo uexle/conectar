@@ -66,7 +66,8 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "[role=option][aria-selected=true]", text: "Projects"
     key "ArrowUp"
     key "ArrowUp"
-    assert_selector "[role=option][aria-selected=true]", text: "Account"
+    # Up from the first row wraps to the last: the home's last action (New table, then API reference).
+    assert_selector "[role=option][aria-selected=true]", text: "API reference"
 
     type "zzzz"
     assert_selector "dialog[open] p", text: "Nothing found"
@@ -129,7 +130,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
         return button;
       };
       const visible = add("Visible action");
-      visible.dataset.commandShortcut = "G";
+      visible.dataset.commandShortcut = "V";
       visible.dataset.commandIcon = '<svg id="custom-icon" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"></circle></svg>';
       visible.addEventListener("click", () => { window.ran = true });
       add("Disabled action", { disabled: true });
@@ -141,7 +142,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     shortcut
     assert_selector "[role=option]", text: "Visible action"
     assert_selector "[role=option] span svg#custom-icon"
-    assert_selector "[role=option] kbd", text: "G"
+    assert_selector "[role=option] kbd", text: "V"
     %w[ Disabled Hidden Inert ].each { |name| assert_no_selector "[role=option]", text: "#{name} action" }
     assert_no_selector "[role=option]", text: "Aria disabled action"
 
@@ -168,6 +169,201 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
     assert_no_selector "dialog[aria-label='Command palette'][open]"
     assert_selector "dialog#page-dialog[open]"
+  end
+
+  test "G and a letter go where the sidebar goes, and / opens the palette" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    { "s" => tenant_models_path(@project), "u" => tenant_users_path, "a" => tenant_audit_events_path, "c" => tenant_settings_path,
+      "m" => tenant_account_path, "p" => tenant_projects_path, "h" => tenant_root_path }.each do |letter, path|
+      key "g"
+      key letter
+      assert_current_path path
+    end
+
+    key "g"
+    key "z"
+    assert_current_path tenant_root_path, ignore_query: false
+
+    key "/"
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    assert_equal "combobox", focused[:role]
+  end
+
+  test "G armed shows the sidebar's letters and dims the rest, a letter flashes its item and is said aloud" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    assert_no_selector "aside#app-shell-sidebar [data-go-hint]"
+
+    key "g"
+    assert_selector "[data-controller~=keyboard][data-go-armed=sidebar]"
+    assert_equal %w[ H P S U A C M ], page.all("aside#app-shell-sidebar [data-go-hint]").map { |hint| hint["data-go-hint"] }
+    assert_selector "aside#app-shell-sidebar a[aria-label=Projects] kbd", text: "P"
+    assert_no_selector "[data-keyboard-target=chip]"
+    assert_operator page.evaluate_script("+getComputedStyle(document.querySelector('[data-controller~=keyboard] .bg-ui-veil')).opacity"), :>, 0
+    assert_no_selector "[data-go-armed]", wait: 3
+    assert_no_selector "aside#app-shell-sidebar [data-go-hint]"
+
+    # The click is held back here, so what the keys did is still on the page to look at.
+    pressed, armed = page.evaluate_script(<<~JS)
+      (() => {
+        document.addEventListener("click", (event) => event.preventDefault(), { capture: true, once: true });
+        for (const key of [ "g", "p" ]) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        return [ [ ...document.querySelectorAll("[data-key-pressed]") ].map((element) => element.getAttribute("aria-label")),
+                 document.querySelector("[data-go-armed]") !== null ];
+      })()
+    JS
+    assert_equal [ "Projects" ], pressed
+    assert_not armed
+    assert_selector "#keyboard-status[role=status][aria-live=polite].sr-only", text: "Going to Projects", visible: :all
+    assert_no_selector "[data-key-pressed]"
+
+    key "g"
+    key "z"
+    assert_no_selector "[data-go-armed]", wait: 0
+    assert_current_path tenant_project_path(@project)
+  end
+
+  test "without the sidebar in view, G shows the sequence in a chip; reduced motion keeps the keys and drops the press" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_project_path(@project)
+
+    key "g"
+    assert_selector "[data-go-armed=chip]"
+    assert_selector "[data-keyboard-target=chip][aria-hidden=true]", text: /\AG\s*H\s*Home.*P\s*Projects.*M\s*Account\z/m
+    assert_no_selector "aside#app-shell-sidebar [data-go-hint]"
+    key "p"
+    assert_current_path tenant_projects_path
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
+    page.current_window.resize_to(1400, 1000)
+    visit tenant_project_path(@project)
+    pressed = page.evaluate_script(<<~JS)
+      (() => {
+        document.addEventListener("click", (event) => event.preventDefault(), { capture: true });
+        for (const key of [ "g", "p", "n" ]) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        return document.querySelectorAll("[data-key-pressed]").length;
+      })()
+    JS
+    assert_equal 0, pressed
+    assert_selector "#keyboard-status", text: "New table", visible: :all
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+  end
+
+  test "the palette shows the keys: G and a letter in Go to, the action's own key in Actions" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    shortcut
+    assert_selector "dialog[open] a[role=option]", text: /\AHome\s*G H\z/
+    assert_selector "dialog[open] a[role=option]", text: /\AStructure.*G S\z/m
+    assert_selector "dialog[open] a[role=option]", text: /\AAccount\s*G M\z/
+    assert_no_selector "dialog[open] a[role=option][href='#{tenant_records_path(@project, "notes")}'] kbd"
+    type "new table"
+    assert_selector "dialog[open] [role=option]", text: /\ANew table\s*N\z/
+    type "api reference"
+    assert_selector "dialog[open] [role=option]", text: /\AAPI reference\z/
+  end
+
+  test "N presses the screen's New: the one button in view, at each width" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    key "n"
+    assert_current_path tenant_models_path(@project, new: 1)
+
+    page.current_window.resize_to(375, 812)
+    visit tenant_project_path(@project)
+    key "n"
+    assert_current_path tenant_models_path(@project, new: 1)
+  end
+
+  test "N on the environment's home opens a new project, with one project too" do
+    sign_in_tenant
+    visit tenant_root_path
+    key "n"
+    assert_current_path tenant_projects_path(new: 1)
+  end
+
+  # The pictures of a View Transition sit above the top layer: a page that opens its dialog as it
+  # loads must not move, or the page slides over the dialog. Watched frame by frame from the window,
+  # which outlives Turbo's visits.
+  test "a New that opens its dialog on the next page opens it without the page moving over it" do
+    sign_in_tenant
+    visit tenant_root_path
+    watch_frames
+    key "n"
+    assert_selector "dialog#new-project-dialog[open]"
+    assert_dialog_never_under_a_transition
+
+    visit tenant_project_path(@project)
+    watch_frames
+    key "n"
+    assert_selector "dialog#new-table-dialog[open]"
+    assert_dialog_never_under_a_transition
+
+    visit tenant_project_path(@project)
+    watch_frames
+    click_on "New table"
+    assert_selector "dialog#new-table-dialog[open]"
+    assert_dialog_never_under_a_transition
+  end
+
+  test "a single key is the field's, the open dialog's, the composition's; the browser's keys stay with the browser" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    page.execute_script(<<~JS)
+      const field = document.createElement("input");
+      field.id = "page-field";
+      document.querySelector("#main").append(field);
+      field.focus();
+    JS
+    %w[ g h n / ].each { |name| key name }
+    assert_current_path tenant_project_path(@project)
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+
+    page.execute_script("document.activeElement.blur()")
+    page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', isComposing: true, bubbles: true, cancelable: true }))")
+    assert_current_path tenant_project_path(@project)
+
+    page.execute_script(<<~JS)
+      const dialog = document.createElement("dialog");
+      dialog.id = "page-dialog";
+      dialog.textContent = "A dialog of the page";
+      document.querySelector("#main").append(dialog);
+      dialog.showModal();
+    JS
+    %w[ n / ].each { |name| key name }
+    assert_current_path tenant_project_path(@project)
+    assert_selector "dialog#page-dialog[open]"
+    page.execute_script("document.querySelector('#page-dialog').close()")
+
+    prevented = page.evaluate_script(<<~JS)
+      [ ...["l", "t", "w", "r", "f", "p", "d"].flatMap((key) => [ { key, ctrlKey: true }, { key, metaKey: true } ]), { key: "Tab" }, { key: "F6" } ].map((init) => {
+        const event = new KeyboardEvent("keydown", { ...init, bubbles: true, cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      })
+    JS
+    assert_equal [ false ] * 16, prevented
+    assert_current_path tenant_project_path(@project)
+  end
+
+  test "closing the palette or following a Go to key leaves no outline on the page" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    outline = "[ document.activeElement === document.querySelector('main#main'), getComputedStyle(document.querySelector('main#main')).outlineStyle ]"
+    page.execute_script("document.querySelector('main#main').focus()")
+    shortcut
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    shortcut
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+    focused_main, style = page.evaluate_script(outline)
+    assert focused_main
+    assert_equal "none", style
   end
 
   test "Edit on a record goes to its form" do
@@ -252,6 +448,23 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
   def click_in_page(selector)
     page.execute_script("document.querySelector(arguments[0]).click()", selector)
+  end
+
+  def watch_frames
+    page.execute_script(<<~JS)
+      window.modalUnderTransition = 0
+      const frame = () => {
+        const moving = document.documentElement.getAnimations({ subtree: true }).some((animation) => String(animation.effect?.pseudoElement).startsWith("::view-transition"))
+        if (moving && document.querySelector("dialog:modal")) window.modalUnderTransition++
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+    JS
+  end
+
+  def assert_dialog_never_under_a_transition
+    sleep 0.6
+    assert_equal 0, page.evaluate_script("window.modalUnderTransition")
   end
 
   def focused

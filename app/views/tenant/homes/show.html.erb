@@ -5,6 +5,12 @@
   <div class="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
     <%= render Home::Header.new(title: tenant_home_greeting(current_tenant_user), description: tenant_home_description(@organization, since: @since, steps: @first_steps)) %>
 
+    <% if !@project_cards && @projects.one? && current_tenant_user.allow?(:projects, :create) && !Organizations::Project.plan_limit_reached? %>
+      <div class="flex max-sm:order-1">
+        <%= render Ui::Button.new(href: tenant_projects_path(new: 1), variant: :secondary, size: :sm, icon: "plus", **command_attributes(t(".new_project"), icon: "plus", shortcut: "N")).with_content(t(".new_project")) %>
+      </div>
+    <% end %>
+
     <% if @attention.any? %>
       <%= render Ui::Section.new(id: "home-attention", title: t(".attention"), description: t(".items", count: @attention.size)) do %>
         <%= render Home::Rows.new(label: t(".attention")) do |rows| %>
@@ -17,7 +23,7 @@
       <div class="max-sm:order-1">
         <%= render Ui::Section.new(id: "home-since", title: t(".since"), description: t(".since_caption", distance: time_ago_in_words(@since), date: l(@since.to_date))) do |section| %>
           <% if audit %>
-            <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path(model: @since_tables.map(&:id)))) { t(".since_activity") } } %>
+            <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path(model: @since_tables.map(&:id)), **command_attributes(t(".since_activity"), icon: "pulse"))) { t(".since_activity") } } %>
           <% end %>
           <%= render Home::Rows.new(label: t(".since")) do |rows| %>
             <% tenant_home_since_rows(@since_tables, @table_stats, audit:).each { |row| rows.with_row(**row) } %>
@@ -54,7 +60,7 @@
       <div class="max-sm:order-1">
         <%= render Ui::Section.new(id: "home-projects", title: t(".projects"), description: t(".projects_count", count: @projects.size)) do |section| %>
           <% if current_tenant_user.allow?(:projects, :create) && !Organizations::Project.plan_limit_reached? %>
-            <% section.with_actions { render Ui::Button.new(href: tenant_projects_path(new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".new_project")) } %>
+            <% section.with_actions { render Ui::Button.new(href: tenant_projects_path(new: 1), variant: :secondary, size: :sm, icon: "plus", **command_attributes(t(".new_project"), icon: "plus", shortcut: "N")).with_content(t(".new_project")) } %>
           <% end %>
           <%= render Home::Tiles.new(label: t(".projects")) do |tiles| %>
             <% @projects.each do |project| %>
@@ -103,8 +109,8 @@
             <%= render Ui::Section.new(title: t(".team"), description: t(".team_hint")) do |section| %>
               <% if @team[:creatable] %>
                 <% section.with_actions do %>
-                  <span class="sm:hidden"><%= render Ui::IconButton.new(href: tenant_users_path(new: 1), icon: "plus", label: t(".add_person"), variant: :secondary, size: :sm) %></span>
-                  <span class="max-sm:hidden"><%= render Ui::Button.new(href: tenant_users_path(new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".add_person")) %></span>
+                  <span class="sm:hidden"><%= render Ui::IconButton.new(href: tenant_users_path(new: 1), icon: "plus", label: t(".add_person"), variant: :secondary, size: :sm, **command_attributes(t(".add_person"), icon: "plus")) %></span>
+                  <span class="max-sm:hidden"><%= render Ui::Button.new(href: tenant_users_path(new: 1), variant: :secondary, size: :sm, icon: "plus", **command_attributes(t(".add_person"), icon: "plus")).with_content(t(".add_person")) %></span>
                 <% end %>
               <% end %>
               <%= render Home::Team.new(count: @team[:count], people_href: tenant_users_path, names: @team[:names], groups: @team[:groups],
@@ -133,7 +139,7 @@
     <% end %>
   </div>
 
-  <%= render ContextRail.new(label: t(".rail.label"), wide: true, shortcuts_title: t(".rail.shortcuts"), shortcuts: [ { keys: "⌘ K", label: t(".rail.search") } ]) do |rail| %>
+  <%= render ContextRail.new(label: t(".rail.label"), wide: true, shortcuts_title: t(".rail.shortcuts"), shortcuts: :declared) do |rail| %>
     <% rail.with_block(title: t(".rail.environment")) do %>
       <p><%= request.host %></p>
       <p><%= t(".rail.plan", plan: t("layouts.chrome.plans.#{@organization.plan}"), date: l(@organization.created_at.to_date)) %></p>

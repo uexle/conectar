@@ -94,8 +94,11 @@ class TenantRecordsTest < ApplicationSystemTestCase
     shortcut "ArrowDown"
     assert_selector "main h1", text: "Hello"
 
+    # One source of the key: the keyboard presses Edit once (the page's own controller no longer does).
+    page.execute_script("window.edits = 0; document.querySelector('a[aria-keyshortcuts=E]').addEventListener('click', () => window.edits++)")
     shortcut "e"
     assert_current_path(%r{/edit$})
+    assert_equal 1, evaluate_script("window.edits")
     fill_labeled "Title", with: ""
     submit_form "Save"
     assert_selector "p#record_title-error", text: "can't be blank"

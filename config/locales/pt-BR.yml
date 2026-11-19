@@ -352,7 +352,6 @@ pt-BR:
           plan: "Plano %{plan}, criado em %{date}"
           owners: Quem administra
           shortcuts: Atalhos
-          search: buscar ou ir para
     settings:
       show:
         title: Configurações
@@ -462,6 +461,7 @@ pt-BR:
     logout: Sair
     search: Buscar ou ir para…
     search_tip: Buscar ou ir para… (⌘ K)
+    going_to: "Indo para %{name}"
     nav:
       home: Início
       projects: Projetos
@@ -1066,6 +1066,10 @@ pt-BR:
         no_organizations: Nenhuma organização ainda.
         activity: Atividade da plataforma
         all_activity: Ver na Atividade
+        commands:
+          queue: Ver a fila de criação
+          organizations: Ver todas as organizações
+          activity: Ver toda a atividade da plataforma
         no_activity: Nenhuma atividade da plataforma ainda.
         title: Início
         summary: Resumo

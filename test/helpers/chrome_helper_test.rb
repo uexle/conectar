@@ -92,14 +92,36 @@ class ChromeHelperTest < ActionView::TestCase
     assert_equal [ { label: "Groups" } ], chrome_trail(items, "layouts.tenant_sidebar")
   end
 
-  test "command_attributes declares a palette action" do
-    assert_equal({ command: "New" }, command_attributes("New"))
-    assert_equal({ command: "New", command_keywords: "add create", command_shortcut: "C" }, command_attributes("New", keywords: %w[ add create ], shortcut: "C"))
+  test "command_attributes declares a palette action, without a key" do
+    assert_equal({ data: { command: "New" } }, command_attributes("New"))
+    assert_equal({ data: { command: "New", command_keywords: "add create" } }, command_attributes("New", keywords: %w[ add create ]))
     assert_raises(ArgumentError) { command_attributes("") }
 
-    with_icon = view.command_attributes("New", icon: "plus")
+    with_icon = view.command_attributes("New", icon: "plus")[:data]
     assert_match(/\A<svg/, with_icon[:command_icon])
     assert_match(/aria-hidden="true"/, with_icon[:command_icon])
+  end
+
+  test "a shortcut binds the key: the data the keyboard reads and aria-keyshortcuts" do
+    assert_equal({ data: { command: "New", command_shortcut: "N" }, aria: { keyshortcuts: "N" } }, command_attributes("New", shortcut: "N"))
+    assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: ""))
+  end
+
+  test "a shortcut is one capital letter, and G starts the go-to sequence" do
+    [ "G", "n", "NN", "⌘ S", "/", "1" ].each do |key|
+      assert_raises(ArgumentError, key) { command_attributes("New", shortcut: key) }
+    end
+  end
+
+  test "declared_shortcuts lists the palette's key, then each key the page declared, once" do
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" } ], declared_shortcuts
+
+    command_attributes("New table", shortcut: "N")
+    command_attributes("New table", shortcut: "N")
+    command_attributes("API reference")
+    command_attributes("Edit", shortcut: "E")
+
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" }, { keys: "N", label: "New table" }, { keys: "E", label: "Edit" } ], declared_shortcuts
   end
 
   private

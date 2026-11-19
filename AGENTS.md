@@ -31,6 +31,7 @@ Portal: http://conectar.localhost:3000 · Admin: http://admin.conectar.localhost
 | Convenções Ruby/Rails | [docs/reference/rails.md](./docs/reference/rails.md) |
 | Como escrever testes | [docs/reference/testing.md](./docs/reference/testing.md) |
 | Marca, identidade e componentes `Ui::` | [docs/reference/style.md](./docs/reference/style.md) |
+| Atalhos de teclado (mapa por tela) | [docs/reference/keyboard.md](./docs/reference/keyboard.md) |
 | Git, CI, Kamal, commits, PRs | [docs/guides/infra.md](./docs/guides/infra.md) |
 | Deploy (develop → produção) | [.agents/playbooks/deploy.md](./.agents/playbooks/deploy.md) |
 | Setup | [docs/guides/setup.md](./docs/guides/setup.md) |

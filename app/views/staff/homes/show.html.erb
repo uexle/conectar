@@ -22,7 +22,7 @@
   <% if organizations %>
     <%= tag.turbo_cable_stream_source(channel: "StaffProvisioningChannel", "signed-stream-name": StaffProvisioningChannel.signed_stream_name) %>
     <%= render Ui::Section.new(id: "home-provisionings", title: t(".provisionings"), description: t(".creating.caption")) do |section| %>
-      <% section.with_actions { render Ui::Link.new(href: staff_organizations_path(tab: "creating")).with_content(t(".queue")) } %>
+      <% section.with_actions { render Ui::Link.new(href: staff_organizations_path(tab: "creating"), **command_attributes(t(".commands.queue"), icon: "stack")).with_content(t(".queue")) } %>
       <% if @provisionings.any? %>
         <%= render Home::Organizations.new(organizations: @provisionings, provisioning: true) %>
       <% else %>
@@ -30,7 +30,7 @@
       <% end %>
     <% end %>
     <%= render Ui::Section.new(id: "home-organizations", title: t(".organizations")) do |section| %>
-      <% section.with_actions { render Ui::Link.new(href: staff_organizations_path).with_content(t(".all")) } %>
+      <% section.with_actions { render Ui::Link.new(href: staff_organizations_path, **command_attributes(t(".commands.organizations"), icon: "stack")).with_content(t(".all")) } %>
       <%= form_with url: staff_organizations_path, method: :get, class: "flex min-w-0 flex-wrap items-end gap-2", html: { role: "search" } do |form| %>
         <%= render Ui::Field.new(label: t(".search"), name: "q", id: "organization-search") do |field| %>
           <% field.with_input(type: :search) %>
@@ -46,7 +46,7 @@
   <% end %>
   <% if @events %>
     <%= render Ui::Section.new(id: "home-activity", title: t(".activity")) do |section| %>
-      <% section.with_actions { render Ui::Link.new(href: staff_audit_events_path).with_content(t(".all_activity")) } %>
+      <% section.with_actions { render Ui::Link.new(href: staff_audit_events_path, **command_attributes(t(".commands.activity"), icon: "pulse")).with_content(t(".all_activity")) } %>
       <% if @events.any? %>
         <%= render Home::Feed.new(rows: staff_home_feed(@events), label: t(".activity")) %>
       <% else %>

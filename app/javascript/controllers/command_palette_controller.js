@@ -1,13 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
+import { pageCommands } from "commands"
 
 const MIN_QUERY = 2
 const DEBOUNCE = 200
 
 const normalize = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
-// The ⌘ K / Ctrl+K palette on the shell root (the sidebar buttons anywhere inside open it). Go to rows
+// The ⌘ K / Ctrl+K palette (or /, from the keyboard controller) on the shell root (the sidebar buttons anywhere inside open it). Go to rows
 // come rendered; Records are fetched as HTML while the person types; Actions are read from the page
-// each time it opens: any visible, enabled `[data-command]` element, which Enter clicks.
+// each time it opens (pageCommands: any visible, enabled `[data-command]` element), which Enter clicks.
 export default class extends Controller {
   static targets = [ "dialog", "input", "list", "group", "recordsGroup", "recordsBody", "recordsNote", "actionsBody", "actionTemplate", "empty", "status" ]
 
@@ -157,10 +158,7 @@ export default class extends Controller {
     this.actionsBodyTarget.replaceChildren()
     this.#sources = []
 
-    for (const element of document.querySelectorAll("[data-command]")) {
-      if (element.disabled || element.getAttribute("aria-disabled") === "true" || element.closest("[hidden], [inert], dialog:not([open])")) continue
-      if (element.checkVisibility && !element.checkVisibility()) continue
-
+    for (const element of pageCommands()) {
       const row = this.actionTemplateTarget.content.firstElementChild.cloneNode(true)
       row.id = `${this.dialogTarget.id}-action-${this.#sources.length}`
       row.dataset.source = this.#sources.length

@@ -353,7 +353,6 @@ en:
           plan: "%{plan} plan, created on %{date}"
           owners: Who administers
           shortcuts: Shortcuts
-          search: search or go to
     settings:
       show:
         title: Settings
@@ -463,6 +462,7 @@ en:
     logout: Log out
     search: Search or go to…
     search_tip: Search or go to… (⌘ K)
+    going_to: "Going to %{name}"
     nav:
       home: Home
       projects: Projects
@@ -1024,6 +1024,10 @@ en:
         no_organizations: No organizations yet.
         activity: Platform activity
         all_activity: View activity
+        commands:
+          queue: View the creation queue
+          organizations: View all organizations
+          activity: View all platform activity
         no_activity: No platform activity yet.
         title: Home
         summary: Summary

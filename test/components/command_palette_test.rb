@@ -61,6 +61,29 @@ class CommandPaletteTest < ViewComponent::TestCase
     assert_selector "dialog input[placeholder='Search pages and actions…'][aria-label='Search pages and actions…']", visible: :all
   end
 
+  test "a destination of Go to with a key shows it after G; the others show none" do
+    palette(screens: [ { label: "Groups", path: "/groups", icon: "users-three", hint: "People and access" } ])
+
+    keys = page.all("dialog a[role=option]", visible: :all).to_h { |link| [ link["href"], link["data-go-key"] ] }
+    assert_equal({ "/acme" => "H", "/projects" => "P", "/acme/models" => "S", "/acme/orders" => nil, "/users" => nil,
+                   "/groups" => nil, "/account" => "M", "/vida" => nil }, keys)
+    assert_selector "dialog a[role=option][href='/acme'] kbd", text: "G H", exact_text: true, visible: :all
+    assert_selector "dialog a[role=option][href='/account'] kbd", text: "G M", exact_text: true, visible: :all
+    assert_no_selector "dialog a[role=option][href='/acme/orders'] kbd, dialog a[role=option][href='/vida'] kbd, dialog a[role=option][href='/groups'] kbd", visible: :all
+  end
+
+  test "each host's destinations have their own letter" do
+    portal = [ { item: { key: "home", label: "Home", path: "/dashboard", icon: "house" } }, { item: { key: "organization", label: "Environment", path: "/dashboard/organization", icon: "stack" } },
+               { item: { key: "plan", label: "Plan", path: "/dashboard/plan", icon: "invoice" } } ]
+    palette(entries: portal, projects: [], records_path: nil)
+    assert_equal %w[ H E P M ], page.all("dialog a[role=option]", visible: :all).map { |link| link["data-go-key"] }
+
+    admin = [ { item: { key: "home", label: "Home", path: "/", icon: "house" } }, { section: "Platform", items: [ { key: "organizations", label: "Organizations", path: "/organizations", icon: "stack" } ] },
+              { section: "Team", items: [ { key: "access", label: "People and access", path: "/users", icon: "users" }, { key: "activity", label: "Activity", path: "/audit", icon: "pulse" } ] } ]
+    palette(entries: admin, projects: [], records_path: nil)
+    assert_equal %w[ H O U A M ], page.all("dialog a[role=option]", visible: :all).map { |link| link["data-go-key"] }
+  end
+
   test "only the actions carry their icon in an outlined square" do
     palette
 

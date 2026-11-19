@@ -83,6 +83,15 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#project-activity li", minimum: 2
     assert_select "#project-activity a[href=?]", tenant_audit_events_path(project: [ project.id ]), text: "See in Activity"
+
+    # Actions of the palette: New table with N (one button per viewport, the keyboard presses the visible one),
+    # the API reference (in the body below 1440 px, in the rail from there) and the activity with no key.
+    assert_select "#project-tables a[data-command='New table'][data-command-shortcut=N][aria-keyshortcuts=N][href=?]", tenant_models_path(project, new: 1), count: 2
+    assert_select "#project-api a[data-command='API reference'][href=?]:not([data-command-shortcut])", tenant_api_reference_path(project, "notes")
+    assert_select "aside[aria-label='About this project'] a[data-command='API reference']:not([data-command-shortcut])"
+    assert_select "#project-activity a[data-command='See in Activity']:not([data-command-shortcut])"
+    assert_equal [ "⌘ K", "N" ], css_select("aside[aria-label='About this project'] li kbd").map(&:text)
+    assert_select "aside[aria-label='About this project'] li", text: /N\s*New table/
   end
 
   test "an operator who edits her own records sees her tables and access, and nothing of the structure" do
@@ -109,6 +118,9 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#project-attention, #project-first-steps, #project-publication, #project-api, #project-activity", count: 0
     assert_select "aside[aria-label='About this project']", text: /Your access.*edit their own Note/m
     assert_select "aside[aria-label='About this project']", text: /Team with access/, count: 0
+    # Without schema:create nor audit:read: no New table, no key, and no Activity in the palette.
+    assert_select "main [data-command], main [data-command-shortcut]", false
+    assert_equal [ "⌘ K" ], css_select("aside[aria-label='About this project'] li kbd").map(&:text)
   end
 
   test "a reader has no New, and an integrator gets the API in the body below 1440 px" do

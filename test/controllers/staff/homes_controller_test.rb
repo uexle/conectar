@@ -36,7 +36,14 @@ class Staff::HomesControllerTest < ActionDispatch::IntegrationTest
     # The palette goes to the sidebar, the screens of each area and the account; no records, no projects.
     assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_groups_path, text: /Groups.*People and access/m
     assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_emails_path, text: /Emails.*Activity/m
-    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_account_path, text: "Account"
+    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", staff_account_path, text: /\AAccount\s*G M\z/
+    assert_equal({ "H" => staff_root_path, "O" => staff_organizations_path, "U" => staff_users_path, "A" => staff_audit_events_path, "M" => staff_account_path },
+                 css_select("dialog a[data-go-key]").to_h { |link| [ link["data-go-key"], link["href"] ] })
+    # The home's actions in the palette, with no key: the creation queue, every organization, all the activity.
+    assert_select "main a[data-command='View the creation queue'][href=?]", staff_organizations_path(tab: "creating")
+    assert_select "main a[data-command='View all organizations'][href=?]", staff_organizations_path
+    assert_select "main a[data-command='View all platform activity'][href=?]", staff_audit_events_path
+    assert_select "main [data-command-shortcut]", false
     assert_select "dialog[aria-label='Command palette'] [data-command-palette-target~=recordsGroup]", false
     assert_select "dialog[aria-label='Command palette'] [data-records-url]", false
     assert_select "dialog[aria-label='Command palette'] a[role=option]", text: /Switch to/, count: 0
@@ -133,6 +140,7 @@ class Staff::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home-attention nav a", count: 3
     assert_select "#home-activity", false
     assert sql.none? { |query| query.match?(/FROM "(?:platform_mail_deliveries|platform_audit_events)"/) }
+    assert_equal [ "View the creation queue", "View all organizations" ], css_select("main [data-command]").map { |link| link["data-command"] }
   end
 
   test "an auditor sees only activity and does not read the registry or mail" do
@@ -142,6 +150,7 @@ class Staff::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#home-activity"
     assert_select "#home-organizations, #home-provisionings, #home-attention, turbo-cable-stream-source", false
+    assert_equal [ "View all platform activity" ], css_select("main [data-command]").map { |link| link["data-command"] }
     assert sql.none? { |query| query.match?(/FROM "(?:platform_organizations|platform_mail_deliveries)"/) }
   end
 

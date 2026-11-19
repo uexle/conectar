@@ -100,6 +100,8 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home-tables a[href=?]", tenant_records_path(project, "notes"), text: "2 records"
     assert_select "#home-tables a[href=?]", new_tenant_record_path(project, "notes"), text: /New/
     assert_select "#home-tables a[href=?]", tenant_models_path(project), text: "Structure"
+    # The owner may create a project: New project is the home's N even without the projects section.
+    assert_select "main a[data-command='New project'][data-command-shortcut=N][aria-keyshortcuts=N][href=?]", tenant_projects_path(new: 1), count: 1
   end
 
   test "with more than one project the owner sees the project cards, the current one marked" do
@@ -119,6 +121,10 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home-projects a[href=?]", tenant_project_path(project), text: "1 table"
     assert_select "#home-projects a[href=?]", tenant_models_path(shop), text: "1 draft"
     assert_select "#home-projects a[href=?]", tenant_projects_path(new: 1), text: /New project/
+    # New project is the home's N: in the palette's actions, with aria-keyshortcuts, and in the rail beside ⌘ K.
+    assert_select "#home-projects a[data-command='New project'][data-command-shortcut=N][aria-keyshortcuts=N][href=?]", tenant_projects_path(new: 1), count: 1
+    assert_equal [ "⌘ K", "N" ], css_select("aside[aria-label='About this environment'] li kbd").map(&:text)
+    assert_select "aside[aria-label='About this environment'] li", text: /N\s*New project/
   end
 
   test "a reader sees only the tables she reads and no area she cannot open" do
@@ -139,6 +145,8 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home-tables a[href=?]", new_tenant_record_path(project, "notes"), count: 0
     assert_select "#home-tables a", text: "Structure", count: 0
     assert_select "#home-attention, #home-first-steps, #home-projects, #home-team, #home-plan, #home-activity", count: 0
+    assert_select "main [data-command], main [data-command-shortcut]", false
+    assert_equal [ "⌘ K" ], css_select("aside[aria-label='About this environment'] li kbd").map(&:text)
   end
 
   test "an operator who edits her own records counts only hers and may create" do
@@ -177,6 +185,9 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home-team", text: /people in .*groups/m
     assert_select "#home-team", text: /Carla Nunes/
     assert_select "#home-tables, #home-projects, #home-plan, #home-activity", count: 0
+    # Add person in the palette with no key, one button per viewport; no New project without projects:create.
+    assert_select "#home-team a[data-command='Add person'][href=?]:not([data-command-shortcut])", tenant_users_path(new: 1), count: 2
+    assert_select "main [data-command='New project'], main [data-command-shortcut]", false
   end
 
   test "an auditor sees the activity with the record events of what she reads only" do
@@ -381,6 +392,7 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#home-since li", 1
     assert_select "#home-since a[href=?]", tenant_audit_events_path(model: [ with_acme { project.models.find_by!(identifier: "notes").id } ]), text: "2 records created or edited in Note"
+    assert_select "#home-since a[data-command='See in Activity']:not([data-command-shortcut])", text: "See in Activity"
     assert_select "main p", text: /Your last visit was 5 days ago/
   end
 

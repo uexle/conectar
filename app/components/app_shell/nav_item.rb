@@ -8,6 +8,7 @@ class AppShell
 
     def initialize(key:, label:, path:, icon:, current: false, recent: nil)
       @key = key
+      @go = AppShell::GO[key&.to_sym]
       @recent = recent
       @label = label
       @path = path
@@ -26,8 +27,15 @@ class AppShell
     def link
       link_to @path, class: LINK, aria: { label: @label, current: (@current ? "page" : nil) }, data: { nav_key: @key, nav_recent: @recent } do
         safe_join([ helpers.icon(@icon, class: "size-5 shrink-0", "aria-hidden": "true"),
-                    tag.span(@label, class: [ "min-w-0 flex-1 truncate", AppShell::RAIL_FADE ]) ])
+                    tag.span(@label, class: [ "min-w-0 flex-1 truncate", AppShell::RAIL_FADE ]), go_hint ].compact)
       end
+    end
+
+    # The item's letter after G, shown only while G waits (AppShell::GO_HINT).
+    def go_hint
+      return unless @go
+
+      tag.span(render(Ui::Kbd.new.with_content(@go)), class: AppShell::GO_HINT, aria: { hidden: true }, data: { go_hint: @go })
     end
   end
 end

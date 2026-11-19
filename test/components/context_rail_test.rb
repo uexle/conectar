@@ -29,6 +29,18 @@ class ContextRailTest < ViewComponent::TestCase
     assert_selector "aside li", text: "search"
   end
 
+  test "declared shortcuts: the palette's and the keys the page declared before the rail" do
+    view = vc_test_controller.view_context
+    view.command_attributes("New table", shortcut: "N")
+    view.command_attributes("New table", shortcut: "N")
+    view.command_attributes("API reference")
+    rail = Capybara.string(view.render(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: :declared)))
+
+    assert_equal [ "⌘ K", "N" ], rail.all("aside li kbd").map(&:text)
+    assert_equal [ "⌘ K Search or go to…", "N New table" ], rail.all("aside li").map { |item| item.text.squish }
+    assert_raises(ArgumentError) { ContextRail.new(label: "A", shortcuts: :declared) }
+  end
+
   test "needs a label, and a title for its shortcuts" do
     assert_raises(ArgumentError) { ContextRail.new(label: "") }
     assert_raises(ArgumentError) { ContextRail.new(label: "A", shortcuts: [ { keys: "K", label: "x" } ]) }
