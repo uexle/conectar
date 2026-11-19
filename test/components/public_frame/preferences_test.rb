@@ -4,7 +4,9 @@ class PublicFrame::PreferencesTest < ViewComponent::TestCase
   test "the theme: a sun that sends dark, shown in light, and a moon that sends light, shown in dark, in one real form" do
     render_inline(PublicFrame::Preferences.new(id: "prefs", locale: "en"))
 
-    form = page.find("form[action='/preferences'][method=post][data-turbo=false]", match: :first)
+    form = page.find("form[action='/preferences'][method=post][data-turbo-action=replace][data-controller=public-preferences]", match: :first)
+    assert_no_selector "form[data-turbo=false]"
+    assert_selector "form[data-turbo-action=replace][data-controller=public-preferences]", count: 2
     assert form.has_selector?("input[name=_method][value=patch]", visible: :all)
     form.assert_selector ".theme-light-only button[type=submit][name=appearance][value=dark][aria-label='Switch to the dark theme'] svg"
     form.assert_selector ".theme-dark-only button[type=submit][name=appearance][value=light][aria-label='Switch to the light theme'] svg"

@@ -398,6 +398,62 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Errors"
   end
 
+  test "theme and language apply in place: no page reload, the scroll stays, and the focus stays on the button" do
+    page.current_window.resize_to(1440, 900)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "records-list")
+    execute_script("window.samePage = true; scrollTo(0, document.documentElement.scrollHeight)")
+    scrolled = evaluate_script("scrollY")
+    assert_operator scrolled, :>, 300
+
+    find("footer button[name=appearance][value=dark]").click
+    assert_selector "html[data-theme=conectar-dark]", visible: :all
+    assert_selector "footer button[name=appearance][value=light]", visible: true
+    assert evaluate_script("window.samePage"), "the theme did not reload the page"
+    assert_in_delta scrolled, evaluate_script("scrollY"), 1, "the theme keeps the scroll"
+    assert evaluate_script("document.activeElement.matches('footer button[name=appearance][value=light]')"), "the focus moves to the button on screen"
+
+    find("footer button[name=locale]").click
+    assert_selector "html[lang=pt-BR]", visible: :all
+    assert_selector "h1", text: "Listar"
+    assert evaluate_script("window.samePage"), "the language did not reload the page"
+    assert_operator evaluate_script("scrollY"), :>, scrolled - 100, "the language keeps the scroll"
+    assert evaluate_script("document.activeElement.matches('footer button[name=locale]')"), "the focus stays on the language button"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "in the open menu sheet, theme and language apply and the sheet stays open" do
+    page.current_window.resize_to(375, 812)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "token")
+    menu = find("header button[aria-controls=public-menu]")
+    menu.click
+
+    within("dialog#public-menu[open]") { find("button[name=appearance][value=dark]").click }
+    assert_selector "html[data-theme=conectar-dark]", visible: :all
+    within("dialog#public-menu[open]") { find("button[name=locale]").click }
+    assert_selector "html[lang=pt-BR]", visible: :all
+    assert_selector "dialog#public-menu[open]", text: "Criar conta"
+    assert_equal "true", menu["aria-expanded"]
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "on a short page the navigation and the content fill the viewport, so the footer is one scroll away" do
+    [ [ 1440, 900 ], [ 375, 812 ] ].each do |width, height|
+      page.current_window.resize_to(width, height)
+      visit docs_path(section: "records-delete")
+      top, height = evaluate_script("[ document.querySelector('footer').getBoundingClientRect().top, innerHeight ]")
+      assert_operator top, :>=, height - 1, "at #{width}: the footer starts below the fold"
+      assert_operator top, :<=, height + 1, "at #{width}: right below it, with no gap" if width == 1440
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "signed in, the buttons change the account, which the account page shows" do
     user = platform_users(:one)
     visit login_path
