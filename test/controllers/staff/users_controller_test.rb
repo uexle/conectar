@@ -143,4 +143,18 @@ class Staff::UsersControllerTest < ActionDispatch::IntegrationTest
     get staff_users_url
     assert_redirected_to staff_login_url(host: ADMIN)
   end
+  test "recent sign-ups filter includes the seven day boundary and persists in sheet links" do
+    travel_to Time.zone.local(2030, 1, 2, 12) do
+      sign_in_as platform_users(:staff)
+      recent = Platform::User.create!(first_name: "Boundary", last_name: "Recent", email: "recent@example.test", password: "password", created_at: 7.days.ago)
+      old = Platform::User.create!(first_name: "Outside", last_name: "Old", email: "old@example.test", password: "password", created_at: 7.days.ago - 1.second)
+      get staff_users_path(created: "7d")
+      assert_response :success
+      assert_select "main", text: /Boundary Recent/
+      assert_select "main", text: /Outside Old/, count: 0
+      assert_select "a[href=?]", staff_users_path(record: recent.id, created: "7d")
+      get staff_users_path
+      assert_select "main", text: /Outside Old/
+    end
+  end
 end

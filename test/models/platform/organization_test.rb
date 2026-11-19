@@ -338,6 +338,13 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
     end
   end
 
+  test "new organizations and phase changes broadcast only refreshes to the staff stream" do
+    assert_broadcasts_refresh(:staff_provisioning) { register }
+    organization = Platform::Organization.find_by!(slug: "acme")
+    assert_broadcasts_refresh(:staff_provisioning) { organization.update!(status: "processing", provisioning_phase: "database") }
+    assert_broadcasts_refresh(:staff_provisioning) { organization.update!(status: "error") }
+  end
+
   test "an error or a cancel with a retry wait schedules its release for the end of the wait" do
     organization = register
     retry_at = Platform::Organization::RETRY_AFTER.from_now.change(usec: 0)
