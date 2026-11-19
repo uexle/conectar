@@ -1,0 +1,22 @@
+<div class="flex items-center gap-2 max-sm:gap-3">
+  <%= form_with url: helpers.preferences_path, method: :patch, data: { turbo: false }, class: "flex" do %>
+    <% THEMES.each do |theme, button| %>
+      <span class="theme-<%= theme %>-only inline-flex">
+        <%= render(Ui::Tooltip.new(text: t("public_frame.preferences.theme_#{button[:other]}"), id: "#{@id}-#{theme}")) do %>
+          <%= tag.button(type: "submit", name: "appearance", value: button[:other], class: "#{BUTTON} w-8", aria: { label: t("public_frame.preferences.theme_#{button[:other]}") }) do %>
+            <%= helpers.icon button[:icon], class: "size-4", "aria-hidden": "true" %>
+          <% end %>
+        <% end %>
+      </span>
+    <% end %>
+  <% end %>
+  <%= form_with url: helpers.preferences_path, method: :patch, data: { turbo: false }, class: "flex" do %>
+    <%= render(Ui::Tooltip.new(text: t("public_frame.preferences.locale_tip"), id: "#{@id}-locale")) do %>
+      <%= tag.button(type: "submit", name: "locale", value: language[:other], class: "#{BUTTON} px-2",
+            aria: { label: t("public_frame.preferences.locale", language: t("public_frame.preferences.languages.#{language[:other]}")) }) do %>
+        <%= helpers.icon "globe", class: "size-4", "aria-hidden": "true" %>
+        <span class="font-ui-mono text-ui-kicker" aria-hidden="true"><%= language[:code] %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

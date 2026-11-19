@@ -59,6 +59,9 @@ Rails.application.routes.draw do
     get "docs(/:section)" => "docs#show", as: :docs, format: false,
         constraints: { section: /token|authentication|envelope|pagination|errors|rate-limit|records-(?:list|show|create|update|delete)/ }
 
+    # Theme and language of the public frame: the account when signed in, host-only cookies otherwise.
+    patch "preferences" => "preferences#update", as: :preferences, format: false
+
     root "home#show"
   end
 

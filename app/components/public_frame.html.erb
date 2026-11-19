@@ -1,0 +1,8 @@
+<div class="flex min-h-dvh flex-col">
+  <a href="#main" class="<%= SKIP %>"><%= t("layouts.skip_to_content") %></a>
+  <%= render PublicFrame::Nav.new(signed_in: @signed_in, current: @current) %>
+  <main id="main" class="<%= CONTAINER %> <%= HAIRLINES %> flex-1 max-lg:px-4">
+    <%= content %>
+  </main>
+  <%= render PublicFrame::Footer.new(signed_in: @signed_in) %>
+</div>

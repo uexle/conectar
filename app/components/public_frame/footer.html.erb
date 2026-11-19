@@ -1,0 +1,28 @@
+<footer class="bg-ui-graphite">
+  <div class="text-ui-text [color-scheme:dark]">
+    <div class="<%= PublicFrame::CONTAINER %> px-4 pt-16 lg:px-6 lg:pt-20">
+      <div class="grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_repeat(3,13.75rem)]">
+        <div class="flex flex-col items-start gap-4">
+          <%= link_to helpers.root_path, class: "inline-flex rounded-ui-sm #{Ui::Base::FOCUS_RING}" do %>
+            <img src="/brand/full-logo-dark-monotone.svg" alt="conectar" width="112" height="32" class="h-8 w-28 max-w-none shrink-0">
+          <% end %>
+          <p class="text-ui-body text-ui-text-2"><%= t("public_frame.footer.tagline") %></p>
+        </div>
+        <% columns.each do |column, items| %>
+          <div class="flex flex-col gap-4">
+            <h2 class="<%= KICKER %>"><%= t("public_frame.footer.#{column}.title") %></h2>
+            <ul class="flex flex-col gap-3">
+              <% items.each do |key, href| %>
+                <li><%= link_to t("public_frame.footer.#{column}.#{key}"), href, class: LINK %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </div>
+      <div class="mt-16 flex items-center justify-between gap-4 border-t border-ui-border py-6">
+        <p class="font-ui-mono text-ui-caption text-ui-text-3"><%= t("public_frame.footer.signature", year: Time.current.year) %></p>
+        <%= render PublicFrame::Preferences.new(id: "public-footer-preferences") %>
+      </div>
+    </div>
+  </div>
+</footer>

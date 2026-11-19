@@ -1,0 +1,7 @@
+<%# The public frame of the portal: the API guide now, the landing with #536. %>
+<% content_for :content do %>
+  <%= render PublicFrame.new(signed_in: authenticated?, current: (:docs if controller_name == "docs")) do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: "layouts/application" %>
