@@ -290,7 +290,7 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     visit docs_path(section: "records-list")
 
     toggle = find("aside h2 button[aria-expanded=true]")
-    assert_selector "#fields-list button", count: 11
+    assert_selector "#fields-list button", count: 15
     toggle.send_keys(:enter)
     assert_selector "aside h2 button[aria-expanded=false]"
     assert_selector "#fields-list[hidden]", visible: :all
@@ -300,7 +300,7 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     assert_equal "-90deg", evaluate_script(caret), "closed: the caret turns right"
     toggle.send_keys(:space)
     assert_selector "aside h2 button[aria-expanded=true]"
-    assert_selector "#fields-list button", count: 11
+    assert_selector "#fields-list button", count: 15
 
     page.current_window.resize_to(375, 812)
     visit docs_path(section: "records-list")

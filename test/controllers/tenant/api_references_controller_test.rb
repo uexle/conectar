@@ -36,7 +36,8 @@ class Tenant::ApiReferencesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["Cache-Control"], "no-store"
     assert_select "title", "List Note · Note · API · conectar"
     assert_select "h1", count: 1, text: "List Note"
-    assert_includes response.body, "http://#{tenant_host}/api/projects/#{project.identifier}/notes?page=1"
+    assert_includes response.body, "http://#{tenant_host}/api/projects/#{project.identifier}/notes?filter[status][]=open&amp;page=1"
+    assert_equal %w[ page per_page q filter[status][] sort dir ], css_select("#fields button[data-key]").first(6).map { |key| key["data-key"] }
     %w[exemplo. /loja/ pedidos PED-1042 nf-1042].each { |fictional| assert_not_includes response.body, fictional }
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", tenant_project_path(project), text: project.name
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", tenant_records_path(project, "notes"), text: "Note"
@@ -66,7 +67,7 @@ class Tenant::ApiReferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav", text: /Other tables/
 
     get ref_url(project, "customers")
-    assert_equal %w[ page per_page id created_at updated_at ], css_select("#fields button[data-key]").map { |key| key["data-key"] }
+    assert_equal %w[ page per_page q sort dir id created_at updated_at ], css_select("#fields button[data-key]").map { |key| key["data-key"] }
   end
 
   test "every section of the guide answers; another is 404 in the shell" do

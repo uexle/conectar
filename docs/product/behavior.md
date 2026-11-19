@@ -417,6 +417,7 @@ Sem OAuth na API no v1.
 - Arquivo na escrita, por atributo: `{ "filename", "content_type", "data": "<base64>" }`.
 - Leitura de arquivo: `filename`, `content_type`, `byte_size`, `url` (não o base64 por padrão; não o blob no SQLite). O GET desse `url` expira em 10 minutos e exige a mesma credencial do GET do registro; o cookie de sessão do tenant também autoriza (é a leitura da show). Cookie do portal não. Sem credencial 401; sem permissão 403; fora de `own` 404. O corpo é o arquivo, com o `content_type` do blob.
 - Lista: `{ "data": [ ... ], "meta": { "page", "per_page", "total" } }`. Default `per_page`: 25.
+- Consulta da lista: `q`, `filter[atributo][]`, `sort` e `dir` com a semântica da [grade](#crud-web) (padrão `id` asc), em E com `owned_by_id` e `{rel}_id=N`; `meta.total` conta o recorte. Delta: o que a grade ignora (atributo que não filtra, valor fora da lista, `filter=valor`, `sort`/`dir` fora da lista, `q`/`sort`/`dir` repetidos) → 422 `validation` com `fields` por parâmetro (`filter[status]`, `sort`…).
 - Item e tokens: `{ "data": { … } }`. Tokens (entrada sem `data`): `{ email, password }` → `{ token, token_type, expires_in }` (200). Erro: `{ "error": { "status", "code", "messages", "fields?" } }`. `code` estável em inglês (`unauthorized`, `forbidden`, `validation`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `unavailable`, …).
 
 | Código | Quando |
@@ -431,7 +432,7 @@ Sem OAuth na API no v1.
 | 409 | unique (`:taken`, inclusive chave composta em `fields.base`) ou FK restrita (`:restrict_dependent`) |
 | 413 | `Content-Length` > 8 MB |
 | 415 | escrita que não é JSON |
-| 422 | validação |
+| 422 | validação; parâmetro de consulta inválido na lista |
 | 429 | rate limit |
 | 503 | SQLite busy |
 

@@ -66,7 +66,7 @@ class Api::GuideTest < ActiveSupport::TestCase
   test "records sections: method, path and body of each call" do
     base = "https://exemplo.conectar.localhost/api/projects/loja/pedidos"
     {
-      "records-list" => [ "GET", "#{base}?page=2" ], "records-show" => [ "GET", "#{base}/1042" ], "records-create" => [ "POST", base ],
+      "records-list" => [ "GET", "#{base}?q=PED&filter[status][]=enviado&sort=entregar_ate&dir=desc&page=2" ], "records-show" => [ "GET", "#{base}/1042" ], "records-create" => [ "POST", base ],
       "records-update" => [ "PATCH", "#{base}/1042" ], "records-delete" => [ "DELETE", "#{base}/1042" ]
     }.each do |id, (http_method, url)|
       section = @guide.section(id)
@@ -76,7 +76,7 @@ class Api::GuideTest < ActiveSupport::TestCase
       assert_equal "records", section.group
       assert_equal 6, variants.size, id
       variants.each { |variant| assert_includes variant[:code], "\"#{url}\"", id }
-      assert_match(/\Acurl#{" -X #{http_method}" unless http_method == "GET"} "/, variants.first[:code], id)
+      assert_match(/\Acurl#{" -g" if url.include?("[")}#{" -X #{http_method}" unless http_method == "GET"} "/, variants.first[:code], id)
     end
 
     assert_equal({ data: { codigo: "PED-1043", cliente_id: 318, status: "em_aberto", total: "89.90", entregar_ate: "2026-11-04" } }, @guide.section("records-create").body)
@@ -99,13 +99,13 @@ class Api::GuideTest < ActiveSupport::TestCase
 
   test "records responses in order, with 201 on create and 204 on delete" do
     {
-      "records-list" => [ 200, 401, 403, 429 ], "records-show" => [ 200, 404, 401, 403 ], "records-create" => [ 201, 422, 409, 403 ],
+      "records-list" => [ 200, 422, 401, 403, 429 ], "records-show" => [ 200, 404, 401, 403 ], "records-create" => [ 201, 422, 409, 403 ],
       "records-update" => [ 200, 422, 404, 409 ], "records-delete" => [ 204, 404, 403, 409 ]
     }.each do |id, codes|
       responses = @guide.section(id).responses
 
       assert_equal codes, responses.map(&:code), id
-      assert_equal [ :success, :warning, :warning, :warning ], responses.map(&:tone), id
+      assert_equal [ :success ] + [ :warning ] * (codes.size - 1), responses.map(&:tone), id
       assert(responses.all? { |response| response.note.present? }, id)
     end
 
@@ -157,7 +157,7 @@ class Api::GuideTest < ActiveSupport::TestCase
     record = %w[id created_at updated_at codigo cliente_id status total entregar_ate nota_fiscal]
     written = %w[codigo cliente_id status total entregar_ate nota_fiscal]
 
-    assert_equal %w[page per_page] + record, keys.("records-list")
+    assert_equal %w[page per_page q filter[status][] sort dir] + record, keys.("records-list")
     assert_equal record, keys.("records-show")
     assert_equal written, keys.("records-create")
     assert_equal written, keys.("records-update")
@@ -166,6 +166,48 @@ class Api::GuideTest < ActiveSupport::TestCase
     assert_match(/base64/, @guide.section("records-create").fields.last.rule)
     assert_match(/10 min/, @guide.section("records-show").fields.last.rule)
     assert(@guide.section("records-list").fields.all? { |field| field.type.present? && field.rule.present? })
+  end
+
+  test "the list asks with search, filter and sort, and its 422 names the refused parameter" do
+    I18n.with_locale(:"pt-BR") do
+      guide = Api::Guide.new(origin: "https://exemplo.conectar.localhost")
+      section = guide.section("records-list")
+      fields = section.fields.index_by(&:key)
+      error = JSON.parse(section.responses.second.body)["error"]
+      codes = guide.request_variants(section).to_h { |variant| [ variant[:match].values_at("auth", "lang"), variant[:code] ] }
+      url = "https://exemplo.conectar.localhost/api/projects/loja/pedidos?q=PED&filter[status][]=enviado&sort=entregar_ate&dir=desc&page=2"
+
+      assert_equal 6, codes.size
+      assert codes.values.all? { |code| code.include?(url) }
+      assert_match(/\Acurl -g "/, codes[%w[bearer curl]])
+      assert_equal [ 422, "validation", [ "dir aceita só: asc, desc" ], { "dir" => [ "aceita só: asc, desc" ] } ], error.values_at("status", "code", "messages", "fields")
+      assert_equal I18n.t("docs.sections.records_list.notes.422"), section.responses.second.note
+      assert_equal "Status · em_aberto, pago, enviado, entregue, cancelado. Repetido, qualquer um dos valores; outro filtro soma com E.", fields["filter[status][]"].rule
+      assert_equal "Ordena por id, codigo, cliente_id, status, total, entregar_ate. Padrão id; empate pelo id.", fields["sort"].rule
+      assert_equal %w[ parâmetro ] * 3, fields.values_at("q", "sort", "dir").map(&:type)
+      assert_equal "parâmetro, repetível", fields["filter[status][]"].type
+    end
+  end
+
+  test "over a model: the query fields follow its catalog, booleans filter too and no filter without one" do
+    I18n.with_locale(:"pt-BR") do
+      guide = model_guide(extra: [ { "identifier" => "done", "name" => "Feita", "kind" => "boolean", "required" => false, "unique" => false,
+                                     "read" => { "key" => "done", "format" => "boolean" }, "write" => { "keys" => [ "done" ], "formats" => [ "boolean" ] } } ])
+      fields = guide.section("records-list").fields.index_by(&:key)
+
+      assert_equal %w[ page per_page q filter[status][] filter[done][] sort dir ], fields.keys.first(7)
+      assert_equal "Situação · aberta, fechada. Repetido, qualquer um dos valores; outro filtro soma com E.", fields["filter[status][]"].rule
+      assert_equal "Feita · true, false. Repetido, qualquer um dos valores; outro filtro soma com E.", fields["filter[done][]"].rule
+      assert_equal "Ordena por id, title, status, done, customer_id. Padrão id; empate pelo id.", fields["sort"].rule
+      assert_equal 422, guide.section("records-list").responses.second.code
+
+      plain = model_guide(filters: false)
+      list = plain.section("records-list")
+      assert_equal %w[ page per_page q sort dir ], list.fields.map(&:key).first(5)
+      assert_not(list.fields.any? { |field| field.key.start_with?("filter") })
+      assert_includes plain.request_variants(list).first[:code], "\"https://acme.conectar.localhost/api/projects/abcdefghijkl/notes?page=1\""
+      assert_match(/\Acurl "/, plain.request_variants(list).first[:code])
+    end
   end
 
   test "nothing internal in the examples" do
@@ -189,7 +231,7 @@ class Api::GuideTest < ActiveSupport::TestCase
     end.join("\n")
 
     assert_equal "Notas", guide.table_name
-    assert_includes text, "\"https://acme.conectar.localhost/api/projects/abcdefghijkl/notes?page=1\""
+    assert_includes text, "\"https://acme.conectar.localhost/api/projects/abcdefghijkl/notes?filter[status][]=aberta&page=1\""
     assert_includes text, "\"https://acme.conectar.localhost/api/projects/abcdefghijkl/notes/1\""
     %w[exemplo. loja pedidos {id} PED-1042 codigo cliente_id].each { |fictional| assert_not_includes text, fictional }
     assert_equal "Listar Notas", I18n.with_locale(:"pt-BR") { I18n.t("docs.sections.records_list.title", table: guide.table_name) }
@@ -221,7 +263,7 @@ class Api::GuideTest < ActiveSupport::TestCase
 
   test "over a model: codes by operation, 409 only with a unique field or key" do
     codes = ->(guide) { %w[ list show create update delete ].to_h { |name| [ name, guide.section("records-#{name}").responses.map(&:code) ] } }
-    expected = { "list" => [ 200, 401, 403, 429 ], "show" => [ 200, 404, 401, 403 ], "create" => [ 201, 422, 409, 403 ], "update" => [ 200, 422, 404, 409 ], "delete" => [ 204, 404, 403, 409 ] }
+    expected = { "list" => [ 200, 422, 401, 403, 429 ], "show" => [ 200, 404, 401, 403 ], "create" => [ 201, 422, 409, 403 ], "update" => [ 200, 422, 404, 409 ], "delete" => [ 204, 404, 403, 409 ] }
 
     assert_equal expected, codes.(model_guide)
     assert_equal expected.merge("create" => [ 201, 422, 403 ], "update" => [ 200, 422, 404 ]), codes.(model_guide(unique: false))
@@ -250,7 +292,7 @@ class Api::GuideTest < ActiveSupport::TestCase
       read = %w[ id created_at updated_at owned_by_id title status customer_id photo tags_ids ]
       fields = guide.section("records-create").fields.index_by(&:key)
 
-      assert_equal %w[ page per_page ] + read, guide.section("records-list").fields.map(&:key)
+      assert_equal %w[ page per_page q filter[status][] sort dir ] + read, guide.section("records-list").fields.map(&:key)
       assert_equal read, guide.section("records-show").fields.map(&:key)
       assert_equal %w[ title status customer customer_id photo tags_ids ], fields.keys
       assert_equal %w[ title status customer customer_id photo tags_ids ], guide.section("records-update").fields.map(&:key)
@@ -279,7 +321,7 @@ class Api::GuideTest < ActiveSupport::TestCase
     Api::Guide.new(origin: "https://acme.conectar.localhost", project: "abcdefghijkl", model: described(**options), schemes:)
   end
 
-  def described(operations: %w[ list show create update delete ], unique: true, required: true, owned: false, unique_keys: [])
+  def described(operations: %w[ list show create update delete ], unique: true, required: true, owned: false, unique_keys: [], filters: true, extra: [])
     file = { "filename" => "example.pdf", "content_type" => "application/pdf", "byte_size" => 1024, "url" => "https://acme.conectar.localhost/rails/active_storage/blobs/x/example.pdf" }
     item = { "id" => 1, "created_at" => "2026-01-15T12:00:00Z", "updated_at" => "2026-01-15T12:00:00Z", "title" => "Example", "status" => "aberta",
              "customer_id" => 1, "photo" => file, "tags_ids" => [ 1 ] }
@@ -299,7 +341,7 @@ class Api::GuideTest < ActiveSupport::TestCase
           "read" => { "key" => "photo", "format" => "file", "url_expires_in" => 600 }, "write" => { "keys" => [ "photo" ], "formats" => [ "file_upload" ] } },
         { "identifier" => "tags", "name" => "Etiquetas", "kind" => "relation", "required" => false, "unique" => false, "cardinality" => "n_to_n",
           "related_identifier" => "tags", "read" => { "key" => "tags_ids", "format" => "id_array" }, "write" => { "keys" => [ "tags_ids" ], "formats" => [ "id_array" ] } }
-      ],
+      ].select { |attribute| filters || attribute["kind"] != "enumeration" } + extra,
       "unique_keys" => unique_keys,
       "operations" => Api::Description::OPERATIONS.select { |operation| operations.include?(operation["name"]) }.map do |operation|
         response = { "list" => { "data" => [ item ], "meta" => { "page" => 1, "per_page" => 25, "total" => 1 } }, "delete" => nil }.fetch(operation["name"], { "data" => item })
