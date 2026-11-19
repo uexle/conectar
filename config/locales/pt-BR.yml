@@ -465,7 +465,7 @@ pt-BR:
       preferences: "— tema e idioma"
     footer:
       tagline: Os dados da operação, em ordem.
-      signature: "— conectar · %{year}"
+      signature: "— conectar · 2026"
       product:
         title: Produto
         journey: Jornada
@@ -486,6 +486,7 @@ pt-BR:
       theme_light: Mudar para o tema claro
       locale: "Mudar o idioma para %{language}"
       locale_tip: Português · English
+      failed: Não foi possível salvar a preferência. Tente de novo.
       languages:
         en: English
         pt-BR: Português

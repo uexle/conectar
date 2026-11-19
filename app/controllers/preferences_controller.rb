@@ -9,7 +9,9 @@ class PreferencesController < ApplicationController
     return head :unprocessable_content unless valid?(choice)
 
     if (user = resume_session&.platform_user)
-      return head :unprocessable_content unless user.update(choice)
+      # Only the preference, already checked against its list: another attribute of the account that
+      # no longer validates (a legacy user) must not make the button fail.
+      user.update_columns(**choice, updated_at: Time.current)
     else
       choice.each { |name, value| cookies[name] = { value:, expires: 1.year, httponly: true, same_site: :lax, secure: Rails.env.production? } }
     end

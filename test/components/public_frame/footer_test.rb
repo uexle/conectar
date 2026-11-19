@@ -13,7 +13,7 @@ class PublicFrame::FooterTest < ViewComponent::TestCase
       [ "Docs", [ [ "API guide", "/docs" ], [ "Authentication", "/docs/authentication" ], [ "Errors", "/docs/errors" ] ] ],
       [ "Account", [ [ "Log in", "/login" ], [ "Create account", "/signup" ] ] ]
     ], columns
-    assert_selector "footer .border-t p", text: "— conectar · #{Time.current.year}"
+    assert_selector "footer .border-t p", text: "— conectar · 2026"
     assert_selector "footer .border-t form[action='/preferences']", count: 2
   end
 

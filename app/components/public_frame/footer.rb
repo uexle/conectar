@@ -1,7 +1,7 @@
 class PublicFrame
   # The footer of the landing and the public guide, one and the same: the graphite band (the dark
   # tokens in both themes), the monotone lockup and the line under it, the Product · Docs · Account
-  # columns and a last row with "— conectar · year" and the theme and language buttons. Two columns
+  # columns and a last row with "— conectar · 2026" (fixed, as the spec and the board) and the theme and language buttons. Two columns
   # below lg, the brand taking the first cell.
   class Footer < ViewComponent::Base
     KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"

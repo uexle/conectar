@@ -442,6 +442,61 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "when saving fails, the theme goes back to the one before and a toast says so; the language stays" do
+    page.current_window.resize_to(1440, 900)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "errors")
+    assert_no_selector "html[data-theme]", visible: :all
+    # A value off the list rides along with each form's own field, so the server answers 422 and saves nothing.
+    execute_script(<<~JS)
+      const [ theme, language ] = document.querySelectorAll("footer form")
+      theme.insertAdjacentHTML("beforeend", '<input type="hidden" name="locale" value="xx">')
+      language.insertAdjacentHTML("beforeend", '<input type="hidden" name="appearance" value="blue">')
+    JS
+
+    find("footer button[name=appearance][value=dark]").click
+    assert_selector "#toasts [role=status], #toasts [role=alert]", text: "Could not save the preference. Try again."
+    assert_no_selector "html[data-theme]", visible: :all
+    assert_selector "footer button[name=appearance][value=dark]", visible: true
+    assert evaluate_script("document.activeElement.matches('footer button[name=appearance][value=dark]')"), "the focus goes back to the button on screen"
+
+    execute_script("document.querySelectorAll('#toasts [data-flash]').forEach((toast) => toast.remove())")
+    find("footer button[name=locale]").click
+    assert_selector "#toasts [role=alert]", text: "Could not save the preference. Try again."
+    assert_selector "html[lang=en]", visible: :all
+    assert_selector "h1", text: "Errors"
+
+    refresh
+    assert_no_selector "html[data-theme]", visible: :all
+    assert_selector "html[lang=en]", visible: :all
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "the guide navigation's right hairline runs as far down as the frame's left one, in light and dark" do
+    [ [ 1440, "light" ], [ 1440, "dark" ], [ 1100, "light" ] ].each do |width, scheme|
+      page.current_window.resize_to(width, 900)
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: scheme } ])
+      %w[records-delete authentication records-list].each do |section|
+        visit docs_path(section: section)
+        main, nav, left, right = evaluate_script(<<~JS)
+          (() => {
+            const main = document.querySelector("main"), nav = document.querySelector("nav[aria-label='Guide sections']")
+            return [ main.getBoundingClientRect().bottom, nav.getBoundingClientRect().bottom,
+                     getComputedStyle(main).borderLeftColor, getComputedStyle(nav).borderRightColor ]
+          })()
+        JS
+        where = "#{section} at #{width} #{scheme}"
+        assert_in_delta main, nav, 1, "#{where}: the navigation's hairline ends with the container"
+        assert_equal left, right, "#{where}: same hairline color"
+      end
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "on a short page the navigation and the content fill the viewport, so the footer is one scroll away" do
     [ [ 1440, 900 ], [ 375, 812 ] ].each do |width, height|
       page.current_window.resize_to(width, height)

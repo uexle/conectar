@@ -1,4 +1,5 @@
-<div class="flex items-center gap-2 max-sm:gap-3">
+<div class="flex items-center gap-2 max-sm:gap-3" data-controller="public-preferences">
+  <template data-public-preferences-target="failed"><%= render(Ui::Toast.new(variant: :neutral, tone: :danger, data: { flash: "alert" })) { t("public_frame.preferences.failed") } %></template>
   <%= form_with url: helpers.preferences_path, method: :patch, data: FORM, class: "flex" do %>
     <% THEMES.each do |theme, button| %>
       <span class="theme-<%= theme %>-only inline-flex">

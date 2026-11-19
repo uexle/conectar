@@ -38,6 +38,21 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='platform_user[locale]'][value=pt-BR][checked]"
   end
 
+  test "signed in, the choice saves even when another attribute of the account is invalid" do
+    user = platform_users(:one)
+    sign_in_as user
+    user.update_column(:first_name, "")
+    assert_not user.reload.valid?
+
+    patch preferences_url, params: { appearance: "dark" }, headers: { "Referer" => "http://conectar.localhost/docs" }
+    assert_response :see_other
+    patch preferences_url, params: { locale: "pt-BR" }, headers: { "Referer" => "http://conectar.localhost/docs" }
+    assert_response :see_other
+
+    assert_equal [ "dark", "pt-BR", "" ], user.reload.values_at(:appearance, :locale, :first_name)
+    assert_nil cookies[:appearance]
+  end
+
   test "a value off the list, an unknown field or nothing is 422 and saves nothing" do
     [ { appearance: "system" }, { appearance: "blue" }, { locale: "fr" }, { locale: "pt-br" }, { appearance: "dark", locale: "xx" }, { grid_density: "compact" }, {} ].each do |params|
       patch preferences_url, params: params

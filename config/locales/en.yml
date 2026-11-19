@@ -466,7 +466,7 @@ en:
       preferences: "— theme and language"
     footer:
       tagline: Your operation's data, in order.
-      signature: "— conectar · %{year}"
+      signature: "— conectar · 2026"
       product:
         title: Product
         journey: Journey
@@ -487,6 +487,7 @@ en:
       theme_light: Switch to the light theme
       locale: "Switch the language to %{language}"
       locale_tip: Português · English
+      failed: Could not save the preference. Try again.
       languages:
         en: English
         pt-BR: Português
