@@ -5,6 +5,12 @@
   <div class="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
     <%= render Home::Header.new(title: tenant_home_greeting(current_tenant_user), description: tenant_home_description(@organization, since: @since, steps: @first_steps)) %>
 
+    <% if !@project_cards && @projects.one? && current_tenant_user.allow?(:projects, :create) && !Organizations::Project.plan_limit_reached? %>
+      <div class="flex max-sm:order-1">
+        <%= render Ui::Button.new(href: tenant_projects_path(new: 1), variant: :secondary, size: :sm, icon: "plus", **command_attributes(t(".new_project"), icon: "plus", shortcut: "N")).with_content(t(".new_project")) %>
+      </div>
+    <% end %>
+
     <% if @attention.any? %>
       <%= render Ui::Section.new(id: "home-attention", title: t(".attention"), description: t(".items", count: @attention.size)) do %>
         <%= render Home::Rows.new(label: t(".attention")) do |rows| %>

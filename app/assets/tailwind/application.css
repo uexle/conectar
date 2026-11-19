@@ -1538,12 +1538,12 @@ html[data-nav="none"]::view-transition-new(*) {
   view-transition-class: chrome;
 }
 
-/* What a key pressed (keyboard_controller.js): the focus ring for 150 ms, reached in the 120 ms of a press
-   (style.md § Movimento); never a fill, so a primary button keeps its color. Not with reduced motion. */
+/* What a key pressed (keyboard_controller.js): a dip in opacity for 150 ms, reached in the 120 ms of a press
+   (style.md § Movimento). Never the focus ring: the key does not move focus, so nothing may look focused.
+   Not with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   [data-key-pressed] {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
-    transition: outline-color var(--ui-duration-fast) var(--ui-ease);
+    opacity: 0.55;
+    transition: opacity var(--ui-duration-fast) var(--ui-ease);
   }
 }

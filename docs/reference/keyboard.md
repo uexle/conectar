@@ -43,10 +43,12 @@ Regras do motor (MUST):
 Retorno (MUST; composições em [style.md](./style.md), `Ui::Kbd` e AppShell):
 
 - `G` armado: cada item da sidebar (e o perfil, para Conta) mostra a sua letra em `Ui::Kbd` e o resto da tela escurece levemente (véu a meia força, sem capturar o ponteiro). Some em 1 s ou com a tecla seguinte. Sem sidebar visível (abaixo de `md`, ou recolhida no trilho), um chip ao pé da tela mostra `G` e os destinos disponíveis (letra e rótulo), no lugar das letras.
-- Toque no alvo: ao agir por `G` + letra, `N` ou `E`, o item ou botão acionado mostra o anel de foco por 150 ms (sem fundo próprio). Com `prefers-reduced-motion`, nada.
+- Toque no alvo: ao agir por `G` + letra, `N` ou `E`, o item ou botão acionado baixa a opacidade por 150 ms, nunca com o anel de foco (a tecla não move o foco, e nada pode parecer focado). Com `prefers-reduced-motion`, nada.
 - Anúncio: uma região `role="status"` (`aria-live="polite"`, só para leitor de tela, que sobrevive à visita) diz o que a tecla fez: "Indo para Projetos" no `G`, o rótulo da ação na tecla de ação ("Nova tabela").
 - Tecla sem efeito (`G` + letra sem destino, letra sem ação): só encerra a sequência, sem erro, som nem anúncio.
 - Confirmação por toast (copiar endereço, #543) segue o caminho dos toasts do cliente (`Ui::Toast` renderizado num `template` e anexado a `#toasts`, como na grade); não há helper JS genérico.
+
+Pendência de acessibilidade (WCAG 2.1.4, nível A): as teclas de uma letra (`G`, `N`, `E`, `/`) ainda não têm como ser desligadas ou remapeadas pelo usuário. Hoje é decisão do dono (personalizar teclas está fora do v1); a #543 trata a pendência.
 
 ## Reservadas (o produto não usa)
 
@@ -100,7 +102,7 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
-| Início `/` | `N` Novo projeto; Adicionar pessoa e Ver na Atividade na paleta | — | — | #535 |
+| Início `/` | `N` Novo projeto (sempre que `projects:create` e o plano permitem, com um ou mais projetos); Adicionar pessoa e Ver na Atividade na paleta | — | — | #535 |
 | Projetos `/projects`, `/projects/:id`, edição | Ficha ↑/↓, Esc | `N` Novo projeto; `E` Editar; ⌘/Ctrl+S e Esc na edição | — | #543 |
 | Home do projeto `/{p}` | `N` Nova tabela (com permissão de modelar); Referência da API e Ver na Atividade na paleta | — | Copiar endereço da API | #535; copiar: #543 (dep. #542) |
 | Estrutura `/{p}/models` | ⌘/Ctrl+K | `N` Nova tabela | — | #543 |

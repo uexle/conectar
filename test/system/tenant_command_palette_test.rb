@@ -184,7 +184,6 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
     key "g"
     key "z"
-    key "n"
     assert_current_path tenant_root_path, ignore_query: false
 
     key "/"
@@ -279,6 +278,13 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     visit tenant_project_path(@project)
     key "n"
     assert_current_path tenant_models_path(@project, new: 1)
+  end
+
+  test "N on the environment's home opens a new project, with one project too" do
+    sign_in_tenant
+    visit tenant_root_path
+    key "n"
+    assert_current_path tenant_projects_path(new: 1)
   end
 
   test "a single key is the field's, the open dialog's, the composition's; the browser's keys stay with the browser" do

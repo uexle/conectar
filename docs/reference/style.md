@@ -101,7 +101,7 @@ Rótulo é o nome do campo, nunca o identifier cru. Data, número e moeda no for
 | Camada 2 (diálogo, painel lateral, toast) | Hairline + `0 16px 40px rgba(28,29,27,.14)` (escuro: `rgba(0,0,0,.55)`) |
 | Véu (atrás de diálogo e painel lateral) | `rgba(28,29,27,.28)` (escuro: `rgba(0,0,0,.5)`), token `--ui-veil`; a meia força sobre topo e página enquanto `G` espera a letra (`AppShell::GO_VEIL`) |
 | Foco | Anel de 2 px em `accent`, afastado 2 px; sempre visível com teclado. Nos botões, links e abas o clique do mouse não o mostra (`:focus-visible`); nos campos de texto (`Input`, `Textarea`, `Select`, `NumberInput`, `DateInput`) o navegador também o mostra ao clicar, e isso é aceito |
-| Movimento | 120 ms hover e press; 160 ms menu e popover; 220 ms painel e diálogo; 250 ms troca de página; curva `cubic-bezier(.2,.8,.2,1)`. Com `prefers-reduced-motion`, só fade. Toque por tecla: o alvo mostra o anel de foco por 150 ms (`[data-key-pressed]`), nenhum com `prefers-reduced-motion` |
+| Movimento | 120 ms hover e press; 160 ms menu e popover; 220 ms painel e diálogo; 250 ms troca de página; curva `cubic-bezier(.2,.8,.2,1)`. Com `prefers-reduced-motion`, só fade. Toque por tecla: o alvo escurece em opacidade por 150 ms (`[data-key-pressed]`), nunca com o anel de foco, porque a tecla não move o foco, nenhum com `prefers-reduced-motion` |
 | Layout | Sidebar 240 px (56 recolhida); topo 48 px; painel lateral, navegação de secções e largura de página por viewport nas tabelas de [Painéis, diálogos e faixas](#painéis-diálogos-e-faixas) (constantes em `AppShell`) |
 
 Cartão só para bloco real (configurações, resumos). Tela de dados fica direto no canvas.

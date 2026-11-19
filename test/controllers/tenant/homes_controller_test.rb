@@ -100,6 +100,8 @@ class Tenant::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#home-tables a[href=?]", tenant_records_path(project, "notes"), text: "2 records"
     assert_select "#home-tables a[href=?]", new_tenant_record_path(project, "notes"), text: /New/
     assert_select "#home-tables a[href=?]", tenant_models_path(project), text: "Structure"
+    # The owner may create a project: New project is the home's N even without the projects section.
+    assert_select "main a[data-command='New project'][data-command-shortcut=N][aria-keyshortcuts=N][href=?]", tenant_projects_path(new: 1), count: 1
   end
 
   test "with more than one project the owner sees the project cards, the current one marked" do
