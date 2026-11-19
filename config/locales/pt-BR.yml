@@ -337,6 +337,7 @@ pt-BR:
           one: "%{formatted} registro"
           other: "%{formatted} registros"
         new_record: Novo
+        new_record_in: "Novo registro em %{table}"
         team: Equipe
         team_hint: quem trabalha neste ambiente
         add_person: Adicionar pessoa

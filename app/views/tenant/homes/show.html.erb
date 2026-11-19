@@ -87,7 +87,7 @@
                   <% records = t(".records", count: stats[:count], formatted: number_with_delimiter(stats[:count])) %>
                   <% create = current_tenant_user.allow?(model.identifier, :create, project: project.identifier) %>
                   <% tiles.with_tile(title: model.name, href: tenant_records_path(project, model.identifier), facts: [ { label: records, href: tenant_records_path(project, model.identifier) } ],
-                       change: ({ at: stats[:at] } if stats[:at]), summary: records, action: ({ label: t(".new_record"), href: new_tenant_record_path(project, model.identifier) } if create)) %>
+                       change: ({ at: stats[:at] } if stats[:at]), summary: records, action: ({ label: t(".new_record"), name: t(".new_record_in", table: model.name), href: new_tenant_record_path(project, model.identifier) } if create)) %>
                 <% end %>
               <% end %>
             <% end %>

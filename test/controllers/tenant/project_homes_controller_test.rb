@@ -255,9 +255,8 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     cookies[:recent_nav] = [
       [ "record:#{ids[:notes]}:#{ids[:mine]}", 1.minute.ago.to_i ], [ "record:#{ids[:notes]}:#{ids[:others]}", 2.minutes.ago.to_i ],
       [ "record:#{ids[:notes]}:#{ids[:gone]}", 3.minutes.ago.to_i ], [ "record:#{ids[:far]}:#{ids[:away]}", 4.minutes.ago.to_i ],
-      [ "model_#{ids[:notes]}", 5.minutes.ago.to_i ], [ "models", 6.minutes.ago.to_i ]
+      [ "model_#{ids[:notes]}", 5.minutes.ago.to_i ], [ "models:#{project.identifier}", 6.minutes.ago.to_i ]
     ].to_json
-    cookies[:recent_nav] = JSON.parse(cookies[:recent_nav]).push([ "account", 7.minutes.ago.to_i ]).first(6).to_json
 
     get tenant_project_url(project, host: tenant_host)
 
@@ -268,6 +267,35 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#project-continue li", text: /Note.*Table/m
     assert_select "#project-continue a[href=?]", tenant_models_path(project)
     assert_select "#project-continue a", text: /Owner's|Gone|Away/, count: 0
+  end
+
+  test "continue leaves out the Structure of another project and the old key without a project" do
+    project = seeded_project
+    other = with_acme { Organizations::Project.create!(name: "Elsewhere") }
+    sign_in
+    cookies[:recent_nav] = [ [ "models:#{other.identifier}", 1.minute.ago.to_i ], [ "models", 2.minutes.ago.to_i ], [ "models:#{project.identifier}", 3.minutes.ago.to_i ] ].to_json
+
+    get tenant_project_url(project, host: tenant_host)
+
+    assert_select "#project-continue li", 1
+    assert_select "#project-continue a[href=?]", tenant_models_path(project)
+    assert_select "#project-continue a[href=?]", tenant_models_path(other), count: 0
+  end
+
+  test "the team counts the groups of this project and of every project, not the environment's or another project's" do
+    project = seeded_project
+    with_acme do
+      other = Organizations::Project.create!(name: "Elsewhere")
+      member("here@example.com", [ [ project.identifier, "schema", "read", "all" ] ])
+      member("star@example.com", [ [ "*", "*", "read", "all" ] ])
+      member("api@example.com", [ [ "*", "api", "read", "all" ] ])
+      member("away@example.com", [ [ other.identifier, "schema", "read", "all" ] ])
+    end
+    sign_in
+
+    get tenant_project_url(project, host: tenant_host)
+
+    assert_select "aside[aria-label='About this project']", text: /Team with access.*3 people in 3 groups/m
   end
 
   test "does not record recents from a GET" do

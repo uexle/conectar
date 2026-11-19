@@ -338,6 +338,7 @@ en:
           one: "%{formatted} record"
           other: "%{formatted} records"
         new_record: New
+        new_record_in: "New record in %{table}"
         team: Team
         team_hint: who works in this environment
         add_person: Add person

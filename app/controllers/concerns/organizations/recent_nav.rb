@@ -1,7 +1,7 @@
 # What the person opened last on this host, for Continue on the home: the menus and areas the chrome
 # records (app_shell_controller.js) and the records she opened, on their page or in the panel (the
 # records controller). Host-only cookie `recent_nav`, newest first: `[[key, unix time], …]`, where a
-# record is `record:{model id}:{id}`. The first format, a list of keys without the time, is still read.
+# record is `record:{model id}:{id}` and the Structure of a project `models:{identifier}`. The first format, a list of keys without the time, is still read.
 module Organizations::RecentNav
   COOKIE = :recent_nav
   LIMIT = 6
@@ -44,7 +44,7 @@ module Organizations::RecentNav
       elsif nav[:project] then helpers.t("tenant.homes.recents.project_screen", project:)
       else helpers.t("tenant.homes.recents.environment_screen")
       end
-      [ nav[:key].to_s, { kind: table ? :table : :screen, label: helpers.chrome_item_label(nav, "layouts.tenant_sidebar"), caption:, path: nav[:path], icon: nav[:icon], project: nav[:project] } ]
+      [ (nav[:recent] || nav[:key]).to_s, { kind: table ? :table : :screen, label: helpers.chrome_item_label(nav, "layouts.tenant_sidebar"), caption:, path: nav[:path], icon: nav[:icon], project: nav[:project] } ]
     end
     items.merge(areas.to_h)
   end

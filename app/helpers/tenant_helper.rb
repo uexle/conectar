@@ -35,7 +35,7 @@ module TenantHelper
     project = current_nav_project
     return unless project
 
-    { key: :models, path: tenant_models_path(project), icon: "tree-structure", resource: "schema", project: project.identifier }
+    { key: :models, path: tenant_models_path(project), icon: "tree-structure", resource: "schema", project: project.identifier, recent: "models:#{project.identifier}" }
   end
 
   def tenant_published_model_nav_items
