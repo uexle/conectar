@@ -165,7 +165,10 @@ class Staff::HomesControllerTest < ActionDispatch::IntegrationTest
     assert_equal organizations.last(5).reverse.map { |org| staff_organizations_path(record: org.id) }, css_select("#home-organizations ul a").map { |a| a["href"] }
     assert_select "#home-provisionings progress[value='40']", count: 5
     assert_select "main form[method=post]", false
-    assert_select "turbo-cable-stream-source[channel=StaffProvisioningChannel]"
+    source = css_select("turbo-cable-stream-source[channel=StaffProvisioningChannel]").sole
+    token = source["signed-stream-name"]
+    assert_equal "staff_provisioning", StaffProvisioningChannel.verified_stream_name(token)
+    assert_nil Turbo::StreamsChannel.verified_stream_name(token)
   end
 
   test "activity is limited to five newest events including denied outcomes without payload" do

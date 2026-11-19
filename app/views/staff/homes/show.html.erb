@@ -20,7 +20,7 @@
   <% end %>
 
   <% if organizations %>
-    <%= turbo_stream_from :staff_provisioning, channel: "StaffProvisioningChannel" %>
+    <%= tag.turbo_cable_stream_source(channel: "StaffProvisioningChannel", "signed-stream-name": StaffProvisioningChannel.signed_stream_name) %>
     <%= render Ui::Section.new(id: "home-provisionings", title: t(".provisionings"), description: t(".creating.caption")) do |section| %>
       <% section.with_actions { render Ui::Link.new(href: staff_organizations_path(tab: "creating")).with_content(t(".queue")) } %>
       <% if @provisionings.any? %>
@@ -35,7 +35,7 @@
         <%= render Ui::Field.new(label: t(".search"), name: "q", id: "organization-search") do |field| %>
           <% field.with_input(type: :search) %>
         <% end %>
-        <%= render Ui::Button.new(type: :submit, variant: :secondary, size: :sm).with_content(t(".search_submit")) %>
+        <%= render Ui::Button.new(type: :submit, variant: :secondary).with_content(t(".search_submit")) %>
       <% end %>
       <% if @organizations.any? %>
         <%= render Home::Organizations.new(organizations: @organizations) %>
