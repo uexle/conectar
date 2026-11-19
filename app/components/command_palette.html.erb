@@ -12,10 +12,11 @@
         <div role="group" aria-labelledby="<%= @uid %>-go" data-command-palette-target="group">
           <%= tag.p(t("command_palette.go_to"), id: "#{@uid}-go", class: KICKER) %>
           <% @destinations.each_with_index do |destination, index| %>
-            <%= link_to destination[:path], role: "option", id: option_id(index), tabindex: -1, class: ROW, data: { search: search_text(destination) } do %>
+            <%= link_to destination[:path], role: "option", id: option_id(index), tabindex: -1, class: ROW, data: { search: search_text(destination), go_key: destination[:go] }.compact do %>
               <%= helpers.icon destination[:icon], class: ICON, "aria-hidden": "true" %>
               <span class="min-w-0 flex-1 truncate"><%= destination[:label] %></span>
               <% if destination[:hint] %><span class="<%= HINT %>"><%= destination[:hint] %></span><% end %>
+              <% if destination[:go] %><%= render Ui::Kbd.new.with_content("G #{destination[:go]}") %><% end %>
             <% end %>
           <% end %>
         </div>

@@ -353,7 +353,6 @@ en:
           plan: "%{plan} plan, created on %{date}"
           owners: Who administers
           shortcuts: Shortcuts
-          search: search or go to
     settings:
       show:
         title: Settings
@@ -1024,6 +1023,10 @@ en:
         no_organizations: No organizations yet.
         activity: Platform activity
         all_activity: View activity
+        commands:
+          queue: View the creation queue
+          organizations: View all organizations
+          activity: View all platform activity
         no_activity: No platform activity yet.
         title: Home
         summary: Summary

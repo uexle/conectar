@@ -34,7 +34,7 @@ class AppShellTest < ViewComponent::TestCase
   test "offers the palette from a button with the shortcut and from the rail as a tooltip" do
     shell
 
-    assert_selector "aside button[aria-label='Search or go to…'][aria-keyshortcuts='Meta+K Control+K'][data-action='command-palette#open']"
+    assert_selector "aside button[aria-label='Search or go to…'][aria-keyshortcuts='Meta+K Control+K /'][data-action='command-palette#open']"
     assert_selector "aside button kbd", text: "⌘ K", exact_text: true, visible: :all
     assert_selector "aside [role=tooltip]", text: "Search or go to… (⌘ K)", visible: :all
     assert_selector "[data-controller~='command-palette'] dialog[aria-label='Command palette']", visible: :all, count: 1
@@ -148,6 +148,20 @@ class AppShellTest < ViewComponent::TestCase
     shell(screens: [ { label: "Groups", path: "/groups", icon: "users-three", hint: "People and access" } ])
 
     assert_selector "dialog a[role=option][href='/groups']", text: /Groups\s*People and access/, visible: :all
+  end
+
+  test "the shell runs the keyboard: G goes to what the palette offers, / opens it" do
+    shell
+
+    assert_selector "[data-controller~=keyboard][data-action~='keydown@window->keyboard#press'][data-action~='keyboard:palette->command-palette#open']"
+    assert_equal %w[ H P S M ], page.all("dialog a[data-go-key]", visible: :all).map { |link| link["data-go-key"] }
+    assert_no_selector "aside nav a[data-go-key], dialog a[data-go-key][href='/acme/orders'], dialog a[data-go-key][href='/users']", visible: :all
+  end
+
+  test "a destination the person does not see has no key: no Structure without a current project" do
+    shell(entries: ENTRIES.first(2) + [ { section: "Access", items: [ { key: "access", label: "People and access", path: "/users", icon: "users", current: false } ] } ], project: nil, projects: [])
+
+    assert_equal %w[ H P U M ], page.all("dialog a[data-go-key]", visible: :all).map { |link| link["data-go-key"] }
   end
 
   test "narrow screens get the same navigation in a drawer on the left, opened by a labelled button" do

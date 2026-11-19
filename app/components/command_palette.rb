@@ -15,6 +15,11 @@ class CommandPalette < ViewComponent::Base
   HINT = "shrink-0 text-ui-caption text-ui-text-3"
   KICKER = "px-2 pt-2 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"
   NOTE = "px-2 py-2 text-ui-cell text-ui-text-3"
+  # The letter after G that goes to a destination, by the navigation key of its item (docs/reference/keyboard.md).
+  # Only the destinations the person sees are rendered, so only theirs have a key; the keyboard controller
+  # follows the row's link. One map for the three hosts: no two keys of one host share a letter.
+  GO = { home: "H", projects: "P", models: "S", access: "U", activity: "A", settings: "C",
+         organizations: "O", organization: "E", plan: "P", account: "M" }.freeze
 
   # entries: AppShell's; screens: [ { label:, path:, icon:, hint: } ] with no item of their own; projects: [ { name:, path:, current: } ];
   # account: AppShell's, which the sidebar leaves to the profile menu but a palette still goes to; records_path: where to ask
@@ -39,13 +44,13 @@ class CommandPalette < ViewComponent::Base
       next [ entry[:item].merge(hint: nil) ] unless entry[:section]
 
       entry[:items].map { |item| item.merge(hint: entry[:section]) }
-    end.map { |item| item.slice(:label, :path, :icon, :hint) }
+    end.map { |item| item.slice(:label, :path, :icon, :hint).merge(go: GO[item[:key]&.to_sym]) }
   end
 
   def account_destination
     return [] unless @account && destinations(@entries).none? { |destination| destination[:path] == @account[:path] }
 
-    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil } ]
+    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil, go: GO[:account] } ]
   end
 
   def switches(projects)

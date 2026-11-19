@@ -66,7 +66,8 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "[role=option][aria-selected=true]", text: "Projects"
     key "ArrowUp"
     key "ArrowUp"
-    assert_selector "[role=option][aria-selected=true]", text: "Account"
+    # Up from the first row wraps to the last: the home's last action (New table, then API reference).
+    assert_selector "[role=option][aria-selected=true]", text: "API reference"
 
     type "zzzz"
     assert_selector "dialog[open] p", text: "Nothing found"
@@ -129,7 +130,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
         return button;
       };
       const visible = add("Visible action");
-      visible.dataset.commandShortcut = "G";
+      visible.dataset.commandShortcut = "V";
       visible.dataset.commandIcon = '<svg id="custom-icon" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"></circle></svg>';
       visible.addEventListener("click", () => { window.ran = true });
       add("Disabled action", { disabled: true });
@@ -141,7 +142,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     shortcut
     assert_selector "[role=option]", text: "Visible action"
     assert_selector "[role=option] span svg#custom-icon"
-    assert_selector "[role=option] kbd", text: "G"
+    assert_selector "[role=option] kbd", text: "V"
     %w[ Disabled Hidden Inert ].each { |name| assert_no_selector "[role=option]", text: "#{name} action" }
     assert_no_selector "[role=option]", text: "Aria disabled action"
 
@@ -168,6 +169,94 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
     assert_no_selector "dialog[aria-label='Command palette'][open]"
     assert_selector "dialog#page-dialog[open]"
+  end
+
+  test "G and a letter go where the sidebar goes, and / opens the palette" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    { "s" => tenant_models_path(@project), "u" => tenant_users_path, "a" => tenant_audit_events_path, "c" => tenant_settings_path,
+      "m" => tenant_account_path, "p" => tenant_projects_path, "h" => tenant_root_path }.each do |letter, path|
+      key "g"
+      key letter
+      assert_current_path path
+    end
+
+    key "g"
+    key "z"
+    key "n"
+    assert_current_path tenant_root_path, ignore_query: false
+
+    key "/"
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    assert_equal "combobox", focused[:role]
+  end
+
+  test "the palette shows the keys: G and a letter in Go to, the action's own key in Actions" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    shortcut
+    assert_selector "dialog[open] a[role=option]", text: /\AHome\s*G H\z/
+    assert_selector "dialog[open] a[role=option]", text: /\AStructure.*G S\z/m
+    assert_selector "dialog[open] a[role=option]", text: /\AAccount\s*G M\z/
+    assert_no_selector "dialog[open] a[role=option][href='#{tenant_records_path(@project, "notes")}'] kbd"
+    type "new table"
+    assert_selector "dialog[open] [role=option]", text: /\ANew table\s*N\z/
+    type "api reference"
+    assert_selector "dialog[open] [role=option]", text: /\AAPI reference\z/
+  end
+
+  test "N presses the screen's New: the one button in view, at each width" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    key "n"
+    assert_current_path tenant_models_path(@project, new: 1)
+
+    page.current_window.resize_to(375, 812)
+    visit tenant_project_path(@project)
+    key "n"
+    assert_current_path tenant_models_path(@project, new: 1)
+  end
+
+  test "a single key is the field's, the open dialog's, the composition's; the browser's keys stay with the browser" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    page.execute_script(<<~JS)
+      const field = document.createElement("input");
+      field.id = "page-field";
+      document.querySelector("#main").append(field);
+      field.focus();
+    JS
+    %w[ g h n / ].each { |name| key name }
+    assert_current_path tenant_project_path(@project)
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+
+    page.execute_script("document.activeElement.blur()")
+    page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', isComposing: true, bubbles: true, cancelable: true }))")
+    assert_current_path tenant_project_path(@project)
+
+    page.execute_script(<<~JS)
+      const dialog = document.createElement("dialog");
+      dialog.id = "page-dialog";
+      dialog.textContent = "A dialog of the page";
+      document.querySelector("#main").append(dialog);
+      dialog.showModal();
+    JS
+    %w[ n / ].each { |name| key name }
+    assert_current_path tenant_project_path(@project)
+    assert_selector "dialog#page-dialog[open]"
+    page.execute_script("document.querySelector('#page-dialog').close()")
+
+    prevented = page.evaluate_script(<<~JS)
+      [ ...["l", "t", "w", "r", "f", "p", "d"].flatMap((key) => [ { key, ctrlKey: true }, { key, metaKey: true } ]), { key: "Tab" }, { key: "F6" } ].map((init) => {
+        const event = new KeyboardEvent("keydown", { ...init, bubbles: true, cancelable: true });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      })
+    JS
+    assert_equal [ false ] * 16, prevented
+    assert_current_path tenant_project_path(@project)
   end
 
   test "Edit on a record goes to its form" do

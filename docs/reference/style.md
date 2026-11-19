@@ -14,7 +14,7 @@ Ferramenta de dados calma: quem usa o conectar passa horas em tabelas e registro
 - Chrome recuado: sidebar um passo abaixo do canvas no claro, poucos ícones e pequenos, hairlines em vez de caixas.
 - Densidade de ferramenta: corpo 14 px, grade 13 px, linhas de 36 px, grade de 4 px.
 - Um cromático, o violeta da logo, para foco, seleção e link. Status com cores próprias.
-- Teclado primeiro: ⌘ K, atalhos visíveis, nada que dependa só de hover.
+- Teclado primeiro: ⌘ K, atalhos visíveis, nada que dependa só de hover. Teclas por tela e reservadas: [keyboard.md](./keyboard.md).
 - Movimento curto que mostra de onde veio e para onde foi o que mudou.
 
 A marca continua reconhecível pela logo, pelo calor do papel e pela voz mono das partes "de máquina" (identifiers, status, API).

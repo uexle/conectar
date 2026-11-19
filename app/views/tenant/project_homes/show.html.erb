@@ -7,6 +7,8 @@
 <% drafts = Array(@unpublished).count(&:publication_draft?) %>
 <% tiled = @tables.any? || Array(@unpublished).any? %>
 <% reference = (tenant_api_reference_path(@project, @tables.first.identifier) if @tables.any?) %>
+<%# The section below 1440 px and the rail from there: the palette offers the one in view. %>
+<% reference_command = command_attributes(t("api_reference.command"), keywords: "api", icon: "brackets-curly") %>
 <%= page_main(id: "project-home", class: "flex w-full gap-6 pb-8") do %>
   <div class="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
     <%= render Home::Header.new(title: @project.name, kicker: t(".kicker"), identifier: @project.identifier, description: @schema ? t(".description") : @access) %>
@@ -51,8 +53,10 @@
         <% section.with_actions do %>
           <%= tag.span(class: ("max-sm:hidden" if tiled)) { render Ui::Button.new(href: tenant_models_path(@project), variant: :secondary, size: :sm).with_content(t(".open_structure")) } %>
           <% if can_create_table %>
-            <span class="sm:hidden"><%= render Ui::IconButton.new(href: tenant_models_path(@project, new: 1), icon: "plus", label: t(".new_table"), variant: :secondary, size: :sm) %></span>
-            <span class="max-sm:hidden"><%= render Ui::Button.new(href: tenant_models_path(@project, new: 1), variant: :secondary, size: :sm, icon: "plus").with_content(t(".new_table")) %></span>
+            <%# One button per viewport; the keyboard presses the visible one. %>
+            <% new_table = command_attributes(t(".new_table"), icon: "plus", shortcut: "N") %>
+            <span class="sm:hidden"><%= render Ui::IconButton.new(href: tenant_models_path(@project, new: 1), icon: "plus", label: t(".new_table"), variant: :secondary, size: :sm, **new_table) %></span>
+            <span class="max-sm:hidden"><%= render Ui::Button.new(href: tenant_models_path(@project, new: 1), variant: :secondary, size: :sm, icon: "plus", **new_table).with_content(t(".new_table")) %></span>
           <% end %>
         <% end %>
       <% end %>
@@ -76,7 +80,7 @@
       <div class="min-[90rem]:hidden">
         <%= render Ui::Section.new(id: "project-api", title: t(".api.title"), description: t(".api.caption")) do |section| %>
           <% if reference %>
-            <% section.with_actions { render(Ui::Link.new(href: reference)) { t(".api.reference") } } %>
+            <% section.with_actions { render(Ui::Link.new(href: reference, **reference_command)) { t(".api.reference") } } %>
           <% end %>
           <%= render Ui::CopyField.new(value: @api[:url], label: t(".api.address")) %>
         <% end %>
@@ -93,19 +97,19 @@
 
     <% if @activity.present? %>
       <%= render Ui::Section.new(id: "project-activity", title: t(".activity"), description: t(".activity_caption", project: @project.name)) do |section| %>
-        <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path(project: [ @project.id ]))) { t(".see_activity") } } %>
+        <% section.with_actions { render(Ui::Link.new(href: tenant_audit_events_path(project: [ @project.id ]), **command_attributes(t(".see_activity"), icon: "pulse"))) { t(".see_activity") } } %>
         <%= render Home::Feed.new(rows: tenant_home_feed_rows(@activity), label: t(".activity")) %>
       <% end %>
     <% end %>
   </div>
 
-  <%= render ContextRail.new(label: t(".rail.label"), wide: true, shortcuts_title: t("tenant.homes.show.rail.shortcuts"), shortcuts: [ { keys: "⌘ K", label: t("tenant.homes.show.rail.search") } ]) do |rail| %>
+  <%= render ContextRail.new(label: t(".rail.label"), wide: true, shortcuts_title: t("tenant.homes.show.rail.shortcuts"), shortcuts: :declared) do |rail| %>
     <% if @api %>
       <% rail.with_block(title: t(".rail.api")) do %>
         <p><%= render(Ui::Code.new) { request.host } %></p>
         <p class="break-all"><%= render(Ui::Code.new) { @api[:path] } %></p>
         <p><%= [ t(".rail.jwt.#{@api[:jwt]}"), t(".rail.basic.#{@api[:basic]}") ].join(" ") %></p>
-        <% if reference %><p><%= render(Ui::Link.new(href: reference)) { t(".api.reference") } %></p><% end %>
+        <% if reference %><p><%= render(Ui::Link.new(href: reference, **reference_command)) { t(".api.reference") } %></p><% end %>
       <% end %>
     <% end %>
     <% if @team %>
