@@ -604,6 +604,11 @@ en:
       unsupported_media_type: Use JSON.
       payload_too_large: The request is too large.
       unavailable: Try again later.
+      query:
+        single: takes a single value
+        filter_format: "takes filter[attribute][]=value"
+        not_filterable: is not an attribute that filters
+        inclusion: "takes only: %{values}"
   forbidden:
     title: You don't have access to this page
     tenant_body: Your access in %{environment} does not include this page. Whoever manages people can change that.
@@ -2330,11 +2335,12 @@ en:
       records_list:
         title: List %{table}
         nav: List
-        lede: Returns the %{table} records your role sees, with the same scope as the screens.
+        lede: Returns the %{table} records your role sees, with the same scope as the screens. q, filter, sort and dir search, filter and sort like the grid.
         fields_title: Record fields
         fields_hint: They come from the published schema. Click a key to find it in the example.
         notes:
           "200": The list comes in data; the pagination, in meta.
+          "422": "An invalid query parameter: fields names each refused parameter and what it takes."
       records_show:
         title: Get a record of %{table}
         nav: Get one
@@ -2375,6 +2381,10 @@ en:
     fields:
       page: { type: parameter, rule: Default 1. }
       per_page: { type: parameter, rule: Default 25. }
+      q: { type: parameter, rule: Searches the text fields; a whole number also matches the id and the integer fields. }
+      filter: { type: "parameter, repeatable", rule: "%{name} · %{values}. Repeated, any of the values; another filter adds an AND." }
+      sort: { type: parameter, rule: "Sorts by %{keys}. Default id; ties by id." }
+      dir: { type: parameter, rule: asc (default) or desc. }
       id: { type: integer, rule: Generated on create. }
       created_at: { type: ISO 8601 date and time, rule: Generated on create. }
       updated_at: { type: ISO 8601 date and time, rule: Changes on every update. }

@@ -131,7 +131,7 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the fields column comes on list, show, create and update, not on delete or Getting started" do
-    { "records-list" => 11, "records-show" => 9, "records-create" => 6, "records-update" => 6 }.each do |section, count|
+    { "records-list" => 15, "records-show" => 9, "records-create" => 6, "records-update" => 6 }.each do |section, count|
       get docs_url(section: section)
 
       assert_select "aside[aria-label] h2 button[aria-expanded=true][aria-controls=fields-list]", count: 1

@@ -1,5 +1,6 @@
 class Formable::Catalog
   ENUM_COLORS = %w[ ghost info success warning error neutral primary ].freeze
+  DIRECTIONS = %w[ asc desc ].freeze
 
   attr_reader :model, :types, :search, :equals, :filters, :sorts, :default_sort, :default_dir, :includes
 
@@ -42,7 +43,40 @@ class Formable::Catalog
     types[column.to_s]
   end
 
+  # The same query read strictly, for the API (#542): { parameter => [ error, accepted values ] } for
+  # what `apply` would ignore. Blank `q`, `filter`, `sort` and `dir` are no query, as in `apply`.
+  def query_errors(q: nil, filter: nil, sort: nil, dir: nil)
+    errors = {}
+    errors["q"] = [ :single ] if list?(q)
+    { "sort" => [ sort, sorts ], "dir" => [ dir, DIRECTIONS ] }.each do |name, (value, accepted)|
+      if list?(value)
+        errors[name] = [ :single ]
+      elsif value.present? && !accepted.include?(value.to_s)
+        errors[name] = [ :inclusion, accepted ]
+      end
+    end
+    errors.merge(filter_errors(filter))
+  end
+
   private
+  def list?(value) = value.is_a?(Array) || value.respond_to?(:each_pair)
+
+  def filter_errors(filter)
+    return {} if filter.blank?
+    return { "filter" => [ :filter_format ] } unless filter.respond_to?(:each_pair)
+
+    filter.each_pair.with_object({}) do |(attribute, values), errors|
+      name = "filter[#{attribute}]"
+      accepted = filters[attribute.to_s]
+      if accepted.nil?
+        errors[name] = [ :not_filterable ]
+      elsif values.respond_to?(:each_pair) || Array(values).any? { |value| list?(value) }
+        errors[name] = [ :filter_format ]
+      elsif (Array(values).map(&:to_s) - accepted).any?
+        errors[name] = [ :inclusion, accepted ]
+      end
+    end
+  end
   def normalize_types(types)
     types.to_h.stringify_keys.to_h { |column, spec| [ column, normalize_type(spec, column) ] }
   end
@@ -105,7 +139,7 @@ class Formable::Catalog
 
   def apply_sort(scope, sort, dir)
     column = sorts.include?(sort.to_s) ? sort.to_s : default_sort
-    direction = (%w[ asc desc ].include?(dir.to_s) ? dir.to_s : default_dir) == "desc" ? :desc : :asc
+    direction = (DIRECTIONS.include?(dir.to_s) ? dir.to_s : default_dir) == "desc" ? :desc : :asc
     scope.order(column => direction, id: direction)
   end
 end

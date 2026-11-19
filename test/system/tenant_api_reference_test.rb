@@ -43,7 +43,7 @@ class TenantApiReferenceTest < ApplicationSystemTestCase
 
     within "#request" do
       assert_text "Authorization: Bearer $TOKEN"
-      assert_text "/api/projects/#{@project.identifier}/notes?page=1"
+      assert_text "/api/projects/#{@project.identifier}/notes?filter[status][]=open&page=1"
       click_js "[role=tab]", text: "Basic"
       assert_text '-u "$EMAIL:$PASSWORD"'
       click_js "[role=tab]", text: "Python"

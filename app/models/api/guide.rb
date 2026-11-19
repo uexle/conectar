@@ -15,6 +15,9 @@ class Api::Guide
 
   SYSTEM_FIELDS = %w[id created_at updated_at].freeze
   WRITE_FIELDS = %w[codigo cliente_id status total entregar_ate].freeze
+  # The fictional table's query: [key, name, values] per attribute that filters, and the sort keys.
+  FILTERS = [ [ "status", "Status", %w[em_aberto pago enviado entregue cancelado] ] ].freeze
+  SORTS = %w[id codigo cliente_id status total entregar_ate].freeze
 
   Section = Data.define(:id, :http_method, :path, :body, :responses, :fields) do
     def i18n_key = id.underscore
@@ -80,8 +83,9 @@ class Api::Guide
     when "rate-limit"
       build(id, responses: [ error(429) ])
     when "records-list"
-      build(id, "GET", "#{@base}?page=2", responses: [ [ 200, list ], error(401), error(403), error(429) ],
-            fields: fields(%w[page per_page], SYSTEM_FIELDS, WRITE_FIELDS, %w[nota_fiscal]))
+      build(id, "GET", "#{@base}?q=PED&filter[status][]=enviado&sort=entregar_ate&dir=desc&page=2",
+            responses: [ [ 200, list ], error(422, :query), error(401), error(403), error(429) ],
+            fields: query_fields(FILTERS, SORTS) + fields(SYSTEM_FIELDS, WRITE_FIELDS, %w[nota_fiscal]))
     when "records-show"
       build(id, "GET", "#{@base}/1042", responses: [ [ 200, { data: record } ], error(404), error(401), error(403) ],
             fields: fields(SYSTEM_FIELDS, WRITE_FIELDS, %w[nota_fiscal]))
@@ -133,7 +137,7 @@ class Api::Guide
     conflict = conflict_field ? [ error(409) ] : []
     case operation["name"]
     when "list"
-      build(id, "GET", "#{path}?page=1", responses: [ success, error(401), error(403), error(429) ], fields: read_fields(query: true))
+      build(id, "GET", "#{path}?#{list_query}", responses: [ success, error(422, :query), error(401), error(403), error(429) ], fields: read_fields(query: true))
     when "show"
       build(id, "GET", path, responses: [ success, error(404), error(401), error(403) ], fields: read_fields)
     when "create"
@@ -157,11 +161,44 @@ class Api::Guide
 
   def read_fields(query: false)
     system = SYSTEM_FIELDS + (@model["owned"] ? %w[owned_by_id] : [])
-    fields(query ? %w[page per_page] : [], system) + attributes.map do |attribute|
+    (query ? query_fields(model_filters, model_sorts) : []) + fields(system) + attributes.map do |attribute|
       read = attribute["read"]
       Field.new(key: read["key"], type: type(read["format"], attribute), rule: rule(attribute, file: (:read if read["format"] == "file")))
     end
   end
+
+  # page, per_page and the grid's query (Formable::Catalog): q, one filter[key][] per attribute that
+  # filters, sort with its keys and dir.
+  def query_fields(filters, sorts)
+    filter = filters.map do |key, name, values|
+      Field.new(key: "filter[#{key}][]", type: I18n.t("docs.fields.filter.type"), rule: I18n.t("docs.fields.filter.rule", name:, values: values.join(", ")))
+    end
+    sort = Field.new(key: "sort", type: I18n.t("docs.fields.sort.type"), rule: I18n.t("docs.fields.sort.rule", keys: sorts.join(", ")))
+    [ *fields(%w[page per_page q]), *filter, sort, *fields(%w[dir]) ]
+  end
+
+  # As Entry::Schema builds the model's catalog: enumerations and booleans filter, enumerations first.
+  def model_filters
+    attributes.partition { |attribute| attribute["kind"] == "enumeration" }.flatten(1).filter_map do |attribute|
+      values = attribute_kind(attribute).filter_values(enum_values: attribute["enum_values"].to_a)
+      [ attribute["read"]["key"], attribute["name"], values ] if values
+    end
+  end
+
+  # id, the scalars and the N:1 and 1:1 relations sort.
+  def model_sorts
+    scalars = attributes.select { |attribute| attribute_kind(attribute).scalar? }
+    relations = attributes.select { |attribute| attribute["kind"] == "relation" && attribute["cardinality"] != "n_to_n" }
+    [ "id", *(scalars + relations).map { |attribute| attribute["read"]["key"] } ]
+  end
+
+  # The list example filters by the first attribute that filters, when there is one.
+  def list_query
+    key, _, values = model_filters.first
+    key ? "filter[#{key}][]=#{ERB::Util.url_encode(values.first)}&page=1" : "page=1"
+  end
+
+  def attribute_kind(attribute) = Organizations::AttributeKind.fetch(attribute["kind"])
 
   def write_fields
     attributes.flat_map do |attribute|
@@ -239,6 +276,7 @@ class Api::Guide
   # The body Api::BaseController#render_api_error writes, with the message in the reader's locale:
   # 422 and 409 as render_model_failure builds them from the record's errors.
   # reason :restrict_dependent is the 409 of a DELETE: a base error, never a repeated code.
+  # reason :query is the 422 of a list: a refused query parameter, as Api::RecordsController writes it.
   def error(status, reason = nil)
     code, message = {
       400 => [ "validation", "validation" ], 401 => [ "unauthorized", "unauthorized" ], 403 => [ "forbidden", "forbidden" ],
@@ -248,6 +286,10 @@ class Api::Guide
     error = { status: status, code: code }
     if message
       error[:messages] = [ I18n.t("api.errors.#{message}") ]
+    elsif reason == :query
+      text = I18n.t("api.errors.query.inclusion", values: Formable::Catalog::DIRECTIONS.join(", "))
+      error[:messages] = [ "dir #{text}" ]
+      error[:fields] = { dir: [ text ] }
     elsif reason == :restrict_dependent
       text = I18n.t("activerecord.errors.models.record.attributes.base.restrict_dependent")
       error[:messages] = [ text ]
@@ -280,7 +322,8 @@ class Api::Guide
   end
 
   def curl_request(http_method, url, scheme, body)
-    parts = [ "curl#{" -X #{http_method}" unless http_method == "GET"} \"#{url}\"" ]
+    # -g: the brackets of filter[key][] are not a curl glob.
+    parts = [ "curl#{" -g" if url.include?("[")}#{" -X #{http_method}" unless http_method == "GET"} \"#{url}\"" ]
     parts << '  -H "Authorization: Bearer $TOKEN"' if scheme == "bearer"
     parts << '  -u "$EMAIL:$PASSWORD"' if scheme == "basic"
     parts.push('  -H "Content-Type: application/json"', "  -d '#{body}'") if body

@@ -865,6 +865,23 @@
           "response": []
         },
         {
+          "name": "List with search, filters and sort",
+          "id": "17dbe81e-b497-4fa7-b703-4624b12bfd64",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}?q={{records_query}}&filter[{{filter_attribute}}][]={{filter_value}}&sort={{sort_key}}&dir=desc&page=1&per_page=25",
+            "description": "Mesma consulta da grade: `q` busca nos campos de texto (n\u00famero inteiro tamb\u00e9m casa `id` e campos inteiros); `filter[atributo][]` por enumera\u00e7\u00e3o ou booleano (repetido = OU; atributos diferentes = E); `sort` = `id`, escalar ou `{rela\u00e7\u00e3o}_id`; `dir` = `asc`|`desc`; padr\u00e3o `id` asc. Combina com `owned_by_id` e `{rel}_id`. Atributo, valor, `sort` ou `dir` fora da lista, ou `filter=valor` sem atributo \u2192 422 `validation` com `fields` por par\u00e2metro (ex.: `fields[\"filter[status]\"]`)."
+          },
+          "response": []
+        },
+        {
           "name": "Create record",
           "id": "4be2c087-7dda-4cf5-b305-fce6f6356948",
           "request": {

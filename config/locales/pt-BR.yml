@@ -603,6 +603,11 @@ pt-BR:
       unsupported_media_type: Use JSON.
       payload_too_large: A requisição é grande demais.
       unavailable: Tente de novo mais tarde.
+      query:
+        single: aceita um só valor
+        filter_format: "aceita filter[atributo][]=valor"
+        not_filterable: não é um atributo que filtra
+        inclusion: "aceita só: %{values}"
   forbidden:
     title: Você não tem acesso a esta página
     tenant_body: Seu acesso em %{environment} não inclui esta página. Quem administra pessoas pode mudar isso.
@@ -2389,11 +2394,12 @@ pt-BR:
       records_list:
         title: Listar %{table}
         nav: Listar
-        lede: Devolve os registros de %{table} que o seu papel vê, com o mesmo recorte das telas.
+        lede: Devolve os registros de %{table} que o seu papel vê, com o mesmo recorte das telas. q, filter, sort e dir buscam, filtram e ordenam como a grade.
         fields_title: Campos do registro
         fields_hint: Vêm do esquema publicado. Clique numa chave para achá-la no exemplo.
         notes:
           "200": A lista vem em data; a paginação, em meta.
+          "422": "Parâmetro de consulta inválido: fields traz cada parâmetro recusado e o que ele aceita."
       records_show:
         title: Ler um registro de %{table}
         nav: Ler um
@@ -2434,6 +2440,10 @@ pt-BR:
     fields:
       page: { type: parâmetro, rule: Padrão 1. }
       per_page: { type: parâmetro, rule: Padrão 25. }
+      q: { type: parâmetro, rule: Busca nos campos de texto; um número inteiro também casa o id e os campos inteiros. }
+      filter: { type: "parâmetro, repetível", rule: "%{name} · %{values}. Repetido, qualquer um dos valores; outro filtro soma com E." }
+      sort: { type: parâmetro, rule: "Ordena por %{keys}. Padrão id; empate pelo id." }
+      dir: { type: parâmetro, rule: asc (padrão) ou desc. }
       id: { type: inteiro, rule: Gerado ao criar. }
       created_at: { type: data e hora ISO 8601, rule: Gerado ao criar. }
       updated_at: { type: data e hora ISO 8601, rule: Muda a cada alteração. }
