@@ -259,6 +259,21 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_current_path tenant_project_path(@project)
   end
 
+  test "closing the palette or following a Go to key leaves no outline on the page" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    outline = "[ document.activeElement === document.querySelector('main#main'), getComputedStyle(document.querySelector('main#main')).outlineStyle ]"
+    page.execute_script("document.querySelector('main#main').focus()")
+    shortcut
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    shortcut
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+    focused_main, style = page.evaluate_script(outline)
+    assert focused_main
+    assert_equal "none", style
+  end
+
   test "Edit on a record goes to its form" do
     sign_in_tenant
     visit tenant_record_path(@project, "notes", @record.id)

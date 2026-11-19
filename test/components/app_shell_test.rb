@@ -177,7 +177,7 @@ class AppShellTest < ViewComponent::TestCase
     shell
 
     assert_selector "a[href='#main']", text: "Skip to content", visible: :all
-    assert_selector "main#main[tabindex='-1']", text: "Page"
+    assert_selector "main#main[tabindex='-1'].focus\\:outline-none", text: "Page"
     assert_selector "[data-controller~=app-shell]"
   end
 

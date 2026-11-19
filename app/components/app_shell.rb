@@ -33,6 +33,8 @@ class AppShell < ViewComponent::Base
               "group-data-[collapsed=true]/side:invisible group-data-[collapsed=true]/side:opacity-0"
 
   # The page is what moves between two screens; the sidebar and the top bar have names of their own and stay.
+  # The page is a focus target (skip link, a dialog giving focus back), never a control: no ring on it, only on what is inside.
+  MAIN_BASE = "relative min-h-0 flex-1 focus:outline-none"
   PAGE_TRANSITION = "[view-transition-name:shell-page]"
 
   # What the Topbar draws on its right, in this order; there is no generic slot (P1).
@@ -70,9 +72,9 @@ class AppShell < ViewComponent::Base
   # `relative`: what is positioned inside the page (an sr-only input) stays clipped here, or it would stretch the document.
   # `bleed:`: the page runs edge to edge (a collection: tabs, toolbar and grid as bands), no gutter nor width cap.
   def main_classes
-    return "relative flex min-h-0 flex-1 flex-col overflow-hidden #{PAGE_TRANSITION}" if @bleed
+    return "#{MAIN_BASE} flex flex-col overflow-hidden #{PAGE_TRANSITION}" if @bleed
 
-    [ "relative min-h-0 flex-1 px-4 md:px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto"), PAGE_TRANSITION ]
+    [ "#{MAIN_BASE} px-4 md:px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto"), PAGE_TRANSITION ]
   end
 
   def page_classes
