@@ -461,6 +461,7 @@ pt-BR:
     logout: Sair
     search: Buscar ou ir para…
     search_tip: Buscar ou ir para… (⌘ K)
+    going_to: "Indo para %{name}"
     nav:
       home: Início
       projects: Projetos

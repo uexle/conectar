@@ -158,6 +158,23 @@ class AppShellTest < ViewComponent::TestCase
     assert_no_selector "aside nav a[data-go-key], dialog a[data-go-key][href='/acme/orders'], dialog a[data-go-key][href='/users']", visible: :all
   end
 
+  test "G's feedback: each sidebar item and the profile hide their letter until armed, a chip lists the sequence, a status says it" do
+    shell
+
+    assert_selector ".group\\/shell[data-keyboard-going-value='Going to %{name}']"
+    hints = page.all("aside#app-shell-sidebar [data-go-hint]", visible: :all)
+    assert_equal %w[ H P S M ], hints.map { |hint| hint["data-go-hint"] }
+    assert hints.all? { |hint| hint[:class].include?(AppShell::GO_HINT) && hint["aria-hidden"] == "true" }
+    assert_selector "aside#app-shell-sidebar a[aria-label=Projects] [data-go-hint=P] kbd", text: "P", visible: :all
+    assert_selector "aside#app-shell-sidebar button[aria-haspopup=menu] [data-go-hint=M]", visible: :all
+    assert_no_selector "aside#app-shell-sidebar a[aria-label=Orders] [data-go-hint], aside#app-shell-sidebar a[aria-label=Users] [data-go-hint]", visible: :all
+
+    assert_equal [ "G", "H", "P", "S", "M" ], page.all("[data-keyboard-target=chip][aria-hidden=true] kbd", visible: :all).map { |kbd| kbd.text(:all) }
+    assert_selector "[data-keyboard-target=chip] [data-go-hint=S]", text: "Models", visible: :all
+    assert_selector "div[aria-hidden=true].bg-ui-veil.pointer-events-none", visible: :all
+    assert_selector "p#keyboard-status.sr-only[role=status][aria-live=polite][data-keyboard-target=status][data-turbo-permanent]", visible: :all
+  end
+
   test "a destination the person does not see has no key: no Structure without a current project" do
     shell(entries: ENTRIES.first(2) + [ { section: "Access", items: [ { key: "access", label: "People and access", path: "/users", icon: "users", current: false } ] } ], project: nil, projects: [])
 

@@ -37,8 +37,16 @@ Regras do motor (MUST):
 - Tecla simples (`/`, `G` + letra, letra de ação) só age com o foco fora de `input`, `textarea`, `select` e `[contenteditable]`, sem modificador (Shift só no `/`), sem diálogo ou popover aberto (inclusive a paleta) e fora de composição (IME). Fora disso a tecla é do campo.
 - Destino que o usuário não vê (sem permissão; `G S` sem projeto atual) não tem tecla; `G` + letra sem destino não faz nada.
 - Letra de ação: clica o elemento que a tela renderizou e declarou (`command_attributes(…, shortcut:)`), nunca monta URL. Só elementos visíveis contam: as variantes de um botão por viewport não conflitam; duas declarações visíveis com a mesma tecla, a tecla não age. `G` não é tecla de ação.
-- A mesma declaração dá `aria-keyshortcuts` ao elemento, a tecla na linha de Ações da paleta e na `ContextRail` da tela. `G` + letra aparece só na paleta (`Ui::Kbd` `G H`): `aria-keyshortcuts` não descreve sequência.
+- A mesma declaração dá `aria-keyshortcuts` ao elemento, a tecla na linha de Ações da paleta e na `ContextRail` da tela. `G` + letra aparece na paleta (`Ui::Kbd` `G H`) e, com `G` armado, na sidebar ou no chip (abaixo): `aria-keyshortcuts` não descreve sequência.
 - Teclas de uma tela só (↑/↓, Esc, ⌘/Ctrl+S, 1–5, Alt+↑/↓, setas da grade) ficam no controller da tela; uma tecla tem uma fonte só.
+
+Retorno (MUST; composições em [style.md](./style.md), `Ui::Kbd` e AppShell):
+
+- `G` armado: cada item da sidebar (e o perfil, para Conta) mostra a sua letra em `Ui::Kbd` e o resto da tela escurece levemente (véu a meia força, sem capturar o ponteiro). Some em 1 s ou com a tecla seguinte. Sem sidebar visível (abaixo de `md`, ou recolhida no trilho), um chip ao pé da tela mostra `G` e os destinos disponíveis (letra e rótulo), no lugar das letras.
+- Toque no alvo: ao agir por `G` + letra, `N` ou `E`, o item ou botão acionado mostra o anel de foco por 150 ms (sem fundo próprio). Com `prefers-reduced-motion`, nada.
+- Anúncio: uma região `role="status"` (`aria-live="polite"`, só para leitor de tela, que sobrevive à visita) diz o que a tecla fez: "Indo para Projetos" no `G`, o rótulo da ação na tecla de ação ("Nova tabela").
+- Tecla sem efeito (`G` + letra sem destino, letra sem ação): só encerra a sequência, sem erro, som nem anúncio.
+- Confirmação por toast (copiar endereço, #543) segue o caminho dos toasts do cliente (`Ui::Toast` renderizado num `template` e anexado a `#toasts`, como na grade); não há helper JS genérico.
 
 ## Reservadas (o produto não usa)
 

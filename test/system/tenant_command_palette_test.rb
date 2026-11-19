@@ -192,6 +192,68 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_equal "combobox", focused[:role]
   end
 
+  test "G armed shows the sidebar's letters and dims the rest, a letter flashes its item and is said aloud" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    assert_no_selector "aside#app-shell-sidebar [data-go-hint]"
+
+    key "g"
+    assert_selector "[data-controller~=keyboard][data-go-armed=sidebar]"
+    assert_equal %w[ H P S U A C M ], page.all("aside#app-shell-sidebar [data-go-hint]").map { |hint| hint["data-go-hint"] }
+    assert_selector "aside#app-shell-sidebar a[aria-label=Projects] kbd", text: "P"
+    assert_no_selector "[data-keyboard-target=chip]"
+    assert_operator page.evaluate_script("+getComputedStyle(document.querySelector('[data-controller~=keyboard] .bg-ui-veil')).opacity"), :>, 0
+    assert_no_selector "[data-go-armed]", wait: 3
+    assert_no_selector "aside#app-shell-sidebar [data-go-hint]"
+
+    # The click is held back here, so what the keys did is still on the page to look at.
+    pressed, armed = page.evaluate_script(<<~JS)
+      (() => {
+        document.addEventListener("click", (event) => event.preventDefault(), { capture: true, once: true });
+        for (const key of [ "g", "p" ]) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        return [ [ ...document.querySelectorAll("[data-key-pressed]") ].map((element) => element.getAttribute("aria-label")),
+                 document.querySelector("[data-go-armed]") !== null ];
+      })()
+    JS
+    assert_equal [ "Projects" ], pressed
+    assert_not armed
+    assert_selector "#keyboard-status[role=status][aria-live=polite].sr-only", text: "Going to Projects", visible: :all
+    assert_no_selector "[data-key-pressed]"
+
+    key "g"
+    key "z"
+    assert_no_selector "[data-go-armed]", wait: 0
+    assert_current_path tenant_project_path(@project)
+  end
+
+  test "without the sidebar in view, G shows the sequence in a chip; reduced motion keeps the keys and drops the press" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_project_path(@project)
+
+    key "g"
+    assert_selector "[data-go-armed=chip]"
+    assert_selector "[data-keyboard-target=chip][aria-hidden=true]", text: /\AG\s*H\s*Home.*P\s*Projects.*M\s*Account\z/m
+    assert_no_selector "aside#app-shell-sidebar [data-go-hint]"
+    key "p"
+    assert_current_path tenant_projects_path
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
+    page.current_window.resize_to(1400, 1000)
+    visit tenant_project_path(@project)
+    pressed = page.evaluate_script(<<~JS)
+      (() => {
+        document.addEventListener("click", (event) => event.preventDefault(), { capture: true });
+        for (const key of [ "g", "p", "n" ]) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        return document.querySelectorAll("[data-key-pressed]").length;
+      })()
+    JS
+    assert_equal 0, pressed
+    assert_selector "#keyboard-status", text: "New table", visible: :all
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+  end
+
   test "the palette shows the keys: G and a letter in Go to, the action's own key in Actions" do
     sign_in_tenant
     visit tenant_project_path(@project)

@@ -1,9 +1,9 @@
-<div class="flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell command-palette keyboard" data-action="keydown@window->command-palette#shortcut keydown@window->keyboard#press keyboard:palette->command-palette#open">
+<div class="group/shell flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell command-palette keyboard" data-keyboard-going-value="<%= t("app_shell.going_to", name: "%{name}") %>" data-action="keydown@window->command-palette#shortcut keydown@window->keyboard#press keyboard:palette->command-palette#open">
   <a href="#main" class="sr-only z-50 rounded-ui-md bg-ui-surface px-3 py-2 text-ui-text shadow-ui-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-3 focus:py-2 <%= Ui::Base::FOCUS_RING %>"><%= t("app_shell.skip") %></a>
 
   <%= render sidebar(docked: true) %>
 
-  <div class="flex min-w-0 flex-1 flex-col">
+  <div class="relative flex min-w-0 flex-1 flex-col">
     <%= render(AppShell::Topbar.new(trail: @trail, navigation: sidebar(docked: false))) do |bar| %>
       <% bar.with_presence { presence.to_s } if presence? %>
       <% bar.with_modes { modes.to_s } if modes? %>
@@ -14,7 +14,12 @@
     <%= tag.main(id: "main", tabindex: -1, class: main_classes, data: { shell_page: true }) do %>
       <%= tag.div(class: page_classes) { content } %>
     <% end %>
+
+    <div class="<%= GO_VEIL %>" aria-hidden="true"></div>
   </div>
+
+  <%# What a key did, for a screen reader; permanent, so a visit does not cut the sentence. %>
+  <p id="keyboard-status" class="sr-only" role="status" aria-live="polite" data-keyboard-target="status" data-turbo-permanent></p>
 
   <%= render CommandPalette.new(entries: @entries, screens: @screens, projects: @projects, account: @account, records_path: @records_path) %>
 </div>
