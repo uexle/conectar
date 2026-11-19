@@ -352,7 +352,262 @@ class PublicApiGuideTest < ApplicationSystemTestCase
     end
   end
 
+  test "the footer's theme button turns the whole guide to the other theme, from the system's too, and it stays after a reload" do
+    page.current_window.resize_to(1440, 900)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "records-list")
+    assert_no_selector "html[data-theme]", visible: :all
+
+    within("footer") { find("button[name=appearance][value=dark]").click }
+    assert_selector "html[data-theme=conectar-dark]", visible: :all
+    assert_current_path "/docs/records-list"
+    assert_equal "rgb(18, 19, 17)", evaluate_script("getComputedStyle(document.body).backgroundColor"), "the page is dark"
+    within("footer") do
+      assert_selector "button[name=appearance][value=light][aria-label='Switch to the light theme']", visible: true
+      assert_no_selector "button[name=appearance][value=dark]", visible: true
+    end
+
+    visit docs_path(section: "records-list")
+    assert_selector "html[data-theme=conectar-dark]", visible: :all
+
+    within("footer") { find("button[name=appearance][value=light]").click }
+    assert_selector "html[data-theme=conectar]", visible: :all
+    refresh
+    assert_selector "html[data-theme=conectar]", visible: :all
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "the language button switches between pt-BR and en and the choice stays after a reload" do
+    visit docs_path(section: "errors")
+    assert_selector "html[lang=en]", visible: :all
+
+    within("footer") do
+      assert_selector "button[name=locale]", text: "EN"
+      find("button[name=locale]").click
+    end
+    assert_selector "html[lang=pt-BR]", visible: :all
+    assert_current_path "/docs/errors"
+    assert_selector "h1", text: "Erros"
+    within("footer") { assert_selector "button[name=locale]", text: "PT" }
+
+    refresh
+    assert_selector "h1", text: "Erros"
+    within("footer") { find("button[name=locale]").click }
+    assert_selector "h1", text: "Errors"
+  end
+
+  test "theme and language apply in place: no page reload, the scroll stays, and the focus stays on the button" do
+    page.current_window.resize_to(1440, 900)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "records-list")
+    execute_script("window.samePage = true; scrollTo(0, document.documentElement.scrollHeight)")
+    scrolled = evaluate_script("scrollY")
+    assert_operator scrolled, :>, 300
+
+    find("footer button[name=appearance][value=dark]").click
+    assert_selector "html[data-theme=conectar-dark]", visible: :all
+    assert_selector "footer button[name=appearance][value=light]", visible: true
+    assert evaluate_script("window.samePage"), "the theme did not reload the page"
+    assert_in_delta scrolled, evaluate_script("scrollY"), 1, "the theme keeps the scroll"
+    assert evaluate_script("document.activeElement.matches('footer button[name=appearance][value=light]')"), "the focus moves to the button on screen"
+
+    find("footer button[name=locale]").click
+    assert_selector "html[lang=pt-BR]", visible: :all
+    assert_selector "h1", text: "Listar"
+    assert evaluate_script("window.samePage"), "the language did not reload the page"
+    assert_operator evaluate_script("scrollY"), :>, scrolled - 100, "the language keeps the scroll"
+    assert evaluate_script("document.activeElement.matches('footer button[name=locale]')"), "the focus stays on the language button"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "in the open menu sheet, theme and language apply and the sheet stays open" do
+    page.current_window.resize_to(375, 812)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "token")
+    menu = find("header button[aria-controls=public-menu]")
+    menu.click
+
+    within("dialog#public-menu[open]") { find("button[name=appearance][value=dark]").click }
+    assert_selector "html[data-theme=conectar-dark]", visible: :all
+    within("dialog#public-menu[open]") { find("button[name=locale]").click }
+    assert_selector "html[lang=pt-BR]", visible: :all
+    assert_selector "dialog#public-menu[open]", text: "Criar conta"
+    assert_equal "true", menu["aria-expanded"]
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "when saving fails, the theme goes back to the one before and a toast says so; the language stays" do
+    page.current_window.resize_to(1440, 900)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
+    visit docs_path(section: "errors")
+    assert_no_selector "html[data-theme]", visible: :all
+    # A value off the list rides along with each form's own field, so the server answers 422 and saves nothing.
+    execute_script(<<~JS)
+      const [ theme, language ] = document.querySelectorAll("footer form")
+      theme.insertAdjacentHTML("beforeend", '<input type="hidden" name="locale" value="xx">')
+      language.insertAdjacentHTML("beforeend", '<input type="hidden" name="appearance" value="blue">')
+    JS
+
+    find("footer button[name=appearance][value=dark]").click
+    assert_selector "#toasts [role=status], #toasts [role=alert]", text: "Could not save the preference. Try again."
+    assert_no_selector "html[data-theme]", visible: :all
+    assert_selector "footer button[name=appearance][value=dark]", visible: true
+    assert evaluate_script("document.activeElement.matches('footer button[name=appearance][value=dark]')"), "the focus goes back to the button on screen"
+
+    execute_script("document.querySelectorAll('#toasts [data-flash]').forEach((toast) => toast.remove())")
+    find("footer button[name=locale]").click
+    assert_selector "#toasts [role=alert]", text: "Could not save the preference. Try again."
+    assert_selector "html[lang=en]", visible: :all
+    assert_selector "h1", text: "Errors"
+
+    refresh
+    assert_no_selector "html[data-theme]", visible: :all
+    assert_selector "html[lang=en]", visible: :all
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "the guide navigation's right hairline runs as far down as the frame's left one, in light and dark" do
+    [ [ 1440, "light" ], [ 1440, "dark" ], [ 1100, "light" ] ].each do |width, scheme|
+      page.current_window.resize_to(width, 900)
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: scheme } ])
+      %w[records-delete authentication records-list].each do |section|
+        visit docs_path(section: section)
+        main, nav, left, right = evaluate_script(<<~JS)
+          (() => {
+            const main = document.querySelector("main"), nav = document.querySelector("nav[aria-label='Guide sections']")
+            return [ main.getBoundingClientRect().bottom, nav.getBoundingClientRect().bottom,
+                     getComputedStyle(main).borderLeftColor, getComputedStyle(nav).borderRightColor ]
+          })()
+        JS
+        where = "#{section} at #{width} #{scheme}"
+        assert_in_delta main, nav, 1, "#{where}: the navigation's hairline ends with the container"
+        assert_equal left, right, "#{where}: same hairline color"
+      end
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "on a short page the navigation and the content fill the viewport, so the footer is one scroll away" do
+    [ [ 1440, 900 ], [ 375, 812 ] ].each do |width, height|
+      page.current_window.resize_to(width, height)
+      visit docs_path(section: "records-delete")
+      top, height = evaluate_script("[ document.querySelector('footer').getBoundingClientRect().top, innerHeight ]")
+      assert_operator top, :>=, height - 1, "at #{width}: the footer starts below the fold"
+      assert_operator top, :<=, height + 1, "at #{width}: right below it, with no gap" if width == 1440
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "signed in, the buttons change the account, which the account page shows" do
+    user = platform_users(:one)
+    visit login_path
+    fill_labeled "Email", with: user.email
+    fill_labeled "Password", with: "password"
+    activate "Log in"
+    assert_current_path dashboard_path
+    visit docs_path
+    within("body > div > header") { assert_link "Dashboard" }
+
+    within("footer") { find("button[name=locale]").click }
+    assert_selector "html[lang=pt-BR]", visible: :all
+    assert_equal "pt-BR", user.reload.locale
+    assert_empty page.driver.browser.manage.all_cookies.select { |cookie| %w[locale appearance].include?(cookie[:name]) }
+  end
+
+  test "below md the menu opens a full sheet, closes by its button and by Esc, and the focus goes back to the button" do
+    page.current_window.resize_to(375, 812)
+    visit docs_path(section: "token")
+    menu = find("header button[aria-controls=public-menu]")
+    assert_equal "false", menu["aria-expanded"]
+    assert_equal [ 44, 44 ], evaluate_script("(() => { const r = arguments[0].getBoundingClientRect(); return [r.width, r.height].map(Math.round) })()", menu)
+    assert_equal 56, evaluate_script("Math.round(document.querySelector('header > div').getBoundingClientRect().height)")
+
+    menu.click
+    within("dialog#public-menu[open]") do
+      sheet = evaluate_script("(() => { const r = document.querySelector('#public-menu').getBoundingClientRect(); return [r.width, r.height, document.documentElement.clientWidth, innerHeight].map(Math.round) })()")
+      assert_equal sheet.last(2), sheet.first(2), "the sheet fills the viewport"
+      %w[Product API Pricing Docs Log\ in Create\ account].each { |label| assert_link label }
+      click_on "Close menu"
+    end
+    assert_no_selector "dialog#public-menu[open]", visible: :all
+    assert_equal "false", menu["aria-expanded"]
+    assert evaluate_script("document.activeElement === arguments[0]", menu), "focus back on the menu button"
+
+    menu.click
+    assert_selector "dialog#public-menu[open]"
+    assert_equal "true", menu["aria-expanded"]
+    native_keys(:escape)
+    assert_no_selector "dialog#public-menu[open]", visible: :all
+    assert_equal "false", menu["aria-expanded"]
+    assert evaluate_script("document.activeElement === arguments[0]", menu), "focus back on the menu button after Esc"
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "desktop frame: 64 px navigation, 1248 px container with hairlines, Tab order skip, navigation, guide, footer, rings and AA footer" do
+    page.current_window.resize_to(1440, 900)
+    %w[light dark].each do |scheme|
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: scheme } ])
+      visit docs_path(section: "records-list")
+
+      box = evaluate_script(<<~JS)
+        (() => { const main = document.querySelector("main"), bar = document.querySelector("header > div"), style = getComputedStyle(main);
+                 return { bar: bar.getBoundingClientRect().height, sticky: getComputedStyle(document.querySelector("header")).position,
+                          main: main.getBoundingClientRect().width, left: style.borderLeftWidth, right: style.borderRightWidth,
+                          bar_left: getComputedStyle(bar).borderLeftWidth, page: document.documentElement.scrollWidth <= innerWidth } })()
+      JS
+      assert_equal [ 64, "sticky", 1248, "1px", "1px", "1px", true ], box.values_at("bar", "sticky", "main", "left", "right", "bar_left", "page"), scheme
+
+      regions = evaluate_script(<<~JS)
+        [...document.querySelectorAll("a[href], button, input, select, [tabindex]")]
+          .filter((n) => n.tabIndex >= 0 && !n.disabled && (n.getClientRects().length || n.matches("a[href='#main']")) && !n.closest("dialog:not([open]), [hidden]"))
+          .map((n) => n.matches("a[href='#main']") ? "skip" : n.closest("main") ? "guide" : n.closest("header") ? "nav" : n.closest("footer") ? "footer" : "other")
+      JS
+      assert_equal %w[skip nav guide footer], regions.chunk_while { |a, b| a == b }.map(&:first), scheme
+
+      rings = evaluate_script(<<~JS)
+        [...document.querySelectorAll("header > div a, header > div button, footer a, footer button")].filter((n) => n.getClientRects().length).map((n) => {
+          n.focus(); const style = getComputedStyle(n), shown = n.matches(":focus-visible") && style.outlineStyle === "solid" && style.outlineWidth === "2px"; n.blur()
+          return shown ? null : n.outerHTML.slice(0, 80) }).filter(Boolean)
+      JS
+      assert_empty rings, "#{scheme}: no focus ring on"
+
+      footer_contrast(scheme).each { |text, ratio| assert_operator ratio, :>=, 4.5, "#{scheme}: footer #{text} #{ratio}:1" }
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    page.current_window.resize_to(1400, 1400)
+  end
+
   private
+    # The WCAG contrast of every text in the footer over the graphite band.
+    def footer_contrast(scheme)
+      ratios = evaluate_script(<<~JS)
+        (() => {
+          const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
+          const rgb = (color) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); return [ ...ctx.getImageData(0, 0, 1, 1).data ].slice(0, 3) }
+          const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }).reduce((s, v, i) => s + v * [ 0.2126, 0.7152, 0.0722 ][i], 0)
+          const ratio = (a, b) => { const [ x, y ] = [ lum(a), lum(b) ].sort((p, q) => q - p); return Math.round((x + 0.05) / (y + 0.05) * 100) / 100 }
+          const band = rgb(getComputedStyle(document.querySelector("footer")).backgroundColor)
+          return [ ...document.querySelectorAll("footer p, footer h2, footer a, footer button") ].filter((n) => n.getClientRects().length)
+            .map((n) => [ n.textContent.trim() || n.getAttribute("aria-label"), ratio(rgb(getComputedStyle(n).color), band) ])
+        })()
+      JS
+      assert_operator ratios.size, :>=, 12, "#{scheme}: measured #{ratios}"
+      ratios
+    end
+
     # Per panel: label right edge, the visible selectors (tab list or select box) and Copy.
     def panel_boxes
       evaluate_script(<<~JS)

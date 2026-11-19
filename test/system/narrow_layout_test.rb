@@ -353,6 +353,31 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert role.reload.permissions.exists?(resource: "audit", action: "read")
   end
 
+  test "public frame at 375 px: a 56 px bar with no hairlines, the footer in two columns and 44 px preference targets" do
+    on_host "conectar.localhost"
+    page.current_window.resize_to(375, 812)
+
+    %w[token records-list].each do |section|
+      visit "/docs/#{section}"
+      frame = evaluate_script(<<~JS)
+        (() => { const bar = document.querySelector("body > div > header > div"), main = document.querySelector("main"), style = getComputedStyle(main);
+          const columns = [ ...document.querySelectorAll("footer h2") ].map((h) => Math.round(h.getBoundingClientRect().left));
+          const touch = [ ...document.querySelectorAll("footer form button") ].filter((b) => b.getClientRects().length).map((b) => {
+            const r = b.getBoundingClientRect(), after = getComputedStyle(b, "::after");
+            return [ Math.round(r.height - parseFloat(after.top) - parseFloat(after.bottom)), Math.round(r.width - parseFloat(after.left) - parseFloat(after.right)) ] });
+          return { bar: Math.round(bar.getBoundingClientRect().height), border: style.borderLeftWidth, links: !!document.querySelector("header nav[aria-label] a")?.getClientRects().length,
+                   columns: [ ...new Set(columns) ].length, touch: touch } })()
+      JS
+      assert_equal 56, frame["bar"], section
+      assert_equal "0px", frame["border"], "#{section}: no hairlines below lg"
+      assert_not frame["links"], "#{section}: the links move to the menu"
+      assert_equal 2, frame["columns"], "#{section}: footer in two columns"
+      assert_equal 2, frame["touch"].size
+      frame["touch"].each { |height, width| assert_operator [ height, width ].min, :>=, 44, "#{section}: touch target #{frame["touch"]}" }
+      assert_no_sideways_scroll
+    end
+  end
+
   test "public API guide at 375 px: On this page, the authentication strip, an icon Copy and wrapped code" do
     on_host "conectar.localhost"
     page.current_window.resize_to(375, 812)

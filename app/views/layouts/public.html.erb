@@ -1,0 +1,9 @@
+<%# The public frame of the portal: the API guide now, the landing with #536. %>
+<%# The theme and language buttons send a Turbo replace back to this page: morphed, scroll kept. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% content_for :content do %>
+  <%= render PublicFrame.new(signed_in: authenticated?, current: (:docs if controller_name == "docs")) do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: "layouts/application" %>

@@ -9,7 +9,6 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", count: 1, text: "Get a token"
     assert_select "nav[aria-label='Guide sections'] a[aria-current=page]", count: 1, text: /Get a token/
     assert_select "nav[aria-label='Guide sections'] a[href='/docs/token'] span", text: "POST"
-    assert_select "header a.btn[href=?]", signup_path
   end
 
   test "serves every section with its own title, one h1 and the current item" do
@@ -29,19 +28,42 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "shows the navbar of a signed-in user" do
+  test "renders in the public frame: navigation with Docs current, the 1248 px container and the graphite footer" do
+    %w[/docs /docs/records-list].each do |path|
+      get path
+
+      assert_select "body > div > a[href='#main']", text: "Skip to content"
+      assert_select "header nav[aria-label=Main] a", count: 8
+      assert_select "header > div nav a[aria-current=page][href='/docs']", count: 1, text: "Docs"
+      assert_select "header > div nav a[href='/#product']", text: "Product"
+      assert_select "header > div nav a[href='/#documentation']", text: "API"
+      assert_select "header > div nav a[href='/#pricing']", text: "Pricing"
+      assert_select "header > div a[href='/login']", text: "Log in"
+      assert_select "header > div a[href='/signup']", text: "Create account"
+      assert_select "header a[href='/dashboard']", count: 0
+      assert_select "main#main.max-w-\\[78rem\\] nav[aria-label='Guide sections']"
+      assert_select "footer.bg-ui-graphite img[src='/brand/full-logo-dark-monotone.svg']"
+      assert_select "footer form[action='/preferences']", count: 2
+      assert_select ".btn, .landing-shell, .landing-surface, [data-controller~=landing-nav]", count: 0
+      assert_no_match "Download", response.body
+    end
+  end
+
+  test "signed in, the navigation and the footer lead to the dashboard instead of Log in and Create account" do
     sign_in_as platform_users(:one)
     get docs_url(section: "envelope")
 
     assert_response :success
-    assert_select "header a.btn[href=?]", dashboard_path, text: "Dashboard"
+    assert_select "header > div a[href='/dashboard']", text: "Dashboard"
+    assert_select "header dialog a[href='/dashboard']", text: "Dashboard"
+    assert_select "footer a[href='/dashboard']", text: "Dashboard"
+    assert_select "a[href='/login'], a[href='/signup']", count: 0
   end
 
-  test "points the navbar's Documentation at the guide" do
+  test "has no global shortcuts: no command palette and no keyboard controller" do
     get docs_url
 
-    assert_select "header nav a[href='/docs']", text: "Documentation"
-    assert_select "header details a[href='/docs']", text: "Documentation"
+    assert_select "[data-controller~=keyboard], [data-controller~=command-palette], [aria-keyshortcuts]", count: 0
   end
 
   test "answers 404 for an unknown section" do

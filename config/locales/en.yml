@@ -450,6 +450,47 @@ en:
     on_this_page: On this page
     context: Page context
     shortcuts: Shortcuts
+  public_frame:
+    nav:
+      label: Main
+      product: Product
+      api: API
+      pricing: Pricing
+      docs: Docs
+      login: Log in
+      signup: Create account
+      dashboard: Dashboard
+      menu: Menu
+      open_menu: Open menu
+      close_menu: Close menu
+      preferences: "— theme and language"
+    footer:
+      tagline: Your operation's data, in order.
+      signature: "— conectar · 2026"
+      product:
+        title: Product
+        journey: Journey
+        api: API
+        pricing: Pricing
+      docs:
+        title: Docs
+        guide: API guide
+        authentication: Authentication
+        errors: Errors
+      account:
+        title: Account
+        login: Log in
+        signup: Create account
+        dashboard: Dashboard
+    preferences:
+      theme_dark: Switch to the dark theme
+      theme_light: Switch to the light theme
+      locale: "Switch the language to %{language}"
+      locale_tip: Português · English
+      failed: Could not save the preference. Try again.
+      languages:
+        en: English
+        pt-BR: Português
   app_shell:
     skip: Skip to content
     navigation: Navigation

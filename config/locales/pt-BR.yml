@@ -449,6 +449,47 @@ pt-BR:
     on_this_page: Nesta página
     context: Contexto da página
     shortcuts: Atalhos
+  public_frame:
+    nav:
+      label: Principal
+      product: Produto
+      api: API
+      pricing: Preços
+      docs: Docs
+      login: Entrar
+      signup: Criar conta
+      dashboard: Painel
+      menu: Menu
+      open_menu: Abrir o menu
+      close_menu: Fechar o menu
+      preferences: "— tema e idioma"
+    footer:
+      tagline: Os dados da operação, em ordem.
+      signature: "— conectar · 2026"
+      product:
+        title: Produto
+        journey: Jornada
+        api: API
+        pricing: Preços
+      docs:
+        title: Docs
+        guide: Guia da API
+        authentication: Autenticação
+        errors: Erros
+      account:
+        title: Conta
+        login: Entrar
+        signup: Criar conta
+        dashboard: Painel
+    preferences:
+      theme_dark: Mudar para o tema escuro
+      theme_light: Mudar para o tema claro
+      locale: "Mudar o idioma para %{language}"
+      locale_tip: Português · English
+      failed: Não foi possível salvar a preferência. Tente de novo.
+      languages:
+        en: English
+        pt-BR: Português
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação

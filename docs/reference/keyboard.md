@@ -80,8 +80,8 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Ambiente `/dashboard/organization` | ⌘/Ctrl+K | Abrir e copiar endereço do ambiente na paleta | — | #543 |
 | Plano `/dashboard/plan` | ⌘/Ctrl+K | — | — | #543 |
 | Conta `/dashboard/account` | Enter dos formulários | ⌘/Ctrl+S e Esc na seção em edição | — | #543 |
-| Landing `/` | Tab e Enter nativos | Sem casca: sem paleta nem `G`; só Enter nativo | — | #538 |
-| Guia `/docs` | Navegação do guia (`Ui::GuideNav`: setas, Enter) | Sem casca; só Enter nativo | — | #536 |
+| Landing `/` | Tab e Enter nativos | Sem casca: sem paleta nem `G`; só Enter nativo | — | #536 |
+| Guia `/docs` | Navegação do guia (`Ui::GuideNav`: setas, Enter); moldura pública: menu abaixo de `md` (`<dialog>`, Esc fecha e o foco volta ao botão), tema e idioma em botões de formulário | Sem casca: sem paleta nem `G`; só Enter nativo | — | #538 |
 | Autenticação (login, cadastro, senha, código) | Enter nativo; `Ui::CodeInput` (dígito, Backspace, colar) | Sem casca; só Enter nativo | — | #537 |
 
 ### Admin (`admin.*`)
