@@ -36,4 +36,28 @@ class Organizations::FirstStepsTest < ActiveSupport::TestCase
       assert_nil steps.current
     end
   end
+
+  test "the steps of a project are its first three, read in that project only" do
+    Tenancy::Record.with_tenant("firststeps") do
+      project = Organizations::Project.order(:id).first
+      other = Organizations::Project.create!(name: "Other")
+      steps = Organizations::FirstSteps.new(project:)
+      assert_equal %i[ table publish records ], steps.steps.map(&:key)
+      assert_equal [ false ] * 3, steps.steps.map(&:done)
+
+      model = other.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      Organizations::AuditEvent.create!(action: "record.created", auditable_type: "Note", auditable_id: 1, model_id: model.id, project_id: other.id)
+      assert Organizations::FirstSteps.new(project: other).complete?
+      assert_equal 0, Organizations::FirstSteps.new(project:).done_count
+      assert_equal :person, Organizations::FirstSteps.new.current.key
+
+      project.models.create!(name: "Here", identifier: "here")
+      steps = Organizations::FirstSteps.new(project:)
+      assert_equal [ true, false, false ], steps.steps.map(&:done)
+      assert_equal :publish, steps.current.key
+    end
+  end
 end

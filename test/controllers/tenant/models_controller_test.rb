@@ -41,6 +41,10 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
       assert_select "svg[aria-hidden=true] g[data-schema-canvas-target=edge]", count: 1
     end
     assert_select "button[aria-haspopup=dialog]", text: "New table"
+    assert_select "[data-controller=ui--dialog][data-ui--dialog-open-value=true]", count: 0
+
+    get tenant_models_url(project, new: 1, host: tenant_host)
+    assert_select "[data-controller=ui--dialog][data-ui--dialog-open-value=true] form#new-table-form"
 
     post tenant_models_url(project, host: tenant_host), params: { organizations_model: { name: "Anotação" } }
 

@@ -3,6 +3,8 @@
 # Everything here is read from what already exists; nothing is stored but two host-only cookies
 # (`recent_nav`, and the dismissed first steps, written by the browser).
 class Tenant::HomesController < TenantController
+  include Organizations::HomeActivity
+
   FIRST_STEPS_COOKIE = "first_steps_dismissed"
   RETURN_AFTER = 3.days
   SINCE_LIMIT = 4
@@ -12,8 +14,6 @@ class Tenant::HomesController < TenantController
   # The areas besides the projects; reading none of them in full (every member reads her own groups),
   # and no project, is having no access.
   AREAS = %w[ projects users groups roles emails audit settings ].freeze
-
-  helper_method :activity_people, :activity_models
 
   def show
     @organization = Platform::Organization.find_by!(slug: Tenancy::Record.current_tenant)
@@ -124,23 +124,7 @@ class Tenant::HomesController < TenantController
     @activity = visible_activity.order(created_at: :desc, id: :desc).limit(ACTIVITY_LIMIT).to_a
   end
 
-  # The Activity she reads (`audit:read`; records by her read scope), built once for the page.
-  def visible_activity
-    @visible_activity ||= Organizations::AuditEvent.visible_to(current_tenant_user)
-  end
-
   def owners
     Organizations::Group.find_by(identifier: "owners")&.organizations_users&.order(:first_name, :last_name)&.to_a || []
-  end
-
-  # The names the Activity's sentences need, for the events of the page only (as in the Activity).
-  def activity_people
-    @activity_people ||= helpers.record_history_people((@activity || []).select { |event| event.category == "record" })
-  end
-
-  def activity_models
-    @activity_models ||= Organizations::Model.joins(:project).where(id: (@activity || []).filter_map(&:model_id).uniq)
-      .pluck("organizations_models.id", "organizations_models.name", "organizations_projects.id", "organizations_projects.name")
-      .to_h { |id, name, project_id, project| [ id, { name:, project_id:, project: } ] }
   end
 end

@@ -32,7 +32,7 @@ export default class extends Controller {
 
   #currentNavKey() {
     for (const link of this.element.querySelectorAll("a[data-nav-key]")) {
-      if (link.dataset.navKey !== "home" && link.pathname === window.location.pathname) return link.dataset.navKey
+      if (link.dataset.navKey !== "home" && link.pathname === window.location.pathname) return link.dataset.navRecent || link.dataset.navKey
     }
 
     return null

@@ -7,11 +7,12 @@
     <% if @caption %><span class="truncate font-ui-mono text-ui-caption text-ui-text-3 max-sm:hidden"><%= @caption %></span><% end %>
     <% if @summary %><span class="truncate text-ui-cell text-ui-text-2 sm:hidden"><%= @summary %></span><% end %>
   </span>
-  <% if @facts.any? %>
-    <span class="hidden flex-wrap gap-x-3 gap-y-1 sm:flex">
+  <% if @facts.any? || @status %>
+    <span class="hidden flex-wrap items-center gap-x-3 gap-y-1 sm:flex">
       <% @facts.each do |fact| %>
         <% if fact[:href] %><%= link_to fact[:label], fact[:href], class: FACT %><% else %><span class="text-ui-cell text-ui-text-2"><%= fact[:label] %></span><% end %>
       <% end %>
+      <% if @status %><%= render Ui::Status.new(tone: @status[:tone]).with_content(@status[:label]) %><% end %>
     </span>
   <% end %>
   <% if @change || @action %>
@@ -27,5 +28,10 @@
       <% end %>
     </span>
   <% end %>
-  <%= helpers.icon "caret-right", class: "size-4 shrink-0 text-ui-text-3 sm:hidden", "aria-hidden": "true" %>
+  <% if @status %><span class="shrink-0 sm:hidden"><%= render Ui::Status.new(tone: @status[:tone]).with_content(@status[:label]) %></span><% end %>
+  <% if @action %>
+    <span class="relative shrink-0 sm:hidden"><%= render Ui::IconButton.new(href: @action[:href], icon: "plus", label: @action[:name] || @action[:label], variant: :secondary, size: :sm) %></span>
+  <% else %>
+    <%= helpers.icon "caret-right", class: "size-4 shrink-0 text-ui-text-3 sm:hidden", "aria-hidden": "true" %>
+  <% end %>
 <% end %>

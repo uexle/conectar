@@ -121,6 +121,38 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_row_heights "#home-projects li"
   end
 
+  test "project home at 375 px: attention first, table rows of 56 to 64 px, header and row actions as 44 px icons" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.publish_later
+      model.apply_publication!
+      project.models.create!(name: "Returns", identifier: "returns")
+      project.models.create!(name: "Suppliers", identifier: "suppliers")
+        .update_columns(publication_status: "error", publication_error: "The field CNPJ has repeated values and cannot become unique. Nothing changed in the table.")
+      project
+    end
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_project_path(project)
+
+    blocks = evaluate_script("[...document.querySelectorAll('#project-home > div > [id^=project-]')].map(b => b.id)")
+    assert_equal "project-attention", blocks.first, "attention comes first"
+    assert_selector "#project-tables li", count: 3
+    assert_row_heights "#project-tables li"
+    [ "#project-tables a[aria-label='New table']", "#project-tables li a[aria-label='New record in Note']" ].each do |action|
+      assert_selector action, visible: true
+      assert_equal [ 44, 44 ], evaluate_script("(() => { const r = document.querySelector(#{action.to_json}).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()"), "#{action} is a 44 px square"
+      assert_equal "", find(action).text.strip
+    end
+    assert_no_selector "#project-tables a", text: "Open Structure", visible: true
+    edges = evaluate_script("[...document.querySelectorAll('#project-publication a, #project-publication button')].map(b => Math.round(b.getBoundingClientRect().right))")
+    assert_equal 2, edges.size
+    assert edges.all? { |right| right <= 375 - 16 }, "the publication's actions fit the width, got #{edges}"
+    assert_no_sideways_scroll
+  end
+
   test "portal: the title sits 16 px in and 24 px under the top bar at 375 px, Open on the name's line" do
     on_host "conectar.localhost"
     visit login_path

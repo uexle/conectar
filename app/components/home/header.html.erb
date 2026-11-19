@@ -1,6 +1,6 @@
 <%= tag.header(**root_attributes(class: "flex flex-col gap-3 font-ui sm:flex-row sm:items-end sm:justify-between sm:gap-6")) do %>
   <div class="flex min-w-0 flex-col gap-1" data-page-head>
-    <% if @kicker %><p class="<%= KICKER %>"><%= @kicker %></p><% end %>
+    <% if @kicker %><p class="<%= KICKER %>"><%= @kicker %><% if @identifier %> <span class="normal-case tracking-normal"><%= @identifier %></span><% end %></p><% end %>
     <h1 class="text-ui-page font-semibold text-ui-text"><%= @title %></h1>
     <% if @description %><p class="text-ui-body text-ui-text-2"><%= @description %></p><% end %>
   </div>

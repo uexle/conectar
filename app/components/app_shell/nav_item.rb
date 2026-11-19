@@ -6,8 +6,9 @@ class AppShell
     LINK = "flex h-8 w-full items-center gap-2.5 rounded-ui-md px-2.5 text-ui-body text-ui-text-2 no-underline transition-colors duration-[120ms] ease-ui " \
            "hover:bg-ui-muted aria-[current=page]:bg-ui-muted aria-[current=page]:font-medium aria-[current=page]:text-ui-text #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}"
 
-    def initialize(key:, label:, path:, icon:, current: false)
+    def initialize(key:, label:, path:, icon:, current: false, recent: nil)
       @key = key
+      @recent = recent
       @label = label
       @path = path
       @icon = icon
@@ -23,7 +24,7 @@ class AppShell
     private
 
     def link
-      link_to @path, class: LINK, aria: { label: @label, current: (@current ? "page" : nil) }, data: { nav_key: @key } do
+      link_to @path, class: LINK, aria: { label: @label, current: (@current ? "page" : nil) }, data: { nav_key: @key, nav_recent: @recent } do
         safe_join([ helpers.icon(@icon, class: "size-5 shrink-0", "aria-hidden": "true"),
                     tag.span(@label, class: [ "min-w-0 flex-1 truncate", AppShell::RAIL_FADE ]) ])
       end

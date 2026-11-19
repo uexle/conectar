@@ -53,6 +53,28 @@ class Organizations::AttentionTest < ActiveSupport::TestCase
     end
   end
 
+  test "of a project: its failed publications, then its drafts, nothing of the environment, and only with schema there" do
+    with_tenant do
+      project = Organizations::Project.order(:id).first
+      other = Organizations::Project.create!(name: "Other")
+      project.models.create!(name: "Broken", identifier: "broken").update_columns(publication_status: "error", updated_at: 1.hour.ago)
+      other.models.create!(name: "Far", identifier: "far").update_columns(publication_status: "error")
+      project.models.create!(name: "Older", identifier: "older").update_columns(updated_at: 2.days.ago)
+      project.models.create!(name: "Returns", identifier: "returns")
+      other.models.create!(name: "Elsewhere", identifier: "elsewhere")
+      Organizations::MailDelivery.create!(mailer: "UserMailer", to_address: "x@example.com", subject: "Code", status: "failed")
+
+      items = Organizations::Attention.new(owner, project:).items
+
+      assert_equal %i[ publication drafts ], items.map(&:kind)
+      assert_equal %i[ danger neutral ], items.map(&:tone)
+      assert_equal "Broken", items.first.subject.name
+      assert_equal 2, items.second.count
+      assert_equal "Returns", items.second.subject.name
+      assert_empty Organizations::Attention.new(member("emails", "read"), project:).items
+    end
+  end
+
   private
   def with_tenant(&) = Tenancy::Record.with_tenant("attention", &)
 
