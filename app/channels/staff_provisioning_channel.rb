@@ -11,7 +11,7 @@ class StaffProvisioningChannel < Turbo::StreamsChannel
   end
 
   def subscribed
-    return reject unless Tenancy::Host.kind(connection.request.host) == :admin
+    return reject unless Tenancy::Host.kind(ActionDispatch::Request.new(connection.env).host) == :admin
 
     user = Platform::User.find_by(id: current_platform_user&.id)
     return reject unless user&.admin? && user.allow?(:organizations, :read)
