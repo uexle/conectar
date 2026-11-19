@@ -25,7 +25,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
   test "creating, editing, deleting and undoing the delete of records in the panel beside the grid" do
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     activate "New record"
     assert_current_path(/record=new/)
     within "#record_panel" do
@@ -85,7 +85,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       [ model.project, first ]
     end
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     loading_panel { click_js("tbody a[href*='record=#{record.id}']") }
     within("#record_panel") { activate_nav "Open" }
     assert_current_path tenant_record_path(project, "notes", record.id)
@@ -365,12 +365,12 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
 
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     assert_no_selector "tbody tr"
 
     using_session(:ana) do
       sign_in_tenant "ana@example.com"
-      activate "Note"
+      within("#home-tables") { press "Note" }
       assert_selector "header [role=img][aria-label='#{platform_users(:one).first_name} #{platform_users(:one).last_name}']"
     end
     assert_selector "header [role=group][aria-label='Also in this table'] [role=img][aria-label='Ana Silva']"
@@ -597,7 +597,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       Organizations::Model::Entry.for(Organizations::Model.find_by!(identifier: "notes")).create!(title: "First")
     end
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     click_js "tbody a[href*='record=#{record.id}']"
     assert_selector "#record_panel h2", text: "First"
     edges = <<~JS.gsub("\n", " ")

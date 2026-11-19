@@ -210,7 +210,9 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     activate "Log in"
     assert_no_current_path staff_login_path
     page.current_window.resize_to(375, 812)
-    [ staff_root_path, staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
+    # The home header's next sibling is its palette field, 12 px below the greeting.
+    assert_gutter staff_root_path, gap: 12
+    [ staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
     organization = Platform::Organization.find_by!(slug: "acme")
     visit staff_organization_path(organization)
     assert_selector "main h2", text: "Acme"
@@ -317,16 +319,16 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     # ↑ ↓, Esc and the focus on the title in the floating panel at 1024.
     page.current_window.resize_to(1024, 900)
     visit tenant_users_path
-    click_link "Ada Lovelace"
+    loading_panel { activate "Ada Lovelace" }
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
     assert_equal "detail-panel-title", evaluate_script("document.activeElement.id"), "the focus goes to the title"
     order = all("tr[data-record-id]").map { |tr| tr["data-record-id"] }
     following = order[order.index(ada.id.to_s) + 1]
-    find("body").send_keys(:down)
+    native_keys(:down)
     assert_selector "turbo-frame#record_panel [data-record-id='#{following}']"
-    find("body").send_keys(:up)
+    native_keys(:up)
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
-    find("body").send_keys(:escape)
+    native_keys(:escape)
     assert_no_selector "turbo-frame#record_panel [data-record-panel-target=panel]"
     assert_no_current_path(/record=/)
   end

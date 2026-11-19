@@ -1,14 +1,60 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<%= page_main(class: "w-full pb-8") do %>
-  <%= render PageHeader.new(title: @greeting, description: t(".description"), inset: false) %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% organizations = current_platform_user.allow?(:organizations, :read) %>
+<%= page_main(id: "staff-home", class: "flex w-full min-w-0 flex-col gap-6 pb-8 sm:gap-7") do %>
+  <%= render Home::Header.new(title: @greeting, description: t(".description")) %>
 
   <% if @cards.any? %>
-    <%= render StatCard::List.new(label: t(".summary")) do %>
-      <% @cards.each do |card| %>
-        <%= render card %>
+    <%= render Ui::Section.new(id: "home-attention", title: t(".attention")) do %>
+      <% if @incident %>
+        <%= render StatCard::List.new(label: t(".summary")) do %>
+          <% @cards.each do |card| %><%= render card %><% end %>
+        <% end %>
+      <% else %>
+        <%= render Ui::EmptyState.new(title: t(".calm")) %>
+        <% if current_platform_user.allow?(:platform_users, :read) %>
+          <%= render Ui::Link.new(href: staff_users_path(created: "7d")).with_content(t(".signups")) %>
+        <% end %>
       <% end %>
     <% end %>
-  <% else %>
+  <% end %>
+
+  <% if organizations %>
+    <%= tag.turbo_cable_stream_source(channel: "StaffProvisioningChannel", "signed-stream-name": StaffProvisioningChannel.signed_stream_name) %>
+    <%= render Ui::Section.new(id: "home-provisionings", title: t(".provisionings"), description: t(".creating.caption")) do |section| %>
+      <% section.with_actions { render Ui::Link.new(href: staff_organizations_path(tab: "creating")).with_content(t(".queue")) } %>
+      <% if @provisionings.any? %>
+        <%= render Home::Organizations.new(organizations: @provisionings, provisioning: true) %>
+      <% else %>
+        <%= render Ui::EmptyState.new(title: t(".no_provisionings")) %>
+      <% end %>
+    <% end %>
+    <%= render Ui::Section.new(id: "home-organizations", title: t(".organizations")) do |section| %>
+      <% section.with_actions { render Ui::Link.new(href: staff_organizations_path).with_content(t(".all")) } %>
+      <%= form_with url: staff_organizations_path, method: :get, class: "flex min-w-0 flex-wrap items-end gap-2", html: { role: "search" } do |form| %>
+        <%= render Ui::Field.new(label: t(".search"), name: "q", id: "organization-search") do |field| %>
+          <% field.with_input(type: :search) %>
+        <% end %>
+        <%= render Ui::Button.new(type: :submit, variant: :secondary).with_content(t(".search_submit")) %>
+      <% end %>
+      <% if @organizations.any? %>
+        <%= render Home::Organizations.new(organizations: @organizations) %>
+      <% else %>
+        <%= render Ui::EmptyState.new(title: t(".no_organizations")) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if @events %>
+    <%= render Ui::Section.new(id: "home-activity", title: t(".activity")) do |section| %>
+      <% section.with_actions { render Ui::Link.new(href: staff_audit_events_path).with_content(t(".all_activity")) } %>
+      <% if @events.any? %>
+        <%= render Home::Feed.new(rows: staff_home_feed(@events), label: t(".activity")) %>
+      <% else %>
+        <%= render Ui::EmptyState.new(title: t(".no_activity")) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if @cards.empty? && !@events %>
     <%= render Ui::EmptyState.new(title: t(".empty")) %>
   <% end %>
 <% end %>

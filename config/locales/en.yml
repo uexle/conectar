@@ -1011,6 +1011,20 @@ en:
   staff:
     homes:
       show:
+        attention: Attention
+        calm: Nothing needs attention now
+        signups: View sign-ups from the last 7 days
+        provisionings: Provisioning
+        queue: View queue
+        no_provisionings: No environments queued, creating or with errors.
+        organizations: Recent organizations
+        all: View all
+        search: Organization, address or owner
+        search_submit: Search
+        no_organizations: No organizations yet.
+        activity: Platform activity
+        all_activity: View activity
+        no_activity: No platform activity yet.
         title: Home
         summary: Summary
         morning: "Good morning, %{first_name}"

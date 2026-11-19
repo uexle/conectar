@@ -1053,6 +1053,20 @@ pt-BR:
   staff:
     homes:
       show:
+        attention: Atenção
+        calm: Nada pede atenção agora
+        signups: Ver cadastros dos últimos 7 dias
+        provisionings: Provisionamentos
+        queue: Ver a fila
+        no_provisionings: Nenhum ambiente na fila, criando ou com erro.
+        organizations: Organizações recentes
+        all: Ver todas
+        search: Organização, endereço ou dono
+        search_submit: Buscar
+        no_organizations: Nenhuma organização ainda.
+        activity: Atividade da plataforma
+        all_activity: Ver na Atividade
+        no_activity: Nenhuma atividade da plataforma ainda.
         title: Início
         summary: Resumo
         morning: "Bom dia, %{first_name}"
