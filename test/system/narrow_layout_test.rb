@@ -210,7 +210,9 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     activate "Log in"
     assert_no_current_path staff_login_path
     page.current_window.resize_to(375, 812)
-    [ staff_root_path, staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
+    # The home header's next sibling is its palette field, 12 px below the greeting.
+    assert_gutter staff_root_path, gap: 12
+    [ staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
     organization = Platform::Organization.find_by!(slug: "acme")
     visit staff_organization_path(organization)
     assert_selector "main h2", text: "Acme"

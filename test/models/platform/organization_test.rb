@@ -339,8 +339,10 @@ class Platform::OrganizationTest < ActiveSupport::TestCase
   end
 
   test "new organizations and phase changes broadcast only refreshes to the staff stream" do
-    assert_broadcasts_refresh(:staff_provisioning) { register }
-    organization = Platform::Organization.find_by!(slug: "acme")
+    organization = nil
+    assert_broadcasts_refresh(:staff_provisioning) { organization = register }
+    own_jobs = performed_jobs.select { |job| job[:job] == Turbo::Streams::BroadcastStreamJob && job[:args].first == "#{organization.to_gid_param}:provisioning" }
+    assert_empty own_jobs
     assert_broadcasts_refresh(:staff_provisioning) { organization.update!(status: "processing", provisioning_phase: "database") }
     assert_broadcasts_refresh(:staff_provisioning) { organization.update!(status: "error") }
   end
