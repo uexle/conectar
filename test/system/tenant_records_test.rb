@@ -76,6 +76,34 @@ class TenantRecordsTest < ApplicationSystemTestCase
     within("#record_panel") { assert_selector "h2", text: "Later" }
   end
 
+  test "N creates a record and E edits it in the panel, with Ctrl+S saving each form" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(identifier: "notes").project }
+    visit tenant_records_path(project, "notes")
+    assert_selector "a[data-command='New record'][aria-keyshortcuts=N]"
+
+    loading_panel { native_keys "n" }
+    within "#record_panel" do
+      fill_labeled "Title", with: "Keyboard"
+      native_ctrl "s"
+      assert_selector "h2", text: "Keyboard", exact_text: true
+    end
+
+    record_id = Tenancy::Record.with_tenant("acme") do
+      Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes")).find_by!(title: "Keyboard").id
+    end
+    visit tenant_records_path(project, "notes", record: record_id)
+    assert_selector "#record_panel a[data-command=Edit][aria-keyshortcuts=E]"
+    native_keys "e"
+    within "#record_panel" do
+      assert_field "Title", with: "Keyboard"
+      fill_labeled "Title", with: "Edited by keyboard"
+      native_ctrl "s"
+      assert_selector "h2", text: "Edited by keyboard", exact_text: true
+    end
+    assert_selector "tbody tr", text: "Edited by keyboard"
+  end
+
   test "a record opens in its own page, is edited there and goes back to the list" do
     project, record = Tenancy::Record.with_tenant("acme") do
       model = Organizations::Model.find_by!(identifier: "notes")

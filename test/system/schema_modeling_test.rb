@@ -41,7 +41,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       })()
     JS
     page.current_window.resize_to(1400, 1400)
-    activate "New table"
+    native_keys "n"
     within "dialog[open]" do
       assert_no_field "Identifier"
       fill_labeled "Name", with: "Anotação"

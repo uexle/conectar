@@ -130,6 +130,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.driver.browser.action.send_keys(*keys).perform
   end
 
+  def native_ctrl(key)
+    await_window_focus
+    page.driver.browser.action.key_down(:control).send_keys(key).key_up(:control).perform
+  end
+
   # Clicks what the selector finds through JS: native clicks get lost now and then in headless Chrome.
   def click_js(selector, **options)
     page.execute_script("arguments[0].click()", find(selector, **options))

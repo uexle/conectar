@@ -5,11 +5,12 @@
       sections: [ { id: "environment-details", label: t(".section") } ]) do |columns| %>
   <% columns.with_rail do %>
     <%= render ContextRail.new(label: t("page_columns.context"), shortcuts_title: t("page_columns.shortcuts"),
-          shortcuts: [ { keys: "⌘ K", label: t("app_shell.search") } ]) %>
+          shortcuts: :declared) %>
   <% end %>
-  <%= render EnvironmentIdentity.new(organization: @organization, origin:, heading: :h1, open_id: "environment-open", data: { page_head: "" }) %>
+  <%= render EnvironmentIdentity.new(organization: @organization, origin:, heading: :h1, open_id: "environment-open", open_button_html: command_attributes(t("environment_identity.open"), icon: "arrow-up-right"), data: { page_head: "" }) %>
   <%= render Ui::Card.new(as: :section, id: "environment-details", aria: { label: t(".details") }) do %>
-    <%= render DetailPanel::Identifier.new(label: t(".address"), value: origin) %>
+    <%= render DetailPanel::Identifier.new(label: t(".address"), value: origin,
+          copy_button_html: command_attributes(t(".copy_address"), icon: "copy")) %>
     <div class="flex flex-col pt-2">
       <%= render(DetailPanel::Fact.new(term: t(".plan"), href: plan_path)) { t("layouts.chrome.plans.#{@organization.plan}") } %>
       <%= render(DetailPanel::Fact.new(term: t(".slug"), mono: true)) { @organization.slug } %>

@@ -25,13 +25,19 @@ class ModelBuilder::Actions < ViewComponent::Base
     label, href, icon = @current == :structure ? [ t("model_builder.views.data"), @data_path, "table" ] :
       [ t("model_builder.views.structure"), structure_path, "tree-structure" ]
     tag.div(class: "flex h-11 items-center sm:hidden") do
-      render(Ui::Button.new(variant: :secondary, size: :sm, href:, icon:, inset_touch: true)) { label }
+      render(Ui::Button.new(variant: :secondary, size: :sm, href:, icon:, inset_touch: true, **data_command)) { label }
     end
   end
 
   def structure_path = helpers.tenant_model_path(@project, @model)
 
-  def views = [ [ t("model_builder.views.data"), @data_path ], [ t("model_builder.views.structure"), structure_path ] ]
+  def views = [ [ t("model_builder.views.data"), @data_path, data_command ], [ t("model_builder.views.structure"), structure_path ] ]
+
+  def data_command
+    return {} unless @current == :structure
+
+    helpers.command_attributes(t("model_builder.views.open_data"), icon: "table")
+  end
 
   def selected_view = @current == :structure ? structure_path : @data_path
 end

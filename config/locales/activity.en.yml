@@ -38,6 +38,7 @@ en:
     record_changes: Changes
     record_changes_hint: Today's labels. Values show when the field keeps its history.
     open_record: Open in the record
+    open_record_command: Open record
     record_titles:
       created: "%{record} created"
       updated: "%{record} edited"

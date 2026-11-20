@@ -9,6 +9,7 @@ class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "People and access · conectar"
+    assert_select "button[data-command='New group'][aria-keyshortcuts=N]", count: 1
     assert_select "h1", text: "People and access"
     assert_select "li[data-record-id] a", text: "Users"
     assert_select "li[data-record-id] a", text: "Admins"
@@ -32,6 +33,7 @@ class Staff::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header nav[aria-label=Breadcrumb] a", text: "Groups"
     assert_select "header nav[aria-label=Breadcrumb] [aria-current=page]", text: "Ops"
     assert_select "h3", text: "Members"
+    assert_select "button[data-command=Edit][aria-keyshortcuts=E]", count: 1
     assert_select "h3", text: "Roles"
     assert_select "h3", text: "Details"
 

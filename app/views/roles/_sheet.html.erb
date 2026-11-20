@@ -9,7 +9,8 @@
       <%= copy %>
       <% if @editable %>
       <%# Beside the list it leaves the frame; on its own page it declares E (the keyboard presses it) and Discard comes back here. %>
-      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), **command_attributes(t("roles.sheet.edit"), icon: "pencil-simple", shortcut: "E") } %>
+      <% edit = command_attributes(t("roles.sheet.edit"), icon: "pencil-simple", shortcut: ("E" unless panel)) %>
+      <% edit = panel ? edit.deep_merge(href: role_edit_path(role), data: { turbo_frame: "_top" }) : edit.merge(href: role_edit_path(role, from: "show")) %>
       <%= render(Ui::Button.new(variant: :secondary, size: :sm, **edit)) { t("roles.sheet.edit") } %>
       <% end %>
     <% end %>

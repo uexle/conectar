@@ -42,7 +42,7 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main h1", text: "Acme"
     assert_select "#environment-sheet span", text: "Pronto"
     # Narrow says only "Abrir"; the name of the button is the whole "Abrir ambiente" on every width.
-    assert_select "form[action=?][method=post][target=_blank] button#environment-open[aria-label=?]", start_portal_handoff_path(slug: "acme"), "Abrir ambiente" do
+    assert_select "form[action=?][method=post][target=_blank] button#environment-open[aria-label=?][data-command=?]", start_portal_handoff_path(slug: "acme"), "Abrir ambiente", "Abrir ambiente" do
       assert_select "span.sm\\:hidden", text: "Abrir"
       assert_select "span.max-sm\\:hidden", text: "Abrir ambiente"
     end
@@ -50,6 +50,7 @@ class Portal::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside[aria-label='Contexto da página'] kbd", text: "⌘ K"
     assert_select "input[readonly][value=?]", "http://acme.conectar.localhost", count: 1
     assert_select "section#environment-details[aria-label=?]", "Detalhes do ambiente" do
+      assert_select "button[data-command='Copiar endereço do ambiente'][data-action='clipboard#copy']"
       assert_select "input[readonly][value=?]", "http://acme.conectar.localhost"
       lines = css_select("[data-fact]").map { |line| line.css("> span").map { |part| part.text.squish }.join(" ") }
       assert_equal [ "Plano Teste", "Identificador acme" ], lines.first(2)

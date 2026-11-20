@@ -42,7 +42,7 @@ class Tenant::ApiReferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", tenant_project_path(project), text: project.name
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", tenant_records_path(project, "notes"), text: "Note"
     assert_select "nav[aria-label=Breadcrumb] [aria-current=page]", text: "API"
-    assert_select "a[href=?]:not([data-command])", tenant_records_path(project, "notes"), text: "Records" do
+    assert_select "a[href=?][data-command='Back to records'][data-command-keywords=api]", tenant_records_path(project, "notes"), text: "Records" do
       assert_select "svg[aria-hidden=true]", count: 1
     end
     assert_select "a[href=?][data-command='API reference']", tenant_api_reference_path(project, "notes"), count: 0
@@ -61,7 +61,9 @@ class Tenant::ApiReferencesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Create a record in Note"
     assert_select "nav a[aria-current=page][href=?]", tenant_api_reference_path(project, "notes", section: "records-create")
-    %w[list show create update delete].each { |name| assert_select "nav a[href=?]", tenant_api_reference_path(project, "notes", section: "records-#{name}") }
+    %w[ list show create update delete ].each do |name|
+      assert_select "nav a[href=?][data-command][data-command-keywords=api]:not([aria-keyshortcuts])", tenant_api_reference_path(project, "notes", section: "records-#{name}")
+    end
     assert_select "nav a[href=?]", tenant_api_reference_path(project, "customers"), text: "Customer"
     assert_select "nav a[href=?]", tenant_api_reference_path(project, "drafts"), count: 0
     assert_select "nav", text: /Other tables/

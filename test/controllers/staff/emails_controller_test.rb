@@ -174,6 +174,7 @@ class Staff::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-activity-feed] li", count: 1
     assert_select "nav[aria-label='Activity type'] a[href='/emails']", text: "Sent emails"
     assert_select "#record_panel", text: /Net::SMTPFatalError/
+    assert_select "#record_panel a[data-command='Open page']"
     assert_select "#record_panel", text: /550 rejected \[email\]/
     assert_select "#record_panel a[data-record-panel-target=close][href=?]", staff_emails_path(q: "Reset", status: [ "failed" ])
   end

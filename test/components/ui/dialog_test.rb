@@ -41,6 +41,24 @@ class Ui::DialogTest < ViewComponent::TestCase
     assert_selector "button[data-action='ui--dialog#open'] svg"
   end
 
+  test "the command attributes reach the trigger without replacing the dialog action" do
+    render_inline(Ui::Dialog.new(title: "New project")) do |component|
+      component.with_trigger(label: "New project", icon: "plus", data: { command: "New project" }, aria: { keyshortcuts: "N" })
+      "Body"
+    end
+
+    assert_selector "button[data-command='New project'][aria-keyshortcuts=N][aria-label='New project']" \
+      "[data-action='ui--dialog#open'][data-ui--dialog-target=trigger][aria-haspopup=dialog]"
+  end
+
+  test "adds behavior to the native dialog alongside its own actions" do
+    data = { controller: "submit-shortcut", action: "keydown->submit-shortcut#submit" }
+    render_inline(Ui::Dialog.new(title: "Edit", dialog_data: data)) { "Body" }
+
+    assert_selector "dialog[data-controller=submit-shortcut][data-ui--dialog-target=dialog]" \
+      "[data-action~='keydown->ui--dialog#keydown'][data-action~='keydown->submit-shortcut#submit']", visible: :all
+  end
+
   test "dismissible: false has no close button" do
     dialog(dismissible: false)
 

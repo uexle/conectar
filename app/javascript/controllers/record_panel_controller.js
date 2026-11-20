@@ -186,11 +186,20 @@ export default class extends Controller {
   }
 
   shortcut(event) {
-    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return
+    if (document.querySelector("dialog[open], [popover]:popover-open")) return
+
+    const enter = event.key === "Enter"
+    if (!enter && event.key.toLowerCase() !== "s") return
 
     event.preventDefault()
-    if (this.hasContinueTarget) this.continueTarget.value = "1"
-    event.currentTarget.requestSubmit()
+    const form = event.currentTarget
+    const submitter = form.querySelector("button[type=submit]:enabled")
+    if (event.repeat || !submitter) return
+
+    if (this.hasContinueTarget) this.continueTarget.value = enter ? "1" : ""
+    if (enter) form.requestSubmit()
+    else form.requestSubmit(submitter)
   }
 
   #historyRequest(event) {

@@ -6,7 +6,8 @@
   <% if compact %>
     <% dialog.with_trigger(label: t("tenant.models.new_table.new"), icon: "plus", variant: :default, size: :sm) %>
   <% else %>
-    <% dialog.with_trigger(label: t("tenant.models.new_table.new"), leading_icon: "plus", variant: :default, size: :sm) %>
+    <% dialog.with_trigger(label: t("tenant.models.new_table.new"), leading_icon: "plus", variant: :default, size: :sm,
+          **command_attributes(t("tenant.models.new_table.new"), icon: "plus", shortcut: "N")) %>
   <% end %>
   <%= form_with model:, url: tenant_models_path(project), id: "new-table-form", data: { turbo_frame: "_top" } do |form| %>
     <%= render Ui::Field.new(label: Organizations::Model.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>

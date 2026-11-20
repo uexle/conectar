@@ -18,6 +18,30 @@ class TenantSettingsTest < ApplicationSystemTestCase
   end
 
   # The appearance applies in the browser (data-theme), with no reload: the lockup follows it by CSS.
+  test "Account saves and discards within a section even with single keys off" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).update!(keyboard_shortcuts: false) }
+    visit tenant_account_path
+    assert_selector "aside kbd", text: "⌘ S"
+    assert_selector "aside", text: "Discard changes"
+
+    field = find_field("First name")
+    assert unhandled_key(field, "Escape"), "a pristine section leaves Esc alone"
+    assert unhandled_key(find("h1"), "s", ctrl: true), "a key outside the forms is not intercepted"
+    preference = find("#account-preferences input[type=radio]", visible: :all, match: :first)
+    assert unhandled_key(preference, "s", ctrl: true), "the auto-submit preferences do not intercept Save"
+
+    fill_labeled "First name", with: "Discarded"
+    native_keys :escape
+    assert_field "First name", with: "One"
+
+    fill_labeled "First name", with: "Keyboard"
+    native_ctrl "s"
+    assert_selector "h1", text: "Keyboard User"
+    visit tenant_account_path
+    assert_field "First name", with: "Keyboard"
+  end
+
   test "the sidebar lockup follows a live appearance change, over either system scheme" do
     sign_in_tenant
     visit tenant_account_path
@@ -101,7 +125,8 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_selector :link_or_button, "Open navigation"
     press "API"
     toggle_labeled "Basic"
-    submit_form "Save API"
+    page.execute_script("arguments[0].focus()", find_field("Basic"))
+    native_ctrl "s"
     assert_text "Settings updated"
     assert_field "Basic", checked: false
     activate_nav "Dismiss"
@@ -143,6 +168,12 @@ class TenantSettingsTest < ApplicationSystemTestCase
   end
 
   private
+    def unhandled_key(element, key, ctrl: false)
+      page.evaluate_script(<<~JS, element, key, ctrl)
+        arguments[0].dispatchEvent(new KeyboardEvent("keydown", { key: arguments[1], ctrlKey: arguments[2], bubbles: true, cancelable: true }))
+      JS
+    end
+
     def choose_appearance(label)
       page.execute_script("arguments[0].click()", find("label", text: label, exact_text: true))
       assert_eventually("the theme follows #{label}") { evaluate_script("document.documentElement.dataset.theme || 'system'") == { "Dark" => "conectar-dark", "Light" => "conectar", "System" => "system" }.fetch(label) }

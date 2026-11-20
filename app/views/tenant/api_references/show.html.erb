@@ -6,7 +6,7 @@
 <% breadcrumb({ label: @schema_model.name, path: (records_path if @model["operations"].any? { |operation| operation["name"] == "list" }) }, t("api_reference.crumb")) %>
 <% content_for :shell_api, render("tenant/api_references/shell_link", path: records_path, back: true) if @model["operations"].any? { |operation| operation["name"] == "list" } %>
 <%# Começo, this table's operations, then the other tables of the description: all from Api::Description. %>
-<% item = ->(section) { { label: nav_label.(section), href: tenant_api_reference_path(@project, @schema_model.identifier, section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id } } %>
+<% item = ->(section) { { label: nav_label.(section), href: tenant_api_reference_path(@project, @schema_model.identifier, section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id, html: command_attributes(nav_label.(section), keywords: "api") } } %>
 <% sections = @guide.sections.group_by(&:group) %>
 <% others = @description.models.reject { |model| model["identifier"] == @schema_model.identifier } %>
 <% groups = [ { label: t("docs.show.groups.start"), items: sections.fetch("start").map(&item) }, { label: @guide.table_name, items: sections.fetch("records").map(&item) } ] %>

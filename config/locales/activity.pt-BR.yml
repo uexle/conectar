@@ -38,6 +38,7 @@ pt-BR:
     record_changes: Alterações
     record_changes_hint: Rótulos de hoje. Os valores aparecem conforme o campo guarda ou não o histórico.
     open_record: Abrir no registro
+    open_record_command: Abrir registro
     record_titles:
       created: "%{record} criado"
       updated: "%{record} editado"

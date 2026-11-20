@@ -10,7 +10,8 @@
       next_url: (@next_event && activity_list_path(**activity_query, record: @next_event.id)), navigation: true) do |sheet| %>
   <% if record_path %>
     <% sheet.with_actions do %>
-      <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: record_path, data: { turbo_frame: "_top" })) { t("activity.open_record") } %>
+      <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: record_path,
+            **command_attributes(t("activity.open_record_command"), icon: "arrows-out").deep_merge(data: { turbo_frame: "_top" }))) { t("activity.open_record") } %>
     <% end %>
   <% end %>
   <% sheet.with_section(title: t("activity.details"), key: "details") do %>

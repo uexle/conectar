@@ -408,7 +408,7 @@ class Tenant::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     get tenant_audit_events_url(host: host_for("acme"), category: [ "record" ], record: ids[:updated])
     assert_select "#record_panel h2", text: "Note ##{ids[:note]} edited"
     record_path = tenant_record_path(ids[:project], "notes", ids[:note], tab: "history")
-    assert_select "#record_panel a[data-turbo-frame=_top][href=?]", record_path, text: "Open in the record"
+    assert_select "#record_panel a[data-turbo-frame=_top][href=?][data-command='Open record']", record_path, text: "Open in the record"
     assert_select "#record_panel a[href=?]", record_path, text: "Note ##{ids[:note]}"
     assert_select "#record_panel [data-history-changes]", text: /Title/
 

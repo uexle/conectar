@@ -14,8 +14,8 @@ Tela ou ação nova MUST atualizar a sua linha aqui na mesma PR.
 | `N` | Novo da tela (a ação principal de criar) | Tela que declara |
 | `E` | Editar o que está aberto | Tela que declara |
 | `C` | Copia o endereço da API da vista atual (toast confirma) | Tenant, com a permissão `api`; tabela abaixo |
-| ⌘/Ctrl+S | Salva o formulário em edição | Formulário com casca de edição |
-| Esc | Fecha diálogo, popover, painel ou paleta; em edição, descarta e volta | Todas |
+| ⌘/Ctrl+S | Salva o formulário em edição | Página e painel em edição, diálogo Editar projeto e formulário de seção de configurações com botão de salvar disponível |
+| Esc | Fecha diálogo, popover, painel ou paleta; em edição, descarta e volta; na seção de configurações alterada, restaura os valores renderizados | Todas |
 | ⌘/Ctrl+Enter | Envia o formulário de diálogo ou painel (no painel de criação, "salvar e novo") | Diálogos e painel |
 | ↑/↓ | Registro anterior/seguinte na ficha e na página; linhas na paleta e nos menus | Ficha, página, paleta, `Ui::Menu` |
 
@@ -80,9 +80,9 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
 | Início / assistente `/dashboard` | Enter dos formulários; Esc | Globais (`/`, `G`); assistente sem tecla de ação | — | #535 |
-| Ambiente `/dashboard/organization` | ⌘/Ctrl+K | Abrir e copiar endereço do ambiente na paleta | — | #547 |
-| Plano `/dashboard/plan` | ⌘/Ctrl+K | — | — | #547 |
-| Conta `/dashboard/account` | Enter dos formulários; preferência Atalhos de teclado (#543) | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
+| Ambiente `/dashboard/organization` | ⌘/Ctrl+K; Abrir ambiente e Copiar endereço do ambiente na paleta | — | — | #547 |
+| Plano `/dashboard/plan` | Teclas globais da casca | — | — | #547 |
+| Conta `/dashboard/account` | Enter dos formulários; preferência Atalhos de teclado (#543); ⌘/Ctrl+S e Esc na seção em edição | — | — | #547 |
 | Landing `/` | Tab e Enter nativos | Sem casca: sem paleta nem `G`; só Enter nativo | — | #536 |
 | Guia `/docs` | Navegação do guia (`Ui::GuideNav`: setas, Enter); moldura pública: menu abaixo de `md` (`<dialog>`, Esc fecha e o foco volta ao botão), tema e idioma em botões de formulário | Sem casca: sem paleta nem `G`; só Enter nativo | — | #538 |
 | Autenticação (login, cadastro, senha, código) | Enter nativo; `Ui::CodeInput` (dígito, Backspace, colar) | Sem casca; só Enter nativo | — | #537 |
@@ -92,32 +92,32 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
 | Início `/` | ⌘/Ctrl+K; fila de criação, todas as organizações e toda a atividade na paleta | — | — | #535 |
-| Organizações: lista `/organizations` (abas) e ficha `?record=` | Abas ←/→; ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
-| Organização `/organizations/:id` | Esc | Ações da página na paleta | — | #547 |
-| Pessoas e acesso: `/users`, `/groups`, `/roles` (lista e ficha) | Ficha ↑/↓, Esc; diálogo ⌘/Ctrl+Enter, Esc | `N` = Adicionar pessoa / Novo grupo / Novo papel; ações da ficha na paleta | — | #547 |
+| Organizações: lista `/organizations` (abas) e ficha `?record=` | Abas ←/→; ficha ↑/↓, Esc, Abrir página e Ver dono na paleta | — | — | #547 |
+| Organização `/organizations/:id` | Esc; Ver dono na paleta | — | — | #547 |
+| Pessoas e acesso: `/users`, `/groups`, `/roles` (lista e ficha) | Ficha ↑/↓, Esc; diálogo ⌘/Ctrl+Enter, Esc; `N` Adicionar pessoa / Novo grupo / Novo papel; Editar, Abrir página e, na pessoa, Definir senha / Nova senha na paleta da ficha | — | — | #547 |
 | Papel: página `/roles/:id` | `E` Editar (fonte única: `shortcut:`, #535), Esc | — | — | #535 |
 | Papel: edição `/roles/:id/edit` | 1–5 (perfil da linha), ⌘/Ctrl+S, Esc | — | — | — |
-| Pessoa e grupo: página `/users/:id`, `/groups/:id` | Esc | `E` onde houver Editar | — | #547 |
-| Atividade: `/audit`, `/emails` (lista, ficha, página) | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
-| Conta `/account` | Enter dos formulários; preferência Atalhos de teclado (#543) | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
+| Pessoa e grupo: página `/users/:id`, `/groups/:id` | Esc; `E` Editar | — | — | #547 |
+| Atividade: `/audit`, `/emails` (lista, ficha, página) | Ficha ↑/↓, Esc; Abrir registro e Abrir página na paleta da ficha | — | — | #547 |
+| Conta `/account` | Enter dos formulários; preferência Atalhos de teclado (#543); ⌘/Ctrl+S e Esc na seção em edição | — | — | #547 |
 
 ### Tenant (`{slug}.*`)
 
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
 | Início `/` | `N` Novo projeto (sempre que `projects:create` e o plano permitem, com um ou mais projetos); Adicionar pessoa e Ver na Atividade na paleta | — | — | #535 |
-| Projetos `/projects`, `/projects/:id`, edição | Ficha ↑/↓, Esc | `N` Novo projeto; `E` Editar; ⌘/Ctrl+S e Esc na edição | — | #547 |
+| Projetos `/projects`, `/projects/:id`, edição | Ficha ↑/↓, Esc e Abrir página na paleta; `N` Novo projeto; `E` Editar; ⌘/Ctrl+S, ⌘/Ctrl+Enter e Esc no diálogo Editar | — | — | #547 |
 | Home do projeto `/{p}` | `N` Nova tabela (com permissão de modelar); `C` Copiar endereço da API; Referência da API e Ver na Atividade na paleta | — | — | #535; copiar: #543 |
-| Estrutura `/{p}/models` | ⌘/Ctrl+K | `N` Nova tabela | — | #547 |
-| Construtor `/{p}/models/:id` | Esc; Alt+↑/↓ (ordem do campo) | Ações principais na paleta (tecla na #547) | — | #547 |
-| Grade `/{p}/{m}` | Setas, Home/End, Enter, Espaço, Tab e Esc na célula; Novo na paleta; `C` Copiar endereço da API da vista (#543) | `N` Novo registro | — | #547 |
-| Painel do registro `?record=`, `new`, `edit=1` | ↑/↓, Esc, ⌘/Ctrl+Enter; `C` Copiar endereço da API do registro (#543) | `E` Editar; ⌘/Ctrl+S | — | #547 |
+| Estrutura `/{p}/models` | ⌘/Ctrl+K; `N` Nova tabela | — | — | #547 |
+| Construtor `/{p}/models/:id` | Esc; Alt+↑/↓ (ordem do campo); `N` Adicionar campo; Ver dados e Publicar na paleta | — | — | #547 |
+| Grade `/{p}/{m}` | Setas, Home/End, Enter, Espaço, Tab e Esc na célula; `N` Novo registro; `C` Copiar endereço da API da vista (#543) | — | — | #547 |
+| Painel do registro `?record=`, `new`, `edit=1` | ↑/↓, Esc, ⌘/Ctrl+Enter; `E` Editar, ⌘/Ctrl+S; `C` Copiar endereço da API do registro (#543); Abrir página na paleta | — | — | #547 |
 | Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535), ⌘/Ctrl+S, Esc; `C` Copiar endereço da API do registro | — | — | #535; copiar: #543 |
-| Referência da API `/{p}/{m}/api(/:section)` | Navegação do guia | Seções e voltar à grade na paleta | — | #547 |
-| Pessoas e acesso (`/users`, `/groups`, `/roles`, ficha, página, edição) | Como no admin (inclui `E` e 1–5 do papel); `C` Copiar endereço da API (#543) | Como no admin | — | #547 |
-| Atividade `/audit`, `/emails` | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
-| Configurações `/settings` | Abas ←/→ abaixo de `xl` | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
-| Conta `/account` | Enter dos formulários; preferência Atalhos de teclado; `C` Copiar endereço da API (#543) | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
+| Referência da API `/{p}/{m}/api(/:section)` | Navegação do guia; seções visíveis e Voltar à grade na paleta | — | — | #547 |
+| Pessoas e acesso (`/users`, `/groups`, `/roles`, ficha, página, edição) | Como no admin (inclui `N`, `E` e 1–5 do papel); `C` Copiar endereço da API (#543) | — | — | #547 |
+| Atividade `/audit`, `/emails` | Ficha ↑/↓, Esc; Abrir registro e Abrir página na paleta da ficha | — | — | #547 |
+| Configurações `/settings` | Abas ←/→ abaixo de `xl`; ⌘/Ctrl+S e Esc na seção em edição | — | — | #547 |
+| Conta `/account` | Enter dos formulários; preferência Atalhos de teclado; `C` Copiar endereço da API (#543); ⌘/Ctrl+S e Esc na seção em edição | — | — | #547 |
 | 403 e 404 na casca | ⌘/Ctrl+K (o 404 mostra) | — | — | #535 |
 
 ### Desejado sem fatia

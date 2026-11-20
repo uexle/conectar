@@ -73,7 +73,7 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Acme · conectar"
     assert_select "main h2", text: "Acme"
     assert_select "main", text: /Ready/
-    assert_select "main a[href=?][data-turbo-frame=_top]", staff_user_path(platform_users(:one)), text: "One User"
+    assert_select "main a[href=?][data-turbo-frame=_top][data-command='View owner']", staff_user_path(platform_users(:one)), text: "One User"
   end
 
   test "shows the owner without a link when staff cannot read users" do
@@ -87,6 +87,8 @@ class Staff::OrganizationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#record_panel", text: /One User/
     assert_select "#record_panel a[href=?]", staff_user_path(owner), count: 0
+    assert_select "#record_panel [data-command='View owner']", count: 0
+    assert_select "#record_panel a[data-command='Open page'][href=?]", staff_organization_path(organization)
   end
 
   test "labels the standard plan" do
