@@ -12,7 +12,9 @@ class RecordPageTest < ViewComponent::TestCase
     assert_selector "dl", text: /Invoice\s*—/
     assert_selector "a[aria-label='Previous record'][href='/store0000001/orders/1041']"
     assert_selector "a[aria-label='Next record'][href='/store0000001/orders/1043']"
-    assert_selector "a[aria-label='Edit'][data-command=Edit]"
+    # Edit has no button: a hidden action the palette and E press (nothing to see nor to Tab to).
+    assert_no_link "Edit"
+    assert_selector "a[hidden][data-command-hidden][data-command=Edit][aria-keyshortcuts=E]", visible: :hidden
     assert_selector "aside kbd", text: "E", exact_text: true
     assert_selector "aside input[readonly][value='GET /api/projects/store0000001/orders/1042']"
   end
@@ -25,7 +27,7 @@ class RecordPageTest < ViewComponent::TestCase
 
   test "read only hides editing and deleting" do
     render_preview(:read_only, from: RecordPagePreview)
-    assert_no_selector "a[aria-label=Edit], button[aria-label='Record actions']"
+    assert_no_selector "a[data-command=Edit], button[aria-label='Record actions']", visible: :all
     assert_no_selector "aside kbd", exact_text: "E"
     assert_selector "aside kbd", exact_text: "↑ ↓"
   end

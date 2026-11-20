@@ -141,7 +141,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
 
     assert_selector "main h1"
-    activate "Edit"
+    native_keys "e"
     assert_current_path(%r{/edit$})
     # Three levels: the whole trail on a wide screen, only the current page on a phone.
     trail = "header nav[aria-label=Breadcrumb] li"

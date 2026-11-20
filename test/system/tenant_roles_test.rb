@@ -67,8 +67,9 @@ class TenantRolesTest < ApplicationSystemTestCase
       assert role.reload.permissions.exists?(project: @project_identifier, resource: "notes", action: "manage", scope: "own")
     end
 
-    assert_link "Edit", href: edit_tenant_role_path(id: role.id, from: "show")
-    # One source of the key: the keyboard presses Edit once (the page's own controller no longer does).
+    # No Edit button on the page: the hidden action, pressed once by the keyboard (the page's own controller no longer does).
+    assert_no_link "Edit"
+    assert_selector "a[hidden][aria-keyshortcuts=E][href='#{edit_tenant_role_path(id: role.id, from: "show")}']", visible: :hidden
     page.execute_script("window.edits = 0; document.querySelector('a[aria-keyshortcuts=E]').addEventListener('click', () => window.edits++)")
     shortcut "e"
     assert_current_path edit_tenant_role_path(id: role.id, from: "show")

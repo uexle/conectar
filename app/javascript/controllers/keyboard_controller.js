@@ -13,6 +13,9 @@ const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable=f
 // stays with the field, the browser and the screen reader. The keys of one screen (↑ ↓, Esc, ⌘ S…)
 // live in that screen's controller.
 //
+// G held keeps the sequence armed (its auto-repeat neither ends nor restarts it); the second for the
+// letter starts when G comes up. Leaving the window or the tab, Esc and a key with a modifier end it.
+//
 // What the person sees: while G waits, the sidebar's items show their letter and the rest dims
 // (`data-go-armed="sidebar"`); without a sidebar in view (narrow screen, rail) a chip at the foot lists
 // the sequence (`data-go-armed="chip"`). What a key presses flashes for 150 ms (none with reduced
@@ -26,6 +29,7 @@ export default class extends Controller {
   static values = { going: String }
 
   #sequence = null
+  #holding = false
   #linger = null
 
   disconnect() {
@@ -33,6 +37,7 @@ export default class extends Controller {
   }
 
   press(event) {
+    if (event.repeat && this.#holding && event.key.toLowerCase() === "g") return
     if (!this.#free(event)) return this.#stop()
 
     const key = event.key.toLowerCase()
@@ -62,6 +67,21 @@ export default class extends Controller {
     }
   }
 
+  // G comes up: the second for the letter starts now.
+  release(event) {
+    if (!this.#holding || event.key.toLowerCase() !== "g") return
+
+    this.#holding = false
+    this.#sequence = setTimeout(() => this.#stop(), SEQUENCE)
+  }
+
+  // The window lost focus or the tab was hidden: no key up will come.
+  cancel(event) {
+    if (event.type === "visibilitychange" && document.visibilityState === "visible") return
+
+    this.#stop()
+  }
+
   // "/" may need Shift on some layouts and means nothing else with it; a letter with Shift is not its key.
   #free(event) {
     if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return false
@@ -82,13 +102,15 @@ export default class extends Controller {
     const sidebar = document.getElementById("app-shell-sidebar")
     const docked = sidebar && sidebar.dataset.collapsed !== "true" && (!sidebar.checkVisibility || sidebar.checkVisibility())
     this.element.dataset.goArmed = docked ? "sidebar" : "chip"
-    this.#sequence = setTimeout(() => this.#stop(), SEQUENCE)
+    this.#holding = true
+    this.#sequence = true
   }
 
   #stop() {
     clearTimeout(this.#sequence)
     clearTimeout(this.#linger)
     this.#sequence = null
+    this.#holding = false
     delete this.element.dataset.goArmed
   }
 

@@ -285,7 +285,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     pressed, armed = page.evaluate_script(<<~JS)
       (() => {
         document.addEventListener("click", (event) => event.preventDefault(), { capture: true, once: true });
-        for (const key of [ "g", "p" ]) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        for (const key of [ "g", "p" ]) for (const type of [ "keydown", "keyup" ]) window.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }));
         return [ [ ...document.querySelectorAll("[data-key-pressed]") ].map((element) => element.getAttribute("aria-label")),
                  document.querySelector("[data-go-armed]") !== null ];
       })()
@@ -442,16 +442,65 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_equal "none", style
   end
 
-  test "Edit on a record goes to its form" do
+  # Edit has no button on the page: the native E and the palette's row press the hidden action.
+  test "Edit on a record shows no button and goes to its form from the native E and from the palette" do
     sign_in_tenant
     visit tenant_record_path(@project, "notes", @record.id)
 
-    shortcut
-    type "edit"
-    assert_selector "[role=group] [role=option]", text: "Edit"
-    key "Enter"
-
+    assert_no_link "Edit"
+    assert_selector "a[hidden][data-command=Edit][aria-keyshortcuts=E]", visible: :hidden
+    native_keys "e"
     assert_current_path edit_tenant_record_path(@project, "notes", @record.id)
+
+    visit tenant_record_path(@project, "notes", @record.id)
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    native_keys "edit"
+    assert_selector "[role=group] [role=option][aria-selected=true]", text: /\AEdit\s*E\z/
+    native_keys :enter
+    assert_current_path edit_tenant_record_path(@project, "notes", @record.id)
+  end
+
+  # Selenium does not repeat a held key; Chrome's input pipeline (CDP) sends the auto-repeat natively.
+  test "G held keeps the sidebar armed until it comes up, then waits a second for the letter; Esc, a modifier and leaving the window end it" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    armed = "[data-controller~=keyboard][data-go-armed=sidebar]"
+    await_window_focus
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    3.times { page.driver.browser.execute_cdp("Input.dispatchKeyEvent", type: "keyDown", key: "g", code: "KeyG", text: "g", windowsVirtualKeyCode: 71, autoRepeat: true) }
+    sleep 1.5
+    assert_selector armed, wait: 0
+    page.driver.browser.action.key_up("g").perform
+    assert_selector armed, wait: 0
+    assert_no_selector armed, wait: 2
+
+    page.driver.browser.action.key_down("g").perform
+    sleep 1.2
+    native_keys "p"
+    assert_current_path tenant_projects_path
+    page.driver.browser.action.key_up("g").perform
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    native_keys :escape
+    assert_no_selector armed, wait: 0.5
+    page.driver.browser.action.key_up("g").perform
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    page.driver.browser.action.key_down(:shift).perform
+    assert_no_selector armed, wait: 0.5
+    page.driver.browser.action.key_up(:shift).key_up("g").perform
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    page.execute_script("window.dispatchEvent(new Event('blur'))")
+    assert_no_selector armed, wait: 0.5
+    page.driver.browser.action.key_up("g").perform
+    assert_no_selector armed, wait: 0
   end
 
   test "a reader of the table gets neither New nor Edit, nor the records of the tables it cannot read" do
@@ -514,8 +563,12 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }))")
   end
 
+  # A whole press, down and up: a held G only waits for its letter once it comes up.
   def key(name)
-    page.execute_script("(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true }))", name)
+    page.execute_script(<<~JS, name)
+      const target = document.activeElement || document.body
+      for (const type of [ "keydown", "keyup" ]) target.dispatchEvent(new KeyboardEvent(type, { key: arguments[0], bubbles: true, cancelable: true }))
+    JS
   end
 
   def type(text)

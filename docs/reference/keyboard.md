@@ -10,7 +10,7 @@ Tela ou ação nova MUST atualizar a sua linha aqui na mesma PR.
 | --- | --- | --- |
 | ⌘/Ctrl+K | Abre ou fecha a paleta | Três hosts com casca |
 | `/` | Abre a paleta | Três hosts com casca |
-| `G` + letra (em até 1 s) | Vai ao destino da sidebar (ou da paleta, para Conta) com essa letra | Três hosts com casca; tabela abaixo |
+| `G` + letra (em até 1 s depois de soltar o `G`) | Vai ao destino da sidebar (ou da paleta, para Conta) com essa letra | Três hosts com casca; tabela abaixo |
 | `N` | Novo da tela (a ação principal de criar) | Tela que declara |
 | `E` | Editar o que está aberto | Tela que declara |
 | `C` | Copia o endereço da API da vista atual (toast confirma) | Tenant, com a permissão `api`; tabela abaixo |
@@ -39,12 +39,13 @@ Regras do motor (MUST):
 - Tecla simples (`/`, `G` + letra, letra de ação) só age com o foco fora de `input`, `textarea`, `select` e `[contenteditable]`, sem modificador (Shift só no `/`), sem diálogo ou popover aberto (inclusive a paleta; a dica `role="tooltip"` não conta) e fora de composição (IME). Fora disso a tecla é do campo.
 - Destino que o usuário não vê (sem permissão; `G S` sem projeto atual) não tem tecla; `G` + letra sem destino não faz nada.
 - Letra de ação: clica o elemento que a tela renderizou e declarou (`command_attributes(…, shortcut:)`), nunca monta URL. Só elementos visíveis contam: as variantes de um botão por viewport não conflitam; duas declarações visíveis com a mesma tecla, a tecla não age. `G` não é tecla de ação.
+- Ação sem botão na tela (`hidden_command`: link `hidden` com `data-command-hidden`, sem foco nem Tab): conta enquanto o lugar onde está é visível; a tecla, a linha da paleta, o `aria-keyshortcuts` e a `ContextRail` seguem; ponteiro e toque chegam pela paleta. Hoje: `E` Editar nas páginas do registro e do papel (decisão do dono). Nunca um botão `sr-only` que receba Tab sem aparecer (WCAG 2.4.7).
 - A mesma declaração dá `aria-keyshortcuts` ao elemento, a tecla na linha de Ações da paleta e na `ContextRail` da tela. `G` + letra aparece na paleta (`Ui::Kbd` `G H`) e, com `G` armado, na sidebar ou no chip (abaixo): `aria-keyshortcuts` não descreve sequência.
 - Teclas de uma tela só (↑/↓, Esc, ⌘/Ctrl+S, 1–5, Alt+↑/↓, setas da grade) ficam no controller da tela; uma tecla tem uma fonte só.
 
 Retorno (MUST; composições em [style.md](./style.md), `Ui::Kbd` e AppShell):
 
-- `G` armado: cada item da sidebar (e o perfil, para Conta) mostra a sua letra em `Ui::Kbd` e o resto da tela escurece levemente (véu a meia força, sem capturar o ponteiro). Some em 1 s ou com a tecla seguinte. Sem sidebar visível (abaixo de `md`, ou recolhida no trilho), um chip ao pé da tela mostra `G` e os destinos disponíveis (letra e rótulo), no lugar das letras.
+- `G` armado: cada item da sidebar (e o perfil, para Conta) mostra a sua letra em `Ui::Kbd` e o resto da tela escurece levemente (véu a meia força, sem capturar o ponteiro). Fica enquanto o `G` estiver pressionado (o auto-repeat não encerra nem reinicia) e some 1 s depois de soltá-lo, com a tecla seguinte, Esc, tecla com modificador, ou ao sair da janela ou da aba. Sem sidebar visível (abaixo de `md`, ou recolhida no trilho), um chip ao pé da tela mostra `G` e os destinos disponíveis (letra e rótulo), no lugar das letras.
 - Toque no alvo: ao agir por `G` + letra, `N` ou `E`, o item ou botão acionado baixa a opacidade por 150 ms, nunca com o anel de foco (a tecla não move o foco, e nada pode parecer focado). Com `prefers-reduced-motion`, nada.
 - Anúncio: uma região `role="status"` (`aria-live="polite"`, só para leitor de tela, que sobrevive à visita) diz o que a tecla fez: "Indo para Projetos" no `G`, o rótulo da ação na tecla de ação ("Nova tabela").
 - Tecla sem efeito (`G` + letra sem destino, letra sem ação): só encerra a sequência, sem erro, som nem anúncio.
@@ -94,7 +95,7 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Organizações: lista `/organizations` (abas) e ficha `?record=` | Abas ←/→; ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
 | Organização `/organizations/:id` | Esc | Ações da página na paleta | — | #547 |
 | Pessoas e acesso: `/users`, `/groups`, `/roles` (lista e ficha) | Ficha ↑/↓, Esc; diálogo ⌘/Ctrl+Enter, Esc | `N` = Adicionar pessoa / Novo grupo / Novo papel; ações da ficha na paleta | — | #547 |
-| Papel: página `/roles/:id` | `E` Editar (fonte única: `shortcut:`, #535), Esc | — | — | #535 |
+| Papel: página `/roles/:id` | `E` Editar (fonte única: `shortcut:`, #535; sem botão, `hidden_command`, #543), Esc | — | — | #535 |
 | Papel: edição `/roles/:id/edit` | 1–5 (perfil da linha), ⌘/Ctrl+S, Esc | — | — | — |
 | Pessoa e grupo: página `/users/:id`, `/groups/:id` | Esc | `E` onde houver Editar | — | #547 |
 | Atividade: `/audit`, `/emails` (lista, ficha, página) | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
@@ -111,7 +112,7 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Construtor `/{p}/models/:id` | Esc; Alt+↑/↓ (ordem do campo) | Ações principais na paleta (tecla na #547) | — | #547 |
 | Grade `/{p}/{m}` | Setas, Home/End, Enter, Espaço, Tab e Esc na célula; Novo na paleta; `C` Copiar endereço da API da vista (#543) | `N` Novo registro | — | #547 |
 | Painel do registro `?record=`, `new`, `edit=1` | ↑/↓, Esc, ⌘/Ctrl+Enter; `C` Copiar endereço da API do registro (#543) | `E` Editar; ⌘/Ctrl+S | — | #547 |
-| Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535), ⌘/Ctrl+S, Esc; `C` Copiar endereço da API do registro | — | — | #535; copiar: #543 |
+| Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535; sem botão, `hidden_command`, #543), ⌘/Ctrl+S, Esc; `C` Copiar endereço da API do registro | — | — | #535; copiar: #543 |
 | Referência da API `/{p}/{m}/api(/:section)` | Navegação do guia | Seções e voltar à grade na paleta | — | #547 |
 | Pessoas e acesso (`/users`, `/groups`, `/roles`, ficha, página, edição) | Como no admin (inclui `E` e 1–5 do papel); `C` Copiar endereço da API (#543) | Como no admin | — | #547 |
 | Atividade `/audit`, `/emails` | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |

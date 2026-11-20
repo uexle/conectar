@@ -107,6 +107,22 @@ class ChromeHelperTest < ActionView::TestCase
     assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: ""))
   end
 
+  test "hidden_command declares an action with no control on screen: hidden, not focusable, still with its key" do
+    link = Nokogiri::HTML5.fragment(hidden_command("Edit", "/notes/1/edit", shortcut: "E")).at("a")
+
+    assert_equal "/notes/1/edit", link["href"]
+    assert_equal "Edit", link.text
+    assert link.key?("hidden")
+    assert link.key?("data-command-hidden")
+    assert_equal [ "Edit", "E", "E" ], %w[ data-command data-command-shortcut aria-keyshortcuts ].map { |name| link[name] }
+    assert_includes declared_shortcuts, { keys: "E", label: "Edit" }
+
+    user = Struct.new(:keyboard_shortcuts?).new(false)
+    singleton_class.define_method(:current_platform_user) { user }
+    link = Nokogiri::HTML5.fragment(hidden_command("Edit", "/notes/1/edit", shortcut: "E")).at("a")
+    assert_equal [ "Edit", nil, nil ], %w[ data-command data-command-shortcut aria-keyshortcuts ].map { |name| link[name] }
+  end
+
   test "a shortcut is one capital letter, and G starts the go-to sequence" do
     [ "G", "n", "NN", "⌘ S", "/", "1" ].each do |key|
       assert_raises(ArgumentError, key) { command_attributes("New", shortcut: key) }

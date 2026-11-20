@@ -126,7 +126,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=detail-panel-title] > header", count: 0
     assert_select "a", text: /\AOpen\z/, count: 0
     assert_select "[data-role-groups]", text: /Reception/
-    assert_select "[data-controller=record-page] a[data-command=Edit][data-command-shortcut=E][aria-keyshortcuts=E][href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
+    assert_select "[data-controller=record-page] a[hidden][data-command-hidden][data-command=Edit][data-command-shortcut=E][aria-keyshortcuts=E][href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
     assert_select "button", text: "Delete role"
     assert_select "[data-controller=record-page] a[hidden][data-record-page-target=cancel][href=?]", tenant_roles_path(record: role.id)
     # Below sm the sections read as tabs, the first one shown.

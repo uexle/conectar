@@ -39,12 +39,8 @@
           <%= navigation %>
           <%# From xl the copy sits in the rail's API block, beside the request. %>
           <%= helpers.copy_api_address(api_address_path, size: :md, html: { class: "xl:hidden" }) %>
-          <% if @can_update %>
-            <%= render(Ui::Button.new(variant: :secondary, href: edit_path,
-                  **helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple", shortcut: "E").deep_merge(aria: { label: t("record_panel.edit") }))) do %>
-              <%= t("record_panel.edit") %><% if helpers.single_keys? %> <span aria-hidden="true" class="hidden lg:inline-flex"><%= render(Ui::Kbd.new) { "E" } %></span><% end %>
-            <% end %>
-          <% end %>
+          <%# Edit has no button: E and the palette press it (the owner's choice, keyboard.md). %>
+          <%= helpers.hidden_command(t("record_panel.edit"), edit_path, icon: "pencil-simple", shortcut: "E") if @can_update %>
           <% if @can_delete %>
             <%= render Ui::Menu.new(label: t("record_page.actions"), placement: :bottom_end) do |menu| %>
               <% menu.with_trigger(label: t("record_page.actions"), icon: "dots-three-vertical", variant: :secondary) %>

@@ -371,7 +371,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
       assert_select "h1#record-page-title", text: "Hello"
       assert_select "a[data-turbo-frame=_top].bg-transparent", count: 0
       assert_select "a[href=?][aria-label='Back to the list']", tenant_records_path(project, "notes", record: record.id)
-      assert_select "a[href=?]", edit_tenant_record_path(project, "notes", record), text: /Edit\s*E/
+      assert_select "a[hidden][data-command-hidden][data-command=Edit][aria-keyshortcuts=E][href=?]", edit_tenant_record_path(project, "notes", record), text: "Edit"
       assert_select "dd", text: "Hello"
       assert_select "button", text: "Delete"
       assert_select "input[name=surface]", count: 0
@@ -427,7 +427,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label='Previous record'][disabled]"
     assert_select "a[aria-label='Next record'][href=?]", tenant_record_path(project, "notes", ids[:first], **query)
     assert_select "a[aria-label='Back to the list'][href=?]", tenant_records_path(project, "notes", **query, record: ids[:last])
-    assert_select "a[aria-label='Edit'], button[aria-label='Record actions']", count: 0
+    assert_select "a[data-command=Edit], button[aria-label='Record actions']", count: 0
 
     get tenant_record_url(project, "notes", ids[:first], host: tenant_host, **query)
     assert_select "a[aria-label='Previous record'][href=?]", tenant_record_path(project, "notes", ids[:last], **query)
