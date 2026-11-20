@@ -63,6 +63,38 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     assert_no_selector "li[data-record-id]", text: "New Store"
     assert_selector "li[data-record-id]", text: "Acme"
   end
+  test "the project dialog submits once from its footer on the directory and the project page" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.first }
+    project_page = tenant_project_show_path(id: project.id)
+
+    [
+      [ tenant_projects_path(record: project.id), "#record_panel", "s", "Saved from the panel" ],
+      [ project_page, "main", "s", "Saved from the page" ],
+      [ project_page, "main", :enter, "Saved with Enter" ]
+    ].each do |path, surface, key, name|
+      visit path
+      native_keys "e"
+      within "#edit-project-dialog[open]" do
+        fill_labeled "Name", with: name
+        native_keys :tab, :tab
+        assert_selector "button[form=edit-project-form]:focus", text: "Save"
+      end
+      page.execute_script(<<~JS)
+        window.projectSubmissions = 0
+        document.addEventListener("submit", (event) => {
+          if (event.target.id === "edit-project-form") window.projectSubmissions += 1
+        }, true)
+      JS
+
+      native_ctrl key
+
+      assert_equal 1, page.evaluate_script("window.projectSubmissions")
+      assert_selector "#{surface} h2", exact_text: name
+      assert_no_selector "#edit-project-dialog[open]"
+    end
+  end
+
   test "staff reads organization state and audit in the side panel" do
     Capybara.app_host = "http://admin.conectar.localhost"
     self.default_url_options = { host: "admin.conectar.localhost" }

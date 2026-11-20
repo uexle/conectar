@@ -51,6 +51,14 @@ class Ui::DialogTest < ViewComponent::TestCase
       "[data-action='ui--dialog#open'][data-ui--dialog-target=trigger][aria-haspopup=dialog]"
   end
 
+  test "adds behavior to the native dialog alongside its own actions" do
+    data = { controller: "submit-shortcut", action: "keydown->submit-shortcut#submit" }
+    render_inline(Ui::Dialog.new(title: "Edit", dialog_data: data)) { "Body" }
+
+    assert_selector "dialog[data-controller=submit-shortcut][data-ui--dialog-target=dialog]" \
+      "[data-action~='keydown->ui--dialog#keydown'][data-action~='keydown->submit-shortcut#submit']", visible: :all
+  end
+
   test "dismissible: false has no close button" do
     dialog(dismissible: false)
 

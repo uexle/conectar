@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
-// ⌘/Ctrl+Enter submits the form from any field, as in the record panel. With a "continue" box
-// (add another) the shortcut checks it first: save and open the form again.
+// Attach to a form or to its dialog so the footer buttons are in scope too. With a
+// "continue" checkbox, ⌘/Ctrl+Enter checks it to save and open the form again.
 export default class extends Controller {
-  static targets = ["continue"]
+  static targets = ["continue", "form"]
   static values = { save: Boolean }
 
   submit(event) {
@@ -12,11 +12,12 @@ export default class extends Controller {
     const enter = event.key === "Enter"
     if (!enter && !(this.saveValue && event.key.toLowerCase() === "s")) return
 
-    const submitter = Array.from(this.element.elements).find((control) => control.type === "submit" && !control.matches(":disabled"))
+    const form = this.hasFormTarget ? this.formTarget : this.element
+    const submitter = Array.from(form.elements).find((control) => control.type === "submit" && !control.matches(":disabled"))
     event.preventDefault()
     if (event.repeat || !submitter) return
 
     if (enter && this.hasContinueTarget) this.continueTarget.checked = true
-    this.element.requestSubmit(submitter)
+    form.requestSubmit(submitter)
   }
 }

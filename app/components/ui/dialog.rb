@@ -21,7 +21,7 @@ module Ui
     }
     renders_one :footer
 
-    def initialize(title:, size: :md, dismissible: true, open: false, **html)
+    def initialize(title:, size: :md, dismissible: true, open: false, dialog_data: {}, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a title" if title.blank?
 
@@ -29,6 +29,7 @@ module Ui
       @size = choice!(:size, size, SIZES.keys)
       @dismissible = choice!(:dismissible, dismissible, [ true, false ])
       @open = choice!(:open, open, [ true, false ])
+      @dialog_data = dialog_data
       @uid = (@html[:id].presence || "ui-dialog-#{SecureRandom.hex(4)}").to_s
     end
 
@@ -49,8 +50,9 @@ module Ui
     end
 
     def dialog_attributes
+      actions = class_names("click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown close->ui--dialog#closed", @dialog_data[:action])
       { id: "#{@uid}-dialog", aria: { labelledby: title_id }, class: dialog_classes,
-        data: { "ui--dialog-target": "dialog", action: "click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown close->ui--dialog#closed" } }
+        data: @dialog_data.merge("ui--dialog-target": "dialog", action: actions) }
     end
   end
 end
