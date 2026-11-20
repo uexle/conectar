@@ -2,8 +2,9 @@ en:
   landing:
     hero:
       kicker: One database per organization
-      light: Keep your operations data in order.
-      dark: Organized data, API ready.
+      primary: Keep your data in order.
+      alternate: From table to API, in one place.
+      lede: Model your data, work with it in tables, and connect other tools through the API.
     accounts:
       signup: Create account
       dashboard: Dashboard
@@ -12,14 +13,14 @@ en:
     journey:
       publishing: "Publishing"
       kicker: Journey
-      title: From model to history, in one window.
+      title: From model to history, in five steps.
       lede: Five steps with data from Loja Aurora. See what changes in each chapter.
     chapters:
       model:
         kicker: Model
         title: Design tables with relationships.
         lede: Add Customer to the Orders model as a relationship with Customers.
-        detail: Create the Orders model and link each order to a customer. Set rules for text, numbers, dates, options, files and relationships.
+        detail: Create the Orders model and link each order to a customer. Each field has its own rules.
       publish:
         kicker: Publish
         title: Publish when you’re ready.
@@ -131,6 +132,8 @@ en:
     new_order: New order
     published: Published
     mock:
+      waiting_response: Waiting for response…
+      owner: Environment owner
       sales: Sales
       role: Role
       scope: Scope
@@ -168,7 +171,6 @@ en:
       add_field: Add field
       publish_changes: Publish changes
       draft: draft
-      table_created: Orders table created
       web: web
       assignee: Assignee
       tabs:

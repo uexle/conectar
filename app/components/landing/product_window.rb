@@ -3,11 +3,13 @@ module Landing
     ORIGIN = "https://lojaaurora.conectar.app".freeze
     ORDERS_PATH = "/api/projects/loja/pedidos".freeze
     RECORD_PATH = "#{ORDERS_PATH}/#{OrderGrid::FEATURED_ORDER.id}".freeze
-    FRAME = "flex min-w-0 flex-col overflow-hidden rounded-ui-xl border border-ui-border bg-ui-bg shadow-ui-1"
+    FRAME = "min-w-0 overflow-hidden rounded-ui-xl border border-ui-border bg-ui-bg shadow-ui-1"
+    PROJECT = "Loja Aurora".freeze
+    OWNER = "Ana Lima".freeze
     STATES = %i[grid model publish fill connect track].freeze
     ADDRESSES = {
       grid: "/loja/pedidos?record=1042", model: "/loja/estrutura", publish: "/loja/estrutura",
-      fill: "/loja/pedidos", connect: "/loja/pedidos/api", track: "/loja/pedidos?record=1041&tab=history"
+      fill: "/loja/pedidos", track: "/loja/pedidos?record=1041&tab=history"
     }.freeze
     RAIL = { home: "house", data: "table", structure: "tree-structure", people: "users", activity: "pulse" }.freeze
 
@@ -27,6 +29,12 @@ module Landing
     def builder? = @state.in?(%i[model publish])
     def history? = @state == :track
     def hero? = @state == :grid
+
+    def window_controls
+      tag.span(class: "landing-window-controls", aria: { hidden: true }) do
+        safe_join(Array.new(3) { tag.span })
+      end
+    end
 
     def title
       t(builder? ? "landing.mock.structure" : "landing.tables.pedidos")

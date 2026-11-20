@@ -1,77 +1,83 @@
 import { Controller } from "@hotwired/stimulus"
 
+const HOLD_MS = 6500
+
 export default class extends Controller {
-  static targets = ["text"]
-  static values = { light: String, dark: String }
+  static targets = ["heading", "copy", "text"]
+  static values = { copies: Array }
 
   connect() {
-    this.systemTheme = matchMedia("(prefers-color-scheme: dark)")
-    this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
-    this.update = () => this.#change()
-    this.systemTheme.addEventListener("change", this.update)
-    this.reducedMotion.addEventListener("change", this.update)
-    this.themeObserver = new MutationObserver(this.update)
-    this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
+    this.motion = matchMedia("(prefers-reduced-motion: reduce)")
+    this.updateMotion = () => this.refresh()
+    this.motion.addEventListener("change", this.updateMotion)
+    this.index ??= 0
+
+    const deadline = this.element.dataset.headlineDeadline
+    const initial = !this.headingTarget.hasAttribute("data-headline-ready") && !this.motion.matches &&
+      (!deadline || performance.now() < Number(deadline))
     this.refresh()
-    this.element.dataset.headlineReady = ""
+    delete this.element.dataset.headlinePending
+    this.headingTarget.dataset.headlineReady = ""
+    if (initial) this.#type("", false)
+
+    this.observer = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting
+      this.schedule()
+    })
+    this.observer.observe(this.headingTarget)
   }
 
   disconnect() {
-    this.themeObserver.disconnect()
-    this.systemTheme.removeEventListener("change", this.update)
-    this.reducedMotion.removeEventListener("change", this.update)
+    this.observer.disconnect()
+    this.motion.removeEventListener("change", this.updateMotion)
     clearTimeout(this.timer)
+    clearTimeout(this.rotation)
   }
 
   refresh() {
-    const headline = this.#headline()
-    this.element.setAttribute("aria-label", headline)
-    if (headline !== this.destination || !this.typing) {
-      this.#showStatic(headline)
-    } else {
-      this.#render(this.displayed)
-    }
+    if (this.motion.matches) this.index = 0
+    this.#showStatic()
   }
 
-  #headline() {
-    const theme = document.documentElement.dataset.theme
-    return theme === "conectar-dark" || (!theme && this.systemTheme.matches) ? this.darkValue : this.lightValue
-  }
-
-  #change() {
-    const headline = this.#headline()
-    if (this.reducedMotion.matches) {
-      this.element.setAttribute("aria-label", headline)
-      this.#showStatic(headline)
+  schedule() {
+    clearTimeout(this.rotation)
+    if (this.typing && (this.visible === false || document.hidden)) {
+      this.#showStatic()
       return
     }
-    if (headline === this.destination) return
+    if (!this.visible || document.hidden || this.paused || this.motion.matches || this.typing) return
 
-    clearTimeout(this.timer)
-    const current = this.displayed
-    this.destination = headline
-    this.element.setAttribute("aria-label", headline)
-    this.#type(current, true)
+    this.rotation = setTimeout(() => {
+      this.index = (this.index + 1) % this.copiesValue.length
+      this.#type(this.displayed, true)
+    }, HOLD_MS)
   }
 
-  #showStatic(headline) {
+  pause() {
+    this.paused = true
+    this.#showStatic()
+  }
+
+  #showStatic() {
     clearTimeout(this.timer)
-    this.destination = headline
-    this.displayed = headline
+    this.displayed = this.copiesValue[this.index]
     this.typing = false
+    this.copyTargets.forEach((copy, index) => { copy.hidden = index !== this.index })
     this.textTarget.hidden = true
-    delete this.element.dataset.headlineAnimated
+    delete this.headingTarget.dataset.headlineAnimated
+    this.schedule()
   }
 
   #type(current, deleting) {
-    if (current === this.destination && !deleting) {
-      this.#showStatic(current)
+    const destination = this.copiesValue[this.index]
+    if (current === destination && !deleting) {
+      this.#showStatic()
       return
     }
 
     if (!current.length) deleting = false
     this.#render(current)
-    const characters = Array.from(deleting ? current : this.destination)
+    const characters = Array.from(deleting ? current : destination)
     const length = Array.from(current).length
     const next = characters.slice(0, length + (deleting ? -1 : 1)).join("")
     const delay = deleting ? 25 + Math.random() * 10 : 45 + Math.random() * 15
@@ -81,7 +87,7 @@ export default class extends Controller {
   #render(text) {
     this.displayed = text
     this.typing = true
-    this.element.dataset.headlineAnimated = ""
+    this.headingTarget.dataset.headlineAnimated = ""
     this.textTarget.hidden = false
 
     const words = text.split(" ")

@@ -1,1 +1,5 @@
+<% content_for :local_fonts do %>
+  <%= preload_link_tag "geist-latin.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+<% end %>
+
 <%= render Landing::Page.new(signed_in: authenticated?) %>

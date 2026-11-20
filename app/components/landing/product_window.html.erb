@@ -1,95 +1,117 @@
-<% if @framed %>
-  <div class="<%= FRAME %> <%= hero? ? "h-[316px] lg:h-[640px]" : "h-[300px] lg:h-[540px]" %>">
-    <div class="flex h-10 shrink-0 items-center justify-center gap-3 border-b border-ui-border bg-ui-sidebar px-3 lg:grid lg:grid-cols-[minmax(84px,1fr)_minmax(0,560px)_minmax(0,1fr)]" aria-hidden="true">
-      <div class="hidden items-center gap-0.5 text-ui-text-3 lg:flex">
-        <% %w[caret-left caret-right arrow-clockwise].each do |icon_name| %>
-          <span class="grid size-6 place-items-center"><%= helpers.icon icon_name, class: "size-4" %></span>
-        <% end %>
+<% if @framed && @state == :connect %>
+  <div data-landing-terminal class="<%= FRAME %> flex h-[340px] flex-col lg:h-[540px]">
+    <div class="landing-window-bar landing-terminal-bar font-ui-mono text-xs text-ui-text-2">
+      <%= window_controls %>
+      <span class="col-start-2">Terminal <span class="text-ui-text-3">— zsh</span></span>
+    </div>
+    <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 font-ui-mono text-xs/[18px] text-ui-text-2 [color-scheme:dark] [overflow-wrap:anywhere] lg:px-5 lg:py-5 lg:text-[13px]/[22px]">
+      <p class="text-ui-text"><span class="text-ui-success">~</span> <span class="text-ui-text-3">%</span> <span class="font-medium">curl</span> -i <%= ORIGIN %><%= RECORD_PATH %> &#92;<br><span class="ps-4">-H "Authorization: Bearer $TOKEN"</span></p>
+      <div class="grid">
+        <span class="landing-terminal-loader col-start-1 row-start-1 items-center gap-2 text-ui-text-3">
+          <span class="landing-terminal-spinner" aria-hidden="true">
+            <span><%= safe_join("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏".chars, tag.br) %></span>
+          </span>
+          <%= t("landing.mock.waiting_response") %>
+        </span>
+        <p class="landing-terminal-status col-start-1 row-start-1"><span class="text-ui-text-3">HTTP/1.1</span> <span class="text-ui-success">200 OK</span></p>
       </div>
-      <div class="flex h-7 w-full max-w-60 min-w-0 items-center justify-center gap-2 rounded-full bg-ui-muted px-3 font-ui-mono text-xs text-ui-text-2 lg:max-w-none">
-        <%= helpers.icon "lock", class: "size-3 shrink-0" %>
-        <span class="truncate max-lg:flex-1 max-lg:text-center"><%= ORIGIN.delete_prefix("https://") %><span class="hidden lg:inline"><%= ADDRESSES.fetch(@state) %></span></span>
-        <%= helpers.icon "arrow-clockwise", class: "size-4 shrink-0 lg:hidden" %>
+      <pre class="landing-terminal-result whitespace-pre-wrap"><%= self.class.record_json %></pre>
+    </div>
+  </div>
+<% elsif @framed %>
+  <div class="flex flex-col <%= FRAME %> <%= hero? ? "h-[316px] lg:h-[640px]" : "h-[300px] lg:h-[540px]" %>">
+    <div data-landing-browser-bar class="landing-window-bar grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[minmax(64px,1fr)_minmax(0,560px)_minmax(64px,1fr)] lg:grid-cols-[minmax(104px,1fr)_minmax(0,560px)_minmax(104px,1fr)]" aria-hidden="true">
+      <div class="flex items-center gap-3">
+        <%= window_controls %>
+        <div class="hidden items-center gap-0.5 text-ui-text-3 lg:flex">
+          <% %w[caret-left caret-right].each do |icon_name| %>
+            <span class="grid size-5 place-items-center"><%= helpers.icon icon_name, class: "size-3.5" %></span>
+          <% end %>
+        </div>
+      </div>
+      <div class="grid h-7 min-w-0 grid-cols-[14px_minmax(0,1fr)_14px] items-center gap-2 rounded-ui-md border border-ui-border bg-ui-surface px-2 font-ui-mono text-xs text-ui-text-2 sm:px-3">
+        <%= helpers.icon "lock", class: "size-3 shrink-0 text-ui-text-3" %>
+        <span class="min-w-0 truncate text-center"><%= ORIGIN.delete_prefix("https://") %><span class="hidden lg:inline" data-landing-browser-address><%= ADDRESSES.fetch(@state) %></span></span>
+        <%= helpers.icon "arrow-clockwise", class: "ms-auto size-3.5 shrink-0 text-ui-text-3" %>
       </div>
     </div>
-    <div class="flex min-h-0 flex-1">
+    <div data-landing-browser-content class="flex min-h-0 flex-1">
       <% if hero? %>
-        <div aria-hidden="true" class="hidden w-44 shrink-0 flex-col gap-2 border-e border-ui-border bg-ui-sidebar p-3 text-ui-cell lg:flex xl:w-60">
+        <div aria-hidden="true" class="hidden w-44 shrink-0 flex-col gap-2 border-e border-ui-border bg-ui-sidebar p-2 text-ui-cell lg:flex xl:w-60">
           <div class="flex items-center justify-between pb-1">
             <%= helpers.render "layouts/lockup", surface: :page, html_class: "h-[26px] w-auto" %>
             <%= helpers.icon "sidebar-simple", class: "size-4 text-ui-text-3" %>
           </div>
-          <p class="flex h-8 items-center gap-2 rounded-ui-md border border-ui-border bg-ui-surface px-2"><span class="rounded-ui-sm bg-ui-muted p-0.5 font-ui-mono text-[10px]">LA</span> Loja Aurora</p>
-          <p class="flex items-center gap-2 px-2 py-1 text-ui-text-3"><%= helpers.icon "magnifying-glass", class: "size-4" %><span class="me-auto"><%= t("landing.keyboard.search") %></span><%= render(Ui::Kbd.new) { "⌘ K" } %></p>
-          <p class="flex items-center gap-2 px-2 py-1"><%= helpers.icon "house", class: "size-5" %><%= t("landing.mock.home") %></p>
-          <p class="font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= t("landing.tables.label") %></p>
-          <% { clientes: "1.284", pedidos: "3.912", produtos: "412" }.each do |table, count| %>
-            <p class="<%= class_names('flex items-center gap-2 rounded-ui-md px-2 py-1.5', 'border border-ui-border bg-ui-surface font-medium' => table == :pedidos) %>">
-              <%= helpers.icon "table", class: "size-5 text-ui-text-3" %><span class="me-auto"><%= t("landing.tables.#{table}") %></span><span class="text-xs text-ui-text-3"><%= count %></span>
-            </p>
-          <% end %>
-          <p class="flex items-center gap-2 px-2"><%= helpers.icon "tree-structure", class: "size-5" %><%= t("landing.mock.structure") %></p>
-          <p class="mt-2 font-ui-mono text-ui-kicker uppercase text-ui-text-3"><%= t("landing.mock.team") %></p>
-          <p class="flex items-center gap-2 px-2"><%= helpers.icon "users", class: "size-5" %><%= t("landing.mock.people") %></p>
-          <p class="flex items-center gap-2 px-2"><%= helpers.icon "pulse", class: "size-5" %><%= t("landing.mock.activity") %></p>
-          <p class="mt-auto border-t border-ui-border px-2 pt-2 font-medium">Ana Lima</p>
+          <div class="shrink-0 <%= AppShell::ProjectSwitcher::TRIGGER %>">
+            <%= render Ui::Avatar.new(name: PROJECT) %>
+            <span class="min-w-0 flex-1 truncate"><%= PROJECT %></span>
+            <%= helpers.icon "caret-up-down", class: "size-4 shrink-0 text-ui-text-3" %>
+          </div>
+          <div class="shrink-0 <%= AppShell::Sidebar::SEARCH %>">
+            <%= helpers.icon "magnifying-glass", class: "size-5 shrink-0" %>
+            <span class="min-w-0 flex-1 truncate"><%= t("landing.keyboard.search") %></span>
+            <%= render(Ui::Kbd.new) { "⌘ K" } %>
+          </div>
+          <div class="min-h-0 flex-1 overflow-hidden">
+            <p class="<%= AppShell::NavItem::LINK %>"><%= helpers.icon "house", class: "size-5 shrink-0" %><%= t("landing.mock.home") %></p>
+            <p class="mt-4 <%= AppShell::Sidebar::KICKER %>"><%= t("landing.tables.label") %></p>
+            <% { clientes: "1.284", pedidos: "3.912", produtos: "412" }.each do |table, count| %>
+              <p class="<%= AppShell::NavItem::LINK %>" <% if table == :pedidos %>aria-current="page"<% end %>>
+                <%= helpers.icon "table", class: "size-5 shrink-0" %>
+                <span class="min-w-0 flex-1 truncate"><%= t("landing.tables.#{table}") %></span>
+                <span class="text-ui-caption font-normal text-ui-text-3"><%= count %></span>
+              </p>
+            <% end %>
+            <p class="<%= AppShell::NavItem::LINK %>"><%= helpers.icon "tree-structure", class: "size-5 shrink-0" %><%= t("landing.mock.structure") %></p>
+            <p class="mt-4 <%= AppShell::Sidebar::KICKER %>"><%= t("landing.mock.team") %></p>
+            <p class="<%= AppShell::NavItem::LINK %>"><%= helpers.icon "users", class: "size-5 shrink-0" %><span class="truncate"><%= t("landing.mock.people") %></span></p>
+            <p class="<%= AppShell::NavItem::LINK %>"><%= helpers.icon "pulse", class: "size-5 shrink-0" %><%= t("landing.mock.activity") %></p>
+          </div>
+          <div class="shrink-0 <%= AppShell::UserMenu::TRIGGER %>">
+            <%= render Ui::Avatar.new(name: OWNER) %>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-ui-cell font-medium text-ui-text"><%= OWNER %></span>
+              <span class="block truncate text-ui-caption text-ui-text-3"><%= t("landing.mock.owner") %></span>
+            </span>
+          </div>
         </div>
       <% else %>
         <div aria-hidden="true" class="hidden w-14 shrink-0 flex-col items-center gap-1.5 border-e border-ui-border bg-ui-sidebar p-2 text-ui-text-2 lg:flex">
           <img src="/brand/logo-light.svg" alt="" width="28" height="28" class="theme-light-only mb-2">
           <img src="/brand/logo-dark.svg" alt="" width="28" height="28" class="theme-dark-only mb-2">
           <% RAIL.each do |key, icon_name| %>
-            <span class="<%= class_names('grid size-9 place-items-center rounded-ui-md border border-transparent', 'border-ui-border bg-ui-surface text-ui-text' => key == (builder? ? :structure : :data)) %>"><%= helpers.icon icon_name, class: "size-5" %></span>
+            <span class="<%= class_names('grid size-8 place-items-center rounded-ui-md', 'bg-ui-muted text-ui-text' => key == (builder? ? :structure : :data)) %>"><%= helpers.icon icon_name, class: "size-5" %></span>
           <% end %>
-          <span class="mt-auto grid size-6 place-items-center rounded-full bg-ui-muted font-ui-mono text-[10px]">AL</span>
+          <span class="mt-auto"><%= render Ui::Avatar.new(name: OWNER) %></span>
         </div>
       <% end %>
 
       <div class="flex min-h-0 min-w-0 flex-1 flex-col">
         <div class="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-ui-border px-3 lg:h-12 lg:px-4">
           <p class="min-w-0 truncate text-ui-cell font-medium lg:text-ui-body">
-            <span class="hidden font-normal text-ui-text-2 lg:inline">Loja Aurora / </span><%= title %>
+            <span class="hidden font-normal text-ui-text-2 lg:inline"><%= PROJECT %> / </span><%= title %>
           </p>
           <div aria-hidden="true" class="flex items-center gap-3 text-ui-cell">
-            <% if !builder? && @state != :connect %>
-              <div class="hidden -space-x-1.5 xl:flex">
-                <% %w[AL RC].each do |initials| %>
-                  <span class="grid size-6 place-items-center rounded-full border-2 border-ui-bg bg-ui-muted font-ui-mono text-[10px]"><%= initials %></span>
+            <% unless builder? %>
+              <div class="hidden xl:flex">
+                <%= render Ui::AvatarStack.new(label: t("landing.mock.team"), max: 2) do |stack| %>
+                  <% stack.with_avatar(name: OWNER) %>
+                  <% stack.with_avatar(name: "Rafael Costa") %>
                 <% end %>
               </div>
             <% end %>
-            <% if @state != :connect %>
-              <div class="hidden rounded-ui-lg border border-ui-border bg-ui-surface p-0.5 lg:flex">
-                <span class="<%= class_names('rounded-ui-md px-2.5 py-1', 'bg-ui-muted font-medium' => !builder?) %>"><%= t("landing.mock.data") %></span>
-                <span class="<%= class_names('rounded-ui-md px-2.5 py-1', 'bg-ui-muted font-medium' => builder?) %>"><%= t("landing.mock.structure") %></span>
-              </div>
-            <% end %>
+            <div class="relative hidden grid-cols-[auto_auto] gap-0.5 rounded-ui-lg border border-ui-border bg-ui-surface p-0.5 font-ui lg:inline-grid">
+              <span data-landing-mode-indicator class="<%= builder? ? "col-start-2" : "col-start-1" %> row-start-1 rounded-ui-md bg-ui-muted"></span>
+              <% %i[data structure].each_with_index do |mode, index| %>
+                <% active = builder? == (mode == :structure) %>
+                <span data-landing-mode="<%= mode %>" class="<%= class_names("relative row-start-1 inline-flex items-center px-2.5", index.zero? ? "col-start-1" : "col-start-2", Ui::SegmentedControl::SIZES.fetch(:sm), active ? "font-medium text-ui-text" : "text-ui-text-2") %>"><%= t("landing.mock.#{mode}") %></span>
+              <% end %>
+            </div>
             <span class="inline-flex h-7 items-center gap-1 rounded-ui-md border border-ui-border bg-ui-surface px-2"><%= helpers.icon "brackets-curly", class: "size-4" %> API</span>
           </div>
         </div>
         <% if builder? %>
           <%= render Landing::ModelDiagram.new(published: @state == :publish) %>
-        <% elsif @state == :connect %>
-          <div class="flex min-h-0 flex-1 flex-col lg:p-4">
-            <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-ui-graphite lg:rounded-ui-lg">
-              <div class="flex min-h-0 flex-1 flex-col text-ui-text [color-scheme:dark]">
-                <div class="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-ui-border px-3 lg:min-h-10 lg:px-4">
-                  <p class="font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"><%= t("docs.show.request") %></p>
-                  <span aria-hidden="true" class="inline-flex gap-1 rounded-ui-lg border border-ui-border p-0.5 font-ui-mono text-xs text-ui-text-2">
-                    <span class="rounded-ui-md bg-ui-muted px-2 py-1 text-ui-text">curl</span><span class="px-2 py-1">JS</span><span class="px-2 py-1">Python</span>
-                  </span>
-                </div>
-                <div aria-hidden="true" class="space-y-2 overflow-y-auto px-3 py-3 font-ui-mono text-xs/[18px] text-ui-text-2 [overflow-wrap:anywhere] lg:px-4 lg:text-[13px]/[22px]">
-                  <p><span class="text-ui-text-3" aria-hidden="true">$ </span><span class="text-ui-text">curl</span> <span class="hidden lg:inline"><%= ORIGIN %></span><span class="lg:hidden">…</span><%= RECORD_PATH %> &#92;<br><span class="ps-4">-H "Authorization: Bearer $TOKEN"</span></p>
-                  <p><%= render(Ui::Status.new(tone: :success)) { "200 OK" } %></p>
-                  <div class="grid">
-                    <pre class="landing-terminal-result col-start-1 row-start-1 whitespace-pre-wrap"><%= self.class.record_json %></pre>
-                    <span class="landing-terminal-loader col-start-1 row-start-1">⠋⠙⠹</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         <% else %>
           <div aria-hidden="true" class="<%= class_names('shrink-0 items-center gap-2 px-3 py-2 lg:px-4', history? ? 'hidden lg:flex' : 'flex') %>">
             <span class="flex h-8 min-w-0 max-w-[280px] flex-1 items-center gap-1.5 rounded-ui-md border border-ui-border-strong bg-ui-surface px-2.5 text-ui-cell text-ui-text-3">
@@ -102,13 +124,20 @@
           <div class="relative flex min-h-0 flex-1 border-t border-ui-border bg-ui-surface">
             <div class="<%= class_names('min-w-0 flex-1 flex-col', history? ? 'hidden lg:flex' : 'flex') %>">
               <%= render Landing::OrderGrid.new(state: @state) %>
-              <p class="mt-auto hidden h-9 shrink-0 lg:flex items-center justify-between border-t border-ui-border px-3 text-xs text-ui-text-3">
-                <%= t("landing.mock.sample_count") %><span class="hidden lg:inline" aria-hidden="true">‹　1　2　3　›</span>
-              </p>
+              <div class="mt-auto hidden h-10 shrink-0 items-center justify-between gap-2 border-t border-ui-border px-3 text-ui-caption text-ui-text-2 lg:flex">
+                <p class="tabular-nums"><%= t("landing.mock.sample_count") %></p>
+                <span class="<%= Ui::Pagination::LIST %>" aria-hidden="true">
+                  <span class="grid place-items-center text-ui-text-3 <%= Ui::IconButton::SQUARES.fetch(:sm) %>"><%= helpers.icon "caret-left", class: "size-4" %></span>
+                  <% (1..3).each do |page| %>
+                    <span class="<%= Ui::Pagination::NUMBER %> <%= page == 1 ? Ui::Pagination::CURRENT : Ui::Pagination::IDLE %>"><%= page %></span>
+                  <% end %>
+                  <span class="grid place-items-center <%= Ui::IconButton::SQUARES.fetch(:sm) %>"><%= helpers.icon "caret-right", class: "size-4" %></span>
+                </span>
+              </div>
             </div>
             <% if hero? || history? %>
               <div class="<%= class_names('min-w-0 bg-ui-surface lg:border-s lg:border-ui-border',
-                history? ? 'w-full overflow-y-auto lg:absolute lg:inset-y-0 lg:end-0 lg:z-10 lg:w-[min(380px,86%)] lg:shadow-ui-2' : 'hidden lg:block lg:w-[43%] lg:max-w-[380px] lg:shrink-0') %>">
+                history? ? 'landing-history-panel w-full overflow-y-auto lg:absolute lg:inset-y-0 lg:end-0 lg:z-10 lg:w-[min(380px,86%)] lg:shadow-ui-2' : 'hidden lg:block lg:w-[43%] lg:max-w-[380px] lg:shrink-0') %>">
                 <%= render Landing::RecordMock.new(history: history?) %>
               </div>
             <% end %>
@@ -124,7 +153,12 @@
         <p class="flex min-w-0 flex-1 items-center gap-2.5"><span class="rounded-ui-sm border border-ui-border-strong px-1.5 text-[11px] font-medium text-ui-text-2">GET</span> <span class="truncate text-xs text-ui-text-2"><%= RECORD_PATH %></span></p>
         <%= render(Ui::Status.new(tone: :success)) { "200" } %>
       </div>
-      <pre data-landing-order-target="json" class="whitespace-pre-wrap px-3 py-3.5 font-ui-mono text-xs/5 text-ui-text-2 [overflow-wrap:anywhere] lg:px-4 lg:text-[13px]/[22px]"><%= self.class.record_json(order: Landing::OrderGrid::INITIAL_ORDER, updated_at: "2026-10-18T14:32:08Z") %></pre>
+      <% updated_at = "2026-10-18T14:32:08Z" %>
+      <% json = self.class.record_json(order: Landing::OrderGrid::INITIAL_ORDER, updated_at:) %>
+      <% before, status_line, after = json.partition(/^ +"status": ".+",$/) %>
+      <% key, value, comma = status_line.partition(Landing::OrderGrid::INITIAL_ORDER.status.to_json) %>
+      <% before_timestamp, timestamp, after_timestamp = after.partition(updated_at.to_json) %>
+      <pre class="landing-record-response whitespace-pre-wrap px-3 py-3.5 font-ui-mono text-xs/5 text-ui-text-2 [overflow-wrap:anywhere] lg:px-4 lg:text-[13px]/[22px]"><%= before %><span class="landing-record-status-line" data-landing-order-target="line"><%= key %><span data-landing-order-target="value"><%= value %></span><%= comma %></span><%= before_timestamp %><span data-landing-order-target="updatedAt"><%= timestamp %></span><%= after_timestamp %></pre>
     </div>
   </div>
 <% end %>

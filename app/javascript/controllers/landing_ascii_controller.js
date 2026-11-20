@@ -1,9 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-const RAMP = " .:-=+*#"
-const LINE_HEIGHT = 16
-const FRAME_MS = 66
-const POINTER_RADIUS = 120
+const RAMP = " .,:;-=+*#"
+const FRAME_MS = 1000 / 30
+const POINTER_RADIUS = 170
 
 export default class extends Controller {
   static targets = ["canvas"]
@@ -13,6 +12,7 @@ export default class extends Controller {
     if (!this.ctx) return
 
     this.started = performance.now()
+    this.pointer = { x: 0, y: 0, strength: 0 }
     this.motion = matchMedia("(prefers-reduced-motion: reduce)")
     this.systemTheme = matchMedia("(prefers-color-scheme: dark)")
     this.desktop = matchMedia("(min-width: 64rem)")
@@ -39,20 +39,39 @@ export default class extends Controller {
     this.themeObserver?.disconnect()
     this.systemTheme?.removeEventListener("change", this.sync)
     this.motion?.removeEventListener("change", this.sync)
-    clearTimeout(this.timer)
+    cancelAnimationFrame(this.frame)
+    this.frame = null
   }
 
   point(event) {
-    if (this.visible && !this.motion?.matches && event.pointerType === "mouse") {
-      this.pointer = [event.clientX, event.clientY]
-    }
+    if (!this.visible || this.motion?.matches || event.pointerType !== "mouse") return
+
+    const bounds = this.element.getBoundingClientRect()
+    const x = event.clientX - bounds.left
+    const y = event.clientY - bounds.top
+    this.destination = x >= 0 && x <= bounds.width && y >= 0 && y <= bounds.height ? { x, y } : null
+  }
+
+  leave(event) {
+    if (!event.relatedTarget) this.destination = null
   }
 
   visibility() {
     if (!this.ctx) return
 
-    clearTimeout(this.timer)
-    if (this.visible && !document.hidden) this.#frame()
+    cancelAnimationFrame(this.frame)
+    this.frame = null
+    if (!this.visible || document.hidden) {
+      this.destination = null
+      this.pointer.strength = 0
+      return
+    }
+
+    const style = getComputedStyle(this.element)
+    this.dark = style.colorScheme === "dark"
+    this.ctx.fillStyle = style.color
+    this.#draw(performance.now())
+    if (!this.motion.matches) this.frame = requestAnimationFrame(this.tick)
   }
 
   refresh() {
@@ -63,49 +82,66 @@ export default class extends Controller {
     this.canvasTarget.width = Math.round(width * ratio)
     this.canvasTarget.height = Math.round(height * ratio)
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-    this.ctx.font = "13px " + getComputedStyle(this.element).getPropertyValue("--ui-font-mono")
+    this.ctx.font = (this.desktop.matches ? "11px " : "10px ") + getComputedStyle(this.element).getPropertyValue("--ui-font-mono")
+    this.ctx.textBaseline = "top"
+    this.lineHeight = this.desktop.matches ? 13 : 12
     this.width = width
     this.height = height
     this.cellWidth = this.ctx.measureText("M").width
     if (this.visible) this.visibility()
   }
 
-  #frame() {
-    if (!this.cellWidth) return
-    const ctx = this.ctx
-    const style = getComputedStyle(this.element)
-    const dark = style.colorScheme === "dark"
-    const still = this.motion.matches
-    const time = still ? 9 : (performance.now() - this.started) / 1000 + 9
-    const bounds = this.element.getBoundingClientRect()
-    const x = this.pointer?.[0] - bounds.left
-    const y = this.pointer?.[1] - bounds.top
-    ctx.clearRect(0, 0, this.width, this.height)
-    ctx.fillStyle = style.color
-    ctx.textBaseline = "top"
+  tick = (now) => {
+    if (now - this.rendered >= FRAME_MS - 1) this.#draw(now)
+    this.frame = requestAnimationFrame(this.tick)
+  }
 
-    for (let row = 0; row < this.height / LINE_HEIGHT; row++) {
-      const top = row * LINE_HEIGHT
-      const phase = Math.sin(row * 0.21 + time * 0.35) * 0.9
-      const q = row * 0.17
-      for (let column = 0; column < this.width / this.cellWidth; column++) {
+  #draw(now) {
+    if (!this.cellWidth) return
+
+    const ctx = this.ctx
+    const still = this.motion.matches
+    const time = still ? 9 : (now - this.started) / 1000 + 9
+    const pointer = this.pointer
+    const goal = this.destination
+    if (goal) {
+      const ease = pointer.strength < 0.02 ? 1 : 0.22
+      pointer.x += (goal.x - pointer.x) * ease
+      pointer.y += (goal.y - pointer.y) * ease
+    }
+    pointer.strength += ((goal && !still ? 1 : 0) - pointer.strength) * 0.17
+    const start = this.desktop.matches ? Math.floor(this.width * 0.36 / this.cellWidth) : 0
+    const columns = Math.ceil(this.width / this.cellWidth)
+    const rows = Math.ceil(this.height / this.lineHeight)
+
+    ctx.clearRect(0, 0, this.width, this.height)
+    for (let row = 0; row < rows; row++) {
+      const top = row * this.lineHeight
+      const phase = Math.sin(row * 0.17 - time * 0.64)
+      const dy = top - pointer.y
+      for (let column = start; column < columns; column++) {
         const left = column * this.cellWidth
-        if (this.desktop.matches && left < this.width * 0.44) continue
-        const u = column * 0.085 + phase
-        const reaction = this.pointer && !still ? Math.max(0, 1 - Math.hypot(left - x, top - y) / POINTER_RADIUS) * 0.42 : 0
-        const density = 0.5 + 0.26 * Math.sin(1.3 * u + 0.4 * time) +
-          0.16 * Math.sin(1.9 * q - 0.3 * time + 0.7 * u) +
-          0.1 * Math.sin(2.3 * (u + q) + 0.55 * time) + reaction
-        const strength = Math.max(0, Math.min(1, density))
-        const glyph = RAMP[Math.min(RAMP.length - 1, Math.floor(strength * RAMP.length))]
+        const u = column * 0.074
+        let reaction = 0
+        if (pointer.strength > 0.01 && Math.abs(dy) < POINTER_RADIUS && Math.abs(left - pointer.x) < POINTER_RADIUS) {
+          const distance = Math.hypot(left - pointer.x, dy) / POINTER_RADIUS
+          const falloff = Math.max(0, 1 - distance)
+          reaction = pointer.strength * falloff * (0.52 + 0.22 * Math.cos(distance * 13 - time * 3))
+        }
+
+        const wave = Math.sin(u + phase * 1.3 + row * 0.12 - time * 0.72)
+        const ripples = Math.sin(2.1 * u - row * 0.24 + time * 0.57)
+        const grain = Math.sin(u * 4.7 + row * 0.63 + time * 0.37)
+        const strength = Math.max(0, Math.min(1, 0.35 + 0.25 * wave + 0.16 * ripples + 0.12 * grain + reaction))
+        const glyph = RAMP[Math.round(strength * (RAMP.length - 1))]
         if (glyph === " ") continue
 
-        ctx.globalAlpha = dark ? 0.12 + 0.06 * strength : 0.21 + 0.21 * strength
+        ctx.globalAlpha = this.dark ? 0.08 + strength * 0.39 : 0.13 + strength * 0.52
         ctx.fillText(glyph, left, top)
       }
     }
 
-    this.canvasTarget.hidden = false
-    if (!still) this.timer = setTimeout(() => this.#frame(), FRAME_MS)
+    this.rendered = now
+    if (this.canvasTarget.hidden) this.canvasTarget.hidden = false
   }
 }

@@ -37,7 +37,7 @@
       <ul>
         <% links.each_with_index do |link, index| %>
           <li class="border-b border-ui-border">
-            <%= link_to link[:href], **link_attributes(link, SHEET_LINK) do %>
+            <%= link_to link[:href], **link_attributes(link, SHEET_LINK), data: { action: "public-menu#follow" } do %>
               <%= link[:label] %>
               <span class="font-ui-mono text-ui-caption font-normal text-ui-text-3" aria-hidden="true"><%= format("%02d", index + 1) %></span>
             <% end %>

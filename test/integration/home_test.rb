@@ -36,16 +36,15 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_select "#product h1", count: 1 do
-      assert_select ".theme-light-only", text: "Keep your operations data in order."
-      assert_select ".theme-dark-only", text: "Organized data, API ready."
+      assert_select "[data-landing-hero-target=copy]:not([hidden])", text: "Keep your data in order."
+      assert_select "[data-landing-hero-target=copy][hidden]", text: "From table to API, in one place."
     end
     assert_select "#product [aria-hidden=true] canvas[hidden]"
     assert_select "#how-it-works #demo [role=tab]", count: 5
     assert_select ".landing-journey-flow > li", count: 5
-    assert_select "select[aria-label='Order #1041 status']" do
-      assert_select "option[value=em_aberto][selected]"
-    end
-    assert_select "pre[data-landing-order-target=json]", text: /"id": 1041.*"status": "em_aberto"/m
+    assert_select "button[disabled][popovertarget=landing-order-status-panel][aria-label='Order #1041 status']", text: "Open"
+    assert_select "#landing-order-status-panel [role=menuitem]", count: 5
+    assert_select "pre.landing-record-response", text: /"id": 1041.*"status": "em_aberto"/m
     assert_select "#landing-request [role=tab]", count: 3
     assert_select "#landing-response [role=tab]", count: 4
     assert_select "#documentation a[href='/docs']"
@@ -57,8 +56,8 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_url, headers: { "Accept-Language" => "pt-BR" }
 
     assert_select "html[lang=pt-BR]"
-    assert_select "h1 .theme-light-only", text: "Os dados da operação, em ordem."
-    assert_select "h1 .theme-dark-only", text: "Dados organizados, API pronta."
+    assert_select "h1 [data-landing-hero-target=copy]:not([hidden])", text: "Os seus dados, em ordem."
+    assert_select "h1 [data-landing-hero-target=copy][hidden]", text: "Da tabela à API, no mesmo lugar."
     assert_select "header nav a[href='/#product']", text: "Produto"
     assert_select "#product a[href='/docs']", text: /Ver o guia da API/
   end
