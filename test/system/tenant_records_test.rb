@@ -26,38 +26,35 @@ class TenantRecordsTest < ApplicationSystemTestCase
   test "creating, editing, deleting and undoing the delete of records in the panel beside the grid" do
     sign_in_tenant
     within("#home-tables") { press "Note" }
-    assert_selector "a[data-command='New record'][aria-keyshortcuts=N]"
-    native_keys "n"
+    activate "New record"
     assert_current_path(/record=new/)
     within "#record_panel" do
       assert_selector "h2", text: "New record"
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Hello"
       attach_file "Photo", @photo, make_visible: true
-      native_ctrl :enter
+      shortcut "Enter", ctrlKey: true
     end
     assert_selector "tbody tr", text: "Hello"
     within "#record_panel" do
       assert_field "Title", with: ""
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "World"
-      native_ctrl "s"
+      press "Create"
       assert_selector "h2", text: "World"
     end
     assert_selector "tbody tr[aria-current=true]", text: "World"
     assert_current_path(/record=\d+/)
 
-    page.execute_script("arguments[0].focus()", find("#record-panel-title"))
-    native_keys "e"
+    within("#record_panel") { press "Edit" }
     within "#record_panel" do
-      assert_field "Title", with: "World"
       fill_labeled "Title", with: ""
       press "Save"
       assert_selector "p#record_title-error", text: "can't be blank"
       assert_selector "input#record_title[aria-invalid=true]"
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Later"
-      native_ctrl "s"
+      press "Save"
       assert_selector "h2", text: "Later"
     end
     assert_selector "tbody tr[aria-current=true]", text: "Later"
@@ -77,6 +74,34 @@ class TenantRecordsTest < ApplicationSystemTestCase
     within("#toasts") { press "Undo" }
     assert_selector "tbody tr[aria-current=true]", text: "Later"
     within("#record_panel") { assert_selector "h2", text: "Later" }
+  end
+
+  test "N creates a record and E edits it in the panel, with Ctrl+S saving each form" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(identifier: "notes").project }
+    visit tenant_records_path(project, "notes")
+    assert_selector "a[data-command='New record'][aria-keyshortcuts=N]"
+
+    loading_panel { native_keys "n" }
+    within "#record_panel" do
+      fill_labeled "Title", with: "Keyboard"
+      native_ctrl "s"
+      assert_selector "h2", text: "Keyboard", exact_text: true
+    end
+
+    record_id = Tenancy::Record.with_tenant("acme") do
+      Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes")).find_by!(title: "Keyboard").id
+    end
+    visit tenant_records_path(project, "notes", record: record_id)
+    assert_selector "#record_panel a[data-command=Edit][aria-keyshortcuts=E]"
+    native_keys "e"
+    within "#record_panel" do
+      assert_field "Title", with: "Keyboard"
+      fill_labeled "Title", with: "Edited by keyboard"
+      native_ctrl "s"
+      assert_selector "h2", text: "Edited by keyboard", exact_text: true
+    end
+    assert_selector "tbody tr", text: "Edited by keyboard"
   end
 
   test "a record opens in its own page, is edited there and goes back to the list" do

@@ -198,7 +198,8 @@ export default class extends Controller {
     if (event.repeat || !submitter) return
 
     if (this.hasContinueTarget) this.continueTarget.value = enter ? "1" : ""
-    form.requestSubmit(submitter)
+    if (enter) form.requestSubmit()
+    else form.requestSubmit(submitter)
   }
 
   #historyRequest(event) {
