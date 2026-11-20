@@ -1,0 +1,111 @@
+<div tabindex="0" role="region" aria-label="<%= t("landing.capabilities.kicker") %>"
+     class="relative flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] max-lg:-mx-4 max-lg:scroll-px-4 max-lg:px-4 lg:grid lg:grid-cols-[7fr_5fr] lg:gap-0 lg:overflow-hidden lg:rounded-ui-lg lg:border lg:border-ui-border <%= Ui::Base::FOCUS_RING %>">
+  <article class="<%= TILE %> lg:border-e lg:border-b lg:border-ui-border">
+    <% scope_keys = %w[own all].to_h { |scope| [scope.to_sym, tag.code(scope, class: "font-ui-mono text-ui-cell text-ui-text")] } %>
+    <%= introduction(:access, lede: t("landing.access.lede_html", **scope_keys)) %>
+    <div class="<%= MINI %>">
+      <table class="w-full text-center">
+        <caption class="sr-only"><%= t("landing.mock.sales") %></caption>
+        <thead class="border-b border-ui-border bg-ui-bg">
+          <tr class="h-10">
+            <th scope="col" class="ps-2 text-start font-medium lg:ps-3"><span class="<%= KICKER %> me-2 hidden xl:inline"><%= t("landing.mock.role") %></span><%= t("landing.mock.sales") %></th>
+            <% %i[read create edit delete].each do |action| %>
+              <th scope="col" class="<%= KICKER %> w-8 text-[10px] tracking-normal lg:w-12 xl:w-14">
+                <abbr class="no-underline lg:hidden" title="<%= t("landing.mock.actions.#{action}") %>"><%= t("landing.mock.actions.#{action}").first(3) %></abbr>
+                <span class="hidden lg:inline"><%= t("landing.mock.actions.#{action}") %></span>
+              </th>
+            <% end %>
+            <th scope="col" class="<%= KICKER %> w-11 pe-1 text-[10px] tracking-normal lg:w-[104px] lg:pe-3"><%= t("landing.mock.scope") %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ui-border">
+          <% PERMISSIONS.each do |table, (read, create, edit, delete, scope)| %>
+            <tr class="h-10">
+              <th scope="row" class="ps-2 text-start font-normal lg:ps-3"><%= t("landing.tables.#{table}") %></th>
+              <% [read, create, edit, delete].each do |allowed| %>
+                <td>
+                  <span aria-hidden="true" class="<%= class_names('mx-auto flex size-4 items-center justify-center rounded-ui-sm border', allowed ? 'border-ui-accent bg-ui-accent text-ui-on-accent' : 'border-ui-border-strong') %>">
+                    <%= helpers.icon("check", class: "size-3") if allowed %>
+                  </span>
+                  <span class="sr-only"><%= t("landing.mock.#{allowed ? 'allowed' : 'denied'}") %></span>
+                </td>
+              <% end %>
+              <td class="pe-1 lg:pe-3">
+                <span class="font-ui-mono text-xs lg:hidden"><%= scope %></span>
+                <span class="hidden items-center gap-0.5 rounded-ui-lg border border-ui-border bg-ui-surface p-0.5 font-ui-mono text-xs lg:inline-flex">
+                  <% %w[own all].each do |kind| %>
+                    <span class="<%= class_names('rounded-ui-sm px-1.5 py-0.5', 'bg-ui-muted font-medium' => scope == kind, 'text-ui-text-3' => scope != kind) %>"><%= kind %></span>
+                  <% end %>
+                </span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="<%= TILE %> lg:border-b lg:border-ui-border">
+    <%= introduction(:history) %>
+    <div class="mt-6 space-y-2.5 text-ui-cell">
+      <div class="flex items-center gap-2.5">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-ui-muted font-ui-mono text-[10px]" aria-hidden="true">AL</span>
+        <p class="min-w-0 flex-1"><strong class="font-semibold">Ana Lima</strong> <%= t("landing.mock.edit_two") %></p>
+        <p class="shrink-0 font-ui-mono text-xs text-ui-text-3">14:32 · <%= t("landing.mock.web") %></p>
+      </div>
+      <dl class="ms-[34px] divide-y divide-ui-border rounded-ui-lg border border-ui-border bg-ui-surface">
+        <div class="grid min-h-9 grid-cols-[minmax(0,72px)_minmax(0,1fr)] items-center gap-1 px-2 lg:px-3">
+          <dt class="text-ui-text-2"><%= t("landing.columns.status") %></dt>
+          <dd class="flex flex-wrap items-center gap-x-1.5">
+            <s class="text-ui-text-3"><%= t("landing.status.em_aberto") %></s> →
+            <%= render(Ui::Status.new(tone: :accent)) { t("landing.status.pago") } %>
+          </dd>
+        </div>
+        <div class="grid min-h-9 grid-cols-[minmax(0,72px)_minmax(0,1fr)] items-center gap-1 px-2 lg:px-3">
+          <dt class="text-ui-text-2"><%= t("landing.columns.total") %></dt>
+          <dd class="flex flex-wrap items-center gap-x-1.5">
+            <s class="whitespace-nowrap text-ui-text-3"><%= helpers.number_to_currency(386.5, unit: "R$", format: "%u %n") %></s> →
+            <span class="whitespace-nowrap"><%= helpers.number_to_currency(412, unit: "R$", format: "%u %n") %></span>
+          </dd>
+        </div>
+      </dl>
+      <div class="flex items-center gap-2.5">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-ui-muted" aria-hidden="true"><%= helpers.icon "brackets-curly", class: "size-3" %></span>
+        <p class="min-w-0 flex-1"><strong class="font-semibold">API</strong> <%= t("landing.mock.api_created") %></p>
+        <p class="shrink-0 font-ui-mono text-xs text-ui-text-3"><%= t("landing.mock.api_created_date") %> · api</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="<%= TILE %> bg-ui-graphite lg:col-start-2 lg:row-start-2">
+    <div class="space-y-2 text-ui-text [color-scheme:dark]">
+      <%= introduction(:isolation) %>
+      <pre aria-hidden="true" class="mt-6 overflow-x-auto font-ui-mono text-ui-cell leading-5 text-ui-text-2 [scrollbar-width:none]"><%= isolation_tree %></pre>
+    </div>
+  </article>
+
+  <article class="<%= TILE %> lg:col-start-1 lg:row-start-2 lg:border-e lg:border-ui-border">
+    <%= introduction(:keyboard) do %>
+      <%= t("landing.keyboard.title") %> <%= render(Ui::Kbd.new) { "⌘ K" } %>
+    <% end %>
+    <div class="<%= MINI %> shadow-ui-1">
+      <p class="flex h-11 items-center gap-2.5 border-b border-ui-border px-3 text-ui-text-3">
+        <%= helpers.icon "magnifying-glass", class: "size-4", "aria-hidden": true %>
+        <span class="me-auto"><%= t("landing.keyboard.search") %></span><%= render(Ui::Kbd.new) { "Esc" } %>
+      </p>
+      <div class="p-1.5">
+        <p class="<%= KICKER %> px-2 py-1"><%= t("landing.mock.go_to") %></p>
+        <p class="flex h-8 items-center gap-2.5 rounded-ui-md bg-ui-accent-soft px-2"><%= helpers.icon "table", class: "size-4", "aria-hidden": true %><%= t("landing.tables.pedidos") %></p>
+        <p class="<%= KICKER %> px-2 pt-2 pb-1"><%= t("landing.mock.records") %></p>
+        <% Landing::OrderGrid::ORDERS.first(2).each do |order| %>
+          <p class="flex min-h-8 items-center gap-2.5 px-2"><span class="font-ui-mono text-xs text-ui-text-3">#<%= order.id %></span><%= order.customer %><span class="text-ui-text-3">· <%= t("landing.status.#{order.status}") %></span></p>
+        <% end %>
+        <p class="<%= KICKER %> px-2 pt-2 pb-1"><%= t("landing.mock.command_actions") %></p>
+        <p class="flex h-8 items-center gap-2.5 px-2"><%= helpers.icon "plus", class: "size-4", "aria-hidden": true %><%= t("landing.new_order") %></p>
+      </div>
+      <p class="flex h-8 items-center gap-3 border-t border-ui-border bg-ui-bg px-3 text-xs text-ui-text-3">
+        <span>↑↓ <%= t("landing.mock.navigate") %></span><span>↵ <%= t("landing.mock.open") %></span><span>Esc <%= t("landing.mock.close") %></span>
+      </p>
+    </div>
+  </article>
+</div>

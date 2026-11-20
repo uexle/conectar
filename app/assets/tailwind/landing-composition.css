@@ -1,0 +1,153 @@
+/* Marketing composition inside PublicFrame. The marks sit on the main's side hairlines. */
+.landing-composition-section {
+  position: relative;
+  padding-block: 4rem;
+}
+
+.landing-composition-divider {
+  border-block-start: 1px solid var(--ui-border);
+}
+
+.landing-model-canvas {
+  background-color: var(--ui-bg);
+  background-image: radial-gradient(var(--ui-border-strong) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@media (width < 64rem) {
+  .landing-composition-divider {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+}
+
+@media (width >= 48rem) {
+  .landing-composition-section {
+    padding-block: 6rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .landing-composition-section {
+    padding-inline: 1.5rem;
+  }
+
+  .landing-composition-divider::before,
+  .landing-composition-divider::after {
+    content: "+" / "";
+    position: absolute;
+    inset-block-start: -9px;
+    z-index: 1;
+    width: 9px;
+    background: var(--ui-bg);
+    color: var(--ui-text-3);
+    font: 12px / 16px var(--ui-font-mono);
+    text-align: center;
+  }
+
+  .landing-composition-divider::before { inset-inline-start: -5px; }
+  .landing-composition-divider::after { inset-inline-end: -5px; }
+}
+
+@media (width >= 80rem) {
+  .landing-composition-section {
+    padding-block: 8rem;
+  }
+}
+
+.landing-composition-headline::after {
+  content: "";
+  display: inline-block;
+  inline-size: 2px;
+  block-size: 0.72em;
+  margin-inline-start: 0.06em;
+  background: currentColor;
+}
+
+/* Keep both Ui::CodePanel examples in one graphite frame on the landing. */
+.landing-api-panels > section,
+.landing-api-panels > section > div {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.landing-api-panels > section + section {
+  border-block-start: 1px solid var(--ui-border);
+}
+
+@media (width >= 64rem) {
+  .landing-api-panels #landing-response pre {
+    min-block-size: 21rem;
+  }
+}
+
+.landing-api-guide > a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-block-size: 2rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.landing-api-guide > a:hover {
+  text-decoration: underline;
+}
+
+.landing-api-panels > section > div > :first-child {
+  min-block-size: 3rem;
+  padding-block: 0.5rem;
+}
+
+.landing-api-panels [role="tablist"] {
+  background: transparent;
+}
+
+@media (width < 64rem) {
+  .landing-api-guide > a {
+    min-block-size: 2.75rem;
+  }
+
+  .landing-api-panels [role="tab"] {
+    min-block-size: 2.5rem;
+  }
+
+  .landing-api-panels #landing-request pre {
+    word-break: break-all;
+  }
+
+  .landing-api-panels #landing-request button[data-action="clipboard#copy"] {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .landing-api-panels [role="tablist"] {
+    max-inline-size: 100%;
+  }
+}
+
+.landing-hero-ascii {
+  block-size: 170px;
+  margin-block-end: -58px;
+  color: light-dark(color-mix(in srgb, var(--ui-text-3) 32%, transparent), color-mix(in srgb, var(--ui-text) 15%, transparent));
+  mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent),
+    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+
+.landing-api-panels #landing-request pre {
+  color: var(--ui-text);
+}
+
+@media (width >= 64rem) {
+  .landing-hero-ascii {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    block-size: 600px;
+    margin: 0;
+    mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent),
+      linear-gradient(90deg, transparent 44%, #000 66%, #000 92%, transparent);
+  }
+}

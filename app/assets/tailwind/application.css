@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./ui-tokens.css";
+@import "./landing-composition.css";
 
 @plugin "./daisyui.js" {
   themes: false;

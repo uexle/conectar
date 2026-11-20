@@ -1,0 +1,12 @@
+<% I18n.with_locale(:"pt-BR") do %>
+  <main lang="pt-BR" class="mx-auto max-w-[78rem] space-y-12 p-4 font-ui text-ui-text lg:p-6">
+    <% Landing::ProductWindow::STATES.each do |state| %>
+      <section class="mx-auto max-w-[1200px] space-y-3">
+        <h2 class="mx-auto max-w-[760px] text-ui-section font-semibold"><%= state == :grid ? t("landing.tables.pedidos") : t("landing.chapters.#{state}.kicker") %></h2>
+        <div class="<%= "mx-auto max-w-[760px]" unless state == :grid %>">
+          <%= render Landing::ProductWindow.new(state:) %>
+        </div>
+      </section>
+    <% end %>
+  </main>
+<% end %>

@@ -1,0 +1,202 @@
+pt-BR:
+  landing:
+    hero:
+      kicker: Um banco por organização
+      light: Os dados da operação, em ordem.
+      dark: Dados organizados, API pronta.
+    accounts:
+      signup: Criar conta
+      dashboard: Painel
+      plans: Planos
+    guide: Ver o guia da API
+    journey:
+      kicker: Jornada
+      title: Do modelo ao histórico, na mesma janela.
+      lede: Cinco passos com os dados da Loja Aurora. Veja o que muda em cada capítulo.
+    chapters:
+      model:
+        kicker: Modelar
+        title: Desenhe as tabelas com relações de verdade.
+        lede: O modelo Pedidos ganha o campo Cliente, uma relação com Clientes.
+        detail: Crie o modelo Pedidos e ligue cada pedido a um cliente. Texto, número, data, enumeração, arquivo e relação, cada campo com as suas regras.
+      publish:
+        kicker: Publicar
+        title: Publique quando estiver pronto.
+        lede: O rascunho vira tabela no banco da sua organização.
+      fill:
+        kicker: Preencher
+        title: Trabalhe na grade, como numa planilha.
+        lede: Edite na célula. Cada pessoa vê só o que o papel permite.
+      connect:
+        kicker: Conectar
+        title: Leia e escreva pela API.
+        lede: Consulte o pedido número 1041 com uma requisição GET.
+      track:
+        kicker: Rastrear
+        title: Saiba quem mudou o quê.
+        lede: Veja o autor, a origem e o antes e depois dos campos com histórico de valores.
+    record:
+      kicker: Do registro à API
+      title: O que está na grade está na API.
+      lede: A mesma linha, com o mesmo recorte de acesso. Mude o status do pedido e veja a resposta mudar.
+      hint: 'Clique no status do pedido #1041 para editar.'
+    capabilities:
+      kicker: Capacidades
+      title: O que a planilha não faz.
+      lede: Quatro peças que já vêm em cada ambiente, sem configurar nada por fora.
+    access:
+      kicker: Acesso
+      title: Papéis com escopo
+      lede_html: Cada papel diz o que vê e o que altera, tabela por tabela. Com %{own}, só os próprios registros; com %{all}, todos.
+    history:
+      kicker: Histórico
+      title: Cada mudança, com autor
+      lede: O registro mostra o antes e o depois dos campos com histórico de valores, tanto na tela quanto na API.
+      event: Ana Lima editou 1 campo
+    isolation:
+      kicker: Isolamento
+      title: Um banco por organização
+      lede: Cada ambiente tem o seu endereço e o seu banco. Os dados de uma organização ficam isolados dos de outra.
+      database: Banco de dados
+    keyboard:
+      kicker: Teclado
+      title: Tudo a um
+      lede: Vá a uma tabela, ache um registro ou comece um pedido sem tirar as mãos do teclado.
+      search: Buscar ou ir para…
+    audience:
+      kicker: Para quem
+      title: Feito para dois jeitos de trabalhar.
+      manager:
+        kicker: Quem cuida da operação
+        lede: Você descreve as tabelas com as palavras do negócio, decide quem vê cada uma e para de caçar a versão certa do arquivo.
+        title: Para quem vive em planilhas.
+        points:
+          - Grade com edição na célula
+          - Anexos na página do registro
+          - Histórico de quem mudou o quê
+      consultant:
+        kicker: Quem monta sistemas para clientes
+        lede: Cada cliente recebe um ambiente com endereço, pessoas e banco só dele. Você modela, publica e entrega com API e controle de acesso prontos.
+        title: Para quem entrega sistemas.
+        points:
+          - Um banco isolado por organização
+          - Papéis com escopo own e all
+          - API REST de cada tabela publicada
+    api:
+      kicker: API
+      title: Publicou a tabela, a API já responde.
+      lede: Rotas REST para cada tabela publicada, com o mesmo recorte de acesso das telas.
+      list_note: A lista vem em data; a paginação, em meta.
+      points:
+        authentication: JWT de 1 hora ou Basic
+        envelope_html: "Envelope %{envelope} nas respostas de lista"
+        pagination_html: "Paginação por %{page} e %{per_page}"
+        rate_limit_html: "Rate limit com %{retry_after}"
+    pricing:
+      kicker: Preços
+      title: Dois planos, os dois gratuitos.
+      lede: Toda conta começa no Teste. O Padrão tira os tetos e chega em breve.
+      free: Gratuito
+      soon: Em breve
+      default: Padrão
+      unavailable: Ainda não disponível
+      limits:
+        projects: Projetos
+        models: Tabelas publicadas
+        users: Pessoas
+      test:
+        - Ambiente com endereço próprio
+        - API de cada tabela publicada
+        - Grupos, papéis e histórico
+      standard:
+        - Tudo o que o Teste tem
+    tables:
+      label: Tabelas
+      pedidos: Pedidos
+      clientes: Clientes
+      produtos: Produtos
+    columns:
+      order: Pedido
+      customer: Cliente
+      status: Status
+      total: Total
+    status:
+      entregue: Entregue
+      pago: Pago
+      em_aberto: Em aberto
+      enviado: Enviado
+      cancelado: Cancelado
+    new_order: Novo pedido
+    published: Publicado
+    mock:
+      sales: Vendas
+      role: Papel
+      scope: Escopo
+      actions:
+        read: Ler
+        create: Criar
+        edit: Editar
+        delete: Apagar
+      allowed: Permitido
+      denied: Indisponível
+      edit_two: editou 2 campos
+      api_created: criou o registro
+      api_created_date: 18/10
+      api_edit_total: "API editou 1 campo: Total"
+      record_created: Rafael Costa criou o registro
+      full_history: Ver histórico completo
+      go_to: Ir para
+      records: Registros
+      command_actions: Ações
+      navigate: navegar
+      open: abrir
+      close: fechar
+      date: Data
+      home: Início
+      structure: Estrutura
+      team: Equipe
+      people: Pessoas e acesso
+      activity: Atividade
+      data: Dados
+      search_orders: Buscar pedidos
+      status_filter: Status é Em aberto, Pago
+      filter: Filtro
+      sample_count: 1–10 de 3.912
+      field_count: 6 campos
+      add_field: Adicionar campo
+      publish_changes: Publicar alterações
+      draft: rascunho
+      table_created: Tabela Pedidos criada
+      web: tela
+      assignee: Responsável
+      tabs:
+        fields: Campos
+        files: Arquivos
+        items: Itens
+        history: Histórico
+      types:
+        text: Texto
+        relation: Relação
+        enum: Enumeração
+        date: Data
+        money: Moeda
+        file: Arquivo
+        phone: Telefone
+      fields:
+        code: Código
+        customer: Cliente
+        status: Status
+        date: Data
+        total: Total
+        invoice: Nota fiscal
+      identifiers:
+        name: nome
+        tax_id: cpf_cnpj
+        postal_code: cep
+        phone: telefone
+        code: codigo
+        customer: cliente
+        status: status
+        date: data
+        total: total
+        invoice: nota_fiscal
