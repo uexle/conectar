@@ -663,15 +663,6 @@ en:
     back_home: Back to start
   layouts:
     skip_to_content: Skip to content
-    portal_navbar:
-      how: How it works
-      pricing: Plans
-      documentation: Documentation
-      download: Download
-      signup: Create account
-      login: Log in
-      dashboard: Dashboard
-      menu: Menu
     chrome:
       search: Search
       plans:
@@ -907,93 +898,6 @@ en:
       people: People
       of: "%{count} of %{limit}"
       tables_hint: N:N helper tables do not count.
-  home:
-    show:
-      headline_line1: Model once.
-      headline_line2: Publish REST.
-      lede: Define attributes in the browser, publish the table, then call REST on your organization host.
-      try_sample: See how it works
-      hero:
-        strip_label: Publication status
-        strip_kicker: pipeline
-        strip_led_label: live
-        status_draft: Draft
-        status_modeling: Modeling
-        status_published: Published
-        status_api_live: API live
-      how:
-        kicker: flow
-        title: How it works
-        lede: From account to live REST on your organization host.
-        account:
-          title: Create your account
-          body: Sign up on the portal. Dashboard first, organization next.
-        environment:
-          title: Open your environment
-          body: Name and slug. We create the database and make you owner.
-        publish:
-          title: Model and publish
-          body: Define attributes, then publish to create the table.
-        api:
-          title: Use the API
-          body: Published tables expose REST on your organization host.
-      pricing:
-        kicker: plans
-        title: Start free
-        lede: Both plans are free.
-        default_badge: Default on signup
-        cta: Create account
-        cta_soon: Available soon
-      documentation:
-        kicker: docs
-        title: Documentation
-        lede: API reference is on the way.
-        cta_soon: Available soon
-        term_title: conectar
-        term_shell: zsh
-        get_command: "curl -s https://acme.conectar.localhost/api/projects/demo/customers/1"
-        get_status: "HTTP/1.1 200 OK"
-        get_body: '{"id":1,"name":"Ada"}'
-        post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
-        post_status: "HTTP/1.1 201 Created"
-        post_body: '{"id":1,"name":"Ada"}'
-      footer:
-        nav: Footer
-        back_to_top: Back to top
-    product_demo:
-      nav_back: Back
-      nav_forward: Forward
-      model_crumb: Tables / Customers
-      model_name: Customers
-      model_lede: Attributes of this table
-      attributes_heading: Attributes
-      attr_builtin: built-in
-      status_draft: Draft
-      status_published: Published
-      publish: Publish
-      attr_name: name
-      attr_name_type: text
-      attr_status: status
-      attr_status_type: enumeration
-      api_method: GET
-      api_send: Send
-      api_request_tabs: Request
-      api_tab_auth: Auth
-      api_tab_headers: Headers
-      api_auth_type: Type
-      api_auth_user: Username
-      api_status: 200 OK
-      api_latency: 14 ms
-      api_response: Response
-      copy_curl: Copy curl
-      demo_account_name: Alex Owner
-      demo_account_caption: Owner
-      account_empty: Nothing here yet. Create an environment to get started.
-      hint_account: Portal dashboard, before an organization.
-      hint_environment: Creating the organization database.
-      hint_publish: Publish the draft to create the table.
-      hint_published: Table published. Schema is live.
-      hint_api: Same resource on the organization API.
   organizations:
     show:
       create: Create your environment

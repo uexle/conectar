@@ -128,9 +128,10 @@
 }
 
 .landing-hero-ascii {
+  position: relative;
+  color: light-dark(var(--ui-text-3), var(--ui-text));
   block-size: 170px;
   margin-block-end: -58px;
-  color: light-dark(color-mix(in srgb, var(--ui-text-3) 32%, transparent), color-mix(in srgb, var(--ui-text) 15%, transparent));
   mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent),
     linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-composite: intersect;
@@ -151,3 +152,91 @@
       linear-gradient(90deg, transparent 44%, #000 66%, #000 92%, transparent);
   }
 }
+
+[data-headline-animated] .landing-headline-static {
+  display: none;
+}
+
+
+.landing-journey-desktop,
+.landing-journey-detail,
+.landing-publishing-state,
+.landing-terminal-loader {
+  display: none;
+}
+
+.landing-journey-tab {
+  border-inline-start-color: var(--ui-border);
+  color: var(--ui-text-2);
+}
+
+.landing-journey-tab[aria-selected="true"] {
+  border-inline-start-color: var(--ui-text);
+  color: var(--ui-text);
+}
+
+.landing-journey-tab[aria-selected="true"] .landing-journey-detail {
+  display: block;
+}
+
+.landing-journey-marker { background: var(--ui-border-strong); }
+.landing-journey-tab[aria-selected="true"] .landing-journey-marker { background: var(--ui-brand); }
+
+.landing-journey-panel[aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (width >= 64rem) {
+  [data-journey-ready] .landing-journey-desktop { display: grid; }
+  [data-journey-ready] .landing-journey-flow { display: none; }
+  .landing-journey-desktop [role="tablist"] { min-block-size: 40rem; }
+  .landing-journey-tab { min-block-size: 7rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-composition-headline::after { animation: landing-cursor 1s steps(1) infinite; }
+  [data-headline-animated] .landing-composition-headline::after { animation: none; }
+
+  .landing-journey-panel {
+    transition: opacity 220ms var(--ui-ease), visibility 220ms;
+  }
+
+  [data-play] .landing-model-relation,
+  [data-play] .landing-published-table,
+  [data-play] .landing-history-entry {
+    animation: landing-scene-in 250ms var(--ui-ease) both;
+  }
+
+  [data-play] .landing-model-link {
+    transform-origin: right;
+    animation: landing-link-in 250ms var(--ui-ease) 170ms both;
+  }
+
+  [data-play] .landing-published-table { animation-delay: 420ms; }
+  [data-play] .landing-published-state { animation: landing-loader-out 420ms step-start reverse both; }
+  [data-play] .landing-publishing-state,
+  [data-play] .landing-terminal-loader {
+    display: inline;
+    animation: landing-loader-out 420ms step-end both;
+  }
+
+  [data-play][data-landing-scene="fill"] .landing-featured-status {
+    animation: landing-status-change 1200ms var(--ui-ease);
+  }
+
+  [data-play] .landing-terminal-result {
+    animation: landing-terminal-in 580ms steps(7, end) 420ms both;
+  }
+
+  .landing-journey-flow [data-play] {
+    animation: landing-scene-in 250ms var(--ui-ease) both;
+  }
+}
+
+@keyframes landing-cursor { 50% { opacity: 0; } }
+@keyframes landing-scene-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes landing-link-in { from { transform: scaleX(0); } }
+@keyframes landing-loader-out { to { visibility: hidden; } }
+@keyframes landing-terminal-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes landing-status-change { from { background-color: var(--ui-brand); } }

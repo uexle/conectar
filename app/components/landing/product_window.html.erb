@@ -79,10 +79,13 @@
                     <span class="rounded-ui-md bg-ui-muted px-2 py-1 text-ui-text">curl</span><span class="px-2 py-1">JS</span><span class="px-2 py-1">Python</span>
                   </span>
                 </div>
-                <div tabindex="0" role="region" aria-label="<%= t("docs.show.response_example") %>" class="space-y-2 overflow-y-auto px-3 py-3 font-ui-mono text-xs/[18px] text-ui-text-2 [overflow-wrap:anywhere] focus-visible:-outline-offset-2 lg:px-4 lg:text-[13px]/[22px] <%= Ui::Base::FOCUS_RING %>">
+                <div aria-hidden="true" class="space-y-2 overflow-y-auto px-3 py-3 font-ui-mono text-xs/[18px] text-ui-text-2 [overflow-wrap:anywhere] lg:px-4 lg:text-[13px]/[22px]">
                   <p><span class="text-ui-text-3" aria-hidden="true">$ </span><span class="text-ui-text">curl</span> <span class="hidden lg:inline"><%= ORIGIN %></span><span class="lg:hidden">…</span><%= RECORD_PATH %> &#92;<br><span class="ps-4">-H "Authorization: Bearer $TOKEN"</span></p>
                   <p><%= render(Ui::Status.new(tone: :success)) { "200 OK" } %></p>
-                  <pre class="whitespace-pre-wrap"><%= self.class.record_json %></pre>
+                  <div class="grid">
+                    <pre class="landing-terminal-result col-start-1 row-start-1 whitespace-pre-wrap"><%= self.class.record_json %></pre>
+                    <span class="landing-terminal-loader col-start-1 row-start-1">⠋⠙⠹</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -121,7 +124,7 @@
         <p class="flex min-w-0 flex-1 items-center gap-2.5"><span class="rounded-ui-sm border border-ui-border-strong px-1.5 text-[11px] font-medium text-ui-text-2">GET</span> <span class="truncate text-xs text-ui-text-2"><%= RECORD_PATH %></span></p>
         <%= render(Ui::Status.new(tone: :success)) { "200" } %>
       </div>
-      <pre class="whitespace-pre-wrap px-3 py-3.5 font-ui-mono text-xs/5 text-ui-text-2 [overflow-wrap:anywhere] lg:px-4 lg:text-[13px]/[22px]"><%= self.class.record_json(order: Landing::OrderGrid::INITIAL_ORDER, updated_at: "2026-10-18T14:32:08Z") %></pre>
+      <pre data-landing-order-target="json" class="whitespace-pre-wrap px-3 py-3.5 font-ui-mono text-xs/5 text-ui-text-2 [overflow-wrap:anywhere] lg:px-4 lg:text-[13px]/[22px]"><%= self.class.record_json(order: Landing::OrderGrid::INITIAL_ORDER, updated_at: "2026-10-18T14:32:08Z") %></pre>
     </div>
   </div>
 <% end %>

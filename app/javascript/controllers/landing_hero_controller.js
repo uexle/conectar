@@ -1,185 +1,93 @@
 import { Controller } from "@hotwired/stimulus"
-import gsap from "gsap"
 
-// Hero intro: H1 line-mask + status cycle + LED. No ScrollTrigger.
 export default class extends Controller {
-  static targets = [ "line", "statusText" ]
-  static values = {
-    statuses: { type: Array, default: [] },
-    interval: { type: Number, default: 2800 }
-  }
-
-  #ctx = null
-  #tl = null
-  #statusTl = null
-  #cycleTimer = null
-  #cycleIndex = 2
-  #onScroll = null
-  #mqNarrow = null
-  #mqMotion = null
-  #onMq = null
+  static targets = ["text"]
+  static values = { light: String, dark: String }
 
   connect() {
-    this.#bindMedia()
-
-    if (this.element.classList.contains("is-hero-done")) {
-      this.#paintEnd()
-      this.#startCycle()
-      return
-    }
-
-    if (this.#reducedMotion() || this.#narrow()) {
-      this.#paintEnd()
-      this.element.classList.add("is-hero-done")
-      this.#startCycle()
-      return
-    }
-
-    this.#playIntro()
+    this.systemTheme = matchMedia("(prefers-color-scheme: dark)")
+    this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+    this.update = () => this.#change()
+    this.systemTheme.addEventListener("change", this.update)
+    this.reducedMotion.addEventListener("change", this.update)
+    this.themeObserver = new MutationObserver(this.update)
+    this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
+    this.refresh()
+    this.element.dataset.headlineReady = ""
   }
 
   disconnect() {
-    this.teardown()
+    this.themeObserver.disconnect()
+    this.systemTheme.removeEventListener("change", this.update)
+    this.reducedMotion.removeEventListener("change", this.update)
+    clearTimeout(this.timer)
   }
 
-  // Public for turbo:before-cache (application.js)
-  teardown() {
-    this.#unbindEarlyScroll()
-    this.#unbindMedia()
-    this.#stopCycle()
-    this.#statusTl?.kill()
-    this.#statusTl = null
-    this.#tl = null
-    this.#ctx?.revert()
-    this.#ctx = null
+  refresh() {
+    const headline = this.#headline()
+    this.element.setAttribute("aria-label", headline)
+    if (headline !== this.destination || !this.typing) {
+      this.#showStatic(headline)
+    } else {
+      this.#render(this.displayed)
+    }
   }
 
-  #playIntro() {
-    this.#ctx = gsap.context(() => {
-      const lines = this.lineTargets
-      if (lines.length) gsap.set(lines, { yPercent: 110 })
-
-      this.#tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        onComplete: () => {
-          this.element.classList.add("is-hero-done")
-          this.#unbindEarlyScroll()
-          this.#startCycle()
-        }
-      })
-
-      // style.md: H1 mask ≤0.5 s wall-clock (duration + last stagger)
-      if (lines.length) {
-        this.#tl.to(lines, { yPercent: 0, duration: 0.4, stagger: 0.08 }, 0)
-      }
-    }, this.element)
-
-    this.#onScroll = () => this.#finishIntro()
-    window.addEventListener("scroll", this.#onScroll, { passive: true })
+  #headline() {
+    const theme = document.documentElement.dataset.theme
+    return theme === "conectar-dark" || (!theme && this.systemTheme.matches) ? this.darkValue : this.lightValue
   }
 
-  #finishIntro() {
-    if (!this.#tl || this.element.classList.contains("is-hero-done")) return
-    this.#tl.progress(1)
-    this.#paintEnd()
-    this.element.classList.add("is-hero-done")
-    this.#unbindEarlyScroll()
-    this.#startCycle()
+  #change() {
+    const headline = this.#headline()
+    if (this.reducedMotion.matches) {
+      this.element.setAttribute("aria-label", headline)
+      this.#showStatic(headline)
+      return
+    }
+    if (headline === this.destination) return
+
+    clearTimeout(this.timer)
+    const current = this.displayed
+    this.destination = headline
+    this.element.setAttribute("aria-label", headline)
+    this.#type(current, true)
   }
 
-  #startCycle() {
-    this.#stopCycle()
-    const statuses = this.statusesValue
-    if (!this.hasStatusTextTarget || statuses.length < 2) return
+  #showStatic(headline) {
+    clearTimeout(this.timer)
+    this.destination = headline
+    this.displayed = headline
+    this.typing = false
+    this.textTarget.hidden = true
+    delete this.element.dataset.headlineAnimated
+  }
 
-    // style.md: RM and <1024 → status without animated cycle
-    if (this.#reducedMotion() || this.#narrow()) {
-      this.#cycleIndex = Math.min(2, statuses.length - 1)
-      this.statusTextTarget.textContent = statuses[this.#cycleIndex]
-      this.statusTextTarget.style.opacity = ""
-      this.statusTextTarget.style.visibility = ""
+  #type(current, deleting) {
+    if (current === this.destination && !deleting) {
+      this.#showStatic(current)
       return
     }
 
-    this.#cycleTimer = window.setInterval(() => this.#advanceStatus(), this.intervalValue)
+    if (!current.length) deleting = false
+    this.#render(current)
+    const characters = Array.from(deleting ? current : this.destination)
+    const length = Array.from(current).length
+    const next = characters.slice(0, length + (deleting ? -1 : 1)).join("")
+    const delay = deleting ? 25 + Math.random() * 10 : 45 + Math.random() * 15
+    this.timer = setTimeout(() => this.#type(next, deleting), delay)
   }
 
-  #advanceStatus() {
-    const statuses = this.statusesValue
-    if (!this.hasStatusTextTarget || !statuses.length) return
-    if (this.#reducedMotion() || this.#narrow()) {
-      this.#startCycle()
-      return
-    }
+  #render(text) {
+    this.displayed = text
+    this.typing = true
+    this.element.dataset.headlineAnimated = ""
+    this.textTarget.hidden = false
 
-    this.#cycleIndex = (this.#cycleIndex + 1) % statuses.length
-    const next = statuses[this.#cycleIndex]
-    const el = this.statusTextTarget
-
-    if (!this.#ctx) this.#ctx = gsap.context(() => {}, this.element)
-
-    this.#statusTl?.kill()
-    this.#statusTl = gsap.timeline({
-      onComplete: () => { this.#statusTl = null }
-    })
-      .to(el, { autoAlpha: 0, duration: 0.12 })
-      .add(() => { el.textContent = next })
-      .to(el, { autoAlpha: 1, duration: 0.18 })
-  }
-
-  #stopCycle() {
-    if (this.#cycleTimer) {
-      clearInterval(this.#cycleTimer)
-      this.#cycleTimer = null
-    }
-  }
-
-  #unbindEarlyScroll() {
-    if (!this.#onScroll) return
-    window.removeEventListener("scroll", this.#onScroll)
-    this.#onScroll = null
-  }
-
-  #bindMedia() {
-    this.#mqNarrow = window.matchMedia("(max-width: 1023px)")
-    this.#mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    this.#onMq = () => {
-      if (this.element.classList.contains("is-hero-done")) this.#startCycle()
-    }
-    this.#mqNarrow.addEventListener?.("change", this.#onMq)
-    this.#mqMotion.addEventListener?.("change", this.#onMq)
-  }
-
-  #unbindMedia() {
-    if (this.#onMq) {
-      this.#mqNarrow?.removeEventListener?.("change", this.#onMq)
-      this.#mqMotion?.removeEventListener?.("change", this.#onMq)
-    }
-    this.#onMq = null
-    this.#mqNarrow = null
-    this.#mqMotion = null
-  }
-
-  #paintEnd() {
-    this.lineTargets.forEach((el) => {
-      el.style.transform = ""
-      el.style.opacity = ""
-      el.style.visibility = ""
-    })
-    const statuses = this.statusesValue
-    if (this.hasStatusTextTarget && statuses.length) {
-      this.#cycleIndex = Math.min(2, statuses.length - 1)
-      this.statusTextTarget.textContent = statuses[this.#cycleIndex]
-      this.statusTextTarget.style.opacity = ""
-      this.statusTextTarget.style.visibility = ""
-    }
-  }
-
-  #reducedMotion() {
-    return this.#mqMotion?.matches ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  }
-
-  #narrow() {
-    return this.#mqNarrow?.matches ?? window.matchMedia("(max-width: 1023px)").matches
+    const words = text.split(" ")
+    const cursor = document.createElement("span")
+    cursor.className = "landing-composition-headline whitespace-nowrap"
+    cursor.textContent = words.splice(-2).join(" ")
+    this.textTarget.replaceChildren(words.length ? words.join(" ") + " " : "", cursor)
   }
 }

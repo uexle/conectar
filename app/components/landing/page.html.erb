@@ -5,15 +5,19 @@
         <span class="size-2 rounded-[2px] bg-ui-brand" aria-hidden="true"></span>
         <%= t("landing.hero.kicker") %>
       </p>
-      <h1 class="grid text-[40px]/[44px] font-semibold tracking-[-0.02em] lg:text-[64px]/[68px]">
+      <h1 data-controller="landing-hero" data-action="turbo:morph@document->landing-hero#refresh"
+        data-landing-hero-light-value="<%= t("landing.hero.light") %>"
+        data-landing-hero-dark-value="<%= t("landing.hero.dark") %>"
+        class="grid text-[40px]/[44px] font-semibold tracking-[-0.02em] lg:text-[64px]/[68px]">
         <% %w[light dark].each do |theme| %>
           <% words = t("landing.hero.#{theme}").split %>
           <% headline = capture do %>
             <%= words[0...-2].join(" ") %> <span class="landing-composition-headline whitespace-nowrap"><%= words.last(2).join(" ") %></span>
           <% end %>
           <span class="invisible col-start-1 row-start-1" aria-hidden="true"><%= headline %></span>
-          <span class="theme-<%= theme %>-only col-start-1 row-start-1"><%= headline %></span>
+          <span class="landing-headline-static theme-<%= theme %>-only col-start-1 row-start-1"><%= headline %></span>
         <% end %>
+        <span class="landing-headline-live col-start-1 row-start-1" aria-hidden="true" data-landing-hero-target="text" hidden></span>
       </h1>
       <div class="mt-2 flex w-full flex-col gap-2 sm:flex-row lg:w-auto lg:gap-3 max-sm:*:h-11">
         <%= render(Ui::Button.new(href: account_path, size: :lg)) { t("landing.accounts.#{@signed_in ? 'dashboard' : 'signup'}") } %>
@@ -23,49 +27,70 @@
         <% end %>
       </div>
     </div>
-    <pre aria-hidden="true" class="landing-hero-ascii pointer-events-none overflow-hidden font-ui-mono text-[13px]/4"><%= ASCII_FRAME %></pre>
-    <div class="relative lg:mt-[72px]">
+    <div aria-hidden="true" class="landing-hero-ascii pointer-events-none overflow-hidden"
+         data-controller="landing-ascii" data-action="pointermove@window->landing-ascii#point visibilitychange@document->landing-ascii#visibility turbo:morph@document->landing-ascii#refresh">
+      <canvas class="absolute inset-0 size-full" data-landing-ascii-target="canvas" hidden></canvas>
+    </div>
+    <div aria-hidden="true" class="relative lg:mt-[72px]">
       <%= render Landing::ProductWindow.new(state: :grid) %>
     </div>
   </header>
 
-  <section id="how-it-works" aria-labelledby="landing-journey-title" class="<%= SECTION %>">
+  <section id="how-it-works" aria-labelledby="landing-journey-title" class="<%= SECTION %>"
+           data-controller="landing-journey"
+           data-action="scroll@window->landing-journey#schedule resize@window->landing-journey#schedule turbo:morph@document->landing-journey#refresh">
     <%= heading(:journey) %>
-    <div class="hidden items-start gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
-      <ol>
+    <div id="demo" class="scroll-mt-20">
+      <div class="landing-journey-desktop items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
+        <div role="tablist" aria-labelledby="landing-journey-title" aria-orientation="vertical"
+             data-action="keydown->landing-journey#keys">
+          <% CHAPTERS.each_with_index do |chapter, index| %>
+            <button type="button" role="tab" id="landing-tab-<%= chapter %>" aria-controls="landing-panel-<%= chapter %>"
+                    aria-selected="<%= index.zero? %>" tabindex="<%= index.zero? ? 0 : -1 %>"
+                    data-landing-journey-target="tab" data-action="landing-journey#select"
+                    class="landing-journey-tab block w-full border-s-2 py-[18px] ps-6 text-start <%= Ui::Base::FOCUS_RING %>">
+              <span class="<%= KICKER %> mb-1 flex items-center gap-2">
+                <span class="landing-journey-marker size-2 rounded-[2px]" aria-hidden="true"></span>
+                <%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %>
+              </span>
+              <span class="<%= SUBTITLE %> block"><%= t("landing.chapters.#{chapter}.title") %></span>
+              <span aria-hidden="true" class="landing-journey-detail mt-2 max-w-[344px] text-base/6 text-ui-text-2"><%= t("landing.chapters.#{chapter}.#{chapter == :model ? :detail : :lede}") %></span>
+            </button>
+          <% end %>
+        </div>
+        <div class="landing-journey-window sticky top-20 grid min-w-0">
+          <% CHAPTERS.each_with_index do |chapter, index| %>
+            <div role="tabpanel" id="landing-panel-<%= chapter %>" aria-labelledby="landing-tab-<%= chapter %>"
+                 aria-hidden="<%= !index.zero? %>" tabindex="0" data-landing-journey-target="panel"
+                 class="landing-journey-panel col-start-1 row-start-1 min-w-0">
+              <p class="sr-only"><%= t("landing.chapters.#{chapter}.#{chapter == :model ? :detail : :lede}") %></p>
+              <div data-landing-journey-window></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <ol class="landing-journey-flow space-y-12">
         <% CHAPTERS.each_with_index do |chapter, index| %>
-          <li class="<%= class_names('border-s-2 py-[18px] ps-6', index.zero? ? 'border-ui-text' : 'border-ui-border text-ui-text-2') %>">
-            <p class="<%= KICKER %> mb-1 flex items-center gap-2">
-              <span class="<%= class_names('size-2 rounded-[2px]', index.zero? ? 'bg-ui-brand' : 'bg-ui-border-strong') %>" aria-hidden="true"></span>
-              <%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %>
-            </p>
+          <li class="space-y-1.5">
+            <p class="<%= KICKER %>"><%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %></p>
             <h3 class="<%= SUBTITLE %>"><%= t("landing.chapters.#{chapter}.title") %></h3>
-            <% if index.zero? %>
-              <p class="mt-2 max-w-[344px] text-base/6 text-ui-text-2"><%= t("landing.chapters.#{chapter}.detail") %></p>
-            <% end %>
+            <p class="pb-2.5 text-ui-body text-ui-text-2"><%= t("landing.chapters.#{chapter}.lede") %></p>
+            <div aria-hidden="true" data-landing-journey-target="scene" data-landing-scene="<%= chapter %>">
+              <%= render Landing::ProductWindow.new(state: chapter) %>
+            </div>
           </li>
         <% end %>
       </ol>
-      <%= render Landing::ProductWindow.new(state: :model) %>
     </div>
-
-    <ol class="space-y-12 lg:hidden">
-      <% CHAPTERS.each_with_index do |chapter, index| %>
-        <li class="space-y-1.5">
-          <p class="<%= KICKER %>"><%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %></p>
-          <h3 class="<%= SUBTITLE %>"><%= t("landing.chapters.#{chapter}.title") %></h3>
-          <p class="pb-2.5 text-ui-body text-ui-text-2"><%= t("landing.chapters.#{chapter}.lede") %></p>
-          <%= render Landing::ProductWindow.new(state: chapter) %>
-        </li>
-      <% end %>
-    </ol>
   </section>
 
-  <section aria-labelledby="landing-record-title" class="<%= SECTION %>">
+  <section aria-labelledby="landing-record-title" class="<%= SECTION %>" data-controller="landing-order"
+           data-action="turbo:morph@document->landing-order#refresh">
     <%= heading(:record) %>
     <div class="grid min-w-0 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] lg:gap-0">
       <div class="min-w-0">
-        <%= render Landing::OrderGrid.new %>
+        <%= render Landing::OrderGrid.new(interactive: true) %>
         <p class="mt-4 flex gap-2.5 font-ui-mono text-xs text-ui-text-3">
           <span aria-hidden="true">[+]</span><%= t("landing.record.hint") %>
         </p>

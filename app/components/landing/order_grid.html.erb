@@ -28,10 +28,21 @@
           <th scope="row" class="px-2 font-ui-mono text-xs font-normal text-ui-text-2 sm:px-3">#<%= order.id %></th>
           <td class="px-2 sm:px-3"><%= render(Ui::Chip.new) { order.customer } %></td>
           <% featured_status = featured_status?(order) %>
-          <td class="<%= class_names('px-2 sm:px-3', 'bg-ui-surface shadow-[inset_0_0_0_2px_var(--ui-accent)]' => featured_status) %>">
+          <td class="<%= class_names('px-2 sm:px-3', 'landing-featured-status relative bg-ui-surface shadow-[inset_0_0_0_2px_var(--ui-accent)]' => featured_status) %>">
             <div class="<%= class_names('flex min-w-0 items-center justify-between gap-1', 'whitespace-nowrap' => !embedded?) %>">
-              <%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %>
-              <% if featured_status %><%= helpers.icon "caret-down", class: "size-3 shrink-0 text-ui-text-3", "aria-hidden": true %><% end %>
+              <% if featured_status && @interactive %>
+                <span aria-hidden="true" data-landing-order-target="dot" class="size-2 shrink-0 rounded-full <%= Ui::Status::TONES.fetch(order.tone) %>"></span>
+                <%= tag.select(class: "w-full min-w-0 appearance-none bg-transparent py-2 pe-3 text-ui-cell #{Ui::Base::FOCUS_RING}",
+                               disabled: true, aria: { label: t("landing.record.status_label", id: order.id) },
+                               data: { landing_order_target: "select", action: "change->landing-order#change" }) do %>
+                  <% STATUS_TONES.each do |status, tone| %>
+                    <%= tag.option(t("landing.status.#{status}"), value: status, selected: order.status == status, data: { tone: Ui::Status::TONES.fetch(tone) }) %>
+                  <% end %>
+                <% end %>
+                <%= helpers.icon "caret-down", class: "pointer-events-none absolute end-2 size-3 text-ui-text-3", "aria-hidden": true %>
+              <% else %>
+                <%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %>
+              <% end %>
             </div>
           </td>
           <% if embedded? %>

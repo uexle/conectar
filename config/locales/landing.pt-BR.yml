@@ -10,6 +10,7 @@ pt-BR:
       plans: Planos
     guide: Ver o guia da API
     journey:
+      publishing: "Publicando"
       kicker: Jornada
       title: Do modelo ao histórico, na mesma janela.
       lede: Cinco passos com os dados da Loja Aurora. Veja o que muda em cada capítulo.
@@ -36,6 +37,7 @@ pt-BR:
         title: Saiba quem mudou o quê.
         lede: Veja o autor, a origem e o antes e depois dos campos com histórico de valores.
     record:
+      status_label: "Status do pedido #%{id}"
       kicker: Do registro à API
       title: O que está na grade está na API.
       lede: A mesma linha, com o mesmo recorte de acesso. Mude o status do pedido e veja a resposta mudar.

@@ -19,8 +19,11 @@ module Landing
     FEATURED_ORDER = ORDERS.fetch(1)
     INITIAL_ORDER = FEATURED_ORDER.with(status: "em_aberto", tone: :warning)
 
-    def initialize(state: nil)
+    STATUS_TONES = ORDERS.to_h { |order| [ order.status, order.tone ] }.freeze
+
+    def initialize(state: nil, interactive: false)
       @state = state
+      @interactive = interactive
     end
 
     private

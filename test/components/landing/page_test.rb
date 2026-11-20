@@ -7,11 +7,11 @@ class Landing::PageTest < ViewComponent::TestCase
     assert_selector "header h1", text: "Keep your operations data in order."
     assert_selector "header h1", text: "Organized data, API ready."
     assert_selector "header a[href='/signup']", text: "Create account"
-    assert_selector "main a[href='/docs']", text: "View the API guide"
-    assert_selector "#how-it-works > ol > li", count: 5
+    assert_selector "main a[href='/docs']", text: /View the API guide/
+    assert_selector ".landing-journey-flow > li", count: 5
     assert_text "Order #1041 is available through a GET request."
     assert_selector "#documentation", text: "Publish the table and the API is ready."
-    assert_selector "#documentation a[href='/docs'].text-ui-accent", text: "View the API guide"
+    assert_selector "#documentation a[href='/docs'].text-ui-accent", text: /View the API guide/
     assert_selector "#landing-request pre", text: "/api/projects/loja/pedidos?page=1"
     assert_selector "#landing-response [role=tab]", count: 4
     assert_no_selector "#landing-response button[data-action='clipboard#copy']"
