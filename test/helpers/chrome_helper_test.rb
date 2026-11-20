@@ -107,6 +107,23 @@ class ChromeHelperTest < ActionView::TestCase
     assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: ""))
   end
 
+  test "hidden_command declares an action with no control on screen: hidden, not focusable, still with its key" do
+    button = Nokogiri::HTML5.fragment(hidden_command("Copy", shortcut: "C", data: { action: "clipboard#copy" })).at("button")
+
+    assert_equal "button", button["type"]
+    assert_equal "Copy", button.text
+    assert button.key?("hidden")
+    assert button.key?("data-command-hidden")
+    assert_equal "clipboard#copy", button["data-action"]
+    assert_equal [ "Copy", "C", "C" ], %w[ data-command data-command-shortcut aria-keyshortcuts ].map { |name| button[name] }
+    assert_includes declared_shortcuts, { keys: "C", label: "Copy" }
+
+    user = Struct.new(:keyboard_shortcuts?).new(false)
+    singleton_class.define_method(:current_platform_user) { user }
+    button = Nokogiri::HTML5.fragment(hidden_command("Copy", shortcut: "C")).at("button")
+    assert_equal [ "Copy", nil, nil ], %w[ data-command data-command-shortcut aria-keyshortcuts ].map { |name| button[name] }
+  end
+
   test "a shortcut is one capital letter, and G starts the go-to sequence" do
     [ "G", "n", "NN", "⌘ S", "/", "1" ].each do |key|
       assert_raises(ArgumentError, key) { command_attributes("New", shortcut: key) }
@@ -122,6 +139,22 @@ class ChromeHelperTest < ActionView::TestCase
     command_attributes("Edit", shortcut: "E")
 
     assert_equal [ { keys: "⌘ K", label: "Search or go to…" }, { keys: "N", label: "New table" }, { keys: "E", label: "Edit" } ], declared_shortcuts
+  end
+
+  test "with the account's single keys off an action keeps its place, without its key" do
+    assert single_keys?
+    assert_equal "H", go_key(:home)
+    assert_equal "Meta+K Control+K /", palette_keyshortcuts
+
+    user = Struct.new(:keyboard_shortcuts?).new(false)
+    singleton_class.define_method(:current_platform_user) { user }
+
+    assert_not single_keys?
+    assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: "N"))
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" } ], declared_shortcuts
+    assert_nil go_key(:home)
+    assert_equal "Meta+K Control+K", palette_keyshortcuts
+    assert_raises(ArgumentError) { command_attributes("New", shortcut: "G") }
   end
 
   private

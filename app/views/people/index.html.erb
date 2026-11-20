@@ -16,6 +16,7 @@
   <%= render "people/tabs" %>
   <%= render ResourceToolbar.new(path: people_list_path, query: list_query, search_label: t(".search"),
         filters: (@readable_groups.any? ? [ @group_filter ] : []), note: (t(".plan_limit") if limit)) do %>
+    <%= copy_api_address("/api/users", html: { class: ApiAddressHelper::BESIDE_PANEL }) %>
     <% if creatable && limit %>
       <%= render(Ui::Button.new(icon: "plus", disabled: true, aria: { describedby: nil })) { t(".new") } %>
     <% elsif creatable %>

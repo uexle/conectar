@@ -1313,6 +1313,10 @@ pt-BR:
       grid_density_compact: Compacta
       grid_density_standard: Padrão
       grid_density_comfortable: Confortável
+      keyboard_shortcuts: Atalhos de teclado
+      keyboard_shortcuts_hint: "Desligados, as teclas de uma letra não agem: /, G + letra e as letras de ação. ⌘/Ctrl+K e as teclas com modificador continuam."
+      keyboard_shortcuts_true: Ligados
+      keyboard_shortcuts_false: Desligados
     security:
       title: Segurança
       description: Como você prova que é você.
@@ -2516,6 +2520,10 @@ pt-BR:
       relation: aponta para %{table}
       file_read: a url baixa o arquivo e expira em %{minutes} min
       file_write: envie filename, content_type e data em base64
+  api_addresses:
+    copy: Copiar endereço da API
+    copied: Endereço da API copiado
+    failed: Não foi possível copiar o endereço
   api_reference:
     title: "%{section} · %{table} · API · conectar"
     crumb: API

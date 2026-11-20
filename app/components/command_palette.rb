@@ -44,13 +44,13 @@ class CommandPalette < ViewComponent::Base
       next [ entry[:item].merge(hint: nil) ] unless entry[:section]
 
       entry[:items].map { |item| item.merge(hint: entry[:section]) }
-    end.map { |item| item.slice(:label, :path, :icon, :hint).merge(go: AppShell::GO[item[:key]&.to_sym]) }
+    end.map { |item| item.slice(:label, :path, :icon, :hint).merge(go: helpers.go_key(item[:key])) }
   end
 
   def account_destination
     return [] unless @account && destinations(@entries).none? { |destination| destination[:path] == @account[:path] }
 
-    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil, go: AppShell::GO[:account] } ]
+    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil, go: helpers.go_key(:account) } ]
   end
 
   def switches(projects)

@@ -1271,6 +1271,10 @@ en:
       grid_density_compact: Compact
       grid_density_standard: Standard
       grid_density_comfortable: Comfortable
+      keyboard_shortcuts: Keyboard shortcuts
+      keyboard_shortcuts_hint: "Off, single-letter keys do nothing: /, G + letter and the action letters. ⌘/Ctrl+K and the keys with a modifier still work."
+      keyboard_shortcuts_true: "On"
+      keyboard_shortcuts_false: "Off"
     security:
       title: Security
       description: How you prove it is you.
@@ -2457,6 +2461,10 @@ en:
       relation: points to %{table}
       file_read: the url downloads the file and expires in %{minutes} min
       file_write: send filename, content_type and data in base64
+  api_addresses:
+    copy: Copy the API address
+    copied: API address copied
+    failed: Couldn't copy the address
   api_reference:
     title: "%{section} · %{table} · API · conectar"
     crumb: API

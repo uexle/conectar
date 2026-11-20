@@ -94,21 +94,44 @@ module ChromeHelper
   # One letter presses an action; G starts the shell's go-to sequence (docs/reference/keyboard.md).
   COMMAND_KEY = /\A[A-FH-Z]\z/
 
+  # The account's "Keyboard shortcuts" preference (WCAG 2.1.4): off, no single key (/, G + letter, an
+  # action's letter) acts or shows anywhere on the shell; ⌘/Ctrl+K and the keys with a modifier stay.
+  def single_keys?
+    user = (current_tenant_user if respond_to?(:current_tenant_user)) || (current_platform_user if respond_to?(:current_platform_user))
+    user.nil? || user.keyboard_shortcuts?
+  end
+
+  # The letter after G for a navigation key (AppShell::GO), only while the single keys are on.
+  def go_key(key) = (AppShell::GO[key&.to_sym] if single_keys?)
+
+  # What opens the palette from anywhere, for the search buttons' aria-keyshortcuts.
+  def palette_keyshortcuts = [ "Meta+K Control+K", ("/" if single_keys?) ].compact.join(" ")
+
   # Declares a clickable element of the page as an action of the command palette: the element's HTML
   # attributes (`data:` and, with a key, `aria:`), to splat into it. The palette reads the page when it
   # opens and clicks the element, so what the view renders (and the user may do) is all it ever offers.
   # `shortcut:` is the action's key in the map: the keyboard controller presses the one visible element
-  # that declares it, and the palette and the screen's ContextRail (`shortcuts: :declared`) show it.
+  # that declares it, and the palette and the screen's ContextRail (`shortcuts: :declared`) show it. With
+  # the person's single keys off (single_keys?) the action stays, without its key.
   # `icon:` is the name of any icon of the set; it goes along as markup because the palette lists the
   # actions in the browser.
   def command_attributes(label, keywords: nil, shortcut: nil, icon: nil)
     raise ArgumentError, "a command needs a label" if label.blank?
     raise ArgumentError, "a command's shortcut is one capital letter other than G, not #{shortcut.inspect}" if shortcut.present? && !COMMAND_KEY.match?(shortcut)
 
+    shortcut = nil unless single_keys?
     (@declared_shortcuts ||= []) << { keys: shortcut, label: } if shortcut.present?
     data = { command: label, command_keywords: Array(keywords).join(" ").presence, command_shortcut: shortcut.presence,
              command_icon: (icon(icon, "aria-hidden": "true") if icon.present?) }.compact
     { data:, aria: ({ keyshortcuts: shortcut } if shortcut.present?) }.compact
+  end
+
+  # An action with no control on screen (keyboard.md: the page shows no button for it): a `hidden` button
+  # the palette lists and its key presses (`data-command-hidden` lets pageCommands take it while its parent
+  # is in view), but nothing shows it nor takes the Tab. Pointer and touch reach it through the palette.
+  def hidden_command(label, shortcut: nil, icon: nil, keywords: nil, data: {})
+    attributes = command_attributes(label, keywords:, shortcut:, icon:)
+    tag.button label, type: "button", hidden: true, data: { **attributes[:data], **data, command_hidden: "" }, aria: attributes[:aria]
   end
 
   # The keys of the screen for its ContextRail: the palette's, then each key the page declared so far

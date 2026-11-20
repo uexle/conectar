@@ -19,7 +19,10 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[#account-profile #account-preferences #account-security], css_select(".xl\\:block nav[aria-label='Account sections'] a").map { |link| link["href"] }
     assert_select "#account-sessions", false
     assert_select "#account-google", false
-    assert_select "form[action=?]", staff_account_path, count: 5
+    assert_select "form[action=?]", staff_account_path, count: 6
+    assert_select "input[type=radio][name=?][value=true][checked]", "platform_user[keyboard_shortcuts]"
+    # No /api on the admin: no copy of an address.
+    assert_select "[data-command='Copy the API address'], [data-clipboard-text-value*='/api/']", false
     assert_select "input[name=?][value=?]", "platform_user[first_name]", "Staff"
     assert_select "input[name=?]", "platform_user[email]", false
     assert_select "#account-profile input[disabled][value=?]", "staff@example.com"
@@ -60,6 +63,24 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select "turbo-stream[action=replace][target=account-preferences] [role=radiogroup][aria-invalid=true]"
     assert_equal "standard", platform_users(:staff).reload.grid_density
+  end
+
+  test "keyboard shortcuts off saves on the platform account, and the admin shows no single key" do
+    sign_in_as platform_users(:staff)
+
+    patch "http://admin.conectar.localhost/account", params: { platform_user: { keyboard_shortcuts: "false" } }, as: :turbo_stream
+
+    assert_response :see_other
+    assert_equal false, platform_users(:staff).reload.keyboard_shortcuts
+
+    get "http://admin.conectar.localhost/account"
+    assert_no_match "keyboard#press", css_select("[data-controller~=keyboard]").first["data-action"]
+    assert_select "[data-command-shortcut], [data-go-key], [data-go-hint]", false
+    assert_select "[aria-keyshortcuts]:not([aria-keyshortcuts='Meta+K Control+K'])", false
+
+    patch "http://admin.conectar.localhost/account", params: { platform_user: { keyboard_shortcuts: "maybe" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_equal false, platform_users(:staff).reload.keyboard_shortcuts
   end
 
   test "a rejected profile shows the error on the field and not in the toast" do

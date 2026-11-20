@@ -1,4 +1,4 @@
-<div class="group/shell flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell command-palette keyboard" data-keyboard-going-value="<%= t("app_shell.going_to", name: "%{name}") %>" data-action="keydown@window->command-palette#shortcut keydown@window->keyboard#press keyboard:palette->command-palette#open">
+<div class="group/shell flex h-dvh overflow-hidden bg-ui-bg font-ui text-ui-body text-ui-text" data-controller="app-shell command-palette keyboard" data-keyboard-going-value="<%= t("app_shell.going_to", name: "%{name}") %>" data-action="keydown@window->command-palette#shortcut<%= " keydown@window->keyboard#press keyup@window->keyboard#release blur@window->keyboard#cancel visibilitychange@document->keyboard#cancel" if helpers.single_keys? %> keyboard:palette->command-palette#open">
   <a href="#main" class="sr-only z-50 rounded-ui-md bg-ui-surface px-3 py-2 text-ui-text shadow-ui-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-3 focus:py-2 <%= Ui::Base::FOCUS_RING %>"><%= t("app_shell.skip") %></a>
 
   <%= render sidebar(docked: true) %>

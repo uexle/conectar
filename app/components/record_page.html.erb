@@ -37,10 +37,12 @@
         <div class="flex flex-wrap items-center justify-end gap-2">
           <%= render Ui::IconButton.new(icon: "caret-left", label: t("record_panel.back"), href: back_path, data: { record_page_target: "cancel" }) %>
           <%= navigation %>
+          <%# From xl the copy sits in the rail's API block, beside the request. %>
+          <%= helpers.copy_api_address(api_address_path, html: { class: "xl:hidden" }) %>
           <% if @can_update %>
             <%= render(Ui::Button.new(variant: :secondary, href: edit_path,
                   **helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple", shortcut: "E").deep_merge(aria: { label: t("record_panel.edit") }))) do %>
-              <%= t("record_panel.edit") %> <span aria-hidden="true" class="hidden lg:inline-flex"><%= render(Ui::Kbd.new) { "E" } %></span>
+              <%= t("record_panel.edit") %><% if helpers.single_keys? %> <span aria-hidden="true" class="hidden lg:inline-flex"><%= render(Ui::Kbd.new) { "E" } %></span><% end %>
             <% end %>
           <% end %>
           <% if @can_delete %>
@@ -134,6 +136,7 @@
       <% unless new? %>
         <% rail.with_block(title: t("record_page.api")) do %>
           <%= render Ui::CopyField.new(value: api_path, label: t("record_page.api_request")) %>
+          <%= helpers.copy_api_address(api_address_path) %>
           <% if @api_reference_path %>
             <%= render(Ui::Link.new(href: @api_reference_path, standalone: true, **helpers.command_attributes(t("api_reference.command"), keywords: "api"))) { t("api_reference.record_link") } %>
           <% end %>

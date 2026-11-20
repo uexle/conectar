@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -210,6 +210,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_130000) do
     t.string "appearance", default: "system", null: false
     t.datetime "email_verified_at"
     t.string "grid_density", default: "standard", null: false
+    t.boolean "keyboard_shortcuts", default: true, null: false
     t.index ["email"], name: "index_platform_users_on_email", unique: true
   end
 

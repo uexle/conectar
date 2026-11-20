@@ -14,7 +14,7 @@
 
   <div class="flex [&>span]:w-full">
     <%= render(Ui::Tooltip.new(text: t("app_shell.search_tip"), placement: :end)) do %>
-      <%= tag.button(type: "button", class: SEARCH, aria: { label: t("app_shell.search"), haspopup: "dialog", keyshortcuts: "Meta+K Control+K /" }, data: { action: "command-palette#open" }) do %>
+      <%= tag.button(type: "button", class: SEARCH, aria: { label: t("app_shell.search"), haspopup: "dialog", keyshortcuts: helpers.palette_keyshortcuts }, data: { action: "command-palette#open" }) do %>
         <%= helpers.icon "magnifying-glass", class: "size-5 shrink-0", "aria-hidden": "true" %>
         <span class="<%= [ "min-w-0 flex-1 truncate", AppShell::RAIL_FADE ].join(" ") %>"><%= t("app_shell.search") %></span>
         <span class="<%= AppShell::RAIL_FADE %>" aria-hidden="true"><%= render Ui::Kbd.new.with_content("⌘ K") %></span>

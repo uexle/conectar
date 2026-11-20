@@ -66,8 +66,8 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "[role=option][aria-selected=true]", text: "Projects"
     key "ArrowUp"
     key "ArrowUp"
-    # Up from the first row wraps to the last: the home's last action (New table, then API reference).
-    assert_selector "[role=option][aria-selected=true]", text: "API reference"
+    # Up from the first row wraps to the last: the home's last action (New table, API reference, then the copy).
+    assert_selector "[role=option][aria-selected=true]", text: "Copy the API address"
 
     type "zzzz"
     assert_selector "dialog[open] p", text: "Nothing found"
@@ -191,6 +191,90 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_equal "combobox", focused[:role]
   end
 
+  # Native keys, not dispatched events: what a person types goes through the browser's own path.
+  test "G and a letter typed on the keyboard arm the sidebar and go; with the preference Off they do nothing and Ctrl+K still opens the palette" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    native_keys "g"
+    assert_selector "[data-controller~=keyboard][data-go-armed=sidebar]"
+    native_keys "p"
+    assert_current_path tenant_projects_path
+
+    visit tenant_account_path
+    page.execute_script("arguments[0].click()", find("label", text: "Off", exact_text: true))
+    assert_eventually("the preference was not saved") { Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).keyboard_shortcuts == false } }
+    assert_no_selector "[data-action~='keydown@window->keyboard#press']"
+
+    visit tenant_project_path(@project)
+    native_keys "g"
+    assert_no_selector "[data-go-armed]", wait: 0.5
+    native_keys "p"
+    assert_current_path tenant_project_path(@project)
+    native_keys "/"
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    assert_no_selector "dialog[open] a[role=option] kbd", text: /\AG\z/
+  end
+
+  test "C copies the API address of the grid as it shows, from the key and from the palette, and says so in a toast" do
+    Tenancy::Record.with_tenant("acme") do
+      notes = Organizations::Model::Entry.for(@project.models.find_by!(identifier: "notes"))
+      %w[ Gamma Beta ].each { |title| notes.create!(title:) }
+    end
+    sign_in_tenant
+    visit tenant_records_path(@project, "notes")
+    record_clipboard
+
+    activate "Title"
+    assert_selector "th[aria-sort=ascending]", text: "Title"
+    activate "Title"
+    assert_selector "th[aria-sort=descending]", text: "Title"
+    type_js find("input[name=q]"), "a"
+    assert_current_path(/q=a/)
+    origin = page.evaluate_script("location.origin")
+    address = "#{origin}/api/projects/#{@project.identifier}/notes?dir=desc&q=a&sort=title"
+    assert_selector "[data-api-address][data-clipboard-text-value='#{address}']"
+
+    # In the search field C is a letter of the search; out of it, the shortcut.
+    key "c"
+    assert_no_selector "#toasts [data-flash=notice]", wait: 0.5
+    page.execute_script("document.activeElement.blur()")
+    key "c"
+    assert_selector "#toasts [data-flash=notice]", text: "API address copied"
+    assert_equal address, page.evaluate_script("window.copiedText")
+
+    page.execute_script("window.copiedText = null")
+    shortcut
+    type "copy the api"
+    assert_selector "dialog[open] [role=option]", text: /\ACopy the API address\s*C\z/
+    key "Enter"
+    assert_eventually("the palette did not copy") { page.evaluate_script("window.copiedText") == address }
+
+    page.execute_script("navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))")
+    key "c"
+    assert_selector "#toasts [data-flash=alert]", text: "Couldn't copy the address"
+  end
+
+  # No button on screen: the native C presses the hidden action, at 375 px as on a wide screen, and the toast says so.
+  test "the native C copies the API address with no button on screen at 375 px on the grid, the record and the account" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    [ tenant_records_path(@project, "notes"), tenant_record_path(@project, "notes", @record.id), tenant_account_path ].each do |path|
+      visit path
+      record_clipboard
+      assert_no_button "Copy the API address"
+      # One action in view (the record page has a variant per viewport), its button hidden.
+      in_view = page.evaluate_script("[ ...document.querySelectorAll('[data-api-address]') ].filter((element) => element.checkVisibility() && element.querySelector('button[hidden][aria-keyshortcuts=C]')).map((element) => element.dataset.clipboardTextValue)")
+      assert_equal 1, in_view.size
+      native_keys "c"
+      assert_selector "#toasts [data-flash=notice]", text: "API address copied"
+      assert_equal in_view.first, page.evaluate_script("window.copiedText")
+    end
+  end
+
   test "G armed shows the sidebar's letters and dims the rest, a letter flashes its item and is said aloud" do
     sign_in_tenant
     visit tenant_project_path(@project)
@@ -209,7 +293,7 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     pressed, armed = page.evaluate_script(<<~JS)
       (() => {
         document.addEventListener("click", (event) => event.preventDefault(), { capture: true, once: true });
-        for (const key of [ "g", "p" ]) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        for (const key of [ "g", "p" ]) for (const type of [ "keydown", "keyup" ]) window.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }));
         return [ [ ...document.querySelectorAll("[data-key-pressed]") ].map((element) => element.getAttribute("aria-label")),
                  document.querySelector("[data-go-armed]") !== null ];
       })()
@@ -366,16 +450,63 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_equal "none", style
   end
 
-  test "Edit on a record goes to its form" do
+  test "Edit on a record shows its button and goes to its form from the native E and from the palette" do
     sign_in_tenant
     visit tenant_record_path(@project, "notes", @record.id)
 
-    shortcut
-    type "edit"
-    assert_selector "[role=group] [role=option]", text: "Edit"
-    key "Enter"
-
+    assert_selector "main a[data-command=Edit][aria-keyshortcuts=E]", text: "Edit", visible: true
+    native_keys "e"
     assert_current_path edit_tenant_record_path(@project, "notes", @record.id)
+
+    visit tenant_record_path(@project, "notes", @record.id)
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    native_keys "edit"
+    assert_selector "[role=group] [role=option][aria-selected=true]", text: /\AEdit\s*E\z/
+    native_keys :enter
+    assert_current_path edit_tenant_record_path(@project, "notes", @record.id)
+  end
+
+  # Selenium does not repeat a held key; Chrome's input pipeline (CDP) sends the auto-repeat natively.
+  test "G held keeps the sidebar armed until it comes up, then waits a second for the letter; Esc, a modifier and leaving the window end it" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    armed = "[data-controller~=keyboard][data-go-armed=sidebar]"
+    await_window_focus
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    3.times { page.driver.browser.execute_cdp("Input.dispatchKeyEvent", type: "keyDown", key: "g", code: "KeyG", text: "g", windowsVirtualKeyCode: 71, autoRepeat: true) }
+    sleep 1.5
+    assert_selector armed, wait: 0
+    page.driver.browser.action.key_up("g").perform
+    assert_selector armed, wait: 0
+    assert_no_selector armed, wait: 2
+
+    page.driver.browser.action.key_down("g").perform
+    sleep 1.2
+    native_keys "p"
+    assert_current_path tenant_projects_path
+    page.driver.browser.action.key_up("g").perform
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    native_keys :escape
+    assert_no_selector armed, wait: 0.5
+    page.driver.browser.action.key_up("g").perform
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    page.driver.browser.action.key_down(:shift).perform
+    assert_no_selector armed, wait: 0.5
+    page.driver.browser.action.key_up(:shift).key_up("g").perform
+
+    page.driver.browser.action.key_down("g").perform
+    assert_selector armed
+    page.execute_script("window.dispatchEvent(new Event('blur'))")
+    assert_no_selector armed, wait: 0.5
+    page.driver.browser.action.key_up("g").perform
+    assert_no_selector armed, wait: 0
   end
 
   test "a reader of the table gets neither New nor Edit, nor the records of the tables it cannot read" do
@@ -438,8 +569,12 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }))")
   end
 
+  # A whole press, down and up: a held G only waits for its letter once it comes up.
   def key(name)
-    page.execute_script("(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true }))", name)
+    page.execute_script(<<~JS, name)
+      const target = document.activeElement || document.body
+      for (const type of [ "keydown", "keyup" ]) target.dispatchEvent(new KeyboardEvent(type, { key: arguments[0], bubbles: true, cancelable: true }))
+    JS
   end
 
   def type(text)
@@ -469,5 +604,9 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
   def focused
     page.driver.browser.switch_to.active_element
+  end
+
+  def record_clipboard
+    page.execute_script("navigator.clipboard.writeText = (text) => { window.copiedText = text; return Promise.resolve() }")
   end
 end

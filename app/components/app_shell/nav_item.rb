@@ -8,7 +8,6 @@ class AppShell
 
     def initialize(key:, label:, path:, icon:, current: false, recent: nil)
       @key = key
-      @go = AppShell::GO[key&.to_sym]
       @recent = recent
       @label = label
       @path = path
@@ -33,9 +32,9 @@ class AppShell
 
     # The item's letter after G, shown only while G waits (AppShell::GO_HINT).
     def go_hint
-      return unless @go
+      return unless (go = helpers.go_key(@key))
 
-      tag.span(render(Ui::Kbd.new.with_content(@go)), class: AppShell::GO_HINT, aria: { hidden: true }, data: { go_hint: @go })
+      tag.span(render(Ui::Kbd.new.with_content(go)), class: AppShell::GO_HINT, aria: { hidden: true }, data: { go_hint: go })
     end
   end
 end

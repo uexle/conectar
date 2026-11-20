@@ -82,6 +82,9 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
       assert_select "label[for='group-#{group_id}-role-ids']", count: 0
     end
     assert_select "li[data-record-id=?][aria-current=true]", group_id.to_s
+    identifier = Tenancy::Record.with_tenant("acme") { Organizations::Group.find(group_id).identifier }
+    assert_select "turbo-frame#record_panel [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/groups/#{identifier}"
+    assert_select "main [role=search] ~ div [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/groups"
 
     get tenant_groups_url(record: 999_999, host: tenant_host)
     assert_response :success
@@ -92,6 +95,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Design · conectar"
     assert_select "h2", text: "Design"
     assert_select "a", text: /\AOpen\z/, count: 0
+    assert_select "main [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/groups/#{identifier}", count: 1
   end
 
   test "creates a group, searches, and keeps a blank name in the dialog" do

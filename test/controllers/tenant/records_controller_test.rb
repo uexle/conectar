@@ -38,6 +38,54 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Breadcrumb] a", text: "Note", count: 0
   end
 
+  test "copy the API address: the grid's with its query, the record's in the panel and on its page" do
+    sign_in_tenant
+    project = seeded_project
+    id = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      notes_class(project).create!(title: "One", status: "open").id
+    end
+    base = "http://#{tenant_host}/api/projects/#{project.identifier}/notes"
+    copy = ->(scope = "") { css_select("#{scope} [data-clipboard-text-value] button[data-command='Copy the API address'][data-command-shortcut=C][aria-keyshortcuts=C]") }
+
+    get tenant_records_url(project, "notes", host: tenant_host)
+    assert_select "header [data-clipboard-text-value=?]", base
+    assert_equal 1, copy.("header").size
+
+    get tenant_records_url(project, "notes", host: tenant_host, q: "On", filter: { status: %w[ open bogus ], amount: %w[ 1 ] }, sort: "title", dir: "desc", page: "2", density: "compact")
+    assert_select "header [data-clipboard-text-value=?]", "#{base}?dir=desc&filter%5Bstatus%5D%5B%5D=open&q=On&sort=title"
+
+    # With the record open the panel's copy is the view's; the grid's steps aside while a side panel is open.
+    get tenant_records_url(project, "notes", host: tenant_host, record: id, q: "On")
+    assert_select "header .group-has-\\[\\[data-side-panel\\]\\:not\\(\\:empty\\)\\]\\/shell\\:hidden[data-clipboard-text-value=?]", "#{base}?q=On"
+    assert_select "##{RecordPanel::FRAME} header [data-clipboard-text-value=?]", "#{base}/#{id}"
+    assert_equal 1, copy.("##{RecordPanel::FRAME} header").size
+
+    # The record's page: in the header below xl, in the rail's API block from xl.
+    get tenant_record_url(project, "notes", id, host: tenant_host)
+    assert_select "main header .xl\\:hidden[data-clipboard-text-value=?]", "#{base}/#{id}"
+    assert_select "aside [data-clipboard-text-value=?]", "#{base}/#{id}"
+    assert_select "aside[aria-label='#{I18n.t("record_page.context")}'] li", text: /C\s*Copy the API address/
+  end
+
+  test "copy the API address needs the api permission" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      model = publish_notes(project)
+      own_reader(model, action: "read", scope: "all")
+      notes_class(project).create!(title: "One", status: "open")
+    end
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+    id = Tenancy::Record.with_tenant("acme") { notes_class(project).first.id }
+
+    get tenant_records_url(project, "notes", host: tenant_host, record: id)
+    assert_response :success
+    assert_select "[data-clipboard-text-value*='/api/'], [data-command='Copy the API address'], [data-command-shortcut=C]", false
+
+    get tenant_record_url(project, "notes", id, host: tenant_host)
+    assert_select "[data-command='Copy the API address']", false
+  end
+
   test "index shows the attached file name" do
     sign_in_tenant
     project = seeded_project

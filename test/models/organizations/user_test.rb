@@ -135,6 +135,20 @@ class Organizations::UserTest < ActiveSupport::TestCase
     assert user.errors.of_kind?(:grid_density, :inclusion)
   end
 
+  test "keyboard shortcuts default to on and take only yes or no" do
+    user = Organizations::User.new
+    assert user.keyboard_shortcuts
+
+    [ "maybe", "", nil ].each do |value|
+      user.keyboard_shortcuts = value
+      assert_not user.valid?, value.inspect
+      assert user.errors.of_kind?(:keyboard_shortcuts, :inclusion)
+    end
+    user.keyboard_shortcuts = "0"
+    user.valid?
+    assert_not user.errors.include?(:keyboard_shortcuts)
+  end
+
   test "defaults appearance to system" do
     assert_equal "system", Organizations::User.new.appearance
   end

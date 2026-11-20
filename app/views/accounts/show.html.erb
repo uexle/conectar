@@ -7,6 +7,7 @@
       <%= account_description %>
     <% end %>
     <% layout.with_note { account_about } %>
+    <% layout.with_actions { copy_api_address("/api/account") } %>
     <% layout.with_rail do %>
       <%= render "accounts/rail" %>
     <% end %>

@@ -11,7 +11,8 @@
   <% content_for :shell_modes, render(ModelBuilder::Actions.new(model: @schema_model, project: @project, current: :data, data_path: path)) %>
 <% end %>
 <% if (api_path = tenant_api_reference_path_for(@project, @schema_model)) %>
-  <% content_for :shell_api, render("tenant/api_references/shell_link", path: api_path) %>
+  <% copy = copy_api_address("/api/projects/#{@project.identifier}/#{@schema_model.identifier}", listing: @listing, html: { class: ApiAddressHelper::BESIDE_PANEL }) %>
+  <% content_for :shell_api, render("tenant/api_references/shell_link", path: api_path, copy:) %>
 <% end %>
 <%# Someone else's write only signals; the page reloads itself through this GET, in the viewer's scope. %>
 <%= turbo_stream_from Organizations::Model.stream_name(@schema_model.id, :records) %>
