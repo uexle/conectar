@@ -47,7 +47,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "One User"
     assert_select "header p", text: "one@example.com in Acme"
     assert_equal %w[#account-profile #account-groups #account-preferences #account-security #account-sessions], css_select(".xl\\:block nav[aria-label='Account sections'] a").map { |link| link["href"] }
-    assert_select "form[action=?]", tenant_account_path, count: 5
+    assert_select "form[action=?]", tenant_account_path, count: 6
     assert_select "#account-google", false
     assert_select "aside[aria-label=?]", "About this account", text: /in Acme\. The portal one is another/
     assert_select "input[name=?][value=?]", "organizations_user[first_name]", "One"
@@ -56,6 +56,11 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name=?]", "organizations_user[locale]", count: 2
     assert_select "input[type=radio][name=?]", "organizations_user[appearance]", count: 3
     assert_select "input[type=radio][name=?]", "organizations_user[grid_density]", count: 3
+    assert_select "input[type=radio][name=?][value=true][checked]", "organizations_user[keyboard_shortcuts]"
+    assert_select "input[type=radio][name=?][value=false]:not([checked])", "organizations_user[keyboard_shortcuts]"
+    assert_select "#account-preferences", text: /Keyboard shortcuts.*Off, single-letter keys do nothing/m
+    # Who has the api permission copies the account's API address from the header.
+    assert_select "header [data-clipboard-text-value=?] button[data-command-shortcut=C]", "http://#{tenant_host}/api/account"
     assert_select "h2", text: "Groups"
     assert_select "a[href=?]", tenant_group_path(id: owners_id), text: "Owners"
     assert_select "aside [role=menu][aria-label=Account] a[href=?]", tenant_account_path, text: /Account/
@@ -191,6 +196,39 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-stream[action=set_document_theme][theme=?]", "conectar"
+  end
+
+  test "keyboard shortcuts off: saved on the environment's account, and the next page has no single key" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: { keyboard_shortcuts: "false" } }, as: :turbo_stream
+
+    assert_response :see_other
+    assert_equal false, Tenancy::Record.with_tenant("acme") { tenant_user.keyboard_shortcuts }
+    assert platform_users(:one).reload.keyboard_shortcuts, "the portal account keeps its own"
+
+    get tenant_root_url(host: tenant_host)
+    assert_response :success
+    assert_no_match "keyboard#press", css_select("[data-controller~=keyboard]").first["data-action"]
+    assert_select "[aria-keyshortcuts]:not([aria-keyshortcuts^='Meta+K'])", false
+    assert_select "[aria-keyshortcuts='Meta+K Control+K']", minimum: 1
+    assert_select "[data-command-shortcut], [data-go-key], [data-go-hint]", false
+    assert_select "[data-command='New project']", minimum: 1
+    assert_equal [ "⌘ K" ], css_select("aside[aria-label] li kbd").map(&:text).uniq
+
+    get tenant_account_url(host: tenant_host)
+    assert_select "input[type=radio][name=?][value=false][checked]", "organizations_user[keyboard_shortcuts]"
+    assert_select "header button[data-command='Copy the API address']:not([aria-keyshortcuts])"
+  end
+
+  test "keyboard shortcuts take only on or off" do
+    sign_in_tenant
+
+    patch tenant_account_url(host: tenant_host), params: { organizations_user: { keyboard_shortcuts: "maybe" } }, as: :turbo_stream
+
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=replace][target=account-preferences] [role=radiogroup][aria-invalid=true]"
+    assert Tenancy::Record.with_tenant("acme") { tenant_user.keyboard_shortcuts }
   end
 
   test "does not accept a portal session on the tenant host" do

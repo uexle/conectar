@@ -17,6 +17,10 @@ const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable=f
 // (`data-go-armed="sidebar"`); without a sidebar in view (narrow screen, rail) a chip at the foot lists
 // the sequence (`data-go-armed="chip"`). What a key presses flashes for 150 ms (none with reduced
 // motion), and the status region says it for a screen reader. A key with nothing to do only ends G.
+// A tooltip is not a popover that holds the keys: the pointer resting on a button leaves them alone.
+//
+// With the account's "Keyboard shortcuts" off (ChromeHelper#single_keys?) AppShell does not wire
+// `press`: no single key acts nor calls preventDefault, and nothing shows a single key.
 export default class extends Controller {
   static targets = [ "status", "chip" ]
   static values = { going: String }
@@ -64,7 +68,7 @@ export default class extends Controller {
     if (event.metaKey || event.ctrlKey || event.altKey || (event.shiftKey && event.key !== "/")) return false
     if (event.target.closest?.(FIELD) || event.target.isContentEditable) return false
 
-    return !document.querySelector("dialog[open], [popover]:popover-open")
+    return !document.querySelector("dialog[open], [popover]:popover-open:not([role=tooltip])")
   }
 
   // The chip stays the length of its entry's press, or the press would not be seen.

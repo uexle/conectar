@@ -783,6 +783,31 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ c, a, b ], order.(sort: "id", dir: "desc")
   end
 
+  test "the grid's copied API address answers its records in its order" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      klass = notes_class(project)
+      [ [ "Beta", "open", 2 ], [ "Alpha", "open", 1 ], [ "Gamma", "closed", 3 ], [ "Delta", "open", 3 ] ].each do |title, status, amount|
+        klass.create!(title:, status:, amount:)
+      end
+    end
+    post tenant_login_url(host: tenant_api_host), params: { email: platform_users(:one).email, password: "password" }
+    headers = owner_headers
+
+    [ { q: "a", filter: { status: %w[ open ] }, sort: "amount", dir: "desc", page: "1" }, { filter: "open" }, { sort: "title" }, {} ].each do |query|
+      get tenant_records_url(project, "notes", host: tenant_api_host), params: query
+      assert_response :success
+      grid = css_select("tbody tr[data-record-id]").map { |row| row["data-record-id"].to_i }
+      address = css_select("header [data-clipboard-text-value]").first["data-clipboard-text-value"]
+
+      get address, headers:, as: :json
+      assert_response :success, "#{query} → #{address}"
+      assert_equal grid, json_data.map { |row| row["id"] }, address
+      assert_predicate grid, :any?
+    end
+  end
+
   test "meta.total counts the filtered set and pagination keeps its limits" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") do

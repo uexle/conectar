@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { showToast } from "toasts"
 
 // The keyboard and the edits in place of a DataGrid (DataGrid::Cell says what each cell does in
 // data-editor). One cell is in the tab order; the arrows, Home and End move it, a click selects.
@@ -300,7 +301,6 @@ export default class extends Controller {
   }
 
   #toast() {
-    const region = document.getElementById("toasts")
-    if (region && this.hasFailedTarget) region.append(this.failedTarget.content.cloneNode(true))
+    if (this.hasFailedTarget) showToast(this.failedTarget)
   }
 }

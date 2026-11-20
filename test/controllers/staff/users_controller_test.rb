@@ -44,8 +44,16 @@ class Staff::UsersControllerTest < ActionDispatch::IntegrationTest
       assert_select "button", text: "Remove from the platform"
     end
 
+    # The admin has no /api: no copy of an address in the shared views of People and access.
+    assert_select "[data-command='Copy the API address'], [data-clipboard-text-value*='/api/']", false
+
     get staff_user_url(platform_users(:one), host: ADMIN)
     assert_select "span", text: "Set"
+    assert_select "[data-command='Copy the API address']", false
+    get staff_groups_url(host: ADMIN)
+    assert_select "[data-command='Copy the API address']", false
+    get staff_roles_url(host: ADMIN)
+    assert_select "[data-command='Copy the API address']", false
   end
 
   test "setting a password for a person without one revokes their sessions" do

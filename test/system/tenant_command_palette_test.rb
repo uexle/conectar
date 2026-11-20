@@ -191,6 +191,82 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_equal "combobox", focused[:role]
   end
 
+  # Native keys, not dispatched events: what a person types goes through the browser's own path.
+  test "G and a letter typed on the keyboard arm the sidebar and go; with the preference Off they do nothing and Ctrl+K still opens the palette" do
+    sign_in_tenant
+    visit tenant_project_path(@project)
+
+    native_keys "g"
+    assert_selector "[data-controller~=keyboard][data-go-armed=sidebar]"
+    native_keys "p"
+    assert_current_path tenant_projects_path
+
+    visit tenant_account_path
+    page.execute_script("arguments[0].click()", find("label", text: "Off", exact_text: true))
+    assert_eventually("the preference was not saved") { Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).keyboard_shortcuts == false } }
+    assert_no_selector "[data-action~='keydown@window->keyboard#press']"
+
+    visit tenant_project_path(@project)
+    native_keys "g"
+    assert_no_selector "[data-go-armed]", wait: 0.5
+    native_keys "p"
+    assert_current_path tenant_project_path(@project)
+    native_keys "/"
+    assert_no_selector "dialog[aria-label='Command palette'][open]"
+
+    page.driver.browser.action.key_down(:control).send_keys("k").key_up(:control).perform
+    assert_selector "dialog[aria-label='Command palette'][open]"
+    assert_no_selector "dialog[open] a[role=option] kbd", text: /\AG\z/
+  end
+
+  test "C copies the API address of the grid as it shows, from the key and from the palette, and says so in a toast" do
+    Tenancy::Record.with_tenant("acme") do
+      notes = Organizations::Model::Entry.for(@project.models.find_by!(identifier: "notes"))
+      %w[ Gamma Beta ].each { |title| notes.create!(title:) }
+    end
+    sign_in_tenant
+    visit tenant_records_path(@project, "notes")
+    record_clipboard
+
+    activate "Title"
+    assert_selector "th[aria-sort=ascending]", text: "Title"
+    activate "Title"
+    assert_selector "th[aria-sort=descending]", text: "Title"
+    type_js find("input[name=q]"), "a"
+    assert_current_path(/q=a/)
+    origin = page.evaluate_script("location.origin")
+    address = "#{origin}/api/projects/#{@project.identifier}/notes?dir=desc&q=a&sort=title"
+    assert_selector "[data-api-address][data-clipboard-text-value='#{address}']"
+
+    # In the search field C is a letter of the search; out of it, the shortcut.
+    key "c"
+    assert_no_selector "#toasts [data-flash=notice]", wait: 0.5
+    page.execute_script("document.activeElement.blur()")
+    key "c"
+    assert_selector "#toasts [data-flash=notice]", text: "API address copied"
+    assert_equal address, page.evaluate_script("window.copiedText")
+
+    page.execute_script("window.copiedText = null")
+    shortcut
+    type "copy the api"
+    assert_selector "dialog[open] [role=option]", text: /\ACopy the API address\s*C\z/
+    key "Enter"
+    assert_eventually("the palette did not copy") { page.evaluate_script("window.copiedText") == address }
+
+    page.execute_script("navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError'))")
+    key "c"
+    assert_selector "#toasts [data-flash=alert]", text: "Couldn't copy the address"
+  end
+
+  test "the API address button shows at 375 px on the grid, the record and the account" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    [ tenant_records_path(@project, "notes"), tenant_record_path(@project, "notes", @record.id), tenant_account_path ].each do |path|
+      visit path
+      assert_selector "[data-api-address] button[aria-label='Copy the API address'][aria-keyshortcuts=C]", visible: true, count: 1
+    end
+  end
+
   test "G armed shows the sidebar's letters and dims the rest, a letter flashes its item and is said aloud" do
     sign_in_tenant
     visit tenant_project_path(@project)
@@ -469,5 +545,9 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
 
   def focused
     page.driver.browser.switch_to.active_element
+  end
+
+  def record_clipboard
+    page.execute_script("navigator.clipboard.writeText = (text) => { window.copiedText = text; return Promise.resolve() }")
   end
 end

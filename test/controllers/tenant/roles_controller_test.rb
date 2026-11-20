@@ -58,9 +58,15 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
       assert_select "button", text: "Delete role"
     end
     assert_select "li[data-record-id=?][aria-current=true]", role_id.to_s
+    identifier = Tenancy::Record.with_tenant("acme") { Organizations::Role.find(role_id).identifier }
+    assert_select "turbo-frame#record_panel [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/roles/#{identifier}"
+    assert_select "main [role=search] ~ div [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/roles"
 
     get tenant_roles_url(record: 999_999, host: tenant_host)
     assert_select "turbo-frame#record_panel h2", text: "Role not found"
+
+    get tenant_role_url(id: role_id, host: tenant_host)
+    assert_select "main [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/roles/#{identifier}", count: 1
   end
 
   test "creates a role and goes to its editor" do

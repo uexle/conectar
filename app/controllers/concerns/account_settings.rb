@@ -2,12 +2,12 @@ module AccountSettings
   extend ActiveSupport::Concern
   include Authentication::RecentAuthentication
 
-  PREFERENCES = %w[locale appearance grid_density].freeze
+  PREFERENCES = %w[locale appearance grid_density keyboard_shortcuts].freeze
   # The attributes each section draws a control for, which show their own error.
   CONTROLLED_ATTRIBUTES = {
     profile: %i[ first_name last_name ],
     security: %i[ password password_confirmation password_challenge ],
-    preferences: %i[ locale appearance grid_density ]
+    preferences: %i[ locale appearance grid_density keyboard_shortcuts ]
   }.freeze
 
   included do
@@ -98,10 +98,13 @@ module AccountSettings
     account_user.password_set? ? attributes : attributes - %i[ password_challenge ]
   end
 
-  # Appearance and density change nothing else on the page, and a radio keeps the focus this way.
-  def stays_on_page? = @account_section == :preferences && !@account_user.saved_change_to_locale?
+  # Appearance and density change nothing else on the page, and a radio keeps the focus this way. The
+  # language and the keyboard shortcuts reach the whole shell (its words, its keys), so the page loads again.
+  def stays_on_page?
+    @account_section == :preferences && !@account_user.saved_change_to_locale? && !@account_user.saved_change_to_keyboard_shortcuts?
+  end
 
-  # A new name, language or password reaches the shell, the header and the sessions at once.
+  # A new name, language, set of keys or password reaches the shell, the header and the sessions at once.
   def reload_account
     toast_account_updated!
     redirect_to account_section_path(@account_section), status: :see_other
@@ -119,7 +122,7 @@ module AccountSettings
 
   def account_params
     values = params.expect(account_user.model_name.param_key.to_sym => [
-      :first_name, :last_name, :password, :password_confirmation, :password_challenge, :locale, :appearance, :grid_density
+      :first_name, :last_name, :password, :password_confirmation, :password_challenge, :locale, :appearance, :grid_density, :keyboard_shortcuts
     ])
     values = values.except(:password_challenge) unless account_user.password_set?
     return values if values[:password].present? && (account_user.password_set? || password_definition_available?)

@@ -79,8 +79,11 @@
     <% if @api %>
       <div class="min-[90rem]:hidden">
         <%= render Ui::Section.new(id: "project-api", title: t(".api.title"), description: t(".api.caption")) do |section| %>
-          <% if reference %>
-            <% section.with_actions { render(Ui::Link.new(href: reference, **reference_command)) { t(".api.reference") } } %>
+          <% section.with_actions do %>
+            <div class="flex items-center gap-3">
+              <%= render(Ui::Link.new(href: reference, **reference_command)) { t(".api.reference") } if reference %>
+              <%= copy_api_address(@api[:path]) %>
+            </div>
           <% end %>
           <%= render Ui::CopyField.new(value: @api[:url], label: t(".api.address")) %>
         <% end %>
@@ -110,6 +113,7 @@
         <p class="break-all"><%= render(Ui::Code.new) { @api[:path] } %></p>
         <p><%= [ t(".rail.jwt.#{@api[:jwt]}"), t(".rail.basic.#{@api[:basic]}") ].join(" ") %></p>
         <% if reference %><p><%= render(Ui::Link.new(href: reference, **reference_command)) { t(".api.reference") } %></p><% end %>
+        <%= copy_api_address(@api[:path]) %>
       <% end %>
     <% end %>
     <% if @team %>

@@ -10,6 +10,7 @@
         <% if description? %><p class="text-ui-cell text-ui-text-2"><%= description %></p><% end %>
         <% if note? && !@avatar %><p class="pt-1 text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
       </div>
+      <% if actions? %><div class="ml-auto flex shrink-0 items-center gap-2"><%= actions %></div><% end %>
     </div>
     <% if note? && @avatar %><p class="text-ui-caption text-ui-text-2 <%= AppShell::TABS[:page] %>"><%= note %></p><% end %>
   </header>

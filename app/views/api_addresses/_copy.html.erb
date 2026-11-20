@@ -1,0 +1,11 @@
+<%# locals: (address:, size: :sm, html: {}) %>
+<%# The address is the value of the wrapper: a grid's morph after a search or a sort brings the new one. %>
+<% label = t("api_addresses.copy") %>
+<%= tag.span(**html.except(:class), class: [ "inline-flex", html[:class] ], data: { controller: "clipboard", clipboard_text_value: address, api_address: true }) do %>
+  <%= render Ui::Tooltip.new(text: label) do %>
+    <%= render Ui::IconButton.new(icon: "copy", label:, variant: :secondary, size:,
+          **command_attributes(label, keywords: "api url", icon: "copy", shortcut: "C").deep_merge(data: { action: "clipboard#copy" })) %>
+  <% end %>
+  <template data-clipboard-target="copiedToast"><%= render(Ui::Toast.new(variant: :neutral, tone: :success, data: { flash: "notice" })) { t("api_addresses.copied") } %></template>
+  <template data-clipboard-target="failedToast"><%= render(Ui::Toast.new(variant: :neutral, tone: :danger, data: { flash: "alert" })) { t("api_addresses.failed") } %></template>
+<% end %>

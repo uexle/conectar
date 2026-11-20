@@ -61,7 +61,8 @@ class RecordPage < ViewComponent::Base
   def edit_path = helpers.edit_tenant_record_path(@project, @model.identifier, @record, **@query)
   def form_path = new? ? collection_path : member_path
   def cancel_path = new? ? collection_path : member_path
-  def api_path = "GET /api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}"
+  def api_address_path = "/api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}"
+  def api_path = "GET #{api_address_path}"
 
   def tabs
     @tabs ||= [ *@relations.tabs, ({ key: HISTORY, title: t("record_page.history") } if @history) ].compact
@@ -90,7 +91,8 @@ class RecordPage < ViewComponent::Base
 
   def shortcuts
     [
-      ({ keys: "E", label: t("record_panel.edit") } if show? && @can_update),
+      ({ keys: "E", label: t("record_panel.edit") } if show? && @can_update && helpers.single_keys?),
+      ({ keys: "C", label: t("api_addresses.copy") } if !new? && helpers.single_keys? && helpers.api_address(api_address_path)),
       ({ keys: "⌘ S", label: t("record_panel.save") } unless show?),
       ({ keys: "↑ ↓", label: t("record_page.navigate") } unless new?),
       { keys: "Esc", label: t(@mode == :edit ? "record_page.discard" : "record_panel.back") }

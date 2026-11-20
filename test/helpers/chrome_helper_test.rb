@@ -124,6 +124,22 @@ class ChromeHelperTest < ActionView::TestCase
     assert_equal [ { keys: "⌘ K", label: "Search or go to…" }, { keys: "N", label: "New table" }, { keys: "E", label: "Edit" } ], declared_shortcuts
   end
 
+  test "with the account's single keys off an action keeps its place, without its key" do
+    assert single_keys?
+    assert_equal "H", go_key(:home)
+    assert_equal "Meta+K Control+K /", palette_keyshortcuts
+
+    user = Struct.new(:keyboard_shortcuts?).new(false)
+    singleton_class.define_method(:current_platform_user) { user }
+
+    assert_not single_keys?
+    assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: "N"))
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" } ], declared_shortcuts
+    assert_nil go_key(:home)
+    assert_equal "Meta+K Control+K", palette_keyshortcuts
+    assert_raises(ArgumentError) { command_attributes("New", shortcut: "G") }
+  end
+
   private
   def at(path)
     self.request = ActionDispatch::TestRequest.create("PATH_INFO" => path, "HTTP_HOST" => "x.test")

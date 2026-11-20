@@ -90,7 +90,11 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#project-api a[data-command='API reference'][href=?]:not([data-command-shortcut])", tenant_api_reference_path(project, "notes")
     assert_select "aside[aria-label='About this project'] a[data-command='API reference']:not([data-command-shortcut])"
     assert_select "#project-activity a[data-command='See in Activity']:not([data-command-shortcut])"
-    assert_equal [ "⌘ K", "N" ], css_select("aside[aria-label='About this project'] li kbd").map(&:text)
+    assert_equal [ "⌘ K", "N", "C" ], css_select("aside[aria-label='About this project'] li kbd").map(&:text)
+    # Copy the API address: beside the reference in the body and in the rail (one shows per viewport).
+    address = "http://#{tenant_host}/api/projects/#{project.identifier}"
+    assert_select "#project-api [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", address
+    assert_select "aside[aria-label='About this project'] [data-clipboard-text-value=?] button[data-command-shortcut=C]", address
     assert_select "aside[aria-label='About this project'] li", text: /N\s*New table/
   end
 
@@ -136,12 +140,14 @@ class Tenant::ProjectHomesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#project-tables li", 1
     assert_select "#project-tables a[href=?]", new_tenant_record_path(project, "notes"), count: 0
     assert_select "#project-api", count: 0
+    assert_select "[data-command='Copy the API address']", false
 
     sign_out
     sign_in email: "integrator@example.com"
     get tenant_project_url(project, host: tenant_host)
     assert_select "div.min-\\[90rem\\]\\:hidden #project-api"
     assert_select "#project-api a[href=?]", tenant_api_reference_path(project, "notes")
+    assert_select "#project-api [data-clipboard-text-value=?]", "http://#{tenant_host}/api/projects/#{project.identifier}"
     assert_select "aside[aria-label='About this project']", text: /Project API.*Basic with email and password\./m
   end
 

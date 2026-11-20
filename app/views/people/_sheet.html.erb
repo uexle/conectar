@@ -4,10 +4,13 @@
 <% stay = detail_return_query(surface, list_query) %>
 <% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
 <% updatable = permitted_people?(:update) %>
+<% copy = copy_api_address("/api/users/#{person.id}") %>
 <%= render DetailPanel.new(kind: :person, id: person.id, title: person.name, subtitle: person.email, avatar: person.name, surface:,
       close_url: people_list_path(**list_query), page_url: (person_url if panel), key: "person-#{person.id}") do |sheet| %>
-  <% if updatable %>
+  <% if updatable || copy %>
     <% sheet.with_actions do %>
+      <%= copy %>
+      <% if updatable %>
       <%= render Ui::Dialog.new(title: t("people.sheet.edit_title"), size: :sm, id: "person-#{person.id}-name", open: @open_dialog == :name) do |dialog| %>
         <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
         <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-name-form", data: submit_data do |form| %>
@@ -18,6 +21,7 @@
           <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
           <%= render(Ui::Button.new(type: :submit, form: "person-#{person.id}-name-form")) { t("people.actions.save") } %>
         <% end %>
+      <% end %>
       <% end %>
     <% end %>
   <% end %>

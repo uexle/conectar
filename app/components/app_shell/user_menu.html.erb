@@ -6,7 +6,9 @@
         <span class="block truncate text-ui-cell font-medium text-ui-text"><%= @account[:name] %></span>
         <span class="block truncate text-ui-caption text-ui-text-3"><%= @account[:caption] %></span>
       </span>
-      <%= tag.span(render(Ui::Kbd.new.with_content(AppShell::GO[:account])), class: AppShell::GO_HINT, aria: { hidden: true }, data: { go_hint: AppShell::GO[:account] }) %>
+      <% if (go = helpers.go_key(:account)) %>
+        <%= tag.span(render(Ui::Kbd.new.with_content(go)), class: AppShell::GO_HINT, aria: { hidden: true }, data: { go_hint: go }) %>
+      <% end %>
     <% end %>
   <% end %>
   <% menu.with_item(label: t("app_shell.account"), href: @account[:path], icon: "user") %>
