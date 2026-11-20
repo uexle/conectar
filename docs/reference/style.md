@@ -35,7 +35,10 @@ Em telas com troca de aparência ao vivo, deixe o CSS escolher a imagem pelo `da
 | [`/brand/full-logo-dark.svg`](../../public/brand/full-logo-dark.svg) | Lockup no tema escuro |
 | [`/brand/logo-light.svg`](../../public/brand/logo-light.svg) | Marca reduzida no tema claro (sidebar recolhida, cabeçalho de fluxo) |
 | [`/brand/logo-dark.svg`](../../public/brand/logo-dark.svg) | Marca reduzida no tema escuro |
+| [`/brand/logo-light-small.svg`](../../public/brand/logo-light-small.svg), [`/brand/logo-dark-small.svg`](../../public/brand/logo-dark-small.svg) | Marca reduzida plana, para 32 px ou menos (favicon) |
 | [`/brand/full-logo-dark-monotone.svg`](../../public/brand/full-logo-dark-monotone.svg), [`/brand/logo-dark-monotone.svg`](../../public/brand/logo-dark-monotone.svg) | Superfície escura no tema claro. A casca nova não tem; ficam para a landing e para impressos |
+
+Os cubos têm luz da esquerda: face esquerda clara, topo no tom base, direita escura, com um hexágono plano no tom base por trás das faces. Até 32 px a marca é **plana** (três hexágonos, sem faces); acima disso, os cubos.
 
 As marcas reduzidas entram **sempre sem fundo**. Nunca um quadrado de cor atrás.
 
@@ -293,11 +296,11 @@ Título do diálogo 16/600. A barra do painel tem o kicker mono do tipo à esque
 
 ## Favicon
 
-Marcas reduzidas, sem campo. Na app a aba usa [`/icon.svg`](../../public/icon.svg) (`fill` via `prefers-color-scheme`) quando a aparência é sistema. Se a conta força claro ou escuro, a aba usa a marca reduzida correspondente (`/brand/logo-light.svg` / `/brand/logo-dark.svg`). Layout: [`_favicons.html.erb`](../../app/views/layouts/_favicons.html.erb).
+Marcas reduzidas, sem campo. Na app a aba usa [`/icon.svg`](../../public/icon.svg) (`fill` via `prefers-color-scheme`) quando a aparência é sistema. Se a conta força claro ou escuro, a aba usa a marca reduzida plana correspondente (`/brand/logo-light-small.svg` / `/brand/logo-dark-small.svg`). Layout: [`_favicons.html.erb`](../../app/views/layouts/_favicons.html.erb).
 
 | Arquivo | Uso |
 | --- | --- |
-| `/icon.svg` | Aba: um desenho, `fill` via `prefers-color-scheme` |
+| `/icon.svg` | Aba: marca plana, `fill` via `prefers-color-scheme` |
 | `/brand/logo-light.svg` / `/brand/logo-dark.svg` | Marcas reduzidas estáticas (fonte da marca) |
 | `/icon.png` | Raster claro 512 (o PNG não tem media query) |
 | `/icon-dark.png` | Raster escuro 512 |
