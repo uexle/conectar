@@ -60,6 +60,9 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header .group-has-\\[\\[data-side-panel\\]\\:not\\(\\:empty\\)\\]\\/shell\\:hidden[data-clipboard-text-value=?]", "#{base}?q=On"
     assert_select "##{RecordPanel::FRAME} header [data-clipboard-text-value=?]", "#{base}/#{id}"
     assert_equal 1, copy.("##{RecordPanel::FRAME} header").size
+    assert_select "[data-command='New record'][aria-keyshortcuts=N]", count: 1
+    assert_select "#record_panel [data-command=Edit][aria-keyshortcuts=E]", count: 1
+    assert_select "#record_panel a[data-command='Open page']"
 
     # The record's page: in the header below xl, in the rail's API block from xl.
     get tenant_record_url(project, "notes", id, host: tenant_host)
@@ -320,7 +323,7 @@ class Tenant::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "table", 0
     assert_select "h2", text: "No Backlog records yet"
-    assert_select "a[href=?][data-turbo-frame=record_panel]", tenant_records_path(project, "backlog", record: "new"), text: "New record", count: 1
+    assert_select "a[href=?][data-turbo-frame=record_panel][data-command='New record'][aria-keyshortcuts=N]", tenant_records_path(project, "backlog", record: "new"), text: "New record", count: 1
 
     Tenancy::Record.with_tenant("acme") { backlog_class(project).create!(title: "Ship") }
     get tenant_records_url(project, "backlog", host: tenant_host), params: { q: "nothing" }

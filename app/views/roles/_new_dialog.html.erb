@@ -1,7 +1,7 @@
 <%# locals: trigger (show the toolbar button). %>
 <% role = @new_role %>
 <%= render Ui::Dialog.new(title: t("roles.new.title"), size: :sm, id: "new-role", open: role.errors.any? || params[:new].present?) do |dialog| %>
-  <% dialog.with_trigger(label: t("roles.index.new"), variant: :default) if trigger %>
+  <% dialog.with_trigger(label: t("roles.index.new"), variant: :default, **command_attributes(t("roles.index.new"), icon: "plus", shortcut: "N")) if trigger %>
   <%= form_with model: role, url: roles_list_path, id: "new-role-form", data: { turbo_frame: "_top", turbo_action: "replace" } do |form| %>
     <%= render Ui::Field.new(label: role.class.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
       <% field.with_input(autofocus: true) %>

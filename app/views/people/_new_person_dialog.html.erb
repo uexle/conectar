@@ -4,7 +4,7 @@
 <% entry = @new_entry || (code ? "email_code" : "password") %>
 <% chosen = @new_group_items || [] %>
 <%= render Ui::Dialog.new(title: t("people.new.title", environment: people_environment), id: "new-person", open: person.errors.any? || params[:new].present?) do |dialog| %>
-  <% dialog.with_trigger(label: t("people.index.new"), icon: nil, variant: :default) if trigger %>
+  <% dialog.with_trigger(label: t("people.index.new"), icon: nil, variant: :default, **command_attributes(t("people.index.new"), icon: "plus", shortcut: "N")) if trigger %>
   <%= form_with model: person, url: people_list_path, id: "new-person-form", class: "group flex flex-col gap-4",
         data: { turbo_frame: "_top", turbo_action: "replace", controller: "access-preview submit-shortcut", access_preview_url_value: people_access_preview_path,
                 action: "change->access-preview#refresh keydown->submit-shortcut#submit" } do |form| %>

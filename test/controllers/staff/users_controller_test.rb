@@ -38,6 +38,11 @@ class Staff::UsersControllerTest < ActionDispatch::IntegrationTest
     user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass-staff@example.com")
 
     get staff_users_url(host: ADMIN, record: user.id)
+    assert_select "button[data-command='Add person'][aria-keyshortcuts=N]", count: 1
+    assert_select "#record_panel button[data-command=Edit]:not([aria-keyshortcuts])"
+    assert_select "#record_panel button[data-command='Set password']:not([aria-keyshortcuts])"
+    assert_select "#record_panel a[data-command='Open page']:not([aria-keyshortcuts])"
+    assert_select "#record_panel [data-command='Remove from the platform']", count: 0
     assert_select "turbo-frame#record_panel section[data-record-id=?]", user.id.to_s do
       assert_select "span", text: "Not set"
       assert_select "span", text: "Not verified"

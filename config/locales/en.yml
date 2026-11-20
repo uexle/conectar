@@ -111,6 +111,7 @@ en:
     new: "New %{model}"
     new_title: New record
     open_page: Open
+    open_page_command: Open page
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
@@ -1191,6 +1192,7 @@ en:
           submit: Set password
     organizations:
       show:
+        copy_address: Copy environment address
         title: Environment
         address: Address
         slug: Identifier
@@ -1456,6 +1458,9 @@ en:
     empty:
       title: No tables yet
       description: Create the first table. Its fields and relations show up here.
+  settings_shortcuts:
+    save: Save section
+    discard: Discard changes
   model_builder:
     fields: Fields
     add_field: Add field
@@ -1470,6 +1475,7 @@ en:
       failed: The new order was not saved. The list is back as it was.
     views:
       label: Data or structure
+      open_data: View data
       data: Data
       structure: Structure
     status:
@@ -1921,6 +1927,7 @@ en:
       password_defined: Set
       password_undefined: Not set
       password_new: Set a new one
+      password_new_command: New password
       password_set: Set password
       password_title: Set password
       verified: Verified
@@ -2281,6 +2288,7 @@ en:
     no_results: No projects match your search.
     missing: Project unavailable. Close the panel and choose another project.
   organization_screens:
+    view_owner: View owner
     title: Organizations
     description: 'Environments created on the platform. Read only: tenant data stays
       in its environment.'
@@ -2466,6 +2474,7 @@ en:
     copied: API address copied
     failed: Couldn't copy the address
   api_reference:
+    back_command: Back to records
     title: "%{section} · %{table} · API · conectar"
     crumb: API
     link: API

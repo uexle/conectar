@@ -10,7 +10,7 @@
         <ul class="flex flex-col gap-0.5">
           <% group[:items].each do |item| %>
             <%= tag.li(hidden: !match?(item), data: { ui__guide_nav_target: "item", label: item[:label] }) do %>
-              <%= link_to item[:href], class: ITEM, aria: { current: ("page" if item[:current]) } do %><% if item[:method] %><span class="<%= METHOD %>"><%= item[:method] %></span><% end %><%= item[:label] %><% end %>
+              <%= link_to item[:href], class: ITEM, **(item[:html] || {}).deep_merge(aria: { current: ("page" if item[:current]) }) do %><% if item[:method] %><span class="<%= METHOD %>"><%= item[:method] %></span><% end %><%= item[:label] %><% end %>
             <% end %>
           <% end %>
         </ul>

@@ -26,35 +26,38 @@ class TenantRecordsTest < ApplicationSystemTestCase
   test "creating, editing, deleting and undoing the delete of records in the panel beside the grid" do
     sign_in_tenant
     within("#home-tables") { press "Note" }
-    activate "New record"
+    assert_selector "a[data-command='New record'][aria-keyshortcuts=N]"
+    native_keys "n"
     assert_current_path(/record=new/)
     within "#record_panel" do
       assert_selector "h2", text: "New record"
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Hello"
       attach_file "Photo", @photo, make_visible: true
-      shortcut "Enter", ctrlKey: true
+      native_ctrl :enter
     end
     assert_selector "tbody tr", text: "Hello"
     within "#record_panel" do
       assert_field "Title", with: ""
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "World"
-      press "Create"
+      native_ctrl "s"
       assert_selector "h2", text: "World"
     end
     assert_selector "tbody tr[aria-current=true]", text: "World"
     assert_current_path(/record=\d+/)
 
-    within("#record_panel") { press "Edit" }
+    page.execute_script("arguments[0].focus()", find("#record-panel-title"))
+    native_keys "e"
     within "#record_panel" do
+      assert_field "Title", with: "World"
       fill_labeled "Title", with: ""
       press "Save"
       assert_selector "p#record_title-error", text: "can't be blank"
       assert_selector "input#record_title[aria-invalid=true]"
       assert_selector "input#record_title:focus"
       fill_labeled "Title", with: "Later"
-      press "Save"
+      native_ctrl "s"
       assert_selector "h2", text: "Later"
     end
     assert_selector "tbody tr[aria-current=true]", text: "Later"

@@ -218,6 +218,7 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_account_url(host: tenant_host)
     assert_select "input[type=radio][name=?][value=false][checked]", "organizations_user[keyboard_shortcuts]"
+    assert_equal [ "⌘ K", "⌘ S", "Esc" ], css_select("aside[aria-label] li kbd").map(&:text)
     assert_select "header button[data-command='Copy the API address']:not([aria-keyshortcuts])"
   end
 

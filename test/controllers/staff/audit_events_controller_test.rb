@@ -170,7 +170,7 @@ class Staff::AuditEventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#record_panel a[aria-label='Previous event'][href=?]", staff_audit_events_path(**query, record: latest.id)
     assert_select "#record_panel [aria-label='Next event'][disabled]"
     assert_select "#record_panel a[data-record-panel-target=close][href=?]", staff_audit_events_path(**query)
-    assert_select "#record_panel a[data-turbo-frame=_top][href=?]", staff_audit_event_path(first, **query)
+    assert_select "#record_panel a[data-turbo-frame=_top][href=?][data-command='Open page']", staff_audit_event_path(first, **query)
 
     get staff_audit_event_path(first), params: query
     assert_select "nav[aria-label=Breadcrumb] a[href=?]", staff_audit_events_path(**query)

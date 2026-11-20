@@ -352,6 +352,29 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "dialog[open] [role=option]", text: /\AAPI reference\z/
   end
 
+  test "native N in People opens Add person only while single keys are on, and E opens the person's editor" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_users_path
+    native_keys "n"
+    assert_selector "dialog[open] h2", text: "Add person"
+    native_keys :escape
+    assert_no_selector "dialog[open]"
+
+    owner = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email) }
+    visit tenant_user_path(owner)
+    native_keys "e"
+    assert_selector "dialog[open] h2", text: "Edit name"
+
+    Tenancy::Record.with_tenant("acme") { owner.update!(keyboard_shortcuts: false) }
+    visit tenant_users_path
+    assert_no_selector "[aria-keyshortcuts=N]"
+    native_keys "n"
+    assert_no_selector "dialog[open]"
+    native_ctrl "k"
+    within(find("[role=option]", text: "Add person")) { assert_no_selector "kbd" }
+  end
+
   test "N presses the screen's New: the one button in view, at each width" do
     sign_in_tenant
     visit tenant_project_path(@project)

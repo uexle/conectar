@@ -6,8 +6,9 @@
   <% sheet.with_actions do %>
     <% if permitted_projects?(:update) %>
       <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "edit-project", open: @open_dialog == :name) do |dialog| %>
-        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
-        <%= form_with model: project, url: path, method: :patch, id: "edit-project-form", data: { turbo_frame: "_top", turbo_action: "replace" } do |form| %>
+        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm, **command_attributes(t("people.actions.edit"), icon: "pencil-simple", shortcut: "E")) %>
+        <%= form_with model: project, url: path, method: :patch, id: "edit-project-form", data: { turbo_frame: "_top", turbo_action: "replace",
+              controller: "submit-shortcut", action: "keydown->submit-shortcut#submit", submit_shortcut_save_value: true } do |form| %>
           <%= query_fields(stay) %>
           <%= render Ui::Field.new(label: t("project_screens.name"), form:, attribute: :name, required: true) do |field| %><% field.with_input(autofocus: true) %><% end %>
         <% end %>

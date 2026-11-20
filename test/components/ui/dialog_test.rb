@@ -41,6 +41,16 @@ class Ui::DialogTest < ViewComponent::TestCase
     assert_selector "button[data-action='ui--dialog#open'] svg"
   end
 
+  test "the command attributes reach the trigger without replacing the dialog action" do
+    render_inline(Ui::Dialog.new(title: "New project")) do |component|
+      component.with_trigger(label: "New project", icon: "plus", data: { command: "New project" }, aria: { keyshortcuts: "N" })
+      "Body"
+    end
+
+    assert_selector "button[data-command='New project'][aria-keyshortcuts=N][aria-label='New project']" \
+      "[data-action='ui--dialog#open'][data-ui--dialog-target=trigger][aria-haspopup=dialog]"
+  end
+
   test "dismissible: false has no close button" do
     dialog(dismissible: false)
 

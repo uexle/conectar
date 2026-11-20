@@ -21,7 +21,7 @@
         <% end %>
       <% elsif no_roles %>
         <%= render Ui::EmptyState.new(title: t("roles.index.empty.title"), description: t("roles.index.empty.description"), icon: "key") do |empty| %>
-          <% empty.with_primary_action(href: roles_list_path(new: 1), icon: "plus") { t("roles.index.new") } if creatable %>
+          <% empty.with_primary_action(href: roles_list_path(new: 1), icon: "plus", **command_attributes(t("roles.index.new"), icon: "plus", shortcut: "N")) { t("roles.index.new") } if creatable %>
         <% end %>
       <% else %>
         <%= render RoleCards.new(items: @cards, current: @role&.id) %>

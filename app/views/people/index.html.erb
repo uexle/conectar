@@ -30,7 +30,7 @@
         <% end %>
       <% elsif no_people %>
         <%= render Ui::EmptyState.new(title: t(".empty.title"), description: t(".empty.description"), icon: "users-three") do |empty| %>
-          <% empty.with_primary_action(href: people_list_path(new: 1), icon: "plus") { t(".new") } if creatable && !limit %>
+          <% empty.with_primary_action(href: people_list_path(new: 1), icon: "plus", **command_attributes(t("people.index.new"), icon: "plus", shortcut: "N")) { t(".new") } if creatable && !limit %>
         <% end %>
       <% else %>
         <%= render ResourceList.new(label: t(".title"), rows: @rows, current: @person&.id, columns: [

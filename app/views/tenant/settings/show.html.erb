@@ -10,7 +10,7 @@
       <%= render(Ui::Link.new(href: tenant_account_path)) { t(".account_link") } %>.
     <% end %>
     <% layout.with_rail do %>
-      <%= render ContextRail.new(label: t(".rail.label"), shortcuts_title: t(".rail.shortcuts"), shortcuts: [ { keys: "⌘ K", label: t(".rail.search") } ]) do |rail| %>
+      <%= render ContextRail.new(label: t(".rail.label"), shortcuts_title: t(".rail.shortcuts"), shortcuts: settings_shortcuts) do |rail| %>
         <% rail.with_block(title: t(".rail.who")) { t(".rail.who_text") } %>
         <% rail.with_block(title: t(".rail.on_save")) do %>
           <%= t(".rail.on_save_text") %>

@@ -15,8 +15,8 @@ module Ui
              "motion-reduce:scale-100 motion-reduce:open:starting:scale-100"
     INNER = "flex max-h-[inherit] min-h-0 flex-col"
 
-    renders_one :trigger, ->(label:, icon: nil, leading_icon: nil, variant: :secondary, size: :md, disabled: false) {
-      attributes = { variant:, size:, disabled:, aria: { haspopup: "dialog", expanded: false }, data: { action: "ui--dialog#open", "ui--dialog-target": "trigger" } }
+    renders_one :trigger, ->(label:, icon: nil, leading_icon: nil, variant: :secondary, size: :md, disabled: false, **html) {
+      attributes = html.deep_merge(variant: variant, size: size, disabled: disabled, aria: { haspopup: "dialog", expanded: false }, data: { action: "ui--dialog#open", "ui--dialog-target": "trigger" })
       icon ? IconButton.new(icon:, label:, **attributes) : Button.new(icon: leading_icon, **attributes).with_content(label)
     }
     renders_one :footer

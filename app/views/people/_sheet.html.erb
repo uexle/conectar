@@ -12,7 +12,8 @@
       <%= copy %>
       <% if updatable %>
       <%= render Ui::Dialog.new(title: t("people.sheet.edit_title"), size: :sm, id: "person-#{person.id}-name", open: @open_dialog == :name) do |dialog| %>
-        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
+        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm,
+              **command_attributes(t("people.actions.edit"), icon: "pencil-simple", shortcut: ("E" unless panel))) %>
         <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-name-form", data: submit_data do |form| %>
           <%= query_fields(stay) %>
           <%= render "people/name_fields", form: %>
@@ -58,7 +59,8 @@
         <% if updatable %>
           <% fact.with_action do %>
             <%= render Ui::Dialog.new(title: t("people.sheet.password_title"), size: :sm, id: "person-#{person.id}-password", open: @open_dialog == :password) do |dialog| %>
-              <% dialog.with_trigger(label: t(person.password_set? ? "people.sheet.password_new" : "people.sheet.password_set"), variant: :ghost, size: :sm) %>
+              <% password_label = t(person.password_set? ? "people.sheet.password_new" : "people.sheet.password_set") %>
+              <% dialog.with_trigger(label: password_label, variant: :ghost, size: :sm, **command_attributes(t(person.password_set? ? "people.sheet.password_new_command" : "people.sheet.password_set"), icon: "key")) %>
               <%= form_with model: person, url: person_url, method: :patch, id: "person-#{person.id}-password-form", class: "flex flex-col gap-4", data: submit_data do |form| %>
                 <%= query_fields(stay) %>
                 <%= render Ui::Field.new(label: person.class.human_attribute_name(:password), form:, attribute: :password, hint: t("people.fields.password_hint")) do |field| %>

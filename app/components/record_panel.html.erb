@@ -27,7 +27,8 @@
       <h2 id="record-panel-title" tabindex="-1" class="<%= TITLE %>" data-record-panel-target="title"><%= title %></h2>
       <% if @can_update %>
         <div class="flex shrink-0 items-center gap-2">
-          <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: panel_url(edit: 1))) { t("record_panel.edit") } %>
+          <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: panel_url(edit: 1),
+                **helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple", shortcut: "E"))) { t("record_panel.edit") } %>
         </div>
       <% end %>
     </div>

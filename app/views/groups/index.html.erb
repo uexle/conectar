@@ -21,7 +21,7 @@
         <% end %>
       <% elsif no_groups %>
         <%= render Ui::EmptyState.new(title: t("groups.index.empty.title"), description: t("groups.index.empty.description"), icon: "users-three") do |empty| %>
-          <% empty.with_primary_action(href: groups_list_path(new: 1), icon: "plus") { t("groups.index.new") } if creatable %>
+          <% empty.with_primary_action(href: groups_list_path(new: 1), icon: "plus", **command_attributes(t("groups.index.new"), icon: "plus", shortcut: "N")) { t("groups.index.new") } if creatable %>
         <% end %>
       <% else %>
         <%= render GroupCards.new(items: @cards, current: @group&.id) %>

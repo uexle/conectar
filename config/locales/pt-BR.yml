@@ -110,6 +110,7 @@ pt-BR:
     new: "Novo %{model}"
     new_title: Novo registro
     open_page: Abrir
+    open_page_command: Abrir página
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
@@ -1233,6 +1234,7 @@ pt-BR:
           submit: Definir senha
     organizations:
       show:
+        copy_address: Copiar endereço do ambiente
         title: Ambiente
         address: Endereço
         slug: Identificador
@@ -1498,6 +1500,9 @@ pt-BR:
     empty:
       title: Nenhuma tabela ainda
       description: Crie a primeira tabela. Os campos e as relações aparecem aqui.
+  settings_shortcuts:
+    save: Salvar a seção
+    discard: Descartar alterações
   model_builder:
     fields: Campos
     add_field: Adicionar campo
@@ -1512,6 +1517,7 @@ pt-BR:
       failed: A nova ordem não foi salva. A lista voltou ao que era.
     views:
       label: Dados ou estrutura
+      open_data: Ver dados
       data: Dados
       structure: Estrutura
     status:
@@ -1963,6 +1969,7 @@ pt-BR:
       password_defined: Definida
       password_undefined: Não definida
       password_new: Definir nova
+      password_new_command: Nova senha
       password_set: Definir senha
       password_title: Definir senha
       verified: Verificado
@@ -2340,6 +2347,7 @@ pt-BR:
     no_results: Nenhum projeto corresponde à busca.
     missing: Projeto indisponível. Feche o painel e selecione outro projeto.
   organization_screens:
+    view_owner: Ver dono
     title: Organizações
     description: 'Os ambientes criados na plataforma. Só leitura: o que há dentro de
       cada um fica nele.'
@@ -2525,6 +2533,7 @@ pt-BR:
     copied: Endereço da API copiado
     failed: Não foi possível copiar o endereço
   api_reference:
+    back_command: Voltar à grade
     title: "%{section} · %{table} · API · conectar"
     crumb: API
     link: API

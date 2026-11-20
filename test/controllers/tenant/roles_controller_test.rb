@@ -30,7 +30,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-record-id] a", text: "Member"
     assert_select "li[data-record-id] [aria-label=?]", "Protected"
     assert_select "p", text: "1–2 of 2"
-    assert_select "button", text: "New role"
+    assert_select "button[data-command='New role'][aria-keyshortcuts=N]", count: 1
     assert_select "[data-record-count]", count: 0
 
     get tenant_roles_url(q: "nobody-here", host: tenant_host)
@@ -50,7 +50,9 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel section[data-record-id=?]", role_id.to_s do
       assert_select "h2", text: "Editor"
       assert_select "a[href=?]", tenant_role_path(id: role_id), text: /\AOpen\z/
-      assert_select "a[href=?]", edit_tenant_role_path(id: role_id), text: "Edit"
+      assert_select "a[href=?][data-command=Edit]:not([aria-keyshortcuts])", edit_tenant_role_path(id: role_id), text: "Edit"
+      assert_select "a[data-command='Open page']"
+      assert_select "[data-command='Delete role']", count: 0
       assert_select "h3", text: "What the role allows"
       assert_select "h3", text: "Who has this role"
       assert_select "input[type=checkbox], input[type=text]", count: 0
