@@ -1,15 +1,18 @@
 module Landing
   class ProductWindow < ViewComponent::Base
     ORIGIN = "https://lojaaurora.conectar.app".freeze
-    RECORD_PATH = "/api/projects/loja/pedidos/#{OrderGrid::FEATURED_ORDER.id}".freeze
-    FRAME = "min-w-0 overflow-hidden rounded-ui-xl border border-ui-border bg-ui-surface"
-    KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
+    ORDERS_PATH = "/api/projects/loja/pedidos".freeze
+    RECORD_PATH = "#{ORDERS_PATH}/#{OrderGrid::FEATURED_ORDER.id}".freeze
+    FRAME = "flex min-w-0 flex-col overflow-hidden rounded-ui-xl border border-ui-border bg-ui-bg shadow-ui-1"
     STATES = %i[grid model publish fill connect track].freeze
+    ADDRESSES = {
+      grid: "/loja/pedidos?record=1042", model: "/loja/estrutura", publish: "/loja/estrutura",
+      fill: "/loja/pedidos", connect: "/loja/pedidos/api", track: "/loja/pedidos?record=1041&tab=history"
+    }.freeze
+    RAIL = { home: "house", data: "table", structure: "tree-structure", people: "users", activity: "pulse" }.freeze
 
-    def self.record_json
-      order = OrderGrid::FEATURED_ORDER
-      JSON.pretty_generate(data: { id: order.id, codigo: "PED-#{order.id}", cliente_id: order.customer_id,
-                                   status: order.status, total: order.total })
+    def self.record_json(order: OrderGrid::FEATURED_ORDER, updated_at: "2026-10-18T13:42:08Z")
+      JSON.pretty_generate(data: order.api_fields.merge(updated_at:))
     end
 
     def initialize(state:, framed: true)
@@ -21,6 +24,12 @@ module Landing
 
     private
 
-    def grid? = @state.in?(%i[grid fill])
+    def builder? = @state.in?(%i[model publish])
+    def history? = @state == :track
+    def hero? = @state == :grid
+
+    def title
+      t(builder? ? "landing.mock.structure" : "landing.tables.pedidos")
+    end
   end
 end

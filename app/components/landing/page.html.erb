@@ -1,38 +1,60 @@
 <div class="font-ui text-ui-text">
-  <header id="product" class="relative isolate scroll-mt-16 pt-16 md:pt-24 lg:px-6 xl:pt-32">
-    <div class="relative z-10 flex flex-col items-start gap-5 lg:max-w-[55%]">
+  <header id="product" class="relative isolate scroll-mt-16 pt-10 pb-16 lg:px-6 lg:pt-[88px] lg:pb-32">
+    <div class="relative z-10 flex flex-col items-start gap-4 lg:max-w-[45rem] lg:gap-6">
       <p class="<%= KICKER %> flex items-center gap-2">
         <span class="size-2 rounded-[2px] bg-ui-brand" aria-hidden="true"></span>
         <%= t("landing.hero.kicker") %>
       </p>
       <h1 class="grid text-[40px]/[44px] font-semibold tracking-[-0.02em] lg:text-[64px]/[68px]">
-        <span class="theme-light-only col-start-1 row-start-1"><%= t("landing.hero.light") %></span>
-        <span class="theme-dark-only col-start-1 row-start-1"><%= t("landing.hero.dark") %></span>
+        <% %w[light dark].each do |theme| %>
+          <% words = t("landing.hero.#{theme}").split %>
+          <% headline = capture do %>
+            <%= words[0...-2].join(" ") %> <span class="landing-composition-headline whitespace-nowrap"><%= words.last(2).join(" ") %></span>
+          <% end %>
+          <span class="invisible col-start-1 row-start-1" aria-hidden="true"><%= headline %></span>
+          <span class="theme-<%= theme %>-only col-start-1 row-start-1"><%= headline %></span>
+        <% end %>
       </h1>
-      <div class="mt-2 flex w-full flex-col gap-2 sm:flex-row lg:w-auto max-sm:*:h-11">
+      <div class="mt-2 flex w-full flex-col gap-2 sm:flex-row lg:w-auto lg:gap-3 max-sm:*:h-11">
         <%= render(Ui::Button.new(href: account_path, size: :lg)) { t("landing.accounts.#{@signed_in ? 'dashboard' : 'signup'}") } %>
         <%= render(Ui::Button.new(href: helpers.docs_path, variant: :secondary, size: :lg)) do %>
           <%= t("landing.guide") %>
-          <%= helpers.icon "arrow-up-right", class: "size-4", "aria-hidden": true %>
+          <span aria-hidden="true">→</span>
         <% end %>
       </div>
     </div>
-    <pre aria-hidden="true" class="pointer-events-none h-[170px] overflow-hidden font-ui-mono text-[13px]/4 text-ui-text-3 opacity-35 [mask-image:linear-gradient(transparent,black_22%,black_74%,transparent)] lg:absolute lg:inset-s-1/2 lg:inset-e-0 lg:top-0 lg:-z-10 lg:h-[480px] lg:[mask-image:linear-gradient(90deg,transparent,black_28%,black_92%,transparent)]"><%= ascii %></pre>
-    <div class="lg:relative lg:mt-16">
+    <pre aria-hidden="true" class="landing-hero-ascii pointer-events-none overflow-hidden font-ui-mono text-[13px]/4"><%= ASCII_FRAME %></pre>
+    <div class="relative lg:mt-[72px]">
       <%= render Landing::ProductWindow.new(state: :grid) %>
     </div>
   </header>
 
-  <section id="how-it-works" aria-labelledby="landing-journey-title" class="<%= SECTION %> mt-16 md:mt-24 lg:mt-32">
+  <section id="how-it-works" aria-labelledby="landing-journey-title" class="<%= SECTION %>">
     <%= heading(:journey) %>
-    <ol class="space-y-12 lg:space-y-16">
-      <% CHAPTERS.each_with_index do |chapter, index| %>
-        <li class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
-          <div class="space-y-2 lg:border-s lg:border-ui-border lg:ps-6">
-            <p class="<%= KICKER %>"><%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %></p>
+    <div class="hidden items-start gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
+      <ol>
+        <% CHAPTERS.each_with_index do |chapter, index| %>
+          <li class="<%= class_names('border-s-2 py-[18px] ps-6', index.zero? ? 'border-ui-text' : 'border-ui-border text-ui-text-2') %>">
+            <p class="<%= KICKER %> mb-1 flex items-center gap-2">
+              <span class="<%= class_names('size-2 rounded-[2px]', index.zero? ? 'bg-ui-brand' : 'bg-ui-border-strong') %>" aria-hidden="true"></span>
+              <%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %>
+            </p>
             <h3 class="<%= SUBTITLE %>"><%= t("landing.chapters.#{chapter}.title") %></h3>
-            <p class="text-ui-body text-ui-text-2"><%= t("landing.chapters.#{chapter}.lede") %></p>
-          </div>
+            <% if index.zero? %>
+              <p class="mt-2 max-w-[344px] text-base/6 text-ui-text-2"><%= t("landing.chapters.#{chapter}.detail") %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+      <%= render Landing::ProductWindow.new(state: :model) %>
+    </div>
+
+    <ol class="space-y-12 lg:hidden">
+      <% CHAPTERS.each_with_index do |chapter, index| %>
+        <li class="space-y-1.5">
+          <p class="<%= KICKER %>"><%= "%02d" % (index + 1) %> · <%= t("landing.chapters.#{chapter}.kicker") %></p>
+          <h3 class="<%= SUBTITLE %>"><%= t("landing.chapters.#{chapter}.title") %></h3>
+          <p class="pb-2.5 text-ui-body text-ui-text-2"><%= t("landing.chapters.#{chapter}.lede") %></p>
           <%= render Landing::ProductWindow.new(state: chapter) %>
         </li>
       <% end %>
@@ -41,10 +63,15 @@
 
   <section aria-labelledby="landing-record-title" class="<%= SECTION %>">
     <%= heading(:record) %>
-    <div class="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <%= render Landing::OrderGrid.new %>
-      <span class="mx-auto font-ui-mono text-ui-text-3 lg:mt-12" aria-hidden="true">
-        <span class="lg:hidden">↓</span><span class="hidden lg:inline">→</span>
+    <div class="grid min-w-0 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] lg:gap-0">
+      <div class="min-w-0">
+        <%= render Landing::OrderGrid.new %>
+        <p class="mt-4 flex gap-2.5 font-ui-mono text-xs text-ui-text-3">
+          <span aria-hidden="true">[+]</span><%= t("landing.record.hint") %>
+        </p>
+      </div>
+      <span class="font-ui-mono text-ui-text-3 lg:text-center" aria-hidden="true">
+        <span class="block whitespace-pre pl-4 leading-[14px] lg:hidden">│<br>▼</span><span class="hidden lg:inline">──▶</span>
       </span>
       <%= render Landing::ProductWindow.new(state: :connect, framed: false) %>
     </div>
@@ -52,79 +79,39 @@
 
   <section aria-labelledby="landing-capabilities-title" class="<%= SECTION %>">
     <%= heading(:capabilities) %>
-    <div tabindex="0" role="region" aria-label="<%= t("landing.capabilities.kicker") %>"
-         class="grid snap-x snap-mandatory auto-cols-[min(85%,24rem)] grid-flow-col gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] lg:grid-flow-row lg:grid-cols-[7fr_5fr] lg:gap-4 lg:overflow-visible <%= Ui::Base::FOCUS_RING %>">
-      <article class="<%= TILE %>">
-        <p class="<%= KICKER %>"><%= t("landing.access.kicker") %></p>
-        <h3 class="<%= SUBTITLE %>"><%= t("landing.access.title") %></h3>
-        <p class="mt-2 text-ui-body text-ui-text-2"><%= t("landing.access.lede") %></p>
-        <dl class="<%= CARD %> mt-6 divide-y divide-ui-border text-ui-cell">
-          <% [[ "pedidos", "own" ], [ "clientes", "all" ], [ "produtos", "all" ]].each do |table, scope| %>
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-              <dt><%= t("landing.tables.#{table}") %></dt>
-              <dd><%= render(Ui::Chip.new(variant: :filter)) { scope } %></dd>
-            </div>
-          <% end %>
-        </dl>
-      </article>
-      <article class="<%= TILE %>">
-        <p class="<%= KICKER %>"><%= t("landing.history.kicker") %></p>
-        <h3 class="<%= SUBTITLE %>"><%= t("landing.history.title") %></h3>
-        <p class="mt-2 text-ui-body text-ui-text-2"><%= t("landing.history.lede") %></p>
-        <div class="mt-6">
-          <%= render Landing::ProductWindow.new(state: :track, framed: false) %>
-        </div>
-      </article>
-      <article class="min-w-0 snap-start rounded-ui-lg bg-ui-graphite p-5 lg:p-8">
-        <div class="space-y-2 text-ui-text [color-scheme:dark]">
-          <p class="<%= KICKER %>"><%= t("landing.isolation.kicker") %></p>
-          <h3 class="<%= SUBTITLE %>"><%= t("landing.isolation.title") %></h3>
-          <p class="text-ui-body text-ui-text-2"><%= t("landing.isolation.lede") %></p>
-          <pre aria-hidden="true" class="mt-6 overflow-hidden font-ui-mono text-ui-cell text-ui-text-2"><%= "conectar\n├─ Loja Aurora\n│  └─ #{t("landing.isolation.database")}\n└─ Oficina Vento\n   └─ #{t("landing.isolation.database")}" %></pre>
-        </div>
-      </article>
-      <article class="<%= TILE %>">
-        <p class="<%= KICKER %>"><%= t("landing.keyboard.kicker") %></p>
-        <h3 class="<%= SUBTITLE %>"><%= t("landing.keyboard.title") %></h3>
-        <p class="mt-2 text-ui-body text-ui-text-2"><%= t("landing.keyboard.lede") %></p>
-        <ul class="<%= CARD %> mt-6 divide-y divide-ui-border text-ui-cell">
-          <% [[ "search", "⌘ K" ], [ "projects", "G P" ], [ "structure", "G S" ]].each do |action, keys| %>
-            <li class="flex items-center justify-between gap-2 px-3 py-2">
-              <%= t("landing.keyboard.#{action}") %>
-              <%= render(Ui::Kbd.new) { keys } %>
-            </li>
-          <% end %>
-        </ul>
-      </article>
-    </div>
+    <%= render Landing::Capabilities.new %>
   </section>
 
   <section aria-labelledby="landing-audience-title" class="<%= SECTION %>">
     <%= heading(:audience) %>
-    <div class="grid gap-8 md:grid-cols-2 lg:gap-16">
+    <div class="grid md:grid-cols-2">
       <% %i[manager consultant].each do |profile| %>
-        <article class="space-y-4">
+        <article class="space-y-3 border-ui-border first:border-b first:pb-8 last:pt-8 md:first:border-b-0 md:first:border-e md:first:pb-0 md:first:pe-8 md:last:pt-0 md:last:ps-8 lg:first:pe-12 lg:last:ps-12">
+          <p class="<%= KICKER %>"><%= t("landing.audience.#{profile}.kicker") %></p>
           <h3 class="text-2xl/8 font-semibold"><%= t("landing.audience.#{profile}.title") %></h3>
-          <%= points(t("landing.audience.#{profile}.points")) %>
+          <p class="max-w-[44ch] text-base/6 text-ui-text-2"><%= t("landing.audience.#{profile}.lede") %></p>
+          <div class="pt-2"><%= points(t("landing.audience.#{profile}.points")) %></div>
         </article>
       <% end %>
     </div>
   </section>
 
-  <section id="documentation" aria-labelledby="landing-api-title" class="relative isolate scroll-mt-16 py-16 md:py-24 lg:px-6 xl:py-32">
+  <section id="documentation" aria-labelledby="landing-api-title" class="landing-composition-section isolate scroll-mt-16">
     <div class="absolute inset-0 -z-10 bg-ui-graphite shadow-[0_0_0_100vmax_var(--ui-graphite)] [clip-path:inset(0_-100vmax)]" aria-hidden="true"></div>
-    <div class="grid items-start gap-8 text-ui-text [color-scheme:dark] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+    <div class="grid items-start gap-8 text-ui-text [color-scheme:dark] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div class="space-y-4">
         <p class="<%= KICKER %>"><%= t("landing.api.kicker") %></p>
         <h2 id="landing-api-title" class="<%= TITLE %>"><%= t("landing.api.title") %></h2>
         <p class="<%= LEDE %>"><%= t("landing.api.lede") %></p>
-        <%= points(t("landing.api.points")) %>
-        <%= render(Ui::Button.new(href: helpers.docs_path, variant: :ghost, size: :lg)) do %>
-          <%= t("landing.guide") %>
-          <%= helpers.icon "arrow-up-right", class: "size-4", "aria-hidden": true %>
-        <% end %>
+        <div class="pt-2"><%= points(api_points) %></div>
+        <p class="landing-api-guide pt-3">
+          <%= render(Ui::Link.new(href: helpers.docs_path, standalone: true)) do %>
+            <%= t("landing.guide") %>
+            <span aria-hidden="true">→</span>
+          <% end %>
+        </p>
       </div>
-      <div class="min-w-0 space-y-2">
+      <div class="landing-api-panels min-w-0 overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface">
         <% api_panels.each do |panel| %>
           <%= render panel %>
         <% end %>
@@ -132,31 +119,29 @@
     </div>
   </section>
 
-  <section id="pricing" aria-labelledby="landing-pricing-title" class="<%= SECTION %>">
+  <section id="pricing" aria-labelledby="landing-pricing-title" class="landing-composition-section grid scroll-mt-16 items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
     <%= heading(:pricing) %>
     <div class="grid gap-4 md:grid-cols-2 md:gap-6">
       <% PlanComparison::PLANS.each do |plan| %>
         <% standard = plan == Platform::Organization::STANDARD %>
         <article class="<%= CARD %> flex flex-col gap-4 p-5 lg:p-8">
-          <div class="flex min-h-7 flex-wrap items-center gap-2">
+          <div class="flex min-h-7 items-center justify-between gap-2">
             <h3 class="<%= SUBTITLE %>"><%= t("layouts.chrome.plans.#{plan}") %></h3>
-            <% if standard %>
-              <span class="[color-scheme:light]"><%= render(Ui::Chip.new(variant: :brand)) { t("landing.pricing.soon") } %></span>
-            <% else %>
-              <p class="text-ui-cell text-ui-text-3"><%= t("landing.pricing.default") %></p>
-            <% end %>
+            <span class="<%= class_names('inline-flex shrink-0', '[color-scheme:light]' => standard) %>">
+              <%= render(Ui::Chip.new(variant: standard ? :brand : :neutral)) { t("landing.pricing.#{standard ? 'soon' : 'default'}") } %>
+            </span>
           </div>
           <p class="text-[32px]/10 font-semibold tracking-[-0.02em]"><%= t("landing.pricing.free") %></p>
-          <dl class="divide-y divide-ui-border border-y border-ui-border font-ui-mono text-ui-cell">
+          <dl class="mt-2 divide-y divide-ui-border border-y border-ui-border font-ui-mono text-ui-cell">
             <% PlanComparison::CEILINGS.each do |key, ceiling| %>
-              <div class="flex justify-between gap-3 py-2">
+              <div class="flex min-h-8 items-center justify-between gap-3 py-1">
                 <dt class="text-ui-text-2"><%= t("landing.pricing.limits.#{key}") %></dt>
                 <dd><%= standard ? t("plan_comparison.unlimited") : helpers.number_with_delimiter(ceiling) %></dd>
               </div>
             <% end %>
           </dl>
           <%= points(t("landing.pricing.#{standard ? 'standard' : 'test'}")) %>
-          <div class="mt-auto pt-2">
+          <div class="mt-auto pt-4 max-sm:*:h-11">
             <% if standard %>
               <%= render(Ui::Button.new(variant: :secondary, size: :lg, disabled: true)) { t("landing.pricing.unavailable") } %>
             <% else %>

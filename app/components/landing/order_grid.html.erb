@@ -1,21 +1,43 @@
-<div class="min-w-0 overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface">
+<div class="<%= class_names('min-w-0 overflow-hidden bg-ui-surface', 'rounded-ui-lg border border-ui-border' => !embedded?) %>">
   <table class="w-full table-fixed text-left text-ui-cell">
     <caption class="sr-only"><%= t("landing.tables.pedidos") %></caption>
-    <thead class="border-b border-ui-border bg-ui-sidebar text-ui-text-2">
-      <tr>
-        <th scope="col" class="w-[19%] px-2 py-2 font-medium sm:px-3"><%= t("landing.columns.order") %></th>
-        <th scope="col" class="px-2 py-2 font-medium sm:px-3"><%= t("landing.columns.customer") %></th>
-        <th scope="col" class="w-[29%] px-2 py-2 font-medium sm:px-3 lg:w-[25%]"><%= t("landing.columns.status") %></th>
-        <th scope="col" class="hidden w-[20%] px-3 py-2 text-right font-medium xl:table-cell"><%= t("landing.columns.total") %></th>
+    <thead class="border-b border-ui-border bg-ui-bg text-ui-text-2">
+      <tr class="h-[34px]">
+        <th scope="col" class="<%= class_names('px-2 font-medium sm:px-3', embedded? ? 'w-[21%] xl:w-[76px]' : 'w-[52px] lg:w-16') %>">
+          <span class="flex items-center gap-1.5"><%= helpers.icon "hash", class: "hidden size-3.5 shrink-0 text-ui-text-3 min-[360px]:block", "aria-hidden": true if embedded? %><%= t("landing.columns.order") %></span>
+        </th>
+        <th scope="col" class="px-2 font-medium sm:px-3">
+          <span class="flex items-center gap-1.5"><%= helpers.icon "arrow-up-right", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": true if embedded? %><%= t("landing.columns.customer") %></span>
+        </th>
+        <th scope="col" class="<%= class_names('px-2 font-medium sm:px-3', embedded? ? 'w-[32%] lg:w-[24%] xl:w-[120px]' : 'w-28 lg:w-32') %>">
+          <span class="flex items-center gap-1.5"><%= helpers.icon "list", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": true if embedded? %><%= t("landing.columns.status") %></span>
+        </th>
+        <% if embedded? %>
+          <th scope="col" class="hidden w-[104px] px-3 font-medium xl:table-cell">
+            <span class="flex items-center gap-1.5"><%= helpers.icon "calendar-blank", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": true %><%= t("landing.mock.date") %></span>
+          </th>
+        <% end %>
+        <th scope="col" class="hidden w-[108px] px-3 text-right font-medium xl:table-cell"><% if embedded? %><span class="me-1.5 font-ui-mono text-xs text-ui-text-3" aria-hidden="true">R$</span><% end %><%= t("landing.columns.total") %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-ui-border">
-      <% rows.each do |order| %>
-        <tr class="<%= "bg-ui-accent-soft" if order == FEATURED_ORDER %>">
-          <th scope="row" class="px-2 py-2 font-ui-mono text-xs font-normal text-ui-text-2 sm:px-3">#<%= order.id %></th>
-          <td class="px-2 py-2 sm:px-3"><%= render(Ui::Chip.new) { order.customer } %></td>
-          <td class="px-2 py-2 sm:px-3"><%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %></td>
-          <td class="hidden px-3 py-2 text-right font-ui-mono text-xs xl:table-cell"><%= currency(order) %></td>
+      <% rows.each_with_index do |order, index| %>
+        <% selected = order.id == selected_id && @state != :fill %>
+        <tr class="<%= class_names('h-9', 'bg-ui-accent-soft' => selected && @state != :grid,
+          'lg:bg-ui-accent-soft' => selected && @state == :grid, 'hidden lg:table-row' => embedded? && index >= 4) %>">
+          <th scope="row" class="px-2 font-ui-mono text-xs font-normal text-ui-text-2 sm:px-3">#<%= order.id %></th>
+          <td class="px-2 sm:px-3"><%= render(Ui::Chip.new) { order.customer } %></td>
+          <% featured_status = featured_status?(order) %>
+          <td class="<%= class_names('px-2 sm:px-3', 'bg-ui-surface shadow-[inset_0_0_0_2px_var(--ui-accent)]' => featured_status) %>">
+            <div class="<%= class_names('flex min-w-0 items-center justify-between gap-1', 'whitespace-nowrap' => !embedded?) %>">
+              <%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %>
+              <% if featured_status %><%= helpers.icon "caret-down", class: "size-3 shrink-0 text-ui-text-3", "aria-hidden": true %><% end %>
+            </div>
+          </td>
+          <% if embedded? %>
+            <td class="hidden px-3 text-xs text-ui-text-2 xl:table-cell"><%= order.date %></td>
+          <% end %>
+          <td class="hidden px-3 text-right font-ui-mono text-xs xl:table-cell"><%= currency(order) %></td>
         </tr>
       <% end %>
     </tbody>

@@ -12,88 +12,93 @@ en:
     journey:
       kicker: Journey
       title: From model to history, in one window.
-      lede: Five steps with data from Loja Aurora.
+      lede: Five steps with data from Loja Aurora. See what changes in each chapter.
     chapters:
       model:
         kicker: Model
-        title: Give the data a shape.
-        lede: Create the Orders model and connect each order to a customer.
+        title: Design tables with relationships.
+        lede: Add Customer to the Orders model as a relationship with Customers.
+        detail: Create the Orders model and link each order to a customer. Set rules for text, numbers, dates, options, files and relationships.
       publish:
         kicker: Publish
-        title: Open the table to your team.
-        lede: Publish the model to make its table and API available.
+        title: Publish when you’re ready.
+        lede: Publish the draft to create a table in your organization’s database.
       fill:
         kicker: Fill
-        title: Update orders in the grid.
-        lede: Mark the Padaria Bom Dia order as paid.
+        title: Work in the grid like a spreadsheet.
+        lede: Edit in the cell. Each person sees what their role allows.
       connect:
         kicker: Connect
-        title: Read the same record through REST.
+        title: Read and write through the API.
         lede: "Order #1041 is available through a GET request."
       track:
         kicker: Track
-        title: See who changed the record.
-        lede: The order history shows who changed its status.
+        title: See who changed what.
+        lede: See who changed the record, where the change came from and which fields kept their prior values.
     record:
       kicker: From record to API
       title: The data in the grid is in the API.
-      lede: Read the same order with the same access scope.
+      lede: See the same record with the same access scope. Change the order status and see the response update.
+      hint: 'Click the status of order #1041 to edit it.'
     capabilities:
       kicker: Capabilities
       title: What a spreadsheet cannot do.
-      lede: Four capabilities built into every environment.
+      lede: Four capabilities come with every environment, ready to use.
     access:
       kicker: Access
       title: Roles with scope
-      lede: Choose what people can read and change per table. Use own for their records and all for every record.
+      lede_html: A role defines what people can see and edit in each table. Use %{own} for their records and %{all} for every record.
     history:
       kicker: History
       title: See who made each change
-      lede: Open a record to see who changed it and when.
+      lede: See the previous and new values for fields that keep value history, for changes from the app or the API.
       event: Ana Lima edited 1 field
-      change: "Status · %{before} → %{after}"
     isolation:
       kicker: Isolation
       title: One database per organization
-      lede: Each environment has its own address and isolated data.
+      lede: Each environment has its own address and database. Each organization's data stays separate.
       database: Database
     keyboard:
       kicker: Keyboard
-      title: Open the command palette
-      lede: Find pages and actions from the keyboard.
-      search: Search commands
-      projects: Projects
-      structure: Project structure
+      title: One shortcut away
+      lede: Go to a table, find a record or start an order without leaving the keyboard.
+      search: Search or jump to…
     audience:
       kicker: Who it is for
       title: Built for two ways of working.
       manager:
+        kicker: Operations teams
+        lede: Describe tables in your team's own words, choose who sees each one and stop looking for the right version of a file.
         title: For teams that work in spreadsheets.
         points:
-          - Organize customers, orders and products in related tables.
-          - Give each person the access they need.
-          - Check a record’s history when a value changes.
+          - Edit cells directly in the grid
+          - Open attachments on a record's page
+          - See who made each change
       consultant:
+        kicker: Consultants building systems for clients
+        lede: Give each client an environment with its own address, people and database. Model, publish and hand it over with the API and access controls ready.
         title: For people who build systems for clients.
         points:
-          - Model the data and publish a working environment.
-          - Connect other tools through the API.
-          - Hand over an environment with its own address.
+          - An isolated database per organization
+          - Roles with own and all scopes
+          - REST API for every published table
     api:
       kicker: API
       title: Publish the table and the API is ready.
-      lede: Read and write records over REST on your environment’s host.
+      lede: REST routes for each published table, with the same access scope as the app.
+      list_note: The records are in data; pagination is in meta.
       points:
-        - Bearer JWT valid for one hour or Basic authentication
-        - "Responses in the data envelope, with meta on lists"
-        - Pagination, rate limits and access by role
+        authentication: One-hour JWT or Basic authentication
+        envelope_html: "List responses use the %{envelope} envelope"
+        pagination_html: "Pagination with %{page} and %{per_page}"
+        rate_limit_html: "Rate limit with %{retry_after}"
     pricing:
       kicker: Pricing
       title: Two plans, both free.
       lede: Every account starts on Test. Standard lifts the limits and is coming soon.
       free: Free
       soon: Coming soon
-      default: Default for new accounts
+      default: Default
       unavailable: Not yet available
       limits:
         projects: Projects
@@ -102,7 +107,7 @@ en:
       test:
         - Environment with its own address
         - API for each published table
-        - Roles and access scope
+        - Groups, roles and record history
       standard:
         - Everything in Test
     tables:
@@ -120,7 +125,78 @@ en:
       pago: Paid
       em_aberto: Open
       enviado: Shipped
-    search: Search
-    new_order: New
-    text_field: Text
+      cancelado: Canceled
+    new_order: New order
     published: Published
+    mock:
+      sales: Sales
+      role: Role
+      scope: Scope
+      actions:
+        read: Read
+        create: Create
+        edit: Edit
+        delete: Delete
+      allowed: Allowed
+      denied: Unavailable
+      edit_two: edited 2 fields
+      api_created: created the record
+      api_created_date: 10/18
+      api_edit_total: "API edited 1 field: Total"
+      record_created: Rafael Costa created the record
+      full_history: View full history
+      go_to: Go to
+      records: Records
+      command_actions: Actions
+      navigate: navigate
+      open: open
+      close: close
+      date: Date
+      home: Home
+      structure: Structure
+      team: Team
+      people: People and access
+      activity: Activity
+      data: Data
+      search_orders: Search orders
+      status_filter: Status is Open or Paid
+      filter: Filter
+      sample_count: 1–10 of 3,912
+      field_count: 6 fields
+      add_field: Add field
+      publish_changes: Publish changes
+      draft: draft
+      table_created: Orders table created
+      web: web
+      assignee: Assignee
+      tabs:
+        fields: Fields
+        files: Files
+        items: Items
+        history: History
+      types:
+        text: Text
+        relation: Relation
+        enum: Enumeration
+        date: Date
+        money: Currency
+        file: File
+        phone: Phone
+      fields:
+        code: Code
+        customer: Customer
+        status: Status
+        date: Date
+        total: Total
+        invoice: Invoice
+      identifiers:
+        name: nome
+        tax_id: cpf_cnpj
+        postal_code: cep
+        phone: telefone
+        code: codigo
+        customer: cliente
+        status: status
+        date: data
+        total: total
+        invoice: nota_fiscal

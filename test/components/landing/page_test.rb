@@ -8,9 +8,13 @@ class Landing::PageTest < ViewComponent::TestCase
     assert_selector "header h1", text: "Organized data, API ready."
     assert_selector "header a[href='/signup']", text: "Create account"
     assert_selector "main a[href='/docs']", text: "View the API guide"
-    assert_selector "#how-it-works ol > li", count: 5
+    assert_selector "#how-it-works > ol > li", count: 5
     assert_text "Order #1041 is available through a GET request."
     assert_selector "#documentation", text: "Publish the table and the API is ready."
+    assert_selector "#documentation a[href='/docs'].text-ui-accent", text: "View the API guide"
+    assert_selector "#landing-request pre", text: "/api/projects/loja/pedidos?page=1"
+    assert_selector "#landing-response [role=tab]", count: 4
+    assert_no_selector "#landing-response button[data-action='clipboard#copy']"
     assert_selector "#pricing dl:first-of-type dd", text: Organizations::Project::PLAN_LIMIT.to_s
     assert_selector "#pricing button[disabled]", text: "Not yet available"
     assert_selector "footer form[action='/preferences']", count: 2
@@ -32,7 +36,8 @@ class Landing::PageTest < ViewComponent::TestCase
     assert_selector "h1", text: "Os dados da operação, em ordem."
     assert_selector "h1", text: "Dados organizados, API pronta."
     assert_selector "td", text: "Padaria Bom Dia"
-    assert_text "GET /api/projects/loja/pedidos/1041"
-    assert_text "Histórico · #1041"
+    assert_selector "[aria-labelledby=landing-record-title]", text: "/api/projects/loja/pedidos/1041"
+    assert_selector "li[aria-current=true]", text: "Histórico"
+    assert_text "Ana Lima editou 1 campo"
   end
 end

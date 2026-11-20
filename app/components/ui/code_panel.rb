@@ -47,7 +47,7 @@ module Ui
     KEY_PATTERN = /\A(\s*"?)([a-z_]+)("?(?:: ?|=).*)\z/
     NOTE = "border-ui-border not-first:border-t px-4 py-2.5 text-ui-cell text-ui-text-2 max-lg:p-3 max-lg:text-ui-body"
 
-    def initialize(id:, label:, region_label:, variants:, selectors: [], keys: [], **html)
+    def initialize(id:, label:, region_label:, variants:, selectors: [], keys: [], copyable: true, **html)
       super(id: id, **html)
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
       raise ArgumentError, "#{self.class.name} needs a variant" if variants.empty?
@@ -58,6 +58,7 @@ module Ui
       @selectors = selectors
       @variants = variants
       @keys = keys
+      @copyable = copyable
     end
 
     private
