@@ -10,16 +10,16 @@ module ApiAddressHelper
     [ request.base_url, path, ("?#{query.to_query}" if query) ].join
   end
 
-  # The "Copy the API address" action: an icon button that declares C, and the toasts of its result.
-  # `html:` goes on its wrapper (a class per viewport, for a variant).
-  # A list's action steps aside while a side panel is open: the panel's record is the view then, and
-  # two visible actions with one key would leave the key with none.
+  # The "Copy the API address" action: a hidden command that declares C (no button on screen; C and the
+  # palette press it), and the toasts of its result. `html:` goes on its wrapper (a class per viewport,
+  # for a variant). One C at a time: a list's action steps aside while a side panel is open (the panel's
+  # record is the view then), since two actions in view with one key would leave the key with none.
   BESIDE_PANEL = "group-has-[[data-side-panel]:not(:empty)]/shell:hidden"
 
-  def copy_api_address(path, listing: nil, size: :sm, html: {})
+  def copy_api_address(path, listing: nil, html: {})
     address = api_address(path, listing:) or return
 
-    render "api_addresses/copy", address:, size:, html:
+    render "api_addresses/copy", address:, html:
   end
 
   private

@@ -126,12 +126,12 @@ module ChromeHelper
     { data:, aria: ({ keyshortcuts: shortcut } if shortcut.present?) }.compact
   end
 
-  # An action with no control on screen (style.md: the page shows no button for it): a `hidden` link the
-  # palette lists and its key presses (`data-command-hidden` lets pageCommands take it while its parent is
-  # in view), but nothing shows it nor takes the Tab. Pointer and touch reach it through the palette.
-  def hidden_command(label, href, shortcut: nil, icon: nil)
-    attributes = command_attributes(label, shortcut:, icon:)
-    link_to label, href, hidden: true, data: { **attributes[:data], command_hidden: "" }, aria: attributes[:aria]
+  # An action with no control on screen (keyboard.md: the page shows no button for it): a `hidden` button
+  # the palette lists and its key presses (`data-command-hidden` lets pageCommands take it while its parent
+  # is in view), but nothing shows it nor takes the Tab. Pointer and touch reach it through the palette.
+  def hidden_command(label, shortcut: nil, icon: nil, keywords: nil, data: {})
+    attributes = command_attributes(label, keywords:, shortcut:, icon:)
+    tag.button label, type: "button", hidden: true, data: { **attributes[:data], **data, command_hidden: "" }, aria: attributes[:aria]
   end
 
   # The keys of the screen for its ContextRail: the palette's, then each key the page declared so far

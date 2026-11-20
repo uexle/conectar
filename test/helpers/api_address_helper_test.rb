@@ -36,12 +36,12 @@ class ApiAddressHelperTest < ActionView::TestCase
     assert_nil api_address("/api/users")
   end
 
-  test "the copy button declares C, names itself and holds both toasts" do
+  test "the copy action has no button on screen: a hidden command that declares C, with both toasts" do
     render html: copy_api_address("/api/account", html: { class: "xl:hidden" })
 
     assert_select "span.xl\\:hidden[data-controller=clipboard][data-clipboard-text-value=?]", "http://acme.conectar.localhost/api/account" do
-      assert_select "button[aria-label='Copy the API address'][data-command='Copy the API address'][data-command-shortcut=C][aria-keyshortcuts=C][data-action='clipboard#copy']"
-      assert_select "[role=tooltip]", text: "Copy the API address"
+      assert_select "button[hidden][data-command-hidden][data-command='Copy the API address'][data-command-shortcut=C][aria-keyshortcuts=C][data-action='clipboard#copy']", text: "Copy the API address"
+      assert_select "[data-command]:not([hidden]), [role=tooltip]", false
       assert_select "template[data-clipboard-target=copiedToast]", 1
       assert_select "template[data-clipboard-target=failedToast]", 1
     end

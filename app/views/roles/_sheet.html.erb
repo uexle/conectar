@@ -8,12 +8,9 @@
     <% sheet.with_actions do %>
       <%= copy %>
       <% if @editable %>
-      <%# Beside the list it leaves the frame; on its own page Edit has no button: E and the palette press it, and Discard comes back here. %>
-      <% if panel %>
-      <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: role_edit_path(role), data: { turbo_frame: "_top" })) { t("roles.sheet.edit") } %>
-      <% else %>
-      <%= hidden_command(t("roles.sheet.edit"), role_edit_path(role, from: "show"), icon: "pencil-simple", shortcut: "E") %>
-      <% end %>
+      <%# Beside the list it leaves the frame; on its own page it declares E (the keyboard presses it) and Discard comes back here. %>
+      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), **command_attributes(t("roles.sheet.edit"), icon: "pencil-simple", shortcut: "E") } %>
+      <%= render(Ui::Button.new(variant: :secondary, size: :sm, **edit)) { t("roles.sheet.edit") } %>
       <% end %>
     <% end %>
   <% end %>

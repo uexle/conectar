@@ -258,12 +258,20 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "#toasts [data-flash=alert]", text: "Couldn't copy the address"
   end
 
-  test "the API address button shows at 375 px on the grid, the record and the account" do
+  # No button on screen: the native C presses the hidden action, at 375 px as on a wide screen, and the toast says so.
+  test "the native C copies the API address with no button on screen at 375 px on the grid, the record and the account" do
     sign_in_tenant
     page.current_window.resize_to(375, 812)
     [ tenant_records_path(@project, "notes"), tenant_record_path(@project, "notes", @record.id), tenant_account_path ].each do |path|
       visit path
-      assert_selector "[data-api-address] button[aria-label='Copy the API address'][aria-keyshortcuts=C]", visible: true, count: 1
+      record_clipboard
+      assert_no_button "Copy the API address"
+      # One action in view (the record page has a variant per viewport), its button hidden.
+      in_view = page.evaluate_script("[ ...document.querySelectorAll('[data-api-address]') ].filter((element) => element.checkVisibility() && element.querySelector('button[hidden][aria-keyshortcuts=C]')).map((element) => element.dataset.clipboardTextValue)")
+      assert_equal 1, in_view.size
+      native_keys "c"
+      assert_selector "#toasts [data-flash=notice]", text: "API address copied"
+      assert_equal in_view.first, page.evaluate_script("window.copiedText")
     end
   end
 
@@ -442,13 +450,11 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_equal "none", style
   end
 
-  # Edit has no button on the page: the native E and the palette's row press the hidden action.
-  test "Edit on a record shows no button and goes to its form from the native E and from the palette" do
+  test "Edit on a record shows its button and goes to its form from the native E and from the palette" do
     sign_in_tenant
     visit tenant_record_path(@project, "notes", @record.id)
 
-    assert_no_link "Edit"
-    assert_selector "a[hidden][data-command=Edit][aria-keyshortcuts=E]", visible: :hidden
+    assert_selector "main a[data-command=Edit][aria-keyshortcuts=E]", text: "Edit", visible: true
     native_keys "e"
     assert_current_path edit_tenant_record_path(@project, "notes", @record.id)
 

@@ -39,7 +39,7 @@ Regras do motor (MUST):
 - Tecla simples (`/`, `G` + letra, letra de ação) só age com o foco fora de `input`, `textarea`, `select` e `[contenteditable]`, sem modificador (Shift só no `/`), sem diálogo ou popover aberto (inclusive a paleta; a dica `role="tooltip"` não conta) e fora de composição (IME). Fora disso a tecla é do campo.
 - Destino que o usuário não vê (sem permissão; `G S` sem projeto atual) não tem tecla; `G` + letra sem destino não faz nada.
 - Letra de ação: clica o elemento que a tela renderizou e declarou (`command_attributes(…, shortcut:)`), nunca monta URL. Só elementos visíveis contam: as variantes de um botão por viewport não conflitam; duas declarações visíveis com a mesma tecla, a tecla não age. `G` não é tecla de ação.
-- Ação sem botão na tela (`hidden_command`: link `hidden` com `data-command-hidden`, sem foco nem Tab): conta enquanto o lugar onde está é visível; a tecla, a linha da paleta, o `aria-keyshortcuts` e a `ContextRail` seguem; ponteiro e toque chegam pela paleta. Hoje: `E` Editar nas páginas do registro e do papel (decisão do dono). Nunca um botão `sr-only` que receba Tab sem aparecer (WCAG 2.4.7).
+- Ação sem botão na tela (`hidden_command`: botão `hidden` com `data-command-hidden`, sem foco nem Tab): conta enquanto o lugar onde está é visível; a tecla, a linha da paleta, o `aria-keyshortcuts` e a `ContextRail` seguem; ponteiro e toque chegam pela paleta. Hoje: `C` Copiar endereço da API (decisão do dono). Nunca um botão `sr-only` que receba Tab sem aparecer (WCAG 2.4.7).
 - A mesma declaração dá `aria-keyshortcuts` ao elemento, a tecla na linha de Ações da paleta e na `ContextRail` da tela. `G` + letra aparece na paleta (`Ui::Kbd` `G H`) e, com `G` armado, na sidebar ou no chip (abaixo): `aria-keyshortcuts` não descreve sequência.
 - Teclas de uma tela só (↑/↓, Esc, ⌘/Ctrl+S, 1–5, Alt+↑/↓, setas da grade) ficam no controller da tela; uma tecla tem uma fonte só.
 
@@ -59,7 +59,7 @@ Acessibilidade (WCAG 2.1.4, nível A): as teclas de uma letra (`/`, `G`, `N`, `E
 
 ## Copiar endereço da API da vista atual
 
-A ação "Copiar endereço da API" (botão de ícone com dica, linha na paleta, tecla `C`) copia o endereço absoluto, com a origem do pedido, da API equivalente à vista atual. Na grade leva os `q`, `filter[atributo][]`, `sort` e `dir` em vigor ([#542](../product/behavior.md#api-gerada)) e nenhum outro parâmetro (sem paginação, `record`, `edit`, densidade); o botão acompanha a busca, o filtro e a ordem sem recarregar. Só no tenant e com a permissão `api`; admin e portal: **sem `/api`**, sem a ação. Fica ao lado dos links da API (topo da grade, bloco API da página do registro e da home do projeto) e nas ações do cabeçalho de pessoas, grupos e papéis (lista, ficha, página), do painel do registro e da Conta. Com o painel do registro aberto, o botão da lista some: o `C` é o do registro.
+A ação "Copiar endereço da API" (sem botão na tela: linha na paleta e tecla `C`, `hidden_command`) copia o endereço absoluto, com a origem do pedido, da API equivalente à vista atual. Na grade leva os `q`, `filter[atributo][]`, `sort` e `dir` em vigor ([#542](../product/behavior.md#api-gerada)) e nenhum outro parâmetro (sem paginação, `record`, `edit`, densidade); a ação acompanha a busca, o filtro e a ordem sem recarregar. Só no tenant e com a permissão `api`; admin e portal: **sem `/api`**, sem a ação. Está declarada junto dos links da API (topo da grade, bloco API da página do registro e da home do projeto) e nas ações do cabeçalho de pessoas, grupos e papéis (lista, ficha, página), do painel do registro e da Conta. Uma ação `C` por vez: com o painel aberto, a da lista sai e o `C` é o do registro.
 
 | Vista web (tenant) | Endereço da API |
 | --- | --- |
@@ -95,7 +95,7 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Organizações: lista `/organizations` (abas) e ficha `?record=` | Abas ←/→; ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
 | Organização `/organizations/:id` | Esc | Ações da página na paleta | — | #547 |
 | Pessoas e acesso: `/users`, `/groups`, `/roles` (lista e ficha) | Ficha ↑/↓, Esc; diálogo ⌘/Ctrl+Enter, Esc | `N` = Adicionar pessoa / Novo grupo / Novo papel; ações da ficha na paleta | — | #547 |
-| Papel: página `/roles/:id` | `E` Editar (fonte única: `shortcut:`, #535; sem botão, `hidden_command`, #543), Esc | — | — | #535 |
+| Papel: página `/roles/:id` | `E` Editar (fonte única: `shortcut:`, #535), Esc | — | — | #535 |
 | Papel: edição `/roles/:id/edit` | 1–5 (perfil da linha), ⌘/Ctrl+S, Esc | — | — | — |
 | Pessoa e grupo: página `/users/:id`, `/groups/:id` | Esc | `E` onde houver Editar | — | #547 |
 | Atividade: `/audit`, `/emails` (lista, ficha, página) | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
@@ -112,7 +112,7 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Construtor `/{p}/models/:id` | Esc; Alt+↑/↓ (ordem do campo) | Ações principais na paleta (tecla na #547) | — | #547 |
 | Grade `/{p}/{m}` | Setas, Home/End, Enter, Espaço, Tab e Esc na célula; Novo na paleta; `C` Copiar endereço da API da vista (#543) | `N` Novo registro | — | #547 |
 | Painel do registro `?record=`, `new`, `edit=1` | ↑/↓, Esc, ⌘/Ctrl+Enter; `C` Copiar endereço da API do registro (#543) | `E` Editar; ⌘/Ctrl+S | — | #547 |
-| Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535; sem botão, `hidden_command`, #543), ⌘/Ctrl+S, Esc; `C` Copiar endereço da API do registro | — | — | #535; copiar: #543 |
+| Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535), ⌘/Ctrl+S, Esc; `C` Copiar endereço da API do registro | — | — | #535; copiar: #543 |
 | Referência da API `/{p}/{m}/api(/:section)` | Navegação do guia | Seções e voltar à grade na paleta | — | #547 |
 | Pessoas e acesso (`/users`, `/groups`, `/roles`, ficha, página, edição) | Como no admin (inclui `E` e 1–5 do papel); `C` Copiar endereço da API (#543) | Como no admin | — | #547 |
 | Atividade `/audit`, `/emails` | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |

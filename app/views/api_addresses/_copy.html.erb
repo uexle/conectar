@@ -1,11 +1,9 @@
-<%# locals: (address:, size: :sm, html: {}) %>
-<%# The address is the value of the wrapper: a grid's morph after a search or a sort brings the new one. %>
+<%# locals: (address:, html: {}) %>
+<%# No button on screen (the owner's choice, keyboard.md): C and the palette press the hidden action, and a toast says how it went. %>
+<%# The wrapper is out of the flow but in view, so the action counts only where it sits shows; the address is its value: a grid's morph after a search or a sort brings the new one. %>
 <% label = t("api_addresses.copy") %>
-<%= tag.span(**html.except(:class), class: [ "inline-flex", html[:class] ], data: { controller: "clipboard", clipboard_text_value: address, api_address: true }) do %>
-  <%= render Ui::Tooltip.new(text: label) do %>
-    <%= render Ui::IconButton.new(icon: "copy", label:, variant: :secondary, size:,
-          **command_attributes(label, keywords: "api url", icon: "copy", shortcut: "C").deep_merge(data: { action: "clipboard#copy" })) %>
-  <% end %>
+<%= tag.span(**html.except(:class), class: [ "absolute size-0", html[:class] ], data: { controller: "clipboard", clipboard_text_value: address, api_address: true }) do %>
+  <%= hidden_command(label, keywords: "api url", icon: "copy", shortcut: "C", data: { action: "clipboard#copy" }) %>
   <template data-clipboard-target="copiedToast"><%= render(Ui::Toast.new(variant: :neutral, tone: :success, data: { flash: "notice" })) { t("api_addresses.copied") } %></template>
   <template data-clipboard-target="failedToast"><%= render(Ui::Toast.new(variant: :neutral, tone: :danger, data: { flash: "alert" })) { t("api_addresses.failed") } %></template>
 <% end %>
