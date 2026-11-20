@@ -42,6 +42,12 @@ export default class extends Controller {
     this.schedule()
   }
 
+  keepPlayed(event) {
+    if (event.detail.attributeName === "data-play" && this.sceneTargets.includes(event.target)) {
+      event.preventDefault()
+    }
+  }
+
   select(event) {
     this.#activate(this.tabTargets.indexOf(event.currentTarget))
   }

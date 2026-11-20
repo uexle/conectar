@@ -38,7 +38,7 @@
 
   <section id="how-it-works" aria-labelledby="landing-journey-title" class="<%= SECTION %>"
            data-controller="landing-journey"
-           data-action="scroll@window->landing-journey#schedule resize@window->landing-journey#schedule turbo:morph@document->landing-journey#refresh">
+           data-action="scroll@window->landing-journey#schedule resize@window->landing-journey#schedule turbo:before-morph-attribute->landing-journey#keepPlayed turbo:morph@document->landing-journey#refresh">
     <%= heading(:journey) %>
     <div id="demo" class="scroll-mt-20">
       <div class="landing-journey-desktop items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
