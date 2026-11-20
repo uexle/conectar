@@ -66,8 +66,8 @@ class TenantCommandPaletteTest < ApplicationSystemTestCase
     assert_selector "[role=option][aria-selected=true]", text: "Projects"
     key "ArrowUp"
     key "ArrowUp"
-    # Up from the first row wraps to the last: the home's last action (New table, then API reference).
-    assert_selector "[role=option][aria-selected=true]", text: "API reference"
+    # Up from the first row wraps to the last: the home's last action (New table, API reference, then the copy).
+    assert_selector "[role=option][aria-selected=true]", text: "Copy the API address"
 
     type "zzzz"
     assert_selector "dialog[open] p", text: "Nothing found"
