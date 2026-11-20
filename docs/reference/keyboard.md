@@ -13,6 +13,7 @@ Tela ou ação nova MUST atualizar a sua linha aqui na mesma PR.
 | `G` + letra (em até 1 s) | Vai ao destino da sidebar (ou da paleta, para Conta) com essa letra | Três hosts com casca; tabela abaixo |
 | `N` | Novo da tela (a ação principal de criar) | Tela que declara |
 | `E` | Editar o que está aberto | Tela que declara |
+| `C` | Copia o endereço da API da vista atual (toast confirma) | Tenant, com a permissão `api`; tabela abaixo |
 | ⌘/Ctrl+S | Salva o formulário em edição | Formulário com casca de edição |
 | Esc | Fecha diálogo, popover, painel ou paleta; em edição, descarta e volta | Todas |
 | ⌘/Ctrl+Enter | Envia o formulário de diálogo ou painel (no painel de criação, "salvar e novo") | Diálogos e painel |
@@ -34,7 +35,8 @@ Destinos de `G`:
 
 Regras do motor (MUST):
 
-- Tecla simples (`/`, `G` + letra, letra de ação) só age com o foco fora de `input`, `textarea`, `select` e `[contenteditable]`, sem modificador (Shift só no `/`), sem diálogo ou popover aberto (inclusive a paleta) e fora de composição (IME). Fora disso a tecla é do campo.
+- Preferência "Atalhos de teclado" (Conta dos três hosts, Ligados por padrão; da pessoa no ambiente e da conta da plataforma no admin e no portal): Desligados, as teclas simples não fazem nada nem chamam `preventDefault`, e a tela não as declara (sem `aria-keyshortcuts` de uma letra, sem `Ui::Kbd` de uma letra na paleta nem na `ContextRail`); ⌘/Ctrl+K e as teclas com modificador seguem. As ações continuam na paleta, sem tecla. Vale a partir da página seguinte (salvar a preferência recarrega a Conta).
+- Tecla simples (`/`, `G` + letra, letra de ação) só age com o foco fora de `input`, `textarea`, `select` e `[contenteditable]`, sem modificador (Shift só no `/`), sem diálogo ou popover aberto (inclusive a paleta; a dica `role="tooltip"` não conta) e fora de composição (IME). Fora disso a tecla é do campo.
 - Destino que o usuário não vê (sem permissão; `G S` sem projeto atual) não tem tecla; `G` + letra sem destino não faz nada.
 - Letra de ação: clica o elemento que a tela renderizou e declarou (`command_attributes(…, shortcut:)`), nunca monta URL. Só elementos visíveis contam: as variantes de um botão por viewport não conflitam; duas declarações visíveis com a mesma tecla, a tecla não age. `G` não é tecla de ação.
 - A mesma declaração dá `aria-keyshortcuts` ao elemento, a tecla na linha de Ações da paleta e na `ContextRail` da tela. `G` + letra aparece na paleta (`Ui::Kbd` `G H`) e, com `G` armado, na sidebar ou no chip (abaixo): `aria-keyshortcuts` não descreve sequência.
@@ -46,9 +48,9 @@ Retorno (MUST; composições em [style.md](./style.md), `Ui::Kbd` e AppShell):
 - Toque no alvo: ao agir por `G` + letra, `N` ou `E`, o item ou botão acionado baixa a opacidade por 150 ms, nunca com o anel de foco (a tecla não move o foco, e nada pode parecer focado). Com `prefers-reduced-motion`, nada.
 - Anúncio: uma região `role="status"` (`aria-live="polite"`, só para leitor de tela, que sobrevive à visita) diz o que a tecla fez: "Indo para Projetos" no `G`, o rótulo da ação na tecla de ação ("Nova tabela").
 - Tecla sem efeito (`G` + letra sem destino, letra sem ação): só encerra a sequência, sem erro, som nem anúncio.
-- Confirmação por toast (copiar endereço, #543) segue o caminho dos toasts do cliente (`Ui::Toast` renderizado num `template` e anexado a `#toasts`, como na grade); não há helper JS genérico.
+- Confirmação por toast (copiar endereço): `Ui::Toast` renderizado num `template` e anexado a `#toasts` pelo módulo `toasts` (`showToast`), o mesmo da falha da grade. Sucesso "Endereço da API copiado"; falha "Não foi possível copiar o endereço".
 
-Pendência de acessibilidade (WCAG 2.1.4, nível A): as teclas de uma letra (`G`, `N`, `E`, `/`) ainda não têm como ser desligadas ou remapeadas pelo usuário. Hoje é decisão do dono (personalizar teclas está fora do v1); a #543 trata a pendência.
+Acessibilidade (WCAG 2.1.4, nível A): as teclas de uma letra (`/`, `G`, `N`, `E`, `C`) se desligam na preferência "Atalhos de teclado" (Regras do motor). Remapear teclas está fora do v1 (decisão do dono).
 
 ## Reservadas (o produto não usa)
 
@@ -56,7 +58,7 @@ Pendência de acessibilidade (WCAG 2.1.4, nível A): as teclas de uma letra (`G`
 
 ## Copiar endereço da API da vista atual
 
-Desejado decidido: uma ação (paleta e tecla a definir na #543) copia o endereço da API equivalente à vista atual, com os filtros atuais e sem paginação. Fatia **#543**; depende da **#542** (`q`, `filter[atributo][]`, `sort`/`dir` na API de registros). Admin e portal: **sem `/api`**, sem a ação.
+A ação "Copiar endereço da API" (botão de ícone com dica, linha na paleta, tecla `C`) copia o endereço absoluto, com a origem do pedido, da API equivalente à vista atual. Na grade leva os `q`, `filter[atributo][]`, `sort` e `dir` em vigor ([#542](../product/behavior.md#api-gerada)) e nenhum outro parâmetro (sem paginação, `record`, `edit`, densidade); o botão acompanha a busca, o filtro e a ordem sem recarregar. Só no tenant e com a permissão `api`; admin e portal: **sem `/api`**, sem a ação. Fica ao lado dos links da API (topo da grade, bloco API da página do registro e da home do projeto) e nas ações do cabeçalho de pessoas, grupos e papéis (lista, ficha, página), do painel do registro e da Conta. Com o painel do registro aberto, o botão da lista some: o `C` é o do registro.
 
 | Vista web (tenant) | Endereço da API |
 | --- | --- |
@@ -77,9 +79,9 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
 | Início / assistente `/dashboard` | Enter dos formulários; Esc | Globais (`/`, `G`); assistente sem tecla de ação | — | #535 |
-| Ambiente `/dashboard/organization` | ⌘/Ctrl+K | Abrir e copiar endereço do ambiente na paleta | — | #543 |
-| Plano `/dashboard/plan` | ⌘/Ctrl+K | — | — | #543 |
-| Conta `/dashboard/account` | Enter dos formulários | ⌘/Ctrl+S e Esc na seção em edição | — | #543 |
+| Ambiente `/dashboard/organization` | ⌘/Ctrl+K | Abrir e copiar endereço do ambiente na paleta | — | #547 |
+| Plano `/dashboard/plan` | ⌘/Ctrl+K | — | — | #547 |
+| Conta `/dashboard/account` | Enter dos formulários; preferência Atalhos de teclado (#543) | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
 | Landing `/` | Tab e Enter nativos | Sem casca: sem paleta nem `G`; só Enter nativo | — | #536 |
 | Guia `/docs` | Navegação do guia (`Ui::GuideNav`: setas, Enter); moldura pública: menu abaixo de `md` (`<dialog>`, Esc fecha e o foco volta ao botão), tema e idioma em botões de formulário | Sem casca: sem paleta nem `G`; só Enter nativo | — | #538 |
 | Autenticação (login, cadastro, senha, código) | Enter nativo; `Ui::CodeInput` (dígito, Backspace, colar) | Sem casca; só Enter nativo | — | #537 |
@@ -89,32 +91,32 @@ Colunas: **Existe** (em `develop`), **Necessário** (o que a fatia entrega), **D
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
 | Início `/` | ⌘/Ctrl+K; fila de criação, todas as organizações e toda a atividade na paleta | — | — | #535 |
-| Organizações: lista `/organizations` (abas) e ficha `?record=` | Abas ←/→; ficha ↑/↓, Esc | Ações da ficha na paleta | — | #543 |
-| Organização `/organizations/:id` | Esc | Ações da página na paleta | — | #543 |
-| Pessoas e acesso: `/users`, `/groups`, `/roles` (lista e ficha) | Ficha ↑/↓, Esc; diálogo ⌘/Ctrl+Enter, Esc | `N` = Adicionar pessoa / Novo grupo / Novo papel; ações da ficha na paleta | — | #543 |
+| Organizações: lista `/organizations` (abas) e ficha `?record=` | Abas ←/→; ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
+| Organização `/organizations/:id` | Esc | Ações da página na paleta | — | #547 |
+| Pessoas e acesso: `/users`, `/groups`, `/roles` (lista e ficha) | Ficha ↑/↓, Esc; diálogo ⌘/Ctrl+Enter, Esc | `N` = Adicionar pessoa / Novo grupo / Novo papel; ações da ficha na paleta | — | #547 |
 | Papel: página `/roles/:id` | `E` Editar (fonte única: `shortcut:`, #535), Esc | — | — | #535 |
 | Papel: edição `/roles/:id/edit` | 1–5 (perfil da linha), ⌘/Ctrl+S, Esc | — | — | — |
-| Pessoa e grupo: página `/users/:id`, `/groups/:id` | Esc | `E` onde houver Editar | — | #543 |
-| Atividade: `/audit`, `/emails` (lista, ficha, página) | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #543 |
-| Conta `/account` | Enter dos formulários | ⌘/Ctrl+S e Esc na seção em edição | — | #543 |
+| Pessoa e grupo: página `/users/:id`, `/groups/:id` | Esc | `E` onde houver Editar | — | #547 |
+| Atividade: `/audit`, `/emails` (lista, ficha, página) | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
+| Conta `/account` | Enter dos formulários; preferência Atalhos de teclado (#543) | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
 
 ### Tenant (`{slug}.*`)
 
 | Tela | Existe | Necessário | Desejado | Fatia |
 | --- | --- | --- | --- | --- |
 | Início `/` | `N` Novo projeto (sempre que `projects:create` e o plano permitem, com um ou mais projetos); Adicionar pessoa e Ver na Atividade na paleta | — | — | #535 |
-| Projetos `/projects`, `/projects/:id`, edição | Ficha ↑/↓, Esc | `N` Novo projeto; `E` Editar; ⌘/Ctrl+S e Esc na edição | — | #543 |
-| Home do projeto `/{p}` | `N` Nova tabela (com permissão de modelar); Referência da API e Ver na Atividade na paleta | — | Copiar endereço da API | #535; copiar: #543 (dep. #542) |
-| Estrutura `/{p}/models` | ⌘/Ctrl+K | `N` Nova tabela | — | #543 |
-| Construtor `/{p}/models/:id` | Esc; Alt+↑/↓ (ordem do campo) | Ações principais na paleta (tecla na #543) | — | #543 |
-| Grade `/{p}/{m}` | Setas, Home/End, Enter, Espaço, Tab e Esc na célula; Novo na paleta | `N` Novo registro | Copiar endereço da API da vista | #543 (dep. #542) |
-| Painel do registro `?record=`, `new`, `edit=1` | ↑/↓, Esc, ⌘/Ctrl+Enter | `E` Editar; ⌘/Ctrl+S | Copiar endereço da API do registro | #543 (dep. #542) |
-| Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535), ⌘/Ctrl+S, Esc | — | Copiar endereço da API do registro | #543 (dep. #542) |
-| Referência da API `/{p}/{m}/api(/:section)` | Navegação do guia | Seções e voltar à grade na paleta | — | #543 |
-| Pessoas e acesso (`/users`, `/groups`, `/roles`, ficha, página, edição) | Como no admin (inclui `E` e 1–5 do papel) | Como no admin | Copiar endereço da API | #543 (dep. #542) |
-| Atividade `/audit`, `/emails` | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #543 |
-| Configurações `/settings` | Abas ←/→ abaixo de `xl` | ⌘/Ctrl+S e Esc na seção em edição | — | #543 |
-| Conta `/account` | Enter dos formulários | ⌘/Ctrl+S e Esc na seção em edição | Copiar endereço da API | #543 |
+| Projetos `/projects`, `/projects/:id`, edição | Ficha ↑/↓, Esc | `N` Novo projeto; `E` Editar; ⌘/Ctrl+S e Esc na edição | — | #547 |
+| Home do projeto `/{p}` | `N` Nova tabela (com permissão de modelar); `C` Copiar endereço da API; Referência da API e Ver na Atividade na paleta | — | — | #535; copiar: #543 |
+| Estrutura `/{p}/models` | ⌘/Ctrl+K | `N` Nova tabela | — | #547 |
+| Construtor `/{p}/models/:id` | Esc; Alt+↑/↓ (ordem do campo) | Ações principais na paleta (tecla na #547) | — | #547 |
+| Grade `/{p}/{m}` | Setas, Home/End, Enter, Espaço, Tab e Esc na célula; Novo na paleta; `C` Copiar endereço da API da vista (#543) | `N` Novo registro | — | #547 |
+| Painel do registro `?record=`, `new`, `edit=1` | ↑/↓, Esc, ⌘/Ctrl+Enter; `C` Copiar endereço da API do registro (#543) | `E` Editar; ⌘/Ctrl+S | — | #547 |
+| Página do registro `/{id}`, `/new`, `/{id}/edit` | ↑/↓, `E` (fonte única: `shortcut:`, #535), ⌘/Ctrl+S, Esc; `C` Copiar endereço da API do registro | — | — | #535; copiar: #543 |
+| Referência da API `/{p}/{m}/api(/:section)` | Navegação do guia | Seções e voltar à grade na paleta | — | #547 |
+| Pessoas e acesso (`/users`, `/groups`, `/roles`, ficha, página, edição) | Como no admin (inclui `E` e 1–5 do papel); `C` Copiar endereço da API (#543) | Como no admin | — | #547 |
+| Atividade `/audit`, `/emails` | Ficha ↑/↓, Esc | Ações da ficha na paleta | — | #547 |
+| Configurações `/settings` | Abas ←/→ abaixo de `xl` | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
+| Conta `/account` | Enter dos formulários; preferência Atalhos de teclado; `C` Copiar endereço da API (#543) | ⌘/Ctrl+S e Esc na seção em edição | — | #547 |
 | 403 e 404 na casca | ⌘/Ctrl+K (o 404 mostra) | — | — | #535 |
 
 ### Desejado sem fatia
