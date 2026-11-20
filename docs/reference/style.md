@@ -35,7 +35,7 @@ Em telas com troca de aparência ao vivo, deixe o CSS escolher a imagem pelo `da
 | [`/brand/full-logo-dark.svg`](../../public/brand/full-logo-dark.svg) | Lockup no tema escuro |
 | [`/brand/logo-light.svg`](../../public/brand/logo-light.svg) | Marca reduzida no tema claro (sidebar recolhida, cabeçalho de fluxo) |
 | [`/brand/logo-dark.svg`](../../public/brand/logo-dark.svg) | Marca reduzida no tema escuro |
-| [`/brand/logo-light-small.svg`](../../public/brand/logo-light-small.svg), [`/brand/logo-dark-small.svg`](../../public/brand/logo-dark-small.svg) | Marca reduzida plana, para 32 px ou menos (favicon) |
+| [`/brand/logo-light-small.svg`](../../public/brand/logo-light-small.svg), [`/brand/logo-dark-small.svg`](../../public/brand/logo-dark-small.svg), [`/brand/logo-dark-monotone-small.svg`](../../public/brand/logo-dark-monotone-small.svg) | Marca reduzida plana, para 32 px ou menos (favicon; a monotone, em superfície escura) |
 | [`/brand/full-logo-dark-monotone.svg`](../../public/brand/full-logo-dark-monotone.svg), [`/brand/logo-dark-monotone.svg`](../../public/brand/logo-dark-monotone.svg) | Superfície escura no tema claro. A casca nova não tem; ficam para a landing e para impressos |
 
 Os cubos têm luz da esquerda: face esquerda clara, topo no tom base, direita escura, com um hexágono plano no tom base por trás das faces. Até 32 px a marca é **plana** (três hexágonos, sem faces); acima disso, os cubos.
