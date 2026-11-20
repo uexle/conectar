@@ -1,0 +1,126 @@
+en:
+  landing:
+    hero:
+      kicker: One database per organization
+      light: Keep your operations data in order.
+      dark: Organized data, API ready.
+    accounts:
+      signup: Create account
+      dashboard: Dashboard
+      plans: Plans
+    guide: View the API guide
+    journey:
+      kicker: Journey
+      title: From model to history, in one window.
+      lede: Five steps with data from Loja Aurora.
+    chapters:
+      model:
+        kicker: Model
+        title: Give the data a shape.
+        lede: Create the Orders model and connect each order to a customer.
+      publish:
+        kicker: Publish
+        title: Open the table to your team.
+        lede: Publish the model to make its table and API available.
+      fill:
+        kicker: Fill
+        title: Update orders in the grid.
+        lede: Mark the Padaria Bom Dia order as paid.
+      connect:
+        kicker: Connect
+        title: Read the same record through REST.
+        lede: "Order #1041 is available through a GET request."
+      track:
+        kicker: Track
+        title: See who changed the record.
+        lede: The order history shows who changed its status.
+    record:
+      kicker: From record to API
+      title: The data in the grid is in the API.
+      lede: Read the same order with the same access scope.
+    capabilities:
+      kicker: Capabilities
+      title: What a spreadsheet cannot do.
+      lede: Four capabilities built into every environment.
+    access:
+      kicker: Access
+      title: Roles with scope
+      lede: Choose what people can read and change per table. Use own for their records and all for every record.
+    history:
+      kicker: History
+      title: See who made each change
+      lede: Open a record to see who changed it and when.
+      event: Ana Lima edited 1 field
+      change: "Status · %{before} → %{after}"
+    isolation:
+      kicker: Isolation
+      title: One database per organization
+      lede: Each environment has its own address and isolated data.
+      database: Database
+    keyboard:
+      kicker: Keyboard
+      title: Open the command palette
+      lede: Find pages and actions from the keyboard.
+      search: Search commands
+      projects: Projects
+      structure: Project structure
+    audience:
+      kicker: Who it is for
+      title: Built for two ways of working.
+      manager:
+        title: For teams that work in spreadsheets.
+        points:
+          - Organize customers, orders and products in related tables.
+          - Give each person the access they need.
+          - Check a record’s history when a value changes.
+      consultant:
+        title: For people who build systems for clients.
+        points:
+          - Model the data and publish a working environment.
+          - Connect other tools through the API.
+          - Hand over an environment with its own address.
+    api:
+      kicker: API
+      title: Publish the table and the API is ready.
+      lede: Read and write records over REST on your environment’s host.
+      points:
+        - Bearer JWT valid for one hour or Basic authentication
+        - "Responses in the data envelope, with meta on lists"
+        - Pagination, rate limits and access by role
+    pricing:
+      kicker: Pricing
+      title: Two plans, both free.
+      lede: Every account starts on Test. Standard lifts the limits and is coming soon.
+      free: Free
+      soon: Coming soon
+      default: Default for new accounts
+      unavailable: Not yet available
+      limits:
+        projects: Projects
+        models: Published tables
+        users: People
+      test:
+        - Environment with its own address
+        - API for each published table
+        - Roles and access scope
+      standard:
+        - Everything in Test
+    tables:
+      label: Tables
+      pedidos: Orders
+      clientes: Customers
+      produtos: Products
+    columns:
+      order: Order
+      customer: Customer
+      status: Status
+      total: Total
+    status:
+      entregue: Delivered
+      pago: Paid
+      em_aberto: Open
+      enviado: Shipped
+    search: Search
+    new_order: New
+    text_field: Text
+    published: Published

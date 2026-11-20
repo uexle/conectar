@@ -1,5 +1,5 @@
 <header class="sticky top-0 z-40 border-b border-ui-border bg-ui-bg" data-controller="public-menu" data-action="turbo:before-cache@document->public-menu#close turbo:before-morph-attribute->public-menu#keep">
-  <div class="<%= PublicFrame::CONTAINER %> <%= PublicFrame::HAIRLINES %> flex h-14 items-center gap-7 px-4 md:h-16 lg:px-6">
+  <div class="<%= PublicFrame::CONTAINER %> <%= PublicFrame::HAIRLINES %> flex h-14 items-center gap-2 px-4 md:h-16 md:gap-7 lg:px-6">
     <%= link_to helpers.root_path, class: "inline-flex shrink-0 items-center rounded-ui-sm #{Ui::Base::FOCUS_RING}" do %>
       <%= helpers.render "layouts/lockup", surface: :page %>
     <% end %>
@@ -10,7 +10,7 @@
         <% end %>
       </ul>
     </nav>
-    <div class="ms-auto flex items-center gap-2">
+    <div class="ms-auto flex items-center gap-1 sm:gap-2">
       <% if @signed_in %>
         <%= link_to t("public_frame.nav.dashboard"), helpers.dashboard_path, class: PRIMARY %>
       <% else %>

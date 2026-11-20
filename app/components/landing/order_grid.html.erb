@@ -1,0 +1,23 @@
+<div class="min-w-0 overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface">
+  <table class="w-full table-fixed text-left text-ui-cell">
+    <caption class="sr-only"><%= t("landing.tables.pedidos") %></caption>
+    <thead class="border-b border-ui-border bg-ui-sidebar text-ui-text-2">
+      <tr>
+        <th scope="col" class="w-[19%] px-2 py-2 font-medium sm:px-3"><%= t("landing.columns.order") %></th>
+        <th scope="col" class="px-2 py-2 font-medium sm:px-3"><%= t("landing.columns.customer") %></th>
+        <th scope="col" class="w-[29%] px-2 py-2 font-medium sm:px-3 lg:w-[25%]"><%= t("landing.columns.status") %></th>
+        <th scope="col" class="hidden w-[20%] px-3 py-2 text-right font-medium xl:table-cell"><%= t("landing.columns.total") %></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-ui-border">
+      <% rows.each do |order| %>
+        <tr class="<%= "bg-ui-accent-soft" if order == FEATURED_ORDER %>">
+          <th scope="row" class="px-2 py-2 font-ui-mono text-xs font-normal text-ui-text-2 sm:px-3">#<%= order.id %></th>
+          <td class="px-2 py-2 sm:px-3"><%= render(Ui::Chip.new) { order.customer } %></td>
+          <td class="px-2 py-2 sm:px-3"><%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %></td>
+          <td class="hidden px-3 py-2 text-right font-ui-mono text-xs xl:table-cell"><%= currency(order) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

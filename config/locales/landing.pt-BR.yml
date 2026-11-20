@@ -1,0 +1,126 @@
+pt-BR:
+  landing:
+    hero:
+      kicker: Um banco por organização
+      light: Os dados da operação, em ordem.
+      dark: Dados organizados, API pronta.
+    accounts:
+      signup: Criar conta
+      dashboard: Painel
+      plans: Planos
+    guide: Ver o guia da API
+    journey:
+      kicker: Jornada
+      title: Do modelo ao histórico, na mesma janela.
+      lede: Cinco passos com os dados da Loja Aurora.
+    chapters:
+      model:
+        kicker: Modelar
+        title: Dê forma aos dados.
+        lede: Crie o modelo Pedidos e relacione cada pedido a um cliente.
+      publish:
+        kicker: Publicar
+        title: Abra a tabela para a equipe.
+        lede: Publique o modelo para disponibilizar a tabela e a API.
+      fill:
+        kicker: Preencher
+        title: Atualize os pedidos na grade.
+        lede: Marque como pago o pedido da Padaria Bom Dia.
+      connect:
+        kicker: Conectar
+        title: Leia o mesmo registro pela API REST.
+        lede: Consulte o pedido número 1041 com uma requisição GET.
+      track:
+        kicker: Rastrear
+        title: Veja quem mudou o registro.
+        lede: Consulte no histórico do pedido quem mudou o status.
+    record:
+      kicker: Do registro à API
+      title: O que está na grade está na API.
+      lede: Consulte o mesmo pedido com o mesmo recorte de acesso.
+    capabilities:
+      kicker: Capacidades
+      title: O que a planilha não faz.
+      lede: Quatro capacidades incluídas em cada ambiente.
+    access:
+      kicker: Acesso
+      title: Papéis com escopo
+      lede: Defina o que cada pessoa lê e altera por tabela. Use own para os próprios registros e all para todos.
+    history:
+      kicker: Histórico
+      title: Cada mudança, com autor
+      lede: Abra um registro para ver quem mudou o quê e quando.
+      event: Ana Lima editou 1 campo
+      change: "Status · %{before} → %{after}"
+    isolation:
+      kicker: Isolamento
+      title: Um banco por organização
+      lede: Cada ambiente tem endereço próprio e dados isolados.
+      database: Banco de dados
+    keyboard:
+      kicker: Teclado
+      title: Abra a paleta de comandos
+      lede: Encontre páginas e ações pelo teclado.
+      search: Buscar comandos
+      projects: Projetos
+      structure: Estrutura do projeto
+    audience:
+      kicker: Para quem
+      title: Feito para dois jeitos de trabalhar.
+      manager:
+        title: Para quem vive em planilhas.
+        points:
+          - Organize clientes, pedidos e produtos em tabelas relacionadas.
+          - Dê a cada pessoa o acesso de que ela precisa.
+          - Consulte o histórico de um registro quando um valor mudar.
+      consultant:
+        title: Para quem entrega sistemas.
+        points:
+          - Modele os dados e publique um ambiente funcional.
+          - Conecte outras ferramentas pela API.
+          - Entregue um ambiente com endereço próprio.
+    api:
+      kicker: API
+      title: Publicou a tabela, a API já responde.
+      lede: Leia e escreva registros pela API REST no endereço do seu ambiente.
+      points:
+        - JWT Bearer válido por uma hora ou autenticação Basic
+        - "Respostas no envelope data, com meta nas listas"
+        - Paginação, limite de requisições e acesso por papel
+    pricing:
+      kicker: Preços
+      title: Dois planos, os dois gratuitos.
+      lede: Toda conta começa no Teste. O Padrão tira os tetos e chega em breve.
+      free: Gratuito
+      soon: Em breve
+      default: Padrão ao criar a conta
+      unavailable: Ainda não disponível
+      limits:
+        projects: Projetos
+        models: Tabelas publicadas
+        users: Pessoas
+      test:
+        - Ambiente com endereço próprio
+        - API de cada tabela publicada
+        - Papéis e escopo de acesso
+      standard:
+        - Tudo o que o Teste tem
+    tables:
+      label: Tabelas
+      pedidos: Pedidos
+      clientes: Clientes
+      produtos: Produtos
+    columns:
+      order: Pedido
+      customer: Cliente
+      status: Status
+      total: Total
+    status:
+      entregue: Entregue
+      pago: Pago
+      em_aberto: Em aberto
+      enviado: Enviado
+    search: Buscar
+    new_order: Novo
+    text_field: Texto
+    published: Publicado

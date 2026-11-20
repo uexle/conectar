@@ -1,0 +1,7 @@
+<% I18n.with_locale(locale) do %>
+  <div lang="<%= I18n.locale %>" class="contents">
+    <%= render PublicFrame.new(signed_in: signed_in) do %>
+      <%= render Landing::Page.new(signed_in: signed_in) %>
+    <% end %>
+  </div>
+<% end %>

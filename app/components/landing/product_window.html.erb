@@ -1,0 +1,86 @@
+<div class="<%= @framed ? FRAME : 'min-w-0' %>">
+  <% if @framed %>
+    <div class="grid h-10 grid-cols-[1fr_minmax(0,240px)_1fr] items-center border-b border-ui-border bg-ui-sidebar px-3 lg:grid-cols-[1fr_minmax(0,560px)_1fr]" aria-hidden="true">
+      <div class="hidden items-center gap-2 text-ui-text-3 lg:flex">
+        <% %w[caret-left caret-right arrow-clockwise].each do |icon_name| %>
+          <%= helpers.icon icon_name, class: "size-4" %>
+        <% end %>
+      </div>
+      <div class="col-start-2 flex h-7 min-w-0 items-center justify-center gap-2 rounded-ui-md bg-ui-muted px-2 font-ui-mono text-xs text-ui-text-2">
+        <%= helpers.icon "lock", class: "size-3 shrink-0" %>
+        <span class="truncate"><%= ORIGIN.delete_prefix("https://") %><span class="hidden lg:inline">/loja/pedidos</span></span>
+        <%= helpers.icon "arrow-clockwise", class: "size-3 shrink-0 lg:hidden" %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if grid? %>
+    <div class="grid min-w-0 lg:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
+      <aside aria-hidden="true" class="hidden space-y-5 border-e border-ui-border bg-ui-sidebar p-4 lg:block">
+        <p class="flex items-center gap-2 text-ui-body font-semibold">
+          <%= helpers.icon "house", class: "size-4" %> Loja Aurora
+        </p>
+        <div class="space-y-1">
+          <p class="<%= KICKER %> px-2"><%= t("landing.tables.label") %></p>
+          <% %w[pedidos clientes produtos].each do |table| %>
+            <p class="<%= class_names('flex items-center gap-2 rounded-ui-md px-2 py-1.5 text-ui-cell', 'bg-ui-accent-soft' => table == 'pedidos') %>">
+              <%= helpers.icon "table", class: "size-4 text-ui-text-3" %>
+              <%= t("landing.tables.#{table}") %>
+            </p>
+          <% end %>
+        </div>
+      </aside>
+      <div class="min-w-0 p-3 lg:px-6 lg:py-5">
+        <p aria-hidden="true" class="mb-4 hidden text-ui-cell text-ui-text-3 lg:block">Loja Aurora / <%= t("landing.tables.pedidos") %></p>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-lg font-semibold lg:text-2xl"><%= t("landing.tables.pedidos") %></p>
+          <div aria-hidden="true" class="flex gap-1.5">
+            <span class="inline-flex items-center rounded-ui-md border border-ui-border px-2 text-ui-cell text-ui-text-2">
+              <%= helpers.icon "magnifying-glass", class: "size-4" %>
+              <span class="ms-1 hidden sm:inline"><%= t("landing.search") %></span>
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-ui-md bg-ui-text px-2 py-1 text-ui-cell text-ui-bg">
+              <%= helpers.icon "plus", class: "size-4" %><%= t("landing.new_order") %>
+            </span>
+          </div>
+        </div>
+        <%= render Landing::OrderGrid.new(expanded: @state == :grid) %>
+      </div>
+    </div>
+  <% elsif @state == :model %>
+    <div class="space-y-4 p-4 lg:p-6">
+      <p class="<%= KICKER %>"><%= t("landing.chapters.model.kicker") %> / <%= t("landing.tables.pedidos") %></p>
+      <ul class="divide-y divide-ui-border overflow-hidden rounded-ui-lg border border-ui-border text-ui-body">
+        <li class="flex justify-between gap-3 px-3 py-2"><%= t("landing.columns.order") %><span class="text-ui-text-3"><%= t("landing.text_field") %></span></li>
+        <li class="flex justify-between gap-3 bg-ui-accent-soft px-3 py-2"><%= t("landing.columns.customer") %><%= render(Ui::Chip.new) { "→ #{t('landing.tables.clientes')}" } %></li>
+      </ul>
+    </div>
+  <% elsif @state == :publish %>
+    <div class="space-y-4 p-4 lg:p-6">
+      <div class="flex items-center justify-between gap-3">
+        <p class="<%= KICKER %>"><%= t("landing.tables.pedidos") %></p>
+        <%= render(Ui::Status.new(tone: :success)) { t("landing.published") } %>
+      </div>
+      <%= render Landing::OrderGrid.new %>
+    </div>
+  <% elsif @state == :connect %>
+    <div class="rounded-ui-lg bg-ui-graphite">
+      <div class="min-w-0 text-ui-text [color-scheme:dark]">
+        <p class="break-all border-b border-ui-border px-3 py-2 font-ui-mono text-ui-cell">GET <%= RECORD_PATH %></p>
+        <p class="px-3 pt-2"><%= render(Ui::Status.new(tone: :success)) { "200 OK" } %></p>
+        <pre class="whitespace-pre-wrap break-words px-3 py-2 font-ui-mono text-xs/5 text-ui-text-2"><%= self.class.record_json %></pre>
+      </div>
+    </div>
+  <% elsif @state == :track %>
+    <div class="rounded-ui-lg border border-ui-border bg-ui-surface p-4">
+      <p class="<%= KICKER %> mb-3"><%= t("landing.history.kicker") %> · #<%= Landing::OrderGrid::FEATURED_ORDER.id %></p>
+      <div class="flex items-start gap-2 border-t border-ui-border pt-3 text-ui-body">
+        <span aria-hidden="true" class="mt-0.5"><%= helpers.icon "clock-counter-clockwise", class: "size-4 text-ui-text-3" %></span>
+        <div>
+          <p class="font-medium"><%= t("landing.history.event") %></p>
+          <p class="text-ui-cell text-ui-text-3"><%= t("landing.history.change", before: t("landing.status.em_aberto"), after: t("landing.status.pago")) %></p>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
