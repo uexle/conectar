@@ -15,9 +15,6 @@
     <% end %>
   </header>
   <div class="auth-form-module">
-    <% %w[top-start top-end bottom-start bottom-end].each do |corner| %>
-      <span class="auth-junction" data-corner="<%= corner %>" aria-hidden="true">+</span>
-    <% end %>
     <%= tag.section(**card_attributes) do %>
       <header class="flex flex-col gap-1">
         <h1 id="<%= title_id %>" class="text-ui-display font-semibold"><%= @title %></h1>
@@ -33,7 +30,6 @@
       <% end %>
     <% end %>
   </div>
-  <div class="auth-base" aria-hidden="true"></div>
   <div class="auth-panel" aria-hidden="true" data-transition-keep="auth-panel">
     <%= helpers.render "auth_card/ascii", class_name: "auth-panel-ascii" %>
   </div>

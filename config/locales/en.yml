@@ -1262,7 +1262,6 @@ en:
       email: Email
       password: Password
       submit: Log in
-      footer: No code, Google or sign up here.
   identity_entries:
     show:
       title: Continue with Google
@@ -1277,7 +1276,7 @@ en:
       submit: Log in
       code: Get a code by email
       identity: Continue with Google
-      footer: Your account here belongs to this environment. The portal one is another.
+      footer: Use your account for this environment.
       signup_prompt: No account here?
       signup: Create account
   session_email_codes:

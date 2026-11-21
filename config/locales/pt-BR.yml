@@ -1304,7 +1304,6 @@ pt-BR:
       email: E-mail
       password: Senha
       submit: Entrar
-      footer: Sem código, Google nem cadastro aqui.
   identity_entries:
     show:
       title: Continuar com Google
@@ -1319,7 +1318,7 @@ pt-BR:
       submit: Entrar
       code: Receber código por e-mail
       identity: Continuar com Google
-      footer: Sua conta aqui é deste ambiente. A do portal é outra.
+      footer: Use sua conta deste ambiente.
       signup_prompt: Não tem conta aqui?
       signup: Criar conta
   session_email_codes:

@@ -20,7 +20,7 @@
   align-items: center;
 }
 
-.auth-desktop-lockup, .auth-site-link, .auth-junction, .auth-base, .auth-panel, .auth-demo {
+.auth-desktop-lockup, .auth-site-link, .auth-panel, .auth-demo {
   display: none;
 }
 
@@ -70,17 +70,16 @@
     grid-template: 64px 1fr 64px / repeat(2, minmax(0, 1fr));
   }
 
-  .auth-header, .auth-form-module, .auth-base {
+  .auth-header, .auth-form-module {
     grid-column: 1;
   }
 
   .auth-header {
     padding-inline: 24px;
-    border-bottom: 1px solid var(--ui-border);
     background: none;
   }
 
-  .auth-desktop-lockup, .auth-site-link, .auth-junction, .auth-base {
+  .auth-desktop-lockup, .auth-site-link {
     display: block;
   }
 
@@ -98,29 +97,10 @@
   .auth-mobile-lockup, .auth-strip-ascii { display: none; }
 
   .auth-form-module {
-    position: relative;
     grid-row: 2;
     align-items: center;
     width: min(calc(100% - 32px), 496px);
     padding: 48px;
-    border-inline: 1px solid var(--ui-border);
-  }
-
-  .auth-junction {
-    position: absolute;
-    z-index: 1;
-    color: var(--ui-text-3);
-    font: 12px/1 var(--ui-font-mono);
-  }
-
-  .auth-junction[data-corner^="top"] { top: -6px; }
-  .auth-junction[data-corner^="bottom"] { bottom: -6px; }
-  .auth-junction[data-corner$="start"] { inset-inline-start: -4px; }
-  .auth-junction[data-corner$="end"] { inset-inline-end: -4px; }
-
-  .auth-base {
-    grid-row: 3;
-    border-top: 1px solid var(--ui-border);
   }
 
   .auth-panel, .auth-demo {
@@ -304,13 +284,6 @@ html[data-nav="auth-back"] {
   --auth-in: -12px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html[data-nav^="auth-"] {
-    --auth-out: 0px;
-    --auth-in: 0px;
-  }
-}
-
 ::view-transition-old(auth-form) {
   animation: auth-form-out 90ms var(--ui-ease) both;
 }
@@ -329,3 +302,14 @@ html[data-nav^="auth-"]:not([data-nav="auth-window"])::view-transition-new(auth-
 
 @keyframes auth-form-out { to { opacity: 0; transform: translateX(var(--auth-out)); } }
 @keyframes auth-form-in { from { opacity: 0; transform: translateX(var(--auth-in)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* The browser otherwise interpolates the group's dimensions and position. */
+  html[data-nav^="auth-"]::view-transition-group(auth-form),
+  html[data-nav^="auth-"]::view-transition-group(auth-demo) {
+    animation: none;
+  }
+
+  html[data-nav^="auth-"]::view-transition-old(auth-form) { animation-name: page-fade-out; }
+  html[data-nav^="auth-"]::view-transition-new(auth-form) { animation-name: page-fade-in; }
+}
