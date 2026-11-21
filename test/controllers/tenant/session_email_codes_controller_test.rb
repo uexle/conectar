@@ -34,15 +34,13 @@ class Tenant::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the code screens carry the activity window, the neutral line and the countdown" do
+  test "the code screens carry the neutral line and the countdown" do
     freeze_time
     get new_tenant_session_email_code_path
     assert_select "h1", "Get a code by email"
-    assert_select "[data-auth-window=activity][aria-hidden=true]"
 
     post tenant_session_email_code_path, params: { email: "nobody@example.com" }
     follow_redirect!
-    assert_select "[data-auth-window=activity][aria-hidden=true]"
     assert_select "header p", "If there is an account with nobody@example.com, we sent a 6-digit code. It works only in this browser."
     assert_select "[data-controller=ui--code-input] input[name=code]"
     assert_select "button[data-resend-countdown-seconds-value=?]", "60"

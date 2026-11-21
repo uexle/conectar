@@ -7,7 +7,6 @@ class Staff::SessionsControllerTest < ActionDispatch::IntegrationTest
     get staff_login_url
 
     assert_response :success
-    assert_select "[data-auth-window=provisioning][aria-hidden=true]"
     assert_select "h1", "Log in to the control panel"
     assert_select "p", text: "Access for the conectar team."
     assert_select "form[action=?] button[type=submit]", staff_login_path, text: "Log in"

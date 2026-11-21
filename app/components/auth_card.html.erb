@@ -1,19 +1,22 @@
 <div class="auth-page" data-auth-flow="<%= @flow %>" data-auth-step="<%= @step %>">
-  <header class="auth-header auth-panel" data-transition-keep="auth-panel">
-    <%= helpers.render "auth_card/ascii" %>
+  <header class="auth-header" data-transition-keep="auth-header">
     <%= link_to @home_path, class: "auth-lockup #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}" do %>
-      <%= helpers.render "layouts/lockup", surface: :dark, html_class: "h-6 w-auto" %>
+      <img class="auth-mobile-lockup h-6 w-auto" src="/brand/full-logo-light.svg" alt="conectar" width="84" height="24">
+      <span class="auth-desktop-lockup"><%= helpers.render "layouts/lockup", surface: :page, html_class: "h-6 w-auto" %></span>
+    <% end %>
+    <% if portal? %>
+      <div class="auth-site-link">
+        <%= render(Ui::Link.new(href: helpers.root_path)) do %>
+          <%= helpers.icon "caret-left", class: "size-3.5", "aria-hidden": "true" %>
+          <%= t("auth_card.back_to_site") %>
+        <% end %>
+      </div>
     <% end %>
   </header>
-  <% if portal? %>
-    <div class="auth-site-link">
-      <%= render(Ui::Link.new(href: helpers.root_path)) do %>
-        <%= helpers.icon "caret-left", class: "size-3.5", "aria-hidden": "true" %>
-        <%= t("auth_card.back_to_site") %>
-      <% end %>
-    </div>
-  <% end %>
   <div class="auth-form-module">
+    <% %w[top-start top-end bottom-start bottom-end].each do |corner| %>
+      <span class="auth-junction" data-corner="<%= corner %>" aria-hidden="true">+</span>
+    <% end %>
     <%= tag.section(**card_attributes) do %>
       <header class="flex flex-col gap-1">
         <h1 id="<%= title_id %>" class="text-ui-display font-semibold"><%= @title %></h1>
@@ -29,7 +32,5 @@
       <% end %>
     <% end %>
   </div>
-  <div class="auth-demo" aria-hidden="true" data-auth-window="<%= window %>">
-    <%= helpers.render "auth_card/window", window: %>
-  </div>
+  <div class="auth-base" aria-hidden="true"></div>
 </div>

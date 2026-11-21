@@ -22,13 +22,6 @@ class AuthCard < Ui::Base
 
   def portal? = !@environment && !@admin
 
-  def window
-    return :provisioning if @admin
-    return :activity if @environment
-
-    @flow == :signup ? :api : :orders
-  end
-
   def title_id = "#{@html[:id] || "auth-card"}-title"
 
   def card_attributes

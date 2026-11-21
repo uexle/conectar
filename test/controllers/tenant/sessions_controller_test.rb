@@ -23,7 +23,6 @@ class Tenant::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?] img[alt=?]", tenant_login_path, "conectar"
     assert_select "title", text: "Log in to Acme · conectar"
     assert_select "section h1", count: 1, text: "Log in to Acme"
-    assert_select "[data-auth-window=activity][aria-hidden=true]"
     assert_select "label", text: "Email"
     assert_select "a[href*=signup]", false
     assert_select "a[href=?]", new_tenant_password_path, text: "Forgot password"

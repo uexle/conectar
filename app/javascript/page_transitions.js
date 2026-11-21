@@ -116,9 +116,7 @@ function authKind(before, after) {
   if (from === "sign_in" && branches.includes(to) && next === 1) return "auth-forward"
   if (to === "sign_in" && branches.includes(from)) return "auth-back"
 
-  const oldWindow = before.querySelector("[data-auth-window]")?.dataset.authWindow
-  const newWindow = after.querySelector("[data-auth-window]")?.dataset.authWindow
-  return oldWindow !== newWindow ? "auth-window" : "none"
+  return "none"
 }
 
 function hasShell(body) {

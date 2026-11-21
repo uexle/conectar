@@ -44,7 +44,6 @@ class Tenant::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "title", text: "Create account · conectar"
-    assert_select "[data-auth-window=activity][aria-hidden=true]"
     assert_select "p", text: "Your account belongs to this environment and joins the members group."
     assert_select "form[action=?]", tenant_signup_path do
       assert_select "input[name=?]", "organizations_user[first_name]"

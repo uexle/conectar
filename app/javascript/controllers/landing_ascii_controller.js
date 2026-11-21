@@ -6,7 +6,6 @@ const POINTER_RADIUS = 170
 
 export default class extends Controller {
   static targets = ["canvas"]
-  static values = { full: Boolean }
 
   connect() {
     this.ctx = this.canvasTarget.getContext("2d")
@@ -111,7 +110,7 @@ export default class extends Controller {
       pointer.y += (goal.y - pointer.y) * ease
     }
     pointer.strength += ((goal && !still ? 1 : 0) - pointer.strength) * 0.17
-    const start = this.desktop.matches && !this.fullValue ? Math.floor(this.width * 0.36 / this.cellWidth) : 0
+    const start = this.desktop.matches ? Math.floor(this.width * 0.36 / this.cellWidth) : 0
     const columns = Math.ceil(this.width / this.cellWidth)
     const rows = Math.ceil(this.height / this.lineHeight)
 
