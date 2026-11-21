@@ -109,7 +109,7 @@ A V1.0 é a prova de conceito (POC) e vai à apresentação **sem** estes itens.
 | Item | Lacuna conferida | Pronto quando |
 | --- | --- | --- |
 | Política de privacidade, termos e contato | Não existem; o cadastro coleta nome, e-mail e senha e o rodapé planejado não traz contato | Páginas publicadas e ligadas no cadastro e no rodapé, com finalidade, retenção, compartilhamento e canal do titular (LGPD) |
-| Fontes locais | O layout carrega Geist e Outfit do Google Fonts, o que envia o IP do visitante a terceiros | Fontes servidas pelo próprio host e a CSP sem os domínios de fontes |
+| Fontes locais | O layout carrega Geist do Google Fonts, o que envia o IP do visitante a terceiros | Fontes servidas pelo próprio host e a CSP sem os domínios de fontes |
 | Indexação por host | `public/robots.txt` é o padrão do Rails e vale também em `admin.*` e `{slug}.*` | `X-Robots-Tag: noindex` no admin e nos tenants; só a landing e o guia indexáveis |
 | SEO das páginas públicas | O layout só tem `<title>`; faltam descrição, URL canônica, Open Graph e sitemap | Cada página pública com título, descrição, canônica e imagem de compartilhamento; `sitemap.xml`; Search Console verificado e sitemap enviado |
 | Velocidade em celular | A meta de LCP < 2,5 s em 4G está na spec da landing, sem medição | Medição do build de produção anexada à PR da landing ou da onda |

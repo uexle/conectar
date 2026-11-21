@@ -2,23 +2,25 @@ pt-BR:
   landing:
     hero:
       kicker: Um banco por organização
-      light: Os dados da operação, em ordem.
-      dark: Dados organizados, API pronta.
+      primary: Os seus dados, em ordem.
+      alternate: Da tabela à API, no mesmo lugar.
+      lede: Modele seus dados, trabalhe com eles em tabelas e conecte outras ferramentas pela API.
     accounts:
       signup: Criar conta
       dashboard: Painel
       plans: Planos
     guide: Ver o guia da API
     journey:
+      publishing: "Publicando"
       kicker: Jornada
-      title: Do modelo ao histórico, na mesma janela.
+      title: Do modelo ao histórico, em cinco etapas.
       lede: Cinco passos com os dados da Loja Aurora. Veja o que muda em cada capítulo.
     chapters:
       model:
         kicker: Modelar
         title: Desenhe as tabelas com relações de verdade.
         lede: O modelo Pedidos ganha o campo Cliente, uma relação com Clientes.
-        detail: Crie o modelo Pedidos e ligue cada pedido a um cliente. Texto, número, data, enumeração, arquivo e relação, cada campo com as suas regras.
+        detail: Crie o modelo Pedidos e ligue cada pedido a um cliente. Cada campo com as suas regras.
       publish:
         kicker: Publicar
         title: Publique quando estiver pronto.
@@ -36,6 +38,7 @@ pt-BR:
         title: Saiba quem mudou o quê.
         lede: Veja o autor, a origem e o antes e depois dos campos com histórico de valores.
     record:
+      status_label: "Status do pedido #%{id}"
       kicker: Do registro à API
       title: O que está na grade está na API.
       lede: A mesma linha, com o mesmo recorte de acesso. Mude o status do pedido e veja a resposta mudar.
@@ -129,6 +132,8 @@ pt-BR:
     new_order: Novo pedido
     published: Publicado
     mock:
+      waiting_response: Aguardando resposta…
+      owner: Dona do ambiente
       sales: Vendas
       role: Papel
       scope: Escopo
@@ -166,7 +171,6 @@ pt-BR:
       add_field: Adicionar campo
       publish_changes: Publicar alterações
       draft: rascunho
-      table_created: Tabela Pedidos criada
       web: tela
       assignee: Responsável
       tabs:

@@ -8,20 +8,6 @@ module Landing
     KICKER = "font-ui-mono text-ui-kicker uppercase tracking-[0.06em] text-ui-text-3"
     CARD = "min-w-0 rounded-ui-lg border border-ui-border bg-ui-surface"
     SUBTITLE = "text-xl/7 font-semibold"
-    # The reference's reduced-motion frame is independent of the request.
-    ASCII_FRAME = begin
-      ramp = " .:-=+*#"
-      time = 9
-      Array.new(38) do |row|
-        Array.new(160) do |column|
-          u = column * 0.085 + Math.sin(row * 0.21 + time * 0.35) * 0.9
-          q = row * 0.17
-          density = 0.5 + 0.26 * Math.sin(1.3 * u + time * 0.4) +
-                    0.16 * Math.sin(1.9 * q - time * 0.3 + 0.7 * u) + 0.1 * Math.sin(2.3 * (u + q) + time * 0.55)
-          ramp[(density * ramp.length).to_i.clamp(0, ramp.length - 1)]
-        end.join
-      end.join("\n")
-    end.freeze
 
     def initialize(signed_in:)
       @signed_in = signed_in

@@ -12,7 +12,7 @@ Spec aprovada pelo dono em 2026-11-17, junto com o canvas ([README](./README.md#
 | Tom visual e o que é proibido | [Direção](#direção) · [Critérios](#critérios) |
 | Cores, tipo, grade | [Tokens](#tokens) |
 | Secções da landing, desktop e mobile | [Arquitetura da informação](#arquitetura-da-informação) |
-| Hero, H1 por tema e cursor | [Hero](#hero) |
+| Hero, H1 alternado e cursor | [Hero](#hero) |
 | Demo do produto e barra de navegador | [Janela do produto](#janela-do-produto) · [Jornada](#jornada) |
 | Textura em caracteres | [ASCII](#ascii) |
 | Preços, rodapé, tema e idioma | [Preços e rodapé](#preços-e-rodapé) |
@@ -81,25 +81,23 @@ Os tokens `--ui-*` valem integralmente. A landing deixa daisyUI, Outfit e a pale
 | # | Secção | Desktop (1440) | Mobile (375) |
 | --- | --- | --- | --- |
 | 0 | Navegação | Lockup, Produto · API · Preços · Docs, Entrar (ghost), Criar conta (neutro). 64 px, fixa, hairline inferior | 56 px: lockup + Criar conta (36 px) + menu (44 × 44); menu abre em folha cheia (`LandingMobileMenu`) |
-| 1 | Hero | Kicker, H1, CTAs Criar conta (`lg`) · Ver o guia da API →; ASCII à direita; janela do produto entrando na dobra | Kicker, H1, CTAs empilhados em largura total; ASCII em faixa de 170 px; janela compacta com 3 colunas |
-| 2 | Jornada | Janela sticky à direita, cinco capítulos à esquerda | Capítulos no fluxo, cada um com o seu quadro ([Jornada](#jornada)) |
-| 3 | Do registro à API | Lado a lado: linha da grade ↔ `GET` e JSON do mesmo registro; mudar o status do `#1041` atualiza o JSON, com toque mostarda | Empilhado: grade, seta, JSON |
+| 1 | Hero | Kicker, H1, subtítulo e CTAs Criar conta (`lg`) · Ver o guia da API →; ASCII à direita; janela do produto entrando na dobra | Kicker, H1, subtítulo e CTAs empilhados em largura total; ASCII em faixa de 170 px; janela compacta com 3 colunas |
+| 2 | Jornada | Janela e cinco capítulos fixos juntos durante a rolagem nativa | Capítulos no fluxo, cada um com o seu quadro ([Jornada](#jornada)) |
+| 3 | Do registro à API | Lado a lado: linha da grade ↔ `GET` e JSON do mesmo registro; o status do `#1041` alterna enquanto a demo está visível e interagir com o seletor encerra a alternância automática. O JSON acompanha a célula com toque mostarda temporário | Empilhado: grade, seta, JSON |
 | 4 | Capacidades | Grade assimétrica 7/5: Papéis e escopo, Histórico do registro, Banco por organização (faixa graphite, diagrama ASCII), ⌘K | Carrossel horizontal com snap e barra discreta |
 | 5 | Para quem | Dois perfis em texto com `[+]`, sem ícone | Pilha |
 | 6 | API | Faixa graphite: texto e `[+]` à esquerda; pedido com abas curl / JS / Python e resposta 200 / 401 / 403 / 429 à direita; link para o guia | Pilha; código quebra a linha com recuo ([Guia público](#guia-público)) |
 | 7 | Preços | Dois cartões separados por 24 px, mesmo desenho | Pilha, 16 px entre cartões |
-| 8 | Rodapé | Faixa graphite, lockup monotone, frase do H1 claro, colunas Produto · Docs · Conta, botões de tema e idioma | Colunas em grade de 2, botões no fim |
+| 8 | Rodapé | Faixa graphite, lockup monotone, primeira frase do hero, colunas Produto · Docs · Conta, botões de tema e idioma | Colunas em grade de 2, botões no fim |
 
 ## Hero
 
-- **Sem lede e sem linha de gratuidade.** Kicker ("Um banco por organização"), H1 e CTAs.
-- **H1 por tema:**
-  - claro: **"Os dados da operação, em ordem."**
-  - escuro: **"Dados organizados, API pronta."**
-- **Troca de tema:** o cursor apaga o texto atual caractere a caractere (25–35 ms cada) e digita o do outro tema (45–60 ms cada, com leve variação). O cursor fica parado durante a digitação e volta a piscar no fim. Uma troca no meio continua a partir do texto que está na tela. Na carga inicial o texto aparece completo, sem digitar.
+- **Subtítulo:** “Modele seus dados, trabalhe com eles em tabelas e conecte outras ferramentas pela API.”
+- **H1:** “Os seus dados, em ordem.” e “Da tabela à API, no mesmo lugar.”
+- **Alternância:** na entrada, o cursor escreve o primeiro título. Depois, apaga e escreve o outro enquanto o hero está visível, em ambos os temas. Interagir com o hero encerra a alternância. Sem JS ou com movimento reduzido, o primeiro título aparece completo.
 - **Altura reservada:** duas cópias invisíveis dos dois textos reservam a altura; o layout e os CTAs não se movem.
 - **Cursor:** barra de 2 px na cor `text`, altura 0,72 em (cap-height), colada à última palavra (não quebra sozinha), pisca a cada 1 s em `steps`.
-- **Acessibilidade:** leitores de tela recebem só o texto final (rótulo no `h1`); a parte animada é `aria-hidden`. Com `prefers-reduced-motion`, troca instantânea e cursor fixo visível.
+- **Acessibilidade:** leitores de tela recebem o primeiro título como nome fixo do `h1`. O subtítulo está sempre disponível. Com `prefers-reduced-motion`, o cursor fica fixo.
 
 ## Janela do produto
 
@@ -107,26 +105,26 @@ Peça única (`Janela`), reaproveitada no hero, na jornada e na secção do regi
 
 | Parte | Desktop | Mobile (compacta) |
 | --- | --- | --- |
-| Barra | 40 px, fundo `sidebar`, hairline inferior; grade de três colunas `1fr · até 560 px · 1fr` | 40 px, só a pílula, centralizada na horizontal e na vertical |
-| Navegação | Voltar, avançar, recarregar: ícones Phosphor 16 px em `text-3`, botões de 24 px | Sem navegação |
-| Endereço | Pílula de 28 px, fundo `muted`, cadeado 12 px, URL em mono 12 px `text-2`, centralizada, com reticências | Pílula até 240 px com cadeado, só o domínio e recarregar (20 px) à direita |
+| Barra | 44 px, fundo `sidebar`, hairline inferior e três pontos no estilo macOS | A mesma barra de 44 px, com os pontos à esquerda do endereço |
+| Navegação | Ícones Voltar e Avançar à esquerda e Recarregar no campo de endereço | Recarregar no campo de endereço |
+| Endereço | Campo de 28 px com fundo `surface`, largura máxima de 560 px e URL em mono 12 px, com reticências | Campo compacto com cadeado, domínio e recarregar |
 | Conteúdo | Casca do app (sidebar, topo, grade, painel do registro) | Sem casca: título da tabela, busca, Novo, grade com 3 colunas |
 
-Sem traffic lights. Os estados (grade, modelar, publicar, preencher, conectar, rastrear) estão na prancheta `Janela`.
+O terminal usa a mesma barra. Os estados (grade, modelar, publicar, preencher, conectar, rastrear) estão na prancheta `Janela`.
 
 ## Jornada
 
-Desktop: a janela fica sticky; o capítulo em foco troca o estado dela com transição de 220–250 ms; os capítulos também são abas clicáveis (setas do teclado). Sem botão "Repetir".
+A partir de 64 rem de largura e 40 rem de altura, a janela e as abas entram no fluxo logo após o título e se fixam juntas no centro da área abaixo da navegação. A rolagem nativa percorre os cinco capítulos antes de soltar o conjunto. Clique ou teclado levam ao trecho do capítulo escolhido e a rolagem continua a partir dali. Com redução de movimento, as abas trocam o capítulo no lugar. Nos capítulos de navegador, a barra permanece fixa e muda só o endereço. No capítulo Conectar, o terminal abre a partir da base sobre o navegador. Ao trocar de capítulo, o terminal se recolhe e revela o navegador no mesmo lugar. As demais trocas de conteúdo usam fade. Ao passar de Publicar para Preencher, o seletor de Estrutura desliza para Dados. Em telas estreitas ou baixas, os cinco quadros seguem no fluxo.
 
 | Capítulo | Estado da janela | Detalhe que move |
 | --- | --- | --- |
 | 01 Modelar | Builder: modelo Pedidos ganhando o campo "Cliente" (relação) | Campo entra; a ligação Pedidos → Clientes se desenha |
-| 02 Publicar | Pílula Publicando → Publicado | Status e a tabela nascendo |
-| 03 Preencher | Grade de Pedidos; status do `#1041` muda | Toque mostarda de 1,2 s |
-| 04 Conectar | Terminal graphite: `GET …/pedidos/1041` e resposta 200 | Loader braille `⠋⠙⠹` e resposta em typewriter |
+| 02 Publicar | Pílula Publicando → Publicado | Spinner e confirmação na modelagem |
+| 03 Preencher | Grade de Pedidos; status do `#1041` muda | Em aberto → Pago e realce breve na célula |
+| 04 Conectar | Terminal graphite: `GET …/pedidos/1041` e resposta 200 | Spinner de espera, 200 OK e JSON revelado linha por linha |
 | 05 Rastrear | Aba Histórico do registro: "Ana Lima editou 1 campo" | Entrada nova no topo |
 
-Mobile: sem cartão em volta. Cada capítulo é kicker, título e frase no fluxo da página, e o quadro ocupa a largura útil com uma só margem de 16 px. O quadro anima uma vez ao entrar na tela. Sem botão "Repetir". No capítulo 04, o terminal ocupa a janela sem moldura nem margem própria, com cabeçalho de 12 px de padding e abas de 32 px.
+Mobile: sem cartão em volta. Cada capítulo é kicker, título e frase no fluxo da página, e o quadro ocupa a largura útil com uma só margem de 16 px. O quadro anima uma vez ao entrar na tela. Sem botão "Repetir". No capítulo 04, o terminal usa sua própria moldura e mostra o comando curl e sua resposta.
 
 ## ASCII
 
@@ -134,28 +132,27 @@ Mobile: sem cartão em volta. Cada capítulo é kicker, título e frase no fluxo
 
 | Parâmetro | Valor |
 | --- | --- |
-| Rampa | ` .:-=+*#` (espaço não desenha) |
-| Fonte e célula | Geist Mono 13 px, linha de 16 px, largura da célula = largura de `M` |
-| Cor | Claro `#6B6C66` (`text-3`); escuro `#EDECE8` (`text`) |
-| Opacidade | Escuro (opacidade da spec): 0,12 → 0,18 pela densidade. Claro (realçada): 0,08 → 0,16 multiplicado por 2,6, ou seja 0,21 → 0,42 |
-| Campo | `u = c·0,085 + sin(r·0,21 + t·0,35)·0,9`, `q = r·0,17`; `n = 0,5 + 0,26·sin(1,3u + 0,4t) + 0,16·sin(1,9q − 0,3t + 0,7u) + 0,1·sin(2,3(u + q) + 0,55t)` |
-| Ponteiro | Raio de 120 px; soma até 0,42 à densidade, decaindo linearmente |
-| Máscara | Fade de 22% no topo, 26% na base, 8% nas laterais. Desktop: só na metade direita (entra entre 44% e 66% da largura), nunca atrás do texto. Mobile: faixa de 170 px entre os CTAs e a janela, com fade nas bordas |
-| Ritmo | Canvas 2D, ~15 fps (quadro a cada 66 ms), `devicePixelRatio` até 2; pausa fora da tela e com a aba oculta |
+| Rampa | ` .,:;-=+*#` (espaço não desenha) |
+| Fonte e célula | Geist Mono 11 px com linha de 13 px no desktop. No mobile, 10 px com linha de 12 px. Largura da célula = largura de `M` |
+| Cor | Claro `text-3`, escuro `text`, com opacidade graduada pela densidade |
+| Campo | Ondas sobrepostas de densidade atravessam a grade de caracteres |
+| Ponteiro | Ondulação local com raio de 170 px e entrada e saída graduais |
+| Máscara | Fade superior, inferior e lateral. Desktop: concentrada à direita do título. Mobile: faixa entre os CTAs e a janela |
+| Ritmo | Canvas 2D até 30 quadros por segundo, `devicePixelRatio` até 2. Pausa fora da tela e com a aba oculta |
 | Reduced motion | Um quadro estático (t fixo), sem ponteiro |
 
 ## Preços e rodapé
 
 - **Preços.** Dois cartões com borda `border`, raio 8 e fundo `surface` próprios, separados por 24 px (16 no mobile). Cabeçalho com nome e selo; valor; limites em lista mono com `dt` quieto e `dd` alinhado à direita; `[+]` do que o plano inclui; CTA. O segundo plano tem o selo `brand` "Em breve" e o CTA desabilitado "Ainda não disponível".
-- **Rodapé.** Faixa graphite com o lockup `full-logo-dark-monotone.svg`, a frase do H1 claro, colunas Produto (Jornada, API, Preços) · Docs (Guia da API, Autenticação, Erros) · Conta (Entrar, Criar conta), e uma linha final com "— conectar · 2026" e os botões de preferência. A landing e o guia público usam o **mesmo** rodapé.
+- **Rodapé.** Faixa graphite com o lockup `full-logo-dark-monotone.svg`, a assinatura da marca, colunas Produto (Jornada, API, Preços) · Docs (Guia da API, Autenticação, Erros) · Conta (Entrar, Criar conta), e uma linha final com "— conectar · 2026" e os botões de preferência. A landing e o guia público usam o **mesmo** rodapé.
 - **Botões de tema e idioma.** Botões ghost de 32 × 32 px, raio 6, hairline `border`, ícone Phosphor 16 px em `text-2`. Tema: um botão que alterna, com sol no claro e lua no escuro, `aria-label` e tooltip. Idioma: globo com "PT" em mono 11 px ao lado e tooltip "Português · English". No mobile, área de toque de 44 px sem mudar o desenho.
 
 ## Movimento
 
-- **Entrada por scroll:** fade com 12–16 px de deslocamento, 250 ms, curva do `style.md`, uma vez por elemento. H1 e CTAs nunca começam invisíveis.
-- **Estado do produto:** 220 ms; sticky com troca de estado, sem scrub nem pin com runway.
+- **Entrada por scroll:** fade com 12–16 px de deslocamento, 250 ms, curva do `style.md`, uma vez por elemento. Os CTAs aparecem de imediato. A primeira janela sobe mais rápido no início da rolagem. A primeira dobra já mostra a barra e parte da grade nas cores do produto.
+- **Estado do produto:** 250 ms de fade no conteúdo da janela. A janela muda de estado a cada trecho de rolagem.
 - **Colapsáveis:** altura em 220 ms, seta girando junto.
-- **`prefers-reduced-motion`:** ASCII estático, capítulos no estado final, troca de H1 instantânea, só fade.
+- **`prefers-reduced-motion`:** ASCII estático, capítulos no estado final, H1 instantâneo e janela estática.
 - **Implementação:** IntersectionObserver + Stimulus; o GSAP sai.
 
 ## Qualidade

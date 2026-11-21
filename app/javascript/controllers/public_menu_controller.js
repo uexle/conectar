@@ -18,6 +18,13 @@ export default class extends Controller {
     if (this.sheetTarget.open) this.sheetTarget.close()
   }
 
+  follow(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    this.following = true
+    this.close()
+  }
+
   keep(event) {
     const { target, detail: { attributeName } } = event
     if ((target === this.sheetTarget && attributeName === "open") || (target === this.buttonTarget && attributeName === "aria-expanded")) {
@@ -27,6 +34,7 @@ export default class extends Controller {
 
   closed() {
     this.buttonTarget.setAttribute("aria-expanded", "false")
-    if (this.buttonTarget.checkVisibility()) this.buttonTarget.focus()
+    if (!this.following && this.buttonTarget.checkVisibility()) this.buttonTarget.focus({ preventScroll: true })
+    this.following = false
   }
 }

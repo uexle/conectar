@@ -1,185 +1,101 @@
 import { Controller } from "@hotwired/stimulus"
-import gsap from "gsap"
 
-// Hero intro: H1 line-mask + status cycle + LED. No ScrollTrigger.
+const HOLD_MS = 6500
+
 export default class extends Controller {
-  static targets = [ "line", "statusText" ]
-  static values = {
-    statuses: { type: Array, default: [] },
-    interval: { type: Number, default: 2800 }
-  }
-
-  #ctx = null
-  #tl = null
-  #statusTl = null
-  #cycleTimer = null
-  #cycleIndex = 2
-  #onScroll = null
-  #mqNarrow = null
-  #mqMotion = null
-  #onMq = null
+  static targets = ["heading", "copy", "text"]
+  static values = { copies: Array }
 
   connect() {
-    this.#bindMedia()
+    this.motion = matchMedia("(prefers-reduced-motion: reduce)")
+    this.updateMotion = () => this.refresh()
+    this.motion.addEventListener("change", this.updateMotion)
+    this.index ??= 0
 
-    if (this.element.classList.contains("is-hero-done")) {
-      this.#paintEnd()
-      this.#startCycle()
-      return
-    }
+    const deadline = this.element.dataset.headlineDeadline
+    const initial = !this.headingTarget.hasAttribute("data-headline-ready") && !this.motion.matches &&
+      (!deadline || performance.now() < Number(deadline))
+    this.refresh()
+    delete this.element.dataset.headlinePending
+    this.headingTarget.dataset.headlineReady = ""
+    if (initial) this.#type("", false)
 
-    if (this.#reducedMotion() || this.#narrow()) {
-      this.#paintEnd()
-      this.element.classList.add("is-hero-done")
-      this.#startCycle()
-      return
-    }
-
-    this.#playIntro()
+    this.observer = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting
+      this.schedule()
+    })
+    this.observer.observe(this.headingTarget)
   }
 
   disconnect() {
-    this.teardown()
+    this.observer.disconnect()
+    this.motion.removeEventListener("change", this.updateMotion)
+    clearTimeout(this.timer)
+    clearTimeout(this.rotation)
   }
 
-  // Public for turbo:before-cache (application.js)
-  teardown() {
-    this.#unbindEarlyScroll()
-    this.#unbindMedia()
-    this.#stopCycle()
-    this.#statusTl?.kill()
-    this.#statusTl = null
-    this.#tl = null
-    this.#ctx?.revert()
-    this.#ctx = null
+  refresh() {
+    if (this.motion.matches) this.index = 0
+    this.#showStatic()
   }
 
-  #playIntro() {
-    this.#ctx = gsap.context(() => {
-      const lines = this.lineTargets
-      if (lines.length) gsap.set(lines, { yPercent: 110 })
+  schedule() {
+    clearTimeout(this.rotation)
+    if (this.typing && (this.visible === false || document.hidden)) {
+      this.#showStatic()
+      return
+    }
+    if (!this.visible || document.hidden || this.paused || this.motion.matches || this.typing) return
 
-      this.#tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        onComplete: () => {
-          this.element.classList.add("is-hero-done")
-          this.#unbindEarlyScroll()
-          this.#startCycle()
-        }
-      })
-
-      // style.md: H1 mask ≤0.5 s wall-clock (duration + last stagger)
-      if (lines.length) {
-        this.#tl.to(lines, { yPercent: 0, duration: 0.4, stagger: 0.08 }, 0)
-      }
-    }, this.element)
-
-    this.#onScroll = () => this.#finishIntro()
-    window.addEventListener("scroll", this.#onScroll, { passive: true })
+    this.rotation = setTimeout(() => {
+      this.index = (this.index + 1) % this.copiesValue.length
+      this.#type(this.displayed, true)
+    }, HOLD_MS)
   }
 
-  #finishIntro() {
-    if (!this.#tl || this.element.classList.contains("is-hero-done")) return
-    this.#tl.progress(1)
-    this.#paintEnd()
-    this.element.classList.add("is-hero-done")
-    this.#unbindEarlyScroll()
-    this.#startCycle()
+  pause() {
+    this.paused = true
+    this.#showStatic()
   }
 
-  #startCycle() {
-    this.#stopCycle()
-    const statuses = this.statusesValue
-    if (!this.hasStatusTextTarget || statuses.length < 2) return
+  #showStatic() {
+    clearTimeout(this.timer)
+    this.displayed = this.copiesValue[this.index]
+    this.typing = false
+    this.copyTargets.forEach((copy, index) => { copy.hidden = index !== this.index })
+    this.textTarget.hidden = true
+    delete this.headingTarget.dataset.headlineAnimated
+    this.schedule()
+  }
 
-    // style.md: RM and <1024 → status without animated cycle
-    if (this.#reducedMotion() || this.#narrow()) {
-      this.#cycleIndex = Math.min(2, statuses.length - 1)
-      this.statusTextTarget.textContent = statuses[this.#cycleIndex]
-      this.statusTextTarget.style.opacity = ""
-      this.statusTextTarget.style.visibility = ""
+  #type(current, deleting) {
+    const destination = this.copiesValue[this.index]
+    if (current === destination && !deleting) {
+      this.#showStatic()
       return
     }
 
-    this.#cycleTimer = window.setInterval(() => this.#advanceStatus(), this.intervalValue)
+    if (!current.length) deleting = false
+    this.#render(current)
+    const characters = Array.from(deleting ? current : destination)
+    const length = Array.from(current).length
+    const next = characters.slice(0, length + (deleting ? -1 : 1)).join("")
+    const delay = deleting ? 25 + Math.random() * 10 : 45 + Math.random() * 15
+    this.timer = setTimeout(() => this.#type(next, deleting), delay)
   }
 
-  #advanceStatus() {
-    const statuses = this.statusesValue
-    if (!this.hasStatusTextTarget || !statuses.length) return
-    if (this.#reducedMotion() || this.#narrow()) {
-      this.#startCycle()
-      return
+  #render(text) {
+    this.displayed = text
+    if (!this.typing) {
+      this.typing = true
+      this.headingTarget.dataset.headlineAnimated = ""
+      this.textTarget.hidden = false
     }
 
-    this.#cycleIndex = (this.#cycleIndex + 1) % statuses.length
-    const next = statuses[this.#cycleIndex]
-    const el = this.statusTextTarget
-
-    if (!this.#ctx) this.#ctx = gsap.context(() => {}, this.element)
-
-    this.#statusTl?.kill()
-    this.#statusTl = gsap.timeline({
-      onComplete: () => { this.#statusTl = null }
-    })
-      .to(el, { autoAlpha: 0, duration: 0.12 })
-      .add(() => { el.textContent = next })
-      .to(el, { autoAlpha: 1, duration: 0.18 })
-  }
-
-  #stopCycle() {
-    if (this.#cycleTimer) {
-      clearInterval(this.#cycleTimer)
-      this.#cycleTimer = null
-    }
-  }
-
-  #unbindEarlyScroll() {
-    if (!this.#onScroll) return
-    window.removeEventListener("scroll", this.#onScroll)
-    this.#onScroll = null
-  }
-
-  #bindMedia() {
-    this.#mqNarrow = window.matchMedia("(max-width: 1023px)")
-    this.#mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    this.#onMq = () => {
-      if (this.element.classList.contains("is-hero-done")) this.#startCycle()
-    }
-    this.#mqNarrow.addEventListener?.("change", this.#onMq)
-    this.#mqMotion.addEventListener?.("change", this.#onMq)
-  }
-
-  #unbindMedia() {
-    if (this.#onMq) {
-      this.#mqNarrow?.removeEventListener?.("change", this.#onMq)
-      this.#mqMotion?.removeEventListener?.("change", this.#onMq)
-    }
-    this.#onMq = null
-    this.#mqNarrow = null
-    this.#mqMotion = null
-  }
-
-  #paintEnd() {
-    this.lineTargets.forEach((el) => {
-      el.style.transform = ""
-      el.style.opacity = ""
-      el.style.visibility = ""
-    })
-    const statuses = this.statusesValue
-    if (this.hasStatusTextTarget && statuses.length) {
-      this.#cycleIndex = Math.min(2, statuses.length - 1)
-      this.statusTextTarget.textContent = statuses[this.#cycleIndex]
-      this.statusTextTarget.style.opacity = ""
-      this.statusTextTarget.style.visibility = ""
-    }
-  }
-
-  #reducedMotion() {
-    return this.#mqMotion?.matches ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  }
-
-  #narrow() {
-    return this.#mqNarrow?.matches ?? window.matchMedia("(max-width: 1023px)").matches
+    const words = text.split(" ")
+    const cursor = document.createElement("span")
+    cursor.className = "landing-composition-headline whitespace-nowrap"
+    cursor.textContent = words.splice(-2).join(" ")
+    this.textTarget.replaceChildren(words.length ? words.join(" ") + " " : "", cursor)
   }
 }

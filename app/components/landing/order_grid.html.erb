@@ -9,7 +9,7 @@
         <th scope="col" class="px-2 font-medium sm:px-3">
           <span class="flex items-center gap-1.5"><%= helpers.icon "arrow-up-right", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": true if embedded? %><%= t("landing.columns.customer") %></span>
         </th>
-        <th scope="col" class="<%= class_names('px-2 font-medium sm:px-3', embedded? ? 'w-[32%] lg:w-[24%] xl:w-[120px]' : 'w-28 lg:w-32') %>">
+        <th scope="col" class="<%= class_names('px-2 font-medium sm:px-3', embedded? ? 'w-[32%] lg:w-[24%] xl:w-[120px]' : 'w-[7.5rem] lg:w-36') %>">
           <span class="flex items-center gap-1.5"><%= helpers.icon "list", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": true if embedded? %><%= t("landing.columns.status") %></span>
         </th>
         <% if embedded? %>
@@ -28,10 +28,35 @@
           <th scope="row" class="px-2 font-ui-mono text-xs font-normal text-ui-text-2 sm:px-3">#<%= order.id %></th>
           <td class="px-2 sm:px-3"><%= render(Ui::Chip.new) { order.customer } %></td>
           <% featured_status = featured_status?(order) %>
-          <td class="<%= class_names('px-2 sm:px-3', 'bg-ui-surface shadow-[inset_0_0_0_2px_var(--ui-accent)]' => featured_status) %>">
-            <div class="<%= class_names('flex min-w-0 items-center justify-between gap-1', 'whitespace-nowrap' => !embedded?) %>">
-              <%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %>
-              <% if featured_status %><%= helpers.icon "caret-down", class: "size-3 shrink-0 text-ui-text-3", "aria-hidden": true %><% end %>
+          <td class="<%= class_names(('px-2 sm:px-3' unless featured_status && @interactive), 'landing-featured-status relative bg-ui-surface shadow-[inset_0_0_0_2px_var(--ui-accent)]' => featured_status) %>" <% if featured_status && @interactive %>data-landing-order-target="cell"<% end %>>
+            <div class="flex min-w-0 items-center">
+              <% if featured_status && @interactive %>
+                <% label = t("landing.record.status_label", id: order.id) %>
+                <%= render Ui::Menu.new(id: "landing-order-status", label:, full_width: true, placement: :bottom_end) do |menu| %>
+                  <% menu.with_trigger_element do %>
+                    <button type="button" disabled popovertarget="landing-order-status-panel"
+                            aria-haspopup="menu" aria-expanded="false" aria-label="<%= label %>" aria-describedby="landing-order-current-status"
+                            data-landing-order-target="trigger" data-action="focus->landing-order#pause pointerdown->landing-order#pause"
+                            class="landing-order-trigger flex min-h-9 w-full items-center gap-1.5 px-2 text-ui-cell sm:px-3 max-sm:min-h-11 <%= Ui::Base::FOCUS_RING %>">
+                      <span aria-hidden="true" data-landing-order-target="dot" class="size-2 shrink-0 rounded-full <%= Ui::Status::TONES.fetch(order.tone) %>"></span>
+                      <span id="landing-order-current-status" data-landing-order-target="label" class="min-w-0 flex-1 truncate text-start"><%= t("landing.status.#{order.status}") %></span>
+                      <%= helpers.icon "caret-down", class: "size-3.5 shrink-0 text-ui-text-3", "aria-hidden": true %>
+                    </button>
+                  <% end %>
+                  <% STATUS_TONES.each do |status, tone| %>
+                    <% option = render(Ui::Status.new(tone:)) { t("landing.status.#{status}") } %>
+                    <% menu.with_item(label: option,
+                         data: { landing_order_target: "option", status:, tone: Ui::Status::TONES.fetch(tone), action: "landing-order#change" }) %>
+                  <% end %>
+                <% end %>
+              <% elsif featured_status && @state == :fill %>
+                <span class="inline-grid">
+                  <span class="landing-fill-final col-start-1 row-start-1"><%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %></span>
+                  <span class="landing-fill-initial col-start-1 row-start-1"><%= render(Ui::Status.new(tone: INITIAL_ORDER.tone)) { t("landing.status.#{INITIAL_ORDER.status}") } %></span>
+                </span>
+              <% else %>
+                <%= render(Ui::Status.new(tone: order.tone)) { t("landing.status.#{order.status}") } %>
+              <% end %>
             </div>
           </td>
           <% if embedded? %>

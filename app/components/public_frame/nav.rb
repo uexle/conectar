@@ -24,7 +24,6 @@ class PublicFrame
 
     private
 
-    # The landing's anchors that exist today; #536 remaps them.
     def links
       [
         { key: :product, href: "/#product" },

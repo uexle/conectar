@@ -1,4 +1,4 @@
-<footer class="bg-ui-graphite">
+<footer class="border-t border-ui-border bg-ui-graphite">
   <div class="text-ui-text [color-scheme:dark]">
     <div class="<%= PublicFrame::CONTAINER %> px-4 pt-12 lg:px-6 lg:pt-20">
       <div class="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1fr)_repeat(3,13.75rem)]">
@@ -19,7 +19,9 @@
           </div>
         <% end %>
       </div>
-      <div class="mt-10 flex items-center justify-between gap-4 border-t border-ui-border pt-5 pb-6 lg:mt-16 lg:pt-6 lg:pb-8">
+    </div>
+    <div class="mt-10 border-t border-ui-border lg:mt-16">
+      <div class="<%= PublicFrame::CONTAINER %> flex items-center justify-between gap-4 px-4 py-3 lg:px-6">
         <p class="font-ui-mono text-ui-caption text-ui-text-3"><%= t("public_frame.footer.signature") %></p>
         <%= render PublicFrame::Preferences.new(id: "public-footer-preferences") %>
       </div>

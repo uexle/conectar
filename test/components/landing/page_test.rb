@@ -4,14 +4,15 @@ class Landing::PageTest < ViewComponent::TestCase
   test "the visitor preview shows the full composition and links for a public visitor" do
     render_preview(:visitor, from: LandingPreview)
 
-    assert_selector "header h1", text: "Keep your operations data in order."
-    assert_selector "header h1", text: "Organized data, API ready."
+    assert_selector "header h1", text: "Keep your data in order."
+    assert_selector "header h1 [data-landing-hero-target=copy][hidden]", text: "From table to API, in one place.", visible: :all
+    assert_text "Model your data, work with it in tables"
     assert_selector "header a[href='/signup']", text: "Create account"
-    assert_selector "main a[href='/docs']", text: "View the API guide"
-    assert_selector "#how-it-works > ol > li", count: 5
+    assert_selector "main a[href='/docs']", text: /View the API guide/
+    assert_selector ".landing-journey-flow > li", count: 5
     assert_text "Order #1041 is available through a GET request."
     assert_selector "#documentation", text: "Publish the table and the API is ready."
-    assert_selector "#documentation a[href='/docs'].text-ui-accent", text: "View the API guide"
+    assert_selector "#documentation a[href='/docs'].text-ui-accent", text: /View the API guide/
     assert_selector "#landing-request pre", text: "/api/projects/loja/pedidos?page=1"
     assert_selector "#landing-response [role=tab]", count: 4
     assert_no_selector "#landing-response button[data-action='clipboard#copy']"
@@ -33,8 +34,8 @@ class Landing::PageTest < ViewComponent::TestCase
 
     assert_selector "[lang=pt-BR] main"
 
-    assert_selector "h1", text: "Os dados da operação, em ordem."
-    assert_selector "h1", text: "Dados organizados, API pronta."
+    assert_selector "h1", text: "Os seus dados, em ordem."
+    assert_selector "h1 [data-landing-hero-target=copy][hidden]", text: "Da tabela à API, no mesmo lugar.", visible: :all
     assert_selector "td", text: "Padaria Bom Dia"
     assert_selector "[aria-labelledby=landing-record-title]", text: "/api/projects/loja/pedidos/1041"
     assert_selector "li[aria-current=true]", text: "Histórico"

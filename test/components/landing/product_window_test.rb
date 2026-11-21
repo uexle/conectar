@@ -13,7 +13,7 @@ class Landing::ProductWindowTest < ViewComponent::TestCase
 
   test "each window renders its own product state" do
     examples = {
-      grid: "nf-1042.pdf", model: "Publish changes", publish: "Orders table created",
+      grid: "nf-1042.pdf", model: "Publish changes", publish: "Published",
       fill: "Padaria Bom Dia", connect: "200 OK", track: "Ana Lima edited 1 field"
     }
 
@@ -21,6 +21,13 @@ class Landing::ProductWindowTest < ViewComponent::TestCase
       render_inline(Landing::ProductWindow.new(state:))
       assert_text "lojaaurora.conectar.app"
       assert_text text
+      if state == :connect
+        assert_selector "[data-landing-terminal]", text: "Terminal"
+        assert_no_selector "[data-landing-browser-bar], [data-landing-mode]"
+        assert_no_text "Python"
+      else
+        assert_selector "[data-landing-browser-bar]"
+      end
     end
   end
 end
