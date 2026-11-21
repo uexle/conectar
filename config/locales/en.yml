@@ -541,29 +541,6 @@ en:
   auth_card:
     or: or
     back_to_site: Back to site
-    windows:
-      orders:
-        title: Orders
-        detail: lojaaurora.conectar.app
-        order: Order
-        customer: Customer
-        status: Status
-        total: Total
-      api:
-        title: API
-        detail: GET · 200 OK
-      activity:
-        title: Activity
-        detail: Orders · Products
-        today: Today
-        deleted: deleted
-        edited: edited
-        created: created
-        attached: attached a file to
-        published: published
-      provisioning:
-        title: Provisioning
-        detail: 1 ready · 3 in progress
     invalid_credentials: Incorrect email or password.
   ui:
     code_panel:

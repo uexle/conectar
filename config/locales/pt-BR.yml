@@ -540,29 +540,6 @@ pt-BR:
   auth_card:
     or: ou
     back_to_site: Voltar ao site
-    windows:
-      orders:
-        title: Pedidos
-        detail: lojaaurora.conectar.app
-        order: Pedido
-        customer: Cliente
-        status: Status
-        total: Total
-      api:
-        title: API
-        detail: GET · 200 OK
-      activity:
-        title: Atividade
-        detail: Pedidos · Produtos
-        today: Hoje
-        deleted: excluiu
-        edited: editou
-        created: criou
-        attached: anexou um arquivo a
-        published: publicou
-      provisioning:
-        title: Provisionamento
-        detail: 1 pronto · 3 em criação
     invalid_credentials: E-mail ou senha incorretos.
   ui:
     code_panel:
