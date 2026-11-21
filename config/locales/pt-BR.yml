@@ -539,7 +539,7 @@ pt-BR:
       other: "%{count} resultados"
   auth_card:
     or: ou
-    admin: Administração
+    back_to_site: Voltar ao site
     invalid_credentials: E-mail ou senha incorretos.
   ui:
     code_panel:
@@ -1276,16 +1276,15 @@ pt-BR:
       signup: Criar conta
   staff_sessions:
     new:
-      title: Entrar
+      title: Entrar no painel de controle
       lede: Acesso da equipe do conectar.
       email: E-mail
       password: Senha
       submit: Entrar
-      footer: Sem código, Google nem cadastro aqui.
   identity_entries:
     show:
       title: Continuar com Google
-      lede: Estamos levando você ao Google para confirmar quem é.
+      opening: Abrindo o Google…
       submit: Continuar com Google
   tenant_sessions:
     new:
@@ -1296,7 +1295,7 @@ pt-BR:
       submit: Entrar
       code: Receber código por e-mail
       identity: Continuar com Google
-      footer: Sua conta aqui é deste ambiente. A do portal é outra.
+      footer: Use sua conta deste ambiente.
       signup_prompt: Não tem conta aqui?
       signup: Criar conta
   session_email_codes:

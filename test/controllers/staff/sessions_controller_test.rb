@@ -7,13 +7,10 @@ class Staff::SessionsControllerTest < ActionDispatch::IntegrationTest
     get staff_login_url
 
     assert_response :success
-    assert_select "section p", text: "Administration" do
-      assert_select "svg"
-    end
-    assert_select "h1", "Log in"
+    assert_select "h1", "Log in to the control panel"
     assert_select "p", text: "Access for the conectar team."
     assert_select "form[action=?] button[type=submit]", staff_login_path, text: "Log in"
-    assert_select "p, div", text: "No code, Google or sign up here."
+    assert_select ".auth-form .text-center", count: 0
     assert_select "a[href*=signup]", false
     assert_select "a[href*=password]", false
     assert_select "a[href*=code]", false

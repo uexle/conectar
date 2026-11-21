@@ -1,8 +1,10 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
 <% lede = reauthentication_reason ? t(".lede", action: t(".reasons.#{reauthentication_reason}")) : t(".lede_default") %>
+<% invalid = flash[:auth_error] == "invalid_credentials" %>
+<% step = reauthentication_code_sent? ? 3 : (reauthentication_method == :code ? 2 : 1) %>
 <% state = reauthentication_state.slice(:return_to, :reason) %>
-<%= render AuthCard.new(title: t(".title"), lede:, home_path: account_settings_path, **auth_card_header) do |card| %>
-  <% if flash[:auth_error] == "invalid_credentials" %>
+<%= render AuthCard.new(flow: :reauthentication, step:, title: t(".title"), lede:, home_path: account_settings_path, site_path: auth_site_path) do |card| %>
+  <% if invalid && !reauthentication_code_sent? %>
     <%= render Ui::Callout.new(tone: :danger, title: t(".invalid")) %>
   <% end %>
 
@@ -27,7 +29,7 @@
   <% elsif reauthentication_method == :code && reauthentication_code_sent? %>
     <%= form_with url: reauthentication_path, method: :post, class: "flex flex-col gap-4" do %>
       <% state.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
-      <%= render Ui::CodeInput.new(label: t(".code"), hint: t(".code_sent"), autofocus: true) %>
+      <%= render Ui::CodeInput.new(label: t(".code"), hint: t(".code_sent"), error: (t(".invalid") if invalid), autofocus: true) %>
       <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".confirm") } %></div>
     <% end %>
   <% elsif reauthentication_method == :code %>

@@ -67,7 +67,7 @@ module Authentication::EmailCodeEntry
       redirect_to restart_path
     else
       remember_code_request(pending_email, nonce: code_request["nonce"], attempts:, sent_at: code_request["sent_at"])
-      toast_alert!(:email_code_invalid)
+      flash[:auth_error] = "invalid_code"
       redirect_to entry_path
     end
   end

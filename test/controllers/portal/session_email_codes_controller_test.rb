@@ -200,7 +200,7 @@ class Portal::SessionEmailCodesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to session_email_code_url
     follow_redirect!
-    assert_select "#toasts [data-flash=alert]", /invalid or has expired/
+    assert_select "p#code-error", /invalid or has expired/
     assert_nil cookies[:session_token].presence
     assert_equal 1, Platform::EmailCode.last.attempts
   end

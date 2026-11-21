@@ -540,7 +540,7 @@ en:
       other: "%{count} results"
   auth_card:
     or: or
-    admin: Administration
+    back_to_site: Back to site
     invalid_credentials: Incorrect email or password.
   ui:
     code_panel:
@@ -1234,16 +1234,15 @@ en:
       signup: Create account
   staff_sessions:
     new:
-      title: Log in
+      title: Log in to the control panel
       lede: Access for the conectar team.
       email: Email
       password: Password
       submit: Log in
-      footer: No code, Google or sign up here.
   identity_entries:
     show:
       title: Continue with Google
-      lede: We are taking you to Google to confirm who you are.
+      opening: Opening Google…
       submit: Continue with Google
   tenant_sessions:
     new:
@@ -1254,7 +1253,7 @@ en:
       submit: Log in
       code: Get a code by email
       identity: Continue with Google
-      footer: Your account here belongs to this environment. The portal one is another.
+      footer: Use your account for this environment.
       signup_prompt: No account here?
       signup: Create account
   session_email_codes:

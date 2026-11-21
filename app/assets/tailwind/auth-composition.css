@@ -1,0 +1,138 @@
+.auth-page {
+  display: grid;
+  grid-template-rows: 64px 1fr 40px;
+  min-height: 100dvh;
+  background: var(--ui-bg);
+}
+
+.auth-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.auth-lockup {
+  display: inline-flex;
+  grid-column: 2;
+  align-items: center;
+}
+
+.auth-site-link { display: none; }
+
+.auth-form-module {
+  position: relative;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  width: min(calc(100% - 16px), 496px);
+  margin-inline: auto;
+  padding: 24px 15px;
+  border-inline: 1px solid var(--ui-border);
+}
+
+.auth-form {
+  max-width: 400px;
+}
+
+.auth-form h1 {
+  overflow-wrap: anywhere;
+}
+
+.auth-junctions {
+  position: absolute;
+  inset-inline: -1px;
+  pointer-events: none;
+}
+
+.auth-junctions-top { inset-block-start: 0; }
+.auth-junctions-bottom { inset-block-end: -1px; }
+.auth-junctions::before { inset-inline-start: -4px; }
+.auth-junctions::after { inset-inline-end: -4px; }
+
+.auth-base {
+  border-top: 1px solid var(--ui-border);
+}
+
+.auth-opening {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-text-2);
+  font-size: 13px;
+}
+
+.auth-opening .landing-terminal-spinner {
+  color: var(--ui-text-2);
+}
+
+@media (width < 40rem) {
+  .auth-form :is(button, input:not([type="hidden"])) { min-height: 44px; }
+}
+
+@media (width >= 64rem) {
+  .auth-page {
+    grid-template-rows: 64px 1fr 64px;
+  }
+
+  .auth-header { padding-inline: 24px; }
+  .auth-site-link { display: block; }
+
+  .auth-site-link {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .auth-site-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ui-text-2);
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .auth-site-link a:hover { text-decoration: underline; }
+
+  .auth-form-module {
+    align-items: center;
+    padding: 48px 47px;
+  }
+}
+
+html:is([data-nav="auth-forward"], [data-nav="auth-back"]) .auth-form {
+  view-transition-name: auth-form;
+}
+
+html[data-nav^="auth-"]::view-transition-group(auth-form) {
+  animation-duration: 220ms;
+}
+
+html[data-nav="auth-forward"] {
+  --auth-out: -12px;
+  --auth-in: 12px;
+}
+
+html[data-nav="auth-back"] {
+  --auth-out: 12px;
+  --auth-in: -12px;
+}
+
+::view-transition-old(auth-form) {
+  animation: auth-form-out 90ms var(--ui-ease) both;
+}
+
+::view-transition-new(auth-form) {
+  animation: auth-form-in 130ms var(--ui-ease) 90ms both;
+}
+
+@keyframes auth-form-out { to { opacity: 0; transform: translateX(var(--auth-out)); } }
+@keyframes auth-form-in { from { opacity: 0; transform: translateX(var(--auth-in)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-opening .landing-terminal-spinner > span { animation: none; }
+  html[data-nav^="auth-"]::view-transition-group(auth-form) { animation: none; }
+  html[data-nav^="auth-"]::view-transition-old(auth-form) { animation-name: page-fade-out; }
+  html[data-nav^="auth-"]::view-transition-new(auth-form) { animation-name: page-fade-in; }
+}

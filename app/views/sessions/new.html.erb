@@ -1,7 +1,7 @@
 <% scope = session_i18n_scope %>
-<% title = t("#{scope}.title", name: auth_card_header.dig(:environment, :name)) %>
+<% title = t("#{scope}.title", name: tenant_environment_name) %>
 <% content_for :title, "#{title} · conectar" %>
-<%= render AuthCard.new(title:, lede: t("#{scope}.lede", default: nil), home_path: session_home_path, **auth_card_header) do |card| %>
+<%= render AuthCard.new(title:, lede: t("#{scope}.lede", default: nil), home_path: session_home_path, site_path: auth_site_path) do |card| %>
   <% if flash[:auth_error] == "invalid_credentials" %>
     <%= render Ui::Callout.new(tone: :danger, title: t("auth_card.invalid_credentials")) %>
   <% end %>
