@@ -122,6 +122,20 @@
   }
 }
 
+/* Paper-backed marks at intersections of horizontal and vertical hairlines. */
+.ui-hairline-junctions::before,
+.ui-hairline-junctions::after {
+  content: "+" / "";
+  position: absolute;
+  inset-block-start: -9px;
+  z-index: 1;
+  width: 9px;
+  background: var(--ui-bg);
+  color: var(--ui-text-3);
+  font: 12px / 16px var(--ui-font-mono);
+  text-align: center;
+}
+
 /* An image per theme (the lockup): the effective theme hides the other one, so a live appearance
    change (data-theme set in the browser) swaps it with no reload. Unlayered: beats any utility. */
 [data-theme="conectar"] .theme-dark-only,

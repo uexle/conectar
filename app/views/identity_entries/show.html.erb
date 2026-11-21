@@ -1,5 +1,5 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<%= render AuthCard.new(flow: :google, step: 1, title: t(".title"), home_path: root_path) do %>
+<%= render AuthCard.new(flow: :google, step: 1, title: t(".title"), home_path: root_path, site_path: auth_site_path) do %>
   <div class="auth-opening" role="status">
     <span class="landing-terminal-spinner" aria-hidden="true">
       <span><%= safe_join("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏".chars, tag.br) %></span>

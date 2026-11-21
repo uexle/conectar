@@ -1,7 +1,7 @@
 module Landing
   class Page < ViewComponent::Base
     CHAPTERS = %i[model publish fill connect track].freeze
-    SECTION = "landing-composition-section landing-composition-divider scroll-mt-16"
+    SECTION = "landing-composition-section landing-composition-divider ui-hairline-junctions scroll-mt-16"
     HEADING = "max-w-[42.5rem] space-y-3 pb-8 lg:space-y-4 lg:pb-16"
     TITLE = "text-[28px]/8 font-semibold tracking-[-0.02em] lg:text-[40px]/[44px]"
     LEDE = "text-base/6 text-ui-text-2 lg:text-lg/7"

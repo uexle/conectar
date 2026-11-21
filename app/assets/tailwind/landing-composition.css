@@ -43,6 +43,9 @@ html:has([data-landing-page]) {
     margin-inline: -1rem;
     padding-inline: 1rem;
   }
+
+  .landing-composition-divider::before,
+  .landing-composition-divider::after { display: none; }
 }
 
 @media (width >= 48rem) {
@@ -54,19 +57,6 @@ html:has([data-landing-page]) {
 @media (width >= 64rem) {
   .landing-composition-section {
     padding-inline: 1.5rem;
-  }
-
-  .landing-composition-divider::before,
-  .landing-composition-divider::after {
-    content: "+" / "";
-    position: absolute;
-    inset-block-start: -9px;
-    z-index: 1;
-    width: 9px;
-    background: var(--ui-bg);
-    color: var(--ui-text-3);
-    font: 12px / 16px var(--ui-font-mono);
-    text-align: center;
   }
 
   .landing-composition-divider::before { inset-inline-start: -1px; }

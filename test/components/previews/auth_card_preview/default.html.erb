@@ -1,5 +1,5 @@
 <div class="grid gap-8 p-4 lg:grid-cols-3">
-  <%= render AuthCard.new(title: "Log in", lede: "Use the email of your conectar account.", home_path: "#", id: "portal") do |card| %>
+  <%= render AuthCard.new(title: "Log in", lede: "Use the email of your conectar account.", home_path: "#", id: "portal", site_path: "#") do |card| %>
     <%= render "auth_card_preview/form", id: "portal" %>
     <% card.with_alternatives do %>
       <%= render(Ui::Button.new(href: "#", variant: :secondary, size: :lg, icon: "envelope-simple")) { "Get a code by email" } %>
@@ -7,14 +7,14 @@
     <% end %>
     <% card.with_footer do %>No account yet? <%= render(Ui::Link.new(href: "#")) { "Create account" } %><% end %>
   <% end %>
-  <%= render AuthCard.new(title: "Log in to Acme", home_path: "#", id: "tenant", environment: { name: "Acme", host: "acme.conectar.localhost" }) do |card| %>
+  <%= render AuthCard.new(title: "Log in to Acme", home_path: "#", id: "tenant") do |card| %>
     <%= render "auth_card_preview/form", id: "tenant" %>
     <% card.with_alternatives do %>
       <%= render(Ui::Button.new(href: "#", variant: :secondary, size: :lg, icon: "envelope-simple")) { "Get a code by email" } %>
     <% end %>
     <% card.with_footer { "Use your account for this environment." } %>
   <% end %>
-  <%= render AuthCard.new(title: "Log in to the control panel", lede: "Access for the conectar team.", home_path: "#", id: "admin", admin: true) do %>
+  <%= render AuthCard.new(title: "Log in to the control panel", lede: "Access for the conectar team.", home_path: "#", id: "admin") do %>
     <%= render "auth_card_preview/form", id: "admin" %>
   <% end %>
 </div>

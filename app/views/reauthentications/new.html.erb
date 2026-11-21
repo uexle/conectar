@@ -3,7 +3,7 @@
 <% invalid = flash[:auth_error] == "invalid_credentials" %>
 <% step = reauthentication_code_sent? ? 3 : (reauthentication_method == :code ? 2 : 1) %>
 <% state = reauthentication_state.slice(:return_to, :reason) %>
-<%= render AuthCard.new(flow: :reauthentication, step:, title: t(".title"), lede:, home_path: account_settings_path, **auth_card_header) do |card| %>
+<%= render AuthCard.new(flow: :reauthentication, step:, title: t(".title"), lede:, home_path: account_settings_path, site_path: auth_site_path) do |card| %>
   <% if invalid && !reauthentication_code_sent? %>
     <%= render Ui::Callout.new(tone: :danger, title: t(".invalid")) %>
   <% end %>

@@ -3,24 +3,19 @@ class AuthCard < Ui::Base
   renders_one :alternatives
   renders_one :footer
 
-  def initialize(title:, home_path:, lede: nil, environment: nil, admin: false, flow: :sign_in, step: 0, **html)
+  def initialize(title:, home_path:, lede: nil, site_path: nil, flow: :sign_in, step: 0, **html)
     super(**html)
     raise ArgumentError, "#{self.class.name} needs a title" if title.blank?
-    raise ArgumentError, "#{self.class.name}: environment: and admin: are different hosts" if environment && admin
-    raise ArgumentError, "#{self.class.name}: environment: needs name: and host:" if environment && (environment[:name].blank? || environment[:host].blank?)
 
     @title = title
     @home_path = home_path
     @lede = lede.presence
-    @environment = environment
-    @admin = admin
+    @site_path = site_path
     @flow = flow
     @step = step
   end
 
   private
-
-  def portal? = !@environment && !@admin
 
   def title_id = "#{@html[:id] || "auth-card"}-title"
 
