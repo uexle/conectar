@@ -25,6 +25,14 @@ class Authentication::ExternalProviderTest < ActiveSupport::TestCase
     ENV.delete("GOOGLE_CLIENT_SECRET")
   end
 
+  test "application credentials take precedence over environment values" do
+    Rails.application.credentials.google = { client_id: "configured-id", client_secret: "configured-secret" }
+    ENV["GOOGLE_CLIENT_ID"] = "environment-id"
+    ENV["GOOGLE_CLIENT_SECRET"] = "environment-secret"
+
+    assert_equal({ client_id: "configured-id", client_secret: "configured-secret" }, Authentication::ExternalProvider.credentials)
+  end
+
   private
 
   def with_rails_env(name)

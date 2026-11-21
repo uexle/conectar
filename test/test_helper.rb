@@ -20,6 +20,22 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Each test starts without installation-specific credentials and can supply its own values.
+    setup do
+      @test_configuration_keys = %w[GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_SIMULATE CONNECTAR_STAFF_EMAIL CONNECTAR_STAFF_PASSWORD]
+      @previous_test_configuration = ENV.slice(*@test_configuration_keys)
+      @test_configuration_keys.each { |key| ENV.delete(key) }
+      @previous_credentials = Rails.application.method(:credentials)
+      credentials = ActiveSupport::OrderedOptions.new
+      Rails.application.define_singleton_method(:credentials) { credentials }
+    end
+
+    teardown do
+      Rails.application.define_singleton_method(:credentials, @previous_credentials)
+      @test_configuration_keys.each { |key| ENV.delete(key) }
+      ENV.update(@previous_test_configuration)
+    end
+
     # Transactional tests roll back, so the next test creates a model with the same id and version
     # 0 and would read the previous test's class from the catalog cache.
     setup do
