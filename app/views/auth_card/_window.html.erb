@@ -1,0 +1,68 @@
+<div class="auth-window" data-window-kind="<%= window %>">
+  <div class="auth-window-bar">
+    <% if window == :orders %>
+      <span><%= t("auth_card.windows.orders.detail") %></span>
+      <span><%= t("auth_card.windows.orders.title") %></span>
+    <% else %>
+      <span><%= t("auth_card.windows.#{window}.title") %></span>
+      <span><%= t("auth_card.windows.#{window}.detail") %></span>
+    <% end %>
+  </div>
+  <% if window == :orders %>
+    <table>
+      <thead>
+        <tr>
+          <% %i[order customer status total].each do |column| %>
+            <th scope="col"><%= t("auth_card.windows.orders.#{column}") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% Landing::OrderGrid::ORDERS.first(5).each do |order| %>
+          <tr>
+            <td><%= "PED-#{order.id}" %></td>
+            <td><%= order.customer %></td>
+            <td>
+              <span class="auth-window-status<%= " auth-window-highlight" if order == Landing::OrderGrid::FEATURED_ORDER %>" data-tone="<%= order.tone %>">
+                <%= t("landing.status.#{order.status}") %>
+              </span>
+            </td>
+            <td><%= number_to_currency(order.total, unit: "R$", format: "%u %n") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% elsif window == :api %>
+    <div class="auth-window-api">
+      <p><%= Landing::ProductWindow::RECORD_PATH %></p>
+      <pre><%= Landing::ProductWindow.record_json %></pre>
+    </div>
+  <% elsif window == :activity %>
+    <p class="auth-window-date"><%= t("auth_card.windows.activity.today") %> · 18/10</p>
+    <ul>
+      <% [ [ "AS", "Ana Souza", :edited, "PED-1041", "14:35" ],
+           [ "BL", "Bruno Lima", :created, "PED-1042", "14:12" ],
+           [ "CD", "Carla Dias", :attached, "PED-1040", "11:48" ],
+           [ "AS", "Ana Souza", :published, "Produtos", "10:05" ],
+           [ "BL", "Bruno Lima", :deleted, "PED-1037", "09:30" ] ].each_with_index do |(initials, actor, action, record, time), index| %>
+        <li>
+          <span class="auth-window-avatar"><%= initials %></span>
+          <span><strong><%= actor %></strong> <%= t("auth_card.windows.activity.#{action}") %> <code><%= record %></code></span>
+          <time class="<%= "auth-window-current" if index.zero? %>"><%= time %></time>
+        </li>
+      <% end %>
+    </ul>
+  <% elsif window == :provisioning %>
+    <p class="auth-window-tree-root">conectar<br>│</p>
+    <ul class="auth-window-phases">
+      <% [ [ "lojaaurora", :ready, 12 ], [ "padariabomdia", :structure, 8 ],
+           [ "clinicavida", :database, 4 ], [ "cafeipe", :received, 1 ] ].each_with_index do |(slug, phase, progress), index| %>
+        <li>
+          <code><%= index == 3 ? "└─" : "├─" %> <%= slug %></code>
+          <code>[<%= "#" * progress %><span><%= "·" * (12 - progress) %></span>]</code>
+          <span><%= t("provisioning.phases.#{phase}") %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1,6 +1,6 @@
 <% title = t(@reset_user.password_set? ? ".title" : ".title_set") %>
 <% content_for :title, "#{title} · conectar" %>
-<%= render AuthCard.new(title:, home_path: password_login_path, **auth_card_header) do %>
+<%= render AuthCard.new(flow: :password, step: 3, title:, home_path: password_login_path, **auth_card_header) do %>
   <%= form_with url: password_update_path, method: :patch, class: "flex flex-col gap-4" do %>
     <%= render Ui::Field.new(label: t(".password"), hint: t(".hint"), name: :password, error: @reset_user.errors[:password].first) do |field| %>
       <% field.with_input(type: :password, size: :lg, required: true, autofocus: true, autocomplete: "new-password", maxlength: 72) %>

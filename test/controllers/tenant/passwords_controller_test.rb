@@ -23,7 +23,7 @@ class Tenant::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Reset password · conectar"
     assert_select "h1", "Reset password"
-    assert_select "p", text: "acme.conectar.localhost"
+    assert_select "[data-auth-window=activity][aria-hidden=true]"
     assert_select "form[action=?]", tenant_password_path
     assert_select "a[href=?]", tenant_login_path, text: "Log in"
   end

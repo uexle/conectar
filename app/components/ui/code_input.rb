@@ -7,7 +7,7 @@ module Ui
   # when the text around already says what the code is.
   class CodeInput < Base
     LENGTH = 6
-    BOX = "h-12 w-full min-w-0 rounded-ui-md border border-ui-border-strong bg-ui-surface text-center font-ui text-ui-page " \
+    BOX = "h-12 w-full min-w-0 rounded-ui-md border border-ui-border-strong bg-ui-surface text-center font-ui-mono text-[20px] " \
           "text-ui-text tabular-nums caret-ui-accent transition-colors duration-[120ms] ease-ui aria-invalid:border-ui-danger #{FOCUS_RING}"
 
     def initialize(label:, name: "code", id: nil, hint: nil, error: nil, autofocus: false, label_hidden: false, **html)

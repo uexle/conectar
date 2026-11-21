@@ -1,35 +1,43 @@
-<div class="flex w-full flex-col items-center gap-8">
-  <%= link_to @home_path, class: "inline-flex items-center rounded-ui-sm #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}" do %>
-    <%= helpers.render "layouts/lockup", surface: :page, html_class: "h-8 w-28" %>
-  <% end %>
-  <%= tag.section(**card_attributes) do %>
-    <header class="flex flex-col gap-1">
-      <% if @admin %>
-        <p class="mb-1 flex items-center gap-1.5 text-ui-cell text-ui-text-2">
-          <%= helpers.icon "shield", class: "size-4 shrink-0", "aria-hidden": "true" %>
-          <%= t("auth_card.admin") %>
-        </p>
-      <% end %>
-      <% if @environment %>
-        <div class="flex items-center gap-3">
-          <%= render Ui::Avatar.new(name: @environment[:name], size: :lg) %>
-          <div class="flex min-w-0 flex-col">
-            <h1 id="<%= title_id %>" class="text-ui-display font-semibold"><%= @title %></h1>
-            <p class="truncate font-ui-mono text-ui-caption text-ui-text-3"><%= @environment[:host] %></p>
-          </div>
-        </div>
-      <% else %>
+<div class="auth-page" data-auth-flow="<%= @flow %>" data-auth-step="<%= @step %>">
+  <header class="auth-header">
+    <%= helpers.render "auth_card/ascii", class_name: "auth-strip-ascii" %>
+    <%= link_to @home_path, class: "auth-lockup #{Ui::Base::FOCUS_RING} #{Ui::Base::TOUCH_TARGET}" do %>
+      <span class="auth-desktop-lockup"><%= helpers.render "layouts/lockup", surface: :page, html_class: "h-6 w-auto" %></span>
+      <span class="auth-mobile-lockup"><%= helpers.render "layouts/lockup", surface: :dark, html_class: "h-6 w-auto" %></span>
+    <% end %>
+    <% if portal? %>
+      <span class="auth-site-link">
+        <%= render(Ui::Link.new(href: helpers.root_path)) do %>
+          <%= helpers.icon "caret-left", class: "size-3.5", "aria-hidden": "true" %>
+          <%= t("auth_card.back_to_site") %>
+        <% end %>
+      </span>
+    <% end %>
+  </header>
+  <div class="auth-form-module">
+    <% %w[top-start top-end bottom-start bottom-end].each do |corner| %>
+      <span class="auth-junction" data-corner="<%= corner %>" aria-hidden="true">+</span>
+    <% end %>
+    <%= tag.section(**card_attributes) do %>
+      <header class="flex flex-col gap-1">
         <h1 id="<%= title_id %>" class="text-ui-display font-semibold"><%= @title %></h1>
+        <% if @lede %><p class="text-ui-cell text-ui-text-2"><%= @lede %></p><% end %>
+      </header>
+      <div class="flex flex-col gap-4"><%= content %></div>
+      <% if alternatives? %>
+        <%= render Ui::Divider.new(label: t("auth_card.or")) %>
+        <div class="flex flex-col gap-3"><%= alternatives %></div>
       <% end %>
-      <% if @lede %><p class="text-ui-cell text-ui-text-2"><%= @lede %></p><% end %>
-    </header>
-    <div class="flex flex-col gap-4"><%= content %></div>
-    <% if alternatives? %>
-      <%= render Ui::Divider.new(label: t("auth_card.or")) %>
-      <div class="flex flex-col gap-3"><%= alternatives %></div>
+      <% if footer? %>
+        <div class="text-center text-ui-cell text-ui-text-2"><%= footer %></div>
+      <% end %>
     <% end %>
-    <% if footer? %>
-      <div class="text-center text-ui-cell text-ui-text-2"><%= footer %></div>
-    <% end %>
-  <% end %>
+  </div>
+  <div class="auth-base" aria-hidden="true"></div>
+  <div class="auth-panel" aria-hidden="true" data-transition-keep="auth-panel">
+    <%= helpers.render "auth_card/ascii", class_name: "auth-panel-ascii" %>
+  </div>
+  <div class="auth-demo" aria-hidden="true" data-auth-window="<%= window %>">
+    <%= helpers.render "auth_card/window", window: %>
+  </div>
 </div>

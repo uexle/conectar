@@ -540,7 +540,30 @@ en:
       other: "%{count} results"
   auth_card:
     or: or
-    admin: Administration
+    back_to_site: Back to site
+    windows:
+      orders:
+        title: Orders
+        detail: lojaaurora.conectar.app
+        order: Order
+        customer: Customer
+        status: Status
+        total: Total
+      api:
+        title: API
+        detail: GET · 200 OK
+      activity:
+        title: Activity
+        detail: Orders · Products
+        today: Today
+        deleted: deleted
+        edited: edited
+        created: created
+        attached: attached a file to
+        published: published
+      provisioning:
+        title: Provisioning
+        detail: 1 ready · 3 in progress
     invalid_credentials: Incorrect email or password.
   ui:
     code_panel:
@@ -1234,7 +1257,7 @@ en:
       signup: Create account
   staff_sessions:
     new:
-      title: Log in
+      title: Log in to the control panel
       lede: Access for the conectar team.
       email: Email
       password: Password
@@ -1243,7 +1266,7 @@ en:
   identity_entries:
     show:
       title: Continue with Google
-      lede: We are taking you to Google to confirm who you are.
+      opening: Opening Google…
       submit: Continue with Google
   tenant_sessions:
     new:

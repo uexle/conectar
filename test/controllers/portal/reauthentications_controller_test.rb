@@ -192,8 +192,8 @@ class Portal::ReauthenticationsControllerTest < ActionDispatch::IntegrationTest
     assert_not_predicate Current.session.reload, :recently_authenticated?
     assert_redirected_to new_account_reauthentication_url(return_to: account_path, via: :code, sent: 1)
     follow_redirect!
-    assert_select "[role=alert]", "Incorrect password or code."
-    assert_select "input[name=code]"
+    assert_select "#code-error", "Incorrect password or code."
+    assert_select "input[name=code][aria-invalid=true]"
   end
 
   test "a verification code does not serve as a reauthentication code" do

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./ui-tokens.css";
 @import "./landing-composition.css";
+@import "./auth-composition.css";
 
 @plugin "./daisyui.js" {
   themes: false;

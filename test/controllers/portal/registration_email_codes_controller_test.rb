@@ -29,7 +29,7 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     assert_redirected_to registration_email_code_url
     follow_redirect!
     assert_select "h1", count: 1
-    assert_select "#toasts [data-flash=alert]", /invalid or has expired/
+    assert_select "p#code-error", /invalid or has expired/
     assert_equal 1, Platform::EmailCode.sign_up.last.attempts
     assert_nil cookies[:session_token].presence
   end

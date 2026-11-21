@@ -539,7 +539,30 @@ pt-BR:
       other: "%{count} resultados"
   auth_card:
     or: ou
-    admin: Administração
+    back_to_site: Voltar ao site
+    windows:
+      orders:
+        title: Pedidos
+        detail: lojaaurora.conectar.app
+        order: Pedido
+        customer: Cliente
+        status: Status
+        total: Total
+      api:
+        title: API
+        detail: GET · 200 OK
+      activity:
+        title: Atividade
+        detail: Pedidos · Produtos
+        today: Hoje
+        deleted: excluiu
+        edited: editou
+        created: criou
+        attached: anexou um arquivo a
+        published: publicou
+      provisioning:
+        title: Provisionamento
+        detail: 1 pronto · 3 em criação
     invalid_credentials: E-mail ou senha incorretos.
   ui:
     code_panel:
@@ -1276,7 +1299,7 @@ pt-BR:
       signup: Criar conta
   staff_sessions:
     new:
-      title: Entrar
+      title: Entrar no painel de controle
       lede: Acesso da equipe do conectar.
       email: E-mail
       password: Senha
@@ -1285,7 +1308,7 @@ pt-BR:
   identity_entries:
     show:
       title: Continuar com Google
-      lede: Estamos levando você ao Google para confirmar quem é.
+      opening: Abrindo o Google…
       submit: Continuar com Google
   tenant_sessions:
     new:
