@@ -11,7 +11,8 @@
       <%= javascript_tag nonce: true, data: { turbo_eval: "false" } do %>
         (() => {
           const intro = document.currentScript.parentElement
-          const deadline = 2000
+          // Leave time for the existing typing cadence inside the landing's LCP budget.
+          const deadline = 1050
           const remaining = deadline - performance.now()
           intro.dataset.headlineDeadline = deadline
           if (remaining <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return

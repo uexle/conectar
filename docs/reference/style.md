@@ -322,7 +322,7 @@ Aplique os tokens claros como estilos inline. Use URL absoluta para imagens e te
 
 ## Páginas de erro estáticas
 
-Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`, **112×32**, sem encolher) + código HTTP grande + título (36 px / 400; 48 px em `sm+`) + lede (18 px / 400) + **Voltar** (preenchido neutro) e **Início** (ghost com Phosphor `arrow-up-right`). Os dois botões têm a mesma caixa que o chrome (32 px, Outfit 16 / 400). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
+Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stack: lockup (`/brand/full-logo-light.svg` / `/brand/full-logo-dark.svg`, **112×32**, sem encolher) + código HTTP grande + título (36 px / 400; 48 px em `sm+`) + lede (18 px / 400) + **Voltar** (preenchido neutro) e **Início** (ghost com Phosphor `arrow-up-right`). Os dois botões têm a mesma caixa que o chrome (32 px, Geist 16 / 400). Início = `/` no host atual. Voltar = `history.back()` se o referrer for o mesmo origin; senão `/`. Tema do sistema. Copy em `en` e `pt-BR`. Não é a tela de erro tratada da plataforma.
 
 ## Landing
 

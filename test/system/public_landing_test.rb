@@ -38,6 +38,7 @@ class PublicLandingTest < ApplicationSystemTestCase
 
   test "the desktop journey keeps the stage pinned while scroll advances all five chapters" do
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "no-preference" } ])
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1024, height: 640, deviceScaleFactor: 1, mobile: false)
     visit root_path
     assert_selector "[data-journey-ready]"
     assert_no_selector ".landing-journey-window [data-play]"
@@ -64,7 +65,7 @@ class PublicLandingTest < ApplicationSystemTestCase
       page.evaluate_script("document.querySelector('.landing-journey-window').getBoundingClientRect().top")
     end
 
-    assert_in_delta tops.first, tops.last, 1
+    tops.drop(1).each { |top| assert_in_delta tops.first, top, 1 }
     assert page.evaluate_script("window.journeyBrowserBar === document.querySelector('[data-landing-journey-target=browser] [data-landing-browser-bar]')")
 
     find("#landing-tab-fill").click
@@ -78,6 +79,7 @@ class PublicLandingTest < ApplicationSystemTestCase
       assert_selector "#landing-tab-#{chapter}[aria-selected=true]"
     end
   ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end
 

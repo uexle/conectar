@@ -329,14 +329,22 @@ html:has([data-landing-page]) {
 }
 
 @media (width >= 64rem) and (height >= 40rem) {
-  [data-journey-ready] .landing-journey-desktop { display: block; }
+  [data-journey-ready] .landing-journey-desktop {
+    --landing-stage-height: 33.75rem;
+    display: block;
+  }
+
   [data-journey-ready] .landing-journey-flow { display: none; }
-  .landing-journey-stage { display: grid; }
+
+  .landing-journey-stage {
+    display: grid;
+    grid-template-rows: var(--landing-stage-height);
+  }
+
   .landing-journey-stage [role="tablist"] { min-block-size: 25rem; }
 
   @media (prefers-reduced-motion: no-preference) {
     .landing-journey-desktop {
-      --landing-stage-height: 33.75rem;
       min-block-size: calc(var(--landing-stage-height) + 5 * clamp(10rem, 24svh, 16rem));
     }
 
@@ -433,11 +441,11 @@ html:has([data-landing-page]) {
 
 .landing-journey-panel [data-landing-scene] {
   display: flex;
-  block-size: calc(33.75rem - var(--landing-window-bar-height) - 2px);
+  block-size: calc(var(--landing-stage-height) - var(--landing-window-bar-height) - 2px);
 }
 
 .landing-journey-panel[data-landing-terminal-panel] [data-landing-scene] {
-  block-size: calc(33.75rem - 2px);
+  block-size: calc(var(--landing-stage-height) - 2px);
 }
 
 .landing-journey-panel [data-landing-terminal] {

@@ -23,15 +23,12 @@ export default class extends Controller {
     this.breakpoint = () => this.refresh()
     this.desktop.addEventListener("change", this.breakpoint)
     this.motion.addEventListener("change", this.breakpoint)
-    this.resize = new ResizeObserver(() => this.measure())
-    this.resize.observe(this.stageTarget)
     this.observer.observe(this.stageTarget)
     this.refresh()
   }
 
   disconnect() {
     this.observer.disconnect()
-    this.resize.disconnect()
     this.desktop.removeEventListener("change", this.breakpoint)
     this.motion.removeEventListener("change", this.breakpoint)
     this.modeAnimation?.cancel()
@@ -61,13 +58,6 @@ export default class extends Controller {
       }
     })
     this.#activate(this.index ?? 0)
-    this.measure()
-  }
-
-  measure() {
-    if (!this.desktop.matches) return
-
-    this.trackTarget.style.setProperty("--landing-stage-height", this.stageTarget.offsetHeight + "px")
     this.schedule()
   }
 

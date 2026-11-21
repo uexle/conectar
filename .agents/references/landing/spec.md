@@ -105,12 +105,12 @@ Peça única (`Janela`), reaproveitada no hero, na jornada e na secção do regi
 
 | Parte | Desktop | Mobile (compacta) |
 | --- | --- | --- |
-| Barra | 40 px, fundo `sidebar`, hairline inferior; grade de três colunas `1fr · até 560 px · 1fr` | 40 px, só a pílula, centralizada na horizontal e na vertical |
-| Navegação | Voltar, avançar, recarregar: ícones Phosphor 16 px em `text-3`, botões de 24 px | Sem navegação |
-| Endereço | Pílula de 28 px, fundo `muted`, cadeado 12 px, URL em mono 12 px `text-2`, centralizada, com reticências | Pílula até 240 px com cadeado, só o domínio e recarregar (20 px) à direita |
+| Barra | 44 px, fundo `sidebar`, hairline inferior e três pontos no estilo macOS | A mesma barra de 44 px, com os pontos à esquerda do endereço |
+| Navegação | Ícones Voltar e Avançar à esquerda e Recarregar no campo de endereço | Recarregar no campo de endereço |
+| Endereço | Campo de 28 px com fundo `surface`, largura máxima de 560 px e URL em mono 12 px, com reticências | Campo compacto com cadeado, domínio e recarregar |
 | Conteúdo | Casca do app (sidebar, topo, grade, painel do registro) | Sem casca: título da tabela, busca, Novo, grade com 3 colunas |
 
-Sem traffic lights. Os estados (grade, modelar, publicar, preencher, conectar, rastrear) estão na prancheta `Janela`.
+O terminal usa a mesma barra. Os estados (grade, modelar, publicar, preencher, conectar, rastrear) estão na prancheta `Janela`.
 
 ## Jornada
 
@@ -144,7 +144,7 @@ Mobile: sem cartão em volta. Cada capítulo é kicker, título e frase no fluxo
 ## Preços e rodapé
 
 - **Preços.** Dois cartões com borda `border`, raio 8 e fundo `surface` próprios, separados por 24 px (16 no mobile). Cabeçalho com nome e selo; valor; limites em lista mono com `dt` quieto e `dd` alinhado à direita; `[+]` do que o plano inclui; CTA. O segundo plano tem o selo `brand` "Em breve" e o CTA desabilitado "Ainda não disponível".
-- **Rodapé.** Faixa graphite com o lockup `full-logo-dark-monotone.svg`, a primeira frase do hero, colunas Produto (Jornada, API, Preços) · Docs (Guia da API, Autenticação, Erros) · Conta (Entrar, Criar conta), e uma linha final com "— conectar · 2026" e os botões de preferência. A landing e o guia público usam o **mesmo** rodapé.
+- **Rodapé.** Faixa graphite com o lockup `full-logo-dark-monotone.svg`, a assinatura da marca, colunas Produto (Jornada, API, Preços) · Docs (Guia da API, Autenticação, Erros) · Conta (Entrar, Criar conta), e uma linha final com "— conectar · 2026" e os botões de preferência. A landing e o guia público usam o **mesmo** rodapé.
 - **Botões de tema e idioma.** Botões ghost de 32 × 32 px, raio 6, hairline `border`, ícone Phosphor 16 px em `text-2`. Tema: um botão que alterna, com sol no claro e lua no escuro, `aria-label` e tooltip. Idioma: globo com "PT" em mono 11 px ao lado e tooltip "Português · English". No mobile, área de toque de 44 px sem mudar o desenho.
 
 ## Movimento

@@ -46,7 +46,7 @@ export default class extends Controller {
 
   pause() {
     this.paused = true
-    this.refresh()
+    clearTimeout(this.timer)
   }
 
   change(event) {
@@ -55,10 +55,11 @@ export default class extends Controller {
   }
 
   #render() {
-    const option = this.optionTargets.find((item) => item.dataset.status === this.status)
+    const options = this.optionTargets
+    const option = options.find((item) => item.dataset.status === this.status)
     if (!option) return
 
-    for (const item of this.optionTargets) {
+    for (const item of options) {
       item.setAttribute("aria-current", item === option)
       this.dotTarget.classList.remove(item.dataset.tone)
     }

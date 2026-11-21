@@ -86,9 +86,11 @@ export default class extends Controller {
 
   #render(text) {
     this.displayed = text
-    this.typing = true
-    this.headingTarget.dataset.headlineAnimated = ""
-    this.textTarget.hidden = false
+    if (!this.typing) {
+      this.typing = true
+      this.headingTarget.dataset.headlineAnimated = ""
+      this.textTarget.hidden = false
+    }
 
     const words = text.split(" ")
     const cursor = document.createElement("span")
