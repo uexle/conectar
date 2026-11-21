@@ -6,6 +6,11 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  # Tests supply their own provider credentials; never load the developer's encrypted credentials.
+  config.credentials.content_path = Rails.root.join("test/fixtures/credentials.yml.enc")
+  config.credentials.key_path = Rails.root.join("test/fixtures/credentials.key")
+  %w[GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_SIMULATE CONNECTAR_STAFF_EMAIL CONNECTAR_STAFF_PASSWORD].each { |key| ENV.delete(key) }
+
   # While tests run files are not watched, reloading is not necessary.
   config.enable_reloading = false
 
