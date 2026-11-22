@@ -1,10 +1,11 @@
-<%= tag.header(**root_attributes(class: "flex flex-col gap-3 font-ui sm:flex-row sm:items-end sm:justify-between sm:gap-6")) do %>
-  <div class="flex min-w-0 flex-col gap-1" data-page-head>
-    <% if @kicker %><p class="<%= KICKER %>"><%= @kicker %><% if @identifier %> <span class="normal-case tracking-normal"><%= @identifier %></span><% end %></p><% end %>
-    <h1 class="text-ui-page font-semibold text-ui-text"><%= @title %></h1>
-    <% if @description %><p class="text-ui-body text-ui-text-2"><%= @description %></p><% end %>
+<%= tag.header(**root_attributes(class: "flex flex-col gap-3 font-ui sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:gap-y-1")) do %>
+  <div class="flex min-w-0 flex-col gap-1 sm:contents" data-page-head>
+    <% if @kicker %><p class="<%= KICKER %> sm:col-start-1"><%= @kicker %><% if @identifier %> <span class="normal-case tracking-normal"><%= @identifier %></span><% end %></p><% end %>
+    <h1 class="text-ui-page font-semibold text-ui-text sm:col-start-1"><%= @title %></h1>
+    <% if @description %><p class="text-ui-body text-ui-text-2 sm:col-start-1"><%= @description %></p><% end %>
   </div>
-  <%= tag.button(type: "button", class: SEARCH, aria: { haspopup: "dialog", keyshortcuts: helpers.palette_keyshortcuts }, data: { action: "command-palette#open" }) do %>
+  <% search_row = @kicker ? "sm:row-start-2" : "sm:row-start-1" %>
+  <%= tag.button(type: "button", class: "#{SEARCH} sm:col-start-2 sm:self-start #{search_row}", aria: { haspopup: "dialog", keyshortcuts: helpers.palette_keyshortcuts }, data: { action: "command-palette#open" }) do %>
     <%= helpers.icon "magnifying-glass", class: "size-4 shrink-0", "aria-hidden": "true" %>
     <span class="min-w-0 flex-1 truncate"><%= t("home_blocks.header.search") %></span>
     <span class="max-sm:hidden" aria-hidden="true"><%= render Ui::Kbd.new.with_content("⌘ K") %></span>

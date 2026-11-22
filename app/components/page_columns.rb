@@ -23,6 +23,6 @@ class PageColumns < Ui::Base
   private
 
   def layout_attributes
-    root_attributes(data: { controller: "settings-nav", action: "scroll->settings-nav#sync resize@window->settings-nav#sync" }, class: ROOT)
+    root_attributes(data: { controller: "settings-nav", action: "scroll->settings-nav#sync resize@window->settings-nav#sync turbo:morph@document->settings-nav#sync" }, class: ROOT)
   end
 end

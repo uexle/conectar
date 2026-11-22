@@ -62,6 +62,26 @@ class TenantSettingsTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end
 
+  test "language and shortcuts preserve the Account scroll and keep palette destinations searchable" do
+    sign_in_tenant
+    page.current_window.resize_to(1440, 620)
+    visit tenant_account_path
+
+    before = change_account_preference("locale", "pt-BR")
+    assert_selector "html[lang='pt-BR']"
+    assert_text "Conta atualizada"
+    assert_in_delta before, account_scroll, 1
+    assert_selector "nav a[href='#account-preferences'][aria-current=location]"
+    open_projects_from_palette
+
+    visit tenant_account_path
+    before = change_account_preference("keyboard_shortcuts", "false")
+    assert_selector "[data-controller~=keyboard]:not([data-action*='keyboard#press'])"
+    assert_no_selector "[data-go-key]", visible: :all
+    assert_in_delta before, account_scroll, 1
+    open_projects_from_palette
+  end
+
   test "the side navigation scrolls inside the page and follows it, on one scroll" do
     sign_in_tenant
     page.current_window.resize_to(1600, 600)
@@ -168,6 +188,33 @@ class TenantSettingsTest < ApplicationSystemTestCase
   end
 
   private
+    def change_account_preference(name, value)
+      field = find("#account-preferences input[name$='[#{name}]'][value='#{value}']", visible: :all)
+      execute_script(<<~JS, field)
+        const scroller = document.querySelector("[data-controller~=settings-nav]")
+        const control = arguments[0].closest("label")
+        scroller.scrollTop += control.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 2
+      JS
+      before = account_scroll
+      assert_operator before, :>, 0
+      execute_script("arguments[0].click()", field)
+      before
+    end
+
+    def account_scroll
+      evaluate_script("document.querySelector('[data-controller~=settings-nav]').scrollTop")
+    end
+
+    def open_projects_from_palette
+      shortcut("k", ctrlKey: true)
+      within "dialog[open][data-command-palette-target=dialog]" do
+        type_js(find("[role=combobox]"), "projetos")
+        assert_selector "[role=option][aria-selected=true]", text: "Projetos"
+        shortcut("Enter", on: find("[role=combobox]"))
+      end
+      assert_current_path tenant_projects_path
+    end
+
     def unhandled_key(element, key, ctrl: false)
       page.evaluate_script(<<~JS, element, key, ctrl)
         arguments[0].dispatchEvent(new KeyboardEvent("keydown", { key: arguments[1], ctrlKey: arguments[2], bubbles: true, cancelable: true }))

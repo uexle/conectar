@@ -25,7 +25,9 @@ class SettingsLayoutTest < ViewComponent::TestCase
   test "the page is its own scroll, and each link scrolls inside it" do
     render_inline(SettingsLayout.new(title: "Ana Lima", nav_label: "Sections", sections: SECTIONS)) { "Body" }
 
-    assert_selector "[data-controller=settings-nav].relative.overflow-y-auto[data-action='scroll->settings-nav#sync resize@window->settings-nav#sync']"
+    assert_selector "[data-controller=settings-nav].relative.overflow-y-auto" \
+      "[data-action~='scroll->settings-nav#sync'][data-action~='resize@window->settings-nav#sync']" \
+      "[data-action~='turbo:morph@document->settings-nav#sync']"
     assert_selector "nav a[data-settings-nav-target=link][data-action='settings-nav#go']", count: 2
     assert_selector "div.hidden.xl\\:block > nav.sticky.top-0"
     assert_includes PageColumns::COLUMNS, "xl:grid-cols-[260px_minmax(0,720px)_260px]"

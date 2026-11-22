@@ -173,15 +173,16 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "reloads the page in the new language" do
+  test "refreshes the page in the new language with morph and preserved scroll" do
     sign_in_tenant
 
     patch tenant_account_url(host: tenant_host), params: {
       organizations_user: { locale: "pt-BR" }
     }, as: :turbo_stream
 
-    assert_redirected_to tenant_account_url(host: tenant_host, section: "account-preferences", anchor: "account-preferences")
-    follow_redirect!
+    assert_response :success
+    assert_select "turbo-stream[action=refresh][method=morph][scroll=preserve]:not([request-id])"
+    get tenant_account_url(host: tenant_host)
     assert_select "html[lang=?]", "pt-BR"
     assert_select "aside a[href=?]", tenant_account_path, text: /Conta/
     assert_select "#account-preferences", text: /Idioma/
@@ -203,7 +204,8 @@ class Tenant::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     patch tenant_account_url(host: tenant_host), params: { organizations_user: { keyboard_shortcuts: "false" } }, as: :turbo_stream
 
-    assert_response :see_other
+    assert_response :success
+    assert_select "turbo-stream[action=refresh][method=morph][scroll=preserve]:not([request-id])"
     assert_equal false, Tenancy::Record.with_tenant("acme") { tenant_user.keyboard_shortcuts }
     assert platform_users(:one).reload.keyboard_shortcuts, "the portal account keeps its own"
 
