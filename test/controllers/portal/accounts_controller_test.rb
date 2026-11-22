@@ -392,7 +392,8 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     patch account_url, params: { platform_user: { keyboard_shortcuts: "false" } }, as: :turbo_stream
 
-    assert_response :see_other
+    assert_response :success
+    assert_select "turbo-stream[action=refresh][method=morph][scroll=preserve]:not([request-id])"
     assert_equal false, @platform_user.reload.keyboard_shortcuts
     get account_url
     assert_select "[data-go-key], [data-go-hint], [data-command-shortcut]", false

@@ -39,14 +39,18 @@ module AccountSettings
 
     respond_to do |format|
       format.turbo_stream do
-        if updated && stays_on_page?
-          toast_account_updated!(now: true)
-          render "accounts/update"
-        elsif updated
-          reload_account
-        else
+        if !updated
           prepare_account_show
           render "accounts/update", status: :unprocessable_entity
+        elsif refreshes_shell?
+          toast_account_updated!
+          # This response asks the submitting browser itself to refresh.
+          render turbo_stream: turbo_stream.refresh(request_id: nil, method: :morph, scroll: :preserve)
+        elsif @account_section == :preferences
+          toast_account_updated!(now: true)
+          render "accounts/update"
+        else
+          reload_account
         end
       end
       format.html do
@@ -98,13 +102,12 @@ module AccountSettings
     account_user.password_set? ? attributes : attributes - %i[ password_challenge ]
   end
 
-  # Appearance and density change nothing else on the page, and a radio keeps the focus this way. The
-  # language and the keyboard shortcuts reach the whole shell (its words, its keys), so the page loads again.
-  def stays_on_page?
-    @account_section == :preferences && !@account_user.saved_change_to_locale? && !@account_user.saved_change_to_keyboard_shortcuts?
+  # Language and shortcuts reach the whole shell; appearance and density only need a stream.
+  def refreshes_shell?
+    @account_section == :preferences && (@account_user.saved_change_to_locale? || @account_user.saved_change_to_keyboard_shortcuts?)
   end
 
-  # A new name, language, set of keys or password reaches the shell, the header and the sessions at once.
+  # A regular navigation opens the section that was just saved.
   def reload_account
     toast_account_updated!
     redirect_to account_section_path(@account_section), status: :see_other

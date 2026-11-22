@@ -19,10 +19,6 @@ export default class extends Controller {
   #loading = false
   #sources = []
 
-  connect() {
-    for (const row of this.listTarget.querySelectorAll("[data-search]")) row.dataset.search = normalize(row.dataset.search)
-  }
-
   disconnect() {
     this.#cancel()
     if (this.hasDialogTarget && this.dialogTarget.open) this.dialogTarget.close()
@@ -162,7 +158,7 @@ export default class extends Controller {
       const row = this.actionTemplateTarget.content.firstElementChild.cloneNode(true)
       row.id = `${this.dialogTarget.id}-action-${this.#sources.length}`
       row.dataset.source = this.#sources.length
-      row.dataset.search = normalize(`${element.dataset.command} ${element.dataset.commandKeywords || ""}`)
+      row.dataset.search = `${element.dataset.command} ${element.dataset.commandKeywords || ""}`
       row.querySelector("[data-label]").textContent = element.dataset.command
       const icon = element.dataset.commandIcon && this.#svg(element.dataset.commandIcon)
       if (icon) row.querySelector("[data-icon]").replaceChildren(icon)
@@ -188,7 +184,9 @@ export default class extends Controller {
   #filter() {
     const words = normalize(this.inputTarget.value).split(/\s+/).filter(Boolean)
     for (const row of this.listTarget.querySelectorAll("[data-search]")) {
-      row.hidden = !words.every((word) => row.dataset.search.includes(word))
+      // A morph can change the destinations without reconnecting the controller.
+      const search = normalize(row.dataset.search)
+      row.hidden = !words.every((word) => search.includes(word))
     }
     for (const group of this.groupTargets) {
       const notice = this.hasRecordsNoteTarget && group.contains(this.recordsNoteTarget) && !this.recordsNoteTarget.hidden

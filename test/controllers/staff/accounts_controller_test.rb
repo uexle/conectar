@@ -70,7 +70,8 @@ class Staff::AccountsControllerTest < ActionDispatch::IntegrationTest
 
     patch "http://admin.conectar.localhost/account", params: { platform_user: { keyboard_shortcuts: "false" } }, as: :turbo_stream
 
-    assert_response :see_other
+    assert_response :success
+    assert_select "turbo-stream[action=refresh][method=morph][scroll=preserve]:not([request-id])"
     assert_equal false, platform_users(:staff).reload.keyboard_shortcuts
 
     get "http://admin.conectar.localhost/account"
