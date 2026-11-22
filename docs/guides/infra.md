@@ -235,6 +235,12 @@ A app escreve em STDOUT (`docker logs` / `bin/kamal app logs`). Cada linha de re
 
 Retenção: `config/deploy.yml` não declara `logging:`, então o Kamal 2.12 aplica o padrão `--log-opt max-size=10m` (sem `max-file`): o Docker guarda um único arquivo de ~10 MB por contêiner, e o histórico mais antigo se perde na rotação. Se isso não bastar, a saída é `logging.options` (`max-size`, `max-file`) ou enviar os logs para fora do host — decisão de infra, não de código.
 
+### Ambientes de referência do TCC
+
+Em produção, a migração agenda a semente para rodar após o boot. Ela cria a Empresa A com o projeto Suporte, os modelos, registros e anexos de chamados, e a Empresa B com um projeto inicial vazio. O endereço de `CONNECTAR_STAFF_EMAIL` recebe uma conta verificada no grupo de donos de cada ambiente, sem senha inicial. O job usa o endereço da plataforma em tempo de execução e ignora o valor padrão `ops@example.com`.
+
+Para reexecutar no contêiner após o boot, rode `bin/rails runner 'Platform::ReferenceDemoSeedJob.perform_later'`. A execução retoma o que falta e preserva registros existentes. Use o mesmo comando para inicializar a semente em uma instalação criada diretamente pelo schema.
+
 ## Persistência
 
 | Papel | Tecnologia | Tenanted |
