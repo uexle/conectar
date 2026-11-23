@@ -113,16 +113,14 @@
   <section aria-labelledby="landing-record-title" class="<%= SECTION %>" data-controller="landing-order"
            data-action="turbo:morph@document->landing-order#refresh visibilitychange@document->landing-order#schedule">
     <%= heading(:record) %>
-    <div class="grid min-w-0 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] lg:gap-0" data-landing-order-target="demo">
+    <div class="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] lg:gap-0" data-landing-order-target="demo">
       <div class="min-w-0">
         <%= render Landing::OrderGrid.new(interactive: true) %>
         <p class="mt-3 flex gap-2.5 font-ui-mono text-xs text-ui-text-3">
           <span aria-hidden="true">[+]</span><%= t("landing.record.hint") %>
         </p>
       </div>
-      <span class="font-ui-mono text-ui-text-3 lg:text-center" aria-hidden="true" data-landing-order-target="connector">
-        <span class="block whitespace-pre pl-4 leading-[14px] lg:hidden">│<br>▼</span><span class="hidden lg:inline">──▶</span>
-      </span>
+      <span class="hidden text-center font-ui-mono text-ui-text-3 lg:block" aria-hidden="true" data-landing-order-target="connector">──▶</span>
       <%= render Landing::ProductWindow.new(state: :connect, framed: false) %>
     </div>
   </section>
