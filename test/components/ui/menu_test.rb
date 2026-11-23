@@ -33,6 +33,16 @@ class Ui::MenuTest < ViewComponent::TestCase
     assert_selector "[role=menuitem].focus-visible\\:outline-2\\!.focus-visible\\:outline-ui-accent\\!"
   end
 
+  test "detail sits after the label in caption, and a blank one renders nothing" do
+    menu do |m|
+      m.with_item(label: "Model: Orders", href: "/orders", detail: "Store")
+      m.with_item(label: "Model: Clients", href: "/clients", detail: "")
+    end
+
+    assert_selector "a[role=menuitem][href='/orders'] [data-menu-detail].text-ui-caption.text-ui-text-3", text: "Store"
+    assert_no_selector "a[href='/clients'] [data-menu-detail]"
+  end
+
   test "danger tones the text and disabled takes the href away" do
     menu do |m|
       m.with_item(label: "Delete", tone: :danger)

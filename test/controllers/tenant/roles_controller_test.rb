@@ -30,7 +30,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-record-id] a", text: "Member"
     assert_select "li[data-record-id] [aria-label=?]", "Protected"
     assert_select "p", text: "1–2 of 2"
-    assert_select "button", text: "New role"
+    assert_select "button[data-command='New role'][aria-keyshortcuts=N]", count: 1
     assert_select "[data-record-count]", count: 0
 
     get tenant_roles_url(q: "nobody-here", host: tenant_host)
@@ -50,7 +50,9 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#record_panel section[data-record-id=?]", role_id.to_s do
       assert_select "h2", text: "Editor"
       assert_select "a[href=?]", tenant_role_path(id: role_id), text: /\AOpen\z/
-      assert_select "a[href=?]", edit_tenant_role_path(id: role_id), text: "Edit"
+      assert_select "a[href=?][data-command=Edit]:not([aria-keyshortcuts])", edit_tenant_role_path(id: role_id), text: "Edit"
+      assert_select "a[data-command='Open page']"
+      assert_select "[data-command='Delete role']", count: 0
       assert_select "h3", text: "What the role allows"
       assert_select "h3", text: "Who has this role"
       assert_select "input[type=checkbox], input[type=text]", count: 0
@@ -58,9 +60,15 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
       assert_select "button", text: "Delete role"
     end
     assert_select "li[data-record-id=?][aria-current=true]", role_id.to_s
+    identifier = Tenancy::Record.with_tenant("acme") { Organizations::Role.find(role_id).identifier }
+    assert_select "turbo-frame#record_panel [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/roles/#{identifier}"
+    assert_select "main [role=search] ~ div [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/roles"
 
     get tenant_roles_url(record: 999_999, host: tenant_host)
     assert_select "turbo-frame#record_panel h2", text: "Role not found"
+
+    get tenant_role_url(id: role_id, host: tenant_host)
+    assert_select "main [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/roles/#{identifier}", count: 1
   end
 
   test "creates a role and goes to its editor" do
@@ -120,7 +128,7 @@ class Tenant::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=detail-panel-title] > header", count: 0
     assert_select "a", text: /\AOpen\z/, count: 0
     assert_select "[data-role-groups]", text: /Reception/
-    assert_select "[data-controller=record-page] a[data-record-page-target=edit][href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
+    assert_select "[data-controller=record-page] a[data-command=Edit][data-command-shortcut=E][aria-keyshortcuts=E][href=?]", edit_tenant_role_path(id: role.id, from: "show"), text: "Edit"
     assert_select "button", text: "Delete role"
     assert_select "[data-controller=record-page] a[hidden][data-record-page-target=cancel][href=?]", tenant_roles_path(record: role.id)
     # Below sm the sections read as tabs, the first one shown.

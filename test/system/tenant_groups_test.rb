@@ -36,13 +36,14 @@ class TenantGroupsTest < ApplicationSystemTestCase
     sign_in_tenant
     visit tenant_groups_path
     assert_current_path tenant_groups_path
-    activate "Design"
+    loading_panel { activate "Design" }
     assert_selector "#record_panel h2", text: "Design"
 
     within "#record_panel" do
       type_js find("input#group-#{@group.id}-member-ids"), "Ada"
       assert_selector "[role=option]", text: "Ada Lovelace"
-      click_js "[role=option]", text: "Ada Lovelace"
+      option = find("[role=option]", text: "Ada Lovelace")
+      option.synchronize { option.execute_script("this.click()") }
       assert_text "Ada Lovelace"
     end
     assert_selector "li[data-record-id='#{@group.id}']", text: "Ada"

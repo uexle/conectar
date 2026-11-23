@@ -29,7 +29,7 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     assert_redirected_to registration_email_code_url
     follow_redirect!
     assert_select "h1", count: 1
-    assert_select "#toasts [data-flash=alert]", /invalid or has expired/
+    assert_select "p#code-error", /invalid or has expired/
     assert_equal 1, Platform::EmailCode.sign_up.last.attempts
     assert_nil cookies[:session_token].presence
   end
@@ -121,13 +121,28 @@ class Portal::RegistrationEmailCodesControllerTest < ActionDispatch::Integration
     end
   end
 
-  test "resend without a staged account starts over" do
+  test "resend without a staged account answers the same and sends nothing" do
     sign_up
     Platform::EmailCode.delete_all
 
-    assert_no_enqueued_jobs(only: Authentication::EmailCodeJob) { post registration_email_code_url }
+    assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post registration_email_code_url }
+    assert_nil enqueued_jobs.last[:args].last["payload"]
+    assert_no_difference [ -> { Platform::EmailCode.count }, -> { ActionMailer::Base.deliveries.size } ] do
+      perform_enqueued_jobs
+    end
 
-    assert_redirected_to signup_url
+    assert_redirected_to registration_email_code_url
+  end
+
+  test "resend for an email that has an account answers like a new one" do
+    sign_up email: platform_users(:one).email
+
+    assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) { post registration_email_code_url }
+    perform_enqueued_jobs
+
+    assert_redirected_to registration_email_code_url
+    assert_equal 0, Platform::EmailCode.count
+    assert_empty ActionMailer::Base.deliveries.select { |mail| mail.to.include?(platform_users(:one).email) }
   end
 
   test "show and update without a request go back to the sign up form" do

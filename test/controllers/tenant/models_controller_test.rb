@@ -40,7 +40,11 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
       assert_select "li", text: /Order.*Draft.*Customer.*→ Customer/m
       assert_select "svg[aria-hidden=true] g[data-schema-canvas-target=edge]", count: 1
     end
-    assert_select "button[aria-haspopup=dialog]", text: "New table"
+    assert_select "button[aria-haspopup=dialog][data-command='New table'][aria-keyshortcuts=N]", count: 1
+    assert_select "[data-controller=ui--dialog][data-ui--dialog-open-value=true]", count: 0
+
+    get tenant_models_url(project, new: 1, host: tenant_host)
+    assert_select "[data-controller=ui--dialog][data-ui--dialog-open-value=true] form#new-table-form"
 
     post tenant_models_url(project, host: tenant_host), params: { organizations_model: { name: "Anotação" } }
 
@@ -67,6 +71,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "li[data-schema-canvas-target=card]", count: 1
     assert_select "button", text: "New table", count: 0
+    assert_select "[data-command='New table'], [aria-keyshortcuts=N]", count: 0
   end
 
   test "a reader of the schema sees the builder without New table" do
@@ -100,7 +105,8 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
       tenant_model_path(project, model, field: title.id), text: /Title\s+Text/
     assert_select "ul[aria-label=Fields] li a", text: /Company.*Relation Company/m
     assert_select "ul[aria-label=Fields] button[aria-keyshortcuts='Alt+ArrowUp Alt+ArrowDown'][aria-label=?]", "Move Title. Drag, or press Alt+Up or Alt+Down."
-    assert_select "a[href=?]", tenant_model_path(project, model, field: "new"), text: "Add field"
+    assert_select "a[href=?][data-command='Add field'][aria-keyshortcuts=N]", tenant_model_path(project, model, field: "new"), text: "Add field"
+    assert_select "[aria-keyshortcuts=N]", count: 1
     assert_select "#model-builder-system ~ ul li", text: /ID/
     assert_select "#model-builder-system ~ ul li", text: /Created at/
     assert_select "#model-builder-system ~ ul li", text: /Updated at/
@@ -211,7 +217,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
 
     get tenant_model_url(project, model, host: tenant_host)
     assert_select "nav[aria-label='Data or structure']" do
-      assert_select "a[href=?]", tenant_records_path(project, model.identifier), text: "Data"
+      assert_select "a[href=?][data-command='View data']", tenant_records_path(project, model.identifier), text: "Data"
       assert_select "a[href=?][aria-current=page]", tenant_model_path(project, model), text: "Structure"
     end
 
@@ -269,7 +275,7 @@ class Tenant::ModelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#publication-review-panel [role=note]", text: /1 change to publish/
     assert_select "#publication-review-panel li", count: 1
     assert_select "#publication-review-panel li", text: "Add column Notes"
-    assert_select "form[action=?] button#model-builder-publish:not([disabled]):not([data-blocked])", tenant_model_publication_path(project, model), text: "Publish"
+    assert_select "form[action=?] button#model-builder-publish[data-command=Publish]:not([disabled]):not([data-blocked])", tenant_model_publication_path(project, model), text: "Publish"
     assert_select "#model-builder-publish-hint[hidden]", text: "Save the field before publishing"
     assert_select "#publication-review-panel [role=alert]", count: 0
   end

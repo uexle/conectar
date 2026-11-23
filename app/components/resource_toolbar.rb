@@ -2,8 +2,10 @@
 # themselves and "+ Filter" with every value; on the right the block's actions, the main one last.
 # Counts belong in the footer; omit `count:` to avoid repeating them in the search/filter band.
 # The optional count remains available for existing consumers. `path` is the list's; `query` the current one (search, filters,
-# the open record), which the links keep; `filters`: [{ param:, label:, options: [[label, value]] }],
-# the chosen values read from `query[param]`. Search and filters travel in the query string, so the
+# the open record), which the links keep; `filters`: [{ param:, label:, options: [[label, value]] }]
+# (an option may add a third, secondary text shown on its right, as the project of a model),
+# the chosen values read from `query[param]`; `labels:` names a chosen value that is not an option,
+# and `clear:` the params a change of this filter drops. Search and filters travel in the query string, so the
 # side panel and Back keep them. `note:` says, in the band, why an action is off.
 class ResourceToolbar < ViewComponent::Base
   ADD_FILTER = Collection::Toolbar::ADD_FILTER
@@ -25,7 +27,7 @@ class ResourceToolbar < ViewComponent::Base
   def active_filters = @filters.select { |filter| chosen(filter).any? }
 
   def chip_text(filter)
-    labels = filter[:options].to_h { |label, value| [ value.to_s, label ] }
+    labels = filter[:options].to_h { |label, value| [ value.to_s, label ] }.merge(filter.fetch(:labels, {}))
     "#{filter[:label]}: #{chosen(filter).map { |value| labels.fetch(value, value) }.join(", ")}"
   end
 

@@ -5,7 +5,7 @@ module TenantHelper
 
   def tenant_nav_catalog
     [
-      { key: :home, path: tenant_landing_path, icon: "house" },
+      { key: :home, path: tenant_root_path, icon: "house" },
       { key: :projects, path: tenant_projects_path, icon: "folders", resource: "projects" },
       tenant_models_nav_item,
       *tenant_published_model_nav_items,
@@ -35,7 +35,7 @@ module TenantHelper
     project = current_nav_project
     return unless project
 
-    { key: :models, path: tenant_models_path(project), icon: "tree-structure", resource: "schema", project: project.identifier }
+    { key: :models, path: tenant_models_path(project), icon: "tree-structure", resource: "schema", project: project.identifier, recent: "models:#{project.identifier}" }
   end
 
   def tenant_published_model_nav_items
@@ -54,9 +54,14 @@ module TenantHelper
     end
   end
 
-  def tenant_landing_path
-    project = current_nav_project
-    project ? tenant_project_path(project) : tenant_root_path
+  # The table's API reference when the table is in the person's Api::Description: published, in a
+  # project she reaches, with an operation she may call (the description's own test, without
+  # building its examples). Nil otherwise: no link.
+  def tenant_api_reference_path_for(project, model, section: nil)
+    return unless model.live? && current_tenant_user.permitted_project?(project.identifier)
+    return unless Api::Description::OPERATIONS.any? { |operation| current_tenant_user.allow?(model.identifier, operation["action"], project: project.identifier) }
+
+    tenant_api_reference_path(project, model.identifier, section:)
   end
 
   private

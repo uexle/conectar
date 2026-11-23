@@ -1,0 +1,19 @@
+<%= tag.div(**root_attributes(class: "flex flex-col gap-4 font-ui")) do %>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render Ui::AvatarStack.new(label: people_label, max: @names.size) do |stack| %>
+      <% @names.each { |name| stack.with_avatar(name:) } %>
+    <% end %>
+    <p class="text-ui-body text-ui-text">
+      <%= render(Ui::Link.new(href: @people_href)) { people_label } %>
+      <% if @groups %>
+        <%= t("home_blocks.team.in") %>
+        <% if @groups_href %><%= render(Ui::Link.new(href: @groups_href)) { groups_label } %><% else %><%= groups_label %><% end %>
+      <% end %>
+    </p>
+  </div>
+  <% if @never %>
+    <%= render Home::Rows.new do |rows| %>
+      <% rows.with_row(title: t("home_blocks.team.never", count: @never[:count]), caption: never_caption, href: @never[:href], tone: :neutral, action: t("home_blocks.team.see")) %>
+    <% end %>
+  <% end %>
+<% end %>

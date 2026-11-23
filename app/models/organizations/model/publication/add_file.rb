@@ -8,6 +8,8 @@ class Organizations::Model::Publication::AddFile < Organizations::Model::Publica
 
   def description = I18n.t("publication.operations.add_file", name: @attribute.name)
 
+  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name)
+
   def preflight
     return [] unless @attribute.required?
 

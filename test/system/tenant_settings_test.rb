@@ -18,6 +18,30 @@ class TenantSettingsTest < ApplicationSystemTestCase
   end
 
   # The appearance applies in the browser (data-theme), with no reload: the lockup follows it by CSS.
+  test "Account saves and discards within a section even with single keys off" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).update!(keyboard_shortcuts: false) }
+    visit tenant_account_path
+    assert_selector "aside kbd", text: "⌘ S"
+    assert_selector "aside", text: "Discard changes"
+
+    field = find_field("First name")
+    assert unhandled_key(field, "Escape"), "a pristine section leaves Esc alone"
+    assert unhandled_key(find("h1"), "s", ctrl: true), "a key outside the forms is not intercepted"
+    preference = find("#account-preferences input[type=radio]", visible: :all, match: :first)
+    assert unhandled_key(preference, "s", ctrl: true), "the auto-submit preferences do not intercept Save"
+
+    fill_labeled "First name", with: "Discarded"
+    native_keys :escape
+    assert_field "First name", with: "One"
+
+    fill_labeled "First name", with: "Keyboard"
+    native_ctrl "s"
+    assert_selector "h1", text: "Keyboard User"
+    visit tenant_account_path
+    assert_field "First name", with: "Keyboard"
+  end
+
   test "the sidebar lockup follows a live appearance change, over either system scheme" do
     sign_in_tenant
     visit tenant_account_path
@@ -36,6 +60,26 @@ class TenantSettingsTest < ApplicationSystemTestCase
     lockup.call "/brand/full-logo-light.svg"
   ensure
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+  end
+
+  test "language and shortcuts preserve the Account scroll and keep palette destinations searchable" do
+    sign_in_tenant
+    page.current_window.resize_to(1440, 620)
+    visit tenant_account_path
+
+    before = change_account_preference("locale", "pt-BR")
+    assert_selector "html[lang='pt-BR']"
+    assert_text "Conta atualizada"
+    assert_in_delta before, account_scroll, 1
+    assert_selector "nav a[href='#account-preferences'][aria-current=location]"
+    open_projects_from_palette
+
+    visit tenant_account_path
+    before = change_account_preference("keyboard_shortcuts", "false")
+    assert_selector "[data-controller~=keyboard]:not([data-action*='keyboard#press'])"
+    assert_no_selector "[data-go-key]", visible: :all
+    assert_in_delta before, account_scroll, 1
+    open_projects_from_palette
   end
 
   test "the side navigation scrolls inside the page and follows it, on one scroll" do
@@ -101,7 +145,8 @@ class TenantSettingsTest < ApplicationSystemTestCase
     assert_selector :link_or_button, "Open navigation"
     press "API"
     toggle_labeled "Basic"
-    submit_form "Save API"
+    page.execute_script("arguments[0].focus()", find_field("Basic"))
+    native_ctrl "s"
     assert_text "Settings updated"
     assert_field "Basic", checked: false
     activate_nav "Dismiss"
@@ -136,13 +181,46 @@ class TenantSettingsTest < ApplicationSystemTestCase
     sign_in_tenant "member@example.com"
 
     assert_current_path tenant_root_path
-    assert_text "You do not have access to a project yet."
+    assert_text "You do not have access to any area yet"
     assert_no_link "Settings"
     visit tenant_settings_path
     assert_selector "h1", text: "You don't have access to this page"
   end
 
   private
+    def change_account_preference(name, value)
+      field = find("#account-preferences input[name$='[#{name}]'][value='#{value}']", visible: :all)
+      execute_script(<<~JS, field)
+        const scroller = document.querySelector("[data-controller~=settings-nav]")
+        const control = arguments[0].closest("label")
+        scroller.scrollTop += control.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight / 2
+      JS
+      before = account_scroll
+      assert_operator before, :>, 0
+      execute_script("arguments[0].click()", field)
+      before
+    end
+
+    def account_scroll
+      evaluate_script("document.querySelector('[data-controller~=settings-nav]').scrollTop")
+    end
+
+    def open_projects_from_palette
+      shortcut("k", ctrlKey: true)
+      within "dialog[open][data-command-palette-target=dialog]" do
+        type_js(find("[role=combobox]"), "projetos")
+        assert_selector "[role=option][aria-selected=true]", text: "Projetos"
+        shortcut("Enter", on: find("[role=combobox]"))
+      end
+      assert_current_path tenant_projects_path
+    end
+
+    def unhandled_key(element, key, ctrl: false)
+      page.evaluate_script(<<~JS, element, key, ctrl)
+        arguments[0].dispatchEvent(new KeyboardEvent("keydown", { key: arguments[1], ctrlKey: arguments[2], bubbles: true, cancelable: true }))
+      JS
+    end
+
     def choose_appearance(label)
       page.execute_script("arguments[0].click()", find("label", text: label, exact_text: true))
       assert_eventually("the theme follows #{label}") { evaluate_script("document.documentElement.dataset.theme || 'system'") == { "Dark" => "conectar-dark", "Light" => "conectar", "System" => "system" }.fetch(label) }

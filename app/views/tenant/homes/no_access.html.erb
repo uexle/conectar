@@ -1,0 +1,17 @@
+<% content_for :title, "#{t("tenant.homes.show.title")} · conectar" %>
+<%= page_main(id: "tenant-home", class: "flex w-full flex-col gap-6 pb-8 sm:gap-7") do %>
+  <%= render Home::Header.new(title: tenant_home_greeting(current_tenant_user), description: t(".description", environment: @organization.name)) %>
+  <%= render Ui::Card.new(as: :section, padding: :lg, aria: { label: t(".title") }) do %>
+    <%= render Ui::EmptyState.new(title: t(".title"), description: t(".reason"), icon: "key") %>
+  <% end %>
+  <% if @owners.any? %>
+    <%= render Ui::Section.new(id: "home-owners", title: t(".owners"), description: t(".owners_caption")) do %>
+      <%= render Home::Rows.new(label: t(".owners")) do |rows| %>
+        <% @owners.each do |owner| %>
+          <% rows.with_row(title: owner.name, caption: owner.email, href: "mailto:#{owner.email}", avatar: owner.name, action: t(".write")) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <p><%= t(".later") %></p>
+<% end %>

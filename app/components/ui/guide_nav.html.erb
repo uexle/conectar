@@ -1,0 +1,35 @@
+<%= tag.div(**root) do %>
+  <nav aria-label="<%= @label %>" class="<%= NAV %>">
+    <label class="relative flex items-center">
+      <span class="pointer-events-none absolute start-2.5 inline-flex text-ui-text-3"><%= helpers.icon "magnifying-glass", class: "size-4", "aria-hidden": "true" %></span>
+      <input type="search" aria-label="<%= @search_label %>" placeholder="<%= @search_label %>" value="<%= @query %>" class="<%= SEARCH %>" data-action="input->ui--guide-nav#filter">
+    </label>
+    <% @groups.each do |group| %>
+      <%= tag.div(class: "flex flex-col gap-0.5", hidden: !visible?(group), data: { ui__guide_nav_target: "group" }) do %>
+        <span class="<%= GROUP %>"><%= group[:label] %></span>
+        <ul class="flex flex-col gap-0.5">
+          <% group[:items].each do |item| %>
+            <%= tag.li(hidden: !match?(item), data: { ui__guide_nav_target: "item", label: item[:label] }) do %>
+              <%= link_to item[:href], class: ITEM, **(item[:html] || {}).deep_merge(aria: { current: ("page" if item[:current]) }) do %><% if item[:method] %><span class="<%= METHOD %>"><%= item[:method] %></span><% end %><%= item[:label] %><% end %>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+    <%= tag.p(t("ui.guide_nav.empty"), class: EMPTY, hidden: any_visible?, data: { ui__guide_nav_target: "empty" }) %>
+    <p role="status" aria-live="polite" class="sr-only" data-ui--guide-nav-target="status"></p>
+  </nav>
+  <div class="flex flex-col gap-1.5 lg:hidden">
+    <label for="<%= select_id %>" class="<%= SELECT_LABEL %>"><%= @select_label %></label>
+    <span class="relative flex items-center">
+      <select id="<%= select_id %>" class="<%= SELECT %>" data-action="<%= SELECT_ACTIONS %>">
+        <% @groups.each do |group| %>
+          <% group[:items].each do |item| %>
+            <%= tag.option("#{group[:label]} · #{item[:label]}", value: item[:href], selected: item[:current]) %>
+          <% end %>
+        <% end %>
+      </select>
+      <span class="pointer-events-none absolute end-2.5 inline-flex text-ui-text-3"><%= helpers.icon "caret-down", class: "size-4", "aria-hidden": "true" %></span>
+    </span>
+  </div>
+<% end %>

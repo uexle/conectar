@@ -45,9 +45,12 @@ module Authentication::SignUp
   end
 
   # The password is required here when the form asks for it (the model allows none, for staff-made
-  # accounts and for a tenant with the password turned off).
+  # accounts and for a tenant with the password turned off). An email that already has an account
+  # gets the same answer as a new one: the job sees the account and sends nothing, so "taken" never
+  # reaches the form (the account itself is only created where the code is checked).
   def valid_registration?(user)
     user.valid?
+    user.errors.delete(:email, :taken)
     if signup_with_password?
       user.errors.add(:password, :blank) if user.password.blank?
       user.errors.add(:password_confirmation, :blank) if user.password_confirmation.blank?

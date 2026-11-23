@@ -8,6 +8,7 @@ class Organizations::Model::Entry < Tenancy::Record
   include Links
   include Choices
   include AttachmentAccess
+  include History
 
   FILE_CONTENT_TYPES = %w[ image/png image/jpeg image/webp application/pdf ].freeze
   FILE_MAX_BYTES = 5.megabytes
@@ -42,8 +43,9 @@ class Organizations::Model::Entry < Tenancy::Record
     CatalogCache.build(class_name_for(schema_model)).tap { |klass| klass.load_catalog!(schema_model) }
   end
 
-  def self.visible_to(user, schema_model, action:)
-    project = Organizations::Project.where(id: schema_model.project_id).pick(:identifier)
+  # `project:` is the model's project identifier, when the caller already has it.
+  def self.visible_to(user, schema_model, action:, project: nil)
+    project ||= Organizations::Project.where(id: schema_model.project_id).pick(:identifier)
     resource = schema_model.identifier
     return none unless user.allow?(resource, action, project:, scope: :own)
 
@@ -52,6 +54,21 @@ class Organizations::Model::Entry < Tenancy::Record
     else
       where(owned_by_id: user.id)
     end
+  end
+
+  # One query over the tables of several published models (`project` loaded): `yield(model, scope)`
+  # turns each model's records, already cut to what `user` may do with them (`visible_to`), into a
+  # SELECT with the same columns, and their rows come back together. A model the person cannot reach
+  # gives no SELECT. The home reads its recent records and its counts this way, so the number of
+  # queries does not grow with the number of tables.
+  def self.rows_across(user, models, action: :read)
+    selects = models.filter_map do |model|
+      project = model.project.identifier
+      next unless user.permitted_project?(project) && user.allow?(model.identifier, action, project:, scope: :own)
+
+      "SELECT * FROM (#{yield(model, self.for(model).visible_to(user, model, action:, project:)).to_sql})"
+    end
+    selects.any? ? connection.select_rows(selects.join(" UNION ALL ")) : []
   end
 
   def self.with_discarded = unscope(where: :discarded_at)
@@ -105,23 +122,24 @@ class Organizations::Model::Entry < Tenancy::Record
   end
 
   # À lixeira, se nenhum registro visível aponta para este; a validação não corre (o registro sai como está).
-  def discard
+  # `actor` é quem pede (nil: o sistema), gravado no histórico junto com a marca.
+  def discard(actor: nil)
     if referenced?
       errors.add(:base, :restrict_dependent)
       return false
     end
 
-    update_columns(discarded_at: Time.current).tap { broadcast_grid_refresh }
+    change_state("discarded", Time.current, actor:)
   end
 
   # Volta da lixeira, se cada alvo das suas relações ainda está visível.
-  def restore
+  def restore(actor: nil)
     if dangling_relation?
       errors.add(:base, :dangling_relation)
       return false
     end
 
-    update_columns(discarded_at: nil).tap { broadcast_grid_refresh }
+    change_state("restored", nil, actor:)
   end
 
   # Só o sinal: quem tem a grade aberta a recarrega pelo próprio GET, no próprio recorte. Uma rajada

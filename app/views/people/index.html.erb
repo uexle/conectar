@@ -16,6 +16,7 @@
   <%= render "people/tabs" %>
   <%= render ResourceToolbar.new(path: people_list_path, query: list_query, search_label: t(".search"),
         filters: (@readable_groups.any? ? [ @group_filter ] : []), note: (t(".plan_limit") if limit)) do %>
+    <%= copy_api_address("/api/users", html: { class: ApiAddressHelper::BESIDE_PANEL }) %>
     <% if creatable && limit %>
       <%= render(Ui::Button.new(icon: "plus", disabled: true, aria: { describedby: nil })) { t(".new") } %>
     <% elsif creatable %>
@@ -29,7 +30,7 @@
         <% end %>
       <% elsif no_people %>
         <%= render Ui::EmptyState.new(title: t(".empty.title"), description: t(".empty.description"), icon: "users-three") do |empty| %>
-          <% empty.with_primary_action(href: people_list_path(new: 1), icon: "plus") { t(".new") } if creatable && !limit %>
+          <% empty.with_primary_action(href: people_list_path(new: 1), icon: "plus", **command_attributes(t("people.index.new"), icon: "plus", shortcut: "N")) { t(".new") } if creatable && !limit %>
         <% end %>
       <% else %>
         <%= render ResourceList.new(label: t(".title"), rows: @rows, current: @person&.id, columns: [

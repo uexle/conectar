@@ -125,6 +125,33 @@ class Organizations::Model::EntryTest < ActiveSupport::TestCase
     end
   end
 
+  test "rows_across reads several tables in one query, cut to what the person may read" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      notes = publish_notes(owned: true)
+      tags = publish_named("Tag", "tags")
+      owner = Organizations::User.order(:id).first
+      member = reader(notes)
+      Organizations::Model::Entry.for(notes).create!(title: "Mine", status: "open", owned_by_id: member.id)
+      Organizations::Model::Entry.for(notes).create!(title: "Theirs", status: "open", owned_by_id: owner.id)
+      Organizations::Model::Entry.for(tags).create!
+      models = Organizations::Model.where(id: [ notes.id, tags.id ]).includes(:project).order(:id)
+      count = ->(model, scope) { scope.select(Arel.sql(model.id.to_s), Arel.star.count) }
+
+      assert_equal [ [ notes.id, 2 ], [ tags.id, 1 ] ], Organizations::Model::Entry.rows_across(owner, models, &count).sort
+      assert_equal [ [ notes.id, 1 ] ], Organizations::Model::Entry.rows_across(member, models, &count)
+
+      stranger = Organizations::User.create!(first_name: "Out", last_name: "Side", email: "out@example.com", password: "password", skip_default_group: true)
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:name] == "SCHEMA" || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+        assert_equal [], Organizations::Model::Entry.rows_across(stranger, models, &count)
+      end
+      assert_operator queries, :<=, 4
+    end
+  end
+
   test "includes a foreign key in the catalog and blocks destroy when referenced" do
     seed_tenant
 

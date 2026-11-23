@@ -1,5 +1,5 @@
 <% content_for :title, "#{t("#{signup_i18n_scope}.title")} · conectar" %>
-<%= render AuthCard.new(title: t("#{signup_i18n_scope}.title"), lede: t("#{signup_i18n_scope}.lede"), home_path: login_path_for_signup, **auth_card_header) do |card| %>
+<%= render AuthCard.new(flow: :signup, step: 1, title: t("#{signup_i18n_scope}.title"), lede: t("#{signup_i18n_scope}.lede"), home_path: login_path_for_signup, site_path: auth_site_path) do |card| %>
   <% if signup_available? %>
     <%= form_with model: @signup_user, url: signup_path_for_registration, class: "flex flex-col gap-4" do |form| %>
       <div class="grid grid-cols-2 gap-3">

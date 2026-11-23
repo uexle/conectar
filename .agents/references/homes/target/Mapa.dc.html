@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mapa das homes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cx{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-soft:rgba(80,48,222,.10);--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;background:var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-feature-settings:'tnum' 1;box-sizing:border-box}
+.cx *{box-sizing:border-box}
+.cx h1,.cx h2,.cx h3,.cx p{margin:0}
+.cx .k{font-family:'Geist Mono',monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.cx .mono{font-family:'Geist Mono',monospace;font-size:12px;line-height:16px;color:var(--text3)}
+.cx .h2{font-size:16px;line-height:24px;font-weight:600}
+.cx .s13{font-size:13px;line-height:20px;color:var(--text2)}
+.cx .card{background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.cx .mrow{display:grid;align-items:center;min-height:52px;border-top:1px solid var(--border)}
+.cx .mhead{display:grid;align-items:end;min-height:44px;padding-bottom:8px}
+.cx .mcol{font-size:12px;line-height:16px;color:var(--text2);text-align:center;padding:0 4px}
+.cx .mcell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px;border-left:1px solid var(--border)}
+.cx .mnote{font-size:11px;line-height:14px;color:var(--text3);text-align:center}
+.cx .mk2{width:12px;height:12px;border-radius:999px;background:var(--text);display:block}
+.cx .mk1{width:12px;height:12px;border-radius:999px;border:1.5px solid var(--text3);display:block}
+.cx .ord{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 16px;border-top:1px solid var(--border)}
+.cx .num{width:20px;height:20px;border-radius:999px;background:var(--muted);color:var(--text2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+</style>
+</helmet>
+<div class="cx" style="width: 1440px; padding: 48px; display: flex; flex-direction: column; gap: 40px">
+
+<header style="display: flex; align-items: flex-end; gap: 32px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div class="k">conectar · homes do ambiente, do projeto e do admin</div>
+<h1 style="font-size: 24px; line-height: 32px; font-weight: 600">Quem vê cada bloco, e em que momento</h1>
+<p class="s13" style="max-width: 760px">A home lê as permissões, não o nome do papel. Sem a permissão o bloco não aparece, nunca fica desabilitado. O momento muda a ordem e o destaque, não a pessoa.</p>
+</div>
+<div style="display: flex; gap: 24px; align-items: center; padding-bottom: 4px">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2)"><span class="mk2"></span>bloco principal ou em destaque</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2)"><span class="mk1"></span>aparece</span>
+<span style="font-size: 13px; color: var(--text2)">vazio: não aparece</span>
+</div>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h2 class="h2">Perfil × bloco · ambiente e projeto</h2><span class="s13">cada linha é uma combinação típica de permissões</span></div>
+<div class="card" style="padding: 12px 16px 4px 16px">
+<div class="mhead" style="{{grid12}}"><span class="k">Perfil</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="12"><span class="mcol">{{c}}</span></sc-for>
+</div>
+<sc-for list="{{tenant}}" as="r" hint-placeholder-count="8">
+<div class="mrow" style="{{grid12}}">
+<div style="display: flex; flex-direction: column; padding: 6px 12px 6px 0"><span style="font-weight: 500">{{r.label}}</span><span class="mono">{{r.sig}}</span></div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><div class="mcell"><sc-if value="{{c.main}}" hint-placeholder-val="{{false}}"><span class="mk2"></span></sc-if><sc-if value="{{c.on}}" hint-placeholder-val="{{true}}"><span class="mk1"></span></sc-if><sc-if value="{{c.note}}" hint-placeholder-val="{{false}}"><span class="mnote">{{c.note}}</span></sc-if></div></sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h2 class="h2">Perfil × bloco · início do admin</h2><span class="s13">staff em grupo restrito; o acesso é por recurso</span></div>
+<div class="card" style="padding: 12px 16px 4px 16px">
+<div class="mhead" style="{{grid6}}"><span class="k">Perfil</span>
+<sc-for list="{{adminCols}}" as="c" hint-placeholder-count="6"><span class="mcol">{{c}}</span></sc-for>
+</div>
+<sc-for list="{{admin}}" as="r" hint-placeholder-count="4">
+<div class="mrow" style="{{grid6}}">
+<div style="display: flex; flex-direction: column; padding: 6px 12px 6px 0"><span style="font-weight: 500">{{r.label}}</span><span class="mono">{{r.sig}}</span></div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><div class="mcell"><sc-if value="{{c.main}}" hint-placeholder-val="{{false}}"><span class="mk2"></span></sc-if><sc-if value="{{c.on}}" hint-placeholder-val="{{true}}"><span class="mk1"></span></sc-if><sc-if value="{{c.note}}" hint-placeholder-val="{{false}}"><span class="mnote">{{c.note}}</span></sc-if></div></sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h2 class="h2">Momento × bloco</h2><span class="s13">o sinal vem do estado real; nada é configurado pela pessoa</span></div>
+<div class="card" style="padding: 12px 16px 4px 16px">
+<div class="mhead" style="{{grid12}}"><span class="k">Momento e sinal</span>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="12"><span class="mcol">{{c}}</span></sc-for>
+</div>
+<sc-for list="{{moments}}" as="r" hint-placeholder-count="9">
+<div class="mrow" style="{{grid12}}">
+<div style="display: flex; flex-direction: column; padding: 6px 12px 6px 0"><span style="font-weight: 500">{{r.label}}</span><span style="font-size: 12px; line-height: 16px; color: var(--text3)">{{r.sig}}</span></div>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><div class="mcell"><sc-if value="{{c.main}}" hint-placeholder-val="{{false}}"><span class="mk2"></span></sc-if><sc-if value="{{c.on}}" hint-placeholder-val="{{true}}"><span class="mk1"></span></sc-if><sc-if value="{{c.note}}" hint-placeholder-val="{{false}}"><span class="mnote">{{c.note}}</span></sc-if></div></sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 12px"><h2 class="h2">Ordem fixa de cada home</h2><span class="s13">sem widgets configuráveis; a coluna de contexto só existe a partir de 1440 px e nada essencial mora nela</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
+<sc-for list="{{homes}}" as="h" hint-placeholder-count="3">
+<div class="card" style="overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px"><span style="font-weight: 600; font-size: 16px; line-height: 24px">{{h.name}}</span><span class="mono">{{h.path}}</span></div>
+<sc-for list="{{h.steps}}" as="s" hint-placeholder-count="6">
+<div class="ord"><span class="num">{{s.n}}</span><span style="flex: 1; display: flex; flex-direction: column"><span>{{s.label}}</span><span style="font-size: 12px; line-height: 16px; color: var(--text3)">{{s.note}}</span></span></div>
+</sc-for>
+<div style="padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 2px"><span class="k">Coluna de contexto · 260 px</span><span class="s13">{{h.ctx}}</span></div>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mk = (s) => s.split('|').map((c) => { const p = c.split(':'); return { main: p[0] === '2', on: p[0] === '1', note: p[1] || '' }; });
+    const row = (label, sig, cells) => ({ label: label, sig: sig, cells: mk(cells) });
+    const cols = ['Topo', 'Atenção', 'Primeiros passos', 'Continuar', 'Projetos', 'Tabelas', 'Publicação', 'Atividade', 'Equipe', 'Plano e uso', 'API', 'Atalhos'];
+    const tenant = [
+      row('Dono do ambiente', 'owners (manage *)', '1|2:falhas e limites|1:no primeiro acesso|1|2|1:com 1 projeto|1|2|2|2|1|1'),
+      row('Construtor ou consultor', 'schema + projects', '1|1:publicação|2|1|1|2:rascunhos|2|0|0|0|2|1'),
+      row('Operador', 'modelos com update (all / own)', '1|0|0|2|0|2:com Novo|0|0|0|0|0|1'),
+      row('Leitor', 'modelos com read', '2:buscar|0|0|2|0|2|0|0|0|0|0|1'),
+      row('Integrador', 'api + leitura dos modelos', '1|0|0|1|0|2:identifier|0|0|0|0|2|1'),
+      row('Gestor de equipe', 'users / groups / roles, sem dados', '1|2:sem entrada|0|1|0|0|0|0|2|0|0|1'),
+      row('Auditor', 'audit:read e/ou emails:read', '1|2:e-mails|0|1|0|0|0|2|0|0|0|1'),
+      row('Membro sem acesso', 'só members: estado com donos e motivo', '1|0|0|0|0|0|0|0|0|0|0|0')
+    ];
+    const adminCols = ['Topo', 'Atenção (contadores D11)', 'Busca de organização ou dono', 'Provisionamentos ao vivo', 'Organizações recentes', 'Atividade da plataforma'];
+    const admin = [
+      row('Operação da plataforma', 'organizations, emails, audit', '1|2|1|2|1|2:eventos e recusas'),
+      row('Suporte', 'organizations, platform_users (leitura)', '1|1:sem o de e-mails|2|1|2|0'),
+      row('Auditor', 'audit', '1|0|0|0|0|2'),
+      row('Admin de staff', 'groups, roles', '1:só o Topo (em aberto)|0|0|0|0|0')
+    ];
+    const moments = [
+      row('Primeiro acesso do dono', 'projeto semente sem tabela publicada', '1|0|2:1 de 5|0|0|1:vazio|1|1|1|1|1|1'),
+      row('Construção', 'rascunhos, publicação em curso ou falhou', '1|2:se falhar|0|1|1|1:rascunhos|2:ao vivo|1|1|1|1|1'),
+      row('Convidado no primeiro dia', 'primeira sessão da pessoa', '2:boas-vindas|0|0|0|0|2|0|0|0|0|0|1'),
+      row('Uso diário', 'sem sinal', '1|1|0|2|1|2|1|1|1|1|1|1'),
+      row('Retorno após ausência', 'última sessão anterior há mais de 3 dias', '1|1|0|1|1|1|1|2:desde a última visita|1|1|1|1'),
+      row('Vários projetos', 'mais de 1 projeto visível', '1|1|0|1|2:grade|0:vão para o projeto|0|1|1|1|0|1'),
+      row('Perto do limite (Teste)', 'uso ≥ 80 % de projetos, tabelas ou pessoas', '1|2:com settings|0|1|1|1|1|1|1|2:barra|1|1'),
+      row('Falha operacional', 'publicação falhou, e-mail falhou em 24 h', '1|2|0|1|1|1|1:estado|1|1|1|1|1'),
+      row('Sem acesso', 'nenhum projeto e nenhuma área legível', '1:donos e motivo|0|0|0|0|0|0|0|0|0|0|0')
+    ];
+    const st = (n, label, note) => ({ n: n, label: label, note: note });
+    const homes = [
+      { name: 'Home do ambiente', path: '/', ctx: 'Ambiente (endereço, plano) e atalhos no fim.', steps: [
+        st(1, 'Topo', 'saudação, uma linha, Buscar ou ir para… ⌘K'),
+        st(2, 'Atenção', 'até 4 itens; some quando não há nada'),
+        st(3, 'Primeiros passos', 'só enquanto há passo pendente'),
+        st(4, 'Continuar', 'até 6 recentes: tabelas, registros, telas'),
+        st(5, 'Projetos', 'ou Tabelas, quando só há 1 projeto visível'),
+        st(6, 'Equipe + Plano e uso', 'dois cards do mesmo tamanho, lado a lado'),
+        st(7, 'Atividade', 'largura inteira, abaixo')
+      ] },
+      { name: 'Home do projeto', path: '/{identifier}', ctx: 'API do projeto, equipe com acesso e atalhos no fim.', steps: [
+        st(1, 'Topo', 'kicker com o projeto, título = nome'),
+        st(2, 'Atenção do projeto', 'publicação que falhou, rascunhos'),
+        st(3, 'Primeiros passos do projeto', 'sem tabela publicada'),
+        st(4, 'Publicação', 'faixa ao vivo, só com schema'),
+        st(5, 'Tabelas', 'bloco principal: cartões ou linhas'),
+        st(6, 'Continuar', 'registros e tabelas deste projeto'),
+        st(7, 'Atividade do projeto', 'com audit:read')
+      ] },
+      { name: 'Início do admin', path: 'admin.conectar.app', ctx: 'Seu acesso em frases e atalhos no fim.', steps: [
+        st(1, 'Topo', 'saudação e Buscar ou ir para… ⌘K'),
+        st(2, 'Atenção', 'os quatro contadores da D11, cada um abre a lista filtrada'),
+        st(3, 'Provisionamentos ao vivo', 'fila com fase e percentual; erro com Tentar de novo'),
+        st(4, 'Organizações recentes', 'com a busca de organização ou dono'),
+        st(5, 'Atividade da plataforma', 'eventos e recusas recentes')
+      ] }
+    ];
+    return {
+      cols: cols, tenant: tenant, adminCols: adminCols, admin: admin, moments: moments, homes: homes,
+      grid12: 'grid-template-columns: 276px repeat(12, minmax(0, 1fr))',
+      grid6: 'grid-template-columns: 276px repeat(6, minmax(0, 1fr))'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -380,6 +380,44 @@ assert_redirected_to tenant_model_url(project, model, field: attribute.id, host:
   end
 
   private
+  test "keeps values in history for a value field, never for a file, and only with schema update" do
+    sign_in_tenant
+    project = seeded_project
+    model, title, photo = Tenancy::Record.with_tenant("acme") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      [ model, model.model_attributes.create!(name: "Title", kind: "text"), model.model_attributes.create!(name: "Photo", kind: "file") ]
+    end
+
+    patch tenant_model_attribute_url(project, model, title, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Title", kind: "text", history_values: "1" } }
+    assert_redirected_to tenant_model_url(project, model, field: title.id, host: tenant_host)
+    patch tenant_model_attribute_url(project, model, photo, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Photo", kind: "file", history_values: "1" } }
+    assert_redirected_to tenant_model_url(project, model, field: photo.id, host: tenant_host)
+    Tenancy::Record.with_tenant("acme") do
+      assert title.reload.history_values?
+      assert_not photo.reload.history_values?
+    end
+
+    get tenant_model_url(project, model, field: title.id, host: tenant_host)
+    assert_select "[data-schema-attribute-target=history]:not([hidden]) input[type=checkbox][name='organizations_model_attribute[history_values]'][checked]"
+
+    Tenancy::Record.with_tenant("acme") do
+      reader = Organizations::User.create!(first_name: "Mem", last_name: "Ber", email: "member@example.com", password: "password", skip_default_group: true)
+      role = Organizations::Role.create!(name: "Schema reader")
+      role.permissions.create!(project: project.identifier, resource: "schema", action: "read", scope: "all")
+      group = Organizations::Group.create!(name: "Schema readers")
+      group.group_roles.create!(role:)
+      reader.memberships.create!(group:)
+    end
+    sign_out
+    post tenant_login_url(host: tenant_host), params: { email: "member@example.com", password: "password" }
+    patch tenant_model_attribute_url(project, model, title, host: tenant_host),
+      params: { organizations_model_attribute: { name: "Title", kind: "text", history_values: "0" } }
+    assert_response :forbidden
+    assert Tenancy::Record.with_tenant("acme") { title.reload.history_values? }
+  end
+
   def tenant_host = "acme.conectar.localhost"
 
   def sign_in_tenant

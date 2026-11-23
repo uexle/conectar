@@ -18,6 +18,7 @@ Implementar o aceite da issue, uma etapa, numa worktree. Simplicidade primeiro; 
 ## Self-check (antes de `set-status review`; não substitui review)
 
 - [ ] Cada item do aceite tem prova: teste que o asserta (`arquivo:linha`) ou jornada com print na PR
+- [ ] Mudança fora do aceite, inclusive decisão do dono tomada no develop, entra no aceite (`edit-body`) e no corpo da PR antes do handoff; sem isso, reverte
 - [ ] Bug: o teste novo falha no assert com o código de `develop` (NameError ou erro de `ensure` não contam); comando e falha no log
 - [ ] `bin/rails test` dos paths tocados (suíte inteira se auth, `Checker`, tenant ou helpers de teste)
 - [ ] `bin/rails test:system` se tocou código (PR só `.md`: não precisa; o pre-push não roda)

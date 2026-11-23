@@ -38,14 +38,27 @@ class Staff::UsersControllerTest < ActionDispatch::IntegrationTest
     user = Platform::User.create!(first_name: "Ada", last_name: "Lovelace", email: "nopass-staff@example.com")
 
     get staff_users_url(host: ADMIN, record: user.id)
+    assert_select "button[data-command='Add person'][aria-keyshortcuts=N]", count: 1
+    assert_select "#record_panel button[data-command=Edit]:not([aria-keyshortcuts])"
+    assert_select "#record_panel button[data-command='Set password']:not([aria-keyshortcuts])"
+    assert_select "#record_panel a[data-command='Open page']:not([aria-keyshortcuts])"
+    assert_select "#record_panel [data-command='Remove from the platform']", count: 0
     assert_select "turbo-frame#record_panel section[data-record-id=?]", user.id.to_s do
       assert_select "span", text: "Not set"
       assert_select "span", text: "Not verified"
       assert_select "button", text: "Remove from the platform"
     end
 
+    # The admin has no /api: no copy of an address in the shared views of People and access.
+    assert_select "[data-command='Copy the API address'], [data-clipboard-text-value*='/api/']", false
+
     get staff_user_url(platform_users(:one), host: ADMIN)
     assert_select "span", text: "Set"
+    assert_select "[data-command='Copy the API address']", false
+    get staff_groups_url(host: ADMIN)
+    assert_select "[data-command='Copy the API address']", false
+    get staff_roles_url(host: ADMIN)
+    assert_select "[data-command='Copy the API address']", false
   end
 
   test "setting a password for a person without one revokes their sessions" do
@@ -142,5 +155,19 @@ class Staff::UsersControllerTest < ActionDispatch::IntegrationTest
 
     get staff_users_url
     assert_redirected_to staff_login_url(host: ADMIN)
+  end
+  test "recent sign-ups filter includes the seven day boundary and persists in sheet links" do
+    travel_to Time.zone.local(2030, 1, 2, 12) do
+      sign_in_as platform_users(:staff)
+      recent = Platform::User.create!(first_name: "Boundary", last_name: "Recent", email: "recent@example.test", password: "password", created_at: 7.days.ago)
+      old = Platform::User.create!(first_name: "Outside", last_name: "Old", email: "old@example.test", password: "password", created_at: 7.days.ago - 1.second)
+      get staff_users_path(created: "7d")
+      assert_response :success
+      assert_select "main", text: /Boundary Recent/
+      assert_select "main", text: /Outside Old/, count: 0
+      assert_select "a[href=?]", staff_users_path(record: recent.id, created: "7d")
+      get staff_users_path
+      assert_select "main", text: /Outside Old/
+    end
   end
 end

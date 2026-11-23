@@ -1,14 +1,7 @@
 require "test_helper"
 
-# Color, border, radius, shadow, type and daisyUI component classes belong inside app/components/
-# (docs/reference/style.md). The only views that still carry them are the landing's (app/views/home/*,
-# layouts/portal and layouts/_portal_navbar), a declared exception until its redesign: the baseline holds
-# how many each one has and can only go down, so any other view starts, and stays, at zero.
-# After removing classes, rewrite it and check in the diff that no number went up:
-# UI_LINT_UPDATE=1 bin/rails test test/views/ui_class_lint_test.rb
+# Visual classes belong inside app/components/ (docs/reference/style.md).
 class UiClassLintTest < ActiveSupport::TestCase
-  BASELINE = Rails.root.join("test/views/ui_class_lint_baseline.yml")
-
   LAYOUT_TEXT = %w[ left center right justify start end wrap nowrap balance pretty ellipsis clip ].freeze
   TYPE = %w[ italic not-italic uppercase lowercase capitalize normal-case underline no-underline line-through antialiased tabular-nums ].freeze
   DAISY = %w[
@@ -20,22 +13,8 @@ class UiClassLintTest < ActiveSupport::TestCase
   PREFIXED = /\A(?:bg|border|divide|outline|ring|shadow|rounded|font|tracking|leading|decoration|fill|stroke|opacity|accent|caret|placeholder|from|via|to|backdrop)(?:-|\z)/
   DAISY_CLASS = /\A(?:#{DAISY.join("|")})(?:-|\z)/
 
-  test "views use no color, border, radius, shadow, type or daisyUI class beyond the baseline" do
-    counts = offences
-    return update_baseline(counts) if ENV["UI_LINT_UPDATE"]
-
-    baseline = YAML.load_file(BASELINE) || {}
-    grown = counts.select { |file, count| count > baseline.fetch(file, 0) }
-    shrunk = baseline.select { |file, count| counts.fetch(file, 0) < count }
-
-    assert_empty grown, "New classes outside app/components/ (view: now > baseline). Use a Ui:: component."
-    assert_empty shrunk, "Fewer classes than the baseline: lower it with UI_LINT_UPDATE=1."
-  end
-
-  test "baseline only names views that exist" do
-    missing = (YAML.load_file(BASELINE) || {}).keys.reject { |file| Rails.root.join(file).file? }
-
-    assert_empty missing
+  test "views use layout classes only" do
+    assert_empty offences, "Visual classes outside app/components/. Use a Ui:: component."
   end
 
   test "classifies tokens" do
@@ -68,9 +47,5 @@ class UiClassLintTest < ActiveSupport::TestCase
       else
         utility.match?(PREFIXED) || utility == "border" || TYPE.include?(utility) || utility.match?(DAISY_CLASS)
       end
-    end
-
-    def update_baseline(counts)
-      BASELINE.write("# Landing exception (app/views/home/*, layouts/portal, layouts/_portal_navbar): count of color, border, radius, shadow, type and daisyUI classes per view; it only goes down.\n#{counts.to_yaml.delete_prefix("---\n")}")
     end
 end

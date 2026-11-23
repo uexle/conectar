@@ -28,7 +28,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-record-id] [aria-label=?]", "Protected"
     assert_select "li[data-record-id] a", text: "Members"
     assert_select "p", text: "1–2 of 2"
-    assert_select "button", text: "New group"
+    assert_select "button[data-command='New group'][aria-keyshortcuts=N]", count: 1
 
     delete tenant_logout_url(host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
@@ -40,7 +40,7 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "li[data-record-id] a", text: "Members"
     assert_select "li[data-record-id] a", text: "Owners", count: 0
-    assert_select "button", text: "New group", count: 0
+    assert_select "[data-command='New group'], [aria-keyshortcuts=N]", count: 0
   end
 
   test "who only reads groups sees that tab alone" do
@@ -75,13 +75,18 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
       assert_select "h3", text: "Roles"
       assert_select "h3", text: "Details"
       assert_select "p", text: /You only attach roles you already have/
-      assert_select "button", text: "Edit"
+      assert_select "button[data-command=Edit]:not([aria-keyshortcuts])", text: "Edit"
+      assert_select "a[data-command='Open page']"
+      assert_select "[data-command='Delete group']", count: 0
       assert_select "button", text: "Delete group"
       assert_select "input[role=combobox]#group-#{group_id}-member-ids[aria-label=Members]"
       assert_select "input[role=combobox]#group-#{group_id}-role-ids[aria-label=Roles]"
       assert_select "label[for='group-#{group_id}-role-ids']", count: 0
     end
     assert_select "li[data-record-id=?][aria-current=true]", group_id.to_s
+    identifier = Tenancy::Record.with_tenant("acme") { Organizations::Group.find(group_id).identifier }
+    assert_select "turbo-frame#record_panel [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/groups/#{identifier}"
+    assert_select "main [role=search] ~ div [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/groups"
 
     get tenant_groups_url(record: 999_999, host: tenant_host)
     assert_response :success
@@ -90,8 +95,10 @@ class Tenant::GroupsControllerTest < ActionDispatch::IntegrationTest
     get tenant_group_url(id: group_id, host: tenant_host)
     assert_response :success
     assert_select "title", text: "Design · conectar"
+    assert_select "button[data-command=Edit][aria-keyshortcuts=E]", count: 1
     assert_select "h2", text: "Design"
     assert_select "a", text: /\AOpen\z/, count: 0
+    assert_select "main [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/groups/#{identifier}", count: 1
   end
 
   test "creates a group, searches, and keeps a blank name in the dialog" do

@@ -350,6 +350,8 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       draft = project.models.create!(name: "Draft", identifier: "drafts")
       draft.model_attributes.create!(name: "Title", kind: "text")
       model = project.models.create!(name: "Invoices", identifier: "invoices")
+      model.model_attributes.create!(name: "Number", identifier: "number", kind: "text")
+      model.model_attributes.create!(name: "Amount", identifier: "amount", kind: "integer")
       assert_empty Organizations::AuditEvent.all, "drafts and attributes leave no event"
 
       assert model.publish_later
@@ -361,7 +363,7 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       Organizations::PublishModelJob.perform_now(model)
       published = Organizations::AuditEvent.find_by!(action: "model.published")
       assert_equal [ "job", "system", nil ], [ published.source, published.actor_label, published.actor_id ]
-      assert_equal({ "requested_by" => owner.audit_label }, published.metadata)
+      assert_equal({ "requested_by" => owner.audit_label, "operations" => [ { "type" => "create_table", "attributes" => [ "number", "amount" ] } ] }, published.metadata)
       assert_operator published.id, :>, requested.id
 
       assert draft.remove
@@ -389,6 +391,8 @@ class Organizations::ModelTest < ActiveSupport::TestCase
       event = Organizations::AuditEvent.sole
       assert_equal [ "model.publication_failed", "failure", "customers".capitalize ], [ event.action, event.outcome, event.auditable_label ]
       assert_equal model.reload.publication_error, event.metadata["error"]
+      assert_not event.metadata.key?("operations")
+      assert_not Organizations::AuditEvent.exists?(action: "model.published")
     end
   end
 

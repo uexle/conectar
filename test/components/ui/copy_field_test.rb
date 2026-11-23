@@ -13,6 +13,13 @@ class Ui::CopyFieldTest < ViewComponent::TestCase
     assert_selector "[role=status][aria-live=polite]", visible: :all
   end
 
+  test "passes command attributes to the button that copies" do
+    render_inline(Ui::CopyField.new(value: "https://x.test", label: "address", button_html: { data: { command: "Copy address" } }))
+
+    assert_selector "button[data-command='Copy address'][data-action='clipboard#copy']"
+    assert_no_selector "div[data-command]"
+  end
+
   test "names the button in pt-BR" do
     I18n.with_locale(:"pt-BR") { render_inline(Ui::CopyField.new(value: "x", label: "endpoint")) }
 

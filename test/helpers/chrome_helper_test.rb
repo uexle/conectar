@@ -92,14 +92,69 @@ class ChromeHelperTest < ActionView::TestCase
     assert_equal [ { label: "Groups" } ], chrome_trail(items, "layouts.tenant_sidebar")
   end
 
-  test "command_attributes declares a palette action" do
-    assert_equal({ command: "New" }, command_attributes("New"))
-    assert_equal({ command: "New", command_keywords: "add create", command_shortcut: "C" }, command_attributes("New", keywords: %w[ add create ], shortcut: "C"))
+  test "command_attributes declares a palette action, without a key" do
+    assert_equal({ data: { command: "New" } }, command_attributes("New"))
+    assert_equal({ data: { command: "New", command_keywords: "add create" } }, command_attributes("New", keywords: %w[ add create ]))
     assert_raises(ArgumentError) { command_attributes("") }
 
-    with_icon = view.command_attributes("New", icon: "plus")
+    with_icon = view.command_attributes("New", icon: "plus")[:data]
     assert_match(/\A<svg/, with_icon[:command_icon])
     assert_match(/aria-hidden="true"/, with_icon[:command_icon])
+  end
+
+  test "a shortcut binds the key: the data the keyboard reads and aria-keyshortcuts" do
+    assert_equal({ data: { command: "New", command_shortcut: "N" }, aria: { keyshortcuts: "N" } }, command_attributes("New", shortcut: "N"))
+    assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: ""))
+  end
+
+  test "hidden_command declares an action with no control on screen: hidden, not focusable, still with its key" do
+    button = Nokogiri::HTML5.fragment(hidden_command("Copy", shortcut: "C", data: { action: "clipboard#copy" })).at("button")
+
+    assert_equal "button", button["type"]
+    assert_equal "Copy", button.text
+    assert button.key?("hidden")
+    assert button.key?("data-command-hidden")
+    assert_equal "clipboard#copy", button["data-action"]
+    assert_equal [ "Copy", "C", "C" ], %w[ data-command data-command-shortcut aria-keyshortcuts ].map { |name| button[name] }
+    assert_includes declared_shortcuts, { keys: "C", label: "Copy" }
+
+    user = Struct.new(:keyboard_shortcuts?).new(false)
+    singleton_class.define_method(:current_platform_user) { user }
+    button = Nokogiri::HTML5.fragment(hidden_command("Copy", shortcut: "C")).at("button")
+    assert_equal [ "Copy", nil, nil ], %w[ data-command data-command-shortcut aria-keyshortcuts ].map { |name| button[name] }
+  end
+
+  test "a shortcut is one capital letter, and G starts the go-to sequence" do
+    [ "G", "n", "NN", "⌘ S", "/", "1" ].each do |key|
+      assert_raises(ArgumentError, key) { command_attributes("New", shortcut: key) }
+    end
+  end
+
+  test "declared_shortcuts lists the palette's key, then each key the page declared, once" do
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" } ], declared_shortcuts
+
+    command_attributes("New table", shortcut: "N")
+    command_attributes("New table", shortcut: "N")
+    command_attributes("API reference")
+    command_attributes("Edit", shortcut: "E")
+
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" }, { keys: "N", label: "New table" }, { keys: "E", label: "Edit" } ], declared_shortcuts
+  end
+
+  test "with the account's single keys off an action keeps its place, without its key" do
+    assert single_keys?
+    assert_equal "H", go_key(:home)
+    assert_equal "Meta+K Control+K /", palette_keyshortcuts
+
+    user = Struct.new(:keyboard_shortcuts?).new(false)
+    singleton_class.define_method(:current_platform_user) { user }
+
+    assert_not single_keys?
+    assert_equal({ data: { command: "New" } }, command_attributes("New", shortcut: "N"))
+    assert_equal [ { keys: "⌘ K", label: "Search or go to…" } ], declared_shortcuts
+    assert_nil go_key(:home)
+    assert_equal "Meta+K Control+K", palette_keyshortcuts
+    assert_raises(ArgumentError) { command_attributes("New", shortcut: "G") }
   end
 
   private

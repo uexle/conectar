@@ -10,6 +10,8 @@ class SettingsLayout < Ui::Base
   renders_one :description
   renders_one :rail
   renders_one :note
+  # What the page does besides its sections, at the end of the header's row (the Account's copy of its API address).
+  renders_one :actions
 
   def initialize(title:, nav_label:, sections: [], avatar: nil, **html)
     super(**html)

@@ -6,7 +6,7 @@ module Ui
              "aria-disabled:pointer-events-none aria-disabled:text-ui-text-3 #{TOUCH_TARGET}"
       TONES = { default: "text-ui-text", danger: "text-ui-danger" }.freeze
 
-      def initialize(label:, href: nil, data: nil, icon: nil, shortcut: nil, tone: :default, disabled: false, current: false, method: nil, **html)
+      def initialize(label:, href: nil, data: nil, icon: nil, shortcut: nil, detail: nil, tone: :default, disabled: false, current: false, method: nil, **html)
         super(**html)
         raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
 
@@ -15,6 +15,7 @@ module Ui
         @data = data
         @icon = icon
         @shortcut = shortcut.presence
+        @detail = detail.presence
         @tone = choice!(:tone, tone, TONES.keys)
         @disabled = disabled
         @current = current
@@ -35,7 +36,8 @@ module Ui
       private
 
       def inner
-        safe_join([ icon, tag.span(@label, class: [ "min-w-0 flex-1 truncate", ("font-medium" if @current) ]), (render(Kbd.new) { @shortcut } if @shortcut), (helpers.icon("check", class: "size-4 shrink-0", "aria-hidden": "true") if @current) ])
+        safe_join([ icon, tag.span(@label, class: [ "min-w-0 flex-1 truncate", ("font-medium" if @current) ]),
+                  (tag.span(@detail, class: "max-w-32 shrink-0 truncate text-ui-caption text-ui-text-3", data: { menu_detail: true }) if @detail), (render(Kbd.new) { @shortcut } if @shortcut), (helpers.icon("check", class: "size-4 shrink-0", "aria-hidden": "true") if @current) ])
       end
 
       # Items without an icon keep their text aligned with the ones that have it, by the caller giving all or none.

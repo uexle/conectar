@@ -1,7 +1,7 @@
 <% if @navigation %>
   <%= tag.nav(**nav_attributes) do %>
-    <% @options.each do |text, href| %>
-      <%= link_to text, href, class: class_names(link_class), aria: { current: ("page" if checked?(href)) } %>
+    <% @options.each do |text, href, html| %>
+      <%= link_to text, href, class: class_names(link_class), **(html || {}).deep_merge(aria: { current: ("page" if checked?(href)) }) %>
     <% end %>
   <% end %>
 <% else %>

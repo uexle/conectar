@@ -499,7 +499,7 @@
               }
             ],
             "url": "{{base_url}}/api/projects/{{project_identifier}}",
-            "description": "`models[]`: publicados, atributos aplicados. Rascunho e atributo n\u00e3o aplicado ficam de fora. Distinto de `/api/projects/{id}/{model}` (records)."
+            "description": "`models[]`: publicados, atributos aplicados. Rascunho e atributo n\u00e3o aplicado ficam de fora. Cada modelo traz `unique_keys`: chaves compostas aplicadas, na ordem, ex. `[{ \"attributes\": [\"company\", \"code\"] }]` (`[]` sem chave; rascunho fica de fora, remo\u00e7\u00e3o pedida conta at\u00e9 publicar). Distinto de `/api/projects/{id}/{model}` (records)."
           },
           "response": []
         },
@@ -861,6 +861,23 @@
             ],
             "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}?owned_by_id=1",
             "description": "S\u00f3 em modelo com dono e com escopo `all`; sen\u00e3o 403. Em modelo sem dono a query \u00e9 ignorada."
+          },
+          "response": []
+        },
+        {
+          "name": "List with search, filters and sort",
+          "id": "17dbe81e-b497-4fa7-b703-4624b12bfd64",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/api/projects/{{project_identifier}}/{{model_identifier}}?q={{records_query}}&filter[{{filter_attribute}}][]={{filter_value}}&sort={{sort_key}}&dir=desc&page=1&per_page=25",
+            "description": "Mesma consulta da grade: `q` busca nos campos de texto (n\u00famero inteiro tamb\u00e9m casa `id` e campos inteiros); `filter[atributo][]` por enumera\u00e7\u00e3o ou booleano (repetido = OU; atributos diferentes = E); `sort` = `id`, escalar ou `{rela\u00e7\u00e3o}_id`; `dir` = `asc`|`desc`; padr\u00e3o `id` asc. Combina com `owned_by_id` e `{rel}_id`. Atributo, valor, `sort` ou `dir` fora da lista, ou `filter=valor` sem atributo \u2192 422 `validation` com `fields` por par\u00e2metro (ex.: `fields[\"filter[status]\"]`)."
           },
           "response": []
         },

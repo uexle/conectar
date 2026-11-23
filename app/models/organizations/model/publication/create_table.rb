@@ -8,6 +8,8 @@ class Organizations::Model::Publication::CreateTable < Organizations::Model::Pub
 
   def description = I18n.t("publication.operations.create_table", count: @attributes.size)
 
+  def audit_entry = super.merge(attributes: @attributes.map(&:identifier))
+
   def apply!
     connection.create_table(table_name) do |t|
       @attributes.each { |attribute| t.column attribute.column_name, column_type(attribute), null: !attribute.required? }

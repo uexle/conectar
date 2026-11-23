@@ -103,6 +103,20 @@ class Platform::UserTest < ActiveSupport::TestCase
     assert platform_user.errors.of_kind?(:grid_density, :inclusion)
   end
 
+  test "keyboard shortcuts default to on and take only yes or no" do
+    platform_user = platform_users(:one)
+    assert platform_user.keyboard_shortcuts
+    assert Platform::User.new.keyboard_shortcuts
+
+    platform_user.keyboard_shortcuts = "maybe"
+    assert_not platform_user.valid?
+    assert platform_user.errors.of_kind?(:keyboard_shortcuts, :inclusion)
+
+    platform_user.keyboard_shortcuts = "false"
+    assert platform_user.valid?
+    assert_equal false, platform_user.keyboard_shortcuts
+  end
+
   test "defaults appearance to system" do
     assert_equal "system", platform_users(:one).appearance
     assert_equal "system", Platform::User.new.appearance

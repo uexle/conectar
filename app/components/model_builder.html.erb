@@ -51,7 +51,9 @@
           <% end %>
         <% end %>
         <% if @can_update %>
-          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD, data: { **advance, model_builder_target: "link", selection: "field-new" } do %>
+          <% add_field = helpers.command_attributes(t("model_builder.add_field"), icon: "plus", shortcut: "N") %>
+          <%= link_to new_field_url, id: "add-schema-attribute", class: ADD,
+                **add_field.deep_merge(data: { **advance, model_builder_target: "link", selection: "field-new" }) do %>
             <%= helpers.icon("plus", class: "size-4 shrink-0", "aria-hidden": "true") %><%= t("model_builder.add_field") %>
           <% end %>
         <% end %>

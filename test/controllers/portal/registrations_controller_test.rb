@@ -137,25 +137,46 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "create with a taken email" do
-    assert_no_difference -> { Platform::User.count } do
-      post signup_url, params: {
-        platform_user: {
-          first_name: "One",
-          last_name: "User",
-          email: platform_users(:one).email,
-          password: "password",
-          password_confirmation: "password"
-        }
-      }
+  test "an email that has an account gets the same answer as a new one, and no code" do
+    assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) do
+      post signup_url, params: { platform_user: signup_params(email: "new@example.com") }
     end
+    fresh = [ response.status, response.location, flash.to_hash ]
+    assert_redirected_to registration_email_code_url
+    assert_kind_of String, enqueued_jobs.last[:args].last["payload"]
+    clear_enqueued_jobs
+    cookies.delete("sign_up_code")
 
-    assert_response :unprocessable_entity
-    assert_select "p#platform_user_email-error", "has already been taken"
-    assert_select "[data-flash]", false
+    existing = platform_users(:one).email
+    assert_no_difference [ -> { Platform::User.count }, -> { Platform::Session.count }, -> { Platform::EmailCode.count } ] do
+      assert_enqueued_jobs(1, only: Authentication::EmailCodeJob) do
+        post signup_url, params: { platform_user: signup_params(email: existing) }
+      end
+      assert_kind_of String, enqueued_jobs.last[:args].last["payload"]
+      perform_enqueued_jobs
+    end
+    assert_equal fresh, [ response.status, response.location, flash.to_hash ]
+    follow_redirect!
+    assert_response :success
+    assert_no_match(/already|in use|taken|já está em uso/i, response.body)
+    assert_empty ActionMailer::Base.deliveries.select { |mail| mail.to.include?(existing) }
   end
 
-  test "create with multiple errors shows each one under its field" do
+  test "the email limit answers the same for an email that has an account" do
+    with_rate_limit_cache do
+      post signup_url, params: { platform_user: signup_params(email: platform_users(:one).email) }
+      assert_redirected_to registration_email_code_url
+      assert_no_enqueued_jobs only: Authentication::EmailCodeJob do
+        post signup_url, params: { platform_user: signup_params(email: platform_users(:one).email) }
+      end
+
+      assert_redirected_to signup_url
+      follow_redirect!
+      assert_select "#toasts [data-flash=alert]"
+    end
+  end
+
+  test "create with an email in use shows only the other errors under their fields" do
     post signup_url, headers: { "Accept-Language" => "pt-BR" }, params: {
       platform_user: {
         first_name: "Ada",
@@ -167,9 +188,9 @@ class Portal::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_entity
-    assert_select "p.text-ui-danger", count: 2
+    assert_select "p.text-ui-danger", count: 1
     assert_select "p#platform_user_password_confirmation-error", /não coincide/
-    assert_select "p#platform_user_email-error", /já está em uso/
+    assert_select "p#platform_user_email-error", false
     assert_select "[data-controller=ui--toast]", false
   end
 

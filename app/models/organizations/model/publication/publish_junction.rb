@@ -2,6 +2,8 @@
 class Organizations::Model::Publication::PublishJunction < Organizations::Model::Publication::Operation
   def description = I18n.t("publication.operations.publish_junction", name: @model.name)
 
+  def audit_entry = super.merge(model: @model.identifier, name: @model.name)
+
   def preflight = Organizations::Model::Publication.new(@model).blocks
 
   def apply!

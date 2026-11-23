@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia da API · corpo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-hover:#4323D1;--accent-soft:rgba(80,48,222,.10);--accent-line:rgba(80,48,222,.35);--on-accent:#FFFFFF;--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;--shadow1:0 4px 12px rgba(28,29,27,.08);--shadow2:0 16px 40px rgba(28,29,27,.14);--g-bg:#1C1D1B}
+.t-dark{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--accent-line:rgba(139,124,246,.4);--on-accent:#0E0F0E;--brand:#E0AB51;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;--shadow1:0 4px 12px rgba(0,0,0,.45);--shadow2:0 16px 40px rgba(0,0,0,.55);--g-bg:#0E0F0E}
+.gr{--bg:var(--g-bg);--surface:#181917;--sidebar:#0E0F0E;--muted:#2A2B28;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--on-accent:#0E0F0E;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;background:var(--g-bg);color:#EDECE8}
+.cx{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.cx *{box-sizing:border-box}
+.cx a{color:var(--accent);text-decoration:none}.cx a:hover{color:var(--accent-hover)}
+.cx button,.cx input,.cx select{font-family:inherit}
+.cx :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;border:1px solid transparent;text-decoration:none}
+.bp,.cx a.bp,.cx a.bp:hover{background:var(--text);color:var(--bg)}
+.bs,.cx a.bs,.cx a.bs:hover{background:var(--surface);border-color:var(--border);color:var(--text)}
+.bg,.cx a.bg{background:transparent;color:var(--text2)}
+.lg{height:40px;padding:0 16px}.sm{height:28px;padding:0 10px;font-size:13px}
+.kbd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--text3);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.opt{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--text2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.opt[aria-checked="true"],.opt[aria-selected="true"]{background:var(--muted);color:var(--text);font-weight:500}
+.av{width:20px;height:20px;border-radius:999px;background:var(--muted);color:var(--text2);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+.gu{display:flex;background:var(--bg);align-items:stretch}
+.gu-nav{flex:0 0 232px;padding:20px 12px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+.gu-ep{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 8px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--text2);cursor:pointer;text-align:left;white-space:nowrap}
+.gu-ep:hover{color:var(--text)}
+.gu-ep[aria-current="true"]{background:var(--muted);color:var(--text);font-weight:500}
+.gu-m{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:20px;border-radius:4px;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:500;border:1px solid var(--border);color:var(--text2);background:var(--bg)}
+.gu-pane{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:0}
+.gu-pane.gr{background:var(--g-bg)}
+.gu-ph{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--border)}
+.gu-code{font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;line-height:22px;padding:12px 0;overflow-x:auto;color:var(--text2)}
+.gu-ln{white-space:pre;padding:0 16px;min-height:22px;min-width:max-content}
+.gu-ln[data-k="1"]{cursor:pointer}
+.gu-ln[data-on="1"]{background:var(--accent-soft)}
+.gu-ln[data-on="1"] b{color:var(--accent)}
+.gu-ln b{font-weight:500;color:var(--text)}
+.gu-note{padding:10px 16px;border-top:1px solid var(--border);font-size:13px;line-height:20px;color:var(--text2)}
+.gu-fd{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 10px;border:0;border-radius:6px;background:transparent;text-align:left;cursor:pointer;color:var(--text);min-width:0}
+.gu-fd[aria-pressed="true"]{background:var(--accent-soft)}
+.gu-fd[aria-pressed="true"] .gu-key{color:var(--accent)}
+.gu-key{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:500}
+.gu-tabs{display:inline-flex;scrollbar-width:none;overflow-x:auto;max-width:100%}.gu-tabs::-webkit-scrollbar{display:none}
+.gu-tabs>.seg{flex:none}
+.gu.n{flex-direction:column}
+.gu.n .opt{height:40px;padding:0 12px}
+.gu.n .gu-code{font-size:12px;line-height:20px}
+.gu.n .gu-ln{min-height:20px}
+.gu.n .gu-ph{flex-wrap:wrap}
+.gu.v1 .gu-ph{flex-wrap:nowrap;min-height:44px;padding:5px 8px 5px 16px}
+.gu.v1 .gu-ph>.k{white-space:nowrap}
+.gu.v1 .opt{position:relative;height:28px;padding:0 10px}
+.gu.v1 .opt::after{content:'';position:absolute;inset:-8px 0}
+.gu.v1 .gu-tabs{flex:0 1 auto;min-width:0;padding:5px 0;margin:-5px 0}
+.gu.v1 .gu-cp{position:relative;flex:none}
+.gu.v1 .gu-cp::after{content:'';position:absolute;inset:-6px}
+.gu.v1 .sx{scrollbar-width:auto}
+@supports not selector(::-webkit-scrollbar){.gu.v1 .sx{scrollbar-width:thin;scrollbar-color:var(--border) transparent}}
+.gu.v1 .sx::-webkit-scrollbar{display:block;height:4px;width:4px;background:transparent}
+.gu.v1 .sx::-webkit-scrollbar-track{background:transparent}
+.gu.v1 .sx::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+.gu.v1 .sx:hover::-webkit-scrollbar-thumb,.gu.v1 .sx:focus-visible::-webkit-scrollbar-thumb,.gu.v1 .sx[data-sc]::-webkit-scrollbar-thumb{background:var(--border-strong)}
+@property --gu-f{syntax:'<length>';inherits:false;initial-value:0px}
+@keyframes gu-f{0%{--gu-f:24px}92%{--gu-f:24px}100%{--gu-f:0px}}
+@supports (animation-timeline: scroll()){.gu.v1 .sx{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--gu-f)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - var(--gu-f)),transparent);animation:gu-f linear both;animation-timeline:scroll(self inline)}}
+.gu.v1 .gu-fd{outline-offset:-2px}
+.gu-acc{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text);cursor:pointer;text-align:left;font-size:14px;line-height:20px;font-weight:600}
+.gu-acc:hover{background:var(--muted)}
+.gu-acc:focus-visible{outline-offset:-2px}
+.gu-car{color:var(--text3);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.gu-acc[aria-expanded="false"] .gu-car{transform:rotate(-90deg)}
+.gu-col{display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear 0s}
+.gu-col[data-open="false"]{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear .22s}
+.gu-coli{min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.gu-col,.gu-col[data-open="false"],.gu-car{transition:none}}
+.gu.v1.n .gu-ph{flex-wrap:nowrap;padding:5px 8px 5px 12px}
+.gu.v1.n .opt{height:28px;padding:0 8px}
+.gu.v1.n .opt .dot{margin-right:-2px}
+.gu.v1.n .gu-code{padding:12px 0}
+.gu.v1.n .gu-ln{padding:0 12px 0 calc(12px + 2ch);text-indent:-2ch;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.gu.v1.n .gu-code{overflow-x:hidden}
+.gu.v1.n .gu-note{padding:12px;font-size:14px;line-height:20px}
+.gu.v1.n .gu-rule{font-size:14px;line-height:20px}
+</style>
+</helmet>
+<div class="cx gu {{rootClass}}" style="{{rootStyle}}">
+
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}">
+<nav class="gu-nav" aria-label="Seções do guia">
+<label style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; margin-bottom: 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text3)"><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="width: 14px; height: 14px"><path d="M192 112a80 80 0 1 1-160 0 80 80 0 0 1 160 0zM168.6 168.6L224 224"></path></svg><input aria-label="Buscar no guia" placeholder="{{buscaPh}}" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13px; width: 100%; min-width: 0"></label>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="13">
+<sc-if value="{{n.head}}" hint-placeholder-val="{{false}}"><span class="k" style="{{n.headStyle}}">{{n.label}}</span></sc-if>
+<sc-if value="{{n.item}}" hint-placeholder-val="{{true}}"><button class="gu-ep" aria-current="{{n.on}}" onClick="{{n.pick}}"><sc-if value="{{n.hasM}}" hint-placeholder-val="{{false}}"><span class="gu-m">{{n.m}}</span></sc-if>{{n.label}}</button></sc-if>
+</sc-for>
+<sc-if value="{{tenant}}" hint-placeholder-val="{{false}}"><span class="k" style="padding: 14px 8px 6px 8px">Outras tabelas</span><button class="gu-ep">Clientes</button><button class="gu-ep">Produtos</button><a href="#" style="font-size: 13px; padding: 16px 8px 0 8px; margin-top: auto">Acesso à API</a></sc-if>
+</nav>
+</sc-if>
+
+<sc-if value="{{narrow}}" hint-placeholder-val="{{false}}">
+<div style="position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; gap: 10px">
+<label for="{{selId}}" class="k" style="flex: none">Nesta página</label>
+<span style="position: relative; flex: 1; min-width: 0; display: flex"><select id="{{selId}}" value="{{rota}}" onChange="{{pickSel}}" style="appearance: none; -webkit-appearance: none; width: 100%; height: 44px; padding: 0 32px 0 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 14px"><sc-for list="{{opts}}" as="o" hint-placeholder-count="11"><option value="{{o.id}}">{{o.label}}</option></sc-for></select><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="position: absolute; right: 10px; top: 14px; color: var(--text3); pointer-events: none"><path d="M208 96l-80 80-80-80"></path></svg></span>
+</div>
+</sc-if>
+
+<div style="{{bodyStyle}}">
+<article style="{{artStyle}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{mkt}}" hint-placeholder-val="{{false}}"><span class="k" style="display: inline-flex; align-items: center; gap: 8px"><span class="dot" style="background: var(--brand); border-radius: 2px"></span>{{ep.kicker}}</span></sc-if>
+<h1 style="{{h1Style}}">{{ep.title}}</h1>
+<p style="{{ledeStyle}}">{{ep.lede}}</p>
+<sc-if value="{{publico}}" hint-placeholder-val="{{false}}"><p class="mono" style="margin: 4px 0 0 0; font-size: 12px; line-height: 18px; color: var(--text3)">[+] Exemplo com a tabela Pedidos de um projeto fictício. No seu ambiente, a referência usa as suas tabelas.</p></sc-if>
+</div>
+
+<sc-if value="{{ep.hasRequest}}" hint-placeholder-val="{{true}}">
+<section class="{{paneClass}}" aria-label="Pedido">
+<div class="gu-ph">
+<span class="k" style="flex: 1">Pedido</span>
+<sc-if value="{{authInline}}" hint-placeholder-val="{{true}}"><span class="seg" role="radiogroup" aria-label="Autenticação" style="background: transparent"><sc-for list="{{auths}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></span></sc-if>
+<span class="gu-tabs sx" onScroll="{{scrolling}}"><span class="seg" role="tablist" aria-label="Linguagem" style="background: transparent"><sc-for list="{{langs}}" as="o" hint-placeholder-count="3"><button class="opt mono" role="tab" aria-selected="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></span></span>
+<button class="b bs sm gu-cp" onClick="{{copyReq}}" aria-label="{{reqCopyLabel}}" style="{{copyStyle}}"><sc-if value="{{cpIcon}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><path d="{{reqCopyIcon}}"></path></svg></sc-if><span style="{{cpText}}">{{reqCopyLabel}}</span></button>
+</div>
+<sc-if value="{{authStrip}}" hint-placeholder-val="{{false}}"><div class="gu-ph"><span class="k" style="flex: 1">Autenticação</span><span class="seg" role="radiogroup" aria-label="Autenticação" style="background: transparent"><sc-for list="{{auths}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></span></div></sc-if>
+<div class="gu-code sx" tabindex="0" role="region" aria-label="Exemplo de pedido" onScroll="{{scrolling}}"><sc-for list="{{reqLines}}" as="l" hint-placeholder-count="4"><div class="gu-ln" data-k="{{l.isKey}}" data-on="{{l.on}}" onClick="{{l.pick}}">{{l.a}}<b>{{l.k}}</b>{{l.b}}</div></sc-for></div>
+</section>
+</sc-if>
+
+<section class="{{paneClass}}" aria-label="Resposta">
+<div class="gu-ph">
+<span class="k" style="flex: 1">Resposta</span>
+<span class="gu-tabs sx" onScroll="{{scrolling}}"><span class="seg" role="tablist" aria-label="Código da resposta" style="background: transparent"><sc-for list="{{codes}}" as="o" hint-placeholder-count="4"><button class="opt mono" role="tab" aria-selected="{{o.on}}" onClick="{{o.pick}}"><span class="dot" style="{{o.dot}}"></span>{{o.label}}</button></sc-for></span></span>
+<button class="b bs sm gu-cp" onClick="{{copyRes}}" aria-label="{{resCopyLabel}}" style="{{copyStyle}}"><sc-if value="{{cpIcon}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" class="i" viewBox="0 0 256 256"><path d="{{resCopyIcon}}"></path></svg></sc-if><span style="{{cpText}}">{{resCopyLabel}}</span></button>
+</div>
+<div class="gu-code sx" tabindex="0" role="region" aria-label="Exemplo de resposta" onScroll="{{scrolling}}"><sc-for list="{{resLines}}" as="l" hint-placeholder-count="12"><div class="gu-ln" data-k="{{l.isKey}}" data-on="{{l.on}}" onClick="{{l.pick}}">{{l.a}}<b>{{l.k}}</b>{{l.b}}</div></sc-for></div>
+<div class="gu-note">{{resNote}}</div>
+</section>
+</article>
+
+<sc-if value="{{v0}}" hint-placeholder-val="{{false}}">
+<aside aria-label="{{ep.sideTitle}}" style="{{sideStyle}}">
+<div style="padding: 0 10px 8px 10px; display: flex; flex-direction: column; gap: 2px; grid-column: 1 / -1"><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">{{ep.sideTitle}}</h2><span style="font-size: 12px; line-height: 16px; color: var(--text3)">{{ep.sideHint}}</span></div>
+<sc-for list="{{sideRows}}" as="f" hint-placeholder-count="8"><button class="gu-fd" aria-pressed="{{f.on}}" onClick="{{f.pick}}"><span style="display: flex; gap: 8px; align-items: baseline"><span class="gu-key">{{f.key}}</span><span style="font-size: 12px; color: var(--text3); margin-left: auto; text-align: right">{{f.type}}</span></span><span style="font-size: 13px; line-height: 18px; color: var(--text2)">{{f.rules}}</span></button></sc-for>
+</aside>
+</sc-if>
+<sc-if value="{{v1}}" hint-placeholder-val="{{true}}">
+<aside aria-label="{{ep.sideTitle}}" style="{{sideStyle}}">
+<h2 style="margin: 0"><button class="gu-acc" aria-expanded="{{fdOpen}}" aria-controls="{{fdId}}" onClick="{{toggleFd}}"><span>{{ep.sideTitle}}</span><span class="mono" style="font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text3)">{{fdCount}}</span><span style="flex: 1"></span><svg aria-hidden="true" class="i gu-car" viewBox="0 0 256 256"><path d="M208 96l-80 80-80-80"></path></svg></button></h2>
+<div class="gu-col" id="{{fdId}}" data-open="{{fdOpen}}"><div class="gu-coli"><div style="{{fdGrid}}">
+<span style="padding: 0 10px 8px 10px; font-size: 12px; line-height: 16px; color: var(--text3); grid-column: 1 / -1">{{ep.sideHint}}</span>
+<sc-for list="{{sideRows}}" as="f" hint-placeholder-count="8"><button class="gu-fd" aria-pressed="{{f.on}}" onClick="{{f.pick}}"><span style="display: flex; gap: 8px; align-items: baseline"><span class="gu-key">{{f.key}}</span><span style="font-size: 12px; color: var(--text3); margin-left: auto; text-align: right">{{f.type}}</span></span><span class="gu-rule" style="font-size: 13px; line-height: 18px; color: var(--text2)">{{f.rules}}</span></button></sc-for>
+</div></div></div>
+</aside>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"moldura":{"editor":"enum","options":["marketing","app"],"default":"app"},"modelo":{"editor":"enum","options":["publico","tenant"],"default":"tenant"},"estreito":{"editor":"enum","options":["nao","sim"],"default":"nao"},"campos":{"editor":"enum","options":["lado","abaixo"],"default":"lado"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"ajustes":{"editor":"enum","options":["nao","sim"],"default":"nao"},"minimo":{"editor":"int","default":900,"min":400,"max":3000},"rota":{"editor":"enum","options":["token","auth","envelope","paginacao","erros","rate","list","show","create","update","remove"],"default":"list"},"$preview":{"width":1200,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.uid = 'g' + Math.random().toString(36).slice(2, 8);
+    this.state = { rota: null, lang: 'curl', scheme: 'bearer', code: 0, picked: null, copied: null, fd: null };
+  }
+  data() {
+    const pub = this.props.modelo === 'publico';
+    if (this.cached && this.cachedPub === pub) return this.cached;
+    const HOST = pub ? 'https://exemplo.conectar.app' : 'https://lojaaurora.conectar.app';
+    const BASE = '/api/projects/loja/pedidos';
+    const j = (v) => JSON.stringify(v, null, 2);
+    const RECORD = { id: 1042, created_at: '2026-10-18T14:32:08Z', updated_at: '2026-10-23T09:15:41Z', codigo: 'PED-1042', cliente_id: 318, status: 'enviado', total: '1240.00', entregar_ate: '2026-10-25', nota_fiscal: { filename: 'nf-1042.pdf', content_type: 'application/pdf', byte_size: 48213, url: HOST + '/api/…' } };
+    const BODY = { codigo: 'PED-1043', cliente_id: 318, status: 'em_aberto', total: '89.90', entregar_ate: '2026-11-04' };
+    const PATCH = { status: 'pago' };
+    const err = (status, code, messages, fields) => j({ error: Object.assign({ status, code, messages }, fields ? { fields } : {}) });
+    const E401 = { code: 401, body: err(401, 'unauthorized', ['Autenticação falhou.']), note: 'Sem credencial, credencial inválida, token expirado ou esquema desligado nas Configurações.' };
+    const E403 = { code: 403, body: err(403, 'forbidden', ['Você não tem acesso.']), note: 'A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.' };
+    const E404 = { code: 404, body: err(404, 'not_found', ['Não encontrado.']), note: 'A tabela ou o registro não existe neste projeto, ou está fora do que o papel vê.' };
+    const E409 = { code: 409, body: err(409, 'conflict', ['Código já está em uso'], { codigo: ['já está em uso'] }), note: 'Valor único repetido, ou registro preso por uma relação.' };
+    const E422 = { code: 422, body: err(422, 'validation', ['Confira os campos destacados.'], { cliente_id: ['é obrigatório'] }), note: 'Validação: fields traz o erro de cada campo.' };
+    const E429 = { code: 429, body: err(429, 'rate_limited', ['Tente de novo mais tarde.']), note: 'Veja o cabeçalho Retry-After para saber quando chamar de novo.' };
+    const F = (key, type, rules) => ({ key, type, rules });
+    const SYS = [F('id', 'inteiro', 'Gerado ao criar.'), F('created_at', 'data e hora ISO 8601', 'Gerado ao criar.'), F('updated_at', 'data e hora ISO 8601', 'Muda a cada alteração.')];
+    const WRITE = [F('codigo', 'texto', 'Código · obrigatório, único.'), F('cliente_id', 'relação N:1 → Clientes', 'Cliente · obrigatório. Id de um cliente que você vê.'), F('status', 'enumeração', 'Status · em_aberto, pago, enviado, entregue, cancelado.'), F('total', 'decimal, em texto', 'Total.'), F('entregar_ate', 'data ISO 8601', 'Entregar até.')];
+    const FILE = F('nota_fiscal', 'arquivo', 'Nota fiscal · a url baixa o arquivo e expira em 10 min.');
+    const FILE_W = F('nota_fiscal', 'arquivo', 'Nota fiscal · envie filename, content_type e data em base64.');
+    const LIST200 = { code: 200, body: j({ data: [RECORD], meta: { page: 2, per_page: 25, total: 3912 } }), note: 'A lista vem em data; a paginação, em meta.' };
+    const hint = 'Clique numa chave para achá-la no exemplo.';
+    const ROUTES = {
+      token: { g: 0, nav: 'Obter um token', title: 'Obter um token', lede: 'Troca e-mail e senha por um token JWT, válido por 1 hora. Sem refresh: quando vencer, peça outro.', method: 'POST', path: '/api/tokens', open: true, body: { email: 'ana@lojaaurora.com', password: '••••••••' }, responses: [{ code: 200, body: j({ token: 'eyJhbGciOiJIUzI1NiJ9…', token_type: 'Bearer', expires_in: 3600 }), note: 'Use o token no cabeçalho Authorization de cada chamada.' }, { code: 401, body: err(401, 'unauthorized', ['Autenticação falhou.']), note: 'Sempre 401 quando não emite: senha errada, conta sem senha, esquema desligado ou sem a permissão api.' }, E429], sideTitle: 'Campos', sideHint: hint, side: [F('email', 'texto', 'Da pessoa neste ambiente.'), F('password', 'texto', 'Conta sem senha não obtém token.'), F('token', 'JWT', 'Vale por 1 hora.'), F('expires_in', 'inteiro', 'Em segundos.')] },
+      auth: { g: 0, nav: 'Bearer e Basic', title: 'Bearer e Basic', lede: 'Duas formas de se identificar. Bearer leva o token JWT; Basic leva e-mail e senha em cada chamada. O ambiente pode desligar qualquer uma delas.', method: 'GET', path: BASE, responses: [LIST200, E401, E403], sideTitle: 'Esquemas', sideHint: 'Troque Bearer e Basic no exemplo.', side: [F('Bearer', 'JWT de 1 hora', 'Authorization: Bearer <token>.'), F('Basic', 'e-mail e senha', 'Authorization: Basic, em toda chamada.')] },
+      envelope: { g: 0, nav: 'Envelope', title: 'Envelope', lede: 'Toda resposta vem no mesmo formato: data com o conteúdo e, nas listas, meta com a paginação.', guide: true, responses: [{ code: 'lista', body: j({ data: [{ id: 1042, codigo: 'PED-1042' }], meta: { page: 2, per_page: 25, total: 3912 } }), note: 'Listas trazem data e meta.' }, { code: 'item', body: j({ data: { id: 1042, codigo: 'PED-1042' } }), note: 'Ler, criar e alterar devolvem um item.' }], sideTitle: 'Chaves', sideHint: hint, side: [F('data', 'lista ou objeto', 'O conteúdo da resposta.'), F('meta', 'objeto', 'Só nas listas.')] },
+      paginacao: { g: 0, nav: 'Paginação', title: 'Paginação', lede: 'Listas vêm em páginas de 25. Peça a próxima até page × per_page alcançar total.', method: 'GET', path: BASE + '?page=2&per_page=25', responses: [LIST200, E401], sideTitle: 'Parâmetros e chaves', sideHint: hint, side: [F('page', 'inteiro', 'Página pedida. Padrão 1.'), F('per_page', 'inteiro', 'Itens por página. Padrão 25.'), F('total', 'inteiro', 'Total que o seu papel vê.')] },
+      erros: { g: 0, nav: 'Erros', title: 'Erros', lede: 'Todo erro traz o mesmo corpo. O code é estável e em inglês: use-o no seu código, não o texto.', guide: true, responses: [E422, E401, E403, E404, E409, E429], sideTitle: 'Chaves do erro', sideHint: 'fields só aparece em erro de campo.', side: [F('status', 'inteiro', 'O código HTTP.'), F('code', 'texto', 'Estável: validation, forbidden, conflict…'), F('messages', 'lista', 'Texto para a pessoa, no idioma da conta.'), F('fields', 'objeto', 'Erros por campo.')] },
+      rate: { g: 0, nav: 'Rate limit', title: 'Rate limit', lede: 'Cada credencial tem um teto de chamadas numa janela de 3 minutos. Passou do teto, a resposta é 429 com o tempo de espera.', guide: true, responses: [E429], sideTitle: 'Chaves e cabeçalho', sideHint: hint, side: [F('code', 'texto', 'rate_limited.'), F('Retry-After', 'cabeçalho', 'Segundos até poder chamar de novo.')] },
+      list: { g: 1, nav: 'Listar', title: 'Listar pedidos', lede: 'Devolve os pedidos que o seu papel vê, com o mesmo recorte das telas.', method: 'GET', path: BASE + '?page=2', responses: [LIST200, E401, E403, E429], sideTitle: 'Campos do registro', sideHint: 'Vêm do esquema publicado. ' + hint, side: [F('page', 'parâmetro', 'Padrão 1.'), F('per_page', 'parâmetro', 'Padrão 25.'), ...SYS, ...WRITE, FILE] },
+      show: { g: 1, nav: 'Ler um', title: 'Ler um pedido', lede: 'Devolve um registro pelo id.', method: 'GET', path: BASE + '/1042', responses: [{ code: 200, body: j({ data: RECORD }), note: 'O registro vem em data.' }, E404, E401, E403], sideTitle: 'Campos do registro', sideHint: 'Vêm do esquema publicado. ' + hint, side: [...SYS, ...WRITE, FILE] },
+      create: { g: 1, nav: 'Criar', title: 'Criar pedido', lede: 'Cria um pedido e devolve o registro completo.', method: 'POST', path: BASE, body: BODY, responses: [{ code: 201, body: j({ data: Object.assign({ id: 3913, created_at: '2026-10-30T10:02:11Z', updated_at: '2026-10-30T10:02:11Z' }, BODY) }), note: 'Criado: o registro volta em data.' }, E422, E409, E403], sideTitle: 'Campos', sideHint: 'As chaves são os identificadores dos campos da tabela.', side: [...WRITE, FILE_W] },
+      update: { g: 1, nav: 'Alterar', title: 'Alterar um pedido', lede: 'Envie só o que muda: o que você não mandar continua como está.', method: 'PATCH', path: BASE + '/1042', body: PATCH, responses: [{ code: 200, body: j({ data: Object.assign({}, RECORD, PATCH, { updated_at: '2026-10-30T10:05:47Z' }) }), note: 'O registro volta em data, já alterado.' }, E422, E404, E409], sideTitle: 'Campos', sideHint: 'Todos opcionais nesta chamada.', side: [...WRITE, FILE_W] },
+      remove: { g: 1, nav: 'Excluir', title: 'Excluir um pedido', lede: 'Manda o registro para a lixeira por 30 dias. Pela API não há como restaurar: só pela tela.', method: 'DELETE', path: BASE + '/1042', responses: [{ code: 204, body: '', note: 'Sem corpo. O registro some das listas e das relações.' }, E404, E403, E409], sideTitle: 'Campos', sideHint: 'Esta chamada não leva corpo.', side: [] }
+    };
+    const reqText = (r, lang, scheme) => {
+      const url = HOST + r.path, body = r.body ? j(r.body) : null, write = !!r.body, m = r.method;
+      const bearer = !r.open && scheme === 'bearer', basic = !r.open && scheme === 'basic';
+      if (lang === 'js') {
+        const hs = [];
+        if (bearer) hs.push('    Authorization: `Bearer ${token}`,');
+        if (basic) hs.push('    Authorization: `Basic ${btoa(`${email}:${senha}`)}`,');
+        if (write) hs.push('    "Content-Type": "application/json",');
+        return ['const res = await fetch("' + url + '", {', '  method: "' + m + '",', hs.length ? '  headers: {' : null, ...hs, hs.length ? '  },' : null, write ? '  body: JSON.stringify(' + body.replace(/\n/g, '\n  ') + '),' : null, '});', m === 'DELETE' ? null : 'const { data } = await res.json();'].filter(Boolean).join('\n');
+      }
+      if (lang === 'python') {
+        const args = ['    "' + url + '",'];
+        if (bearer) args.push('    headers={"Authorization": f"Bearer {token}"},');
+        if (basic) args.push('    auth=(email, senha),');
+        if (write) args.push('    json=' + body.replace(/\n/g, '\n    ') + ',');
+        return ['import requests', '', 'res = requests.' + m.toLowerCase() + '(', ...args, ')', m === 'DELETE' ? null : 'data = res.json()'].filter((l) => l !== null).join('\n');
+      }
+      const parts = ['curl' + (m === 'GET' ? '' : ' -X ' + m) + ' "' + url + '"'];
+      if (bearer) parts.push('  -H "Authorization: Bearer $TOKEN"');
+      if (basic) parts.push('  -u "$EMAIL:$SENHA"');
+      if (write) { parts.push('  -H "Content-Type: application/json"'); parts.push("  -d '" + body + "'"); }
+      return parts.join(' \\\n');
+    };
+    this.cached = { ROUTES, reqText };
+    this.cachedPub = pub;
+    return this.cached;
+  }
+  copy(text, flag) {
+    try { navigator.clipboard.writeText(text); } catch (e) {}
+    this.setState({ copied: flag });
+    clearTimeout(this.copyTimer);
+    this.copyTimer = setTimeout(() => this.setState({ copied: null }), 2000);
+  }
+  renderVals() {
+    const { ROUTES, reqText } = this.data();
+    const p = this.props, s = this.state;
+    const key = s.rota || p.rota || 'list';
+    const r = ROUTES[key] || ROUTES.list;
+    const mkt = p.moldura === 'marketing', narrow = p.estreito === 'sim', pub = p.modelo === 'publico', below = narrow || p.campos === 'abaixo', v1 = p.ajustes === 'sim';
+    const fdOpen = s.fd === null ? !narrow : s.fd;
+    const COPY_I = 'M168 168h48V40H88v48M40 88h128v128H40z', DONE_I = 'M40 144l56 56L224 72';
+    const lang = s.lang, scheme = s.scheme, picked = s.picked;
+    const idx = Math.min(s.code, r.responses.length - 1);
+    const res = r.responses[idx];
+    const noop = () => {};
+    const pickKey = (k) => () => this.setState({ picked: this.state.picked === k ? null : k });
+    const known = r.side.map((f) => f.key);
+    const toLines = (text) => text.split('\n').map((line) => {
+      const m = line.match(/^(\s*)"?([a-z_]+)"?(: ?.*|=.*)$/);
+      const k = m && known.includes(m[2]) ? m[2] : null;
+      if (!k) return { a: line, k: '', b: '', isKey: '0', on: '0', pick: noop };
+      const quoted = line.trimStart().startsWith('"');
+      return { a: m[1] + (quoted ? '"' : ''), k, b: (quoted ? '"' : '') + m[3], isKey: '1', on: picked === k ? '1' : '0', pick: pickKey(k) };
+    });
+    const opt = (label, on, pick) => ({ label, on: on ? 'true' : 'false', pick });
+    const go = (id) => () => this.setState({ rota: id, code: 0, picked: null });
+    const ids = Object.keys(ROUTES);
+    const groups = ['Começo', pub ? 'Registros' : 'Pedidos'];
+    const nav = [];
+    ids.forEach((id, i) => {
+      const x = ROUTES[id];
+      if (i === 0 || ROUTES[ids[i - 1]].g !== x.g) nav.push({ head: true, item: false, label: groups[x.g], headStyle: 'padding: ' + (i === 0 ? '0' : '14px') + ' 8px 6px 8px' });
+      nav.push({ head: false, item: true, label: x.nav, on: id === key ? 'true' : 'false', pick: go(id), hasM: x.g === 1 || id === 'token', m: x.method === 'DELETE' ? 'DEL' : x.method });
+    });
+    const req = r.guide ? '' : reqText(r, lang, scheme);
+    const body = res.body || '(sem corpo)';
+    const n = (c) => Number(c);
+    return {
+      rootClass: (p.tema === 'escuro' ? 't-dark' : 't-light') + (narrow ? ' n' : '') + (v1 ? ' v1' : ''), v1, v0: !v1,
+      fdOpen: fdOpen ? 'true' : 'false', fdId: this.uid + '-campos', fdCount: String(r.side.length),
+      toggleFd: () => this.setState({ fd: !fdOpen }),
+      fdGrid: below ? 'display: grid; grid-template-columns: ' + (narrow ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))') + '; gap: 4px 16px; padding-top: 4px' : 'display: flex; flex-direction: column; gap: 4px; padding-top: 4px',
+      scrolling: (e) => { const el = e.currentTarget; if (!el || !el.setAttribute) return; el.setAttribute('data-sc', ''); clearTimeout(el.__sct); el.__sct = setTimeout(() => el.removeAttribute('data-sc'), 800); },
+      authInline: !r.guide && !r.open && !(v1 && narrow), authStrip: !r.guide && !r.open && v1 && narrow,
+      cpIcon: v1 && narrow, cpText: v1 && narrow ? 'display: none' : '',
+      reqCopyIcon: s.copied === 'req' ? DONE_I : COPY_I, resCopyIcon: s.copied === 'res' ? DONE_I : COPY_I, rootStyle: narrow ? '' : 'min-height: ' + (p.minimo || 900) + 'px',
+      wide: !narrow, narrow, mkt, publico: pub, tenant: !pub && !narrow, rota: key, selId: this.uid,
+      buscaPh: pub ? 'Buscar no guia' : 'Buscar tabela ou rota',
+      nav, opts: ids.map((id) => ({ id, label: groups[ROUTES[id].g] + ' · ' + ROUTES[id].nav })),
+      pickSel: (e) => this.setState({ rota: e.target.value, code: 0, picked: null }),
+      bodyStyle: 'flex: 1 1 0; min-width: 0; display: flex; ' + (below ? 'flex-direction: column' : 'align-items: flex-start'),
+      artStyle: (v1 && below ? 'flex: none; ' : 'flex: 1 1 0; ') + 'min-width: 0; width: 100%; display: flex; flex-direction: column; ' + (narrow ? (v1 ? 'gap: 24px; padding: 24px 16px' : 'gap: 16px; padding: 20px 16px') : (mkt ? 'gap: 20px; padding: 40px 32px 48px 40px' : 'gap: 16px; padding: 24px 32px')),
+      sideStyle: v1 ? (below ? ('display: flex; flex-direction: column; border-top: 1px solid var(--border); ' + (narrow ? 'padding: 16px 6px 32px 6px' : 'padding: 24px 22px 32px 22px; width: 100%')) : ('flex: 0 0 328px; display: flex; flex-direction: column; border-left: 1px solid var(--border); align-self: stretch; ' + (mkt ? 'padding: 34px 14px 40px 14px' : 'padding: 18px 14px 24px 14px'))) : below ? ('display: grid; grid-template-columns: ' + (narrow ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))') + '; gap: 4px 16px; border-top: 1px solid var(--border); ' + (narrow ? 'padding: 20px 6px 32px 6px' : 'padding: 24px 22px 40px 22px; width: 100%')) : ('flex: 0 0 328px; display: flex; flex-direction: column; gap: 4px; border-left: 1px solid var(--border); align-self: stretch; ' + (mkt ? 'padding: 40px 14px' : 'padding: 24px 14px')),
+      h1Style: 'margin: 0; font-weight: 600; ' + (mkt ? (narrow ? 'font-size: 28px; line-height: 32px; letter-spacing: -.02em' : 'font-size: 32px; line-height: 36px; letter-spacing: -.02em') : 'font-size: 20px; line-height: 28px'),
+      ledeStyle: 'margin: 0; color: var(--text2); max-width: 64ch; ' + (mkt ? 'font-size: 16px; line-height: 24px' : (v1 && narrow ? 'font-size: 15px; line-height: 24px' : 'font-size: 13px; line-height: 20px')),
+      paneClass: 'gu-pane' + (mkt ? ' gr' : ''),
+      copyStyle: (mkt ? 'background: transparent; ' : '') + (v1 ? (narrow ? 'width: 32px; height: 32px; padding: 0' : '') : (narrow ? 'height: 40px' : '')),
+      ep: { title: r.title, lede: r.lede, kicker: groups[r.g] + ' · ' + r.nav, hasRequest: !r.guide, hasAuth: !r.guide && !r.open, sideTitle: r.sideTitle, sideHint: r.sideHint },
+      langs: [['curl', 'curl'], ['js', 'JS'], ['python', 'Python']].map(([id, l]) => opt(l, id === lang, () => this.setState({ lang: id }))),
+      auths: [['bearer', 'Bearer'], ['basic', 'Basic']].map(([id, l]) => opt(l, id === scheme, () => this.setState({ scheme: id }))),
+      codes: r.responses.map((x, i) => Object.assign(opt(String(x.code), i === idx, () => this.setState({ code: i })), { dot: 'width: 6px; height: 6px; background: ' + (!n(x.code) || n(x.code) < 300 ? 'var(--success)' : (n(x.code) === 401 || n(x.code) === 403 || n(x.code) === 429 ? 'var(--warning)' : 'var(--danger)')) })),
+      reqLines: toLines(req), resLines: toLines(body), resNote: res.note,
+      copyReq: () => this.copy(req, 'req'), copyRes: () => this.copy(res.body, 'res'),
+      reqCopyLabel: s.copied === 'req' ? 'Copiado' : 'Copiar', resCopyLabel: s.copied === 'res' ? 'Copiado' : 'Copiar',
+      sideRows: r.side.map((f) => Object.assign({}, f, { on: picked === f.key ? 'true' : 'false', pick: pickKey(f.key) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

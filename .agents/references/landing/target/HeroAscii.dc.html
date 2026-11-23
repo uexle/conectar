@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Hero · variantes de ASCII</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-hover:#4323D1;--accent-soft:rgba(80,48,222,.10);--on-accent:#FFFFFF;--brand:#E0AB51}
+.t-dark{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--on-accent:#0E0F0E;--brand:#E0AB51}
+.cx{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.cx *{box-sizing:border-box}
+.cx button{font-family:inherit}
+.cx :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.opt{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--text2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.opt[aria-checked="true"],.opt[aria-selected="true"]{background:var(--muted);color:var(--text);font-weight:500}
+.ha-th{display:flex;flex-direction:column;gap:6px;text-align:left;padding:0;border:0;background:transparent;color:var(--text);cursor:pointer;border-radius:8px;min-width:0}
+.ha-fr{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:6px}
+.ha-th[aria-pressed="true"] .ha-fr{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+</style>
+</helmet>
+<div class="cx {{themeClass}}" style="background: var(--bg); min-height: 1280px">
+
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 24px; border-bottom: 1px dashed var(--border-strong)">
+<span class="k" style="flex: 1; min-width: 200px">Prévia das variantes · fora da página</span>
+<span style="font-size: 13px; color: var(--text2)">ASCII</span>
+<span class="seg" role="radiogroup" aria-label="Variante de ASCII"><sc-for list="{{vars}}" as="o" hint-placeholder-count="4"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}"><span class="mono">{{o.id}}</span>{{o.nome}}</button></sc-for></span>
+<span class="seg" role="radiogroup" aria-label="Tema"><sc-for list="{{temas}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.nome}}</button></sc-for></span>
+<span class="seg" role="radiogroup" aria-label="Opacidade do ASCII"><sc-for list="{{realces}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.nome}}</button></sc-for></span>
+</div>
+
+<div style="height: 900px; overflow: hidden"><dc-import name="Landing" recorte="hero" ascii="{{v}}" tema="{{tema}}" realce="{{realce}}" hint-size="100%,900px"></dc-import></div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 32px 24px 40px 24px; border-top: 1px solid var(--border)">
+<sc-for list="{{vars}}" as="o" hint-placeholder-count="4">
+<button class="ha-th" aria-pressed="{{o.on}}" onClick="{{o.pick}}">
+<span class="ha-fr" style="display: block; width: 100%"><dc-import name="Ascii" variante="{{o.id}}" tema="{{tema}}" mascara="bordas" altura="200" realce="{{realce}}" fundo="{{fundo}}" hint-size="100%,200px"></dc-import></span>
+<span class="k" style="color: var(--text)">{{o.id}} · {{o.nome}}</span>
+<span style="font-size: 13px; line-height: 18px; color: var(--text2)">{{o.desc}}</span>
+</button>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["A","B","C","D"],"default":"A"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { v: null, tema: null, realce: null };
+  }
+  renderVals() {
+    const s = this.state, p = this.props;
+    const v = s.v || p.variante || 'A', tema = s.tema || p.tema || 'claro';
+    const realce = s.realce || (tema === 'escuro' ? 'nao' : 'sim');
+    const on = (b) => (b ? 'true' : 'false');
+    const V = [
+      ['A', 'Campo de densidade', 'Rampa de caracteres com ruído lento. Perto do ponteiro, a densidade sobe num raio pequeno.'],
+      ['B', 'Esquema', 'Diagrama em box-drawing, modelo → tabela → endpoint, desenhado traço a traço uma vez.'],
+      ['C', 'Grade de dados', 'Malha de pontos no ritmo de uma tabela. Células viram valores e voltam, como registros chegando.'],
+      ['D', 'Favo', 'Cubos isométricos da logo em caracteres, com leve deriva. Opção de marca.']
+    ];
+    return {
+      themeClass: tema === 'escuro' ? 't-dark' : 't-light', v, tema, realce,
+      fundo: tema === 'escuro' ? '#121311' : '#FBFAF7',
+      vars: V.map((x) => ({ id: x[0], nome: x[1], desc: x[2], on: on(v === x[0]), pick: () => this.setState({ v: x[0] }) })),
+      temas: [['claro', 'Claro'], ['escuro', 'Escuro']].map((x) => ({ nome: x[1], on: on(tema === x[0]), pick: () => this.setState({ tema: x[0], realce: null }) })),
+      realces: [['nao', 'Opacidade da spec'], ['sim', 'Realçado']].map((x) => ({ nome: x[1], on: on(realce === x[0]), pick: () => this.setState({ realce: x[0] }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

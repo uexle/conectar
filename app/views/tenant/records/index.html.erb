@@ -10,12 +10,16 @@
 <% if current_tenant_user.allow?(:schema, :read, project: @project.identifier) %>
   <% content_for :shell_modes, render(ModelBuilder::Actions.new(model: @schema_model, project: @project, current: :data, data_path: path)) %>
 <% end %>
+<% if (api_path = tenant_api_reference_path_for(@project, @schema_model)) %>
+  <% copy = copy_api_address("/api/projects/#{@project.identifier}/#{@schema_model.identifier}", listing: @listing, html: { class: ApiAddressHelper::BESIDE_PANEL }) %>
+  <% content_for :shell_api, render("tenant/api_references/shell_link", path: api_path, copy:) %>
+<% end %>
 <%# Someone else's write only signals; the page reloads itself through this GET, in the viewer's scope. %>
 <%= turbo_stream_from Organizations::Model.stream_name(@schema_model.id, :records) %>
 <% no_records = @listing.page.empty? && !@listing.resettable? %>
 <% open_new = { turbo_frame: RecordPanel::FRAME, turbo_action: "advance" } %>
 <%# An empty collection offers "New record" in its empty state, not twice. %>
-<% new_button = render(Ui::Button.new(href: @new_path, icon: "plus", data: { **open_new, **command_attributes(t(".new"), icon: "plus") })) { t(".new") } if @new_path && !no_records %>
+<% new_button = render(Ui::Button.new(href: @new_path, icon: "plus", **command_attributes(t(".new"), icon: "plus", shortcut: "N").deep_merge(data: open_new))) { t(".new") } if @new_path && !no_records %>
 <%= page_main(class: "flex min-h-0 flex-1 flex-col", data: { controller: "collection", action: "turbo:click->collection#replace" }) do %>
   <%# One view for now; saved views come with their own slice. %>
   <%= render Ui::Tabs.new(label: t(".views"), bleed: true) do |tabs| %>
@@ -33,7 +37,7 @@
         <% end %>
       <% elsif no_records %>
         <%= render Ui::EmptyState.new(title: t(".empty.title", model: @schema_model.name), description: t(".empty.description"), icon: "table") do |empty| %>
-          <% empty.with_primary_action(href: @new_path, icon: "plus", data: { **open_new, **command_attributes(t(".new"), icon: "plus") }) { t(".new") } if @new_path %>
+          <% empty.with_primary_action(href: @new_path, icon: "plus", **command_attributes(t(".new"), icon: "plus", shortcut: "N").deep_merge(data: open_new)) { t(".new") } if @new_path %>
         <% end %>
       <% else %>
         <%# Rows selected on this page, and the bar that acts on them; the grid makes room under the bar. %>

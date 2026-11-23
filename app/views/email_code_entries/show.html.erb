@@ -1,7 +1,8 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<%= render AuthCard.new(title: t(".title"), lede: t(".lede_#{code_purpose}", email: pending_email), home_path: restart_path, **auth_card_header) do |card| %>
+<%= render AuthCard.new(flow: (code_purpose == :sign_up ? :signup : :code), step: 2, title: t(".title"), lede: t(".lede_#{code_purpose}", email: pending_email), home_path: restart_path, site_path: auth_site_path) do |card| %>
+  <% error = t("flash.email_code_invalid") if flash[:auth_error] == "invalid_code" %>
   <%= form_with url: entry_path, method: :patch, class: "flex flex-col gap-4" do %>
-    <%= render Ui::CodeInput.new(label: t(".code"), hint: t(".hint"), autofocus: true) %>
+    <%= render Ui::CodeInput.new(label: t(".code"), hint: t(".hint"), error:, autofocus: true) %>
     <div class="grid"><%= render(Ui::Button.new(type: :submit, size: :lg)) { t(".submit_#{code_purpose}") } %></div>
   <% end %>
   <% card.with_footer do %>

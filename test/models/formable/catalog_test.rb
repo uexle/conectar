@@ -22,6 +22,27 @@ class Formable::CatalogTest < ActiveSupport::TestCase
     assert_equal %w[ acme beta ], slugs(filter: "nope")
   end
 
+  test "query_errors reads strictly what apply ignores, by parameter" do
+    statuses = Platform::Organization::STATUSES
+    sorts = %w[ id name slug status plan ]
+
+    assert_empty catalog.query_errors
+    assert_empty catalog.query_errors(q: " ", filter: "", sort: "", dir: "")
+    assert_empty catalog.query_errors(q: "acme", filter: { "status" => [ "success", "error" ] }, sort: "name", dir: "desc")
+    assert_empty catalog.query_errors(filter: { status: "success" })
+    assert_equal({ "q" => [ :single ], "sort" => [ :single ], "dir" => [ :single ] }, catalog.query_errors(q: [ "a" ], sort: [ "id" ], dir: { "a" => "asc" }))
+    assert_equal({ "sort" => [ :inclusion, sorts ], "dir" => [ :inclusion, %w[ asc desc ] ] }, catalog.query_errors(sort: "created_at", dir: "up"))
+    assert_equal({ "filter" => [ :filter_format ] }, catalog.query_errors(filter: "success"))
+    assert_equal({ "filter" => [ :filter_format ] }, catalog.query_errors(filter: [ "success" ]))
+    assert_equal({ "filter[name]" => [ :not_filterable ], "filter[status]" => [ :inclusion, statuses ] },
+                 catalog.query_errors(filter: { "name" => [ "Acme" ], "status" => %w[ success nope ] }))
+    assert_equal({ "filter[status]" => [ :filter_format ] }, catalog.query_errors(filter: { "status" => { "a" => "success" } }))
+  end
+
+  test "apply stays tolerant of what query_errors refuses" do
+    assert_equal %w[ acme beta ], catalog.apply(Platform::Organization.where(slug: %w[ acme beta ]), filter: "nope", sort: "nope", dir: "up").map(&:slug)
+  end
+
   private
   def catalog = Platform::Organization.listing_catalog
 

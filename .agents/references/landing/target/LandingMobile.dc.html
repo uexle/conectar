@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>conectar · landing no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 375px; background: #FBFAF7; overflow: hidden"><dc-import name="Landing" largura="mobile" tema="{{tema}}" hint-size="375px,8600px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"$preview":{"width":375,"height":8600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { tema: this.props.tema || 'claro' };
+  }
+}
+</script>
+</body>
+</html>

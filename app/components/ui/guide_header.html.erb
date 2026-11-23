@@ -1,0 +1,6 @@
+<%= tag.header(**root_attributes(class: "flex flex-col gap-3 font-ui")) do %>
+  <% if @kicker.present? %><p class="<%= KICKER %>"><span class="size-2 shrink-0 rounded-full bg-ui-brand" aria-hidden="true"></span><%= @kicker %></p><% end %>
+  <h1 class="<%= TITLE %>"><%= @title %></h1>
+  <% if @lede.present? %><p class="<%= LEDE %>"><%= @lede %></p><% end %>
+  <% if @note.present? %><p class="<%= NOTE %>"><span aria-hidden="true">[+]</span> <%= @note %></p><% end %>
+<% end %>

@@ -7,6 +7,8 @@ class Organizations::Model::Publication::DropNotNull < Organizations::Model::Pub
 
   def description = I18n.t("publication.operations.drop_not_null", name: @attribute.name)
 
+  def audit_entry = super.merge(attribute: @attribute.identifier, name: @attribute.name)
+
   def apply!
     set_column_null(@attribute, null: true)
   end

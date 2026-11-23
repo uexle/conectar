@@ -14,6 +14,7 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-record-id] [aria-label=?]", "Protected", minimum: 1
     assert_select "aside a[data-nav-key=access][aria-current=page]", text: /People and access/
     assert_select "input[type=search][placeholder=?]", "Search roles"
+    assert_select "button[data-command='New role'][aria-keyshortcuts=N]", count: 1
   end
 
   test "the sheet only reads and the editor has General alone, without scope or profiles" do
@@ -22,6 +23,7 @@ class Staff::RolesControllerTest < ActionDispatch::IntegrationTest
 
     get staff_roles_url(record: role.id, host: admin_host)
     assert_select "turbo-frame#record_panel h2", text: "Staff"
+    assert_select "#record_panel a[data-command='Open page']"
     assert_select "turbo-frame#record_panel form", count: 0
 
     get edit_staff_role_url(role, host: admin_host)

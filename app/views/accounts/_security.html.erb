@@ -4,7 +4,7 @@
     <%= render "accounts/email" %>
     <%= render "accounts/email_code" if email_verification_available? && !@account_user.email_verified? %>
   <% end %>
-  <%= form_with model: @account_user, url: account_settings_path, id: "account-password" do |form| %>
+  <%= form_with model: @account_user, url: account_settings_path, id: "account-password", data: settings_shortcuts_data do |form| %>
     <%= render SettingsSection::Row.new(layout: :stack, label: t(has_password ? ".change_password" : ".set_password"),
           hint: t(has_password ? ".change_password_hint" : ".set_password_hint")) do %>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

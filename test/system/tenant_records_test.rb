@@ -25,7 +25,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
 
   test "creating, editing, deleting and undoing the delete of records in the panel beside the grid" do
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     activate "New record"
     assert_current_path(/record=new/)
     within "#record_panel" do
@@ -76,6 +76,34 @@ class TenantRecordsTest < ApplicationSystemTestCase
     within("#record_panel") { assert_selector "h2", text: "Later" }
   end
 
+  test "N creates a record and E edits it in the panel, with Ctrl+S saving each form" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Model.find_by!(identifier: "notes").project }
+    visit tenant_records_path(project, "notes")
+    assert_selector "a[data-command='New record'][aria-keyshortcuts=N]"
+
+    loading_panel { native_keys "n" }
+    within "#record_panel" do
+      fill_labeled "Title", with: "Keyboard"
+      native_ctrl "s"
+      assert_selector "h2", text: "Keyboard", exact_text: true
+    end
+
+    record_id = Tenancy::Record.with_tenant("acme") do
+      Organizations::Model::Entry.for(project.models.find_by!(identifier: "notes")).find_by!(title: "Keyboard").id
+    end
+    visit tenant_records_path(project, "notes", record: record_id)
+    assert_selector "#record_panel a[data-command=Edit][aria-keyshortcuts=E]"
+    native_keys "e"
+    within "#record_panel" do
+      assert_field "Title", with: "Keyboard"
+      fill_labeled "Title", with: "Edited by keyboard"
+      native_ctrl "s"
+      assert_selector "h2", text: "Edited by keyboard", exact_text: true
+    end
+    assert_selector "tbody tr", text: "Edited by keyboard"
+  end
+
   test "a record opens in its own page, is edited there and goes back to the list" do
     project, record = Tenancy::Record.with_tenant("acme") do
       model = Organizations::Model.find_by!(identifier: "notes")
@@ -85,7 +113,7 @@ class TenantRecordsTest < ApplicationSystemTestCase
       [ model.project, first ]
     end
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     loading_panel { click_js("tbody a[href*='record=#{record.id}']") }
     within("#record_panel") { activate_nav "Open" }
     assert_current_path tenant_record_path(project, "notes", record.id)
@@ -94,8 +122,11 @@ class TenantRecordsTest < ApplicationSystemTestCase
     shortcut "ArrowDown"
     assert_selector "main h1", text: "Hello"
 
+    # One source of the key: the keyboard presses Edit once (the page's own controller no longer does).
+    page.execute_script("window.edits = 0; document.querySelector('a[aria-keyshortcuts=E]').addEventListener('click', () => window.edits++)")
     shortcut "e"
     assert_current_path(%r{/edit$})
+    assert_equal 1, evaluate_script("window.edits")
     fill_labeled "Title", with: ""
     submit_form "Save"
     assert_selector "p#record_title-error", text: "can't be blank"
@@ -365,12 +396,12 @@ class TenantRecordsTest < ApplicationSystemTestCase
     end
 
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     assert_no_selector "tbody tr"
 
     using_session(:ana) do
       sign_in_tenant "ana@example.com"
-      activate "Note"
+      within("#home-tables") { press "Note" }
       assert_selector "header [role=img][aria-label='#{platform_users(:one).first_name} #{platform_users(:one).last_name}']"
     end
     assert_selector "header [role=group][aria-label='Also in this table'] [role=img][aria-label='Ana Silva']"
@@ -499,12 +530,105 @@ class TenantRecordsTest < ApplicationSystemTestCase
     assert_field search, with: "ab"
   end
 
+  test "the history of a record: written on its page, read in the History tab and from the panel, on a phone too" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      customers = project.models.create!(name: "Customer", identifier: "customers")
+      customers.model_attributes.create!(name: "Name", identifier: "name", kind: "text", history_values: true)
+      customers.model_attributes.create!(name: "Note", identifier: "note", kind: "text")
+      assert customers.publish_later
+      customers.apply_publication!
+      orders = project.models.create!(name: "Order", identifier: "orders")
+      orders.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation", cardinality: "n_to_one", related_model: customers.reload)
+      assert orders.publish_later
+      orders.apply_publication!
+      project
+    end
+    name = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).name }
+    sign_in_tenant
+    visit new_tenant_record_path(project, "customers")
+    fill_labeled "Name", with: "Loja Aurora"
+    submit_form "Create"
+    assert_selector "main h1", text: "Loja Aurora"
+    shortcut "e"
+    assert_current_path(%r{/edit$})
+    fill_labeled "Name", with: "Loja Aurora Centro"
+    fill_labeled "Note", with: "Call before delivering"
+    submit_form "Save"
+    assert_selector "main h1", text: "Loja Aurora Centro"
+    record = Tenancy::Record.with_tenant("acme") { Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers")).sole }
+
+    # The tab loads in the frame, dimmed while it comes, without reloading the page.
+    frame = "turbo-frame#record_page_relations"
+    assert_selector "#{frame} nav a[aria-current=page]", text: "Order"
+    page.execute_script("window.samePage = true; window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    click_js "#{frame} nav a", text: "History"
+    assert_selector "#{frame}[aria-busy=true]"
+    page.execute_script("window.release(); window.fetch = window.realFetch")
+    assert_selector "#{frame} nav a[aria-current=page]", text: "History"
+    assert_no_selector "#{frame}[aria-busy]"
+    assert page.evaluate_script("window.samePage")
+    assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
+    within("[data-history-timeline=full]") do
+      assert_selector "li [data-sentence]", text: "#{name} edited 2 fields"
+      assert_selector "li [data-sentence]", text: "#{name} created the record"
+      assert_selector "[data-history-changes] > div", text: /Name\s*Loja Aurora\s*→\s*(to\s*)?Loja Aurora Centro/
+      assert_selector "[data-history-changes] > div", text: /Note\s*Changed, value not kept/
+      assert_no_text "System"
+    end
+    assert_selector "#{frame} nav a[aria-current=page] span", text: "2"
+
+    # View in Activity: the Activity filtered by the project, the model and the record.
+    activity = find("a", text: "View in Activity")
+    page.execute_script("arguments[0].click()", activity)
+    assert_selector "[data-filter=project]"
+    assert_selector "[data-filter=model]", text: "Customer"
+    assert_selector "[data-filter=auditable_id]", text: "Customer ##{record.id}"
+    assert_selector "[data-activity-feed] li[data-record-id]", count: 2
+
+    # The sheet of an event goes back to the record.
+    click_js "[data-activity-feed] li[data-record-id] a", text: "Customer ##{record.id}", match: :first
+    assert_selector "#record_panel [data-history-changes]"
+    page.execute_script("arguments[0].click()", find("#record_panel a", text: "Open in the record"))
+    assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
+
+    # The panel: History is its last tab and loads its own skeleton, in the panel's frame.
+    visit tenant_records_path(project, "customers", record: record.id)
+    assert_selector "#record_panel nav a", text: "History"
+    height = page.evaluate_script("document.querySelector('#record_panel section').getBoundingClientRect().height")
+    page.execute_script("window.realFetch = window.fetch; window.fetch = (...args) => new Promise((resolve) => { window.release = () => resolve(window.realFetch(...args)) })")
+    click_js "#record_panel nav a", text: "History"
+    assert_selector "#record_panel [data-history-skeleton] li", count: 5
+    assert_equal height, page.evaluate_script("document.querySelector('#record_panel section').getBoundingClientRect().height")
+    page.execute_script("window.release(); window.fetch = window.realFetch")
+    assert_selector "#record_panel nav a[aria-current=page]", text: "History"
+    assert_selector "#record_panel [data-history-timeline=summary] li[data-event-id]", count: 2
+    assert_selector "#record_panel [data-history-timeline=summary] li[data-more] a", text: "View full history"
+    assert_selector "#record_panel [data-history-timeline=summary] [data-sentence]", text: "#{name} edited Name and Note"
+    page.execute_script("arguments[0].click()", find("#record_panel a", text: "View full history"))
+    assert_current_path tenant_record_path(project, "customers", record.id, tab: "history")
+    assert_selector "#{frame} nav a[aria-current=page]", text: "History"
+
+    page.current_window.resize_to(375, 800)
+    visit tenant_record_path(project, "customers", record.id)
+    tab = find("#{frame} nav a", text: "History")
+    page.execute_script("arguments[0].scrollIntoView({ inline: 'nearest' })", tab)
+    page.execute_script("arguments[0].click()", tab)
+    assert_selector "#{frame} nav a[aria-current=page]", text: "History"
+    assert_selector "[data-history-changes] > div", text: /Loja Aurora Centro/
+    assert_selector "[data-history-timeline] [data-mobile-meta] time"
+    assert_no_selector "[data-history-timeline] [data-time]"
+    assert page.evaluate_script("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "the loading panel keeps the header, title, tabs and first row where the record puts them" do
     record = Tenancy::Record.with_tenant("acme") do
       Organizations::Model::Entry.for(Organizations::Model.find_by!(identifier: "notes")).create!(title: "First")
     end
     sign_in_tenant
-    activate "Note"
+    within("#home-tables") { press "Note" }
     click_js "tbody a[href*='record=#{record.id}']"
     assert_selector "#record_panel h2", text: "First"
     edges = <<~JS.gsub("\n", " ")

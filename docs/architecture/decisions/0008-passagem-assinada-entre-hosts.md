@@ -4,7 +4,7 @@ Programa #205 (revisão da plataforma, etapa R5); ADR da fatia #215, implementa�
 
 ## Contexto
 
-O cookie de sessão é host-only: a Session do apex não vale no `{slug}`, nem um slug vale no outro. Isso é invariante, não bug. Duas entregas da [onda de acesso e identidade](../../product/roadmap.md#abertura-da-onda-5) precisam de alguém **já provado em um host** abrir uma Session em outro:
+O cookie de sessão é host-only: a Session do apex não vale no `{slug}`, nem um slug vale no outro. Isso é invariante, não bug. Duas entregas da [onda de acesso e identidade](https://github.com/uexle/projeto-api/issues/435) precisam de alguém **já provado em um host** abrir uma Session em outro:
 
 - **Login automático do dashboard.** Quem criou o ambiente clica em “Abrir ambiente” e entra no `{slug}` sem digitar nada.
 - **Google no `{slug}`.** O Google exige redirect URIs exatas, sem curinga por slug: um único OAuth client com callback fixo no apex, que devolve a pessoa ao tenant.

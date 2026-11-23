@@ -42,7 +42,7 @@ class Tenant::Models::AttributesController < TenantController
   def attribute_params
     raw = params.require(:organizations_model_attribute)
     raw.permit(
-      :name, :kind, :required, :unique, :cardinality, :related_model_id, :junction_name, :default_value, :backfill_value
+      :name, :kind, :required, :unique, :cardinality, :related_model_id, :junction_name, :default_value, :backfill_value, :history_values
     ).tap do |attrs|
       attrs[:enum_values] = enum_values_from(raw[:enum_values]) if raw.key?(:enum_values)
       if attrs.key?(:related_model_id)

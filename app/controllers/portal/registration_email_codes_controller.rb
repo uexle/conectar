@@ -8,13 +8,11 @@ class Portal::RegistrationEmailCodesController < ApplicationController
   def entry_path = registration_email_code_path
   def restart_path = signup_path
 
-  # The staged account (names and password digest) lives in the previous code row; without it
-  # the browser starts the sign up again.
+  # The staged account (names and password digest) lives in the previous code row. An address that
+  # already has an account has none: the job still goes, without payload, and sends nothing.
   def deliver_code(email, nonce)
     staged = Platform::EmailCode.sign_up.where(user_id: nil, email:).order(:id).last
-    return unless staged
-
-    enqueue_email_code(Platform::User, email, code_purpose, nonce:, payload: staged.payload)
+    enqueue_email_code(Platform::User, email, code_purpose, nonce:, payload: staged&.payload)
   end
 
   def complete_code(code, request)

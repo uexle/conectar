@@ -1,0 +1,9 @@
+<% if operations.empty? %>
+  <%= render DetailPanel::Note.new(text: t("activity.operations.none")) %>
+<% else %>
+  <ol class="overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-cell" data-activity-operations>
+    <% operations.each do |item| %>
+      <li class="border-t border-ui-border px-3 py-2 break-words text-ui-text first:border-t-0"><%= sentence(item) %></li>
+    <% end %>
+  </ol>
+<% end %>

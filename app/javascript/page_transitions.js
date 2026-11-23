@@ -52,7 +52,8 @@ document.addEventListener("turbo:before-render", ({ detail }) => {
 
   const kind = navigationKind(newBody, renderMethod)
   document.documentElement.dataset.nav = kind
-  const animate = kind !== "none" && document.startViewTransition && !reducedMotion.matches
+  const auth = kind.startsWith("auth-")
+  const animate = kind !== "none" && document.startViewTransition && (auth || !reducedMotion.matches)
   const drawerClosed = closingDrawer
   closingDrawer = null
   if (!animate && !drawerClosed) return
@@ -70,6 +71,9 @@ document.addEventListener("turbo:before-render", ({ detail }) => {
     running = transition
     transition.finished.finally(() => { if (running === transition) running = null })
     await transition.updateCallbackDone
+    // A page that opens a modal as it loads (?new=1, a form back with errors) does not move: the
+    // pictures of the transition sit above the top layer, so the page would slide over its dialog.
+    if (document.querySelector("dialog:modal")) transition.skipTransition()
   }
 })
 
@@ -78,12 +82,16 @@ document.addEventListener("turbo:before-render", ({ detail }) => {
 function navigationKind(newBody, renderMethod) {
   const visit = pendingVisit
   pendingVisit = null
-  if (!visit || renderMethod === "morph" || visit.action === "restore") return "none"
+  if (!visit || renderMethod === "morph") return "none"
+
+  const authBefore = document.body.querySelector("[data-auth-flow]")
+  const authAfter = newBody.querySelector("[data-auth-flow]")
+  if (authBefore && authAfter) return authKind(authBefore, authAfter)
+  if (visit.action === "restore") return "none"
 
   const shellBefore = hasShell(document.body)
   if (shellBefore !== hasShell(newBody)) return "shell"
-  // The same screen, with the same query or another (a field picked in the builder, a page of a
-  // list, a form that comes back with errors), changes in place, except a step of the setup wizard.
+  // The same screen changes in place, except a step of the setup wizard.
   if (visit.url.pathname === shownUrl.pathname) return stepKind(document.body, newBody) || "none"
   if (!shellBefore) return "sibling"
 
@@ -95,6 +103,20 @@ function navigationKind(newBody, renderMethod) {
   if (startsWith(after, before)) return "deeper"
   if (startsWith(before, after)) return "up"
   return "sibling"
+}
+
+function authKind(before, after) {
+  const from = before.dataset.authFlow
+  const to = after.dataset.authFlow
+  const previous = Number(before.dataset.authStep)
+  const next = Number(after.dataset.authStep)
+  if (from === to && previous !== next) return next > previous ? "auth-forward" : "auth-back"
+
+  const branches = ["code", "password", "google"]
+  if (from === "sign_in" && branches.includes(to) && next === 1) return "auth-forward"
+  if (to === "sign_in" && branches.includes(from)) return "auth-back"
+
+  return "none"
 }
 
 function hasShell(body) {

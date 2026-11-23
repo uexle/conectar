@@ -1,0 +1,1 @@
+<%= tag.div(**list_attributes) do %><% @tabs.each do |tab| %><%= tag.button(**tab_attributes(tab)) do %><% if tab[:tone] %><span class="size-1.5 shrink-0 rounded-full <%= TONES.fetch(tab[:tone]) %>" aria-hidden="true"></span><% end %><%= tab[:label] %><% end %><% end %><% end %>

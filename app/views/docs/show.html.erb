@@ -1,0 +1,8 @@
+<% nav_label = ->(section) { t("docs.sections.#{section.i18n_key}.nav", default: t("docs.sections.#{section.i18n_key}.title", table: @guide.table_name)) } %>
+<% content_for :title, t(".title", section: t("docs.sections.#{@section.i18n_key}.title", table: @guide.table_name)) %>
+<% groups = @guide.sections.group_by(&:group).map { |group, sections| { label: t(".groups.#{group}"), items: sections.map { |section| { label: nav_label.(section), href: docs_path(section: section.id), method: (section.http_method if section.route?), current: section.id == @section.id } } } } %>
+<%# The guide fills the main, its last row taking what is left: the navigation's right hairline runs %>
+<%# down with the container's, also on a short page. %>
+<div class="flex flex-1 flex-col *:flex-1 lg:*:grid-rows-[auto_1fr]">
+  <%= render "docs/guide", guide: @guide, section: @section, groups: groups, note: t(".note"), search: t(".search") %>
+</div>

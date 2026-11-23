@@ -1,0 +1,297 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-16T14:10:00Z"
+ },
+ "title": "conectar — homes",
+ "launch": {
+  "view": "canvas",
+  "page": "mapa"
+ },
+ "pages": [
+  {
+   "id": "mapa",
+   "name": "Mapa"
+  },
+  {
+   "id": "ambiente",
+   "name": "Ambiente"
+  },
+  {
+   "id": "projeto",
+   "name": "Projeto"
+  },
+  {
+   "id": "admin",
+   "name": "Admin"
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile"
+  },
+  {
+   "id": "escuro",
+   "name": "Escuro"
+  },
+  {
+   "id": "pecas",
+   "name": "Peças"
+  }
+ ],
+ "boards": {
+  "Mapa.dc.html": {
+   "page": "mapa",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2340,
+   "title": "Mapa · perfil × bloco, momento × bloco e ordem de cada home"
+  },
+  "Ambiente.dc.html": {
+   "page": "ambiente",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1360,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Ambiente · dona em operação (troque perfil e momento na barra)"
+  },
+  "AmbientePrimeiroAcesso.dc.html": {
+   "page": "ambiente",
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1130,
+   "expand": "fill",
+   "title": "Ambiente · primeiro acesso da dona"
+  },
+  "AmbienteRetorno.dc.html": {
+   "page": "ambiente",
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1365,
+   "expand": "fill",
+   "title": "Ambiente · retorno após ausência"
+  },
+  "AmbienteLimite.dc.html": {
+   "page": "ambiente",
+   "x": 0,
+   "y": 1485,
+   "w": 1440,
+   "h": 1335,
+   "expand": "fill",
+   "title": "Ambiente · perto do limite do plano Teste"
+  },
+  "AmbienteSemAcesso.dc.html": {
+   "page": "ambiente",
+   "x": 1520,
+   "y": 1485,
+   "w": 1440,
+   "h": 900,
+   "expand": "fill",
+   "title": "Ambiente · membro sem acesso"
+  },
+  "AmbienteAtencaoContadores.dc.html": {
+   "page": "ambiente",
+   "x": 3040,
+   "y": 1485,
+   "w": 1440,
+   "h": 1290,
+   "expand": "fill",
+   "title": "Comparar · Atenção em faixa de contadores (a principal usa lista de frases)"
+  },
+  "Projeto.dc.html": {
+   "page": "projeto",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1325,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Projeto · dona/construtor com rascunho e publicação falhada (troque na barra)"
+  },
+  "ProjetoTabelasLista.dc.html": {
+   "page": "projeto",
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1340,
+   "expand": "fill",
+   "title": "Comparar · Tabelas em lista de linhas (a principal usa cartões)"
+  },
+  "ProjetoOperador.dc.html": {
+   "page": "projeto",
+   "x": 0,
+   "y": 1460,
+   "w": 1440,
+   "h": 900,
+   "expand": "fill",
+   "title": "Projeto · operador que edita os seus"
+  },
+  "ProjetoLeitor.dc.html": {
+   "page": "projeto",
+   "x": 1520,
+   "y": 1460,
+   "w": 1440,
+   "h": 900,
+   "expand": "fill",
+   "title": "Projeto · leitor"
+  },
+  "ProjetoIntegrador.dc.html": {
+   "page": "projeto",
+   "x": 3040,
+   "y": 1460,
+   "w": 1440,
+   "h": 900,
+   "expand": "fill",
+   "title": "Projeto · integrador (coluna API)"
+  },
+  "Admin.dc.html": {
+   "page": "admin",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1436,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Admin · operação com incidente (troque na barra)"
+  },
+  "AdminAtencaoFrases.dc.html": {
+   "page": "admin",
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1478,
+   "expand": "fill",
+   "title": "Comparar · Atenção em lista de frases (a principal usa contadores da D11)"
+  },
+  "AdminCalmo.dc.html": {
+   "page": "admin",
+   "x": 0,
+   "y": 1600,
+   "w": 1440,
+   "h": 1108,
+   "expand": "fill",
+   "title": "Admin · dia calmo"
+  },
+  "AdminSuporte.dc.html": {
+   "page": "admin",
+   "x": 1520,
+   "y": 1600,
+   "w": 1440,
+   "h": 1098,
+   "expand": "fill",
+   "title": "Admin · suporte (só organizações e usuários)"
+  },
+  "Mobile.dc.html": {
+   "page": "mobile",
+   "x": 0,
+   "y": 0,
+   "w": 375,
+   "h": 1812,
+   "title": "Mobile · Ambiente (tela nos Tweaks)"
+  },
+  "MobileProjeto.dc.html": {
+   "page": "mobile",
+   "x": 455,
+   "y": 0,
+   "w": 375,
+   "h": 1512,
+   "title": "Mobile · Projeto"
+  },
+  "MobileAdmin.dc.html": {
+   "page": "mobile",
+   "x": 910,
+   "y": 0,
+   "w": 375,
+   "h": 1540,
+   "title": "Mobile · Admin"
+  },
+  "AmbienteEscuro.dc.html": {
+   "page": "escuro",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1315,
+   "expand": "fill",
+   "title": "Ambiente · escuro"
+  },
+  "ProjetoEscuro.dc.html": {
+   "page": "escuro",
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1276,
+   "expand": "fill",
+   "title": "Projeto · escuro"
+  },
+  "Pecas.dc.html": {
+   "page": "pecas",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1630,
+   "title": "Peças · blocos novos com estados (padrão, vazio, carregando, erro)"
+  },
+  "Sidebar.dc.html": {
+   "page": "pecas",
+   "x": 1520,
+   "y": 0,
+   "w": 240,
+   "h": 900,
+   "title": "Componente · navegação lateral por permissão (perfil nos Tweaks)"
+  }
+ },
+ "order": [
+  "Mapa.dc.html",
+  "Ambiente.dc.html",
+  "AmbientePrimeiroAcesso.dc.html",
+  "AmbienteRetorno.dc.html",
+  "AmbienteLimite.dc.html",
+  "AmbienteSemAcesso.dc.html",
+  "AmbienteAtencaoContadores.dc.html",
+  "Projeto.dc.html",
+  "ProjetoTabelasLista.dc.html",
+  "ProjetoOperador.dc.html",
+  "ProjetoLeitor.dc.html",
+  "ProjetoIntegrador.dc.html",
+  "Admin.dc.html",
+  "AdminAtencaoFrases.dc.html",
+  "AdminCalmo.dc.html",
+  "AdminSuporte.dc.html",
+  "Mobile.dc.html",
+  "MobileProjeto.dc.html",
+  "MobileAdmin.dc.html",
+  "AmbienteEscuro.dc.html",
+  "ProjetoEscuro.dc.html",
+  "Pecas.dc.html",
+  "Sidebar.dc.html"
+ ],
+ "notes": {
+  "n-amb": {
+   "page": "ambiente",
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "text": "A primeira prancheta é interativa (Play): a barra Protótipo troca o perfil (dona, operador, leitor, gestor de equipe, sem acesso), o momento da dona e a forma da Atenção. Sem a permissão o bloco some, nunca fica desabilitado. As outras são estados fixos da mesma tela.\n\nComparar: Atenção em lista de frases (principal) × faixa de contadores (última da segunda linha)."
+  },
+  "n-proj": {
+   "page": "projeto",
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "text": "Comparar: Tabelas em cartões (principal) × lista de linhas (ao lado). A barra Protótipo também troca o perfil e o estado da publicação (falhou × em curso).\n\nA API fica na coluna de contexto de 260 px, que só existe a partir de 1440 px."
+  },
+  "n-adm": {
+   "page": "admin",
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "text": "Comparar: Atenção nos quatro contadores da D11 (principal) × lista de frases (ao lado). Em frases, contador zerado some e o dia calmo vira uma linha só; em contadores, os quatro ficam sempre no lugar."
+  }
+ },
+ "designSystems": []
+}

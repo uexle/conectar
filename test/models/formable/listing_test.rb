@@ -61,6 +61,18 @@ class Formable::ListingTest < ActiveSupport::TestCase
     assert_equal [ newer.id, older.id ], Formable::Listing.for(CatalogOrganization, { dir: "bogus" }).records.map(&:id)
   end
 
+  test "query is what the listing applies, as the API reads it" do
+    listing = ->(params) { Formable::Listing.for(Platform::Organization, params).query }
+
+    assert_equal({}, listing.({}))
+    assert_equal({}, listing.({ page: "3", sort: "id", dir: "asc", record: "1", density: "compact" }))
+    assert_equal({ "q" => "ac", "filter" => { "status" => %w[ error success ] }, "sort" => "name", "dir" => "desc" },
+      listing.({ q: "ac", filter: { status: %w[ error success bogus ], plan: %w[ test ] }, sort: "name", dir: "desc", page: "2" }))
+    assert_equal({ "filter" => { "status" => %w[ error ] } }, listing.({ filter: "error" }))
+    assert_equal({}, listing.({ filter: "bogus", sort: "bogus", dir: "sideways" }))
+    assert_equal({ "sort" => "id", "dir" => "desc" }, listing.({ dir: "desc" }))
+  end
+
   test "breaks sort ties by id in the sort direction" do
     tied = Platform::Group.order(:id).limit(3).to_a
     Platform::Group.where(id: tied.map(&:id)).update_all(name: "Tied")

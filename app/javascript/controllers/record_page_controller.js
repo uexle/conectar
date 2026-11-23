@@ -1,7 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
+// The record's and the role's page: ↑ ↓, Esc and ⌘/Ctrl+S. E is the Edit button's own key
+// (command_attributes), pressed by the shell's keyboard controller, so one press edits once.
 export default class extends Controller {
-  static targets = [ "previous", "next", "edit", "cancel", "form", "submit" ]
+  static targets = [ "previous", "next", "cancel", "form", "submit" ]
 
   shortcut(event) {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
@@ -19,7 +21,6 @@ export default class extends Controller {
     const actions = {
       ArrowUp: this.hasPreviousTarget && this.previousTarget,
       ArrowDown: this.hasNextTarget && this.nextTarget,
-      e: this.hasEditTarget && this.editTarget,
       Escape: this.cancelTarget
     }
     const link = actions[event.key]

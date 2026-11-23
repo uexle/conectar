@@ -8,6 +8,7 @@
         <span class="hidden items-center gap-0.5 pr-1 lg:inline-flex" title="<%= t("record_panel.switch") %>" aria-hidden="true">
           <%= render(Ui::Kbd.new) { "↑" } %><%= render(Ui::Kbd.new) { "↓" } %>
         </span>
+        <%= helpers.copy_api_address("/api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}") %>
         <%= render RecordPanel::OpenButton.new(href: page_url) %>
       <% end %>
       <%= render Ui::IconButton.new(icon: "x", label: t("record_panel.close"), size: :sm, href: close_url, data: { **advance, record_panel_target: "close" }) %>
@@ -26,7 +27,8 @@
       <h2 id="record-panel-title" tabindex="-1" class="<%= TITLE %>" data-record-panel-target="title"><%= title %></h2>
       <% if @can_update %>
         <div class="flex shrink-0 items-center gap-2">
-          <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: panel_url(edit: 1))) { t("record_panel.edit") } %>
+          <%= render(Ui::Button.new(variant: :secondary, size: :sm, href: panel_url(edit: 1),
+                **helpers.command_attributes(t("record_panel.edit"), icon: "pencil-simple", shortcut: "E"))) { t("record_panel.edit") } %>
         </div>
       <% end %>
     </div>
@@ -35,8 +37,10 @@
         <% nav.with_tab(href: tab_url(key), current: key == current_tab) { name } %>
       <% end %>
     <% end %>
-    <div class="min-h-0 flex-1 overflow-y-auto <%= BODY %>">
-      <% if (list = relation_list) %>
+    <div class="min-h-0 flex-1 overflow-y-auto <%= BODY %>" data-record-panel-target="body">
+      <% if history? %>
+        <section aria-label="<%= t("record_page.history") %>"><%= render history_timeline %></section>
+      <% elsif (list = relation_list) %>
         <section class="flex flex-col gap-2" data-controller="frame-search" data-frame-search-url-value="<%= list[:url] %>">
           <%= render Ui::Input.new(type: :search, name: "q", id: "linked-#{list[:title].parameterize}", autocomplete: "off",
                 placeholder: t("listings.search"), aria: { label: t("listings.search_in", name: list[:title]) },

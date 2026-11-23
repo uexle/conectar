@@ -87,9 +87,9 @@ Um assunto por commit e por PR. Repositório GitHub **privado** no início.
 `.github/workflows/ci.yml` — só em PR (sem CI no push em `develop`). Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por PR cancela o run anterior da mesma PR; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Três jobs, porque o GitHub cobra cada job por minuto cheio:
 
 - `checks` — tudo o que leva segundos: RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), Brakeman, bundler-audit, importmap audit. Também decide o que a PR precisa.
-- `test` e `system-test` — `bin/rails test` e `test:system` via `bin/retry-tests` (só os testes que falharam voltam a correr, até 3 execuções por teste; ver [testing.md](../reference/testing.md)).
+- `test` e `system-test` — depois de `checks` passar, correm `bin/rails test` e `test:system` via `bin/retry-tests` (até 3 execuções por teste que falha, ver [testing.md](../reference/testing.md)).
 
-PR que só toca `.md`, `docs/`, `postman/`, `.agents/references/`, modelos do GitHub ou `dependabot.yml` → `test` e `system-test` ficam `skipped` (o ruleset aceita como verde), Brakeman e importmap audit também; exceção: `docs/reference/style.md` e `.agents/skills/` são lidos por testes e rodam tudo. O bundler-audit só corre em PR que toca `Gemfile`, `Gemfile.lock` ou `config/bundler-audit.yml`: um aviso novo numa gem não barra PRs que não mexem em gems. Push, `workflow_call` ou erro na detecção → corre tudo (fail-closed).
+PR que só toca `.md`, `docs/`, `postman/`, `.agents/references/`, modelos do GitHub ou `dependabot.yml` pula `test`, `system-test`, Brakeman e importmap audit. `docs/reference/style.md` e `.agents/skills/` contam como código porque os testes os leem. Em PRs, o bundler-audit corre quando o diff toca `Gemfile`, `Gemfile.lock` ou `config/bundler-audit.yml`. Push, `workflow_call` ou erro na detecção habilitam todas as checagens. Se `checks` falhar, as suítes ficam `skipped` e o ruleset bloqueia o merge pelo `checks` vermelho.
 
 `.github/workflows/audit.yml` — bundler-audit diário em `develop` (e `workflow_dispatch`); `main` já passa pelo bundler-audit no CD antes de cada deploy. Run vermelho = abrir uma PR que atualiza a gem. O agendamento só começa quando o arquivo chega a `main` (o GitHub agenda pela branch padrão).
 
@@ -217,6 +217,12 @@ google:
 
 `google` é opcional (também `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`); sem as duas chaves o Google some ([ADR 0003](../architecture/decisions/0003-google-no-portal.md)). Passo humano por ambiente: criar um OAuth client (tipo web) no Google Cloud com a URI de redirecionamento `https://<apex>/auth/google_oauth2/callback` (em desenvolvimento, `http://conectar.localhost:3000/auth/google_oauth2/callback`).
 
+**Produção validada (2026-11-14, onda 5, fatia D).** SMTP pela OCI Email Delivery (região São Paulo), porta 587 com STARTTLS `:auto`; domínio do remetente com SPF único, DKIM ativo e DMARC `p=none` no DNS (Cloudflare). O Google usa um único OAuth client web com uma única URI de callback, `https://<apex>/auth/google_oauth2/callback`, que serve as três finalidades (`sign_in`, `connect`, `sign_up`): não se registra callback por tenant nem por finalidade. O login com Google no tenant foi validado pelo dono em produção depois da correção da #479 (PR #480, deploy `bece0e0a`); o login não cadastra, o cadastro pelo Google é `/signup/google`. O modo da tela de consentimento (Teste ou publicada) não consta nos docs nem no log e segue sem resposta do dono: este guia não o afirma.
+
+Roteiro de verificação em produção (o dono executa o que exige caixa de e-mail e conta Google reais; o agente só lê logs e sonda sem autenticação): `/up` → 200; portal (cadastro, `/login/code`, reset em `/password`, passagem do dashboard); tenant com Google ligado (`/login`, conexão e desconexão em Conta, `/signup` por e-mail e pelo Google, auditoria `account.signed_up`); `/settings` → Autenticação; com cadastro desligado, `GET /signup` e `POST /signup/google` → 404; `/emails` (admin) com o envio como `sent`.
+
+Varredura de logs, sem valores: `bin/kamal app logs` e `bin/kamal proxy logs` salvos em arquivo, depois `grep -cE` por `token=`, `state=`, `code=`, `verifier`, `challenge`, `eyJ`, `Authorization`, `senha|password` e e-mail em linha de request; só as contagens vão para o log da issue, nunca as linhas. **Risco conhecido, não resolvido:** a varredura pós-deploy de 2026-11-14 (6 h, `bece0e0a`) achou valores reais de token, `state`, `code`, `start_token`, `challenge` e token de reset em logs da app e do kamal-proxy. O proxy registra a query de cada request no campo `query`, que o filtro do Rails não alcança. O item de logs do aceite, portanto, não passou limpo. O dono aceitou o risco em 2026-11-14 até haver observabilidade ([#486](https://github.com/uexle/projeto-api/issues/486)): reabrir antes de enviar logs para fora da VPS ou dar acesso a ela a outra pessoa. Não copie linhas de log para issue, PR ou chat. A retenção é a rotação de ~10 MB de [Logs](#logs).
+
 Sem `CONNECTAR_STAFF_PASSWORD` no container, o seed na primeira criação gera uma senha aleatória e não a guarda; boots seguintes não alteram a senha.
 
 A máquina que dispara o Kamal (operador ou runner) precisa de Docker. O primeiro `bin/kamal setup` é nessa máquina (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
@@ -228,6 +234,12 @@ Garantir `GET /up` → 200. Deploy de “app vazia” é válido: healthcheck em
 A app escreve em STDOUT (`docker logs` / `bin/kamal app logs`). Cada linha de request leva `request_id`, `surface` (`portal`/`admin`/`tenant`/`api`) e `tenant`; depois de autenticado, `actor=<tipo>:<id>` (só id — nunca e-mail). Linhas de job levam `tenant` e `request_id` de quem enfileirou. As falhas relatadas com `Rails.error.report` saem em uma linha `[error] class=… handled=… message=…` (e-mail mascarado, segredos filtrados). Log de aplicação serve a operação; o histórico de ações de usuários é a auditoria.
 
 Retenção: `config/deploy.yml` não declara `logging:`, então o Kamal 2.12 aplica o padrão `--log-opt max-size=10m` (sem `max-file`): o Docker guarda um único arquivo de ~10 MB por contêiner, e o histórico mais antigo se perde na rotação. Se isso não bastar, a saída é `logging.options` (`max-size`, `max-file`) ou enviar os logs para fora do host — decisão de infra, não de código.
+
+### Ambientes de referência do TCC
+
+Em produção, a migração agenda a semente para rodar após o boot. Ela cria a Empresa A com o projeto Suporte, os modelos, registros e anexos de chamados, e a Empresa B com um projeto inicial vazio. O endereço de `CONNECTAR_STAFF_EMAIL` recebe uma conta verificada no grupo de donos de cada ambiente, sem senha inicial. O job usa o endereço da plataforma em tempo de execução e ignora o valor padrão `ops@example.com`.
+
+Para reexecutar no contêiner após o boot, rode `bin/rails runner 'Platform::ReferenceDemoSeedJob.perform_later'`. A execução retoma o que falta e preserva registros existentes. Use o mesmo comando para inicializar a semente em uma instalação criada diretamente pelo schema.
 
 ## Persistência
 
