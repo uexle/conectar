@@ -95,7 +95,7 @@ jobs:
 
   test:
     needs: checks
-    if: "!cancelled() && needs.checks.outputs.code != 'false'"
+    if: "success() && needs.checks.outputs.code != 'false'"
     runs-on: ${{ vars.CONNECTAR_CI_RUNNER || 'ubuntu-latest' }}
 
     steps:
@@ -116,7 +116,7 @@ jobs:
 
   system-test:
     needs: checks
-    if: "!cancelled() && needs.checks.outputs.code != 'false'"
+    if: "success() && needs.checks.outputs.code != 'false'"
     runs-on: ${{ vars.CONNECTAR_CI_RUNNER || 'ubuntu-latest' }}
 
     steps:
