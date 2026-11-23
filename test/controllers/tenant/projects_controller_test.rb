@@ -30,8 +30,22 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-record-id] a", text: "Acme"
     assert_select "li[data-record-id]", text: /#{project.identifier}/
     assert_select "li[data-record-id]", text: /Current/
-    assert_select "#new-project"
+    assert_select "#new-project button[data-command='New project'][aria-keyshortcuts=N]", count: 1
     assert_select "#record_panel"
+  end
+
+  test "the plan cap disables New project and its command" do
+    sign_in_tenant
+    Tenancy::Record.with_tenant("acme") do
+      (Organizations::Project::PLAN_LIMIT - Organizations::Project.count).times do |index|
+        Organizations::Project.create!(name: "Project #{index}")
+      end
+    end
+
+    get tenant_projects_url(host: tenant_host)
+
+    assert_select "button[disabled]", text: "New project"
+    assert_select "[data-command='New project'], [aria-keyshortcuts=N]", count: 0
   end
 
   test "filters the directory by search" do
@@ -75,6 +89,8 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     get tenant_project_show_url(id: project.id, host: tenant_host)
 
     assert_response :success
+    assert_select "#edit-project button[data-command=Edit][aria-keyshortcuts=E]", count: 1
+    assert_select "aside kbd", text: "E"
     assert_select "input[value=Acme]"
     assert_select "input[readonly][value=?]", project.identifier
   end
@@ -199,7 +215,7 @@ class Tenant::ProjectsControllerTest < ActionDispatch::IntegrationTest
     post tenant_login_url(host: tenant_host), params: { email: "reader@example.com", password: "password" }
     get tenant_projects_url(host: tenant_host, record: allowed.id)
     assert_response :success
-    assert_select "#new-project", false
+    assert_select "#new-project, [data-command='New project'], [aria-keyshortcuts=N]", false
     assert_select "li[data-record-id]", text: /Secret table/, count: 0
     assert_select "#record_panel", text: /Owners/, count: 0
     assert_select "#record_panel input[name='organizations_project[name]']", false

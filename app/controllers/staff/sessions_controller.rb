@@ -17,6 +17,4 @@ class Staff::SessionsController < ApplicationController
   def session_allowed?(user)
     user.admin?
   end
-
-  def auth_card_header = { admin: true }
 end

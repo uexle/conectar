@@ -15,6 +15,11 @@ class CommandPalette < ViewComponent::Base
   HINT = "shrink-0 text-ui-caption text-ui-text-3"
   KICKER = "px-2 pt-2 pb-1 font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"
   NOTE = "px-2 py-2 text-ui-cell text-ui-text-3"
+  # While G waits for its letter and the sidebar is out of sight (narrow screen, rail): the sequence and
+  # its destinations, at the foot of the screen, layer 1. The keyboard controller shows it.
+  CHIP = "pointer-events-none fixed inset-x-0 bottom-4 z-50 mx-auto hidden w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center " \
+         "gap-x-3 gap-y-1.5 rounded-ui-lg border border-ui-border bg-ui-surface px-3 py-2 text-ui-caption text-ui-text-2 shadow-ui-1 " \
+         "group-data-[go-armed=chip]/shell:flex"
 
   # entries: AppShell's; screens: [ { label:, path:, icon:, hint: } ] with no item of their own; projects: [ { name:, path:, current: } ];
   # account: AppShell's, which the sidebar leaves to the profile menu but a palette still goes to; records_path: where to ask
@@ -39,13 +44,13 @@ class CommandPalette < ViewComponent::Base
       next [ entry[:item].merge(hint: nil) ] unless entry[:section]
 
       entry[:items].map { |item| item.merge(hint: entry[:section]) }
-    end.map { |item| item.slice(:label, :path, :icon, :hint) }
+    end.map { |item| item.slice(:label, :path, :icon, :hint).merge(go: helpers.go_key(item[:key])) }
   end
 
   def account_destination
     return [] unless @account && destinations(@entries).none? { |destination| destination[:path] == @account[:path] }
 
-    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil } ]
+    [ { label: t("app_shell.account"), path: @account[:path], icon: "user", hint: nil, go: helpers.go_key(:account) } ]
   end
 
   def switches(projects)
@@ -53,6 +58,8 @@ class CommandPalette < ViewComponent::Base
       { label: t("command_palette.switch_project", name: project[:name]), path: project[:path], icon: "folders", hint: t("app_shell.project") }
     end
   end
+
+  def go_destinations = @destinations.select { |destination| destination[:go] }
 
   def placeholder = t(@records_path ? "command_palette.placeholder" : "command_palette.placeholder_without_records")
 

@@ -1,5 +1,5 @@
 # Ligações N:N pela tabela de junção: ler, contar, substituir, acrescentar e remover. Só entram ou
-# saem alvos que o ator pode ler.
+# saem alvos que o ator pode ler; cada linha que entra ou sai vai para o histórico das duas pontas.
 module Organizations::Model::Entry::Links
   extend ActiveSupport::Concern
 
@@ -74,15 +74,18 @@ module Organizations::Model::Entry::Links
     klass, this_col, other_col, junction = context
     ids = normalize_link_ids(ids) & allowed_link_ids(rule, actor:, ids: normalize_link_ids(ids))
     have = klass.where(this_col => id, other_col => ids).pluck(other_col)
-    (ids - have).each do |other_id|
-      row = klass.new(this_col => id, other_col => other_id)
-      row.owned_by_id = actor.id if junction.owned? && row.has_attribute?(:owned_by_id)
-      next if row.save
-
-      row.errors.each { |error| errors.add(:base, error.full_message) }
-      return false
+    write_with_history do
+      (ids - have).all? do |other_id|
+        row = klass.new(this_col => id, other_col => other_id)
+        row.owned_by_id = actor.id if junction.owned? && row.has_attribute?(:owned_by_id)
+        if row.save
+          row.record_link("added", actor:)
+        else
+          row.errors.each { |error| errors.add(:base, error.full_message) }
+        end
+        row.persisted?
+      end
     end
-    true
   end
 
   def remove_links!(rule, ids, actor:)
@@ -95,10 +98,12 @@ module Organizations::Model::Entry::Links
     ids = normalize_link_ids(ids) & allowed_link_ids(rule, actor:, ids: normalize_link_ids(ids))
     return true if ids.empty?
 
-    klass.where(this_col => id, other_col => ids).find_each do |row|
-      return false unless row.destroy
+    write_with_history do
+      klass.where(this_col => id, other_col => ids).to_a.all? do |row|
+        row.record_link("removed", actor:) if row.destroy
+        row.destroyed?
+      end
     end
-    true
   end
 
   def linked_ids(rule)

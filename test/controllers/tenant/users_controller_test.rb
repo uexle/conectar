@@ -36,7 +36,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label=?]", "Actions for Ada Lovelace"
     assert_select "p.tabular-nums", text: "1–2 of 2", count: 1
     assert_select "td", text: "never signed in"
-    assert_select "button", text: "Add person"
+    assert_select "button[data-command='Add person'][aria-keyshortcuts=N]", count: 1
 
     delete tenant_logout_url(host: tenant_host)
     Tenancy::Record.with_tenant("acme") do
@@ -107,8 +107,15 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
       assert_select "p", text: "Only groups whose roles you also have show up."
       assert_select "span", text: "Not verified"
       assert_select "button", text: "Remove"
+      assert_select "button[data-command='Edit']:not([aria-keyshortcuts])"
+      assert_select "button[data-command='New password']:not([aria-keyshortcuts])"
+      assert_select "a[data-command='Open page']:not([aria-keyshortcuts])"
+      assert_select "[data-command=Remove]", count: 0
     end
     assert_select "tr[data-record-id=?][aria-current=true]", person_id.to_s
+    # Copy the API address: the person's in the sheet's actions, the list's in the toolbar (aside while a panel is open).
+    assert_select "turbo-frame#record_panel [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/users/#{person_id}"
+    assert_select "main [role=search] ~ div [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/users"
 
     get tenant_users_url(record: 999_999, host: tenant_host)
     assert_response :success
@@ -117,8 +124,10 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     get tenant_user_url(id: person_id, host: tenant_host)
     assert_response :success
     assert_select "title", text: "Ada Lovelace · conectar"
+    assert_select "button[data-command=Edit][aria-keyshortcuts=E]", count: 1
     assert_select "h2", text: "Ada Lovelace"
     assert_select "a", text: /\AOpen\z/, count: 0
+    assert_select "main [data-clipboard-text-value=?] button[data-command='Copy the API address'][data-command-shortcut=C]", "http://acme.conectar.localhost/api/users/#{person_id}", count: 1
   end
 
   test "the row menu edits in the sheet's dialog and a bad name keeps that dialog open" do
@@ -454,6 +463,7 @@ class Tenant::UsersControllerTest < ActionDispatch::IntegrationTest
     get tenant_users_url(host: tenant_host)
     assert_select "button[disabled]", text: "Add person"
     assert_select "p", text: "The plan limit of people was reached."
+    assert_select "[data-command='Add person'], [aria-keyshortcuts=N]", count: 0
 
     Platform::Organization.find_by!(slug: "acme").update!(plan: "standard")
     get tenant_users_url(host: tenant_host)

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Referência no tenant, celular · alternativa 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: {{fundo}}; width: 375px; overflow: hidden"><dc-import name="GuiaAlt1Tenant" largura="mobile" tema="{{tema}}" hint-size="100%,1160px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"$preview":{"width":375,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tema = this.props.tema === 'escuro' ? 'escuro' : 'claro';
+    return { tema, fundo: tema === 'escuro' ? '#121311' : '#FBFAF7' };
+  }
+}
+</script>
+</body>
+</html>

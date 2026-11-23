@@ -28,6 +28,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Page form POSTs (multipart records) exceed Capybara's 2s default on CI.
   Capybara.default_max_wait_time = 5
 
+  # Forgery protection (token and origin check) is on as in production, so a POST production would
+  # refuse breaks the journey. The flag is process-wide and the other tests in the worker run with it
+  # off (config/environments/test.rb), so the teardown puts back the value it found.
+  setup do
+    @forgery_protection_was = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+  end
+
+  teardown { ActionController::Base.allow_forgery_protection = @forgery_protection_was }
+
   setup do
     Capybara.always_include_port = true
     Capybara.app_host = "http://conectar.localhost"
@@ -118,6 +128,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   def native_keys(*keys)
     await_window_focus
     page.driver.browser.action.send_keys(*keys).perform
+  end
+
+  def native_ctrl(key)
+    await_window_focus
+    page.driver.browser.action.key_down(:control).send_keys(key).key_up(:control).perform
   end
 
   # Clicks what the selector finds through JS: native clicks get lost now and then in headless Chrome.

@@ -31,6 +31,7 @@ Em conflito entre ficheiros:
 | Convenções Ruby/Rails | [reference/rails.md](./reference/rails.md) |
 | Como escrever testes | [reference/testing.md](./reference/testing.md) |
 | Marca, identidade e direcção visual | [reference/style.md](./reference/style.md) · [preview.html](./reference/preview.html) |
+| Teclado: convenções, reservadas e mapa por tela | [reference/keyboard.md](./reference/keyboard.md) |
 | Coleção Postman | [../postman/](../postman/) |
 | Regras de domínio (agentes) | [../rules/](../rules/) |
 

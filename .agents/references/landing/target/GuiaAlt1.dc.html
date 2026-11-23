@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia público · alternativa 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-hover:#4323D1;--accent-soft:rgba(80,48,222,.10);--accent-line:rgba(80,48,222,.35);--on-accent:#FFFFFF;--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;--shadow1:0 4px 12px rgba(28,29,27,.08);--shadow2:0 16px 40px rgba(28,29,27,.14);--g-bg:#1C1D1B}
+.t-dark{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--accent-line:rgba(139,124,246,.4);--on-accent:#0E0F0E;--brand:#E0AB51;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;--shadow1:0 4px 12px rgba(0,0,0,.45);--shadow2:0 16px 40px rgba(0,0,0,.55);--g-bg:#0E0F0E}
+.gr{--bg:var(--g-bg);--surface:#181917;--sidebar:#0E0F0E;--muted:#2A2B28;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--on-accent:#0E0F0E;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;background:var(--g-bg);color:#EDECE8}
+.cx{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.cx *{box-sizing:border-box}
+.cx a{color:var(--accent);text-decoration:none}.cx a:hover{color:var(--accent-hover)}
+.cx button,.cx input,.cx select{font-family:inherit}
+.cx :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;border:1px solid transparent;text-decoration:none}
+.bp,.cx a.bp,.cx a.bp:hover{background:var(--text);color:var(--bg)}
+.bs,.cx a.bs,.cx a.bs:hover{background:var(--surface);border-color:var(--border);color:var(--text)}
+.bg,.cx a.bg{background:transparent;color:var(--text2)}
+.lg{height:40px;padding:0 16px}.sm{height:28px;padding:0 10px;font-size:13px}
+.kbd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--text3);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.opt{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--text2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.opt[aria-checked="true"],.opt[aria-selected="true"]{background:var(--muted);color:var(--text);font-weight:500}
+.av{width:20px;height:20px;border-radius:999px;background:var(--muted);color:var(--text2);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cx a.ga-nl{font-size:14px;color:var(--text2);height:32px;display:inline-flex;align-items:center}.cx a.ga-nl:hover{color:var(--text)}
+.cx a.ga-nl[aria-current="page"]{color:var(--text);font-weight:500}
+</style>
+</helmet>
+<div class="cx {{themeClass}}" style="{{rootStyle}}">
+<sc-if value="{{desk}}" hint-placeholder-val="{{true}}">
+<div style="border-bottom: 1px solid var(--border); background: var(--bg)"><div style="max-width: 1248px; margin: 0 auto; padding: 0 24px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); height: 64px; display: flex; align-items: center; gap: 32px">
+<a href="Landing.dc.html" aria-label="conectar, início" style="display: flex; margin-left: -9px"><img src="{{lockup}}" alt="conectar" style="height: 32px; width: auto; display: block"></a>
+<nav aria-label="Principal" style="display: flex; gap: 28px; flex: 1"><a class="ga-nl" href="Landing.dc.html">Produto</a><a class="ga-nl" href="Landing.dc.html">API</a><a class="ga-nl" href="Landing.dc.html">Preços</a><a class="ga-nl" href="#" aria-current="page">Docs</a></nav>
+<div style="display: flex; align-items: center; gap: 8px"><a class="b bg" href="#">Entrar</a><a class="b bp" href="#">Criar conta</a></div>
+</div></div>
+<div style="max-width: 1248px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 1100px; display: flex; flex-direction: column"><dc-import name="Guia" moldura="marketing" modelo="publico" campos="lado" minimo="1100" rota="{{rota}}" tema="{{tema}}" ajustes="sim" hint-size="100%,1100px"></dc-import></div>
+</sc-if>
+<sc-if value="{{mob}}" hint-placeholder-val="{{false}}">
+<div style="height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 16px; border-bottom: 1px solid var(--border)">
+<a href="LandingMobile.dc.html" aria-label="conectar, início" style="display: flex; margin-left: -8px; flex: 1"><img src="{{lockup}}" alt="conectar" style="height: 28px; width: auto; display: block"></a>
+<a class="b bp" href="#" style="height: 36px">Criar conta</a>
+<button aria-label="Abrir menu" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" class="i" viewBox="0 0 256 256" style="width: 20px; height: 20px"><path d="M40 64h176M40 128h176M40 192h176"></path></svg></button>
+</div>
+<dc-import name="Guia" moldura="marketing" modelo="publico" estreito="sim" rota="{{rota}}" tema="{{tema}}" ajustes="sim" hint-size="375px,1700px"></dc-import>
+</sc-if>
+<sc-if value="{{desk}}" hint-placeholder-val="{{true}}"><dc-import name="Landing" recorte="rodape" largura="desktop" tema="{{tema}}" on-tema="{{setTema}}" hint-size="100%,400px"></dc-import></sc-if>
+<sc-if value="{{mob}}" hint-placeholder-val="{{false}}"><dc-import name="Landing" recorte="rodape" largura="mobile" tema="{{tema}}" on-tema="{{setTema}}" hint-size="375px,560px"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"largura":{"editor":"enum","options":["desktop","mobile"],"default":"desktop"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"rota":{"editor":"enum","options":["token","auth","envelope","paginacao","erros","rate","list","show","create","update","remove"],"default":"list"},"$preview":{"width":1440,"height":1520}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tema: null };
+  }
+  renderVals() {
+    const mob = this.props.largura === 'mobile';
+    const tema = this.state.tema || (this.props.tema === 'escuro' ? 'escuro' : 'claro');
+    return {
+      desk: !mob, mob, rota: this.props.rota || 'list', tema,
+      themeClass: tema === 'escuro' ? 't-dark' : 't-light',
+      lockup: tema === 'escuro' ? '/public/brand/full-logo-dark.svg' : '/public/brand/full-logo-light.svg',
+      setTema: (t) => this.setState({ tema: t }),
+      rootStyle: 'background: var(--bg); ' + (mob ? 'width: 375px; overflow: hidden' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

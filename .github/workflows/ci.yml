@@ -20,7 +20,7 @@ jobs:
   # Tudo o que leva segundos fica num job só: o GitHub cobra cada job por minuto cheio.
   # Este job também decide o que a PR precisa (fail-closed: na dúvida, roda tudo).
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CONNECTAR_CI_RUNNER || 'ubuntu-latest' }}
     env:
       RUBOCOP_CACHE_ROOT: tmp/rubocop
     outputs:
@@ -95,8 +95,8 @@ jobs:
 
   test:
     needs: checks
-    if: "!cancelled() && needs.checks.outputs.code != 'false'"
-    runs-on: ubuntu-latest
+    if: "success() && needs.checks.outputs.code != 'false'"
+    runs-on: ${{ vars.CONNECTAR_CI_RUNNER || 'ubuntu-latest' }}
 
     steps:
       - name: Checkout code
@@ -116,8 +116,8 @@ jobs:
 
   system-test:
     needs: checks
-    if: "!cancelled() && needs.checks.outputs.code != 'false'"
-    runs-on: ubuntu-latest
+    if: "success() && needs.checks.outputs.code != 'false'"
+    runs-on: ${{ vars.CONNECTAR_CI_RUNNER || 'ubuntu-latest' }}
 
     steps:
       - name: Checkout code

@@ -1,7 +1,7 @@
 <%# locals: trigger (show the toolbar button). %>
 <% group = @new_group %>
 <%= render Ui::Dialog.new(title: t("groups.new.title"), size: :sm, id: "new-group", open: group.errors.any? || params[:new].present?) do |dialog| %>
-  <% dialog.with_trigger(label: t("groups.index.new"), variant: :default) if trigger %>
+  <% dialog.with_trigger(label: t("groups.index.new"), variant: :default, **command_attributes(t("groups.index.new"), icon: "plus", shortcut: "N")) if trigger %>
   <%= form_with model: group, url: groups_list_path, id: "new-group-form", data: { turbo_frame: "_top", turbo_action: "replace" } do |form| %>
     <%= query_fields(list_query) %>
     <%= render Ui::Field.new(label: group.class.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>

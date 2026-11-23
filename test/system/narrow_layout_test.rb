@@ -58,7 +58,9 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   test "tenant: the title sits 16 px in and 24 px under the top bar at 375 px, and the account reads as tabs" do
     sign_in_tenant
     page.current_window.resize_to(375, 812)
-    [ tenant_root_path, tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
+    # The home's search field sits 12 px under its title, as in the canvas; the content follows it.
+    assert_gutter tenant_root_path, gap: 12
+    [ tenant_users_path, tenant_account_path, tenant_settings_path ].each { |path| assert_gutter path }
 
     visit tenant_account_path
     assert_selector "#account-profile", visible: true
@@ -68,6 +70,87 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert_selector "#account-security", visible: true
     assert_no_selector "#account-profile", visible: true
     within("#account-password") { assert_selector "button[type=submit]", text: "Change password", visible: true }
+  end
+
+  test "tenant home at 375 px: the first step's action is an icon button of 44 px, and the Team header is as tall as its button" do
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_root_path
+
+    action = "#home-first-steps li[aria-current=step] a[aria-label]"
+    assert_selector action, visible: true
+    box = evaluate_script("(() => { const r = document.querySelector(#{action.to_json}).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()")
+    assert_equal [ 44, 44 ], box, "the action is a 44 px square"
+    assert_equal "", find(action).text.strip, "no visible label on the narrow screen"
+    assert_no_selector "#home-first-steps li[aria-current=step] a:not([aria-label])", visible: true
+
+    heights = evaluate_script(<<~JS.gsub("\n", " "))
+      (() => {
+        const header = document.querySelector("#home-team section > div");
+        const button = header.lastElementChild.getBoundingClientRect();
+        const text = header.firstElementChild.getBoundingClientRect();
+        return [Math.round(text.height), Math.round(button.height)];
+      })()
+    JS
+    add = "#home-team a[aria-label='Add person']"
+    assert_selector add, visible: true
+    assert_equal [ 44, 44 ], evaluate_script("(() => { const r = document.querySelector(#{add.to_json}).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()"), "Add person is a 44 px square"
+    assert_equal "", find(add).text.strip
+    assert_operator heights.first, :>=, 40, "the Team header has its subtitle"
+    assert_in_delta heights.last, heights.first, 4, "the header is about as tall as the button on its right"
+    assert_no_sideways_scroll
+  end
+
+  test "tenant home at 375 px: project and table rows are 56 to 64 px tall" do
+    Tenancy::Record.with_tenant("acme") do
+      model = Organizations::Project.order(:id).first.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.publish_later
+      model.apply_publication!
+    end
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+
+    visit tenant_root_path
+    assert_selector "#home-tables li"
+    assert_row_heights "#home-tables li"
+
+    Tenancy::Record.with_tenant("acme") { Organizations::Project.create!(name: "Second") }
+    visit tenant_root_path
+    assert_selector "#home-projects li", minimum: 2
+    assert_row_heights "#home-projects li"
+  end
+
+  test "project home at 375 px: attention first, table rows of 56 to 64 px, header and row actions as 44 px icons" do
+    project = Tenancy::Record.with_tenant("acme") do
+      project = Organizations::Project.order(:id).first
+      model = project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      model.publish_later
+      model.apply_publication!
+      project.models.create!(name: "Returns", identifier: "returns")
+      project.models.create!(name: "Suppliers", identifier: "suppliers")
+        .update_columns(publication_status: "error", publication_error: "The field CNPJ has repeated values and cannot become unique. Nothing changed in the table.")
+      project
+    end
+    sign_in_tenant
+    page.current_window.resize_to(375, 812)
+    visit tenant_project_path(project)
+
+    blocks = evaluate_script("[...document.querySelectorAll('#project-home > div > [id^=project-]')].map(b => b.id)")
+    assert_equal "project-attention", blocks.first, "attention comes first"
+    assert_selector "#project-tables li", count: 3
+    assert_row_heights "#project-tables li"
+    [ "#project-tables a[aria-label='New table']", "#project-tables li a[aria-label='New record in Note']" ].each do |action|
+      assert_selector action, visible: true
+      assert_equal [ 44, 44 ], evaluate_script("(() => { const r = document.querySelector(#{action.to_json}).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)] })()"), "#{action} is a 44 px square"
+      assert_equal "", find(action).text.strip
+    end
+    assert_no_selector "#project-tables a", text: "Open Structure", visible: true
+    edges = evaluate_script("[...document.querySelectorAll('#project-publication a, #project-publication button')].map(b => Math.round(b.getBoundingClientRect().right))")
+    assert_equal 2, edges.size
+    assert edges.all? { |right| right <= 375 - 16 }, "the publication's actions fit the width, got #{edges}"
+    assert_no_sideways_scroll
   end
 
   test "portal: the title sits 16 px in and 24 px under the top bar at 375 px, Open on the name's line" do
@@ -127,7 +210,9 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     activate "Log in"
     assert_no_current_path staff_login_path
     page.current_window.resize_to(375, 812)
-    [ staff_root_path, staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
+    # The home header's next sibling is its palette field, 12 px below the greeting.
+    assert_gutter staff_root_path, gap: 12
+    [ staff_organizations_path, staff_account_path ].each { |path| assert_gutter path }
     organization = Platform::Organization.find_by!(slug: "acme")
     visit staff_organization_path(organization)
     assert_selector "main h2", text: "Acme"
@@ -234,16 +319,16 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     # ↑ ↓, Esc and the focus on the title in the floating panel at 1024.
     page.current_window.resize_to(1024, 900)
     visit tenant_users_path
-    click_link "Ada Lovelace"
+    loading_panel { activate "Ada Lovelace" }
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
     assert_equal "detail-panel-title", evaluate_script("document.activeElement.id"), "the focus goes to the title"
     order = all("tr[data-record-id]").map { |tr| tr["data-record-id"] }
     following = order[order.index(ada.id.to_s) + 1]
-    find("body").send_keys(:down)
+    native_keys(:down)
     assert_selector "turbo-frame#record_panel [data-record-id='#{following}']"
-    find("body").send_keys(:up)
+    native_keys(:up)
     assert_selector "turbo-frame#record_panel h2", text: "Ada Lovelace"
-    find("body").send_keys(:escape)
+    native_keys(:escape)
     assert_no_selector "turbo-frame#record_panel [data-record-panel-target=panel]"
     assert_no_current_path(/record=/)
   end
@@ -268,7 +353,135 @@ class NarrowLayoutTest < ApplicationSystemTestCase
     assert role.reload.permissions.exists?(resource: "audit", action: "read")
   end
 
+  test "public frame at 375 px: a 56 px bar with no hairlines, the footer in two columns and 44 px preference targets" do
+    on_host "conectar.localhost"
+    page.current_window.resize_to(375, 812)
+
+    %w[token records-list].each do |section|
+      visit "/docs/#{section}"
+      frame = evaluate_script(<<~JS)
+        (() => { const bar = document.querySelector("body > div > header > div"), main = document.querySelector("main"), style = getComputedStyle(main);
+          const columns = [ ...document.querySelectorAll("footer h2") ].map((h) => Math.round(h.getBoundingClientRect().left));
+          const touch = [ ...document.querySelectorAll("footer form button") ].filter((b) => b.getClientRects().length).map((b) => {
+            const r = b.getBoundingClientRect(), after = getComputedStyle(b, "::after");
+            return [ Math.round(r.height - parseFloat(after.top) - parseFloat(after.bottom)), Math.round(r.width - parseFloat(after.left) - parseFloat(after.right)) ] });
+          return { bar: Math.round(bar.getBoundingClientRect().height), border: style.borderLeftWidth, links: !!document.querySelector("header nav[aria-label] a")?.getClientRects().length,
+                   columns: [ ...new Set(columns) ].length, touch: touch } })()
+      JS
+      assert_equal 56, frame["bar"], section
+      assert_equal "0px", frame["border"], "#{section}: no hairlines below lg"
+      assert_not frame["links"], "#{section}: the links move to the menu"
+      assert_equal 2, frame["columns"], "#{section}: footer in two columns"
+      assert_equal 2, frame["touch"].size
+      frame["touch"].each { |height, width| assert_operator [ height, width ].min, :>=, 44, "#{section}: touch target #{frame["touch"]}" }
+      assert_no_sideways_scroll
+    end
+  end
+
+  test "public API guide at 375 px: On this page, the authentication strip, an icon Copy and wrapped code" do
+    on_host "conectar.localhost"
+    page.current_window.resize_to(375, 812)
+
+    %w[token authentication errors records-list records-create records-delete].each do |section|
+      visit "/docs/#{section}"
+      assert_selector "select", visible: true
+      assert_no_selector "nav[aria-label='Guide sections']", visible: true
+      assert_no_sideways_scroll
+    end
+
+    assert_equal 16, evaluate_script("Math.round(document.querySelector('main select').getBoundingClientRect().left)"), "16 px side margin"
+    assert_equal 44, evaluate_script("Math.round(document.querySelector('main select').getBoundingClientRect().height)")
+
+    visit "/docs/authentication"
+    header, strip = evaluate_script(<<~JS)
+      (() => { const tablist = document.querySelector('#request [role=tablist][aria-label=Authentication]');
+               const header = tablist.closest('.border-b').getBoundingClientRect();
+               return [header.top, tablist.getBoundingClientRect().top] })()
+    JS
+    assert_operator strip, :>, header + 40, "Bearer / Basic sits in its own row under the header"
+    assert_equal "pre-wrap", evaluate_script("getComputedStyle(document.querySelector('#request pre code span')).whiteSpace")
+
+    visit "/docs/records-create"
+    row = evaluate_script(<<~JS)
+      (() => { const r = (e) => e.getBoundingClientRect(), panel = document.querySelector("#request");
+               const copy = r(panel.querySelector("button[data-action='clipboard#copy']"));
+               const auth = r(panel.querySelector("[role=tablist][aria-label=Authentication]")), lang = r(panel.querySelector("[role=tablist][aria-label=Language]"));
+               return { copy_left: copy.left, copy_right: copy.right, auth_right: auth.right, lang_right: lang.right,
+                        header: r(panel.querySelector("[class*=border-b]")).height } })()
+    JS
+    assert_in_delta row["copy_right"], row["auth_right"], 1, "Bearer / Basic ends on Copy's right edge"
+    assert_in_delta 8, row["copy_left"] - row["lang_right"], 1, "the language ends 8 px before Copy"
+    assert_in_delta 44 + 48, row["header"], 1, "Request at 375: a 44 px row and the strip"
+
+    record_clipboard_noop
+    %w[idle done].each do |state|
+      if state == "done"
+        %w[request response].each { |id| find("##{id} button[data-action='clipboard#copy']").click }
+        assert_selector "#response [data-clipboard-target=done]:not(.hidden)", visible: :all
+      end
+      %w[request response].each do |id|
+        box = copy_icon_offset(id)
+        assert_equal [ 32, 32 ], box["size"].map(&:round), "#{id} Copy is 32 × 32 (#{state})"
+        assert_operator box["touch"], :>=, 44, "#{id} Copy has a 44 px touch target"
+        assert_in_delta 0, box["dx"], 0.5, "#{id} Copy icon centred horizontally (#{state})"
+        assert_in_delta 0, box["dy"], 0.5, "#{id} Copy icon centred vertically (#{state})"
+      end
+    end
+  end
+
+  test "public API guide at 375 px: no Response header hides a tab, in en and pt-BR; long ones show a select" do
+    on_host "conectar.localhost"
+    page.current_window.resize_to(375, 812)
+    selects = %w[authentication errors records-list records-show records-create records-update records-delete]
+
+    { "en" => "en-US,en", "pt-BR" => "pt-BR,pt" }.each do |locale, accept|
+      accept_language(accept)
+      Api::Guide::SECTIONS.each do |section|
+        visit "/docs/#{section}"
+        assert_selector "#response[aria-label=#{locale == "en" ? "Response" : "Resposta"}]"
+        state = evaluate_script(<<~JS)
+          (() => { const panel = document.querySelector("#response");
+                   const row = panel.querySelector("[role=tablist]").parentElement;
+                   const select = panel.querySelector("select");
+                   return { tabs: !!row.offsetParent, fits: row.scrollWidth <= row.clientWidth, select: !!(select && select.offsetParent),
+                            page: document.documentElement.scrollWidth <= innerWidth } })()
+        JS
+        where = "#{section} in #{locale}"
+        assert state["page"], "no sideways scroll: #{where}"
+        assert_equal selects.include?(section), state["select"], "select shown: #{where}"
+        assert(state["select"] || (state["tabs"] && state["fits"]), "no hidden tab: #{where}")
+      end
+    end
+  ensure
+    accept_language("en-US,en")
+  end
+
   private
+
+  def assert_row_heights(selector)
+    heights = evaluate_script("[...document.querySelectorAll(#{selector.to_json})].map(r => Math.round(r.getBoundingClientRect().height))")
+    assert heights.any? && heights.all? { |h| h.between?(56, 64) }, "rows of #{selector} are 56 to 64 px tall, got #{heights}"
+  end
+
+  def accept_language(value)
+    agent = evaluate_script("navigator.userAgent")
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: agent, acceptLanguage: value)
+  end
+
+  def record_clipboard_noop
+    execute_script("navigator.clipboard.writeText = () => Promise.resolve()")
+  end
+
+  # The Copy button's size, its touch target and the offset between the centres of the visible icon and the button.
+  def copy_icon_offset(id)
+    evaluate_script(<<~JS, id)
+      ((id) => { const button = document.querySelector(`#${id} button[data-action='clipboard#copy']`); if (!button) return null;
+        const icon = [...button.querySelectorAll("svg")].find((svg) => svg.getBoundingClientRect().width > 0);
+        const b = button.getBoundingClientRect(), i = icon.getBoundingClientRect();
+        const touch = parseFloat(getComputedStyle(button, "::after").height) || 0;
+        return { size: [b.width, b.height], touch: touch, dx: (i.left + i.width / 2) - (b.left + b.width / 2), dy: (i.top + i.height / 2) - (b.top + b.height / 2) } })(arguments[0])
+    JS
+  end
 
   def on_host(host)
     Capybara.app_host = "http://#{host}"
@@ -278,7 +491,7 @@ class NarrowLayoutTest < ApplicationSystemTestCase
   # The page's title block (`data-page-head`: PageHeader, SettingsLayout, the environment's identity)
   # starts 16 px from the left edge (the shell's gutter, nothing added) and 24 px under the top bar,
   # keeps 24 px above what follows it, and nothing scrolls sideways.
-  def assert_gutter(path)
+  def assert_gutter(path, gap: 24)
     visit path
     assert_selector "main [data-page-head] h1"
     box = evaluate_script(<<~JS)
@@ -292,7 +505,7 @@ class NarrowLayoutTest < ApplicationSystemTestCase
         return { left: Math.round(left), gap: Math.round(next.getBoundingClientRect().top - bottom), top: Math.round(h1.getBoundingClientRect().top - bar) }; })()
     JS
     assert_equal 16, box["left"], "the title of #{path} starts 16 px from the edge"
-    assert_equal 24, box["gap"], "24 px between the title (and its lines) and the content of #{path}"
+    assert_equal gap, box["gap"], "#{gap} px between the title (and its lines) and what follows it on #{path}"
     assert_equal 24, box["top"], "the title of #{path} starts 24 px under the top bar"
     assert_no_sideways_scroll
   end

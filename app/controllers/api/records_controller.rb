@@ -10,6 +10,9 @@ class Api::RecordsController < Api::BaseController
     scope = filtered_records
     return if performed?
 
+    scope = queried_records(scope)
+    return if performed?
+
     page = paginated(scope)
     return if performed?
 
@@ -45,7 +48,7 @@ class Api::RecordsController < Api::BaseController
 
   def destroy
     record = visible_record(:delete)
-    if record.discard
+    if record.discard(actor: Current.api_user)
       head :no_content
     else
       render_model_failure(record)
@@ -140,6 +143,20 @@ class Api::RecordsController < Api::BaseController
       scope = scope.where(column => params[column])
     end
     scope
+  end
+
+  # The grid's query (q, filter, sort, dir) over what the person reads; what the grid ignores is a 422 here.
+  def queried_records(scope)
+    query = %i[ q filter sort dir ].index_with { |name| params[name] }
+    catalog = entry_class.listing_catalog
+    errors = catalog.query_errors(**query)
+    return catalog.apply(scope, **query) if errors.empty?
+
+    fields = errors.to_h do |parameter, (error, accepted)|
+      [ parameter, [ I18n.t("api.errors.query.#{error}", values: accepted.to_a.join(", ")) ] ]
+    end
+    render_api_error(status: :unprocessable_content, code: "validation", fields:,
+                     messages: fields.flat_map { |parameter, texts| texts.map { |text| "#{parameter} #{text}" } })
   end
 
   def visible_record(action)

@@ -22,4 +22,11 @@
             options: AccountProfile::GRID_DENSITIES.map { |value| [ t(".grid_density_#{value}"), value ] }) %>
     <% end %>
   <% end %>
+  <%= render SettingsSection::Row.new(label: t(".keyboard_shortcuts"), hint: t(".keyboard_shortcuts_hint")) do %>
+    <%= form_with model: @account_user, url: account_settings_path, data: auto_submit do |form| %>
+      <%= render Ui::SegmentedControl.new(label: t(".keyboard_shortcuts"), name: form.field_name(:keyboard_shortcuts), selected: @account_user.keyboard_shortcuts.to_s,
+            error: @account_user.errors[:keyboard_shortcuts].first,
+            options: %w[true false].map { |value| [ t(".keyboard_shortcuts_#{value}"), value ] }) %>
+    <% end %>
+  <% end %>
 <% end %>

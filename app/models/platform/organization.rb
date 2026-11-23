@@ -23,6 +23,7 @@ class Platform::Organization < ApplicationRecord
 
   before_save :mark_ready, if: -> { status_changed?(to: "success") }
   after_create_commit :provision_later
+  after_create_commit :broadcast_staff_provisioning, unless: :provisioning_changed?
   after_commit :broadcast_provisioning, on: %i[ create update ], if: :provisioning_changed?
   after_commit :release_retry_later, on: :update, if: :retry_scheduled?
 
@@ -64,7 +65,10 @@ class Platform::Organization < ApplicationRecord
   def provision_later = Platform::ProvisionTenantJob.perform_later(self)
 
   # Quem tem a tela do ambiente aberta relê a página: o refresh não leva dado da organização.
-  def broadcast_provisioning = broadcast_refresh_later_to(self, :provisioning)
+  def broadcast_provisioning
+    broadcast_refresh_later_to(self, :provisioning)
+    broadcast_staff_provisioning
+  end
 
   # Quando a espera acaba, a tela aberta libera a nova tentativa sem recarregar.
   def release_retry_later = Platform::ReleaseRetryJob.set(wait_until: retry_available_at).perform_later(self)
@@ -120,6 +124,8 @@ class Platform::Organization < ApplicationRecord
   def mark_ready = self.ready_at ||= Time.current
 
   def audit_extra = { organization_id: id }
+
+  def broadcast_staff_provisioning = broadcast_refresh_later_to(:staff_provisioning)
 
   def provisioning_changed?
     saved_change_to_status? || saved_change_to_provisioning_phase? || saved_change_to_retry_available_at?

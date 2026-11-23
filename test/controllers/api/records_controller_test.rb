@@ -407,6 +407,39 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ids[:second], json_data["customer_id"]
   end
 
+  test "many-to-many ids and a foreign key through the API record the change at both ends" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      publish_customers_orders(project)
+      doctors, patients, = publish_doctors_patients(project)
+      customers = project.models.find_by!(identifier: "customers")
+      {
+        doctor: Organizations::Model::Entry.for(doctors).create!.id, patient: Organizations::Model::Entry.for(patients).create!.id,
+        customers: 2.times.map { Organizations::Model::Entry.for(customers).create!.id }
+      }
+    end
+    headers = owner_headers
+
+    patch records_path(project, "doctors", ids[:doctor]), params: { data: { patients_ids: [ ids[:patient] ] } }, headers:, as: :json
+    assert_response :success
+    patch records_path(project, "doctors", ids[:doctor]), params: { data: { patients_ids: [] } }, headers:, as: :json
+    assert_response :success
+    post records_path(project, "orders"), params: { data: { customer_id: ids[:customers].first } }, headers:, as: :json
+    order = json_data["id"]
+    patch records_path(project, "orders", order), params: { data: { customer_id: ids[:customers].last } }, headers:, as: :json
+    assert_response :success
+
+    events = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(category: "record").order(:id).to_a }
+    assert_equal [
+      [ ids[:doctor], [ [ ids[:patient], "added" ] ] ], [ ids[:patient], [ [ ids[:doctor], "added" ] ] ],
+      [ ids[:doctor], [ [ ids[:patient], "removed" ] ] ], [ ids[:patient], [ [ ids[:doctor], "removed" ] ] ],
+      [ order, [ [ ids[:customers].first, "added" ] ] ], [ ids[:customers].first, [ [ order, "added" ] ] ],
+      [ order, [ [ ids[:customers].first, "removed" ], [ ids[:customers].last, "added" ] ] ],
+      [ ids[:customers].first, [ [ order, "removed" ] ] ], [ ids[:customers].last, [ [ order, "added" ] ] ]
+    ], events.map { |event| [ event.auditable_id, event.diff["links"].map { |link| link.values_at("target_id", "change") } ] }
+    assert(events.all? { |event| event.source == "api" })
+  end
+
   test "replaces many-to-many ids and rejects ids when the junction has extras" do
     project = seeded_project
     ids = Tenancy::Record.with_tenant("acme") do
@@ -579,19 +612,40 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
-  test "the records of a published model leave no audit event" do
+  test "API writes record created, updated and discarded events with the token's user and source api" do
     project = seeded_project
     Tenancy::Record.with_tenant("acme") { publish_notes(project) }
-    baseline = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.count }
-    headers = owner_headers
+    owner_id = Tenancy::Record.with_tenant("acme") { Organizations::User.find_by!(email: platform_users(:one).email).id }
 
-    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open", amount: 2 } }, headers: headers, as: :json
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers: owner_headers, as: :json
     id = json_data["id"]
-    patch records_path(project, "notes", id), params: { data: { title: "Later" } }, headers: headers, as: :json
-    delete records_path(project, "notes", id), headers: headers, as: :json
+    patch records_path(project, "notes", id), params: { data: { amount: 2 } }, headers: basic_header(platform_users(:one).email, "password"), as: :json
+    assert_response :success
+    delete records_path(project, "notes", id), headers: owner_headers, as: :json
     assert_response :no_content
 
-    assert_equal baseline, Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.count }
+    events = Tenancy::Record.with_tenant("acme") { Organizations::AuditEvent.where(category: "record").order(:id).to_a }
+    assert_equal %w[ record.created record.updated record.discarded ], events.map(&:action)
+    events.each do |event|
+      assert_equal [ "api", "Organizations::User", owner_id, id ], [ event.source, event.actor_type, event.actor_id, event.auditable_id ]
+      assert_nil event.actor_label
+    end
+    assert_equal({ "changed" => %w[ title status ] }, events.first.diff)
+    assert_equal({ "changed" => %w[ amount ] }, events.second.diff)
+    assert_equal({ "state" => %w[ active discarded ] }, events.third.diff)
+  end
+
+  test "keeping values in history changes neither the discovery nor the records' JSON" do
+    project = seeded_project
+    model = Tenancy::Record.with_tenant("acme") { publish_notes(project) }
+    headers = owner_headers
+    post records_path(project, "notes"), params: { data: { title: "Hello", status: "open" } }, headers:, as: :json
+    id = json_data["id"]
+    read = -> { [ "/api/projects/#{project.identifier}", records_path(project, "notes"), records_path(project, "notes", id) ].map { |path| get(path, headers:, as: :json) && response.parsed_body } }
+
+    before = read.call
+    Tenancy::Record.with_tenant("acme") { model.model_attributes.each { |attribute| attribute.update!(history_values: true) } }
+    assert_equal before, read.call
   end
 
   # Orçamento exato (test/test_helpers/query_budget_test_helper.rb): hoje não cresce com os registros.
@@ -658,7 +712,281 @@ class Api::RecordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "q searches the text fields literally and a whole number also matches the id and integer fields" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      klass = tasks_class(project)
+      {
+        percent: klass.create!(title: "Alpha 50%", amount: 4242).id,
+        plain: klass.create!(title: "Alpha 500").id,
+        underscore: klass.create!(title: "Gamma_x").id,
+        other: klass.create!(title: "Gammax").id
+      }
+    end
+    headers = owner_headers
+    titles = ->(query) { get(tasks_path(project, query), headers:, as: :json) && json_data.map { |row| row["title"] } }
+
+    assert_equal [ "Alpha 50%", "Alpha 500" ], titles.(q: "alpha")
+    assert_equal [ "Alpha 50%" ], titles.(q: "50%")
+    assert_equal [ "Gamma_x" ], titles.(q: "_")
+    assert_equal [ "Alpha 50%" ], titles.(q: "4242")
+    assert_equal [ "Gamma_x" ], titles.(q: ids[:underscore].to_s)
+    assert_equal 4, titles.(q: "  ").size
+    assert_equal 4, titles.(q: "").size
+  end
+
+  test "filter ORs the values of an attribute and ANDs the attributes, booleans by true or false" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      klass = tasks_class(project)
+      klass.create!(title: "Open done", status: "open", done: true)
+      klass.create!(title: "Open", status: "open", done: false)
+      klass.create!(title: "Late done", status: "late", done: true)
+      klass.create!(title: "Closed done", status: "closed", done: true)
+    end
+    headers = owner_headers
+    titles = ->(query) { get(tasks_path(project, query), headers:, as: :json) && json_data.map { |row| row["title"] } }
+
+    assert_equal [ "Open done", "Open", "Late done" ], titles.(filter: { status: %w[ open late ] })
+    assert_equal [ "Open done", "Late done" ], titles.(filter: { status: %w[ open late ], done: [ "true" ] })
+    assert_equal [ "Open" ], titles.(filter: { done: [ "false" ] })
+    assert_equal [ "Closed done" ], titles.(filter: { status: "closed" })
+    assert_response :success
+  end
+
+  test "sort orders by id, a scalar or a relation with ties by id in the same direction; id asc by default" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      customers = Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers"))
+      first, second = customers.create!, customers.create!
+      klass = tasks_class(project)
+      [
+        klass.create!(title: "B", amount: 2, customer_id: second.id),
+        klass.create!(title: "A", amount: 1, customer_id: first.id),
+        klass.create!(title: "C", amount: 2, customer_id: first.id)
+      ].map(&:id)
+    end
+    headers = owner_headers
+    order = ->(query) { get(tasks_path(project, query), headers:, as: :json) && json_data.map { |row| row["id"] } }
+    b, a, c = ids
+
+    assert_equal [ b, a, c ], order.({})
+    assert_equal [ c, a, b ], order.(dir: "desc")
+    assert_equal [ c, b, a ], order.(sort: "title", dir: "desc")
+    assert_equal [ a, b, c ], order.(sort: "amount")
+    assert_equal [ c, b, a ], order.(sort: "amount", dir: "desc")
+    assert_equal [ a, c, b ], order.(sort: "customer_id", dir: "asc")
+    assert_equal [ b, c, a ], order.(sort: "customer_id", dir: "desc")
+    assert_equal [ c, a, b ], order.(sort: "id", dir: "desc")
+  end
+
+  test "the grid's copied API address answers its records in its order" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      klass = notes_class(project)
+      [ [ "Beta", "open", 2 ], [ "Alpha", "open", 1 ], [ "Gamma", "closed", 3 ], [ "Delta", "open", 3 ] ].each do |title, status, amount|
+        klass.create!(title:, status:, amount:)
+      end
+    end
+    post tenant_login_url(host: tenant_api_host), params: { email: platform_users(:one).email, password: "password" }
+    headers = owner_headers
+
+    [ { q: "a", filter: { status: %w[ open ] }, sort: "amount", dir: "desc", page: "1" }, { filter: "open" }, { sort: "title" }, {} ].each do |query|
+      get tenant_records_url(project, "notes", host: tenant_api_host), params: query
+      assert_response :success
+      grid = css_select("tbody tr[data-record-id]").map { |row| row["data-record-id"].to_i }
+      address = css_select("header [data-clipboard-text-value]").first["data-clipboard-text-value"]
+
+      get address, headers:, as: :json
+      assert_response :success, "#{query} → #{address}"
+      assert_equal grid, json_data.map { |row| row["id"] }, address
+      assert_predicate grid, :any?
+    end
+  end
+
+  test "meta.total counts the filtered set and pagination keeps its limits" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      klass = tasks_class(project)
+      3.times { |index| klass.create!(title: "Open #{index}", status: "open") }
+      klass.create!(title: "Closed", status: "closed")
+    end
+    headers = owner_headers
+
+    get tasks_path(project, filter: { status: [ "open" ] }, per_page: 2, page: 2), headers:, as: :json
+    assert_response :success
+    assert_equal [ "Open 2" ], json_data.map { |row| row["title"] }
+    assert_equal({ "page" => 2, "per_page" => 2, "total" => 3 }, response.parsed_body["meta"])
+
+    get tasks_path(project, filter: { status: [ "closed" ] }, page: 2), headers:, as: :json
+    assert_equal [ [], 1 ], [ json_data, response.parsed_body.dig("meta", "total") ]
+
+    get tasks_path(project, q: "Open", per_page: 101), headers:, as: :json
+    assert_response :unprocessable_content
+    assert_nil json_error["fields"]
+  end
+
+  test "the query combines with owned_by_id and a relation id" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      other = Organizations::User.create!(first_name: "Oth", last_name: "Er", email: "other@example.com", password: "password", skip_default_group: true)
+      customers = Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers"))
+      customer = customers.create!(owned_by_id: owner.id)
+      klass = tasks_class(project)
+      klass.create!(title: "Mine open", status: "open", customer_id: customer.id, owned_by_id: owner.id)
+      klass.create!(title: "Mine open loose", status: "open", owned_by_id: owner.id)
+      klass.create!(title: "Mine closed", status: "closed", customer_id: customer.id, owned_by_id: owner.id)
+      klass.create!(title: "Other open", status: "open", customer_id: customer.id, owned_by_id: other.id)
+      { owner: owner.id, customer: customer.id }
+    end
+    headers = owner_headers
+
+    get tasks_path(project, filter: { status: [ "open" ] }, owned_by_id: ids[:owner], customer_id: ids[:customer]), headers:, as: :json
+    assert_response :success
+    assert_equal [ "Mine open" ], json_data.map { |row| row["title"] }
+    assert_equal 1, response.parsed_body.dig("meta", "total")
+  end
+
+  test "the query never widens the own scope and never reaches the trash" do
+    project = seeded_project
+    ids = Tenancy::Record.with_tenant("acme") do
+      model = publish_tasks(project, owned: true)
+      owner = Organizations::User.order(:id).first
+      member = own_reader(model)
+      grant_api!(member, %w[ read ])
+      klass = tasks_class(project)
+      klass.create!(title: "Theirs late", status: "late", owned_by_id: owner.id)
+      klass.create!(title: "Mine open", status: "open", owned_by_id: member.id)
+      klass.create!(title: "Mine binned", status: "open", owned_by_id: member.id).discard(actor: member)
+      { member: member.email, owner: owner.id }
+    end
+    headers = bearer_header(issue_token(ids[:member]))
+
+    get tasks_path(project, filter: { status: [ "late" ] }), headers:, as: :json
+    assert_response :success
+    assert_equal [ [], 0 ], [ json_data, response.parsed_body.dig("meta", "total") ]
+
+    get tasks_path(project, q: "Theirs", sort: "title"), headers:, as: :json
+    assert_equal [], json_data
+
+    get tasks_path(project, q: "Mine", filter: { status: [ "open" ] }, sort: "title", dir: "desc"), headers:, as: :json
+    assert_equal [ "Mine open" ], json_data.map { |row| row["title"] }
+
+    get tasks_path(project, filter: { status: [ "late" ] }, owned_by_id: ids[:owner]), headers:, as: :json
+    assert_response :forbidden
+  end
+
+  test "an invalid query parameter answers 422 with the refused parameter in fields and reads no record" do
+    project = seeded_project
+    table = Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      tasks_class(project).create!(title: "Open", status: "open")
+      tasks_class(project).table_name
+    end
+    headers = owner_headers
+    {
+      "filter[nope][]=x" => "filter[nope]",
+      "filter[title][]=Open" => "filter[title]",
+      "filter[due][]=2026-01-01" => "filter[due]",
+      "filter[customer_id][]=1" => "filter[customer_id]",
+      "filter[status][]=nope" => "filter[status]",
+      "filter[status][]=open&filter[status][]=" => "filter[status]",
+      "filter[status][x]=open" => "filter[status]",
+      "filter=open" => "filter",
+      "filter[]=open" => "filter",
+      "sort=nope" => "sort",
+      "sort=created_at" => "sort",
+      "sort[]=id" => "sort",
+      "dir=up" => "dir",
+      "dir[]=asc" => "dir",
+      "q[]=a" => "q",
+      "q[a]=b" => "q"
+    }.each do |query, parameter|
+      assert_no_queries_match(/FROM "#{table}"/) { get "#{records_path(project, "tasks")}?#{query}", headers:, as: :json }
+      assert_response :unprocessable_content, query
+      error = json_error
+      assert_equal [ 422, "validation" ], error.values_at("status", "code"), query
+      assert_equal [ parameter ], error["fields"].keys, query
+      assert_equal error["fields"][parameter].map { |text| "#{parameter} #{text}" }, error["messages"], query
+    end
+
+    get "#{records_path(project, "tasks")}?filter[status][]=nope&sort=nope&dir=up", headers: headers.merge("Accept-Language" => "pt-BR"), as: :json
+    assert_equal %w[ sort dir filter[status] ], json_error["fields"].keys
+    assert_equal [ "aceita só: open, closed, late" ], json_error["fields"]["filter[status]"]
+    assert_includes json_error["messages"], "dir aceita só: asc, desc"
+
+    get "#{records_path(project, "tasks")}?filter[title][]=Open&q[]=a", headers: headers.merge("Accept-Language" => "en"), as: :json
+    assert_equal({ "q" => [ "takes a single value" ], "filter[title]" => [ "is not an attribute that filters" ] }, json_error["fields"])
+
+    get "#{records_path(project, "tasks")}?filter=open", headers: headers.merge("Accept-Language" => "en"), as: :json
+    assert_equal({ "filter" => [ "takes filter[attribute][]=value" ] }, json_error["fields"])
+  end
+
+  test "blank sort, dir and filter are no query" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      tasks_class(project).create!(title: "Only")
+    end
+
+    get "#{records_path(project, "tasks")}?q=&sort=&dir=&filter=", headers: owner_headers, as: :json
+    assert_response :success
+    assert_equal [ "Only" ], json_data.map { |row| row["title"] }
+  end
+
+  test "index query budget with a query does not grow with the records" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") do
+      publish_tasks(project)
+      seed_tasks(project, 10)
+    end
+    headers = owner_headers
+    path = tasks_path(project, q: "Task", filter: { status: [ "open" ], done: [ "true" ] }, sort: "customer_id", dir: "desc")
+
+    assert_queries_count(11) { get path, headers:, as: :json }
+    assert_equal 10, json_data.length
+
+    Tenancy::Record.with_tenant("acme") { seed_tasks(project, 10) }
+    assert_queries_count(11) { get path, headers:, as: :json }
+    assert_equal 20, json_data.length
+  end
+
   private
+  def tasks_class(project)
+    Organizations::Model::Entry.for(project.models.find_by!(identifier: "tasks"))
+  end
+
+  def tasks_path(project, query = {})
+    path = records_path(project, "tasks")
+    query.empty? ? path : "#{path}?#{query.to_query}"
+  end
+
+  # Text, enumeration, boolean, integer, date and an N:1 relation: what filters, sorts and does neither.
+  def publish_tasks(project, owned: false)
+    customers = project.models.create!(name: "Customer", identifier: "customers", owned:)
+    publish_model(customers)
+    model = project.models.create!(name: "Task", identifier: "tasks", owned:)
+    model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+    model.model_attributes.create!(name: "Status", identifier: "status", kind: "enumeration", enum_values: %w[ open closed late ])
+    model.model_attributes.create!(name: "Done", identifier: "done", kind: "boolean")
+    model.model_attributes.create!(name: "Amount", identifier: "amount", kind: "integer")
+    model.model_attributes.create!(name: "Due", identifier: "due", kind: "date")
+    model.model_attributes.create!(name: "Customer", identifier: "customer", kind: "relation", cardinality: "n_to_one", related_model: customers)
+    publish_model(model)
+  end
+
+  def seed_tasks(project, count)
+    customers = Organizations::Model::Entry.for(project.models.find_by!(identifier: "customers"))
+    count.times { |index| tasks_class(project).create!(title: "Task #{index}", status: "open", done: true, customer_id: customers.create!.id) }
+  end
+
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))
   end

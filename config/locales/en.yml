@@ -26,6 +26,7 @@ en:
     created_by_html: "Created by %{name} on %{date}"
     created_html: "Created on %{date}"
     discard: Discard
+    history: History
     navigate: Previous and next record
     next: Next record
     previous: Previous record
@@ -33,6 +34,53 @@ en:
     relations: Related records
     shortcuts: Shortcuts
     updated_html: "Updated %{date}"
+  history_timeline:
+    api: API
+    empty:
+      description: Changes to this record show up here from now on.
+      title: Nothing in the history yet
+    error:
+      description: Check the connection and try again.
+      title: Could not load the history
+    more: "+%{count}"
+    more_link: View full history
+    newest_first: Newest first
+    pages: Pages of the history
+    removed_person: Removed person
+    today: "Today, %{date}"
+    verbs:
+      created: created the record
+      discarded: moved it to the trash
+      fields:
+        one: edited 1 field
+        other: "edited %{count} fields"
+      links: changed links
+      links_in: "changed links in %{relations}"
+      named: "edited %{fields}"
+      other: changed the record
+      owner: changed the owner
+      restored: restored it from the trash
+    view_in_activity: View in Activity
+    yesterday: "Yesterday, %{date}"
+  history_changes:
+    changes:
+      added: added
+      discarded: removed
+      removed: removed
+      restored: added
+      updated: changed
+    filled:
+      one: Filled in, value not kept
+      other: Filled in, values not kept
+    link_extras_hidden: Some link details cannot be seen
+    links: Links
+    links_hidden: There are links you cannot see
+    not_kept: Changed, value not kept
+    state: State
+    states:
+      active: Active
+      discarded: In the trash
+    to: to
   detail_panel:
     kinds:
       event: Event
@@ -63,6 +111,7 @@ en:
     new: "New %{model}"
     new_title: New record
     open_page: Open
+    open_page_command: Open page
     save: Save
     switch: "↑ ↓ switch records"
     tabs: Record sections
@@ -94,22 +143,217 @@ en:
         generic: Check the address with whoever sent you the link.
         portal: Go to conectar
     project_homes:
-      show:
-        description: Open the published tables in this project.
-        tables: Published tables
-        empty: No published tables yet.
+      attention:
+        publication:
+          title: "The publication of %{model} failed"
+          caption: "%{distance} ago"
+          action: See the error
         drafts:
-          one: "%{count} draft"
-          other: "%{count} drafts"
-    homes:
+          title:
+            one: 1 draft not yet published
+            other: "%{count} drafts not yet published"
+          caption: "%{model}, edited %{distance} ago"
+          action: Open Structure
+      publication:
+        failed:
+          title: "%{model} was not published"
+          text: "Failed %{distance} ago: %{error}"
+          unknown: the publication stopped with an error.
+        publishing:
+          title: "%{model} is being published"
+          text: "Requested %{distance} ago. The page updates the table when it ends."
+      status:
+        draft: Draft
+        publishing: Publishing
+        error: Publication failed
+        published: Published
+      recents:
+        table: Table
+        screen: Screen of the project
       show:
-        greeting: "Welcome, %{first_name}"
-        projects: Projects
+        kicker: Project
+        description: The tables of this project, what is in draft and what changed.
+        attention: Attention
+        first_steps: First steps
+        first_steps_caption: Each step checks itself when it happens in this project.
+        publication: Publication
+        publication_caption: the last request of this project
+        see_in_structure: See in Structure
+        try_again: Try again
+        tables: Tables
+        tables_schema: "%{published}, %{drafts}"
+        published:
+          one: 1 published
+          other: "%{count} published"
+        tables_count:
+          one: 1 table
+          other: "%{count} tables"
+        open_structure: Open Structure
+        new_table: New table
+        new_record: "New record in %{table}"
+        fields:
+          one: 1 field
+          other: "%{count} fields"
+        no_tables: No table you can read yet
+        no_tables_hint: When a table of this project opens to you, it shows here.
+        no_tables_schema: Create a table in Structure and publish it to open its records grid and the API.
+        api:
+          title: API
+          caption: the address of this project's tables
+          address: Address of the project in the API
+          reference: API reference
+        continue: Continue
+        continue_caption: what you opened last in this project
+        activity: Project activity
+        activity_caption: "records and structure of %{project}"
+        see_activity: See in Activity
+        rail:
+          label: About this project
+          api: Project API
+          jwt:
+            "true": Bearer with a 1-hour token.
+            "false": Bearer is off in the environment.
+          basic:
+            "true": Basic with email and password.
+            "false": Basic is off in the environment.
+          team: Team with access
+          team_count: "%{people} in %{groups}"
+          people:
+            one: 1 person
+            other: "%{count} people"
+          groups:
+            one: 1 group
+            other: "%{count} groups"
+          access: Your access
+    homes:
+      recents:
+        environment_screen: Environment screen
+        project_screen: "Screen of the project %{project}"
+        table: "Table in %{project}"
+        record: "Record in %{model}"
+      attention:
+        publication:
+          title: "The publication of %{model} failed"
+          caption: "%{distance} ago, in the project %{project}"
+          action: See the error
+        emails:
+          title:
+            one: 1 email was not delivered
+            other: "%{count} emails were not delivered"
+          caption: in the last 24 hours
+          action: Open emails
+        never_signed_in:
+          title:
+            one: 1 person never signed in
+            other: "%{count} people never signed in"
+          caption: "%{names}, added more than 7 days ago"
+          action: See people
+        plan:
+          title:
+            projects: "%{count} of %{limit} projects of the Test plan"
+            tables: "%{count} of %{limit} tables of the Test plan"
+            people: "%{count} of %{limit} people of the Test plan"
+          caption:
+            projects: "%{count} left before the ceiling, where the environment stops creating projects"
+            tables: "%{count} left before the ceiling, where the environment stops creating tables"
+            people: "%{count} left before the ceiling, where no one else can be added"
+          action: See plan
+      since:
+        title:
+          one: "1 record created or edited in %{table}"
+          other: "%{count} records created or edited in %{table}"
+        activity: See in Activity
+        table: Open table
+      first_steps:
+        table:
+          label: Create the first table
+          hint: Name it and add its fields; it starts as a draft.
+          action: Open Structure
+        publish:
+          label: Publish the table
+          hint: Publishing creates the table and opens the records grid and the API.
+          action: Open Structure
+        records:
+          label: Add records
+          hint: Right in the grid, one by one.
+          action: Open table
+        person:
+          label: Add a person
+          hint: With an email and a group; they come in with the group's access.
+          action: Add person
+        token:
+          label: Try the API
+          hint: Exchange email and password for a token and list the records.
+          action: Open API reference
+      no_access:
+        description: "Your account is part of %{environment}."
+        title: You do not have access to any area yet
+        reason: None of your groups opens tables, people or settings in this environment. An owner of the environment grants access.
+        owners: Who to ask
+        owners_caption: The owners of the environment
+        write: Write email
+        later: When access arrives, this page shows your tables. You do not need to sign out and in again.
+      show:
         title: Home
-        choose: Open a project to continue.
-        open_projects: Open Projects
-        unavailable: You do not have access to a project yet.
-        recents: Recent
+        greeting:
+          morning: "Good morning, %{first_name}"
+          afternoon: "Good afternoon, %{first_name}"
+          evening: "Good evening, %{first_name}"
+        description:
+          default: "What needs attention, where you left off and what changed in %{environment}."
+          return: "Your last visit was %{distance} ago. See what changed in your tables."
+          first_steps:
+            one: Your environment is ready. One step left for the team to start using it.
+            other: "Your environment is ready. %{count} steps left for the team to start using it."
+        attention: Attention
+        items:
+          one: 1 item
+          other: "%{count} items"
+        since: Since your last visit
+        since_caption: "%{distance} ago, on %{date}"
+        since_activity: See in Activity
+        first_steps: First steps
+        first_steps_caption: Each step checks itself when it happens. The block goes away after the last one.
+        dismiss: Dismiss
+        welcome: "Welcome to %{environment}"
+        continue: Continue
+        continue_caption: what you opened last
+        projects: Projects
+        projects_count:
+          one: 1 project
+          other: "%{count} projects"
+        new_project: New project
+        project_tables:
+          one: 1 table
+          other: "%{count} tables"
+        drafts:
+          one: 1 draft
+          other: "%{count} drafts"
+        current: Current
+        tables: Tables
+        tables_of: "of the project %{project}"
+        structure: Structure
+        no_tables: No published table yet
+        no_tables_hint: Publishing a table in Structure opens its records grid and the API.
+        records:
+          one: "%{formatted} record"
+          other: "%{formatted} records"
+        new_record: New
+        new_record_in: "New record in %{table}"
+        team: Team
+        team_hint: who works in this environment
+        add_person: Add person
+        plan: Plan and usage
+        plan_settings: What each plan includes
+        activity: Activity
+        activity_caption: what changed in the environment
+        see_all: See all
+        rail:
+          label: About this environment
+          environment: Environment
+          plan: "%{plan} plan, created on %{date}"
+          owners: Who administers
+          shortcuts: Shortcuts
     settings:
       show:
         title: Settings
@@ -207,6 +451,47 @@ en:
     on_this_page: On this page
     context: Page context
     shortcuts: Shortcuts
+  public_frame:
+    nav:
+      label: Main
+      product: Product
+      api: API
+      pricing: Pricing
+      docs: Docs
+      login: Log in
+      signup: Create account
+      dashboard: Dashboard
+      menu: Menu
+      open_menu: Open menu
+      close_menu: Close menu
+      preferences: "— theme and language"
+    footer:
+      tagline: Your operation's data, in order.
+      signature: "— conectar · 2026"
+      product:
+        title: Product
+        journey: Journey
+        api: API
+        pricing: Pricing
+      docs:
+        title: Docs
+        guide: API guide
+        authentication: Authentication
+        errors: Errors
+      account:
+        title: Account
+        login: Log in
+        signup: Create account
+        dashboard: Dashboard
+    preferences:
+      theme_dark: Switch to the dark theme
+      theme_light: Switch to the light theme
+      locale: "Switch the language to %{language}"
+      locale_tip: Português · English
+      failed: Could not save the preference. Try again.
+      languages:
+        en: English
+        pt-BR: Português
   app_shell:
     skip: Skip to content
     navigation: Navigation
@@ -219,6 +504,7 @@ en:
     logout: Log out
     search: Search or go to…
     search_tip: Search or go to… (⌘ K)
+    going_to: "Going to %{name}"
     nav:
       home: Home
       projects: Projects
@@ -254,9 +540,18 @@ en:
       other: "%{count} results"
   auth_card:
     or: or
-    admin: Administration
+    back_to_site: Back to site
     invalid_credentials: Incorrect email or password.
   ui:
+    code_panel:
+      copy: Copy
+      copied: Copied
+      failed: Could not copy
+    guide_nav:
+      empty: No matches
+      count:
+        one: "%{count} section"
+        other: "%{count} sections"
     code_input:
       digit: Digit %{position} of %{total}
     breadcrumb:
@@ -351,6 +646,11 @@ en:
       unsupported_media_type: Use JSON.
       payload_too_large: The request is too large.
       unavailable: Try again later.
+      query:
+        single: takes a single value
+        filter_format: "takes filter[attribute][]=value"
+        not_filterable: is not an attribute that filters
+        inclusion: "takes only: %{values}"
   forbidden:
     title: You don't have access to this page
     tenant_body: Your access in %{environment} does not include this page. Whoever manages people can change that.
@@ -363,15 +663,6 @@ en:
     back_home: Back to start
   layouts:
     skip_to_content: Skip to content
-    portal_navbar:
-      how: How it works
-      pricing: Plans
-      documentation: Documentation
-      download: Download
-      signup: Create account
-      login: Log in
-      dashboard: Dashboard
-      menu: Menu
     chrome:
       search: Search
       plans:
@@ -505,6 +796,7 @@ en:
           email: Email
           token: API token
           request: Request
+          record: Record
         source:
           web: Web
           api: API
@@ -554,6 +846,11 @@ en:
             failed: API token refused
           request:
             denied: Request denied
+          record:
+            created: Record created
+            updated: Record updated
+            discarded: Record moved to the trash
+            restored: Record restored
       organizations/mail_delivery:
         status:
           sent: Sent
@@ -568,93 +865,39 @@ en:
     format:
       delimiter: ","
       separator: "."
-  home:
-    show:
-      headline_line1: Model once.
-      headline_line2: Publish REST.
-      lede: Define attributes in the browser, publish the table, then call REST on your organization host.
-      try_sample: See how it works
-      hero:
-        strip_label: Publication status
-        strip_kicker: pipeline
-        strip_led_label: live
-        status_draft: Draft
-        status_modeling: Modeling
-        status_published: Published
-        status_api_live: API live
-      how:
-        kicker: flow
-        title: How it works
-        lede: From account to live REST on your organization host.
-        account:
-          title: Create your account
-          body: Sign up on the portal. Dashboard first, organization next.
-        environment:
-          title: Open your environment
-          body: Name and slug. We create the database and make you owner.
-        publish:
-          title: Model and publish
-          body: Define attributes, then publish to create the table.
-        api:
-          title: Use the API
-          body: Published tables expose REST on your organization host.
-      pricing:
-        kicker: plans
-        title: Start free
-        lede: Both plans are free.
-        default_badge: Default on signup
-        cta: Create account
-        cta_soon: Available soon
-      documentation:
-        kicker: docs
-        title: Documentation
-        lede: API reference is on the way.
-        cta_soon: Available soon
-        term_title: conectar
-        term_shell: zsh
-        get_command: "curl -s https://acme.conectar.localhost/api/projects/demo/customers/1"
-        get_status: "HTTP/1.1 200 OK"
-        get_body: '{"id":1,"name":"Ada"}'
-        post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
-        post_status: "HTTP/1.1 201 Created"
-        post_body: '{"id":1,"name":"Ada"}'
-      footer:
-        nav: Footer
-        back_to_top: Back to top
-    product_demo:
-      nav_back: Back
-      nav_forward: Forward
-      model_crumb: Tables / Customers
-      model_name: Customers
-      model_lede: Attributes of this table
-      attributes_heading: Attributes
-      attr_builtin: built-in
-      status_draft: Draft
-      status_published: Published
-      publish: Publish
-      attr_name: name
-      attr_name_type: text
-      attr_status: status
-      attr_status_type: enumeration
-      api_method: GET
-      api_send: Send
-      api_request_tabs: Request
-      api_tab_auth: Auth
-      api_tab_headers: Headers
-      api_auth_type: Type
-      api_auth_user: Username
-      api_status: 200 OK
-      api_latency: 14 ms
-      api_response: Response
-      copy_curl: Copy curl
-      demo_account_name: Alex Owner
-      demo_account_caption: Owner
-      account_empty: Nothing here yet. Create an environment to get started.
-      hint_account: Portal dashboard, before an organization.
-      hint_environment: Creating the organization database.
-      hint_publish: Publish the draft to create the table.
-      hint_published: Table published. Schema is live.
-      hint_api: Same resource on the organization API.
+  home_blocks:
+    header:
+      search: Search or go to…
+    tiles:
+      changed: Changed
+    steps:
+      done: Done
+      progress: "%{done} of %{total}"
+      pending: To do
+    feed:
+      today: "today %{time}"
+      yesterday: "yesterday %{time}"
+    team:
+      people:
+        one: 1 person
+        other: "%{count} people"
+      groups:
+        one: 1 group
+        other: "%{count} groups"
+      in: in
+      never:
+        one: 1 never signed in
+        other: "%{count} never signed in"
+      more:
+        one: " and 1 more"
+        other: " and %{count} more"
+      see: See
+    usage:
+      projects: Projects
+      tables: Tables
+      people: People
+      of: "%{count} of %{limit}"
+      tables_hint: N:N helper tables do not count.
   organizations:
     show:
       create: Create your environment
@@ -719,6 +962,24 @@ en:
   staff:
     homes:
       show:
+        attention: Attention
+        calm: Nothing needs attention now
+        signups: View sign-ups from the last 7 days
+        provisionings: Provisioning
+        queue: View queue
+        no_provisionings: No environments queued, creating or with errors.
+        organizations: Recent organizations
+        all: View all
+        search: Organization, address or owner
+        search_submit: Search
+        no_organizations: No organizations yet.
+        activity: Platform activity
+        all_activity: View activity
+        commands:
+          queue: View the creation queue
+          organizations: View all organizations
+          activity: View all platform activity
+        no_activity: No platform activity yet.
         title: Home
         summary: Summary
         morning: "Good morning, %{first_name}"
@@ -835,6 +1096,7 @@ en:
           submit: Set password
     organizations:
       show:
+        copy_address: Copy environment address
         title: Environment
         address: Address
         slug: Identifier
@@ -915,6 +1177,10 @@ en:
       grid_density_compact: Compact
       grid_density_standard: Standard
       grid_density_comfortable: Comfortable
+      keyboard_shortcuts: Keyboard shortcuts
+      keyboard_shortcuts_hint: "Off, single-letter keys do nothing: /, G + letter and the action letters. ⌘/Ctrl+K and the keys with a modifier still work."
+      keyboard_shortcuts_true: "On"
+      keyboard_shortcuts_false: "Off"
     security:
       title: Security
       description: How you prove it is you.
@@ -968,16 +1234,15 @@ en:
       signup: Create account
   staff_sessions:
     new:
-      title: Log in
+      title: Log in to the control panel
       lede: Access for the conectar team.
       email: Email
       password: Password
       submit: Log in
-      footer: No code, Google or sign up here.
   identity_entries:
     show:
       title: Continue with Google
-      lede: We are taking you to Google to confirm who you are.
+      opening: Opening Google…
       submit: Continue with Google
   tenant_sessions:
     new:
@@ -988,7 +1253,7 @@ en:
       submit: Log in
       code: Get a code by email
       identity: Continue with Google
-      footer: Your account here belongs to this environment. The portal one is another.
+      footer: Use your account for this environment.
       signup_prompt: No account here?
       signup: Create account
   session_email_codes:
@@ -1096,6 +1361,9 @@ en:
     empty:
       title: No tables yet
       description: Create the first table. Its fields and relations show up here.
+  settings_shortcuts:
+    save: Save section
+    discard: Discard changes
   model_builder:
     fields: Fields
     add_field: Add field
@@ -1110,6 +1378,7 @@ en:
       failed: The new order was not saved. The list is back as it was.
     views:
       label: Data or structure
+      open_data: View data
       data: Data
       structure: Structure
     status:
@@ -1137,6 +1406,7 @@ en:
       backfill: "Used only once, when this field becomes required after publishing, for the records that are empty. It never becomes the default value."
       required_published: "After publishing, a required field needs every record to have a value: a default value (or the table being empty) for a new one, or no empty records for an existing one."
       default_value: Fills in new records that leave this field out. It never changes existing records and takes effect right away, without publishing.
+      history_values: The record history shows the old and new value of this field. Off, it only shows that the field changed. Takes effect right away, without publishing.
       junction_name: Optional. Defaults to the two table names. Extra fields go on this auxiliary table.
       unique_keys: Records cannot repeat the same combination of values. Add a key with two or more fields.
       unique_key: Pick two or more fields. File and many-to-many fields cannot be part of a key. Records with an empty value in any of them are not checked.
@@ -1560,6 +1830,7 @@ en:
       password_defined: Set
       password_undefined: Not set
       password_new: Set a new one
+      password_new_command: New password
       password_set: Set password
       password_title: Set password
       verified: Verified
@@ -1727,6 +1998,7 @@ en:
         junction_name: Auxiliary table name
         default_value: Default value
         backfill_value: Fill the empty ones with
+        history_values: Keep values in history
       organizations/group:
         identifier: Identifier
         name: Name
@@ -1919,6 +2191,7 @@ en:
     no_results: No projects match your search.
     missing: Project unavailable. Close the panel and choose another project.
   organization_screens:
+    view_owner: View owner
     title: Organizations
     description: 'Environments created on the platform. Read only: tenant data stays
       in its environment.'
@@ -1951,3 +2224,167 @@ en:
     plans:
       test: Test
       standard: Standard
+  docs:
+    show:
+      title: "%{section} · API guide · conectar"
+      kicker: "%{group} · %{section}"
+      groups:
+        start: Getting started
+        records: Records
+      nav: Guide sections
+      search: Search the guide
+      on_this_page: On this page
+      note: Example with the Pedidos table of a fictional project. In your environment, the reference uses your tables.
+      table: orders
+      request: Request
+      response: Response
+      authentication: Authentication
+      language: Language
+      status: Response code
+      request_example: Request example
+      response_example: Response example
+    sections:
+      token:
+        title: Get a token
+        lede: "Trades email and password for a JWT, valid for 1 hour. No refresh: when it expires, ask for another."
+        notes:
+          "200": Send the token in the Authorization header of every call, as Bearer.
+          "401": "Always 401 when no token is issued: wrong password, account without a password, scheme turned off or no api permission."
+          "429": Too many attempts. The Retry-After header says in how many seconds to try again.
+      authentication:
+        title: Bearer and Basic
+        lede: Two ways to identify yourself. Bearer carries the JWT; Basic carries email and password on every call. The environment can turn either one off.
+        notes:
+          "200": The list comes in data; the pagination, in meta.
+          "400": Bearer and Basic in the same request. Send only one.
+          "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+          "403": The credential is valid, but the person lacks the api permission or access to the table.
+      envelope:
+        title: Envelope
+        lede: "Every response has the same shape: data with the content and, in lists, meta with the pagination."
+        list: list
+        item: item
+        notes:
+          list: Lists bring data and meta.
+          item: Read, create and update return one item in data.
+      pagination:
+        title: Pagination
+        lede: Lists come in pages of 25. Ask for the next one until page × per_page reaches total.
+        notes:
+          "200": total counts the records your role sees.
+          "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+      errors:
+        title: Errors
+        lede: "Every error has the same body. The code is stable and in English: use it in your code, not the text."
+        notes:
+          "422": "Validation: fields brings the error of each field."
+          "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+          "403": The credential is valid, but the person lacks the api permission or access to the table.
+          "413": A write with a body over 8 MB.
+          "415": A write without Content-Type application/json.
+          "429": Over the call limit. See the Retry-After header.
+      rate_limit:
+        title: Rate limit
+        lede: Token requests and attempts with an invalid credential count per IP; authenticated calls count per person. Over the limit, the response is 429 with the Retry-After header.
+        notes:
+          "429": The Retry-After header says in how many seconds to call again.
+      records_list:
+        title: List %{table}
+        nav: List
+        lede: Returns the %{table} records your role sees, with the same scope as the screens. q, filter, sort and dir search, filter and sort like the grid.
+        fields_title: Record fields
+        fields_hint: They come from the published schema. Click a key to find it in the example.
+        notes:
+          "200": The list comes in data; the pagination, in meta.
+          "422": "An invalid query parameter: fields names each refused parameter and what it takes."
+      records_show:
+        title: Get a record of %{table}
+        nav: Get one
+        lede: Returns one record by id.
+        fields_title: Record fields
+        fields_hint: They come from the published schema. Click a key to find it in the example.
+        notes:
+          "200": The record comes in data.
+      records_create:
+        title: Create a record in %{table}
+        nav: Create
+        lede: Creates a record in %{table} and returns the full record.
+        fields_title: Fields
+        fields_hint: The keys are the identifiers of the table's fields.
+        notes:
+          "201": "Created: the record comes back in data."
+      records_update:
+        title: Update a record of %{table}
+        nav: Update
+        lede: "Send only what changes: what you leave out stays as it is."
+        fields_title: Fields
+        fields_hint: All optional in this call.
+        notes:
+          "200": The record comes back in data, already updated.
+      records_delete:
+        title: Delete a record of %{table}
+        nav: Delete
+        lede: "Sends the record to the trash for 30 days. The API cannot restore it: only the screens can."
+        notes:
+          "204": No body. The record leaves the lists and the relations.
+    notes:
+      "401": No credential, an invalid credential, an expired token or a scheme turned off in the environment.
+      "403": The credential is valid, but the person lacks the api permission or access to the table.
+      "404": The table or the record does not exist in this project, or is outside what the role sees.
+      "409": A repeated unique value, or a record held by a relation.
+      "422": "Validation: fields brings the error of each field."
+      "429": Over the call limit. See the Retry-After header.
+    fields:
+      page: { type: parameter, rule: Default 1. }
+      per_page: { type: parameter, rule: Default 25. }
+      q: { type: parameter, rule: Searches the text fields; a whole number also matches the id and the integer fields. }
+      filter: { type: "parameter, repeatable", rule: "%{name} · %{values}. Repeated, any of the values; another filter adds an AND." }
+      sort: { type: parameter, rule: "Sorts by %{keys}. Default id; ties by id." }
+      dir: { type: parameter, rule: asc (default) or desc. }
+      id: { type: integer, rule: Generated on create. }
+      created_at: { type: ISO 8601 date and time, rule: Generated on create. }
+      updated_at: { type: ISO 8601 date and time, rule: Changes on every update. }
+      codigo: { type: text, rule: "Código · required, unique." }
+      cliente_id: { type: "N:1 relation → Clientes", rule: "Cliente · required. Id of a customer you see." }
+      status: { type: enumeration, rule: "Status · em_aberto, pago, enviado, entregue, cancelado." }
+      total: { type: "decimal, as text", rule: Total. }
+      entregar_ate: { type: ISO 8601 date, rule: Entregar até. }
+      nota_fiscal: { type: file, rule: "Nota fiscal · the url downloads the file and expires in 10 min." }
+      nota_fiscal_write: { type: file, rule: "Nota fiscal · send filename, content_type and data in base64." }
+      owned_by_id: { type: integer, rule: Owner of the record. Generated on create. }
+    types:
+      or: " or "
+      text: text
+      integer: integer
+      decimal_string: decimal, as text
+      number: number
+      boolean: true or false
+      date: ISO 8601 date
+      date_time: ISO 8601 date and time
+      enum: enumeration
+      file: file
+      file_upload: file in base64
+      id: id
+      id_array: list of ids
+    rules:
+      required: required
+      unique: unique
+      relation: points to %{table}
+      file_read: the url downloads the file and expires in %{minutes} min
+      file_write: send filename, content_type and data in base64
+  api_addresses:
+    copy: Copy the API address
+    copied: API address copied
+    failed: Couldn't copy the address
+  api_reference:
+    back_command: Back to records
+    title: "%{section} · %{table} · API · conectar"
+    crumb: API
+    link: API
+    back: Records
+    command: API reference
+    record_link: See in the reference
+    note: "Fictional examples in the real shape of the %{table} table: keys, types and rules come from the published schema; the values are not your records."
+    no_api: Your account does not use the API in this environment; ask whoever manages it for access.
+    other_tables: Other tables
+    search: Search table or route

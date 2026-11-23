@@ -80,6 +80,9 @@ class Tenant::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /550 rejected \[email\]/
     assert_select "nav[aria-label=Breadcrumb] a", text: "Sent emails"
     assert_select "main a", text: "Edit", count: 0
+
+    get tenant_emails_url(record: delivery.id, host: host_for("acme"))
+    assert_select "#record_panel a[data-command='Open page']"
   end
 
   test "never lists or opens deliveries of another tenant or of the control plane" do

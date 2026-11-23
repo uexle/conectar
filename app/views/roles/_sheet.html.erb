@@ -1,13 +1,18 @@
 <%# locals: role, surface (:panel beside the list, :page on its own). Reading only: editing is on the role's editor. %>
 <% surface = local_assigns.fetch(:surface, :panel) %>
 <% panel = surface == :panel %>
+<% copy = copy_api_address("/api/roles/#{role.identifier}") %>
 <%= render DetailPanel.new(kind: :role, id: role.id, title: role.name, seal: (t("roles.cards.protected") if role.protected_record?), surface:,
       close_url: roles_list_path(**list_query, **list_page), page_url: (role_page_path(role) if panel), key: "role-#{role.id}") do |sheet| %>
-  <% if @editable %>
+  <% if @editable || copy %>
     <% sheet.with_actions do %>
-      <%# Beside the list it leaves the frame; on its own page E presses it and Discard comes back here. %>
-      <% edit = panel ? { href: role_edit_path(role), data: { turbo_frame: "_top" } } : { href: role_edit_path(role, from: "show"), data: { record_page_target: "edit" } } %>
+      <%= copy %>
+      <% if @editable %>
+      <%# Beside the list it leaves the frame; on its own page it declares E (the keyboard presses it) and Discard comes back here. %>
+      <% edit = command_attributes(t("roles.sheet.edit"), icon: "pencil-simple", shortcut: ("E" unless panel)) %>
+      <% edit = panel ? edit.deep_merge(href: role_edit_path(role), data: { turbo_frame: "_top" }) : edit.merge(href: role_edit_path(role, from: "show")) %>
       <%= render(Ui::Button.new(variant: :secondary, size: :sm, **edit)) { t("roles.sheet.edit") } %>
+      <% end %>
     <% end %>
   <% end %>
 

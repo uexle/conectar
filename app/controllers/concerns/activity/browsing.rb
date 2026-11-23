@@ -3,7 +3,7 @@ module Activity::Browsing
   extend ActiveSupport::Concern
 
   included do
-    helper_method :activity_kind, :activity_query, :activity_list_path, :activity_page_path, :activity_allowed?, :activity_tabs
+    helper_method :activity_kind, :activity_query, :activity_list_path, :activity_page_path, :activity_allowed?, :activity_tabs, :activity_people, :activity_models
   end
 
   def index
@@ -25,6 +25,14 @@ module Activity::Browsing
   end
 
   private
+
+  def activity_categories = activity_scope.audit_categories
+
+  # Current names by person id for events that keep no actor label; only the tenant's record history has them.
+  def activity_people = {}
+
+  # Current model and project names by model id, for the events that name a record by its model; only the tenant's record history.
+  def activity_models = {}
 
   def activity_allowed?(resource) = permission_user.allow?(resource, :read, **permission_context)
 
@@ -52,7 +60,7 @@ module Activity::Browsing
 
   def load_activity_context
     @filters = if activity_kind == :audit
-      [ { param: :category, label: t("activity.category"), options: activity_scope.audit_categories.map { |value| [ helpers.activity_label(activity_scope, :category, value), value ] } },
+      [ { param: :category, label: t("activity.category"), options: activity_categories.map { |value| [ helpers.activity_label(activity_scope, :category, value), value ] } },
         { param: :outcome, label: t("activity.outcome"), options: Audit::Trail::OUTCOMES.map { |value| [ t("activity.outcomes.#{value}"), value ] } } ]
     else
       [ { param: :status, label: t("activity.outcome"), options: SentMailLog::STATUSES.map { |value| [ t("activity.outcomes.#{value}"), value ] } } ]

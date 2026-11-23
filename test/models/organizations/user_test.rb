@@ -135,6 +135,20 @@ class Organizations::UserTest < ActiveSupport::TestCase
     assert user.errors.of_kind?(:grid_density, :inclusion)
   end
 
+  test "keyboard shortcuts default to on and take only yes or no" do
+    user = Organizations::User.new
+    assert user.keyboard_shortcuts
+
+    [ "maybe", "", nil ].each do |value|
+      user.keyboard_shortcuts = value
+      assert_not user.valid?, value.inspect
+      assert user.errors.of_kind?(:keyboard_shortcuts, :inclusion)
+    end
+    user.keyboard_shortcuts = "0"
+    user.valid?
+    assert_not user.errors.include?(:keyboard_shortcuts)
+  end
+
   test "defaults appearance to system" do
     assert_equal "system", Organizations::User.new.appearance
   end
@@ -363,6 +377,38 @@ class Organizations::UserTest < ActiveSupport::TestCase
       assert_not owners.admit!(person, actor: lead)
       assert_includes owners.errors.details[:base], { error: :escalation }
       assert_not person.groups.exists?(owners.id)
+    end
+  end
+
+  test "never_signed_in leaves out who has a session or ever signed in" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      owner = Organizations::User.order(:id).first
+      came = Organizations::User.create!(first_name: "Came", last_name: "In", email: "came@example.com", password: "password")
+      never = Organizations::User.create!(first_name: "Never", last_name: "Came", email: "never@example.com", password: "password")
+      owner.sessions.create!(authenticated_at: Time.current, last_seen_at: Time.current, ip_address: "127.0.0.1", user_agent: "test")
+      Organizations::AuditEvent.create!(action: "session.signed_in", auditable_type: Organizations::User.name, auditable_id: came.id)
+
+      assert_equal [ never ], Organizations::User.never_signed_in.to_a
+    end
+  end
+
+  test "previous_visit_at and first_session? read only her earlier visits" do
+    provision_organization(platform_users(:one), "userorg")
+    Tenancy::Record.with_tenant("userorg") do
+      user = Organizations::User.order(:id).first
+      first = travel_to(5.days.ago) { user.sessions.create!(authenticated_at: Time.current, last_seen_at: Time.current, ip_address: "127.0.0.1", user_agent: "test") }
+      assert user.first_session?(first)
+      assert_nil user.previous_visit_at(first)
+
+      first.update_columns(last_seen_at: 4.days.ago)
+      current = user.sessions.create!(authenticated_at: Time.current, last_seen_at: Time.current, ip_address: "127.0.0.1", user_agent: "test")
+      assert_not user.first_session?(current)
+      assert_in_delta 4.days.ago, user.previous_visit_at(current), 1
+
+      first.destroy
+      travel_to(2.days.ago) { Organizations::AuditEvent.create!(action: "session.signed_out", auditable_type: Organizations::User.name, auditable_id: user.id) }
+      assert_in_delta 2.days.ago, user.previous_visit_at(current), 1
     end
   end
 

@@ -9,7 +9,7 @@
     <% if @open %>
       <%= form_with url: helpers.start_portal_handoff_path(slug: @organization.slug), method: :post,
             class: "flex shrink-0", html: { target: "_blank", rel: "noopener" }, data: { turbo: false } do %>
-        <%= render(Ui::Button.new(type: :submit, size: :lg, icon: "arrow-up-right", id: @open_id, aria: { label: t("environment_identity.open") })) do %>
+        <%= render(Ui::Button.new(type: :submit, size: :lg, icon: "arrow-up-right", id: @open_id, **@open_button_html.deep_merge(aria: { label: t("environment_identity.open") }))) do %>
           <span class="sm:hidden"><%= t("environment_identity.open_short") %></span><span class="max-sm:hidden"><%= t("environment_identity.open") %></span>
         <% end %>
       <% end %>

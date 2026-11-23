@@ -4,7 +4,12 @@ class Tenant::RecordsController < TenantController
   skip_before_action :set_product_project
   before_action :set_record_scope
   before_action :enforce_record_permission
-  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :relation_listing_query, :record_neighbors
+  helper_method :listing_query, :colleagues, :record_relations, :record_abilities, :page_query, :relation_listing_query, :record_neighbors,
+    :record_history
+
+  HISTORY_PER = 25
+  # The History tab of the panel: the latest events, without pages; the page has them all.
+  HISTORY_LATEST = 5
 
   def index
     load_grid(params)
@@ -35,6 +40,7 @@ class Tenant::RecordsController < TenantController
 
   def show
     @record = visible_record(:read)
+    remember_recent_record(@schema_model, @record)
   end
 
   def edit
@@ -59,7 +65,7 @@ class Tenant::RecordsController < TenantController
 
   def destroy
     record = visible_record(:delete)
-    if record.discard
+    if record.discard(actor: current_tenant_user)
       toast_undo!(:deleted, restore_tenant_record_path(@project, @schema_model.identifier, record, **listing_query.symbolize_keys))
       redirect_to collection_path
     else
@@ -71,7 +77,7 @@ class Tenant::RecordsController < TenantController
   # Undo of a delete: the same `delete` permission and scope, checked again now.
   def restore
     record = @record_scope.discarded_record(:delete, params[:id])
-    if record.restore
+    if record.restore(actor: current_tenant_user)
       toast_notice!(:restored)
       redirect_to collection_path(record: record.id)
     else
@@ -102,7 +108,7 @@ class Tenant::RecordsController < TenantController
   def bulk_destroy
     return unless (records = bulk_records(@record_scope.visible_scope(:delete)))
 
-    if (failed = bulk_transaction(records, in_turns: true, &:discard))
+    if (failed = bulk_transaction(records, in_turns: true) { |record| record.discard(actor: current_tenant_user) })
       toast_alert!(bulk_failure(failed))
     else
       toast_undo!(t("tenant.records.bulk.deleted", count: records.size),
@@ -115,7 +121,7 @@ class Tenant::RecordsController < TenantController
   def bulk_restore
     return unless (records = bulk_records(entry_class.discarded.visible_to(current_tenant_user, @schema_model, action: :delete)))
 
-    if (failed = bulk_transaction(records, in_turns: true, &:restore))
+    if (failed = bulk_transaction(records, in_turns: true) { |record| record.restore(actor: current_tenant_user) })
       toast_alert!(bulk_failure(failed))
     else
       toast_notice!(t("tenant.records.bulk.restored", count: records.size))
@@ -170,26 +176,29 @@ class Tenant::RecordsController < TenantController
 
   # Runs the block on each record in one transaction; a record it refuses rolls all back and is
   # returned. With `in_turns:` the refused get another turn while a turn moves on, so records that
-  # point at each other go to the trash and come back in the order of their relations.
+  # point at each other go to the trash and come back in the order of their relations. The batch is
+  # one history operation: one event per record it touches, items and link ends alike.
   def bulk_transaction(records, in_turns: false)
     failed = nil
     entry_class.transaction do
-      pending = records
-      loop do
-        refused = if in_turns
-          pending.reject do |record|
-            record.errors.clear
-            yield(record)
+      Organizations::Model::Entry::History.operation do
+        pending = records
+        loop do
+          refused = if in_turns
+            pending.reject do |record|
+              record.errors.clear
+              yield(record)
+            end
+          else
+            [ pending.find { |record| !yield(record) } ].compact
           end
-        else
-          [ pending.find { |record| !yield(record) } ].compact
-        end
-        failed = refused.first
-        break if refused.empty? || !in_turns || refused.size == pending.size
+          failed = refused.first
+          break if refused.empty? || !in_turns || refused.size == pending.size
 
-        pending = refused
+          pending = refused
+        end
+        raise ActiveRecord::Rollback if failed
       end
-      raise ActiveRecord::Rollback if failed
     end
     failed
   end
@@ -222,8 +231,10 @@ class Tenant::RecordsController < TenantController
     if key == "new"
       @panel = { record: entry_class.new_with_defaults, mode: :new } if permitted_records?(:create)
     elsif (record = key.match?(/\A\d+\z/) && @record_scope.visible_scope(:read).find_by(id: key))
+      remember_recent_record(@schema_model, record)
       abilities = record_abilities(record)
-      @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab], **abilities }
+      @panel = { record:, mode: params[:edit].present? && abilities[:can_update] ? :edit : :show, tab: params[:tab],
+                 history: record_history(record, latest: true), **abilities }
     else
       @panel = { record: nil, mode: :missing }
     end
@@ -249,6 +260,27 @@ class Tenant::RecordsController < TenantController
 
   def record_relations(record)
     RecordPanel::Relations.new(record, project: @project, model: @schema_model, actor: current_tenant_user)
+  end
+
+  # The History tab of the record page (a page of 25) and of the panel (`latest:`, the 5 newest), only
+  # with `audit:read`. The trail is read when the tab is the one shown (RecordPage and RecordPanel call
+  # it), through RecordHistory and nothing else: the events with the names of their people and the
+  # labels of their links, each in one query, or `error:`.
+  def record_history(record, latest: false)
+    return unless current_tenant_user.allow?("audit", :read)
+
+    lambda do
+      trail = Organizations::RecordHistory.new(current_tenant_user).for_record(@schema_model, record.id)
+      if latest
+        events = trail.limit(HISTORY_LATEST).to_a
+      else
+        page = Formable::Page.new(trail, page: params[:history_page], per: HISTORY_PER)
+        events = page.records.to_a
+      end
+      { events:, page:, people: helpers.record_history_people(events), links: helpers.record_history_links(events) }.compact
+    rescue ActiveRecord::StatementInvalid
+      { error: true }
+    end
   end
 
   def page_query = navigation_query(ActionController::Parameters.new(listing_query))

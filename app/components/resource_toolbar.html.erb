@@ -22,8 +22,8 @@
       <% end %>
       <% @filters.each_with_index do |filter, index| %>
         <% menu.with_separator if index.positive? %>
-        <% filter[:options].each do |label, value| %>
-          <% menu.with_item(label: "#{filter[:label]}: #{label}", href: toggle_url(filter, value), current: chosen(filter).include?(value.to_s)) %>
+        <% filter[:options].each do |label, value, detail| %>
+          <% menu.with_item(label: "#{filter[:label]}: #{label}", detail:, href: toggle_url(filter, value), current: chosen(filter).include?(value.to_s)) %>
         <% end %>
       <% end %>
     <% end %>

@@ -86,6 +86,83 @@ class BeltPanelTest < ActiveSupport::TestCase
     assert_equal 1, active.first.dig("stats", "calls")
   end
 
+  test "binds a background belt dispatch to its issue and claim without counting a call" do
+    BeltPanel.dispatch(dispatch_event, NOW)
+
+    stats = BeltPanel.workers(NOW).sole
+    assert_equal [ "a1", 491, "belt-abc12345", "belt-reviewer", 0 ], stats.values_at("id", "issue", "claim", "type", "calls")
+    assert_not_includes File.read(File.join(@dir, "agents", "a1.json")), "Revise a PR"
+  end
+
+  test "takes the tool-neutral dispatch contract the same way" do
+    BeltPanel.dispatch({ agent_id: "agent-a1", agent_type: "belt-reviewer", issue: 491, claim: "belt-abc12345" }.to_json, NOW)
+
+    stats = BeltPanel.workers(NOW).sole
+    assert_equal [ "a1", 491, "belt-abc12345", "belt-reviewer", 0 ], stats.values_at("id", "issue", "claim", "type", "calls")
+  end
+
+  test "ignores a dispatch that is not a background belt worker" do
+    [ dispatch_event(type: "Explore"), dispatch_event(status: "completed"), dispatch_event(description: "review"),
+      dispatch_event(tool: "Task"), "não é json", "[1]", { agent_id: "a1", agent_type: "belt-builder" }.to_json ].each do |raw|
+      assert_nil BeltPanel.dispatch(raw, NOW)
+    end
+
+    assert_empty Dir[File.join(@dir, "agents", "*")]
+  end
+
+  test "keeps the counters whether the dispatch lands before or after the first call" do
+    BeltPanel.record(call("ls"), NOW)
+    BeltPanel.dispatch(dispatch_event, NOW)
+    BeltPanel.dispatch(dispatch_event(id: "a2"), NOW)
+    BeltPanel.record(call("ls", id: "a2"), NOW)
+
+    assert_equal [ [ 1, 491, "belt-abc12345" ] ] * 2, BeltPanel.workers(NOW).map { |stats| stats.values_at("calls", "issue", "claim") }
+  end
+
+  test "a dispatch binding beats the issue guessed from a call, which stays the fallback" do
+    BeltPanel.dispatch(dispatch_event, NOW)
+    BeltPanel.record(edit("/repo/.agents/worktrees/7/app/a.rb"), NOW)
+    BeltPanel.record(call("ruby .agents/scripts/belt.rb show 498"), NOW)
+    BeltPanel.record(edit("/repo/.agents/worktrees/7/app/a.rb", id: "a2"), NOW)
+    BeltPanel.record(call("ruby .agents/scripts/belt.rb claim 7 --agent belt-def67890 --stage developing", id: "a2"), NOW)
+    BeltPanel.record(call("ruby .agents/scripts/belt.rb release 7 --agent belt-other", id: "a2"), NOW)
+
+    assert_equal [ [ 491, "belt-abc12345" ], [ 7, "belt-def67890" ] ], BeltPanel.workers(NOW).map { |stats| stats.values_at("issue", "claim") }
+  end
+
+  test "shows a reviewer on its claim from the dispatch alone, with no loose line" do
+    BeltPanel.dispatch(dispatch_event, NOW)
+    BeltPanel.record(call("gh pr view 501", id: "a1"), NOW)
+
+    active = BeltPanel.activity(board("running" => [ running(491, "reviewing", 1, by: "belt-abc12345") ]), BeltPanel.workers(NOW), NOW)
+    assert_equal [ "#491 reviewing" ], active.map { |entry| entry["title"] }
+    assert_equal [ "a1", 1 ], active.sole["stats"].values_at("id", "calls")
+  end
+
+  test "the newest worker of an issue wins and the older one raises no stall" do
+    BeltPanel.record(call("ruby .agents/scripts/belt.rb log 490 oi"), NOW - LIMITS_STALL - 60)
+    BeltPanel.record(call("ruby .agents/scripts/belt.rb show 490", id: "a2"), NOW)
+
+    active = BeltPanel.activity(board("running" => [ running(490, "developing", 1) ]), BeltPanel.workers(NOW), NOW)
+    assert_equal [ "#490 developing" ], active.map { |entry| entry["title"] }
+    assert_equal "a2", active.sole.dig("stats", "id")
+    assert_empty active.sole["signals"]
+  end
+
+  test "drops the replaced worker of a claim, but not one newer than a stale digest" do
+    BeltPanel.dispatch(dispatch_event(id: "a1", issue: 497, claim: "belt-old"), NOW - 3000)
+    BeltPanel.dispatch(dispatch_event(id: "a2", issue: 497, claim: "belt-new"), NOW)
+    data = board("running" => [ running(497, "developing", 1, by: "belt-new") ])
+
+    list = BeltPanel.workers(NOW, data:)
+    assert_equal [ "#497 developing" ], BeltPanel.activity(data, list, NOW).map { |entry| entry["title"] }
+    assert_equal [ "a2" ], list.map { |stats| stats["id"] }
+    assert_not File.exist?(File.join(@dir, "agents", "a1.json"))
+
+    stale = board("running" => [ running(497, "developing", 60, by: "belt-old") ])
+    assert_equal [ "a2" ], BeltPanel.workers(NOW, data: stale).map { |stats| stats["id"] }
+  end
+
   test "composes every section, with no cap on a long queue" do
     long = Array.new(9) { |i| { "issue" => 10 + i, "title" => "Fila #{i}", "url" => "https://x/#{10 + i}", "lane" => "interface" } }
     built = BeltPanel.compose(sample_board("queue" => { "review" => long }), [], "", 60, NOW)
@@ -241,14 +318,24 @@ class BeltPanelTest < ActiveSupport::TestCase
       tool_input: { command: }, error: }.compact.to_json
   end
 
-  def edit(path)
-    { agent_id: "a1", agent_type: "belt-builder", tool_name: "Edit", tool_input: { file_path: path } }.to_json
+  LIMITS_STALL = BeltPanel::LIMITS[:stall_seconds]
+
+  def dispatch_event(id: "a1", type: "belt-reviewer", description: "#491 review", status: "async_launched", tool: "Agent",
+                     issue: nil, claim: "belt-abc12345")
+    description = "##{issue} review" if issue
+    { session_id: "s", hook_event_name: "PostToolUse", tool_name: tool,
+      tool_input: { description:, prompt: "Revise a PR. Agent id: #{claim}. Issue.", subagent_type: type },
+      tool_response: { status:, agentId: id, description:, outputFile: "/tmp/x" } }.to_json
+  end
+
+  def edit(path, id: "a1")
+    { agent_id: id, agent_type: "belt-builder", tool_name: "Edit", tool_input: { file_path: path } }.to_json
   end
 
   def kinds(stats, now = NOW) = BeltPanel.signals(stats, now).map { |signal| signal["kind"] }
 
-  def running(issue, stage, age_minutes, local: false)
-    { "issue" => issue, "stage" => stage, "by" => "w", "title" => "T#{issue}", "url" => "http://x", "local" => local,
+  def running(issue, stage, age_minutes, local: false, by: "w")
+    { "issue" => issue, "stage" => stage, "by" => by, "title" => "T#{issue}", "url" => "http://x", "local" => local,
       "since" => Time.at(NOW - (age_minutes * 60)).iso8601 }
   end
 

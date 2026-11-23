@@ -49,6 +49,16 @@ class DetailPanelTest < ViewComponent::TestCase
     assert_selector "h2", text: "Rafael Lima"
   end
 
+  test "the frame of a page lists the shortcut from its own action" do
+    render_inline(DetailPanel.new(kind: :person, id: 1, title: "Ana", close_url: "/x", surface: :page)) do |panel|
+      panel.with_actions { panel.helpers.tag.button("Edit", **panel.helpers.command_attributes("Edit", shortcut: "E")) }
+      panel.with_section(title: "Access", key: "access") { "Access details" }
+    end
+
+    assert_selector "aside kbd", text: "E"
+    assert_selector "aside", text: "Edit"
+  end
+
   test "the bar is 48 px with 16 of padding and the panel has no footer" do
     render_preview(:default, from: DetailPanelPreview)
     @page = nil

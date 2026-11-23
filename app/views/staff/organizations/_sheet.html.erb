@@ -5,7 +5,8 @@
       <%= render(DetailPanel::Fact.new(term: t("organization_screens.plan"))) { t("organization_screens.plans.#{organization.plan}") } %>
       <%= render DetailPanel::Fact.new(term: t("organization_screens.owner")) do %>
         <% owner_path = staff_user_path(organization.created_by) if current_platform_user.allow?(:platform_users, :read) %>
-        <%= render(Ui::Chip.new(href: owner_path, data: ({ turbo_frame: "_top" } if owner_path))) { organization.created_by.name } %>
+        <% owner_command = owner_path ? command_attributes(t("organization_screens.view_owner"), icon: "user").deep_merge(data: { turbo_frame: "_top" }) : {} %>
+        <%= render(Ui::Chip.new(href: owner_path, **owner_command)) { organization.created_by.name } %>
       <% end %>
       <%= render(DetailPanel::Fact.new(term: t("organization_screens.created"))) { l(organization.created_at) } %>
       <% if organization.ready_at %><%= render(DetailPanel::Fact.new(term: t("organization_screens.ready"))) { l(organization.ready_at) } %><% end %>
@@ -18,12 +19,9 @@
         <% if @audit_events.empty? %>
           <%= render DetailPanel::Note.new(text: t("staff_organizations.audit_timeline.empty")) %>
         <% end %>
-        <%= render DetailPanel::EventList.new do |list| %>
-          <% @audit_events.each do |event| %>
-            <% list.with_event(href: staff_audit_event_path(event), title: activity_label(event.class, :action, event.action), meta: "#{l(event.created_at)} · #{event.actor_label}") do %>
-              <%= render(Ui::Status.new(tone: activity_tone(event.outcome))) { t("activity.outcomes.#{event.outcome}") } %>
-            <% end %>
-          <% end %>
+        <% if @audit_events.any? %>
+          <%= render HistoryTimeline.new(density: :summary, events: @audit_events,
+                describe: ->(event) { activity_history_entry(event, href: staff_audit_event_path(event)) }) %>
         <% end %>
       </div>
     <% end %>

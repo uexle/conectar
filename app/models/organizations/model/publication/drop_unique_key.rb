@@ -7,6 +7,8 @@ class Organizations::Model::Publication::DropUniqueKey < Organizations::Model::P
 
   def description = I18n.t("publication.operations.drop_unique_key", name: @key.label)
 
+  def audit_entry = super.merge(attributes: @key.member_attributes.map(&:identifier), name: @key.label)
+
   def apply!
     connection.remove_index(table_name, name: @key.index_name, if_exists: true)
     @key.destroy!

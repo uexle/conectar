@@ -169,6 +169,55 @@ class Api::ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_equal patients_rel["junction_identifier"], junction["identifier"]
   end
 
+  test "exposes applied composite unique keys in key and member order" do
+    project = seeded_project
+    attributes = Tenancy::Record.with_tenant("acme") do
+      publish_notes(project)
+      publish_invoices(project)
+    end
+    headers = owner_headers
+
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    assert_response :success
+    assert_equal [ { "attributes" => %w[ company code ] } ], discovered_keys("invoices")
+    assert_equal [], discovered_keys("notes")
+
+    Tenancy::Record.with_tenant("acme") do
+      invoices(project).unique_keys.create!(attribute_ids: [ attributes[:region].id, attributes[:company].id ])
+    end
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    assert_equal [ %w[ company code ] ], discovered_keys("invoices").pluck("attributes")
+
+    Tenancy::Record.with_tenant("acme") { publish_model(invoices(project)) }
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    assert_equal [ %w[ company code ], %w[ region company ] ], discovered_keys("invoices").pluck("attributes")
+
+    Tenancy::Record.with_tenant("acme") do
+      assert invoices(project).unique_keys.first.remove
+    end
+    patch "/api/projects/#{project.identifier}", params: { data: { name: "Acme" } }, headers: headers, as: :json
+    assert_response :success
+    assert_equal [ %w[ company code ], %w[ region company ] ], discovered_keys("invoices").pluck("attributes")
+
+    Tenancy::Record.with_tenant("acme") { publish_model(invoices(project)) }
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+    assert_equal [ %w[ region company ] ], discovered_keys("invoices").pluck("attributes")
+  end
+
+  test "discovery queries do not grow with models and unique keys" do
+    project = seeded_project
+    Tenancy::Record.with_tenant("acme") { publish_invoices(project) }
+    headers = owner_headers
+    get "/api/projects/#{project.identifier}", headers: headers, as: :json
+
+    one = count_queries { get "/api/projects/#{project.identifier}", headers: headers, as: :json }
+    Tenancy::Record.with_tenant("acme") { publish_invoices(project, identifier: "receipts") }
+    two = count_queries { get "/api/projects/#{project.identifier}", headers: headers, as: :json }
+
+    assert_equal [ 1, 2 ], json_data["models"].map { |model| model["unique_keys"].size }
+    assert_equal one, two
+  end
+
   private
   def owner_headers
     bearer_header(issue_token(platform_users(:one).email))
@@ -206,6 +255,32 @@ class Api::ProjectsControllerTest < ActionDispatch::IntegrationTest
       cardinality: "n_to_n", related_model: patients
     ).save_with_junction
     publish_model(doctors)
+  end
+
+  def publish_invoices(project, identifier: "invoices")
+    model = project.models.create!(name: identifier.capitalize, identifier:)
+    company = model.model_attributes.create!(name: "Company", identifier: "company", kind: "text")
+    code = model.model_attributes.create!(name: "Code", identifier: "code", kind: "text")
+    region = model.model_attributes.create!(name: "Region", identifier: "region", kind: "text")
+    model.unique_keys.create!(attribute_ids: [ company.id, code.id ])
+    model.unique_keys.create!(attribute_ids: [ region.id, company.id ]) if identifier != "invoices"
+    publish_model(model)
+    { company:, code:, region: }
+  end
+
+  def invoices(project)
+    Organizations::Model.find_by!(project_id: project.id, identifier: "invoices")
+  end
+
+  def discovered_keys(identifier)
+    json_data["models"].find { |model| model["identifier"] == identifier }.fetch("unique_keys")
+  end
+
+  def count_queries(&block)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:cached] || payload[:name].in?(%w[ SCHEMA TRANSACTION ]) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+    count
   end
 
   def publish_model(model)

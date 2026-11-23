@@ -5,7 +5,7 @@ module Ui
     ROOT = "flex items-center gap-1.5"
     INPUT = "h-8 min-w-0 grow rounded-ui-md border border-ui-border-strong bg-ui-surface px-2.5 font-ui-mono text-ui-cell text-ui-text #{FOCUS_RING} max-sm:min-h-11"
 
-    def initialize(value:, label:, disabled: false, **html)
+    def initialize(value:, label:, disabled: false, button_html: {}, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a value" if value.blank?
       raise ArgumentError, "#{self.class.name} needs a label" if label.blank?
@@ -13,6 +13,7 @@ module Ui
       @value = value
       @label = label
       @disabled = disabled
+      @button_html = button_html
     end
 
     private

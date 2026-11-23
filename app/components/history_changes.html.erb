@@ -1,0 +1,32 @@
+<%= tag.dl(class: [ "flex min-w-0 flex-col divide-y divide-ui-border rounded-ui-lg border border-ui-border bg-ui-surface font-ui text-ui-cell",
+      ("max-w-[760px]" if @wide) ], data: { history_changes: true }) do %>
+  <% rows.each do |row| %>
+    <div class="<%= class_names("grid min-h-9 min-w-0 items-center gap-x-3 gap-y-0.5 px-3 py-1.5", label_column) %>">
+      <dt class="<%= class_names("min-w-0 wrap-anywhere text-ui-text-2 max-sm:text-ui-caption", "font-ui-mono" => row[:mono]) %>"><%= row[:label] %></dt>
+      <dd class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 wrap-anywhere">
+        <% case row[:kind] %>
+        <% when :pair %>
+          <span class="min-w-0 whitespace-pre-wrap text-ui-text-2"><%= value(row[:identifier], row[:from]) %></span>
+          <span class="text-ui-text-3" aria-hidden="true">→</span>
+          <span class="sr-only"><%= t("history_changes.to") %></span>
+          <span class="min-w-0 whitespace-pre-wrap font-medium text-ui-text"><%= value(row[:identifier], row[:to]) %></span>
+        <% when :value %>
+          <span class="min-w-0 whitespace-pre-wrap font-medium text-ui-text"><%= value(row[:identifier], row[:value]) %></span>
+        <% when :note %>
+          <span class="text-ui-text-3"><%= row[:note] %></span>
+        <% when :links %>
+          <% row[:links].each do |link| %>
+            <span class="inline-flex min-w-0 max-w-full items-center gap-1" data-link-change="<%= link[:change] %>">
+              <% if link[:sign] %>
+                <span class="font-ui-mono text-ui-text-2" aria-hidden="true"><%= link[:sign] %></span>
+                <span class="sr-only"><%= t("history_changes.changes.#{link[:change]}") %></span>
+              <% end %>
+              <%= render(Ui::Chip.new(data: { target_gone: (true if link[:gone]) })) { link[:label] } %>
+              <% if link[:updated] %><span class="text-ui-text-3"><%= t("history_changes.changes.updated") %></span><% end %>
+            </span>
+          <% end %>
+        <% end %>
+      </dd>
+    </div>
+  <% end %>
+<% end %>

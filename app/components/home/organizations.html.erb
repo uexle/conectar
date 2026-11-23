@@ -1,0 +1,28 @@
+<%= tag.ul(**root_attributes(class: ROOT)) do %>
+  <% @organizations.each do |organization| %>
+    <li class="<%= @provisioning ? ROW : RECENT %>">
+      <% if @provisioning %><%= render Ui::Avatar.new(name: organization.name, size: :sm) %><% end %>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <%= link_to organization.name, helpers.staff_organizations_path(record: organization.id), class: OPEN %>
+        <span class="<%= CAPTION %> <%= "max-lg:hidden" unless @provisioning %>"><%= organization.slug %></span>
+        <% unless @provisioning %><span class="<%= TEXT %> lg:hidden"><%= organization.created_by.name %> · <%= t("organization_screens.plans.#{organization.plan}") %></span><% end %>
+      </div>
+      <% if @provisioning %>
+        <div class="flex w-full min-w-0 flex-col gap-2 pl-9 sm:w-72 sm:pl-0">
+          <%= render Ui::Status.new(tone: tone(organization)).with_content([t("organization_screens.status.#{organization.status}"), organization.provisioning_phase_label, "#{ProvisioningStatus::PERCENT.fetch(organization.provisioning_phase)}%"].join(" · ")) %>
+          <% if organization.processing? || organization.requested? %>
+            <%= tag.progress(value: ProvisioningStatus::PERCENT.fetch(organization.provisioning_phase), max: 100, class: PROGRESS, aria: { label: organization.provisioning_phase_label }) %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="hidden min-w-0 flex-col gap-1 lg:flex">
+          <span class="<%= TEXT %>"><%= organization.created_by.name %></span>
+          <span class="<%= CAPTION %>"><%= organization.created_by.email %></span>
+        </div>
+        <span class="<%= TEXT %> max-lg:hidden"><%= t("organization_screens.plans.#{organization.plan}") %></span>
+        <%= render Ui::Status.new(tone: tone(organization)).with_content(t("organization_screens.status.#{organization.status}")) %>
+        <span class="<%= TEXT %> max-lg:hidden"><%= l(organization.created_at.to_date) %></span>
+      <% end %>
+    </li>
+  <% end %>
+<% end %>

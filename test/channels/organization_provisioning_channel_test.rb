@@ -37,6 +37,7 @@ class OrganizationProvisioningChannelTest < ActionCable::Channel::TestCase
 
     [
       "#{@signed}x",
+      StaffProvisioningChannel.signed_stream_name,
       Turbo::StreamsChannel.signed_stream_name([ other, :provisioning ]),
       Turbo::StreamsChannel.signed_stream_name([ @organization, :other ]),
       Turbo::StreamsChannel.signed_stream_name(@organization)

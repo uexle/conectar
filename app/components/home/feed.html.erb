@@ -1,0 +1,15 @@
+<%= tag.ol(**root_attributes(class: ROOT, aria: { label: @label })) do %>
+  <% @rows.each do |row| %>
+    <li class="<%= ROW %>">
+      <%= tag.time(when_label(row[:at]), datetime: row[:at].iso8601, title: l(row[:at].in_time_zone), class: "w-24 shrink-0 font-ui-mono text-ui-caption text-ui-text-3 max-sm:w-16") %>
+      <% if row[:actor] %>
+        <%= render Ui::Avatar.new(name: row[:actor], size: :sm) %>
+      <% else %>
+        <span class="size-6 shrink-0" aria-hidden="true"></span>
+      <% end %>
+      <%= link_to row[:text], row[:href], class: OPEN %>
+      <% if row[:outcome] %><span class="shrink-0"><%= render Ui::Status.new(tone: row[:tone] || :neutral).with_content(row[:outcome]) %></span><% end %>
+      <% if row[:source] %><span class="max-w-24 shrink-0 truncate font-ui-mono text-ui-caption text-ui-text-3 max-sm:hidden" title="<%= row[:source] %>"><%= row[:source] %></span><% end %>
+    </li>
+  <% end %>
+<% end %>

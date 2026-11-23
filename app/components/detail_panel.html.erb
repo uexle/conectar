@@ -56,7 +56,7 @@
   <%= render PageColumns.new(nav_label: t("detail_panel.sections", title: @title), sections: page_sections) do |columns| %>
     <% columns.with_rail do %>
       <%= render ContextRail.new(label: t("page_columns.context"), shortcuts_title: t("page_columns.shortcuts"),
-            shortcuts: [ { keys: "⌘ K", label: t("app_shell.search") } ]) %>
+            shortcuts: :declared) %>
     <% end %>
     <%= sheet %>
   <% end %>

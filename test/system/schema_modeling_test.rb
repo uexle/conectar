@@ -25,7 +25,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
     Tenancy::Record.with_tenant("acme") do
       Organizations::Project.order(:id).first.models.create!(name: "Customer", identifier: "customers").model_attributes.create!(name: "Name", kind: "text")
     end
-    activate "Tables"
+    activate "Structure"
     assert_selector "#schema-canvas li[data-schema-canvas-target=card]", count: 1, text: /Customer.*Name/m
 
     page.current_window.resize_to(375, 812)
@@ -41,7 +41,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       })()
     JS
     page.current_window.resize_to(1400, 1400)
-    activate "New table"
+    native_keys "n"
     within "dialog[open]" do
       assert_no_field "Identifier"
       fill_labeled "Name", with: "Anotação"
@@ -328,7 +328,7 @@ class SchemaModelingTest < ApplicationSystemTestCase
       project.models.create!(name: "Patient", identifier: "patients")
     end
 
-    activate "Tables"
+    activate "Structure"
     open_table "Doctor"
     add_field("Patients", kind: "Relation") do
       select "Patient", from: "Related table"

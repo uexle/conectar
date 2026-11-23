@@ -156,4 +156,31 @@ class Organizations::ModelAttributeTest < ActiveSupport::TestCase
       assert_nil old.reload.points
     end
   end
+
+  test "keeping values in history is off by default, only for value kinds, and is metadata with no publication" do
+    seed_tenant
+
+    Tenancy::Record.with_tenant("modelorg") do
+      model = project.models.create!(name: "Customer", identifier: "customers")
+      other = project.models.create!(name: "Region", identifier: "regions")
+      kinds = %w[ text integer decimal boolean date datetime enumeration ].map do |kind|
+        model.model_attributes.create!(name: "Field #{kind}", kind:, enum_values: (%w[ a b ] if kind == "enumeration"), history_values: true)
+      end
+      file = model.model_attributes.create!(name: "Photo", kind: "file", history_values: true)
+      relation = model.model_attributes.create!(name: "Region", kind: "relation", cardinality: "n_to_one", related_model: other, history_values: true)
+      plain = model.model_attributes.create!(name: "Plain", kind: "text")
+
+      assert(kinds.all?(&:history_values?))
+      assert_not file.history_values?
+      assert_not relation.history_values?
+      assert_not plain.history_values?
+
+      assert model.publish_later
+      model.apply_publication!
+      assert plain.reload.update(history_values: true)
+      assert_not model.reload.unpublished_changes?
+      assert_not plain.shape_pending?
+      assert Organizations::Model::Entry.for(model).catalog_rule_for("plain")[:history_values]
+    end
+  end
 end

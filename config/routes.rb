@@ -56,6 +56,12 @@ Rails.application.routes.draw do
              constraints: { id: /\d+/ }, format: false
     end
 
+    get "docs(/:section)" => "docs#show", as: :docs, format: false,
+        constraints: { section: /token|authentication|envelope|pagination|errors|rate-limit|records-(?:list|show|create|update|delete)/ }
+
+    # Theme and language of the public frame: the account when signed in, host-only cookies otherwise.
+    patch "preferences" => "preferences#update", as: :preferences, format: false
+
     root "home#show"
   end
 
@@ -265,6 +271,7 @@ Rails.application.routes.draw do
         get "new", to: "tenant/records#new", as: :new_tenant_record
         get "relation_choices", to: "tenant/records#relation_choices", as: :tenant_record_relation_choices
         get "presence", to: "tenant/records#presence", as: :tenant_record_presence
+        get "api(/:section)", to: "tenant/api_references#show", as: :tenant_api_reference, constraints: { section: /[a-z-]+/ }, format: false
         patch "bulk", to: "tenant/records#bulk_update", as: :bulk_tenant_records
         delete "bulk", to: "tenant/records#bulk_destroy"
         post "bulk/restore", to: "tenant/records#bulk_restore", as: :restore_bulk_tenant_records

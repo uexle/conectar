@@ -1,4 +1,4 @@
-<%= tag.aside(**root_attributes(aria: { label: @label }, class: ROOT)) do %>
+<%= tag.aside(**root_attributes(aria: { label: @label }, class: @wide ? WIDE : ROOT)) do %>
   <div class="<%= BODY %>">
     <% blocks.each do |block| %><%= block %><% end %>
     <% if @shortcuts.any? %>

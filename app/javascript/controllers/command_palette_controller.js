@@ -1,13 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
+import { pageCommands } from "commands"
 
 const MIN_QUERY = 2
 const DEBOUNCE = 200
 
 const normalize = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
-// The ⌘ K / Ctrl+K palette on the shell root (the sidebar buttons anywhere inside open it). Go to rows
+// The ⌘ K / Ctrl+K palette (or /, from the keyboard controller) on the shell root (the sidebar buttons anywhere inside open it). Go to rows
 // come rendered; Records are fetched as HTML while the person types; Actions are read from the page
-// each time it opens: any visible, enabled `[data-command]` element, which Enter clicks.
+// each time it opens (pageCommands: any visible, enabled `[data-command]` element), which Enter clicks.
 export default class extends Controller {
   static targets = [ "dialog", "input", "list", "group", "recordsGroup", "recordsBody", "recordsNote", "actionsBody", "actionTemplate", "empty", "status" ]
 
@@ -17,10 +18,6 @@ export default class extends Controller {
   #request = null
   #loading = false
   #sources = []
-
-  connect() {
-    for (const row of this.listTarget.querySelectorAll("[data-search]")) row.dataset.search = normalize(row.dataset.search)
-  }
 
   disconnect() {
     this.#cancel()
@@ -157,14 +154,11 @@ export default class extends Controller {
     this.actionsBodyTarget.replaceChildren()
     this.#sources = []
 
-    for (const element of document.querySelectorAll("[data-command]")) {
-      if (element.disabled || element.getAttribute("aria-disabled") === "true" || element.closest("[hidden], [inert], dialog:not([open])")) continue
-      if (element.checkVisibility && !element.checkVisibility()) continue
-
+    for (const element of pageCommands()) {
       const row = this.actionTemplateTarget.content.firstElementChild.cloneNode(true)
       row.id = `${this.dialogTarget.id}-action-${this.#sources.length}`
       row.dataset.source = this.#sources.length
-      row.dataset.search = normalize(`${element.dataset.command} ${element.dataset.commandKeywords || ""}`)
+      row.dataset.search = `${element.dataset.command} ${element.dataset.commandKeywords || ""}`
       row.querySelector("[data-label]").textContent = element.dataset.command
       const icon = element.dataset.commandIcon && this.#svg(element.dataset.commandIcon)
       if (icon) row.querySelector("[data-icon]").replaceChildren(icon)
@@ -190,7 +184,9 @@ export default class extends Controller {
   #filter() {
     const words = normalize(this.inputTarget.value).split(/\s+/).filter(Boolean)
     for (const row of this.listTarget.querySelectorAll("[data-search]")) {
-      row.hidden = !words.every((word) => row.dataset.search.includes(word))
+      // A morph can change the destinations without reconnecting the controller.
+      const search = normalize(row.dataset.search)
+      row.hidden = !words.every((word) => search.includes(word))
     }
     for (const group of this.groupTargets) {
       const notice = this.hasRecordsNoteTarget && group.contains(this.recordsNoteTarget) && !this.recordsNoteTarget.hidden

@@ -17,7 +17,8 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
   test "create rename navigate and remove a project through the directory" do
     sign_in_tenant
     visit tenant_projects_path
-    activate "New project"
+    native_keys "n"
+    assert_selector "#new-project-dialog[open]"
     within "dialog[open]" do
       fill_labeled "Name", with: "   "
     end
@@ -28,12 +29,13 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     end
     submit_open_dialog "Create project"
     assert_selector "#record_panel h2", text: "Shop"
-    within("#record_panel") { press "Edit" }
+    native_keys "e"
+    assert_selector "#edit-project-dialog[open]"
     within("dialog[open]") { fill_labeled "Name", with: "" }
     within("dialog[open]") { press "Save" }
     assert_selector "dialog[open] [aria-invalid=true]"
     within("dialog[open]") { fill_labeled "Name", with: "Store" }
-    submit_open_dialog "Save"
+    shortcut "Enter", ctrlKey: true
     assert_selector "#record_panel h2", text: "Store"
     loading_panel { panel_key "ArrowUp" }
     assert_selector "#record_panel h2", text: "Acme"
@@ -43,15 +45,56 @@ class ProjectDirectoryTest < ApplicationSystemTestCase
     # The panel sits inside main and also says "Store": wait for the visit to replace the page.
     assert_no_selector "#record_panel"
     assert_selector "main h2", text: "Store"
+    native_keys "e"
+    within("#edit-project-dialog[open]") { fill_labeled "Name", with: "Discarded" }
+    native_keys :escape
+    assert_no_selector "#edit-project-dialog[open]"
+    assert_selector "main h2", text: "Store"
+    native_keys "e"
+    within("#edit-project-dialog[open]") { fill_labeled "Name", with: "New Store" }
+    native_ctrl "s"
+    assert_selector "main h2", text: "New Store", exact_text: true
     page.execute_script("arguments[0].click()", find("#delete-project [data-action='ui--dialog#open']"))
     assert_selector "#delete-project dialog[open]"
     within "dialog[open]" do
-      fill_labeled "Enter Store to confirm", with: "Store"
+      fill_labeled "Enter New Store to confirm", with: "New Store"
     end
     submit_open_dialog "Delete project"
-    assert_no_selector "li[data-record-id]", text: "Store"
+    assert_no_selector "li[data-record-id]", text: "New Store"
     assert_selector "li[data-record-id]", text: "Acme"
   end
+  test "the project dialog submits once from its footer on the directory and the project page" do
+    sign_in_tenant
+    project = Tenancy::Record.with_tenant("acme") { Organizations::Project.first }
+    project_page = tenant_project_show_path(id: project.id)
+
+    [
+      [ tenant_projects_path(record: project.id), "#record_panel", "s", "Saved from the panel" ],
+      [ project_page, "main", "s", "Saved from the page" ],
+      [ project_page, "main", :enter, "Saved with Enter" ]
+    ].each do |path, surface, key, name|
+      visit path
+      native_keys "e"
+      within "#edit-project-dialog[open]" do
+        fill_labeled "Name", with: name
+        native_keys :tab, :tab
+        assert_selector "button[form=edit-project-form]:focus", text: "Save"
+      end
+      page.execute_script(<<~JS)
+        window.projectSubmissions = 0
+        document.addEventListener("submit", (event) => {
+          if (event.target.id === "edit-project-form") window.projectSubmissions += 1
+        }, true)
+      JS
+
+      native_ctrl key
+
+      assert_equal 1, page.evaluate_script("window.projectSubmissions")
+      assert_selector "#{surface} h2", exact_text: name
+      assert_no_selector "#edit-project-dialog[open]"
+    end
+  end
+
   test "staff reads organization state and audit in the side panel" do
     Capybara.app_host = "http://admin.conectar.localhost"
     self.default_url_options = { host: "admin.conectar.localhost" }

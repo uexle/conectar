@@ -29,7 +29,8 @@ class TenantShellTest < ApplicationSystemTestCase
     end
     sign_in_tenant
     visit tenant_root_path
-    assert_current_path tenant_project_path(@project)
+    assert_current_path tenant_root_path
+    assert_selector "#tenant-home h1"
     assert_selector "aside#app-shell-sidebar"
     keys = all("aside nav a[data-nav-key]").map { |link| link["data-nav-key"] }
     model_key = keys.find { |key| key.start_with?("model_") }
@@ -120,6 +121,32 @@ class TenantShellTest < ApplicationSystemTestCase
     page.execute_script("arguments[0].focus(); arguments[0].click()", find("aside button[aria-label='Expand sidebar']"))
     assert_selector "aside[data-collapsed=false]"
     assert_selector "aside nav", text: "People and access"
+  end
+
+  test "Home and the lockup lead to the environment's home, where a record opened is there to continue" do
+    record = Tenancy::Record.with_tenant("acme") do
+      model = @project.models.create!(name: "Note", identifier: "notes")
+      model.model_attributes.create!(name: "Title", identifier: "title", kind: "text")
+      assert model.publish_later
+      model.apply_publication!
+      Organizations::Model::Entry.for(model).create!(title: "Quarterly plan")
+    end
+    sign_in_tenant
+    visit tenant_project_path(@project)
+    assert_no_selector "aside a[aria-current=page]"
+
+    click_js("aside nav a[data-nav-key=home]")
+    assert_current_path tenant_root_path
+    assert_selector "#tenant-home h1"
+    assert_selector "aside a[data-nav-key=home][aria-current=page]"
+
+    visit tenant_record_path(@project, "notes", record.id)
+    assert_selector "main h1", text: "Quarterly plan"
+    click_js("aside a[href='#{tenant_root_path}']", match: :first)
+    assert_current_path tenant_root_path
+    within("#home-continue") do
+      assert_link "Quarterly plan", href: tenant_record_path(@project, "notes", record.id)
+    end
   end
 
   test "collapsing keeps the icons where they are and the menus as wide as their buttons" do

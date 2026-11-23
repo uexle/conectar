@@ -20,7 +20,9 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#account-groups", false
     assert_select "h1", text: @platform_user.name
     assert_select "header p", text: "one@example.com"
-    assert_select "form[action=?]", account_path, count: 5
+    assert_select "form[action=?]", account_path, count: 6
+    assert_select "input[type=radio][name=?][value=true][checked]", "platform_user[keyboard_shortcuts]"
+    assert_select "[data-command='Copy the API address']", false
     assert_select "input[name=?]", "platform_user[email]", false
     assert_select "input[type=radio][name=?][value=compact]", "platform_user[grid_density]"
     assert_select "aside[aria-label=?]", "About this account", text: /portal/
@@ -381,6 +383,24 @@ class Portal::AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action=update][target=toasts]"
     assert_equal "compact", @platform_user.reload.grid_density
+  end
+
+  test "keyboard shortcuts off saves on the platform account and reaches the next page" do
+    sign_in_as @platform_user
+    get account_url
+    assert_select "[data-go-key=M]", minimum: 1
+
+    patch account_url, params: { platform_user: { keyboard_shortcuts: "false" } }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=refresh][method=morph][scroll=preserve]:not([request-id])"
+    assert_equal false, @platform_user.reload.keyboard_shortcuts
+    get account_url
+    assert_select "[data-go-key], [data-go-hint], [data-command-shortcut]", false
+    assert_select "input[type=radio][name=?][value=false][checked]", "platform_user[keyboard_shortcuts]"
+
+    patch account_url, params: { platform_user: { keyboard_shortcuts: "true" } }, as: :turbo_stream
+    assert @platform_user.reload.keyboard_shortcuts
   end
 
   test "a density outside the list is 422" do

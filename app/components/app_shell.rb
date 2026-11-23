@@ -32,7 +32,23 @@ class AppShell < ViewComponent::Base
   RAIL_FADE = "transition-[opacity,visibility] duration-[160ms] ease-ui motion-reduce:transition-none " \
               "group-data-[collapsed=true]/side:invisible group-data-[collapsed=true]/side:opacity-0"
 
+  # The letter after G that goes to a destination, by the navigation key of its item (docs/reference/keyboard.md).
+  # Only the destinations the person sees are rendered, so only theirs have a key; the keyboard controller
+  # follows the palette's row and shows the letter on the sidebar's item (or the chip without a sidebar).
+  # One map for the three hosts: no two keys of one host share a letter.
+  GO = { home: "H", projects: "P", models: "S", access: "U", activity: "A", settings: "C",
+         organizations: "O", organization: "E", plan: "P", account: "M" }.freeze
+
+  # While G waits for its letter, the sidebar's letters show and the rest of the screen dims a little:
+  # the veil at half strength, over the column of the top bar and the page, never catching the pointer.
+  GO_VEIL = "pointer-events-none absolute inset-0 z-40 bg-ui-veil opacity-0 transition-opacity duration-[160ms] ease-ui " \
+            "motion-reduce:transition-none group-data-[go-armed]/shell:opacity-50"
+  # The letter a sidebar item (or the profile, for Account) shows while G is armed, and only then.
+  GO_HINT = "hidden group-data-[go-armed=sidebar]/shell:inline-flex"
+
   # The page is what moves between two screens; the sidebar and the top bar have names of their own and stay.
+  # The page is a focus target (skip link, a dialog giving focus back), never a control: no ring on it, only on what is inside.
+  MAIN_BASE = "relative min-h-0 flex-1 focus:outline-none"
   PAGE_TRANSITION = "[view-transition-name:shell-page]"
 
   # What the Topbar draws on its right, in this order; there is no generic slot (P1).
@@ -70,9 +86,9 @@ class AppShell < ViewComponent::Base
   # `relative`: what is positioned inside the page (an sr-only input) stays clipped here, or it would stretch the document.
   # `bleed:`: the page runs edge to edge (a collection: tabs, toolbar and grid as bands), no gutter nor width cap.
   def main_classes
-    return "relative flex min-h-0 flex-1 flex-col overflow-hidden #{PAGE_TRANSITION}" if @bleed
+    return "#{MAIN_BASE} flex flex-col overflow-hidden #{PAGE_TRANSITION}" if @bleed
 
-    [ "relative min-h-0 flex-1 px-4 md:px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto"), PAGE_TRANSITION ]
+    [ "#{MAIN_BASE} px-4 md:px-6", (@fill ? "flex flex-col overflow-hidden" : "overflow-y-auto"), PAGE_TRANSITION ]
   end
 
   def page_classes

@@ -1,0 +1,5 @@
+<div class="flex flex-col gap-4">
+  <%= render Ui::TabList.new(label: "Language", key: "lang", controls: "preview-code", mono: true, tabs: [ { value: "curl", label: "curl" }, { value: "js", label: "JS" }, { value: "python", label: "Python" } ]) %>
+  <%= render Ui::TabList.new(label: "Response code", key: "status", controls: "preview-code", mono: true, selected: "1", tabs: [ { value: "0", label: "200", tone: :success }, { value: "1", label: "401", tone: :warning }, { value: "2", label: "429", tone: :warning } ]) %>
+  <div id="preview-code"></div>
+</div>

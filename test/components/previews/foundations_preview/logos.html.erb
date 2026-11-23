@@ -1,5 +1,5 @@
 <div class="grid gap-4 p-4 lg:grid-cols-2">
-  <% { "light" => %w[full-logo-light logo-light], "dark" => %w[full-logo-dark logo-dark] }.each do |scheme, logos| %>
+  <% { "light" => %w[full-logo-light logo-light logo-light-small], "dark" => %w[full-logo-dark logo-dark logo-dark-small] }.each do |scheme, logos| %>
     <section style="color-scheme: <%= scheme %>" class="rounded-ui-lg border border-ui-border bg-ui-bg p-4 text-ui-text">
       <h2 class="font-ui-mono text-ui-kicker uppercase tracking-widest text-ui-text-3"><%= scheme %></h2>
       <div class="mt-4 flex flex-wrap items-center gap-8">

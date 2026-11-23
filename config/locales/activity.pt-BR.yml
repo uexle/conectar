@@ -1,6 +1,7 @@
 ---
 pt-BR:
   activity:
+    in_project: "em %{project}"
     title: Atividade
     loading: Carregando a atividade
     description: Quem fez o quê e quando, e os e-mails enviados aqui. A auditoria
@@ -10,6 +11,8 @@ pt-BR:
       audit: Auditoria
       emails: E-mails enviados
     category: Categoria
+    project: Projeto
+    model: Modelo
     outcome: Resultado
     search:
       audit: Ação, pessoa ou registro
@@ -32,7 +35,34 @@ pt-BR:
     mailer: Mailer
     message_id: ID da mensagem
     changes: O que mudou
+    record_changes: Alterações
+    record_changes_hint: Rótulos de hoje. Os valores aparecem conforme o campo guarda ou não o histórico.
+    open_record: Abrir no registro
+    open_record_command: Abrir registro
+    record_titles:
+      created: "%{record} criado"
+      updated: "%{record} editado"
+      discarded: "%{record} movido para a lixeira"
+      restored: "%{record} restaurado"
     metadata: Detalhes adicionais
+    operations:
+      title: Operações aplicadas
+      none: Nenhuma alteração de esquema foi aplicada.
+      create_table:
+        one: Criou a tabela com %{count} campo
+        other: Criou a tabela com %{count} campos
+      add_column: Adicionou a coluna %{name}
+      add_file: Adicionou o arquivo %{name}
+      add_owner_column: Adicionou a coluna do dono
+      publish_junction: Criou a tabela da relação %{name}
+      create_unique_index: Tornou %{name} único
+      drop_not_null: Tornou %{name} opcional
+      require_attribute: Tornou %{name} obrigatório
+      require_attribute_backfill: Tornou %{name} obrigatório, preenchendo os vazios
+      drop_unique_index: Removeu a unicidade de %{name}
+      create_unique_key: Criou a chave única %{name}
+      drop_unique_key: Removeu a chave única %{name}
+      generic: "Aplicou uma operação: %{type}"
     no_changes: Nenhuma alteração foi gravada neste evento.
     historical_hint: Os nomes são os registrados no momento do evento.
     filtered_hint: Senhas, tokens e cabeçalhos sensíveis aparecem como [FILTERED].
@@ -107,6 +137,11 @@ pt-BR:
         published: "%{actor} publicou %{target}"
         publication_failed: "%{actor} falhou ao publicar %{target}"
         deleted: "%{actor} removeu o rascunho %{target}"
+      record:
+        created: "%{actor} criou %{target}"
+        updated: "%{actor} alterou %{target}"
+        discarded: "%{actor} enviou %{target} à lixeira"
+        restored: "%{actor} restaurou %{target}"
       session:
         signed_in: "%{actor} entrou como %{target}"
         sign_in_failed: "%{actor} falhou ao entrar como %{target}"

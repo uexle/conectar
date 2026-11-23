@@ -1,5 +1,11 @@
 <% content_for :title, "#{t(".title")} · conectar" %>
-<%= render AuthCard.new(title: t(".title"), lede: t(".lede"), home_path: root_path) do %>
+<%= render AuthCard.new(flow: :google, step: 1, title: t(".title"), home_path: root_path, site_path: auth_site_path) do %>
+  <div class="auth-opening" role="status">
+    <span class="landing-terminal-spinner" aria-hidden="true">
+      <span><%= safe_join("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏".chars, tag.br) %></span>
+    </span>
+    <%= t(".opening") %>
+  </div>
   <%# POST with the CSRF token; Turbo off because the response redirects to another origin. %>
   <%= form_with url: @authorization_path, method: :post, data: { turbo: false, controller: "auto-submit", auto_submit_immediate_value: true }, class: "grid" do %>
     <%= render(Ui::Button.new(type: :submit, size: :lg, icon: :google)) { t(".submit") } %>

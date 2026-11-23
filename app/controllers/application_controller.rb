@@ -13,11 +13,14 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :auth_card_header, :section_query
+  helper_method :auth_site_path, :tenant_environment_name, :section_query
 
   private
-  # The header of AuthCard on this host's sign-in screens: the portal has none of its own.
-  def auth_card_header = {}
+  def auth_site_path
+    root_path if Tenancy::Host.kind(request.host) == :apex
+  end
+
+  def tenant_environment_name = nil
 
   def section_query = params.permit(:section).to_h.symbolize_keys.compact_blank
 

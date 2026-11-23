@@ -34,7 +34,7 @@ class AppShellTest < ViewComponent::TestCase
   test "offers the palette from a button with the shortcut and from the rail as a tooltip" do
     shell
 
-    assert_selector "aside button[aria-label='Search or go to…'][aria-keyshortcuts='Meta+K Control+K'][data-action='command-palette#open']"
+    assert_selector "aside button[aria-label='Search or go to…'][aria-keyshortcuts='Meta+K Control+K /'][data-action='command-palette#open']"
     assert_selector "aside button kbd", text: "⌘ K", exact_text: true, visible: :all
     assert_selector "aside [role=tooltip]", text: "Search or go to… (⌘ K)", visible: :all
     assert_selector "[data-controller~='command-palette'] dialog[aria-label='Command palette']", visible: :all, count: 1
@@ -150,6 +150,37 @@ class AppShellTest < ViewComponent::TestCase
     assert_selector "dialog a[role=option][href='/groups']", text: /Groups\s*People and access/, visible: :all
   end
 
+  test "the shell runs the keyboard: G goes to what the palette offers, / opens it" do
+    shell
+
+    assert_selector "[data-controller~=keyboard][data-action~='keydown@window->keyboard#press'][data-action~='keyboard:palette->command-palette#open']"
+    assert_equal %w[ H P S M ], page.all("dialog a[data-go-key]", visible: :all).map { |link| link["data-go-key"] }
+    assert_no_selector "aside nav a[data-go-key], dialog a[data-go-key][href='/acme/orders'], dialog a[data-go-key][href='/users']", visible: :all
+  end
+
+  test "G's feedback: each sidebar item and the profile hide their letter until armed, a chip lists the sequence, a status says it" do
+    shell
+
+    assert_selector ".group\\/shell[data-keyboard-going-value='Going to %{name}']"
+    hints = page.all("aside#app-shell-sidebar [data-go-hint]", visible: :all)
+    assert_equal %w[ H P S M ], hints.map { |hint| hint["data-go-hint"] }
+    assert hints.all? { |hint| hint[:class].include?(AppShell::GO_HINT) && hint["aria-hidden"] == "true" }
+    assert_selector "aside#app-shell-sidebar a[aria-label=Projects] [data-go-hint=P] kbd", text: "P", visible: :all
+    assert_selector "aside#app-shell-sidebar button[aria-haspopup=menu] [data-go-hint=M]", visible: :all
+    assert_no_selector "aside#app-shell-sidebar a[aria-label=Orders] [data-go-hint], aside#app-shell-sidebar a[aria-label=Users] [data-go-hint]", visible: :all
+
+    assert_equal [ "G", "H", "P", "S", "M" ], page.all("[data-keyboard-target=chip][aria-hidden=true] kbd", visible: :all).map { |kbd| kbd.text(:all) }
+    assert_selector "[data-keyboard-target=chip] [data-go-hint=S]", text: "Models", visible: :all
+    assert_selector "div[aria-hidden=true].bg-ui-veil.pointer-events-none", visible: :all
+    assert_selector "p#keyboard-status.sr-only[role=status][aria-live=polite][data-keyboard-target=status][data-turbo-permanent]", visible: :all
+  end
+
+  test "a destination the person does not see has no key: no Structure without a current project" do
+    shell(entries: ENTRIES.first(2) + [ { section: "Access", items: [ { key: "access", label: "People and access", path: "/users", icon: "users", current: false } ] } ], project: nil, projects: [])
+
+    assert_equal %w[ H P U M ], page.all("dialog a[data-go-key]", visible: :all).map { |link| link["data-go-key"] }
+  end
+
   test "narrow screens get the same navigation in a drawer on the left, opened by a labelled button" do
     shell
 
@@ -163,7 +194,7 @@ class AppShellTest < ViewComponent::TestCase
     shell
 
     assert_selector "a[href='#main']", text: "Skip to content", visible: :all
-    assert_selector "main#main[tabindex='-1']", text: "Page"
+    assert_selector "main#main[tabindex='-1'].focus\\:outline-none", text: "Page"
     assert_selector "[data-controller~=app-shell]"
   end
 

@@ -25,6 +25,7 @@ pt-BR:
     created_by_html: "Criado por %{name} em %{date}"
     created_html: "Criado em %{date}"
     discard: Descartar
+    history: Histórico
     navigate: Registro anterior e próximo
     next: Próximo registro
     previous: Registro anterior
@@ -32,6 +33,53 @@ pt-BR:
     relations: Registros relacionados
     shortcuts: Atalhos
     updated_html: "Alterado %{date}"
+  history_timeline:
+    api: API
+    empty:
+      description: As mudanças deste registro aparecem aqui a partir de agora.
+      title: Nada no histórico ainda
+    error:
+      description: Confira a conexão e tente de novo.
+      title: Não foi possível carregar o histórico
+    more: "+%{count}"
+    more_link: Ver histórico completo
+    newest_first: Mais recente primeiro
+    pages: Páginas do histórico
+    removed_person: Pessoa removida
+    today: "Hoje, %{date}"
+    verbs:
+      created: criou o registro
+      discarded: moveu para a lixeira
+      fields:
+        one: editou 1 campo
+        other: "editou %{count} campos"
+      links: alterou vínculos
+      links_in: "alterou vínculos em %{relations}"
+      named: "editou %{fields}"
+      other: alterou o registro
+      owner: mudou o responsável
+      restored: restaurou da lixeira
+    view_in_activity: Ver na Atividade
+    yesterday: "Ontem, %{date}"
+  history_changes:
+    changes:
+      added: adicionado
+      discarded: removido
+      removed: removido
+      restored: adicionado
+      updated: alterado
+    filled:
+      one: Preenchido, valor não guardado
+      other: Preenchidos, valores não guardados
+    link_extras_hidden: Alguns detalhes de vínculo não podem ser vistos
+    links: Vínculos
+    links_hidden: Há vínculos que você não pode ver
+    not_kept: Alterado, valor não guardado
+    state: Situação
+    states:
+      active: Ativo
+      discarded: Na lixeira
+    to: para
   detail_panel:
     kinds:
       event: Evento
@@ -62,6 +110,7 @@ pt-BR:
     new: "Novo %{model}"
     new_title: Novo registro
     open_page: Abrir
+    open_page_command: Abrir página
     save: Salvar
     switch: "↑ ↓ trocam de registro"
     tabs: Seções do registro
@@ -93,22 +142,217 @@ pt-BR:
         generic: Confira o endereço com quem passou o link.
         portal: Ir para o conectar
     project_homes:
-      show:
-        description: Consulte as tabelas publicadas deste projeto.
-        tables: Tabelas publicadas
-        empty: Nenhuma tabela publicada ainda.
+      attention:
+        publication:
+          title: "A publicação de %{model} falhou"
+          caption: "há %{distance}"
+          action: Ver o erro
         drafts:
-          one: "%{count} rascunho"
-          other: "%{count} rascunhos"
-    homes:
+          title:
+            one: 1 rascunho ainda não publicado
+            other: "%{count} rascunhos ainda não publicados"
+          caption: "%{model}, editado há %{distance}"
+          action: Abrir Estrutura
+      publication:
+        failed:
+          title: "%{model} não foi publicada"
+          text: "Falhou há %{distance}: %{error}"
+          unknown: a publicação parou com um erro.
+        publishing:
+          title: "%{model} está sendo publicada"
+          text: "Pedido há %{distance}. A tabela atualiza quando terminar."
+      status:
+        draft: Rascunho
+        publishing: Publicando
+        error: Publicação falhou
+        published: Publicada
+      recents:
+        table: Tabela
+        screen: Tela do projeto
       show:
-        greeting: "Olá, %{first_name}"
-        projects: Projetos
+        kicker: Projeto
+        description: As tabelas deste projeto, o que está em rascunho e o que mudou.
+        attention: Atenção
+        first_steps: Primeiros passos
+        first_steps_caption: Cada passo se marca quando acontece neste projeto.
+        publication: Publicação
+        publication_caption: o último pedido deste projeto
+        see_in_structure: Ver na Estrutura
+        try_again: Tentar de novo
+        tables: Tabelas
+        tables_schema: "%{published}, %{drafts}"
+        published:
+          one: 1 publicada
+          other: "%{count} publicadas"
+        tables_count:
+          one: 1 tabela
+          other: "%{count} tabelas"
+        open_structure: Abrir Estrutura
+        new_table: Nova tabela
+        new_record: "Novo registro em %{table}"
+        fields:
+          one: 1 campo
+          other: "%{count} campos"
+        no_tables: Nenhuma tabela que você lê ainda
+        no_tables_hint: Quando uma tabela deste projeto abrir para você, ela aparece aqui.
+        no_tables_schema: Crie uma tabela na Estrutura e publique para abrir a grade de registros e a API.
+        api:
+          title: API
+          caption: o endereço das tabelas deste projeto
+          address: Endereço do projeto na API
+          reference: Referência da API
+        continue: Continuar
+        continue_caption: o que você abriu por último neste projeto
+        activity: Atividade do projeto
+        activity_caption: "registros e estrutura de %{project}"
+        see_activity: Ver na Atividade
+        rail:
+          label: Sobre este projeto
+          api: API do projeto
+          jwt:
+            "true": Bearer com token de 1 hora.
+            "false": Bearer desligado no ambiente.
+          basic:
+            "true": Basic com e-mail e senha.
+            "false": Basic desligado no ambiente.
+          team: Equipe com acesso
+          team_count: "%{people} em %{groups}"
+          people:
+            one: 1 pessoa
+            other: "%{count} pessoas"
+          groups:
+            one: 1 grupo
+            other: "%{count} grupos"
+          access: Seu acesso
+    homes:
+      recents:
+        environment_screen: Tela do ambiente
+        project_screen: "Tela do projeto %{project}"
+        table: "Tabela em %{project}"
+        record: "Registro em %{model}"
+      attention:
+        publication:
+          title: "A publicação de %{model} falhou"
+          caption: "há %{distance}, no projeto %{project}"
+          action: Ver o erro
+        emails:
+          title:
+            one: 1 e-mail não foi entregue
+            other: "%{count} e-mails não foram entregues"
+          caption: nas últimas 24 h
+          action: Abrir e-mails
+        never_signed_in:
+          title:
+            one: 1 pessoa nunca entrou
+            other: "%{count} pessoas nunca entraram"
+          caption: "%{names}, adicionadas há mais de 7 dias"
+          action: Ver pessoas
+        plan:
+          title:
+            projects: "%{count} de %{limit} projetos do plano Teste"
+            tables: "%{count} de %{limit} tabelas do plano Teste"
+            people: "%{count} de %{limit} pessoas do plano Teste"
+          caption:
+            projects: "faltam %{count} para o teto, onde o ambiente para de criar projetos"
+            tables: "faltam %{count} para o teto, onde o ambiente para de criar tabelas"
+            people: "faltam %{count} para o teto, onde não dá para adicionar pessoas"
+          action: Ver plano
+      since:
+        title:
+          one: "1 registro criado ou editado em %{table}"
+          other: "%{count} registros criados ou editados em %{table}"
+        activity: Ver na Atividade
+        table: Abrir tabela
+      first_steps:
+        table:
+          label: Criar a primeira tabela
+          hint: Dê um nome e os campos; ela começa em rascunho.
+          action: Abrir Estrutura
+        publish:
+          label: Publicar a tabela
+          hint: Publicar cria a tabela e libera a grade de registros e a API.
+          action: Abrir Estrutura
+        records:
+          label: Adicionar registros
+          hint: Direto na grade, um por um.
+          action: Abrir tabela
+        person:
+          label: Adicionar uma pessoa
+          hint: Com e-mail e um grupo; ela entra com o acesso do grupo.
+          action: Adicionar pessoa
+        token:
+          label: Testar a API
+          hint: Troque e-mail e senha por um token e liste os registros.
+          action: Abrir referência da API
+      no_access:
+        description: "Sua conta faz parte de %{environment}."
+        title: Você ainda não tem acesso a nenhuma área
+        reason: Nenhum grupo seu abre tabelas, pessoas ou configurações deste ambiente. Quem libera o acesso é uma dona do ambiente.
+        owners: A quem pedir
+        owners_caption: As donas do ambiente
+        write: Escrever e-mail
+        later: Quando o acesso chegar, esta página passa a mostrar suas tabelas. Não é preciso sair e entrar de novo.
+      show:
         title: Início
-        choose: Abra um projeto para continuar.
-        open_projects: Abrir projetos
-        unavailable: Você ainda não tem acesso a um projeto.
-        recents: Recentes
+        greeting:
+          morning: "Bom dia, %{first_name}"
+          afternoon: "Boa tarde, %{first_name}"
+          evening: "Boa noite, %{first_name}"
+        description:
+          default: "O que pede atenção, onde você parou e o que mudou em %{environment}."
+          return: "Sua última visita foi há %{distance}. Veja o que mudou nas suas tabelas."
+          first_steps:
+            one: Seu ambiente está pronto. Falta um passo para a equipe começar a usar.
+            other: "Seu ambiente está pronto. Faltam %{count} passos para a equipe começar a usar."
+        attention: Atenção
+        items:
+          one: 1 item
+          other: "%{count} itens"
+        since: Desde a sua última visita
+        since_caption: "há %{distance}, em %{date}"
+        since_activity: Ver na Atividade
+        first_steps: Primeiros passos
+        first_steps_caption: Cada passo marca sozinho quando acontece. O bloco some depois do último.
+        dismiss: Dispensar
+        welcome: "Boas-vindas a %{environment}"
+        continue: Continuar
+        continue_caption: o que você abriu por último
+        projects: Projetos
+        projects_count:
+          one: 1 projeto
+          other: "%{count} projetos"
+        new_project: Novo projeto
+        project_tables:
+          one: 1 tabela
+          other: "%{count} tabelas"
+        drafts:
+          one: 1 rascunho
+          other: "%{count} rascunhos"
+        current: Atual
+        tables: Tabelas
+        tables_of: "do projeto %{project}"
+        structure: Estrutura
+        no_tables: Nenhuma tabela publicada ainda
+        no_tables_hint: Publicar uma tabela em Estrutura abre a grade de registros e a API.
+        records:
+          one: "%{formatted} registro"
+          other: "%{formatted} registros"
+        new_record: Novo
+        new_record_in: "Novo registro em %{table}"
+        team: Equipe
+        team_hint: quem trabalha neste ambiente
+        add_person: Adicionar pessoa
+        plan: Plano e uso
+        plan_settings: O que cada plano inclui
+        activity: Atividade
+        activity_caption: o que mudou no ambiente
+        see_all: Ver tudo
+        rail:
+          label: Sobre este ambiente
+          environment: Ambiente
+          plan: "Plano %{plan}, criado em %{date}"
+          owners: Quem administra
+          shortcuts: Atalhos
     settings:
       show:
         title: Configurações
@@ -206,6 +450,47 @@ pt-BR:
     on_this_page: Nesta página
     context: Contexto da página
     shortcuts: Atalhos
+  public_frame:
+    nav:
+      label: Principal
+      product: Produto
+      api: API
+      pricing: Preços
+      docs: Docs
+      login: Entrar
+      signup: Criar conta
+      dashboard: Painel
+      menu: Menu
+      open_menu: Abrir o menu
+      close_menu: Fechar o menu
+      preferences: "— tema e idioma"
+    footer:
+      tagline: Os dados da operação, em ordem.
+      signature: "— conectar · 2026"
+      product:
+        title: Produto
+        journey: Jornada
+        api: API
+        pricing: Preços
+      docs:
+        title: Docs
+        guide: Guia da API
+        authentication: Autenticação
+        errors: Erros
+      account:
+        title: Conta
+        login: Entrar
+        signup: Criar conta
+        dashboard: Painel
+    preferences:
+      theme_dark: Mudar para o tema escuro
+      theme_light: Mudar para o tema claro
+      locale: "Mudar o idioma para %{language}"
+      locale_tip: Português · English
+      failed: Não foi possível salvar a preferência. Tente de novo.
+      languages:
+        en: English
+        pt-BR: Português
   app_shell:
     skip: Ir para o conteúdo
     navigation: Navegação
@@ -218,6 +503,7 @@ pt-BR:
     logout: Sair
     search: Buscar ou ir para…
     search_tip: Buscar ou ir para… (⌘ K)
+    going_to: "Indo para %{name}"
     nav:
       home: Início
       projects: Projetos
@@ -253,9 +539,18 @@ pt-BR:
       other: "%{count} resultados"
   auth_card:
     or: ou
-    admin: Administração
+    back_to_site: Voltar ao site
     invalid_credentials: E-mail ou senha incorretos.
   ui:
+    code_panel:
+      copy: Copiar
+      copied: Copiado
+      failed: Não foi possível copiar
+    guide_nav:
+      empty: Nada encontrado
+      count:
+        one: "%{count} seção"
+        other: "%{count} seções"
     code_input:
       digit: Dígito %{position} de %{total}
     breadcrumb:
@@ -350,6 +645,11 @@ pt-BR:
       unsupported_media_type: Use JSON.
       payload_too_large: A requisição é grande demais.
       unavailable: Tente de novo mais tarde.
+      query:
+        single: aceita um só valor
+        filter_format: "aceita filter[atributo][]=valor"
+        not_filterable: não é um atributo que filtra
+        inclusion: "aceita só: %{values}"
   forbidden:
     title: Você não tem acesso a esta página
     tenant_body: Seu acesso em %{environment} não inclui esta página. Quem administra pessoas pode mudar isso.
@@ -362,15 +662,6 @@ pt-BR:
     back_home: Voltar ao início
   layouts:
     skip_to_content: Ir para o conteúdo
-    portal_navbar:
-      how: Como funciona
-      pricing: Planos
-      documentation: Documentação
-      download: Download
-      signup: Criar conta
-      login: Entrar
-      dashboard: Dashboard
-      menu: Menu
     chrome:
       search: Buscar
       plans:
@@ -504,6 +795,7 @@ pt-BR:
           email: E-mail
           token: Token da API
           request: Requisição
+          record: Registro
         source:
           web: Web
           api: API
@@ -553,6 +845,11 @@ pt-BR:
             failed: Token da API recusado
           request:
             denied: Requisição negada
+          record:
+            created: Registro criado
+            updated: Registro alterado
+            discarded: Registro enviado à lixeira
+            restored: Registro restaurado
       organizations/mail_delivery:
         status:
           sent: Enviado
@@ -610,93 +907,39 @@ pt-BR:
         precision: 2
         delimiter: "."
         separator: ","
-  home:
-    show:
-      headline_line1: Modele uma vez.
-      headline_line2: Publique REST.
-      lede: Defina atributos no navegador, publique a tabela e chame REST no host da organização.
-      try_sample: Ver como funciona
-      hero:
-        strip_label: Estado da publicação
-        strip_kicker: pipeline
-        strip_led_label: live
-        status_draft: Rascunho
-        status_modeling: Modelando
-        status_published: Publicado
-        status_api_live: API no ar
-      how:
-        kicker: fluxo
-        title: Como funciona
-        lede: Da conta ao REST no host da organização.
-        account:
-          title: Crie sua conta
-          body: Cadastre-se no portal. Dashboard primeiro, organização depois.
-        environment:
-          title: Abra o ambiente
-          body: Nome e slug. Criamos o banco e tornamos você o dono.
-        publish:
-          title: Modele e publique
-          body: Defina atributos e publique para criar a tabela.
-        api:
-          title: Use a API
-          body: Tabelas publicadas expõem REST no host da organização.
-      pricing:
-        kicker: planos
-        title: Comece grátis
-        lede: Os dois planos são gratuitos.
-        default_badge: Padrão ao cadastrar
-        cta: Criar conta
-        cta_soon: Disponível em breve
-      documentation:
-        kicker: docs
-        title: Documentação
-        lede: A referência da API está a caminho.
-        cta_soon: Disponível em breve
-        term_title: conectar
-        term_shell: zsh
-        get_command: "curl -s https://acme.conectar.localhost/api/projects/demo/customers/1"
-        get_status: "HTTP/1.1 200 OK"
-        get_body: '{"id":1,"name":"Ada"}'
-        post_command: "curl -s -X POST https://acme.conectar.localhost/api/projects/demo/customers \\\\n  -H 'Content-Type: application/json' \\\\n  -d '{\"name\":\"Ada\"}'"
-        post_status: "HTTP/1.1 201 Created"
-        post_body: '{"id":1,"name":"Ada"}'
-      footer:
-        nav: Rodapé
-        back_to_top: Voltar ao início
-    product_demo:
-      nav_back: Voltar
-      nav_forward: Avançar
-      model_crumb: Tabelas / Customers
-      model_name: Customers
-      model_lede: Atributos desta tabela
-      attributes_heading: Atributos
-      attr_builtin: embutido
-      status_draft: Rascunho
-      status_published: Publicado
-      publish: Publicar
-      attr_name: name
-      attr_name_type: texto
-      attr_status: status
-      attr_status_type: enumeração
-      api_method: GET
-      api_send: Enviar
-      api_request_tabs: Pedido
-      api_tab_auth: Autenticação
-      api_tab_headers: Cabeçalhos
-      api_auth_type: Tipo
-      api_auth_user: Usuário
-      api_status: 200 OK
-      api_latency: 14 ms
-      api_response: Resposta
-      copy_curl: Copiar curl
-      demo_account_name: Alex Owner
-      demo_account_caption: Dono
-      account_empty: Ainda não há nada aqui. Crie um ambiente para começar.
-      hint_account: Dashboard do portal, antes da organização.
-      hint_environment: Criando o banco da organização.
-      hint_publish: Publique o rascunho para criar a tabela.
-      hint_published: Tabela publicada. O schema está no ar.
-      hint_api: O mesmo recurso na API da organização.
+  home_blocks:
+    header:
+      search: Buscar ou ir para…
+    tiles:
+      changed: Mudou
+    steps:
+      done: Feito
+      progress: "%{done} de %{total}"
+      pending: A fazer
+    feed:
+      today: "hoje %{time}"
+      yesterday: "ontem %{time}"
+    team:
+      people:
+        one: 1 pessoa
+        other: "%{count} pessoas"
+      groups:
+        one: 1 grupo
+        other: "%{count} grupos"
+      in: em
+      never:
+        one: 1 nunca entrou
+        other: "%{count} nunca entraram"
+      more:
+        one: " e mais 1"
+        other: " e mais %{count}"
+      see: Ver
+    usage:
+      projects: Projetos
+      tables: Tabelas
+      people: Pessoas
+      of: "%{count} de %{limit}"
+      tables_hint: Tabelas auxiliares de N:N não contam.
   organizations:
     show:
       create: Crie seu ambiente
@@ -761,6 +1004,24 @@ pt-BR:
   staff:
     homes:
       show:
+        attention: Atenção
+        calm: Nada pede atenção agora
+        signups: Ver cadastros dos últimos 7 dias
+        provisionings: Provisionamentos
+        queue: Ver a fila
+        no_provisionings: Nenhum ambiente na fila, criando ou com erro.
+        organizations: Organizações recentes
+        all: Ver todas
+        search: Organização, endereço ou dono
+        search_submit: Buscar
+        no_organizations: Nenhuma organização ainda.
+        activity: Atividade da plataforma
+        all_activity: Ver na Atividade
+        commands:
+          queue: Ver a fila de criação
+          organizations: Ver todas as organizações
+          activity: Ver toda a atividade da plataforma
+        no_activity: Nenhuma atividade da plataforma ainda.
         title: Início
         summary: Resumo
         morning: "Bom dia, %{first_name}"
@@ -877,6 +1138,7 @@ pt-BR:
           submit: Definir senha
     organizations:
       show:
+        copy_address: Copiar endereço do ambiente
         title: Ambiente
         address: Endereço
         slug: Identificador
@@ -957,6 +1219,10 @@ pt-BR:
       grid_density_compact: Compacta
       grid_density_standard: Padrão
       grid_density_comfortable: Confortável
+      keyboard_shortcuts: Atalhos de teclado
+      keyboard_shortcuts_hint: "Desligados, as teclas de uma letra não agem: /, G + letra e as letras de ação. ⌘/Ctrl+K e as teclas com modificador continuam."
+      keyboard_shortcuts_true: Ligados
+      keyboard_shortcuts_false: Desligados
     security:
       title: Segurança
       description: Como você prova que é você.
@@ -1010,16 +1276,15 @@ pt-BR:
       signup: Criar conta
   staff_sessions:
     new:
-      title: Entrar
+      title: Entrar no painel de controle
       lede: Acesso da equipe do conectar.
       email: E-mail
       password: Senha
       submit: Entrar
-      footer: Sem código, Google nem cadastro aqui.
   identity_entries:
     show:
       title: Continuar com Google
-      lede: Estamos levando você ao Google para confirmar quem é.
+      opening: Abrindo o Google…
       submit: Continuar com Google
   tenant_sessions:
     new:
@@ -1030,7 +1295,7 @@ pt-BR:
       submit: Entrar
       code: Receber código por e-mail
       identity: Continuar com Google
-      footer: Sua conta aqui é deste ambiente. A do portal é outra.
+      footer: Use sua conta deste ambiente.
       signup_prompt: Não tem conta aqui?
       signup: Criar conta
   session_email_codes:
@@ -1138,6 +1403,9 @@ pt-BR:
     empty:
       title: Nenhuma tabela ainda
       description: Crie a primeira tabela. Os campos e as relações aparecem aqui.
+  settings_shortcuts:
+    save: Salvar a seção
+    discard: Descartar alterações
   model_builder:
     fields: Campos
     add_field: Adicionar campo
@@ -1152,6 +1420,7 @@ pt-BR:
       failed: A nova ordem não foi salva. A lista voltou ao que era.
     views:
       label: Dados ou estrutura
+      open_data: Ver dados
       data: Dados
       structure: Estrutura
     status:
@@ -1179,6 +1448,7 @@ pt-BR:
       backfill: "Usado uma única vez, quando este campo passa a ser obrigatório depois de publicado, nos registros vazios. Nunca vira o valor padrão."
       required_published: "Depois de publicar, um campo obrigatório precisa de valor em todos os registros: um valor padrão (ou a tabela vazia) para um campo novo, ou nenhum registro vazio para um já existente."
       default_value: Preenche os registros novos que omitem este campo. Nunca muda registros existentes e vale na hora, sem publicar.
+      history_values: O histórico do registro mostra o valor anterior e o novo deste campo. Desligado, mostra só que o campo mudou. Vale na hora, sem publicar.
       junction_name: Opcional. O padrão é o nome das duas tabelas. Campos extra ficam nesta tabela auxiliar.
       unique_keys: Os registros não podem repetir a mesma combinação de valores. Adicione uma chave com dois ou mais campos.
       unique_key: Escolha dois ou mais campos. Campos de arquivo e muitos-para-muitos não entram em uma chave. Registros com valor vazio em algum deles não são conferidos.
@@ -1602,6 +1872,7 @@ pt-BR:
       password_defined: Definida
       password_undefined: Não definida
       password_new: Definir nova
+      password_new_command: Nova senha
       password_set: Definir senha
       password_title: Definir senha
       verified: Verificado
@@ -1769,6 +2040,7 @@ pt-BR:
         junction_name: Nome da tabela auxiliar
         default_value: Valor padrão
         backfill_value: Preencher os vazios com
+        history_values: Guardar valores no histórico
       organizations/group:
         identifier: Identifier
         name: Nome
@@ -1978,6 +2250,7 @@ pt-BR:
     no_results: Nenhum projeto corresponde à busca.
     missing: Projeto indisponível. Feche o painel e selecione outro projeto.
   organization_screens:
+    view_owner: Ver dono
     title: Organizações
     description: 'Os ambientes criados na plataforma. Só leitura: o que há dentro de
       cada um fica nele.'
@@ -2010,3 +2283,167 @@ pt-BR:
     plans:
       test: Teste
       standard: Padrão
+  docs:
+    show:
+      title: "%{section} · Guia da API · conectar"
+      kicker: "%{group} · %{section}"
+      groups:
+        start: Começo
+        records: Registros
+      nav: Seções do guia
+      search: Buscar no guia
+      on_this_page: Nesta página
+      note: Exemplo com a tabela Pedidos de um projeto fictício. No seu ambiente, a referência usa as suas tabelas.
+      table: pedidos
+      request: Pedido
+      response: Resposta
+      authentication: Autenticação
+      language: Linguagem
+      status: Código da resposta
+      request_example: Exemplo de pedido
+      response_example: Exemplo de resposta
+    sections:
+      token:
+        title: Obter um token
+        lede: "Troca e-mail e senha por um token JWT, válido por 1 hora. Sem refresh: quando vencer, peça outro."
+        notes:
+          "200": Use o token no cabeçalho Authorization de cada chamada, como Bearer.
+          "401": "Sempre 401 quando não emite: senha errada, conta sem senha, esquema desligado ou sem a permissão api."
+          "429": Muitas tentativas. O cabeçalho Retry-After diz em quantos segundos tentar de novo.
+      authentication:
+        title: Bearer e Basic
+        lede: Duas formas de se identificar. Bearer leva o token JWT; Basic leva e-mail e senha em cada chamada. O ambiente pode desligar qualquer uma delas.
+        notes:
+          "200": A lista vem em data; a paginação, em meta.
+          "400": Bearer e Basic no mesmo pedido. Envie só um.
+          "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+          "403": A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.
+      envelope:
+        title: Envelope
+        lede: "Toda resposta vem no mesmo formato: data com o conteúdo e, nas listas, meta com a paginação."
+        list: lista
+        item: item
+        notes:
+          list: Listas trazem data e meta.
+          item: Ler, criar e alterar devolvem um item em data.
+      pagination:
+        title: Paginação
+        lede: Listas vêm em páginas de 25. Peça a próxima até page × per_page alcançar total.
+        notes:
+          "200": total conta os registros que o seu papel vê.
+          "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+      errors:
+        title: Erros
+        lede: "Todo erro traz o mesmo corpo. O code é estável e em inglês: use-o no seu código, não o texto."
+        notes:
+          "422": "Validação: fields traz o erro de cada campo."
+          "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+          "403": A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.
+          "413": Escrita com corpo acima de 8 MB.
+          "415": Escrita sem Content-Type application/json.
+          "429": Passou do teto de chamadas. Veja o cabeçalho Retry-After.
+      rate_limit:
+        title: Rate limit
+        lede: O pedido de token e as tentativas com credencial inválida contam por IP; as chamadas autenticadas contam por pessoa. Passou do teto, a resposta é 429 com o cabeçalho Retry-After.
+        notes:
+          "429": O cabeçalho Retry-After diz em quantos segundos chamar de novo.
+      records_list:
+        title: Listar %{table}
+        nav: Listar
+        lede: Devolve os registros de %{table} que o seu papel vê, com o mesmo recorte das telas. q, filter, sort e dir buscam, filtram e ordenam como a grade.
+        fields_title: Campos do registro
+        fields_hint: Vêm do esquema publicado. Clique numa chave para achá-la no exemplo.
+        notes:
+          "200": A lista vem em data; a paginação, em meta.
+          "422": "Parâmetro de consulta inválido: fields traz cada parâmetro recusado e o que ele aceita."
+      records_show:
+        title: Ler um registro de %{table}
+        nav: Ler um
+        lede: Devolve um registro pelo id.
+        fields_title: Campos do registro
+        fields_hint: Vêm do esquema publicado. Clique numa chave para achá-la no exemplo.
+        notes:
+          "200": O registro vem em data.
+      records_create:
+        title: Criar registro em %{table}
+        nav: Criar
+        lede: Cria um registro em %{table} e devolve o registro completo.
+        fields_title: Campos
+        fields_hint: As chaves são os identificadores dos campos da tabela.
+        notes:
+          "201": "Criado: o registro volta em data."
+      records_update:
+        title: Alterar um registro de %{table}
+        nav: Alterar
+        lede: "Envie só o que muda: o que você não mandar continua como está."
+        fields_title: Campos
+        fields_hint: Todos opcionais nesta chamada.
+        notes:
+          "200": O registro volta em data, já alterado.
+      records_delete:
+        title: Excluir um registro de %{table}
+        nav: Excluir
+        lede: "Manda o registro para a lixeira por 30 dias. Pela API não há como restaurar: só pela tela."
+        notes:
+          "204": Sem corpo. O registro some das listas e das relações.
+    notes:
+      "401": Sem credencial, credencial inválida, token expirado ou esquema desligado no ambiente.
+      "403": A credencial vale, mas a pessoa não tem a permissão api ou o acesso à tabela.
+      "404": A tabela ou o registro não existe neste projeto, ou está fora do que o papel vê.
+      "409": Valor único repetido, ou registro preso por uma relação.
+      "422": "Validação: fields traz o erro de cada campo."
+      "429": Passou do teto de chamadas. Veja o cabeçalho Retry-After.
+    fields:
+      page: { type: parâmetro, rule: Padrão 1. }
+      per_page: { type: parâmetro, rule: Padrão 25. }
+      q: { type: parâmetro, rule: Busca nos campos de texto; um número inteiro também casa o id e os campos inteiros. }
+      filter: { type: "parâmetro, repetível", rule: "%{name} · %{values}. Repetido, qualquer um dos valores; outro filtro soma com E." }
+      sort: { type: parâmetro, rule: "Ordena por %{keys}. Padrão id; empate pelo id." }
+      dir: { type: parâmetro, rule: asc (padrão) ou desc. }
+      id: { type: inteiro, rule: Gerado ao criar. }
+      created_at: { type: data e hora ISO 8601, rule: Gerado ao criar. }
+      updated_at: { type: data e hora ISO 8601, rule: Muda a cada alteração. }
+      codigo: { type: texto, rule: "Código · obrigatório, único." }
+      cliente_id: { type: "relação N:1 → Clientes", rule: "Cliente · obrigatório. Id de um cliente que você vê." }
+      status: { type: enumeração, rule: "Status · em_aberto, pago, enviado, entregue, cancelado." }
+      total: { type: "decimal, em texto", rule: Total. }
+      entregar_ate: { type: data ISO 8601, rule: Entregar até. }
+      nota_fiscal: { type: arquivo, rule: "Nota fiscal · a url baixa o arquivo e expira em 10 min." }
+      nota_fiscal_write: { type: arquivo, rule: "Nota fiscal · envie filename, content_type e data em base64." }
+      owned_by_id: { type: inteiro, rule: Dono do registro. Gerado ao criar. }
+    types:
+      or: " ou "
+      text: texto
+      integer: inteiro
+      decimal_string: decimal, em texto
+      number: número
+      boolean: verdadeiro ou falso
+      date: data ISO 8601
+      date_time: data e hora ISO 8601
+      enum: enumeração
+      file: arquivo
+      file_upload: arquivo em base64
+      id: id
+      id_array: lista de ids
+    rules:
+      required: obrigatório
+      unique: único
+      relation: aponta para %{table}
+      file_read: a url baixa o arquivo e expira em %{minutes} min
+      file_write: envie filename, content_type e data em base64
+  api_addresses:
+    copy: Copiar endereço da API
+    copied: Endereço da API copiado
+    failed: Não foi possível copiar o endereço
+  api_reference:
+    back_command: Voltar à grade
+    title: "%{section} · %{table} · API · conectar"
+    crumb: API
+    link: API
+    back: Registros
+    command: Referência da API
+    record_link: Ver na referência
+    note: "Exemplos fictícios na forma real da tabela %{table}: chaves, tipos e regras vêm do esquema publicado; os valores não são registros seus."
+    no_api: Sua conta não usa a API neste ambiente; peça acesso a quem administra.
+    other_tables: Outras tabelas
+    search: Buscar tabela ou rota

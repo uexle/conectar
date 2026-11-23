@@ -68,6 +68,11 @@ class TenantRolesTest < ApplicationSystemTestCase
     end
 
     assert_link "Edit", href: edit_tenant_role_path(id: role.id, from: "show")
+    # One source of the key: the keyboard presses Edit once (the page's own controller no longer does).
+    page.execute_script("window.edits = 0; document.querySelector('a[aria-keyshortcuts=E]').addEventListener('click', () => window.edits++)")
+    shortcut "e"
+    assert_current_path edit_tenant_role_path(id: role.id, from: "show")
+    assert_equal 1, evaluate_script("window.edits")
     visit edit_tenant_role_path(id: role.id)
     assert_selector "#{project}[data-profile=own][data-open=true]"
     click_on "Discard"

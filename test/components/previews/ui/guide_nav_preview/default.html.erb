@@ -1,0 +1,4 @@
+<% items = [ [ "Get a token", "POST" ], [ "Bearer and Basic" ], [ "Envelope" ], [ "Pagination" ], [ "Errors" ], [ "Rate limit" ] ].each_with_index.map { |(label, method), index| { label:, method:, href: "#section-#{index}", current: index == 2 } } %>
+<div class="h-96 w-[232px]">
+  <%= render Ui::GuideNav.new(label: "Guide sections", search_label: "Search the guide", select_label: "On this page", query: local_assigns[:query], groups: [ { label: "Getting started", items: items } ]) %>
+</div>

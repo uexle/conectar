@@ -1,0 +1,5 @@
+<%= render PublicFrame.new(signed_in: signed_in, current: :docs) do %>
+  <div class="flex min-h-96 flex-col gap-4 py-10 lg:px-10">
+    <%= render Ui::GuideHeader.new(kicker: "Getting started · Get a token", title: "Get a token", lede: "The page sits in the container, between the hairlines.") %>
+  </div>
+<% end %>

@@ -174,8 +174,24 @@ class Staff::EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-activity-feed] li", count: 1
     assert_select "nav[aria-label='Activity type'] a[href='/emails']", text: "Sent emails"
     assert_select "#record_panel", text: /Net::SMTPFatalError/
+    assert_select "#record_panel a[data-command='Open page']"
     assert_select "#record_panel", text: /550 rejected \[email\]/
     assert_select "#record_panel a[data-record-panel-target=close][href=?]", staff_emails_path(q: "Reset", status: [ "failed" ])
+  end
+
+  test "last 24 hours filter includes boundary and excludes older mail" do
+    travel_to Time.zone.local(2030, 1, 2, 12) do
+      sign_in_as platform_users(:staff)
+      recent = create_delivery(status: "failed", subject: "Boundary mail", created_at: 24.hours.ago)
+      create_delivery(status: "failed", subject: "Old mail", created_at: 24.hours.ago - 1.second)
+      get staff_emails_path(status: [ "failed" ], period: "24h")
+      assert_response :success
+      assert_select "main", text: /Boundary mail/
+      assert_select "main", text: /Old mail/, count: 0
+      assert_select "a[href=?]", staff_emails_path(status: [ "failed" ], period: "24h", record: recent.id)
+      get staff_emails_path(status: [ "failed" ])
+      assert_select "main", text: /Old mail/
+    end
   end
 
   private

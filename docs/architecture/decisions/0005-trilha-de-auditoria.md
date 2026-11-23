@@ -19,14 +19,14 @@ Staff e owners precisam ver quem mudou um papel, grupo, usuário ou organizaçã
 
 ## Consequências
 
-- Um agente não deve auditar o CRUD dos registros dinâmicos dos modelos publicados, gravar segredo no diff, auditar linhas filhas de um `replace_*`, nem ler o SQLite de um tenant para montar a tela do admin.
+- Um agente não deve gravar segredo no diff, auditar linhas filhas de um `replace_*`, nem ler o SQLite de um tenant para montar a tela do admin. Os registros dos modelos publicados seguem a [revisão da onda 6](#revisão-para-a-onda-6--registros-customizados): a captura vale desde a #489 (gravação explícita em `Organizations::Model::Entry`, não `Audit::Auditable`); a leitura (autorização por registro, histórico e Atividade) fica para as fatias seguintes da onda.
 - A coluna do diff chama-se `diff`, não `changes`: `changes` é método do Active Record e sombrearia o rastreio de alterações.
 - O catálogo é **por trilha** (`audit_catalog`) e valida a escrita: uma ação fora dele não grava. Um model novo sem categoria registrada falha no primeiro teste, em vez de gerar eventos que a listagem não sabe filtrar nem rotular.
 - Auditoria não é log de aplicação: tags e erros de log servem a operação (ver [infra.md § Logs](../../guides/infra.md)).
 
 ## Revisão para a onda 6 — registros customizados
 
-Decisão da #444. Até a implementação na onda 6, vale o contrato acima e o [comportamento vigente](../../product/behavior.md#auditoria). A revisão amplia a trilha existente para responder quem alterou um registro ou vínculo, quando e por qual superfície.
+Decisão da #444. A revisão é contrato vigente ([comportamento](../../product/behavior.md#auditoria)): captura de campos, lixeira e restauração (#489) e de vínculos (#492); leitura autorizada (#491), na página do registro (#493) e na Atividade (#494). A revisão amplia a trilha existente para responder quem alterou um registro ou vínculo, quando e por qual superfície.
 
 - **Cobertura automática.** Todo modelo publicado não auxiliar gera histórico, sem ativação por modelo nem preenchimento retroativo. Formulário web, edição na grade, API e lote gravam pela mesma regra nas operações que cada superfície oferece. Criação, edição efetiva, envio à lixeira e restauração geram um evento por registro afetado pela operação, com a origem, o ator e a correlação do pedido. Pedido recusado, alteração sem efeito e purga física da lixeira não geram evento de registro. O [ADR 0010](./0010-lixeira-de-registros.md) continua a reger a lixeira.
 - **Associações.** Mudanças de vínculo aparecem no histórico dos registros participantes afetados. Em N:N, criar ou remover o vínculo, enviar a linha auxiliar à lixeira, restaurá-la ou editar seus atributos extras aparece nas duas pontas. Uma troca de alvo aparece no registro de origem e nas pontas anterior e nova afetadas. Se a mesma operação altera campos e vínculos de um registro, seu evento reúne essas mudanças. Auxiliares não têm trilha própria. Todos os eventos e as escritas correspondentes ficam na mesma transação do tenant, inclusive em lote. Se uma escrita ou um evento falhar, a operação inteira reverte.

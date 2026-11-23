@@ -52,6 +52,14 @@ class Formable::Listing
 
   def resettable? = q.present? || filter_active? || filters.any? || sort_active?
 
+  # The query the listing applies, as the API reads it (#542: `filter[attribute][]`, never `filter=value`):
+  # no page, no attribute or value the catalog ignores, sort and dir only away from the default. The
+  # API's answer to it is the same records in the same order.
+  def query
+    filter = filter_active? ? { catalog.filter_attribute => [ filter_value ] } : filters
+    { "q" => q, "filter" => filter.presence, "sort" => (sort_value if sort_active?), "dir" => (dir_value if sort_active?) }.compact
+  end
+
   # The label of a filter value: `listings.catalogs.<model>.<attribute>.<value>`, else the attribute kind's.
   def label(attribute, value)
     I18n.t("listings.catalogs.#{catalog.model.model_name.i18n_key}.#{attribute}.#{value}", default: kind_label(attribute, value))

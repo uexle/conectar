@@ -14,11 +14,10 @@ class Tenant::RegistrationEmailCodesController < TenantController
   def restart_path = tenant_signup_path
 
   # The staged account (names and password digest) lives in the previous code row. An address that
-  # already has an account here has none, and the answer is the same as for one that does (no mail).
+  # already has an account here has none: the job still goes, without payload, and sends nothing.
   def deliver_code(email, nonce)
     staged = Organizations::EmailCode.sign_up.where(user_id: nil, email:).order(:id).last
-    enqueue_email_code(Organizations::User, email, code_purpose, nonce:, payload: staged.payload) if staged
-    true
+    enqueue_email_code(Organizations::User, email, code_purpose, nonce:, payload: staged&.payload)
   end
 
   def complete_code(code, request)

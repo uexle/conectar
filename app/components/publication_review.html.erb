@@ -44,7 +44,8 @@
           <p id="<%= HINT %>" hidden><%= t("publication_review.save_first") %></p>
         </div>
         <%= form_with url: helpers.tenant_model_publication_path(@project, @model), method: :post, data: { turbo_frame: "_top" } do %>
-          <%= render(Ui::Button.new(variant: :accent, type: :submit, size: :sm, id: PUBLISH, disabled: disabled?, data: { blocked: ("" if disabled?) }, aria: { describedby: [ (("#{PUBLISH}-reason") if note), HINT ].compact.join(" ") })) { t("publication_review.publish") } %>
+          <%= render(Ui::Button.new(variant: :accent, type: :submit, size: :sm, id: PUBLISH, disabled: disabled?, **(disabled? ? {} : helpers.command_attributes(t("publication_review.publish"))).deep_merge(
+                data: { blocked: ("" if disabled?) }, aria: { describedby: [ (("#{PUBLISH}-reason") if note), HINT ].compact.join(" ") }))) { t("publication_review.publish") } %>
         <% end %>
       </div>
     <% end %>

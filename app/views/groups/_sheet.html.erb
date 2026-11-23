@@ -5,13 +5,17 @@
 <% submit_data = { turbo_frame: "_top", turbo_action: "replace" } %>
 <% updatable = permitted_groups?(:update) %>
 <% editable = updatable && @manageable %>
+<% copy = copy_api_address("/api/groups/#{group.identifier}") %>
 <% heading = group.name.presence || group.name_in_database %>
 <%= render DetailPanel.new(kind: :group, id: group.id, title: heading, subtitle: group.identifier,
       avatar: heading, surface:, close_url: groups_list_path(**list_query, **list_page), page_url: (group_url if panel), key: "group-#{group.id}") do |sheet| %>
-  <% if updatable %>
+  <% if updatable || copy %>
     <% sheet.with_actions do %>
+      <%= copy %>
+      <% if updatable %>
       <%= render Ui::Dialog.new(title: t("people.actions.edit"), size: :sm, id: "group-#{group.id}-name", open: @open_dialog == :name) do |dialog| %>
-        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm) %>
+        <% dialog.with_trigger(label: t("people.actions.edit"), size: :sm,
+              **command_attributes(t("people.actions.edit"), icon: "pencil-simple", shortcut: ("E" unless panel))) %>
         <%= form_with model: group, url: group_url, method: :patch, id: "group-#{group.id}-name-form", data: submit_data do |form| %>
           <%= query_fields(stay) %>
           <%= render Ui::Field.new(label: group.class.human_attribute_name(:name), form:, attribute: :name, required: true) do |field| %>
@@ -22,6 +26,7 @@
           <%= render(Ui::Button.new(variant: :secondary, data: { action: "ui--dialog#close" })) { t("people.actions.cancel") } %>
           <%= render(Ui::Button.new(type: :submit, form: "group-#{group.id}-name-form")) { t("people.actions.save") } %>
         <% end %>
+      <% end %>
       <% end %>
     <% end %>
   <% end %>

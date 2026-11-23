@@ -31,6 +31,15 @@ module SectionTabsHelper
   # A form that is itself one of the layout's sections: its id is the section's anchor and tab.
   def settings_section_form_with(id:, **options, &)
     classes = class_names("scroll-mt-6", options.delete(:class), AppShell::TAB_HIDDEN[:page] => settings_tab_hidden?(id))
+    options[:data] = settings_shortcuts_data.merge(options.fetch(:data, {}))
     form_with(id:, class: classes, **options, &)
+  end
+
+  def settings_shortcuts_data
+    { controller: "settings-shortcuts", action: "keydown->settings-shortcuts#shortcut" }
+  end
+
+  def settings_shortcuts
+    [ *declared_shortcuts, { keys: "⌘ S", label: t("settings_shortcuts.save") }, { keys: "Esc", label: t("settings_shortcuts.discard") } ]
   end
 end

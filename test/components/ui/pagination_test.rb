@@ -89,4 +89,11 @@ class Ui::PaginationTest < ViewComponent::TestCase
   test "preview has the six scenarios" do
     assert_preview_scenarios Ui::PaginationPreview
   end
+
+  test "link_data goes on every link, the arrows too" do
+    render_inline(Ui::Pagination.new(page: 2, pages: 3, url: URL, link_data: { turbo_frame: "frame", turbo_action: "advance" }))
+
+    assert_selector "a[data-turbo-frame=frame][data-turbo-action=advance]", count: 4
+    assert_no_selector "a:not([data-turbo-frame])"
+  end
 end

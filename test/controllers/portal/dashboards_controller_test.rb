@@ -30,7 +30,11 @@ class Portal::DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "aside [role=menu][aria-label=Account] form[action=?]", logout_path
     assert_select "aside button[aria-haspopup=menu]", text: /Test/
     assert_select "header > div.shrink-0", false
-    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", account_path, text: "Account"
+    assert_select "dialog[aria-label='Command palette'] a[role=option][href=?]", account_path, text: /\AAccount\s*G M\z/
+    # G and a letter: Home, Environment, Plan and Account; the wizard has no action key, only its forms' Enter.
+    assert_equal({ "H" => dashboard_path, "E" => organization_path, "P" => plan_path, "M" => account_path },
+                 css_select("dialog a[data-go-key]").to_h { |link| [ link["data-go-key"], link["href"] ] })
+    assert_select "[data-command-shortcut], main [aria-keyshortcuts]", false
     assert_select "dialog[aria-label='Command palette'] [data-records-url]", false
     assert_select "a[href*=admin]", false
   end

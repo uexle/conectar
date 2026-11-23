@@ -1,6 +1,7 @@
 ---
 en:
   activity:
+    in_project: "in %{project}"
     title: Activity
     loading: Loading activity
     description: Who did what and when, and the emails sent here. Audit events stay
@@ -10,6 +11,8 @@ en:
       audit: Audit
       emails: Sent emails
     category: Category
+    project: Project
+    model: Model
     outcome: Outcome
     search:
       audit: Action, person or record
@@ -32,7 +35,34 @@ en:
     mailer: Mailer
     message_id: Message ID
     changes: What changed
+    record_changes: Changes
+    record_changes_hint: Today's labels. Values show when the field keeps its history.
+    open_record: Open in the record
+    open_record_command: Open record
+    record_titles:
+      created: "%{record} created"
+      updated: "%{record} edited"
+      discarded: "%{record} moved to the trash"
+      restored: "%{record} restored"
     metadata: Additional details
+    operations:
+      title: Applied operations
+      none: No schema changes were applied.
+      create_table:
+        one: Created the table with %{count} field
+        other: Created the table with %{count} fields
+      add_column: Added the column %{name}
+      add_file: Added the file %{name}
+      add_owner_column: Added the owner column
+      publish_junction: Created the table of the relation %{name}
+      create_unique_index: Made %{name} unique
+      drop_not_null: Made %{name} optional
+      require_attribute: Made %{name} required
+      require_attribute_backfill: Made %{name} required, filling the empty ones
+      drop_unique_index: Removed uniqueness from %{name}
+      create_unique_key: Created the unique key %{name}
+      drop_unique_key: Removed the unique key %{name}
+      generic: "Applied an operation: %{type}"
     no_changes: No changes were recorded for this event.
     historical_hint: Names are those recorded at the time of the event.
     filtered_hint: Passwords, tokens and sensitive headers appear as [FILTERED]. Activity
@@ -107,6 +137,11 @@ en:
         published: "%{actor} published %{target}"
         publication_failed: "%{actor} failed to publish %{target}"
         deleted: "%{actor} removed the draft %{target}"
+      record:
+        created: "%{actor} created %{target}"
+        updated: "%{actor} changed %{target}"
+        discarded: "%{actor} moved %{target} to the trash"
+        restored: "%{actor} restored %{target}"
       session:
         signed_in: "%{actor} signed in as %{target}"
         sign_in_failed: "%{actor} failed to sign in as %{target}"

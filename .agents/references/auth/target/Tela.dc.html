@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>conectar · tela de autenticação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-light{--bg:#FBFAF7;--surface:#FFFFFF;--sidebar:#F3F2EE;--muted:#EEEDE8;--border:#E4E2DC;--border-strong:#D3D1CA;--text:#1C1D1B;--text2:#5C5D58;--text3:#6B6C66;--accent:#5030DE;--accent-hover:#4323D1;--accent-soft:rgba(80,48,222,.10);--on-accent:#FFFFFF;--brand:#E0AB51;--success:#1C7342;--warning:#B45309;--danger:#C53D34;--shadow1:0 4px 12px rgba(28,29,27,.08);--shadow2:0 16px 40px rgba(28,29,27,.14);--g-bg:#1C1D1B}
+.t-dark{--bg:#121311;--surface:#181917;--sidebar:#0E0F0E;--muted:#222320;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--on-accent:#0E0F0E;--brand:#E0AB51;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;--shadow1:0 4px 12px rgba(0,0,0,.45);--shadow2:0 16px 40px rgba(0,0,0,.55);--g-bg:#0E0F0E}
+.gr{--bg:var(--g-bg);--surface:#181917;--sidebar:#0E0F0E;--muted:#2A2B28;--border:#2A2B28;--border-strong:#3A3B37;--text:#EDECE8;--text2:#A9AAA4;--text3:#8A8B85;--accent:#8B7CF6;--accent-hover:#A195F8;--accent-soft:rgba(139,124,246,.16);--on-accent:#0E0F0E;--success:#4CBA72;--warning:#F59E0B;--danger:#E86B64;background:var(--g-bg);color:#EDECE8}
+.cx{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--text);font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+.cx *{box-sizing:border-box}
+.cx a{color:var(--accent);text-decoration:none}.cx a:hover{color:var(--accent-hover)}
+.cx button,.cx input{font-family:inherit}
+.cx :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.ic{width:16px;height:16px;flex:none;fill:currentColor}
+.b{height:32px;padding:0 12px;border-radius:6px;font-size:14px;line-height:20px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;border:1px solid transparent;transition:opacity 120ms cubic-bezier(.2,.8,.2,1),background-color 120ms cubic-bezier(.2,.8,.2,1)}
+.b.lg{height:40px;padding:0 16px}.b.sm{height:28px;padding:0 8px;font-size:13px}.b.w{width:100%}
+.bp{background:var(--text);color:var(--bg)}.bp:hover{opacity:.88}
+.bs{background:var(--surface);border-color:var(--border);color:var(--text)}.bs:hover{background:var(--muted)}
+.bg{background:transparent;color:var(--text2)}
+.b[disabled]{cursor:default;color:var(--text3)}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.av{border-radius:999px;background:var(--muted);color:var(--text2);font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+.au{position:relative;display:grid;background:var(--bg);overflow:hidden;width:100%;transition:grid-template-columns 250ms cubic-bezier(.2,.8,.2,1)}
+.au-page{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.au-top{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;border-bottom:1px solid var(--border)}
+.au-base{height:64px;flex:none;border-top:1px solid var(--border)}
+.au-main{flex:1;display:flex;justify-content:center;min-height:0}
+.au-mod{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:32px 48px}
+.au-mod.fr{max-width:498px;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.au-mk{position:absolute;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;line-height:12px;color:var(--text3);background:var(--bg);padding:1px 0}
+.au-col{width:400px;max-width:100%;display:flex;flex-direction:column;gap:20px}
+.au-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px}
+.au-sw{display:flex;flex-direction:column;gap:20px}
+.au-sw.out-l{opacity:0;transform:translateX(-12px);transition:opacity 90ms cubic-bezier(.2,.8,.2,1),transform 90ms cubic-bezier(.2,.8,.2,1)}
+.au-sw.out-r{opacity:0;transform:translateX(12px);transition:opacity 90ms cubic-bezier(.2,.8,.2,1),transform 90ms cubic-bezier(.2,.8,.2,1)}
+.au-sw.in-ra{animation:auinra 130ms cubic-bezier(.2,.8,.2,1) both}
+.au-sw.in-rb{animation:auinrb 130ms cubic-bezier(.2,.8,.2,1) both}
+.au-sw.in-la{animation:auinla 130ms cubic-bezier(.2,.8,.2,1) both}
+.au-sw.in-lb{animation:auinlb 130ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes auinra{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes auinrb{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes auinla{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes auinlb{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.au-pw.pa{animation:aufa 220ms cubic-bezier(.2,.8,.2,1) both}
+.au-pw.pb{animation:aufb 220ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes aufa{from{opacity:0}to{opacity:1}}
+@keyframes aufb{from{opacity:0}to{opacity:1}}
+.au-steps{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;animation:aufa 220ms cubic-bezier(.2,.8,.2,1) both}
+.au-st{display:inline-flex;align-items:center;gap:6px;color:var(--text3);white-space:nowrap;transition:color 220ms cubic-bezier(.2,.8,.2,1)}
+.au-st.on{color:var(--text);font-weight:500}.au-st.dn{color:var(--text2)}
+.au-sq{width:6px;height:6px;border-radius:2px;background:var(--brand);flex:none}
+.au-sep{color:var(--border-strong);letter-spacing:0;margin-left:2px}
+.au-hd{display:flex;flex-direction:column;gap:4px}
+.au-h1{margin:0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em}
+.au-lede{margin:0;font-size:13px;line-height:20px;color:var(--text2)}
+.au-body{display:flex;flex-direction:column;gap:16px}
+.au-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.au-fl{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:20px;color:var(--text2)}
+.au-fl a{font-size:13px}
+.au-in{height:40px;width:100%;padding:0 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px;line-height:20px}
+.au-in.er,.au-cell.er{border-color:var(--danger)}
+.fo{outline:2px solid var(--accent);outline-offset:2px}
+.au-hint{margin:0;font-size:12px;line-height:16px;color:var(--text3)}
+.au-err{margin:0;font-size:12px;line-height:16px;color:var(--danger)}
+.au-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.au-code{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.au-code legend{padding:0;margin:0 0 6px;font-size:13px;line-height:20px;color:var(--text2)}
+.au-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.au-cell{height:48px;width:100%;padding:0;text-align:center;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font-family:'Geist Mono',ui-monospace,monospace;font-size:20px;line-height:24px;font-feature-settings:'tnum' 1}
+.au-or{display:flex;align-items:center;gap:12px}
+.au-or i{flex:1;height:1px;background:var(--border)}
+.au-co{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.au-co svg{margin-top:2px}
+.au-cot{margin:0;font-size:14px;line-height:20px;font-weight:500;color:var(--text)}
+.au-cox{margin:0;font-size:13px;line-height:20px;color:var(--text2)}
+.au-seg{display:flex;padding:2px;gap:2px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.au-opt{flex:1;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;font-size:13px;line-height:20px;color:var(--text2);cursor:pointer;white-space:nowrap}
+.au-opt[aria-checked="true"]{background:var(--muted);color:var(--text);font-weight:500}
+.au-load{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:1px dashed var(--border-strong);border-radius:6px;font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;line-height:20px;color:var(--text2)}
+.au-load b{font-weight:400;color:var(--text);width:1ch;display:inline-block}
+.au-ft{font-size:13px;line-height:20px;color:var(--text2);text-align:center}
+.au-ft.sp{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.au-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 6px;margin-right:-10px;border-radius:6px;font-size:13px;line-height:20px;font-weight:500}
+.cx a.au-back,.cx a.au-back:hover{color:var(--text2)}
+.cx a.au-back:hover{background:var(--muted)}
+
+.au-panel{position:relative;overflow:hidden;min-width:0;border-left:1px solid var(--border)}
+.au-pin{position:absolute;top:0;bottom:0;left:0;width:100%;min-width:600px;display:flex;align-items:center;justify-content:center;padding:64px}
+.au-pw{position:relative;z-index:1;width:100%;max-width:560px}
+.au-win{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.au-wbar{height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;border-bottom:1px solid var(--border);font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;line-height:16px;color:var(--text3);white-space:nowrap}
+.au-tr{display:grid;grid-template-columns:92px minmax(0,1fr) 116px 104px;align-items:center;gap:8px;height:36px;padding:0 14px;border-bottom:1px solid var(--border);font-size:13px;line-height:20px;color:var(--text)}
+.au-tr.h{height:32px;font-size:12px;color:var(--text2)}
+.au-tr:last-child{border-bottom:0}
+.au-tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-stt{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;margin-left:-6px;border-radius:4px}
+.au-hot{box-shadow:inset 0 0 0 1px var(--brand);animation:auhot 6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes auhot{0%,18%{background:rgba(224,171,81,.26)}32%,100%{background:rgba(224,171,81,.08)}}
+.au-pre{margin:0;padding:18px 20px;font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;line-height:24px;color:var(--text2);white-space:pre;overflow:hidden}
+.au-day{height:32px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--border)}
+.au-ar{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-bottom:1px solid var(--border);font-size:13px;line-height:20px;color:var(--text2)}
+.au-ar:last-child{border-bottom:0}
+.au-ar b{font-weight:600;color:var(--text)}
+.au-at{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-tm{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;line-height:16px;color:var(--text3)}
+.au-strip{position:relative;height:96px;flex:none;overflow:hidden;display:flex;align-items:flex-end;padding:0 16px 14px}
+.au-toast{position:absolute;right:16px;bottom:16px;z-index:3;max-width:360px;display:flex;gap:10px;align-items:flex-start;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow1);font-size:13px;line-height:20px;color:var(--text)}
+.au-toast svg{margin-top:2px}
+.au-x{border:0;background:transparent;padding:2px;margin:0 -2px 0 2px;color:var(--text3);cursor:pointer;display:inline-flex;border-radius:4px}
+
+.m .au-mod{justify-content:flex-start;padding:24px 16px 32px;gap:24px}
+.m .au-col{width:100%}
+.m .au-in,.m .b.lg{height:44px}
+.m .b.sm{height:44px;padding:0 4px}
+.m .au-toast{left:16px;right:16px;max-width:none}
+@media (prefers-reduced-motion: reduce){
+.au{transition:none}
+.au-hot{animation:none;background:rgba(224,171,81,.12)}
+.au-sw.out-l,.au-sw.out-r{transform:none}
+.au-sw.in-ra,.au-sw.in-rb,.au-sw.in-la,.au-sw.in-lb{animation-name:aufa}
+}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="{{rootStyle}}">
+
+<sc-if value="{{showPage}}" hint-placeholder-val="{{ true }}">
+<div class="au-page">
+
+<sc-if value="{{strip}}" hint-placeholder-val="{{ false }}">
+<div class="gr au-strip">
+<div aria-hidden="true" style="position: absolute; inset: 0"><dc-import name="Ascii" tema="escuro" mascara="direita" forca="1.2" altura="96" hint-size="100%,96px"></dc-import></div>
+<a href="#" onClick="{{goHome}}" aria-label="conectar, página inicial" style="position: relative; display: inline-flex"><img src="{{lockupGr}}" alt="conectar" style="height: 24px; width: auto; display: block; margin-left: -7px"></a>
+</div>
+</sc-if>
+
+<sc-if value="{{showTop}}" hint-placeholder-val="{{ true }}">
+<header class="au-top">
+<a href="#" onClick="{{goHome}}" aria-label="conectar, página inicial" style="display: inline-flex; border-radius: 4px"><img src="{{lockup}}" alt="conectar" style="height: 24px; width: auto; display: block; margin-left: -7px"></a>
+<sc-if value="{{topBack}}" hint-placeholder-val="{{ false }}"><a class="au-back" href="#" onClick="{{noop}}"><svg class="ic" aria-hidden="true" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg>Voltar ao site</a></sc-if>
+<sc-if value="{{topAccount}}" hint-placeholder-val="{{ false }}"><span class="av" role="img" aria-label="Ana Souza" style="width: 28px; height: 28px; font-size: 11px">AS</span></sc-if>
+</header>
+</sc-if>
+
+<sc-if value="{{showMain}}" hint-placeholder-val="{{ true }}">
+<main class="au-main"><div class="{{modCls}}" style="{{modStyle}}">
+<sc-if value="{{marks}}" hint-placeholder-val="{{ false }}">
+<span class="au-mk" aria-hidden="true" style="top: -7px; left: -4px">+</span><span class="au-mk" aria-hidden="true" style="top: -7px; right: -4px">+</span><span class="au-mk" aria-hidden="true" style="bottom: -7px; left: -4px">+</span><span class="au-mk" aria-hidden="true" style="bottom: -7px; right: -4px">+</span>
+</sc-if>
+<sc-if value="{{lockAbove}}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{noop}}" aria-label="conectar, página inicial" style="display: inline-flex"><img src="{{lockup}}" alt="conectar" style="height: 32px; width: auto; display: block"></a></sc-if>
+
+<section class="{{colCls}}" aria-labelledby="{{tid}}">
+
+<sc-if value="{{hasSteps}}" hint-placeholder-val="{{ false }}">
+<ol class="au-steps k" aria-label="Etapas do cadastro">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<li class="{{s.cls}}" aria-current="{{s.cur}}"><sc-if value="{{s.isOn}}" hint-placeholder-val="{{ false }}"><span class="au-sq" aria-hidden="true"></span></sc-if><sc-if value="{{s.isDone}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 256 256" style="width: 12px; height: 12px; fill: currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></svg></sc-if><span>{{s.n}}</span><span>{{s.label}}</span><sc-if value="{{s.sep}}" hint-placeholder-val="{{ true }}"><span class="au-sep" aria-hidden="true">──</span></sc-if></li>
+</sc-for>
+</ol>
+</sc-if>
+
+<div class="{{swCls}}">
+
+<sc-if value="{{showHead}}" hint-placeholder-val="{{ true }}">
+<header class="au-hd">
+<h1 id="{{tid}}" class="au-h1">{{title}}</h1>
+<sc-if value="{{hasLede}}" hint-placeholder-val="{{ true }}"><p class="au-lede">{{ledeA}}<span class="mono" style="color: var(--text)">{{ledeM}}</span>{{ledeB}}</p></sc-if>
+</header>
+</sc-if>
+
+<sc-if value="{{hasBlocks}}" hint-placeholder-val="{{ true }}">
+<div class="au-body">
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="4">
+
+<sc-if value="{{b.isCo}}" hint-placeholder-val="{{ false }}">
+<div class="au-co" role="{{b.role}}"><svg class="ic" aria-hidden="true" viewBox="0 0 256 256" style="{{b.color}}"><path d="{{b.d}}"></path></svg><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><sc-if value="{{b.hasTitle}}" hint-placeholder-val="{{ false }}"><p class="au-cot">{{b.title}}</p></sc-if><sc-if value="{{b.hasText}}" hint-placeholder-val="{{ true }}"><p class="au-cox">{{b.text}}</p></sc-if></div></div>
+</sc-if>
+
+<sc-if value="{{b.isField}}" hint-placeholder-val="{{ true }}">
+<div class="au-f"><div class="au-fl"><label for="{{b.id}}">{{b.label}}</label><sc-if value="{{b.hasLink}}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{b.linkGo}}">{{b.link}}</a></sc-if></div><input id="{{b.id}}" class="{{b.inCls}}" type="{{b.type}}" value="{{b.value}}" readOnly="{{ro}}" aria-invalid="{{b.invalid}}"><sc-if value="{{b.hasHint}}" hint-placeholder-val="{{ false }}"><p class="au-hint">{{b.hint}}</p></sc-if><sc-if value="{{b.hasErr}}" hint-placeholder-val="{{ false }}"><p class="au-err">{{b.error}}</p></sc-if></div>
+</sc-if>
+
+<sc-if value="{{b.isPair}}" hint-placeholder-val="{{ false }}">
+<div class="au-pair"><div class="au-f"><label class="au-fl" for="{{b.a.id}}">{{b.a.label}}</label><input id="{{b.a.id}}" class="au-in" type="text" value="{{b.a.value}}" readOnly="{{ro}}"></div><div class="au-f"><label class="au-fl" for="{{b.b.id}}">{{b.b.label}}</label><input id="{{b.b.id}}" class="au-in" type="text" value="{{b.b.value}}" readOnly="{{ro}}"></div></div>
+</sc-if>
+
+<sc-if value="{{b.isCode}}" hint-placeholder-val="{{ false }}">
+<fieldset class="au-code"><legend>{{b.label}}</legend><div class="au-cells"><sc-for list="{{b.cells}}" as="c" hint-placeholder-count="6"><input class="{{c.cls}}" type="text" inputMode="numeric" aria-label="{{c.aria}}" value="{{c.v}}" readOnly="{{ro}}"></sc-for></div><sc-if value="{{b.hasHint}}" hint-placeholder-val="{{ true }}"><p class="au-hint" style="margin-top: 2px">{{b.hint}}</p></sc-if><sc-if value="{{b.hasErr}}" hint-placeholder-val="{{ false }}"><p class="au-err" style="margin-top: 2px">{{b.error}}</p></sc-if></fieldset>
+</sc-if>
+
+<sc-if value="{{b.isSeg}}" hint-placeholder-val="{{ false }}">
+<div class="au-seg" role="radiogroup" aria-label="Método de confirmação"><sc-for list="{{b.opts}}" as="o" hint-placeholder-count="2"><button type="button" class="au-opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div>
+</sc-if>
+
+<sc-if value="{{b.isLoader}}" hint-placeholder-val="{{ false }}">
+<div class="au-load" role="status"><b aria-hidden="true">{{spin}}</b><span>{{b.text}}</span></div>
+</sc-if>
+
+<sc-if value="{{b.isBtn}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="{{b.cls}}" onClick="{{b.go}}"><sc-if value="{{b.isMail}}" hint-placeholder-val="{{ false }}"><svg class="ic" aria-hidden="true" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"></path></svg></sc-if><sc-if value="{{b.isGoogle}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 512 512" style="flex: none"><path fill="#34a853" d="M153 292c30 82 118 95 171 60h62v48A192 192 0 0190 341"></path><path fill="#4285f4" d="m386 400a140 175 0 0053-179H260v74h102q-7 37-38 57"></path><path fill="#fbbc02" d="m90 341a208 200 0 010-171l63 49q-12 37 0 73"></path><path fill="#ea4335" d="m153 219c22-69 116-109 179-50l55-54c-78-75-230-72-297 55"></path></svg></sc-if>{{b.label}}</button>
+</sc-if>
+
+<sc-if value="{{b.isOr}}" hint-placeholder-val="{{ false }}">
+<div class="au-or" role="separator"><i></i><span class="k">ou</span><i></i></div>
+</sc-if>
+
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ftPrompt}}" hint-placeholder-val="{{ true }}"><div class="au-ft">{{ftText}} <a href="#" onClick="{{ftGo}}">{{ftLink}}</a></div></sc-if>
+<sc-if value="{{ftPlain}}" hint-placeholder-val="{{ false }}"><div class="au-ft">{{ftText}}</div></sc-if>
+<sc-if value="{{ftOnlyLink}}" hint-placeholder-val="{{ false }}"><div class="au-ft"><a href="#" onClick="{{ftGo}}">{{ftLink}}</a></div></sc-if>
+<sc-if value="{{ftSplit}}" hint-placeholder-val="{{ false }}"><div class="au-ft sp"><a href="#" onClick="{{ftGo}}">{{ftLink}}</a><sc-if value="{{ftWait}}" hint-placeholder-val="{{ true }}"><button type="button" class="b bg sm mono" disabled="{{ro}}">{{ftText}}</button></sc-if><sc-if value="{{ftReady}}" hint-placeholder-val="{{ false }}"><button type="button" class="b bg sm">{{ftText}}</button></sc-if></div></sc-if>
+
+</div>
+</section>
+</div></main>
+</sc-if>
+
+<sc-if value="{{showBase}}" hint-placeholder-val="{{ true }}"><div class="au-base" aria-hidden="true"></div></sc-if>
+
+</div>
+</sc-if>
+
+<sc-if value="{{showPanel}}" hint-placeholder-val="{{ false }}">
+<aside class="gr au-panel" aria-hidden="true">
+<div style="position: absolute; top: 0; bottom: 0; left: 0; width: 100%; min-width: 600px"><dc-import name="Ascii" tema="escuro" mascara="bordas" forca="{{panelForca}}" altura="{{H}}" hint-size="100%,900px"></dc-import></div>
+<div class="au-pin"><div class="{{pwCls}}">
+
+<sc-if value="{{pGrade}}" hint-placeholder-val="{{ false }}">
+<div class="au-win">
+<div class="au-wbar"><span>lojaaurora.conectar.app</span><span>Pedidos</span></div>
+<div class="au-tr h"><span>Código</span><span>Cliente</span><span>Status</span><span style="text-align: right">Total</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div class="au-tr"><span class="mono" style="font-size: 12px; color: var(--text2)">{{r.cod}}</span><span>{{r.cli}}</span><span style="overflow: visible"><span class="{{r.stCls}}"><span class="dot" style="{{r.dot}}"></span>{{r.st}}</span></span><span style="text-align: right">{{r.tot}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{pApi}}" hint-placeholder-val="{{ false }}">
+<div class="au-win">
+<div class="au-wbar"><span><span style="color: var(--text)">GET</span> /api/projects/loja/pedidos/1041</span><span style="color: var(--success)">200</span></div>
+<pre class="au-pre"><sc-for list="{{json}}" as="l" hint-placeholder-count="8"><span style="display: block">{{l.a}}<span style="color: var(--text)">{{l.k}}</span>{{l.b}}</span></sc-for></pre>
+</div>
+</sc-if>
+
+<sc-if value="{{pAtiv}}" hint-placeholder-val="{{ false }}">
+<div class="au-win">
+<div class="au-wbar"><span>Atividade</span><span>Pedidos · Produtos</span></div>
+<div class="au-day"><span class="k">Hoje, 18/10</span></div>
+<sc-for list="{{acts}}" as="a" hint-placeholder-count="5">
+<div class="au-ar"><span class="av" style="width: 24px; height: 24px; font-size: 10px">{{a.ini}}</span><span class="au-at"><b>{{a.quem}}</b>{{a.oque}}<span class="mono" style="font-size: 12px; color: var(--text)">{{a.ref}}</span></span><span class="au-tm"><sc-if value="{{a.novo}}" hint-placeholder-val="{{ false }}"><span class="au-sq"></span></sc-if>{{a.hora}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{pFila}}" hint-placeholder-val="{{ false }}">
+<div class="au-win">
+<div class="au-wbar"><span>Provisionamento</span><span>1 pronto · 3 em criação</span></div>
+<pre class="au-pre"><span style="display: block; color: var(--text)">conectar</span><span style="display: block; color: var(--text3)">│</span><sc-for list="{{fila}}" as="q" hint-placeholder-count="4"><span style="display: block"><span style="color: var(--text3)">{{q.pre}}</span><span style="color: var(--text)">{{q.nome}}</span><span style="color: var(--text3)">[</span>{{q.cheio}}<span style="color: var(--text3)">{{q.vazio}}]</span>  <span style="{{q.cor}}">{{q.fase}}</span></span></sc-for></pre>
+</div>
+</sc-if>
+
+</div></div>
+</aside>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="au-toast" role="alert"><svg class="ic" aria-hidden="true" viewBox="0 0 256 256" style="color: var(--danger)"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"></path></svg><span style="flex: 1">Muitas tentativas. Espere alguns minutos e tente de novo.</span><button type="button" class="au-x" aria-label="Fechar"><svg class="ic" aria-hidden="true" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button></div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"alt":{"editor":"enum","options":["A","atual"],"default":"A"},"host":{"editor":"enum","options":["portal","tenant","admin"],"default":"portal"},"tela":{"editor":"enum","options":["entrar","codigo-pedir","codigo","criar","criar-codigo","ambiente","esqueci","nova-senha","google","reauth"],"default":"entrar"},"estado":{"editor":"enum","options":["padrao","erro","sem-senha","indisponivel","vazio","invalido","pronto","so-google","desligado","enviado","codigo","codigo-enviado","limite"],"default":"padrao"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"largura":{"editor":"enum","options":["desktop","mobile"],"default":"desktop"},"passo":{"editor":"enum","options":["sim","nao"],"default":"sim"},"recorte":{"editor":"enum","options":["inteira","pagina","coluna","cabecalho","passos","codigo","painel","faixa"],"default":"inteira"},"altura":{"editor":"int","default":900,"min":0,"max":1400},"k":{"editor":null,"default":""},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.uid = 't' + Math.random().toString(36).slice(2, 8);
+    this.state = { sp: 0, n: 0 };
+    this.phase = '';
+    this.dir = 1;
+    this.noop = (e) => { if (e && e.preventDefault) e.preventDefault(); };
+    this.goHome = (e) => { this.noop(e); this.go('entrar', 'padrao'); };
+  }
+  componentDidMount() {
+    this.rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.spinner();
+  }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.tm); }
+  spinner() {
+    clearInterval(this.iv);
+    this.iv = null;
+    if (this.cur && this.cur.tela === 'google' && !this.rm) this.iv = setInterval(() => { if (!document.hidden) this.setState({ sp: (this.state.sp + 1) % 10 }); }, 100);
+  }
+  go(tela, estado) {
+    this.nav = { tela, estado: estado || 'padrao' };
+    this.setState({ n: this.state.n + 1 });
+  }
+  nav2(tela, estado) { return (e) => { this.noop(e); this.go(tela, estado); }; }
+  want() {
+    const p = this.props;
+    const sig = [p.tela, p.estado, p.k].join('|');
+    if (sig !== this.psig) { this.psig = sig; this.nav = null; }
+    return this.nav || { tela: p.tela || 'entrar', estado: p.estado || 'padrao' };
+  }
+  depth(s) {
+    const d = { entrar: 0, 'codigo-pedir': 1, codigo: 2, criar: 1, 'criar-codigo': 2, ambiente: 3, esqueci: 1, 'nova-senha': 3, google: 1, reauth: 0 }[s.tela] || 0;
+    return d + (s.estado === 'enviado' || s.estado === 'codigo' ? 0.4 : s.estado === 'codigo-enviado' ? 0.8 : 0);
+  }
+  renderVals() {
+    const p = this.props;
+    const want = this.want();
+    if (!this.cur) this.cur = want;
+    const wk = want.tela + '|' + want.estado;
+    if (wk !== this.cur.tela + '|' + this.cur.estado && this.pend !== wk) {
+      this.pend = wk;
+      this.dir = this.depth(want) >= this.depth(this.cur) ? 1 : -1;
+      this.phase = 'out';
+      clearTimeout(this.tm);
+      this.tm = setTimeout(() => {
+        this.cur = this.want();
+        this.pend = null;
+        this.phase = 'in';
+        this.flip = !this.flip;
+        this.spinner();
+        this.setState({ n: this.state.n + 1 });
+        setTimeout(() => { if (!this.pend) this.phase = ''; }, 180);
+      }, this.rm ? 0 : 90);
+    }
+    const alt = p.alt || 'A', host = p.host || 'portal', tela = this.cur.tela, estado = this.cur.estado;
+    const dark = p.tema === 'escuro', mob = p.largura === 'mobile', rec = p.recorte || 'inteira';
+    const wizard = tela === 'ambiente';
+    const full = rec === 'inteira';
+    const atual = alt === 'atual';
+    const H = +p.altura || (mob ? 812 : 900);
+    const EMAIL = 'ana@lojaaurora.com.br';
+    const D = {
+      danger: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z',
+      info: 'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z',
+      success: 'M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z'
+    };
+    const to = (t, e) => this.nav2(t, e);
+    let n = 0;
+    const id = () => this.uid + '-' + (n++);
+    const field = (label, value, o) => {
+      const f = Object.assign({ isField: true, label, value: value || '', type: 'text', id: id(), hint: '', error: '', link: '', linkGo: this.noop }, o || {});
+      f.inCls = 'au-in' + (f.error ? ' er' : '') + (f.focus ? ' fo' : '');
+      f.hasHint = !!f.hint; f.hasErr = !!f.error; f.hasLink = !!f.link; f.invalid = f.error ? 'true' : 'false';
+      return f;
+    };
+    const pw = (label, o) => field(label, 'aurora-2026', Object.assign({ type: 'password' }, o || {}));
+    const btn = (label, kind, icon, go) => ({ isBtn: true, label, cls: 'b lg w ' + (kind === 's' ? 'bs' : 'bp'), isMail: icon === 'mail', isGoogle: icon === 'google', go: go || this.noop });
+    const or = { isOr: true };
+    const co = (tone, title, text) => ({ isCo: true, d: D[tone], color: 'color: var(--' + (tone === 'info' ? 'accent' : tone) + ')', role: tone === 'danger' ? 'alert' : 'note', title: title || '', hasTitle: !!title, text: text || '', hasText: !!text });
+    const code = (str, focus, o) => {
+      const c = Object.assign({ isCode: true, label: 'Código', hint: '', error: '' }, o || {});
+      c.cells = [0, 1, 2, 3, 4, 5].map((i) => ({ v: str[i] || '', cls: 'au-cell' + (c.error ? ' er' : '') + (i === focus ? ' fo' : ''), aria: 'Dígito ' + (i + 1) + ' de 6' }));
+      c.hasHint = !!c.hint; c.hasErr = !!c.error;
+      return c;
+    };
+    const PASTE = 'Cole o código inteiro de uma vez; ao completar, envia sozinho.';
+    const forgot = { link: 'Esqueci a senha', linkGo: to('esqueci') };
+
+    let title = '', lede = ['', '', ''], blocks = [], ft = null, step = 0;
+    const codeScreen = (submit, signUp) => {
+      title = 'Confira seu e-mail';
+      lede = signUp ? ['Enviamos um código de 6 dígitos para ', EMAIL, '. Ele vale só neste navegador.'] : ['Se houver uma conta com ', EMAIL, ', enviamos um código de 6 dígitos. Ele vale só neste navegador.'];
+      const c = estado === 'invalido' ? code('481537', -1, { error: 'O código é inválido ou expirou' }) : estado === 'vazio' ? code('', 0, { hint: PASTE }) : code('481', 3, { hint: PASTE });
+      blocks = [c, btn(submit, 'p', '', signUp ? to('ambiente') : this.noop)];
+      ft = { split: true, link: 'Usar outro e-mail', go: to(signUp ? 'criar' : 'codigo-pedir'), text: estado === 'pronto' || estado === 'invalido' ? 'Reenviar código' : 'Reenviar em 0:42', ready: estado === 'pronto' || estado === 'invalido' };
+    };
+
+    if (tela === 'entrar') {
+      const alts = [btn('Receber código por e-mail', 's', 'mail', to('codigo-pedir')), btn('Continuar com Google', 's', 'google', to('google'))];
+      if (host === 'admin') {
+        title = 'Entrar no painel de controle'; lede = ['Acesso da equipe do conectar.', '', ''];
+        blocks = [field('E-mail', 'equipe@conectar.app'), pw('Senha'), btn('Entrar')];
+        ft = { plain: true, text: 'Sem código, Google nem cadastro aqui.' };
+      } else if (host === 'tenant') {
+        title = 'Entrar em Loja Aurora';
+        if (estado === 'sem-senha') { blocks = alts; ft = { prompt: true, text: 'Não tem conta aqui?', link: 'Criar conta', go: to('criar', 'so-google') }; }
+        else { blocks = [field('E-mail', EMAIL), pw('Senha', forgot), btn('Entrar'), or].concat(alts); ft = { plain: true, text: 'Sua conta aqui é deste ambiente. A do portal é outra.' }; }
+      } else {
+        title = 'Entrar'; lede = ['Use o e-mail da sua conta no conectar.', '', ''];
+        blocks = [field('E-mail', EMAIL), pw('Senha', forgot), btn('Entrar'), or].concat(alts);
+        ft = { prompt: true, text: 'Ainda não tem conta?', link: 'Criar conta', go: to('criar') };
+      }
+      if (estado === 'erro') { blocks[1] = field('Senha', '', Object.assign({ type: 'password', focus: true }, host === 'admin' ? {} : forgot)); blocks.unshift(co('danger', 'E-mail ou senha incorretos.')); }
+    } else if (tela === 'codigo-pedir') {
+      title = 'Receber código por e-mail'; lede = ['Mandamos um código de 6 dígitos que vale só neste navegador.', '', ''];
+      blocks = estado === 'indisponivel' ? [co('info', '', 'O código por e-mail está indisponível no momento. Entre com a senha.')] : [field('E-mail', EMAIL), btn('Enviar código', 'p', '', to('codigo'))];
+      ft = { prompt: true, text: 'Prefere a senha?', link: 'Entrar com senha', go: to('entrar') };
+    } else if (tela === 'codigo') {
+      codeScreen('Entrar', false);
+    } else if (tela === 'criar') {
+      title = 'Criar conta'; step = 1;
+      lede = [host === 'tenant' ? 'Sua conta é deste ambiente e entra no grupo members.' : 'Grátis. Depois você cria o seu ambiente.', '', ''];
+      if (estado === 'desligado') blocks = [co('info', '', 'O cadastro está indisponível no momento. Entre se já tiver uma conta.')];
+      else if (estado === 'so-google') blocks = [btn('Continuar com Google', 's', 'google', to('google'))];
+      else blocks = [{ isPair: true, a: field('Nome', 'Ana'), b: field('Sobrenome', 'Souza') }, field('E-mail', EMAIL, { hint: 'Não muda depois. Vamos confirmar com um código.' }), pw('Senha'), pw('Confirmar senha'), btn('Criar conta', 'p', '', to('criar-codigo')), or, btn('Continuar com Google', 's', 'google', to('google'))];
+      ft = { prompt: true, text: 'Já tem conta?', link: 'Entrar', go: to('entrar') };
+    } else if (tela === 'criar-codigo') {
+      step = 2; codeScreen('Criar conta', true);
+    } else if (tela === 'ambiente') {
+      step = 3; title = 'Crie seu ambiente';
+      blocks = [field('Nome de exibição', 'Loja Aurora'), field('Slug', 'lojaaurora', { hint: 'URL: lojaaurora.conectar.app' }), btn('Criar ambiente')];
+    } else if (tela === 'esqueci') {
+      title = 'Redefinir senha'; lede = ['Mandamos um link de uso único para o e-mail.', '', ''];
+      blocks = estado === 'enviado' ? [co('success', '', 'Se houver uma conta com este e-mail, o link chega em instantes. Confira o spam.'), field('E-mail', EMAIL), btn('Enviar link de novo', 's')] : [field('E-mail', EMAIL), btn('Enviar link', 'p', '', to('esqueci', 'enviado'))];
+      ft = { prompt: true, text: 'Lembrou a senha?', link: 'Entrar', go: to('entrar') };
+    } else if (tela === 'nova-senha') {
+      title = 'Escolha uma nova senha';
+      blocks = [pw('Nova senha', { hint: 'Salvar encerra todas as sessões e confirma o e-mail.' }), pw('Confirmar', estado === 'erro' ? { value: 'aurora-26', error: 'Confirmar não é igual a Nova senha', focus: true } : {}), btn('Salvar', 'p', '', to('entrar'))];
+    } else if (tela === 'google') {
+      title = 'Continuar com Google'; lede = ['Estamos levando você ao Google para confirmar quem é.', '', ''];
+      blocks = [{ isLoader: true, text: 'Abrindo o Google…' }, btn('Continuar com Google', 'p', 'google')];
+    } else if (tela === 'reauth') {
+      title = 'Confirme que é você';
+      const viaCode = estado === 'codigo' || estado === 'codigo-enviado';
+      lede = ['Para ' + (viaCode ? 'conectar o Google' : 'sair de todas as outras sessões') + ', confirme sua identidade. Vale por 10 minutos.', '', ''];
+      const seg = { isSeg: true, opts: [{ label: 'Senha', on: viaCode ? 'false' : 'true', go: to('reauth', 'padrao') }, { label: 'Código por e-mail', on: viaCode ? 'true' : 'false', go: to('reauth', 'codigo') }] };
+      if (estado === 'codigo') blocks = [seg, co('info', '', 'Vamos mandar um código de 6 dígitos para o seu e-mail.'), btn('Enviar código', 'p', '', to('reauth', 'codigo-enviado'))];
+      else if (estado === 'codigo-enviado') blocks = [seg, code('48', 2, { hint: 'Enviamos um código de 6 dígitos para o seu e-mail.' }), btn('Confirmar e continuar')];
+      else blocks = [seg, pw('Senha atual'), btn('Confirmar e continuar')];
+      if (estado === 'erro') blocks.unshift(co('danger', 'Senha ou código incorretos.'));
+      ft = { onlyLink: true, link: 'Cancelar e voltar para Conta' };
+    }
+
+    const stepsOn = step > 0 && host === 'portal' && !atual && p.passo !== 'nao' && estado !== 'desligado';
+    const steps = ['Conta', 'Código', 'Ambiente'].map((label, i) => ({ n: '0' + (i + 1), label, cls: 'au-st' + (i + 1 === step ? ' on' : i + 1 < step ? ' dn' : ''), cur: i + 1 === step ? 'step' : 'false', isOn: i + 1 === step, isDone: i + 1 < step, sep: i < 2 }));
+
+    let showHead = true, hasSteps = stepsOn;
+    if (rec === 'cabecalho') { blocks = []; ft = null; hasSteps = false; }
+    if (rec === 'passos') { blocks = []; ft = null; showHead = false; hasSteps = true; }
+    if (rec === 'codigo') { blocks = blocks.filter((b) => b.isCode); ft = null; showHead = false; hasSteps = false; }
+    ft = ft || {};
+
+    const split = full && !atual && !mob;
+    const framed = (full || rec === 'pagina') && !atual && !mob;
+    const strip = rec === 'faixa' || (full && !atual && mob);
+    const pKind = host === 'tenant' ? 'ativ' : host === 'admin' ? 'fila' : (tela === 'criar' || tela === 'criar-codigo' || tela === 'ambiente' ? 'api' : 'grade');
+    if (this.pk && this.pk !== pKind) this.pflip = !this.pflip;
+    this.pk = pKind;
+    const LIGHT = '/_blob/0f9e0e1632de2fd5a39980adb0fde5d2', DARK = '/_blob/30cf138167458de09ad2303cbfefc372', MONO = '/_blob/00a5900a62871de785d2dc1b840ad1cc';
+    const ROWS = [['PED-1042', 'Clínica Vida', 'Enviado', 'var(--text3)', 'R$ 1.240,00'], ['PED-1041', 'Padaria Bom Dia', 'Pago', 'var(--accent)', 'R$ 386,50', true], ['PED-1040', 'Mariana Souza', 'Entregue', 'var(--success)', 'R$ 89,90'], ['PED-1039', 'Oficina Torque', 'Em aberto', 'var(--warning)', 'R$ 2.975,00'], ['PED-1038', 'Café Ipê', 'Entregue', 'var(--success)', 'R$ 154,00']];
+    const json = JSON.stringify({ data: { id: 1041, codigo: 'PED-1041', cliente_id: 207, status: 'pago', total: '386.50', updated_at: '2026-10-18T14:35:41Z' } }, null, 2).split('\n').map((line) => {
+      const m = line.match(/^(\s*)"([a-z_]+)"(: ?.*)$/);
+      return m ? { a: m[1] + '"', k: m[2], b: '"' + m[3] } : { a: line, k: '', b: '' };
+    });
+    const ACTS = [['AS', 'Ana Souza', ' editou 1 campo em ', 'PED-1041', '14:35', true], ['BL', 'Bruno Lima', ' criou ', 'PED-1042', '14:12'], ['CD', 'Carla Dias', ' anexou 1 arquivo em ', 'PED-1040', '11:48'], ['AS', 'Ana Souza', ' publicou a tabela ', 'Produtos', '10:05'], ['BL', 'Bruno Lima', ' excluiu ', 'PED-1037', '09:30']];
+    const FILA = [['lojaaurora', 12, 'Pronto para entrar', true], ['padariabomdia', 8, 'Estrutura inicial'], ['clinicavida', 4, 'Banco de dados do ambiente'], ['cafeipe', 1, 'Pedido recebido']];
+    let rootStyle = rec === 'faixa' ? '' : 'height: ' + H + 'px;';
+    rootStyle += ' grid-template-columns: ' + (split ? (wizard ? 'minmax(0, 1fr) minmax(0, 0fr)' : 'minmax(0, 1fr) minmax(0, 1fr)') : 'minmax(0, 1fr)') + ';';
+    const sw = this.phase === 'out' ? (this.dir > 0 ? ' out-l' : ' out-r') : this.phase === 'in' ? (this.dir > 0 ? (this.flip ? ' in-ra' : ' in-rb') : (this.flip ? ' in-la' : ' in-lb')) : '';
+    return {
+      rootClass: 'cx au ' + (dark ? 't-dark' : 't-light') + (mob ? ' m' : ''), rootStyle, H,
+      ro: true, tid: this.uid + '-title', spin: '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[this.state.sp], noop: this.noop, goHome: this.goHome,
+      showPage: rec !== 'painel', showMain: rec !== 'faixa',
+      strip,
+      showTop: framed, topBack: framed && host === 'portal' && !wizard, topAccount: framed && wizard,
+      showBase: framed, marks: framed,
+      modCls: 'au-mod' + (framed ? ' fr' : ''), modStyle: framed || full ? '' : 'padding: 32px;' + (rec === 'coluna' ? '' : ' justify-content: flex-start;'),
+      lockAbove: atual && (full || rec === 'coluna'),
+      lockup: dark ? DARK : LIGHT, lockupGr: dark ? DARK : MONO,
+      colCls: 'au-col' + (atual ? ' au-card' : ''), swCls: 'au-sw' + sw,
+      hasSteps, steps, showHead,
+      title, hasLede: !!lede[0], ledeA: lede[0], ledeM: lede[1], ledeB: lede[2],
+      blocks, hasBlocks: blocks.length > 0,
+      ftPrompt: !!ft.prompt, ftPlain: !!ft.plain, ftOnlyLink: !!ft.onlyLink, ftSplit: !!ft.split, ftWait: !!ft.split && !ft.ready, ftReady: !!ft.split && !!ft.ready, ftText: ft.text || '', ftLink: ft.link || '', ftGo: ft.go || this.noop,
+      showPanel: rec === 'painel' || split, panelForca: host === 'admin' ? 0.8 : 1, pwCls: 'au-pw' + (this.pflip ? ' pa' : ' pb'),
+      pGrade: pKind === 'grade', pApi: pKind === 'api', pAtiv: pKind === 'ativ', pFila: pKind === 'fila',
+      rows: ROWS.map((r) => ({ cod: r[0], cli: r[1], st: r[2], dot: 'background: ' + r[3], tot: r[4], stCls: 'au-stt' + (r[5] ? ' au-hot' : '') })), json,
+      acts: ACTS.map((a) => ({ ini: a[0], quem: a[1], oque: a[2], ref: a[3], hora: a[4], novo: !!a[5] })),
+      fila: FILA.map((q, i) => ({ pre: (i === FILA.length - 1 ? '└─ ' : '├─ '), nome: q[0].padEnd(16), cheio: '#'.repeat(q[1]), vazio: '·'.repeat(12 - q[1]), fase: q[2], cor: 'color: var(--' + (q[3] ? 'success' : 'text2') + ')' })),
+      hasToast: estado === 'limite' && full
+    };
+  }
+}
+</script>
+</body>
+</html>

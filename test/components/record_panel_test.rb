@@ -178,6 +178,41 @@ class RecordPanelTest < ViewComponent::TestCase
     assert detail.at_css("header > div[aria-hidden] + button[aria-label='Close panel']"), "the detail header: the kicker, then Close"
   end
 
+  test "who reads the trail gets History, the last tab, without a count; only that tab reads the 5 latest" do
+    unread = -> { raise "the trail is read only on its tab" }
+    render_panel(mode: :show, history: unread, tabs: RecordPanelPreview::TABS, query: { "q" => "ana", "page" => "2" })
+    assert_equal %w[ Fields Files Deliveries History ], page.all("nav a").map { |tab| tab.text.strip }
+    assert_selector "nav a[href='/store/orders?record=1042&tab=history']", text: /\AHistory\z/
+    assert_no_link "View history"
+
+    events = [ HistoryTimelineTest::Event.new(id: 1, action: "record.created", actor_type: "Organizations::User", actor_id: 7, diff: {},
+                                              source: "web", created_at: Time.current, model_id: 1) ]
+    render_panel(mode: :show, history: -> { { events:, people: { 7 => "Ana Lima" } } }, tab: "history", query: { "q" => "ana", "page" => "2" })
+    assert_selector "nav a[aria-current=page]", text: /\AHistory\z/
+    assert_selector "[data-history-timeline=summary] [data-sentence]", text: "Ana Lima created the record"
+    assert_link "View full history", href: "/store0000001/orders/1042?q=ana&tab=history", exact: true
+    assert_selector "a[data-turbo-frame=_top]", text: "View full history"
+
+    render_panel(mode: :show, history: -> { { events: [] } }, tab: "history")
+    assert_selector "h3", text: "Nothing in the history yet"
+    assert_no_link "View full history"
+
+    render_panel(mode: :show, history: -> { { error: true } }, tab: "history")
+    assert_link "Try again", href: "/store/orders?record=1042&tab=history"
+
+    render_panel(mode: :show, history: nil, tab: "history")
+    assert_no_selector "nav a", text: "History"
+    assert_selector "nav a[aria-current=page]", text: "Fields"
+  end
+
+  test "the History tab loads with its own skeleton: 5 rows of a 20 px dot and two lines" do
+    render_inline(RecordPanel::Frame.new)
+    rows = template("record-panel", "historySkeleton").css("ol > li")
+    assert_equal 5, rows.size
+    assert rows.first.at_css("span.size-5.rounded-full")
+    assert_equal 2, rows.first.css("div.h-5, div.h-4").size
+  end
+
   private
 
   def order
@@ -185,12 +220,12 @@ class RecordPanelTest < ViewComponent::TestCase
               customer: RecordPanelPreview::Customer.new(7, "Loja Aurora"))
   end
 
-  def render_panel(mode:, record: order, tab: nil, tabs: [], query: {}, can_update: true, can_delete: true)
+  def render_panel(mode:, record: order, tab: nil, tabs: [], query: {}, can_update: true, can_delete: true, history: nil)
     model = RecordPanelPreview::Model.new(1, "Order", "orders")
     project = RecordPanelPreview::Project.new("store0000001")
     render_inline(RecordPanel.new(
       record:, mode:, model:, project:, url: ->(**changes) { "/store/orders?#{changes.compact.to_query}" },
-      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, query:, can_update:, can_delete:
+      relations: RecordPanel::Relations.new(record, project:, model:, actor: nil), tab:, tabs:, query:, can_update:, can_delete:, history:
     ))
   end
 end

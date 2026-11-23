@@ -1,0 +1,12 @@
+<%= tag.div(**root_attributes(class: ROOT)) do %>
+  <div class="flex min-w-0 flex-1 basis-full items-start gap-3 sm:basis-auto">
+    <span class="flex h-6 w-2 shrink-0 items-center" aria-hidden="true"><span class="size-2 rounded-full <%= Ui::Status::TONES.fetch(@tone) %>"></span></span>
+    <div class="flex min-w-0 flex-col gap-0.5">
+      <p class="text-ui-body font-medium text-ui-text"><%= @title %></p>
+      <% if @text %><p class="text-ui-cell text-ui-text-2"><%= @text %></p><% end %>
+    </div>
+  </div>
+  <% if content.present? %>
+    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 max-sm:ms-auto"><%= content %></div>
+  <% end %>
+<% end %>

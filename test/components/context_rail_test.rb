@@ -11,6 +11,13 @@ class ContextRailTest < ViewComponent::TestCase
     assert_no_selector "aside .rounded-ui-lg"
   end
 
+  test "a wide rail shows only from 1440 px" do
+    render_inline(ContextRail.new(label: "Context", wide: true)) { |rail| rail.with_block(title: "Environment") { "acme" } }
+
+    assert_selector "aside.hidden.min-\\[90rem\\]\\:block"
+    assert_no_selector "aside.xl\\:block"
+  end
+
   test "the shortcuts always close it" do
     render_inline(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: [ { keys: "⌘ K", label: "search" } ])) do |rail|
       rail.with_block(title: "First") { "Text" }
@@ -20,6 +27,18 @@ class ContextRailTest < ViewComponent::TestCase
     assert_equal %w[First Second Shortcuts].map(&:upcase), page.all("aside h2").map { |title| title.text.upcase }
     assert_selector "aside li kbd", text: "⌘ K"
     assert_selector "aside li", text: "search"
+  end
+
+  test "declared shortcuts: the palette's and the keys the page declared before the rail" do
+    view = vc_test_controller.view_context
+    view.command_attributes("New table", shortcut: "N")
+    view.command_attributes("New table", shortcut: "N")
+    view.command_attributes("API reference")
+    rail = Capybara.string(view.render(ContextRail.new(label: "Context", shortcuts_title: "Shortcuts", shortcuts: :declared)))
+
+    assert_equal [ "⌘ K", "N" ], rail.all("aside li kbd").map(&:text)
+    assert_equal [ "⌘ K Search or go to…", "N New table" ], rail.all("aside li").map { |item| item.text.squish }
+    assert_raises(ArgumentError) { ContextRail.new(label: "A", shortcuts: :declared) }
   end
 
   test "needs a label, and a title for its shortcuts" do

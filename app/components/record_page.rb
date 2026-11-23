@@ -1,10 +1,13 @@
-# The standalone page for reading, editing or creating a record in the tenant.
+# The standalone page for reading, editing or creating a record in the tenant. `history:` is given
+# only to who may read the trail: a callable that reads a page of it (HistoryTimeline, full), called
+# only when History, the last tab, is the one shown; that tab then counts the events.
 class RecordPage < ViewComponent::Base
   RELATIONS_FRAME = "record_page_relations"
+  HISTORY = "history"
   WIDE_TEXT = 80
 
   def initialize(record:, mode:, model:, project:, relations:, query: {}, neighbors: [ nil, nil ],
-                 tab: nil, title: nil, can_update: false, can_delete: false)
+                 tab: nil, title: nil, can_update: false, can_delete: false, history: nil, api_reference_path: nil)
     @record = record
     @mode = mode
     @model = model
@@ -16,6 +19,8 @@ class RecordPage < ViewComponent::Base
     @title = title
     @can_update = can_update
     @can_delete = can_delete
+    @history = history
+    @api_reference_path = api_reference_path
   end
 
   private
@@ -56,10 +61,29 @@ class RecordPage < ViewComponent::Base
   def edit_path = helpers.edit_tenant_record_path(@project, @model.identifier, @record, **@query)
   def form_path = new? ? collection_path : member_path
   def cancel_path = new? ? collection_path : member_path
-  def api_path = "GET /api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}"
+  def api_address_path = "/api/projects/#{@project.identifier}/#{@model.identifier}/#{@record.id}"
+  def api_path = "GET #{api_address_path}"
 
-  def tabs = @tabs ||= @relations.tabs
+  def tabs
+    @tabs ||= [ *@relations.tabs, ({ key: HISTORY, title: t("record_page.history") } if @history) ].compact
+  end
+
   def active_tab = tabs.find { |tab| tab[:key] == @tab } || tabs.first
+
+  def history? = active_tab[:key] == HISTORY
+
+  def history_read = @history_read ||= @history.call
+
+  def tab_count(tab) = (history_read[:page]&.total&.nonzero? if tab[:key] == HISTORY && history?)
+
+  # The Activity filtered by this record: the Project, Model and Record chips.
+  def activity_path = helpers.tenant_audit_events_path(project: [ @project.id ], model: [ @model.id ], auditable_id: @record.id)
+
+  def history_timeline
+    HistoryTimeline.new(density: :full, **history_read, entry_class: @record.class, retry_url: member_path(tab: HISTORY),
+      page_url: ->(number) { member_path(tab: HISTORY, history_page: (number if number > 1)) },
+      link_data: { turbo_frame: RELATIONS_FRAME, turbo_action: "advance" })
+  end
 
   def relation_search_url(relation)
     "#{relation[:url]}&#{{ view: "table", listing: @query }.to_query}"
@@ -67,7 +91,8 @@ class RecordPage < ViewComponent::Base
 
   def shortcuts
     [
-      ({ keys: "E", label: t("record_panel.edit") } if show? && @can_update),
+      ({ keys: "E", label: t("record_panel.edit") } if show? && @can_update && helpers.single_keys?),
+      ({ keys: "C", label: t("api_addresses.copy") } if !new? && helpers.single_keys? && helpers.api_address(api_address_path)),
       ({ keys: "⌘ S", label: t("record_panel.save") } unless show?),
       ({ keys: "↑ ↓", label: t("record_page.navigate") } unless new?),
       { keys: "Esc", label: t(@mode == :edit ? "record_page.discard" : "record_panel.back") }

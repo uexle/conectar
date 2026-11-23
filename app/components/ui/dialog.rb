@@ -15,13 +15,13 @@ module Ui
              "motion-reduce:scale-100 motion-reduce:open:starting:scale-100"
     INNER = "flex max-h-[inherit] min-h-0 flex-col"
 
-    renders_one :trigger, ->(label:, icon: nil, leading_icon: nil, variant: :secondary, size: :md, disabled: false) {
-      attributes = { variant:, size:, disabled:, aria: { haspopup: "dialog", expanded: false }, data: { action: "ui--dialog#open", "ui--dialog-target": "trigger" } }
+    renders_one :trigger, ->(label:, icon: nil, leading_icon: nil, variant: :secondary, size: :md, disabled: false, **html) {
+      attributes = html.deep_merge(variant: variant, size: size, disabled: disabled, aria: { haspopup: "dialog", expanded: false }, data: { action: "ui--dialog#open", "ui--dialog-target": "trigger" })
       icon ? IconButton.new(icon:, label:, **attributes) : Button.new(icon: leading_icon, **attributes).with_content(label)
     }
     renders_one :footer
 
-    def initialize(title:, size: :md, dismissible: true, open: false, **html)
+    def initialize(title:, size: :md, dismissible: true, open: false, dialog_data: {}, **html)
       super(**html)
       raise ArgumentError, "#{self.class.name} needs a title" if title.blank?
 
@@ -29,6 +29,7 @@ module Ui
       @size = choice!(:size, size, SIZES.keys)
       @dismissible = choice!(:dismissible, dismissible, [ true, false ])
       @open = choice!(:open, open, [ true, false ])
+      @dialog_data = dialog_data
       @uid = (@html[:id].presence || "ui-dialog-#{SecureRandom.hex(4)}").to_s
     end
 
@@ -49,8 +50,9 @@ module Ui
     end
 
     def dialog_attributes
+      actions = class_names("click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown close->ui--dialog#closed", @dialog_data[:action])
       { id: "#{@uid}-dialog", aria: { labelledby: title_id }, class: dialog_classes,
-        data: { "ui--dialog-target": "dialog", action: "click->ui--dialog#backdrop cancel->ui--dialog#cancel keydown->ui--dialog#keydown close->ui--dialog#closed" } }
+        data: @dialog_data.merge("ui--dialog-target": "dialog", action: actions) }
     end
   end
 end
