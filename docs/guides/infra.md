@@ -87,9 +87,9 @@ Um assunto por commit e por PR. Repositório GitHub **privado** no início.
 `.github/workflows/ci.yml` — só em PR (sem CI no push em `develop`). Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por PR cancela o run anterior da mesma PR; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Três jobs, porque o GitHub cobra cada job por minuto cheio:
 
 - `checks` — tudo o que leva segundos: RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), Brakeman, bundler-audit, importmap audit. Também decide o que a PR precisa.
-- `test` e `system-test` — `bin/rails test` e `test:system` via `bin/retry-tests` (só os testes que falharam voltam a correr, até 3 execuções por teste; ver [testing.md](../reference/testing.md)).
+- `test` e `system-test` — depois de `checks` passar, correm `bin/rails test` e `test:system` via `bin/retry-tests` (até 3 execuções por teste que falha, ver [testing.md](../reference/testing.md)).
 
-PR que só toca `.md`, `docs/`, `postman/`, `.agents/references/`, modelos do GitHub ou `dependabot.yml` → `test` e `system-test` ficam `skipped` (o ruleset aceita como verde), Brakeman e importmap audit também; exceção: `docs/reference/style.md` e `.agents/skills/` são lidos por testes e rodam tudo. O bundler-audit só corre em PR que toca `Gemfile`, `Gemfile.lock` ou `config/bundler-audit.yml`: um aviso novo numa gem não barra PRs que não mexem em gems. Push, `workflow_call` ou erro na detecção → corre tudo (fail-closed).
+PR que só toca `.md`, `docs/`, `postman/`, `.agents/references/`, modelos do GitHub ou `dependabot.yml` pula `test`, `system-test`, Brakeman e importmap audit. `docs/reference/style.md` e `.agents/skills/` contam como código porque os testes os leem. Em PRs, o bundler-audit corre quando o diff toca `Gemfile`, `Gemfile.lock` ou `config/bundler-audit.yml`. Push, `workflow_call` ou erro na detecção habilitam todas as checagens. Se `checks` falhar, as suítes ficam `skipped` e o ruleset bloqueia o merge pelo `checks` vermelho.
 
 `.github/workflows/audit.yml` — bundler-audit diário em `develop` (e `workflow_dispatch`); `main` já passa pelo bundler-audit no CD antes de cada deploy. Run vermelho = abrir uma PR que atualiza a gem. O agendamento só começa quando o arquivo chega a `main` (o GitHub agenda pela branch padrão).
 
