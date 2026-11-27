@@ -3,8 +3,9 @@ title: conectar
 message: If you use this software, please cite it as below.
 type: software
 authors:
-  - name: "The conectar authors"
-    alias: uexle
+  - given-names: Weslei
+    family-names: de Carvalho Vianna
+    orcid: "https://orcid.org/0009-0003-7459-0402"
 repository-code: "https://github.com/uexle/projeto-api"
 url: "https://github.com/uexle/projeto-api"
 license: MIT
