@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: conectar
+message: If you use this software, please cite it as below.
+type: software
+authors:
+  - name: "The conectar authors"
+    alias: uexle
+repository-code: "https://github.com/uexle/projeto-api"
+url: "https://github.com/uexle/projeto-api"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-22"
+identifiers:
+  - type: url
+    value: "https://github.com/uexle/projeto-api/releases/tag/v1.0.0"
+    description: Tag v1.0.0 (conectar V1)
