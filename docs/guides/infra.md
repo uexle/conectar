@@ -78,7 +78,7 @@ Título em inglês. Corpo em português, curto. PRs de release usam o mesmo mold
 
 Tipos: `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`, `style`. Escopo opcional: `fix(ci): restore schema.rb for test prepare`.
 
-Um assunto por commit e por PR. Repositório GitHub **privado** no início.
+Um assunto por commit e por PR.
 
 ## CI e CD
 

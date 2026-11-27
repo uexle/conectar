@@ -1,0 +1,16 @@
+# Third-party notices
+
+The conectar application code is licensed under the MIT License (see `LICENSE`).
+The following vendored or bundled works keep their own terms.
+
+## Geist
+
+SIL Open Font License 1.1. Copyright 2024 The Geist Project Authors.
+Full text: `app/assets/fonts/OFL-geist.txt`.
+Source: https://github.com/vercel/geist-font
+
+## daisyUI
+
+MIT License. daisyUI 5 standalone bundle in `app/assets/tailwind/daisyui.js`
+and `app/assets/tailwind/daisyui-theme.js`.
+https://daisyui.com/
