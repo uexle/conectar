@@ -4,7 +4,7 @@ Instruções para agentes de código neste repositório. Humanos: [README.md](./
 
 ## Projeto
 
-SaaS Rails 8 (Hotwire + SQLite por organização), repositório **conectar**, marca **conectar**. O módulo Rails continua `ProjetoApi`. Três hosts: portal (`app.com` / `conectar.localhost`), admin (`admin.*`), tenant (`{slug}.*`). Não inventar stack, host, identidade ou feature fora dos docs canónicos.
+SaaS Rails 8 (Hotwire + SQLite por organização), repositório **conectar**, marca **conectar**. Módulo Rails `Conectar`. Três hosts: portal (`app.com` / `conectar.localhost`), admin (`admin.*`), tenant (`{slug}.*`). Não inventar stack, host, identidade ou feature fora dos docs canónicos.
 
 ## Comandos
 
