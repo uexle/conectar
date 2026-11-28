@@ -44,7 +44,7 @@ A trilha de auditoria da plataforma e do tenant, incluindo eventos de autentica�
 
 As ondas 0 a 4 consolidaram o backend e a interface. As ondas 5 a 8 fecham a V1.0 na ordem abaixo. A onda 9 vem logo depois da apresentação da V1.0 e endurece a operação e a exposição pública. Ao fechar uma onda, atualize o estado na tabela. A PR de cada entrega atualiza o contrato canônico que ela mudar.
 
-Origem (não canónica: achados, medições e o porquê de cada etapa; protótipo da visão alvo): [.agents/references/revision/](../../.agents/references/revision/).
+Origem (não canónica: achados, medições e o porquê de cada etapa): [.agents/references/revision/](../../.agents/references/revision/).
 
 Backend, interface e features são frentes do plano. As faixas da esteira limitam as construções em paralelo pelos arquivos que elas tocam.
 

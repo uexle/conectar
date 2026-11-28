@@ -264,7 +264,7 @@ A landing do portal fica fora destes padrões: é marketing, ganha os novos toke
 
 ## Visão alvo
 
-A visão alvo está no protótipo [conectar — visão alvo](target/) (como abrir: [README](README.md#visão-alvo)): seis telas, com as logos originais e os tokens desta proposta. As telas marcadas como interativas respondem a clique (trocar registro, trocar campo, alternar tema).
+A visão alvo original está no canvas [conectar — visão alvo](https://claude.ai/artifact/HRPCVSu2nyqiCKmRxvS2Qn) (resumo: [README](README.md#visão-alvo)): seis telas, com as logos originais e os tokens desta proposta. As telas da V1.0 já construídas prevalecem no código e no [style.md](../../../docs/reference/style.md).
 
 | Tela | O que mostra | Componentes que valida |
 | --- | --- | --- |
