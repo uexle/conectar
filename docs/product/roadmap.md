@@ -15,7 +15,7 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 | Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
 | Restrições e decisões anteriores | [Decisões do dono](#decisões-do-dono) |
 
-A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com/uexle/projeto-api/pull/429). Os relatórios de origem e as issues antigas preservam contexto; não definem prioridade. Estado operacional, dependências e aceite ficam no programa GitHub.
+A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com/uexle/conectar/pull/429). Os relatórios de origem e as issues antigas preservam contexto; não definem prioridade. Estado operacional, dependências e aceite ficam no programa GitHub.
 
 ## Estado
 
@@ -34,7 +34,7 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** A V1.0 fechou na onda 8 ([#530](https://github.com/uexle/projeto-api/issues/530), tag [`v1.0.0`](https://github.com/uexle/projeto-api/releases/tag/v1.0.0)). A onda 7 (documentação da API) está entregue ([#512](https://github.com/uexle/projeto-api/issues/512)). A [onda 9](#onda-9--endurecimento-para-produção) (endurecimento para produção) abre depois da apresentação, pelo [intake](../../.agents/playbooks/belt-intake.md).
+**Próximo passo.** A V1.0 fechou na onda 8 ([#530](https://github.com/uexle/conectar/issues/530), tag [`v1.0.0`](https://github.com/uexle/conectar/releases/tag/v1.0.0)). A onda 7 (documentação da API) está entregue ([#512](https://github.com/uexle/conectar/issues/512)). A [onda 9](#onda-9--endurecimento-para-produção) (endurecimento para produção) abre depois da apresentação, pelo [intake](../../.agents/playbooks/belt-intake.md).
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores de uso único nos logs de acesso, aceitos como risco documentado até haver observabilidade (#486). A configuração segue o [guia de infra](../guides/infra.md).
 

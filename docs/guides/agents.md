@@ -4,7 +4,7 @@ Fila = GitHub Issues com label `belt`. **Processo e comandos:** [`.agents/README
 
 Git e PRs de código: [infra.md](./infra.md). Deploy: [`.agents/playbooks/deploy.md`](../../.agents/playbooks/deploy.md). Documentação: [documentation.md](./documentation.md).
 
-Vista: [issues `belt` abertas](https://github.com/uexle/projeto-api/issues?q=is%3Aopen+label%3Abelt).
+Vista: [issues `belt` abertas](https://github.com/uexle/conectar/issues?q=is%3Aopen+label%3Abelt).
 
 Contrato (v7): o dono fala com um **líder** que despacha trabalhadores por etapa e por faixa (`dominio`, `interface`, `plataforma`); o revisor é sempre outro contexto e o `belt.rb` barra `human` sem revisão independente; o merge para `develop` só acontece com autorização do dono (chat, `merge:ok`, Approve ou merge dele).
 

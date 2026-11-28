@@ -1,6 +1,6 @@
 # Esteira de agentes
 
-A **demanda** (spec, estado, claim, log) vive no GitHub, não no git. Processo: [PROCESS.md](./PROCESS.md). Critérios: [criteria/](./criteria/). Playbooks: [playbooks/](./playbooks/). Vista: [issues `belt`](https://github.com/uexle/projeto-api/issues?q=is%3Aopen+label%3Abelt).
+A **demanda** (spec, estado, claim, log) vive no GitHub, não no git. Processo: [PROCESS.md](./PROCESS.md). Critérios: [criteria/](./criteria/). Playbooks: [playbooks/](./playbooks/). Vista: [issues `belt`](https://github.com/uexle/conectar/issues?q=is%3Aopen+label%3Abelt).
 
 ## Como usar (você)
 
