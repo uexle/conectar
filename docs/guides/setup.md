@@ -81,7 +81,7 @@ Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/f
 1. Provisionar **arm64** (mesmo arch da imagem). Security list 22/80/443. Nesta Ubuntu Oracle o iptables do SO ainda rejeita 80/443 — rode `script/vm-firewall.sh` como `ubuntu`. Não habilitar UFW.
 2. Chave: `ssh-keygen -t ed25519 -C conectar-deploy`. Pública no `ubuntu` da VM. `~/.ssh/config`: `User deploy`, `HostName` = `KAMAL_HOST`.
 3. Origin CA no painel Cloudflare (apex + `*.dominio`) → `.kamal/files/origin.pem` e `origin-key.pem` (modelos `*.pem.example`). SSL **Full** até `/up` 200; depois **Full (strict)**. Nunca Flexible. Token de DNS não emite Origin CA.
-4. Environment `production`: Variables (`KAMAL_HOST`, `APP_HOST`, …) e Secrets — incluir **`CONNECTAR_STAFF_PASSWORD`** (e opcionalmente `CONNECTAR_STAFF_EMAIL`). No operador: o mesmo em `.env` + `.kamal/files/connectar_staff_password`. Sem copiar `.env.example`.
+4. Environment `production`: Variables (`APP_HOST`, …) e Secrets (`KAMAL_HOST`, `CONNECTAR_STAFF_EMAIL`, **`CONNECTAR_STAFF_PASSWORD`**, …). No operador: o mesmo em `.env` + `.kamal/files/connectar_staff_password`. Sem copiar `.env.example`.
 5. `bin/kamal setup` (Docker na VM) e `script/create-deploy-user.sh` se `deploy` ainda não existir.
 6. DNS no painel: A `@` e A `*` proxied para `KAMAL_HOST`; CNAME `www` → apex. **Depois** do kamal-proxy em 443. Não mexer em MX, SPF, `pages` nem túneis já existentes.
 7. `https://$APP_HOST/up` → 200. Volume Docker **começa vazio** — o boot faz `db:prepare` + seed do staff com a senha do Secret. Restaurar backup de `storage/` se for a mesma produção. Só então desligar a VM antiga.

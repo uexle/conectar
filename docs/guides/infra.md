@@ -101,7 +101,7 @@ Dependabot agrupa minor e patch de gems numa PR por semana, e as actions noutra;
 
 `.github/workflows/deploy.yml` — `workflow_dispatch` e push em `main`, **só se `github.ref` for `main`**. Environment `production` (`url` = `https://$APP_HOST`). Job `ci` (`uses` o workflow CI) e job `deploy` com `needs: ci`. Timeout 30 min. `concurrency` não cancela um deploy no meio (`db:prepare`).
 
-O job **monta** `.env` a partir das Variables (não copia `.env.example`), grava os arquivos dos Secrets, confia a host key da VPS, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
+O job **monta** `.env` a partir das Variables e dos Secrets da environment (não copia `.env.example`), grava os arquivos dos Secrets, confia a host key da VPS, `bin/kamal deploy`, `curl` em `/up`. Docker no runner (ubuntu-latest). Build arm64 remoto na VPS.
 
 Host key no CD: `ssh-keyscan` **sem** `-H` (entradas com o IP em claro) e tipos `rsa,ecdsa,ed25519`. O Kamal valida via SSHKit/Net::SSH; known_hosts **hashed** (`-H`) faz o SSHKit devolver só o primeiro tipo e estourar `Net::SSH::HostKeyMismatch` quando o servidor oferece outro ([kamal#1814](https://github.com/basecamp/kamal/issues/1814)). Não fazer `>>` em cima de lixo — reescrever `~/.ssh/known_hosts` e falhar se o scan vier vazio.
 
@@ -113,7 +113,7 @@ Na máquina do operador, criar os gitignored com os **mesmos valores** da enviro
 
 | Arquivo | Valor vem de |
 | --- | --- |
-| `.env` | Variables (`KAMAL_HOST`, `APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`) |
+| `.env` | Variables (`APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`) e Secrets (`KAMAL_HOST`, `CONNECTAR_STAFF_EMAIL`) |
 | `config/master.key` | Secret `RAILS_MASTER_KEY` |
 | `.kamal/files/origin.pem` | Secret `CERTIFICATE_PEM` |
 | `.kamal/files/origin-key.pem` | Secret `PRIVATE_KEY_PEM` |
@@ -123,29 +123,29 @@ Na máquina do operador, criar os gitignored com os **mesmos valores** da enviro
 
 ### Environment `production`
 
-**Variables** (não são segredo — IP e domínio públicos):
+**Variables** (texto claro se o repo for público; `APP_HOST` já é o hostname):
 
 | Variable | Uso |
 | --- | --- |
-| `KAMAL_HOST` | IPv4 da VPS |
 | `APP_HOST` | apex |
 | `KAMAL_SSH_USER` | opcional, default `deploy` |
 | `WEB_CONCURRENCY` | opcional, default `2` |
-| `CONNECTAR_STAFF_EMAIL` | opcional, default `ops@example.com` (`Platform::StaffCredentials::DEFAULT_EMAIL`) — e-mail do staff padrão no container |
 
 **Secrets:**
 
 | Secret | Arquivo no runner / na máquina do operador |
 | --- | --- |
+| `KAMAL_HOST` | IPv4 da VPS (o CD grava no `.env`; não entra no contentor Rails) |
+| `CONNECTAR_STAFF_EMAIL` | e-mail do staff padrão no contentor (`Platform::StaffCredentials`; default `ops@example.com`) |
 | `RAILS_MASTER_KEY` | `config/master.key` |
 | `SSH_PRIVATE_KEY` | chave do user `deploy` (só no agent) |
 | `CERTIFICATE_PEM` | `.kamal/files/origin.pem` |
 | `PRIVATE_KEY_PEM` | `.kamal/files/origin-key.pem` |
 | `CONNECTAR_STAFF_PASSWORD` | `.kamal/files/connectar_staff_password` (obrigatório no CD) |
 
-IP novo: atualizar `vars.KAMAL_HOST` (e o `.env` local). Sem PR só por causa do IP.
+IP novo: atualizar o Secret `KAMAL_HOST` (e o `.env` local). Sem PR só por causa do IP.
 
-O job de CD só corre se `github.ref` for `main` (`workflow_dispatch` noutra branch é ignorado). Required reviewers / wait timer / “deployment branches” na environment são regra de plano pago em repo privado. Neste repo (um operador) também **não** fariam sentido: quem dispara o job não pode aprovar o próprio pending deploy, e o GitHub **não** deixa o autor aprovar a própria PR. A trava útil é PR + CI verde, não self-review.
+O job de CD só corre se `github.ref` for `main` (`workflow_dispatch` noutra branch é ignorado). A environment `production` restringe deploys a `main`. Required reviewers / wait timer são regra de plano pago em repo privado e **não** se usam: quem dispara o job não pode aprovar o próprio pending deploy, e o GitHub **não** deixa o autor aprovar a própria PR. A trava útil é PR + CI verde, não self-review.
 
 Fonte da imagem é o git (rebuild). Não há catálogo de tags no GitHub; o CD no Actions é o caminho repetível, não o laptop. Registry local também não serve a dois hosts web — aí sim GHCR/Harbor.
 
@@ -166,7 +166,7 @@ Não misturar. Cada um responde uma pergunta.
 
 | Lugar | Pergunta | Onde se define | Entra no container? |
 | --- | --- | --- | --- |
-| `.env` | Para onde o deploy aponta? | [`.env.example`](../../.env.example) lista os nomes. Valores: Variables da environment `production` (o CD grava o `.env`). Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
+| `.env` | Para onde o deploy aponta? | [`.env.example`](../../.env.example) lista os nomes. Valores: environment `production` (Variables `APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`; Secrets `KAMAL_HOST`, `CONNECTAR_STAFF_EMAIL`). O CD grava o `.env`. Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
 | Secrets do Kamal | Como o deploy entra na VM e abre o Rails? | GitHub Secrets da environment `production`. `.kamal/secrets` só faz `$(cat arquivo)` — não guarda valor. | `RAILS_MASTER_KEY` e `CONNECTAR_STAFF_PASSWORD` sim (`env.secret`). Certificado e chave TLS ficam no proxy. `SSH_PRIVATE_KEY` não: só o Actions usa para SSH, e não está em `.kamal/secrets`. |
 | Credentials | O que a aplicação lê depois de subir? | `config/credentials.yml.enc` no git. Editar com a master key de produção: `bin/rails credentials:edit` (sem `--environment`, que cria outra chave e o container não a recebe). | Não como arquivo solto. O Rails abre com a master key que o Kamal injetou. |
 
@@ -174,7 +174,7 @@ Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máqu
 
 SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem `address` **e** `from`, `ApplicationMailer.configured?` é `false`: o deploy sobe, o e-mail não sai (a falha não é engolida) e as opções que dependem dele ficam indisponíveis (cadastro público e login por código: as telas `/signup` e `/login/code/new` dizem “indisponível no momento” e `/login` mantém os links; reautenticação por código e verificação de e-mail somem); a senha segue valendo. Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
 
-Staff padrão: Variable `CONNECTAR_STAFF_EMAIL` + Secret `CONNECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
+Staff padrão: Secrets `CONNECTAR_STAFF_EMAIL` + `CONNECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
 
 Para redefinir do zero, o formato é este. Nenhum valor real entra no git.
 

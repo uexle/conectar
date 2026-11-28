@@ -28,11 +28,11 @@ jobs:
       name: production
       url: https://${{ vars.APP_HOST }}
     env:
-      KAMAL_HOST: ${{ vars.KAMAL_HOST }}
+      KAMAL_HOST: ${{ secrets.KAMAL_HOST }}
       APP_HOST: ${{ vars.APP_HOST }}
       KAMAL_SSH_USER: ${{ vars.KAMAL_SSH_USER || 'deploy' }}
       WEB_CONCURRENCY: ${{ vars.WEB_CONCURRENCY || '2' }}
-      CONNECTAR_STAFF_EMAIL: ${{ vars.CONNECTAR_STAFF_EMAIL || 'ops@example.com' }}
+      CONNECTAR_STAFF_EMAIL: ${{ secrets.CONNECTAR_STAFF_EMAIL || 'ops@example.com' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -42,9 +42,9 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Write Kamal env from GitHub Variables
+      - name: Write Kamal env from GitHub environment
         run: |
-          test -n "$KAMAL_HOST" || { echo "Set vars.KAMAL_HOST on environment production" >&2; exit 1; }
+          test -n "$KAMAL_HOST" || { echo "Set secrets.KAMAL_HOST on environment production" >&2; exit 1; }
           test -n "$APP_HOST" || { echo "Set vars.APP_HOST on environment production" >&2; exit 1; }
           umask 077
           printf 'KAMAL_HOST=%s\nAPP_HOST=%s\nKAMAL_SSH_USER=%s\nWEB_CONCURRENCY=%s\nCONNECTAR_STAFF_EMAIL=%s\n' \
