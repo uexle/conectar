@@ -10,7 +10,7 @@ SaaS Rails 8 (Hotwire + SQLite por organização). Marca: **conectar**.
 ## Rodar (já tem Ruby e o clone)
 
 ```bash
-git clone git@github.com:uexle/conectar.git conectar
+git clone https://github.com/uexle/conectar.git conectar
 cd conectar
 rbenv local "$(cat .ruby-version)"
 # config/master.key não está no git. Sem a chave de produção,
