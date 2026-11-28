@@ -30,7 +30,7 @@ rbenv local "$(cat .ruby-version)"
 ```
 
 ```bash
-git clone git@github.com:uexle/conectar.git conectar
+git clone https://github.com/uexle/conectar.git conectar
 cd conectar
 rbenv local "$(cat .ruby-version)"
 # config/master.key não está no git; não copies a de produção
