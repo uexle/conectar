@@ -364,6 +364,8 @@ A gem `activerecord-tenanted` resolve o arquivo pelo slug do host. Apex e `admin
 
 Host: `{slug}` (nunca apex, nunca `admin`). JSON. Sem XML, sem cookie, sem HATEOAS, sem webhooks. Modelagem (schema) **não** entra pela API. Identifiers de grupo e papel na URL aceitam as seeds (`owners`, `members`, `owner`, `member`).
 
+Chamadas de navegador de qualquer origem podem ler as respostas em `/api/*` nos hosts de tenants provisionados (`Access-Control-Allow-Origin: *`). O preflight `OPTIONS` aceita `Authorization` e `Content-Type` para os métodos da API. Use `credentials: "omit"` no `fetch` e envie a autenticação no cabeçalho `Authorization`.
+
 ### Rotas estáticas
 
 | Método | Caminho | Ação |

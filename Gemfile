@@ -12,6 +12,8 @@ gem "sqlite3", ">= 2.1"
 gem "activerecord-tenanted"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
+# Allow external browser clients on the tenant API.
+gem "rack-cors"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
