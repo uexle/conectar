@@ -36,7 +36,7 @@ Com o dono de acordo: `edit-body {n}`, `set {n} --lane …`, `log {n} "## Spec �
 [belt-develop](./belt-develop.md) passos 3–9, com o seu id. Com o dono presente:
 
 - Aceite com mais de um caminho razoável (modelo de dados, nome público, UX) → mostre o plano em poucas linhas antes de codar e siga a escolha dele. Caminho óbvio → siga.
-- Jornada: suba o servidor da worktree na porta `3000+{n}` e passe a URL ao dono. Para validação do admin em desenvolvimento, prepare a conta de demonstração com `CONNECTAR_STAFF_EMAIL=ops@example.com CONNECTAR_STAFF_PASSWORD=password RAILS_ENV=development bin/rails db:seed`. Confirme o login antes de passar os acessos de teste no handoff. Mantenha o servidor durante `human` e encerre quando o dono pedir ou no fecho definitivo.
+- Jornada: suba o servidor da worktree na porta `3000+{n}` e passe a URL ao dono. Para validação do admin em desenvolvimento, prepare a conta de demonstração com `CONECTAR_STAFF_EMAIL=ops@example.com CONECTAR_STAFF_PASSWORD=password RAILS_ENV=development bin/rails db:seed`. Confirme o login antes de passar os acessos de teste no handoff. Mantenha o servidor durante `human` e encerre quando o dono pedir ou no fecho definitivo.
 - Commits do dono na branch fazem parte desta construção. O self-check vale para eles também.
 - `revising`: o briefing é o último `## Review` ou a devolução do dono. Blocker que o dono rejeita → `log {n}` a decisão dele; a re-revisão a recebe no prompt.
 
