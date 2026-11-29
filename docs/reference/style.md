@@ -1,6 +1,6 @@
 # Estilo
 
-Identidade oficial do **conectar**, decidida na [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma) (2026-10-21). Espécime: [preview.html](./preview.html). Telas de referência: [visão alvo](../../.agents/references/revision/README.md#visão-alvo). Sem Figma.
+Identidade oficial do **conectar**, decidida na [revisão da plataforma](../product/roadmap.md#revisão-da-plataforma) (2026-10-21). Espécime: [preview.html](./preview.html). Sem Figma.
 
 Fonte única dos SVG: [`public/brand/`](../../public/brand/). Não copiar para `docs/` nem para `app/assets`. Na UI e nas páginas estáticas, apontar para `/brand/…`.
 
@@ -326,7 +326,7 @@ Páginas estáticas em `public/` (`400`, `404`, `406`, `422`, `500`). Mesmo stac
 
 ## Landing
 
-A home pública usa a [spec de design e as pranchetas da onda 8](../../.agents/references/landing/README.md) na moldura `PublicFrame`. O componente `Landing::Page` compõe a página com `Ui::` e os tokens `--ui-*`, incluindo a faixa graphite da API, com linhas acima e abaixo no token `border`, e o rodapé com divisor de ponta a ponta acima das preferências.
+A home pública usa a moldura `PublicFrame` e o componente `Landing::Page` com `Ui::` e os tokens `--ui-*`, incluindo a faixa graphite da API, com linhas acima e abaixo no token `border`, e o rodapé com divisor de ponta a ponta acima das preferências. Origem da direção: [spec da landing](../../.agents/references/landing/spec.md).
 
 - Hero com Geist 64/68 no desktop e 40/44 no estreito. O título reserva a altura das duas frases e alterna com digitação nos dois temas. O nome acessível permanece na primeira frase e o subtítulo explica o fluxo do produto. A primeira janela já mostra parte da grade na dobra e sobe mais rápido que a página no início da rolagem.
 - Jornada com abas e janela no fluxo logo após o título, fixas no centro quando alcançam o ponto de fixação e a rolagem percorre os cinco capítulos em telas com pelo menos 64 rem de largura e 40 rem de altura. As abas aceitam clique, ↑↓, Home e End. Uma escolha pelas abas leva ao ponto do capítulo e a rolagem continua percorrendo a jornada. Em redução de movimento, as abas trocam o capítulo no lugar. No desktop, a moldura permanece fixa. No quarto capítulo, o terminal abre sobre o navegador e se recolhe ao trocar de capítulo. Ao passar de Publicar para Preencher, o seletor passa de Estrutura para Dados. Em telas estreitas ou baixas, cada capítulo e seu quadro seguem no fluxo, com uma entrada por quadro.

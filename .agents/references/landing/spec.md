@@ -2,7 +2,7 @@
 
 Spec aprovada pelo dono em 2026-11-17, junto com o canvas ([README](./README.md#canvas)). Serve à construção da moldura do guia público (#514, #516) e da landing no fim da onda 8. Fora do que está aqui, valem o [style.md](../../../docs/reference/style.md) e as [decisões do dono](../../../docs/product/roadmap.md#decisões-do-dono).
 
-**Fonte da verdade visual:** as pranchetas em [`target/`](./target/) e as capturas em [`target/screenshots/`](./target/screenshots/). Esta spec registra as decisões e os valores que a construção precisa reproduzir. Em conflito entre a spec e a prancheta, vale a spec, e a diferença vira ajuste na PR.
+**Fonte da verdade visual:** a landing e o guia **shipados**, mais o [style.md](../../../docs/reference/style.md). Esta spec guarda as decisões da construção. Em conflito, valem o código e o `style.md`.
 
 ## Mapa de leitura
 

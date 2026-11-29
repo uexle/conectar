@@ -3,7 +3,7 @@
 > Referência histórica: a ordem de ondas e versões abaixo foi substituída pelo [roadmap vigente](../../../docs/product/roadmap.md#mapa-de-leitura). Consulte-o antes de usar este material no intake.
 
 
-Proposta de 29/10/2026, validada pelo dono em 30/10/2026 e já aplicada: guia das fatias de interface da onda 4 (#332). Desenhos nas abas **Telas pendentes** e **API** do canvas [conectar — visão alvo](https://claude.ai/artifact/HRPCVSu2nyqiCKmRxvS2Qn) (a aba **Visão alvo** guarda as seis telas da primeira rodada). Cópia no repositório: `target/Nome.dc.html` e `target/screenshots/Nome.png`. Como o resto desta pasta, **não é canônico**: decisões e regras já estão no [roadmap](../../../docs/product/roadmap.md) e no [`style.md`](../../../docs/reference/style.md), que prevalecem.
+Proposta de 29/10/2026, validada pelo dono em 30/10/2026 e já aplicada: guia das fatias de interface da onda 4 (#332). Desenhos nas abas **Telas pendentes** e **API** do canvas [conectar — visão alvo](https://claude.ai/artifact/HRPCVSu2nyqiCKmRxvS2Qn). No git restam [Import.png](./target/screenshots/Import.png) e [Exportar.png](./target/screenshots/Exportar.png) (V1.x). Como o resto desta pasta, **não é canônico**: decisões e regras já estão no [roadmap](../../../docs/product/roadmap.md) e no [`style.md`](../../../docs/reference/style.md), que prevalecem.
 
 Cada prancheta usa os tokens e componentes do `style.md` e dados fictícios da Loja Aurora. Os selos amarelos (“onda 5”, “onda 6”, “onda 8”) marcam o que só entra quando aquela onda abrir; o desenho existe agora para a tela nascer com espaço para isso. `[VALIDADE]` é um valor que ninguém decidiu ainda.
 
@@ -93,7 +93,7 @@ Componentes novos vivem em `app/components/` (ADR 0009). `DetailPanel` deve reap
 
 Sem prancheta nesta rodada, por decisão: homes do tenant e do projeto e resultados da paleta (#342 só troca por componentes; painel na onda 8), landing (redesenho no fim) e primeiros passos dentro do ambiente vazio (onboarding da F7, onda 8; até lá valem os vazios de Estados). Grade, editor de estrutura, importação e paleta estão na primeira rodada.
 
-Capturas: o estado inicial em `target/screenshots/Nome.png`; os demais estados em `target/screenshots/estados/`, gerados com `?state=` (ver README da pasta).
+Capturas das telas já na V1.0 saíram do git; o canvas original continua no claude.ai. Planilha (V1.x): [Import.png](./target/screenshots/Import.png) e [Exportar.png](./target/screenshots/Exportar.png).
 
 ## Estados do provisionamento
 
@@ -145,7 +145,7 @@ Anotado para a F9:
 
 ### Desenho mobile (#409)
 
-Decisão do dono de 09/11/2026, entre opções desenhadas para cada tela. As pranchetas aprovadas estão na página **Mobile (#409)** de [`target/`](./target/) (`Mobile*.dc.html`, capturas em [`screenshots/`](./target/screenshots/), como [MobilePapel.png](./target/screenshots/MobilePapel.png)). Valem abaixo de `sm`; o desktop não muda.
+Decisão do dono de 09/11/2026, entre opções desenhadas para cada tela (página **Mobile (#409)** do canvas da visão alvo). Valem abaixo de `sm`; o desktop não muda. A construção já está no código e no [style.md](../../../docs/reference/style.md).
 
 | Regra comum | Decisão |
 | --- | --- |
