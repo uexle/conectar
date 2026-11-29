@@ -7,7 +7,7 @@ Critérios: [criteria/specify.md](../criteria/specify.md). Sem código de produt
 1. `show {n}` (claim já feito por quem despachou; senão `claim {n} --agent {id} --stage specifying`).
 2. Docs **só** do domínio (tabela do `AGENTS.md`). Lê o código que a issue toca.
    - **Orçamento:** ~15 comandos de exploração. Cada comando reenvia o contexto inteiro; leia em lote (vários `sed -n`/`grep` num só comando) e comece pelos arquivos de "Toca" que o líder passou no prompt. Estourou e ainda falta decisão do dono → `question`, não mais exploração.
-   - **Referência visual:** abra só a captura/arquivo da tela da issue (a composição nomeada). Não varra `.agents/references/revision/target/`.
+   - **Referência visual:** [style.md](../../docs/reference/style.md), Lookbook em development, ou a captura anexada à issue. Planilha (V1.x): `Import.png` / `Exportar.png` em `.agents/references/revision/target/screenshots/`.
 3. Saída de `blocked` (dependências fecharam): lê as PRs mergeadas das dependências e os logs de nomes/contratos; a spec passa a citar o que **existe** em `develop`, não o que foi planejado.
 4. Corpo completo no stdin (modelo [issue.template.md](../issue.template.md)):
 

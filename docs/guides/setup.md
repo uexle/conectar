@@ -2,7 +2,7 @@
 
 Primeira vez na máquina de desenvolvimento e primeira vez em produção. Depois disso, o [README](../../README.md) basta para subir o app; git e CD: [infra.md](./infra.md).
 
-Ruby: a versão em `.ruby-version`. Sem Postgres, Redis ou Node. `config/master.key` não está no git — copiar de um cofre. Sem a chave de produção, `bin/rails credentials:edit` gera outra; **não** use essa em produção. `storage/` é local; não commitar SQLite nem uploads.
+Ruby: a versão em `.ruby-version`. Sem Postgres, Redis ou Node. `config/master.key` não está no git. Sem a chave de produção, `bin/rails credentials:edit` gera outra; **não** use essa em produção. `storage/` é local; não commitar SQLite nem uploads.
 
 Segredos só em credentials ou env; nunca neste arquivo nem no README.
 
@@ -30,10 +30,10 @@ rbenv local "$(cat .ruby-version)"
 ```
 
 ```bash
-git clone git@github.com:uexle/projeto-api.git
-cd projeto-api
+git clone https://github.com/uexle/conectar.git conectar
+cd conectar
 rbenv local "$(cat .ruby-version)"
-# copie config/master.key de um cofre
+# config/master.key não está no git; não copies a de produção
 bin/setup --skip-server
 # bin/setup liga git config core.hooksPath .githooks (RuboCop no push)
 bin/dev
@@ -74,14 +74,14 @@ curl -sf http://localhost:3000/up
 
 Uma VM Ampere (arm64), Ubuntu, Docker. Sem segundo host web, sem LB. `ubuntu` = bootstrap (sudo). `deploy` = Kamal e CD (sem sudo).
 
-Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` (PEMs + `connectar_staff_password`) com os valores da environment `production`. Os `*.example` em `.kamal/files/` só listam nomes/formato.
+Produção (não vai no git): `.env`, `config/master.key` e staging em `.kamal/files/` (PEMs + `conectar_staff_password`) com os valores da environment `production`. Os `*.example` em `.kamal/files/` só listam nomes/formato.
 
 ### Ordem (VM nova)
 
 1. Provisionar **arm64** (mesmo arch da imagem). Security list 22/80/443. Nesta Ubuntu Oracle o iptables do SO ainda rejeita 80/443 — rode `script/vm-firewall.sh` como `ubuntu`. Não habilitar UFW.
-2. Chave: `ssh-keygen -t ed25519 -C projeto-api-deploy`. Pública no `ubuntu` da VM. `~/.ssh/config`: `User deploy`, `HostName` = `KAMAL_HOST`.
+2. Chave: `ssh-keygen -t ed25519 -C conectar-deploy`. Pública no `ubuntu` da VM. `~/.ssh/config`: `User deploy`, `HostName` = `KAMAL_HOST`.
 3. Origin CA no painel Cloudflare (apex + `*.dominio`) → `.kamal/files/origin.pem` e `origin-key.pem` (modelos `*.pem.example`). SSL **Full** até `/up` 200; depois **Full (strict)**. Nunca Flexible. Token de DNS não emite Origin CA.
-4. Environment `production`: Variables (`KAMAL_HOST`, `APP_HOST`, …) e Secrets — incluir **`CONNECTAR_STAFF_PASSWORD`** (e opcionalmente `CONNECTAR_STAFF_EMAIL`). No operador: o mesmo em `.env` + `.kamal/files/connectar_staff_password`. Sem copiar `.env.example`.
+4. Environment `production`: Variables (`APP_HOST`, …) e Secrets (`KAMAL_HOST`, `CONECTAR_STAFF_EMAIL`, **`CONECTAR_STAFF_PASSWORD`**, …). No operador: o mesmo em `.env` + `.kamal/files/conectar_staff_password`. Sem copiar `.env.example`.
 5. `bin/kamal setup` (Docker na VM) e `script/create-deploy-user.sh` se `deploy` ainda não existir.
 6. DNS no painel: A `@` e A `*` proxied para `KAMAL_HOST`; CNAME `www` → apex. **Depois** do kamal-proxy em 443. Não mexer em MX, SPF, `pages` nem túneis já existentes.
 7. `https://$APP_HOST/up` → 200. Volume Docker **começa vazio** — o boot faz `db:prepare` + seed do staff com a senha do Secret. Restaurar backup de `storage/` se for a mesma produção. Só então desligar a VM antiga.
@@ -104,7 +104,7 @@ scp script/vm-firewall.sh script/create-deploy-user.sh ubuntu@"$KAMAL_HOST":
 ssh ubuntu@"$KAMAL_HOST" 'bash ~/vm-firewall.sh && bash ~/create-deploy-user.sh'
 ```
 
-Chave SSH da VM: `ssh-keygen -t ed25519 -C projeto-api-deploy`. Pública em `ubuntu` (cloud-init) e, se girar a chave, também em `/home/deploy/.ssh/authorized_keys`.
+Chave SSH da VM: `ssh-keygen -t ed25519 -C conectar-deploy`. Pública em `ubuntu` (cloud-init) e, se girar a chave, também em `/home/deploy/.ssh/authorized_keys`.
 
 ### Máquina do operador (depois da primeira)
 

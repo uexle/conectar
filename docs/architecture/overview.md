@@ -25,7 +25,7 @@ O núcleo atende ao TCC e a protótipos CRUD isolados por cliente. A V1.0 comple
 
 ## Stack
 
-**Rails 8.1** e Ruby em `.ruby-version` (hoje 4.0). Nome interno: `projeto-api`. Padrões do framework. SQLite, Hotwire, importmap, Tailwind (`tailwindcss-rails`), daisyUI 5 standalone (sem Node no v1), Active Storage em disco, I18n (`en` default e `pt-BR`), Solid Cache/Queue/Cable (Queue in-Puma), Kamal, Thruster, Minitest, RuboCop omakase, Brakeman, bundler-audit, Action Mailer. UI nova: ViewComponent (`Ui::`) com catálogo Lookbook só em development, Geist e tokens `--ui-*` ([ADR 0009](./decisions/0009-biblioteca-de-componentes.md)). A landing do portal usa Stimulus e rolagem nativa nas demonstrações locais.
+**Rails 8.1** e Ruby em `.ruby-version` (hoje 4.0). Repositório **conectar**; módulo Rails `Conectar`. Padrões do framework. SQLite, Hotwire, importmap, Tailwind (`tailwindcss-rails`), daisyUI 5 standalone (sem Node no v1), Active Storage em disco, I18n (`en` default e `pt-BR`), Solid Cache/Queue/Cable (Queue in-Puma), Kamal, Thruster, Minitest, RuboCop omakase, Brakeman, bundler-audit, Action Mailer. UI nova: ViewComponent (`Ui::`) com catálogo Lookbook só em development, Geist e tokens `--ui-*` ([ADR 0009](./decisions/0009-biblioteca-de-componentes.md)). A landing do portal usa Stimulus e rolagem nativa nas demonstrações locais.
 
 Não usar Devise no v1. Gerador `bin/rails generate authentication`: o código da sessão fica na app.
 

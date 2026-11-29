@@ -2,7 +2,7 @@ require "test_helper"
 
 class Platform::SeedTest < ActiveSupport::TestCase
   teardown do
-    ENV.delete("CONNECTAR_STAFF_PASSWORD")
+    ENV.delete("CONECTAR_STAFF_PASSWORD")
   end
 
   test "creates the default graph and a restricted admins group" do
@@ -34,14 +34,14 @@ class Platform::SeedTest < ActiveSupport::TestCase
     assert_includes staff_role.permissions.pluck(:resource), "roles"
   end
 
-  test "applies CONNECTAR_STAFF_PASSWORD on create and on later sync" do
-    ENV["CONNECTAR_STAFF_PASSWORD"] = "staff-secret"
+  test "applies CONECTAR_STAFF_PASSWORD on create and on later sync" do
+    ENV["CONECTAR_STAFF_PASSWORD"] = "staff-secret"
     Platform::Seed.call(email: "seed-ops@example.com")
 
     user = Platform::User.find_by!(email: "seed-ops@example.com")
     assert user.authenticate("staff-secret")
 
-    ENV["CONNECTAR_STAFF_PASSWORD"] = "other-secret"
+    ENV["CONECTAR_STAFF_PASSWORD"] = "other-secret"
     Platform::Seed.call(email: "seed-ops@example.com")
 
     assert user.reload.authenticate("other-secret")

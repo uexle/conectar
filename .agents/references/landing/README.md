@@ -1,50 +1,15 @@
 # Landing e guia público — direção de design
 
-Direção, referências e canvas do redesenho da landing (onda 8) e da moldura do guia público da API (onda 7, #514). Definidos entre 2026-11-16 e 2026-11-17, antes de qualquer código. A moldura do guia é construída na onda 7 e a landing no fim da onda 8.
+Direção e spec do redesenho da landing (onda 8) e da moldura do guia público da API (onda 7, #514). Definidos entre 2026-11-16 e 2026-11-17, antes do código. **Entregue** na V1.0 (#536, #538).
 
-**Não é canônico.** Como a [revisão da plataforma](../revision/README.md), esta pasta guarda a análise e o desenho do momento. Em conflito valem o [roadmap](../../../docs/product/roadmap.md) (decisões com data) e o [style.md](../../../docs/reference/style.md). O § Landing do `style.md` continua descrevendo a landing **em produção** até a PR da onda 8 reescrevê-lo a partir da [spec](./spec.md).
+**Não é canônico.** Em conflito valem o [roadmap](../../../docs/product/roadmap.md) e o [style.md](../../../docs/reference/style.md) (§ Landing, guia público). A app viva é a referência visual.
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| [spec.md](./spec.md) | Decisões e valores para a construção: direção, critérios, tokens, secções, hero, janela, jornada, ASCII, preços e rodapé, movimento, qualidade, guia público |
-| [target/](./target/) | Pranchetas aprovadas, runtime e capturas |
-| Este README | Referências externas, o que observar em cada uma e onde está o canvas |
+| [spec.md](./spec.md) | Decisões e valores da construção: direção, critérios, tokens, secções, hero, jornada, ASCII, guia público |
+| Este README | Referências externas e o canvas original |
 
-## Quando usar
-
-- **#514 e #516 (onda 7):** a moldura do guia público (Alternativa 1) e o conteúdo partilhado com o tenant saem da [spec](./spec.md#guia-público) e das pranchetas `GuiaAlt1*`.
-- **Onda 8:** a issue da landing usa as pranchetas `Landing*`, `HeroAscii` e `Jornada` como referência de aprovação. A construção acontece depois das homes e da passada de atalhos, então o desenho mostra só as jornadas da V1.0 e pode receber ajustes até lá.
-
-## Canvas
-
-Aprovado pelo dono em 2026-11-17: [conectar — landing e guia](https://claude.ai/artifact/Ln2XyU1X2K2VPCdT1QdTWw) (versão 11), com as páginas Landing, Guia da API e Peças. A página Guia da API ainda guarda a Alternativa 2, só como registro da escolha.
-
-Cópia no repositório: [`target/`](./target/) guarda o fonte de cada prancheta (`Nome.dc.html`), o índice (`canvas.json`) e o runtime mínimo (`support.js`); as logos apontam para `/public/brand/`. Para abrir, sirva a raiz do repo por HTTP:
-
-```bash
-python3 -m http.server 8000
-```
-
-Depois abra `http://localhost:8000/.agents/references/landing/target/Landing.dc.html` (ou outra prancheta). Props pela URL: `GuiaAlt1.dc.html?props={"tema":"escuro","rota":"erros"}`. As capturas saem do Chrome headless:
-
-```bash
-google-chrome --headless=new --hide-scrollbars --window-size=1440,6940 --screenshot=Landing.png http://localhost:8000/.agents/references/landing/target/Landing.dc.html
-```
-
-| Prancheta | Captura |
-| --- | --- |
-| Landing · 1440 · claro | [Landing.png](./target/screenshots/Landing.png) |
-| Landing · hero, jornada e API · escuro | [LandingDark.png](./target/screenshots/LandingDark.png) |
-| Landing · 375 | [LandingMobile.png](./target/screenshots/LandingMobile.png) |
-| Landing · menu mobile | [LandingMobileMenu.png](./target/screenshots/LandingMobileMenu.png) |
-| Hero · variantes de ASCII (aprovada a A) | [HeroAscii.png](./target/screenshots/HeroAscii.png) |
-| Jornada · scroll real | [Jornada.png](./target/screenshots/Jornada.png) |
-| Guia público · claro e escuro | [GuiaAlt1.png](./target/screenshots/GuiaAlt1.png) · [GuiaAlt1-escuro.png](./target/screenshots/GuiaAlt1-escuro.png) |
-| Referência no tenant · claro e escuro | [GuiaAlt1Tenant.png](./target/screenshots/GuiaAlt1Tenant.png) · [GuiaAlt1Tenant-escuro.png](./target/screenshots/GuiaAlt1Tenant-escuro.png) |
-| Guia público · 375 | [GuiaAlt1Mobile.png](./target/screenshots/GuiaAlt1Mobile.png) |
-| Referência no tenant · 375 | [GuiaAlt1TenantMobile.png](./target/screenshots/GuiaAlt1TenantMobile.png) |
-
-![Guia público, tema claro](./target/screenshots/GuiaAlt1.png)
+Canvas aprovado em 2026-11-17: [conectar — landing e guia](https://claude.ai/artifact/Ln2XyU1X2K2VPCdT1QdTWw). O export HTML e as capturas saíram do git depois da entrega.
 
 ## Referências
 

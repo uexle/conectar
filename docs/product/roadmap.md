@@ -10,12 +10,12 @@ A V1.0 fecha as jornadas essenciais de acesso, modelagem, registros, auditoria e
 | --- | --- |
 | Prioridade e escopo atual | [Revisão da plataforma](#revisão-da-plataforma), tabela das ondas 5–9 |
 | Endurecimento depois da V1.0 | [Onda 9](#onda-9--endurecimento-para-produção) |
-| Abrir ou corrigir a onda corrente | [Abertura da onda 7](#abertura-da-onda-7) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
+| Abrir ou corrigir a onda corrente | [Onda 9](#onda-9--endurecimento-para-produção) + [intake: conferir base remota](../../.agents/playbooks/belt-intake.md#base-atual-antes-de-alterar-a-fila) |
 | Entregas adiadas | [V1.x](#v1x-após-a-landing) e [V2](#v2) |
 | Fundação já entregue | [Estado](#estado) e [Etapas de referência](#etapas-de-referência) |
 | Restrições e decisões anteriores | [Decisões do dono](#decisões-do-dono) |
 
-A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com/uexle/projeto-api/pull/429). Os relatórios de origem e as issues antigas preservam contexto; não definem prioridade. Estado operacional, dependências e aceite ficam no programa GitHub.
+A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com/uexle/conectar/pull/429). Os relatórios de origem e as issues antigas preservam contexto; não definem prioridade. Estado operacional, dependências e aceite ficam no programa GitHub.
 
 ## Estado
 
@@ -34,7 +34,7 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** A onda 6 de histórico e auditoria fechou em 2026-11-15 ([#488](https://github.com/uexle/projeto-api/issues/488)). A onda 7 (documentação da API) foi aberta em 2026-11-15, conforme a [abertura](#abertura-da-onda-7).
+**Próximo passo.** A V1.0 fechou na onda 8 ([#530](https://github.com/uexle/conectar/issues/530), tag [`v1.0.0`](https://github.com/uexle/conectar/releases/tag/v1.0.0)). A onda 7 (documentação da API) está entregue ([#512](https://github.com/uexle/conectar/issues/512)). A [onda 9](#onda-9--endurecimento-para-produção) (endurecimento para produção) abre depois da apresentação, pelo [intake](../../.agents/playbooks/belt-intake.md).
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores de uso único nos logs de acesso, aceitos como risco documentado até haver observabilidade (#486). A configuração segue o [guia de infra](../guides/infra.md).
 
@@ -44,7 +44,7 @@ A trilha de auditoria da plataforma e do tenant, incluindo eventos de autentica�
 
 As ondas 0 a 4 consolidaram o backend e a interface. As ondas 5 a 8 fecham a V1.0 na ordem abaixo. A onda 9 vem logo depois da apresentação da V1.0 e endurece a operação e a exposição pública. Ao fechar uma onda, atualize o estado na tabela. A PR de cada entrega atualiza o contrato canônico que ela mudar.
 
-Origem (não canónica: achados, medições e o porquê de cada etapa; protótipo da visão alvo): [.agents/references/revision/](../../.agents/references/revision/).
+Origem (não canónica: achados, medições e o porquê de cada etapa): [.agents/references/revision/](../../.agents/references/revision/).
 
 Backend, interface e features são frentes do plano. As faixas da esteira limitam as construções em paralelo pelos arquivos que elas tocam.
 
@@ -57,8 +57,8 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 4 — acesso, portal e fim da casca antiga | apresentação e namespaces (A11, A12, A14) nas telas de acesso, portal e admin | F5, F6, página própria do registro, F8; por último a F9, com todas as telas migradas | — | feito (#332) |
 | 5 — acesso e identidade | R5, Google no tenant e políticas de entrada e cadastro | configuração por método e jornadas de entrada | abrir o tenant pelo dashboard, login com Google, SMTP e OAuth validados em produção. Iniciar a revisão do ADR de auditoria em preparação para a onda 6 | feito (#435) |
 | 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | feito (#488) |
-| 7 — documentação da API | chaves compostas na descoberta e descrição da API de cada projeto a partir do catálogo publicado | guia público no portal e referência autenticada no tenant, com validação e redesenho das duas telas | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | em curso |
-| 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | pendente |
+| 7 — documentação da API | chaves compostas na descoberta e descrição da API de cada projeto a partir do catálogo publicado | guia público no portal e referência autenticada no tenant, com validação e redesenho das duas telas | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | feito (#512) |
+| 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | feito (#530, tag v1.0.0) |
 | 9 — endurecimento para produção | monitoramento e alertas, backup fora da VPS com restauração testada, plano de recuperação e rollback documentado | páginas legais e contato, fontes locais e SEO das páginas públicas | MFA do staff, criptografia em repouso e `llms.txt` no segundo lote | pendente |
 
 **Referência da API.** O guia público usa exemplos fictícios de autenticação, requisições, respostas e erros comuns. A referência autenticada lê uma descrição única da API do projeto, montada do catálogo publicado, e mostra apenas os modelos publicados e as operações autorizadas. Os exemplos passam pelo mesmo serializador da resposta. O OpenAPI dinâmico da V1.x lê essa mesma descrição, para que a referência e o esquema não divirjam. Mudanças de endpoint entram no contrato e no Postman na mesma fatia.

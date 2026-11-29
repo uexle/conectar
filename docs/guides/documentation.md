@@ -79,5 +79,5 @@ Documentar quando a mudança for:
 | `rules/` | Gatilhos de domínio |
 | `.agents/playbooks/` | Passos de etapa |
 | `.agents/criteria/` | Checklists de aceite da esteira |
-| `.agents/references/` | Catálogos grandes (daisyUI) |
+| `.agents/references/` | Origem não canónica (relatórios e specs); a UI vigente está em `style.md` |
 | `postman/` | Exemplos de API (sincronizar com contrato) |

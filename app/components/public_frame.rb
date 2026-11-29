@@ -1,6 +1,6 @@
 # The public frame of the portal (the API guide; the landing reuses it with #536): the skip link,
 # the navigation, the page in the 1248 px container with side hairlines from lg, and the graphite
-# footer with the theme and language buttons (.agents/references/landing/spec.md § Tokens).
+# footer with the theme and language buttons (docs/reference/style.md § Landing).
 class PublicFrame < ViewComponent::Base
   # 1200 of content and 24 on each side; 16 px margins and no hairlines below lg.
   CONTAINER = "mx-auto w-full max-w-[78rem]"

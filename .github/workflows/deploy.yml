@@ -28,11 +28,11 @@ jobs:
       name: production
       url: https://${{ vars.APP_HOST }}
     env:
-      KAMAL_HOST: ${{ vars.KAMAL_HOST }}
+      KAMAL_HOST: ${{ secrets.KAMAL_HOST }}
       APP_HOST: ${{ vars.APP_HOST }}
       KAMAL_SSH_USER: ${{ vars.KAMAL_SSH_USER || 'deploy' }}
       WEB_CONCURRENCY: ${{ vars.WEB_CONCURRENCY || '2' }}
-      CONNECTAR_STAFF_EMAIL: ${{ vars.CONNECTAR_STAFF_EMAIL || 'ops@example.com' }}
+      CONECTAR_STAFF_EMAIL: ${{ secrets.CONECTAR_STAFF_EMAIL || secrets.CONNECTAR_STAFF_EMAIL || 'ops@example.com' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -42,13 +42,13 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Write Kamal env from GitHub Variables
+      - name: Write Kamal env from GitHub environment
         run: |
-          test -n "$KAMAL_HOST" || { echo "Set vars.KAMAL_HOST on environment production" >&2; exit 1; }
+          test -n "$KAMAL_HOST" || { echo "Set secrets.KAMAL_HOST on environment production" >&2; exit 1; }
           test -n "$APP_HOST" || { echo "Set vars.APP_HOST on environment production" >&2; exit 1; }
           umask 077
-          printf 'KAMAL_HOST=%s\nAPP_HOST=%s\nKAMAL_SSH_USER=%s\nWEB_CONCURRENCY=%s\nCONNECTAR_STAFF_EMAIL=%s\n' \
-            "$KAMAL_HOST" "$APP_HOST" "$KAMAL_SSH_USER" "$WEB_CONCURRENCY" "$CONNECTAR_STAFF_EMAIL" > .env
+          printf 'KAMAL_HOST=%s\nAPP_HOST=%s\nKAMAL_SSH_USER=%s\nWEB_CONCURRENCY=%s\nCONECTAR_STAFF_EMAIL=%s\n' \
+            "$KAMAL_HOST" "$APP_HOST" "$KAMAL_SSH_USER" "$WEB_CONCURRENCY" "$CONECTAR_STAFF_EMAIL" > .env
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.10.0
@@ -75,18 +75,18 @@ jobs:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           CERTIFICATE_PEM: ${{ secrets.CERTIFICATE_PEM }}
           PRIVATE_KEY_PEM: ${{ secrets.PRIVATE_KEY_PEM }}
-          CONNECTAR_STAFF_PASSWORD: ${{ secrets.CONNECTAR_STAFF_PASSWORD }}
+          CONECTAR_STAFF_PASSWORD: ${{ secrets.CONECTAR_STAFF_PASSWORD || secrets.CONNECTAR_STAFF_PASSWORD }}
         run: |
           umask 077
           test -n "$RAILS_MASTER_KEY" || { echo "Set secrets.RAILS_MASTER_KEY on environment production" >&2; exit 1; }
           test -n "$CERTIFICATE_PEM" || { echo "Set secrets.CERTIFICATE_PEM on environment production" >&2; exit 1; }
           test -n "$PRIVATE_KEY_PEM" || { echo "Set secrets.PRIVATE_KEY_PEM on environment production" >&2; exit 1; }
-          test -n "$CONNECTAR_STAFF_PASSWORD" || { echo "Set secrets.CONNECTAR_STAFF_PASSWORD on environment production" >&2; exit 1; }
+          test -n "$CONECTAR_STAFF_PASSWORD" || { echo "Set secrets.CONECTAR_STAFF_PASSWORD on environment production" >&2; exit 1; }
           printf '%s' "$RAILS_MASTER_KEY" > config/master.key
           mkdir -p .kamal/files
           printf '%s' "$CERTIFICATE_PEM" > .kamal/files/origin.pem
           printf '%s' "$PRIVATE_KEY_PEM" > .kamal/files/origin-key.pem
-          printf '%s' "$CONNECTAR_STAFF_PASSWORD" > .kamal/files/connectar_staff_password
+          printf '%s' "$CONECTAR_STAFF_PASSWORD" > .kamal/files/conectar_staff_password
 
       - name: Deploy
         run: bin/kamal deploy
