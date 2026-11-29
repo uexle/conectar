@@ -154,7 +154,7 @@ A frase do teste não é a causa. A evidência é o log, o artefato e a tela na 
 
 Se o log já mostra `db:prepare` ou migrate antes do erro, a correção parte do schema que chegou a rodar.
 
-- Nome ausente (`KAMAL_HOST`, `APP_HOST`, `RAILS_MASTER_KEY`, `SSH_PRIVATE_KEY`, `CERTIFICATE_PEM`, `PRIVATE_KEY_PEM`, `CONNECTAR_STAFF_PASSWORD`): dizer o nome. Não pedir o valor. A correção é preencher na environment `production`.
+- Nome ausente (`KAMAL_HOST`, `APP_HOST`, `RAILS_MASTER_KEY`, `SSH_PRIVATE_KEY`, `CERTIFICATE_PEM`, `PRIVATE_KEY_PEM`, `CONECTAR_STAFF_PASSWORD`): dizer o nome. Não pedir o valor. A correção é preencher na environment `production`.
 - Teste, lint ou migration: branch `fix/…` a partir de `develop`. Nunca direto em `deploy` ou `main`.
 - SSH, host key, Kamal ou `/up`: a causa está no log. Não editar workflow nem `config/deploy.yml` para contornar secret, DNS ou VM.
 

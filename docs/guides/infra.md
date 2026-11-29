@@ -113,11 +113,11 @@ Na máquina do operador, criar os gitignored com os **mesmos valores** da enviro
 
 | Arquivo | Valor vem de |
 | --- | --- |
-| `.env` | Variables (`APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`) e Secrets (`KAMAL_HOST`, `CONNECTAR_STAFF_EMAIL`) |
+| `.env` | Variables (`APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`) e Secrets (`KAMAL_HOST`, `CONECTAR_STAFF_EMAIL`) |
 | `config/master.key` | Secret `RAILS_MASTER_KEY` |
 | `.kamal/files/origin.pem` | Secret `CERTIFICATE_PEM` |
 | `.kamal/files/origin-key.pem` | Secret `PRIVATE_KEY_PEM` |
-| `.kamal/files/connectar_staff_password` | Secret `CONNECTAR_STAFF_PASSWORD` |
+| `.kamal/files/conectar_staff_password` | Secret `CONECTAR_STAFF_PASSWORD` |
 
 `.kamal/secrets` só faz `$(cat …)` nesses caminhos. Staging do Kamal (PEMs, senha staff) fica em `.kamal/files/`; `master.key` permanece em `config/` (convenção Rails).
 
@@ -136,12 +136,12 @@ Na máquina do operador, criar os gitignored com os **mesmos valores** da enviro
 | Secret | Arquivo no runner / na máquina do operador |
 | --- | --- |
 | `KAMAL_HOST` | IPv4 da VPS (o CD grava no `.env`; não entra no contentor Rails) |
-| `CONNECTAR_STAFF_EMAIL` | e-mail do staff padrão no contentor (`Platform::StaffCredentials`; default `ops@example.com`) |
+| `CONECTAR_STAFF_EMAIL` | e-mail do staff padrão no contentor (`Platform::StaffCredentials`; default `ops@example.com`) |
 | `RAILS_MASTER_KEY` | `config/master.key` |
 | `SSH_PRIVATE_KEY` | chave do user `deploy` (só no agent) |
 | `CERTIFICATE_PEM` | `.kamal/files/origin.pem` |
 | `PRIVATE_KEY_PEM` | `.kamal/files/origin-key.pem` |
-| `CONNECTAR_STAFF_PASSWORD` | `.kamal/files/connectar_staff_password` (obrigatório no CD) |
+| `CONECTAR_STAFF_PASSWORD` | `.kamal/files/conectar_staff_password` (obrigatório no CD) |
 
 IP novo: atualizar o Secret `KAMAL_HOST` (e o `.env` local). Sem PR só por causa do IP.
 
@@ -158,7 +158,7 @@ Valores: environment `production` no GitHub (Variables + Secrets). Contrato dos 
 - Volume `projeto_api_storage:/rails/storage`. Sem isso cada deploy apaga dados.
 - `builder.arch: arm64` e `builder.remote` na própria VM (o runner do Actions é amd64).
 - Proxy: origin cert, `forward_headers: true`, `hosts` = apex + `*.apex`. Sem Let's Encrypt. Sem um hostname só.
-- Env claro (`APP_HOST`, `SOLID_QUEUE_IN_PUMA`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`) e secrets `RAILS_MASTER_KEY` + `CONNECTAR_STAFF_PASSWORD` vêm de `.env` + `.kamal/secrets`.
+- Env claro (`APP_HOST`, `SOLID_QUEUE_IN_PUMA`, `WEB_CONCURRENCY`, `CONECTAR_STAFF_EMAIL`) e secrets `RAILS_MASTER_KEY` + `CONECTAR_STAFF_PASSWORD` vêm de `.env` + `.kamal/secrets`.
 
 ### Três lugares, três papéis
 
@@ -166,15 +166,15 @@ Não misturar. Cada um responde uma pergunta.
 
 | Lugar | Pergunta | Onde se define | Entra no container? |
 | --- | --- | --- | --- |
-| `.env` | Para onde o deploy aponta? | [`.env.example`](../../.env.example) lista os nomes. Valores: environment `production` (Variables `APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`; Secrets `KAMAL_HOST`, `CONNECTAR_STAFF_EMAIL`). O CD grava o `.env`. Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONNECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
-| Secrets do Kamal | Como o deploy entra na VM e abre o Rails? | GitHub Secrets da environment `production`. `.kamal/secrets` só faz `$(cat arquivo)` — não guarda valor. | `RAILS_MASTER_KEY` e `CONNECTAR_STAFF_PASSWORD` sim (`env.secret`). Certificado e chave TLS ficam no proxy. `SSH_PRIVATE_KEY` não: só o Actions usa para SSH, e não está em `.kamal/secrets`. |
+| `.env` | Para onde o deploy aponta? | [`.env.example`](../../.env.example) lista os nomes. Valores: environment `production` (Variables `APP_HOST`, `KAMAL_SSH_USER`, `WEB_CONCURRENCY`; Secrets `KAMAL_HOST`, `CONECTAR_STAFF_EMAIL`). O CD grava o `.env`. Na máquina do operador, o mesmo arquivo à mão. | Só o que `deploy.yml` copia em `env.clear` (`APP_HOST`, `WEB_CONCURRENCY`, `CONECTAR_STAFF_EMAIL`). `KAMAL_HOST` fica na máquina que dispara o Kamal. |
+| Secrets do Kamal | Como o deploy entra na VM e abre o Rails? | GitHub Secrets da environment `production`. `.kamal/secrets` só faz `$(cat arquivo)` — não guarda valor. | `RAILS_MASTER_KEY` e `CONECTAR_STAFF_PASSWORD` sim (`env.secret`). Certificado e chave TLS ficam no proxy. `SSH_PRIVATE_KEY` não: só o Actions usa para SSH, e não está em `.kamal/secrets`. |
 | Credentials | O que a aplicação lê depois de subir? | `config/credentials.yml.enc` no git. Editar com a master key de produção: `bin/rails credentials:edit` (sem `--environment`, que cria outra chave e o container não a recebe). | Não como arquivo solto. O Rails abre com a master key que o Kamal injetou. |
 
 Cadeia da master key: Secret `RAILS_MASTER_KEY` → `config/master.key` na máquina do deploy → `.kamal/secrets` → variável no container → Rails decifra `credentials.yml.enc`.
 
 SMTP é credentials (`smtp.address`, `smtp.user_name`, `smtp.password`, `smtp.from`), não `.env` e não Secret do GitHub. Sem `address` **e** `from`, `ApplicationMailer.configured?` é `false`: o deploy sobe, o e-mail não sai (a falha não é engolida) e as opções que dependem dele ficam indisponíveis (cadastro público e login por código: as telas `/signup` e `/login/code/new` dizem “indisponível no momento” e `/login` mantém os links; reautenticação por código e verificação de e-mail somem); a senha segue valendo. Em desenvolvimento o e-mail vai para arquivos em `tmp/mails`. Código novo que dependa de e-mail consulta `ApplicationMailer.configured?`.
 
-Staff padrão: Secrets `CONNECTAR_STAFF_EMAIL` + `CONNECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
+Staff padrão: Secrets `CONECTAR_STAFF_EMAIL` + `CONECTAR_STAFF_PASSWORD`. No boot (`bin/docker-entrypoint`), após `db:prepare`: se o grafo platform ainda não existe, `Platform::Seed` cria grupos/papéis/user; senão `Platform::StaffCredentials.sync!` aplica a senha do Secret ao user desse e-mail (só escreve se o digest não bater). Alterar o Secret e redeployar atualiza o login staff. Seed é bootstrap do ambiente vazio — mudanças estruturais em apps já rodando vão em migrations, não no seed.
 
 Para redefinir do zero, o formato é este. Nenhum valor real entra no git.
 
@@ -185,7 +185,7 @@ KAMAL_HOST=1.2.3.4
 APP_HOST=example.com
 KAMAL_SSH_USER=deploy
 WEB_CONCURRENCY=2
-CONNECTAR_STAFF_EMAIL=ops@example.com
+CONECTAR_STAFF_EMAIL=ops@example.com
 ```
 
 `APP_HOST` é o apex, sem `https://` e sem porta. `KAMAL_HOST` é o IPv4 da VPS.
@@ -198,7 +198,7 @@ Secrets (o valor no GitHub é o conteúdo do arquivo; `.kamal/secrets` continua 
 | `SSH_PRIVATE_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----` … `-----END OPENSSH PRIVATE KEY-----` (ed25519) |
 | `CERTIFICATE_PEM` | o bloco de [origin.pem.example](../../.kamal/files/origin.pem.example) |
 | `PRIVATE_KEY_PEM` | o bloco de [origin-key.pem.example](../../.kamal/files/origin-key.pem.example) |
-| `CONNECTAR_STAFF_PASSWORD` | uma linha, a senha do staff padrão (obrigatório no CD; na máquina do operador: `.kamal/files/connectar_staff_password`) |
+| `CONECTAR_STAFF_PASSWORD` | uma linha, a senha do staff padrão (obrigatório no CD; na máquina do operador: `.kamal/files/conectar_staff_password`) |
 
 Credentials (`bin/rails credentials:edit`, arquivo padrão `config/credentials.yml.enc`, cifrado com `config/master.key`; sem `--environment`, que cria outra chave e o container não a recebe):
 
@@ -223,7 +223,7 @@ Roteiro de verificação em produção (o dono executa o que exige caixa de e-ma
 
 Varredura de logs, sem valores: `bin/kamal app logs` e `bin/kamal proxy logs` salvos em arquivo, depois `grep -cE` por `token=`, `state=`, `code=`, `verifier`, `challenge`, `eyJ`, `Authorization`, `senha|password` e e-mail em linha de request; só as contagens vão para o log da issue, nunca as linhas. **Risco conhecido, não resolvido:** a varredura pós-deploy de 2026-11-14 (6 h, `bece0e0a`) achou valores reais de token, `state`, `code`, `start_token`, `challenge` e token de reset em logs da app e do kamal-proxy. O proxy registra a query de cada request no campo `query`, que o filtro do Rails não alcança. O item de logs do aceite, portanto, não passou limpo. O dono aceitou o risco em 2026-11-14 até haver observabilidade ([#486](https://github.com/uexle/projeto-api/issues/486)): reabrir antes de enviar logs para fora da VPS ou dar acesso a ela a outra pessoa. Não copie linhas de log para issue, PR ou chat. A retenção é a rotação de ~10 MB de [Logs](#logs).
 
-Sem `CONNECTAR_STAFF_PASSWORD` no container, o seed na primeira criação gera uma senha aleatória e não a guarda; boots seguintes não alteram a senha.
+Sem `CONECTAR_STAFF_PASSWORD` no container, o seed na primeira criação gera uma senha aleatória e não a guarda; boots seguintes não alteram a senha.
 
 A máquina que dispara o Kamal (operador ou runner) precisa de Docker. O primeiro `bin/kamal setup` é nessa máquina (instala Docker na VM). Depois: `bin/kamal deploy` ou o CD.
 
@@ -237,7 +237,7 @@ Retenção: `config/deploy.yml` não declara `logging:`, então o Kamal 2.12 apl
 
 ### Ambientes de referência do TCC
 
-Em produção, a migração agenda a semente para rodar após o boot. Ela cria a Empresa A com o projeto Suporte, os modelos, registros e anexos de chamados, e a Empresa B com um projeto inicial vazio. O endereço de `CONNECTAR_STAFF_EMAIL` recebe uma conta verificada no grupo de donos de cada ambiente, sem senha inicial. O job usa o endereço da plataforma em tempo de execução e ignora o valor padrão `ops@example.com`.
+Em produção, a migração agenda a semente para rodar após o boot. Ela cria a Empresa A com o projeto Suporte, os modelos, registros e anexos de chamados, e a Empresa B com um projeto inicial vazio. O endereço de `CONECTAR_STAFF_EMAIL` recebe uma conta verificada no grupo de donos de cada ambiente, sem senha inicial. O job usa o endereço da plataforma em tempo de execução e ignora o valor padrão `ops@example.com`.
 
 Para reexecutar no contêiner após o boot, rode `bin/rails runner 'Platform::ReferenceDemoSeedJob.perform_later'`. A execução retoma o que falta e preserva registros existentes. Use o mesmo comando para inicializar a semente em uma instalação criada diretamente pelo schema.
 

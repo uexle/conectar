@@ -2,11 +2,11 @@ class Platform::StaffCredentials
   DEFAULT_EMAIL = "ops@example.com"
 
   def self.email
-    ENV.fetch("CONNECTAR_STAFF_EMAIL", DEFAULT_EMAIL)
+    ENV.fetch("CONECTAR_STAFF_EMAIL", DEFAULT_EMAIL)
   end
 
   def self.password
-    ENV["CONNECTAR_STAFF_PASSWORD"].presence
+    ENV["CONECTAR_STAFF_PASSWORD"].presence
   end
 
   def self.sync!(email: self.email, password: self.password)
