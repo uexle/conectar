@@ -10,7 +10,6 @@ class TenantApiCorsTest < ActionDispatch::IntegrationTest
 
   teardown do
     destroy_tenant "acme"
-    Platform::Organization.delete_all
   end
 
   test "allows API preflights from different browser origins" do
