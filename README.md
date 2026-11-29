@@ -1,17 +1,20 @@
-# projeto-api
+# conectar
 
-SaaS Rails 8 (Hotwire + SQLite por organização). Repositório privado. Marca: **conectar**.
+SaaS Rails 8 (Hotwire + SQLite por organização). Marca: **conectar**.
 
 - Documentação: [docs/README.md](./docs/README.md)
 - Agentes: [AGENTS.md](./AGENTS.md)
+- Licença: [MIT](./LICENSE) · terceiros: [NOTICE](./NOTICE) · citar: [CITATION.cff](./CITATION.cff)
+- Segurança: [SECURITY.md](./SECURITY.md)
 
 ## Rodar (já tem Ruby e o clone)
 
 ```bash
-git clone git@github.com:uexle/projeto-api.git
-cd projeto-api
+git clone https://github.com/uexle/conectar.git conectar
+cd conectar
 rbenv local "$(cat .ruby-version)"
-# copie config/master.key de um cofre; não está no git
+# config/master.key não está no git. Sem a chave de produção,
+# bin/rails credentials:edit gera outra; não use essa em produção.
 bin/setup --skip-server
 bin/dev
 ```

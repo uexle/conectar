@@ -1,6 +1,6 @@
 # Spec de design — autenticação
 
-Spec **aprovada pelo dono em 2026-11-17** para a issue de construção. O desenho aprovado é o [canvas](./README.md#canvas) e o export em [`target/`](./target/); esta spec resume o que ele decide. Fora daqui valem o [style.md](../../../docs/reference/style.md) (tokens `--ui-*`, § Autenticação, movimento) e a [spec da landing](../landing/spec.md) (faixa graphite, ASCII, critérios). Comportamento, rotas e regras não mudam: [behavior.md](../../../docs/product/behavior.md) § Credencial, Código por e-mail, Google.
+Spec **aprovada pelo dono em 2026-11-17** e construída na V1.0. Fora daqui valem o [style.md](../../../docs/reference/style.md) (tokens `--ui-*`, § Autenticação, movimento) e a [spec da landing](../landing/spec.md) (faixa graphite, ASCII, critérios). Comportamento, rotas e regras: [behavior.md](../../../docs/product/behavior.md) § Credencial, Código por e-mail, Google.
 
 ## Mapa de leitura
 
