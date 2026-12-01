@@ -32,7 +32,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # code=false: a PR só toca docs, Postman ou modelos do GitHub; os testes ficam "skipped".
+      # code=false: a PR só toca docs, Postman, imagens raster de public/brand/ ou modelos do GitHub; os testes ficam "skipped".
       # Exceções, porque há testes que as leem: docs/reference/style.md e as skills.
       # gems=false: a PR não toca Gemfile, Gemfile.lock nem a config do audit; o bundler-audit fica com o workflow
       # Audit (um aviso novo numa gem não barra PRs que não mexem em gems).
@@ -42,7 +42,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          NO_TESTS: '\.md$|^docs/|^postman/|^\.agents/references/|^\.github/ISSUE_TEMPLATE/|^\.github/dependabot\.yml$|^\.vscode/'
+          NO_TESTS: '\.md$|^docs/|^postman/|^public/brand/[^/]+\.(png|jpe?g|gif|webp)$|^\.agents/references/|^\.github/ISSUE_TEMPLATE/|^\.github/dependabot\.yml$|^\.vscode/'
           READ_BY_TESTS: '^\.agents/skills/|^docs/reference/style\.md$'
           GEMS: '^Gemfile(\.lock)?$|^config/bundler-audit\.yml$'
         run: |
