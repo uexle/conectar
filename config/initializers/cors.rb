@@ -10,6 +10,7 @@ tenant_api_cors = Class.new do
         resource "/api/*",
           headers: %w[ Authorization Content-Type ],
           methods: %i[ get head post patch delete options ],
+          expose: %w[ Retry-After ],
           credentials: false
       end
     end

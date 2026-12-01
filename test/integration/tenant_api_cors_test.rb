@@ -42,6 +42,7 @@ class TenantApiCorsTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
     assert_equal "*", response.headers["Access-Control-Allow-Origin"]
     assert_equal "unauthorized", json_error["code"]
+    assert_includes response.headers["Access-Control-Expose-Headers"].downcase, "retry-after"
   end
 
   test "keeps HTML paths and other hosts outside CORS" do
