@@ -53,12 +53,14 @@ class TenantApiCorsTest < ActionDispatch::IntegrationTest
     assert_nil response.headers["Access-Control-Allow-Origin"]
 
     options "/login", headers: preflight_headers(origin)
+    assert_response :not_found
     assert_nil response.headers["Access-Control-Allow-Origin"]
 
     %w[ conectar.localhost admin.conectar.localhost missing.conectar.localhost ].each do |host|
       host! host
       options "/api/account", headers: preflight_headers(origin)
 
+      assert_response :not_found
       assert_nil response.headers["Access-Control-Allow-Origin"]
     end
   end
