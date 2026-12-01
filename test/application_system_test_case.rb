@@ -18,6 +18,27 @@ module RetryDetachedNode
 end
 Capybara::Node::Base.prepend(RetryDetachedNode)
 
+# Chrome 158 rejects Storage.clearDataForOrigin with origin "*". Capybara 3.40.0
+# still sends that on reset (https://github.com/teamcapybara/capybara/issues/2865).
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+module ChromeResetWithoutWildcardOrigin
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    types = params[:storageTypes].to_s.split(",")
+    super("Network.clearBrowserCookies") if types.delete("cookies")
+
+    origin = Capybara.current_session.server&.base_url
+    super(cmd, params.merge(origin:, storageTypes: types.join(","))) if origin && types.any?
+  end
+end
+if Gem.loaded_specs["capybara"].version <= Gem::Version.new("3.40.0")
+  Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcardOrigin)
+end
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include MailTestHelper
 
