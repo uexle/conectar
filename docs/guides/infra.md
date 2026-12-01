@@ -84,7 +84,7 @@ Um assunto por commit e por PR.
 
 ### CI
 
-`.github/workflows/ci.yml` — só em PR (sem CI no push em `develop`). Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por PR cancela o run anterior da mesma PR; o `workflow_call` do CD fica noutro grupo para não ser cancelado. SQLite no runner. Três jobs, porque o GitHub cobra cada job por minuto cheio:
+`.github/workflows/ci.yml` — só em PR (sem CI no push em `develop`). Em `main` o CD chama o mesmo workflow (`workflow_call`). Concurrency por PR cancela o run anterior da mesma PR; o `workflow_call` do CD fica noutro grupo para não ser cancelado. `runs-on: ubuntu-latest` (GitHub-hosted; sem runner self-hosted neste repositório). SQLite no runner. Três jobs, porque o GitHub cobra cada job por minuto cheio:
 
 - `checks` — tudo o que leva segundos: RuboCop + `bin/herb analyze` (parse/compile de HTML+ERB, sem formatter e sem Node), Brakeman, bundler-audit, importmap audit. Também decide o que a PR precisa.
 - `test` e `system-test` — depois de `checks` passar, correm `bin/rails test` e `test:system` via `bin/retry-tests` (até 3 execuções por teste que falha, ver [testing.md](../reference/testing.md)).
