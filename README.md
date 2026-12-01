@@ -53,12 +53,43 @@ Um único processo Rails atende três hosts. O plano de controle e cada organiza
 
 ```mermaid
 flowchart LR
-  P["Portal<br/>app.com"] --> R(("Rails 8.1"))
-  A["Admin<br/>admin.app.com"] --> R
-  T["Ambiente<br/>{slug}.app.com"] --> R
-  R --> C[("Plano de controle<br/>SQLite")]
-  R --> S1[("acme<br/>SQLite")]
-  R --> S2[("loja<br/>SQLite")]
+  subgraph quem["Quem acessa"]
+    direction TB
+    U["Cliente"]
+    S["Staff"]
+    E["Equipe da organização"]
+    I["Integrações"]
+  end
+
+  subgraph rails["Um processo Rails 8.1"]
+    direction TB
+    P["Portal<br/><code>app.com</code>"]
+    A["Admin<br/><code>admin.app.com</code>"]
+    T["Ambiente<br/><code>{slug}.app.com</code>"]
+  end
+
+  subgraph dados["SQLite"]
+    direction TB
+    C[("Plano de controle<br/>contas e organizações")]
+    O1[("acme<br/>projetos, tabelas e registros")]
+    O2[("loja<br/>projetos, tabelas e registros")]
+  end
+
+  U --> P
+  S --> A
+  E -- "sessão" --> T
+  I -- "API REST · JWT ou Basic" --> T
+
+  P --> C
+  A --> C
+  T --> O1
+  T -.-> O2
+  P -. "provisiona" .-> O1
+
+  classDef tenant stroke:#5030DE,stroke-width:2px
+  classDef control stroke:#E0AB51,stroke-width:2px
+  class T,O1,O2 tenant
+  class C control
 ```
 
 | Camada | Escolha |
