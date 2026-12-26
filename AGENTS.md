@@ -81,7 +81,7 @@ Não ler nem expor secrets do ambiente do utilizador. Não logar `password_diges
 
 ## Ambiente cloud (agentes hospedados)
 
-- Ruby 4.0.6, Bundler 2.7.2, Foreman, SQLite, libvips e Google Chrome costumam já estar na imagem. `bin/setup --skip-server` e `bin/rails tailwindcss:build` refrescam gems, SQLite e CSS; são seguros a repetir.
+- Ruby (a versão em `.ruby-version`), Bundler 2.7.2, Foreman, SQLite, libvips e Google Chrome costumam já estar na imagem. `bin/setup --skip-server` e `bin/rails tailwindcss:build` refrescam gems, SQLite e CSS; são seguros a repetir.
 - Desenvolvimento e `bin/rails test` não precisam de `config/master.key`. Não gerar nem commitir uma.
 - O arranque típico corre `bin/dev` na porta 3000. Se `http://127.0.0.1:3000/up` já for 200, não iniciar segundo servidor.
 - `/etc/hosts` mapeia `conectar.localhost`, `admin.conectar.localhost` e `acme.conectar.localhost` para `127.0.0.1`. Host de tenant devolve 404 até a organização existir. System tests usam Chrome headless (`google-chrome`).
