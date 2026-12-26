@@ -34,7 +34,7 @@ A ordem vigente é a tabela abaixo, repriorizada na [PR #429](https://github.com
 | 13 | Casca e acessibilidade básica (F2) | feito |
 | 14 | SMTP em produção (cadastro, códigos e reset) | feito (#456) |
 
-**Próximo passo.** A V1.0 fechou na onda 8 ([#530](https://github.com/uexle/conectar/issues/530), tag [`v1.0.0`](https://github.com/uexle/conectar/releases/tag/v1.0.0)). A onda 7 (documentação da API) está entregue ([#512](https://github.com/uexle/conectar/issues/512)). A [onda 9](#onda-9--endurecimento-para-produção) (endurecimento para produção) abre depois da apresentação, pelo [intake](../../.agents/playbooks/belt-intake.md).
+**Próximo passo.** A V1.0 fechou na onda 8 ([#530](https://github.com/uexle/conectar/issues/530), tag [`v1.0.0`](https://github.com/uexle/conectar/releases/tag/v1.0.0)). A onda 7 (documentação da API) está entregue ([#512](https://github.com/uexle/conectar/issues/512)). A apresentação da V1.0 aconteceu em 2026-12-08. A próxima é a [onda 9](#onda-9--endurecimento-para-produção) (endurecimento para produção), pelo [intake](../../.agents/playbooks/belt-intake.md), começando pelo lote 0.
 
 O RBAC já cobre grupos, papéis, escopos e a criação de colegas com senha ou código. Convite com aceite próprio (10) é uma melhoria separada. O checkpoint 14 foi validado em produção com o Google na onda 5 (fatia D, #456); a varredura de logs achou valores de uso único nos logs de acesso, aceitos como risco documentado até haver observabilidade (#486). A configuração segue o [guia de infra](../guides/infra.md).
 
@@ -59,7 +59,7 @@ Backend, interface e features são frentes do plano. As faixas da esteira limita
 | 6 — histórico e auditoria | trilha de registros customizados e operações aplicadas em `model.published` | histórico na ficha do registro e consulta em Atividade | ver quem mudou o quê e quando, com autorização por tenant, projeto, modelo e escopo do registro | feito (#488) |
 | 7 — documentação da API | chaves compostas na descoberta e descrição da API de cada projeto a partir do catálogo publicado | guia público no portal e referência autenticada no tenant, com validação e redesenho das duas telas | exemplos genéricos para visitantes e esquema publicado do projeto para pessoas autorizadas | feito (#512) |
 | 8 — fechamento da V1.0 | validação das jornadas essenciais | ajustes da jornada, redesenho das homes do tenant e do projeto, revisão dedicada de teclado e atalhos, depois a nova landing | publicar a landing com acesso ao guia público e apresentar as jornadas disponíveis na V1.0 | feito (#530, tag v1.0.0) |
-| 9 — endurecimento para produção | monitoramento e alertas, backup fora da VPS com restauração testada, plano de recuperação e rollback documentado | páginas legais e contato, fontes locais e SEO das páginas públicas | MFA do staff, criptografia em repouso e `llms.txt` no segundo lote | pendente |
+| 9 — endurecimento para produção | gems vulneráveis e release pendente (lote 0); monitoramento e alertas, backup fora da VPS com restauração testada, plano de recuperação e rollback documentado | páginas legais e contato, fontes locais e SEO das páginas públicas | MFA do staff, criptografia em repouso e `llms.txt` no segundo lote | pendente |
 
 **Referência da API.** O guia público usa exemplos fictícios de autenticação, requisições, respostas e erros comuns. A referência autenticada lê uma descrição única da API do projeto, montada do catálogo publicado, e mostra apenas os modelos publicados e as operações autorizadas. Os exemplos passam pelo mesmo serializador da resposta. O OpenAPI dinâmico da V1.x lê essa mesma descrição, para que a referência e o esquema não divirjam. Mudanças de endpoint entram no contrato e no Postman na mesma fatia.
 
@@ -93,6 +93,14 @@ C e D trazem capturas em claro, escuro e estreito para a validação do dono na 
 
 A V1.0 é a prova de conceito (POC) e vai à apresentação **sem** estes itens. O dono assumiu o risco em 2026-11-17: nenhum deles bloqueia o [portão da V1.0](#revisão-da-plataforma). A onda 9 abre logo depois da apresentação, antes da V1.x, e passa pelo [intake](../../.agents/playbooks/belt-intake.md) como qualquer onda. A origem é uma checklist externa de produção, cruzada com o código, o CI e os docs em 2026-11-17. Cada item abaixo foi conferido como ausente ou parcial nessa data. O que já estava feito ou não se aplica ao produto ficou de fora.
 
+**Lote 0 — manutenção imediata.** Conferido em 2026-12-26. Vem antes dos outros lotes porque a produção roda as versões vulneráveis.
+
+| Item | Lacuna conferida | Pronto quando |
+| --- | --- | --- |
+| Gems vulneráveis | O Audit diário de `develop` falha pelo menos desde 2026-12-13. O bundler-audit aponta três gems críticas (`jwt`, `omniauth`, `image_processing`) e outras de risco alto (`websocket-driver`, `oauth2`, `action_text-trix`, `rubyzip`). A mesma falha deixa vermelha a PR de minor e patch do Dependabot (#584) | Audit verde em `develop`, a #584 incorporada ou fechada e um release até `main` com o deploy verificado |
+| Alertas do Dependabot | Desligados no repositório; só o Audit diário avisa | Alertas e atualizações de segurança ligados pelo dono em Settings → Code security |
+| Release pendente | `develop` está à frente de `main` só com o README visual (#579, #581) | Sai no mesmo release das gems |
+
 **Lote 1 — operação.** Torna a produção recuperável e observável. Não toca interface.
 
 | Item | Lacuna conferida | Pronto quando |
@@ -119,8 +127,10 @@ A V1.0 é a prova de conceito (POC) e vai à apresentação **sem** estes itens.
 - **MFA do staff.** Acesso ao `admin.*` só com senha; uma conta comprometida expõe todos os tenants. Escopo restrito ao staff (TOTP). Para clientes o MFA segue fora do plano.
 - **Criptografia em repouso.** Os SQLite estão em claro. Para a V1.x, criptografia de disco na VPS; criptografia por campo só se surgir dado regulado.
 - **`llms.txt`.** Opcional, depois que o guia público existir.
+- **Nomes operacionais antigos.** `config/deploy.yml` ainda usa `projeto_api` no serviço e no volume, e `uexle/projeto-api` na imagem. Renomear o volume move os dados de produção, por isso depende do backup externo e da restauração testada do lote 1 e de um ensaio.
+- **Input nativo perdido nos system tests.** No Chrome headless, um clique ou tecla nativa às vezes não chega à página; o sinal medido é o `pushState` de uma visita Turbo tirar o foco da janela. O `bin/retry-tests` esconde a falha, e os helpers por JS a contornam teste a teste. Pronto quando os testes que ainda usam input nativo logo depois de uma visita migrarem para os helpers ou a causa for corrigida.
 
-**Quando voltam a valer (fora da onda).** CORS, se clientes chamarem a API de um navegador em outra origem; analytics e banner de cookies, se houver rastreamento além dos cookies funcionais; política de cancelamento e reembolso, com a cobrança.
+**Quando voltam a valer (fora da onda).** Analytics e banner de cookies, se houver rastreamento além dos cookies funcionais; política de cancelamento e reembolso, com a cobrança.
 
 ### V1.x após a landing
 
